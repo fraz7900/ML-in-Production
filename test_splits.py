@@ -158,7 +158,7 @@ def test_fraction_accuracy_equal_groups_tolerance():
             assert abs(len(test) / 500 - frac) <= 0.005 + 1e-9
 
 
-class Subject(str, enum.Enum):
+class Subject(str, enum.Enum):  # noqa: UP042 - must stay (str, Enum); StrEnum would neuter the test
     A = "a"
     B = "b"
 
@@ -171,9 +171,7 @@ def canonical_test_labels(groups, test_fraction, seed):
 def test_str_enum_labels_regression_case():
     first = [Subject.A, "a", "b", "b"]
     second = ["a", Subject.A, "b", "b"]
-    assert canonical_test_labels(first, 0.5, 3) == canonical_test_labels(
-        second, 0.5, 3
-    )
+    assert canonical_test_labels(first, 0.5, 3) == canonical_test_labels(second, 0.5, 3)
 
 
 def test_str_enum_labels_independent_of_row_order():
@@ -188,9 +186,7 @@ def test_str_enum_labels_independent_of_row_order():
         for frac in (0.3, 0.5):
             results = {
                 (frozenset(labels), count)
-                for labels, count in (
-                    canonical_test_labels(p, frac, seed) for p in permutations
-                )
+                for labels, count in (canonical_test_labels(p, frac, seed) for p in permutations)
             }
             assert len(results) == 1
 

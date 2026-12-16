@@ -9,9 +9,7 @@ def _rank_key(seed: int, label: str) -> tuple[bytes, str]:
     return (digest, label)
 
 
-def group_split(
-    groups: list[str], test_fraction: float, seed: int
-) -> tuple[list[int], list[int]]:
+def group_split(groups: list[str], test_fraction: float, seed: int) -> tuple[list[int], list[int]]:
     """Split row indices into train/test so no group appears on both sides.
 
     ``groups[i]`` is the group label of row ``i``. Returns ``(train_idx,
@@ -64,9 +62,7 @@ def group_split(
 
     sizes = Counter(labels)
     if len(sizes) < 2:
-        raise ValueError(
-            f"group_split needs at least 2 unique groups, got {len(sizes)}"
-        )
+        raise ValueError(f"group_split needs at least 2 unique groups, got {len(sizes)}")
 
     n = len(labels)
     ranked = sorted(sizes, key=lambda g: _rank_key(seed, g))
