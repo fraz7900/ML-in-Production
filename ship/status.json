@@ -17,12 +17,34 @@
     "T-002": {
       "title": "Group-aware train/test split for repeated samples",
       "gate": "G1",
-      "state": "ready",
+      "state": "accepted",
       "spec": "tasks/T-002.md",
+      "branch": "agent/T-002-group-split",
+      "owner_role": "worker",
+      "attempts": 1,
+      "updated_at": "2026-12-16T22:52:35.521132+00:00",
+      "reason": null
+    },
+    "T-003": {
+      "title": "GPU wiring smoke test",
+      "gate": "G2",
+      "state": "ready",
+      "spec": "tasks/T-003.md",
       "branch": null,
       "owner_role": "worker",
       "attempts": 0,
-      "updated_at": "2026-12-16T22:15:30.352252+00:00",
+      "updated_at": "2026-12-16T22:59:15.380314+00:00",
+      "reason": null
+    },
+    "T-004": {
+      "title": "Bring accepted branches agent/T-001-is-prime and agent/T-002-group-split up to the CI gate",
+      "gate": "G5",
+      "state": "ready",
+      "spec": "tasks/T-004.md",
+      "branch": null,
+      "owner_role": "worker",
+      "attempts": 0,
+      "updated_at": "2026-12-16T23:17:54.930581+00:00",
       "reason": null
     }
   },

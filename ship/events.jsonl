@@ -6,3 +6,23 @@
 {"ts": "2026-12-16T21:56:59.650860+00:00", "actor_role": "orchestrator", "event": "accept", "task": "T-001", "detail": ""}
 {"ts": "2026-12-16T21:56:59.723838+00:00", "actor_role": "orchestrator", "event": "handoff", "task": null, "detail": ""}
 {"ts": "2026-12-16T22:15:30.353528+00:00", "actor_role": "orchestrator", "event": "task_new", "task": "T-002", "detail": "Group-aware train/test split for repeated samples"}
+{"ts": "2026-12-16T22:16:17.335188+00:00", "actor_role": "orchestrator", "event": "task_start", "task": "T-002", "detail": "agent/T-002-group-split"}
+{"ts": "2026-12-16T22:18:58.062324+00:00", "actor_role": "worker", "event": "report", "task": "T-002", "detail": "done"}
+{"ts": "2026-12-16T22:19:09.171934+00:00", "actor_role": "worker", "event": "report", "task": "T-002", "detail": "done"}
+{"ts": "2026-12-16T22:21:32.057460+00:00", "actor_role": "orchestrator", "event": "sync", "task": "T-002", "detail": "done"}
+{"ts": "2026-12-16T22:23:21.754572+00:00", "actor_role": "orchestrator", "event": "reject", "task": "T-002", "detail": "review-astra e37f4b60 FAIL, MAJOR confirmed by orchestrator: label canonicalization. splits.py hashes f'{seed}:{label}' but Counter dedups equal str subclasses (e.g. str-Enum Subject.A == 'a'), so [Subject.A,'a','b','b'] vs ['a',Subject.A,'b','b'] at f=0.5 seed=3 give test [2,3] vs [0,1]: breaks the consult's row-order independence and spec determinism (Enum __format__ also changed in Py3.12). Fix: canonicalize labels to plain str (str.__str__(label)) before Counter/ranking; add regression test. MINOR: add the consult's general tolerance test (|achieved-f|<=0.005 for f in [0.01,0.99] on 100x5 groups), not only exact fractions. Reviewer's other MAJOR (fill side) is NOT a defect: code matches consult ad8cde7f decision fill_test = 2*target_test <= n; orchestrator's paraphrase to the reviewer was wrong. Keep the greedy strategy unchanged."}
+{"ts": "2026-12-16T22:23:21.882788+00:00", "actor_role": "orchestrator", "event": "handoff", "task": null, "detail": ""}
+{"ts": "2026-12-16T22:49:10.804646+00:00", "actor_role": "orchestrator", "event": "task_start", "task": "T-002", "detail": "T-002.attempt-1.json"}
+{"ts": "2026-12-16T22:50:08.940809+00:00", "actor_role": "worker", "event": "report", "task": "T-002", "detail": "done"}
+{"ts": "2026-12-16T22:50:20.432848+00:00", "actor_role": "orchestrator", "event": "sync", "task": "T-002", "detail": "done"}
+{"ts": "2026-12-16T22:52:35.521626+00:00", "actor_role": "orchestrator", "event": "accept", "task": "T-002", "detail": ""}
+{"ts": "2026-12-16T22:52:35.591962+00:00", "actor_role": "orchestrator", "event": "handoff", "task": null, "detail": ""}
+{"ts": "2026-12-16T22:58:54.007578+00:00", "actor_role": "orchestrator", "event": "store_push", "task": null, "detail": "data/toy_groups.csv"}
+{"ts": "2026-12-16T22:58:55.686188+00:00", "actor_role": "worker", "event": "store_verify", "task": null, "detail": "{\"checked\": 1, \"problems\": []}"}
+{"ts": "2026-12-16T22:59:05.475647+00:00", "actor_role": "worker", "event": "store_pull", "task": null, "detail": "data/toy_groups.csv"}
+{"ts": "2026-12-16T22:59:15.380777+00:00", "actor_role": "orchestrator", "event": "task_new", "task": "T-003", "detail": "GPU wiring smoke test"}
+{"ts": "2026-12-16T22:59:15.514963+00:00", "actor_role": "orchestrator", "event": "gpu_plan", "task": "T-003", "detail": "SHORT"}
+{"ts": "2026-12-16T22:59:15.593803+00:00", "actor_role": "worker", "event": "gpu_run_start", "task": "T-003", "detail": ""}
+{"ts": "2026-12-16T22:59:17.065018+00:00", "actor_role": "worker", "event": "gpu_run_end", "task": "T-003", "detail": "0"}
+{"ts": "2026-12-16T22:59:17.270100+00:00", "actor_role": "orchestrator", "event": "gpu_plan", "task": "T-003", "detail": "VERY LONG"}
+{"ts": "2026-12-16T23:17:54.931198+00:00", "actor_role": "orchestrator", "event": "task_new", "task": "T-004", "detail": "Bring accepted branches agent/T-001-is-prime and agent/T-002-group-split up to the CI gate"}
