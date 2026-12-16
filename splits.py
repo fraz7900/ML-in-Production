@@ -35,6 +35,11 @@ def group_split(
         fraction is missed: callers should check ``len(test_idx)``.
       * Fewer than 2 unique groups raises ``ValueError``.
 
+    Labels that are ``str`` subclasses (e.g. ``str``-Enum members) are
+    canonicalized to plain ``str`` via ``str.__str__`` before grouping, so a
+    subclass instance equal to a plain string is the same group and the split
+    does not depend on row order or Python version. ``groups`` is not mutated.
+
     The fill is greedy, not an optimal "closest achievable" split (e.g. with
     group sizes 60/40 and fraction 0.4, some seeds put the 60-row group in
     test). Large groups are under-represented in small test sets: a group at
@@ -53,13 +58,17 @@ def group_split(
         if not isinstance(label, str):
             raise ValueError(f"group labels must be str, got {label!r}")
 
-    sizes = Counter(groups)
+    # str.__str__ yields the plain-str value even for subclasses (e.g. str-Enum)
+    # that override __str__/__format__, so the split is version/order independent.
+    labels = [str.__str__(label) for label in groups]
+
+    sizes = Counter(labels)
     if len(sizes) < 2:
         raise ValueError(
             f"group_split needs at least 2 unique groups, got {len(sizes)}"
         )
 
-    n = len(groups)
+    n = len(labels)
     ranked = sorted(sizes, key=lambda g: _rank_key(seed, g))
 
     target_test = round(test_fraction * n)
@@ -77,7 +86,7 @@ def group_split(
 
     train: list[int] = []
     test: list[int] = []
-    for i, g in enumerate(groups):
+    for i, g in enumerate(labels):
         if (g in chosen) == fill_test:
             test.append(i)
         else:

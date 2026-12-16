@@ -1,3 +1,4 @@
+import enum
 import random
 import subprocess
 import sys
@@ -155,6 +156,59 @@ def test_fraction_accuracy_equal_groups_tolerance():
             frac = k / 100
             _, test = group_split(groups, frac, seed)
             assert abs(len(test) / 500 - frac) <= 0.005 + 1e-9
+
+
+class Subject(str, enum.Enum):
+    A = "a"
+    B = "b"
+
+
+def canonical_test_labels(groups, test_fraction, seed):
+    _, test = group_split(groups, test_fraction, seed)
+    return {str.__str__(groups[i]) for i in test}, len(test)
+
+
+def test_str_enum_labels_regression_case():
+    first = [Subject.A, "a", "b", "b"]
+    second = ["a", Subject.A, "b", "b"]
+    assert canonical_test_labels(first, 0.5, 3) == canonical_test_labels(
+        second, 0.5, 3
+    )
+
+
+def test_str_enum_labels_independent_of_row_order():
+    rows = [Subject.A, "a", Subject.A, "b", "b", Subject.B, "c", "d", "d"]
+    permutations = [rows[:]]
+    for perm_seed in range(5):
+        shuffled = rows[:]
+        random.Random(perm_seed).shuffle(shuffled)
+        permutations.append(shuffled)
+    permutations.append(rows[::-1])
+    for seed in range(50):
+        for frac in (0.3, 0.5):
+            results = {
+                (frozenset(labels), count)
+                for labels, count in (
+                    canonical_test_labels(p, frac, seed) for p in permutations
+                )
+            }
+            assert len(results) == 1
+
+
+def test_str_enum_equals_plain_str_label():
+    all_enum = [Subject.A] * 3 + ["b"] * 2 + ["c"] * 2
+    all_plain = ["a"] * 3 + ["b"] * 2 + ["c"] * 2
+    mixed = [Subject.A, "a", Subject.A] + ["b"] * 2 + ["c"] * 2
+    for seed in range(50):
+        outs = [canonical_test_labels(g, 0.4, seed) for g in (all_enum, all_plain, mixed)]
+        assert outs[0] == outs[1] == outs[2]
+
+
+def test_str_enum_input_not_mutated():
+    groups = [Subject.A, "a", "b"]
+    group_split(groups, 0.5, 0)
+    assert groups == [Subject.A, "a", "b"]
+    assert type(groups[0]) is Subject
 
 
 def test_randomized_property():
