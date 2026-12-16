@@ -38,3 +38,7 @@
 {"ts": "2026-12-16T23:28:59.406952+00:00", "actor_role": "orchestrator", "event": "accept", "task": "T-005", "detail": ""}
 {"ts": "2026-12-16T23:29:06.813165+00:00", "actor_role": "orchestrator", "event": "project_rename", "task": "T-005", "detail": "trial-ml -> ML in Production"}
 {"ts": "2026-12-16T23:29:06.901094+00:00", "actor_role": "orchestrator", "event": "handoff", "task": null, "detail": ""}
+{"ts": "2026-12-16T23:34:10.426924+00:00", "actor_role": "orchestrator", "event": "task_new", "task": "T-006", "detail": "G1 guards: pre-commit, Pandera split schema, Hypothesis leakage tests"}
+{"ts": "2026-12-16T23:34:10.511035+00:00", "actor_role": "orchestrator", "event": "task_new", "task": "T-007", "detail": "CI review gate: enforce recorded reviews on critical paths"}
+{"ts": "2026-12-16T23:37:35.327539+00:00", "actor_role": "orchestrator", "event": "task_start", "task": "T-006", "detail": "agent/T-006-g1-guards"}
+{"ts": "2026-12-16T23:37:35.375635+00:00", "actor_role": "orchestrator", "event": "task_start", "task": "T-007", "detail": "agent/T-007-review-gate"}
