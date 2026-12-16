@@ -1,4 +1,4 @@
-# trial-ml: shared rules for every agent (Claude and Codex)
+# ML in Production: shared rules for every agent (Claude and Codex)
 
 This is an ML product repo. These rules override any global instruction about `.ai-handoff.md` or mem0.
 
