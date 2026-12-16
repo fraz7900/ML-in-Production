@@ -83,6 +83,7 @@ def test_group_split_hits_requested_fraction(row_order: list[str], test_fraction
     train, test = group_split(row_order, test_fraction, seed)
     n_rows = GROUPS_PER_FRACTION_CASE * ROWS_PER_GROUP
     assert len(train) + len(test) == n_rows
+    assert_valid_group_split(row_order, train, test)
     assert abs(len(test) / n_rows - test_fraction) <= FRACTION_TOLERANCE
 
 
@@ -192,3 +193,26 @@ def test_functions_do_not_mutate_inputs() -> None:
     duplicate_keys(values, train, test)
     temporal_violations(dates, 2, train)
     assert (values, train, test, dates) == snapshot
+
+
+def test_checker_catches_one_row_swapped_in_large_split() -> None:
+    rows = [f"g{i}" for i in range(GROUPS_PER_FRACTION_CASE) for _ in range(ROWS_PER_GROUP)]
+    train, test = group_split(rows, 0.3, seed=0)
+    assert_valid_group_split(rows, train, test)
+    first_train, first_test = train[0], test[0]
+    leaky_train = sorted([*train[1:], first_test])
+    leaky_test = sorted([*test[1:], first_train])
+    with pytest.raises(AssertionError, match="both sides"):
+        assert_valid_group_split(rows, leaky_train, leaky_test)
+    assert group_overlap(rows, leaky_train, leaky_test) == {rows[first_train], rows[first_test]}
+
+
+@pytest.mark.parametrize("bad_index", [True, False, 1.0, "1", None])
+def test_functions_reject_non_int_indices(bad_index: object) -> None:
+    values = ["a", "b", "c"]
+    with pytest.raises(ValueError, match="train_idx"):
+        group_overlap(values, [bad_index], [0])  # type: ignore[list-item]
+    with pytest.raises(ValueError, match="test_idx"):
+        duplicate_keys(values, [0], [bad_index])  # type: ignore[list-item]
+    with pytest.raises(ValueError, match="train_idx"):
+        temporal_violations([1, 2, 3], 2, [bad_index])  # type: ignore[list-item]

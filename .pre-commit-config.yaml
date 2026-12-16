@@ -16,8 +16,8 @@ repos:
         name: detect-secrets
         entry: uv run detect-secrets-hook --baseline .secrets.baseline
         language: system
-        # ship/ holds generated ledgers full of commit SHAs; uv.lock holds sha256 hashes.
-        exclude: ^(ship/|uv\.lock$|\.secrets\.baseline$)
+        # ship/ JSON ledgers are generated and full of commit SHAs; uv.lock holds sha256 hashes.
+        exclude: ^(ship/.*\.jsonl?$|uv\.lock$|\.secrets\.baseline$)
   - repo: https://github.com/kynan/nbstripout
     rev: 0.9.2
     hooks:

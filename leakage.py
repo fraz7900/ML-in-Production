@@ -7,8 +7,13 @@ K = TypeVar("K", bound=Hashable)
 
 
 def _check_indices(indices: Sequence[int], length: int, name: str) -> None:
-    """Raise ``ValueError`` for any index outside ``0..length-1`` (negatives never wrap)."""
+    """Raise ``ValueError`` for a non-int (``bool`` included) or out-of-range index.
+
+    Valid indices are ``0..length-1``; negatives never wrap.
+    """
     for i in indices:
+        if not isinstance(i, int) or isinstance(i, bool):
+            raise ValueError(f"{name} contains non-int index {i!r}")
         if i < 0 or i >= length:
             raise ValueError(f"{name} contains index {i}, valid range is 0..{length - 1}")
 
