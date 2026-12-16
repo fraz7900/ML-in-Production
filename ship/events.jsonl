@@ -32,3 +32,9 @@
 {"ts": "2026-12-16T23:21:27.237653+00:00", "actor_role": "orchestrator", "event": "accept", "task": "T-004", "detail": ""}
 {"ts": "2026-12-16T23:21:27.295634+00:00", "actor_role": "orchestrator", "event": "handoff", "task": null, "detail": ""}
 {"ts": "2026-12-16T23:25:43.339196+00:00", "actor_role": "orchestrator", "event": "task_new", "task": "T-005", "detail": "Rename trial to ML in Production and remove probe files"}
+{"ts": "2026-12-16T23:26:21.986748+00:00", "actor_role": "orchestrator", "event": "task_start", "task": "T-005", "detail": "agent/T-005-rename-cleanup"}
+{"ts": "2026-12-16T23:27:14.866660+00:00", "actor_role": "worker", "event": "report", "task": "T-005", "detail": "done"}
+{"ts": "2026-12-16T23:27:26.807360+00:00", "actor_role": "orchestrator", "event": "sync", "task": "T-005", "detail": "done"}
+{"ts": "2026-12-16T23:28:59.406952+00:00", "actor_role": "orchestrator", "event": "accept", "task": "T-005", "detail": ""}
+{"ts": "2026-12-16T23:29:06.813165+00:00", "actor_role": "orchestrator", "event": "project_rename", "task": "T-005", "detail": "trial-ml -> ML in Production"}
+{"ts": "2026-12-16T23:29:06.901094+00:00", "actor_role": "orchestrator", "event": "handoff", "task": null, "detail": ""}

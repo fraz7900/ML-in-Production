@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "task": "T-005",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude-default/claude-sonnet-5-5",
+    "agent_id": "b44ba551-f2b0-40bf-9da7-535a8a8fe981"
+  },
+  "branch": "agent/T-005-rename-cleanup",
+  "head_commit": "206dd9cfe170744c261862eecd003f7c60a96e07",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-005-rename-cleanup",
+  "files_changed": [
+    "claude_probe.txt",
+    "codex_probe.txt",
+    "README.md",
+    "PROJECT.md",
+    "pyproject.toml",
+    "uv.lock"
+  ],
+  "commands_run": [
+    "git rm claude_probe.txt codex_probe.txt",
+    "uv lock",
+    "bash scripts/check.sh",
+    "git push -u origin agent/T-005-rename-cleanup"
+  ],
+  "test_output_tail": "30 passed in 0.79s; coverage 100% (required 80%); check.sh exit 0; uv lock --check exit 0",
+  "metrics_files": [],
+  "assumptions": [
+    "commit 206dd9cfe170744c261862eecd003f7c60a96e07 on agent/T-005-rename-cleanup, pushed to origin",
+    "worktree /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-005-rename-cleanup",
+    "uv lock only renamed the project package (trial-ml -> ml-in-production), re-sorted alphabetically; block contents identical, no dependency versions changed"
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-16T23:27:14.866325+00:00"
+}
