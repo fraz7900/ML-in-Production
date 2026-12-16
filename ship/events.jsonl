@@ -1,3 +1,8 @@
 {"ts": "2026-12-16T21:53:19.633065+00:00", "actor_role": "orchestrator", "event": "init", "task": null, "detail": "trial-ml"}
 {"ts": "2026-12-16T21:53:19.700750+00:00", "actor_role": "orchestrator", "event": "task_new", "task": "T-001", "detail": "Add is_prime with tests"}
 {"ts": "2026-12-16T21:53:19.773111+00:00", "actor_role": "orchestrator", "event": "task_start", "task": "T-001", "detail": "agent/T-001-is-prime"}
+{"ts": "2026-12-16T21:55:53.982772+00:00", "actor_role": "worker", "event": "report", "task": "T-001", "detail": "done"}
+{"ts": "2026-12-16T21:56:01.043591+00:00", "actor_role": "orchestrator", "event": "sync", "task": "T-001", "detail": "done"}
+{"ts": "2026-12-16T21:56:59.650860+00:00", "actor_role": "orchestrator", "event": "accept", "task": "T-001", "detail": ""}
+{"ts": "2026-12-16T21:56:59.723838+00:00", "actor_role": "orchestrator", "event": "handoff", "task": null, "detail": ""}
+{"ts": "2026-12-16T22:15:30.353528+00:00", "actor_role": "orchestrator", "event": "task_new", "task": "T-002", "detail": "Group-aware train/test split for repeated samples"}
