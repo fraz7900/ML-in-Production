@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "task": "T-006",
+  "verdict": "FAIL",
+  "reviewed_head": "9b577e9de167b5a6290d3a40e0f3491b2b934f35",
+  "base": "a0d89dd1a486c2332e16fe16b290f17a795241f3",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "23c4a938-8d90-423e-99e5-04fa7aefd05d"
+  },
+  "critical_files": [
+    "leakage.py",
+    "schemas/__init__.py",
+    "schemas/splits.py"
+  ],
+  "written_at": "2026-12-16T23:47:21.941434+00:00",
+  "findings": {
+    "summary": "Acceptance checks pass; mutation testing found the 500-row fraction property does not assert the no-leak invariant.",
+    "BLOCKER": [],
+    "MAJOR": [
+      "tests/test_leakage.py:74-86: the 100x5 fraction property checks only length/fraction; a mutant swapping one train and one test row for n>=500 leaks two groups and passes all 59 tests. Fix: call assert_valid_group_split(row_order, train, test) in that property."
+    ],
+    "MINOR": [
+      "leakage.py:9-13: bool indices (True/False) are accepted as 1/0.",
+      ".pre-commit-config.yaml:18-19: detect-secrets exclusion ^ship/ skips any new file under ship/, not just generated ledgers."
+    ]
+  }
+}

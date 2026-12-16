@@ -47,3 +47,11 @@
 {"ts": "2026-12-16T23:43:01.476191+00:00", "actor_role": "orchestrator", "event": "sync", "task": "T-006", "detail": "done"}
 {"ts": "2026-12-16T23:43:54.180170+00:00", "actor_role": "worker", "event": "report", "task": "T-007", "detail": "done"}
 {"ts": "2026-12-16T23:44:13.396062+00:00", "actor_role": "orchestrator", "event": "sync", "task": "T-007", "detail": "done"}
+{"ts": "2026-12-16T23:47:04.084226+00:00", "actor_role": "worker", "event": "store_migrate", "task": null, "detail": ""}
+{"ts": "2026-12-16T23:47:07.632150+00:00", "actor_role": "worker", "event": "store_verify", "task": null, "detail": "{\"checked\": 1, \"problems\": []}"}
+{"ts": "2026-12-16T23:47:21.942044+00:00", "actor_role": "reviewer", "event": "review_record", "task": "T-006", "detail": "FAIL T-006.1.json"}
+{"ts": "2026-12-16T23:47:25.457445+00:00", "actor_role": "worker", "event": "run_new", "task": "T-003", "detail": "20261216T234725-T-003-c3e89d"}
+{"ts": "2026-12-16T23:47:25.560515+00:00", "actor_role": "worker", "event": "run_finish", "task": "T-003", "detail": "20261216T234725-T-003-c3e89d done"}
+{"ts": "2026-12-16T23:47:32.981790+00:00", "actor_role": "worker", "event": "gpu_run_start", "task": "T-003", "detail": ""}
+{"ts": "2026-12-16T23:47:34.040224+00:00", "actor_role": "orchestrator", "event": "reject", "task": "T-006", "detail": "review-astra FAIL (ship/reviews/T-006.1.json): 500-row fraction property does not assert the no-leak invariant; minor: bool indices accepted, detect-secrets ship/ exclusion too broad"}
+{"ts": "2026-12-16T23:47:34.173068+00:00", "actor_role": "orchestrator", "event": "task_start", "task": "T-006", "detail": "agent/T-006-g1-guards; T-006.attempt-1.json"}
