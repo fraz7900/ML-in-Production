@@ -1,0 +1,41 @@
+[project]
+name = "trial-ml"
+version = "0.1.0"
+requires-python = ">=3.11"
+
+[dependency-groups]
+dev = ["pytest", "pytest-cov", "hypothesis", "ruff", "mypy"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+markers = [
+    "gpu: needs a GPU; run via shipctl gpu on Colab, never in CI",
+    "slow: takes more than 30 seconds",
+]
+addopts = "-ra --strict-markers"
+testpaths = ["."]
+# Run the checker tests explicitly with pytest scripts/test_check_ship.py.
+norecursedirs = ["*.egg", ".*", "_darcs", "build", "CVS", "dist", "node_modules", "venv", "{arch}", "data", "ship", ".venv", "scripts"]
+
+[tool.coverage.run]
+source = ["."]
+omit = ["*/test_*.py", "*/*_test.py", "*/tests/*", "scripts/*", ".venv/*"]
+
+[tool.coverage.report]
+fail_under = 80
+
+[tool.ruff]
+target-version = "py311"
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+files = ["."]
+# Discover top-level modules even when the checkout has no top-level .py files yet.
+exclude = ['^(?!scripts/)[^/]+/$', '^(?:test_.*|.*_test)\.py$']

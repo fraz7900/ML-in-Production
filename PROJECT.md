@@ -36,3 +36,8 @@ Pick profiles with the Paseo `list_profiles` tool before launching agents.
 
 ## Checks
 - Run tests with `python3 -m pytest -q`.
+
+## CI
+- Every agent PR must pass the `check` workflow.
+- Run `bash scripts/check.sh` locally before `shipctl report`. The orchestrator runs it again before `shipctl accept`.
+- Mark GPU tests `gpu` and run them only via `shipctl gpu`.
