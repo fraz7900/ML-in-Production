@@ -15,6 +15,9 @@ uv run ruff check .
 echo '==> uv run ruff format --check .'
 uv run ruff format --check .
 
+echo '==> uv run pre-commit run --all-files'
+uv run pre-commit run --all-files
+
 echo '==> uv run mypy'
 uv run mypy
 

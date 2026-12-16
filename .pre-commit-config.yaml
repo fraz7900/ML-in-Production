@@ -1,0 +1,32 @@
+# Same hooks run locally (git commit) and in CI (scripts/check.sh runs `pre-commit run --all-files`).
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff format --check
+        entry: uv run ruff format --check
+        language: system
+        types_or: [python, pyi]
+      - id: detect-secrets
+        name: detect-secrets
+        entry: uv run detect-secrets-hook --baseline .secrets.baseline
+        language: system
+        # ship/ holds generated ledgers full of commit SHAs; uv.lock holds sha256 hashes.
+        exclude: ^(ship/|uv\.lock$|\.secrets\.baseline$)
+  - repo: https://github.com/kynan/nbstripout
+    rev: 0.9.2
+    hooks:
+      - id: nbstripout
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: [--maxkb=5120, --enforce-all]
+      - id: end-of-file-fixer
+        exclude: ^ship/
+      - id: check-merge-conflict
