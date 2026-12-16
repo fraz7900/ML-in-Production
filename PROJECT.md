@@ -41,3 +41,9 @@ Pick profiles with the Paseo `list_profiles` tool before launching agents.
 - Every agent PR must pass the `check` workflow.
 - Run `bash scripts/check.sh` locally before `shipctl report`. The orchestrator runs it again before `shipctl accept`.
 - Mark GPU tests `gpu` and run them only via `shipctl gpu`.
+
+## Review gate
+
+A PR that changes a path in `ship/critical_paths.txt` needs recorded reviews.
+Review records use `ship/reviews/T-NNN.<k>.json` and the format in `tasks/T-007.md`.
+The orchestrator commits review records on `main`, then reruns the PR's `review-gate` check.

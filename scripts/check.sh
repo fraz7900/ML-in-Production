@@ -21,6 +21,9 @@ uv run mypy
 echo '==> uv run python scripts/check_ship.py'
 uv run python scripts/check_ship.py
 
+echo '==> uv run pytest --no-cov -q scripts/test_check_reviews.py'
+uv run pytest --no-cov -q scripts/test_check_reviews.py
+
 echo '==> uv run pytest -m "not gpu and not slow" --cov --cov-report=term-missing'
 pytest_status=0
 uv run pytest -m "not gpu and not slow" --cov --cov-report=term-missing || pytest_status=$?
