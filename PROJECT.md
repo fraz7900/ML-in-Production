@@ -23,5 +23,16 @@ Pick profiles with the Paseo `list_profiles` tool before launching agents.
 - Agents may approve each other's harmless requests (reading, editing, running tests, committing on a task branch, Paseo tools).
 - Never approve a request to delete files or install packages: escalate it to the human.
 
+## Large files (5 TB Google Drive, frazahmed79@gmail.com)
+- Never commit data, checkpoints or large results; `data/` is gitignored.
+- Push with `shipctl store push PATH`, fetch with `shipctl store pull PATH`; check with `shipctl store verify`.
+- Cite the `ship/storage.json` entry (path and sha256) in reports for any result that depends on a stored file.
+- Keep anything agents must read (specs, rules, design notes, results ledger) in this repo, not on Drive.
+
+## GPUs (Colab Pro, frazahme@andrew.cmu.edu)
+- Use only `shipctl gpu` for Colab work, and follow the colab-long-runs skill: timing run first, then `shipctl gpu plan`.
+- SHORT runs need no approval; MEDIUM and LONG need the orchestrator's `shipctl gpu approve`; VERY LONG needs the human.
+- Never approve a VERY LONG run as an agent. Stop after two failed runs and report.
+
 ## Checks
 - Run tests with `python3 -m pytest -q`.
