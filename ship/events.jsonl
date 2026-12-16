@@ -60,3 +60,6 @@
 {"ts": "2026-12-16T23:48:31.433896+00:00", "actor_role": "orchestrator", "event": "sync", "task": "T-006", "detail": "done"}
 {"ts": "2026-12-16T23:51:33.010574+00:00", "actor_role": "reviewer", "event": "review_record", "task": "T-006", "detail": "PASS T-006.2.json"}
 {"ts": "2026-12-16T23:51:50.919389+00:00", "actor_role": "orchestrator", "event": "accept", "task": "T-006", "detail": ""}
+{"ts": "2026-12-16T23:53:09.132716+00:00", "actor_role": "reviewer", "event": "review_record", "task": "T-007", "detail": "FAIL T-007.1.json"}
+{"ts": "2026-12-16T23:53:09.188372+00:00", "actor_role": "reviewer", "event": "review_record", "task": "T-007", "detail": "FAIL T-007.2.json"}
+{"ts": "2026-12-16T23:53:09.286557+00:00", "actor_role": "orchestrator", "event": "reject", "task": "T-007", "detail": "review-astra FAIL (T-007.1) and Opus FAIL (T-007.2): gate bypassable (base retarget, stdlib shadowing, .gitmodules ignore, merge-result diff, single Opus PASS counts twice, partial revert) and pull_request runs PR-controlled checker; rework needs a human decision on trigger architecture (pull_request_target + trusted checker)"}
