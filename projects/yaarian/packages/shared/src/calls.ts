@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { AccountId, CallId, DisplayHandle, FriendshipId, opaqueId, UtcTimestamp } from "./common.js";
+import { AccountId, CallId, DisplayHandle, FriendshipId, opaqueId, UtcTimestamp, utcMillis } from "./common.js";
 
 /**
  * Consent-gated 1-on-1 voice calls.
@@ -47,8 +47,10 @@ export const Call = z
   })
   .refine((call) => call.caller !== call.callee, "caller and callee must differ")
   .refine((call) => {
-    const windowMs = Date.parse(call.ringExpiresAt) - Date.parse(call.createdAt);
-    return windowMs > 0 && windowMs <= CALL_RING_TIMEOUT_SECONDS * MS_PER_SECOND;
+    const opensAt = utcMillis(call.createdAt, "ceil");
+    const closesAt = utcMillis(call.ringExpiresAt, "floor");
+    const longestWindow = utcMillis(call.ringExpiresAt, "ceil") - utcMillis(call.createdAt, "floor");
+    return closesAt > opensAt && longestWindow <= CALL_RING_TIMEOUT_SECONDS * MS_PER_SECOND;
   }, `ring window must be positive and at most ${CALL_RING_TIMEOUT_SECONDS} s`);
 export type Call = z.infer<typeof Call>;
 
@@ -59,10 +61,13 @@ export type RingingCall = z.infer<typeof RingingCall>;
 /**
  * Delivery check before sending `call.ringing` or a VoIP push: only a call still `ringing` with
  * createdAt <= now < ringExpiresAt may ring. (Schemas cannot read the clock; the server passes `now`.)
+ * Integer-millisecond comparison: the start is rounded up and the end down (see utcMillis).
  */
 export function ringIsLive(call: Pick<Call, "state" | "createdAt" | "ringExpiresAt">, now: Date): boolean {
   const t = now.getTime();
-  return call.state === "ringing" && t >= Date.parse(call.createdAt) && t < Date.parse(call.ringExpiresAt);
+  return (
+    call.state === "ringing" && t >= utcMillis(call.createdAt, "ceil") && t < utcMillis(call.ringExpiresAt, "floor")
+  );
 }
 
 export const RoomTokenRequest = z.strictObject({ callId: CallId });
@@ -108,8 +113,30 @@ export function canonicalLiveKitOrigin(raw: string, options: LiveKitUrlOptions):
     return { origin: url.origin };
   }
   if (url.protocol !== "wss:") return { error: "must use wss://" };
-  if (loopback || IP_LITERAL_HOST.test(url.hostname)) return { error: "must use a DNS hostname, not an IP" };
+  if (IP_LITERAL_HOST.test(url.hostname)) return { error: "must use a DNS hostname, not an IP" };
+  const hostError = productionHostnameError(url.hostname);
+  if (hostError !== null) return { error: hostError };
   return { origin: url.origin };
+}
+
+/** One DNS label: 1-63 letters, digits or hyphens (LDH), not starting or ending with a hyphen. */
+const DNS_LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+const MAX_HOSTNAME_LENGTH = 253;
+
+/**
+ * Production hostname rules (the URL parser has already lowercased it and converted IDNs to punycode):
+ * no trailing root dot, no empty labels, every label LDH, at least two labels, an alphabetic TLD, and
+ * nothing in the `localhost` namespace (`localhost`, `*.localhost`).
+ */
+function productionHostnameError(hostname: string): string | null {
+  if (hostname.length === 0 || hostname.length > MAX_HOSTNAME_LENGTH) return "must have a valid hostname";
+  if (hostname.endsWith(".")) return "hostname must not end with a dot";
+  const labels = hostname.split(".");
+  if (labels.some((label) => !DNS_LABEL.test(label))) return "hostname labels must be non-empty LDH labels";
+  if (labels.length < 2) return "hostname must be a fully qualified domain name";
+  if (!/^[a-z]+$|^xn--[a-z0-9-]+$/.test(labels[labels.length - 1]!)) return "hostname must end in a valid TLD";
+  if (labels[labels.length - 1] === "localhost") return "localhost hostnames are not allowed in production";
+  return null;
 }
 
 /** Schema that validates a LiveKit server URL and outputs ONLY its canonical origin. */

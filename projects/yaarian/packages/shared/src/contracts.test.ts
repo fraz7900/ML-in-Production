@@ -20,7 +20,11 @@ import {
   FriendRequestAction,
   FriendRequestCreate,
   Friendship,
+  INTRO_PROMPT_IDS,
+  INTRO_PROMPTS,
   InterestSlug,
+  introUsesSenderProfile,
+  renderIntro,
   isWithinQuietHours,
   LiveKitServerUrl,
   roomTokenResponseSchema,
@@ -64,7 +68,8 @@ const friendRequest = {
   id: requestId,
   from: alice,
   to: bob,
-  intro: "Hi, also into cricket!",
+  introPromptId: "shared_interest",
+  introInterest: "cricket",
   status: "pending",
   createdAt: ts,
   expiresAt: later,
@@ -105,7 +110,7 @@ const valid: Array<[string, z.ZodType, Record<string, unknown>]> = [
   ],
   ["DiscoveryQuery", DiscoveryQuery, { interests: ["cricket"], languages: [], limit: 20 }],
   ["DiscoveryPage", DiscoveryPage, { items: [], nextCursor: null }],
-  ["FriendRequestCreate", FriendRequestCreate, { to: bob, intro: "Hi!" }],
+  ["FriendRequestCreate", FriendRequestCreate, { to: bob, introPromptId: "hi_connect" }],
   ["FriendRequest", FriendRequest, friendRequest],
   ["FriendRequestAction", FriendRequestAction, { requestId, action: "accept" }],
   ["Friendship", Friendship, { id: friendshipId, friend: bob, friendHandle: "Bilal_99", since: ts }],
@@ -215,46 +220,69 @@ describe("registration", () => {
 });
 
 describe("friend requests and chat", () => {
-  it.each([
-    "mail me at ali@example.com",
-    "call 0300 123 4567",
-    "+92-300-1234567",
-    "see https://example.org",
-    "www.example.org",
-    "1.1.1.1",
-    "2001:db8::1",
-    "example.org/meet",
-    "tel:555/555/0123",
-    "\uff11\uff12\uff13\uff14\uff15\uff16\uff17\uff18\uff19\uff10",
-    "insta @ali_k",
-    "find me on ali.live",
-    // review-2 bypasses
-    "[::1]",
-    "[::abcd:1234]",
-    "example.ai",
-    "example.de/hello",
-    "geo:31.5,74.3",
-    // structural cases
-    "ping me: signal:alik",
-    "my site is ali.photography",
-    "we are at 31.5204, 74.3587",
-    "31\u00b031'N 74\u00b021'E",
-    "fe80::1",
-  ])("intro rejects contact details: %s", (intro) => {
-    expect(FriendRequestCreate.safeParse({ to: bob, intro }).success).toBe(false);
+  it("offers a closed list of 8-12 short prompts with only profile placeholders", () => {
+    expect(INTRO_PROMPT_IDS.length).toBeGreaterThanOrEqual(8);
+    expect(INTRO_PROMPT_IDS.length).toBeLessThanOrEqual(12);
+    for (const id of INTRO_PROMPT_IDS) {
+      const { text, placeholder } = INTRO_PROMPTS[id];
+      expect(text.length, id).toBeLessThanOrEqual(60);
+      const placeholders = text.match(/\{[a-z]+\}/g) ?? [];
+      expect(placeholders, id).toEqual(placeholder === null ? [] : [`{${placeholder}}`]);
+    }
   });
 
-  it.each([
-    "Hi! Love cricket and old Urdu songs.",
-    "Big fan of the 1992 world cup team",
-    "10:30 pm chats?",
-    "Salaam: I like poetry... and chai.",
-  ])(
-    "intro allows ordinary prose: %s",
-    (intro) => {
-      expect(FriendRequestCreate.safeParse({ to: bob, intro }).success).toBe(true);
-    },
-  );
+  it.each(["hey_there", "", "custom", "Hi! I'd like to connect"])("rejects unknown prompt id %j", (introPromptId) => {
+    expect(FriendRequestCreate.safeParse({ to: bob, introPromptId }).success).toBe(false);
+  });
+
+  it("requires a prompt and has no free-text intro field", () => {
+    expect(FriendRequestCreate.safeParse({ to: bob }).success).toBe(false);
+    expect(FriendRequestCreate.safeParse({ to: bob, introPromptId: "hi_connect", intro: "hello" }).success).toBe(false);
+    expect(FriendRequestCreate.safeParse({ to: bob, introPromptId: "hi_connect", message: "hello" }).success).toBe(false);
+  });
+
+  it("no string field of a friend request accepts free text", () => {
+    const freeText = ["hello there, call me", "ali@example.com", "+92 300 1234567", "example.org"];
+    const create = { to: bob, introPromptId: "practise_language", introLanguage: "ur" };
+    const request = { ...friendRequest };
+    for (const [base, schema] of [
+      [create, FriendRequestCreate],
+      [request, FriendRequest],
+    ] as const) {
+      const stringKeys = Object.keys(base).filter((key) => typeof (base as Record<string, unknown>)[key] === "string");
+      expect(stringKeys.length).toBeGreaterThan(0);
+      for (const key of stringKeys) {
+        for (const text of freeText) {
+          expect(schema.safeParse({ ...base, [key]: text }).success, `${key}=${text}`).toBe(false);
+        }
+      }
+    }
+  });
+
+  it("requires exactly the placeholder value the prompt needs", () => {
+    const ok = { to: bob, introPromptId: "practise_language", introLanguage: "ur" };
+    expect(FriendRequestCreate.safeParse(ok).success).toBe(true);
+    expect(FriendRequestCreate.safeParse({ to: bob, introPromptId: "practise_language" }).success).toBe(false);
+    expect(FriendRequestCreate.safeParse({ ...ok, introInterest: "cricket" }).success).toBe(false);
+    expect(FriendRequestCreate.safeParse({ to: bob, introPromptId: "hi_connect", introLanguage: "ur" }).success).toBe(false);
+    expect(FriendRequestCreate.safeParse({ to: bob, introPromptId: "shared_interest", introLanguage: "ur" }).success).toBe(
+      false,
+    );
+  });
+
+  it("fills placeholders only from the sender's own profile", () => {
+    const sender = { languages: ["ur", "en"], interests: ["cricket"] };
+    expect(introUsesSenderProfile({ introPromptId: "practise_language", introLanguage: "ur" }, sender)).toBe(true);
+    expect(introUsesSenderProfile({ introPromptId: "practise_language", introLanguage: "fr" }, sender)).toBe(false);
+    expect(introUsesSenderProfile({ introPromptId: "shared_interest", introInterest: "cricket" }, sender)).toBe(true);
+    expect(introUsesSenderProfile({ introPromptId: "shared_interest", introInterest: "chess" }, sender)).toBe(false);
+    expect(introUsesSenderProfile({ introPromptId: "hi_connect" }, sender)).toBe(true);
+  });
+
+  it("renders intro text from the catalog only", () => {
+    expect(renderIntro({ introPromptId: "practise_language", introLanguage: "ur" })).toBe("Want to practise ur together?");
+    expect(renderIntro({ introPromptId: "hi_connect" })).toBe("Hi! I'd like to connect");
+  });
 
   it.each(["tel-5555550123", "cricket-", "a--b", "Cricket"])("interest slug rejects %s", (slug) => {
     expect(InterestSlug.safeParse(slug).success).toBe(false);
@@ -311,8 +339,32 @@ describe("call eligibility", () => {
   const tokenOk: RoomTokenFacts = { ...relationship, requesterIsParticipant: true, callState: "accepted" };
   const ringOk: CallRingFacts = { ...relationship, calleeReceivesCalls: true, calleeInQuietHours: false };
 
-  it("issues a token only for an accepted call between eligible friends", () => {
-    expect(roomTokenEligibility(tokenOk)).toEqual({ eligible: true });
+  it("token eligibility (not minting): exhaustive matrix over every fact and call state", () => {
+    const flags = [
+      "requesterIsParticipant",
+      "areFriends",
+      "mutualConsent",
+      "callerDeclaredAdult",
+      "calleeDeclaredAdult",
+    ] as const;
+    const states = ["ringing", "accepted", "declined", "expired", "cancelled", "ended"] as const;
+    let checked = 0;
+    for (let mask = 0; mask < 1 << (flags.length + 2); mask += 1) {
+      const facts: RoomTokenFacts = { ...tokenOk };
+      flags.forEach((flag, i) => {
+        facts[flag] = Boolean(mask & (1 << i));
+      });
+      facts.blockedEitherWay = Boolean(mask & (1 << flags.length));
+      facts.eitherSuspended = Boolean(mask & (1 << (flags.length + 1)));
+      for (const callState of states) {
+        const allGood =
+          flags.every((flag) => facts[flag]) && !facts.blockedEitherWay && !facts.eitherSuspended;
+        const expected = allGood && callState === "accepted";
+        expect(roomTokenEligibility({ ...facts, callState }).eligible).toBe(expected);
+        checked += 1;
+      }
+    }
+    expect(checked).toBe(128 * 6);
   });
 
   const tokenRefusals: Array<{ override: Partial<RoomTokenFacts>; reason: CallIneligibleReason }> = [
@@ -374,6 +426,16 @@ describe("call eligibility", () => {
     ["wss://203.0.113.7", false],
     ["wss://[2001:db8::1]", false],
     ["wss://localhost:7880", false],
+    // review-3 cases: localhost family, trailing root dot, malformed labels
+    ["wss://localhost.", false],
+    ["wss://localhost.:7880/", false],
+    ["wss://voice.localhost", false],
+    ["wss://.", false],
+    ["wss://a..b", false],
+    ["wss://lk.example.org.", false],
+    ["wss://-bad.example.org", false],
+    ["wss://intranet", false],
+    ["wss://lk.example.org:7880", true],
   ])("production server URL %s accepted=%s", (serverUrl, accepted) => {
     expect(RoomTokenResponse.safeParse({ token: jwt, serverUrl, expiresAt: later }).success).toBe(accepted);
   });
@@ -389,6 +451,8 @@ describe("call eligibility", () => {
     ["ws://[::1]:7880", true],
     ["ws://lk.example.org", false],
     ["ws://192.168.1.20:7880", false],
+    ["ws://localhost.:7880", false],
+    ["ws://voice.localhost:7880", false],
     ["wss://lk.example.org", true],
   ])("local-dev server URL %s accepted=%s (only with allowLocalDev)", (serverUrl, accepted) => {
     const devSchema = roomTokenResponseSchema({ allowLocalDev: true });
@@ -400,11 +464,10 @@ describe("call eligibility", () => {
     expect(LiveKitServerUrl.safeParse("not-a-url").success).toBe(false);
   });
 
-  it("mints a fresh, valid per-call identity every time", () => {
-    const first = newOpaqueId("cp");
-    const second = newOpaqueId("cp");
-    expect(CallParticipantIdentity.safeParse(first).success).toBe(true);
-    expect(first).not.toBe(second);
+  it("mints valid, distinct per-call identities (1,000 samples; freshness per call is a T-009 server duty)", () => {
+    const samples = Array.from({ length: 1000 }, () => newOpaqueId("cp"));
+    expect(samples.every((value) => CallParticipantIdentity.safeParse(value).success)).toBe(true);
+    expect(new Set(samples).size).toBe(samples.length);
   });
 
   it("bounds the ring window and only rings live calls", () => {
@@ -415,6 +478,12 @@ describe("call eligibility", () => {
     expect(ringIsLive(Call.parse(call), new Date("2026-12-17T00:00:30Z"))).toBe(false);
     expect(ringIsLive({ ...call, state: "cancelled" }, new Date("2026-12-17T00:00:10Z"))).toBe(false);
     expect(ringIsLive(Call.parse(call), new Date("2026-12-16T23:59:59Z"))).toBe(false);
+    // sub-millisecond start rounds UP, sub-millisecond end rounds DOWN (integer-ms comparison)
+    const subMs = { ...call, createdAt: "2026-12-17T00:00:00.0009Z", ringExpiresAt: "2026-12-17T00:00:29.9999Z" };
+    expect(ringIsLive(Call.parse(subMs), new Date("2026-12-17T00:00:00.000Z"))).toBe(false);
+    expect(ringIsLive(Call.parse(subMs), new Date("2026-12-17T00:00:00.001Z"))).toBe(true);
+    expect(ringIsLive(Call.parse(subMs), new Date("2026-12-17T00:00:29.999Z"))).toBe(false);
+    expect(Call.safeParse({ ...call, ringExpiresAt: "2026-12-17T00:00:30.0001Z" }).success).toBe(false);
   });
 
   it("participant claims are audio-only and use a per-call identity, not the account id", () => {
@@ -466,7 +535,9 @@ describe("signaling and push", () => {
   it("keeps VoIP push for call rings only (complete payloads, only the kind differs)", () => {
     const voip = { kind: "call.ringing", callId, friendshipId, callerHandle: "chai_lover", ringExpiresAt: later };
     expect(VoipPushPayload.safeParse(voip).success).toBe(true);
-    for (const kind of ["friend.request.received", "friend.request.accepted", "consent.mutual", "chat.message"]) {
+    const standardKinds = StandardPushPayload.options.map((option) => option.shape.kind.value);
+    expect(standardKinds).toContain("call.missed");
+    for (const kind of standardKinds) {
       expect(VoipPushPayload.safeParse({ ...voip, kind }).success, kind).toBe(false);
     }
     expect(StandardPushPayload.safeParse(voip).success).toBe(false);
