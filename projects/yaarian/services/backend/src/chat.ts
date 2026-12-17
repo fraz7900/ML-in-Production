@@ -4,7 +4,7 @@ import type { FastifyInstance } from "fastify";
 import { viewer } from "./auth/routes.js";
 import { warmUp } from "./consent/routes.js";
 import { dbNow, transact } from "./db.js";
-import { change } from "./delivery.js";
+import { change, type AuthorizeDelivery } from "./delivery.js";
 import { activeFriendship, otherFriend } from "./friends.js";
 import { LIST_LIMIT, listResponse, param, parse, requireSame } from "./http.js";
 import type { Services } from "./services.js";
@@ -41,9 +41,13 @@ export function registerChat(app: FastifyInstance, services: Services): void {
         id: newOpaqueId("msg"), friendshipId: id, from: me, text: body.text, sentAt: now.toISOString(),
       });
       await db.query("INSERT INTO messages VALUES ($1,$2,$3,$4,$5)", [message.id, id, me, message.text, now]);
-      deliver(() => transact(pool, async (fresh) => {
+      const authorize: AuthorizeDelivery = async (fresh) => {
         await activeFriendship(fresh, id, me);
-        await delivery.event([me, friend], { type: "chat.message", message }, fresh);
+        return true;
+      };
+      deliver(() => delivery.event([me, friend], { type: "chat.message", message }, authorize));
+      deliver(() => transact(pool, async (fresh) => {
+        await authorize(fresh);
         await delivery.standard(friend, { kind: "chat.message", friendshipId: id });
       }));
       await warmUp(db, friendship, now, deliver, services);

@@ -5,10 +5,10 @@ import {
   ServerEvent, newOpaqueId, type StandardPushPayload, type VoipPushPayload,
 } from "@yaarian/shared";
 import type { HTTPMethods } from "fastify";
-import { RoomServiceClient } from "livekit-server-sdk";
+import { AccessToken, RoomServiceClient } from "livekit-server-sdk";
 import { request as httpRequest } from "node:http";
 import type { Duplex } from "node:stream";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp, startServer } from "./app.js";
 import { DAY_MS } from "./config.js";
@@ -70,7 +70,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     for (const socket of sockets) socket.close();
     await app?.close();
     try {
-      await Promise.all([...roomsOpened].map((id) => liveKit.deleteRoom(id)));
+      await Promise.all([...roomsOpened].map((id) => media.close(id, [])));
     } finally {
       await db?.close();
     }
@@ -150,6 +150,67 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     return Call.parse(response.json());
   }
 
+  // The signaling handshake uses the same participant JWT as the media clients.
+  // Send the JWT in the authorization header so it stays out of the URL.
+  function join(jwt: string): Promise<Duplex | null> {
+    const url = new URL("/rtc?protocol=15&sdk=js&auto_subscribe=0", db.config.LIVEKIT_URL);
+    url.protocol = "http:";
+    return new Promise((resolve, reject) => {
+      const handshake = httpRequest(url, {
+        headers: {
+          Authorization: `Bearer ${jwt}`, Connection: "Upgrade", Upgrade: "websocket",
+          "Sec-WebSocket-Version": "13", "Sec-WebSocket-Key": randomBytes(16).toString("base64"),
+        },
+      });
+      handshake.once("upgrade", (_response, socket) => {
+        socket.on("error", () => socket.destroy());
+        socket.resume();
+        resolve(socket);
+      });
+      handshake.once("response", (response) => {
+        response.resume();
+        resolve(null);
+      });
+      handshake.once("error", reject);
+      handshake.setTimeout(3000, () => handshake.destroy(new Error("LiveKit handshake timed out")));
+      handshake.end();
+    });
+  }
+
+  async function lockAndWait(sql: string, values: unknown[] = []) {
+    const client = await db.pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query(sql, values);
+      const { rows } = await client.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
+      const pid = rows[0]!.pid;
+      let released = false;
+      return {
+        async blocked() {
+          await expect.poll(async () => {
+            const waiting = await db.pool.query(
+              "SELECT 1 FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))", [pid]);
+            return waiting.rowCount;
+          }, { timeout: 1_500, interval: 15 }).toBeGreaterThan(0);
+        },
+        async release() {
+          if (released) return;
+          released = true;
+          try { await client.query("ROLLBACK"); }
+          finally { client.release(); }
+        },
+      };
+    } catch (error) {
+      client.release(true);
+      throw error;
+    }
+  }
+
+  async function waitPast(deadline: Date) {
+    await db.pool.query(`SELECT pg_sleep(greatest(0, extract(epoch from ($1::timestamptz - clock_timestamp()))) + 0.02)`,
+      [deadline]);
+  }
+
   it("registers an adult pseudonymous account, hashes the session, and authenticates via headers", async () => {
     const body = requestBody("grove_moth");
     for (const invalid of [{ ...body, declaredAdult: false }, { ...body, phone: "555" }, { ...body, handle: "Jane_Smith" },
@@ -224,6 +285,87 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     await db.pool.query("DELETE FROM sessions WHERE account_id = $1", [a.accountId]);
     await db.pool.query("UPDATE accounts SET status = 'banned' WHERE id = $1", [b.accountId]);
     expect(await Promise.all(closed)).toEqual([1008, 1008]);
+  });
+
+  it("checks session expiry after a lock wait before sending private chat", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const friendship = await friends(a, b);
+    const watcher = await watch(b);
+    // Shorten the lifetime after connecting so the initial idle timer cannot mask the delivery check.
+    const { rows } = await db.pool.query<{ expires_at: Date }>(`
+      UPDATE sessions SET expires_at = clock_timestamp() + interval '1 second'
+      WHERE account_id = $1 RETURNING expires_at
+    `, [b.accountId]);
+    const lock = await lockAndWait("SELECT 1 FROM sessions WHERE account_id = $1 FOR UPDATE", [b.accountId]);
+    const pending = chat(a, friendship);
+    try {
+      await lock.blocked();
+      await waitPast(rows[0]!.expires_at);
+      await lock.release();
+      expect((await pending).statusCode).toBe(201);
+      await expect.poll(() => watcher.events.length > 0 || watcher.socket.readyState === WebSocket.CLOSED).toBe(true);
+      expect(watcher.events).toEqual([]);
+      expect(watcher.socket.readyState).toBe(WebSocket.CLOSED);
+    } finally {
+      await lock.release();
+      await pending;
+      watcher.socket.close();
+    }
+  });
+
+  it("releases the sender's account locks while waiting to authorize chat delivery", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const friendship = await friends(a, b);
+    const watcher = await watch(b);
+    const lock = await lockAndWait("SELECT 1 FROM sessions WHERE account_id = $1 FOR UPDATE", [b.accountId]);
+    const pending = chat(a, friendship);
+    let blocking: ReturnType<typeof block> | undefined;
+    try {
+      await lock.blocked();
+      blocking = block(a, b);
+      const completed = await Promise.race([blocking, new Promise<null>((resolve) => setTimeout(() => resolve(null), 1_000))]);
+      expect(completed?.statusCode).toBe(204);
+      await lock.release();
+      expect((await pending).statusCode).toBe(201);
+      expect(watcher.events).toEqual([]);
+    } finally {
+      await lock.release();
+      await pending;
+      await blocking;
+      watcher.socket.close();
+    }
+  });
+
+  it("closes a naturally expired idle socket without a frame", async () => {
+    const account = await user();
+    await db.pool.query(`
+      UPDATE sessions SET expires_at = clock_timestamp() + interval '600 milliseconds' WHERE account_id = $1
+    `, [account.accountId]);
+    const { socket, events } = await watch(account);
+    try {
+      await expect.poll(() => socket.readyState, { timeout: 1_800 }).toBe(WebSocket.CLOSED);
+      expect(events).toEqual([]);
+    } finally {
+      socket.close();
+    }
+  });
+
+  it("accepts the mobile two-protocol offer, selects the fixed protocol, and delivers a version-one frame", async () => {
+    const [sender, recipient] = await Promise.all([user(), user()]);
+    // Use the exact client offer rather than sharing a constant with the server.
+    const socket = new WebSocket(`${origin}/v1/events`, ["yaarian.v1", recipient.sessionToken]);
+    sockets.add(socket);
+    const frame = new Promise<ServerEvent>((resolve) => {
+      socket.addEventListener("message", (event) => resolve(ServerEvent.parse(JSON.parse(String(event.data)))), { once: true });
+    });
+    try {
+      await expect.poll(() => socket.readyState).toBe(WebSocket.OPEN);
+      expect(socket.protocol).toBe("yaarian.v1");
+      const request = await requestFriend(sender, recipient);
+      expect(await frame).toMatchObject({ v: 1, type: "friend.request.received", request: { id: request.id } });
+    } finally {
+      socket.close();
+    }
   });
 
   it("seeds 32 profiles and filters stable discovery pages by catalog, blockers and self", async () => {
@@ -616,32 +758,6 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       expect(response.statusCode).toBe(200);
       return response.json<{ token: string; expiresAt: string }>();
     }));
-    // The signaling handshake uses the same participant JWT as the media clients.
-    // Send the JWT in the authorization header so it stays out of the URL.
-    function join(jwt: string): Promise<Duplex | null> {
-      const url = new URL("/rtc?protocol=15&sdk=js&auto_subscribe=0", db.config.LIVEKIT_URL);
-      url.protocol = "http:";
-      return new Promise((resolve, reject) => {
-        const handshake = httpRequest(url, {
-          headers: {
-            Authorization: `Bearer ${jwt}`, Connection: "Upgrade", Upgrade: "websocket",
-            "Sec-WebSocket-Version": "13", "Sec-WebSocket-Key": randomBytes(16).toString("base64"),
-          },
-        });
-        handshake.once("upgrade", (_response, socket) => {
-          socket.on("error", () => socket.destroy());
-          socket.resume();
-          resolve(socket);
-        });
-        handshake.once("response", (response) => {
-          response.resume();
-          resolve(null);
-        });
-        handshake.once("error", reject);
-        handshake.setTimeout(3000, () => handshake.destroy(new Error("LiveKit handshake timed out")));
-        handshake.end();
-      });
-    }
     const joined = await Promise.all(credentials.map(({ token }) => join(token)));
     try {
       expect(joined.every((socket) => socket !== null)).toBe(true);
@@ -680,6 +796,81 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect(await liveKit.listRooms([call.id])).toHaveLength(0);
     expect((await db.pool.query("SELECT 1 FROM room_cleanup WHERE call_id = $1", [call.id])).rowCount).toBe(0);
     expect((await block(a, b)).statusCode).toBe(204);
+  });
+
+  it.each(["block", "end"] as const)("retains ambiguous HTTP 404 cleanup and refuses LiveKit replay after %s", async (operation) => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const call = await registeredCall(a, await callEnabled(a, b));
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    const { token: jwt, expiresAt } = (await token(b, call.id)).json<{ token: string; expiresAt: string }>();
+    const connected = await join(jwt);
+    try {
+      expect(connected).not.toBeNull();
+      const realFetch = globalThis.fetch;
+      const fault = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, options) => {
+        const response = await realFetch(input, options);
+        if (!String(input).endsWith("/DeleteRoom")) return response;
+        // LiveKit deleted the room, but an intermediary replaced the acknowledgement.
+        await response.body?.cancel();
+        return new Response('{"code":"bad_route","msg":"route missing"}', { status: 404 });
+      });
+      try {
+        const reply = operation === "block" ? await block(a, b) : await action(a, call.id, "end");
+        expect(reply.statusCode).toBe(503);
+        expect(reply.json()).toEqual({ error: "internal" });
+      } finally {
+        fault.mockRestore();
+      }
+      expect((await db.pool.query("SELECT attempts, confirmed FROM room_cleanup WHERE call_id = $1", [call.id])).rows)
+        .toEqual([{ attempts: 1, confirmed: false }]);
+      expect(Date.parse(expiresAt)).toBeGreaterThan(Date.now());
+      const replay = await join(jwt);
+      replay?.destroy();
+      expect(replay).toBeNull();
+      await db.pool.query("UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id = $1", [call.id]);
+      await retryRoomCleanup({ pool: db.pool, media });
+      expect((await db.pool.query("SELECT 1 FROM room_cleanup WHERE call_id = $1", [call.id])).rowCount).toBe(0);
+    } finally {
+      connected?.destroy();
+    }
+  });
+
+  it.each([404, 502])("retries cleanup after a control-plane outage returning %s", async (status) => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const call = await registeredCall(a, await callEnabled(a, b));
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    const { token: jwt } = (await token(b, call.id)).json<{ token: string }>();
+    const fault = vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+      new Response('{"msg":"unrelated failure"}', { status }));
+    try {
+      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await db.pool.query("SELECT attempts FROM room_cleanup WHERE call_id = $1", [call.id])).rows)
+        .toEqual([{ attempts: 1 }]);
+    } finally {
+      fault.mockRestore();
+    }
+    expect((await token(a, call.id)).statusCode).toBe(403);
+    expect(await liveKit.listRooms([call.id])).toHaveLength(1);
+    await db.pool.query("UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id = $1", [call.id]);
+    await retryRoomCleanup({ pool: db.pool, media });
+    const replay = await join(jwt);
+    replay?.destroy();
+    expect(replay).toBeNull();
+    expect(await liveKit.listRooms([call.id])).toHaveLength(0);
+  });
+
+  it("treats an unrelated LiveKit occupancy 404 as unavailable", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const friendship = await callEnabled(a, b);
+    const call = await registeredCall(a, friendship);
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    const fault = vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response('{"msg":"route missing"}', { status: 404 }));
+    try {
+      expect((await ring(a, friendship)).statusCode).toBe(503);
+    } finally {
+      fault.mockRestore();
+    }
+    expect((await send("GET", `/v1/calls/${call.id}`, a)).json()).toMatchObject({ state: "accepted" });
   });
 
   it("rechecks cleanup if an unconfirmed room creation completes after a block", async () => {
@@ -721,6 +912,101 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     } finally {
       await db.pool.query("DROP TRIGGER delay_test_ring ON calls; DROP FUNCTION delay_test_ring()");
       watcher.socket.close();
+    }
+  });
+
+  it("suppresses ringing when the recipient session lock outlasts the deadline", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const id = await callEnabled(a, b);
+    const watcher = await watch(b);
+    const lock = await lockAndWait("SELECT 1 FROM sessions WHERE account_id = $1 FOR UPDATE", [b.accountId]);
+    const pending = registeredCall(a, id);
+    try {
+      await lock.blocked();
+      const { rows } = await db.pool.query<{ ring_expires_at: Date }>(
+        "SELECT ring_expires_at FROM calls WHERE friendship_id = $1", [id]);
+      await waitPast(rows[0]!.ring_expires_at);
+      await lock.release();
+      const call = await pending;
+      expect(call.state).toBe("expired");
+      await expect.poll(() => watcher.events.some((event) => event.type === "call.expired")).toBe(true);
+      expect(watcher.events.map((event) => event.type)).not.toContain("call.ringing");
+      expect(voip.some((event) => event.payload.callId === call.id)).toBe(false);
+    } finally {
+      await lock.release();
+      await pending;
+      watcher.socket.close();
+    }
+  });
+
+  it("ends the call when a participant-mapping lock wait crosses the mint deadline", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const call = await registeredCall(a, await callEnabled(a, b));
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    const { rows } = await db.pool.query<{ deadline: Date }>(`
+      UPDATE calls SET accepted_at = clock_timestamp() - $2 * interval '1 minute' + interval '1 second'
+      WHERE id = $1 RETURNING accepted_at + $2 * interval '1 minute' AS deadline
+    `, [call.id, db.config.CALL_MAX_DURATION_MINUTES]);
+    const lock = await lockAndWait("LOCK TABLE call_participants IN ACCESS EXCLUSIVE MODE");
+    failRoomClose.add(call.id);
+    const pending = token(a, call.id);
+    try {
+      await lock.blocked();
+      await waitPast(rows[0]!.deadline);
+      await lock.release();
+      const response = await pending;
+      expect(response.statusCode).toBe(403);
+      expect(response.json()).toEqual({ error: "not_accepted" });
+      expect((await send("GET", `/v1/calls/${call.id}`, a)).json()).toMatchObject({ state: "ended" });
+      expect((await db.pool.query("SELECT attempts FROM room_cleanup WHERE call_id = $1", [call.id])).rows)
+        .toEqual([{ attempts: 1 }]);
+    } finally {
+      failRoomClose.delete(call.id);
+      await lock.release();
+      await pending;
+    }
+    await db.pool.query("UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id = $1", [call.id]);
+    await retryRoomCleanup({ pool: db.pool, media });
+    expect(await liveKit.listRooms([call.id])).toHaveLength(0);
+  });
+
+  it("recreates an evicted LiveKit room before issuing a usable token", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const call = await registeredCall(a, await callEnabled(a, b));
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    await liveKit.deleteRoom(call.id);
+    expect(await liveKit.listRooms([call.id])).toHaveLength(0);
+    const response = await token(a, call.id);
+    expect(response.statusCode).toBe(200);
+    expect(await liveKit.listRooms([call.id])).toHaveLength(1);
+    const socket = await join(response.json<{ token: string }>().token);
+    try {
+      expect(socket).not.toBeNull();
+      await expect.poll(async () => (await liveKit.listParticipants(call.id)).length).toBe(1);
+    } finally {
+      socket?.destroy();
+    }
+  });
+
+  it("LiveKit refuses a valid room-scoped JWT when the room does not exist", async () => {
+    const room = newOpaqueId("call");
+    const credential = new AccessToken(db.config.LIVEKIT_API_KEY, db.config.LIVEKIT_API_SECRET, {
+      identity: newOpaqueId("cp"), ttl: 60,
+    });
+    credential.addGrant({ room, roomJoin: true });
+    const jwt = await credential.toJwt();
+    try {
+      expect(await liveKit.listRooms([room])).toHaveLength(0);
+      const unexpected = await join(jwt);
+      unexpected?.destroy();
+      expect(unexpected).toBeNull();
+      expect(await liveKit.listRooms([room])).toHaveLength(0);
+      await liveKit.createRoom({ name: room });
+      const control = await join(jwt);
+      control?.destroy();
+      expect(control).not.toBeNull();
+    } finally {
+      if ((await liveKit.listRooms([room])).length) await liveKit.deleteRoom(room);
     }
   });
 
@@ -853,14 +1139,22 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect((await send("POST", "/v1/accounts", undefined, body)).json()).toEqual({ error: "rate_limited" });
   });
 
-  it("caps registration attempts across rotating install IDs without collecting IPs", async () => {
+  it("charges the shared registration budget only for schema-valid and moderated handles", async () => {
     const limited = buildApp({ ...db, redisPrefix: `${db.redisPrefix}:registration-cap` });
     try {
-      const register = (declaredAdult: boolean) => limited.inject({
-        method: "POST", url: "/v1/accounts", payload: { ...requestBody("grove_leaf"), declaredAdult },
+      const register = (handle: string, declaredAdult: boolean) => limited.inject({
+        method: "POST", url: "/v1/accounts", payload: { ...requestBody(handle), declaredAdult },
       });
-      for (let attempt = 0; attempt < 120; attempt++) expect((await register(false)).statusCode).toBe(400);
-      const denied = await register(true);
+      for (let attempt = 0; attempt < 120; attempt++) {
+        const junk = attempt % 2 === 0 ? register("grove_leaf", false) : register("Jane_Smith", true);
+        expect((await junk).statusCode).toBe(400);
+      }
+      expect((await register("grove_leaf", true)).statusCode).toBe(201);
+      for (let attempt = 1; attempt < 120; attempt++) {
+        // Same handle, fresh install ID: valid attempts count even if the handle already exists.
+        expect((await register("grove_leaf", true)).statusCode).toBe(409);
+      }
+      const denied = await register("grove_moth", true);
       expect(denied.statusCode).toBe(429);
       expect(denied.json()).toEqual({ error: "rate_limited" });
     } finally {

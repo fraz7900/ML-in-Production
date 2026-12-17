@@ -21,16 +21,15 @@ export interface Session {
 
 const digest = (token: string) => createHash("sha256").update(token).digest("hex");
 
-export async function authenticate(pool: Db, token: unknown, lockSession = false): Promise<Session> {
+export async function authenticate(pool: Db, token: unknown): Promise<Session> {
   const parsed = SessionToken.safeParse(token);
   if (!parsed.success) throw new HttpError(401, "unauthorized");
   const session = await one<Session>(pool, `
     SELECT account_id AS "accountId", expires_at AS "expiresAt", token_hash AS "tokenHash", clock_timestamp() AS "checkedAt"
     FROM sessions JOIN accounts ON accounts.id = sessions.account_id
     WHERE token_hash = $1 AND expires_at > clock_timestamp() AND accounts.status = 'active'
-    ${lockSession ? "FOR SHARE OF sessions" : ""}
   `, [digest(parsed.data)]);
-  if (!session) throw new HttpError(401, "unauthorized");
+  if (!session || session.expiresAt <= session.checkedAt) throw new HttpError(401, "unauthorized");
   return session;
 }
 
@@ -41,9 +40,9 @@ export function viewer(pool: Pool, request: FastifyRequest): Promise<string> {
 
 export function registerAuth(app: FastifyInstance, pool: Pool, rate: RateLimiter): void {
   app.post("/v1/accounts", async (request, reply) => {
-    await rate.check("registerGlobal", "all");
     const body = parse(RegisterRequest, request.body);
     if (containsObviousNameOrPlace(body.handle)) throw new HttpError(400, "invalid_request");
+    await rate.check("registerGlobal", "all");
     await rate.check("register", body.installId.toLowerCase());
     const result = await transact(pool, async (db) => {
       const accountId = newOpaqueId("acct");

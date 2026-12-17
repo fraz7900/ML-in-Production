@@ -74,9 +74,9 @@ function expired(delivery: Delivery, deliver: Deliver, row: CallRow): void {
   deliver(() => delivery.standard(row.callee, { kind: "call.missed", friendshipId: row.friendship_id }));
 }
 
-export function callDurationExceeded(call: CallRow, now: Date, config: Config): boolean {
+export function callDeadline(call: CallRow, config: Config): number {
   const start = Math.min((call.accepted_at ?? call.created_at).getTime(), call.ring_expires_at.getTime());
-  return now.getTime() - start >= config.CALL_MAX_DURATION_MINUTES * 60_000;
+  return start + config.CALL_MAX_DURATION_MINUTES * 60_000;
 }
 
 export async function finishCall(db: PoolClient, deliver: Deliver, services: Services, call: CallRow,
@@ -88,7 +88,7 @@ export async function finishCall(db: PoolClient, deliver: Deliver, services: Ser
 }
 
 export async function expireCall(db: PoolClient, services: Services, deliver: Deliver, call: CallRow, now: Date): Promise<CallRow> {
-  if (call.state === "accepted" && callDurationExceeded(call, now, services.config)) {
+  if (call.state === "accepted" && now.getTime() >= callDeadline(call, services.config)) {
     return finishCall(db, deliver, services, call, "ended");
   }
   if (call.state !== "ringing" || call.ring_expires_at > now) return call;
@@ -142,17 +142,25 @@ export async function reconcileAcceptedCalls(services: Services): Promise<void> 
 
 async function deliverRing(services: Services, callId: string) {
   const { pool, delivery } = services;
-  await transact(pool, async (db) => {
+  const eligibleRing = async (db: PoolClient) => {
     const { call, accounts, friendship, now } = await lockCall(db, callId);
     const view = callView(call);
     if (!ringIsLive(view, now)) return;
     const eligibility = await ringEligibility(db, friendship, accounts, call.caller, call.callee, now, !!friendship.warmed_up_at);
     if (!eligibility.eligible || !ringIsLive(view, await dbNow(db))) return;
-    await delivery.event([call.callee], { type: "call.ringing", call: view }, db);
+    return { view, callerHandle: accounts.get(call.caller)!.handle };
+  };
+  const ring = await transact(pool, eligibleRing);
+  if (!ring) return;
+  await delivery.event([ring.view.callee], { type: "call.ringing", call: ring.view }, async (db) => !!await eligibleRing(db));
+  await transact(pool, async (db) => {
+    const current = await eligibleRing(db);
+    if (!current) return;
+    const { view, callerHandle } = current;
     if (ringIsLive(view, await dbNow(db))) {
-      await delivery.voip(call.callee, {
+      await delivery.voip(view.callee, {
         kind: "call.ringing", callId, friendshipId: view.friendshipId, ringExpiresAt: view.ringExpiresAt,
-        callerHandle: accounts.get(call.caller)!.handle,
+        callerHandle,
       });
     }
   });

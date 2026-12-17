@@ -1,4 +1,4 @@
-import { RoomServiceClient } from "livekit-server-sdk";
+import { RoomServiceClient, ServerError } from "livekit-server-sdk";
 import type { PoolClient } from "pg";
 
 import type { Config } from "../config.js";
@@ -13,13 +13,17 @@ export interface Media {
   close(callId: string, identities: string[]): Promise<void>;
 }
 
-function missing(error: unknown): boolean {
-  return Boolean(error && typeof error === "object" && "status" in error && error.status === 404);
-}
-
 export function liveKitMedia(config: Config): Media {
   const client = new RoomServiceClient(config.LIVEKIT_URL, config.LIVEKIT_API_KEY, config.LIVEKIT_API_SECRET,
     { requestTimeout: 2, failover: false });
+  async function confirmedAbsent(callId: string, error: unknown): Promise<boolean> {
+    if (!(error instanceof ServerError) || error.status !== 404 || error.code !== "not_found") return false;
+    try {
+      return (await client.listRooms([callId])).length === 0;
+    } catch {
+      return false;
+    }
+  }
   return {
     async open(callId) {
       await client.createRoom({ name: callId, maxParticipants: 2, emptyTimeout: 60 });
@@ -28,7 +32,7 @@ export function liveKitMedia(config: Config): Media {
       try {
         return (await client.listParticipants(callId)).length > 0;
       } catch (error) {
-        if (missing(error)) return false;
+        if (await confirmedAbsent(callId, error)) return false;
         throw new HttpError(503, "internal");
       }
     },
@@ -37,7 +41,7 @@ export function liveKitMedia(config: Config): Media {
       try {
         await client.deleteRoom(callId);
       } catch (error) {
-        if (!missing(error)) throw error;
+        if (!await confirmedAbsent(callId, error)) throw error;
       }
     },
   };

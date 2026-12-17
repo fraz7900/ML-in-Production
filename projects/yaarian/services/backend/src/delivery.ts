@@ -8,7 +8,7 @@ import type { Pool, PoolClient } from "pg";
 
 import { Revocations } from "./auth/revocations.js";
 import { authenticate, type Session } from "./auth/routes.js";
-import { transact, type Db } from "./db.js";
+import { one, transact, type Db } from "./db.js";
 import { HttpError } from "./http.js";
 import type { RateLimiter } from "./limits.js";
 
@@ -20,7 +20,8 @@ export interface Push {
 }
 export type Deliver = (operation: () => void | Promise<void>) => void;
 
-type Send = (data: string, db?: PoolClient, ring?: RingingCall) => Promise<void>;
+export type AuthorizeDelivery = (db: PoolClient) => Promise<boolean>;
+type Send = (data: string, authorize?: AuthorizeDelivery, ring?: RingingCall) => Promise<void>;
 
 export const EVENT_PROTOCOL = "yaarian.v1";
 
@@ -39,13 +40,13 @@ export class Delivery {
     };
   }
 
-  async event(accounts: string[], body: EventBody, db?: PoolClient): Promise<void> {
+  async event(accounts: string[], body: EventBody, authorize?: AuthorizeDelivery): Promise<void> {
     const frame = JSON.stringify(ServerEvent.parse({
       ...body, v: SIGNALING_PROTOCOL_VERSION, eventId: newOpaqueId("evt"),
     }));
     const ring = body.type === "call.ringing" ? body.call : undefined;
     await Promise.all(accounts.flatMap((account) =>
-      [...(this.listeners.get(account) ?? [])].map((send) => send(frame, db, ring))));
+      [...(this.listeners.get(account) ?? [])].map((send) => send(frame, authorize, ring))));
   }
 
   async standard(account: string, payload: StandardPushPayload): Promise<void> {
@@ -109,23 +110,43 @@ export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Deliv
     }, (socket, request) => {
       const { session, token } = sessions.get(request)!;
       let sequence = Promise.resolve();
+      let expiryTimer: NodeJS.Timeout | undefined;
       const close = () => {
         unsubscribe();
         socket.close(1008);
       };
-      const current = async (db: Db, lockSession = false) => {
-        const checked = await authenticate(db, token, lockSession);
+      const current = async (db: Db) => {
+        const checked = await authenticate(db, token);
         if (checked.accountId !== session.accountId) throw new HttpError(401, "unauthorized");
         return checked;
       };
-      const send: Send = (data, db, ring) => {
-        const authorizedSend = async (client: PoolClient) => {
+      const scheduleExpiry = ({ checkedAt, expiresAt }: Session) => {
+        clearTimeout(expiryTimer);
+        if (socket.readyState !== socket.OPEN) return;
+        const delay = Math.min(2_147_483_647, Math.max(1, expiresAt.getTime() - checkedAt.getTime()));
+        expiryTimer = setTimeout(() => { void current(pool).then(scheduleExpiry).catch(close); }, delay);
+        expiryTimer.unref();
+      };
+      const send: Send = (data, authorize, ring) => {
+        sequence = sequence.then(() => transact(pool, async (client) => {
           if (socket.readyState !== socket.OPEN) return;
-          const checked = await current(client, true);
+          await client.query("SET LOCAL lock_timeout = '3s'");
+          if (!await one(client, "SELECT 1 FROM sessions WHERE token_hash = $1 FOR SHARE", [session.tokenHash])) {
+            throw new HttpError(401, "unauthorized");
+          }
+          if (authorize) {
+            try {
+              if (!await authorize(client)) return;
+            } catch (error) {
+              if (error instanceof HttpError && error.status < 500) return;
+              throw error;
+            }
+          }
+          // Lock waits and the relationship checks above may have crossed a deadline.
+          const checked = await current(client);
           if (ring && !ringIsLive(ring, checked.checkedAt)) return;
           if (socket.readyState === socket.OPEN && socket.bufferedAmount < 256_000) socket.send(data);
-        };
-        sequence = sequence.then(() => db ? authorizedSend(db) : transact(pool, authorizedSend)).catch(close);
+        })).catch(close);
         return sequence;
       };
       const unsubscribeEvents = delivery.subscribe(session.accountId, send);
@@ -133,9 +154,10 @@ export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Deliv
       const unsubscribe = () => {
         unsubscribeEvents();
         unsubscribeRevoke();
+        clearTimeout(expiryTimer);
       };
       // A revocation may have committed between the HTTP check and subscription.
-      sequence = current(pool).then(() => undefined).catch(close);
+      sequence = current(pool).then(scheduleExpiry).catch(close);
       socket.on("message", close);
       socket.on("error", () => socket.terminate());
       socket.once("close", unsubscribe);

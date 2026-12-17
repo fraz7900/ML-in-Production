@@ -6,7 +6,7 @@ import type { PoolClient } from "pg";
 
 import { viewer } from "../auth/routes.js";
 import { dbNow, lockAccounts, one, transact } from "../db.js";
-import { change, type Deliver } from "../delivery.js";
+import { change, type AuthorizeDelivery, type Deliver } from "../delivery.js";
 import { activeFriendship, otherFriend, type FriendRow } from "../friends.js";
 import { HttpError, param, parse, requireSame } from "../http.js";
 import type { Services } from "../services.js";
@@ -93,12 +93,14 @@ export function registerConsent(app: FastifyInstance, services: Services): void 
       deliver(() => delivery.event([me], { type: "consent.updated", state }));
       if (state.mutual && !wasEnabled) {
         const friendState = projectConsentState(id, true, true, warmed);
-        deliver(() => transact(pool, async (fresh) => {
+        const authorize: AuthorizeDelivery = async (fresh) => {
           await activeFriendship(fresh, id, friend);
           const current = await consents(fresh, id);
-          if (!current.has(me) || !current.has(friend)) return;
-          await delivery.event([friend], { type: "consent.updated", state: friendState }, fresh);
-          await delivery.standard(friend, { kind: "consent.mutual", friendshipId: id });
+          return current.has(me) && current.has(friend);
+        };
+        deliver(() => delivery.event([friend], { type: "consent.updated", state: friendState }, authorize));
+        deliver(() => transact(pool, async (fresh) => {
+          if (await authorize(fresh)) await delivery.standard(friend, { kind: "consent.mutual", friendshipId: id });
         }));
       }
       return state;
