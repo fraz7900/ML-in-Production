@@ -1,6 +1,6 @@
-# wakie-voice: dependency manifest (single source of truth)
+# yaarian: dependency manifest (single source of truth)
 
-Every `package.json` under `projects/wakie-voice/` must use exactly these versions, pinned exactly
+Every `package.json` under `projects/yaarian/` must use exactly these versions, pinned exactly
 (no `^`, `~`, ranges or tags). Adding, removing or bumping a package means editing this file in a
 PR that the orchestrator reviews. Installs need the human's approval (PROJECT.md "Approvals").
 
@@ -36,8 +36,13 @@ Runtime: Node 24 LTS (`.nvmrc`; we have v24.21.0 locally), npm 11. Expo 58 requi
   `@config-plugins/react-native-webrtc` (LiveKit requires both), `@react-native/jest-preset`
   (jest-expo peer) and `@types/react`, `@types/jest`.
 - `pino` 10.4.0 satisfies Fastify 5.12's own `pino ^9.14.0 || ^10.1.0`, so the two share one copy.
+- **Yaarian amendment (friends-first consent calls):** no package changes for Phase 0 or M1, which uses
+  the in-app WebSocket for rings. Push is planned for a later milestone and needs its own manifest PR
+  and install approval: ordinary push (`expo-notifications`), plus VoIP ringing through PushKit and
+  CallKit (e.g. `react-native-voip-push-notification` + `react-native-callkeep` with their Expo
+  config plugins). The shared contracts already lock down the payload shapes (`notifications.ts`).
 
-## root (`projects/wakie-voice/package.json`, devDependencies, hoisted)
+## root (`projects/yaarian/package.json`, devDependencies, hoisted)
 
 | package | version |
 |---|---|
@@ -46,7 +51,7 @@ Runtime: Node 24 LTS (`.nvmrc`; we have v24.21.0 locally), npm 11. Expo 58 requi
 | @eslint/js | 10.0.1 |
 | typescript-eslint | 8.76.0 |
 
-## packages/shared (`@wakie/shared`)
+## packages/shared (`@yaarian/shared`)
 
 | package | version | kind |
 |---|---|---|
@@ -56,7 +61,7 @@ Runtime: Node 24 LTS (`.nvmrc`; we have v24.21.0 locally), npm 11. Expo 58 requi
 | vite | 8.4.4 | dev |
 | @types/node | 24.19.5 | dev |
 
-## services/backend (`@wakie/backend`)
+## services/backend (`@yaarian/backend`)
 
 | package | version | kind |
 |---|---|---|
@@ -67,7 +72,7 @@ Runtime: Node 24 LTS (`.nvmrc`; we have v24.21.0 locally), npm 11. Expo 58 requi
 | livekit-server-sdk | 2.20.2 | dependency |
 | zod | 4.6.7 | dependency |
 | pino | 10.4.0 | dependency |
-| @wakie/shared | * (workspace) | dependency |
+| @yaarian/shared | * (workspace) | dependency |
 | typescript | 6.0.3 | dev |
 | tsx | 4.23.16 | dev |
 | vitest | 5.1.2 | dev |
@@ -77,7 +82,7 @@ Runtime: Node 24 LTS (`.nvmrc`; we have v24.21.0 locally), npm 11. Expo 58 requi
 
 `eslint` is used through the root devDependencies (hoisted), so it is not repeated in each workspace.
 
-## apps/mobile (`@wakie/mobile`)
+## apps/mobile (`@yaarian/mobile`)
 
 | package | version | kind |
 |---|---|---|
@@ -93,7 +98,7 @@ Runtime: Node 24 LTS (`.nvmrc`; we have v24.21.0 locally), npm 11. Expo 58 requi
 | react-native-safe-area-context | 5.11.1 | dependency |
 | expo-secure-store | 58.0.4 | dependency |
 | zod | 4.6.7 | dependency |
-| @wakie/shared | * (workspace) | dependency |
+| @yaarian/shared | * (workspace) | dependency |
 | typescript | 6.0.3 | dev |
 | @types/react | 19.3.4 | dev |
 | jest | 30.5.2 | dev |
@@ -114,7 +119,7 @@ The tags were checked against the Docker Hub API on 2026-12-16. We could not rea
 
 ## Install
 
-One command, run from `projects/wakie-voice/` after approval:
+One command, run from `projects/yaarian/` after approval:
 
 ```
 npm install

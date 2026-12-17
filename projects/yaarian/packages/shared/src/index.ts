@@ -1,8 +1,14 @@
 /**
- * @wakie/shared: the interface lock for wakie-voice.
- * Changing anything exported here needs the orchestrator and a review (see PROJECT.md).
+ * @yaarian/shared: the interface lock for Yaarian (friends-first, consent-gated voice calls).
+ * Changing anything exported here needs the orchestrator and a review (see PROJECT.md "## yaarian").
  */
 export * from "./auth.js";
+export * from "./calls.js";
+export * from "./chat.js";
 export * from "./common.js";
-export * from "./rooms.js";
+export * from "./consent.js";
+export * from "./friends.js";
+export * from "./notifications.js";
+export * from "./profiles.js";
+export * from "./safety.js";
 export * from "./signaling.js";

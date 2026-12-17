@@ -1,34 +1,51 @@
 import { z } from "zod";
 
-import { DisplayHandle, ParticipantIdentity, RoomId } from "./common.js";
+import { AccountId, CallId, DisplayHandle, FriendshipId, opaqueId, UtcTimestamp } from "./common.js";
 
 /**
- * LiveKit room token: `POST /v1/rooms/token` (authenticated with the session token).
+ * Consent-gated 1-on-1 voice calls.
  *
- * The client asks to join a room it was matched into; the server checks the match, mints a
- * short-lived LiveKit JWT and returns only the JWT and the LiveKit server URL.
+ * `POST /v1/calls` {friendshipId} rings the friend (only if `callRingEligibility` passes). The callee
+ * must accept within CALL_RING_TIMEOUT_SECONDS or the call expires; either side may decline/cancel.
+ * Only then may a participant ask `POST /v1/calls/:callId/token` for a LiveKit token, which the server
+ * issues only if `roomTokenEligibility` passes. All media flows through the LiveKit SFU (server-routed);
+ * peers never connect directly, so neither learns the other's IP address.
  */
 
-/** speaker: may publish audio and subscribe. listener: subscribe only. */
-export const RoomRole = z.enum(["speaker", "listener"]);
-export type RoomRole = z.infer<typeof RoomRole>;
+export const CALL_RING_TIMEOUT_SECONDS = 30;
+export const ROOM_TOKEN_TTL_SECONDS = 600;
 
-export const ROOM_TOKEN_TTL_MIN_SECONDS = 60;
-export const ROOM_TOKEN_TTL_MAX_SECONDS = 3600;
-export const ROOM_TOKEN_TTL_DEFAULT_SECONDS = 900;
+export const CallState = z.enum(["ringing", "accepted", "declined", "expired", "cancelled", "ended"]);
+export type CallState = z.infer<typeof CallState>;
 
-export const RoomTokenRequest = z.strictObject({
-  roomId: RoomId,
-  role: RoomRole,
-  /** Requested token lifetime; the server may shorten it but never lengthens it. */
-  ttlSeconds: z
-    .int()
-    .min(ROOM_TOKEN_TTL_MIN_SECONDS)
-    .max(ROOM_TOKEN_TTL_MAX_SECONDS)
-    .default(ROOM_TOKEN_TTL_DEFAULT_SECONDS),
+/** Deliberately generic so the other side cannot infer a block or a report from it. */
+export const CallEndReason = z.enum(["hangup", "connection_lost", "ended"]);
+export type CallEndReason = z.infer<typeof CallEndReason>;
+
+export const CallRequest = z.strictObject({ friendshipId: FriendshipId });
+export type CallRequest = z.infer<typeof CallRequest>;
+
+/** accept/decline: callee while ringing. cancel: caller while ringing. end: either side once accepted. */
+export const CallAction = z.strictObject({
+  callId: CallId,
+  action: z.enum(["accept", "decline", "cancel", "end"]),
 });
+export type CallAction = z.infer<typeof CallAction>;
+
+export const Call = z.strictObject({
+  id: CallId,
+  friendshipId: FriendshipId,
+  caller: AccountId,
+  callee: AccountId,
+  state: CallState,
+  createdAt: UtcTimestamp,
+  /** createdAt + CALL_RING_TIMEOUT_SECONDS; after this a ringing call becomes `expired`. */
+  ringExpiresAt: UtcTimestamp,
+});
+export type Call = z.infer<typeof Call>;
+
+export const RoomTokenRequest = z.strictObject({ callId: CallId });
 export type RoomTokenRequest = z.infer<typeof RoomTokenRequest>;
-export type RoomTokenRequestInput = z.input<typeof RoomTokenRequest>;
 
 /** A compact JWS (header.payload.signature), as minted by livekit-server-sdk. */
 export const LiveKitJwt = z
@@ -39,10 +56,7 @@ export type LiveKitJwt = z.infer<typeof LiveKitJwt>;
 
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
-/**
- * LiveKit server URL. `wss:` always; plain `ws:` only for a loopback dev server
- * (infra/docker-compose.yml). No credentials, query or fragment.
- */
+/** `wss:` always; plain `ws:` only for a loopback dev server. No credentials, query or fragment. */
 export const LiveKitServerUrl = z
   .url({ protocol: /^wss?$/ })
   .max(2048)
@@ -53,26 +67,108 @@ export const LiveKitServerUrl = z
   }, "must be wss://, or ws:// on a loopback host, with no credentials, query or fragment");
 export type LiveKitServerUrl = z.infer<typeof LiveKitServerUrl>;
 
-/** The response carries ONLY the JWT and the server URL. */
+/** The response carries ONLY the JWT, the server URL and the token expiry: no identity metadata. */
 export const RoomTokenResponse = z.strictObject({
   token: LiveKitJwt,
   serverUrl: LiveKitServerUrl,
+  expiresAt: UtcTimestamp,
 });
 export type RoomTokenResponse = z.infer<typeof RoomTokenResponse>;
 
+/** Opaque LiveKit participant identity, fresh per call; never the account id, install id or a device. */
+export const CallParticipantIdentity = opaqueId("cp");
+export type CallParticipantIdentity = z.infer<typeof CallParticipantIdentity>;
+
 /**
- * What the backend is allowed to put into the LiveKit access token's participant fields.
- * The backend MUST build these values with this schema before minting:
- * - identity: a fresh random opaque id (never the install id, session token, IP or device);
- * - name: the random display handle;
- * - no metadata and no attributes at all (strict object: any extra key is rejected), so no IP,
- *   device or location data can ride along.
+ * Everything the backend may put into a LiveKit access token. Build it with this schema before minting:
+ * room = the call id, identity = a fresh per-call opaque id, name = the friend-visible handle. Strict:
+ * no metadata, attributes or any other field, so no IP, device or location can ride along.
  */
 export const RoomParticipantClaims = z.strictObject({
-  identity: ParticipantIdentity,
+  room: CallId,
+  identity: CallParticipantIdentity,
   name: DisplayHandle,
-  roomId: RoomId,
-  role: RoomRole,
-  ttlSeconds: z.int().min(ROOM_TOKEN_TTL_MIN_SECONDS).max(ROOM_TOKEN_TTL_MAX_SECONDS),
+  canPublishAudio: z.literal(true),
+  canPublishVideo: z.literal(false),
+  canPublishData: z.literal(false),
+  ttlSeconds: z.int().min(1).max(ROOM_TOKEN_TTL_SECONDS),
 });
 export type RoomParticipantClaims = z.infer<typeof RoomParticipantClaims>;
+
+/** Facts both eligibility checks need; the backend computes them fresh from its own state. */
+const RelationshipFacts = {
+  areFriends: z.boolean(),
+  mutualConsent: z.boolean(),
+  /** Either account has blocked the other. */
+  blockedEitherWay: z.boolean(),
+  callerDeclaredAdult: z.boolean(),
+  calleeDeclaredAdult: z.boolean(),
+  /** Either account is suspended or banned. */
+  eitherSuspended: z.boolean(),
+};
+
+export const CallIneligibleReason = z.enum([
+  "not_participant",
+  "not_friends",
+  "blocked",
+  "suspended",
+  "not_adult",
+  "no_mutual_consent",
+  "receiving_off",
+  "quiet_hours",
+  "not_accepted",
+  "ring_expired",
+]);
+export type CallIneligibleReason = z.infer<typeof CallIneligibleReason>;
+
+export type Eligibility = { eligible: true } | { eligible: false; reason: CallIneligibleReason };
+
+type RelationshipFactValues = { [K in keyof typeof RelationshipFacts]: boolean };
+
+function relationshipIneligibility(facts: RelationshipFactValues): CallIneligibleReason | null {
+  if (!facts.areFriends) return "not_friends";
+  if (facts.blockedEitherWay) return "blocked";
+  if (facts.eitherSuspended) return "suspended";
+  if (!facts.callerDeclaredAdult || !facts.calleeDeclaredAdult) return "not_adult";
+  if (!facts.mutualConsent) return "no_mutual_consent";
+  return null;
+}
+
+export const CallRingFacts = z.strictObject({
+  ...RelationshipFacts,
+  calleeReceivesCalls: z.boolean(),
+  calleeInQuietHours: z.boolean(),
+});
+export type CallRingFacts = z.infer<typeof CallRingFacts>;
+
+/** May the caller ring this friend right now? (Also gates the VoIP push, see notifications.ts.) */
+export function callRingEligibility(input: CallRingFacts): Eligibility {
+  const facts = CallRingFacts.parse(input);
+  const reason =
+    relationshipIneligibility(facts) ??
+    (!facts.calleeReceivesCalls ? "receiving_off" : facts.calleeInQuietHours ? "quiet_hours" : null);
+  return reason === null ? { eligible: true } : { eligible: false, reason };
+}
+
+export const RoomTokenFacts = z.strictObject({
+  ...RelationshipFacts,
+  /** The requesting account is the call's caller or callee. */
+  requesterIsParticipant: z.boolean(),
+  callState: CallState,
+});
+export type RoomTokenFacts = z.infer<typeof RoomTokenFacts>;
+
+/**
+ * May the server mint a LiveKit token for this request? Only for a participant of an ACCEPTED call
+ * between friends who are not blocked, not suspended, both declared 18+ and still mutually consenting.
+ * Every check is re-evaluated at mint time (consent or a block may have changed since the ring).
+ */
+export function roomTokenEligibility(input: RoomTokenFacts): Eligibility {
+  const facts = RoomTokenFacts.parse(input);
+  if (!facts.requesterIsParticipant) return { eligible: false, reason: "not_participant" };
+  const reason = relationshipIneligibility(facts);
+  if (reason !== null) return { eligible: false, reason };
+  if (facts.callState === "expired") return { eligible: false, reason: "ring_expired" };
+  if (facts.callState !== "accepted") return { eligible: false, reason: "not_accepted" };
+  return { eligible: true };
+}

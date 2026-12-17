@@ -4,7 +4,7 @@ This is an ML product repo. These rules override any global instruction about `.
 
 ## Roles and seats (Paseo agent profiles; all at high thinking)
 Seat policy set by the human on 2026-12-16. Pick profiles with the Paseo `list_profiles` tool before launching agents.
-1. Orchestrator: `design-opus-claude2` (Opus 5.5). It writes ONLY architecture specs, shared-interface locks (e.g. the `@wakie/shared` Zod contracts), dependency manifests, PROJECT.md rules and final shipctl checks. It never writes screens, endpoints or boilerplate. It also handles delegation and acceptance.
+1. Orchestrator: `design-opus-claude2` (Opus 5.5). It writes ONLY architecture specs, shared-interface locks (e.g. the `@yaarian/shared` Zod contracts), dependency manifests, PROJECT.md rules and final shipctl checks. It never writes screens, endpoints or boilerplate. It also handles delegation and acceptance.
 2. Active Claude implementers: `impl-sonnet-claude-default`, `impl-sonnet-claude3`, `impl-sonnet-claude4` (Sonnet 5.5). claude5 is the warm spare (`impl-sonnet-claude5`) and the design consultant (`design-opus-claude5`, Opus 5.5). Implementers consult `design-opus-claude5` on design or hard coding decisions instead of deciding them. When an active account hits its 5-hour cap (check `paseo usage` or the ML Ship dashboard), the orchestrator reassigns its open branch to the spare and hands it back afterwards.
 3. Codex seats never mix models. Sol implementation (GPT-6.2-Sol) runs on `impl-sol-codex-work` and `impl-sol-codex-academic`. ALL Astra work (GPT-6.3-Astra: review, adversarial review, debugging, important test and edge-case design, design and codebase evaluation) runs on codex-personal: `review-astra-codex-personal` and `design-astra-codex-personal`.
 4. Copilot (`impl-sonnet-copilot`) takes boilerplate (CI YAML, fixtures, PrivacyInfo.xcprivacy, migrations, config scaffolding) and overflow. It never designs or reviews.
@@ -42,17 +42,26 @@ Seat policy set by the human on 2026-12-16. Pick profiles with the Paseo `list_p
 - Run `bash scripts/check.sh` locally before `shipctl report`. The orchestrator runs it again before `shipctl accept`.
 - Mark GPU tests `gpu` and run them only via `shipctl gpu`.
 
-## wakie-voice
-`projects/wakie-voice/` is an anonymous, voice-first, 1-on-1 social discovery app. It is a TypeScript npm-workspaces monorepo (Node 24, see `.nvmrc`):
-- `packages/shared` (`@wakie/shared`): Zod contracts for anonymous auth, LiveKit room tokens and WebSocket signaling.
-- `services/backend` (`@wakie/backend`): Fastify, Postgres (`pg`), Redis (`ioredis`) and `livekit-server-sdk`.
-- `apps/mobile` (`@wakie/mobile`): Expo SDK 58 with a Custom Dev Client and `@livekit/react-native`.
+## yaarian
+`projects/yaarian/` (brand: Yaarian) is a friends-first app with consent-gated 1-on-1 voice calls. It is NOT a random or anonymous chat app (Apple Guideline 1.2 since 6 Feb 2026; Google Child Safety Standards). It is a TypeScript npm-workspaces monorepo (Node 24, see `.nvmrc`):
+- `packages/shared` (`@yaarian/shared`): Zod contracts and pure rule functions for registration, profiles and discovery, friend requests, chat, call consent, calls and LiveKit room tokens, safety (block and report), push payloads and WebSocket events.
+- `services/backend` (`@yaarian/backend`): Fastify, Postgres (`pg`), Redis (`ioredis`) and `livekit-server-sdk`.
+- `apps/mobile` (`@yaarian/mobile`): Expo SDK 58 with a Custom Dev Client and `@livekit/react-native`.
 - `infra/docker-compose.yml`: local-only Postgres, Redis and LiveKit `--dev`, all bound to 127.0.0.1.
 - `DEPENDENCIES.md`: the single dependency manifest. Every version is pinned exactly. Adding or bumping a package needs an orchestrator-reviewed PR, and the install needs the human (see Approvals).
 
+Product rules (encoded in `@yaarian/shared`; every implementer must keep them):
+- Accounts are persistent and pseudonymous: an opaque account id plus a chosen handle. Accounts are 18+ only (`declaredAdult`), record the accepted terms version, and carry an `ageAssurance` status. Accounts can be suspended and banned.
+- No random or anonymous path anywhere: no matchmaking queue, no roulette, no "talk to someone now". Discovery is filtered browsing by interests and languages, followed by an explicit friend request.
+- No messages before a friend request is accepted. Only friends can chat.
+- Call consent is private and mutual per friend. A user never sees the friend's toggle unless both are on, and revoking is silent. There is also a global receive-calls switch and quiet hours.
+- A call rings, must be accepted, and expires after 30 s. A LiveKit token is issued only when `roomTokenEligibility` passes: accepted call, friends, mutual consent, not blocked, not suspended, both declared 18+. All media goes through LiveKit, never peer-to-peer.
+- Report and block are available on profile, chat and call. A block removes the friendship and the consent, ends any call, and stops new requests.
+- VoIP push is used only for an eligible call ring. Everything else uses ordinary push.
+
 Rules:
 - Interface lock: `packages/shared/**` changes only through the orchestrator, plus a `review-astra-codex-personal` review (and `second-review-opus-claude2`, since the area is critical). Implementers who need a contract change stop and ask; they do not edit it.
-- Privacy: no email, phone, IP, device or location data in any token, participant identity, display name, metadata, log line or contract. All contract objects are strict, so unknown keys are rejected.
-- Critical paths (in `ship/critical_paths.txt`): `packages/shared/**`, `services/backend/src/auth/**`, `services/backend/src/rooms/**`.
-- Checks, run from `projects/wakie-voice/` after the approved install (`npm ci`): `npm run typecheck`, `npm run lint`, `npm run test:m1`. Bring the stack up with `docker compose -f infra/docker-compose.yml up -d`. The repo-wide gate `bash scripts/check.sh` must still pass; it skips `projects/` for pytest, coverage and mypy, and skips `node_modules/` and `package-lock.json` for ruff and pre-commit.
+- Privacy: no email, phone, real name, IP, device or location data in any client-visible payload, token, participant identity, display name, metadata or log line. All contract objects are strict, so unknown keys are rejected. The backend logger must not record the request IP.
+- Critical paths (in `ship/critical_paths.txt`): `packages/shared/**`, plus `services/backend/src/{auth,rooms,calls,consent,safety}/**`.
+- Checks, run from `projects/yaarian/` after `npm ci`: `npm run typecheck`, `npm run lint`, `npm run test:m1`. Bring the stack up with `docker compose -f infra/docker-compose.yml up -d`. The repo-wide gate `bash scripts/check.sh` must still pass; it skips `projects/` for pytest, coverage and mypy, and skips `node_modules/` and `package-lock.json` for ruff and pre-commit.
 - Task ids stay `T-NNN` with branches `agent/T-NNN-<slug>`. Milestone labels (e.g. `M1-A`) go in the task title.

@@ -1,0 +1,56 @@
+import { z } from "zod";
+
+import { AccountId, Cursor, DisplayHandle } from "./common.js";
+
+/**
+ * Profiles and discovery: `GET /v1/discovery`.
+ *
+ * Discovery is filtered browsing, never random pairing: the user must pick at least one interest or
+ * language, results come back in a stable server order with a cursor, and contact only starts with an
+ * explicit friend request (friends.ts). There is no queue, shuffle, roulette or "talk now" contract.
+ */
+
+/** Interest slug from the server's catalog, e.g. `cricket`, `urdu-poetry`. */
+export const InterestSlug = z
+  .string()
+  .regex(/^[a-z][a-z0-9-]{1,31}$/, "must be a catalog interest slug");
+export type InterestSlug = z.infer<typeof InterestSlug>;
+
+/** ISO 639 language code (2-3 lowercase letters), e.g. `ur`, `en`, `pa`. No region (not location). */
+export const LanguageCode = z.string().regex(/^[a-z]{2,3}$/, "must be an ISO 639 language code");
+export type LanguageCode = z.infer<typeof LanguageCode>;
+
+export const MAX_INTERESTS = 10;
+export const MAX_LANGUAGES = 5;
+
+/** The only profile shape other users ever see. */
+export const ProfileCard = z.strictObject({
+  accountId: AccountId,
+  handle: DisplayHandle,
+  interests: z.array(InterestSlug).max(MAX_INTERESTS),
+  languages: z.array(LanguageCode).min(1).max(MAX_LANGUAGES),
+});
+export type ProfileCard = z.infer<typeof ProfileCard>;
+
+export const DISCOVERY_PAGE_DEFAULT = 20;
+export const DISCOVERY_PAGE_MAX = 50;
+
+export const DiscoveryQuery = z
+  .strictObject({
+    interests: z.array(InterestSlug).max(MAX_INTERESTS).default([]),
+    languages: z.array(LanguageCode).max(MAX_LANGUAGES).default([]),
+    cursor: Cursor.optional(),
+    limit: z.int().min(1).max(DISCOVERY_PAGE_MAX).default(DISCOVERY_PAGE_DEFAULT),
+  })
+  .refine(
+    (query) => query.interests.length + query.languages.length > 0,
+    "discovery needs at least one interest or language filter",
+  );
+export type DiscoveryQuery = z.infer<typeof DiscoveryQuery>;
+export type DiscoveryQueryInput = z.input<typeof DiscoveryQuery>;
+
+export const DiscoveryPage = z.strictObject({
+  items: z.array(ProfileCard).max(DISCOVERY_PAGE_MAX),
+  nextCursor: Cursor.nullable(),
+});
+export type DiscoveryPage = z.infer<typeof DiscoveryPage>;

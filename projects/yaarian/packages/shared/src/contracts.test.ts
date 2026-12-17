@@ -1,159 +1,366 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 
+import * as shared from "./index.js";
 import {
-  AnonymousAuthRequest,
-  AnonymousAuthResponse,
-  ClientSignalingEvent,
+  Block,
+  Call,
+  CallAction,
+  CallConsentState,
+  CallConsentUpdate,
+  CallRequest,
+  callRingEligibility,
+  CallSettings,
+  ChatMessage,
+  DiscoveryPage,
+  DiscoveryQuery,
   DisplayHandle,
-  ParticipantIdentity,
+  FriendRequest,
+  FriendRequestAction,
+  FriendRequestCreate,
+  Friendship,
+  isWithinQuietHours,
+  ProfileCard,
+  projectConsentState,
+  RegisterRequest,
+  RegisterResponse,
+  Report,
   RoomParticipantClaims,
+  roomTokenEligibility,
   RoomTokenRequest,
   RoomTokenResponse,
-  SIGNALING_EVENT_TYPES,
+  SendChatMessage,
+  SERVER_EVENT_TYPES,
+  ServerEvent,
   SIGNALING_PROTOCOL_VERSION,
-  ServerSignalingEvent,
+  StandardPushPayload,
+  VoipPushPayload,
 } from "./index.js";
 
 // Low-entropy fixtures on purpose (detect-secrets runs over the repo).
-const body = (ch: string) => ch.repeat(22);
-const roomId = `room_${body("r")}`;
-const matchId = `match_${body("m")}`;
-const eventId = `evt_${body("e")}`;
-const identity = `p_${body("p")}`;
-const handle = "quiet-otter-4821";
-const sessionToken = `wk1_${"s".repeat(43)}`;
+const id = (prefix: string, ch: string) => `${prefix}_${ch.repeat(22)}`;
+const alice = id("acct", "a");
+const bob = id("acct", "b");
+const requestId = id("freq", "f");
+const friendshipId = id("fshp", "s");
+const messageId = id("msg", "m");
+const callId = id("call", "c");
+const eventId = id("evt", "e");
+const ts = "2026-12-17T00:00:00Z";
+const later = "2026-12-17T00:00:30Z";
+const sessionToken = `yr1_${"t".repeat(43)}`;
 const jwt = "aaaa.bbbb.cccc";
 const installId = "123e4567-e89b-42d3-a456-426614174000";
 const env = { v: SIGNALING_PROTOCOL_VERSION, eventId };
 
-describe("anonymous auth", () => {
-  it("accepts an install id and a client version only", () => {
-    expect(AnonymousAuthRequest.parse({ installId, clientVersion: "1.0.0" })).toEqual({
+const friendRequest = {
+  id: requestId,
+  from: alice,
+  to: bob,
+  intro: "Hi, also into cricket!",
+  status: "pending",
+  createdAt: ts,
+  expiresAt: later,
+};
+const call = {
+  id: callId,
+  friendshipId,
+  caller: alice,
+  callee: bob,
+  state: "ringing",
+  createdAt: ts,
+  ringExpiresAt: later,
+};
+const chatMessage = { id: messageId, friendshipId, from: alice, text: "salaam!", sentAt: ts };
+
+/** Every client-visible object contract with a valid example. */
+const valid: Array<[string, z.ZodType, Record<string, unknown>]> = [
+  [
+    "RegisterRequest",
+    RegisterRequest,
+    {
       installId,
       clientVersion: "1.0.0",
+      handle: "chai_lover",
+      declaredAdult: true,
+      acceptedTermsVersion: "2026-12-01",
+    },
+  ],
+  [
+    "RegisterResponse",
+    RegisterResponse,
+    { accountId: alice, handle: "chai_lover", sessionToken, expiresAt: later, ageAssurance: "declared" },
+  ],
+  [
+    "ProfileCard",
+    ProfileCard,
+    { accountId: bob, handle: "Bilal_99", interests: ["cricket"], languages: ["ur", "en"] },
+  ],
+  ["DiscoveryQuery", DiscoveryQuery, { interests: ["cricket"], languages: [], limit: 20 }],
+  ["DiscoveryPage", DiscoveryPage, { items: [], nextCursor: null }],
+  ["FriendRequestCreate", FriendRequestCreate, { to: bob, intro: "Hi!" }],
+  ["FriendRequest", FriendRequest, friendRequest],
+  ["FriendRequestAction", FriendRequestAction, { requestId, action: "accept" }],
+  ["Friendship", Friendship, { id: friendshipId, friend: bob, friendHandle: "Bilal_99", since: ts }],
+  ["SendChatMessage", SendChatMessage, { friendshipId, text: "salaam!" }],
+  ["ChatMessage", ChatMessage, chatMessage],
+  ["CallConsentUpdate", CallConsentUpdate, { friendshipId, enabled: true }],
+  ["CallConsentState", CallConsentState, { friendshipId, mine: true, mutual: false }],
+  ["CallSettings", CallSettings, { receiveCalls: true, quietHours: { startUtcMinute: 1200, endUtcMinute: 60 } }],
+  ["CallRequest", CallRequest, { friendshipId }],
+  ["CallAction", CallAction, { callId, action: "accept" }],
+  ["Call", Call, call],
+  ["RoomTokenRequest", RoomTokenRequest, { callId }],
+  ["RoomTokenResponse", RoomTokenResponse, { token: jwt, serverUrl: "wss://lk.example.org", expiresAt: later }],
+  [
+    "RoomParticipantClaims",
+    RoomParticipantClaims,
+    {
+      room: callId,
+      identity: id("cp", "p"),
+      name: "chai_lover",
+      canPublishAudio: true,
+      canPublishVideo: false,
+      canPublishData: false,
+      ttlSeconds: 600,
+    },
+  ],
+  ["Block", Block, { accountId: bob }],
+  ["Report", Report, { targetAccountId: bob, context: "chat", category: "harassment", messageId }],
+  ["StandardPushPayload", StandardPushPayload, { kind: "chat.message", friendshipId }],
+  [
+    "VoipPushPayload",
+    VoipPushPayload,
+    { kind: "call.ringing", callId, friendshipId, callerHandle: "chai_lover", ringExpiresAt: later },
+  ],
+  ["ServerEvent", ServerEvent, { ...env, type: "call.ringing", call }],
+];
+
+const PII_KEYS: Record<string, unknown> = {
+  ip: "203.0.113.7",
+  ipAddress: "203.0.113.7",
+  email: "a@b.co",
+  phone: "+15555550100",
+  realName: "Ali Khan",
+  deviceId: "ABCD-1234",
+  deviceModel: "iPhone",
+  location: "Lahore",
+  latitude: 31.5,
+  timeZone: "Asia/Karachi",
+  metadata: '{"ip":"203.0.113.7"}',
+};
+
+describe("every contract", () => {
+  it.each(valid)("%s round-trips", (_name, schema, value) => {
+    expect(schema.parse(value)).toEqual(value);
+  });
+
+  it.each(valid)("%s rejects unknown keys", (_name, schema, value) => {
+    expect(schema.safeParse({ ...value, unexpected: 1 }).success).toBe(false);
+  });
+
+  it.each(valid)("%s rejects every ip/email/phone/device/location key", (_name, schema, value) => {
+    for (const [key, piiValue] of Object.entries(PII_KEYS)) {
+      expect(schema.safeParse({ ...value, [key]: piiValue }).success, key).toBe(false);
+    }
+  });
+});
+
+describe("no random or anonymous path", () => {
+  it("exports nothing for queues, matchmaking, roulette or anonymous chat", () => {
+    const forbidden = Object.keys(shared).filter((name) => /queue|match|random|roulette|anonym/i.test(name));
+    expect(forbidden).toEqual([]);
+  });
+
+  it("has no queue or match event types", () => {
+    expect(SERVER_EVENT_TYPES.filter((t) => /queue|match/.test(t))).toEqual([]);
+    expect(ServerEvent.safeParse({ ...env, type: "queue.join" }).success).toBe(false);
+    expect(ServerEvent.safeParse({ ...env, type: "match.found" }).success).toBe(false);
+  });
+
+  it("requires at least one discovery filter", () => {
+    expect(DiscoveryQuery.safeParse({}).success).toBe(false);
+    expect(DiscoveryQuery.safeParse({ interests: [], languages: [] }).success).toBe(false);
+    expect(DiscoveryQuery.parse({ languages: ["ur"] }).limit).toBe(20);
+  });
+});
+
+describe("registration", () => {
+  const ok = valid[0]![2];
+
+  it.each([false, undefined, "true"])("rejects declaredAdult=%s", (declaredAdult) => {
+    expect(RegisterRequest.safeParse({ ...ok, declaredAdult }).success).toBe(false);
+  });
+
+  it("rejects a JWT-looking or unprefixed session token", () => {
+    const res = valid[1]![2];
+    expect(RegisterResponse.safeParse({ ...res, sessionToken: jwt }).success).toBe(false);
+    expect(RegisterResponse.safeParse({ ...res, sessionToken: "t".repeat(43) }).success).toBe(false);
+  });
+
+  it.each(["a@b.co", "+15555550100", "x15555550100", "203.0.113.7", "fe80::1", "ab", "1abc", "Ali Khan"])(
+    "handle rejects %s",
+    (handle) => {
+      expect(DisplayHandle.safeParse(handle).success).toBe(false);
+    },
+  );
+});
+
+describe("friend requests and chat", () => {
+  it.each([
+    "mail me at ali@example.com",
+    "call 0300 123 4567",
+    "+92-300-1234567",
+    "see https://example.org",
+    "www.example.org",
+  ])("intro rejects contact details: %s", (intro) => {
+    expect(FriendRequestCreate.safeParse({ to: bob, intro }).success).toBe(false);
+  });
+
+  it("chat is addressed to a friendship, not an account", () => {
+    expect(SendChatMessage.safeParse({ to: bob, text: "hi" }).success).toBe(false);
+    expect(SendChatMessage.safeParse({ friendshipId: bob, text: "hi" }).success).toBe(false);
+    expect(SendChatMessage.safeParse({ friendshipId, text: "x".repeat(1001) }).success).toBe(false);
+  });
+});
+
+describe("call consent", () => {
+  it("never reveals the friend's toggle unless mutual", () => {
+    expect(projectConsentState(friendshipId, false, true)).toEqual({ friendshipId, mine: false, mutual: false });
+    expect(projectConsentState(friendshipId, true, false)).toEqual({ friendshipId, mine: true, mutual: false });
+    expect(projectConsentState(friendshipId, true, true)).toEqual({ friendshipId, mine: true, mutual: true });
+    expect(CallConsentState.safeParse({ friendshipId, mine: true, mutual: false, theirs: true }).success).toBe(
+      false,
+    );
+  });
+
+  it("rejects mutual without my own consent", () => {
+    expect(CallConsentState.safeParse({ friendshipId, mine: false, mutual: true }).success).toBe(false);
+  });
+
+  it("handles quiet hours that wrap midnight", () => {
+    const night = { startUtcMinute: 1200, endUtcMinute: 60 };
+    expect(isWithinQuietHours(night, 1300)).toBe(true);
+    expect(isWithinQuietHours(night, 30)).toBe(true);
+    expect(isWithinQuietHours(night, 600)).toBe(false);
+    expect(isWithinQuietHours(null, 600)).toBe(false);
+    expect(CallSettings.safeParse({ receiveCalls: true, quietHours: { startUtcMinute: 5, endUtcMinute: 5 } }).success).toBe(
+      false,
+    );
+  });
+});
+
+describe("call eligibility", () => {
+  const relationship = {
+    areFriends: true,
+    mutualConsent: true,
+    blockedEitherWay: false,
+    callerDeclaredAdult: true,
+    calleeDeclaredAdult: true,
+    eitherSuspended: false,
+  };
+  const tokenOk = { ...relationship, requesterIsParticipant: true, callState: "accepted" as const };
+  const ringOk = { ...relationship, calleeReceivesCalls: true, calleeInQuietHours: false };
+
+  it("issues a token only for an accepted call between eligible friends", () => {
+    expect(roomTokenEligibility(tokenOk)).toEqual({ eligible: true });
+  });
+
+  it.each([
+    [{ requesterIsParticipant: false }, "not_participant"],
+    [{ areFriends: false }, "not_friends"],
+    [{ blockedEitherWay: true }, "blocked"],
+    [{ eitherSuspended: true }, "suspended"],
+    [{ calleeDeclaredAdult: false }, "not_adult"],
+    [{ callerDeclaredAdult: false }, "not_adult"],
+    [{ mutualConsent: false }, "no_mutual_consent"],
+    [{ callState: "ringing" }, "not_accepted"],
+    [{ callState: "declined" }, "not_accepted"],
+    [{ callState: "cancelled" }, "not_accepted"],
+    [{ callState: "ended" }, "not_accepted"],
+    [{ callState: "expired" }, "ring_expired"],
+  ])("refuses a token when %o", (override, reason) => {
+    expect(roomTokenEligibility({ ...tokenOk, ...override } as typeof tokenOk)).toEqual({
+      eligible: false,
+      reason,
     });
   });
 
-  it.each([
-    { email: "a@b.co" },
-    { phone: "+15555550100" },
-    { ip: "203.0.113.7" },
-    { deviceModel: "Pixel" },
-    { location: "Lahore" },
-  ])("rejects extra identifying field %o", (extra) => {
-    expect(AnonymousAuthRequest.safeParse({ installId, clientVersion: "1.0.0", ...extra }).success).toBe(
-      false,
-    );
-  });
-
-  it("rejects a non-v4 install id and a version carrying platform data", () => {
-    expect(AnonymousAuthRequest.safeParse({ installId: "not-a-uuid", clientVersion: "1.0.0" }).success).toBe(
-      false,
-    );
-    expect(AnonymousAuthRequest.safeParse({ installId, clientVersion: "1.0.0-ios17-iPhone15" }).success).toBe(
-      false,
-    );
-  });
-
-  it("returns an opaque token, an expiry and a random handle only", () => {
-    const ok = { sessionToken, expiresAt: "2026-12-17T00:00:00Z", handle };
-    expect(AnonymousAuthResponse.parse(ok)).toEqual(ok);
-    expect(AnonymousAuthResponse.safeParse({ ...ok, email: "a@b.co" }).success).toBe(false);
-    expect(AnonymousAuthResponse.safeParse({ ...ok, sessionToken: jwt }).success).toBe(false);
-  });
-});
-
-describe("display handle and identity", () => {
-  it.each(["a@b.co", "+15555550100", "203.0.113.7", "Lahore, PK", "quiet-otter-15555550100", "fe80::1"])(
-    "handle rejects %s",
-    (value) => {
-      expect(DisplayHandle.safeParse(value).success).toBe(false);
-    },
-  );
-
-  it.each([installId, "203.0.113.7", "p_short", `p_${"x".repeat(21)}`])("identity rejects %s", (value) => {
-    expect(ParticipantIdentity.safeParse(value).success).toBe(false);
-  });
-});
-
-describe("room token", () => {
-  it("defaults the TTL and bounds it", () => {
-    expect(RoomTokenRequest.parse({ roomId, role: "speaker" }).ttlSeconds).toBe(900);
-    expect(RoomTokenRequest.safeParse({ roomId, role: "speaker", ttlSeconds: 86_400 }).success).toBe(false);
-    expect(RoomTokenRequest.safeParse({ roomId, role: "admin" }).success).toBe(false);
-  });
-
-  it("response carries only the JWT and server URL", () => {
-    const ok = { token: jwt, serverUrl: "wss://livekit.example.org" };
-    expect(RoomTokenResponse.parse(ok)).toEqual(ok);
-    expect(RoomTokenResponse.safeParse({ ...ok, identity }).success).toBe(false);
-    expect(RoomTokenResponse.safeParse({ ...ok, clientIp: "203.0.113.7" }).success).toBe(false);
+  it("rejects incomplete facts instead of defaulting them", () => {
+    const { mutualConsent: _omitted, ...missing } = tokenOk;
+    expect(() => roomTokenEligibility(missing as typeof tokenOk)).toThrow();
   });
 
   it.each([
-    ["ws://livekit.example.org", false],
+    [{}, null],
+    [{ areFriends: false }, "not_friends"],
+    [{ mutualConsent: false }, "no_mutual_consent"],
+    [{ calleeReceivesCalls: false }, "receiving_off"],
+    [{ calleeInQuietHours: true }, "quiet_hours"],
+  ])("ring eligibility %o", (override, reason) => {
+    expect(callRingEligibility({ ...ringOk, ...override })).toEqual(
+      reason === null ? { eligible: true } : { eligible: false, reason },
+    );
+  });
+
+  it("token response carries no identity metadata", () => {
+    const res = valid.find(([n]) => n === "RoomTokenResponse")![2];
+    for (const key of ["identity", "accountId", "handle", "name", "attributes", "metadata"]) {
+      expect(RoomTokenResponse.safeParse({ ...res, [key]: "x" }).success, key).toBe(false);
+    }
+  });
+
+  it.each([
+    ["ws://lk.example.org", false],
     ["ws://127.0.0.1:7880", true],
-    ["ws://localhost:7880", true],
-    ["https://livekit.example.org", false],
-    ["wss://user:pw@livekit.example.org", false], // pragma: allowlist secret (fake creds; must be rejected)
-    ["wss://livekit.example.org/?ip=203.0.113.7", false],
+    ["https://lk.example.org", false],
+    ["wss://lk.example.org/?ip=203.0.113.7", false],
   ])("server URL %s accepted=%s", (serverUrl, accepted) => {
-    expect(RoomTokenResponse.safeParse({ token: jwt, serverUrl }).success).toBe(accepted);
+    expect(RoomTokenResponse.safeParse({ token: jwt, serverUrl, expiresAt: later }).success).toBe(accepted);
   });
 
-  it("participant claims have no metadata or attributes", () => {
-    const ok = { identity, name: handle, roomId, role: "speaker", ttlSeconds: 900 };
-    expect(RoomParticipantClaims.parse(ok)).toEqual(ok);
-    expect(RoomParticipantClaims.safeParse({ ...ok, metadata: '{"ip":"203.0.113.7"}' }).success).toBe(false);
-    expect(RoomParticipantClaims.safeParse({ ...ok, attributes: { city: "Lahore" } }).success).toBe(false);
+  it("participant claims are audio-only and use a per-call identity, not the account id", () => {
+    const claims = valid.find(([n]) => n === "RoomParticipantClaims")![2];
+    expect(RoomParticipantClaims.safeParse({ ...claims, identity: alice }).success).toBe(false);
+    expect(RoomParticipantClaims.safeParse({ ...claims, canPublishVideo: true }).success).toBe(false);
   });
 });
 
-describe("signaling", () => {
-  const client = [
-    { ...env, type: "queue.join" },
-    { ...env, type: "queue.leave" },
-    { ...env, type: "match.accepted", matchId },
-    { ...env, type: "match.declined", matchId },
-    { ...env, type: "call.ended", roomId, reason: "hangup" },
+describe("signaling and push", () => {
+  const events = [
+    { ...env, type: "friend.request.received", request: friendRequest },
+    { ...env, type: "friend.request.updated", request: { ...friendRequest, status: "accepted" } },
+    { ...env, type: "chat.message", message: chatMessage },
+    { ...env, type: "consent.updated", state: { friendshipId, mine: true, mutual: true } },
+    { ...env, type: "call.ringing", call },
+    { ...env, type: "call.accepted", callId },
+    { ...env, type: "call.declined", callId },
+    { ...env, type: "call.expired", callId },
+    { ...env, type: "call.cancelled", callId },
+    { ...env, type: "call.ended", callId, reason: "hangup" },
+    { ...env, type: "block.applied", accountId: bob },
+    { ...env, type: "error", code: "not_eligible", message: "not eligible", refEventId: eventId },
   ];
-  const server = [
-    { ...env, type: "match.found", matchId, peerHandle: handle, acceptBy: "2026-12-17T00:00:10Z" },
-    { ...env, type: "match.accepted", matchId, roomId },
-    { ...env, type: "match.declined", matchId, reason: "timeout" },
-    { ...env, type: "call.ended", roomId, reason: "peer_left" },
-    { ...env, type: "error", code: "invalid_event", message: "bad frame", refEventId: eventId },
-  ];
 
-  it.each(client)("client event $type parses", (event) => {
-    expect(ClientSignalingEvent.parse(event)).toEqual(event);
+  it.each(events)("$type parses", (event) => {
+    expect(ServerEvent.parse(event)).toEqual(event);
   });
 
-  it.each(server)("server event $type parses", (event) => {
-    expect(ServerSignalingEvent.parse(event)).toEqual(event);
+  it("covers every event type", () => {
+    expect(events.map((e) => e.type).sort()).toEqual([...SERVER_EVENT_TYPES].sort());
   });
 
-  it("covers every listed event type across the two directions", () => {
-    const seen = new Set([...client, ...server].map((e) => e.type));
-    expect([...seen].sort()).toEqual([...SIGNALING_EVENT_TYPES].sort());
+  it("rejects another protocol version or a missing one", () => {
+    expect(ServerEvent.safeParse({ ...events[5], v: 2 }).success).toBe(false);
+    const { v: _v, ...noVersion } = events[5]!;
+    expect(ServerEvent.safeParse(noVersion).success).toBe(false);
   });
 
-  it("rejects another protocol version, a missing version and unknown fields", () => {
-    expect(ClientSignalingEvent.safeParse({ ...env, v: 2, type: "queue.join" }).success).toBe(false);
-    expect(ClientSignalingEvent.safeParse({ eventId, type: "queue.join" }).success).toBe(false);
-    expect(ClientSignalingEvent.safeParse({ ...env, type: "queue.join", ip: "203.0.113.7" }).success).toBe(
-      false,
-    );
+  it("keeps VoIP push for call rings only", () => {
+    expect(VoipPushPayload.safeParse({ kind: "friend.request.received" }).success).toBe(false);
     expect(
-      ServerSignalingEvent.safeParse({ ...server[0], peerIdentity: identity, peerIp: "203.0.113.7" }).success,
+      StandardPushPayload.safeParse({ kind: "call.ringing", callId, friendshipId, callerHandle: "x_y", ringExpiresAt: later })
+        .success,
     ).toBe(false);
-  });
-
-  it("does not let a client send server-only events", () => {
-    expect(ClientSignalingEvent.safeParse(server[0]).success).toBe(false);
-    expect(ClientSignalingEvent.safeParse(server[4]).success).toBe(false);
-    expect(ClientSignalingEvent.safeParse({ ...env, type: "match.accepted", matchId, roomId }).success).toBe(
-      false,
-    );
   });
 });

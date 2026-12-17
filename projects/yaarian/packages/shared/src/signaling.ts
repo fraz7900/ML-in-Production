@@ -1,23 +1,25 @@
 import { z } from "zod";
 
-import { DisplayHandle, EventId, MatchId, RoomId, UtcTimestamp } from "./common.js";
+import { Call, CallEndReason } from "./calls.js";
+import { ChatMessage } from "./chat.js";
+import { AccountId, CallId, EventId } from "./common.js";
+import { CallConsentState } from "./consent.js";
+import { FriendRequest } from "./friends.js";
 
 /**
- * WebSocket signaling protocol: `GET /v1/signaling` (upgraded; the session token goes in the
- * `Sec-WebSocket-Protocol` header, never in the URL).
+ * Server -> client events over the authenticated WebSocket `GET /v1/events` (session token in the
+ * `Sec-WebSocket-Protocol` header, never in the URL). Clients act through the REST contracts; the
+ * socket only pushes state changes. There are deliberately no queue or match events.
  *
- * Every frame is one JSON object with:
- * - `v`: protocol version. A frame with any other version fails to parse; the server answers
- *   with `error` code `unsupported_version` and closes the socket.
- * - `type`: the discriminator.
- * - `eventId`: random id chosen by the sender, echoed as `refEventId` in a resulting error.
+ * Every frame: `v` (protocol version; any other value fails to parse and the client must reconnect
+ * after updating), `type` (discriminator) and `eventId`.
  *
- * Client and server send different shapes for some types (e.g. `match.accepted`), so there is
- * one discriminated union per direction. Each side parses only the other side's union.
- *
- * Flow: queue.join -> match.found -> (both) match.accepted -> match.accepted{roomId}
- *       -> client fetches a room token (rooms.ts) -> call -> call.ended.
- * A decline or an accept timeout yields match.declined to both sides; they stay queued.
+ * Delivery rules the server must follow:
+ * - friend.request.received: to the recipient; friend.request.updated: to both sides.
+ * - consent.updated: always to the toggling account's own sessions; to the friend ONLY when the change
+ *   makes consent mutual. Revoking is silent for the friend.
+ * - call.*: to both participants, except call.ringing which goes to the callee only.
+ * - block.applied: to the blocker's sessions only; the blocked side is never told.
  */
 
 export const SIGNALING_PROTOCOL_VERSION = 1 as const;
@@ -27,111 +29,54 @@ const envelope = {
   eventId: EventId,
 };
 
-export const CallEndReason = z.enum(["hangup", "peer_left", "timeout", "reported", "error"]);
-export type CallEndReason = z.infer<typeof CallEndReason>;
-
-export const MatchDeclineReason = z.enum(["declined", "timeout", "peer_left"]);
-export type MatchDeclineReason = z.infer<typeof MatchDeclineReason>;
-
 export const SignalingErrorCode = z.enum([
   "unsupported_version",
-  "invalid_event",
   "unauthorized",
   "rate_limited",
-  "not_in_queue",
-  "already_queued",
-  "match_not_found",
-  "match_expired",
+  "not_eligible",
   "internal",
 ]);
 export type SignalingErrorCode = z.infer<typeof SignalingErrorCode>;
 
-// ---- client -> server ------------------------------------------------------------------------
+const callEvent = <T extends string>(type: T) =>
+  z.strictObject({ ...envelope, type: z.literal(type), callId: CallId });
 
-export const ClientQueueJoin = z.strictObject({ ...envelope, type: z.literal("queue.join") });
-export const ClientQueueLeave = z.strictObject({ ...envelope, type: z.literal("queue.leave") });
-export const ClientMatchAccepted = z.strictObject({
-  ...envelope,
-  type: z.literal("match.accepted"),
-  matchId: MatchId,
-});
-export const ClientMatchDeclined = z.strictObject({
-  ...envelope,
-  type: z.literal("match.declined"),
-  matchId: MatchId,
-});
-export const ClientCallEnded = z.strictObject({
-  ...envelope,
-  type: z.literal("call.ended"),
-  roomId: RoomId,
-  reason: CallEndReason,
-});
-
-export const ClientSignalingEvent = z.discriminatedUnion("type", [
-  ClientQueueJoin,
-  ClientQueueLeave,
-  ClientMatchAccepted,
-  ClientMatchDeclined,
-  ClientCallEnded,
+export const ServerEvent = z.discriminatedUnion("type", [
+  z.strictObject({ ...envelope, type: z.literal("friend.request.received"), request: FriendRequest }),
+  z.strictObject({ ...envelope, type: z.literal("friend.request.updated"), request: FriendRequest }),
+  z.strictObject({ ...envelope, type: z.literal("chat.message"), message: ChatMessage }),
+  z.strictObject({ ...envelope, type: z.literal("consent.updated"), state: CallConsentState }),
+  z.strictObject({ ...envelope, type: z.literal("call.ringing"), call: Call }),
+  callEvent("call.accepted"),
+  callEvent("call.declined"),
+  callEvent("call.expired"),
+  callEvent("call.cancelled"),
+  z.strictObject({ ...envelope, type: z.literal("call.ended"), callId: CallId, reason: CallEndReason }),
+  z.strictObject({ ...envelope, type: z.literal("block.applied"), accountId: AccountId }),
+  z.strictObject({
+    ...envelope,
+    type: z.literal("error"),
+    code: SignalingErrorCode,
+    /** Short fixed text; never contains user data. */
+    message: z.string().max(200),
+    refEventId: EventId.optional(),
+  }),
 ]);
-export type ClientSignalingEvent = z.infer<typeof ClientSignalingEvent>;
+export type ServerEvent = z.infer<typeof ServerEvent>;
 
-// ---- server -> client ------------------------------------------------------------------------
-
-export const ServerMatchFound = z.strictObject({
-  ...envelope,
-  type: z.literal("match.found"),
-  matchId: MatchId,
-  /** The peer's random display handle; nothing else about the peer is ever sent. */
-  peerHandle: DisplayHandle,
-  /** Both sides must accept before this time or the match is declined with `timeout`. */
-  acceptBy: UtcTimestamp,
-});
-export const ServerMatchAccepted = z.strictObject({
-  ...envelope,
-  type: z.literal("match.accepted"),
-  matchId: MatchId,
-  /** Sent only once BOTH sides accepted; use it in a RoomTokenRequest. */
-  roomId: RoomId,
-});
-export const ServerMatchDeclined = z.strictObject({
-  ...envelope,
-  type: z.literal("match.declined"),
-  matchId: MatchId,
-  reason: MatchDeclineReason,
-});
-export const ServerCallEnded = z.strictObject({
-  ...envelope,
-  type: z.literal("call.ended"),
-  roomId: RoomId,
-  reason: CallEndReason,
-});
-export const ServerError = z.strictObject({
-  ...envelope,
-  type: z.literal("error"),
-  code: SignalingErrorCode,
-  /** Short human-readable text; never contains user data. */
-  message: z.string().max(200),
-  refEventId: EventId.optional(),
-});
-
-export const ServerSignalingEvent = z.discriminatedUnion("type", [
-  ServerMatchFound,
-  ServerMatchAccepted,
-  ServerMatchDeclined,
-  ServerCallEnded,
-  ServerError,
-]);
-export type ServerSignalingEvent = z.infer<typeof ServerSignalingEvent>;
-
-/** Every `type` value used on the wire, for exhaustiveness checks in tests. */
-export const SIGNALING_EVENT_TYPES = [
-  "queue.join",
-  "queue.leave",
-  "match.found",
-  "match.accepted",
-  "match.declined",
+/** Every event `type` on the wire, for exhaustiveness tests. */
+export const SERVER_EVENT_TYPES = [
+  "friend.request.received",
+  "friend.request.updated",
+  "chat.message",
+  "consent.updated",
+  "call.ringing",
+  "call.accepted",
+  "call.declined",
+  "call.expired",
+  "call.cancelled",
   "call.ended",
+  "block.applied",
   "error",
 ] as const;
-export type SignalingEventType = (typeof SIGNALING_EVENT_TYPES)[number];
+export type ServerEventType = (typeof SERVER_EVENT_TYPES)[number];
