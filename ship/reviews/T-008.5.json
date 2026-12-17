@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "task": "T-008",
+  "verdict": "FAIL",
+  "reviewed_head": "f2f51c8fb3241b8eae444bff982fa04a2a8782df",
+  "base": "292ac7ce386533e99b085521001898d4bf82ec28",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "365f30a3-27e6-4c96-9467-614eae599867"
+  },
+  "critical_files": [
+    "ship/critical_paths.txt"
+  ],
+  "written_at": "2026-12-17T01:54:01.404742+00:00",
+  "findings": {
+    "summary": "FAIL at f2f51c8 (after human-authorized closing fix pass 4). No BLOCKER. Review-4 items verified fixed: logging disabled, silent healthy start, occupied-port exit 1 with exactly 'startup_failed\\n', generic malformed-URL and ordinary error bodies, silent post-reply errors, T-009 deferrals recorded. Gates pass: typecheck, lint, test:m1 (182+7), compose, check.sh, CI 3.11/3.12; 768+256 eligibility combos, consent, fixed prompts, strict objects, VoIP, LiveKit origin, pins, gate scope; no random/anonymous path.",
+    "blocker": [],
+    "major": [
+      "shared/src/common.ts:89-93, calls.ts:49-54,66-70 Date.parse in Node 24.21 misreads long fractional timestamps (e.g. 30.0009000000Z, .000900000000Z): ring window accept/reject and ringIsLive wrong; normalize fraction to 3 digits before parsing",
+      "services/backend/src/app.ts:14-19 error handler: `throw null` exposes TypeError message; thrown object with throwing statusCode getter leaks message (handler-only path); guard extraction, default 500"
+    ],
+    "minor": [
+      "app.test.ts:102-123 silent-start test does not assert readiness (poll /healthz before kill)",
+      "PR description understates node_modules exclusion (nested projects/**/node_modules also excluded)"
+    ]
+  }
+}
