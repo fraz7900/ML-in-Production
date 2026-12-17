@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "task": "T-009",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "codex-academic/gpt-6.2-sol",
+    "agent_id": "c9ed3b73-da40-42e6-a903-f0e00f08261a"
+  },
+  "branch": "agent/T-009-yaarian-backend",
+  "head_commit": "7f28c0c7f54a2a878c8ef9d6e760462d902b2b26",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-009-yaarian-backend",
+  "files_changed": [
+    "projects/yaarian/services/backend/README.md",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/backend.test.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/chat.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts",
+    "projects/yaarian/services/backend/src/delivery.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts"
+  ],
+  "commands_run": [
+    "git fetch origin && git show origin/main:tasks/T-009.md",
+    "git show origin/main:ship/reviews/T-009.4.json and T-009.5.json",
+    "git archive a89dd6a projects/yaarian into /tmp and run the same selected regression tests with an isolated schema",
+    "npm run typecheck && npm run lint && npm run test:m1",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh",
+    "git diff --stat origin/main...HEAD",
+    "git diff --check origin/main...HEAD",
+    "request network-property logging audit",
+    "git push origin HEAD:refs/heads/agent/T-009-yaarian-backend"
+  ],
+  "test_output_tail": "Baseline a89dd6a from fresh git archive: 11 intended failures, 3 existing-behavior controls passed, 27 skipped by selection. No fixture teardown failures.\nWorkspace typecheck and lint pass. npm run test:m1: shared 213 passed, backend 57 passed in 15.49s, using real Postgres, Redis, and LiveKit. Mobile Jest found no tests and exited 0.\nenv -u UV_EXCLUDE_NEWER bash scripts/check.sh: 65 passed in 1.63s, total coverage 100%.",
+  "metrics_files": [],
+  "assumptions": [
+    "1. Tests: retains ambiguous HTTP 404 cleanup and refuses LiveKit replay after block/end; retries cleanup after a control-plane outage returning 404/502; treats an unrelated LiveKit occupancy 404 as unavailable. At a89dd6a, block/end returned 204/200 on replaced DeleteRoom acknowledgements, the unrelated-404 outage returned 204, and occupancy returned 201. The 502 control already passed. Astra consult b989f2eb and the pinned local SDK confirmed ServerError 404 not_found. Treat it as missing only if ListRooms confirms zero results. Block/end tests prove replay refusal with the room removed even while acknowledgement is ambiguous and the retry record persists. In the separate full-transport outage case, replay refusal is verified after restored transport and a real retry, since a live room and previously issued token cannot be remotely revoked through an unavailable control plane.",
+    "2. Tests: checks session expiry after a lock wait before sending private chat; releases the sender’s account locks while waiting to authorize chat delivery. a89dd6a sent private chat after the DB session expired and blocked a concurrent block request. As advised by Astra, frames use a separate transaction, rechecking the delivery relationship and the session with a fresh database clock after waits. Session row and relevant relationship locks remain held through the send. The session is locked before the event guard so an initial session wait does not hold the pair locks. Locks time out after three seconds and database failures close the socket. The expiry test shortens the DB lifetime after the socket opens to exercise the send-time check independently of its idle timer.",
+    "3. Test: suppresses ringing when the recipient session lock outlasts the deadline. a89dd6a delivered call.ringing before the expired event despite the elapsed deadline. The WebSocket uses the final database clock after session and delivery guard waits, with the VoIP path separately reauthorized before push.",
+    "4. Test: ends the call when a participant-mapping lock wait crosses the mint deadline. a89dd6a returned 200 with a token. The endpoint checks the database deadline after the mapping and after room reconciliation, caps TTL at the remaining whole seconds, rechecks after SDK signing, and commits call end and cleanup on expiry. The test holds the mapping table lock across the cutoff and simulates a cleanup error to verify the persisted retry record. It then runs the retry against real LiveKit.",
+    "5. Test: recreates an evicted LiveKit room before issuing a usable token. a89dd6a returned 200 without a room. Per Astra, idempotent CreateRoom runs under the existing call and pair locks on token issuance. The test deletes the room through the real LiveKit and verifies successful admission with the replacement JWT.",
+    "6. Test: closes a naturally expired idle socket without a frame. a89dd6a stayed open. Use one-shot expiration scheduling with a fresh validity check at expiry, clear on close, and respect the Node timer maximum.",
+    "7. Test: accepts the mobile two-protocol offer, selects the fixed protocol, and delivers a version-one frame. The literal client/backend compatibility test intentionally passed at a89dd6a and the fixed head because fixed selection was already implemented and item 7 requests new coverage only. The existing negative handshake test rejects a token-only offer. No shared or client contract changes.",
+    "8. Tests: charges the shared registration budget only for schema-valid and moderated handles; LiveKit refuses a valid room-scoped JWT when the room does not exist. m3 failed on a89dd6a with a 429 for the first valid registration after 120 junk submissions. m5 is a CI coverage guard and passed on both revisions on the already-configured local server. The exact same test JWT joins once the room is explicitly created. Notes: optional m4 maintenance loop scheduling is unchanged. No new dependency, lockfile, infra change, or stack restart was needed for this pass."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-17T06:16:20.482055+00:00"
+}
