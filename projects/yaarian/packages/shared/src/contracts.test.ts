@@ -20,7 +20,12 @@ import {
   FriendRequestAction,
   FriendRequestCreate,
   Friendship,
+  InterestSlug,
   isWithinQuietHours,
+  LiveKitServerUrl,
+  newOpaqueId,
+  CallParticipantIdentity,
+  ringIsLive,
   ProfileCard,
   projectConsentState,
   RegisterRequest,
@@ -214,8 +219,26 @@ describe("friend requests and chat", () => {
     "+92-300-1234567",
     "see https://example.org",
     "www.example.org",
+    "1.1.1.1",
+    "2001:db8::1",
+    "example.org/meet",
+    "tel:555/555/0123",
+    "\uff11\uff12\uff13\uff14\uff15\uff16\uff17\uff18\uff19\uff10",
+    "insta @ali_k",
+    "find me on ali.live",
   ])("intro rejects contact details: %s", (intro) => {
     expect(FriendRequestCreate.safeParse({ to: bob, intro }).success).toBe(false);
+  });
+
+  it.each(["Hi! Love cricket and old Urdu songs.", "Big fan of the 1992 world cup team", "10:30 pm chats?"])(
+    "intro allows ordinary prose: %s",
+    (intro) => {
+      expect(FriendRequestCreate.safeParse({ to: bob, intro }).success).toBe(true);
+    },
+  );
+
+  it.each(["tel-5555550123", "cricket-", "a--b", "Cricket"])("interest slug rejects %s", (slug) => {
+    expect(InterestSlug.safeParse(slug).success).toBe(false);
   });
 
   it("chat is addressed to a friendship, not an account", () => {
@@ -295,6 +318,10 @@ describe("call eligibility", () => {
     { override: {}, expected: { eligible: true } },
     { override: { areFriends: false }, expected: { eligible: false, reason: "not_friends" } },
     { override: { mutualConsent: false }, expected: { eligible: false, reason: "no_mutual_consent" } },
+    { override: { blockedEitherWay: true }, expected: { eligible: false, reason: "blocked" } },
+    { override: { eitherSuspended: true }, expected: { eligible: false, reason: "suspended" } },
+    { override: { callerDeclaredAdult: false }, expected: { eligible: false, reason: "not_adult" } },
+    { override: { calleeDeclaredAdult: false }, expected: { eligible: false, reason: "not_adult" } },
     { override: { calleeReceivesCalls: false }, expected: { eligible: false, reason: "receiving_off" } },
     { override: { calleeInQuietHours: true }, expected: { eligible: false, reason: "quiet_hours" } },
   ];
@@ -315,8 +342,31 @@ describe("call eligibility", () => {
     ["ws://127.0.0.1:7880", true],
     ["https://lk.example.org", false],
     ["wss://lk.example.org/?ip=203.0.113.7", false],
+    ["wss://lk.example.org/jane@example.org", false],
+    ["wss://lk.example.org/", true],
   ])("server URL %s accepted=%s", (serverUrl, accepted) => {
     expect(RoomTokenResponse.safeParse({ token: jwt, serverUrl, expiresAt: later }).success).toBe(accepted);
+  });
+
+  it("malformed server URLs fail validation instead of throwing", () => {
+    expect(() => LiveKitServerUrl.safeParse("not-a-url")).not.toThrow();
+    expect(LiveKitServerUrl.safeParse("not-a-url").success).toBe(false);
+  });
+
+  it("mints a fresh, valid per-call identity every time", () => {
+    const first = newOpaqueId("cp");
+    const second = newOpaqueId("cp");
+    expect(CallParticipantIdentity.safeParse(first).success).toBe(true);
+    expect(first).not.toBe(second);
+  });
+
+  it("bounds the ring window and only rings live calls", () => {
+    expect(Call.safeParse({ ...call, ringExpiresAt: "2026-12-18T00:00:00Z" }).success).toBe(false);
+    expect(Call.safeParse({ ...call, ringExpiresAt: ts }).success).toBe(false);
+    expect(Call.safeParse({ ...call, callee: alice }).success).toBe(false);
+    expect(ringIsLive(Call.parse(call), new Date("2026-12-17T00:00:10Z"))).toBe(true);
+    expect(ringIsLive(Call.parse(call), new Date("2026-12-17T00:00:30Z"))).toBe(false);
+    expect(ringIsLive({ ...call, state: "cancelled" }, new Date("2026-12-17T00:00:10Z"))).toBe(false);
   });
 
   it("participant claims are audio-only and use a per-call identity, not the account id", () => {
@@ -339,7 +389,7 @@ describe("signaling and push", () => {
     { ...env, type: "call.cancelled", callId },
     { ...env, type: "call.ended", callId, reason: "hangup" },
     { ...env, type: "block.applied", accountId: bob },
-    { ...env, type: "error", code: "not_eligible", message: "not eligible", refEventId: eventId },
+    { ...env, type: "error", code: "not_eligible", refEventId: eventId },
   ];
 
   it.each(events)("$type parses", (event) => {

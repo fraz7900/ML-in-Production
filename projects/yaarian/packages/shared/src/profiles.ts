@@ -10,10 +10,13 @@ import { AccountId, Cursor, DisplayHandle } from "./common.js";
  * explicit friend request (friends.ts). There is no queue, shuffle, roulette or "talk now" contract.
  */
 
-/** Interest slug from the server's catalog, e.g. `cricket`, `urdu-poetry`. */
+/**
+ * Interest slug from the server's catalog, e.g. `cricket`, `urdu-poetry`. Letters and hyphens only
+ * (no digits, so no phone numbers); the backend must also reject slugs that are not in its catalog.
+ */
 export const InterestSlug = z
   .string()
-  .regex(/^[a-z][a-z0-9-]{1,31}$/, "must be a catalog interest slug");
+  .regex(/^[a-z](?:[a-z]|-(?=[a-z])){1,31}$/, "must be a catalog interest slug");
 export type InterestSlug = z.infer<typeof InterestSlug>;
 
 /** ISO 639 language code (2-3 lowercase letters), e.g. `ur`, `en`, `pa`. No region (not location). */

@@ -56,9 +56,8 @@ export const ServerEvent = z.discriminatedUnion("type", [
   z.strictObject({
     ...envelope,
     type: z.literal("error"),
+    /** Machine-readable only: there is no free-text field, so no user data can ride along. */
     code: SignalingErrorCode,
-    /** Short fixed text; never contains user data. */
-    message: z.string().max(200),
     refEventId: EventId.optional(),
   }),
 ]);

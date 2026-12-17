@@ -32,17 +32,33 @@ export const CallAction = z.strictObject({
 });
 export type CallAction = z.infer<typeof CallAction>;
 
-export const Call = z.strictObject({
-  id: CallId,
-  friendshipId: FriendshipId,
-  caller: AccountId,
-  callee: AccountId,
-  state: CallState,
-  createdAt: UtcTimestamp,
-  /** createdAt + CALL_RING_TIMEOUT_SECONDS; after this a ringing call becomes `expired`. */
-  ringExpiresAt: UtcTimestamp,
-});
+const MS_PER_SECOND = 1000;
+
+export const Call = z
+  .strictObject({
+    id: CallId,
+    friendshipId: FriendshipId,
+    caller: AccountId,
+    callee: AccountId,
+    state: CallState,
+    createdAt: UtcTimestamp,
+    /** createdAt + CALL_RING_TIMEOUT_SECONDS; after this a ringing call becomes `expired`. */
+    ringExpiresAt: UtcTimestamp,
+  })
+  .refine((call) => call.caller !== call.callee, "caller and callee must differ")
+  .refine((call) => {
+    const windowMs = Date.parse(call.ringExpiresAt) - Date.parse(call.createdAt);
+    return windowMs > 0 && windowMs <= CALL_RING_TIMEOUT_SECONDS * MS_PER_SECOND;
+  }, `ring window must be positive and at most ${CALL_RING_TIMEOUT_SECONDS} s`);
 export type Call = z.infer<typeof Call>;
+
+/**
+ * Delivery check before sending `call.ringing` or a VoIP push: only a call still `ringing` whose ring
+ * window has not passed at `now` may ring. (Schemas cannot read the clock; the server passes `now`.)
+ */
+export function ringIsLive(call: Pick<Call, "state" | "ringExpiresAt">, now: Date): boolean {
+  return call.state === "ringing" && now.getTime() < Date.parse(call.ringExpiresAt);
+}
 
 export const RoomTokenRequest = z.strictObject({ callId: CallId });
 export type RoomTokenRequest = z.infer<typeof RoomTokenRequest>;
@@ -56,15 +72,29 @@ export type LiveKitJwt = z.infer<typeof LiveKitJwt>;
 
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
-/** `wss:` always; plain `ws:` only for a loopback dev server. No credentials, query or fragment. */
+function parseUrl(raw: string): URL | null {
+  try {
+    return new URL(raw);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * `wss:` always; plain `ws:` only for a loopback dev server. Origin only: no credentials, path, query
+ * or fragment, so nothing about the user can be smuggled into the URL. The backend must only ever
+ * return its configured LiveKit URL (an allowlist is a deployment setting, not a contract).
+ */
 export const LiveKitServerUrl = z
   .url({ protocol: /^wss?$/ })
   .max(2048)
   .refine((raw) => {
-    const url = new URL(raw);
+    const url = parseUrl(raw);
+    if (url === null) return false;
     if (url.username || url.password || url.search || url.hash) return false;
+    if (url.pathname !== "/" && url.pathname !== "") return false;
     return url.protocol === "wss:" || LOOPBACK_HOSTS.has(url.hostname);
-  }, "must be wss://, or ws:// on a loopback host, with no credentials, query or fragment");
+  }, "must be a wss:// origin, or ws:// on a loopback host, with no credentials, path, query or fragment");
 export type LiveKitServerUrl = z.infer<typeof LiveKitServerUrl>;
 
 /** The response carries ONLY the JWT, the server URL and the token expiry: no identity metadata. */
