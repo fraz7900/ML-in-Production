@@ -1,162 +1,124 @@
-import { Writable } from "node:stream";
+import { spawn, spawnSync } from "node:child_process";
+import net from "node:net";
+import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { buildApp, startServer } from "./app.js";
+import { buildApp } from "./app.js";
 
-const LEAK = /jane|203\.0\.113|198\.51\.100|\?email|https?:\/\/|127\.0\.0\.1|"stack"|\n\s+at |hostname|"pid"/;
+const backendDir = fileURLToPath(new URL("..", import.meta.url));
+const entryArgs = ["--import", "tsx", "src/index.ts"];
 
-function capture() {
-  const chunks: string[] = [];
-  const logStream = new Writable({
-    write(chunk, _encoding, callback) {
-      chunks.push(chunk.toString());
-      callback();
-    },
+function listenOnFreePort(): Promise<net.Server> {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => resolve(server));
   });
-  return { logStream, logs: () => chunks.join("") };
 }
 
-describe("buildApp logging", () => {
-  it("serves /healthz without logging IP, query, or hostname", async () => {
-    const { logStream, logs } = capture();
-    const app = buildApp({ logStream });
+function portOf(server: net.Server): number {
+  const address = server.address();
+  if (typeof address !== "object" || address === null) throw new Error("no port");
+  return address.port;
+}
 
-    const response = await app.inject({
-      method: "GET",
-      url: "/healthz?name=Jane",
-      remoteAddress: "192.0.2.15",
-    });
+function closeServer(server: net.Server): Promise<void> {
+  return new Promise((resolve) => server.close(() => resolve()));
+}
+
+describe("buildApp", () => {
+  it("serves /healthz", async () => {
+    const app = buildApp();
+    const response = await app.inject("/healthz");
     await app.close();
 
+    expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({ ok: true });
-    const text = logs();
-    expect(text.length).toBeGreaterThan(0);
-    for (const forbidden of ["192.0.2.15", "Jane", "remoteAddress", "hostname", "?name="]) {
-      expect(text).not.toContain(forbidden);
-    }
-    expect(text).toContain('"route":"/healthz"');
-    expect(text).toMatch(/"durationMs":\d+/);
   });
 
-  it("logs unknown routes without the URL, query, or IP", async () => {
-    const { logStream, logs } = capture();
-    const app = buildApp({ logStream });
+  it("answers a malformed URL with a generic 400", async () => {
+    const app = buildApp();
+    const response = await app.inject("/bad/%zz?email=a@b.co");
+    await app.close();
 
-    const response = await app.inject({
-      method: "GET",
-      url: "/private/secret?email=jane@example.org&ip=203.0.113.7",
-      remoteAddress: "198.51.100.9",
-    });
+    expect(response.statusCode).toBe(400);
+    expect(response.body).toBe('{"error":"bad_request"}');
+  });
+
+  it("answers an unknown route with a generic 404", async () => {
+    const app = buildApp();
+    const response = await app.inject("/private/secret?email=a@b.co");
     await app.close();
 
     expect(response.statusCode).toBe(404);
-    const text = logs();
-    for (const forbidden of [
-      "jane@example.org",
-      "203.0.113.7",
-      "198.51.100.9",
-      "/private",
-      "secret",
-      "?email",
-      "hostname",
-      '"pid"',
-    ]) {
-      expect(text).not.toContain(forbidden);
-    }
-    expect(text).toContain('"route":"unknown"');
-    expect(text).toContain('"statusCode":404');
-    expect(text).not.toMatch(LEAK);
+    expect(response.body).toBe('{"error":"not_found"}');
   });
 
-  it("logs errors without the message, URL, or query", async () => {
-    const { logStream, logs } = capture();
-    const app = buildApp({ logStream });
+  it("answers a thrown error with a generic 500", async () => {
+    const app = buildApp();
     app.get("/boom", async () => {
-      throw new Error("leak jane@example.org 203.0.113.7");
+      throw new Error("leak a@b.co 203.0.113.7");
     });
-    await app.ready();
-
-    const response = await app.inject({ method: "GET", url: "/boom?email=jane@example.org" });
+    const response = await app.inject("/boom?email=a@b.co");
     await app.close();
 
     expect(response.statusCode).toBe(500);
-    const text = logs();
-    for (const forbidden of ["jane@example.org", "203.0.113.7", "?email"]) {
-      expect(text).not.toContain(forbidden);
+    expect(response.body).toBe('{"error":"internal"}');
+  });
+
+  it("answers a thrown 4xx error with a generic 400", async () => {
+    const app = buildApp();
+    app.get("/client", async () => {
+      throw Object.assign(new Error("bad input a@b.co"), { statusCode: 400 });
+    });
+    const response = await app.inject("/client");
+    await app.close();
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body).toBe('{"error":"bad_request"}');
+  });
+});
+
+describe("entry point", () => {
+  it("prints only startup_failed when the port is taken", async () => {
+    const blocker = await listenOnFreePort();
+    try {
+      const result = spawnSync(process.execPath, entryArgs, {
+        cwd: backendDir,
+        env: { ...process.env, PORT: String(portOf(blocker)) },
+        encoding: "utf8",
+        timeout: 15000,
+      });
+
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toMatch(/^startup_failed\n$/);
+      expect(result.stdout).toBe("");
+    } finally {
+      await closeServer(blocker);
     }
-    expect(text).toContain('"code":"internal_error"');
-    expect(text).toContain('"route":"/boom"');
   });
 
-  it("logs nothing user-derived when a handler throws after replying", async () => {
-    const { logStream, logs } = capture();
-    const app = buildApp({ logStream });
-    app.get("/late", async (req, reply) => {
-      await reply.send({ ok: true });
-      throw new Error("leak " + req.url);
+  it("starts silently on a free port", async () => {
+    const probe = await listenOnFreePort();
+    const port = portOf(probe);
+    await closeServer(probe);
+
+    const child = spawn(process.execPath, entryArgs, {
+      cwd: backendDir,
+      env: { ...process.env, PORT: String(port) },
     });
-    await app.ready();
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (chunk: Buffer) => (stdout += chunk.toString()));
+    child.stderr.on("data", (chunk: Buffer) => (stderr += chunk.toString()));
+    const exited = new Promise((resolve) => child.once("exit", resolve));
 
-    await app.inject({ method: "GET", url: "/late?email=jane@example.org" });
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    await app.close();
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    child.kill();
+    await exited;
 
-    expect(logs()).not.toMatch(LEAK);
-  });
-
-  it("does not log an attacker-controlled error name", async () => {
-    const { logStream, logs } = capture();
-    const app = buildApp({ logStream });
-    app.get("/named", async () => {
-      const err = new Error("x");
-      err.name = "jane@example.org";
-      throw err;
-    });
-    await app.ready();
-
-    const response = await app.inject({ method: "GET", url: "/named" });
-    await app.close();
-
-    expect(response.statusCode).toBe(500);
-    expect(logs()).toContain('"code":"internal_error"');
-    expect(logs()).not.toMatch(LEAK);
-  });
-
-  it("logs startup and shutdown without any address", async () => {
-    const { logStream, logs } = capture();
-    const app = buildApp({ logStream });
-
-    const port = await startServer(app, 0);
-    await app.close();
-
-    expect(port).toBeGreaterThan(0);
-    expect(logs()).toContain("server_started");
-    expect(logs()).toContain("server_stopped");
-    expect(logs()).not.toMatch(LEAK);
-  });
-
-  it("redacts messages and fields logged directly", async () => {
-    const { logStream, logs } = capture();
-    const app = buildApp({ logStream });
-
-    app.log.info({ url: "/x?email=jane@example.org" }, "Server listening at http://127.0.0.1:1");
-    await app.close();
-
-    expect(logs()).toContain('"msg":"redacted"');
-    expect(logs()).not.toContain('"url"');
-    expect(logs()).not.toMatch(LEAK);
-  });
-
-  it("drops a route value that is not a plain route pattern", async () => {
-    const { logStream, logs } = capture();
-    const app = buildApp({ logStream });
-
-    app.log.info({ route: "/x?email=jane@example.org", statusCode: 200 }, "request");
-    await app.close();
-
-    expect(logs()).toContain('"statusCode":200');
-    expect(logs()).not.toContain('"route"');
-    expect(logs()).not.toMatch(LEAK);
+    expect(stdout).toBe("");
+    expect(stderr).toBe("");
   });
 });
