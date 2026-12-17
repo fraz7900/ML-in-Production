@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "task": "T-010",
+  "verdict": "FAIL",
+  "reviewed_head": "f9c3a0842b46284beace824d6ad960caa3855d9d",
+  "base": "35d25cbbcb233e9a1f9e4ed440936d832b32cd7f",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "1ae1ae87-4d6e-4c72-a7e7-9a42aab87b5d"
+  },
+  "critical_files": [
+    ".github/workflows/yaarian.yml",
+    "ship/events.jsonl",
+    "ship/reports/T-009.json",
+    "ship/reports/T-010.attempt-1.json",
+    "ship/reports/T-010.json",
+    "ship/reports/T-011.json",
+    "ship/reports/T-012.attempt-1.json",
+    "ship/reports/T-012.json",
+    "ship/reports/T-013.json",
+    "ship/reviews/T-009.1.json",
+    "ship/reviews/T-009.2.json",
+    "ship/reviews/T-009.3.json",
+    "ship/reviews/T-009.4.json",
+    "ship/reviews/T-010.1.json",
+    "ship/reviews/T-010.2.json",
+    "ship/reviews/T-012.1.json",
+    "ship/reviews/T-012.2.json",
+    "ship/reviews/T-013.1.json",
+    "ship/status.json"
+  ],
+  "written_at": "2026-12-17T06:18:17.999163+00:00",
+  "findings": {
+    "summary": "FAIL at f9c3a08 (final re-review after the human-authorized second fix pass). npm ci (ignore-scripts), typecheck, lint, test:m1 (213+8+188), check.sh pass; independent adversarial suite 16 failed / 1 passed (/tmp/rev10.hGWS/). Fix pass 2: 5 RESOLVED (3 install id, 7 test fidelity, 8 iOS camera + Android removals, 11 WS offer, 12 debug test rename), 7 NOT RESOLVED (1, 2, 4, 5, 6, 9, 10). T-010.2: B1, B3, M4, M5, M6, M7 RESOLVED; B2, M1, M2, M3, M8 NOT RESOLVED. All 6 cleanup stubs are UNUSED (removal passes typecheck and 188 tests), but the human's PASS prerequisite for deletion is unmet. Holds: no stranger pairing, fixed intros, warm-up gating and private consent, no token logging, no camera/location/contacts/phone access, WS token not in URL; the T-014 accept ambiguity fails closed for the mic.",
+    "blocker": [
+      "callEngine.ts:323-332, callState.ts:310-317,345-348,394-395, CallScreens.tsx:45-47: a held Accept reply, then the ring expires, the user presses Close, and the accept resolves: the engine goes active and requests a room token (mic can open after Close); mismatched accept responses are accepted.",
+      "liveKitRoom.ts:178-181: a late unmute (setMicrophoneEnabled(true)) after teardown is discarded unguarded, so capture is re-acquired after the call ended."
+    ],
+    "major": [
+      "CallScreens.tsx:32,49,69, block.ts:12-15: a late Block success for call A calls leave() and ends an unrelated active call B; block.applied during outgoing starting can be ignored.",
+      "liveKitRoom.ts:182-187: a stale speaker-route selection from call A changes call B's audio output.",
+      "liveKitRoom.ts:151-167, callEngine.ts:288-297: an ended audio track, or a disconnect during join, can still be reported as connected.",
+      "client.ts:92-107, authController.ts:108-115: a delayed 401 from account A clears account B's new session; profile setup has no sign-out.",
+      "quietResync.ts:24-36, SettingsScreen.tsx:77: quiet-hours resync crosses accounts, and the receive-calls toggle restores server-disabled quiet hours.",
+      "App.tsx:72, client.ts:254-260: the dev build accepts ws:// loopback LiveKit signaling and a 600 s token response, outside the human's wss-only / <=60 s exception (needs a decision on local-dev scope)."
+    ],
+    "minor": []
+  }
+}
