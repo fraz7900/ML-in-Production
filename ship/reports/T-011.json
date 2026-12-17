@@ -8,35 +8,33 @@
     "agent_id": "6d887f92-3f02-4f05-aff7-7ff9f17ad69c"
   },
   "branch": "agent/T-011-yaarian-e2e",
-  "head_commit": "1e14846c795c361956bc543c00febd550f901c24",
+  "head_commit": "0a39d5aa1bc00c6e45bb25787fa8f52c9b5337d1",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-yaarian-e2e",
   "files_changed": [
-    "projects/yaarian/package.json",
-    "projects/yaarian/scripts/e2e-backend.ts",
     "projects/yaarian/scripts/e2e-client.ts",
     "projects/yaarian/scripts/e2e-consent-call.ts",
-    "projects/yaarian/scripts/e2e-media.ts",
-    "projects/yaarian/scripts/e2e-privacy.ts",
-    "projects/yaarian/scripts/e2e-token.ts",
-    "projects/yaarian/scripts/tsconfig.json"
+    "projects/yaarian/scripts/e2e-media.ts"
   ],
   "commands_run": [
-    "npm ci",
+    "git worktree add --detach /tmp/t009-e2e 31ccf0c",
+    "npm ci && npm run build:shared (detached checkout)",
+    "docker compose -f projects/yaarian/infra/docker-compose.yml ps",
+    "docker exec yaarian-postgres createdb -U yaarian yaarian_t011_e2e",
+    "Start T-009 with NODE_ENV=test, DATABASE_URL targeting yaarian_t011_e2e, Redis db 11, WARMUP_MIN_MESSAGES_EACH=2, WARMUP_MIN_AGE_HOURS=24, CALL_RING_TIMEOUT_SECONDS=2, LIVEKIT_URL=ws://localhost:7880, PORT=33111",
+    "YAARIAN_E2E_BASE_URL=http://127.0.0.1:33111 npm run test:e2e",
+    "YAARIAN_DB_TESTS=1 npm test -w @yaarian/backend -- -t \"rechecks warm-up, consent, suspension and declared adulthood from storage at mint time\" (detached checkout)",
     "npm run typecheck && npm run lint && npm run test:m1",
-    "npm run test:e2e",
     "bash scripts/check.sh",
-    "npm view @livekit/rtc-node version",
     "git push origin HEAD:refs/heads/agent/T-011-yaarian-e2e"
   ],
-  "test_output_tail": "npm ci, typecheck, lint, and test:m1 exited 0 (213 shared + 8 baseline backend tests). bash scripts/check.sh exited 0 (65 passed, 100% coverage). Pinned SDK JWT and synthetic privacy checks passed. test:e2e exited 1 with \"backend not available: /health never became ready\". The e2e has not run against a real T-009 backend yet. Pushed commits 819b9af and 1e14846.",
+  "test_output_tail": "Real T-009 pre-run at 31ccf0c on dedicated yaarian_t011_e2e passed public catalog and profile setup, adult registration, filtered discovery, fixed friend request and acceptance, chat and both warm-up events, mutual consent, ring and acceptance, and strict HTTP/WS and JWT privacy checks. Both participants received audio-only grants with fresh per-call identities. Early consent and ring refused; token refused for one-sided consent, two-second expiry, former non-friends after a block in either direction (both calls ended), and third user; Carol received neither chat nor ring; pairing probes returned 404. No backend mismatch observed. Seeded T-009 integration test separately passed HTTP 403 not_warmed_up before warm-up with an accepted call and no participant mapping. test:e2e exited 1 solely with \"LiveKit media verification pending T-013 integration of @livekit/rtc-node@1.2.4\". Typecheck/lint/test:m1 passed (213 shared and 8 baseline backend tests); repo gate passed (65 tests, 100% coverage). Pushed 0a39d5a.",
   "metrics_files": [],
   "assumptions": [
-    "Design consult design-astra-codex-personal: a public client cannot create a call before warm-up. T-011 verifies HTTP consent and ring refusal; the pre-warm-up token endpoint assertion needs a T-009 seeded-state test. Following a block, former participants receive not_friends because shared eligibility prioritizes friendship; both block directions and call termination are checked.",
-    "Design consult design-astra-codex-personal: child backend uses ws://localhost:7880 so all HTTP payloads and events, including the room server URL, can be scanned for literal IPs. An external backend must use the stated warm-up and ring settings and return a DNS or localhost origin."
+    "The earlier Astra consult placed unreachable token states in T-009 seeded tests. Pre-warm-up 403 was verified there. The public test exercises not_friends after a block removes the friendship; a standalone non-blocked non-friends token state is unreachable through the public API.",
+    "The detached checkout /tmp/t009-e2e and dedicated database yaarian_t011_e2e were retained. The test backend process was stopped; the shared Compose stack was left running."
   ],
   "open_questions": [
-    "Approve @livekit/rtc-node@1.2.4 for bidirectional publish, subscription, audio frame, and remote participant metadata assertions. The isolated media adapter fails after the rest of the scenario when the dependency remains pending.",
-    "Proposed T-011 acceptance clarification: require T-009 database-backed endpoint tests for unreachable token states. T-011 verifies pre-warm-up consent and ring refusal over HTTP and non-friend token refusal after block. An independent non-blocked non-friends token case also requires seeded state. No locked shared change is needed."
+    "T-013 integration of the human-approved @livekit/rtc-node@1.2.4 remains pending, including LiveKit joins, both audio subscriptions and received frames, and remote metadata/attributes. Final e2e run follows the backend merge and media integration."
   ],
-  "written_at": "2026-12-17T02:38:38.217857+00:00"
+  "written_at": "2026-12-17T03:03:16.550394+00:00"
 }
