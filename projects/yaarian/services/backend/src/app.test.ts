@@ -67,6 +67,31 @@ describe("buildApp", () => {
     expect(response.body).toBe('{"error":"internal"}');
   });
 
+  it("answers hostile thrown values with a generic 500", async () => {
+    const app = buildApp();
+    app.get("/null", async () => {
+      throw null;
+    });
+    app.get("/probe", async (req) => {
+      throw {
+        get statusCode(): number {
+          throw new Error(req.url);
+        },
+      };
+    });
+    app.get("/string-status", async () => {
+      throw { statusCode: "400" };
+    });
+
+    for (const url of ["/null", "/probe?email=a@b.co", "/string-status"]) {
+      const response = await app.inject(url);
+      expect(response.statusCode).toBe(500);
+      expect(response.body).toBe('{"error":"internal"}');
+      expect(response.body).not.toMatch(/probe|email|a@b\.co|Cannot read/);
+    }
+    await app.close();
+  });
+
   it("answers a thrown 4xx error with a generic 400", async () => {
     const app = buildApp();
     app.get("/client", async () => {
@@ -114,10 +139,19 @@ describe("entry point", () => {
     child.stderr.on("data", (chunk: Buffer) => (stderr += chunk.toString()));
     const exited = new Promise((resolve) => child.once("exit", resolve));
 
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    let ready = false;
+    for (let i = 0; i < 100 && !ready; i++) {
+      try {
+        const response = await fetch(`http://127.0.0.1:${port}/healthz`);
+        ready = response.status === 200 && (await response.text()) === '{"ok":true}';
+      } catch {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+    }
     child.kill();
     await exited;
 
+    expect(ready).toBe(true);
     expect(stdout).toBe("");
     expect(stderr).toBe("");
   });

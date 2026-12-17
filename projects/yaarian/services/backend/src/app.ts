@@ -1,5 +1,17 @@
 import Fastify, { type FastifyInstance, type FastifyReply } from "fastify";
 
+function safeStatusCode(error: unknown): number {
+  try {
+    if (typeof error !== "object" || error === null) return 500;
+    const value: unknown = (error as { statusCode?: unknown }).statusCode;
+    return typeof value === "number" && Number.isInteger(value) && value >= 400 && value < 500
+      ? value
+      : 500;
+  } catch {
+    return 500;
+  }
+}
+
 // Logging is disabled until the logging design lands in T-009.
 export function buildApp() {
   const app = Fastify({
@@ -11,11 +23,8 @@ export function buildApp() {
 
   app.setNotFoundHandler(async (_request, reply) => reply.code(404).send({ error: "not_found" }));
 
-  app.setErrorHandler(async (error: { statusCode?: number }, _request, reply) => {
-    const statusCode =
-      typeof error.statusCode === "number" && error.statusCode >= 400 && error.statusCode < 500
-        ? error.statusCode
-        : 500;
+  app.setErrorHandler(async (error: unknown, _request, reply) => {
+    const statusCode = safeStatusCode(error);
     return reply.code(statusCode).send({ error: statusCode < 500 ? "bad_request" : "internal" });
   });
 
