@@ -64,6 +64,7 @@ Product rules (encoded in `@yaarian/shared`; every implementer must keep them):
 - VoIP push is used only for an eligible call ring. Everything else uses ordinary push.
 
 Rules:
+- Standing approval (human, 2026-12-16): the orchestrator may approve `npm ci` from the committed `projects/yaarian/package-lock.json` in a task or review worktree without asking, as long as no new package is added and the lockfile is unchanged. Any `npm install <pkg>`, dependency addition or lockfile change still goes to the human.
 - Interface lock: `packages/shared/**` changes only through the orchestrator, plus a `review-astra-codex-personal` review (and `second-review-opus-claude2`, since the area is critical). Implementers who need a contract change stop and ask; they do not edit it.
 - Privacy: no email, phone, real name, IP, device or location data in any client-visible payload, token, participant identity, display name, metadata or log line. All contract objects are strict, so unknown keys are rejected. The backend logger must not record the request IP.
 - Critical paths (in `ship/critical_paths.txt`): `packages/shared/**`, plus `services/backend/src/{auth,rooms,calls,consent,safety}/**`.
