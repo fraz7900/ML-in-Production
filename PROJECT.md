@@ -54,6 +54,7 @@ Product rules (encoded in `@yaarian/shared`; every implementer must keep them):
 - Accounts are persistent and pseudonymous: an opaque account id plus a chosen handle. Accounts are 18+ only (`declaredAdult`), record the accepted terms version, and carry an `ageAssurance` status. Accounts can be suspended and banned.
 - No random or anonymous path anywhere: no matchmaking queue, no roulette, no "talk to someone now". Discovery is filtered browsing by interests and languages, followed by an explicit friend request.
 - No messages before a friend request is accepted. Only friends can chat.
+- Contact details are blocked in friend requests to strangers and allowed in chat between accepted friends; a contact-swap warning is planned for Milestone 2.
 - Call consent is private and mutual per friend. A user never sees the friend's toggle unless both are on, and revoking is silent. There is also a global receive-calls switch and quiet hours.
 - A call rings, must be accepted, and expires after 30 s. A LiveKit token is issued only when `roomTokenEligibility` passes: accepted call, friends, mutual consent, not blocked, not suspended, both declared 18+. All media goes through LiveKit, never peer-to-peer.
 - Report and block are available on profile, chat and call. A block removes the friendship and the consent, ends any call, and stops new requests.

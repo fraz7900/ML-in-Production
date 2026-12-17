@@ -52,12 +52,17 @@ export const Call = z
   }, `ring window must be positive and at most ${CALL_RING_TIMEOUT_SECONDS} s`);
 export type Call = z.infer<typeof Call>;
 
+/** A call in the `ringing` state: the only shape a `call.ringing` event may carry. */
+export const RingingCall = Call.refine((call) => call.state === "ringing", "call must be ringing");
+export type RingingCall = z.infer<typeof RingingCall>;
+
 /**
- * Delivery check before sending `call.ringing` or a VoIP push: only a call still `ringing` whose ring
- * window has not passed at `now` may ring. (Schemas cannot read the clock; the server passes `now`.)
+ * Delivery check before sending `call.ringing` or a VoIP push: only a call still `ringing` with
+ * createdAt <= now < ringExpiresAt may ring. (Schemas cannot read the clock; the server passes `now`.)
  */
-export function ringIsLive(call: Pick<Call, "state" | "ringExpiresAt">, now: Date): boolean {
-  return call.state === "ringing" && now.getTime() < Date.parse(call.ringExpiresAt);
+export function ringIsLive(call: Pick<Call, "state" | "createdAt" | "ringExpiresAt">, now: Date): boolean {
+  const t = now.getTime();
+  return call.state === "ringing" && t >= Date.parse(call.createdAt) && t < Date.parse(call.ringExpiresAt);
 }
 
 export const RoomTokenRequest = z.strictObject({ callId: CallId });
@@ -71,38 +76,75 @@ export const LiveKitJwt = z
 export type LiveKitJwt = z.infer<typeof LiveKitJwt>;
 
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+const IP_LITERAL_HOST = /^(?:\d{1,3}(?:\.\d{1,3}){3}|\[[0-9a-f:.]+\])$/i;
 
-function parseUrl(raw: string): URL | null {
-  try {
-    return new URL(raw);
-  } catch {
-    return null;
-  }
+export interface LiveKitUrlOptions {
+  /**
+   * Local development only (infra/docker-compose.yml): additionally allow `ws://` and `wss://` on a
+   * loopback host (`localhost`, `127.0.0.1`, `[::1]`). Production builds must leave this false.
+   */
+  allowLocalDev: boolean;
 }
 
 /**
- * `wss:` always; plain `ws:` only for a loopback dev server. Origin only: no credentials, path, query
- * or fragment, so nothing about the user can be smuggled into the URL. The backend must only ever
- * return its configured LiveKit URL (an allowlist is a deployment setting, not a contract).
+ * Parses `raw` ONCE and returns its canonical origin (`scheme://host[:port]`), or an error message.
+ * The raw string must already BE that origin (an optional trailing `/` is the only difference
+ * allowed), so dot-segments, percent-encoding, credentials, paths, queries and fragments are rejected
+ * before normalisation can hide them. Production requires `wss:` and a DNS hostname (no IP literal,
+ * no loopback name).
  */
-export const LiveKitServerUrl = z
-  .url({ protocol: /^wss?$/ })
-  .max(2048)
-  .refine((raw) => {
-    const url = parseUrl(raw);
-    if (url === null) return false;
-    if (url.username || url.password || url.search || url.hash) return false;
-    if (url.pathname !== "/" && url.pathname !== "") return false;
-    return url.protocol === "wss:" || LOOPBACK_HOSTS.has(url.hostname);
-  }, "must be a wss:// origin, or ws:// on a loopback host, with no credentials, path, query or fragment");
+export function canonicalLiveKitOrigin(raw: string, options: LiveKitUrlOptions): { origin: string } | { error: string } {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return { error: "must be a valid URL" };
+  }
+  if (raw !== url.origin && raw !== `${url.origin}/`) {
+    return { error: "must be a bare origin: no credentials, path, query, fragment or encoding" };
+  }
+  const loopback = LOOPBACK_HOSTS.has(url.hostname);
+  if (options.allowLocalDev && loopback && (url.protocol === "ws:" || url.protocol === "wss:")) {
+    return { origin: url.origin };
+  }
+  if (url.protocol !== "wss:") return { error: "must use wss://" };
+  if (loopback || IP_LITERAL_HOST.test(url.hostname)) return { error: "must use a DNS hostname, not an IP" };
+  return { origin: url.origin };
+}
+
+/** Schema that validates a LiveKit server URL and outputs ONLY its canonical origin. */
+export function liveKitServerUrlSchema(options: LiveKitUrlOptions) {
+  return z
+    .string()
+    .max(2048)
+    .transform((raw, ctx) => {
+      const result = canonicalLiveKitOrigin(raw, options);
+      if ("error" in result) {
+        ctx.addIssue({ code: "custom", message: result.error });
+        return z.NEVER;
+      }
+      return result.origin;
+    });
+}
+
+/** Production LiveKit server URL: `wss://` + DNS hostname, canonical origin only. */
+export const LiveKitServerUrl = liveKitServerUrlSchema({ allowLocalDev: false });
 export type LiveKitServerUrl = z.infer<typeof LiveKitServerUrl>;
 
-/** The response carries ONLY the JWT, the server URL and the token expiry: no identity metadata. */
-export const RoomTokenResponse = z.strictObject({
-  token: LiveKitJwt,
-  serverUrl: LiveKitServerUrl,
-  expiresAt: UtcTimestamp,
-});
+/**
+ * Room token response schema. The response carries ONLY the JWT, the canonical server origin and the
+ * token expiry: no identity metadata. Dev builds pass `{ allowLocalDev: true }` for the compose stack.
+ */
+export function roomTokenResponseSchema(options: LiveKitUrlOptions) {
+  return z.strictObject({
+    token: LiveKitJwt,
+    serverUrl: liveKitServerUrlSchema(options),
+    expiresAt: UtcTimestamp,
+  });
+}
+
+/** Production room token response (see roomTokenResponseSchema). */
+export const RoomTokenResponse = roomTokenResponseSchema({ allowLocalDev: false });
 export type RoomTokenResponse = z.infer<typeof RoomTokenResponse>;
 
 /** Opaque LiveKit participant identity, fresh per call; never the account id, install id or a device. */

@@ -81,22 +81,46 @@ export const UtcTimestamp = z.iso.datetime();
 export type UtcTimestamp = z.infer<typeof UtcTimestamp>;
 
 const MAX_STRANGER_TEXT_DIGITS = 6;
-const IPV4_LIKE = /\b\d{1,3}(?:\.\d{1,3}){3}\b/;
-const IPV6_LIKE = /\b[0-9a-f]{0,4}(?::[0-9a-f]{0,4}){2,7}\b/i;
-const SCHEME_LIKE = /\b(?:https?|ftp|tel|mailto|sms|whatsapp|wa|tg|skype|viber|signal):/i;
-const DOMAIN_LIKE =
-  /(?:\bwww\.|\b[a-z0-9-]+\.(?:com|net|org|io|me|co|pk|in|uk|us|ae|app|dev|xyz|info|link|ly|gg|tv|to|biz|online|site|live|chat)\b)/i;
 
-/** NFKC folds look-alikes (e.g. fullwidth digits `１２３`) into ASCII before any check runs. */
+/**
+ * Structural detectors (no allowlists of TLDs or schemes), applied to NFKC-folded text so look-alikes
+ * such as fullwidth digits `１２３` become ASCII first.
+ */
+const CONTACT_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
+  // email shapes and social handles
+  [/@/u, "an email address or handle"],
+  // phone-like digit runs, separators allowed (7+ digits)
+  [/(?:\p{Nd}[\s()./-]*){7,}/u, "a phone number"],
+  // IPv4
+  [/\d{1,3}(?:\.\d{1,3}){3}/u, "an IP address"],
+  // IPv6, including compressed (`::1`, `fe80::1`) and bracketed (`[::1]`) forms: 2+ colons in a hex run
+  [/(?:[0-9a-f]{0,4}:){2,}[0-9a-f]{0,4}/iu, "an IP address"],
+  // coordinates: `31.52, 74.35` or degree notation `31°31'N`
+  [/-?\d{1,3}\.\d+\s*,\s*-?\d{1,3}\.\d+|\d{1,3}\s*°/u, "coordinates"],
+  // any URI scheme directly followed by content: `geo:`, `tel:`, `https:`, `signal:` ...
+  [/\b\p{L}[\p{L}\p{N}+.-]*:(?=[^\s])/u, "a link"],
+  // any domain-like token: label(.label)*.tld for any alphabetic TLD of 2+ letters
+  [/[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?)*\.\p{L}{2,}\b/u, "a link"],
+];
+
+/** NFKC folds look-alikes into ASCII before any check runs. */
 const fold = (text: string) => text.normalize("NFKC");
-const digitCount = (text: string) => fold(text).match(/\p{Nd}/gu)?.length ?? 0;
+const digitCount = (folded: string) => folded.match(/\p{Nd}/gu)?.length ?? 0;
+
+/** Returns what kind of contact detail `text` contains, or null if none is detected. */
+export function findContactDetail(text: string): string | null {
+  const folded = fold(text);
+  if (digitCount(folded) > MAX_STRANGER_TEXT_DIGITS) return "a phone number";
+  const hit = CONTACT_PATTERNS.find(([pattern]) => pattern.test(folded));
+  return hit ? hit[1] : null;
+}
 
 /**
  * Bounded prose shown to someone who is NOT yet a friend (friend-request intros). It must not carry
- * contact or network details to a stranger before they accept: no `@` (emails, social handles), at
- * most 6 digits in total (no phone numbers), no IPv4/IPv6 addresses, no URL/app schemes (`tel:`,
- * `https:`, ...) and no domains. Checks run on the NFKC-folded text. Real names or places in prose
- * cannot be detected by a schema; the backend must run moderation on intros (see PROJECT.md).
+ * contact or network details to a stranger before they accept, detected by structure: `@`, more than
+ * 6 digits or a phone-like run, IPv4/IPv6 (incl. `[::1]`), coordinates, any `scheme:` and any
+ * domain-like `label.tld`. Real names or places in prose cannot be detected by a schema; the backend
+ * moderates intros (see PROJECT.md). Chat between accepted friends is intentionally NOT filtered.
  */
 export function strangerSafeText(maxLength: number) {
   return z
@@ -104,10 +128,10 @@ export function strangerSafeText(maxLength: number) {
     .trim()
     .min(1)
     .max(maxLength)
-    .refine((text) => !fold(text).includes("@"), "must not contain an email address or handle")
-    .refine((text) => digitCount(text) <= MAX_STRANGER_TEXT_DIGITS, "must not contain a phone number")
-    .refine((text) => !IPV4_LIKE.test(fold(text)) && !IPV6_LIKE.test(fold(text)), "must not contain an IP")
-    .refine((text) => !SCHEME_LIKE.test(fold(text)) && !DOMAIN_LIKE.test(fold(text)), "must not contain a link");
+    .superRefine((text, ctx) => {
+      const found = findContactDetail(text);
+      if (found !== null) ctx.addIssue({ code: "custom", message: `must not contain ${found}` });
+    });
 }
 
 const BASE64URL_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"; // pragma: allowlist secret (RFC 4648 alphabet)

@@ -23,6 +23,7 @@ import {
   InterestSlug,
   isWithinQuietHours,
   LiveKitServerUrl,
+  roomTokenResponseSchema,
   newOpaqueId,
   CallParticipantIdentity,
   ringIsLive,
@@ -165,7 +166,8 @@ describe("every contract", () => {
     expect(schema.safeParse({ ...value, unexpected: 1 }).success).toBe(false);
   });
 
-  it.each(valid)("%s rejects every ip/email/phone/device/location key", (_name, schema, value) => {
+  // Extra-key checks only; values inside permitted fields are covered by the field-specific tests below.
+  it.each(valid)("%s rejects extra identifying keys (ip, email, phone, device, location)", (_name, schema, value) => {
     for (const [key, piiValue] of Object.entries(PII_KEYS)) {
       expect(schema.safeParse({ ...value, [key]: piiValue }).success, key).toBe(false);
     }
@@ -226,11 +228,28 @@ describe("friend requests and chat", () => {
     "\uff11\uff12\uff13\uff14\uff15\uff16\uff17\uff18\uff19\uff10",
     "insta @ali_k",
     "find me on ali.live",
+    // review-2 bypasses
+    "[::1]",
+    "[::abcd:1234]",
+    "example.ai",
+    "example.de/hello",
+    "geo:31.5,74.3",
+    // structural cases
+    "ping me: signal:alik",
+    "my site is ali.photography",
+    "we are at 31.5204, 74.3587",
+    "31\u00b031'N 74\u00b021'E",
+    "fe80::1",
   ])("intro rejects contact details: %s", (intro) => {
     expect(FriendRequestCreate.safeParse({ to: bob, intro }).success).toBe(false);
   });
 
-  it.each(["Hi! Love cricket and old Urdu songs.", "Big fan of the 1992 world cup team", "10:30 pm chats?"])(
+  it.each([
+    "Hi! Love cricket and old Urdu songs.",
+    "Big fan of the 1992 world cup team",
+    "10:30 pm chats?",
+    "Salaam: I like poetry... and chai.",
+  ])(
     "intro allows ordinary prose: %s",
     (intro) => {
       expect(FriendRequestCreate.safeParse({ to: bob, intro }).success).toBe(true);
@@ -239,6 +258,12 @@ describe("friend requests and chat", () => {
 
   it.each(["tel-5555550123", "cricket-", "a--b", "Cricket"])("interest slug rejects %s", (slug) => {
     expect(InterestSlug.safeParse(slug).success).toBe(false);
+  });
+
+  it("allows contact details in chat between accepted friends (human decision, PROJECT.md)", () => {
+    const text = "my email is ali@example.com, call +92 300 1234567";
+    expect(SendChatMessage.parse({ friendshipId, text }).text).toBe(text);
+    expect(ChatMessage.parse({ ...chatMessage, text }).text).toBe(text);
   });
 
   it("chat is addressed to a friendship, not an account", () => {
@@ -339,13 +364,35 @@ describe("call eligibility", () => {
 
   it.each([
     ["ws://lk.example.org", false],
-    ["ws://127.0.0.1:7880", true],
+    ["ws://127.0.0.1:7880", false],
     ["https://lk.example.org", false],
     ["wss://lk.example.org/?ip=203.0.113.7", false],
     ["wss://lk.example.org/jane@example.org", false],
+    ["wss://lk.example.org/jane@example.org/..", false],
+    ["wss://lk.example.org/203.0.113.7/%2e%2e/", false],
     ["wss://lk.example.org/", true],
-  ])("server URL %s accepted=%s", (serverUrl, accepted) => {
+    ["wss://203.0.113.7", false],
+    ["wss://[2001:db8::1]", false],
+    ["wss://localhost:7880", false],
+  ])("production server URL %s accepted=%s", (serverUrl, accepted) => {
     expect(RoomTokenResponse.safeParse({ token: jwt, serverUrl, expiresAt: later }).success).toBe(accepted);
+  });
+
+  it("passes on only the canonical origin", () => {
+    const parsed = RoomTokenResponse.parse({ token: jwt, serverUrl: "wss://lk.example.org/", expiresAt: later });
+    expect(parsed.serverUrl).toBe("wss://lk.example.org");
+  });
+
+  it.each([
+    ["ws://127.0.0.1:7880", true],
+    ["ws://localhost:7880", true],
+    ["ws://[::1]:7880", true],
+    ["ws://lk.example.org", false],
+    ["ws://192.168.1.20:7880", false],
+    ["wss://lk.example.org", true],
+  ])("local-dev server URL %s accepted=%s (only with allowLocalDev)", (serverUrl, accepted) => {
+    const devSchema = roomTokenResponseSchema({ allowLocalDev: true });
+    expect(devSchema.safeParse({ token: jwt, serverUrl, expiresAt: later }).success).toBe(accepted);
   });
 
   it("malformed server URLs fail validation instead of throwing", () => {
@@ -367,6 +414,7 @@ describe("call eligibility", () => {
     expect(ringIsLive(Call.parse(call), new Date("2026-12-17T00:00:10Z"))).toBe(true);
     expect(ringIsLive(Call.parse(call), new Date("2026-12-17T00:00:30Z"))).toBe(false);
     expect(ringIsLive({ ...call, state: "cancelled" }, new Date("2026-12-17T00:00:10Z"))).toBe(false);
+    expect(ringIsLive(Call.parse(call), new Date("2026-12-16T23:59:59Z"))).toBe(false);
   });
 
   it("participant claims are audio-only and use a per-call identity, not the account id", () => {
@@ -396,8 +444,17 @@ describe("signaling and push", () => {
     expect(ServerEvent.parse(event)).toEqual(event);
   });
 
-  it("covers every event type", () => {
-    expect(events.map((e) => e.type).sort()).toEqual([...SERVER_EVENT_TYPES].sort());
+  it("fixtures cover every type in the ServerEvent union (derived from the schema)", () => {
+    const unionTypes = ServerEvent.options.map((option) => option.shape.type.value).sort();
+    expect(events.map((e) => e.type).sort()).toEqual(unionTypes);
+    expect([...SERVER_EVENT_TYPES].sort()).toEqual(unionTypes);
+  });
+
+  it("call.ringing only carries a call in the ringing state", () => {
+    for (const state of ["accepted", "declined", "expired", "cancelled", "ended"]) {
+      const event = { ...env, type: "call.ringing", call: { ...call, state } };
+      expect(ServerEvent.safeParse(event).success, state).toBe(false);
+    }
   });
 
   it("rejects another protocol version or a missing one", () => {
@@ -406,11 +463,12 @@ describe("signaling and push", () => {
     expect(ServerEvent.safeParse(noVersion).success).toBe(false);
   });
 
-  it("keeps VoIP push for call rings only", () => {
-    expect(VoipPushPayload.safeParse({ kind: "friend.request.received" }).success).toBe(false);
-    expect(
-      StandardPushPayload.safeParse({ kind: "call.ringing", callId, friendshipId, callerHandle: "x_y", ringExpiresAt: later })
-        .success,
-    ).toBe(false);
+  it("keeps VoIP push for call rings only (complete payloads, only the kind differs)", () => {
+    const voip = { kind: "call.ringing", callId, friendshipId, callerHandle: "chai_lover", ringExpiresAt: later };
+    expect(VoipPushPayload.safeParse(voip).success).toBe(true);
+    for (const kind of ["friend.request.received", "friend.request.accepted", "consent.mutual", "chat.message"]) {
+      expect(VoipPushPayload.safeParse({ ...voip, kind }).success, kind).toBe(false);
+    }
+    expect(StandardPushPayload.safeParse(voip).success).toBe(false);
   });
 });

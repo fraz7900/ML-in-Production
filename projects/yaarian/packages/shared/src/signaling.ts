@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { Call, CallEndReason } from "./calls.js";
+import { CallEndReason, RingingCall } from "./calls.js";
 import { ChatMessage } from "./chat.js";
 import { AccountId, CallId, EventId } from "./common.js";
 import { CallConsentState } from "./consent.js";
@@ -46,7 +46,7 @@ export const ServerEvent = z.discriminatedUnion("type", [
   z.strictObject({ ...envelope, type: z.literal("friend.request.updated"), request: FriendRequest }),
   z.strictObject({ ...envelope, type: z.literal("chat.message"), message: ChatMessage }),
   z.strictObject({ ...envelope, type: z.literal("consent.updated"), state: CallConsentState }),
-  z.strictObject({ ...envelope, type: z.literal("call.ringing"), call: Call }),
+  z.strictObject({ ...envelope, type: z.literal("call.ringing"), call: RingingCall }),
   callEvent("call.accepted"),
   callEvent("call.declined"),
   callEvent("call.expired"),
