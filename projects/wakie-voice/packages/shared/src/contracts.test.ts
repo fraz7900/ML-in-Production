@@ -95,7 +95,7 @@ describe("room token", () => {
     ["ws://127.0.0.1:7880", true],
     ["ws://localhost:7880", true],
     ["https://livekit.example.org", false],
-    ["wss://user:pw@livekit.example.org", false],
+    ["wss://user:pw@livekit.example.org", false], // pragma: allowlist secret (fake creds; must be rejected)
     ["wss://livekit.example.org/?ip=203.0.113.7", false],
   ])("server URL %s accepted=%s", (serverUrl, accepted) => {
     expect(RoomTokenResponse.safeParse({ token: jwt, serverUrl }).success).toBe(accepted);
