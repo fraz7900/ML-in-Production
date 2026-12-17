@@ -1,12 +1,12 @@
-import type { QuietHours } from "@yaarian/shared";
+import type { AccountId, CallSettings, QuietHours } from "@yaarian/shared";
 import { useState } from "react";
 import { Switch, Text, View } from "react-native";
 
 import type { ApiClient } from "../api/client";
-import type { SessionStore, StoredQuietWindow } from "../session/sessionStore";
+import type { SessionStore } from "../session/sessionStore";
 import { messageFor, useLoader } from "../hooks/useLoader";
 import { Button, Field, Notice, Screen } from "../ui/kit";
-import { formatClock, parseClock, toLocalWindow, toUtcQuietHours } from "../viewmodel/quietHours";
+import { formatClock, parseClock, toLocalWindow, toUtcQuietHours, type LocalQuietWindow } from "../viewmodel/quietHours";
 
 const DEFAULT_START = "22:00";
 const DEFAULT_END = "07:00";
@@ -16,7 +16,7 @@ function localOffsetMinutes(): number {
 }
 
 /** Global receive-calls switch and quiet hours (entered in local time, uploaded as UTC minutes). */
-export function SettingsScreen({ api, store, onSignOut }: { api: ApiClient; store: SessionStore; onSignOut: () => void }) {
+export function SettingsScreen({ api, store, accountId, onSignOut }: { api: ApiClient; store: SessionStore; accountId: AccountId; onSignOut: () => void }) {
   const settings = useLoader(() => api.getCallSettings());
   const [start, setStart] = useState<string | null>(null);
   const [end, setEnd] = useState<string | null>(null);
@@ -27,22 +27,27 @@ export function SettingsScreen({ api, store, onSignOut }: { api: ApiClient; stor
   const startText = start ?? (localQuiet === null ? DEFAULT_START : formatClock(localQuiet.startLocalMinute));
   const endText = end ?? (localQuiet === null ? DEFAULT_END : formatClock(localQuiet.endLocalMinute));
 
-  const save = async (receiveCalls: boolean, quietHours: QuietHours | null): Promise<boolean> => {
+  /** Saves to the server; resolves to what the SERVER confirmed, or null when it refused. */
+  const save = async (receiveCalls: boolean, quietHours: QuietHours | null): Promise<CallSettings | null> => {
     try {
-      settings.set(await api.setCallSettings({ receiveCalls, quietHours }));
+      const confirmed = await api.setCallSettings({ receiveCalls, quietHours });
+      settings.set(confirmed);
       setNotice("Saved.");
-      return true;
+      return confirmed;
     } catch (failure) {
       setNotice(messageFor(failure));
-      return false;
+      return null;
     }
   };
 
-  /** The local window is remembered only AFTER the server confirmed the quiet hours. */
-  const saveAndRemember = async (receiveCalls: boolean, quietHours: QuietHours | null, window: StoredQuietWindow | null) => {
-    if (!(await save(receiveCalls, quietHours))) return;
+  /** The local window is remembered only AFTER the server confirmed it, bound to this account and that value. */
+  const saveAndRemember = async (receiveCalls: boolean, quietHours: QuietHours | null, window: LocalQuietWindow | null) => {
+    const confirmed = await save(receiveCalls, quietHours);
+    if (confirmed === null) return;
     try {
-      await store.saveQuietWindow(window);
+      await store.saveQuietWindow(
+        window === null || confirmed.quietHours === null ? null : { accountId, ...window, confirmedUtc: confirmed.quietHours },
+      );
     } catch {
       setNotice("Saved, but this phone couldn't remember it for time-zone changes.");
     }

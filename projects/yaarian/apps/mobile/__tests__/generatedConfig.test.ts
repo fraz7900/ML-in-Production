@@ -43,10 +43,11 @@ describe("generated Expo config", () => {
     );
   });
 
-  it("gives iOS only the microphone string plus the dev-launcher local-network keys", () => {
+  it("gives iOS the microphone string, a truthful neutral camera string, and the dev-launcher local-network keys", () => {
     const usageKeys = Object.keys(config.ios.infoPlist).filter((key) => /UsageDescription$/.test(key));
-    expect(usageKeys.sort()).toEqual(["NSLocalNetworkUsageDescription", "NSMicrophoneUsageDescription"]);
-    expect(config.ios.infoPlist.NSCameraUsageDescription).toBeUndefined();
+    expect(usageKeys.sort()).toEqual(["NSCameraUsageDescription", "NSLocalNetworkUsageDescription", "NSMicrophoneUsageDescription"]);
+    // PROJECT.md (2026-12-17): the calling library references camera APIs, so a neutral string stays; the camera is never used.
+    expect(String(config.ios.infoPlist.NSCameraUsageDescription)).toMatch(/never uses the camera/);
     expect(config.ios.infoPlist.NSFaceIDUsageDescription).toBeUndefined();
     // The local-network string and the Bonjour entry come from expo-dev-launcher, which strips them from release builds.
     expect(String(config.ios.infoPlist.NSLocalNetworkUsageDescription)).toMatch(/Expo Dev Launcher/);

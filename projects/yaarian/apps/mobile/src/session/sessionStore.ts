@@ -1,4 +1,4 @@
-import { AccountId, DisplayHandle, InstallId, SessionToken, UtcTimestamp } from "@yaarian/shared";
+import { AccountId, DisplayHandle, InstallId, QuietHours, SessionToken, UtcTimestamp } from "@yaarian/shared";
 import * as SecureStore from "expo-secure-store";
 import { z } from "zod";
 
@@ -22,8 +22,13 @@ const INSTALL_ID_KEY = "yaarian.installId";
 const QUIET_WINDOW_KEY = "yaarian.quietWindow";
 
 const MINUTE_OF_DAY = z.int().min(0).max(1439);
-/** The user's quiet hours in LOCAL minutes, so a DST/time-zone change can be re-synced (no zone is stored). */
-export const StoredQuietWindow = z.strictObject({ startLocalMinute: MINUTE_OF_DAY, endLocalMinute: MINUTE_OF_DAY });
+/** The user's quiet hours in LOCAL minutes, bound to the account and the last server-confirmed UTC value. */
+export const StoredQuietWindow = z.strictObject({
+  accountId: AccountId,
+  startLocalMinute: MINUTE_OF_DAY,
+  endLocalMinute: MINUTE_OF_DAY,
+  confirmedUtc: QuietHours,
+});
 export type StoredQuietWindow = z.infer<typeof StoredQuietWindow>;
 
 /** Exactly what we persist: no email, phone, name or device data exists to store. */

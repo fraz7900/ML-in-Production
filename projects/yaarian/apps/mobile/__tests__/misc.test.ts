@@ -1,3 +1,5 @@
+jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
+
 import { connectEvents, type SocketStatus } from "../src/events/eventSocket";
 import { eventsUrl, parseServerFrame } from "../src/events/serverEvents";
 import { generateInstallId, InstallIdUnavailableError } from "../src/session/installId";
@@ -6,7 +8,6 @@ import {
   formatClock,
   localMinuteToUtc,
   parseClock,
-  resyncQuietHours,
   toLocalWindow,
   toUtcQuietHours,
 } from "../src/viewmodel/quietHours";
@@ -36,14 +37,6 @@ describe("quiet hours", () => {
     const window = { startLocalMinute: 1320, endLocalMinute: 420 };
     expect(toLocalWindow(toUtcQuietHours(window, 300)!, 300)).toEqual(window);
     expect(toUtcQuietHours({ startLocalMinute: 60, endLocalMinute: 60 }, 0)).toBeNull();
-  });
-
-  it("re-syncs when the offset changes (DST) and stays quiet otherwise", () => {
-    const window = { startLocalMinute: 1320, endLocalMinute: 420 };
-    const server = toUtcQuietHours(window, 300);
-    expect(resyncQuietHours(window, server, 300)).toBeNull();
-    expect(resyncQuietHours(window, server, 240)).toEqual(toUtcQuietHours(window, 240));
-    expect(resyncQuietHours(null, server, 240)).toBeNull();
   });
 
   it("formats and parses clock text", () => {
@@ -91,40 +84,31 @@ describe("session storage", () => {
     expect(minted).toBe(1);
   });
 
-  // A stand-in for a native function: a bound function stringifies as "function () { [native code] }".
-  const nativeLike = (fill: number) => ((array: Uint8Array) => array.fill(fill)).bind(null) as (array: Uint8Array) => Uint8Array;
-
-  it("builds a UUID v4 from a native getRandomValues", () => {
-    expect(generateInstallId({ getRandomValues: nativeLike(7) })).toBe("07070707-0707-4707-8707-070707070707");
+  it("takes the id from expo-crypto's native randomUUID (item 3)", () => {
+    const { randomUUID } = jest.requireMock("expo-crypto") as { randomUUID: jest.Mock };
+    randomUUID.mockReturnValueOnce(INSTALL_ID);
+    expect(generateInstallId()).toBe(INSTALL_ID);
+    expect(randomUUID).toHaveBeenCalledTimes(1);
   });
 
-  it("never uses crypto.randomUUID, which @livekit/react-native shims with Math.random (M1)", () => {
-    const randomUUID = jest.fn(() => INSTALL_ID);
-    const id = generateInstallId({ randomUUID, getRandomValues: nativeLike(9) } as never);
-    expect(randomUUID).not.toHaveBeenCalled();
-    expect(id).not.toBe(INSTALL_ID);
-    expect(() => generateInstallId({ randomUUID } as never)).toThrow(InstallIdUnavailableError);
-  });
-
-  it("rejects a JavaScript getRandomValues shim (as livekit installs), without calling Math.random", () => {
+  it("fails closed when expo-crypto throws, without touching Math.random or crypto (item 3)", () => {
+    const { randomUUID } = jest.requireMock("expo-crypto") as { randomUUID: jest.Mock };
+    randomUUID.mockImplementationOnce(() => {
+      throw new Error("native module missing");
+    });
     const mathRandom = jest.spyOn(Math, "random");
-    // Same shape as the livekit shim: a JS function that fills bytes from Math.random.
-    const shim = (array: Uint8Array) => {
-      for (let i = 0; i < array.length; i += 1) array[i] = Math.floor(Math.random() * 256);
-      return array;
-    };
-    mathRandom.mockClear();
-    expect(() => generateInstallId({ getRandomValues: shim })).toThrow(InstallIdUnavailableError);
+    const jsRandomUUID = jest.fn(() => INSTALL_ID);
+    (globalThis as { crypto?: unknown }).crypto = { randomUUID: jsRandomUUID, getRandomValues: jest.fn() };
+    expect(() => generateInstallId()).toThrow(InstallIdUnavailableError);
     expect(mathRandom).not.toHaveBeenCalled();
+    expect(jsRandomUUID).not.toHaveBeenCalled();
     mathRandom.mockRestore();
+    delete (globalThis as { crypto?: unknown }).crypto;
   });
 
-  it("fails clearly, with no weaker fallback, when the runtime has no secure source", () => {
-    const mathRandom = jest.spyOn(Math, "random");
-    expect(() => generateInstallId({})).toThrow(InstallIdUnavailableError);
-    expect(() => generateInstallId(null)).toThrow(InstallIdUnavailableError);
-    expect(mathRandom).not.toHaveBeenCalled();
-    mathRandom.mockRestore();
+  it("fails closed when the native value is not a valid install id", () => {
+    expect(() => generateInstallId(() => "not-a-uuid")).toThrow(InstallIdUnavailableError);
+    expect(() => generateInstallId(() => undefined as unknown as string)).toThrow(InstallIdUnavailableError);
   });
 });
 
@@ -134,6 +118,7 @@ describe("event socket", () => {
   type FakeSocket = {
     url: string;
     protocols: string[];
+    protocol: string;
     onopen: (() => void) | null;
     onmessage: ((m: { data: unknown }) => void) | null;
     onclose: (() => void) | null;
@@ -144,7 +129,7 @@ describe("event socket", () => {
   function fakeFactory() {
     const sockets: FakeSocket[] = [];
     const create = (url: string, protocols: string[]) => {
-      const socket: FakeSocket = { url, protocols, onopen: null, onmessage: null, onclose: null, onerror: null, close: jest.fn() };
+      const socket: FakeSocket = { url, protocols, protocol: protocols[0] ?? "", onopen: null, onmessage: null, onclose: null, onerror: null, close: jest.fn() };
       sockets.push(socket);
       return socket;
     };
@@ -161,8 +146,24 @@ describe("event socket", () => {
       createSocket: create,
     });
     expect(sockets[0]!.url).toBe("wss://api.example.test/v1/events");
-    expect(sockets[0]!.protocols).toEqual([TOKEN]);
+    expect(sockets[0]!.protocols).toEqual(["yaarian.v1", TOKEN]);
     expect(sockets[0]!.url).not.toContain(TOKEN);
+  });
+
+  it("trusts only a connection whose selected subprotocol is yaarian.v1 (item 11)", () => {
+    jest.useFakeTimers();
+    const { sockets, create } = fakeFactory();
+    const events: unknown[] = [];
+    const statuses: SocketStatus[] = [];
+    const stop = connectEvents({ url: "wss://x.test/v1/events", token: TOKEN, onEvent: (e) => events.push(e), onStatus: (s) => statuses.push(s), createSocket: create });
+    sockets[0]!.protocol = ""; // the server selected nothing, or echoed the token
+    sockets[0]!.onopen!();
+    expect(sockets[0]!.close).toHaveBeenCalled();
+    expect(statuses).not.toContain("open");
+    sockets[0]!.protocol = TOKEN;
+    sockets[0]!.onmessage!({ data: JSON.stringify({ v: 1, eventId: "evt_HHHHHHHHHHHHHHHHHHHHHH", type: "call.accepted", callId: "call_DDDDDDDDDDDDDDDDDDDDDD" }) });
+    expect(events).toHaveLength(0);
+    stop();
   });
 
   it("delivers valid events, ignores junk, and reconnects with backoff", () => {

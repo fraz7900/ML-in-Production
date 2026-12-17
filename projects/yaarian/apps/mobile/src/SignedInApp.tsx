@@ -18,7 +18,7 @@ import { RequestsScreen } from "./screens/RequestsScreen";
 import { SettingsScreen } from "./screens/SettingsScreen";
 import type { SessionStore, StoredSession } from "./session/sessionStore";
 import { Button, Notice, Row, Screen } from "./ui/kit";
-import { resyncQuietHours } from "./viewmodel/quietHours";
+import { runQuietResync } from "./session/quietResync";
 
 type Tab = "friends" | "discover" | "requests" | "settings";
 const TABS: readonly { key: Tab; label: string }[] = [
@@ -39,11 +39,12 @@ export interface SignedInAppProps {
   notice?: string | null;
 }
 
-function WaitScreen({ title, state }: { title: string; state: Pick<Loaded<unknown>, "error" | "reload"> }) {
+function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Loaded<unknown>, "error" | "reload">; onSignOut: () => void }) {
   return (
     <Screen title={title}>
       <Notice text={state.error ?? "Loading…"} tone={state.error === null ? "info" : "error"} />
       {state.error === null ? null : <Button label="Try again" onPress={state.reload} />}
+      <Button label="Sign out on this phone" kind="danger" onPress={onSignOut} />
     </Screen>
   );
 }
@@ -80,11 +81,7 @@ export function SignedInApp({ api, store, session, wsOrigin, onSignOut, notice =
     // Time zone or DST changes move the UTC quiet-hours window: re-upload when it no longer matches.
     const resync = async () => {
       try {
-        const window = await store.loadQuietWindow();
-        if (window === null) return;
-        const server = await api.getCallSettings();
-        const wanted = resyncQuietHours(window, server.quietHours, new Date().getTimezoneOffset());
-        if (wanted !== null) await api.setCallSettings({ receiveCalls: server.receiveCalls, quietHours: wanted });
+        await runQuietResync({ accountId: session.accountId, store, api, offsetMinutes: () => new Date().getTimezoneOffset() });
       } catch {
         // Best effort: the next foreground retries. Nothing is logged.
       }
@@ -94,7 +91,7 @@ export function SignedInApp({ api, store, session, wsOrigin, onSignOut, notice =
       if (state === "active") void resync();
     });
     return () => subscription.remove();
-  }, [api, store]);
+  }, [api, store, session.accountId]);
 
   const handleOf = (accountId: AccountId): string | null =>
     friends.data?.items.find((friendship) => friendship.friend === accountId)?.friendHandle ?? null;
@@ -109,12 +106,12 @@ export function SignedInApp({ api, store, session, wsOrigin, onSignOut, notice =
   // A missing profile (404 not_found, always the case right after registration) needs the setup screen.
   if (profile.errorCode === "not_found") {
     return catalog.data === null ? (
-      <WaitScreen title="Set up your profile" state={catalog} />
+      <WaitScreen title="Set up your profile" state={catalog} onSignOut={onSignOut} />
     ) : (
       <ProfileSetupScreen api={api} catalog={catalog.data} onSaved={(saved) => profile.set(saved)} />
     );
   }
-  if (profile.data === null) return <WaitScreen title="Yaarian" state={profile} />;
+  if (profile.data === null) return <WaitScreen title="Yaarian" state={profile} onSignOut={onSignOut} />;
 
   if (chatWith !== null) {
     return (
@@ -137,13 +134,13 @@ export function SignedInApp({ api, store, session, wsOrigin, onSignOut, notice =
         {tab === "friends" ? <FriendsScreen friends={friends} onOpen={setChatWith} /> : null}
         {tab === "discover" ? (
           catalog.data === null ? (
-            <WaitScreen title="Find friends" state={catalog} />
+            <WaitScreen title="Find friends" state={catalog} onSignOut={onSignOut} />
           ) : (
             <DiscoveryScreen api={api} catalog={catalog.data} own={profile.data} />
           )
         ) : null}
         {tab === "requests" ? <RequestsScreen api={api} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} /> : null}
-        {tab === "settings" ? <SettingsScreen api={api} store={store} onSignOut={onSignOut} /> : null}
+        {tab === "settings" ? <SettingsScreen api={api} store={store} accountId={session.accountId} onSignOut={onSignOut} /> : null}
       </View>
       <Notice text={notice ?? calls.error} tone="error" />
       {socketStatus === "update_required" ? <Notice text="Please update Yaarian to keep receiving live updates." tone="error" /> : null}

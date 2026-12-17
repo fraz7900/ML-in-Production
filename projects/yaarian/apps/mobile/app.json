@@ -14,11 +14,11 @@
         }
       ],
       "@livekit/react-native-expo-plugin",
-      "./plugins/withoutUnusedIosUsageStrings",
       [
         "@config-plugins/react-native-webrtc",
         {
-          "microphonePermission": "Yaarian uses the microphone for voice calls with friends who have both turned on calls with you."
+          "microphonePermission": "Yaarian uses the microphone for voice calls with friends who have both turned on calls with you.",
+          "cameraPermission": "Yaarian is voice-only and never uses the camera. This text is required because the calling library contains camera code."
         }
       ]
     ],

@@ -39,6 +39,8 @@ export interface ApiClientOptions {
   fetchImpl?: typeof fetch;
   /** Development builds against the local compose stack only; production leaves this false. */
   allowLocalDevLiveKit?: boolean;
+  /** Called when the server answers 401 to a signed-in request: the session is invalid. */
+  onUnauthorized?: () => void;
 }
 
 interface RequestSpec<T> {
@@ -53,6 +55,7 @@ interface RequestSpec<T> {
 }
 
 const NO_CONTENT = 204;
+const HTTP_UNAUTHORIZED = 401;
 
 function withQuery(path: string, query: Readonly<Record<string, string>> | undefined): string {
   if (query === undefined || Object.keys(query).length === 0) return path;
@@ -101,6 +104,7 @@ export class ApiClient {
     } catch {
       throw new ApiError("network", 0);
     }
+    if (response.status === HTTP_UNAUTHORIZED && spec.authenticated !== false) this.options.onUnauthorized?.();
     if (!response.ok) throw new ApiError(errorCodeFromBody(await readJson(response)), response.status);
     if (spec.response === null) {
       if (response.status !== NO_CONTENT) throw new ApiError("invalid_response", response.status);

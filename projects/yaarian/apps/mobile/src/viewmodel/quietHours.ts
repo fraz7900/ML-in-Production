@@ -41,21 +41,40 @@ export function toLocalWindow(quietHours: QuietHours, offsetMinutes: number): Lo
   };
 }
 
+/** The window the user chose, bound to the account and to the UTC value the server last confirmed. */
+export interface RememberedQuietWindow extends LocalQuietWindow {
+  accountId: string;
+  /** What the server answered when it accepted this window; the only state we may later "repair". */
+  confirmedUtc: QuietHours;
+}
+
+export type QuietResyncPlan =
+  | { action: "none" }
+  /** The remembered window is stale (other account, disabled or changed on the server): drop it. */
+  | { action: "forget" }
+  | { action: "upload"; quietHours: QuietHours };
+
+const sameUtc = (a: QuietHours, b: QuietHours) => a.startUtcMinute === b.startUtcMinute && a.endUtcMinute === b.endUtcMinute;
+
 /**
- * Time zone or DST changes move the UTC window. Returns the quiet hours to upload when the server's copy
- * no longer matches the user's local window under the current offset, else null (nothing to do).
+ * Time zone or DST changes move the UTC window. A remembered window is only repaired while the server still
+ * holds exactly the value it confirmed for THIS account: if the server has quiet hours off, or a different
+ * window (set from elsewhere), or the account changed, the memory is stale and is dropped; it never
+ * re-enables a window the server has disabled.
  */
-export function resyncQuietHours(
-  window: LocalQuietWindow | null,
+export function planQuietResync(
+  remembered: RememberedQuietWindow | null,
+  accountId: string,
   serverQuietHours: QuietHours | null,
   offsetMinutes: number,
-): QuietHours | null {
-  if (window === null) return null;
-  const wanted = toUtcQuietHours(window, offsetMinutes);
-  if (wanted === null || serverQuietHours === null) return wanted;
-  const same =
-    wanted.startUtcMinute === serverQuietHours.startUtcMinute && wanted.endUtcMinute === serverQuietHours.endUtcMinute;
-  return same ? null : wanted;
+): QuietResyncPlan {
+  if (remembered === null) return { action: "none" };
+  if (remembered.accountId !== accountId || serverQuietHours === null || !sameUtc(remembered.confirmedUtc, serverQuietHours)) {
+    return { action: "forget" };
+  }
+  const wanted = toUtcQuietHours(remembered, offsetMinutes);
+  if (wanted === null) return { action: "forget" };
+  return sameUtc(wanted, serverQuietHours) ? { action: "none" } : { action: "upload", quietHours: wanted };
 }
 
 export function formatClock(minuteOfDay: number): string {
