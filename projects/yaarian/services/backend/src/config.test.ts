@@ -21,7 +21,7 @@ describe("server configuration", () => {
       DATABASE_URL: "postgresql://localhost/example",
       REDIS_URL: "redis://localhost",
       LIVEKIT_API_KEY: "example",
-      LIVEKIT_API_SECRET: "x".repeat(32),
+      LIVEKIT_API_SECRET: "x".repeat(32), // pragma: allowlist secret (synthetic test fixture)
       LIVEKIT_URL: "wss://voice.example.com/",
     };
     expect(readConfig(env).LIVEKIT_URL).toBe("wss://voice.example.com");
