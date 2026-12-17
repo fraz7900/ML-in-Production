@@ -4,7 +4,17 @@ version = "0.1.0"
 requires-python = ">=3.11"
 
 [dependency-groups]
-dev = ["pytest", "pytest-cov", "hypothesis", "ruff", "mypy"]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "hypothesis",
+    "ruff",
+    "mypy",
+    "pandera>=0.36.0",
+    "pre-commit>=4.7.0",
+    "detect-secrets>=1.5.0",
+    "polars>=2.2.0",
+]
 
 [tool.uv]
 package = false
@@ -13,7 +23,10 @@ package = false
 markers = [
     "gpu: needs a GPU; run via shipctl gpu on Colab, never in CI",
     "slow: takes more than 30 seconds",
+    "leakage: train/test leakage checks and split property tests",
+    "schema: Pandera data-contract schema tests",
 ]
+pythonpath = ["."]
 addopts = "-ra --strict-markers"
 testpaths = ["."]
 # Run the checker tests explicitly with pytest scripts/test_check_ship.py.
