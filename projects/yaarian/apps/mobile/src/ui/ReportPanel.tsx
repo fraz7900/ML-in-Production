@@ -5,6 +5,7 @@ import { Text, View } from "react-native";
 import { ApiError } from "../api/errors";
 import { errorText } from "../viewmodel/errorText";
 import type { ApiClient } from "../api/client";
+import { runBlock } from "../viewmodel/block";
 import { Button, Chip, Notice, Row } from "./kit";
 
 const CATEGORIES: readonly { value: ReportCategory; label: string }[] = [
@@ -27,7 +28,21 @@ export interface SafetyTarget {
 }
 
 /** Report and block, offered on a profile, a chat and a call. */
-export function SafetyPanel({ api, target, onBlocked }: { api: ApiClient; target: SafetyTarget; onBlocked: () => void }) {
+export function SafetyPanel({
+  api,
+  target,
+  onBlocked,
+  onBlockStart,
+  onBlockFailed,
+}: {
+  api: ApiClient;
+  target: SafetyTarget;
+  onBlocked: () => void;
+  /** On a call: ends it and stops capture immediately (see `runBlock`). */
+  onBlockStart?: () => void;
+  /** The block request failed after `onBlockStart` already ended the call (this panel may be gone): say so. */
+  onBlockFailed?: () => void;
+}) {
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<ReportCategory | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -65,7 +80,15 @@ export function SafetyPanel({ api, target, onBlocked }: { api: ApiClient; target
         <Button
           label="Block"
           kind="danger"
-          onPress={() => void run(() => api.block({ accountId: target.accountId }), "Blocked.", onBlocked)}
+          onPress={() =>
+            void run(
+              () => runBlock({ ...(onBlockStart === undefined ? {} : { onBlockStart }), block: () => api.block({ accountId: target.accountId }).catch((failure: unknown) => {
+                  onBlockFailed?.();
+                  throw failure;
+                }), onBlocked }),
+              onBlockStart === undefined ? "Blocked." : "Blocked. The call was ended.",
+            )
+          }
         />
       </Row>
       {open ? (

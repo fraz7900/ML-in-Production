@@ -36,7 +36,7 @@ describe("outputFor (speaker routing)", () => {
 describe("call media lifecycle", () => {
   it("configures the earpiece-first policy before starting the session, and starts before connecting", async () => {
     const media = createCallMedia();
-    await expect(media.join(ACCESS, HANDLERS)).resolves.toBe(true);
+    await expect(media.join(ACCESS, HANDLERS)).resolves.toBe("connected");
     expect(fake.log).toEqual(["configure", "start", "connect", "mic:true"]);
     expect(fake.audio.configured[0]).toMatchObject({
       android: { preferredOutputList: ["bluetooth", "headset", "earpiece", "speaker"] },
@@ -75,7 +75,7 @@ describe("call media lifecycle", () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     const tornDown = media.teardown();
     open();
-    await expect(joining).resolves.toBe(false);
+    await expect(joining).resolves.toBe("stopped");
     await tornDown;
     expect(fake.micCalls).toEqual([]);
     expect(fake.disconnects).toBeGreaterThanOrEqual(1);
@@ -85,7 +85,7 @@ describe("call media lifecycle", () => {
   it("a join after teardown does nothing at all", async () => {
     const media = createCallMedia();
     await media.teardown();
-    await expect(media.join(ACCESS, HANDLERS)).resolves.toBe(false);
+    await expect(media.join(ACCESS, HANDLERS)).resolves.toBe("stopped");
     expect(fake.log).toEqual([]);
   });
 
@@ -105,5 +105,79 @@ describe("call media lifecycle", () => {
     await media.teardown();
     await expect(media.setMuted(true)).rejects.toThrow();
     await expect(media.setSpeaker(true)).rejects.toThrow();
+  });
+});
+
+describe("capture always stops (items 2 and 6)", () => {
+  it("teardown stops the local microphone track synchronously, before disconnect resolves", async () => {
+    const media = createCallMedia();
+    await media.join(ACCESS, HANDLERS);
+    const done = media.teardown();
+    // No await yet: the track must already be stopped.
+    expect(fake.tracks[0]).toMatchObject({ stopped: 1, mediaStopped: 1 });
+    await done;
+  });
+
+  it("a rejected disconnect unpublishes and stops every local track, and still stops the audio session", async () => {
+    fake.disconnectFails = true;
+    const media = createCallMedia();
+    await media.join(ACCESS, HANDLERS);
+    await media.teardown();
+    expect(fake.tracks[0]!.unpublished).toBe(1);
+    expect(fake.tracks[0]!.mediaStopped).toBeGreaterThanOrEqual(1);
+    expect(fake.audio.stopped).toBe(1);
+  });
+
+  it("a microphone publication that completes after teardown is stopped at once and the join reports stopped", async () => {
+    let release!: () => void;
+    fake.micGate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const media = createCallMedia();
+    const joining = media.join(ACCESS, HANDLERS);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const tornDown = media.teardown();
+    release();
+    await expect(joining).resolves.toBe("stopped");
+    await tornDown;
+    expect(fake.tracks).toHaveLength(1);
+    expect(fake.tracks[0]).toMatchObject({ stopped: 1, mediaStopped: 1 });
+  });
+
+  it.each(["undefined", "muted"] as const)("a %s microphone publication is a failed join: nothing is reported connected, all cleaned up", async (result) => {
+    fake.micResult = result;
+    const media = createCallMedia();
+    await expect(media.join(ACCESS, HANDLERS)).rejects.toThrow("no audio publication");
+    expect(fake.disconnects).toBe(1);
+    expect(fake.audio.stopped).toBe(1);
+    for (const track of fake.tracks) expect(track.mediaStopped).toBeGreaterThanOrEqual(1);
+  });
+
+  it("only a live, unmuted audio publication counts as connected", async () => {
+    const media = createCallMedia();
+    await expect(media.join(ACCESS, HANDLERS)).resolves.toBe("connected");
+    expect(fake.tracks).toHaveLength(1);
+    expect(fake.tracks[0]!.stopped).toBe(0);
+    await media.teardown();
+  });
+
+  it("teardown is idempotent: one disconnect and one audio-session stop however often it is called", async () => {
+    const media = createCallMedia();
+    await media.join(ACCESS, HANDLERS);
+    await Promise.all([media.teardown(), media.teardown()]);
+    await media.teardown();
+    expect(fake.disconnects).toBe(1);
+    expect(fake.audio.stopped).toBe(1);
+  });
+
+  it("call A's late audio-session stop never ends call B's session", async () => {
+    const a = createCallMedia();
+    await a.join(ACCESS, HANDLERS);
+    const b = createCallMedia();
+    await b.join(ACCESS, HANDLERS); // B starts the session while A is still up
+    await a.teardown(); // A's cleanup runs after B's start: it does not own the session any more
+    expect(fake.audio.stopped).toBe(0);
+    await b.teardown();
+    expect(fake.audio.stopped).toBe(1);
   });
 });

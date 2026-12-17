@@ -29,7 +29,7 @@ function OutgoingCall({ call, calls, api, friendHandle }: { call: Call; calls: C
     <Screen title={`Calling ${friendHandle}…`}>
       <Text>{view.label}</Text>
       {view.phase === "ringing" ? <Button label="Cancel" kind="danger" onPress={calls.leave} /> : <Button label="Close" onPress={calls.dismiss} />}
-      <SafetyPanel api={api} target={{ accountId: call.callee, context: "call", callId: call.id }} onBlocked={calls.leave} />
+      <SafetyPanel api={api} target={{ accountId: call.callee, context: "call", callId: call.id }} onBlocked={calls.leave} onBlockStart={() => calls.block(call.callee)} onBlockFailed={calls.blockFailed} />
       <Notice text={calls.error} tone="error" />
     </Screen>
   );
@@ -46,7 +46,7 @@ function IncomingCall({ call, calls, api, callerHandle }: { call: Call; calls: C
         <Button label="Decline" kind="secondary" disabled={expired} onPress={calls.leave} />
         {expired ? <Button label="Close" kind="secondary" onPress={calls.dismiss} /> : null}
       </Row>
-      <SafetyPanel api={api} target={{ accountId: call.caller, context: "call", callId: call.id }} onBlocked={calls.leave} />
+      <SafetyPanel api={api} target={{ accountId: call.caller, context: "call", callId: call.id }} onBlocked={calls.leave} onBlockStart={() => calls.block(call.caller)} onBlockFailed={calls.blockFailed} />
       <Notice text={calls.error} tone="error" />
     </Screen>
   );
@@ -66,7 +66,7 @@ function ActiveCall({ call, me, active, calls, api }: { call: Call; me: AccountI
         <Button label={active.speakerOn ? "Speaker off" : "Speaker on"} kind="secondary" disabled={!ready} onPress={calls.toggleSpeaker} />
         <Button label="End call" kind="danger" onPress={calls.leave} />
       </Row>
-      <SafetyPanel api={api} target={{ accountId: friend, context: "call", callId: call.id }} onBlocked={calls.leave} />
+      <SafetyPanel api={api} target={{ accountId: friend, context: "call", callId: call.id }} onBlocked={calls.leave} onBlockStart={() => calls.block(friend)} onBlockFailed={calls.blockFailed} />
     </Screen>
   );
 }

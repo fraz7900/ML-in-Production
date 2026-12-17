@@ -36,6 +36,60 @@ function run(inputs: readonly CallInput[], start: CallMachine = INITIAL_MACHINE,
 const incomingRing = server({ type: "call.ringing", call: makeCall({ caller: FRIEND, callee: ME }) });
 const started = (...rest: CallInput[]) => run([{ type: "startRequested", seq: 1 }, ...rest]);
 
+describe("call machine: local accept intent, expiry, block (fix pass 2)", () => {
+  const accepted = server({ type: "call.accepted", callId: CALL_ID });
+
+  it("never reaches active for an incoming call without our own accept", () => {
+    const { machine, effects } = run([incomingRing, accepted]);
+    expect(machine.phase).toMatchObject({ kind: "ended", reason: "answeredElsewhere" });
+    expect(effects).toEqual([]);
+  });
+
+  it("goes active for an incoming call only through the accept answer", () => {
+    const { machine, effects } = run([incomingRing, { type: "acceptRequested" }]);
+    expect(effects).toEqual([{ kind: "accept", callId: CALL_ID }]);
+    const done = run([{ type: "acceptResult", callId: CALL_ID, call: makeCall({ caller: FRIEND, callee: ME, state: "accepted" }) }], machine);
+    expect(done.machine.phase.kind).toBe("active");
+  });
+
+  it("ignores call.ringing from this account's own other session", () => {
+    expect(run([server({ type: "call.ringing", call: makeCall() })]).machine.phase.kind).toBe("idle");
+  });
+
+  it("ends a ringing call as expired on tick once the deadline passed, and leaves it alone before", () => {
+    const ringing = run([incomingRing]).machine;
+    expect(step(ringing, { type: "tick" }, ME, NOW).machine.phase.kind).toBe("incoming");
+    const late = step(ringing, { type: "tick" }, ME, Date.parse("2026-12-16T12:01:01.000Z"));
+    expect(late.machine.phase).toMatchObject({ kind: "ended", reason: "expired" });
+    expect(late.effects).toEqual([{ kind: "reconcile", callId: CALL_ID }]);
+  });
+
+  it("chooses the hang-up from the server state: end for accepted, cancel/decline for ringing", () => {
+    const outgoing = run([{ type: "startRequested", seq: 1 }, { type: "startResult", seq: 1, call: makeCall() }, { type: "localEnd" }]);
+    expect(outgoing.effects).toEqual([{ kind: "teardownMedia" }, { kind: "hangup", callId: CALL_ID, action: "cancel" }]);
+    const declined = run([incomingRing, { type: "localEnd" }]);
+    expect(declined.effects).toEqual([{ kind: "teardownMedia" }, { kind: "hangup", callId: CALL_ID, action: "decline" }]);
+    const late = run([{ type: "startRequested", seq: 1 }, { type: "localEnd" }, { type: "startResult", seq: 1, call: makeCall({ state: "accepted" }) }]);
+    expect(late.effects).toEqual([{ kind: "hangup", callId: CALL_ID, action: "end" }]);
+  });
+
+  it("a block on the peer ends the call locally with media torn down first, also from block.applied", () => {
+    const ringing = run([{ type: "startRequested", seq: 1 }, { type: "startResult", seq: 1, call: makeCall() }]).machine;
+    const viaInput = step(ringing, { type: "blockStarted", accountId: FRIEND }, ME, NOW);
+    expect(viaInput.machine.phase).toMatchObject({ kind: "ended", reason: "blocked" });
+    expect(viaInput.effects[0]).toEqual({ kind: "teardownMedia" });
+    const viaEvent = step(ringing, server({ type: "block.applied", accountId: FRIEND }), ME, NOW);
+    expect(viaEvent.machine.phase).toMatchObject({ kind: "ended", reason: "blocked" });
+    expect(step(ringing, { type: "blockStarted", accountId: "acct_ZZZZZZZZZZZZZZZZZZZZZZ" }, ME, NOW).machine.phase.kind).toBe("outgoing");
+  });
+
+  it("an abandoned own call found still live by a later answer is hung up, never left running", () => {
+    const left = run([{ type: "startRequested", seq: 1 }, { type: "startResult", seq: 1, call: makeCall() }, { type: "localEnd" }]);
+    const again = step(left.machine, { type: "rest", call: makeCall({ state: "accepted" }) }, ME, NOW);
+    expect(again.effects).toEqual([{ kind: "hangup", callId: CALL_ID, action: "end" }]);
+  });
+});
+
 describe("call machine: ringing and phases", () => {
   it("rings the callee and shows an outgoing screen for the caller", () => {
     expect(run([incomingRing]).machine.phase.kind).toBe("incoming");

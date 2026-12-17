@@ -11,6 +11,14 @@ export interface FakeState {
   micCalls: { enabled: boolean }[];
   /** setMicrophoneEnabled(true) rejects (e.g. microphone permission denied). */
   denyMicrophone: boolean;
+  /** What setMicrophoneEnabled(true) returns: a realistic audio publication, nothing, a muted one, or a rejection. */
+  micResult: "ok" | "undefined" | "muted" | "reject";
+  /** setMicrophoneEnabled(true) waits for this promise before returning (a slow publication). */
+  micGate: Promise<void> | null;
+  /** room.disconnect rejects. */
+  disconnectFails: boolean;
+  /** Every local audio track ever published, with how often it was stopped. */
+  tracks: { stopped: number; mediaStopped: number; unpublished: number }[];
   /** room.connect rejects. */
   failConnect: boolean;
   connects: { url: string; token: string }[];
@@ -28,6 +36,10 @@ function freshState(): FakeState {
     disconnects: 0,
     micCalls: [],
     denyMicrophone: false,
+    micResult: "ok",
+    micGate: null,
+    disconnectFails: false,
+    tracks: [],
     failConnect: false,
     connects: [],
     audio: { configured: [], started: 0, stopped: 0, outputs: [], selectFails: false, available: ["speaker", "earpiece"] },
@@ -44,12 +56,44 @@ export function resetFake(): void {
   Object.assign(fake, freshState());
 }
 
+function makePublication(isMuted: boolean) {
+  const record = { stopped: 0, mediaStopped: 0, unpublished: 0 };
+  fake.tracks.push(record);
+  return {
+    kind: "audio",
+    isMuted,
+    track: {
+      kind: "audio",
+      stop: () => {
+        record.stopped += 1;
+      },
+      mediaStreamTrack: {
+        stop: () => {
+          record.mediaStopped += 1;
+        },
+      },
+      record,
+    },
+  };
+}
+
 class FakeRoom {
   localParticipant = {
+    trackPublications: new Map<string, ReturnType<typeof makePublication>>(),
     setMicrophoneEnabled: async (enabled: boolean) => {
       fake.log.push(`mic:${enabled}`);
       fake.micCalls.push({ enabled });
-      if (enabled && fake.denyMicrophone) throw new Error("microphone denied");
+      if (!enabled) return undefined;
+      if (fake.denyMicrophone || fake.micResult === "reject") throw new Error("microphone denied");
+      if (fake.micGate !== null) await fake.micGate;
+      if (fake.micResult === "undefined") return undefined;
+      const publication = makePublication(fake.micResult === "muted");
+      this.localParticipant.trackPublications.set(`TR_${fake.tracks.length}`, publication);
+      return publication;
+    },
+    unpublishTrack: async (track: { record: { unpublished: number } }) => {
+      fake.log.push("unpublish");
+      track.record.unpublished += 1;
     },
   };
   on(event: string, handler: (...args: unknown[]) => void) {
@@ -65,6 +109,7 @@ class FakeRoom {
   async disconnect() {
     fake.log.push("disconnect");
     fake.disconnects += 1;
+    if (fake.disconnectFails) throw new Error("disconnect failed");
   }
 }
 
