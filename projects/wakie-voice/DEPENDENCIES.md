@@ -1,0 +1,128 @@
+# wakie-voice: dependency manifest (single source of truth)
+
+Every `package.json` under `projects/wakie-voice/` must use exactly these versions, pinned exactly
+(no `^`, `~`, ranges or tags). Adding, removing or bumping a package means editing this file in a
+PR that the orchestrator reviews. Installs need the human's approval (PROJECT.md "Approvals").
+
+Resolved on 2026-12-16 with read-only `npm view <pkg> version|peerDependencies|engines` and the
+Expo SDK 58 `bundledNativeModules.json` (expo@58.1.4) plus the `expo-template-blank-typescript@sdk-58`
+template. Nothing was installed.
+
+Runtime: Node 24 LTS (`.nvmrc`; we have v24.21.0 locally), npm 11. Expo 58 requires Node
+`^22.13 || ^24.3 || >=26`; vitest 5 requires `^22.12 || ^24 || >=26`.
+
+## Version notes
+
+- **Expo SDK 58** (`expo` 58.1.4) is the current stable release. `react`, `react-native` and the
+  `expo-*` modules follow the SDK's bundled versions, which are not the newest on npm
+  (`react-native` 0.88.2, not 0.89.1; `react` 19.3.0, not 19.3.1).
+- **TypeScript 6.0.3**, not 7.x. `typescript-eslint` 8.76.0 supports only `typescript <6.1.0`.
+  The Expo 58 template also uses `~6.0.3`.
+- **Custom Dev Client**: `expo-dev-client`. LiveKit's WebRTC module is native, so Expo Go cannot
+  run it. Builds go through `npx expo prebuild` / EAS development builds.
+- **LiveKit Expo setup**: the `@livekit/react-native-expo-plugin` README requires
+  `livekit-client`, `@livekit/react-native`, `@livekit/react-native-expo-plugin`,
+  `@livekit/react-native-webrtc` and `@config-plugins/react-native-webrtc`. Both config plugins go
+  in `app.json` `plugins`. `livekit-client` is a required peer of `@livekit/react-native`
+  (`^2.20.0`).
+- **Mobile tests**: `jest-expo` with `jest` (Expo docs). `jest-expo` 58 depends on Jest 30 and has
+  a required peer `@react-native/jest-preset ^0.88.2`. It is pinned here so npm does not pick it.
+- **Backend/shared tests**: `vitest` 5, whose `vite` peer is required (not optional), so `vite` is
+  pinned explicitly.
+- **Postgres client**: `pg` (+ `@types/pg`).
+- **Additions beyond the original list**, so that the install needs only one approval:
+  `@fastify/websocket` (the signaling WebSocket, needed by M1), `@types/node`, `typescript-eslint`
+  and `@eslint/js` (TypeScript lint config), `vite` (vitest peer), `livekit-client` and
+  `@config-plugins/react-native-webrtc` (LiveKit requires both), `@react-native/jest-preset`
+  (jest-expo peer) and `@types/react`, `@types/jest`.
+- `pino` 10.4.0 satisfies Fastify 5.12's own `pino ^9.14.0 || ^10.1.0`, so the two share one copy.
+
+## root (`projects/wakie-voice/package.json`, devDependencies, hoisted)
+
+| package | version |
+|---|---|
+| typescript | 6.0.3 |
+| eslint | 10.17.0 |
+| @eslint/js | 10.0.1 |
+| typescript-eslint | 8.76.0 |
+
+## packages/shared (`@wakie/shared`)
+
+| package | version | kind |
+|---|---|---|
+| zod | 4.6.7 | dependency |
+| typescript | 6.0.3 | dev |
+| vitest | 5.1.2 | dev |
+| vite | 8.4.4 | dev |
+| @types/node | 24.19.5 | dev |
+
+## services/backend (`@wakie/backend`)
+
+| package | version | kind |
+|---|---|---|
+| fastify | 5.12.10 | dependency |
+| @fastify/websocket | 11.3.8 | dependency |
+| pg | 8.23.1 | dependency |
+| ioredis | 6.2.0 | dependency |
+| livekit-server-sdk | 2.20.2 | dependency |
+| zod | 4.6.7 | dependency |
+| pino | 10.4.0 | dependency |
+| @wakie/shared | * (workspace) | dependency |
+| typescript | 6.0.3 | dev |
+| tsx | 4.23.16 | dev |
+| vitest | 5.1.2 | dev |
+| vite | 8.4.4 | dev |
+| @types/node | 24.19.5 | dev |
+| @types/pg | 8.23.1 | dev |
+
+`eslint` is used through the root devDependencies (hoisted), so it is not repeated in each workspace.
+
+## apps/mobile (`@wakie/mobile`)
+
+| package | version | kind |
+|---|---|---|
+| expo | 58.1.4 | dependency |
+| expo-dev-client | 58.0.23 | dependency |
+| react | 19.3.0 | dependency |
+| react-native | 0.88.2 | dependency |
+| @livekit/react-native | 3.2.0 | dependency |
+| @livekit/react-native-webrtc | 150.2.0 | dependency |
+| @livekit/react-native-expo-plugin | 1.2.0 | dependency |
+| @config-plugins/react-native-webrtc | 15.0.2 | dependency |
+| livekit-client | 2.26.3 | dependency |
+| react-native-safe-area-context | 5.11.1 | dependency |
+| expo-secure-store | 58.0.4 | dependency |
+| zod | 4.6.7 | dependency |
+| @wakie/shared | * (workspace) | dependency |
+| typescript | 6.0.3 | dev |
+| @types/react | 19.3.4 | dev |
+| jest | 30.5.2 | dev |
+| jest-expo | 58.0.17 | dev |
+| @types/jest | 30.0.0 | dev |
+| @react-native/jest-preset | 0.88.2 | dev |
+
+## Docker images (`infra/docker-compose.yml`, local development only)
+
+| image | tag |
+|---|---|
+| livekit/livekit-server | v1.14.1 |
+| postgres | 16.16-alpine |
+| redis | 7.4.12-alpine |
+
+The tags were checked against the Docker Hub API on 2026-12-16. We could not read a digest without pulling. Pin
+`@sha256:` digests once the human approves the first pull.
+
+## Install
+
+One command, run from `projects/wakie-voice/` after approval:
+
+```
+npm install
+```
+
+This writes `package-lock.json`, which is committed. The pre-commit secret and large-file hooks
+exclude it. After that, CI and agents use `npm ci`.
+
+Size: the direct packages above total about 93 MB unpacked (sum of `npm view <pkg>
+dist.unpackedSize`). The full transitive tree (React Native, Expo, Jest, Vite) is an estimate, not a
+measurement: about 0.6-1 GB of `node_modules`.
