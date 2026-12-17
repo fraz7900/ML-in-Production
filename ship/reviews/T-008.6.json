@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "task": "T-008",
+  "verdict": "PASS",
+  "reviewed_head": "699509441d26a011ee084c05143c2972e3f932ff",
+  "base": "292ac7ce386533e99b085521001898d4bf82ec28",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "db5b77b0-5f1f-40b8-900a-9a606e6c93f9"
+  },
+  "critical_files": [
+    "ship/critical_paths.txt"
+  ],
+  "written_at": "2026-12-17T02:18:36.094346+00:00",
+  "findings": {
+    "summary": "PASS at 6995094 under the owner's rule (PASS = no BLOCKER and no MAJOR). All four review-5 findings resolved. Gates pass: typecheck, lint, test:m1 (189 shared + 8 backend), compose config (5 ports loopback-only), check.sh (65, 100%), CI 3.11/3.12. Independent probes: 1,024 eligibility combinations, consent projections, fixed prompts, strict objects, VoIP restriction, LiveKit origin validation, timestamp boundaries (1,000 exact 30 s windows), generic error responses incl. hostile thrown values; no random/anonymous path. Deferred T-009 duties excluded.",
+    "blocker": [],
+    "major": [],
+    "minor": [
+      "services/backend/src/app.test.ts:119 occupied-port test accepts a null exit status (a timed-out child printing startup_failed would pass); assert result.status === 1 and result.error === undefined. The actual stub exited correctly in every probe."
+    ]
+  }
+}
