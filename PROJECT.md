@@ -18,6 +18,11 @@ Seat policy set by the human on 2026-12-16. Pick profiles with the Paseo `list_p
 - Only the orchestrator runs `shipctl task`, `sync`, `accept`, `reject`, `block` and `handoff`, and only it merges.
 - The orchestrator never trusts a report: it re-runs the acceptance tests and gets a `review-astra` review before `accept`.
 - Cross-family second review: when GPT-6.2-Sol (`impl-sol-*`) wrote a change that touches a critical area (data loading, splits, leakage checks, metrics or evaluation code, anything that produces a reported number, `ship/` tooling), a `review-astra` PASS is not enough. Also launch a fresh Opus reviewer (`second-review-opus-claude2`), giving it only the spec, the diff and the test commands. Accept only if both pass; a disagreement goes to the human.
+- Restart recovery (operator, 2026-12-17): if the host restarts or an agent is closed mid-task:
+  1. The orchestrator first checks `paseo ls` and every task worktree (`git status`, `git log` vs origin) before relaunching anything.
+  2. A killed worker or reviewer is relaunched fresh from the last PUSHED commit, with its original brief plus a note of what was lost (uncommitted edits, `/tmp` artifacts). Never trust unpushed worktree state.
+  3. A review killed mid-run counts as not run: never as PASS or FAIL, and it does not consume a fix pass.
+  4. Workers push WIP commits to their task branch at least every 30 minutes.
 
 ## Approvals
 - Agents may approve each other's harmless requests (reading, editing, running tests, committing on a task branch, Paseo tools).
