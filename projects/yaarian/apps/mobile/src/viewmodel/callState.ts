@@ -2,85 +2,248 @@ import type { AccountId, Call, CallId, ServerEvent } from "@yaarian/shared";
 
 import { ringSecondsLeft } from "./ring";
 
+/**
+ * The call state machine (pure). Rules that make it race-safe:
+ * - A terminal call id is final: later events or REST replies for it change nothing, and a REST reply can
+ *   only move a call FORWARD (ringing -> accepted -> terminal), never back.
+ * - While `POST /v1/calls` is in flight (`starting`) the call id is unknown, so early `call.accepted` and
+ *   terminal events are buffered and replayed once the response arrives.
+ * - An event for an unknown id asks the hook to reconcile with `GET /v1/calls/:id` instead of guessing.
+ * - Ending a call (end, block, unmount) is local first: the phase becomes `ended` and media is torn down
+ *   immediately; the REST hang-up is only an effect.
+ */
+
 export type CallPhase =
   | { kind: "idle" }
+  | { kind: "starting"; seq: number }
   | { kind: "outgoing"; call: Call }
   | { kind: "incoming"; call: Call }
   | { kind: "active"; call: Call }
   | { kind: "ended"; callId: CallId; message: string };
 
-export const IDLE: CallPhase = { kind: "idle" };
+type EarlyType = "call.accepted" | "call.declined" | "call.expired" | "call.cancelled" | "call.ended";
+export interface EarlyEvent {
+  callId: CallId;
+  type: EarlyType;
+}
+
+export interface CallMachine {
+  phase: CallPhase;
+  /** Ids already finished, oldest first, bounded. Survives `dismiss`. */
+  terminal: readonly CallId[];
+  /** Events buffered while `starting`. */
+  early: readonly EarlyEvent[];
+}
+
+export const INITIAL_MACHINE: CallMachine = { phase: { kind: "idle" }, terminal: [], early: [] };
+
+export type HangupAction = "cancel" | "decline" | "end";
+
+export type Effect =
+  | { kind: "reconcile"; callId: CallId }
+  | { kind: "teardownMedia" }
+  | { kind: "hangup"; callId: CallId; action: HangupAction };
 
 export type CallInput =
   | { type: "server"; event: ServerEvent }
-  /** The server's answer to our own `POST /v1/calls` or action. */
-  | { type: "call"; call: Call }
+  | { type: "socketOpened" }
+  | { type: "startRequested"; seq: number }
+  | { type: "startResult"; seq: number; call: Call }
+  | { type: "startFailed"; seq: number }
+  /** A REST `Call` for an existing call: an action reply or a reconcile `GET`. */
+  | { type: "rest"; call: Call }
+  /** `GET /v1/calls/:id` answered 404: the call is gone. */
+  | { type: "restGone"; callId: CallId }
+  | { type: "localEnd" }
   | { type: "dismiss" };
 
-const ENDED_TEXT = {
+export interface StepResult {
+  machine: CallMachine;
+  effects: readonly Effect[];
+}
+
+const MAX_TERMINAL_IDS = 32;
+const MAX_EARLY_EVENTS = 4;
+
+const ENDED_TEXT: Record<Exclude<EarlyType, "call.accepted">, string> = {
   "call.declined": "Call declined",
   "call.expired": "The call wasn't answered in time",
   "call.cancelled": "Call cancelled",
   "call.ended": "Call ended",
-} as const;
+};
 
-function fromCall(call: Call, me: AccountId): CallPhase {
-  switch (call.state) {
-    case "ringing":
-      return call.caller === me ? { kind: "outgoing", call } : { kind: "incoming", call };
-    case "accepted":
-      return { kind: "active", call };
-    case "declined":
-      return { kind: "ended", callId: call.id, message: ENDED_TEXT["call.declined"] };
-    case "expired":
-      return { kind: "ended", callId: call.id, message: ENDED_TEXT["call.expired"] };
-    case "cancelled":
-      return { kind: "ended", callId: call.id, message: ENDED_TEXT["call.cancelled"] };
-    case "ended":
-      return { kind: "ended", callId: call.id, message: ENDED_TEXT["call.ended"] };
-  }
+const TERMINAL_STATE_TEXT: Record<Exclude<Call["state"], "ringing" | "accepted">, string> = {
+  declined: ENDED_TEXT["call.declined"],
+  expired: ENDED_TEXT["call.expired"],
+  cancelled: ENDED_TEXT["call.cancelled"],
+  ended: ENDED_TEXT["call.ended"],
+};
+
+function rank(state: Call["state"]): 0 | 1 | 2 {
+  return state === "ringing" ? 0 : state === "accepted" ? 1 : 2;
 }
 
-function currentCall(phase: CallPhase): Call | null {
+function eventRank(type: EarlyType): 1 | 2 {
+  return type === "call.accepted" ? 1 : 2;
+}
+
+function phaseCall(phase: CallPhase): Call | null {
   return phase.kind === "outgoing" || phase.kind === "incoming" || phase.kind === "active" ? phase.call : null;
 }
 
-/** Applies a server event to the current call; events for another call id are ignored. */
-function applyEvent(phase: CallPhase, event: ServerEvent, me: AccountId, nowMs: number): CallPhase {
-  if (event.type === "call.ringing") {
-    // Never ring over a call in progress, and never show an already expired ring.
-    if (phase.kind === "outgoing" || phase.kind === "incoming" || phase.kind === "active") return phase;
-    return ringSecondsLeft(event.call, nowMs) === 0 ? phase : fromCall(event.call, me);
-  }
-  const call = currentCall(phase);
-  if (call === null) return phase;
-  switch (event.type) {
-    case "call.accepted":
-      return event.callId === call.id ? { kind: "active", call: { ...call, state: "accepted" } } : phase;
-    case "call.declined":
-    case "call.expired":
-    case "call.cancelled":
-    case "call.ended":
-      return event.callId === call.id ? { kind: "ended", callId: call.id, message: ENDED_TEXT[event.type] } : phase;
-    default:
-      return phase;
-  }
+function isBusy(phase: CallPhase): boolean {
+  return phase.kind === "starting" || phaseCall(phase) !== null;
 }
 
-export function callReducer(phase: CallPhase, input: CallInput, me: AccountId, nowMs: number): CallPhase {
+function withTerminal(terminal: readonly CallId[], id: CallId): readonly CallId[] {
+  if (terminal.includes(id)) return terminal;
+  return [...terminal, id].slice(-MAX_TERMINAL_IDS);
+}
+
+function hangupFor(phase: CallPhase): Effect | null {
+  const call = phaseCall(phase);
+  if (call === null) return null;
+  const action: HangupAction = phase.kind === "active" ? "end" : phase.kind === "incoming" ? "decline" : "cancel";
+  return { kind: "hangup", callId: call.id, action };
+}
+
+/** Moves the machine to a finished call: marks the id terminal and tears media down if it was running. */
+function finish(machine: CallMachine, callId: CallId, message: string, wasActive: boolean): StepResult {
+  return {
+    machine: { ...machine, phase: { kind: "ended", callId, message }, terminal: withTerminal(machine.terminal, callId) },
+    effects: wasActive ? [{ kind: "teardownMedia" }] : [],
+  };
+}
+
+function phaseFor(call: Call, me: AccountId): CallPhase {
+  if (call.state === "accepted") return { kind: "active", call };
+  return call.caller === me ? { kind: "outgoing", call } : { kind: "incoming", call };
+}
+
+/** Applies a call object for the call the machine is currently on (forward only). */
+function applyCurrent(machine: CallMachine, call: Call, me: AccountId): StepResult {
+  const current = phaseCall(machine.phase);
+  if (current === null || current.id !== call.id || machine.terminal.includes(call.id)) return { machine, effects: [] };
+  if (rank(call.state) < rank(current.state)) return { machine, effects: [] };
+  if (call.state === "ringing" || call.state === "accepted") {
+    return { machine: { ...machine, phase: phaseFor(call, me) }, effects: [] };
+  }
+  return finish(machine, call.id, TERMINAL_STATE_TEXT[call.state], machine.phase.kind === "active");
+}
+
+function applyEarly(machine: CallMachine, early: EarlyEvent, me: AccountId): StepResult {
+  const current = phaseCall(machine.phase);
+  if (current === null || current.id !== early.callId || machine.terminal.includes(early.callId)) {
+    return { machine, effects: [] };
+  }
+  if (early.type === "call.accepted") {
+    if (rank(current.state) >= 1) return { machine, effects: [] };
+    return { machine: { ...machine, phase: phaseFor({ ...current, state: "accepted" }, me) }, effects: [] };
+  }
+  return finish(machine, early.callId, ENDED_TEXT[early.type], machine.phase.kind === "active");
+}
+
+function bufferEarly(early: readonly EarlyEvent[], next: EarlyEvent): readonly EarlyEvent[] {
+  const existing = early.find((item) => item.callId === next.callId);
+  if (existing !== undefined && eventRank(existing.type) >= eventRank(next.type)) return early;
+  return [...early.filter((item) => item.callId !== next.callId), next].slice(-MAX_EARLY_EVENTS);
+}
+
+const EARLY_TYPES: readonly string[] = ["call.accepted", "call.declined", "call.expired", "call.cancelled", "call.ended"];
+
+function serverEvent(machine: CallMachine, event: ServerEvent, me: AccountId, nowMs: number): StepResult {
+  if (event.type === "call.ringing") {
+    const { call } = event;
+    if (isBusy(machine.phase) || machine.terminal.includes(call.id) || ringSecondsLeft(call, nowMs) === 0) {
+      return { machine, effects: [] };
+    }
+    return { machine: { ...machine, phase: phaseFor(call, me) }, effects: [] };
+  }
+  if (!EARLY_TYPES.includes(event.type)) return { machine, effects: [] };
+  const typed = event as Extract<ServerEvent, { type: EarlyType }>;
+  const early: EarlyEvent = { callId: typed.callId, type: typed.type };
+  if (machine.terminal.includes(early.callId)) return { machine, effects: [] };
+  if (phaseCall(machine.phase)?.id === early.callId) return applyEarly(machine, early, me);
+  if (machine.phase.kind === "starting") {
+    return { machine: { ...machine, early: bufferEarly(machine.early, early) }, effects: [] };
+  }
+  return { machine, effects: [{ kind: "reconcile", callId: early.callId }] };
+}
+
+function terminalText(state: Call["state"]): string {
+  return state === "ringing" || state === "accepted" ? ENDED_TEXT["call.ended"] : TERMINAL_STATE_TEXT[state];
+}
+
+function startResult(machine: CallMachine, seq: number, call: Call, me: AccountId): StepResult {
+  if (machine.phase.kind !== "starting" || machine.phase.seq !== seq) {
+    // The user left (or restarted) while the request was in flight: do not leave an unowned ring behind.
+    const finished = rank(call.state) === 2 || machine.terminal.includes(call.id);
+    return { machine, effects: finished ? [] : [{ kind: "hangup", callId: call.id, action: "cancel" }] };
+  }
+  const buffered = machine.early;
+  const base: CallMachine = { ...machine, phase: { kind: "idle" }, early: [] };
+  let result: StepResult;
+  if (machine.terminal.includes(call.id)) result = { machine: base, effects: [] };
+  else if (rank(call.state) === 2) result = finish(base, call.id, terminalText(call.state), false);
+  else result = { machine: { ...base, phase: phaseFor(call, me) }, effects: [] };
+  const effects: Effect[] = [...result.effects];
+  for (const item of buffered) {
+    if (item.callId !== call.id) {
+      effects.push({ kind: "reconcile", callId: item.callId });
+      continue;
+    }
+    const replay = applyEarly(result.machine, item, me);
+    result = { machine: replay.machine, effects: [] };
+    effects.push(...replay.effects);
+  }
+  return { machine: result.machine, effects };
+}
+
+function localEnd(machine: CallMachine): StepResult {
+  const call = phaseCall(machine.phase);
+  if (call === null) {
+    // `starting` has no id yet: go idle; a late start result is then cancelled by `startResult`.
+    return machine.phase.kind === "starting"
+      ? { machine: { ...machine, phase: { kind: "idle" }, early: [] }, effects: [] }
+      : { machine, effects: [] };
+  }
+  const hangup = hangupFor(machine.phase);
+  const done = finish(machine, call.id, ENDED_TEXT["call.ended"], true);
+  return { machine: done.machine, effects: [{ kind: "teardownMedia" }, ...(hangup === null ? [] : [hangup])] };
+}
+
+/** The whole transition function: `(machine, input) -> (machine, effects)`. Pure and deterministic. */
+export function step(machine: CallMachine, input: CallInput, me: AccountId, nowMs: number): StepResult {
   switch (input.type) {
     case "server":
-      return applyEvent(phase, input.event, me, nowMs);
-    case "call":
-      return fromCall(input.call, me);
+      return serverEvent(machine, input.event, me, nowMs);
+    case "socketOpened": {
+      const call = phaseCall(machine.phase);
+      return { machine, effects: call === null ? [] : [{ kind: "reconcile", callId: call.id }] };
+    }
+    case "startRequested":
+      return isBusy(machine.phase) ? { machine, effects: [] } : { machine: { ...machine, phase: { kind: "starting", seq: input.seq }, early: [] }, effects: [] };
+    case "startResult":
+      return startResult(machine, input.seq, input.call, me);
+    case "startFailed": {
+      if (machine.phase.kind !== "starting" || machine.phase.seq !== input.seq) return { machine, effects: [] };
+      return {
+        machine: { ...machine, phase: { kind: "idle" }, early: [] },
+        effects: machine.early.map((item) => ({ kind: "reconcile" as const, callId: item.callId })),
+      };
+    }
+    case "rest":
+      return applyCurrent(machine, input.call, me);
+    case "restGone": {
+      const call = phaseCall(machine.phase);
+      if (call?.id !== input.callId) return { machine: { ...machine, terminal: withTerminal(machine.terminal, input.callId) }, effects: [] };
+      return finish(machine, call.id, ENDED_TEXT["call.ended"], machine.phase.kind === "active");
+    }
+    case "localEnd":
+      return localEnd(machine);
     case "dismiss":
-      return IDLE;
+      return machine.phase.kind === "ended" ? { machine: { ...machine, phase: { kind: "idle" } }, effects: [] } : { machine, effects: [] };
   }
-}
-
-/** The room token is requested only once a call is `accepted`. */
-export function shouldRequestToken(phase: CallPhase): phase is { kind: "active"; call: Call } {
-  return phase.kind === "active";
 }
 
 export interface SpeakingView {
