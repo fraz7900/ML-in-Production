@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "task": "T-011",
+  "status": "blocked",
+  "agent": {
+    "role": "worker",
+    "provider": "codex-work/gpt-6.2-sol",
+    "agent_id": "6d887f92-3f02-4f05-aff7-7ff9f17ad69c"
+  },
+  "branch": "agent/T-011-yaarian-e2e",
+  "head_commit": "1e14846c795c361956bc543c00febd550f901c24",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-yaarian-e2e",
+  "files_changed": [
+    "projects/yaarian/package.json",
+    "projects/yaarian/scripts/e2e-backend.ts",
+    "projects/yaarian/scripts/e2e-client.ts",
+    "projects/yaarian/scripts/e2e-consent-call.ts",
+    "projects/yaarian/scripts/e2e-media.ts",
+    "projects/yaarian/scripts/e2e-privacy.ts",
+    "projects/yaarian/scripts/e2e-token.ts",
+    "projects/yaarian/scripts/tsconfig.json"
+  ],
+  "commands_run": [
+    "npm ci",
+    "npm run typecheck && npm run lint && npm run test:m1",
+    "npm run test:e2e",
+    "bash scripts/check.sh",
+    "npm view @livekit/rtc-node version",
+    "git push origin HEAD:refs/heads/agent/T-011-yaarian-e2e"
+  ],
+  "test_output_tail": "npm ci, typecheck, lint, and test:m1 exited 0 (213 shared + 8 baseline backend tests). bash scripts/check.sh exited 0 (65 passed, 100% coverage). Pinned SDK JWT and synthetic privacy checks passed. test:e2e exited 1 with \"backend not available: /health never became ready\". The e2e has not run against a real T-009 backend yet. Pushed commits 819b9af and 1e14846.",
+  "metrics_files": [],
+  "assumptions": [
+    "Design consult design-astra-codex-personal: a public client cannot create a call before warm-up. T-011 verifies HTTP consent and ring refusal; the pre-warm-up token endpoint assertion needs a T-009 seeded-state test. Following a block, former participants receive not_friends because shared eligibility prioritizes friendship; both block directions and call termination are checked.",
+    "Design consult design-astra-codex-personal: child backend uses ws://localhost:7880 so all HTTP payloads and events, including the room server URL, can be scanned for literal IPs. An external backend must use the stated warm-up and ring settings and return a DNS or localhost origin."
+  ],
+  "open_questions": [
+    "Approve @livekit/rtc-node@1.2.4 for bidirectional publish, subscription, audio frame, and remote participant metadata assertions. The isolated media adapter fails after the rest of the scenario when the dependency remains pending.",
+    "Proposed T-011 acceptance clarification: require T-009 database-backed endpoint tests for unreachable token states. T-011 verifies pre-warm-up consent and ring refusal over HTTP and non-friend token refusal after block. An independent non-blocked non-friends token case also requires seeded state. No locked shared change is needed."
+  ],
+  "written_at": "2026-12-17T02:38:38.217857+00:00"
+}
