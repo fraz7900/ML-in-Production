@@ -35,7 +35,7 @@ Runtime: Node 24 LTS (`.nvmrc`; we have v24.21.0 locally), npm 11. Expo 58 requi
   and `@eslint/js` (TypeScript lint config), `vite` (vitest peer), `livekit-client` and
   `@config-plugins/react-native-webrtc` (LiveKit requires both), `@react-native/jest-preset`
   (jest-expo peer) and `@types/react`, `@types/jest`.
-- **M1 additions (human-approved 2026-12-16, T-013):** `@livekit/rtc-node` 1.2.4 (root dev only: the T-011
+- **M1 additions (approved by the human on 2026-12-17, T-013):** `@livekit/rtc-node` 1.2.4 (root dev only: the T-011
   e2e joins a local LiveKit room from Node, publishes and subscribes audio and reads remote participant metadata;
   it ships prebuilt native binaries) and `expo-crypto` 58.0.9 (mobile: native CSPRNG `randomUUID` and
   `getRandomValues` for the install id on Hermes; the SDK-58 line).
