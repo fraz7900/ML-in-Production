@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "task": "T-008",
+  "verdict": "FAIL",
+  "reviewed_head": "ae21fa70c74ab7308d78dde27bab8dae452072d6",
+  "base": "292ac7ce386533e99b085521001898d4bf82ec28",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "ad79bfd2-ed0f-47ba-b043-ecc5d0e686d1"
+  },
+  "critical_files": [
+    "ship/critical_paths.txt"
+  ],
+  "written_at": "2026-12-17T00:42:06.381628+00:00",
+  "findings": {
+    "summary": "FAIL. Contracts: no random/anonymous path found; 768 token + 256 ring eligibility combinations correct; RoomTokenResponse exactly token/serverUrl/expiresAt. Checks: typecheck, lint, test:m1 (139), check.sh and CI 3.11/3.12 all pass.",
+    "blocker": [
+      "B1 infra/docker-compose.yml:37 invalid YAML (unquoted 'devkey: secret')",
+      "B2 services/backend/src/index.ts:3 Fastify logger logs remoteAddress, raw URL and hostname"
+    ],
+    "major": [
+      "M1 friend intro filter bypassable (IPv4/IPv6, bare domain, tel:, fullwidth digits; names/locations)",
+      "M2 PII in permitted fields: free-text error message, digits in interest slugs; chat/report prose and real-name handles",
+      "M3 LiveKitServerUrl: path may carry data; safeParse('not-a-url') throws",
+      "M4 per-call identity freshness not enforceable by schema; JWT contents unverified",
+      "M5 Call ring window unbounded; delivery authorization only documented",
+      "M6 detect-secrets excludes package-lock.json anywhere"
+    ],
+    "minor": [
+      "N1 pytest norecursedirs 'projects' matches nested dirs",
+      "N2 tests miss ring negatives (blocked/suspended/adult) and in-field PII"
+    ]
+  }
+}
