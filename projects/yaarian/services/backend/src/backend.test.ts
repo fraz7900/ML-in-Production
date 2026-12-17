@@ -898,7 +898,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     return (await db.pool.query("SELECT 1 FROM room_cleanup WHERE call_id = $1", [callId])).rowCount;
   }
 
-  it.each(["block", "end"] as const)("fences a held mint-time CreateRoom through %s and confirms absence", async (operation) => {
+  it.each(["block", "end", "expiry"] as const)("fences a held mint-time CreateRoom through %s and confirms absence", async (operation) => {
     const [a, b] = await Promise.all([user(), user()]);
     const call = await registeredCall(a, await callEnabled(a, b));
     expect((await action(b, call.id, "accept")).statusCode).toBe(200);
@@ -907,13 +907,20 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const { token: jwt, expiresAt } = original.json<{ token: string; expiresAt: string }>();
     await liveKit.deleteRoom(call.id);
     const fault = holdCreateRoom();
-    const terminate = () => operation === "block" ? block(a, b) : action(a, call.id, "end");
+    const terminate = () => {
+      if (operation === "block") return block(a, b);
+      if (operation === "end") return action(a, call.id, "end");
+      return send("GET", `/v1/calls/${call.id}`, a);
+    };
     try {
       expect((await token(a, call.id)).statusCode).toBe(503);
+      if (operation === "expiry") {
+        await db.pool.query("UPDATE calls SET accepted_at = clock_timestamp() - interval '3 days' WHERE id = $1", [call.id]);
+      }
       const terminated = await terminate();
       await retryCleanupNow(call.id);
       const pending = await cleanupRows(call.id);
-      const retried = await terminate();
+      const retried = operation === "expiry" ? undefined : await terminate();
       expect(fault.held).toHaveLength(1);
       // The intermediary forwards the original request after termination.
       const forwarded = await fault.held[0]!();
@@ -924,7 +931,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       const replay = await join(jwt);
       replay?.destroy();
       expect(terminated.statusCode).toBe(503);
-      expect(retried.statusCode).toBe(503);
+      if (retried) expect(retried.statusCode).toBe(503);
       expect(pending).toBe(1);
       expect(await cleanupRows(call.id)).toBe(0);
       expect(await liveKit.listRooms([call.id])).toHaveLength(0);

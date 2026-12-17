@@ -10,7 +10,7 @@ npm run dev -w @yaarian/backend
 npm run typecheck && npm run lint && npm run test:m1
 ```
 
-The server applies the SQL migrations on startup. The seed command adds 32 pseudonymous, discovery-only accounts and can be run again. Set `DEPLOY_ENV` to `development`, `test`, `staging`, or `production`. It defaults to `production` or `test` when `NODE_ENV` has that value and to `development` otherwise. Staging and production require explicit service configuration and a `wss://` LiveKit origin with a DNS hostname. Development and test also allow loopback `ws://`, including the Compose default `ws://localhost:7880`. Tests use their own schemas inside `yaarian_t009_test` and separate Redis key prefixes. Set `YAARIAN_DB_TESTS=0` to skip suites that require the Compose services.
+The server applies the SQL migrations on startup. The seed command adds 32 pseudonymous, discovery-only accounts and can be run again. Set `DEPLOY_ENV` to `development`, `test`, `staging`, or `production`. The default is the matching `NODE_ENV` value if set, otherwise `development`. Staging and production require explicit service configuration and a `wss://` LiveKit origin with a DNS hostname. Development and test also allow loopback `ws://`, including the Compose default `ws://localhost:7880`. Tests use their own schemas inside `yaarian_t009_test` and separate Redis key prefixes. Set `YAARIAN_DB_TESTS=0` to skip suites that require the Compose services.
 
 ## HTTP and signaling
 

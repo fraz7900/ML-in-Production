@@ -10,9 +10,9 @@ const urlWithProtocol = (protocols: string[]) => z.url().refine((url) => protoco
 const integer = (min: number, max = Number.MAX_SAFE_INTEGER) => z.coerce.number().int().min(min).max(max);
 
 export function readConfig(env: NodeJS.ProcessEnv = process.env) {
-  const DEPLOY_ENV = z.enum(["development", "test", "staging", "production"]).parse(
-    env.DEPLOY_ENV ?? (env.NODE_ENV === "production" ? "production" : env.NODE_ENV === "test" ? "test" : "development"),
-  );
+  const deployments = z.enum(["development", "test", "staging", "production"]);
+  const runtime = deployments.safeParse(env.NODE_ENV);
+  const DEPLOY_ENV = deployments.parse(env.DEPLOY_ENV ?? (runtime.success ? runtime.data : "development"));
   const allowLocalDev = DEPLOY_ENV === "development" || DEPLOY_ENV === "test";
   const database = urlWithProtocol(["postgres:", "postgresql:"]);
   const redis = urlWithProtocol(["redis:", "rediss:"]);

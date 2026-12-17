@@ -66,7 +66,8 @@ export function registerRooms(app: FastifyInstance, services: Services): void {
       }
       const checked = await requireTime();
       const nowSeconds = Math.floor(checked / 1000);
-      const expiration = Math.min(nowSeconds + config.LIVEKIT_TOKEN_TTL_SECONDS, Math.floor(deadline / 1000));
+      const start = Math.min(nowSeconds, Math.floor(Date.now() / 1000));
+      const expiration = Math.min(start + config.LIVEKIT_TOKEN_TTL_SECONDS, Math.floor(deadline / 1000));
       const ttl = expiration - nowSeconds;
       if (ttl < 1) throw new HttpError(403, "not_accepted", true);
       const claims = RoomParticipantClaims.parse({

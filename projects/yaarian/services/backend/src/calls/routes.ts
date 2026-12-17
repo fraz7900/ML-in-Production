@@ -189,19 +189,42 @@ async function deliverRing(services: Services, callId: string) {
     if (!ringIsLive(view, now)) return;
     const eligibility = await ringEligibility(db, friendship, accounts, call.caller, call.callee, now, !!friendship.warmed_up_at);
     if (!eligibility.eligible || !ringIsLive(view, await dbNow(db))) return;
-    return { view, callerHandle: accounts.get(call.caller)!.handle };
+    return view;
   };
   const ring = await transact(pool, eligibleRing);
   if (!ring) return;
-  await delivery.event([ring.view.callee], { type: "call.ringing", call: ring.view }, async (db) => !!await eligibleRing(db));
-  const current = await transact(pool, eligibleRing);
-  if (!current) return;
-  const latest = await one<CallRow & { checked_at: Date }>(pool,
-    "SELECT *, clock_timestamp() AS checked_at FROM calls WHERE id = $1", [callId]);
-  if (!latest || !ringIsLive(callView(latest), latest.checked_at)) return;
+  await delivery.event([ring.callee], { type: "call.ringing", call: ring }, async (db) => !!await eligibleRing(db));
+  const latest = await one<CallRow & Omit<Parameters<typeof callRingEligibility>[0], "calleeInQuietHours"> & {
+    checkedAt: Date;
+    quietHours: Account["quiet_hours"];
+    callerHandle: string;
+  }>(pool, `
+    SELECT c.*, clock_timestamp() AS "checkedAt", a.handle AS "callerHandle", b.quiet_hours AS "quietHours",
+      f.removed_at IS NULL AS "areFriends", f.warmed_up_at IS NOT NULL AS "warmedUp",
+      a.declared_adult AS "callerDeclaredAdult", b.declared_adult AS "calleeDeclaredAdult",
+      (a.status <> 'active' OR b.status <> 'active') AS "eitherSuspended", b.receive_calls AS "calleeReceivesCalls",
+      EXISTS (SELECT 1 FROM consents WHERE friendship_id = f.id AND account_id = c.caller)
+        AND EXISTS (SELECT 1 FROM consents WHERE friendship_id = f.id AND account_id = c.callee) AS "mutualConsent",
+      EXISTS (SELECT 1 FROM blocks WHERE (blocker = c.caller AND target = c.callee)
+        OR (blocker = c.callee AND target = c.caller)) AS "blockedEitherWay"
+    FROM calls c
+    JOIN accounts a ON a.id = c.caller
+    JOIN accounts b ON b.id = c.callee
+    JOIN friendships f ON f.id = c.friendship_id
+      AND ((f.account_a = c.caller AND f.account_b = c.callee) OR (f.account_a = c.callee AND f.account_b = c.caller))
+    WHERE c.id = $1
+  `, [callId]);
+  if (!latest || !ringIsLive(callView(latest), latest.checkedAt)) return;
+  const minute = latest.checkedAt.getUTCHours() * 60 + latest.checkedAt.getUTCMinutes();
+  const { areFriends, warmedUp, callerDeclaredAdult, calleeDeclaredAdult, eitherSuspended,
+    calleeReceivesCalls, mutualConsent, blockedEitherWay } = latest;
+  if (!callRingEligibility({
+    areFriends, warmedUp, callerDeclaredAdult, calleeDeclaredAdult, eitherSuspended, calleeReceivesCalls,
+    mutualConsent, blockedEitherWay, calleeInQuietHours: isWithinQuietHours(latest.quietHours, minute),
+  }).eligible) return;
   await delivery.voip(latest.callee, {
     kind: "call.ringing", callId, friendshipId: latest.friendship_id, ringExpiresAt: latest.ring_expires_at.toISOString(),
-    callerHandle: current.callerHandle,
+    callerHandle: latest.callerHandle,
   });
 }
 
