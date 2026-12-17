@@ -35,6 +35,10 @@ Runtime: Node 24 LTS (`.nvmrc`; we have v24.21.0 locally), npm 11. Expo 58 requi
   and `@eslint/js` (TypeScript lint config), `vite` (vitest peer), `livekit-client` and
   `@config-plugins/react-native-webrtc` (LiveKit requires both), `@react-native/jest-preset`
   (jest-expo peer) and `@types/react`, `@types/jest`.
+- **M1 additions (approved by the human on 2026-12-17, T-013):** `@livekit/rtc-node` 1.2.4 (root dev only: the T-011
+  e2e joins a local LiveKit room from Node, publishes and subscribes audio and reads remote participant metadata;
+  it ships prebuilt native binaries) and `expo-crypto` 58.0.9 (mobile: native CSPRNG `randomUUID` and
+  `getRandomValues` for the install id on Hermes; the SDK-58 line).
 - `pino` 10.4.0 satisfies Fastify 5.12's own `pino ^9.14.0 || ^10.1.0`, so the two share one copy.
 - **Yaarian amendment (friends-first consent calls):** no package changes for Phase 0 or M1, which uses
   the in-app WebSocket for rings. Push is planned for a later milestone and needs its own manifest PR
@@ -50,6 +54,7 @@ Runtime: Node 24 LTS (`.nvmrc`; we have v24.21.0 locally), npm 11. Expo 58 requi
 | eslint | 10.17.0 |
 | @eslint/js | 10.0.1 |
 | typescript-eslint | 8.76.0 |
+| @livekit/rtc-node | 1.2.4 |
 
 ## packages/shared (`@yaarian/shared`)
 
@@ -97,6 +102,7 @@ Runtime: Node 24 LTS (`.nvmrc`; we have v24.21.0 locally), npm 11. Expo 58 requi
 | livekit-client | 2.26.3 | dependency |
 | react-native-safe-area-context | 5.11.1 | dependency |
 | expo-secure-store | 58.0.4 | dependency |
+| expo-crypto | 58.0.9 | dependency |
 | zod | 4.6.7 | dependency |
 | @yaarian/shared | * (workspace) | dependency |
 | typescript | 6.0.3 | dev |
