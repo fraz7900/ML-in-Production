@@ -5,6 +5,7 @@ import { Pressable, Text, View } from "react-native";
 import type { ApiClient } from "../api/client";
 import type { Catalog } from "../catalog";
 import { messageFor } from "../hooks/useLoader";
+import { createLatestOnly } from "../viewmodel/latestOnly";
 import { Button, Chip, Notice, Row, Screen } from "../ui/kit";
 import {
   EMPTY_DISCOVERY,
@@ -29,10 +30,10 @@ export function DiscoveryScreen({ api, catalog, own }: { api: ApiClient; catalog
   const [selected, setSelected] = useState<ProfileCard | null>(null);
 
   // Each browse gets a number; changing the filters bumps it so a response for OLD filters is ignored.
-  const generation = useRef(0);
+  const latest = useRef(createLatestOnly());
 
   const changeFilters = (next: DiscoveryFilters) => {
-    generation.current += 1;
+    latest.current.invalidate();
     setFilters(next);
     setList(EMPTY_DISCOVERY);
     setSearched(false);
@@ -42,15 +43,15 @@ export function DiscoveryScreen({ api, catalog, own }: { api: ApiClient; catalog
   const browse = async (cursor?: string) => {
     const query = discoveryQuery(filters, cursor);
     if (query === null) return;
-    const mine = ++generation.current;
+    const mine = latest.current.begin();
     try {
       const page = await api.discover(query);
-      if (mine !== generation.current) return;
+      if (!latest.current.isCurrent(mine)) return;
       setList((current) => appendPage(cursor === undefined ? EMPTY_DISCOVERY : current, page));
       setSearched(true);
       setError(null);
     } catch (failure) {
-      if (mine === generation.current) setError(messageFor(failure));
+      if (latest.current.isCurrent(mine)) setError(messageFor(failure));
     }
   };
 
