@@ -3,7 +3,7 @@ import { InstallId } from "@yaarian/shared";
 const UUID_BYTES = 16;
 const HEX_RADIX = 16;
 
-/** The runtime has no cryptographically secure source, so no install id can be made (there is no fallback). */
+/** The runtime has no trustworthy secure source, so no install id can be made (there is no fallback). */
 export class InstallIdUnavailableError extends Error {
   constructor() {
     super("This device cannot create a secure install id");
@@ -12,8 +12,13 @@ export class InstallIdUnavailableError extends Error {
 }
 
 interface SecureCrypto {
-  randomUUID?: () => string;
   getRandomValues?: (array: Uint8Array) => Uint8Array;
+}
+
+/** True only for a native (non-JavaScript) function: a JS shim stringifies with a body, not "[native code]". */
+export function isNativeFunction(candidate: unknown): boolean {
+  if (typeof candidate !== "function") return false;
+  return Function.prototype.toString.call(candidate).includes("[native code]");
 }
 
 function platformCrypto(): SecureCrypto | null {
@@ -21,14 +26,14 @@ function platformCrypto(): SecureCrypto | null {
 }
 
 /**
- * A UUID v4 install id from the platform CSPRNG ONLY: `crypto.randomUUID` or, failing that,
- * `crypto.getRandomValues`. With neither available it throws `InstallIdUnavailableError`; a weaker
- * source (such as `Math.random`) is never used. NOT a hardware or advertising id.
+ * A UUID v4 install id from `crypto.getRandomValues`, and ONLY when that function is native. Do NOT use
+ * `crypto.randomUUID`: @livekit/react-native shims it with Math.random. With no native getRandomValues this
+ * throws `InstallIdUnavailableError`; no weaker source is ever used. NOT a hardware or advertising id.
+ * (T-013 will switch to expo-crypto once it is installed.)
  */
 export function generateInstallId(secureCrypto: SecureCrypto | null = platformCrypto()): InstallId {
-  if (secureCrypto?.randomUUID !== undefined) return InstallId.parse(secureCrypto.randomUUID());
-  if (secureCrypto === null || secureCrypto.getRandomValues === undefined) throw new InstallIdUnavailableError();
-  const bytes = Uint8Array.from(secureCrypto.getRandomValues(new Uint8Array(UUID_BYTES)));
+  if (secureCrypto === null || !isNativeFunction(secureCrypto.getRandomValues)) throw new InstallIdUnavailableError();
+  const bytes = Uint8Array.from(secureCrypto.getRandomValues!(new Uint8Array(UUID_BYTES)));
   bytes[6] = (bytes[6]! & 0x0f) | 0x40; // version 4
   bytes[8] = (bytes[8]! & 0x3f) | 0x80; // RFC 4122 variant
   const hex = Array.from(bytes, (byte) => byte.toString(HEX_RADIX).padStart(2, "0")).join("");

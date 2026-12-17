@@ -1,6 +1,6 @@
 import { ApiClient } from "../src/api/client";
 import { ApiError } from "../src/api/errors";
-import { CALL_ID, FRIEND, FRIENDSHIP, ME, TOKEN, jsonResponse, makeCall } from "../test-support/fixtures";
+import { CALL_ID, FRIEND, FRIENDSHIP, TOKEN, jsonResponse, makeCall } from "../test-support/fixtures";
 
 const LIVEKIT_JWT = "aaaa.bbbb.cccc";
 
@@ -36,12 +36,34 @@ describe("API client response validation", () => {
     await expect(client.startCall({ friendshipId: FRIENDSHIP })).resolves.toMatchObject({ id: CALL_ID });
   });
 
-  it("maps a not_warmed_up error body to its code and never exposes the body", async () => {
-    const { client } = clientWith(() => jsonResponse({ error: "not_warmed_up", detail: "secret" }, 409));
+  it("maps a strict { error } body to its code and never exposes the body", async () => {
+    const { client } = clientWith(() => jsonResponse({ error: "not_warmed_up" }, 409));
     const error = await client.setCallConsent({ friendshipId: FRIENDSHIP, enabled: true }).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);
     expect((error as ApiError).code).toBe("not_warmed_up");
     expect((error as ApiError).message).toBe("not_warmed_up");
+  });
+
+  it.each([
+    ["an extra key", { error: "not_warmed_up", detail: "secret" }],
+    ["a non-string code", { error: 7 }],
+    ["an array", [{ error: "not_warmed_up" }]],
+    ["no body fields", {}],
+  ])("treats an error body with %s as malformed (internal), never as its code (M3)", async (_name, body) => {
+    const { client } = clientWith(() => jsonResponse(body, 409));
+    await expect(client.setCallConsent({ friendshipId: FRIENDSHIP, enabled: true })).rejects.toMatchObject({
+      code: "internal",
+      status: 409,
+      message: "internal",
+    });
+  });
+
+  it.each([200, 201, 202])("rejects HTTP %i from block and report: only 204 No Content counts (M3)", async (status) => {
+    const { client } = clientWith(() => jsonResponse({ blocked: false }, status));
+    await expect(client.block({ accountId: FRIEND })).rejects.toMatchObject({ code: "invalid_response" });
+    await expect(client.report({ targetAccountId: FRIEND, context: "chat", category: "harassment" })).rejects.toMatchObject({
+      code: "invalid_response",
+    });
   });
 
   it("turns an unknown error body into internal, and a network failure into network", async () => {
@@ -112,6 +134,5 @@ describe("API client requests", () => {
       context: "chat",
       category: "harassment",
     });
-    expect(ME).toBeDefined();
   });
 });

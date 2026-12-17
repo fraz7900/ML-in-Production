@@ -1,4 +1,8 @@
 import {
+  AccountId as AccountIdSchema,
+  CallId as CallIdSchema,
+  type AccountId,
+  type CallId,
   Block,
   Call,
   CallAction,
@@ -43,10 +47,12 @@ interface RequestSpec<T> {
   /** Already validated with the shared request schema. */
   body?: unknown;
   query?: Readonly<Record<string, string>>;
-  /** Strict response schema; null means the endpoint has no body we use. */
+  /** Strict response schema; null means the endpoint answers 204 No Content (anything else is invalid). */
   response: z.ZodType<T> | null;
   authenticated?: boolean;
 }
+
+const NO_CONTENT = 204;
 
 function withQuery(path: string, query: Readonly<Record<string, string>> | undefined): string {
   if (query === undefined || Object.keys(query).length === 0) return path;
@@ -96,7 +102,10 @@ export class ApiClient {
       throw new ApiError("network", 0);
     }
     if (!response.ok) throw new ApiError(errorCodeFromBody(await readJson(response)), response.status);
-    if (spec.response === null) return undefined as T;
+    if (spec.response === null) {
+      if (response.status !== NO_CONTENT) throw new ApiError("invalid_response", response.status);
+      return undefined as T;
+    }
     const parsed = spec.response.safeParse(await readJson(response));
     if (!parsed.success) throw new ApiError("invalid_response", response.status);
     return parsed.data;
@@ -134,6 +143,11 @@ export class ApiClient {
   /** 404 `not_found` until the profile is set up. */
   async getMyProfile(): Promise<ProfileCard> {
     return await this.request({ method: "GET", path: PATHS.myProfile, response: ProfileCard });
+  }
+
+  /** Another account's card; 404 `not_found` if unknown, blocked or without a profile. */
+  async getProfile(accountId: AccountId): Promise<ProfileCard> {
+    return await this.request({ method: "GET", path: PATHS.profile(AccountIdSchema.parse(accountId)), response: ProfileCard });
   }
 
   async saveMyProfile(input: unknown): Promise<ProfileCard> {
@@ -215,6 +229,11 @@ export class ApiClient {
 
   async startCall(input: unknown): Promise<Call> {
     return await this.request({ method: "POST", path: PATHS.calls, body: CallRequest.parse(input), response: Call });
+  }
+
+  /** Reconciles a call's state (participants only; 404 once it is gone). */
+  async getCall(callId: CallId): Promise<Call> {
+    return await this.request({ method: "GET", path: PATHS.call(CallIdSchema.parse(callId)), response: Call });
   }
 
   async actOnCall(input: unknown): Promise<Call> {

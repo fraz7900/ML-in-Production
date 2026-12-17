@@ -11,7 +11,8 @@ const SERVER_ERROR_CODES = z.enum([
   "internal",
 ]);
 
-export const ErrorBody = z.object({ error: z.union([CallIneligibleReason, SERVER_ERROR_CODES]) });
+/** Strict: `{ error: <fixed code> }` and nothing else; any other body is treated as malformed. */
+export const ErrorBody = z.strictObject({ error: z.union([CallIneligibleReason, SERVER_ERROR_CODES]) });
 
 export type ApiErrorCode =
   | CallIneligibleReason

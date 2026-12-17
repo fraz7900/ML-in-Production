@@ -91,13 +91,32 @@ describe("session storage", () => {
     expect(minted).toBe(1);
   });
 
-  it("builds a UUID v4 from getRandomValues when randomUUID is missing", () => {
-    const id = generateInstallId({ getRandomValues: (array) => array.fill(7) });
-    expect(id).toBe("07070707-0707-4707-8707-070707070707");
+  // A stand-in for a native function: a bound function stringifies as "function () { [native code] }".
+  const nativeLike = (fill: number) => ((array: Uint8Array) => array.fill(fill)).bind(null) as (array: Uint8Array) => Uint8Array;
+
+  it("builds a UUID v4 from a native getRandomValues", () => {
+    expect(generateInstallId({ getRandomValues: nativeLike(7) })).toBe("07070707-0707-4707-8707-070707070707");
   });
 
-  it("prefers crypto.randomUUID", () => {
-    expect(generateInstallId({ randomUUID: () => INSTALL_ID })).toBe(INSTALL_ID);
+  it("never uses crypto.randomUUID, which @livekit/react-native shims with Math.random (M1)", () => {
+    const randomUUID = jest.fn(() => INSTALL_ID);
+    const id = generateInstallId({ randomUUID, getRandomValues: nativeLike(9) } as never);
+    expect(randomUUID).not.toHaveBeenCalled();
+    expect(id).not.toBe(INSTALL_ID);
+    expect(() => generateInstallId({ randomUUID } as never)).toThrow(InstallIdUnavailableError);
+  });
+
+  it("rejects a JavaScript getRandomValues shim (as livekit installs), without calling Math.random", () => {
+    const mathRandom = jest.spyOn(Math, "random");
+    // Same shape as the livekit shim: a JS function that fills bytes from Math.random.
+    const shim = (array: Uint8Array) => {
+      for (let i = 0; i < array.length; i += 1) array[i] = Math.floor(Math.random() * 256);
+      return array;
+    };
+    mathRandom.mockClear();
+    expect(() => generateInstallId({ getRandomValues: shim })).toThrow(InstallIdUnavailableError);
+    expect(mathRandom).not.toHaveBeenCalled();
+    mathRandom.mockRestore();
   });
 
   it("fails clearly, with no weaker fallback, when the runtime has no secure source", () => {
