@@ -8,7 +8,7 @@
     "agent_id": "5ad48344-129b-4951-b315-20cb12f28b23"
   },
   "branch": "agent/T-010-yaarian-mobile",
-  "head_commit": "58436f29bd161789f94d6ad2169101076b7d1935",
+  "head_commit": "974dec555de0a0179e65b7de4eb6851a62fc258c",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-010-yaarian-mobile",
   "files_changed": [
     "projects/yaarian/apps/mobile/App.tsx",
@@ -18,20 +18,17 @@
     "projects/yaarian/apps/mobile/test-support/fixtures.ts"
   ],
   "commands_run": [
-    "cd projects/yaarian && npm ci",
-    "npm run typecheck",
-    "npm run lint",
-    "npm run test:m1",
+    "cd projects/yaarian && npm run typecheck && npm run lint && npm run test:m1",
     "bash scripts/check.sh",
     "grep -rniE 'random|roulette|shuffle|next ?person|talk now' apps/mobile --include=*.ts --include=*.tsx"
   ],
-  "test_output_tail": "mobile jest: Test Suites 9 passed, Tests 62 passed; shared vitest 213 passed; backend vitest 8 passed; typecheck, lint, test:m1 and scripts/check.sh all exit 0. Branch agent/T-010-yaarian-mobile pushed at 58436f2.",
+  "test_output_tail": "mobile jest: 10 suites, 73 tests passed; shared 213 and backend 8 passed; typecheck, lint, test:m1 and scripts/check.sh exit 0. Pushed agent/T-010-yaarian-mobile at 974dec5.",
   "metrics_files": [],
   "assumptions": [
-    "1) No react-test-renderer or @testing-library in the lockfile, so screens are typechecked but not rendered; all behaviour lives in pure view-model/API/session/socket modules tested with jest-expo and fake timers. 2) Read endpoints are not in packages/shared and are ASSUMED (all in src/api/endpoints.ts): GET /v1/friend-requests -> {incoming,outgoing}; GET /v1/friendships -> {items: Friendship[]}; GET /v1/friendships/:id/messages -> {items: ChatMessage[]}; GET /v1/friendships/:id/call-consent -> CallConsentState; GET /v1/me/call-settings -> CallSettings; GET /v1/me/profile -> ProfileCard (own languages/interests for the intro chooser; falls back to placeholder-free prompts on error); POST /v1/calls/:id/actions with CallAction -> Call; discovery filters sent as comma-joined interests/languages query params; block/report responses body ignored. 3) WebSocket token goes as the single Sec-WebSocket-Protocol value (server must echo it). 4) CURRENT_TERMS_VERSION=2026-12-16 and the interest/language chips in src/catalog.ts are placeholders. 5) Install id uses crypto.getRandomValues when present, else Math.random (not a secret); these are the only 'random' grep hits besides test names asserting absence. 6) Quiet hours: local start/end minutes kept in expo-secure-store only to re-sync the UTC window on foreground (DST/zone change); no zone or offset is stored or sent. 7) Friend request rows show the fixed intro text only because FriendRequest carries ids, no handle. 8) App.json/tsconfig only change: tsconfig types [jest,node]; no dependency or package.json change; shared untouched. 9) No design-opus consult was needed."
+    "Aligned to the T-009 'API alignment' table: GET /v1/friend-requests -> {items} split by to===me; lists keep the 200 bound; GET /v1/catalog (no auth, strict Catalog schema); GET/PUT /v1/me/profile with a setup screen shown after registration and on 404 not_found (1-5 languages, <=10 interests, catalog-only picks; discovery filters also catalog-only; hard-coded chips removed, src/catalog.ts now holds the Catalog and ProfileUpdate schemas); token POST sends no body per the table. Install id: Math.random fallback removed; uses crypto.randomUUID or getRandomValues only, else InstallIdUnavailableError and registration shows a clear error. Remaining 'random' grep hits are the crypto API names in installId.ts and test names asserting absence. Still true: no React renderer in the lockfile, so screens are typechecked but not rendered; terms version 2026-12-16 is a placeholder; quiet-hours local window kept in secure store only to re-sync UTC minutes."
   ],
   "open_questions": [
-    "Contract gaps for the orchestrator: shared has no documented list/read endpoints, no own-profile or profile-edit contract (ProfileCard needs >=1 language, a new account has none), no catalog endpoint, and no call-action path. Please align T-009 with the assumed paths in apps/mobile/src/api/endpoints.ts or tell me the real ones."
+    "Open: RN 0.88/Hermes with Expo 58 and the pinned deps may have no global crypto.randomUUID/getRandomValues (I found no polyfill in react-native, expo/src/winter or @livekit/react-native; I could not run a device). If so registration will fail with the clear error until a source exists. Without a new package the only secure native option I see is the transitive expo-modules-core uuid.v4 (native UUID), which is not a direct dependency of @yaarian/mobile, so I did not use it. Please decide: add expo-crypto (or react-native-get-random-values) to DEPENDENCIES.md, or approve importing expo-modules-core directly."
   ],
-  "written_at": "2026-12-17T02:39:40.734369+00:00"
+  "written_at": "2026-12-17T02:44:12.678899+00:00"
 }
