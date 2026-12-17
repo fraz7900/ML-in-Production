@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-006",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude3/claude-sonnet-5-5",
+    "agent_id": "402acb1d-0faa-47d3-819d-cacd6e02f93f"
+  },
+  "branch": "agent/T-006-g1-guards",
+  "head_commit": "ba056472379ec8fbace4ca77113399e3ec3e4c8b",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-006-g1-guards",
+  "files_changed": [
+    ".gitignore",
+    ".pre-commit-config.yaml",
+    ".secrets.baseline",
+    "leakage.py",
+    "pyproject.toml",
+    "schemas/__init__.py",
+    "schemas/splits.py",
+    "scripts/check.sh",
+    "tests/test_leakage.py",
+    "tests/test_schemas.py",
+    "uv.lock"
+  ],
+  "commands_run": [
+    "uv add --dev pandera pre-commit detect-secrets",
+    "uv add --dev polars",
+    "bash scripts/check.sh",
+    "git push origin agent/T-006-g1-guards"
+  ],
+  "test_output_tail": "65 passed in 1.91s; coverage 100.00% (>=80% required); check.sh exit 0 incl. pre-commit step",
+  "metrics_files": [],
+  "assumptions": [
+    "commit ba056472379ec8fbace4ca77113399e3ec3e4c8b on agent/T-006-g1-guards (attempt 2, new commit on top of 9b577e9), pushed to origin",
+    "fix 1 (MAJOR): fraction property now calls assert_valid_group_split; added test_checker_catches_one_row_swapped_in_large_split (500-row swap leaks two groups, checker raises, group_overlap returns both)",
+    "fix 2 (MINOR): leakage.py rejects bool and any non-int index with ValueError in all three functions; parametrized test added (True, False, 1.0, '1', None)",
+    "fix 3 (MINOR): detect-secrets exclude narrowed to ^(ship/.*\\.jsonl?$|uv\\.lock$|\\.secrets\\.baseline$); baseline regenerated with same --exclude-files, only finding is the known tasks/T-006.md:50 false positive",
+    "worktree /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-006-g1-guards",
+    "pandera backend: polars"
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-16T23:48:21.159247+00:00"
+}
