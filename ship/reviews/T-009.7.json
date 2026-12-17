@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "task": "T-009",
+  "verdict": "PASS",
+  "reviewed_head": "7f28c0c7f54a2a878c8ef9d6e760462d902b2b26",
+  "base": "4cae93537b9615169eab1af284cdb140977ebc45",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "04688c5f-bac8-4eae-8ec1-c17abdbce99b"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/calls.ts",
+    "projects/yaarian/packages/shared/src/consent.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/signaling.ts",
+    "projects/yaarian/services/backend/src/auth/revocations.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts",
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-17T06:28:20.778852+00:00",
+  "findings": {
+    "summary": "PASS at 7f28c0c (Opus final second re-review, informational after the T-009.6 Astra FAIL stopped the task). npm ci, typecheck, lint, test:m1 (213 + 57, DB tests ran), check.sh pass. 26 fault-injected probes against real LiveKit (/tmp/t009op3/): head 26/26 pass, a89dd6a 20/26 fail. All 8 fix-pass-2 items RESOLVED in its probes: 404/5xx variants keep cleanup and answer 503 with the old JWT refused after retry; no chat after expiry under a lock wait; no late ring or VoIP; no token past max duration (JWT expiry clamped to the call deadline); evicted room re-created; idle expiry; handshake; registration budget. Regression checks pass: no deadlocks or 500s under a mixed burst, no pool exhaustion, consistent lock order, fail-closed on DB errors, bounded retry backoff. Did NOT probe a delayed mint-time CreateRoom completing after termination (the T-009.6 regression).",
+    "blocker": [],
+    "major": [],
+    "minor": [
+      "delivery.ts:61-85: change() waits for every recipient delivery check before replying (3 s observed with a locked recipient session); queue deliveries after commit or cap the wait.",
+      "calls/routes.ts:155-165: VoIP push is sent inside the transaction holding both account locks; commit first, then re-check ringIsLive and push.",
+      "rooms/media.ts:227-234: during a real LiveKit delete outage an already-issued JWT (60 s TTL) can join the surviving room until the retry succeeds (8/8 probe cases); inherent, matches the spec; keep LIVEKIT_TOKEN_TTL_SECONDS <= 60 in production and alert on high room_cleanup attempts."
+    ]
+  }
+}
