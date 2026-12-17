@@ -13,7 +13,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { buildApp, startServer } from "./app.js";
 import { DAY_MS } from "./config.js";
 import { EVENT_PROTOCOL } from "./delivery.js";
-import { liveKitMedia, retryRoomCleanup, type Media } from "./rooms/media.js";
+import { liveKitMedia, retryRoomCleanup, RoomCreateNotSent, type Media } from "./rooms/media.js";
 import { deleteExpiredReports, preserveReport } from "./safety/routes.js";
 import { seedProfiles } from "./seed.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
@@ -37,19 +37,22 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
   const failRoomClose = new Set<string>();
   let media: Media;
   let liveKit: RoomServiceClient;
+  let onVoip: ((payload: VoipPushPayload) => Promise<void>) | undefined;
 
   const sockets = new Set<WebSocket>();
   const logLines: string[] = [];
 
   beforeAll(async () => {
     db = await isolatedDatabase();
+    db.config.ROOM_CLEANUP_ALERT_ATTEMPTS = 2;
     const live = liveKitMedia(db.config);
     liveKit = new RoomServiceClient(db.config.LIVEKIT_URL, db.config.LIVEKIT_API_KEY, db.config.LIVEKIT_API_SECRET);
     media = {
-      async open(id) {
-        if (failRoomOpen.has(id)) throw new Error("test provisioning outage");
+      probe: live.probe,
+      async open(id, nonce) {
+        if (failRoomOpen.has(id)) throw new RoomCreateNotSent("test provisioning outage");
         roomsOpened.add(id);
-        await live.open(id);
+        await live.open(id, nonce);
       },
       occupied: live.occupied,
       async close(id, identities) {
@@ -61,7 +64,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     };
     app = buildApp({ ...db, push: {
       standard(account, payload) { standard.push({ account, payload }); },
-      voip(account, payload) { voip.push({ account, payload }); },
+      voip(account, payload) { voip.push({ account, payload }); return onVoip?.(payload); },
     }, media, log: (line) => logLines.push(line) });
     origin = `ws://127.0.0.1:${await startServer(app, 0)}`;
   }, 15_000);
@@ -322,6 +325,8 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     let blocking: ReturnType<typeof block> | undefined;
     try {
       await lock.blocked();
+      const sender = await Promise.race([pending, new Promise<null>((resolve) => setTimeout(() => resolve(null), 500))]);
+      expect(sender?.statusCode).toBe(201);
       blocking = block(a, b);
       const completed = await Promise.race([blocking, new Promise<null>((resolve) => setTimeout(() => resolve(null), 1_000))]);
       expect(completed?.statusCode).toBe(204);
@@ -459,7 +464,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const crossed = await Promise.all([[a, b], [b, a]].map(([from, to]) =>
       send("POST", "/v1/friend-requests", from, { to: to!.accountId, introPromptId: "new_here" })));
     expect(crossed.map((response) => response.statusCode).sort()).toEqual([201, 409]);
-    expect(standard).toContainEqual(expect.objectContaining({ payload: { kind: "friend.request.received" } }));
+    await expect.poll(() => standard).toContainEqual(expect.objectContaining({ payload: { kind: "friend.request.received" } }));
   });
 
   it("rejects shared write objects whose body IDs differ from the path", async () => {
@@ -556,7 +561,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     await expect.poll(() => wb.events.filter((event) => event.type === "consent.updated")).toHaveLength(4);
     expect(wa.events.filter((event) => event.type === "consent.updated")).toHaveLength(3);
     expect((await send("GET", consentPath(id), a)).json()).toMatchObject({ mine: true, mutual: false });
-    expect(standard).toContainEqual({ account: a.accountId, payload: { kind: "consent.mutual", friendshipId: id } });
+    await expect.poll(() => standard).toContainEqual({ account: a.accountId, payload: { kind: "consent.mutual", friendshipId: id } });
     expect(wc.events).toEqual([]);
     expect(voip.some((event) => event.payload.friendshipId === id)).toBe(false);
     const noLeak = JSON.stringify([...wa.events, ...wb.events]);
@@ -581,7 +586,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const call = await registeredCall(a, id);
     expect(Date.parse(call.ringExpiresAt) - Date.parse(call.createdAt)).toBe(2000);
     await expect.poll(() => wb.events.filter((event) => event.type === "call.ringing")).toHaveLength(1);
-    expect(voip).toContainEqual({ account: b.accountId, payload: {
+    await expect.poll(() => voip).toContainEqual({ account: b.accountId, payload: {
       kind: "call.ringing", callId: call.id, friendshipId: id, callerHandle: a.handle, ringExpiresAt: call.ringExpiresAt,
     } });
     expect(wa.events.filter((event) => event.type === "call.ringing")).toEqual([]);
@@ -792,7 +797,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       failRoomClose.delete(call.id);
     }
     await db.pool.query("UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id = $1", [call.id]);
-    await retryRoomCleanup({ pool: db.pool, media });
+    await retryRoomCleanup({ ...db, media, warnRoomCleanup: () => undefined });
     expect(await liveKit.listRooms([call.id])).toHaveLength(0);
     expect((await db.pool.query("SELECT 1 FROM room_cleanup WHERE call_id = $1", [call.id])).rowCount).toBe(0);
     expect((await block(a, b)).statusCode).toBe(204);
@@ -821,14 +826,14 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       } finally {
         fault.mockRestore();
       }
-      expect((await db.pool.query("SELECT attempts, confirmed FROM room_cleanup WHERE call_id = $1", [call.id])).rows)
-        .toEqual([{ attempts: 1, confirmed: false }]);
+      expect((await db.pool.query("SELECT attempts FROM room_cleanup WHERE call_id = $1", [call.id])).rows)
+        .toEqual([{ attempts: 1 }]);
       expect(Date.parse(expiresAt)).toBeGreaterThan(Date.now());
       const replay = await join(jwt);
       replay?.destroy();
       expect(replay).toBeNull();
       await db.pool.query("UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id = $1", [call.id]);
-      await retryRoomCleanup({ pool: db.pool, media });
+      await retryRoomCleanup({ ...db, media, warnRoomCleanup: () => undefined });
       expect((await db.pool.query("SELECT 1 FROM room_cleanup WHERE call_id = $1", [call.id])).rowCount).toBe(0);
     } finally {
       connected?.destroy();
@@ -852,7 +857,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect((await token(a, call.id)).statusCode).toBe(403);
     expect(await liveKit.listRooms([call.id])).toHaveLength(1);
     await db.pool.query("UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id = $1", [call.id]);
-    await retryRoomCleanup({ pool: db.pool, media });
+    await retryRoomCleanup({ ...db, media, warnRoomCleanup: () => undefined });
     const replay = await join(jwt);
     replay?.destroy();
     expect(replay).toBeNull();
@@ -873,22 +878,176 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect((await send("GET", `/v1/calls/${call.id}`, a)).json()).toMatchObject({ state: "accepted" });
   });
 
-  it("rechecks cleanup if an unconfirmed room creation completes after a block", async () => {
+  function holdCreateRoom() {
+    const upstream = globalThis.fetch;
+    const held: Array<() => Promise<Response>> = [];
+    const fault = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, options) => {
+      if (!String(input).endsWith("/CreateRoom")) return upstream(input, options);
+      held.push(() => upstream(input, { ...options, signal: null }));
+      return new Response('{"msg":"upstream timeout"}', { status: 504 });
+    });
+    return { held, restore: () => fault.mockRestore() };
+  }
+
+  async function retryCleanupNow(callId: string) {
+    await db.pool.query("UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id = $1", [callId]);
+    await retryRoomCleanup({ ...db, media, warnRoomCleanup: () => undefined });
+  }
+
+  async function cleanupRows(callId: string) {
+    return (await db.pool.query("SELECT 1 FROM room_cleanup WHERE call_id = $1", [callId])).rowCount;
+  }
+
+  it.each(["block", "end"] as const)("fences a held mint-time CreateRoom through %s and confirms absence", async (operation) => {
     const [a, b] = await Promise.all([user(), user()]);
     const call = await registeredCall(a, await callEnabled(a, b));
-    failRoomOpen.add(call.id);
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    const original = await token(b, call.id);
+    expect(original.statusCode).toBe(200);
+    const { token: jwt, expiresAt } = original.json<{ token: string; expiresAt: string }>();
+    await liveKit.deleteRoom(call.id);
+    const fault = holdCreateRoom();
+    const terminate = () => operation === "block" ? block(a, b) : action(a, call.id, "end");
+    try {
+      expect((await token(a, call.id)).statusCode).toBe(503);
+      const terminated = await terminate();
+      await retryCleanupNow(call.id);
+      const pending = await cleanupRows(call.id);
+      const retried = await terminate();
+      expect(fault.held).toHaveLength(1);
+      // The intermediary forwards the original request after termination.
+      const forwarded = await fault.held[0]!();
+      expect(forwarded.status).toBe(200);
+      await forwarded.body?.cancel();
+      expect(await liveKit.listRooms([call.id])).toHaveLength(1);
+      await retryCleanupNow(call.id);
+      const replay = await join(jwt);
+      replay?.destroy();
+      expect(terminated.statusCode).toBe(503);
+      expect(retried.statusCode).toBe(503);
+      expect(pending).toBe(1);
+      expect(await cleanupRows(call.id)).toBe(0);
+      expect(await liveKit.listRooms([call.id])).toHaveLength(0);
+      expect(Date.parse(expiresAt)).toBeGreaterThan(Date.now());
+      expect(replay).toBeNull();
+      expect((await terminate()).statusCode).toBe(operation === "block" ? 204 : 200);
+    } finally {
+      fault.restore();
+      await media.close(call.id, []);
+    }
+  });
+
+  it("fences a held accept CreateRoom and sends it only once", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const call = await registeredCall(a, await callEnabled(a, b));
+    const fault = holdCreateRoom();
     try {
       expect((await action(b, call.id, "accept")).statusCode).toBe(503);
-      expect((await block(a, b)).statusCode).toBe(204);
+      expect((await action(b, call.id, "accept")).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(503);
+      await retryCleanupNow(call.id);
+      expect(await cleanupRows(call.id)).toBe(1);
+      expect(fault.held).toHaveLength(1);
+      const forwarded = await fault.held[0]!();
+      expect(forwarded.status).toBe(200);
+      await forwarded.body?.cancel();
+      await retryCleanupNow(call.id);
+      expect(await cleanupRows(call.id)).toBe(0);
+      expect(await liveKit.listRooms([call.id])).toHaveLength(0);
+      expect((await token(a, call.id)).statusCode).toBe(403);
     } finally {
-      failRoomOpen.delete(call.id);
+      fault.restore();
+      await media.close(call.id, []);
     }
-    // Simulate a create request LiveKit finishes after the SDK reports a timeout.
-    await media.open(call.id);
-    await db.pool.query("UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id = $1", [call.id]);
-    await retryRoomCleanup({ pool: db.pool, media });
-    expect(await liveKit.listRooms([call.id])).toHaveLength(0);
-    expect((await token(a, call.id)).statusCode).toBe(403);
+  });
+
+  it("does not create a room again when mint finds it ready", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const call = await registeredCall(a, await callEnabled(a, b));
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    const fault = holdCreateRoom();
+    try {
+      expect((await token(a, call.id)).statusCode).toBe(200);
+      expect((await token(b, call.id)).statusCode).toBe(200);
+      expect(fault.held).toHaveLength(0);
+    } finally {
+      fault.restore();
+    }
+  });
+
+  it("emits one fixed-code warning when room cleanup passes the configured attempt threshold", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const call = await registeredCall(a, await callEnabled(a, b));
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    const before = logLines.length;
+    failRoomClose.add(call.id);
+    try {
+      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await action(a, call.id, "end")).statusCode).toBe(503);
+      expect(logLines.slice(before)).not.toContain('{"error":"room_cleanup_stuck"}\n');
+
+      // Run the app's real maintenance tick to exercise the final log destination.
+      const maintenance = buildApp({ ...db, media, maintenance: true, log: (line) => logLines.push(line) });
+      await maintenance.ready();
+      try {
+        await db.pool.query("UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id = $1", [call.id]);
+        await expect.poll(() => logLines.slice(before).filter((line) => line.includes("room_cleanup_stuck")),
+          { timeout: 2500 }).toEqual(['{"error":"room_cleanup_stuck"}\n']);
+        await db.pool.query("UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id = $1", [call.id]);
+        await expect.poll(async () => (await db.pool.query("SELECT attempts FROM room_cleanup WHERE call_id = $1",
+          [call.id])).rows[0]?.attempts, { timeout: 2500 }).toBeGreaterThan(2);
+        expect(logLines.slice(before).filter((line) => line.includes("room_cleanup_stuck")))
+          .toEqual(['{"error":"room_cleanup_stuck"}\n']);
+      } finally {
+        await maintenance.close();
+      }
+    } finally {
+      failRoomClose.delete(call.id);
+      await retryCleanupNow(call.id);
+    }
+  }, 10_000);
+
+  it("releases account locks before invoking a slow VoIP provider", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const id = await callEnabled(a, b);
+    let notifyStarted!: () => void;
+    const started = new Promise<void>((resolve) => { notifyStarted = resolve; });
+    let finish!: () => void;
+    const finishing = new Promise<void>((resolve) => { finish = resolve; });
+    onVoip = async (payload) => {
+      if (payload.friendshipId !== id) return;
+      notifyStarted();
+      await finishing;
+    };
+    const pending = registeredCall(a, id);
+    try {
+      await started;
+      // NOWAIT makes a held lock fail immediately and lets us release the provider in finally.
+      await db.pool.query("SELECT id FROM accounts WHERE id = ANY($1) FOR UPDATE NOWAIT", [[a.accountId, b.accountId]]);
+    } finally {
+      finish();
+      onVoip = undefined;
+      await pending;
+    }
+  });
+
+  it("clamps the JWT expiry to the accepted-call deadline (regression guard)", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const call = await registeredCall(a, await callEnabled(a, b));
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    const { rows } = await db.pool.query<{ deadline: Date }>(`
+      UPDATE calls SET accepted_at = date_trunc('second', clock_timestamp()) - $2 * interval '1 minute' + interval '10 seconds'
+      WHERE id = $1 RETURNING accepted_at + $2 * interval '1 minute' AS deadline
+    `, [call.id, db.config.CALL_MAX_DURATION_MINUTES]);
+    const response = await token(a, call.id);
+    expect(response.statusCode).toBe(200);
+    const { token: jwt, expiresAt } = response.json<{ token: string; expiresAt: string }>();
+    const { exp, nbf } = JSON.parse(Buffer.from(jwt.split(".")[1]!, "base64url").toString("utf8")) as
+      { exp: number; nbf: number };
+    expect(exp * 1000).toBeLessThanOrEqual(rows[0]!.deadline.getTime());
+    expect(exp - nbf).toBeGreaterThan(0);
+    expect(exp - nbf).toBeLessThanOrEqual(10);
+    expect(Date.parse(expiresAt)).toBe(exp * 1000);
   });
 
   it("suppresses ring and VoIP delivery if the ring deadline passes before commit", async () => {
@@ -928,7 +1087,8 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       await waitPast(rows[0]!.ring_expires_at);
       await lock.release();
       const call = await pending;
-      expect(call.state).toBe("expired");
+      expect(call.state).toBe("ringing");
+      expect((await send("GET", `/v1/calls/${call.id}`, a)).json()).toMatchObject({ state: "expired" });
       await expect.poll(() => watcher.events.some((event) => event.type === "call.expired")).toBe(true);
       expect(watcher.events.map((event) => event.type)).not.toContain("call.ringing");
       expect(voip.some((event) => event.payload.callId === call.id)).toBe(false);
@@ -966,7 +1126,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       await pending;
     }
     await db.pool.query("UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id = $1", [call.id]);
-    await retryRoomCleanup({ pool: db.pool, media });
+    await retryRoomCleanup({ ...db, media, warnRoomCleanup: () => undefined });
     expect(await liveKit.listRooms([call.id])).toHaveLength(0);
   });
 
@@ -1086,8 +1246,10 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     await refused("suspended");
     expect((await token(b, forcedId)).statusCode).toBe(401);
     await db.pool.query("UPDATE accounts SET status = 'active' WHERE id = $1", [b.accountId]);
-    await media.open(forcedId);
-    await db.pool.query("UPDATE calls SET room_ready_at = clock_timestamp() WHERE id = $1", [forcedId]);
+    await liveKit.createRoom({ name: forcedId });
+    roomsOpened.add(forcedId);
+    await db.pool.query("UPDATE calls SET room_ready_at = clock_timestamp(), room_provisioned_once = true WHERE id = $1",
+      [forcedId]);
     expect((await token(a, forcedId)).statusCode).toBe(200);
     await db.pool.query("INSERT INTO blocks VALUES ($1,$2)", [b.accountId, a.accountId]);
     expect((await token(a, forcedId)).json()).toEqual({ error: "blocked" });

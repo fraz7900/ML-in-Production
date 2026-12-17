@@ -18,7 +18,11 @@ export interface Push {
   standard(account: string, payload: StandardPushPayload): void | Promise<void>;
   voip(account: string, payload: VoipPushPayload): void | Promise<void>;
 }
-export type Deliver = (operation: () => void | Promise<void>) => void;
+type DeliveryAction = () => void | Promise<void>;
+export type Deliver = {
+  (operation: DeliveryAction): void;
+  required(operation: DeliveryAction): void;
+};
 
 export type AuthorizeDelivery = (db: PoolClient) => Promise<boolean>;
 type Send = (data: string, authorize?: AuthorizeDelivery, ring?: RingingCall) => Promise<void>;
@@ -58,24 +62,49 @@ export class Delivery {
   }
 }
 
+const deliveryQueues = new WeakMap<Pool, DeliveryAction[]>();
+const MAX_PENDING_DELIVERIES = 256;
+
+function enqueueDeliveries(pool: Pool, actions: DeliveryAction[]): void {
+  if (!actions.length) return;
+  const current = deliveryQueues.get(pool);
+  if (current) {
+    current.push(...actions.slice(0, MAX_PENDING_DELIVERIES - current.length));
+    return;
+  }
+  const queue = actions.slice(0, MAX_PENDING_DELIVERIES);
+  deliveryQueues.set(pool, queue);
+  setImmediate(async () => {
+    while (queue.length) {
+      try {
+        await queue[0]!();
+      } catch {
+        // A failed delivery does not prevent later deliveries.
+      }
+      queue.shift();
+    }
+    deliveryQueues.delete(pool);
+  });
+}
+
 export async function change<T>(
   pool: Pool,
   operation: (db: PoolClient, deliver: Deliver) => Promise<T>,
 ): Promise<T> {
-  const actions: Array<() => void | Promise<void>> = [];
+  const actions: DeliveryAction[] = [];
+  const required: DeliveryAction[] = [];
+  const deliver: Deliver = Object.assign(
+    (action: DeliveryAction) => { actions.push(action); },
+    { required: (action: DeliveryAction) => { required.push(action); } },
+  );
   async function dispatch() {
-    for (const action of actions) {
-      try {
-        await action();
-      } catch {
-        // Best-effort deliveries cannot change the outcome of a committed request.
-      }
-    }
+    enqueueDeliveries(pool, actions);
+    for (const action of required) await action();
   }
 
   let result: T;
   try {
-    result = await transact(pool, (db) => operation(db, (action) => actions.push(action)));
+    result = await transact(pool, (db) => operation(db, deliver));
   } catch (error) {
     if (error instanceof HttpError && error.commit) await dispatch();
     throw error;

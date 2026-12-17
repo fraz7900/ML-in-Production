@@ -11,4 +11,5 @@ export interface Services {
   delivery: Delivery;
   rate: RateLimiter;
   media: Media;
+  warnRoomCleanup(): void;
 }

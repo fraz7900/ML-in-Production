@@ -83,6 +83,7 @@ export function buildApp(options: Options = {}) {
   const services = {
     pool, config, delivery: new Delivery(options.push), rate: new RateLimiter(redis, options.redisPrefix),
     media: options.media ?? liveKitMedia(config),
+    warnRoomCleanup: logging.warnRoomCleanup,
   };
   app.get("/health", async () => ({ ok: true }));
   app.get("/healthz", async () => ({ ok: true }));

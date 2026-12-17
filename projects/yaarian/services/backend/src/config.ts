@@ -1,6 +1,6 @@
 import {
   CALL_RING_TIMEOUT_SECONDS, DEFAULT_WARMUP_POLICY, MAX_CALL_RING_TIMEOUT_SECONDS,
-  ROOM_TOKEN_TTL_SECONDS, liveKitServerUrlSchema,
+  liveKitServerUrlSchema,
 } from "@yaarian/shared";
 import { z } from "zod";
 
@@ -10,7 +10,10 @@ const urlWithProtocol = (protocols: string[]) => z.url().refine((url) => protoco
 const integer = (min: number, max = Number.MAX_SAFE_INTEGER) => z.coerce.number().int().min(min).max(max);
 
 export function readConfig(env: NodeJS.ProcessEnv = process.env) {
-  const allowLocalDev = env.NODE_ENV !== "production";
+  const DEPLOY_ENV = z.enum(["development", "test", "staging", "production"]).parse(
+    env.DEPLOY_ENV ?? (env.NODE_ENV === "production" ? "production" : env.NODE_ENV === "test" ? "test" : "development"),
+  );
+  const allowLocalDev = DEPLOY_ENV === "development" || DEPLOY_ENV === "test";
   const database = urlWithProtocol(["postgres:", "postgresql:"]);
   const redis = urlWithProtocol(["redis:", "rediss:"]);
   const liveKit = liveKitServerUrlSchema({ allowLocalDev });
@@ -24,7 +27,9 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
     LIVEKIT_API_SECRET: allowLocalDev ? key.default("secret") : key.min(32), // pragma: allowlist secret
     CALL_RING_TIMEOUT_SECONDS: integer(1, MAX_CALL_RING_TIMEOUT_SECONDS).default(CALL_RING_TIMEOUT_SECONDS),
     CALL_MAX_DURATION_MINUTES: integer(1, 525_600).default(120),
-    LIVEKIT_TOKEN_TTL_SECONDS: integer(1, ROOM_TOKEN_TTL_SECONDS).default(60),
+    LIVEKIT_TOKEN_TTL_SECONDS: integer(1, 60).default(60),
+    ROOM_CLEANUP_ALERT_ATTEMPTS: integer(1).default(5),
+    ROOM_CLEANUP_ALERT_AGE_SECONDS: integer(1).default(60),
     DISCOVERY_CURSOR_SECRET: allowLocalDev ? cursorKey.default("yaarian-local-cursor-signing-only") : cursorKey, // pragma: allowlist secret
     WARMUP_MIN_MESSAGES_EACH: integer(0).default(DEFAULT_WARMUP_POLICY.minMessagesEach),
     WARMUP_MIN_AGE_HOURS: integer(0).default(DEFAULT_WARMUP_POLICY.minAgeHours),
@@ -32,7 +37,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
     PORT: integer(0, 65535).default(3000),
   }).parse(env);
 
-  return { ...values, allowLocalDev, warmup: {
+  return { ...values, DEPLOY_ENV, allowLocalDev, warmup: {
     minMessagesEach: values.WARMUP_MIN_MESSAGES_EACH,
     minAgeHours: values.WARMUP_MIN_AGE_HOURS,
   } };

@@ -11,7 +11,9 @@ import { blocked, dbNow, lockAccounts, one, transact, type Account } from "../db
 import { change, type Deliver, type Delivery } from "../delivery.js";
 import { lockActiveFriendship, otherFriend, type FriendRow } from "../friends.js";
 import { HttpError, param, parse, requireSame } from "../http.js";
-import { confirmRoomCleanup, queueRoomCleanup } from "../rooms/media.js";
+import {
+  confirmRoomCleanup, pendingProvisioning, queueRoomCleanup, reserveProvisioning, RoomCreateNotSent, type Provisioning,
+} from "../rooms/media.js";
 import type { Services } from "../services.js";
 
 export interface CallRow {
@@ -24,6 +26,8 @@ export interface CallRow {
   ring_expires_at: Date;
   accepted_at: Date | null;
   room_ready_at: Date | null;
+  room_provisioned_once: boolean;
+  cleanupPending?: boolean;
 }
 
 export function callView(row: CallRow): Call {
@@ -82,9 +86,9 @@ export function callDeadline(call: CallRow, config: Config): number {
 export async function finishCall(db: PoolClient, deliver: Deliver, services: Services, call: CallRow,
   reason: "ended" | "hangup"): Promise<CallRow> {
   await db.query("UPDATE calls SET state = 'ended' WHERE id = $1", [call.id]);
-  await queueRoomCleanup(db, deliver, services, call.id, call.state === "accepted" && !call.room_ready_at);
+  const cleanupPending = await queueRoomCleanup(db, deliver, services, call.id);
   deliver(() => services.delivery.event([call.caller, call.callee], { type: "call.ended", callId: call.id, reason }));
-  return { ...call, state: "ended" };
+  return { ...call, state: "ended", cleanupPending };
 }
 
 export async function expireCall(db: PoolClient, services: Services, deliver: Deliver, call: CallRow, now: Date): Promise<CallRow> {
@@ -113,27 +117,64 @@ export async function expireRingingCalls(services: Services): Promise<void> {
   });
 }
 
-async function prepareRoom(services: Services, id: string): Promise<CallRow> {
+export async function settleRoomProvisioning(db: PoolClient, deliver: Deliver, services: Services,
+  call: CallRow, attempt: Provisioning, created: boolean): Promise<CallRow> {
+  if (!await one(db, "DELETE FROM room_provisioning WHERE call_id = $1 AND nonce = $2 RETURNING call_id",
+    [call.id, attempt.nonce])) return call;
+  if (call.state !== "accepted") {
+    await db.query("UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id = $1", [call.id]);
+    await queueRoomCleanup(db, deliver, services, call.id);
+    return call;
+  }
+  const fresh = await expireCall(db, services, deliver, call, await dbNow(db));
+  if (fresh.state !== "accepted" || !created) return fresh;
+  const ready = (await one<CallRow>(db, `UPDATE calls SET room_ready_at = clock_timestamp(), room_provisioned_once = true
+    WHERE id = $1 RETURNING *`,
+    [call.id]))!;
+  if (attempt.kind === "accept") {
+    deliver(() => services.delivery.event([call.caller, call.callee], { type: "call.accepted", callId: call.id }));
+  }
+  return ready;
+}
+
+export async function sendRoomProvisioning(services: Services, call: CallRow, attempt: Provisioning): Promise<CallRow> {
+  let created = false;
+  try {
+    await services.media.open(call.id, attempt.nonce);
+    created = true;
+  } catch (error) {
+    if (!(error instanceof RoomCreateNotSent)) return call;
+  }
   return change(services.pool, async (db, deliver) => {
+    const { call: current } = await lockCall(db, call.id);
+    return settleRoomProvisioning(db, deliver, services, current, attempt, created);
+  });
+}
+
+async function prepareRoom(services: Services, id: string): Promise<CallRow> {
+  const reservation = await change(services.pool, async (db, deliver) => {
     const { call, now } = await lockCall(db, id);
     const fresh = await expireCall(db, services, deliver, call, now);
-    if (fresh.state !== "accepted" || fresh.room_ready_at) return fresh;
-    try {
-      await services.media.open(id);
-    } catch {
+    if (fresh.state !== "accepted" || fresh.room_ready_at) return { call: fresh };
+    const pending = await pendingProvisioning(db, id);
+    if (pending) {
       await db.query("UPDATE calls SET room_retry_at = clock_timestamp() + interval '2 seconds' WHERE id = $1", [id]);
-      return fresh;
+      const room = await services.media.probe(id).catch(() => undefined);
+      if (room?.nonce === pending.nonce) {
+        return { call: await settleRoomProvisioning(db, deliver, services, fresh, pending, true) };
+      }
+      return { call: fresh };
     }
-    const ready = (await one<CallRow>(db, "UPDATE calls SET room_ready_at = clock_timestamp() WHERE id = $1 RETURNING *", [id]))!;
-    deliver(() => services.delivery.event([call.caller, call.callee], { type: "call.accepted", callId: id }));
-    return ready;
+    return { call: fresh, attempt: await reserveProvisioning(db, id, fresh.room_provisioned_once ? "repair" : "accept") };
   });
+  if (!reservation.attempt) return reservation.call;
+  return sendRoomProvisioning(services, reservation.call, reservation.attempt);
 }
 
 export async function reconcileAcceptedCalls(services: Services): Promise<void> {
   const { rows } = await services.pool.query<{ id: string }>(`
     SELECT id FROM calls WHERE state = 'accepted' AND (
-      COALESCE(accepted_at, created_at) <= clock_timestamp() - $1 * interval '1 minute'
+      LEAST(COALESCE(accepted_at, created_at), ring_expires_at) <= clock_timestamp() - $1 * interval '1 minute'
       OR (room_ready_at IS NULL AND room_retry_at <= clock_timestamp())
     ) ORDER BY room_retry_at LIMIT 10
   `, [services.config.CALL_MAX_DURATION_MINUTES]);
@@ -153,16 +194,14 @@ async function deliverRing(services: Services, callId: string) {
   const ring = await transact(pool, eligibleRing);
   if (!ring) return;
   await delivery.event([ring.view.callee], { type: "call.ringing", call: ring.view }, async (db) => !!await eligibleRing(db));
-  await transact(pool, async (db) => {
-    const current = await eligibleRing(db);
-    if (!current) return;
-    const { view, callerHandle } = current;
-    if (ringIsLive(view, await dbNow(db))) {
-      await delivery.voip(view.callee, {
-        kind: "call.ringing", callId, friendshipId: view.friendshipId, ringExpiresAt: view.ringExpiresAt,
-        callerHandle,
-      });
-    }
+  const current = await transact(pool, eligibleRing);
+  if (!current) return;
+  const latest = await one<CallRow & { checked_at: Date }>(pool,
+    "SELECT *, clock_timestamp() AS checked_at FROM calls WHERE id = $1", [callId]);
+  if (!latest || !ringIsLive(callView(latest), latest.checked_at)) return;
+  await delivery.voip(latest.callee, {
+    kind: "call.ringing", callId, friendshipId: latest.friendship_id, ringExpiresAt: latest.ring_expires_at.toISOString(),
+    callerHandle: current.callerHandle,
   });
 }
 
@@ -185,8 +224,10 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
       `, [me, callee]);
       if (previous) {
         const fresh = await expireCall(db, services, deliver, previous, await dbNow(db));
+        if (fresh.cleanupPending) throw new HttpError(503, "internal", true);
         if (fresh.state === "accepted" && !await services.media.occupied(fresh.id)) {
-          await finishCall(db, deliver, services, fresh, "ended");
+          const ended = await finishCall(db, deliver, services, fresh, "ended");
+          if (ended.cleanupPending) throw new HttpError(503, "internal", true);
         }
       }
       const ringStart = await dbNow(db);
@@ -213,6 +254,7 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
       const { call, now, accounts } = await lockCall(db, id, me);
       const fresh = await expireCall(db, services, deliver, call, now);
       if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized", true);
+      if (fresh.cleanupPending) throw new HttpError(503, "internal", true);
       return callView(fresh);
     });
   });
@@ -226,11 +268,14 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
       const { call, accounts, friendship, now } = await lockCall(db, id, me);
       const fresh = await expireCall(db, services, deliver, call, now);
       if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized", true);
+      if (fresh.cleanupPending) throw new HttpError(503, "internal", true);
       if (fresh.state === "expired") throw new HttpError(409, "ring_expired", true);
       if (action !== "end" && (action === "cancel" ? call.caller : call.callee) !== me) {
         throw new HttpError(404, "not_found");
       }
-      if (action === "end" && fresh.state === "ended") return fresh;
+      if (action === "end" && fresh.state === "ended") {
+        return { ...fresh, cleanupPending: Boolean(await pendingProvisioning(db, id)) };
+      }
       if (action === "accept" && fresh.state === "accepted") return fresh;
       if ((action === "end" ? "accepted" : "ringing") !== fresh.state) throw new HttpError(409, "conflict");
       if (action === "accept") {
@@ -261,6 +306,7 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
       result = await prepareRoom(services, id);
       if (result.state === "accepted" && !result.room_ready_at) throw new HttpError(503, "internal");
     }
+    if (result.cleanupPending) throw new HttpError(503, "internal");
     if (action === "end") await confirmRoomCleanup(services, id);
     return callView(result);
   });

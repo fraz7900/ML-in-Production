@@ -31,13 +31,15 @@ export function registerSafety(app: FastifyInstance, services: Services): void {
     const me = await viewer(pool, request);
     const { accountId: other } = parse(Block, request.body);
     if (me === other) throw new HttpError(400, "invalid_request");
-    await change(pool, async (db, deliver) => {
+    const pending = await change(pool, async (db, deliver) => {
       const accounts = await lockAccounts(db, me, other);
       if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized");
       if (!accounts.has(other)) throw new HttpError(404, "not_found");
 
       const added = await one(db, "INSERT INTO blocks VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING blocker", [me, other]);
-      if (!added) return;
+      if (!added) return Boolean(await one(db, `SELECT 1 FROM room_provisioning p JOIN calls c ON c.id = p.call_id
+        WHERE c.state = 'ended' AND ((c.caller = $1 AND c.callee = $2) OR (c.caller = $2 AND c.callee = $1))`,
+      [me, other]));
       await cancelRequests(db, deliver, delivery, me, other);
       const removed = await db.query<{ id: string }>(`
         UPDATE friendships SET removed_at = clock_timestamp()
@@ -49,16 +51,19 @@ export function registerSafety(app: FastifyInstance, services: Services): void {
         AND ((caller = $1 AND callee = $2) OR (caller = $2 AND callee = $1)) FOR UPDATE
       `, [me, other]);
       const now = await dbNow(db);
+      let unsettled = false;
       for (const call of calls.rows) {
         const fresh = await expireCall(db, services, deliver, call, now);
         if (fresh.state === "accepted" || fresh.state === "ringing") {
-          await finishCall(db, deliver, services, call, "ended");
-        }
+          const ended = await finishCall(db, deliver, services, fresh, "ended");
+          unsettled ||= !!ended.cleanupPending;
+        } else unsettled ||= !!fresh.cleanupPending;
       }
       deliver(() => delivery.event([me], { type: "block.applied", accountId: other }));
+      return unsettled;
     });
-    if (await one(pool, `SELECT 1 FROM room_cleanup r JOIN calls c ON c.id = r.call_id
-      WHERE NOT r.confirmed AND ((c.caller = $1 AND c.callee = $2) OR (c.caller = $2 AND c.callee = $1))`,
+    if (pending || await one(pool, `SELECT 1 FROM room_cleanup r JOIN calls c ON c.id = r.call_id
+      WHERE (c.caller = $1 AND c.callee = $2) OR (c.caller = $2 AND c.callee = $1)`,
     [me, other])) {
       throw new HttpError(503, "internal");
     }
