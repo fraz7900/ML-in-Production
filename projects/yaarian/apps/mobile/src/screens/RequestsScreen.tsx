@@ -1,0 +1,63 @@
+import type { AccountId, FriendRequestAction } from "@yaarian/shared";
+import { useEffect, useState } from "react";
+import { Text, View } from "react-native";
+
+import type { ApiClient } from "../api/client";
+import { messageFor, useLoader } from "../hooks/useLoader";
+import type { EventBus } from "../events/bus";
+import { Button, Notice, Row, Screen } from "../ui/kit";
+import { EMPTY_INBOX, applyRequestEvent, inboxRows, type RequestAction, type RequestRow } from "../viewmodel/requests";
+
+const ACTION_LABEL: Record<RequestAction, string> = { accept: "Accept", decline: "Decline", cancel: "Cancel request" };
+
+export function RequestsScreen({ api, me, bus, onFriendsChanged }: { api: ApiClient; me: AccountId; bus: EventBus; onFriendsChanged: () => void }) {
+  const inbox = useLoader(() => api.listFriendRequests());
+  const [notice, setNotice] = useState<string | null>(null);
+  const { set } = inbox;
+
+  useEffect(
+    () =>
+      bus.subscribe((event) => {
+        if (event.type === "friend.request.received" || event.type === "friend.request.updated") {
+          set((current) => applyRequestEvent(current ?? EMPTY_INBOX, event.request, me));
+          if (event.request.status === "accepted") onFriendsChanged();
+        }
+      }),
+    [bus, me, set, onFriendsChanged],
+  );
+
+  const act = async (row: RequestRow, action: RequestAction) => {
+    const input: FriendRequestAction = { requestId: row.id, action };
+    try {
+      const updated = await api.actOnFriendRequest(input);
+      set((current) => applyRequestEvent(current ?? EMPTY_INBOX, updated, me));
+      if (updated.status === "accepted") onFriendsChanged();
+      setNotice(null);
+    } catch (failure) {
+      setNotice(messageFor(failure));
+    }
+  };
+
+  const rows = inboxRows(inbox.data ?? EMPTY_INBOX);
+  const renderRows = (list: RequestRow[]) =>
+    list.map((row) => (
+      <View key={row.id} style={{ gap: 6 }}>
+        <Text>{row.introText}</Text>
+        <Row>
+          {row.actions.map((action) => (
+            <Button key={action} label={ACTION_LABEL[action]} kind={action === "accept" ? "primary" : "secondary"} onPress={() => void act(row, action)} />
+          ))}
+        </Row>
+      </View>
+    ));
+
+  return (
+    <Screen title="Requests">
+      <Notice text={inbox.error ?? notice} tone="error" />
+      <Text style={{ fontWeight: "600" }}>Received</Text>
+      {rows.incoming.length === 0 ? <Notice text="No requests waiting." /> : renderRows(rows.incoming)}
+      <Text style={{ fontWeight: "600" }}>Sent</Text>
+      {rows.outgoing.length === 0 ? <Notice text="No pending requests." /> : renderRows(rows.outgoing)}
+    </Screen>
+  );
+}

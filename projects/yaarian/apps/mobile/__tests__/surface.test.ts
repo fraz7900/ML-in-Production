@@ -3,7 +3,9 @@ import { join } from "node:path";
 
 import { INTRO_PROMPTS } from "@yaarian/shared";
 
-import { DISCOVERY_LABELS, FORBIDDEN_SURFACE_WORDS } from "../src/viewmodel/labels";
+import { DISCOVERY_LABELS } from "../src/viewmodel/labels";
+
+const FORBIDDEN_SURFACE_WORDS = /random|roulette|shuffle|next ?person|talk now|match(?:ing|maker)?|queue/i;
 import {
   appendPage,
   canBrowse,
@@ -31,9 +33,8 @@ describe("discovery surface", () => {
 
   it("keeps those words out of every product source file", () => {
     const forbidden = /random|roulette|shuffle|next ?person|talk now/i;
-    // Allowed: the CSPRNG helper that mints the install id (not a product surface) and the word list that
-    // this very test and labels.ts use to assert absence.
-    const allowlist = ["installId.ts", "labels.ts"];
+    // Allowed: the entropy helper that mints the install id (a UUID, not a product surface).
+    const allowlist = ["installId.ts"];
     const files = sourceFiles(join(__dirname, "../src")).concat(join(__dirname, "../App.tsx"));
     const offenders = files.filter(
       (file) => !allowlist.some((name) => file.endsWith(name)) && forbidden.test(readFileSync(file, "utf8")),

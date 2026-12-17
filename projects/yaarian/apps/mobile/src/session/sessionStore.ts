@@ -19,6 +19,12 @@ export const secureStorage: SecretStorage = {
 
 const SESSION_KEY = "yaarian.session";
 const INSTALL_ID_KEY = "yaarian.installId";
+const QUIET_WINDOW_KEY = "yaarian.quietWindow";
+
+const MINUTE_OF_DAY = z.int().min(0).max(1439);
+/** The user's quiet hours in LOCAL minutes, so a DST/time-zone change can be re-synced (no zone is stored). */
+export const StoredQuietWindow = z.strictObject({ startLocalMinute: MINUTE_OF_DAY, endLocalMinute: MINUTE_OF_DAY });
+export type StoredQuietWindow = z.infer<typeof StoredQuietWindow>;
 
 /** Exactly what we persist: no email, phone, name or device data exists to store. */
 export const StoredSession = z.strictObject({
@@ -71,5 +77,25 @@ export class SessionStore {
 
   async clear(): Promise<void> {
     await this.storage.deleteItem(SESSION_KEY);
+    await this.storage.deleteItem(QUIET_WINDOW_KEY);
+  }
+
+  async saveQuietWindow(window: StoredQuietWindow | null): Promise<void> {
+    if (window === null) {
+      await this.storage.deleteItem(QUIET_WINDOW_KEY);
+      return;
+    }
+    await this.storage.setItem(QUIET_WINDOW_KEY, JSON.stringify(StoredQuietWindow.parse(window)));
+  }
+
+  async loadQuietWindow(): Promise<StoredQuietWindow | null> {
+    const raw = await this.storage.getItem(QUIET_WINDOW_KEY);
+    if (raw === null) return null;
+    try {
+      const parsed = StoredQuietWindow.safeParse(JSON.parse(raw));
+      return parsed.success ? parsed.data : null;
+    } catch {
+      return null;
+    }
   }
 }

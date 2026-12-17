@@ -19,6 +19,7 @@ import { z } from "zod";
 export const PATHS = {
   accounts: "/v1/accounts",
   discovery: "/v1/discovery",
+  myProfile: "/v1/me/profile",
   friendRequests: "/v1/friend-requests",
   friendRequestInbox: "/v1/friend-requests",
   friendRequestAction: (id: string) => `/v1/friend-requests/${id}/actions`,

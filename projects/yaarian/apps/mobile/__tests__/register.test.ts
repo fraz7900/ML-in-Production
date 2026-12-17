@@ -30,7 +30,7 @@ describe("register 18+ gate", () => {
 
   it("rejects handles that look like an email or phone number", () => {
     expect(registerBlockers({ ...filled, handle: "me@mail.com" })).toContain("handle");
-    expect(registerBlockers({ ...filled, handle: "a0123456789" })).toContain("handle");
+    expect(registerBlockers({ ...filled, handle: "ab_0123456789" })).toContain("handle"); // pragma: allowlist secret
   });
 
   it("builds a request that passes the shared schema once the declaration is ticked", () => {

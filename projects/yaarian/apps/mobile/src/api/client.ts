@@ -16,6 +16,7 @@ import {
   RoomTokenRequest,
   SendChatMessage,
   ChatMessage,
+  ProfileCard,
   CallConsentState,
   roomTokenResponseSchema,
   type DiscoveryQueryInput,
@@ -123,6 +124,11 @@ export class ApiClient {
       },
       response: DiscoveryPage,
     });
+  }
+
+  /** ASSUMED `GET /v1/me/profile`: the account's own card (used to offer only its own intro placeholders). */
+  async getMyProfile(): Promise<ProfileCard> {
+    return await this.request({ method: "GET", path: PATHS.myProfile, response: ProfileCard });
   }
 
   async sendFriendRequest(input: unknown): Promise<FriendRequest> {

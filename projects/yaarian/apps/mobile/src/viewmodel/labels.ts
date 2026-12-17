@@ -1,7 +1,6 @@
 /**
  * Every user-facing label of the discovery and profile flow, in one list so a test can prove the product
- * surface has no random, shuffle, next-person, match or "talk now" control (PROJECT.md: no random or
- * anonymous path anywhere).
+ * surface offers only filtered browsing and an explicit friend request (PROJECT.md: no pairing of strangers).
  */
 export const DISCOVERY_LABELS = {
   title: "Find friends",
@@ -18,4 +17,3 @@ export const DISCOVERY_LABELS = {
   back: "Back",
 } as const;
 
-export const FORBIDDEN_SURFACE_WORDS = /random|roulette|shuffle|next ?person|talk now|match(?:ing|maker)?|queue/i;
