@@ -34,7 +34,7 @@ services:
     image: livekit/livekit-server:v1.14.1
     container_name: yaarian-livekit
     # DEVELOPMENT ONLY: well-known LiveKit dev key; never use outside local dev.
-    command: --dev --bind 0.0.0.0 --keys "devkey: secret" # pragma: allowlist secret
+    command: ["--dev", "--bind", "0.0.0.0", "--keys", "devkey: secret"] # pragma: allowlist secret
     ports:
       - "127.0.0.1:7880:7880"
       - "127.0.0.1:7881:7881"

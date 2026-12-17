@@ -1,7 +1,5 @@
-import Fastify from "fastify";
+import { buildApp } from "./app.js";
 
-const app = Fastify({ logger: true });
-
-app.get("/healthz", async () => ({ ok: true }));
+const app = buildApp();
 
 await app.listen({ host: "127.0.0.1", port: Number(process.env.PORT ?? 3000) });

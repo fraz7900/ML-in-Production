@@ -27,10 +27,10 @@ markers = [
     "schema: Pandera data-contract schema tests",
 ]
 pythonpath = ["."]
-addopts = "-ra --strict-markers"
+addopts = "-ra --strict-markers --ignore=projects"
 testpaths = ["."]
 # Run the checker tests explicitly with pytest scripts/test_check_ship.py.
-norecursedirs = ["*.egg", ".*", "_darcs", "build", "CVS", "dist", "node_modules", "venv", "{arch}", "data", "ship", ".venv", "scripts", "projects"]
+norecursedirs = ["*.egg", ".*", "_darcs", "build", "CVS", "dist", "node_modules", "venv", "{arch}", "data", "ship", ".venv", "scripts"]
 
 [tool.coverage.run]
 source = ["."]
