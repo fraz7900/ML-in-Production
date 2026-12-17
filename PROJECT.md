@@ -18,10 +18,34 @@ Seat policy set by the human on 2026-12-16. Pick profiles with the Paseo `list_p
 - Only the orchestrator runs `shipctl task`, `sync`, `accept`, `reject`, `block` and `handoff`, and only it merges.
 - The orchestrator never trusts a report: it re-runs the acceptance tests and gets a `review-astra` review before `accept`.
 - Cross-family second review: when GPT-6.2-Sol (`impl-sol-*`) wrote a change that touches a critical area (data loading, splits, leakage checks, metrics or evaluation code, anything that produces a reported number, `ship/` tooling), a `review-astra` PASS is not enough. Also launch a fresh Opus reviewer (`second-review-opus-claude2`), giving it only the spec, the diff and the test commands. Accept only if both pass; a disagreement goes to the human.
+- Restart recovery (operator, 2026-12-17): if the host restarts or an agent is closed mid-task:
+  1. The orchestrator first checks `paseo ls` and every task worktree (`git status`, `git log` vs origin) before relaunching anything.
+  2. A killed worker or reviewer is relaunched fresh from the last PUSHED commit, with its original brief plus a note of what was lost (uncommitted edits, `/tmp` artifacts). Never trust unpushed worktree state.
+  3. A review killed mid-run counts as not run: never as PASS or FAIL, and it does not consume a fix pass.
+  4. Workers push WIP commits to their task branch at least every 30 minutes.
 
 ## Approvals
 - Agents may approve each other's harmless requests (reading, editing, running tests, committing on a task branch, Paseo tools).
-- Never approve a request to delete files or install packages: escalate it to the human.
+- Never approve a request to delete files: escalate it to the human.
+- Project dependency installs follow "Dependencies" below (autonomous, with guardrails, reported afterwards). System, global, tool, `cargo`, `conda`, `apt`, `sudo` and `pip install` requests are still escalated to the human.
+
+## Dependencies (autonomous installs; human policy 2026-12-17)
+Applies to the ML repo (Python, `uv`) and `projects/yaarian` (npm), for the orchestrator and implementation workers. Reviewers never add packages: they only run `npm ci` / `uv sync --frozen` from the committed lockfile.
+
+An agent may add or bump a registry package in its own task worktree, without asking, when the task needs it. Rules:
+- **Right tool:** `npm install --save-exact <pkg>@<exact version>` (from `projects/yaarian/`, or the workspace with `-w`) or `uv add '<pkg>==<exact version>'`. Never `pip install` into the project; that still needs the human.
+- **Pins and lockfile:** exact versions only; `package-lock.json` / `uv.lock` change in the same PR. Never hand-edit a lockfile.
+- **Registry only:** no git, URL, tarball, wheel-file or alternate-index dependencies, no global installs, no changes to `.npmrc` or `uv` index settings.
+- **No install scripts, no young packages:** Paseo sets `NPM_CONFIG_IGNORE_SCRIPTS=true`, `NPM_CONFIG_MIN_RELEASE_AGE=14` (days) and `UV_NO_BUILD=1`. Do not override them. The PyPI age floor is a rule, not a setting (an `UV_EXCLUDE_NEWER` setting makes `uv lock --check` fail on the committed lockfile): before `uv add`, read the upload date of that exact version at `https://pypi.org/pypi/<pkg>/<version>/json` and require it to be at least 14 days old; put the date in the Dependency report. If a package needs a lifecycle script, a source build or a version younger than 14 days, stop and ask the human (`npm rebuild` still prompts).
+- **Check before you add:** the name is exactly the intended package (no near-match of a popular one), it is actively maintained, its licence fits, `npm audit --omit=dev` / `uv` shows no high or critical advisory, and prefer fewer transitive dependencies. If a standard library or an already installed package does the job, use that.
+- **Interface and critical paths:** a new package inside `packages/shared/**` or a critical path also needs the orchestrator's design approval in the task, before the install.
+- **Report afterwards, in the same PR:**
+  1. Add a `## Dependency report` section to the PR body with one row per package: ecosystem, name, exact version, why it is needed, publish date, maintainer count, licence, audit result, whether it declares install scripts, and the lockfile diff size (packages added/removed/changed, including transitive ones).
+  2. Update `projects/yaarian/DEPENDENCIES.md` (npm) or `pyproject.toml` (Python) to match.
+  3. The orchestrator lists every added or bumped package in its next message to the human.
+- **Review and merge:** a PR that adds or bumps a package needs a `review-astra-codex-personal` supply-chain review (PASS) before it can be accepted. The human still merges.
+- **Still human-approved:** deletes, system packages (`apt`, `sudo`), global or tool installs (`uv tool install`, `cargo install`, `conda`), `pip install`, `npm rebuild`, and any package the checks above flag.
+- Violations (a package added without a report, or with an overridden guard) are a BLOCKER in review.
 
 ## Large files (5 TB Google Drive, frazahmed79@gmail.com)
 - Never commit data, checkpoints or large results; `data/` is gitignored.
@@ -48,7 +72,7 @@ Seat policy set by the human on 2026-12-16. Pick profiles with the Paseo `list_p
 - `services/backend` (`@yaarian/backend`): Fastify, Postgres (`pg`), Redis (`ioredis`) and `livekit-server-sdk`.
 - `apps/mobile` (`@yaarian/mobile`): Expo SDK 58 with a Custom Dev Client and `@livekit/react-native`.
 - `infra/docker-compose.yml`: local-only Postgres, Redis and LiveKit `--dev`, all bound to 127.0.0.1.
-- `DEPENDENCIES.md`: the single dependency manifest. Every version is pinned exactly. Adding or bumping a package needs an orchestrator-reviewed PR, and the install needs the human (see Approvals).
+- `DEPENDENCIES.md`: the single dependency manifest. Every version is pinned exactly. Adding or bumping a package needs an orchestrator-reviewed PR; agents may run the install themselves under "Dependencies" and report afterwards.
 
 Product rules (encoded in `@yaarian/shared`; every implementer must keep them):
 - Accounts are persistent and pseudonymous: an opaque account id plus a chosen handle. Accounts are 18+ only (`declaredAdult`), record the accepted terms version, and carry an `ageAssurance` status. Accounts can be suspended and banned.
@@ -64,6 +88,11 @@ Product rules (encoded in `@yaarian/shared`; every implementer must keep them):
 - VoIP push is used only for an eligible call ring. Everything else uses ordinary push.
 
 Rules:
+- Standing approval (human, 2026-12-16): the orchestrator may approve `npm ci` from the committed `projects/yaarian/package-lock.json` in a task or review worktree without asking, as long as no new package is added and the lockfile is unchanged. Superseded for dependency additions by "Dependencies" below (human, 2026-12-17).
+- LiveKit room-token exception (human, 2026-12-17): the LiveKit client SDK sends the per-call room JWT as `access_token` in its `wss://` signaling URL, plus LiveKit's own platform field. That is allowed ONLY for that short-lived (TTL <= 60 s), single-call room JWT, over `wss://` only. Our own session token stays in the `Authorization` header or the WebSocket subprotocol and never in a URL. Backend and LiveKit logs must redact `access_token`.
+- Local-development LiveKit signaling (human, 2026-12-17): `ws://` on a loopback host (`127.0.0.1`, `localhost`, `[::1]`) is allowed ONLY for local development and tests (the compose LiveKit speaks only `ws://`). Production and staging always require `wss://` with a DNS hostname. Backend and mobile config validation enforce this per deployment environment, with a test that rejects `ws://` outside development and test.
+- Accepted limitation: media access during a LiveKit outage (human, 2026-12-17): LiveKit room JWTs cannot be revoked once issued. If the LiveKit control plane is unreachable when a call is blocked or ended, the room cannot be deleted immediately, and an already-issued room JWT may still be admitted until the token expires (TTL <= 60 s) or a cleanup retry succeeds, whichever comes first. The backend keeps the cleanup record, answers 503, retries with backoff, and emits a fixed-code alert (`room_cleanup_stuck`) for cleanups that stay pending. The backend README documents this window.
+- iOS camera purpose string (human, 2026-12-17): keep a truthful neutral `NSCameraUsageDescription` (the calling library references camera APIs; Yaarian never uses the camera) and never request camera access at runtime. An audio-only native build is a later option.
 - Interface lock: `packages/shared/**` changes only through the orchestrator, plus a `review-astra-codex-personal` review (and `second-review-opus-claude2`, since the area is critical). Implementers who need a contract change stop and ask; they do not edit it.
 - Privacy: no email, phone, real name, IP, device or location data in any client-visible payload, token, participant identity, display name, metadata or log line. All contract objects are strict, so unknown keys are rejected. The backend logger must not record the request IP.
 - Critical paths (in `ship/critical_paths.txt`): `packages/shared/**`, plus `services/backend/src/{auth,rooms,calls,consent,safety}/**`.

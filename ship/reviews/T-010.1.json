@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "task": "T-010",
+  "verdict": "FAIL",
+  "reviewed_head": "974dec555de0a0179e65b7de4eb6851a62fc258c",
+  "base": "35d25cbbcb233e9a1f9e4ed440936d832b32cd7f",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "197770ef-fc4f-449e-b897-2d903a4a4780"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-17T02:53:11.834267+00:00",
+  "findings": {
+    "summary": "FAIL at 974dec5 (scope 35d25cb..974dec5, mobile only). typecheck, lint, test:m1 (213+8+73), check.sh pass; 9 adversarial regression tests in /tmp/t010-review.cjs fail. Verified OK: 18+ and terms gate, warm-up-disabled toggle and text, identical text for private call-unavailable reasons, token only in header/subprotocol, LiveKit creds only from token endpoint, countdown from ringExpiresAt, filter-required discovery, fixed intro prompts, no random/stranger path.",
+    "blocker": [
+      "B1 src/SignedInApp.tsx:94-101, src/hooks/useLoader.ts:54-56: after successful profile save the loader keeps errorCode not_found, so new users stay on profile setup forever.",
+      "B2 src/hooks/useCalls.ts:60-79,93-106, src/calls/liveKitRoom.ts:38-56: ending a call when REST fails leaves the room connected; unmount during pending token still enables the mic; mic permission failure after connect leaves the room connected."
+    ],
+    "major": [
+      "M1 install id trusts @livekit/react-native's Math.random-backed crypto.randomUUID shim.",
+      "M2 backend origin defaults to http://127.0.0.1:3000 in every build; ws:// event socket with session token allowed in production.",
+      "M3 ErrorBody uses z.object (strips unknown keys); block/report accept any 2xx instead of 204.",
+      "M4 call-state races: delayed REST result resurrects ended calls; early call.accepted dropped.",
+      "M5 call-start errors hidden in chat; failed join shows Connected; mute/speaker rejections unhandled.",
+      "M6 speakerphone UI off while LiveKit defaults to speaker routing.",
+      "M7 privacy test checks raw app.json; generated config adds CAMERA/storage (Android) and camera/FaceID/local-network (iOS).",
+      "M8 initial GET overwrites newer WS updates; friend acceptance only reloads friends while requests screen mounted.",
+      "M9 request rows and incoming call show no counterpart handle.",
+      "M10 secure-storage failures unhandled; quiet hours stored locally before server confirmation."
+    ],
+    "minor": [
+      "m1 discovery pagination mixes filters.",
+      "m2 outgoing ringing screen lacks report/block.",
+      "m3 several tests prove helpers, not app behaviour."
+    ]
+  }
+}

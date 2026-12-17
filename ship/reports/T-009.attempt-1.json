@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "task": "T-009",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "codex-academic/gpt-6.2-sol",
+    "agent_id": "c9ed3b73-da40-42e6-a903-f0e00f08261a"
+  },
+  "branch": "agent/T-009-yaarian-backend",
+  "head_commit": "a89dd6aaf515431f707251ce56b7f9f0ec1ae441",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-009-yaarian-backend",
+  "files_changed": [
+    "projects/yaarian/infra/docker-compose.yml",
+    "projects/yaarian/services/backend/README.md",
+    "projects/yaarian/services/backend/migrations/003_preserved_report_delete.sql",
+    "projects/yaarian/services/backend/migrations/004_call_media.sql",
+    "projects/yaarian/services/backend/migrations/005_session_revocation.sql",
+    "projects/yaarian/services/backend/src/app.ts",
+    "projects/yaarian/services/backend/src/auth/revocations.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/backend.test.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/chat.ts",
+    "projects/yaarian/services/backend/src/config.test.ts",
+    "projects/yaarian/services/backend/src/config.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts",
+    "projects/yaarian/services/backend/src/delivery.ts",
+    "projects/yaarian/services/backend/src/discovery-cursor.ts",
+    "projects/yaarian/services/backend/src/friends.ts",
+    "projects/yaarian/services/backend/src/limits.ts",
+    "projects/yaarian/services/backend/src/profiles.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts",
+    "projects/yaarian/services/backend/src/safety/routes.ts",
+    "projects/yaarian/services/backend/src/services.ts"
+  ],
+  "commands_run": [
+    "git fetch origin && git show origin/main:tasks/T-009.md",
+    "docker compose -f infra/docker-compose.yml up -d --wait --no-deps livekit",
+    "npm ci && npm run typecheck && npm run lint && npm run test:m1",
+    "bash scripts/check.sh",
+    "Vitest regression comparison from temporary git archive of 31ccf0c with isolated test schema",
+    "git diff --stat origin/main...HEAD",
+    "git diff --check origin/main...HEAD",
+    "request network-property redaction grep",
+    "git push origin HEAD:refs/heads/agent/T-009-yaarian-backend"
+  ],
+  "test_output_tail": "npm run test:m1\nShared: 213 passed (213)\nBackend: 3 test files passed, 44 tests passed (44), 8.49s. Real Postgres, Redis and LiveKit were used.\nMobile: No tests found, exiting with code 0.\nbash scripts/check.sh\nRequired test coverage of 80.0% reached. Total coverage: 100.00%\n65 passed in 1.79s\n31ccf0c comparison: 8 selected regression probes failed the intended assertions (adapted old WS handshake and accepted-at fixture to baseline). Baseline LiveKit explicit provisioning assertion failed against the updated service; the Astra review recorded old-token replay on the prior configuration.",
+  "metrics_files": [],
+  "assumptions": [
+    "1. Tests: disconnects both LiveKit participants and rejects old tokens after block / end; persists failed media cleanup and retries it after the block commits; persists an accepted call while provisioning is unavailable and withholds tokens until retry succeeds; rechecks cleanup if an unconfirmed room creation completes after a block. Astra design consult 146a74e3: Compose LIVEKIT_CONFIG sets room.auto_create=false while leaving all published ports on 127.0.0.1. Recreated only LiveKit using --no-deps. Explicit two-person provisioning follows committed acceptance, token mint waits for readiness, and committed durable cleanup handles participant removal and room deletion. Cleanup attempts without confirmation return 503 on end/block and retry with bounded backoff. An indeterminate create gets a follow-up cleanup check. LiveKit control-plane outages can delay remote termination. TTL defaults to 60 seconds and stays within the shared maximum.",
+    "2. Tests: negotiates a fixed WebSocket protocol and suppresses delivery to a deleted session; closes idle WebSocket sessions when a session is revoked or the account is banned. Per-delivery authentication serializes each socket and locks the session through the send. A committed Postgres notification closes idle sockets on deletion or account deactivation. DB authorization failures close the socket. The regression disables the notification for its deletion to verify the independent send-time check.",
+    "3. Tests: refuses tokens for old accepted calls and allows the pair to ring again; replaces an empty accepted call before ringing the pair again. Astra consult: enforce the configured 120-minute default from accepted_at, with backfill from created_at for prior accepted calls. LiveKit presence is consulted under pair locks on a competing ring. No empty-room grace is applied to a new ring request. Transport failures are unavailable, not evidence of an empty room.",
+    "4. Tests: declines the blocked sender’s pending request and hides the block; returns the same 404 for removed, suspended and unknown friendships; returns the same token 404 for real and fake calls without locking their account rows. A block declines the incoming request and cancels the blocker’s outgoing request.",
+    "5. Test: authenticates discovery cursors against the viewer, filters and position. Astra consult: one base64url value contains the ASCII position and 32-byte HMAC-SHA256. The signature binds format version, viewer and sorted, deduplicated filters with constant-time comparison. Page limit can vary. Production requires a dedicated secret, with a documented development-only default.",
+    "6. Test: suppresses ring and VoIP delivery if the ring deadline passes before commit. POST refreshes the persisted call after insertion and dispatch, using the database clock for expiry.",
+    "7. Test: validates reports and retains preserved rows both before and after their retention date. Report text with a place is accepted and its shared length bound is enforced. Name and place moderation still applies to handles.",
+    "8. Tests: negotiates a fixed WebSocket protocol and suppresses delivery to a deleted session; closes idle WebSocket sessions when a session is revoked or the account is banned; caps registration attempts across rotating install IDs without collecting IPs; validates reports and retains preserved rows both before and after their retention date. Astra consult: WebSocket clients offer [yaarian.v1, sessionToken] and the server selects only yaarian.v1. No auth polling. Registration uses a shared budget of 120 attempts per minute plus five per install, and a burst can limit legitimate attempts without using IPs. A BEFORE DELETE trigger protects preserved reports."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-17T04:48:07.070357+00:00"
+}
