@@ -45,6 +45,7 @@ import {
   ServerEvent,
   SIGNALING_PROTOCOL_VERSION,
   StandardPushPayload,
+  UtcTimestamp,
   VoipPushPayload,
 } from "./index.js";
 
@@ -478,17 +479,35 @@ describe("call eligibility", () => {
     expect(ringIsLive(Call.parse(call), new Date("2026-12-17T00:00:30Z"))).toBe(false);
     expect(ringIsLive({ ...call, state: "cancelled" }, new Date("2026-12-17T00:00:10Z"))).toBe(false);
     expect(ringIsLive(Call.parse(call), new Date("2026-12-16T23:59:59Z"))).toBe(false);
-    // sub-millisecond start rounds UP, sub-millisecond end rounds DOWN (integer-ms comparison)
-    const subMs = { ...call, createdAt: "2026-12-17T00:00:00.0009Z", ringExpiresAt: "2026-12-17T00:00:29.9999Z" };
-    expect(ringIsLive(Call.parse(subMs), new Date("2026-12-17T00:00:00.000Z"))).toBe(false);
-    expect(ringIsLive(Call.parse(subMs), new Date("2026-12-17T00:00:00.001Z"))).toBe(true);
-    expect(ringIsLive(Call.parse(subMs), new Date("2026-12-17T00:00:29.999Z"))).toBe(false);
-    // ring window compared in integer ms: an exact 30 s window passes whatever the sub-ms digits; 30.001 s fails
-    const exact = { ...call, createdAt: "2026-12-17T00:00:00.0009Z", ringExpiresAt: "2026-12-17T00:00:30.0009Z" };
-    expect(Call.safeParse(exact).success).toBe(true);
+    // millisecond boundaries are exact
+    const ms = { ...call, createdAt: "2026-12-17T00:00:00.009Z", ringExpiresAt: "2026-12-17T00:00:30.009Z" };
+    expect(ringIsLive(Call.parse(ms), new Date("2026-12-17T00:00:00.008Z"))).toBe(false);
+    expect(ringIsLive(Call.parse(ms), new Date("2026-12-17T00:00:00.009Z"))).toBe(true);
+    expect(ringIsLive(Call.parse(ms), new Date("2026-12-17T00:00:30.008Z"))).toBe(true);
+    expect(ringIsLive(Call.parse(ms), new Date("2026-12-17T00:00:30.009Z"))).toBe(false);
+    // exact 30 s windows pass; 30.001 s fails
+    expect(Call.safeParse(ms).success).toBe(true);
     expect(Call.safeParse({ ...call, ringExpiresAt: "2026-12-17T00:00:30.000Z" }).success).toBe(true);
     expect(Call.safeParse({ ...call, ringExpiresAt: "2026-12-17T00:00:30.001Z" }).success).toBe(false);
   });
+
+  // review-5 cases: fractions beyond milliseconds are rejected at parse (Node's Date.parse misreads them)
+  it.each([
+    ["2026-12-17T00:00:00.0009Z", "2026-12-17T00:00:30.0009000000Z"],
+    ["2026-12-17T00:00:00.000900000000Z", "2026-12-17T00:00:30.001900000000Z"],
+    ["2026-12-17T00:00:00.000900000000Z", "2026-12-17T00:00:30.000900000000Z"],
+  ])("rejects sub-millisecond timestamps (%s, %s)", (createdAt, ringExpiresAt) => {
+    expect(UtcTimestamp.safeParse(createdAt).success).toBe(false);
+    expect(UtcTimestamp.safeParse(ringExpiresAt).success).toBe(false);
+    expect(Call.safeParse({ ...call, createdAt, ringExpiresAt }).success).toBe(false);
+  });
+
+  it.each(["2026-12-17T00:00:00Z", "2026-12-17T00:00:00.1Z", "2026-12-17T00:00:00.12Z", "2026-12-17T00:00:00.123Z"])(
+    "accepts up to millisecond precision: %s",
+    (timestamp) => {
+      expect(UtcTimestamp.safeParse(timestamp).success).toBe(true);
+    },
+  );
 
   it("participant claims are audio-only and use a per-call identity, not the account id", () => {
     const claims = valid.find(([n]) => n === "RoomParticipantClaims")![2];

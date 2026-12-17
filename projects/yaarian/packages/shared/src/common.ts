@@ -76,21 +76,20 @@ export const DisplayHandle = z
   );
 export type DisplayHandle = z.infer<typeof DisplayHandle>;
 
-/** ISO 8601 UTC timestamp with a `Z` offset, e.g. `2026-12-16T23:59:59Z`. */
-export const UtcTimestamp = z.iso.datetime();
+/**
+ * ISO 8601 UTC timestamp with a `Z` offset and at most millisecond precision, e.g.
+ * `2026-12-16T23:59:59Z` or `2026-12-16T23:59:59.123Z`. Longer fractions are rejected: they add nothing
+ * the contract uses, and some runtimes' `Date.parse` misreads them (Node 24 parses `.000900000000Z` as
+ * 900 ms).
+ */
+export const UtcTimestamp = z.iso
+  .datetime()
+  .regex(/T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/, "must have at most millisecond precision (3 fractional digits)");
 export type UtcTimestamp = z.infer<typeof UtcTimestamp>;
 
-/**
- * A UtcTimestamp as integer milliseconds. `Date.parse` truncates sub-millisecond digits, so callers
- * pick the safe direction: "ceil" rounds a non-zero sub-millisecond remainder UP (use for window
- * starts), "floor" truncates (use for window ends). Comparisons then never open a window early or
- * close it late.
- */
-export function utcMillis(timestamp: UtcTimestamp, mode: "ceil" | "floor"): number {
-  const truncated = Date.parse(timestamp);
-  const fraction = /\.(\d+)Z$/.exec(timestamp)?.[1] ?? "";
-  const hasSubMillisecond = /[1-9]/.test(fraction.slice(3));
-  return mode === "ceil" && hasSubMillisecond ? truncated + 1 : truncated;
+/** A UtcTimestamp as integer milliseconds since the epoch (exact, given millisecond precision). */
+export function utcMillis(timestamp: UtcTimestamp): number {
+  return Date.parse(timestamp);
 }
 
 const BASE64URL_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"; // pragma: allowlist secret (RFC 4648 alphabet)

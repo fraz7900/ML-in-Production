@@ -47,9 +47,8 @@ export const Call = z
   })
   .refine((call) => call.caller !== call.callee, "caller and callee must differ")
   .refine((call) => {
-    // Integer-millisecond comparison: both ends truncated, so equal sub-millisecond digits cancel and
-    // an exact 30 s window is accepted; sub-millisecond differences are below the contract's precision.
-    const windowMs = utcMillis(call.ringExpiresAt, "floor") - utcMillis(call.createdAt, "floor");
+    // Integer-millisecond comparison (UtcTimestamp has at most millisecond precision): exactly 30 s passes.
+    const windowMs = utcMillis(call.ringExpiresAt) - utcMillis(call.createdAt);
     return windowMs > 0 && windowMs <= CALL_RING_TIMEOUT_SECONDS * MS_PER_SECOND;
   }, `ring window must be positive and at most ${CALL_RING_TIMEOUT_SECONDS} s (integer milliseconds)`);
 export type Call = z.infer<typeof Call>;
@@ -61,13 +60,11 @@ export type RingingCall = z.infer<typeof RingingCall>;
 /**
  * Delivery check before sending `call.ringing` or a VoIP push: only a call still `ringing` with
  * createdAt <= now < ringExpiresAt may ring. (Schemas cannot read the clock; the server passes `now`.)
- * Integer-millisecond comparison: the start is rounded up and the end down (see utcMillis).
+ * Integer-millisecond comparison; UtcTimestamp has at most millisecond precision, so it is exact.
  */
 export function ringIsLive(call: Pick<Call, "state" | "createdAt" | "ringExpiresAt">, now: Date): boolean {
   const t = now.getTime();
-  return (
-    call.state === "ringing" && t >= utcMillis(call.createdAt, "ceil") && t < utcMillis(call.ringExpiresAt, "floor")
-  );
+  return call.state === "ringing" && t >= utcMillis(call.createdAt) && t < utcMillis(call.ringExpiresAt);
 }
 
 export const RoomTokenRequest = z.strictObject({ callId: CallId });
