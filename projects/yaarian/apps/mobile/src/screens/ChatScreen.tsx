@@ -18,10 +18,15 @@ export interface ChatScreenProps {
   onBack: () => void;
   onCall: () => void;
   onBlocked: () => void;
+  /** The last call error (e.g. a refused call start), shown here because the user is in the chat. */
+  callError: string | null;
 }
 
-export function ChatScreen({ api, me, friendship, bus, onBack, onCall, onBlocked }: ChatScreenProps) {
-  const history = useLoader(() => api.listMessages(friendship.id).then((list) => list.items));
+export function ChatScreen({ api, me, friendship, bus, onBack, onCall, onBlocked, callError }: ChatScreenProps) {
+  const history = useLoader(() => api.listMessages(friendship.id).then((list) => list.items), {
+    // A live message that arrived before the (slow) history response must survive it.
+    merge: (loaded, current) => mergeMessages(loaded, current ?? []),
+  });
   const [draft, setDraft] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const [reporting, setReporting] = useState<ChatMessage | null>(null);
@@ -51,7 +56,7 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onCall, onBlocked
   return (
     <Screen title={friendship.friendHandle} onBack={onBack}>
       <ConsentToggle api={api} friendship={friendship} bus={bus} onCall={onCall} />
-      <Notice text={history.error ?? notice} tone="error" />
+      <Notice text={history.error ?? notice ?? callError} tone="error" />
       {(history.data ?? []).map((message) => (
         <View key={message.id} style={{ alignSelf: isMine(message, me) ? "flex-end" : "flex-start", maxWidth: "85%", gap: 2 }}>
           <Text>{message.text}</Text>

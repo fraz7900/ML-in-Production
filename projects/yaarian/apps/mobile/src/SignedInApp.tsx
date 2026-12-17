@@ -1,20 +1,19 @@
-import type { Friendship } from "@yaarian/shared";
+import type { AccountId, Friendship } from "@yaarian/shared";
 import { useEffect, useMemo, useState } from "react";
 import { AppState, StyleSheet, View } from "react-native";
 
 import type { ApiClient } from "./api/client";
 import { PATHS } from "./api/endpoints";
-import { API_BASE_URL } from "./config";
 import { EventBus } from "./events/bus";
 import { connectEvents, type SocketStatus } from "./events/eventSocket";
 import { eventsUrl } from "./events/serverEvents";
 import { useCalls } from "./hooks/useCalls";
 import { useLoader, type Loaded } from "./hooks/useLoader";
-import { ProfileSetupScreen } from "./screens/ProfileSetupScreen";
-import { ChatScreen } from "./screens/ChatScreen";
 import { CallOverlay } from "./screens/CallScreens";
+import { ChatScreen } from "./screens/ChatScreen";
 import { DiscoveryScreen } from "./screens/DiscoveryScreen";
 import { FriendsScreen } from "./screens/FriendsScreen";
+import { ProfileSetupScreen } from "./screens/ProfileSetupScreen";
 import { RequestsScreen } from "./screens/RequestsScreen";
 import { SettingsScreen } from "./screens/SettingsScreen";
 import type { SessionStore, StoredSession } from "./session/sessionStore";
@@ -33,11 +32,24 @@ export interface SignedInAppProps {
   api: ApiClient;
   store: SessionStore;
   session: StoredSession;
+  /** The validated `ws(s)://` backend origin (derived from the validated https origin in production). */
+  wsOrigin: string;
   onSignOut: () => void;
+  /** A storage problem to show (e.g. the session could not be saved on this phone). */
+  notice?: string | null;
+}
+
+function WaitScreen({ title, state }: { title: string; state: Pick<Loaded<unknown>, "error" | "reload"> }) {
+  return (
+    <Screen title={title}>
+      <Notice text={state.error ?? "Loading…"} tone={state.error === null ? "info" : "error"} />
+      {state.error === null ? null : <Button label="Try again" onPress={state.reload} />}
+    </Screen>
+  );
 }
 
 /** Simple state-based navigation (the pinned dependencies have no navigation library). */
-export function SignedInApp({ api, store, session, onSignOut }: SignedInAppProps) {
+export function SignedInApp({ api, store, session, wsOrigin, onSignOut, notice = null }: SignedInAppProps) {
   const [tab, setTab] = useState<Tab>("friends");
   const [chatWith, setChatWith] = useState<Friendship | null>(null);
   const [socketStatus, setSocketStatus] = useState<SocketStatus>("connecting");
@@ -45,21 +57,23 @@ export function SignedInApp({ api, store, session, onSignOut }: SignedInAppProps
   const friends = useLoader(() => api.listFriends());
   const catalog = useLoader(() => api.getCatalog());
   const profile = useLoader(() => api.getMyProfile());
-  const calls = useCalls(api, session.accountId, bus);
+  const calls = useCalls(api, session.accountId, bus, socketStatus);
   const { reload: reloadFriends } = friends;
 
   useEffect(
     () =>
       connectEvents({
-        url: eventsUrl(API_BASE_URL, PATHS.events),
+        url: eventsUrl(wsOrigin, PATHS.events),
         token: session.sessionToken,
         onEvent: (event) => {
           bus.publish(event);
-          if (event.type === "block.applied") reloadFriends();
+          // Friendship changes are handled here, not by whichever screen happens to be mounted.
+          const accepted = event.type === "friend.request.updated" && event.request.status === "accepted";
+          if (accepted || event.type === "block.applied") reloadFriends();
         },
         onStatus: setSocketStatus,
       }),
-    [bus, session.sessionToken, reloadFriends],
+    [bus, session.sessionToken, wsOrigin, reloadFriends],
   );
 
   useEffect(() => {
@@ -82,8 +96,10 @@ export function SignedInApp({ api, store, session, onSignOut }: SignedInAppProps
     return () => subscription.remove();
   }, [api, store]);
 
-  const callOverlay = <CallOverlay api={api} me={session.accountId} calls={calls} />;
-  if (calls.phase.kind !== "idle") return callOverlay;
+  const handleOf = (accountId: AccountId): string | null =>
+    friends.data?.items.find((friendship) => friendship.friend === accountId)?.friendHandle ?? null;
+
+  if (calls.phase.kind !== "idle") return <CallOverlay api={api} me={session.accountId} calls={calls} handleOf={handleOf} />;
 
   const leaveChat = () => {
     setChatWith(null);
@@ -110,6 +126,7 @@ export function SignedInApp({ api, store, session, onSignOut }: SignedInAppProps
         onBack={leaveChat}
         onCall={() => calls.start(chatWith.id)}
         onBlocked={leaveChat}
+        callError={calls.error}
       />
     );
   }
@@ -128,7 +145,7 @@ export function SignedInApp({ api, store, session, onSignOut }: SignedInAppProps
         {tab === "requests" ? <RequestsScreen api={api} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} /> : null}
         {tab === "settings" ? <SettingsScreen api={api} store={store} onSignOut={onSignOut} /> : null}
       </View>
-      <Notice text={calls.error} tone="error" />
+      <Notice text={notice ?? calls.error} tone="error" />
       {socketStatus === "update_required" ? <Notice text="Please update Yaarian to keep receiving live updates." tone="error" /> : null}
       <Row>
         {TABS.map((item) => (
@@ -136,15 +153,6 @@ export function SignedInApp({ api, store, session, onSignOut }: SignedInAppProps
         ))}
       </Row>
     </View>
-  );
-}
-
-function WaitScreen({ title, state }: { title: string; state: Pick<Loaded<unknown>, "error" | "reload"> }) {
-  return (
-    <Screen title={title}>
-      <Notice text={state.error ?? "Loading…"} tone={state.error === null ? "info" : "error"} />
-      {state.error === null ? null : <Button label="Try again" onPress={state.reload} />}
-    </Screen>
   );
 }
 

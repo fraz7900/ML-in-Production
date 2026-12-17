@@ -1,5 +1,5 @@
 import type { ProfileCard } from "@yaarian/shared";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import type { ApiClient } from "../api/client";
@@ -28,16 +28,29 @@ export function DiscoveryScreen({ api, catalog, own }: { api: ApiClient; catalog
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<ProfileCard | null>(null);
 
+  // Each browse gets a number; changing the filters bumps it so a response for OLD filters is ignored.
+  const generation = useRef(0);
+
+  const changeFilters = (next: DiscoveryFilters) => {
+    generation.current += 1;
+    setFilters(next);
+    setList(EMPTY_DISCOVERY);
+    setSearched(false);
+    setError(null);
+  };
+
   const browse = async (cursor?: string) => {
     const query = discoveryQuery(filters, cursor);
     if (query === null) return;
+    const mine = ++generation.current;
     try {
       const page = await api.discover(query);
+      if (mine !== generation.current) return;
       setList((current) => appendPage(cursor === undefined ? EMPTY_DISCOVERY : current, page));
       setSearched(true);
       setError(null);
     } catch (failure) {
-      setError(messageFor(failure));
+      if (mine === generation.current) setError(messageFor(failure));
     }
   };
 
@@ -51,13 +64,13 @@ export function DiscoveryScreen({ api, catalog, own }: { api: ApiClient; catalog
       <Text style={{ fontWeight: "600" }}>{DISCOVERY_LABELS.interestsHeading}</Text>
       <Row>
         {catalog.interests.map((slug) => (
-          <Chip key={slug} label={slug} selected={filters.interests.includes(slug)} onPress={() => setFilters(toggleInterest(filters, slug, catalog))} />
+          <Chip key={slug} label={slug} selected={filters.interests.includes(slug)} onPress={() => changeFilters(toggleInterest(filters, slug, catalog))} />
         ))}
       </Row>
       <Text style={{ fontWeight: "600" }}>{DISCOVERY_LABELS.languagesHeading}</Text>
       <Row>
         {catalog.languages.map((code) => (
-          <Chip key={code} label={code} selected={filters.languages.includes(code)} onPress={() => setFilters(toggleLanguage(filters, code, catalog))} />
+          <Chip key={code} label={code} selected={filters.languages.includes(code)} onPress={() => changeFilters(toggleLanguage(filters, code, catalog))} />
         ))}
       </Row>
       <Button label={DISCOVERY_LABELS.search} disabled={!canBrowse(filters)} onPress={() => void browse()} />

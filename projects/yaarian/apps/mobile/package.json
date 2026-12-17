@@ -8,7 +8,11 @@
     "test": "jest --passWithNoTests"
   },
   "jest": {
-    "preset": "jest-expo"
+    "preset": "jest-expo",
+    "moduleNameMapper": {
+      "^react$": "<rootDir>/../../node_modules/react",
+      "^react/(.*)$": "<rootDir>/../../node_modules/react/$1"
+    }
   },
   "dependencies": {
     "@config-plugins/react-native-webrtc": "15.0.2",

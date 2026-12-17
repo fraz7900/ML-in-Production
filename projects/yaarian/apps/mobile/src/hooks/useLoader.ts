@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ApiError, type ApiErrorCode } from "../api/errors";
 import { errorText } from "../viewmodel/errorText";
@@ -14,45 +14,74 @@ export interface Loaded<T> {
   errorCode: ApiErrorCode | null;
   loading: boolean;
   reload: () => void;
-  /** Replace the data locally (e.g. after a live event). */
+  /** Replace the data locally (a live event or a saved edit). It also clears any earlier load error. */
   set: (next: T | ((current: T | null) => T)) => void;
 }
 
-/** Loads once on mount and on `reload()`; errors become friendly text, never raw bodies. */
-export function useLoader<T>(load: () => Promise<T>): Loaded<T> {
+export interface LoaderOptions<T> {
+  /**
+   * How a fetched snapshot is combined with data a live event already put there while the request was in
+   * flight (so a stale GET cannot erase newer state). Default: the snapshot replaces it.
+   */
+  merge?: (loaded: T, current: T | null) => T;
+}
+
+/**
+ * Loads on mount and on `reload()`. Only the newest request counts (a superseded response is ignored), and
+ * errors become friendly text, never raw bodies.
+ */
+export function useLoader<T>(load: () => Promise<T>, options: LoaderOptions<T> = {}): Loaded<T> {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<ApiErrorCode | null>(null);
   const [loading, setLoading] = useState(true);
   const [tick, setTick] = useState(0);
+  const latest = useRef(0);
+  const current = useRef<T | null>(null);
+  const loadRef = useRef(load);
+  loadRef.current = load;
+  const mergeRef = useRef(options.merge);
+  mergeRef.current = options.merge;
+
+  const clearError = useCallback(() => {
+    setError(null);
+    setErrorCode(null);
+  }, []);
 
   useEffect(() => {
-    let cancelled = false;
+    const request = ++latest.current;
     setLoading(true);
-    load().then(
+    loadRef.current().then(
       (value) => {
-        if (cancelled) return;
-        setData(value);
-        setError(null);
-        setErrorCode(null);
+        if (request !== latest.current) return;
+        const next = mergeRef.current === undefined ? value : mergeRef.current(value, current.current);
+        current.current = next;
+        setData(next);
+        clearError();
         setLoading(false);
       },
       (failure: unknown) => {
-        if (cancelled) return;
+        if (request !== latest.current) return;
         setError(messageFor(failure));
         setErrorCode(failure instanceof ApiError ? failure.code : "internal");
         setLoading(false);
       },
     );
     return () => {
-      cancelled = true;
+      // A later reload (or unmount) supersedes this request.
+      latest.current += 1;
     };
-    // `load` is recreated every render on purpose: reloads are driven by `tick` only.
-  }, [tick]);
+  }, [tick, clearError]);
 
   const reload = useCallback(() => setTick((value) => value + 1), []);
-  const set = useCallback((next: T | ((current: T | null) => T)) => {
-    setData((current) => (typeof next === "function" ? (next as (c: T | null) => T)(current) : next));
-  }, []);
+  const set = useCallback(
+    (next: T | ((previous: T | null) => T)) => {
+      const value = typeof next === "function" ? (next as (previous: T | null) => T)(current.current) : next;
+      current.current = value;
+      setData(value);
+      clearError();
+    },
+    [clearError],
+  );
   return { data, error, errorCode, loading, reload, set };
 }

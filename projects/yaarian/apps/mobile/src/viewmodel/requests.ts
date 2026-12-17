@@ -6,6 +6,8 @@ export interface RequestRow {
   id: FriendRequest["id"];
   introText: string;
   direction: "incoming" | "outgoing";
+  /** The other account (sender of an incoming request, recipient of an outgoing one). */
+  counterpart: AccountId;
   /** Only a pending request can be acted on: recipient accepts/declines, sender cancels. */
   actions: readonly RequestAction[];
 }
@@ -13,7 +15,7 @@ export interface RequestRow {
 function row(request: FriendRequest, direction: RequestRow["direction"]): RequestRow {
   const pending = request.status === "pending";
   const actions: readonly RequestAction[] = !pending ? [] : direction === "incoming" ? ["accept", "decline"] : ["cancel"];
-  return { id: request.id, introText: renderIntro(request), direction, actions };
+  return { id: request.id, introText: renderIntro(request), direction, counterpart: direction === "incoming" ? request.from : request.to, actions };
 }
 
 /**
@@ -41,4 +43,14 @@ export function applyRequestEvent(
 ): readonly FriendRequest[] {
   if (request.to !== me && request.from !== me) return items;
   return [...items.filter((item) => item.id !== request.id), request];
+}
+
+/**
+ * Combines a fetched list with requests a live event or an action already updated while the fetch was in
+ * flight: for the same id the already-held (live) entry wins, so a stale snapshot cannot undo it.
+ */
+export function mergeRequests(loaded: readonly FriendRequest[], current: readonly FriendRequest[] | null): readonly FriendRequest[] {
+  const held = current ?? [];
+  const heldIds = new Set(held.map((request) => request.id));
+  return [...loaded.filter((request) => !heldIds.has(request.id)), ...held];
 }

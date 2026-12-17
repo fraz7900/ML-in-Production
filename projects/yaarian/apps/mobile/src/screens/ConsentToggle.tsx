@@ -15,7 +15,8 @@ import { errorText } from "../viewmodel/errorText";
  * "you can both call" only when mutual. The friend's own toggle is never shown or inferred.
  */
 export function ConsentToggle({ api, friendship, bus, onCall }: { api: ApiClient; friendship: Friendship; bus: EventBus; onCall: () => void }) {
-  const consent = useLoader(() => api.getCallConsent(friendship.id));
+  // A live consent.updated that arrived before the first response is newer than that response.
+  const consent = useLoader(() => api.getCallConsent(friendship.id), { merge: (loaded, current) => current ?? loaded });
   const [notice, setNotice] = useState<string | null>(null);
   const { set } = consent;
 
@@ -30,13 +31,14 @@ export function ConsentToggle({ api, friendship, bus, onCall }: { api: ApiClient
   const view = consentToggleView(consent.data);
 
   const change = async (enabled: boolean) => {
-    if (consent.data === null) return;
-    set(optimisticConsent(consent.data, enabled));
+    const previous = consent.data;
+    if (previous === null) return;
+    set(optimisticConsent(previous, enabled));
     try {
       set(await api.setCallConsent({ friendshipId: friendship.id, enabled }));
       setNotice(null);
     } catch (failure) {
-      consent.reload();
+      set(previous);
       setNotice(failure instanceof ApiError ? errorText(failure.code) : messageFor(failure));
     }
   };
