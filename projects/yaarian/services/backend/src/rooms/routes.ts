@@ -1,5 +1,5 @@
 import {
-  CallId, RoomParticipantClaims, RoomTokenRequest, ROOM_TOKEN_TTL_SECONDS, newOpaqueId,
+  CallId, RoomParticipantClaims, ROOM_TOKEN_TTL_SECONDS, newOpaqueId,
   roomTokenEligibility, roomTokenResponseSchema,
 } from "@yaarian/shared";
 import type { FastifyInstance } from "fastify";
@@ -11,7 +11,7 @@ import type { Config } from "../config.js";
 import { warmUp } from "../consent/routes.js";
 import { one } from "../db.js";
 import { change } from "../delivery.js";
-import { HttpError, param, parse, requireSame } from "../http.js";
+import { HttpError, param } from "../http.js";
 import type { Services } from "../services.js";
 
 export function roomDeleter(config: Config): Services["deleteRoom"] {
@@ -37,7 +37,7 @@ export function registerRooms(app: FastifyInstance, services: Services): void {
   app.post("/v1/calls/:callId/token", async (request, reply) => {
     const me = await viewer(pool, request);
     const id = param(request, "callId", CallId);
-    requireSame(parse(RoomTokenRequest, request.body).callId, id);
+    if (request.body !== undefined) throw new HttpError(400, "invalid_request");
     await rate.check("tokens", me);
     const result = await change(pool, async (db, deliver) => {
       const { call, accounts, friendship, now } = await lockCall(db, id);

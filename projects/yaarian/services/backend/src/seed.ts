@@ -14,8 +14,8 @@ export async function seedProfiles(pool: Pool): Promise<void> {
       });
       if (!usesCatalog(profile.interests, profile.languages)) throw new Error("invalid fixture catalog");
       await db.query(`
-        INSERT INTO accounts (id, handle, terms_version, declared_adult, interests, languages)
-        VALUES ($1, $2, '2026-12-16', true, $3, $4) ON CONFLICT DO NOTHING
+        INSERT INTO accounts (id, handle, terms_version, declared_adult, interests, languages, profile_set)
+        VALUES ($1, $2, '2026-12-16', true, $3, $4, true) ON CONFLICT DO NOTHING
       `, [profile.accountId, profile.handle, profile.interests, [...new Set(profile.languages)]]);
     }
   });

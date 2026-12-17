@@ -77,12 +77,10 @@ export async function change<T>(
   return result;
 }
 
-const PROTOCOL = "yaarian.v1";
-
 export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Delivery, rate: RateLimiter): void {
   const sessions = new WeakMap<FastifyRequest, { session: Session; token: string }>();
   void app.register(websocket, {
-    options: { maxPayload: 1024, handleProtocols: (protocols: Set<string>) => protocols.has(PROTOCOL) ? PROTOCOL : false },
+    options: { maxPayload: 1024 },
     errorHandler: (_error, socket) => socket.terminate(),
   });
   // Register after the plugin so it can intercept the upgrade.
@@ -90,10 +88,9 @@ export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Deliv
     routes.get("/v1/events", {
       websocket: true,
       preValidation: async (request) => {
-        const protocols = request.headers["sec-websocket-protocol"]?.split(",").map((value) => value.trim());
-        const token = protocols?.find((value) => value !== PROTOCOL);
-        if (protocols?.length !== 2 || !protocols.includes(PROTOCOL) || !token ||
-          Object.keys(request.query as object).length) throw new HttpError(401, "unauthorized");
+        const token = request.headers["sec-websocket-protocol"];
+        // SessionToken validates a single value. ws selects it only after this check succeeds.
+        if (!token || Object.keys(request.query as object).length) throw new HttpError(401, "unauthorized");
         const session = await authenticate(pool, token);
         await rate.check("events", session.accountId);
         sessions.set(request, { session, token });

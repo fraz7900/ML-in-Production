@@ -28,13 +28,14 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
   const voip: Array<{ account: string; payload: VoipPushPayload }> = [];
   const roomsDeleted: string[] = [];
   const sockets = new Set<WebSocket>();
+  const logLines: string[] = [];
 
   beforeAll(async () => {
     db = await isolatedDatabase();
     app = buildApp({ ...db, push: {
       standard(account, payload) { standard.push({ account, payload }); },
       voip(account, payload) { voip.push({ account, payload }); },
-    }, deleteRoom: async (id) => { roomsDeleted.push(id); } });
+    }, deleteRoom: async (id) => { roomsDeleted.push(id); }, log: (line) => logLines.push(line) });
     origin = `ws://127.0.0.1:${await startServer(app, 0)}`;
   }, 15_000);
 
@@ -58,7 +59,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
   }
 
   async function watch(user: User) {
-    const socket = new WebSocket(`${origin}/v1/events`, ["yaarian.v1", user.sessionToken]);
+    const socket = new WebSocket(`${origin}/v1/events`, user.sessionToken);
     sockets.add(socket);
     const events: ServerEvent[] = [];
     socket.addEventListener("message", (event) => events.push(ServerEvent.parse(JSON.parse(String(event.data)))));
@@ -67,7 +68,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       socket.addEventListener("open", () => resolve(), { once: true });
       socket.addEventListener("error", () => reject(new Error("websocket failed")), { once: true });
     });
-    expect(socket.protocol).toBe("yaarian.v1");
+    expect(socket.protocol).toBe(user.sessionToken);
     return { socket, events };
   }
 
@@ -85,8 +86,8 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const incoming = await requestFriend(a, b);
     const accepted = await requestAction(incoming, b, "accept");
     expect(accepted.json()).toMatchObject({ status: "accepted" });
-    const list = (await send("GET", "/v1/friendships", a)).json<Friendship[]>();
-    return Friendship.parse(list.find((f) => f.friend === b.accountId)).id;
+    const list = (await send("GET", "/v1/friendships", a)).json<{ items: Friendship[] }>();
+    return Friendship.parse(list.items.find((f) => f.friend === b.accountId)).id;
   }
 
   const messagePath = (id: string) => `/v1/friendships/${id}/messages`;
@@ -96,10 +97,10 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     send("PUT", consentPath(id), from, { friendshipId: id, enabled });
   const ring = (from: User, id: string) => send("POST", "/v1/calls", from, { friendshipId: id });
   const action = (from: User, id: string, action: string) => send("POST", `/v1/calls/${id}/actions`, from, { callId: id, action });
-  const token = (from: User, id: string) => send("POST", `/v1/calls/${id}/token`, from, { callId: id });
+  const token = (from: User, id: string) => send("POST", `/v1/calls/${id}/token`, from);
   const block = (from: User, to: User) => send("POST", "/v1/blocks", from, { accountId: to.accountId });
   const profile = (from: User, interests: string[], languages: string[]) => send("PUT", "/v1/me/profile", from, {
-    accountId: from.accountId, handle: from.handle, interests, languages,
+    interests, languages,
   });
 
   async function callEnabled(a: User, b: User) {
@@ -133,7 +134,11 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect((await send("POST", "/v1/accounts", undefined, requestBody("GROVE_MOTH"))).statusCode).toBe(409);
     expect((await send("POST", "/v1/accounts", undefined, { ...body, handle: "grove_leaf" })).statusCode).toBe(409);
     expect((await send("GET", `/v1/me/profile?sessionToken=${account.sessionToken}`)).statusCode).toBe(401);
-    expect(ProfileCard.parse((await send("GET", "/v1/me/profile", account)).json()).accountId).toBe(account.accountId);
+    expect((await send("GET", "/v1/me/profile", account)).json()).toEqual({ error: "not_found" });
+    const updated = await profile(account, [], ["en"]);
+    expect(ProfileCard.parse(updated.json())).toEqual({ accountId: account.accountId, handle: account.handle,
+      interests: [], languages: ["en"] });
+    expect((await send("GET", "/v1/me/profile", account)).json()).toEqual(updated.json());
     for (const status of ["suspended", "banned"]) {
       await db.pool.query("UPDATE accounts SET status = $2 WHERE id = $1", [account.accountId, status]);
       expect((await send("GET", "/v1/me/profile", account)).json()).toEqual({ error: "unauthorized" });
@@ -143,9 +148,9 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect((await send("GET", "/v1/me/profile", account)).statusCode).toBe(401);
   });
 
-  it("rejects URL credentials and unsupported WebSocket protocols, and closes revoked sessions", async () => {
+  it("accepts only a single WebSocket credential in the header and closes revoked sessions", async () => {
     const a = await user();
-    async function rejected(path: string, protocols: string[]) {
+    async function rejected(path: string, protocols?: string[]) {
       const socket = new WebSocket(`${origin}${path}`, protocols);
       const result = await new Promise<string>((resolve) => {
         socket.addEventListener("open", () => resolve("open"), { once: true });
@@ -154,9 +159,10 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       if (socket.readyState === WebSocket.OPEN) socket.close();
       expect(result).toBe("error");
     }
-    await rejected(`/v1/events?token=${a.sessionToken}`, ["yaarian.v1", a.sessionToken]);
-    await rejected("/v1/events", ["yaarian.v2", a.sessionToken]);
-    await rejected("/v1/events", ["yaarian.v1"]);
+    await rejected(`/v1/events?token=${a.sessionToken}`, [a.sessionToken]);
+    await rejected("/v1/events", [a.sessionToken, "extra"]);
+    await rejected("/v1/events", ["invalid"]);
+    await rejected("/v1/events");
 
     const { socket } = await watch(a);
     const closed = new Promise<number>((resolve) => {
@@ -164,6 +170,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     });
     await db.pool.query("UPDATE accounts SET status = 'banned' WHERE id = $1", [a.accountId]);
     expect(await closed).toBe(1008);
+    expect(logLines.join("")).not.toContain(a.sessionToken);
   });
 
   it("seeds 32 profiles and filters stable discovery pages by catalog, blockers and self", async () => {
@@ -172,6 +179,20 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const a = await user();
     const b = await user();
     const c = await user();
+    const unset = await user();
+    const catalog = await send("GET", "/v1/catalog");
+    expect(catalog.statusCode).toBe(200);
+    expect(catalog.json()).toEqual({
+      interests: expect.arrayContaining(["cricket"]), languages: expect.arrayContaining(["en"]),
+    });
+    expect((await send("GET", `/v1/profiles/${unset.accountId}`, a)).json()).toEqual({ error: "not_found" });
+    for (const invalid of [
+      { interests: [], languages: ["en"], accountId: a.accountId },
+      { interests: [], languages: ["en"], handle: a.handle },
+      { interests: [], languages: [] },
+      { interests: Array.from({ length: 11 }, () => "chess"), languages: ["en"] },
+      { interests: [], languages: Array.from({ length: 6 }, () => "en") },
+    ]) expect((await send("PUT", "/v1/me/profile", a, invalid)).json()).toEqual({ error: "invalid_request" });
     expect((await profile(a, ["dm-me-on-telegram-at-janedoe"], ["en"])).statusCode).toBe(400);
     expect((await profile(a, ["cricket"], ["zzz"])).statusCode).toBe(400);
     for (const account of [a, b, c]) expect((await profile(account, ["cricket"], ["en"])).statusCode).toBe(200);
@@ -189,13 +210,13 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect(second.items.every((row) => row.accountId > first.nextCursor!)).toBe(true);
     const all = DiscoveryPage.parse((await send("GET", "/v1/discovery?languages=en&limit=50", a)).json());
     expect(all.items.filter((row) => row.handle.startsWith("chai_moth_"))).toHaveLength(32);
-    for (const ignored of [a, b, c]) expect(all.items.map((row) => row.accountId)).not.toContain(ignored.accountId);
+    for (const ignored of [a, b, c, unset]) expect(all.items.map((row) => row.accountId)).not.toContain(ignored.accountId);
   });
 
   it("validates fixed intros and transitions requests with participant roles, expiry and pair uniqueness", async () => {
     const [a, b, c] = await Promise.all([user(), user(), user()]);
     const fake = "dm-me-on-telegram-at-janedoe";
-    await db.pool.query("UPDATE accounts SET interests = ARRAY[$2] WHERE id = $1", [a.accountId, fake]);
+    await db.pool.query("UPDATE accounts SET interests = ARRAY[$2], profile_set = true WHERE id = $1", [a.accountId, fake]);
     for (const body of [
       { introPromptId: "shared_interest", introInterest: fake },
       { introPromptId: "shared_interest", introInterest: "cricket" },
@@ -218,13 +239,72 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const third = await requestFriend(a, b);
     await db.pool.query("UPDATE friend_requests SET expires_at = clock_timestamp() WHERE id = $1", [third.id]);
     expect((await requestAction(third, b, "accept")).statusCode).toBe(409);
-    expect((await send("GET", "/v1/friend-requests", a)).json()).toContainEqual(expect.objectContaining({
+    expect((await send("GET", "/v1/friend-requests", a)).json<{ items: FriendRequest[] }>().items).toContainEqual(expect.objectContaining({
       id: third.id, status: "expired",
     }));
     const crossed = await Promise.all([[a, b], [b, a]].map(([from, to]) =>
       send("POST", "/v1/friend-requests", from, { to: to!.accountId, introPromptId: "new_here" })));
     expect(crossed.map((response) => response.statusCode).sort()).toEqual([201, 409]);
     expect(standard).toContainEqual(expect.objectContaining({ payload: { kind: "friend.request.received" } }));
+  });
+
+  it("rejects shared write objects whose body IDs differ from the path", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const pending = await requestFriend(a, b);
+    const requestMismatch = await send("POST", `/v1/friend-requests/${pending.id}/actions`, b,
+      { requestId: newOpaqueId("freq"), action: "accept" });
+    expect((await requestAction(pending, b, "accept")).statusCode).toBe(200);
+    const { items } = (await send("GET", "/v1/friendships", a)).json<{ items: Friendship[] }>();
+    const id = items[0]!.id;
+    const other = newOpaqueId("fshp");
+    const results = await Promise.all([
+      send("POST", messagePath(id), a, { friendshipId: other, text: "hello" }),
+      send("PUT", consentPath(id), a, { friendshipId: other, enabled: true }),
+      send("POST", `/v1/calls/${newOpaqueId("call")}/actions`, a, { callId: newOpaqueId("call"), action: "end" }),
+      send("POST", `/v1/calls/${newOpaqueId("call")}/token`, a, { callId: newOpaqueId("call") }),
+    ]);
+    for (const result of [requestMismatch, ...results]) {
+      expect(result.statusCode).toBe(400);
+      expect(result.json()).toEqual({ error: "invalid_request" });
+    }
+  });
+
+  it("returns capped list envelopes and the latest 200 messages oldest first", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const id = await friends(a, b);
+    const messageIds = Array.from({ length: 202 }, () => newOpaqueId("msg"));
+    await db.pool.query(`
+      INSERT INTO messages (id, friendship_id, sender, text, sent_at)
+      SELECT id, $1, $2, 'hello', TIMESTAMPTZ '2026-01-01' + position * interval '1 millisecond'
+      FROM unnest($3::text[]) WITH ORDINALITY AS ids(id, position)
+    `, [id, a.accountId, messageIds]);
+    const history = (await send("GET", messagePath(id), a)).json<{ items: ChatMessage[] }>();
+    expect(history.items.map((message) => message.id)).toEqual(messageIds.slice(2));
+
+    const requests = Array.from({ length: 202 }, () => newOpaqueId("freq"));
+    await db.pool.query(`
+      INSERT INTO friend_requests (id, sender, recipient, intro_prompt_id, status, created_at, expires_at)
+      SELECT id, CASE WHEN position % 2 = 0 THEN $1::text ELSE $2::text END,
+                 CASE WHEN position % 2 = 0 THEN $2 ELSE $1 END, 'new_here', 'declined',
+                 TIMESTAMPTZ '2040-01-01' + position * interval '1 millisecond', TIMESTAMPTZ '2041-01-01'
+      FROM unnest($3::text[]) WITH ORDINALITY AS ids(id, position)
+    `, [a.accountId, b.accountId, requests]);
+    const list = (await send("GET", "/v1/friend-requests", a)).json<{ items: FriendRequest[] }>();
+    expect(list.items.map((request) => request.id)).toEqual(requests.slice(2).reverse());
+    expect(new Set(list.items.map((request) => request.to))).toEqual(new Set([a.accountId, b.accountId]));
+
+    const accounts = Array.from({ length: 201 }, () => newOpaqueId("acct"));
+    await db.pool.query(`
+      INSERT INTO accounts (id, handle, terms_version, declared_adult)
+      SELECT id, 'fern_grove_' || position, '2026-12-16', true
+      FROM unnest($1::text[]) WITH ORDINALITY AS ids(id, position)
+    `, [accounts]);
+    await db.pool.query(`
+      INSERT INTO friendships (id, account_a, account_b, since)
+      SELECT id, least($1::text COLLATE "C", friend), greatest($1::text COLLATE "C", friend), clock_timestamp()
+      FROM unnest($2::text[], $3::text[]) AS pairs(id, friend)
+    `, [a.accountId, accounts.map(() => newOpaqueId("fshp")), accounts]);
+    expect((await send("GET", "/v1/friendships", a)).json<{ items: Friendship[] }>().items).toHaveLength(200);
   });
 
   it("warms exactly once, keeps individual toggles private and allows friend chat with contact details", async () => {
@@ -427,7 +507,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const incoming = await requestFriend(a, b);
     expect((await block(b, a)).statusCode).toBe(204);
     expect((await requestAction(incoming, b, "accept")).statusCode).toBe(409);
-    expect((await send("GET", "/v1/friend-requests", a)).json()).toContainEqual(expect.objectContaining({
+    expect((await send("GET", "/v1/friend-requests", a)).json<{ items: FriendRequest[] }>().items).toContainEqual(expect.objectContaining({
       id: incoming.id, status: "cancelled",
     }));
     await expect.poll(() => watcher.events.some((event) =>
@@ -444,15 +524,24 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       INSERT INTO calls (id, friendship_id, caller, callee, created_at, ring_expires_at, state)
       VALUES ($1,$2,$3,$4,clock_timestamp(),clock_timestamp() + interval '2 seconds','accepted')
     `, [forcedId, id, a.accountId, b.accountId]);
-    expect((await token(a, forcedId)).json()).toEqual({ error: "not_warmed_up" });
+    async function refused(reason: string) {
+      const response = await token(a, forcedId);
+      expect(response.statusCode).toBe(403);
+      expect(response.json()).toEqual({ error: reason });
+      expect((await db.pool.query("SELECT 1 FROM call_participants WHERE call_id = $1", [forcedId])).rowCount).toBe(0);
+    }
+
+    await db.pool.query("INSERT INTO consents VALUES ($1,$2),($1,$3)", [id, a.accountId, b.accountId]);
+    await refused("not_warmed_up");
     await db.pool.query("UPDATE friendships SET warmed_up_at = clock_timestamp() WHERE id = $1", [id]);
-    expect((await token(a, forcedId)).json()).toEqual({ error: "no_mutual_consent" });
+    await db.pool.query("DELETE FROM consents WHERE friendship_id = $1", [id]);
+    await refused("no_mutual_consent");
     await toggle(a, id, true);
     await toggle(b, id, true);
     await db.pool.query("UPDATE accounts SET declared_adult = false WHERE id = $1", [b.accountId]);
-    expect((await token(a, forcedId)).json()).toEqual({ error: "not_adult" });
+    await refused("not_adult");
     await db.pool.query("UPDATE accounts SET declared_adult = true, status = 'suspended' WHERE id = $1", [b.accountId]);
-    expect((await token(a, forcedId)).json()).toEqual({ error: "suspended" });
+    await refused("suspended");
     expect((await token(b, forcedId)).statusCode).toBe(401);
     await db.pool.query("UPDATE accounts SET status = 'active' WHERE id = $1", [b.accountId]);
     expect((await token(a, forcedId)).statusCode).toBe(200);

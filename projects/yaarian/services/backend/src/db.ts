@@ -48,6 +48,7 @@ export interface Account {
   status: "active" | "suspended" | "banned";
   interests: string[];
   languages: string[];
+  profile_set: boolean;
   receive_calls: boolean;
   quiet_hours: import("@yaarian/shared").QuietHours | null;
 }

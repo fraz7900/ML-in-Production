@@ -4,14 +4,13 @@ import {
 } from "@yaarian/shared";
 import type { FastifyInstance } from "fastify";
 import type { PoolClient } from "pg";
-import { z } from "zod";
 
 import { viewer } from "./auth/routes.js";
 import { usesCatalog } from "./catalog.js";
 import { DAY_MS } from "./config.js";
 import { blocked, dbNow, lockAccounts, one } from "./db.js";
 import { change, type Deliver, type Delivery } from "./delivery.js";
-import { HttpError, param, parse, requireSame } from "./http.js";
+import { HttpError, LIST_LIMIT, listResponse, param, parse, requireSame } from "./http.js";
 import type { Services } from "./services.js";
 
 export interface FriendRow {
@@ -96,9 +95,9 @@ export function registerFriends(app: FastifyInstance, { pool, delivery, rate }: 
     return change(pool, async (db, deliver) => {
       await expireRequests(db, deliver, delivery, me);
       const { rows } = await db.query<RequestRow>(`
-        SELECT * FROM friend_requests WHERE sender = $1 OR recipient = $1 ORDER BY created_at DESC, id
-      `, [me]);
-      return z.array(FriendRequest).parse(rows.map(requestView));
+        SELECT * FROM friend_requests WHERE sender = $1 OR recipient = $1 ORDER BY created_at DESC, id LIMIT $2
+      `, [me, LIST_LIMIT]);
+      return listResponse(FriendRequest, rows.map(requestView));
     });
   });
 
@@ -115,7 +114,8 @@ export function registerFriends(app: FastifyInstance, { pool, delivery, rate }: 
       if (target?.status !== "active" || !target.declared_adult || await blocked(db, me, body.to)) {
         throw new HttpError(404, "not_found");
       }
-      if (!introUsesSenderProfile(body, sender) ||
+      const introHasPlaceholder = body.introInterest !== undefined || body.introLanguage !== undefined;
+      if ((introHasPlaceholder && !sender.profile_set) || !introUsesSenderProfile(body, sender) ||
         !usesCatalog(body.introInterest ? [body.introInterest] : [], body.introLanguage ? [body.introLanguage] : [])) {
         throw new HttpError(400, "invalid_request");
       }
@@ -193,8 +193,8 @@ export function registerFriends(app: FastifyInstance, { pool, delivery, rate }: 
       SELECT f.id, a.id AS friend, a.handle AS "friendHandle", f.since
       FROM friendships f JOIN accounts a ON a.id = CASE WHEN f.account_a = $1 THEN f.account_b ELSE f.account_a END
       WHERE (f.account_a = $1 OR f.account_b = $1) AND f.removed_at IS NULL AND a.status = 'active'
-      ORDER BY f.since, f.id
-    `, [me]);
-    return z.array(Friendship).parse(rows.map((row) => ({ ...row, since: row.since.toISOString() })));
+      ORDER BY f.since, f.id LIMIT $2
+    `, [me, LIST_LIMIT]);
+    return listResponse(Friendship, rows.map((row) => ({ ...row, since: row.since.toISOString() })));
   });
 }

@@ -1,32 +1,44 @@
-import { AccountId, DiscoveryPage, DiscoveryQuery, ProfileCard } from "@yaarian/shared";
+import {
+  AccountId, DiscoveryPage, DiscoveryQuery, InterestSlug, LanguageCode, MAX_INTERESTS, MAX_LANGUAGES, ProfileCard,
+} from "@yaarian/shared";
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
+import { z } from "zod";
 
 import { viewer } from "./auth/routes.js";
-import { usesCatalog } from "./catalog.js";
+import { INTERESTS, LANGUAGES, usesCatalog } from "./catalog.js";
 import { one } from "./db.js";
-import { HttpError, param, parse, requireSame } from "./http.js";
+import { HttpError, param, parse } from "./http.js";
 
 const PROFILE = 'id AS "accountId", handle, interests, languages';
 const NO_BLOCK = `NOT EXISTS (SELECT 1 FROM blocks WHERE
   (blocker = $1 AND target = accounts.id) OR (blocker = accounts.id AND target = $1))`;
+const ProfileUpdate = z.strictObject({
+  interests: z.array(InterestSlug).max(MAX_INTERESTS),
+  languages: z.array(LanguageCode).min(1).max(MAX_LANGUAGES),
+});
+const Catalog = z.strictObject({ interests: z.array(InterestSlug), languages: z.array(LanguageCode) });
 
 export function registerProfiles(app: FastifyInstance, pool: Pool): void {
+  const catalog = Catalog.parse({ interests: INTERESTS, languages: LANGUAGES });
+  app.get("/v1/catalog", async () => catalog);
+
   app.get("/v1/me/profile", async (request) => {
     const id = await viewer(pool, request);
-    return ProfileCard.parse(await one(pool, `SELECT ${PROFILE} FROM accounts WHERE id = $1`, [id]));
+    const row = await one(pool, `SELECT ${PROFILE} FROM accounts WHERE id = $1 AND profile_set`, [id]);
+    if (!row) throw new HttpError(404, "not_found");
+    return ProfileCard.parse(row);
   });
 
   app.put("/v1/me/profile", async (request) => {
     const id = await viewer(pool, request);
-    const body = parse(ProfileCard, request.body);
-    requireSame(body.accountId, id);
+    const body = parse(ProfileUpdate, request.body);
     if (!usesCatalog(body.interests, body.languages)) throw new HttpError(400, "invalid_request");
     const row = await one(pool, `
-      UPDATE accounts SET interests = $3, languages = $4
-      WHERE id = $1 AND handle = $2 AND status = 'active' RETURNING ${PROFILE}
-    `, [id, body.handle, body.interests, body.languages]);
-    if (!row) throw new HttpError(400, "invalid_request");
+      UPDATE accounts SET interests = $2, languages = $3, profile_set = true
+      WHERE id = $1 AND status = 'active' RETURNING ${PROFILE}
+    `, [id, body.interests, body.languages]);
+    if (!row) throw new HttpError(401, "unauthorized");
     return ProfileCard.parse(row);
   });
 
@@ -34,7 +46,7 @@ export function registerProfiles(app: FastifyInstance, pool: Pool): void {
     const id = await viewer(pool, request);
     const other = param(request, "accountId", AccountId);
     const row = await one(pool, `
-      SELECT ${PROFILE} FROM accounts WHERE id = $2 AND status = 'active' AND declared_adult AND ${NO_BLOCK}
+      SELECT ${PROFILE} FROM accounts WHERE id = $2 AND status = 'active' AND declared_adult AND profile_set AND ${NO_BLOCK}
     `, [id, other]);
     if (!row) throw new HttpError(404, "not_found");
     return ProfileCard.parse(row);
@@ -52,7 +64,7 @@ export function registerProfiles(app: FastifyInstance, pool: Pool): void {
     const cursor = query.cursor === undefined ? null : parse(AccountId, query.cursor);
     const { rows } = await pool.query<ProfileCard>(`
       SELECT ${PROFILE} FROM accounts
-      WHERE id <> $1 AND status = 'active' AND declared_adult AND ${NO_BLOCK}
+      WHERE id <> $1 AND status = 'active' AND declared_adult AND profile_set AND ${NO_BLOCK}
         AND ($2::text IS NULL OR id COLLATE "C" > $2)
         AND (cardinality($3::text[]) = 0 OR interests && $3)
         AND (cardinality($4::text[]) = 0 OR languages && $4)

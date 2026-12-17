@@ -1,13 +1,12 @@
 import { ChatMessage, FriendshipId, SendChatMessage, newOpaqueId } from "@yaarian/shared";
 import type { FastifyInstance } from "fastify";
-import { z } from "zod";
 
 import { viewer } from "./auth/routes.js";
 import { warmUp } from "./consent/routes.js";
 import { dbNow, transact } from "./db.js";
 import { change } from "./delivery.js";
 import { activeFriendship, otherFriend } from "./friends.js";
-import { param, parse, requireSame } from "./http.js";
+import { LIST_LIMIT, listResponse, param, parse, requireSame } from "./http.js";
 import type { Services } from "./services.js";
 
 export function registerChat(app: FastifyInstance, services: Services): void {
@@ -20,9 +19,11 @@ export function registerChat(app: FastifyInstance, services: Services): void {
       await warmUp(db, friendship, await dbNow(db), deliver, services);
       const { rows } = await db.query<Omit<ChatMessage, "sentAt"> & { sentAt: Date }>(`
         SELECT id, friendship_id AS "friendshipId", sender AS "from", text, sent_at AS "sentAt"
-        FROM messages WHERE friendship_id = $1 ORDER BY sent_at, id
-      `, [id]);
-      return z.array(ChatMessage).parse(rows.map((row) => ({ ...row, sentAt: row.sentAt.toISOString() })));
+        FROM (
+          SELECT * FROM messages WHERE friendship_id = $1 ORDER BY sent_at DESC, id DESC LIMIT $2
+        ) AS latest ORDER BY sent_at, id
+      `, [id, LIST_LIMIT]);
+      return listResponse(ChatMessage, rows.map((row) => ({ ...row, sentAt: row.sentAt.toISOString() })));
     });
   });
 

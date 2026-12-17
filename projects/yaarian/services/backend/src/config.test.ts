@@ -21,7 +21,7 @@ describe("server configuration", () => {
       NODE_ENV: "production",
       DATABASE_URL: "postgresql://localhost/example",
       REDIS_URL: "redis://localhost",
-      LIVEKIT_API_KEY: "example",
+      LIVEKIT_API_KEY: "example", // pragma: allowlist secret (synthetic test fixture)
       LIVEKIT_API_SECRET: fixtureSecret,
       LIVEKIT_URL: "wss://voice.example.com/",
     };
