@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "task": "T-008",
+  "verdict": "FAIL",
+  "reviewed_head": "0f55717ee70810cd37d1db6548010e1740222d07",
+  "base": "292ac7ce386533e99b085521001898d4bf82ec28",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "36f088dd-4e05-4433-9011-691ff715bad9"
+  },
+  "critical_files": [
+    "ship/critical_paths.txt"
+  ],
+  "written_at": "2026-12-17T00:48:32.992488+00:00",
+  "findings": {
+    "summary": "FAIL at 0f55717 (re-review after one fix pass). Gates pass: typecheck, lint, test:m1 (162 shared + 1 backend), compose config, check.sh, CI 3.11/3.12. 1,024 eligibility combinations, consent projections and 1,000 generated identities verified. No random/anonymous path. Deferred T-009 items excluded from verdict.",
+    "blocker": [
+      "services/backend/src/app.ts:4-14 Fastify default 404 handler logs raw URL+query ('Route GET:/private/secret?email=... not found'); test covers only /healthz"
+    ],
+    "major": [
+      "packages/shared/src/common.ts:83-110 intro filter misses [::1], [::abcd:1234], example.ai, example.de/hello, geo:31.5,74.3",
+      "packages/shared/src/calls.ts:88-105 LiveKitServerUrl validates normalized URL but returns raw string (wss://host/jane@example.org/..); accepts IP literals",
+      "packages/shared/src/chat.ts:14-28 chat text accepts email/phone/IP; needs explicit policy exception or restriction"
+    ],
+    "minor": [
+      "calls.ts ringIsLive true before createdAt; call.ringing event accepts any call state",
+      "tests: in-field PII not tested; event exhaustiveness via two manual lists; VoIP negative test payload incomplete; PR body test counts stale"
+    ]
+  }
+}
