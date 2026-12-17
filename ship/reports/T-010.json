@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "task": "T-010",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude3/claude-sonnet-5-5",
+    "agent_id": "5ad48344-129b-4951-b315-20cb12f28b23"
+  },
+  "branch": "agent/T-010-yaarian-mobile",
+  "head_commit": "58436f29bd161789f94d6ad2169101076b7d1935",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-010-yaarian-mobile",
+  "files_changed": [
+    "projects/yaarian/apps/mobile/App.tsx",
+    "projects/yaarian/apps/mobile/tsconfig.json",
+    "projects/yaarian/apps/mobile/src/**",
+    "projects/yaarian/apps/mobile/__tests__/**",
+    "projects/yaarian/apps/mobile/test-support/fixtures.ts"
+  ],
+  "commands_run": [
+    "cd projects/yaarian && npm ci",
+    "npm run typecheck",
+    "npm run lint",
+    "npm run test:m1",
+    "bash scripts/check.sh",
+    "grep -rniE 'random|roulette|shuffle|next ?person|talk now' apps/mobile --include=*.ts --include=*.tsx"
+  ],
+  "test_output_tail": "mobile jest: Test Suites 9 passed, Tests 62 passed; shared vitest 213 passed; backend vitest 8 passed; typecheck, lint, test:m1 and scripts/check.sh all exit 0. Branch agent/T-010-yaarian-mobile pushed at 58436f2.",
+  "metrics_files": [],
+  "assumptions": [
+    "1) No react-test-renderer or @testing-library in the lockfile, so screens are typechecked but not rendered; all behaviour lives in pure view-model/API/session/socket modules tested with jest-expo and fake timers. 2) Read endpoints are not in packages/shared and are ASSUMED (all in src/api/endpoints.ts): GET /v1/friend-requests -> {incoming,outgoing}; GET /v1/friendships -> {items: Friendship[]}; GET /v1/friendships/:id/messages -> {items: ChatMessage[]}; GET /v1/friendships/:id/call-consent -> CallConsentState; GET /v1/me/call-settings -> CallSettings; GET /v1/me/profile -> ProfileCard (own languages/interests for the intro chooser; falls back to placeholder-free prompts on error); POST /v1/calls/:id/actions with CallAction -> Call; discovery filters sent as comma-joined interests/languages query params; block/report responses body ignored. 3) WebSocket token goes as the single Sec-WebSocket-Protocol value (server must echo it). 4) CURRENT_TERMS_VERSION=2026-12-16 and the interest/language chips in src/catalog.ts are placeholders. 5) Install id uses crypto.getRandomValues when present, else Math.random (not a secret); these are the only 'random' grep hits besides test names asserting absence. 6) Quiet hours: local start/end minutes kept in expo-secure-store only to re-sync the UTC window on foreground (DST/zone change); no zone or offset is stored or sent. 7) Friend request rows show the fixed intro text only because FriendRequest carries ids, no handle. 8) App.json/tsconfig only change: tsconfig types [jest,node]; no dependency or package.json change; shared untouched. 9) No design-opus consult was needed."
+  ],
+  "open_questions": [
+    "Contract gaps for the orchestrator: shared has no documented list/read endpoints, no own-profile or profile-edit contract (ProfileCard needs >=1 language, a new account has none), no catalog endpoint, and no call-action path. Please align T-009 with the assumed paths in apps/mobile/src/api/endpoints.ts or tell me the real ones."
+  ],
+  "written_at": "2026-12-17T02:39:40.734369+00:00"
+}
