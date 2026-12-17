@@ -13,7 +13,46 @@ from pathlib import Path
 from typing import NoReturn
 
 CRITICAL_PATHS = "ship/critical_paths.txt"
-REVIEWS = "ship/reviews/"
+REVIEWS = "ship/reviews"
+RECORD_NAME = re.compile(r"(T-[0-9]{3})\.[1-9][0-9]*\.json")
+TIMESTAMP = re.compile(
+    r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})"
+)
+DEFAULT_PATTERNS = (
+    "splits*.py",
+    "**/splits*.py",
+    "metrics*.py",
+    "**/metrics*.py",
+    "eval*.py",
+    "**/eval*.py",
+    "leakage*.py",
+    "**/leakage*.py",
+    "schemas/**",
+    "ship/**",
+    "scripts/check*.py",
+)
+# These paths must stay gated even when checking a base with an older policy.
+REQUIRED_PATTERNS = (
+    ".github/**",
+    ".gitmodules",
+    "**/.gitattributes",
+    "scripts/**",
+    CRITICAL_PATHS,
+    "pyproject.toml",
+    "uv.lock",
+    ".pre-commit-config.yaml",
+    ".secrets.baseline",
+    "**/conftest.py",
+    "**/sitecustomize.py",
+    "**/usercustomize.py",
+    "pytest.ini",
+    "setup.cfg",
+    "ruff.toml",
+    ".ruff.toml",
+    "mypy.ini",
+    ".coveragerc",
+    "uv.toml",
+)
 
 
 class Git:
@@ -32,47 +71,104 @@ class Git:
             self.run("rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}").stdout.decode().strip()
         )
 
-    def tree(self, ref: str, path: str) -> dict[str, bytes]:
+    def tree(self, ref: str, path: str, *, recursive: bool = False) -> dict[str, bytes]:
+        flags = ["-r", "-t"] if recursive else []
         entries = {}
-        for entry in self.run("ls-tree", "-z", ref, "--", path).stdout.rstrip(b"\0").split(b"\0"):
+        for entry in self.run("ls-tree", "-z", *flags, ref, "--", path).stdout.split(b"\0"):
             if entry:
                 metadata, name = entry.split(b"\t", 1)
-                entries[os.fsdecode(name)] = metadata.split()[1]
+                entries[os.fsdecode(name)] = metadata.split()[0]
         return entries
 
-    def blob(self, ref: str, path: str, kind: bytes) -> str:
-        if kind != b"blob":
-            raise ValueError(f"{path!r}: expected a Git blob")
+    def blob(self, ref: str, path: str, mode: bytes) -> str:
+        if mode not in (b"100644", b"100755"):
+            raise ValueError(f"{path!r}: expected a regular file")
         try:
             return self.run("show", "--no-textconv", f"{ref}:{path}").stdout.decode("utf-8")
         except UnicodeError as exc:
             raise ValueError(f"{path!r}: expected UTF-8 ({exc})") from exc
 
+    def has_commit(self, sha: str) -> bool:
+        result = subprocess.run(
+            ["git", "cat-file", "--batch-check=%(objecttype)"],
+            cwd=self.repo,
+            input=f"{sha}\n".encode(),
+            capture_output=True,
+            check=True,
+        )
+        return result.stdout == b"commit\n"
+
     def ancestor(self, earlier: str, later: str) -> bool:
         result = self.run("merge-base", "--is-ancestor", earlier, later, allow_difference=True)
         return result.returncode == 0
+
+    def merge_tree(self, base: str, head: str) -> str:
+        try:
+            return self.run("merge-tree", "--write-tree", "--no-messages", base, head).stdout.decode().strip()
+        except ValueError as exc:
+            raise ValueError(
+                f"cannot compute a clean merge result (conflict or unresolved merge bases): {exc}"
+            ) from exc
+
+    def changes(self, before: str, after: str) -> dict[str, bool]:
+        diff = self.run(
+            "diff",
+            "--raw",
+            "-z",
+            "--no-renames",
+            "--ignore-submodules=none",
+            "--no-ext-diff",
+            "--no-textconv",
+            before,
+            after,
+            "--",
+        )
+        # With renames disabled, each raw diff entry is one header and one path.
+        fields = diff.stdout.split(b"\0")
+        return {
+            os.fsdecode(path): b"160000" in header[1:].split()[:2]
+            for header, path in zip(fields[0:-1:2], fields[1::2], strict=True)
+        }
 
 
 @dataclass(frozen=True)
 class Review:
     path: str
+    task: str
     verdict: str
     head: str
+    base: str
     model: str
+    agent_id: str | None
+    critical_files: frozenset[str]
     written_at: datetime
 
     @property
-    def opus(self) -> bool:
-        return "opus" in self.model.casefold()
+    def family(self) -> str | None:
+        model = self.model.strip().casefold()
+        if re.fullmatch(r"(?:gpt-[0-9]+(?:\.[0-9]+)*-)?astra", model):
+            return "Astra"
+        if re.fullmatch(r"(?:claude[- ])?opus(?:[- ][0-9]+(?:[.-][0-9]+)*)?", model):
+            return "Opus"
+        return None
 
 
 def reject_json_constant(token: str) -> NoReturn:
     raise ValueError(f"unexpected constant {token}")
 
 
+def unique_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key {key!r}")
+        obj[key] = value
+    return obj
+
+
 def read_object(content: str) -> dict[str, object]:
     try:
-        value = json.loads(content, parse_constant=reject_json_constant)
+        value = json.loads(content, parse_constant=reject_json_constant, object_pairs_hook=unique_keys)
     except (ValueError, RecursionError) as exc:
         raise ValueError(f"invalid JSON ({exc})") from exc
     if not isinstance(value, dict):
@@ -82,6 +178,18 @@ def read_object(content: str) -> dict[str, object]:
 
 def read_review(path: str, content: str, task: str) -> Review:
     record = read_object(content)
+    if record.keys() - {
+        "schema",
+        "task",
+        "verdict",
+        "reviewed_head",
+        "base",
+        "reviewer",
+        "critical_files",
+        "findings",
+        "written_at",
+    }:
+        raise ValueError("unknown review fields")
     schema = record.get("schema")
     if type(schema) is not int or schema != 1:
         raise ValueError("schema must be 1")
@@ -101,6 +209,8 @@ def read_review(path: str, content: str, task: str) -> Review:
     reviewer = record.get("reviewer")
     if not isinstance(reviewer, dict):
         raise ValueError("reviewer must be an object")
+    if reviewer.keys() != {"model", "profile", "agent_id"}:
+        raise ValueError("reviewer must contain exactly model, profile, and agent_id")
     model = reviewer.get("model")
     if not isinstance(model, str) or not isinstance(reviewer.get("profile"), str):
         raise ValueError("reviewer.model and reviewer.profile must be strings")
@@ -111,11 +221,15 @@ def read_review(path: str, content: str, task: str) -> Review:
     files = record.get("critical_files")
     if not isinstance(files, list) or not all(isinstance(file, str) for file in files):
         raise ValueError("critical_files must be an array of strings")
+    if len(files) != len(set(files)) or any(
+        "\0" in file or not file or any(part in ("", ".", "..") for part in file.split("/")) for file in files
+    ):
+        raise ValueError("critical_files must contain unique repository-relative paths")
     findings = record.get("findings")
     if "findings" not in record or (findings is not None and not isinstance(findings, dict)):
         raise ValueError("findings must be an object or null")
     timestamp = record.get("written_at")
-    if not isinstance(timestamp, str):
+    if not isinstance(timestamp, str) or not TIMESTAMP.fullmatch(timestamp):
         raise ValueError("written_at must be an ISO 8601 timestamp with timezone")
     try:
         written_at = datetime.fromisoformat(timestamp)
@@ -124,82 +238,109 @@ def read_review(path: str, content: str, task: str) -> Review:
     if written_at.utcoffset() is None:
         raise ValueError("written_at must include a timezone")
 
-    return Review(path, verdict, head, model, written_at)
+    return Review(
+        path, task, verdict, head.lower(), base.lower(), model, agent_id, frozenset(files), written_at
+    )
 
 
-def load_reviews(git: Git, base: str, task: str) -> list[Review]:
+def load_reviews(git: Git, base: str) -> list[Review]:
     reviews = []
-    for path, kind in git.tree(base, REVIEWS).items():
-        name = path.removeprefix(REVIEWS)
-        if not fnmatchcase(name, f"{task}.*.json"):
+    for path, mode in git.tree(base, REVIEWS, recursive=True).items():
+        if mode == b"040000" and (path == REVIEWS or REVIEWS.startswith(f"{path}/")):
             continue
         try:
-            if not re.fullmatch(rf"{task}\.[1-9][0-9]*\.json", name):
-                raise ValueError(f"expected a filename of the form {task}.<positive integer>.json")
-            reviews.append(read_review(path, git.blob(base, path, kind), task))
+            match = RECORD_NAME.fullmatch(path.removeprefix(f"{REVIEWS}/"))
+            if not match:
+                raise ValueError("expected a review filename of the form T-NNN.<positive integer>.json")
+            reviews.append(read_review(path, git.blob(base, path, mode), match[1]))
         except ValueError as exc:
             raise ValueError(f"{path!r}: {exc}") from exc
     return reviews
 
 
-def worker_provider(git: Git, base: str, task: str) -> str | None:
+def worker_author(git: Git, base: str, task: str) -> tuple[str | None, bool]:
     path = f"ship/reports/{task}.json"
-    kind = git.tree(base, path).get(path)
-    if kind is None:
-        return None
+    mode = git.tree(base, path).get(path)
+    if mode is None:
+        return None, True
     try:
-        agent = read_object(git.blob(base, path, kind)).get("agent")
+        agent = read_object(git.blob(base, path, mode)).get("agent")
         if agent is None:
-            return None
+            return None, True
         if not isinstance(agent, dict):
             raise ValueError("agent must be an object or null")
         provider = agent.get("provider")
+        model = agent.get("model")
         if provider is not None and not isinstance(provider, str):
             raise ValueError("agent.provider must be a string or null")
-        return provider
+        if model is not None and not isinstance(model, str):
+            raise ValueError("agent.model must be a string or null")
+
+        provider = (provider or "").strip()
+        # The single-review path is reserved for recognized Claude workers.
+        claude = re.fullmatch(
+            r"claude(?:-default|[0-9]+)?/claude-(?:sonnet|opus|haiku)(?:-[0-9]+)*",
+            provider.casefold(),
+        )
+        return provider or None, not claude or "sol" in (model or "").casefold()
     except ValueError as exc:
         raise ValueError(f"{path!r}: {exc}") from exc
 
 
-def critical_paths(git: Git, base: str, head: str, changed: list[str]) -> list[str]:
-    ref = base
-    kind = git.tree(base, CRITICAL_PATHS).get(CRITICAL_PATHS)
-    if kind is None:
-        ref = head
-        kind = git.tree(head, CRITICAL_PATHS).get(CRITICAL_PATHS)
-    if kind is None:
-        raise ValueError(f"{CRITICAL_PATHS} is missing from both base and head")
-    patterns = []
-    for line in git.blob(ref, CRITICAL_PATHS, kind).splitlines():
-        pattern = line.strip()
-        if pattern and not pattern.startswith("#"):
-            patterns.append(pattern)
-            if pattern.startswith("**/"):
-                patterns.append(pattern.removeprefix("**/"))
-    return [path for path in changed if any(fnmatchcase(path, pattern) for pattern in patterns)]
+def critical_patterns(git: Git, base: str) -> set[str]:
+    mode = git.tree(base, CRITICAL_PATHS).get(CRITICAL_PATHS)
+    patterns = set(DEFAULT_PATTERNS)
+    if mode is not None:
+        policy = git.blob(base, CRITICAL_PATHS, mode)
+        patterns = {line for raw in policy.splitlines() if (line := raw.strip()) and not line.startswith("#")}
+        if not patterns or "\0" in policy:
+            raise ValueError(f"{CRITICAL_PATHS!r}: expected a nonempty policy of path globs")
+    patterns.update(REQUIRED_PATTERNS)
+    patterns = {pattern.casefold() for pattern in patterns}
+    patterns.update(pattern[3:] for pattern in list(patterns) if pattern.startswith("**/"))
+    return patterns
 
 
-def disqualification(git: Git, review: Review, head: str, merge_base: str, critical: list[str]) -> str | None:
-    if review.verdict != "PASS":
-        return "does not qualify as a PASS and counts toward the newest verdict"
-    if not git.ancestor(review.head, head):
-        return "does not qualify because reviewed_head is outside the PR head's history"
-    if not git.ancestor(merge_base, review.head):
+def critical_files(changes: dict[str, bool], patterns: set[str]) -> set[str]:
+    return {
+        path
+        for path, gitlink in changes.items()
+        if gitlink or any(fnmatchcase(path.casefold(), pattern) for pattern in patterns)
+    }
+
+
+def disqualification(
+    git: Git,
+    review: Review,
+    base: str,
+    head: str,
+    current_merge: str,
+    merge_bases: list[str],
+    critical: set[str],
+    patterns: set[str],
+) -> str | None:
+    if not all(git.ancestor(merge_base, review.head) for merge_base in merge_bases):
         return "does not qualify because reviewed_head predates or diverges from the PR merge-base"
-    diff = git.run(
-        "diff",
-        "--no-renames",
-        "--no-ext-diff",
-        "--no-textconv",
-        "--quiet",
-        review.head,
-        head,
-        "--",
-        *critical,
-        allow_difference=True,
-    )
-    if diff.returncode:
+    if not git.has_commit(review.base) or not git.ancestor(review.base, base):
+        return "does not qualify because the recorded review base is outside the trusted base's history"
+
+    reviewed_merge = git.merge_tree(review.base, review.head)
+    expected = critical_files(git.changes(review.base, reviewed_merge), critical_patterns(git, review.base))
+    if review.critical_files != expected:
+        missing = sorted(expected - review.critical_files)
+        extra = sorted(review.critical_files - expected)
+        return (
+            "does not qualify because critical_files differs from the reviewed merge "
+            f"(missing {missing!r}, extra {extra!r})"
+        )
+
+    covered = critical | critical_files(git.changes(base, review.head), patterns)
+    if covered.intersection(git.changes(review.head, head)):
         return "does not qualify because critical files changed after reviewed_head"
+    if uncovered := critical - review.critical_files:
+        return f"does not qualify because critical paths are outside reviewed coverage: {sorted(uncovered)!r}"
+    if changed := critical.intersection(git.changes(reviewed_merge, current_merge)):
+        return f"does not qualify because the critical merge result changed since review: {sorted(changed)!r}"
     return None
 
 
@@ -210,7 +351,11 @@ def newest_verdict_problem(reviews: list[Review], passes: list[Review], label: s
         key=lambda review: review.written_at,
         default=None,
     )
-    if newest_pass and negative and negative.written_at >= newest_pass.written_at:
+    if negative is None:
+        return None
+    if newest_pass is None:
+        return f"{label} {negative.verdict} in {negative.path} has no later qualifying PASS"
+    if negative.written_at >= newest_pass.written_at:
         return (
             f"{label} {negative.verdict} in {negative.path} is newer than or equal to "
             f"the newest qualifying PASS in {newest_pass.path}"
@@ -221,56 +366,81 @@ def newest_verdict_problem(reviews: list[Review], passes: list[Review], label: s
 def check(repo: Path, base_ref: str, head_ref: str, branch: str) -> int:
     git = Git(repo)
     base, head = git.commit(base_ref), git.commit(head_ref)
-    diff_range = f"{base}...{head}"
-    diff = git.run("diff", "--name-only", "--no-renames", "-z", diff_range, "--")
-    changed = [os.fsdecode(path) for path in diff.stdout.split(b"\0") if path]
-    critical = critical_paths(git, base, head, changed)
+    current_merge = git.merge_tree(base, head)
+    changed = git.changes(base, current_merge)
+    patterns = critical_patterns(git, base)
+    critical = critical_files(changed, patterns)
     if critical:
         print("critical files found:")
-        for path in critical:
+        for path in sorted(critical):
             print(f"  {path!r}")
 
-    if any(path.startswith(REVIEWS) for path in changed):
-        records_diff = git.run(
-            "diff", "--name-only", "--no-renames", "--diff-filter=d", "-z", diff_range, "--", REVIEWS
-        )
-        if records_diff.stdout:
-            raise ValueError("review records may only be committed on main by the orchestrator")
+    if any(path.casefold().split("/")[:2] == ["ship", "reviews"] for path in changed):
+        raise ValueError("review records may only be committed on main by the orchestrator")
+
+    all_reviews = load_reviews(git, base)
     if not critical:
         print("no critical changes")
         return 0
 
-    match = re.fullmatch(r"agent/(T-\d{3,})-.+", branch)
+    match = re.fullmatch(r"agent/(T-[0-9]{3})-.+", branch)
     if not match:
         raise ValueError("critical changes need an agent task branch and review records")
     task = match[1]
-    reviews = load_reviews(git, base, task)
-    provider = worker_provider(git, base, task)
-    merge_base = git.run("merge-base", base, head).stdout.decode().strip()
-    if not reviews:
-        print(f"no review records for {task} on main")
-    passes = []
-    for review in reviews:
-        reason = disqualification(git, review, head, merge_base, critical)
+    provider, dual_review = worker_author(git, base, task)
+    merge_bases = git.run("merge-base", "--all", base, head).stdout.decode().splitlines()
+    lineage = []
+    passes: list[Review] = []
+    for review in all_reviews:
+        reason: str | None
+        if review.task != task:
+            continue
+        if not git.has_commit(review.head):
+            reason = "ignored because reviewed_head is a missing commit"
+        elif not git.ancestor(review.head, head):
+            reason = "ignored because reviewed_head is outside the PR head's history"
+        else:
+            lineage.append(review)
+            if review.verdict == "PASS":
+                reason = disqualification(
+                    git, review, base, head, current_merge, merge_bases, critical, patterns
+                )
+                if reason is None:
+                    passes.append(review)
+            else:
+                reason = "counts toward the newest verdict"
         print(f"{review.path!r} ({review.model!r}, {review.verdict}): {reason or 'qualifies'}")
-        if reason is None:
-            passes.append(review)
 
     problems = []
-    if not passes:
+    if not dual_review and not passes:
         problems.append(
             f"need a PASS review record for {task} on main covering the critical changes at {head}"
         )
-    if problem := newest_verdict_problem(reviews, passes, "overall"):
+    if problem := newest_verdict_problem(lineage, passes, "overall"):
         problems.append(problem)
 
-    opus_passes = [review for review in passes if review.opus]
-    provider_key = (provider or "").casefold()
-    if not opus_passes and (not provider_key or "codex" in provider_key or "sol" in provider_key):
-        author = f"the worker provider is {provider!r}" if provider else "the worker provider is unknown"
-        problems.append(f"need an Opus PASS for {task} because {author}")
-    if problem := newest_verdict_problem([review for review in reviews if review.opus], opus_passes, "Opus"):
-        problems.append(problem)
+    family_passes = {}
+    for family in ("Astra", "Opus"):
+        group = [review for review in passes if review.family == family]
+        family_passes[family] = group
+        if dual_review and not group:
+            author = f"the worker provider is {provider!r}" if provider else "the worker provider is unknown"
+            problems.append(
+                f"need an {family} PASS for {task} covering the critical changes at {head} because {author}"
+            )
+        if problem := newest_verdict_problem(
+            [review for review in lineage if review.family == family], group, family
+        ):
+            problems.append(problem)
+
+    astra = {review.agent_id.strip().casefold() for review in family_passes["Astra"] if review.agent_id}
+    opus = {review.agent_id.strip().casefold() for review in family_passes["Opus"] if review.agent_id}
+    if (
+        dual_review
+        and all(family_passes.values())
+        and not any(first != second for first in astra - {""} for second in opus - {""})
+    ):
+        problems.append(f"need distinct Astra and Opus PASS records with different agent_ids for {task}")
 
     for problem in problems:
         print(problem, file=sys.stderr)
@@ -288,7 +458,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         return check(args.repo, args.base, args.head, args.branch)
-    except (ValueError, OSError) as exc:
+    except (ValueError, OSError, subprocess.SubprocessError) as exc:
         print(f"review gate failed: {exc}", file=sys.stderr)
         return 1
 

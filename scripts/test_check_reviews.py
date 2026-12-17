@@ -1,6 +1,8 @@
 import json
+import os
 import subprocess
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
@@ -21,7 +23,14 @@ LATEST = "2026-12-16T14:00:00+00:00"
 
 def git(repo: Path, *args: str) -> str:
     result = subprocess.run(
-        ["git", "-c", "user.name=Review Tester", "-c", "user.email=review@example.com", *args],
+        ["git", *args],
+        env={
+            **os.environ,
+            "GIT_AUTHOR_NAME": "Review Tester",
+            "GIT_AUTHOR_EMAIL": "review@example.com",
+            "GIT_COMMITTER_NAME": "Review Tester",
+            "GIT_COMMITTER_EMAIL": "review@example.com",
+        },
         cwd=repo,
         check=True,
         text=True,
@@ -30,7 +39,7 @@ def git(repo: Path, *args: str) -> str:
     return result.stdout.strip()
 
 
-def commit_files(repo: Path, files: dict[str, str | None]) -> str:
+def commit_files(repo: Path, files: Mapping[str, str | None]) -> str:
     for path, content in files.items():
         file = repo / path
         if content is None:
@@ -43,7 +52,7 @@ def commit_files(repo: Path, files: dict[str, str | None]) -> str:
     return git(repo, "rev-parse", "HEAD")
 
 
-def commit_base(repo: Path, files: dict[str, str | None]) -> str:
+def commit_base(repo: Path, files: Mapping[str, str | None]) -> str:
     git(repo, "switch", "main")
     head = commit_files(repo, files)
     git(repo, "switch", BRANCH)
@@ -72,15 +81,18 @@ def review_record(
     model: str = ASTRA,
     verdict: str = "PASS",
     written_at: str = EARLY,
+    agent_id: str | None = None,
 ) -> dict[str, object]:
+    base = git(repo, "merge-base", "main", head)
+    paths = git(repo, "diff", "--name-only", "--no-renames", base, head).splitlines()
     return {
         "schema": 1,
         "task": "T-007",
         "verdict": verdict,
         "reviewed_head": head,
-        "base": git(repo, "merge-base", "main", head),
-        "reviewer": {"profile": "review-test", "model": model, "agent_id": None},
-        "critical_files": ["splits.py"],
+        "base": base,
+        "reviewer": {"profile": "review-test", "model": model, "agent_id": agent_id or model},
+        "critical_files": paths,
         "findings": None,
         "written_at": written_at,
     }
@@ -96,6 +108,8 @@ def gate(repo: Path, code: int, *messages: str, branch: str = BRANCH, base: str 
     result = subprocess.run(
         [
             sys.executable,
+            "-I",
+            "-S",
             str(CHECKER),
             "--repo",
             str(repo),
@@ -169,7 +183,9 @@ def test_older_negative_review_does_not_block_pass(repo: Path) -> None:
 
 def test_another_tasks_record_is_ignored(repo: Path) -> None:
     pass_review(repo)
-    commit_base(repo, {"ship/reviews/T-008.1.json": "invalid JSON"})
+    record = review_record(repo, git(repo, "rev-parse", "HEAD"))
+    record["task"] = "T-008"
+    commit_base(repo, {"ship/reviews/T-008.1.json": json.dumps(record)})
     assert "T-008" not in gate(repo, 0, "review gate passed for T-007")
 
 
@@ -209,7 +225,7 @@ def test_codex_or_sol_requires_opus_pass(repo: Path, provider: str) -> None:
 def test_missing_report_or_provider_requires_both(repo: Path, report: str | None) -> None:
     head = commit_files(repo, {"splits.py": "# reviewed\n"})
     commit_base(repo, {REPORT: report})
-    gate(repo, 1, "need a PASS review record", "need an Opus PASS", "provider is unknown")
+    gate(repo, 1, "need an Astra PASS", "need an Opus PASS", "provider is unknown")
     commit_base(repo, {REVIEW: json.dumps(review_record(repo, head))})
     gate(repo, 1, "need an Opus PASS", "provider is unknown")
     commit_base(repo, {"ship/reviews/T-007.2.json": json.dumps(review_record(repo, head, model=OPUS))})
@@ -249,10 +265,10 @@ def test_pr_cannot_weaken_critical_paths(repo: Path) -> None:
     gate(repo, 1, "'splits.py'", "need a PASS review record")
 
 
-def test_policy_bootstraps_only_if_missing_at_base(repo: Path) -> None:
+def test_bootstrap_uses_defaults_instead_of_head_policy(repo: Path) -> None:
     base = commit_base(repo, {"ship/critical_paths.txt": None})
     git(repo, "merge", "--ff-only", base)
-    commit_files(repo, {"ship/critical_paths.txt": "# comment\n\nsplits*.py\n", "splits.py": "# changed\n"})
+    commit_files(repo, {"ship/critical_paths.txt": "# comment\n", "splits.py": "# changed\n"})
     gate(repo, 1, "'splits.py'", "need a PASS review record")
 
 
@@ -293,3 +309,285 @@ def test_missing_cli_arguments_are_usage_error(repo: Path) -> None:
     result = subprocess.run([sys.executable, str(CHECKER)], cwd=repo, text=True, capture_output=True)
     assert result.returncode == 2
     assert "usage:" in result.stderr
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        ".github/workflows/review-gate.yml",
+        "scripts/check_reviews.py",
+        "scripts/check.sh",
+        "scripts/fnmatch.py",
+        "ship/critical_paths.txt",
+        ".gitmodules",
+        "pyproject.toml",
+        "uv.lock",
+        "tests/conftest.py",
+        "sitecustomize.py",
+        "Splits.py",
+    ],
+)
+def test_gate_and_configuration_paths_are_critical(repo: Path, path: str) -> None:
+    commit_files(repo, {path: "# changed\n"})
+    gate(repo, 1, repr(path), "need a PASS review record")
+
+
+def test_gitlink_change_is_critical_even_if_configured_to_ignore_it(repo: Path) -> None:
+    initial = git(repo, "rev-parse", "HEAD")
+    commit_files(
+        repo,
+        {".gitmodules": '[submodule "lib"]\n\tpath = lib\n\turl = ../lib\n\tignore = all\n'},
+    )
+    git(repo, "update-index", "--add", "--cacheinfo", f"160000,{initial},lib")
+    git(repo, "commit", "-m", "Add gitlink")
+    git(repo, "switch", "main")
+    git(repo, "merge", "--ff-only", BRANCH)
+    git(repo, "switch", BRANCH)
+    successor = git(repo, "rev-parse", "HEAD")
+    git(repo, "config", "diff.ignoreSubmodules", "all")
+    git(repo, "update-index", "--add", "--cacheinfo", f"160000,{successor},lib")
+    git(repo, "commit", "-m", "Update gitlink")
+    gate(repo, 1, "'lib'", "need a PASS review record")
+
+
+def test_partial_undo_after_review_needs_new_pass(repo: Path) -> None:
+    head = commit_files(repo, {"splits.py": "# reviewed\n", "metrics.py": "# reviewed\n"})
+    commit_base(repo, {REVIEW: json.dumps(review_record(repo, head))})
+    commit_files(repo, {"splits.py": "# initial\n"})
+    gate(repo, 1, "critical files changed after reviewed_head")
+
+
+def test_merge_result_changes_critical_path_renamed_on_main(repo: Path) -> None:
+    original = "".join(f"# original line {index}\n" for index in range(20))
+    base = commit_base(repo, {"notes.txt": original})
+    git(repo, "merge", "--ff-only", base)
+    commit_files(repo, {"notes.txt": original + "# PR edit\n"})
+    commit_base(repo, {"notes.txt": None, "metrics.py": original})
+    gate(repo, 1, "'metrics.py'", "need a PASS review record")
+
+
+def test_merge_conflict_fails_closed(repo: Path) -> None:
+    commit_files(repo, {"notes.txt": "branch version"})
+    commit_base(repo, {"notes.txt": "main version"})
+    gate(repo, 1, "merge-tree")
+
+
+def test_criss_cross_merge_result_sees_changes_from_both_merge_bases(repo: Path) -> None:
+    left = commit_files(repo, {"splits.py": "# on left\n"})
+    git(repo, "switch", "main")
+    right = commit_files(repo, {"metrics.py": "# on right\n"})
+    git(repo, "merge", "--no-edit", left)
+    git(repo, "switch", BRANCH)
+    git(repo, "merge", "--no-edit", right)
+    head = commit_files(repo, {"splits.py": "# initial\n", "metrics.py": None})
+    assert set(git(repo, "merge-base", "--all", "main", head).splitlines()) == {left, right}
+    gate(repo, 1, "'splits.py'", "'metrics.py'", "need a PASS review record")
+    reviewed = review_record(repo, head)
+    reviewed["base"] = git(repo, "rev-parse", "main")
+    reviewed["critical_files"] = ["splits.py", "metrics.py"]
+    commit_base(repo, {REVIEW: json.dumps(reviewed)})
+    gate(repo, 0, "review gate passed")
+
+
+def test_unresolved_multiple_merge_bases_fail_closed(repo: Path) -> None:
+    left = commit_files(repo, {"notes.txt": "branch version"})
+    git(repo, "switch", "main")
+    right = commit_files(repo, {"notes.txt": "main version"})
+    git(repo, "merge", "-s", "ours", "--no-edit", left)
+    git(repo, "switch", BRANCH)
+    git(repo, "merge", "-s", "ours", "--no-edit", right)
+    assert set(git(repo, "merge-base", "--all", "main", "HEAD").splitlines()) == {left, right}
+    gate(repo, 1, "merge-tree")
+
+
+def test_main_rename_after_review_requires_covering_new_critical_path(repo: Path) -> None:
+    original = "".join(f"# original line {index}\n" for index in range(20))
+    base = commit_base(repo, {"notes.txt": original})
+    git(repo, "merge", "--ff-only", base)
+    head = commit_files(repo, {"notes.txt": original + "# PR edit\n", "splits.py": "# reviewed\n"})
+    record = review_record(repo, head)
+    record["critical_files"] = ["splits.py"]
+    commit_base(repo, {REVIEW: json.dumps(record)})
+    gate(repo, 0, "review gate passed")
+    commit_base(repo, {"notes.txt": None, "metrics.py": original})
+    gate(repo, 1, "'metrics.py'", "outside reviewed coverage")
+
+
+def test_main_edit_after_review_changes_critical_merge_result(repo: Path) -> None:
+    original = "".join(f"# original line {index}\n" for index in range(20))
+    base = commit_base(repo, {"splits.py": original})
+    git(repo, "merge", "--ff-only", base)
+    head = commit_files(repo, {"splits.py": original + "# PR edit\n"})
+    commit_base(repo, {REVIEW: json.dumps(review_record(repo, head))})
+    gate(repo, 0, "review gate passed")
+    commit_base(repo, {"splits.py": "# main edit\n" + original})
+    gate(repo, 1, "'splits.py'", "critical merge result changed since review")
+
+
+def test_missing_base_policy_still_gates_default_critical_path(repo: Path) -> None:
+    base = commit_base(repo, {"ship/critical_paths.txt": None})
+    git(repo, "merge", "--ff-only", base)
+    commit_files(repo, {"splits.py": "# changed\n"})
+    gate(repo, 1, "'splits.py'", "need a PASS review record")
+
+
+@pytest.mark.parametrize("provider", [CODEX, "   ", None])
+def test_opus_only_cannot_supply_astra_pass(repo: Path, provider: str | None) -> None:
+    head = commit_files(repo, {"splits.py": "# reviewed\n"})
+    commit_base(repo, {REPORT: json.dumps({"agent": {"provider": provider}})})
+    commit_base(repo, {REVIEW: json.dumps(review_record(repo, head, model=OPUS))})
+    gate(repo, 1, "need an Astra PASS")
+
+
+def test_one_dual_family_record_cannot_count_twice(repo: Path) -> None:
+    head = commit_files(repo, {"splits.py": "# reviewed\n"})
+    commit_base(repo, {REPORT: None, REVIEW: json.dumps(review_record(repo, head, model="astra opus"))})
+    gate(repo, 1, "Astra", "Opus")
+
+
+def test_cross_family_reviews_need_different_agent_ids(repo: Path) -> None:
+    head = commit_files(repo, {"splits.py": "# reviewed\n"})
+    commit_base(
+        repo,
+        {
+            REPORT: None,
+            REVIEW: json.dumps(review_record(repo, head, agent_id="reviewer-one")),
+            "ship/reviews/T-007.2.json": json.dumps(
+                review_record(repo, head, model=OPUS, agent_id="reviewer-one")
+            ),
+        },
+    )
+    gate(repo, 1, "different agent_ids")
+
+
+@pytest.mark.parametrize("model", ["octopus", "not-opus"])
+def test_near_match_does_not_count_as_opus(repo: Path, model: str) -> None:
+    head = pass_review(repo)
+    commit_base(
+        repo,
+        {REPORT: None, "ship/reviews/T-007.2.json": json.dumps(review_record(repo, head, model=model))},
+    )
+    gate(repo, 1, "need an Opus PASS")
+
+
+@pytest.mark.parametrize(
+    ("path", "content"),
+    [
+        (REVIEW, '"verdict": "FAIL"'),
+        (REPORT, '"agent": {"provider": "codex-academic/gpt-6.2-sol"}'),
+    ],
+)
+def test_duplicate_json_keys_fail(repo: Path, path: str, content: str) -> None:
+    head = commit_files(repo, {"splits.py": "# reviewed\n"})
+    files = {
+        REVIEW: json.dumps(review_record(repo, head)),
+        REPORT: json.dumps({"agent": {"provider": CLAUDE}}),
+    }
+    files[path] = "{" + content + ", " + files[path][1:]
+    commit_base(repo, files)
+    gate(repo, 1, path, "duplicate JSON key")
+
+
+def test_malformed_record_for_another_task_fails(repo: Path) -> None:
+    pass_review(repo)
+    path = "ship/reviews/T-008.1.json"
+    commit_base(repo, {path: "invalid JSON"})
+    gate(repo, 1, path, "invalid JSON")
+
+
+@pytest.mark.parametrize(
+    "name", ["T-007.json", "T-007.2.JSON", "t-007.2.json", "T-007-2.json", "T-００７.2.json"]
+)
+def test_misnamed_records_fail(repo: Path, name: str) -> None:
+    head = pass_review(repo)
+    path = f"ship/reviews/{name}"
+    commit_base(repo, {path: json.dumps(review_record(repo, head, verdict="FAIL", written_at=LATE))})
+    gate(repo, 1, path, "filename")
+
+
+def test_unicode_task_branch_rejected(repo: Path) -> None:
+    commit_files(repo, {"splits.py": "# changed\n"})
+    gate(repo, 1, "critical changes need an agent task branch", branch="agent/T-００７-reviews")
+
+
+def test_symlinked_base_policy_fails(repo: Path) -> None:
+    git(repo, "switch", "main")
+    policy = repo / "ship/critical_paths.txt"
+    policy.unlink()
+    policy.symlink_to("splits*.py")
+    git(repo, "add", "ship/critical_paths.txt")
+    git(repo, "commit", "-m", "Set policy symlink")
+    git(repo, "switch", BRANCH)
+    commit_files(repo, {"splits.py": "# changed\n"})
+    gate(repo, 1, "ship/critical_paths.txt", "regular file")
+
+
+def test_force_push_requires_current_review_and_ignores_stale_negatives(repo: Path) -> None:
+    root = git(repo, "rev-parse", "HEAD")
+    stale = commit_files(repo, {"splits.py": "# previous PR\n"})
+    commit_base(
+        repo,
+        {
+            REVIEW: json.dumps(review_record(repo, stale)),
+            "ship/reviews/T-007.2.json": json.dumps(
+                review_record(repo, stale, verdict="FAIL", written_at=LATEST)
+            ),
+        },
+    )
+    git(repo, "reset", "--hard", root)
+    head = commit_files(repo, {"splits.py": "# rebased PR\n"})
+    gate(repo, 1, "outside the PR head's history", "need a PASS review record")
+    commit_base(repo, {"ship/reviews/T-007.3.json": json.dumps(review_record(repo, head))})
+    gate(repo, 0, "outside the PR head's history", "review gate passed")
+
+
+def test_missing_reviewed_head_is_ignored(repo: Path) -> None:
+    head = pass_review(repo)
+    stale = review_record(repo, head)
+    untracked = repo / "untracked.txt"
+    untracked.write_text("unreachable object", encoding="utf-8")
+    stale["reviewed_head"] = git(repo, "hash-object", untracked.name)
+    path = "ship/reviews/T-007.2.json"
+    commit_base(repo, {path: json.dumps(stale)})
+    gate(repo, 0, path, "missing commit", "review gate passed")
+
+
+@pytest.mark.parametrize(
+    ("field", "value"), [("critical_files", []), ("written_at", EARLY.replace("T", "x"))]
+)
+def test_record_metadata_is_validated(repo: Path, field: str, value: object) -> None:
+    head = commit_files(repo, {"splits.py": "# changed\n"})
+    record = review_record(repo, head)
+    record[field] = value
+    commit_base(repo, {REVIEW: json.dumps(record)})
+    gate(repo, 1, REVIEW, field)
+
+
+def test_pass_with_review_base_outside_main_history_fails(repo: Path) -> None:
+    head = commit_files(repo, {"splits.py": "# changed\n"})
+    record = review_record(repo, head)
+    record["base"] = head
+    commit_base(repo, {REVIEW: json.dumps(record)})
+    gate(repo, 1, REVIEW, "review base")
+
+
+def test_opus_fail_without_opus_pass_blocks_claude_task(repo: Path) -> None:
+    head = pass_review(repo)
+    commit_base(
+        repo,
+        {
+            REVIEW: json.dumps(review_record(repo, head, written_at=LATEST)),
+            "ship/reviews/T-007.2.json": json.dumps(
+                review_record(repo, head, model=OPUS, verdict="FAIL", written_at=LATE)
+            ),
+        },
+    )
+    gate(repo, 1, "Opus FAIL")
+
+
+def test_explicit_base_sha_ignores_colliding_tag(repo: Path) -> None:
+    trusted_base = git(repo, "rev-parse", "main")
+    head = commit_files(repo, {"splits.py": "# changed\n"})
+    git(repo, "tag", "origin/main", head)
+    git(repo, "update-ref", "refs/remotes/origin/main", trusted_base)
+    gate(repo, 1, "need a PASS review record", base=trusted_base)

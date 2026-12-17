@@ -44,6 +44,7 @@ Pick profiles with the Paseo `list_profiles` tool before launching agents.
 
 ## Review gate
 
-A PR that changes a path in `ship/critical_paths.txt` needs recorded reviews.
-Review records use `ship/reviews/T-NNN.<k>.json` and the format in `tasks/T-007.md`.
-The orchestrator commits review records on `main`, then reruns the PR's `review-gate` check.
+A PR that changes a critical path in `ship/critical_paths.txt` or a Git submodule needs recorded reviews.
+The orchestrator commits review records on `main` as `ship/reviews/T-NNN.<k>.json` using the format in `tasks/T-007.md`.
+After pushing the records, trigger a fresh `review-gate` check with a PR edit so it uses the updated base SHA.
+The gate code, workflow and critical-path policy are themselves critical.
