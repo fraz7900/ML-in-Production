@@ -121,8 +121,8 @@
       "branch": null,
       "owner_role": "worker",
       "attempts": 0,
-      "updated_at": "2026-12-17T02:39:28.792185+00:00",
-      "reason": "awaiting T-009 backend merge and human approval of @livekit/rtc-node@1.2.4"
+      "updated_at": "2026-12-17T03:24:50.468896+00:00",
+      "reason": "awaiting T-009 merge and PENDING human approval of @livekit/rtc-node@1.2.4 (not approved)"
     },
     "T-012": {
       "title": "M1-D Yaarian CI",
@@ -136,15 +136,15 @@
       "reason": null
     },
     "T-013": {
-      "title": "M1-E Yaarian approved dependencies (@livekit/rtc-node, expo-crypto)",
+      "title": "M1-E Yaarian dependencies pending human approval (@livekit/rtc-node, expo-crypto)",
       "gate": "G1",
-      "state": "ready",
+      "state": "blocked",
       "spec": "tasks/T-013.md",
       "branch": null,
       "owner_role": "worker",
       "attempts": 0,
-      "updated_at": "2026-12-17T02:49:16.609390+00:00",
-      "reason": null
+      "updated_at": "2026-12-17T03:24:50.357073+00:00",
+      "reason": "pending human approval of @livekit/rtc-node@1.2.4 and expo-crypto@58.0.9 (earlier APPROVE was a mistake)"
     }
   },
   "open_findings": []
