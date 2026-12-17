@@ -53,11 +53,14 @@ Seat policy set by the human on 2026-12-16. Pick profiles with the Paseo `list_p
 Product rules (encoded in `@yaarian/shared`; every implementer must keep them):
 - Accounts are persistent and pseudonymous: an opaque account id plus a chosen handle. Accounts are 18+ only (`declaredAdult`), record the accepted terms version, and carry an `ageAssurance` status. Accounts can be suspended and banned.
 - No random or anonymous path anywhere: no matchmaking queue, no roulette, no "talk to someone now". Discovery is filtered browsing by interests and languages, followed by an explicit friend request.
+- No on-demand pairing of strangers anywhere, including future Swap Sessions. Swap Sessions (a later milestone) run only between accepted, warmed-up, call-enabled friends; the AI partner is the instant option for someone with no friend available. No endpoint or event may pair non-friends.
 - No messages before a friend request is accepted. Only friends can chat.
 - Friend requests carry only a fixed prompt, no free text; contact details are allowed in chat between accepted friends (contact-swap warning planned for Milestone 2).
+- Consent ladder: Discoverable -> Requested -> Friends (text) -> Warmed up -> Call-enabled -> Ringing/in call. A friendship is warmed up when both sides have sent at least `WARMUP_MIN_MESSAGES_EACH` messages (default 5) OR it is at least `WARMUP_MIN_AGE_HOURS` old (default 24) and each side has sent at least one message (`friendshipWarmedUp`). Before warm-up the server refuses call consent (`not_warmed_up`). Thresholds are server configuration and hypotheses to test.
 - Call consent is private and mutual per friend. A user never sees the friend's toggle unless both are on, and revoking is silent. There is also a global receive-calls switch and quiet hours.
-- A call rings, must be accepted, and expires after 30 s. A LiveKit token is issued only when `roomTokenEligibility` passes: accepted call, friends, mutual consent, not blocked, not suspended, both declared 18+. All media goes through LiveKit, never peer-to-peer.
+- A call rings, must be accepted, and expires after `CALL_RING_TIMEOUT_SECONDS` (default 60 s, configurable up to 120 s). A LiveKit token is issued only when `roomTokenEligibility` passes: accepted call, friends, warmed up, mutual consent, not blocked, not suspended, both declared 18+. All media goes through LiveKit, never peer-to-peer.
 - Report and block are available on profile, chat and call. A block removes the friendship and the consent, ends any call, and stops new requests.
+- No call audio is recorded. Reports are retained for `REPORT_RETENTION_DAYS` (default 30), except reports flagged `preserved` (escalated to law enforcement or NCMEC), which are kept at least 365 days and never auto-deleted.
 - VoIP push is used only for an eligible call ring. Everything else uses ordinary push.
 
 Rules:
