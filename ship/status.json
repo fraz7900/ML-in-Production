@@ -72,13 +72,13 @@
     "T-007": {
       "title": "CI review gate: enforce recorded reviews on critical paths",
       "gate": "G3",
-      "state": "rejected",
+      "state": "running",
       "spec": "tasks/T-007.md",
       "branch": "agent/T-007-review-gate",
       "owner_role": "worker",
       "attempts": 1,
-      "updated_at": "2026-12-16T23:53:09.286281+00:00",
-      "reason": "review-astra FAIL (T-007.1) and Opus FAIL (T-007.2): gate bypassable (base retarget, stdlib shadowing, .gitmodules ignore, merge-result diff, single Opus PASS counts twice, partial revert) and pull_request runs PR-controlled checker; rework needs a human decision on trigger architecture (pull_request_target + trusted checker)"
+      "updated_at": "2026-12-17T00:07:36.106589+00:00",
+      "reason": null
     }
   },
   "open_findings": []
