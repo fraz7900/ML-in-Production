@@ -483,7 +483,11 @@ describe("call eligibility", () => {
     expect(ringIsLive(Call.parse(subMs), new Date("2026-12-17T00:00:00.000Z"))).toBe(false);
     expect(ringIsLive(Call.parse(subMs), new Date("2026-12-17T00:00:00.001Z"))).toBe(true);
     expect(ringIsLive(Call.parse(subMs), new Date("2026-12-17T00:00:29.999Z"))).toBe(false);
-    expect(Call.safeParse({ ...call, ringExpiresAt: "2026-12-17T00:00:30.0001Z" }).success).toBe(false);
+    // ring window compared in integer ms: an exact 30 s window passes whatever the sub-ms digits; 30.001 s fails
+    const exact = { ...call, createdAt: "2026-12-17T00:00:00.0009Z", ringExpiresAt: "2026-12-17T00:00:30.0009Z" };
+    expect(Call.safeParse(exact).success).toBe(true);
+    expect(Call.safeParse({ ...call, ringExpiresAt: "2026-12-17T00:00:30.000Z" }).success).toBe(true);
+    expect(Call.safeParse({ ...call, ringExpiresAt: "2026-12-17T00:00:30.001Z" }).success).toBe(false);
   });
 
   it("participant claims are audio-only and use a per-call identity, not the account id", () => {

@@ -47,11 +47,11 @@ export const Call = z
   })
   .refine((call) => call.caller !== call.callee, "caller and callee must differ")
   .refine((call) => {
-    const opensAt = utcMillis(call.createdAt, "ceil");
-    const closesAt = utcMillis(call.ringExpiresAt, "floor");
-    const longestWindow = utcMillis(call.ringExpiresAt, "ceil") - utcMillis(call.createdAt, "floor");
-    return closesAt > opensAt && longestWindow <= CALL_RING_TIMEOUT_SECONDS * MS_PER_SECOND;
-  }, `ring window must be positive and at most ${CALL_RING_TIMEOUT_SECONDS} s`);
+    // Integer-millisecond comparison: both ends truncated, so equal sub-millisecond digits cancel and
+    // an exact 30 s window is accepted; sub-millisecond differences are below the contract's precision.
+    const windowMs = utcMillis(call.ringExpiresAt, "floor") - utcMillis(call.createdAt, "floor");
+    return windowMs > 0 && windowMs <= CALL_RING_TIMEOUT_SECONDS * MS_PER_SECOND;
+  }, `ring window must be positive and at most ${CALL_RING_TIMEOUT_SECONDS} s (integer milliseconds)`);
 export type Call = z.infer<typeof Call>;
 
 /** A call in the `ringing` state: the only shape a `call.ringing` event may carry. */
