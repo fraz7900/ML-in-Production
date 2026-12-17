@@ -3,8 +3,7 @@ import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 
 import { viewer } from "../auth/routes.js";
-import { endDelivery, expireCall, type CallRow } from "../calls/routes.js";
-import { containsObviousNameOrPlace } from "../catalog.js";
+import { finishCall, expireCall, type CallRow } from "../calls/routes.js";
 import { DAY_MS } from "../config.js";
 import { dbNow, lockAccounts, one } from "../db.js";
 import { change } from "../delivery.js";
@@ -51,14 +50,18 @@ export function registerSafety(app: FastifyInstance, services: Services): void {
       `, [me, other]);
       const now = await dbNow(db);
       for (const call of calls.rows) {
-        const fresh = await expireCall(db, delivery, deliver, call, now);
-        if (fresh.state !== "expired") {
-          await db.query("UPDATE calls SET state = 'ended' WHERE id = $1", [call.id]);
-          endDelivery(deliver, services, call, "ended");
+        const fresh = await expireCall(db, services, deliver, call, now);
+        if (fresh.state === "accepted" || fresh.state === "ringing") {
+          await finishCall(db, deliver, services, call, "ended");
         }
       }
       deliver(() => delivery.event([me], { type: "block.applied", accountId: other }));
     });
+    if (await one(pool, `SELECT 1 FROM room_cleanup r JOIN calls c ON c.id = r.call_id
+      WHERE NOT r.confirmed AND ((c.caller = $1 AND c.callee = $2) OR (c.caller = $2 AND c.callee = $1))`,
+    [me, other])) {
+      throw new HttpError(503, "internal");
+    }
     return reply.code(204).send();
   });
 
@@ -66,7 +69,7 @@ export function registerSafety(app: FastifyInstance, services: Services): void {
     const me = await viewer(pool, request);
     const body = parse(Report, request.body);
     const target = body.targetAccountId;
-    if (me === target || (body.text && containsObviousNameOrPlace(body.text))) {
+    if (me === target) {
       throw new HttpError(400, "invalid_request");
     }
     await rate.check("reports", me);

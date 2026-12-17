@@ -65,11 +65,15 @@ export async function lockFriendship(db: PoolClient, id: string, me: string) {
   return { friendship, accounts };
 }
 
-export async function activeFriendship(db: PoolClient, id: string, me: string): Promise<FriendRow> {
+export async function lockActiveFriendship(db: PoolClient, id: string, me: string) {
   const { friendship, accounts } = await lockFriendship(db, id, me);
   if (friendship.removed_at || await blocked(db, friendship.account_a, friendship.account_b) ||
     accounts.get(otherFriend(friendship, me))?.status !== "active") throw new HttpError(404, "not_found");
-  return friendship;
+  return { friendship, accounts };
+}
+
+export async function activeFriendship(db: PoolClient, id: string, me: string): Promise<FriendRow> {
+  return (await lockActiveFriendship(db, id, me)).friendship;
 }
 
 export async function expireRequests(db: PoolClient, deliver: Deliver, delivery: Delivery, account: string | null) {
@@ -82,7 +86,8 @@ export async function expireRequests(db: PoolClient, deliver: Deliver, delivery:
 
 export async function cancelRequests(db: PoolClient, deliver: Deliver, delivery: Delivery, a: string, b: string) {
   const { rows } = await db.query<RequestRow>(`
-    UPDATE friend_requests SET status = CASE WHEN expires_at <= clock_timestamp() THEN 'expired' ELSE 'cancelled' END
+    UPDATE friend_requests SET status = CASE WHEN expires_at <= clock_timestamp() THEN 'expired'
+      WHEN sender = $2 THEN 'declined' ELSE 'cancelled' END
     WHERE status = 'pending' AND ((sender = $1 AND recipient = $2) OR (sender = $2 AND recipient = $1))
     RETURNING *
   `, [a, b]);

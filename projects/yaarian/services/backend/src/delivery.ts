@@ -1,12 +1,14 @@
 import websocket from "@fastify/websocket";
 import {
-  newOpaqueId, ServerEvent, SIGNALING_PROTOCOL_VERSION, StandardPushPayload, VoipPushPayload,
+  newOpaqueId, ringIsLive, ServerEvent, SessionToken, SIGNALING_PROTOCOL_VERSION, StandardPushPayload, VoipPushPayload,
+  type RingingCall,
 } from "@yaarian/shared";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Pool, PoolClient } from "pg";
 
+import { Revocations } from "./auth/revocations.js";
 import { authenticate, type Session } from "./auth/routes.js";
-import { transact } from "./db.js";
+import { transact, type Db } from "./db.js";
 import { HttpError } from "./http.js";
 import type { RateLimiter } from "./limits.js";
 
@@ -18,12 +20,16 @@ export interface Push {
 }
 export type Deliver = (operation: () => void | Promise<void>) => void;
 
+type Send = (data: string, db?: PoolClient, ring?: RingingCall) => Promise<void>;
+
+export const EVENT_PROTOCOL = "yaarian.v1";
+
 export class Delivery {
-  private readonly listeners = new Map<string, Set<(data: string) => void>>();
+  private readonly listeners = new Map<string, Set<Send>>();
 
   constructor(private readonly push: Push | undefined) {}
 
-  subscribe(account: string, send: (data: string) => void): () => void {
+  subscribe(account: string, send: Send): () => void {
     const listeners = this.listeners.get(account) ?? new Set();
     listeners.add(send);
     this.listeners.set(account, listeners);
@@ -33,13 +39,13 @@ export class Delivery {
     };
   }
 
-  event(accounts: string[], body: EventBody): void {
+  async event(accounts: string[], body: EventBody, db?: PoolClient): Promise<void> {
     const frame = JSON.stringify(ServerEvent.parse({
       ...body, v: SIGNALING_PROTOCOL_VERSION, eventId: newOpaqueId("evt"),
     }));
-    for (const account of accounts) {
-      for (const send of this.listeners.get(account) ?? []) send(frame);
-    }
+    const ring = body.type === "call.ringing" ? body.call : undefined;
+    await Promise.all(accounts.flatMap((account) =>
+      [...(this.listeners.get(account) ?? [])].map((send) => send(frame, db, ring))));
   }
 
   async standard(account: string, payload: StandardPushPayload): Promise<void> {
@@ -78,9 +84,11 @@ export async function change<T>(
 }
 
 export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Delivery, rate: RateLimiter): void {
+  const revocations = new Revocations(pool);
+  app.addHook("preClose", async () => revocations.close());
   const sessions = new WeakMap<FastifyRequest, { session: Session; token: string }>();
   void app.register(websocket, {
-    options: { maxPayload: 1024 },
+    options: { maxPayload: 1024, handleProtocols: (protocols: Set<string>) => protocols.has(EVENT_PROTOCOL) ? EVENT_PROTOCOL : false },
     errorHandler: (_error, socket) => socket.terminate(),
   });
   // Register after the plugin so it can intercept the upgrade.
@@ -88,30 +96,49 @@ export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Deliv
     routes.get("/v1/events", {
       websocket: true,
       preValidation: async (request) => {
-        const token = request.headers["sec-websocket-protocol"];
-        // SessionToken validates a single value. ws selects it only after this check succeeds.
-        if (!token || Object.keys(request.query as object).length) throw new HttpError(401, "unauthorized");
+        const protocols = request.headers["sec-websocket-protocol"]?.split(",").map((value) => value.trim());
+        const credential = SessionToken.safeParse(protocols?.find((value) => value !== EVENT_PROTOCOL));
+        if (protocols?.length !== 2 || !protocols.includes(EVENT_PROTOCOL) || !credential.success ||
+          Object.keys(request.query as object).length) throw new HttpError(401, "unauthorized");
+        const token = credential.data;
         const session = await authenticate(pool, token);
         await rate.check("events", session.accountId);
+        await revocations.listen();
         sessions.set(request, { session, token });
       },
     }, (socket, request) => {
       const { session, token } = sessions.get(request)!;
-      const send = (data: string) => {
-        if (Date.now() >= session.expiresAt.getTime()) socket.close(1008);
-        else if (socket.readyState === socket.OPEN && socket.bufferedAmount < 256_000) socket.send(data);
-      };
-      const unsubscribe = delivery.subscribe(session.accountId, send);
-      const refresh = setInterval(() => {
-        void authenticate(pool, token).catch(() => socket.close(1008));
-      }, 1000);
-      refresh.unref();
-      socket.on("message", () => socket.close(1008));
-      socket.on("error", () => socket.terminate());
-      socket.once("close", () => {
-        clearInterval(refresh);
+      let sequence = Promise.resolve();
+      const close = () => {
         unsubscribe();
-      });
+        socket.close(1008);
+      };
+      const current = async (db: Db, lockSession = false) => {
+        const checked = await authenticate(db, token, lockSession);
+        if (checked.accountId !== session.accountId) throw new HttpError(401, "unauthorized");
+        return checked;
+      };
+      const send: Send = (data, db, ring) => {
+        const authorizedSend = async (client: PoolClient) => {
+          if (socket.readyState !== socket.OPEN) return;
+          const checked = await current(client, true);
+          if (ring && !ringIsLive(ring, checked.checkedAt)) return;
+          if (socket.readyState === socket.OPEN && socket.bufferedAmount < 256_000) socket.send(data);
+        };
+        sequence = sequence.then(() => db ? authorizedSend(db) : transact(pool, authorizedSend)).catch(close);
+        return sequence;
+      };
+      const unsubscribeEvents = delivery.subscribe(session.accountId, send);
+      const unsubscribeRevoke = revocations.subscribe(session, close);
+      const unsubscribe = () => {
+        unsubscribeEvents();
+        unsubscribeRevoke();
+      };
+      // A revocation may have committed between the HTTP check and subscription.
+      sequence = current(pool).then(() => undefined).catch(close);
+      socket.on("message", close);
+      socket.on("error", () => socket.terminate());
+      socket.once("close", unsubscribe);
     });
   });
 }

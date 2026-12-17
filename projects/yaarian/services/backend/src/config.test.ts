@@ -7,6 +7,8 @@ describe("server configuration", () => {
     const config = readConfig({});
     expect(config.LIVEKIT_URL).toBe("ws://localhost:7880");
     expect(config.CALL_RING_TIMEOUT_SECONDS).toBe(60);
+    expect(config.CALL_MAX_DURATION_MINUTES).toBe(120);
+    expect(config.LIVEKIT_TOKEN_TTL_SECONDS).toBe(60);
     expect(config.REPORT_RETENTION_DAYS).toBe(30);
     expect(config.warmup).toEqual({ minMessagesEach: 5, minAgeHours: 24 });
   });
@@ -23,6 +25,7 @@ describe("server configuration", () => {
       REDIS_URL: "redis://localhost",
       LIVEKIT_API_KEY: "example", // pragma: allowlist secret (synthetic test fixture)
       LIVEKIT_API_SECRET: fixtureSecret,
+      DISCOVERY_CURSOR_SECRET: fixtureSecret,
       LIVEKIT_URL: "wss://voice.example.com/",
     };
     expect(readConfig(env).LIVEKIT_URL).toBe("wss://voice.example.com");

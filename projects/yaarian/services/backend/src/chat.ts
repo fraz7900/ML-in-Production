@@ -43,7 +43,7 @@ export function registerChat(app: FastifyInstance, services: Services): void {
       await db.query("INSERT INTO messages VALUES ($1,$2,$3,$4,$5)", [message.id, id, me, message.text, now]);
       deliver(() => transact(pool, async (fresh) => {
         await activeFriendship(fresh, id, me);
-        delivery.event([me, friend], { type: "chat.message", message });
+        await delivery.event([me, friend], { type: "chat.message", message }, fresh);
         await delivery.standard(friend, { kind: "chat.message", friendshipId: id });
       }));
       await warmUp(db, friendship, now, deliver, services);

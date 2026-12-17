@@ -97,7 +97,7 @@ export function registerConsent(app: FastifyInstance, services: Services): void 
           await activeFriendship(fresh, id, friend);
           const current = await consents(fresh, id);
           if (!current.has(me) || !current.has(friend)) return;
-          delivery.event([friend], { type: "consent.updated", state: friendState });
+          await delivery.event([friend], { type: "consent.updated", state: friendState }, fresh);
           await delivery.standard(friend, { kind: "consent.mutual", friendshipId: id });
         }));
       }

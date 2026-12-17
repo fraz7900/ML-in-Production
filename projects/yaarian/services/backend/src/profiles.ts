@@ -2,13 +2,15 @@ import {
   AccountId, DiscoveryPage, DiscoveryQuery, InterestSlug, LanguageCode, MAX_INTERESTS, MAX_LANGUAGES, ProfileCard,
 } from "@yaarian/shared";
 import type { FastifyInstance } from "fastify";
-import type { Pool } from "pg";
 import { z } from "zod";
 
 import { viewer } from "./auth/routes.js";
 import { INTERESTS, LANGUAGES, usesCatalog } from "./catalog.js";
 import { one } from "./db.js";
+import { decodeCursor, encodeCursor } from "./discovery-cursor.js";
 import { HttpError, param, parse } from "./http.js";
+
+import type { Services } from "./services.js";
 
 const PROFILE = 'id AS "accountId", handle, interests, languages';
 const NO_BLOCK = `NOT EXISTS (SELECT 1 FROM blocks WHERE
@@ -19,7 +21,7 @@ const ProfileUpdate = z.strictObject({
 });
 const Catalog = z.strictObject({ interests: z.array(InterestSlug), languages: z.array(LanguageCode) });
 
-export function registerProfiles(app: FastifyInstance, pool: Pool): void {
+export function registerProfiles(app: FastifyInstance, { pool, config }: Services): void {
   const catalog = Catalog.parse({ interests: INTERESTS, languages: LANGUAGES });
   app.get("/v1/catalog", async () => catalog);
 
@@ -61,7 +63,8 @@ export function registerProfiles(app: FastifyInstance, pool: Pool): void {
     if (typeof raw.limit === "string" && /^\d+$/.test(raw.limit)) raw.limit = Number(raw.limit);
     const query = parse(DiscoveryQuery, raw);
     if (!usesCatalog(query.interests, query.languages)) throw new HttpError(400, "invalid_request");
-    const cursor = query.cursor === undefined ? null : parse(AccountId, query.cursor);
+    const key = config.DISCOVERY_CURSOR_SECRET;
+    const cursor = query.cursor === undefined ? null : decodeCursor(key, id, query, query.cursor);
     const { rows } = await pool.query<ProfileCard>(`
       SELECT ${PROFILE} FROM accounts
       WHERE id <> $1 AND status = 'active' AND declared_adult AND profile_set AND ${NO_BLOCK}
@@ -71,6 +74,6 @@ export function registerProfiles(app: FastifyInstance, pool: Pool): void {
       ORDER BY id COLLATE "C" LIMIT $5
     `, [id, cursor, query.interests, query.languages, query.limit + 1]);
     const items = rows.slice(0, query.limit);
-    return DiscoveryPage.parse({ items, nextCursor: rows.length > query.limit ? items.at(-1)!.accountId : null });
+    return DiscoveryPage.parse({ items, nextCursor: rows.length > query.limit ? encodeCursor(key, id, query, items.at(-1)!.accountId) : null });
   });
 }

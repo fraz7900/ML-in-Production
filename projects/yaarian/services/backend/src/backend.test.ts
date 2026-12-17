@@ -1,14 +1,19 @@
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 
 import {
   Call, ChatMessage, DiscoveryPage, FriendRequest, Friendship, ProfileCard, RegisterResponse,
   ServerEvent, newOpaqueId, type StandardPushPayload, type VoipPushPayload,
 } from "@yaarian/shared";
 import type { HTTPMethods } from "fastify";
+import { RoomServiceClient } from "livekit-server-sdk";
+import { request as httpRequest } from "node:http";
+import type { Duplex } from "node:stream";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { buildApp, startServer } from "./app.js";
 import { DAY_MS } from "./config.js";
+import { EVENT_PROTOCOL } from "./delivery.js";
+import { liveKitMedia, retryRoomCleanup, type Media } from "./rooms/media.js";
 import { deleteExpiredReports, preserveReport } from "./safety/routes.js";
 import { seedProfiles } from "./seed.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
@@ -27,22 +32,48 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
   const standard: Array<{ account: string; payload: StandardPushPayload }> = [];
   const voip: Array<{ account: string; payload: VoipPushPayload }> = [];
   const roomsDeleted: string[] = [];
+  const roomsOpened = new Set<string>();
+  const failRoomOpen = new Set<string>();
+  const failRoomClose = new Set<string>();
+  let media: Media;
+  let liveKit: RoomServiceClient;
+
   const sockets = new Set<WebSocket>();
   const logLines: string[] = [];
 
   beforeAll(async () => {
     db = await isolatedDatabase();
+    const live = liveKitMedia(db.config);
+    liveKit = new RoomServiceClient(db.config.LIVEKIT_URL, db.config.LIVEKIT_API_KEY, db.config.LIVEKIT_API_SECRET);
+    media = {
+      async open(id) {
+        if (failRoomOpen.has(id)) throw new Error("test provisioning outage");
+        roomsOpened.add(id);
+        await live.open(id);
+      },
+      occupied: live.occupied,
+      async close(id, identities) {
+        if (failRoomClose.has(id)) throw new Error("test media outage");
+        await live.close(id, identities);
+        roomsOpened.delete(id);
+        roomsDeleted.push(id);
+      },
+    };
     app = buildApp({ ...db, push: {
       standard(account, payload) { standard.push({ account, payload }); },
       voip(account, payload) { voip.push({ account, payload }); },
-    }, deleteRoom: async (id) => { roomsDeleted.push(id); }, log: (line) => logLines.push(line) });
+    }, media, log: (line) => logLines.push(line) });
     origin = `ws://127.0.0.1:${await startServer(app, 0)}`;
   }, 15_000);
 
   afterAll(async () => {
     for (const socket of sockets) socket.close();
     await app?.close();
-    await db?.close();
+    try {
+      await Promise.all([...roomsOpened].map((id) => liveKit.deleteRoom(id)));
+    } finally {
+      await db?.close();
+    }
   }, 15_000);
 
   function send(method: HTTPMethods, url: string, user?: User, payload?: object) {
@@ -59,7 +90,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
   }
 
   async function watch(user: User) {
-    const socket = new WebSocket(`${origin}/v1/events`, user.sessionToken);
+    const socket = new WebSocket(`${origin}/v1/events`, [EVENT_PROTOCOL, user.sessionToken]);
     sockets.add(socket);
     const events: ServerEvent[] = [];
     socket.addEventListener("message", (event) => events.push(ServerEvent.parse(JSON.parse(String(event.data)))));
@@ -68,7 +99,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       socket.addEventListener("open", () => resolve(), { once: true });
       socket.addEventListener("error", () => reject(new Error("websocket failed")), { once: true });
     });
-    expect(socket.protocol).toBe(user.sessionToken);
+    expect(socket.protocol).toBe(EVENT_PROTOCOL);
     return { socket, events };
   }
 
@@ -148,8 +179,9 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect((await send("GET", "/v1/me/profile", account)).statusCode).toBe(401);
   });
 
-  it("accepts only a single WebSocket credential in the header and closes revoked sessions", async () => {
-    const a = await user();
+  it("negotiates a fixed WebSocket protocol and suppresses delivery to a deleted session", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const id = await friends(a, b);
     async function rejected(path: string, protocols?: string[]) {
       const socket = new WebSocket(`${origin}${path}`, protocols);
       const result = await new Promise<string>((resolve) => {
@@ -159,18 +191,39 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       if (socket.readyState === WebSocket.OPEN) socket.close();
       expect(result).toBe("error");
     }
-    await rejected(`/v1/events?token=${a.sessionToken}`, [a.sessionToken]);
-    await rejected("/v1/events", [a.sessionToken, "extra"]);
-    await rejected("/v1/events", ["invalid"]);
+    await rejected(`/v1/events?token=${a.sessionToken}`, [EVENT_PROTOCOL, a.sessionToken]);
+    await rejected("/v1/events", [EVENT_PROTOCOL, a.sessionToken, "extra"]);
+    await rejected("/v1/events", [a.sessionToken]);
+    await rejected("/v1/events", [EVENT_PROTOCOL, "invalid"]);
     await rejected("/v1/events");
 
-    const { socket } = await watch(a);
+    const { socket, events } = await watch(a);
     const closed = new Promise<number>((resolve) => {
       socket.addEventListener("close", (event) => resolve(event.code), { once: true });
     });
-    await db.pool.query("UPDATE accounts SET status = 'banned' WHERE id = $1", [a.accountId]);
+    // Suppress the notification here to exercise delivery-time authorization independently.
+    await db.pool.query("ALTER TABLE sessions DISABLE TRIGGER notify_session_revocation");
+    try {
+      await db.pool.query("DELETE FROM sessions WHERE account_id = $1", [a.accountId]);
+    } finally {
+      await db.pool.query("ALTER TABLE sessions ENABLE TRIGGER notify_session_revocation");
+    }
+    expect((await send("GET", messagePath(id), a)).statusCode).toBe(401);
+    expect((await chat(b, id)).statusCode).toBe(201);
     expect(await closed).toBe(1008);
+    expect(events).toEqual([]);
     expect(logLines.join("")).not.toContain(a.sessionToken);
+  });
+
+  it("closes idle WebSocket sessions when a session is revoked or the account is banned", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const watchers = await Promise.all([watch(a), watch(b)]);
+    const closed = watchers.map(({ socket }) => new Promise<number>((resolve) => {
+      socket.addEventListener("close", (event) => resolve(event.code), { once: true });
+    }));
+    await db.pool.query("DELETE FROM sessions WHERE account_id = $1", [a.accountId]);
+    await db.pool.query("UPDATE accounts SET status = 'banned' WHERE id = $1", [b.accountId]);
+    expect(await Promise.all(closed)).toEqual([1008, 1008]);
   });
 
   it("seeds 32 profiles and filters stable discovery pages by catalog, blockers and self", async () => {
@@ -207,10 +260,29 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect(first.items).toHaveLength(7);
     expect(first.nextCursor).toBeTruthy();
     const second = DiscoveryPage.parse((await send("GET", `/v1/discovery?languages=en&cursor=${first.nextCursor}`, a)).json());
-    expect(second.items.every((row) => row.accountId > first.nextCursor!)).toBe(true);
+    expect(second.items.every((row) => row.accountId > first.items.at(-1)!.accountId)).toBe(true);
     const all = DiscoveryPage.parse((await send("GET", "/v1/discovery?languages=en&limit=50", a)).json());
     expect(all.items.filter((row) => row.handle.startsWith("chai_moth_"))).toHaveLength(32);
     for (const ignored of [a, b, c, unset]) expect(all.items.map((row) => row.accountId)).not.toContain(ignored.accountId);
+  });
+
+  it("authenticates discovery cursors against the viewer, filters and position", async () => {
+    await seedProfiles(db.pool);
+    const [a, b] = await Promise.all([user(), user()]);
+    const first = DiscoveryPage.parse((await send("GET", "/v1/discovery?languages=en&languages=ur&limit=1", a)).json());
+    const cursor = first.nextCursor!;
+    const sameFilters = `/v1/discovery?languages=ur&languages=en&languages=en&cursor=${cursor}`;
+    expect((await send("GET", sameFilters, a)).statusCode).toBe(200);
+    const changed = `${cursor[0] === "A" ? "B" : "A"}${cursor.slice(1)}`;
+    for (const result of [
+      await send("GET", sameFilters, b),
+      await send("GET", `/v1/discovery?languages=en&cursor=${cursor}`, a),
+      await send("GET", `/v1/discovery?languages=en&languages=ur&cursor=${changed}`, a),
+      await send("GET", `/v1/discovery?languages=en&cursor=${newOpaqueId("acct")}`, a),
+    ]) {
+      expect(result.statusCode).toBe(400);
+      expect(result.json()).toEqual({ error: "invalid_request" });
+    }
   });
 
   it("validates fixed intros and transitions requests with participant roles, expiry and pair uniqueness", async () => {
@@ -385,7 +457,11 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       const [wa, wb, wc] = await Promise.all([watch(a), watch(b), watch(c)]);
       const id = await callEnabled(a, b);
       const call = await registeredCall(a, id);
-      expect((await token(c, call.id)).json()).toEqual({ error: "not_participant" });
+      for (const id of [call.id, newOpaqueId("call")]) {
+        const denied = await token(c, id);
+        expect(denied.statusCode).toBe(404);
+        expect(denied.json()).toEqual({ error: "not_found" });
+      }
       expect((await token(a, call.id)).json()).toEqual({ error: "not_accepted" });
       expect((await action(b, call.id, "accept")).json()).toMatchObject({ state: "accepted" });
       async function claims(user: User, callId: string) {
@@ -401,6 +477,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
             canPublishSources: ["microphone"], canUpdateOwnMetadata: false },
         });
         expect(response.expiresAt).toBe(new Date(payload.exp * 1000).toISOString());
+        expect(payload.exp - Math.floor(Date.now() / 1000)).toBeLessThanOrEqual(60);
         expect(Object.keys(payload).sort()).toEqual(["exp", "iss", "name", "nbf", "sub", "video"]);
         expect(JSON.stringify(payload)).not.toMatch(/acct_|metadata|attributes|(?:\d{1,3}\.){3}\d{1,3}|device|location/);
         return payload.sub as string;
@@ -478,6 +555,151 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect((await send("GET", `/v1/calls/${call.id}`, b)).json()).toMatchObject({ state: "ended" });
   });
 
+  it("refuses tokens for old accepted calls and allows the pair to ring again", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const id = await callEnabled(a, b);
+    const call = await registeredCall(a, id);
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    await db.pool.query(`UPDATE calls SET created_at = created_at - interval '3 days',
+      ring_expires_at = ring_expires_at - interval '3 days',
+      accepted_at = accepted_at - interval '3 days' WHERE id = $1`, [call.id]);
+    const denied = await token(a, call.id);
+    expect(denied.statusCode).toBe(403);
+    expect(denied.json()).toEqual({ error: "not_accepted" });
+    const next = await registeredCall(a, id);
+    expect(next.id).not.toBe(call.id);
+    expect((await send("GET", `/v1/calls/${call.id}`, b)).json()).toMatchObject({ state: "ended" });
+    expect(await liveKit.listRooms([call.id])).toHaveLength(0);
+    expect((await action(b, next.id, "accept")).statusCode).toBe(200);
+    await db.pool.query("UPDATE calls SET accepted_at = clock_timestamp() - interval '3 days' WHERE id = $1", [next.id]);
+    expect((await registeredCall(a, id)).id).not.toBe(next.id);
+    expect((await send("GET", `/v1/calls/${next.id}`, b)).json()).toMatchObject({ state: "ended" });
+  });
+
+  it("persists an accepted call while provisioning is unavailable and withholds tokens until retry succeeds", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const call = await registeredCall(a, await callEnabled(a, b));
+    failRoomOpen.add(call.id);
+    try {
+      expect((await action(b, call.id, "accept")).statusCode).toBe(503);
+      const { rows } = await db.pool.query("SELECT state, room_ready_at FROM calls WHERE id = $1", [call.id]);
+      expect(rows).toEqual([{ state: "accepted", room_ready_at: null }]);
+      expect((await token(a, call.id)).statusCode).toBe(503);
+      expect(await liveKit.listRooms([call.id])).toHaveLength(0);
+    } finally {
+      failRoomOpen.delete(call.id);
+    }
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    expect((await token(a, call.id)).statusCode).toBe(200);
+  });
+
+  it("replaces an empty accepted call before ringing the pair again", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const id = await callEnabled(a, b);
+    const call = await registeredCall(a, id);
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    expect(await liveKit.listParticipants(call.id)).toHaveLength(0);
+    expect((await registeredCall(a, id)).id).not.toBe(call.id);
+    expect((await send("GET", `/v1/calls/${call.id}`, a)).json()).toMatchObject({ state: "ended" });
+    expect(await liveKit.listRooms([call.id])).toHaveLength(0);
+  });
+
+  it.each(["block", "end"] as const)("disconnects both LiveKit participants and rejects old tokens after %s", async (operation) => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const id = await callEnabled(a, b);
+    const call = await registeredCall(a, id);
+    expect(await liveKit.listRooms([call.id])).toHaveLength(0);
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    expect(await liveKit.listRooms([call.id])).toHaveLength(1);
+    const credentials = await Promise.all([a, b].map(async (user) => {
+      const response = await token(user, call.id);
+      expect(response.statusCode).toBe(200);
+      return response.json<{ token: string; expiresAt: string }>();
+    }));
+    // The signaling handshake uses the same participant JWT as the media clients.
+    // Send the JWT in the authorization header so it stays out of the URL.
+    function join(jwt: string): Promise<Duplex | null> {
+      const url = new URL("/rtc?protocol=15&sdk=js&auto_subscribe=0", db.config.LIVEKIT_URL);
+      url.protocol = "http:";
+      return new Promise((resolve, reject) => {
+        const handshake = httpRequest(url, {
+          headers: {
+            Authorization: `Bearer ${jwt}`, Connection: "Upgrade", Upgrade: "websocket",
+            "Sec-WebSocket-Version": "13", "Sec-WebSocket-Key": randomBytes(16).toString("base64"),
+          },
+        });
+        handshake.once("upgrade", (_response, socket) => {
+          socket.on("error", () => socket.destroy());
+          socket.resume();
+          resolve(socket);
+        });
+        handshake.once("response", (response) => {
+          response.resume();
+          resolve(null);
+        });
+        handshake.once("error", reject);
+        handshake.setTimeout(3000, () => handshake.destroy(new Error("LiveKit handshake timed out")));
+        handshake.end();
+      });
+    }
+    const joined = await Promise.all(credentials.map(({ token }) => join(token)));
+    try {
+      expect(joined.every((socket) => socket !== null)).toBe(true);
+      await expect.poll(async () => (await liveKit.listParticipants(call.id)).length).toBe(2);
+      const result = operation === "block" ? await block(a, b) : await action(a, call.id, "end");
+      expect(result.statusCode).toBe(operation === "block" ? 204 : 200);
+      await expect.poll(() => joined.every((socket) => socket?.destroyed)).toBe(true);
+      expect(await liveKit.listRooms([call.id])).toHaveLength(0);
+      for (const credential of credentials) {
+        expect(Date.parse(credential.expiresAt)).toBeGreaterThan(Date.now());
+        const replay = await join(credential.token);
+        replay?.destroy();
+        expect(replay === null).toBe(true);
+      }
+      expect(await liveKit.listRooms([call.id])).toHaveLength(0);
+    } finally {
+      for (const socket of joined) socket?.destroy();
+    }
+  }, 15_000);
+
+  it("persists failed media cleanup and retries it after the block commits", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const call = await registeredCall(a, await callEnabled(a, b));
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    failRoomClose.add(call.id);
+    try {
+      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await token(b, call.id)).statusCode).toBe(403);
+      const { rows } = await db.pool.query("SELECT attempts FROM room_cleanup WHERE call_id = $1", [call.id]);
+      expect(rows).toEqual([{ attempts: 1 }]);
+    } finally {
+      failRoomClose.delete(call.id);
+    }
+    await db.pool.query("UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id = $1", [call.id]);
+    await retryRoomCleanup({ pool: db.pool, media });
+    expect(await liveKit.listRooms([call.id])).toHaveLength(0);
+    expect((await db.pool.query("SELECT 1 FROM room_cleanup WHERE call_id = $1", [call.id])).rowCount).toBe(0);
+    expect((await block(a, b)).statusCode).toBe(204);
+  });
+
+  it("rechecks cleanup if an unconfirmed room creation completes after a block", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const call = await registeredCall(a, await callEnabled(a, b));
+    failRoomOpen.add(call.id);
+    try {
+      expect((await action(b, call.id, "accept")).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
+    } finally {
+      failRoomOpen.delete(call.id);
+    }
+    // Simulate a create request LiveKit finishes after the SDK reports a timeout.
+    await media.open(call.id);
+    await db.pool.query("UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id = $1", [call.id]);
+    await retryRoomCleanup({ pool: db.pool, media });
+    expect(await liveKit.listRooms([call.id])).toHaveLength(0);
+    expect((await token(a, call.id)).statusCode).toBe(403);
+  });
+
   it("suppresses ring and VoIP delivery if the ring deadline passes before commit", async () => {
     const [a, b] = await Promise.all([user(), user()]);
     const id = await callEnabled(a, b);
@@ -491,6 +713,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     `);
     try {
       const call = await registeredCall(a, id);
+      expect(call.state).toBe("expired");
       expect((await send("GET", `/v1/calls/${call.id}`, a)).json()).toMatchObject({ state: "expired" });
       await expect.poll(() => watcher.events.some((event) => event.type === "call.expired" && event.callId === call.id)).toBe(true);
       expect(watcher.events.filter((event) => event.type === "call.ringing")).toEqual([]);
@@ -501,19 +724,52 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     }
   });
 
-  it("cancels pending requests on block and never informs the blocked account of the block", async () => {
+  it("declines the blocked sender’s pending request and hides the block", async () => {
     const [a, b] = await Promise.all([user(), user()]);
     const watcher = await watch(a);
     const incoming = await requestFriend(a, b);
     expect((await block(b, a)).statusCode).toBe(204);
     expect((await requestAction(incoming, b, "accept")).statusCode).toBe(409);
     expect((await send("GET", "/v1/friend-requests", a)).json<{ items: FriendRequest[] }>().items).toContainEqual(expect.objectContaining({
-      id: incoming.id, status: "cancelled",
+      id: incoming.id, status: "declined",
     }));
     await expect.poll(() => watcher.events.some((event) =>
-      event.type === "friend.request.updated" && event.request.status === "cancelled")).toBe(true);
+      event.type === "friend.request.updated" && event.request.status === "declined")).toBe(true);
     expect(watcher.events.some((event) => event.type === "block.applied")).toBe(false);
     watcher.socket.close();
+  });
+
+  it("returns the same 404 for removed, suspended and unknown friendships", async () => {
+    const [a, b, c] = await Promise.all([user(), user(), user()]);
+    const removed = await callEnabled(a, b);
+    const suspended = await callEnabled(a, c);
+    expect((await block(b, a)).statusCode).toBe(204);
+    await db.pool.query("UPDATE accounts SET status = 'suspended' WHERE id = $1", [c.accountId]);
+    for (const id of [removed, suspended, newOpaqueId("fshp")]) {
+      const response = await ring(a, id);
+      expect(response.statusCode).toBe(404);
+      expect(response.json()).toEqual({ error: "not_found" });
+    }
+  });
+
+  it("returns the same token 404 for real and fake calls without locking their account rows", async () => {
+    const [a, b, outsider] = await Promise.all([user(), user(), user()]);
+    const call = await registeredCall(a, await callEnabled(a, b));
+    const locked = await db.pool.connect();
+    await locked.query("BEGIN");
+    try {
+      await locked.query("SELECT id FROM accounts WHERE id = $1 FOR UPDATE", [a.accountId]);
+      const denied = await Promise.race([
+        Promise.all([token(outsider, call.id), token(outsider, newOpaqueId("call"))]),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500)),
+      ]);
+      expect(denied?.map((response) => [response.statusCode, response.json()])).toEqual([
+        [404, { error: "not_found" }], [404, { error: "not_found" }],
+      ]);
+    } finally {
+      await locked.query("ROLLBACK");
+      locked.release();
+    }
   });
 
   it("rechecks warm-up, consent, suspension and declared adulthood from storage at mint time", async () => {
@@ -544,6 +800,8 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     await refused("suspended");
     expect((await token(b, forcedId)).statusCode).toBe(401);
     await db.pool.query("UPDATE accounts SET status = 'active' WHERE id = $1", [b.accountId]);
+    await media.open(forcedId);
+    await db.pool.query("UPDATE calls SET room_ready_at = clock_timestamp() WHERE id = $1", [forcedId]);
     expect((await token(a, forcedId)).statusCode).toBe(200);
     await db.pool.query("INSERT INTO blocks VALUES ($1,$2)", [b.accountId, a.accountId]);
     expect((await token(a, forcedId)).json()).toEqual({ error: "blocked" });
@@ -557,11 +815,13 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const report = (account: User, data: object) => send("POST", "/v1/reports", account, {
       targetAccountId: b.accountId, category: "other", ...data,
     });
-    expect((await report(a, { context: "profile", text: "I saw John Doe in Lahore" })).statusCode).toBe(400);
+    const reportText = "he threatened to find me in Karachi";
+    expect((await report(a, { context: "profile", text: "x".repeat(1001) })).statusCode).toBe(400);
     expect((await report(a, { context: "profile", callId: call.id })).statusCode).toBe(400);
     expect((await report(c, { context: "call", callId: call.id })).statusCode).toBe(404);
     expect((await report(c, { context: "chat", messageId: message.id })).statusCode).toBe(404);
-    expect((await report(a, { context: "profile" })).statusCode).toBe(204);
+    expect((await report(a, { context: "profile", text: reportText })).statusCode).toBe(204);
+    expect((await db.pool.query("SELECT text FROM reports WHERE reporter = $1", [a.accountId])).rows[0].text).toBe(reportText);
     expect((await report(a, { context: "chat", messageId: message.id })).statusCode).toBe(204);
     expect((await report(a, { context: "call", callId: call.id })).statusCode).toBe(204);
     const { rows } = await db.pool.query<{ id: string; context: string; created_at: Date; retain_until: Date }>(
@@ -572,6 +832,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const callReport = rows.find((row) => row.context === "call")!.id;
     await db.pool.query("UPDATE reports SET retain_until = clock_timestamp() - interval '1 day' WHERE id = $1", [profile]);
     expect(await preserveReport(db.pool, chatReport)).toBe(true);
+    await expect(db.pool.query("DELETE FROM reports WHERE id = $1", [chatReport])).rejects.toThrow("preserved reports");
     await expect(db.pool.query("UPDATE reports SET retain_until = retain_until - interval '1 day' WHERE id = $1", [chatReport]))
       .rejects.toThrow();
     await db.pool.query(`UPDATE reports SET preserved = true, preserved_at = clock_timestamp() - interval '400 days',
@@ -590,5 +851,20 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect((await send("POST", "/v1/accounts", undefined, body)).statusCode).toBe(201);
     for (let attempt = 0; attempt < 4; attempt++) expect((await send("POST", "/v1/accounts", undefined, body)).statusCode).toBe(409);
     expect((await send("POST", "/v1/accounts", undefined, body)).json()).toEqual({ error: "rate_limited" });
+  });
+
+  it("caps registration attempts across rotating install IDs without collecting IPs", async () => {
+    const limited = buildApp({ ...db, redisPrefix: `${db.redisPrefix}:registration-cap` });
+    try {
+      const register = (declaredAdult: boolean) => limited.inject({
+        method: "POST", url: "/v1/accounts", payload: { ...requestBody("grove_leaf"), declaredAdult },
+      });
+      for (let attempt = 0; attempt < 120; attempt++) expect((await register(false)).statusCode).toBe(400);
+      const denied = await register(true);
+      expect(denied.statusCode).toBe(429);
+      expect(denied.json()).toEqual({ error: "rate_limited" });
+    } finally {
+      await limited.close();
+    }
   });
 });

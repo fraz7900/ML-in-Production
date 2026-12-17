@@ -3,7 +3,7 @@ import { Redis } from "ioredis";
 
 import { HttpError } from "./http.js";
 
-const LIMITS = { register: 5, requests: 10, messages: 60, calls: 6, tokens: 20, reports: 10, events: 10 };
+const LIMITS = { register: 5, registerGlobal: 120, requests: 10, messages: 60, calls: 6, tokens: 20, reports: 10, events: 10 };
 const INCREMENT = `
 local total = redis.call('INCR', KEYS[1])
 if total == 1 then redis.call('EXPIRE', KEYS[1], 60) end

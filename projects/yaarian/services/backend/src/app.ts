@@ -3,7 +3,7 @@ import { Redis } from "ioredis";
 import { Pool } from "pg";
 
 import { registerAuth } from "./auth/routes.js";
-import { expireRingingCalls, registerCalls } from "./calls/routes.js";
+import { expireRingingCalls, reconcileAcceptedCalls, registerCalls } from "./calls/routes.js";
 import { registerChat } from "./chat.js";
 import { readConfig, type Config } from "./config.js";
 import { registerConsent, warmEligibleFriendships } from "./consent/routes.js";
@@ -14,7 +14,8 @@ import { HttpError } from "./http.js";
 import { RateLimiter } from "./limits.js";
 import { createLogging } from "./logging.js";
 import { registerProfiles } from "./profiles.js";
-import { registerRooms, roomDeleter } from "./rooms/routes.js";
+import { liveKitMedia, retryRoomCleanup } from "./rooms/media.js";
+import { registerRooms } from "./rooms/routes.js";
 import { deleteExpiredReports, registerSafety } from "./safety/routes.js";
 import type { Services } from "./services.js";
 
@@ -23,7 +24,7 @@ interface Options {
   pool?: Pool;
   redisPrefix?: string;
   push?: Push;
-  deleteRoom?: Services["deleteRoom"];
+  media?: Services["media"];
   log?: (line: string) => void;
   maintenance?: boolean;
 }
@@ -81,13 +82,13 @@ export function buildApp(options: Options = {}) {
 
   const services = {
     pool, config, delivery: new Delivery(options.push), rate: new RateLimiter(redis, options.redisPrefix),
-    deleteRoom: options.deleteRoom ?? roomDeleter(config),
+    media: options.media ?? liveKitMedia(config),
   };
   app.get("/health", async () => ({ ok: true }));
   app.get("/healthz", async () => ({ ok: true }));
   registerEvents(app, pool, services.delivery, services.rate);
   registerAuth(app, pool, services.rate);
-  registerProfiles(app, pool);
+  registerProfiles(app, services);
   registerFriends(app, services);
   registerChat(app, services);
   registerConsent(app, services);
@@ -104,7 +105,9 @@ export function buildApp(options: Options = {}) {
       timer = setInterval(() => {
         if (maintenance) return;
         maintenance = (async () => {
+          await retryRoomCleanup(services);
           await expireRingingCalls(services);
+          await reconcileAcceptedCalls(services);
           await change(pool, (db, deliver) => expireRequests(db, deliver, services.delivery, null));
           await warmEligibleFriendships(services);
           await deleteExpiredReports(pool);

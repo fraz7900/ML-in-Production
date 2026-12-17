@@ -5,11 +5,13 @@ import type { FastifyInstance } from "fastify";
 import type { PoolClient } from "pg";
 
 import { viewer } from "../auth/routes.js";
+import type { Config } from "../config.js";
 import { consents, warmUp } from "../consent/routes.js";
 import { blocked, dbNow, lockAccounts, one, transact, type Account } from "../db.js";
 import { change, type Deliver, type Delivery } from "../delivery.js";
-import { lockFriendship, otherFriend, type FriendRow } from "../friends.js";
+import { lockActiveFriendship, otherFriend, type FriendRow } from "../friends.js";
 import { HttpError, param, parse, requireSame } from "../http.js";
+import { confirmRoomCleanup, queueRoomCleanup } from "../rooms/media.js";
 import type { Services } from "../services.js";
 
 export interface CallRow {
@@ -20,6 +22,8 @@ export interface CallRow {
   state: Call["state"];
   created_at: Date;
   ring_expires_at: Date;
+  accepted_at: Date | null;
+  room_ready_at: Date | null;
 }
 
 export function callView(row: CallRow): Call {
@@ -70,20 +74,70 @@ function expired(delivery: Delivery, deliver: Deliver, row: CallRow): void {
   deliver(() => delivery.standard(row.callee, { kind: "call.missed", friendshipId: row.friendship_id }));
 }
 
-export async function expireCall(db: PoolClient, delivery: Delivery, deliver: Deliver, call: CallRow, now: Date): Promise<CallRow> {
+export function callDurationExceeded(call: CallRow, now: Date, config: Config): boolean {
+  const start = Math.min((call.accepted_at ?? call.created_at).getTime(), call.ring_expires_at.getTime());
+  return now.getTime() - start >= config.CALL_MAX_DURATION_MINUTES * 60_000;
+}
+
+export async function finishCall(db: PoolClient, deliver: Deliver, services: Services, call: CallRow,
+  reason: "ended" | "hangup"): Promise<CallRow> {
+  await db.query("UPDATE calls SET state = 'ended' WHERE id = $1", [call.id]);
+  await queueRoomCleanup(db, deliver, services, call.id, call.state === "accepted" && !call.room_ready_at);
+  deliver(() => services.delivery.event([call.caller, call.callee], { type: "call.ended", callId: call.id, reason }));
+  return { ...call, state: "ended" };
+}
+
+export async function expireCall(db: PoolClient, services: Services, deliver: Deliver, call: CallRow, now: Date): Promise<CallRow> {
+  if (call.state === "accepted" && callDurationExceeded(call, now, services.config)) {
+    return finishCall(db, deliver, services, call, "ended");
+  }
   if (call.state !== "ringing" || call.ring_expires_at > now) return call;
   await db.query("UPDATE calls SET state = 'expired' WHERE id = $1", [call.id]);
-  expired(delivery, deliver, call);
+  await queueRoomCleanup(db, deliver, services, call.id);
+  expired(services.delivery, deliver, call);
   return { ...call, state: "expired" };
 }
 
-export async function expireRingingCalls({ pool, delivery }: Services): Promise<void> {
-  await change(pool, async (db, deliver) => {
+export async function expireRingingCalls(services: Services): Promise<void> {
+  await change(services.pool, async (db, deliver) => {
     const { rows } = await db.query<CallRow>(`
-      UPDATE calls SET state = 'expired' WHERE state = 'ringing' AND ring_expires_at <= clock_timestamp() RETURNING *
+      UPDATE calls SET state = 'expired' WHERE id IN (
+        SELECT id FROM calls WHERE state = 'ringing' AND ring_expires_at <= clock_timestamp()
+        ORDER BY ring_expires_at LIMIT 25 FOR UPDATE SKIP LOCKED
+      ) RETURNING *
     `);
-    for (const call of rows) expired(delivery, deliver, call);
+    for (const call of rows) {
+      await queueRoomCleanup(db, deliver, services, call.id);
+      expired(services.delivery, deliver, call);
+    }
   });
+}
+
+async function prepareRoom(services: Services, id: string): Promise<CallRow> {
+  return change(services.pool, async (db, deliver) => {
+    const { call, now } = await lockCall(db, id);
+    const fresh = await expireCall(db, services, deliver, call, now);
+    if (fresh.state !== "accepted" || fresh.room_ready_at) return fresh;
+    try {
+      await services.media.open(id);
+    } catch {
+      await db.query("UPDATE calls SET room_retry_at = clock_timestamp() + interval '2 seconds' WHERE id = $1", [id]);
+      return fresh;
+    }
+    const ready = (await one<CallRow>(db, "UPDATE calls SET room_ready_at = clock_timestamp() WHERE id = $1 RETURNING *", [id]))!;
+    deliver(() => services.delivery.event([call.caller, call.callee], { type: "call.accepted", callId: id }));
+    return ready;
+  });
+}
+
+export async function reconcileAcceptedCalls(services: Services): Promise<void> {
+  const { rows } = await services.pool.query<{ id: string }>(`
+    SELECT id FROM calls WHERE state = 'accepted' AND (
+      COALESCE(accepted_at, created_at) <= clock_timestamp() - $1 * interval '1 minute'
+      OR (room_ready_at IS NULL AND room_retry_at <= clock_timestamp())
+    ) ORDER BY room_retry_at LIMIT 10
+  `, [services.config.CALL_MAX_DURATION_MINUTES]);
+  for (const { id } of rows) await prepareRoom(services, id);
 }
 
 async function deliverRing(services: Services, callId: string) {
@@ -94,7 +148,7 @@ async function deliverRing(services: Services, callId: string) {
     if (!ringIsLive(view, now)) return;
     const eligibility = await ringEligibility(db, friendship, accounts, call.caller, call.callee, now, !!friendship.warmed_up_at);
     if (!eligibility.eligible || !ringIsLive(view, await dbNow(db))) return;
-    delivery.event([call.callee], { type: "call.ringing", call: view });
+    await delivery.event([call.callee], { type: "call.ringing", call: view }, db);
     if (ringIsLive(view, await dbNow(db))) {
       await delivery.voip(call.callee, {
         kind: "call.ringing", callId, friendshipId: view.friendshipId, ringExpiresAt: view.ringExpiresAt,
@@ -104,11 +158,6 @@ async function deliverRing(services: Services, callId: string) {
   });
 }
 
-export function endDelivery(deliver: Deliver, services: Services, call: CallRow, reason: "ended" | "hangup"): void {
-  deliver(() => services.delivery.event([call.caller, call.callee], { type: "call.ended", callId: call.id, reason }));
-  if (call.state === "accepted") deliver(() => services.deleteRoom(call.id));
-}
-
 export function registerCalls(app: FastifyInstance, services: Services): void {
   const { pool, config, rate, delivery } = services;
   app.post("/v1/calls", async (request, reply) => {
@@ -116,17 +165,22 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
     const { friendshipId } = parse(CallRequest, request.body);
     await rate.check("calls", me);
     const result = await change(pool, async (db, deliver) => {
-      const { friendship, accounts } = await lockFriendship(db, friendshipId, me);
+      const { friendship, accounts } = await lockActiveFriendship(db, friendshipId, me);
       const callee = otherFriend(friendship, me);
       const now = await dbNow(db);
       const warmed = await warmUp(db, friendship, now, deliver, services);
       const eligibility = await ringEligibility(db, friendship, accounts, me, callee, now, warmed);
       if (!eligibility.eligible) throw new HttpError(409, eligibility.reason, true);
-      const { rows } = await db.query<CallRow>(`
-        UPDATE calls SET state = 'expired' WHERE state = 'ringing' AND ring_expires_at <= $3
-        AND ((caller = $1 AND callee = $2) OR (caller = $2 AND callee = $1)) RETURNING *
-      `, [me, callee, now]);
-      for (const row of rows) expired(delivery, deliver, row);
+      const previous = await one<CallRow>(db, `
+        SELECT * FROM calls WHERE state IN ('ringing','accepted')
+          AND ((caller = $1 AND callee = $2) OR (caller = $2 AND callee = $1)) FOR UPDATE
+      `, [me, callee]);
+      if (previous) {
+        const fresh = await expireCall(db, services, deliver, previous, await dbNow(db));
+        if (fresh.state === "accepted" && !await services.media.occupied(fresh.id)) {
+          await finishCall(db, deliver, services, fresh, "ended");
+        }
+      }
       const ringStart = await dbNow(db);
       const ringEnd = new Date(ringStart.getTime() + config.CALL_RING_TIMEOUT_SECONDS * 1000);
       const call = await one<CallRow>(db, `
@@ -134,11 +188,14 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
         VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING RETURNING *
       `, [newOpaqueId("call"), friendshipId, me, callee, ringStart, ringEnd]);
       if (!call) throw new HttpError(409, "conflict", true);
-      const fresh = await expireCall(db, delivery, deliver, call, await dbNow(db));
-      if (fresh.state === "ringing") deliver(() => deliverRing(services, call.id));
-      return callView(fresh);
+      deliver(() => deliverRing(services, call.id));
+      return call.id;
     });
-    return reply.code(201).send(result);
+    const current = await change(pool, async (db, deliver) => {
+      const { call, now } = await lockCall(db, result, me);
+      return callView(await expireCall(db, services, deliver, call, now));
+    });
+    return reply.code(201).send(current);
   });
 
   app.get("/v1/calls/:callId", async (request) => {
@@ -146,7 +203,7 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
     const id = param(request, "callId", CallId);
     return change(pool, async (db, deliver) => {
       const { call, now, accounts } = await lockCall(db, id, me);
-      const fresh = await expireCall(db, delivery, deliver, call, now);
+      const fresh = await expireCall(db, services, deliver, call, now);
       if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized", true);
       return callView(fresh);
     });
@@ -157,34 +214,46 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
     const id = param(request, "callId", CallId);
     const { callId, action } = parse(CallAction, request.body);
     requireSame(callId, id);
-    return change(pool, async (db, deliver) => {
+    let result = await change(pool, async (db, deliver) => {
       const { call, accounts, friendship, now } = await lockCall(db, id, me);
-      const fresh = await expireCall(db, delivery, deliver, call, now);
+      const fresh = await expireCall(db, services, deliver, call, now);
       if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized", true);
       if (fresh.state === "expired") throw new HttpError(409, "ring_expired", true);
       if (action !== "end" && (action === "cancel" ? call.caller : call.callee) !== me) {
         throw new HttpError(404, "not_found");
       }
+      if (action === "end" && fresh.state === "ended") return fresh;
+      if (action === "accept" && fresh.state === "accepted") return fresh;
       if ((action === "end" ? "accepted" : "ringing") !== fresh.state) throw new HttpError(409, "conflict");
       if (action === "accept") {
         const warmed = await warmUp(db, friendship, now, deliver, services);
         const eligibility = await ringEligibility(db, friendship, accounts, call.caller, call.callee, now, warmed);
         if (!eligibility.eligible) throw new HttpError(409, eligibility.reason, true);
       }
-      const state = { accept: "accepted", decline: "declined", cancel: "cancelled", end: "ended" } as const;
+      if (action === "end") return finishCall(db, deliver, services, fresh, "hangup");
+      const state = { accept: "accepted", decline: "declined", cancel: "cancelled" } as const;
       const next = state[action];
-      const changed = await one(db, `
-        UPDATE calls SET state = $2 WHERE id = $1
+      const changed = await one<CallRow>(db, `
+        UPDATE calls SET state = $2, accepted_at = CASE WHEN $2 = 'accepted' THEN clock_timestamp() ELSE accepted_at END
+        WHERE id = $1
           AND (state <> 'ringing' OR ring_expires_at > clock_timestamp())
-        RETURNING id
+        RETURNING *
       `, [id, next]);
       if (!changed) {
-        await expireCall(db, delivery, deliver, fresh, await dbNow(db));
+        await expireCall(db, services, deliver, fresh, await dbNow(db));
         throw new HttpError(409, "ring_expired", true);
       }
-      if (next === "ended") endDelivery(deliver, services, call, "hangup");
-      else deliver(() => delivery.event([call.caller, call.callee], { type: `call.${next}`, callId }));
-      return callView({ ...call, state: next });
+      if (next !== "accepted") {
+        await queueRoomCleanup(db, deliver, services, id);
+        deliver(() => delivery.event([call.caller, call.callee], { type: `call.${next}`, callId }));
+      }
+      return changed;
     });
+    if (action === "accept" && result.state === "accepted" && !result.room_ready_at) {
+      result = await prepareRoom(services, id);
+      if (result.state === "accepted" && !result.room_ready_at) throw new HttpError(503, "internal");
+    }
+    if (action === "end") await confirmRoomCleanup(services, id);
+    return callView(result);
   });
 }

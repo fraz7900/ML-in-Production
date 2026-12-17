@@ -33,6 +33,8 @@ services:
   livekit:
     image: livekit/livekit-server:v1.14.1
     container_name: yaarian-livekit
+    environment:
+      LIVEKIT_CONFIG: '{"room":{"auto_create":false}}'
     # DEVELOPMENT ONLY: well-known LiveKit dev key; never use outside local dev.
     command: ["--dev", "--bind", "0.0.0.0", "--keys", "devkey: secret"] # pragma: allowlist secret
     ports:

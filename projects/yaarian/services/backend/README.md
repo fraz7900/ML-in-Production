@@ -14,7 +14,7 @@ The server applies the SQL migrations on startup. The seed command adds 32 pseud
 
 ## HTTP and signaling
 
-REST uses the authorization bearer header. Send the complete shared request object, including any ID also present in the URL. Registration issues one 30-day session per successful install registration. The database stores the session digest. Accounts appear in profile reads and discovery after setting their interests and languages. Discovery accepts repeated `interests` and `languages` query keys and a server-issued cursor. Results require overlap in each selected category.
+REST uses the authorization bearer header. Send the complete shared request object, including any ID also present in the URL. Registration issues one 30-day session per successful install registration. The database stores the session digest. Accounts appear in profile reads and discovery after setting their interests and languages. Discovery accepts repeated `interests` and `languages` query keys and a server-issued cursor. The cursor authenticates the position, viewer, and sorted, deduplicated filters. Production requires a dedicated `DISCOVERY_CURSOR_SECRET`.
 
 | Method | Path | Response |
 | --- | --- | --- |
@@ -36,14 +36,18 @@ REST uses the authorization bearer header. Send the complete shared request obje
 | POST | `/v1/calls/:callId/token` | LiveKit token and origin. Send an empty request. |
 | POST | `/v1/reports`, `/v1/blocks` | Empty 204 response |
 
-Connect to `GET /v1/events` with the session token as the single WebSocket subprotocol. The server validates and selects that value during the handshake, then sends shared `ServerEvent` frames. It closes sessions when their credentials expire or are revoked. Push dispatch is injectable. The default server delivers WebSocket events to its local sessions and has no external device push provider configured. Delivery after commit is best effort. Clients can recover state through the REST reads.
+Connect to `GET /v1/events` with `["yaarian.v1", sessionToken]`. The handshake selects `yaarian.v1`. The server revalidates the session before each shared `ServerEvent` frame and receives PostgreSQL notifications to close idle sockets after a session is revoked or an account is deactivated. Push dispatch is injectable. The default server delivers WebSocket events to its local sessions and has no external device push provider configured. Delivery after commit is best effort. Clients can recover state through the REST reads.
 
-Postgres serializes pair state transitions and token issuance with ordered account row locks. Redis enforces one-minute rate limits by operation and session account or registration install ID. Ring expiry is enforced on reads and writes and by a background sweep. When a call ends, the backend requests room deletion with bounded retries. A LiveKit JWT already issued to a client remains a signed credential until its expiry, up to ten minutes. The backend gates every new mint and room deletion disconnects participants from an existing room.
+Postgres serializes pair state transitions and token issuance with ordered account row locks. Redis applies a shared 120-attempt registration budget and a five-attempt per-install budget each minute. The global budget also limits legitimate registrations during a burst. An install ID is client-generated and can be rotated. No IP is used for registration throttling.
+
+The Compose LiveKit service sets `room.auto_create: false` through `LIVEKIT_CONFIG`. Apply the same admission setting in deployed LiveKit. The backend provisions a two-participant room after acceptance commits and mints tokens once provisioning succeeds. Pending provisioning is recovered by the maintenance worker. `LIVEKIT_TOKEN_TTL_SECONDS` defaults to 60 and is capped at 600. `CALL_MAX_DURATION_MINUTES` defaults to 120. The backend retires over-age accepted calls and replaces an empty accepted call when either friend rings again.
+
+End, block, and expiry enqueue cleanup in the same transaction as the call state change. Cleanup attempts both participant removals and deletes the room. A successful removal of the room prevents already-issued JWTs from opening it again. During a LiveKit control-plane outage the backend commits the application state, returns 503 for unconfirmed block or hangup cleanup, and retries the persisted cleanup in maintenance. Restart only LiveKit when applying the Compose change using `docker compose -f infra/docker-compose.yml up -d --wait --no-deps livekit`.
 
 ## Safety and privacy
 
-Profile and intro catalog values come from checked-in lists. The small handle and report moderation list catches selected obvious names and places. It misses variations and other personal information. Accepted friends can share contact details in chat.
+Profile and intro catalog values come from checked-in lists. The small handle moderation list catches selected obvious names and places. It misses variations and other personal information. Reports accept the shared length-bounded text for moderator review, including names and places. Accepted friends can share contact details in chat.
 
-An internal preservation operation sets the retention floor to 365 days from preservation. The cleanup job deletes expired ordinary reports. It never deletes preserved rows, even when their retain-until timestamp has passed. There is no recording path.
+An internal preservation operation sets the retention floor to 365 days from preservation. The cleanup job deletes expired ordinary reports. It never deletes preserved rows, even when their retain-until timestamp has passed. A database trigger also rejects direct deletion of preserved rows. There is no recording path.
 
 Application output contains only a method, registered path pattern or `unknown`, status, duration, and fixed error codes. Startup failure exits with code 1 and emits the fixed `startup_failed` line on stderr.
