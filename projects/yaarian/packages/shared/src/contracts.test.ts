@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 
 import * as shared from "./index.js";
+import type { CallIneligibleReason, CallRingFacts, Eligibility, RoomTokenFacts } from "./index.js";
 import {
   Block,
   Call,
@@ -259,48 +260,47 @@ describe("call eligibility", () => {
     calleeDeclaredAdult: true,
     eitherSuspended: false,
   };
-  const tokenOk = { ...relationship, requesterIsParticipant: true, callState: "accepted" as const };
-  const ringOk = { ...relationship, calleeReceivesCalls: true, calleeInQuietHours: false };
+  const tokenOk: RoomTokenFacts = { ...relationship, requesterIsParticipant: true, callState: "accepted" };
+  const ringOk: CallRingFacts = { ...relationship, calleeReceivesCalls: true, calleeInQuietHours: false };
 
   it("issues a token only for an accepted call between eligible friends", () => {
     expect(roomTokenEligibility(tokenOk)).toEqual({ eligible: true });
   });
 
-  it.each([
-    [{ requesterIsParticipant: false }, "not_participant"],
-    [{ areFriends: false }, "not_friends"],
-    [{ blockedEitherWay: true }, "blocked"],
-    [{ eitherSuspended: true }, "suspended"],
-    [{ calleeDeclaredAdult: false }, "not_adult"],
-    [{ callerDeclaredAdult: false }, "not_adult"],
-    [{ mutualConsent: false }, "no_mutual_consent"],
-    [{ callState: "ringing" }, "not_accepted"],
-    [{ callState: "declined" }, "not_accepted"],
-    [{ callState: "cancelled" }, "not_accepted"],
-    [{ callState: "ended" }, "not_accepted"],
-    [{ callState: "expired" }, "ring_expired"],
-  ])("refuses a token when %o", (override, reason) => {
-    expect(roomTokenEligibility({ ...tokenOk, ...override } as typeof tokenOk)).toEqual({
-      eligible: false,
-      reason,
-    });
+  const tokenRefusals: Array<{ override: Partial<RoomTokenFacts>; reason: CallIneligibleReason }> = [
+    { override: { requesterIsParticipant: false }, reason: "not_participant" },
+    { override: { areFriends: false }, reason: "not_friends" },
+    { override: { blockedEitherWay: true }, reason: "blocked" },
+    { override: { eitherSuspended: true }, reason: "suspended" },
+    { override: { calleeDeclaredAdult: false }, reason: "not_adult" },
+    { override: { callerDeclaredAdult: false }, reason: "not_adult" },
+    { override: { mutualConsent: false }, reason: "no_mutual_consent" },
+    { override: { callState: "ringing" }, reason: "not_accepted" },
+    { override: { callState: "declined" }, reason: "not_accepted" },
+    { override: { callState: "cancelled" }, reason: "not_accepted" },
+    { override: { callState: "ended" }, reason: "not_accepted" },
+    { override: { callState: "expired" }, reason: "ring_expired" },
+  ];
+
+  it.each(tokenRefusals)("refuses a token when $override", ({ override, reason }) => {
+    expect(roomTokenEligibility({ ...tokenOk, ...override })).toEqual({ eligible: false, reason });
   });
 
   it("rejects incomplete facts instead of defaulting them", () => {
-    const { mutualConsent: _omitted, ...missing } = tokenOk;
-    expect(() => roomTokenEligibility(missing as typeof tokenOk)).toThrow();
+    const missing = Object.fromEntries(Object.entries(tokenOk).filter(([key]) => key !== "mutualConsent"));
+    expect(() => roomTokenEligibility(missing as unknown as RoomTokenFacts)).toThrow();
   });
 
-  it.each([
-    [{}, null],
-    [{ areFriends: false }, "not_friends"],
-    [{ mutualConsent: false }, "no_mutual_consent"],
-    [{ calleeReceivesCalls: false }, "receiving_off"],
-    [{ calleeInQuietHours: true }, "quiet_hours"],
-  ])("ring eligibility %o", (override, reason) => {
-    expect(callRingEligibility({ ...ringOk, ...override })).toEqual(
-      reason === null ? { eligible: true } : { eligible: false, reason },
-    );
+  const ringCases: Array<{ override: Partial<CallRingFacts>; expected: Eligibility }> = [
+    { override: {}, expected: { eligible: true } },
+    { override: { areFriends: false }, expected: { eligible: false, reason: "not_friends" } },
+    { override: { mutualConsent: false }, expected: { eligible: false, reason: "no_mutual_consent" } },
+    { override: { calleeReceivesCalls: false }, expected: { eligible: false, reason: "receiving_off" } },
+    { override: { calleeInQuietHours: true }, expected: { eligible: false, reason: "quiet_hours" } },
+  ];
+
+  it.each(ringCases)("ring eligibility with $override", ({ override, expected }) => {
+    expect(callRingEligibility({ ...ringOk, ...override })).toEqual(expected);
   });
 
   it("token response carries no identity metadata", () => {
@@ -352,7 +352,7 @@ describe("signaling and push", () => {
 
   it("rejects another protocol version or a missing one", () => {
     expect(ServerEvent.safeParse({ ...events[5], v: 2 }).success).toBe(false);
-    const { v: _v, ...noVersion } = events[5]!;
+    const noVersion = Object.fromEntries(Object.entries(events[5]!).filter(([key]) => key !== "v"));
     expect(ServerEvent.safeParse(noVersion).success).toBe(false);
   });
 
