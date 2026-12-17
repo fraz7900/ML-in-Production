@@ -1,5 +1,3 @@
-import { buildApp } from "./app.js";
+import { buildApp, startServer } from "./app.js";
 
-const app = buildApp();
-
-await app.listen({ host: "127.0.0.1", port: Number(process.env.PORT ?? 3000) });
+await startServer(buildApp(), Number(process.env.PORT ?? 3000));

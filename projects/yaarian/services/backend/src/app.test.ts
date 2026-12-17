@@ -2,7 +2,9 @@ import { Writable } from "node:stream";
 
 import { describe, expect, it } from "vitest";
 
-import { buildApp } from "./app.js";
+import { buildApp, startServer } from "./app.js";
+
+const LEAK = /jane|203\.0\.113|198\.51\.100|\?email|https?:\/\/|127\.0\.0\.1|"stack"|\n\s+at |hostname|"pid"/;
 
 function capture() {
   const chunks: string[] = [];
@@ -64,6 +66,7 @@ describe("buildApp logging", () => {
     }
     expect(text).toContain('"route":"unknown"');
     expect(text).toContain('"statusCode":404');
+    expect(text).not.toMatch(LEAK);
   });
 
   it("logs errors without the message, URL, or query", async () => {
@@ -82,7 +85,78 @@ describe("buildApp logging", () => {
     for (const forbidden of ["jane@example.org", "203.0.113.7", "?email"]) {
       expect(text).not.toContain(forbidden);
     }
-    expect(text).toContain('"errName":"Error"');
+    expect(text).toContain('"code":"internal_error"');
     expect(text).toContain('"route":"/boom"');
+  });
+
+  it("logs nothing user-derived when a handler throws after replying", async () => {
+    const { logStream, logs } = capture();
+    const app = buildApp({ logStream });
+    app.get("/late", async (req, reply) => {
+      await reply.send({ ok: true });
+      throw new Error("leak " + req.url);
+    });
+    await app.ready();
+
+    await app.inject({ method: "GET", url: "/late?email=jane@example.org" });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await app.close();
+
+    expect(logs()).not.toMatch(LEAK);
+  });
+
+  it("does not log an attacker-controlled error name", async () => {
+    const { logStream, logs } = capture();
+    const app = buildApp({ logStream });
+    app.get("/named", async () => {
+      const err = new Error("x");
+      err.name = "jane@example.org";
+      throw err;
+    });
+    await app.ready();
+
+    const response = await app.inject({ method: "GET", url: "/named" });
+    await app.close();
+
+    expect(response.statusCode).toBe(500);
+    expect(logs()).toContain('"code":"internal_error"');
+    expect(logs()).not.toMatch(LEAK);
+  });
+
+  it("logs startup and shutdown without any address", async () => {
+    const { logStream, logs } = capture();
+    const app = buildApp({ logStream });
+
+    const port = await startServer(app, 0);
+    await app.close();
+
+    expect(port).toBeGreaterThan(0);
+    expect(logs()).toContain("server_started");
+    expect(logs()).toContain("server_stopped");
+    expect(logs()).not.toMatch(LEAK);
+  });
+
+  it("redacts messages and fields logged directly", async () => {
+    const { logStream, logs } = capture();
+    const app = buildApp({ logStream });
+
+    app.log.info({ url: "/x?email=jane@example.org" }, "Server listening at http://127.0.0.1:1");
+    await app.close();
+
+    expect(logs()).toContain('"msg":"redacted"');
+    expect(logs()).not.toContain('"url"');
+    expect(logs()).not.toMatch(LEAK);
+  });
+
+  it("drops a route value that is not a plain route pattern", async () => {
+    const { logStream, logs } = capture();
+    const app = buildApp({ logStream });
+
+    app.log.info({ route: "/x?email=jane@example.org", statusCode: 200 }, "request");
+    await app.close();
+
+    expect(logs()).toContain('"statusCode":200');
+    expect(logs()).not.toContain('"route"');
+    expect(logs()).not.toMatch(LEAK);
   });
 });
