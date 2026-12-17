@@ -5,7 +5,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <View style={styles.container}>
-        <Text>Wakie</Text>
+        <Text>Yaarian</Text>
       </View>
     </SafeAreaProvider>
   );

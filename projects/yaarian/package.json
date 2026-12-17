@@ -1,5 +1,5 @@
 {
-  "name": "wakie-voice",
+  "name": "yaarian",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,7 +11,7 @@
     "apps/*"
   ],
   "scripts": {
-    "build:shared": "npm run build -w @wakie/shared",
+    "build:shared": "npm run build -w @yaarian/shared",
     "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
     "test:m1": "npm run build:shared && npm run test --workspaces --if-present"
