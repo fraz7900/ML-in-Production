@@ -2,7 +2,8 @@
 
 Every `package.json` under `projects/yaarian/` must use exactly these versions, pinned exactly
 (no `^`, `~`, ranges or tags). Adding, removing or bumping a package means editing this file in a
-PR that the orchestrator reviews. Installs need the human's approval (PROJECT.md "Approvals").
+PR that the orchestrator reviews. Agents may run the install themselves under the guardrails in
+PROJECT.md "Dependencies" and must report each change in the PR (`## Dependency report`).
 
 Resolved on 2026-12-16 with read-only `npm view <pkg> version|peerDependencies|engines` and the
 Expo SDK 58 `bundledNativeModules.json` (expo@58.1.4) plus the `expo-template-blank-typescript@sdk-58`
@@ -125,7 +126,7 @@ The tags were checked against the Docker Hub API on 2026-12-16. We could not rea
 
 ## Install
 
-One command, run from `projects/yaarian/` after approval:
+For the first install, one command, run from `projects/yaarian/`:
 
 ```
 npm install
