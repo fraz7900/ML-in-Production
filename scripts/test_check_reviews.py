@@ -3,8 +3,12 @@ import os
 import subprocess
 import sys
 from collections.abc import Mapping
+from dataclasses import replace
+from datetime import datetime
 from pathlib import Path
+from unittest.mock import Mock
 
+import check_reviews
 import pytest
 
 CHECKER = Path(__file__).with_name("check_reviews.py").resolve()
@@ -173,9 +177,10 @@ def test_negative_review_at_or_after_pass_fails(repo: Path, verdict: str, timest
     gate(repo, 1, f"overall {verdict}", "newer than or equal to the newest qualifying PASS")
 
 
-def test_older_negative_review_does_not_block_pass(repo: Path) -> None:
+def test_older_negative_review_does_not_block_pass_on_newer_head(repo: Path) -> None:
+    rejected_head = commit_files(repo, {"splits.py": "# needs changes\n"})
+    negative = review_record(repo, rejected_head, verdict="FAIL")
     head = commit_files(repo, {"splits.py": "# reviewed\n"})
-    negative = review_record(repo, head, verdict="FAIL")
     passed = review_record(repo, head, written_at=LATE)
     commit_base(repo, {REVIEW: json.dumps(negative), "ship/reviews/T-007.2.json": json.dumps(passed)})
     gate(repo, 0, "review gate passed for T-007")
@@ -442,7 +447,7 @@ def test_opus_only_cannot_supply_astra_pass(repo: Path, provider: str | None) ->
 def test_one_dual_family_record_cannot_count_twice(repo: Path) -> None:
     head = commit_files(repo, {"splits.py": "# reviewed\n"})
     commit_base(repo, {REPORT: None, REVIEW: json.dumps(review_record(repo, head, model="astra opus"))})
-    gate(repo, 1, "Astra", "Opus")
+    gate(repo, 1, REVIEW, "reviewer.model", "exactly one supported family")
 
 
 def test_cross_family_reviews_need_different_agent_ids(repo: Path) -> None:
@@ -461,13 +466,13 @@ def test_cross_family_reviews_need_different_agent_ids(repo: Path) -> None:
 
 
 @pytest.mark.parametrize("model", ["octopus", "not-opus"])
-def test_near_match_does_not_count_as_opus(repo: Path, model: str) -> None:
+def test_near_match_is_malformed(repo: Path, model: str) -> None:
     head = pass_review(repo)
     commit_base(
         repo,
         {REPORT: None, "ship/reviews/T-007.2.json": json.dumps(review_record(repo, head, model=model))},
     )
-    gate(repo, 1, "need an Opus PASS")
+    gate(repo, 1, "ship/reviews/T-007.2.json", "reviewer.model", "exactly one supported family")
 
 
 @pytest.mark.parametrize(
@@ -591,3 +596,86 @@ def test_explicit_base_sha_ignores_colliding_tag(repo: Path) -> None:
     git(repo, "tag", "origin/main", head)
     git(repo, "update-ref", "refs/remotes/origin/main", trusted_base)
     gate(repo, 1, "need a PASS review record", base=trusted_base)
+
+
+def test_a1_scoped_diff_matches_literal_directory_descendants(repo: Path) -> None:
+    before = git(repo, "rev-parse", "HEAD")
+    after = commit_files(repo, {"notes[1]/page.txt": "new page", "notes1/page.txt": "other page"})
+    assert check_reviews.Git(repo).changed_paths(before, after, {"notes[1]"}) == ["notes[1]/page.txt"]
+
+
+def test_a2_approval_must_follow_both_cutoffs(repo: Path) -> None:
+    head = git(repo, "rev-parse", "HEAD")
+    record = review_record(repo, head, written_at=LATE)
+    approval = check_reviews.read_review(REVIEW, json.dumps(record), "T-007")
+    before = datetime.fromisoformat(EARLY)
+    after = datetime.fromisoformat(LATEST)
+    assert check_reviews.passes_after_cutoffs([approval], before, before) == [approval]
+    assert check_reviews.passes_after_cutoffs([approval], after, before) == []
+    assert check_reviews.passes_after_cutoffs([approval], before, after) == []
+    assert check_reviews.passes_after_cutoffs([approval], approval.written_at, before) == []
+
+
+def test_a2_missing_agent_id_is_read_as_null(repo: Path) -> None:
+    head = git(repo, "rev-parse", "HEAD")
+    record = review_record(repo, head)
+    record["reviewer"] = {"profile": "review-test", "model": OPUS}
+    assert check_reviews.read_review(REVIEW, json.dumps(record), "T-007").agent_id is None
+
+
+@pytest.mark.parametrize(
+    ("model", "family"),
+    [
+        ("Anthropic/Claude-Opus-5-5", "Opus"),
+        ("claude-opus-5-5[1m]", "Opus"),
+        ("OpenAI/GPT-6.3-Astra", "Astra"),
+    ],
+)
+def test_a3_reviewer_model_variants_map_to_family(repo: Path, model: str, family: str) -> None:
+    head = git(repo, "rev-parse", "HEAD")
+    record = review_record(repo, head, model=model)
+    assert check_reviews.read_review(REVIEW, json.dumps(record), "T-007").family == family
+
+
+@pytest.mark.parametrize("offset", ["+00:60", "+00:99", "+01:99", "-15:00", ""])
+def test_a4_invalid_review_offset_is_rejected(repo: Path, offset: str) -> None:
+    head = git(repo, "rev-parse", "HEAD")
+    record = review_record(repo, head, written_at=f"2026-12-16T12:00:00{offset}")
+    with pytest.raises(ValueError, match="written_at"):
+        check_reviews.read_review(REVIEW, json.dumps(record), "T-007")
+
+
+@pytest.mark.parametrize(
+    "path", ["pkg/x.pyc", "pkg/__pycache__/notes.txt", "pkg/x.so", "pkg/x.pth", "pkg/__init__.py"]
+)
+def test_o1_required_patterns_classify_artifact_paths(repo: Path, path: str) -> None:
+    base = commit_base(repo, {"ship/critical_paths.txt": "splits*.py\n"})
+    git(repo, "merge", "--ff-only", base)
+    head = commit_files(repo, {path: "placeholder"})
+    git_repo = check_reviews.Git(repo)
+    assert check_reviews.critical_files(
+        git_repo.changes(base, head), check_reviews.critical_patterns(git_repo, base)
+    ) == {path}
+
+
+def test_o1_new_root_python_file_is_critical(repo: Path) -> None:
+    base = git(repo, "rev-parse", "main")
+    root_add = commit_files(repo, {"example.py": "# initial\n", "pkg/example.py": "# initial\n"})
+    root_edit = commit_files(repo, {"example.py": "# edited\n"})
+    git_repo = check_reviews.Git(repo)
+    patterns = check_reviews.critical_patterns(git_repo, base)
+    assert check_reviews.critical_files(git_repo.changes(base, root_add), patterns) == {"example.py"}
+    assert check_reviews.critical_files(git_repo.changes(root_add, root_edit), patterns) == set()
+
+
+@pytest.mark.parametrize("verdict", ["FAIL", "INCONCLUSIVE"])
+def test_o2_negative_descendant_revokes_approval(repo: Path, verdict: str) -> None:
+    head = git(repo, "rev-parse", "HEAD")
+    approval = check_reviews.read_review(REVIEW, json.dumps(review_record(repo, head)), "T-007")
+    negative = replace(approval, verdict=verdict, head="descendant")
+    git_repo = Mock(spec=check_reviews.Git)
+    git_repo.ancestor.return_value = True
+    assert check_reviews.revoking_review(git_repo, approval, [negative]) is negative
+    git_repo.ancestor.assert_called_once_with(approval.head, negative.head)
+    git_repo.ancestor.return_value = False
+    assert check_reviews.revoking_review(git_repo, approval, [negative]) is None

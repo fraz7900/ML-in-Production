@@ -48,3 +48,6 @@ A PR that changes a critical path in `ship/critical_paths.txt` or a Git submodul
 The orchestrator commits review records on `main` as `ship/reviews/T-NNN.<k>.json` using the format in `tasks/T-007.md`.
 After pushing the records, trigger a fresh `review-gate` check with a PR edit so it uses the updated base SHA.
 The gate code, workflow and critical-path policy are themselves critical.
+Merging `main` into a PR invalidates its approvals and requires a fresh review.
+Absence of a `review-gate` run is never approval.
+The gate is advisory for private repositories on the free plan.

@@ -16,7 +16,8 @@ CRITICAL_PATHS = "ship/critical_paths.txt"
 REVIEWS = "ship/reviews"
 RECORD_NAME = re.compile(r"(T-[0-9]{3})\.[1-9][0-9]*\.json")
 TIMESTAMP = re.compile(
-    r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})"
+    r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?"
+    r"(?:Z|[+-](?:0[0-9]|1[0-4]):[0-5][0-9])"
 )
 DEFAULT_PATTERNS = (
     "splits*.py",
@@ -52,7 +53,18 @@ REQUIRED_PATTERNS = (
     "mypy.ini",
     ".coveragerc",
     "uv.toml",
+    "**/*.pyc",
+    "**/__pycache__/**",
+    "**/*.so",
+    "**/*.pth",
+    "**/__init__.py",
 )
+
+
+@dataclass(frozen=True)
+class Change:
+    gitlink: bool
+    added: bool
 
 
 class Git:
@@ -110,7 +122,7 @@ class Git:
                 f"cannot compute a clean merge result (conflict or unresolved merge bases): {exc}"
             ) from exc
 
-    def changes(self, before: str, after: str) -> dict[str, bool]:
+    def changes(self, before: str, after: str) -> dict[str, Change]:
         diff = self.run(
             "diff",
             "--raw",
@@ -125,10 +137,29 @@ class Git:
         )
         # With renames disabled, each raw diff entry is one header and one path.
         fields = diff.stdout.split(b"\0")
-        return {
-            os.fsdecode(path): b"160000" in header[1:].split()[:2]
-            for header, path in zip(fields[0:-1:2], fields[1::2], strict=True)
-        }
+        changes = {}
+        for header, path in zip(fields[0:-1:2], fields[1::2], strict=True):
+            old_mode, new_mode, _, _, status = header[1:].split()
+            changes[os.fsdecode(path)] = Change(b"160000" in (old_mode, new_mode), status == b"A")
+        return changes
+
+    def changed_paths(self, before: str, after: str, paths: set[str]) -> list[str]:
+        if not paths:
+            return []
+        diff = self.run(
+            "diff",
+            "--name-only",
+            "-z",
+            "--no-renames",
+            "--ignore-submodules=none",
+            "--no-ext-diff",
+            "--no-textconv",
+            before,
+            after,
+            "--",
+            *sorted(paths),
+        )
+        return [os.fsdecode(path) for path in diff.stdout.split(b"\0") if path]
 
 
 @dataclass(frozen=True)
@@ -139,18 +170,20 @@ class Review:
     head: str
     base: str
     model: str
+    family: str
     agent_id: str | None
     critical_files: frozenset[str]
     written_at: datetime
 
-    @property
-    def family(self) -> str | None:
-        model = self.model.strip().casefold()
-        if re.fullmatch(r"(?:gpt-[0-9]+(?:\.[0-9]+)*-)?astra", model):
-            return "Astra"
-        if re.fullmatch(r"(?:claude[- ])?opus(?:[- ][0-9]+(?:[.-][0-9]+)*)?", model):
-            return "Opus"
-        return None
+
+def reviewer_family(model: str) -> str:
+    normalized = re.sub(r"^[a-z0-9][a-z0-9._-]*/", "", model.strip().casefold())
+    normalized = re.sub(r"(?:\[[0-9]+[km]\])+$", "", normalized)
+    if re.fullmatch(r"(?:gpt-[0-9]+(?:\.[0-9]+)*-)?astra", normalized):
+        return "Astra"
+    if re.fullmatch(r"(?:claude[- ])?opus(?:[- ][0-9]+(?:[.-][0-9]+)*)?", normalized):
+        return "Opus"
+    raise ValueError(f"reviewer.model must name exactly one supported family (Astra or Opus), got {model!r}")
 
 
 def reject_json_constant(token: str) -> NoReturn:
@@ -209,13 +242,14 @@ def read_review(path: str, content: str, task: str) -> Review:
     reviewer = record.get("reviewer")
     if not isinstance(reviewer, dict):
         raise ValueError("reviewer must be an object")
-    if reviewer.keys() != {"model", "profile", "agent_id"}:
-        raise ValueError("reviewer must contain exactly model, profile, and agent_id")
+    if reviewer.keys() - {"model", "profile", "agent_id"}:
+        raise ValueError("reviewer contains unknown fields")
     model = reviewer.get("model")
     if not isinstance(model, str) or not isinstance(reviewer.get("profile"), str):
         raise ValueError("reviewer.model and reviewer.profile must be strings")
+    family = reviewer_family(model)
     agent_id = reviewer.get("agent_id")
-    if "agent_id" not in reviewer or (agent_id is not None and not isinstance(agent_id, str)):
+    if agent_id is not None and not isinstance(agent_id, str):
         raise ValueError("reviewer.agent_id must be a string or null")
 
     files = record.get("critical_files")
@@ -239,7 +273,7 @@ def read_review(path: str, content: str, task: str) -> Review:
         raise ValueError("written_at must include a timezone")
 
     return Review(
-        path, task, verdict, head.lower(), base.lower(), model, agent_id, frozenset(files), written_at
+        path, task, verdict, head.lower(), base.lower(), model, family, agent_id, frozenset(files), written_at
     )
 
 
@@ -301,11 +335,13 @@ def critical_patterns(git: Git, base: str) -> set[str]:
     return patterns
 
 
-def critical_files(changes: dict[str, bool], patterns: set[str]) -> set[str]:
+def critical_files(changes: dict[str, Change], patterns: set[str]) -> set[str]:
     return {
         path
-        for path, gitlink in changes.items()
-        if gitlink or any(fnmatchcase(path.casefold(), pattern) for pattern in patterns)
+        for path, change in changes.items()
+        if change.gitlink
+        or (change.added and "/" not in path and path.casefold().endswith(".py"))
+        or any(fnmatchcase(path.casefold(), pattern) for pattern in patterns)
     }
 
 
@@ -335,24 +371,21 @@ def disqualification(
         )
 
     covered = critical | critical_files(git.changes(base, review.head), patterns)
-    if covered.intersection(git.changes(review.head, head)):
+    if git.changed_paths(review.head, head, covered):
         return "does not qualify because critical files changed after reviewed_head"
     if uncovered := critical - review.critical_files:
         return f"does not qualify because critical paths are outside reviewed coverage: {sorted(uncovered)!r}"
-    if changed := critical.intersection(git.changes(reviewed_merge, current_merge)):
-        return f"does not qualify because the critical merge result changed since review: {sorted(changed)!r}"
+    # Restrict merge comparisons to PR changes at either base so that
+    # unrelated updates on main (including the review records) stay out.
+    if changed := git.changed_paths(reviewed_merge, current_merge, critical | expected):
+        return f"does not qualify because the critical merge result changed since review: {changed!r}"
     return None
 
 
-def newest_verdict_problem(reviews: list[Review], passes: list[Review], label: str) -> str | None:
-    newest_pass = max(passes, key=lambda review: review.written_at, default=None)
-    negative = max(
-        (review for review in reviews if review.verdict != "PASS"),
-        key=lambda review: review.written_at,
-        default=None,
-    )
+def newest_verdict_problem(negative: Review | None, passes: list[Review], label: str) -> str | None:
     if negative is None:
         return None
+    newest_pass = max(passes, key=lambda review: review.written_at, default=None)
     if newest_pass is None:
         return f"{label} {negative.verdict} in {negative.path} has no later qualifying PASS"
     if negative.written_at >= newest_pass.written_at:
@@ -361,6 +394,17 @@ def newest_verdict_problem(reviews: list[Review], passes: list[Review], label: s
             f"the newest qualifying PASS in {newest_pass.path}"
         )
     return None
+
+
+def passes_after_cutoffs(
+    passes: list[Review], overall_cutoff: datetime | None, family_cutoff: datetime | None
+) -> list[Review]:
+    cutoffs = [cutoff for cutoff in (overall_cutoff, family_cutoff) if cutoff is not None]
+    return [review for review in passes if all(review.written_at > cutoff for cutoff in cutoffs)]
+
+
+def revoking_review(git: Git, approval: Review, negatives: list[Review]) -> Review | None:
+    return next((review for review in negatives if git.ancestor(approval.head, review.head)), None)
 
 
 def check(repo: Path, base_ref: str, head_ref: str, branch: str) -> int:
@@ -389,7 +433,8 @@ def check(repo: Path, base_ref: str, head_ref: str, branch: str) -> int:
     task = match[1]
     provider, dual_review = worker_author(git, base, task)
     merge_bases = git.run("merge-base", "--all", base, head).stdout.decode().splitlines()
-    lineage = []
+    negatives: list[Review] = []
+    lineage_negatives: list[Review] = []
     passes: list[Review] = []
     for review in all_reviews:
         reason: str | None
@@ -397,41 +442,60 @@ def check(repo: Path, base_ref: str, head_ref: str, branch: str) -> int:
             continue
         if not git.has_commit(review.head):
             reason = "ignored because reviewed_head is a missing commit"
+        elif review.verdict != "PASS":
+            negatives.append(review)
+            if git.ancestor(review.head, head):
+                lineage_negatives.append(review)
+                reason = "counts toward the newest verdict and approval revocation"
+            else:
+                reason = "outside the PR head's history, counts toward approval revocation only"
         elif not git.ancestor(review.head, head):
             reason = "ignored because reviewed_head is outside the PR head's history"
         else:
-            lineage.append(review)
-            if review.verdict == "PASS":
-                reason = disqualification(
-                    git, review, base, head, current_merge, merge_bases, critical, patterns
-                )
-                if reason is None:
-                    passes.append(review)
-            else:
-                reason = "counts toward the newest verdict"
+            reason = disqualification(git, review, base, head, current_merge, merge_bases, critical, patterns)
+            if reason is None:
+                passes.append(review)
         print(f"{review.path!r} ({review.model!r}, {review.verdict}): {reason or 'qualifies'}")
 
     problems = []
-    if not dual_review and not passes:
-        problems.append(
-            f"need a PASS review record for {task} on main covering the critical changes at {head}"
-        )
-    if problem := newest_verdict_problem(lineage, passes, "overall"):
+    overall_negative = max(lineage_negatives, key=lambda review: review.written_at, default=None)
+    if problem := newest_verdict_problem(overall_negative, passes, "overall"):
         problems.append(problem)
+
+    unrevoked = []
+    for approval in passes:
+        if negative := revoking_review(git, approval, negatives):
+            print(f"{approval.path!r}: revoked by {negative.verdict} in {negative.path!r}")
+        else:
+            unrevoked.append(approval)
 
     family_passes = {}
     for family in ("Astra", "Opus"):
-        group = [review for review in passes if review.family == family]
+        family_negative = max(
+            (review for review in lineage_negatives if review.family == family),
+            key=lambda review: review.written_at,
+            default=None,
+        )
+        if problem := newest_verdict_problem(
+            family_negative, [review for review in passes if review.family == family], family
+        ):
+            problems.append(problem)
+        group = passes_after_cutoffs(
+            [review for review in unrevoked if review.family == family],
+            overall_negative.written_at if overall_negative else None,
+            family_negative.written_at if family_negative else None,
+        )
         family_passes[family] = group
         if dual_review and not group:
             author = f"the worker provider is {provider!r}" if provider else "the worker provider is unknown"
             problems.append(
                 f"need an {family} PASS for {task} covering the critical changes at {head} because {author}"
             )
-        if problem := newest_verdict_problem(
-            [review for review in lineage if review.family == family], group, family
-        ):
-            problems.append(problem)
+
+    if not dual_review and not any(family_passes.values()):
+        problems.append(
+            f"need a PASS review record for {task} on main covering the critical changes at {head}"
+        )
 
     astra = {review.agent_id.strip().casefold() for review in family_passes["Astra"] if review.agent_id}
     opus = {review.agent_id.strip().casefold() for review in family_passes["Opus"] if review.agent_id}
