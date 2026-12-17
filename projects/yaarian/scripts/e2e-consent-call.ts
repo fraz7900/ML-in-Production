@@ -4,8 +4,9 @@ import { setTimeout as delay } from "node:timers/promises";
 
 import {
   Block, Call, CallAction, CallConsentState, CallConsentUpdate, CallRequest, ChatMessage, DiscoveryPage,
-  DiscoveryQuery, FriendRequest, FriendRequestAction, FriendRequestCreate, Friendship, ProfileCard,
-  RegisterRequest, RegisterResponse, RoomTokenRequest, SendChatMessage, roomTokenResponseSchema, utcMillis,
+  DiscoveryQuery, FriendRequest, FriendRequestAction, FriendRequestCreate, Friendship, InterestSlug,
+  LanguageCode, MAX_INTERESTS, MAX_LANGUAGES, ProfileCard, RegisterRequest, RegisterResponse,
+  SendChatMessage, roomTokenResponseSchema, utcMillis,
 } from "@yaarian/shared";
 import { z } from "zod";
 
@@ -15,6 +16,15 @@ import { MediaVerificationPending, verifyLiveKitMedia } from "./e2e-media.js";
 import { inspectToken } from "./e2e-token.js";
 
 const tokenResponse = roomTokenResponseSchema({ allowLocalDev: true });
+const catalogResponse = z.strictObject({
+  interests: z.array(InterestSlug),
+  languages: z.array(LanguageCode),
+});
+const profileUpdate = z.strictObject({
+  interests: z.array(InterestSlug).max(MAX_INTERESTS),
+  languages: z.array(LanguageCode).min(1).max(MAX_LANGUAGES),
+});
+const friendshipsResponse = z.strictObject({ items: z.array(Friendship).max(200) });
 const ringWindowMs = 2_000;
 const deliveryWindowMs = 250;
 const interests = ["cricket"];
@@ -50,7 +60,7 @@ async function register(base: URL, name: string, sockets: EventStream[]): Promis
   const profile = success(await http.request({
     method: "PUT",
     path: "/v1/me/profile",
-    body: ProfileCard.parse({ accountId: account.accountId, handle, interests, languages }),
+    body: profileUpdate.parse({ interests, languages }),
   }, ProfileCard), "profile setup");
   assert(profile.accountId === account.accountId && profile.handle === handle, "profile setup changed the account");
   const events = http.events();
@@ -112,8 +122,8 @@ async function befriend([alice, bob]: Pair): Promise<string> {
     (event) => event.request.id === request.id && event.request.status === "accepted")));
   const friends = success(await bob.http.request({
     method: "GET", path: "/v1/friendships",
-  }, z.array(Friendship)), "list friendships after acceptance");
-  const friendship = friends.find((friend) => friend.friend === alice.account.accountId);
+  }, friendshipsResponse), "list friendships after acceptance");
+  const friendship = friends.items.find((friend) => friend.friend === alice.account.accountId);
   assert(friendship?.friendHandle === alice.account.handle, "accepted friendship is missing from the list");
   return friendship.id;
 }
@@ -198,9 +208,7 @@ async function accept(pair: Pair, call: Call): Promise<void> {
 }
 
 function token(client: Client, callId: string) {
-  return client.http.request({
-    method: "POST", path: `/v1/calls/${callId}/token`, body: RoomTokenRequest.parse({ callId }),
-  }, tokenResponse);
+  return client.http.request({ method: "POST", path: `/v1/calls/${callId}/token` }, tokenResponse);
 }
 
 async function tokens(pair: Pair, callId: string, accountIds: readonly string[]) {
@@ -251,6 +259,11 @@ async function checkPairingRoutes(carol: Client): Promise<void> {
 async function run(base: URL): Promise<void> {
   const sockets: EventStream[] = [];
   try {
+    const catalogResult = await new HttpClient(base).request({ method: "GET", path: "/v1/catalog" }, catalogResponse);
+    if (catalogResult.status === 404) throw new Error("backend not available: /v1/catalog is missing");
+    const catalog = success(catalogResult, "load public catalog");
+    assert(interests.every((interest) => catalog.interests.includes(interest))
+      && languages.every((language) => catalog.languages.includes(language)), "catalog is missing test profile values");
     const carol = await register(base, "teabird", sockets);
     const alice = await register(base, "chaiowl", sockets);
     const bob = await register(base, "booklynx", sockets);

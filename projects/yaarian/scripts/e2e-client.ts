@@ -7,7 +7,6 @@ import { z } from "zod";
 import { assertPrivate } from "./e2e-privacy.js";
 
 const timeoutMs = 5_000;
-const signalingProtocol = "yaarian.v1";
 const errorBody = z.strictObject({ error: z.string().regex(/^[a-z][a-z_]{0,63}$/) });
 const healthBody = z.strictObject({ ok: z.literal(true) });
 
@@ -68,7 +67,7 @@ export class HttpClient {
     assert(this.session, "WebSocket requires a registered session");
     const url = new URL("/v1/events", this.base);
     url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
-    return new EventStream(new WebSocket(url, [signalingProtocol, this.session]));
+    return new EventStream(new WebSocket(url, this.session), this.session);
   }
 }
 
@@ -90,7 +89,7 @@ export class EventStream {
   readonly frames: ServerEvent[] = [];
   private failed: Error | undefined;
 
-  constructor(private readonly socket: WebSocket) {
+  constructor(private readonly socket: WebSocket, private readonly session: SessionToken) {
     socket.addEventListener("error", () => { this.failed ??= new Error("signaling WebSocket error"); });
     socket.addEventListener("close", () => { this.failed ??= new Error("signaling WebSocket closed"); });
     socket.addEventListener("message", (event) => {
@@ -106,7 +105,7 @@ export class EventStream {
   assertHealthy(): void {
     if (this.failed) throw this.failed;
     assert(this.socket.readyState === WebSocket.OPEN, "signaling WebSocket is not open");
-    assert(this.socket.protocol === signalingProtocol, "unexpected signaling subprotocol");
+    assert(this.socket.protocol === this.session, "unexpected signaling subprotocol");
   }
 
   async ready(): Promise<void> {

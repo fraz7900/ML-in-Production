@@ -8,7 +8,7 @@ export interface MediaPeer {
 
 export class MediaVerificationPending extends Error {
   constructor() {
-    super("LiveKit media verification pending approval of @livekit/rtc-node@1.2.4");
+    super("LiveKit media verification pending T-013 integration of @livekit/rtc-node@1.2.4");
   }
 }
 
