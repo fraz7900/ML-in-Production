@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "task": "T-009",
+  "verdict": "FAIL",
+  "reviewed_head": "7f28c0c7f54a2a878c8ef9d6e760462d902b2b26",
+  "base": "4cae93537b9615169eab1af284cdb140977ebc45",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "865729c9-a09f-402e-98f3-8aab71c605bf"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/calls.ts",
+    "projects/yaarian/packages/shared/src/consent.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/signaling.ts",
+    "projects/yaarian/services/backend/src/auth/revocations.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts",
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-17T06:22:38.595922+00:00",
+  "findings": {
+    "summary": "FAIL at 7f28c0c (final Astra re-review after the human-authorized second fix pass). npm ci, typecheck, lint, test:m1 (213 + 57), check.sh pass. Independent suite with real LiveKit (replay confirmed by listParticipants): a89dd6a 7 pass / 16 fail; 7f28c0c 16 pass / 7 fail (/tmp/astra009.dMPxt4LH/). Fix pass 2: items 2-8 RESOLVED (session expiry under lock wait, ring deadline, max duration, evicted room re-created, idle expiry, WS handshake, registration budget and auto-create guard; items 7 and 8 are regression guards that also pass at baseline). Item 1 NOT RESOLVED. Regression checks PASS: lock ordering, fail-closed on DB error, no retry storm; earlier PASS rules hold.",
+    "blocker": [
+      "rooms/media.ts:39-45,50-64: when DeleteRoom never reaches LiveKit (injected 404/503 before execution) the backend correctly keeps cleanup and answers 503, but the already-issued JWT is still admitted to the live room until the retry succeeds (block and end, 4/4 cases). Needs admission enforcement or an accepted bounded-window limitation.",
+      "rooms/routes.ts:49-56, calls/routes.ts:82-85, rooms/media.ts:62-74 (REGRESSION in fix pass 2): a mint-time reconciliation CreateRoom that times out (504) but completes later, after block 204 / end 200 with zero cleanup rows, re-creates the room and the old JWT joins. Persist uncertain provisioning for every CreateRoom, fence delayed creation against terminated calls, keep cleanup until settled."
+    ],
+    "major": [
+      "config.ts:27, rooms/routes.ts:58,65-67: LIVEKIT_TOKEN_TTL_SECONDS accepts up to 600 s; the human's exception allows at most 60 s. Restrict to 1..60 and enforce at issuance."
+    ],
+    "minor": [
+      "app.ts:105-114: sequential maintenance loop (optional Opus m4, disclosed)."
+    ]
+  }
+}
