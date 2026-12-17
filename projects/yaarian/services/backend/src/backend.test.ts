@@ -1,0 +1,505 @@
+import { randomUUID } from "node:crypto";
+
+import {
+  Call, ChatMessage, DiscoveryPage, FriendRequest, Friendship, ProfileCard, RegisterResponse,
+  ServerEvent, newOpaqueId, type StandardPushPayload, type VoipPushPayload,
+} from "@yaarian/shared";
+import type { HTTPMethods } from "fastify";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { buildApp, startServer } from "./app.js";
+import { DAY_MS } from "./config.js";
+import { deleteExpiredReports, preserveReport } from "./safety/routes.js";
+import { seedProfiles } from "./seed.js";
+import { isolatedDatabase, skipDbTests } from "./test-db.js";
+
+type User = RegisterResponse;
+const terms = "2026-12-16";
+const requestBody = (handle: string) => ({
+  installId: randomUUID(), handle, clientVersion: "1.0.0", acceptedTermsVersion: terms, declaredAdult: true,
+});
+
+describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_TESTS=0 skips)", () => {
+  let db: Awaited<ReturnType<typeof isolatedDatabase>>;
+  let app: ReturnType<typeof buildApp>;
+  let origin: string;
+  let counter = 0;
+  const standard: Array<{ account: string; payload: StandardPushPayload }> = [];
+  const voip: Array<{ account: string; payload: VoipPushPayload }> = [];
+  const roomsDeleted: string[] = [];
+  const sockets = new Set<WebSocket>();
+
+  beforeAll(async () => {
+    db = await isolatedDatabase();
+    app = buildApp({ ...db, push: {
+      standard(account, payload) { standard.push({ account, payload }); },
+      voip(account, payload) { voip.push({ account, payload }); },
+    }, deleteRoom: async (id) => { roomsDeleted.push(id); } });
+    origin = `ws://127.0.0.1:${await startServer(app, 0)}`;
+  }, 15_000);
+
+  afterAll(async () => {
+    for (const socket of sockets) socket.close();
+    await app?.close();
+    await db?.close();
+  }, 15_000);
+
+  function send(method: HTTPMethods, url: string, user?: User, payload?: object) {
+    return app.inject({
+      method, url, ...(payload ? { payload } : {}),
+      ...(user ? { headers: { authorization: `Bearer ${user.sessionToken}` } } : {}),
+    });
+  }
+
+  async function user(): Promise<User> {
+    const result = await send("POST", "/v1/accounts", undefined, requestBody(`mint_moth_${++counter}`));
+    expect(result.statusCode).toBe(201);
+    return RegisterResponse.parse(result.json());
+  }
+
+  async function watch(user: User) {
+    const socket = new WebSocket(`${origin}/v1/events`, ["yaarian.v1", user.sessionToken]);
+    sockets.add(socket);
+    const events: ServerEvent[] = [];
+    socket.addEventListener("message", (event) => events.push(ServerEvent.parse(JSON.parse(String(event.data)))));
+    socket.addEventListener("close", () => sockets.delete(socket), { once: true });
+    await new Promise<void>((resolve, reject) => {
+      socket.addEventListener("open", () => resolve(), { once: true });
+      socket.addEventListener("error", () => reject(new Error("websocket failed")), { once: true });
+    });
+    expect(socket.protocol).toBe("yaarian.v1");
+    return { socket, events };
+  }
+
+  async function requestFriend(a: User, b: User): Promise<FriendRequest> {
+    const response = await send("POST", "/v1/friend-requests", a, { to: b.accountId, introPromptId: "new_here" });
+    expect(response.statusCode).toBe(201);
+    return FriendRequest.parse(response.json());
+  }
+
+  function requestAction(friendRequest: FriendRequest, user: User, action: string) {
+    return send("POST", `/v1/friend-requests/${friendRequest.id}/actions`, user, { requestId: friendRequest.id, action });
+  }
+
+  async function friends(a: User, b: User): Promise<string> {
+    const incoming = await requestFriend(a, b);
+    const accepted = await requestAction(incoming, b, "accept");
+    expect(accepted.json()).toMatchObject({ status: "accepted" });
+    const list = (await send("GET", "/v1/friendships", a)).json<Friendship[]>();
+    return Friendship.parse(list.find((f) => f.friend === b.accountId)).id;
+  }
+
+  const messagePath = (id: string) => `/v1/friendships/${id}/messages`;
+  const consentPath = (id: string) => `/v1/friendships/${id}/call-consent`;
+  const chat = (from: User, id: string, text = "hello") => send("POST", messagePath(id), from, { friendshipId: id, text });
+  const toggle = (from: User, id: string, enabled: boolean) =>
+    send("PUT", consentPath(id), from, { friendshipId: id, enabled });
+  const ring = (from: User, id: string) => send("POST", "/v1/calls", from, { friendshipId: id });
+  const action = (from: User, id: string, action: string) => send("POST", `/v1/calls/${id}/actions`, from, { callId: id, action });
+  const token = (from: User, id: string) => send("POST", `/v1/calls/${id}/token`, from, { callId: id });
+  const block = (from: User, to: User) => send("POST", "/v1/blocks", from, { accountId: to.accountId });
+  const profile = (from: User, interests: string[], languages: string[]) => send("PUT", "/v1/me/profile", from, {
+    accountId: from.accountId, handle: from.handle, interests, languages,
+  });
+
+  async function callEnabled(a: User, b: User) {
+    const id = await friends(a, b);
+    await db.pool.query("UPDATE friendships SET since = clock_timestamp() - interval '25 hours' WHERE id = $1", [id]);
+    await chat(a, id);
+    await chat(b, id);
+    expect((await toggle(a, id, true)).statusCode).toBe(200);
+    expect((await toggle(b, id, true)).json()).toMatchObject({ mutual: true });
+    return id;
+  }
+
+  async function registeredCall(a: User, id: string): Promise<Call> {
+    const response = await ring(a, id);
+    expect(response.statusCode).toBe(201);
+    return Call.parse(response.json());
+  }
+
+  it("registers an adult pseudonymous account, hashes the session, and authenticates via headers", async () => {
+    const body = requestBody("grove_moth");
+    for (const invalid of [{ ...body, declaredAdult: false }, { ...body, phone: "555" }, { ...body, handle: "Jane_Smith" },
+      { ...body, handle: "New_York" }, { ...body, acceptedTermsVersion: "now" }]) {
+      expect((await send("POST", "/v1/accounts", undefined, invalid)).json()).toEqual({ error: "invalid_request" });
+    }
+    const result = await send("POST", "/v1/accounts", undefined, body);
+    const account = RegisterResponse.parse(result.json());
+    expect(account.ageAssurance).toBe("declared");
+    const { rows } = await db.pool.query("SELECT token_hash FROM sessions WHERE account_id = $1", [account.accountId]);
+    expect(rows[0].token_hash).toMatch(/^[a-f0-9]{64}$/);
+    expect(rows[0].token_hash).not.toBe(account.sessionToken);
+    expect((await send("POST", "/v1/accounts", undefined, requestBody("GROVE_MOTH"))).statusCode).toBe(409);
+    expect((await send("POST", "/v1/accounts", undefined, { ...body, handle: "grove_leaf" })).statusCode).toBe(409);
+    expect((await send("GET", `/v1/me/profile?sessionToken=${account.sessionToken}`)).statusCode).toBe(401);
+    expect(ProfileCard.parse((await send("GET", "/v1/me/profile", account)).json()).accountId).toBe(account.accountId);
+    for (const status of ["suspended", "banned"]) {
+      await db.pool.query("UPDATE accounts SET status = $2 WHERE id = $1", [account.accountId, status]);
+      expect((await send("GET", "/v1/me/profile", account)).json()).toEqual({ error: "unauthorized" });
+    }
+    await db.pool.query("UPDATE accounts SET status = 'active' WHERE id = $1", [account.accountId]);
+    await db.pool.query("UPDATE sessions SET expires_at = clock_timestamp() WHERE account_id = $1", [account.accountId]);
+    expect((await send("GET", "/v1/me/profile", account)).statusCode).toBe(401);
+  });
+
+  it("rejects URL credentials and unsupported WebSocket protocols, and closes revoked sessions", async () => {
+    const a = await user();
+    async function rejected(path: string, protocols: string[]) {
+      const socket = new WebSocket(`${origin}${path}`, protocols);
+      const result = await new Promise<string>((resolve) => {
+        socket.addEventListener("open", () => resolve("open"), { once: true });
+        socket.addEventListener("error", () => resolve("error"), { once: true });
+      });
+      if (socket.readyState === WebSocket.OPEN) socket.close();
+      expect(result).toBe("error");
+    }
+    await rejected(`/v1/events?token=${a.sessionToken}`, ["yaarian.v1", a.sessionToken]);
+    await rejected("/v1/events", ["yaarian.v2", a.sessionToken]);
+    await rejected("/v1/events", ["yaarian.v1"]);
+
+    const { socket } = await watch(a);
+    const closed = new Promise<number>((resolve) => {
+      socket.addEventListener("close", (event) => resolve(event.code), { once: true });
+    });
+    await db.pool.query("UPDATE accounts SET status = 'banned' WHERE id = $1", [a.accountId]);
+    expect(await closed).toBe(1008);
+  });
+
+  it("seeds 32 profiles and filters stable discovery pages by catalog, blockers and self", async () => {
+    await seedProfiles(db.pool);
+    await seedProfiles(db.pool);
+    const a = await user();
+    const b = await user();
+    const c = await user();
+    expect((await profile(a, ["dm-me-on-telegram-at-janedoe"], ["en"])).statusCode).toBe(400);
+    expect((await profile(a, ["cricket"], ["zzz"])).statusCode).toBe(400);
+    for (const account of [a, b, c]) expect((await profile(account, ["cricket"], ["en"])).statusCode).toBe(200);
+    expect((await block(a, b)).statusCode).toBe(204);
+    expect((await block(c, a)).statusCode).toBe(204);
+    expect((await send("GET", `/v1/profiles/${b.accountId}`, a)).statusCode).toBe(404);
+    expect((await send("GET", "/v1/discovery", a)).statusCode).toBe(400);
+    expect((await send("GET", "/v1/discovery?languages=en&next=true", a)).statusCode).toBe(400);
+    const filtered = await send("GET", "/v1/discovery?interests=cricket&languages=en&languages=ur", a);
+    expect(DiscoveryPage.parse(filtered.json()).items.every((row) => row.interests.includes("cricket"))).toBe(true);
+    const first = DiscoveryPage.parse((await send("GET", "/v1/discovery?languages=en&limit=7", a)).json());
+    expect(first.items).toHaveLength(7);
+    expect(first.nextCursor).toBeTruthy();
+    const second = DiscoveryPage.parse((await send("GET", `/v1/discovery?languages=en&cursor=${first.nextCursor}`, a)).json());
+    expect(second.items.every((row) => row.accountId > first.nextCursor!)).toBe(true);
+    const all = DiscoveryPage.parse((await send("GET", "/v1/discovery?languages=en&limit=50", a)).json());
+    expect(all.items.filter((row) => row.handle.startsWith("chai_moth_"))).toHaveLength(32);
+    for (const ignored of [a, b, c]) expect(all.items.map((row) => row.accountId)).not.toContain(ignored.accountId);
+  });
+
+  it("validates fixed intros and transitions requests with participant roles, expiry and pair uniqueness", async () => {
+    const [a, b, c] = await Promise.all([user(), user(), user()]);
+    const fake = "dm-me-on-telegram-at-janedoe";
+    await db.pool.query("UPDATE accounts SET interests = ARRAY[$2] WHERE id = $1", [a.accountId, fake]);
+    for (const body of [
+      { introPromptId: "shared_interest", introInterest: fake },
+      { introPromptId: "shared_interest", introInterest: "cricket" },
+      { introPromptId: "new_here", text: "hello" },
+    ]) expect((await send("POST", "/v1/friend-requests", a, { to: b.accountId, ...body })).statusCode).toBe(400);
+    expect((await profile(a, ["cricket"], ["en"])).statusCode).toBe(200);
+    const incoming = await send("POST", "/v1/friend-requests", a, {
+      to: b.accountId, introPromptId: "shared_interest", introInterest: "cricket",
+    });
+    const first = FriendRequest.parse(incoming.json());
+    expect(first.introInterest).toBe("cricket");
+    expect(Date.parse(first.expiresAt) - Date.parse(first.createdAt)).toBe(14 * DAY_MS);
+    expect((await chat(a, newOpaqueId("fshp"))).statusCode).toBe(404);
+    expect((await requestAction(first, c, "accept")).statusCode).toBe(404);
+    expect((await requestAction(first, a, "accept")).statusCode).toBe(404);
+    expect((await requestAction(first, b, "decline")).json()).toMatchObject({ status: "declined" });
+    const second = await requestFriend(a, b);
+    expect((await requestAction(second, b, "cancel")).statusCode).toBe(404);
+    expect((await requestAction(second, a, "cancel")).json()).toMatchObject({ status: "cancelled" });
+    const third = await requestFriend(a, b);
+    await db.pool.query("UPDATE friend_requests SET expires_at = clock_timestamp() WHERE id = $1", [third.id]);
+    expect((await requestAction(third, b, "accept")).statusCode).toBe(409);
+    expect((await send("GET", "/v1/friend-requests", a)).json()).toContainEqual(expect.objectContaining({
+      id: third.id, status: "expired",
+    }));
+    const crossed = await Promise.all([[a, b], [b, a]].map(([from, to]) =>
+      send("POST", "/v1/friend-requests", from, { to: to!.accountId, introPromptId: "new_here" })));
+    expect(crossed.map((response) => response.statusCode).sort()).toEqual([201, 409]);
+    expect(standard).toContainEqual(expect.objectContaining({ payload: { kind: "friend.request.received" } }));
+  });
+
+  it("warms exactly once, keeps individual toggles private and allows friend chat with contact details", async () => {
+    const [a, b, c] = await Promise.all([user(), user(), user()]);
+    const [wa, wb, wc] = await Promise.all([watch(a), watch(b), watch(c)]);
+    const id = await friends(a, b);
+    expect((await toggle(a, id, true)).json()).toEqual({ error: "not_warmed_up" });
+    expect((await ring(a, id)).json()).toEqual({ error: "not_warmed_up" });
+    expect((await chat(c, id)).statusCode).toBe(404);
+    const contact = "My email is me@example.com and phone is +1 555 123 4567";
+    const sent = ChatMessage.parse((await chat(a, id, contact)).json());
+    expect(sent.text).toBe(contact);
+    await expect.poll(() => wb.events.some((event) => event.type === "chat.message" && event.message.id === sent.id)).toBe(true);
+    expect(standard).toContainEqual({ account: b.accountId, payload: { kind: "chat.message", friendshipId: id } });
+    await Promise.all(Array.from({ length: 3 }, () => chat(a, id)));
+    await Promise.all(Array.from({ length: 4 }, () => chat(b, id)));
+    expect((await send("GET", consentPath(id), a)).json()).toEqual({ friendshipId: id, warmedUp: false, mine: false, mutual: false });
+    const lastMessages = await Promise.all([chat(a, id), chat(b, id)]);
+    expect(lastMessages.map((response) => response.statusCode)).toEqual([201, 201]);
+    await expect.poll(() => wb.events.filter((event) => event.type === "consent.updated")).toHaveLength(1);
+    await expect.poll(() => wa.events.filter((event) => event.type === "consent.updated")).toHaveLength(1);
+    expect(wb.events.find((event) => event.type === "consent.updated")).toMatchObject({
+      state: { friendshipId: id, warmedUp: true, mine: false, mutual: false },
+    });
+    await db.pool.query("DELETE FROM messages WHERE friendship_id = $1", [id]);
+    expect((await send("GET", consentPath(id), a)).json()).toMatchObject({ warmedUp: true });
+    expect((await toggle(a, id, true)).json()).toEqual({ friendshipId: id, warmedUp: true, mine: true, mutual: false });
+    expect((await send("GET", consentPath(id), b)).json()).toMatchObject({ mine: false, mutual: false });
+    expect(wb.events.filter((event) => event.type === "consent.updated")).toHaveLength(1);
+    expect((await toggle(b, id, true)).json()).toMatchObject({ mutual: true });
+    await expect.poll(() => wb.events.filter((event) => event.type === "consent.updated")).toHaveLength(2);
+    await expect.poll(() => wa.events.filter((event) => event.type === "consent.updated")).toHaveLength(3);
+    await toggle(b, id, true);
+    await toggle(b, id, false);
+    await expect.poll(() => wb.events.filter((event) => event.type === "consent.updated")).toHaveLength(4);
+    expect(wa.events.filter((event) => event.type === "consent.updated")).toHaveLength(3);
+    expect((await send("GET", consentPath(id), a)).json()).toMatchObject({ mine: true, mutual: false });
+    expect(standard).toContainEqual({ account: a.accountId, payload: { kind: "consent.mutual", friendshipId: id } });
+    expect(wc.events).toEqual([]);
+    expect(voip.some((event) => event.payload.friendshipId === id)).toBe(false);
+    const noLeak = JSON.stringify([...wa.events, ...wb.events]);
+    expect(noLeak).not.toMatch(/messagesFrom|theirEnabled|friendEnabled/);
+    for (const watch of [wa, wb, wc]) watch.socket.close();
+  });
+
+  it("enforces global call settings and only rings the eligible callee with a live window", async () => {
+    const [a, b, c] = await Promise.all([user(), user(), user()]);
+    const [wa, wb, wc] = await Promise.all([watch(a), watch(b), watch(c)]);
+    const id = await callEnabled(a, b);
+    await send("PUT", "/v1/me/call-settings", b, { receiveCalls: false, quietHours: null });
+    expect((await ring(a, id)).json()).toEqual({ error: "receiving_off" });
+    const now = new Date();
+    const min = now.getUTCHours() * 60 + now.getUTCMinutes();
+    const quietHours = { startUtcMinute: (min + 1438) % 1440, endUtcMinute: (min + 2) % 1440 };
+    expect((await send("PUT", "/v1/me/call-settings", b, { receiveCalls: true, quietHours })).json())
+      .toEqual({ receiveCalls: true, quietHours });
+    expect((await ring(a, id)).json()).toEqual({ error: "quiet_hours" });
+    expect(voip.some((event) => event.payload.friendshipId === id)).toBe(false);
+    await send("PUT", "/v1/me/call-settings", b, { receiveCalls: true, quietHours: null });
+    const call = await registeredCall(a, id);
+    expect(Date.parse(call.ringExpiresAt) - Date.parse(call.createdAt)).toBe(2000);
+    await expect.poll(() => wb.events.filter((event) => event.type === "call.ringing")).toHaveLength(1);
+    expect(voip).toContainEqual({ account: b.accountId, payload: {
+      kind: "call.ringing", callId: call.id, friendshipId: id, callerHandle: a.handle, ringExpiresAt: call.ringExpiresAt,
+    } });
+    expect(wa.events.filter((event) => event.type === "call.ringing")).toEqual([]);
+    expect(wc.events).toEqual([]);
+    expect((await action(a, call.id, "accept")).statusCode).toBe(404);
+    expect((await action(b, call.id, "cancel")).statusCode).toBe(404);
+    expect((await action(b, call.id, "decline")).json()).toMatchObject({ state: "declined" });
+    expect((await token(a, call.id)).json()).toEqual({ error: "not_accepted" });
+    for (const watch of [wa, wb, wc]) watch.socket.close();
+  });
+
+  it("mints audio-only LiveKit JWTs solely for accepted participants and refuses blocks symmetrically", async () => {
+    for (const reverse of [false, true]) {
+      const [a, b, c] = await Promise.all([user(), user(), user()]);
+      const [wa, wb, wc] = await Promise.all([watch(a), watch(b), watch(c)]);
+      const id = await callEnabled(a, b);
+      const call = await registeredCall(a, id);
+      expect((await token(c, call.id)).json()).toEqual({ error: "not_participant" });
+      expect((await token(a, call.id)).json()).toEqual({ error: "not_accepted" });
+      expect((await action(b, call.id, "accept")).json()).toMatchObject({ state: "accepted" });
+      async function claims(user: User, callId: string) {
+        const result = await token(user, callId);
+        expect(result.statusCode).toBe(200);
+        expect(result.headers["cache-control"]).toBe("no-store");
+        const response = result.json<{ token: string; serverUrl: string; expiresAt: string }>();
+        expect(response.serverUrl).toBe("ws://localhost:7880");
+        const payload = JSON.parse(Buffer.from(response.token.split(".")[1]!, "base64url").toString("utf8"));
+        expect(payload).toMatchObject({
+          sub: expect.stringMatching(/^cp_/), name: user.handle,
+          video: { roomJoin: true, room: callId, canPublish: true, canPublishData: false, canSubscribe: true,
+            canPublishSources: ["microphone"], canUpdateOwnMetadata: false },
+        });
+        expect(response.expiresAt).toBe(new Date(payload.exp * 1000).toISOString());
+        expect(Object.keys(payload).sort()).toEqual(["exp", "iss", "name", "nbf", "sub", "video"]);
+        expect(JSON.stringify(payload)).not.toMatch(/acct_|metadata|attributes|(?:\d{1,3}\.){3}\d{1,3}|device|location/);
+        return payload.sub as string;
+      }
+
+      const aliceIdentity = await claims(a, call.id);
+      expect(await claims(a, call.id)).toBe(aliceIdentity);
+      expect(await claims(b, call.id)).not.toBe(aliceIdentity);
+      expect((await action(a, call.id, "end")).json()).toMatchObject({ state: "ended" });
+      expect((await token(a, call.id)).json()).toEqual({ error: "not_accepted" });
+      const next = await registeredCall(a, id);
+      expect((await action(b, next.id, "accept")).statusCode).toBe(200);
+      expect(await claims(a, next.id)).not.toBe(aliceIdentity);
+      await toggle(a, id, false);
+      expect((await token(b, next.id)).json()).toEqual({ error: "no_mutual_consent" });
+      await toggle(a, id, true);
+      const [blocker, blocked] = reverse ? [b, a] : [a, b];
+      expect((await block(blocker, blocked)).statusCode).toBe(204);
+      expect((await token(a, next.id)).json()).toEqual({ error: "not_friends" });
+      expect((await token(b, next.id)).json()).toEqual({ error: "not_friends" });
+      expect((await chat(a, id)).statusCode).toBe(404);
+      expect((await send("GET", messagePath(id), b)).statusCode).toBe(404);
+      expect((await send("POST", "/v1/friend-requests", blocked, {
+        to: blocker.accountId, introPromptId: "new_here",
+      })).statusCode).toBe(404);
+      const blockerWatch = reverse ? wb : wa;
+      const otherWatch = reverse ? wa : wb;
+      await expect.poll(() => blockerWatch.events.filter((event) => event.type === "block.applied")).toHaveLength(1);
+      await expect.poll(() => otherWatch.events.some((event) =>
+        event.type === "call.ended" && event.callId === next.id && event.reason === "ended")).toBe(true);
+      expect(otherWatch.events.filter((event) => event.type === "block.applied")).toEqual([]);
+      expect(wc.events).toEqual([]);
+      expect(roomsDeleted).toContain(next.id);
+      const consents = await db.pool.query("SELECT 1 FROM consents WHERE friendship_id = $1", [id]);
+      expect(consents.rowCount).toBe(0);
+      for (const watch of [wa, wb, wc]) watch.socket.close();
+    }
+  });
+
+  it("expires rings on request even with maintenance disabled, and never expires accepted calls", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const id = await callEnabled(a, b);
+    const cancelled = await registeredCall(a, id);
+    expect((await action(a, cancelled.id, "cancel")).json()).toMatchObject({ state: "cancelled" });
+    expect((await token(b, cancelled.id)).json()).toEqual({ error: "not_accepted" });
+    const expired = await registeredCall(a, id);
+    const wait = Date.parse(expired.ringExpiresAt) - Date.now() + 30;
+    await new Promise((resolve) => setTimeout(resolve, wait));
+    expect((await action(b, expired.id, "accept")).json()).toEqual({ error: "ring_expired" });
+    expect((await token(b, expired.id)).json()).toEqual({ error: "ring_expired" });
+    expect((await send("GET", `/v1/calls/${expired.id}`, a)).json()).toMatchObject({ state: "expired" });
+
+    const next = await registeredCall(a, id);
+    expect((await action(b, next.id, "accept")).statusCode).toBe(200);
+    await db.pool.query(`UPDATE calls SET created_at = created_at - interval '5 seconds',
+      ring_expires_at = ring_expires_at - interval '5 seconds' WHERE id = $1`, [next.id]);
+    expect((await token(b, next.id)).statusCode).toBe(200);
+  });
+
+  it("serializes concurrent rings and rejects every mint after a concurrent block commits", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const id = await callEnabled(a, b);
+    const rings = await Promise.all([ring(a, id), ring(b, id)]);
+    expect(rings.map((response) => response.statusCode).sort()).toEqual([201, 409]);
+    const call = Call.parse(rings.find((response) => response.statusCode === 201)!.json());
+    const callee = call.callee === a.accountId ? a : b;
+    expect((await action(callee, call.id, "accept")).statusCode).toBe(200);
+
+    const [mint, blocked] = await Promise.all([token(a, call.id), block(b, a)]);
+    expect(blocked.statusCode).toBe(204);
+    // A mint can win the pair lock before the block. An operation started after the block cannot win it.
+    expect([200, 403]).toContain(mint.statusCode);
+    if (mint.statusCode === 403) expect(mint.json()).toEqual({ error: "not_friends" });
+    expect((await token(a, call.id)).json()).toEqual({ error: "not_friends" });
+    expect((await send("GET", `/v1/calls/${call.id}`, b)).json()).toMatchObject({ state: "ended" });
+  });
+
+  it("suppresses ring and VoIP delivery if the ring deadline passes before commit", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const id = await callEnabled(a, b);
+    const watcher = await watch(b);
+    // The deferred trigger holds this transaction past its ring deadline after the handler has built the call.
+    await db.pool.query(`
+      CREATE FUNCTION delay_test_ring() RETURNS trigger LANGUAGE plpgsql AS
+      $$ BEGIN PERFORM pg_sleep(2.05); RETURN NEW; END; $$;
+      CREATE CONSTRAINT TRIGGER delay_test_ring AFTER INSERT ON calls
+      DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION delay_test_ring();
+    `);
+    try {
+      const call = await registeredCall(a, id);
+      expect((await send("GET", `/v1/calls/${call.id}`, a)).json()).toMatchObject({ state: "expired" });
+      await expect.poll(() => watcher.events.some((event) => event.type === "call.expired" && event.callId === call.id)).toBe(true);
+      expect(watcher.events.filter((event) => event.type === "call.ringing")).toEqual([]);
+      expect(voip.find((event) => event.payload.callId === call.id)).toBeUndefined();
+    } finally {
+      await db.pool.query("DROP TRIGGER delay_test_ring ON calls; DROP FUNCTION delay_test_ring()");
+      watcher.socket.close();
+    }
+  });
+
+  it("cancels pending requests on block and never informs the blocked account of the block", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const watcher = await watch(a);
+    const incoming = await requestFriend(a, b);
+    expect((await block(b, a)).statusCode).toBe(204);
+    expect((await requestAction(incoming, b, "accept")).statusCode).toBe(409);
+    expect((await send("GET", "/v1/friend-requests", a)).json()).toContainEqual(expect.objectContaining({
+      id: incoming.id, status: "cancelled",
+    }));
+    await expect.poll(() => watcher.events.some((event) =>
+      event.type === "friend.request.updated" && event.request.status === "cancelled")).toBe(true);
+    expect(watcher.events.some((event) => event.type === "block.applied")).toBe(false);
+    watcher.socket.close();
+  });
+
+  it("rechecks warm-up, consent, suspension and declared adulthood from storage at mint time", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const id = await friends(a, b);
+    const forcedId = newOpaqueId("call");
+    await db.pool.query(`
+      INSERT INTO calls (id, friendship_id, caller, callee, created_at, ring_expires_at, state)
+      VALUES ($1,$2,$3,$4,clock_timestamp(),clock_timestamp() + interval '2 seconds','accepted')
+    `, [forcedId, id, a.accountId, b.accountId]);
+    expect((await token(a, forcedId)).json()).toEqual({ error: "not_warmed_up" });
+    await db.pool.query("UPDATE friendships SET warmed_up_at = clock_timestamp() WHERE id = $1", [id]);
+    expect((await token(a, forcedId)).json()).toEqual({ error: "no_mutual_consent" });
+    await toggle(a, id, true);
+    await toggle(b, id, true);
+    await db.pool.query("UPDATE accounts SET declared_adult = false WHERE id = $1", [b.accountId]);
+    expect((await token(a, forcedId)).json()).toEqual({ error: "not_adult" });
+    await db.pool.query("UPDATE accounts SET declared_adult = true, status = 'suspended' WHERE id = $1", [b.accountId]);
+    expect((await token(a, forcedId)).json()).toEqual({ error: "suspended" });
+    expect((await token(b, forcedId)).statusCode).toBe(401);
+    await db.pool.query("UPDATE accounts SET status = 'active' WHERE id = $1", [b.accountId]);
+    expect((await token(a, forcedId)).statusCode).toBe(200);
+    await db.pool.query("INSERT INTO blocks VALUES ($1,$2)", [b.accountId, a.accountId]);
+    expect((await token(a, forcedId)).json()).toEqual({ error: "blocked" });
+  });
+
+  it("validates reports and retains preserved rows both before and after their retention date", async () => {
+    const [a, b, c] = await Promise.all([user(), user(), user()]);
+    const id = await callEnabled(a, b);
+    const call = await registeredCall(a, id);
+    const message = ChatMessage.parse((await chat(b, id)).json());
+    const report = (account: User, data: object) => send("POST", "/v1/reports", account, {
+      targetAccountId: b.accountId, category: "other", ...data,
+    });
+    expect((await report(a, { context: "profile", text: "I saw John Doe in Lahore" })).statusCode).toBe(400);
+    expect((await report(a, { context: "profile", callId: call.id })).statusCode).toBe(400);
+    expect((await report(c, { context: "call", callId: call.id })).statusCode).toBe(404);
+    expect((await report(c, { context: "chat", messageId: message.id })).statusCode).toBe(404);
+    expect((await report(a, { context: "profile" })).statusCode).toBe(204);
+    expect((await report(a, { context: "chat", messageId: message.id })).statusCode).toBe(204);
+    expect((await report(a, { context: "call", callId: call.id })).statusCode).toBe(204);
+    const { rows } = await db.pool.query<{ id: string; context: string; created_at: Date; retain_until: Date }>(
+      "SELECT id, context, created_at, retain_until FROM reports WHERE reporter = $1", [a.accountId]);
+    expect(rows.every((row) => row.retain_until.getTime() - row.created_at.getTime() === 30 * DAY_MS)).toBe(true);
+    const profile = rows.find((row) => row.context === "profile")!.id;
+    const chatReport = rows.find((row) => row.context === "chat")!.id;
+    const callReport = rows.find((row) => row.context === "call")!.id;
+    await db.pool.query("UPDATE reports SET retain_until = clock_timestamp() - interval '1 day' WHERE id = $1", [profile]);
+    expect(await preserveReport(db.pool, chatReport)).toBe(true);
+    await expect(db.pool.query("UPDATE reports SET retain_until = retain_until - interval '1 day' WHERE id = $1", [chatReport]))
+      .rejects.toThrow();
+    await db.pool.query(`UPDATE reports SET preserved = true, preserved_at = clock_timestamp() - interval '400 days',
+      retain_until = clock_timestamp() - interval '1 day' WHERE id = $1`, [callReport]);
+    const oldButRetained = newOpaqueId("rpt");
+    await db.pool.query(`INSERT INTO reports (id, reporter, target, context, category, created_at, preserved, preserved_at, retain_until)
+      VALUES ($1,$2,$3,'profile','other',clock_timestamp() - interval '402 days',true,
+        clock_timestamp() - interval '401 days',clock_timestamp() + interval '30 days')`, [oldButRetained, a.accountId, b.accountId]);
+    expect(await deleteExpiredReports(db.pool)).toBe(1);
+    const remaining = await db.pool.query<{ id: string }>("SELECT id FROM reports WHERE reporter = $1", [a.accountId]);
+    expect(remaining.rows.map((row) => row.id).sort()).toEqual([chatReport, callReport, oldButRetained].sort());
+  });
+
+  it("rate-limits repeated registration attempts through Redis", async () => {
+    const body = requestBody("grove_tulip");
+    expect((await send("POST", "/v1/accounts", undefined, body)).statusCode).toBe(201);
+    for (let attempt = 0; attempt < 4; attempt++) expect((await send("POST", "/v1/accounts", undefined, body)).statusCode).toBe(409);
+    expect((await send("POST", "/v1/accounts", undefined, body)).json()).toEqual({ error: "rate_limited" });
+  });
+});
