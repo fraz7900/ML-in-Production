@@ -72,13 +72,13 @@
     "T-007": {
       "title": "CI review gate: enforce recorded reviews on critical paths",
       "gate": "G3",
-      "state": "blocked",
+      "state": "running",
       "spec": "tasks/T-007.md",
       "branch": "agent/T-007-review-gate",
       "owner_role": "worker",
       "attempts": 2,
-      "updated_at": "2026-12-17T00:30:58.161317+00:00",
-      "reason": "attempt 2: review-astra FAIL (T-007.3: BLOCKER exact-path coverage lets a reviewed deletion of gitlink/critical file be replaced by unreviewed contents under that path; MAJOR superseded approvals satisfy reviewer independence; MAJOR Opus model-id variants escape Opus negative-verdict rule; MAJOR invalid tz offsets accepted and reorder verdicts, orchestrator-confirmed). Opus PASS (T-007.4) with minors (bytecode/.so/__init__.py policy gaps, FAIL escaped by force-push, stale-run semantics). Both PASS required; second rejection."
+      "updated_at": "2026-12-17T00:44:39.397010+00:00",
+      "reason": null
     },
     "T-008": {
       "title": "Yaarian Phase 0: shared contracts, scaffold, dependency manifest",
