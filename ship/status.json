@@ -105,24 +105,24 @@
     "T-010": {
       "title": "M1-B Yaarian mobile",
       "gate": "G1",
-      "state": "ready",
+      "state": "running",
       "spec": "tasks/T-010.md",
-      "branch": null,
+      "branch": "agent/T-010-yaarian-mobile",
       "owner_role": "worker",
       "attempts": 0,
-      "updated_at": "2026-12-17T02:21:18.971076+00:00",
+      "updated_at": "2026-12-17T05:19:23.175580+00:00",
       "reason": null
     },
     "T-011": {
       "title": "M1-C Yaarian e2e",
       "gate": "G1",
-      "state": "ready",
+      "state": "blocked",
       "spec": "tasks/T-011.md",
       "branch": null,
       "owner_role": "worker",
       "attempts": 0,
-      "updated_at": "2026-12-17T02:21:19.053828+00:00",
-      "reason": null
+      "updated_at": "2026-12-17T03:32:58.042988+00:00",
+      "reason": "awaiting T-009 merge and T-013 merge (@livekit/rtc-node approved 2026-12-17)"
     },
     "T-012": {
       "title": "M1-D Yaarian CI",
@@ -133,6 +133,17 @@
       "owner_role": "worker",
       "attempts": 0,
       "updated_at": "2026-12-17T02:21:19.133368+00:00",
+      "reason": null
+    },
+    "T-013": {
+      "title": "M1-E Yaarian dependencies approved by the human on 2026-12-17 (@livekit/rtc-node, expo-crypto)",
+      "gate": "G1",
+      "state": "running",
+      "spec": "tasks/T-013.md",
+      "branch": "agent/T-013-yaarian-deps",
+      "owner_role": "worker",
+      "attempts": 0,
+      "updated_at": "2026-12-17T03:33:06.609166+00:00",
       "reason": null
     }
   },

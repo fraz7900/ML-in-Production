@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "task": "T-009",
+  "verdict": "INCONCLUSIVE",
+  "reviewed_head": "31ccf0cfe9c0cc74ab7fb942aace2eb29027b620",
+  "base": "4cae93537b9615169eab1af284cdb140977ebc45",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "d7a6653d-796c-4aab-8362-07682d3374d4"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/calls.ts",
+    "projects/yaarian/packages/shared/src/consent.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/signaling.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts",
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-17T03:05:11.920461+00:00",
+  "findings": {
+    "summary": "INCONCLUSIVE at 31ccf0c: the review session was terminated twice by the provider's cybersecurity filter before a final report. Evidence gathered before termination: typecheck, lint and test:m1 passed (213 shared + 32 backend incl. Postgres/Redis suites). Two defects were reproduced on the local stack (listed as majors pending confirmation by a fresh reviewer).",
+    "blocker": [],
+    "major": [
+      "Room token remains usable after a block: block returned 204, the LiveKit room was deleted and a fresh mint returned 403, but LiveKit accepted the previously issued JWT again (room auto-create), so a blocked pair can rejoin until token expiry.",
+      "A revoked session's WebSocket kept receiving new chat events (sockets are not closed on session revocation)."
+    ],
+    "minor": []
+  }
+}
