@@ -1,0 +1,53 @@
+import { ChatMessage, FriendshipId, SendChatMessage, newOpaqueId } from "@yaarian/shared";
+import type { FastifyInstance } from "fastify";
+import { z } from "zod";
+
+import { viewer } from "./auth/routes.js";
+import { warmUp } from "./consent/routes.js";
+import { dbNow, transact } from "./db.js";
+import { change } from "./delivery.js";
+import { activeFriendship, otherFriend } from "./friends.js";
+import { param, parse, requireSame } from "./http.js";
+import type { Services } from "./services.js";
+
+export function registerChat(app: FastifyInstance, services: Services): void {
+  const { pool, delivery, rate } = services;
+  app.get("/v1/friendships/:id/messages", async (request) => {
+    const me = await viewer(pool, request);
+    const id = param(request, "id", FriendshipId);
+    return change(pool, async (db, deliver) => {
+      const friendship = await activeFriendship(db, id, me);
+      await warmUp(db, friendship, await dbNow(db), deliver, services);
+      const { rows } = await db.query<Omit<ChatMessage, "sentAt"> & { sentAt: Date }>(`
+        SELECT id, friendship_id AS "friendshipId", sender AS "from", text, sent_at AS "sentAt"
+        FROM messages WHERE friendship_id = $1 ORDER BY sent_at, id
+      `, [id]);
+      return z.array(ChatMessage).parse(rows.map((row) => ({ ...row, sentAt: row.sentAt.toISOString() })));
+    });
+  });
+
+  app.post("/v1/friendships/:id/messages", async (request, reply) => {
+    const me = await viewer(pool, request);
+    const id = param(request, "id", FriendshipId);
+    const body = parse(SendChatMessage, request.body);
+    requireSame(body.friendshipId, id);
+    await rate.check("messages", me);
+    const result = await change(pool, async (db, deliver) => {
+      const friendship = await activeFriendship(db, id, me);
+      const friend = otherFriend(friendship, me);
+      const now = await dbNow(db);
+      const message = ChatMessage.parse({
+        id: newOpaqueId("msg"), friendshipId: id, from: me, text: body.text, sentAt: now.toISOString(),
+      });
+      await db.query("INSERT INTO messages VALUES ($1,$2,$3,$4,$5)", [message.id, id, me, message.text, now]);
+      deliver(() => transact(pool, async (fresh) => {
+        await activeFriendship(fresh, id, me);
+        delivery.event([me, friend], { type: "chat.message", message });
+        await delivery.standard(friend, { kind: "chat.message", friendshipId: id });
+      }));
+      await warmUp(db, friendship, now, deliver, services);
+      return message;
+    });
+    return reply.code(201).send(result);
+  });
+}

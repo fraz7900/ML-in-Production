@@ -1,0 +1,200 @@
+import {
+  FRIEND_REQUEST_TTL_DAYS, FriendRequest, FriendRequestAction, FriendRequestCreate, FriendRequestId,
+  Friendship, introUsesSenderProfile, newOpaqueId,
+} from "@yaarian/shared";
+import type { FastifyInstance } from "fastify";
+import type { PoolClient } from "pg";
+import { z } from "zod";
+
+import { viewer } from "./auth/routes.js";
+import { usesCatalog } from "./catalog.js";
+import { DAY_MS } from "./config.js";
+import { blocked, dbNow, lockAccounts, one } from "./db.js";
+import { change, type Deliver, type Delivery } from "./delivery.js";
+import { HttpError, param, parse, requireSame } from "./http.js";
+import type { Services } from "./services.js";
+
+export interface FriendRow {
+  id: string;
+  account_a: string;
+  account_b: string;
+  since: Date;
+  warmed_up_at: Date | null;
+  removed_at: Date | null;
+}
+
+interface RequestRow {
+  id: string;
+  sender: string;
+  recipient: string;
+  intro_prompt_id: string;
+  intro_language: string | null;
+  intro_interest: string | null;
+  status: FriendRequest["status"];
+  created_at: Date;
+  expires_at: Date;
+}
+
+export function requestView(row: RequestRow): FriendRequest {
+  return FriendRequest.parse({
+    id: row.id, from: row.sender, to: row.recipient, introPromptId: row.intro_prompt_id,
+    ...(row.intro_language === null ? {} : { introLanguage: row.intro_language }),
+    ...(row.intro_interest === null ? {} : { introInterest: row.intro_interest }),
+    status: row.status, createdAt: row.created_at.toISOString(), expiresAt: row.expires_at.toISOString(),
+  });
+}
+
+export function requestUpdated(deliver: Deliver, delivery: Delivery, row: RequestRow): void {
+  const request = requestView(row);
+  deliver(() => delivery.event([request.from, request.to], { type: "friend.request.updated", request }));
+}
+
+export function orderedPair(a: string, b: string): [string, string] {
+  return a < b ? [a, b] : [b, a];
+}
+
+export function otherFriend(friendship: FriendRow, id: string): string {
+  return friendship.account_a === id ? friendship.account_b : friendship.account_a;
+}
+
+export async function lockFriendship(db: PoolClient, id: string, me: string) {
+  const initial = await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [id]);
+  if (!initial || (initial.account_a !== me && initial.account_b !== me)) throw new HttpError(404, "not_found");
+  const accounts = await lockAccounts(db, initial.account_a, initial.account_b);
+  const friendship = (await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [id]))!;
+  if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized");
+  return { friendship, accounts };
+}
+
+export async function activeFriendship(db: PoolClient, id: string, me: string): Promise<FriendRow> {
+  const { friendship, accounts } = await lockFriendship(db, id, me);
+  if (friendship.removed_at || await blocked(db, friendship.account_a, friendship.account_b) ||
+    accounts.get(otherFriend(friendship, me))?.status !== "active") throw new HttpError(404, "not_found");
+  return friendship;
+}
+
+export async function expireRequests(db: PoolClient, deliver: Deliver, delivery: Delivery, account: string | null) {
+  const { rows } = await db.query<RequestRow>(`
+    UPDATE friend_requests SET status = 'expired' WHERE status = 'pending' AND expires_at <= clock_timestamp()
+    AND ($1::text IS NULL OR sender = $1 OR recipient = $1) RETURNING *
+  `, [account]);
+  for (const row of rows) requestUpdated(deliver, delivery, row);
+}
+
+export async function cancelRequests(db: PoolClient, deliver: Deliver, delivery: Delivery, a: string, b: string) {
+  const { rows } = await db.query<RequestRow>(`
+    UPDATE friend_requests SET status = CASE WHEN expires_at <= clock_timestamp() THEN 'expired' ELSE 'cancelled' END
+    WHERE status = 'pending' AND ((sender = $1 AND recipient = $2) OR (sender = $2 AND recipient = $1))
+    RETURNING *
+  `, [a, b]);
+  for (const row of rows) requestUpdated(deliver, delivery, row);
+}
+
+export function registerFriends(app: FastifyInstance, { pool, delivery, rate }: Services): void {
+  app.get("/v1/friend-requests", async (http) => {
+    const me = await viewer(pool, http);
+    return change(pool, async (db, deliver) => {
+      await expireRequests(db, deliver, delivery, me);
+      const { rows } = await db.query<RequestRow>(`
+        SELECT * FROM friend_requests WHERE sender = $1 OR recipient = $1 ORDER BY created_at DESC, id
+      `, [me]);
+      return z.array(FriendRequest).parse(rows.map(requestView));
+    });
+  });
+
+  app.post("/v1/friend-requests", async (http, reply) => {
+    const me = await viewer(pool, http);
+    const body = parse(FriendRequestCreate, http.body);
+    if (me === body.to) throw new HttpError(400, "invalid_request");
+    await rate.check("requests", me);
+    const result = await change(pool, async (db, deliver) => {
+      const accounts = await lockAccounts(db, me, body.to);
+      const sender = accounts.get(me);
+      const target = accounts.get(body.to);
+      if (sender?.status !== "active") throw new HttpError(401, "unauthorized");
+      if (target?.status !== "active" || !target.declared_adult || await blocked(db, me, body.to)) {
+        throw new HttpError(404, "not_found");
+      }
+      if (!introUsesSenderProfile(body, sender) ||
+        !usesCatalog(body.introInterest ? [body.introInterest] : [], body.introLanguage ? [body.introLanguage] : [])) {
+        throw new HttpError(400, "invalid_request");
+      }
+      const pair = orderedPair(me, body.to);
+      if (await one(db, "SELECT 1 FROM friendships WHERE account_a = $1 AND account_b = $2 AND removed_at IS NULL", pair)) {
+        throw new HttpError(409, "conflict");
+      }
+      const now = await dbNow(db);
+      const { rows } = await db.query<RequestRow>(`
+        UPDATE friend_requests SET status = 'expired' WHERE status = 'pending' AND expires_at <= $3
+        AND ((sender = $1 AND recipient = $2) OR (sender = $2 AND recipient = $1)) RETURNING *
+      `, [me, body.to, now]);
+      for (const row of rows) requestUpdated(deliver, delivery, row);
+      const expiresAt = new Date(now.getTime() + FRIEND_REQUEST_TTL_DAYS * DAY_MS);
+      const row = await one<RequestRow>(db, `
+        INSERT INTO friend_requests (id, sender, recipient, intro_prompt_id, intro_language, intro_interest, created_at, expires_at)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING RETURNING *
+      `, [newOpaqueId("freq"), me, body.to, body.introPromptId, body.introLanguage, body.introInterest, now, expiresAt]);
+      if (!row) throw new HttpError(409, "conflict", true);
+      const request = requestView(row);
+      deliver(() => delivery.event([body.to], { type: "friend.request.received", request }));
+      deliver(() => delivery.standard(body.to, { kind: "friend.request.received" }));
+      return request;
+    });
+    return reply.code(201).send(result);
+  });
+
+  app.post("/v1/friend-requests/:id/actions", async (http) => {
+    const me = await viewer(pool, http);
+    const id = param(http, "id", FriendRequestId);
+    const body = parse(FriendRequestAction, http.body);
+    requireSame(body.requestId, id);
+    return change(pool, async (db, deliver) => {
+      const initial = await one<RequestRow>(db, "SELECT * FROM friend_requests WHERE id = $1", [id]);
+      if (!initial || (initial.sender !== me && initial.recipient !== me)) throw new HttpError(404, "not_found");
+      const accounts = await lockAccounts(db, initial.sender, initial.recipient);
+      if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized");
+      const row = (await one<RequestRow>(db, "SELECT * FROM friend_requests WHERE id = $1 FOR UPDATE", [id]))!;
+      if (row.status !== "pending") throw new HttpError(409, "conflict");
+      const now = await dbNow(db);
+      if (row.expires_at <= now) {
+        await db.query("UPDATE friend_requests SET status = 'expired' WHERE id = $1", [id]);
+        requestUpdated(deliver, delivery, { ...row, status: "expired" });
+        throw new HttpError(409, "conflict", true);
+      }
+      if ((body.action === "cancel" ? row.sender : row.recipient) !== me) throw new HttpError(404, "not_found");
+      if (await blocked(db, row.sender, row.recipient) ||
+        [...accounts.values()].some((account) => account.status !== "active" || !account.declared_adult)) {
+        throw new HttpError(404, "not_found");
+      }
+      const status = { accept: "accepted", decline: "declined", cancel: "cancelled" }[body.action] as RequestRow["status"];
+      const changed = await one(db, `
+        UPDATE friend_requests SET status = $2 WHERE id = $1 AND expires_at > clock_timestamp() RETURNING id
+      `, [id, status]);
+      if (!changed) {
+        await db.query("UPDATE friend_requests SET status = 'expired' WHERE id = $1", [id]);
+        requestUpdated(deliver, delivery, { ...row, status: "expired" });
+        throw new HttpError(409, "conflict", true);
+      }
+      if (body.action === "accept") {
+        const friendshipId = newOpaqueId("fshp");
+        await db.query("INSERT INTO friendships (id, account_a, account_b, since) VALUES ($1,$2,$3,$4)",
+          [friendshipId, ...orderedPair(row.sender, row.recipient), now]);
+        deliver(() => delivery.standard(row.sender, { kind: "friend.request.accepted", friendshipId }));
+      }
+      const updated = { ...row, status };
+      requestUpdated(deliver, delivery, updated);
+      return requestView(updated);
+    });
+  });
+
+  app.get("/v1/friendships", async (http) => {
+    const me = await viewer(pool, http);
+    const { rows } = await pool.query<{ id: string; friend: string; friendHandle: string; since: Date }>(`
+      SELECT f.id, a.id AS friend, a.handle AS "friendHandle", f.since
+      FROM friendships f JOIN accounts a ON a.id = CASE WHEN f.account_a = $1 THEN f.account_b ELSE f.account_a END
+      WHERE (f.account_a = $1 OR f.account_b = $1) AND f.removed_at IS NULL AND a.status = 'active'
+      ORDER BY f.since, f.id
+    `, [me]);
+    return z.array(Friendship).parse(rows.map((row) => ({ ...row, since: row.since.toISOString() })));
+  });
+}

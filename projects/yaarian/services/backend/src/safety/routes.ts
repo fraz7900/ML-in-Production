@@ -1,0 +1,93 @@
+import { Block, Report, newOpaqueId } from "@yaarian/shared";
+import type { FastifyInstance } from "fastify";
+import type { Pool } from "pg";
+
+import { viewer } from "../auth/routes.js";
+import { endDelivery, expireCall, type CallRow } from "../calls/routes.js";
+import { containsObviousNameOrPlace } from "../catalog.js";
+import { DAY_MS } from "../config.js";
+import { dbNow, lockAccounts, one } from "../db.js";
+import { change } from "../delivery.js";
+import { cancelRequests, orderedPair } from "../friends.js";
+import { HttpError, parse } from "../http.js";
+import type { Services } from "../services.js";
+
+export async function preserveReport(pool: Pool, id: string): Promise<boolean> {
+  const result = await pool.query(`
+    UPDATE reports SET preserved = true, preserved_at = COALESCE(preserved_at, statement_timestamp()),
+      retain_until = GREATEST(retain_until, COALESCE(preserved_at, statement_timestamp()) + interval '8760 hours')
+    WHERE id = $1
+  `, [id]);
+  return result.rowCount === 1;
+}
+
+export async function deleteExpiredReports(pool: Pool): Promise<number> {
+  const result = await pool.query("DELETE FROM reports WHERE NOT preserved AND retain_until <= clock_timestamp()");
+  return result.rowCount ?? 0;
+}
+
+export function registerSafety(app: FastifyInstance, services: Services): void {
+  const { pool, delivery, config, rate } = services;
+  app.post("/v1/blocks", async (request, reply) => {
+    const me = await viewer(pool, request);
+    const { accountId: other } = parse(Block, request.body);
+    if (me === other) throw new HttpError(400, "invalid_request");
+    await change(pool, async (db, deliver) => {
+      const accounts = await lockAccounts(db, me, other);
+      if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized");
+      if (!accounts.has(other)) throw new HttpError(404, "not_found");
+
+      const added = await one(db, "INSERT INTO blocks VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING blocker", [me, other]);
+      if (!added) return;
+      await cancelRequests(db, deliver, delivery, me, other);
+      const removed = await db.query<{ id: string }>(`
+        UPDATE friendships SET removed_at = clock_timestamp()
+        WHERE account_a = $1 AND account_b = $2 AND removed_at IS NULL RETURNING id
+      `, orderedPair(me, other));
+      await db.query("DELETE FROM consents WHERE friendship_id = ANY($1)", [removed.rows.map((row) => row.id)]);
+      const calls = await db.query<CallRow>(`
+        SELECT * FROM calls WHERE state IN ('ringing','accepted')
+        AND ((caller = $1 AND callee = $2) OR (caller = $2 AND callee = $1)) FOR UPDATE
+      `, [me, other]);
+      const now = await dbNow(db);
+      for (const call of calls.rows) {
+        const fresh = await expireCall(db, delivery, deliver, call, now);
+        if (fresh.state !== "expired") {
+          await db.query("UPDATE calls SET state = 'ended' WHERE id = $1", [call.id]);
+          endDelivery(deliver, services, call, "ended");
+        }
+      }
+      deliver(() => delivery.event([me], { type: "block.applied", accountId: other }));
+    });
+    return reply.code(204).send();
+  });
+
+  app.post("/v1/reports", async (request, reply) => {
+    const me = await viewer(pool, request);
+    const body = parse(Report, request.body);
+    const target = body.targetAccountId;
+    if (me === target || (body.text && containsObviousNameOrPlace(body.text))) {
+      throw new HttpError(400, "invalid_request");
+    }
+    await rate.check("reports", me);
+    await change(pool, async (db) => {
+      const accounts = await lockAccounts(db, me, target);
+      if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized");
+      if (!accounts.has(target)) throw new HttpError(404, "not_found");
+      if (body.messageId && !await one(db, `
+        SELECT 1 FROM messages m JOIN friendships f ON f.id = m.friendship_id
+        WHERE m.id = $1 AND m.sender = $2 AND f.account_a = $3 AND f.account_b = $4
+      `, [body.messageId, target, ...orderedPair(me, target)])) throw new HttpError(404, "not_found");
+      if (body.callId && !await one(db, `
+        SELECT 1 FROM calls WHERE id = $1 AND ((caller = $2 AND callee = $3) OR (caller = $3 AND callee = $2))
+      `, [body.callId, me, target])) throw new HttpError(404, "not_found");
+      const now = await dbNow(db);
+      await db.query(`
+        INSERT INTO reports (id, reporter, target, context, category, text, message_id, call_id, created_at, retain_until)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+      `, [newOpaqueId("rpt"), me, target, body.context, body.category, body.text, body.messageId, body.callId,
+        now, new Date(now.getTime() + config.REPORT_RETENTION_DAYS * DAY_MS)]);
+    });
+    return reply.code(204).send();
+  });
+}

@@ -1,0 +1,52 @@
+import { randomBytes } from "node:crypto";
+
+import { CallIneligibleReason } from "@yaarian/shared";
+import pino from "pino";
+
+import { ERROR_CODES } from "./http.js";
+
+const methods = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]);
+const errorCodes = new Set<string>([...ERROR_CODES, ...CallIneligibleReason.options]);
+
+type Entry = { method?: string; route?: string; status?: number; duration?: number; error?: string };
+
+export function createLogging(write: (line: string) => void) {
+  const routes = new Set<string>(["unknown"]);
+  const key = `safe_${randomBytes(18).toString("hex")}`;
+  const logger = pino({
+    base: null,
+    serializers: {
+      req: () => undefined, res: () => undefined, err: () => undefined, error: () => undefined,
+    },
+  }, {
+    write(line: string) {
+      try {
+        const raw = JSON.parse(line) as Record<string, unknown>;
+        const entry = raw[key] as Entry | undefined;
+        if (!entry) {
+          // Framework errors, including errors after send(), can carry arbitrary request data.
+          if (typeof raw.level === "number" && raw.level >= 40) write('{"error":"internal"}\n');
+          return;
+        }
+        const clean: Entry = {};
+        if (entry.method && methods.has(entry.method)) clean.method = entry.method;
+        if (entry.route && routes.has(entry.route)) clean.route = entry.route;
+        if (entry.status !== undefined && Number.isInteger(entry.status) && entry.status >= 100 && entry.status <= 599) {
+          clean.status = entry.status;
+        }
+        if (entry.duration !== undefined && Number.isFinite(entry.duration) && entry.duration >= 0) {
+          clean.duration = Math.round(entry.duration * 100) / 100;
+        }
+        if (entry.error && errorCodes.has(entry.error)) clean.error = entry.error;
+        if (Object.keys(clean).length) write(`${JSON.stringify(clean)}\n`);
+      } catch {
+        // A malformed record cannot be forwarded verbatim.
+      }
+    },
+  });
+
+  return {
+    logger, routes,
+    request(entry: Entry) { logger.info({ [key]: entry }); },
+  };
+}
