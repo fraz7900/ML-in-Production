@@ -87,3 +87,6 @@
 {"ts": "2026-12-17T00:53:33.737180+00:00", "actor_role": "boilerplate", "event": "report", "task": "T-008", "detail": "done"}
 {"ts": "2026-12-17T00:58:18.923608+00:00", "actor_role": "reviewer", "event": "review_record", "task": "T-008", "detail": "FAIL T-008.3.json"}
 {"ts": "2026-12-17T00:58:39.054940+00:00", "actor_role": "reviewer", "event": "review_record", "task": "T-007", "detail": "FAIL T-007.5.json"}
+{"ts": "2026-12-17T01:05:08.417988+00:00", "actor_role": "reviewer", "event": "review_record", "task": "T-007", "detail": "FAIL T-007.6.json"}
+{"ts": "2026-12-17T01:05:08.483550+00:00", "actor_role": "orchestrator", "event": "reject", "task": "T-007", "detail": "Attempt 3 (final): both fresh reviews FAIL (T-007.5 Astra: O2 lost in fresh clone BLOCKER, A3 ambiguous ids, revoked approvals in family check; T-007.6 Opus: O2 no-op in workflow fetch, A1/A2/O2 tests do not exercise the gate). Worker declined to port e2e repro tests. Human decides."}
+{"ts": "2026-12-17T01:05:11.465952+00:00", "actor_role": "orchestrator", "event": "handoff", "task": null, "detail": ""}

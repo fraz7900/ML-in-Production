@@ -72,13 +72,13 @@
     "T-007": {
       "title": "CI review gate: enforce recorded reviews on critical paths",
       "gate": "G3",
-      "state": "reported",
+      "state": "blocked",
       "spec": "tasks/T-007.md",
       "branch": "agent/T-007-review-gate",
       "owner_role": "worker",
-      "attempts": 2,
-      "updated_at": "2026-12-17T00:53:02.920750+00:00",
-      "reason": null
+      "attempts": 3,
+      "updated_at": "2026-12-17T01:05:08.479875+00:00",
+      "reason": "Attempt 3 (final): both fresh reviews FAIL (T-007.5 Astra: O2 lost in fresh clone BLOCKER, A3 ambiguous ids, revoked approvals in family check; T-007.6 Opus: O2 no-op in workflow fetch, A1/A2/O2 tests do not exercise the gate). Worker declined to port e2e repro tests. Human decides."
     },
     "T-008": {
       "title": "Yaarian Phase 0: shared contracts, scaffold, dependency manifest",
