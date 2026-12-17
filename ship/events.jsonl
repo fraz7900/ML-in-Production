@@ -129,3 +129,13 @@
 {"ts": "2026-12-17T04:49:09.030302+00:00", "actor_role": "reviewer", "event": "review_record", "task": "T-010", "detail": "FAIL T-010.2.json"}
 {"ts": "2026-12-17T04:49:09.114191+00:00", "actor_role": "orchestrator", "event": "block", "task": "T-010", "detail": "second review FAIL after the single fix pass (3 BLOCKER, 8 MAJOR); stopped per policy, decision with the human"}
 {"ts": "2026-12-17T05:19:23.175881+00:00", "actor_role": "orchestrator", "event": "task_start", "task": "T-010", "detail": "agent/T-010-yaarian-mobile; T-010.attempt-1.json"}
+{"ts": "2026-12-17T05:23:11.250535+00:00", "actor_role": "reviewer", "event": "review_record", "task": "T-009", "detail": "FAIL T-009.4.json"}
+{"ts": "2026-12-17T05:23:11.383119+00:00", "actor_role": "orchestrator", "event": "block", "task": "T-009", "detail": "second review FAIL after the single fix pass (Astra T-009.4: 2 BLOCKER, 4 MAJOR); stopped per policy, decision with the human; Opus re-review pending"}
+{"ts": "2026-12-17T05:47:47.180279+00:00", "actor_role": "orchestrator", "event": "task_start", "task": "T-012", "detail": "agent/T-012-yaarian-ci; T-012.attempt-1.json"}
+{"ts": "2026-12-17T05:47:47.414185+00:00", "actor_role": "orchestrator", "event": "report", "task": "T-013", "detail": "done"}
+{"ts": "2026-12-17T05:47:47.488951+00:00", "actor_role": "orchestrator", "event": "sync", "task": "T-013", "detail": "done"}
+{"ts": "2026-12-17T05:48:03.894109+00:00", "actor_role": "orchestrator", "event": "sync", "task": "T-012", "detail": "done"}
+{"ts": "2026-12-17T05:48:03.946479+00:00", "actor_role": "orchestrator", "event": "accept", "task": "T-012", "detail": ""}
+{"ts": "2026-12-17T05:48:04.003129+00:00", "actor_role": "orchestrator", "event": "accept", "task": "T-013", "detail": ""}
+{"ts": "2026-12-17T05:48:05.555499+00:00", "actor_role": "worker", "event": "report", "task": "T-010", "detail": "done"}
+{"ts": "2026-12-17T05:48:08.856476+00:00", "actor_role": "orchestrator", "event": "block", "task": "T-011", "detail": "awaiting T-009 (stopped after second FAIL, human deciding); T-013 merged, @livekit/rtc-node available"}

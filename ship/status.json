@@ -94,13 +94,13 @@
     "T-009": {
       "title": "M1-A Yaarian backend",
       "gate": "G1",
-      "state": "ready",
+      "state": "blocked",
       "spec": "tasks/T-009.md",
       "branch": null,
       "owner_role": "worker",
       "attempts": 0,
-      "updated_at": "2026-12-17T02:21:18.879818+00:00",
-      "reason": null
+      "updated_at": "2026-12-17T05:23:11.382599+00:00",
+      "reason": "second review FAIL after the single fix pass (Astra T-009.4: 2 BLOCKER, 4 MAJOR); stopped per policy, decision with the human; Opus re-review pending"
     },
     "T-010": {
       "title": "M1-B Yaarian mobile",
@@ -121,29 +121,29 @@
       "branch": null,
       "owner_role": "worker",
       "attempts": 0,
-      "updated_at": "2026-12-17T03:32:58.042988+00:00",
-      "reason": "awaiting T-009 merge and T-013 merge (@livekit/rtc-node approved 2026-12-17)"
+      "updated_at": "2026-12-17T05:48:08.855730+00:00",
+      "reason": "awaiting T-009 (stopped after second FAIL, human deciding); T-013 merged, @livekit/rtc-node available"
     },
     "T-012": {
       "title": "M1-D Yaarian CI",
       "gate": "G1",
-      "state": "ready",
+      "state": "accepted",
       "spec": "tasks/T-012.md",
-      "branch": null,
+      "branch": "agent/T-012-yaarian-ci",
       "owner_role": "worker",
       "attempts": 0,
-      "updated_at": "2026-12-17T02:21:19.133368+00:00",
+      "updated_at": "2026-12-17T05:48:03.946167+00:00",
       "reason": null
     },
     "T-013": {
       "title": "M1-E Yaarian dependencies approved by the human on 2026-12-17 (@livekit/rtc-node, expo-crypto)",
       "gate": "G1",
-      "state": "running",
+      "state": "accepted",
       "spec": "tasks/T-013.md",
       "branch": "agent/T-013-yaarian-deps",
       "owner_role": "worker",
       "attempts": 0,
-      "updated_at": "2026-12-17T03:33:06.609166+00:00",
+      "updated_at": "2026-12-17T05:48:04.002742+00:00",
       "reason": null
     }
   },
