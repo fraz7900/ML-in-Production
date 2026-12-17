@@ -16,4 +16,3 @@ export const DISCOVERY_LABELS = {
   block: "Block",
   back: "Back",
 } as const;
-
