@@ -125,3 +125,6 @@
 {"ts": "2026-12-17T04:09:18.079415+00:00", "actor_role": "worker", "event": "report", "task": "T-010", "detail": "done"}
 {"ts": "2026-12-17T04:09:38.243362+00:00", "actor_role": "worker", "event": "report", "task": "T-010", "detail": "done"}
 {"ts": "2026-12-17T04:09:49.565619+00:00", "actor_role": "reviewer", "event": "review_record", "task": "T-013", "detail": "PASS T-013.1.json"}
+{"ts": "2026-12-17T04:48:07.071677+00:00", "actor_role": "worker", "event": "report", "task": "T-009", "detail": "done"}
+{"ts": "2026-12-17T04:49:09.030302+00:00", "actor_role": "reviewer", "event": "review_record", "task": "T-010", "detail": "FAIL T-010.2.json"}
+{"ts": "2026-12-17T04:49:09.114191+00:00", "actor_role": "orchestrator", "event": "block", "task": "T-010", "detail": "second review FAIL after the single fix pass (3 BLOCKER, 8 MAJOR); stopped per policy, decision with the human"}
