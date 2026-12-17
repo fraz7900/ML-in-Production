@@ -1,6 +1,6 @@
 import { connectEvents, type SocketStatus } from "../src/events/eventSocket";
 import { eventsUrl, parseServerFrame } from "../src/events/serverEvents";
-import { generateInstallId } from "../src/session/installId";
+import { generateInstallId, InstallIdUnavailableError } from "../src/session/installId";
 import { SessionStore, type SecretStorage } from "../src/session/sessionStore";
 import {
   formatClock,
@@ -91,8 +91,21 @@ describe("session storage", () => {
     expect(minted).toBe(1);
   });
 
-  it("generates a valid UUID v4 install id", () => {
-    expect(generateInstallId(() => new Uint8Array(16).fill(7))).toMatch(/^[0-9a-f-]{36}$/);
+  it("builds a UUID v4 from getRandomValues when randomUUID is missing", () => {
+    const id = generateInstallId({ getRandomValues: (array) => array.fill(7) });
+    expect(id).toBe("07070707-0707-4707-8707-070707070707");
+  });
+
+  it("prefers crypto.randomUUID", () => {
+    expect(generateInstallId({ randomUUID: () => INSTALL_ID })).toBe(INSTALL_ID);
+  });
+
+  it("fails clearly, with no weaker fallback, when the runtime has no secure source", () => {
+    const mathRandom = jest.spyOn(Math, "random");
+    expect(() => generateInstallId({})).toThrow(InstallIdUnavailableError);
+    expect(() => generateInstallId(null)).toThrow(InstallIdUnavailableError);
+    expect(mathRandom).not.toHaveBeenCalled();
+    mathRandom.mockRestore();
   });
 });
 

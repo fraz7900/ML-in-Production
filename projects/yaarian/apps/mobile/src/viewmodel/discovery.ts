@@ -10,6 +10,8 @@ import {
   type ProfileCard,
 } from "@yaarian/shared";
 
+import type { Catalog } from "../catalog";
+
 export interface DiscoveryFilters {
   interests: readonly string[];
   languages: readonly string[];
@@ -17,17 +19,18 @@ export interface DiscoveryFilters {
 
 export const EMPTY_FILTERS: DiscoveryFilters = { interests: [], languages: [] };
 
-function toggled(list: readonly string[], value: string, max: number): readonly string[] {
+function toggled(list: readonly string[], value: string, allowed: readonly string[], max: number): readonly string[] {
   if (list.includes(value)) return list.filter((item) => item !== value);
-  return list.length >= max ? list : [...list, value];
+  // Filters come from the server catalog only.
+  return !allowed.includes(value) || list.length >= max ? list : [...list, value];
 }
 
-export function toggleInterest(filters: DiscoveryFilters, slug: string): DiscoveryFilters {
-  return { ...filters, interests: toggled(filters.interests, slug, MAX_INTERESTS) };
+export function toggleInterest(filters: DiscoveryFilters, slug: string, catalog: Catalog): DiscoveryFilters {
+  return { ...filters, interests: toggled(filters.interests, slug, catalog.interests, MAX_INTERESTS) };
 }
 
-export function toggleLanguage(filters: DiscoveryFilters, code: string): DiscoveryFilters {
-  return { ...filters, languages: toggled(filters.languages, code, MAX_LANGUAGES) };
+export function toggleLanguage(filters: DiscoveryFilters, code: string, catalog: Catalog): DiscoveryFilters {
+  return { ...filters, languages: toggled(filters.languages, code, catalog.languages, MAX_LANGUAGES) };
 }
 
 /** Browsing needs at least one filter (DiscoveryQuery refuses an unfiltered list). */

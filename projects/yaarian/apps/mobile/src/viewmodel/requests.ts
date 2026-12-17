@@ -1,9 +1,5 @@
 import { renderIntro, type AccountId, type FriendRequest } from "@yaarian/shared";
 
-import type { FriendRequestInbox } from "../api/endpoints";
-
-export const EMPTY_INBOX: FriendRequestInbox = { incoming: [], outgoing: [] };
-
 export type RequestAction = "accept" | "decline" | "cancel";
 
 export interface RequestRow {
@@ -20,20 +16,29 @@ function row(request: FriendRequest, direction: RequestRow["direction"]): Reques
   return { id: request.id, introText: renderIntro(request), direction, actions };
 }
 
-/** Pending requests only, newest first within each direction. */
-export function inboxRows(inbox: FriendRequestInbox): { incoming: RequestRow[]; outgoing: RequestRow[] } {
-  const pendingNewestFirst = (list: readonly FriendRequest[]) =>
-    list.filter((r) => r.status === "pending").sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+/**
+ * Splits the server's single list (both directions) by `to === me`: pending requests only, newest first
+ * within each direction. Requests that involve neither side of `me` are dropped.
+ */
+export function inboxRows(
+  items: readonly FriendRequest[],
+  me: AccountId,
+): { incoming: RequestRow[]; outgoing: RequestRow[] } {
+  const pendingNewestFirst = items
+    .filter((request) => request.status === "pending")
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return {
-    incoming: pendingNewestFirst(inbox.incoming).map((r) => row(r, "incoming")),
-    outgoing: pendingNewestFirst(inbox.outgoing).map((r) => row(r, "outgoing")),
+    incoming: pendingNewestFirst.filter((r) => r.to === me).map((r) => row(r, "incoming")),
+    outgoing: pendingNewestFirst.filter((r) => r.from === me).map((r) => row(r, "outgoing")),
   };
 }
 
-/** Applies a `friend.request.received|updated` event: replaces by id or adds to the right side. */
-export function applyRequestEvent(inbox: FriendRequestInbox, request: FriendRequest, me: AccountId): FriendRequestInbox {
-  const side = request.to === me ? "incoming" : request.from === me ? "outgoing" : null;
-  if (side === null) return inbox;
-  const others = inbox[side].filter((item) => item.id !== request.id);
-  return { ...inbox, [side]: [...others, request] };
+/** Applies a `friend.request.received|updated` event: replaces by id or adds it (ignores others' requests). */
+export function applyRequestEvent(
+  items: readonly FriendRequest[],
+  request: FriendRequest,
+  me: AccountId,
+): readonly FriendRequest[] {
+  if (request.to !== me && request.from !== me) return items;
+  return [...items.filter((item) => item.id !== request.id), request];
 }

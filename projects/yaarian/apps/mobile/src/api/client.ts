@@ -25,7 +25,8 @@ import {
 import { z } from "zod";
 
 import { ApiError, errorCodeFromBody } from "./errors";
-import { FriendRequestInbox, FriendshipList, MessageList, PATHS } from "./endpoints";
+import { Catalog, ProfileUpdate } from "../catalog";
+import { FriendRequestList, FriendshipList, MessageList, PATHS } from "./endpoints";
 
 export interface ApiClientOptions {
   baseUrl: string;
@@ -126,9 +127,22 @@ export class ApiClient {
     });
   }
 
-  /** ASSUMED `GET /v1/me/profile`: the account's own card (used to offer only its own intro placeholders). */
+  async getCatalog(): Promise<Catalog> {
+    return await this.request({ method: "GET", path: PATHS.catalog, response: Catalog, authenticated: false });
+  }
+
+  /** 404 `not_found` until the profile is set up. */
   async getMyProfile(): Promise<ProfileCard> {
     return await this.request({ method: "GET", path: PATHS.myProfile, response: ProfileCard });
+  }
+
+  async saveMyProfile(input: unknown): Promise<ProfileCard> {
+    return await this.request({
+      method: "PUT",
+      path: PATHS.myProfile,
+      body: ProfileUpdate.parse(input),
+      response: ProfileCard,
+    });
   }
 
   async sendFriendRequest(input: unknown): Promise<FriendRequest> {
@@ -140,8 +154,8 @@ export class ApiClient {
     });
   }
 
-  async listFriendRequests(): Promise<FriendRequestInbox> {
-    return await this.request({ method: "GET", path: PATHS.friendRequestInbox, response: FriendRequestInbox });
+  async listFriendRequests(): Promise<FriendRequestList> {
+    return await this.request({ method: "GET", path: PATHS.friendRequests, response: FriendRequestList });
   }
 
   async actOnFriendRequest(input: unknown): Promise<FriendRequest> {
@@ -219,7 +233,6 @@ export class ApiClient {
     return await this.request({
       method: "POST",
       path: PATHS.callToken(callId),
-      body: { callId },
       response: roomTokenResponseSchema({ allowLocalDev: this.options.allowLocalDevLiveKit === true }),
     });
   }

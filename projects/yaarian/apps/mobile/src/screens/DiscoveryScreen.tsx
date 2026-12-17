@@ -3,8 +3,8 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import type { ApiClient } from "../api/client";
-import { INTEREST_SUGGESTIONS, LANGUAGE_SUGGESTIONS } from "../catalog";
-import { useLoader, messageFor } from "../hooks/useLoader";
+import type { Catalog } from "../catalog";
+import { messageFor } from "../hooks/useLoader";
 import { Button, Chip, Notice, Row, Screen } from "../ui/kit";
 import {
   EMPTY_DISCOVERY,
@@ -21,13 +21,12 @@ import { DISCOVERY_LABELS } from "../viewmodel/labels";
 import { ProfileScreen } from "./ProfileScreen";
 
 /** Filtered browsing only: pick interests and/or languages, then page through the results. */
-export function DiscoveryScreen({ api }: { api: ApiClient }) {
+export function DiscoveryScreen({ api, catalog, own }: { api: ApiClient; catalog: Catalog; own: ProfileCard }) {
   const [filters, setFilters] = useState<DiscoveryFilters>(EMPTY_FILTERS);
   const [list, setList] = useState<DiscoveryListState>(EMPTY_DISCOVERY);
   const [searched, setSearched] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<ProfileCard | null>(null);
-  const ownProfile = useLoader(() => api.getMyProfile().catch(() => null));
 
   const browse = async (cursor?: string) => {
     const query = discoveryQuery(filters, cursor);
@@ -43,7 +42,7 @@ export function DiscoveryScreen({ api }: { api: ApiClient }) {
   };
 
   if (selected !== null) {
-    return <ProfileScreen api={api} profile={selected} own={ownProfile.data} onBack={() => setSelected(null)} />;
+    return <ProfileScreen api={api} profile={selected} own={own} onBack={() => setSelected(null)} />;
   }
 
   return (
@@ -51,14 +50,14 @@ export function DiscoveryScreen({ api }: { api: ApiClient }) {
       <Notice text={DISCOVERY_LABELS.filterHint} />
       <Text style={{ fontWeight: "600" }}>{DISCOVERY_LABELS.interestsHeading}</Text>
       <Row>
-        {INTEREST_SUGGESTIONS.map((slug) => (
-          <Chip key={slug} label={slug} selected={filters.interests.includes(slug)} onPress={() => setFilters(toggleInterest(filters, slug))} />
+        {catalog.interests.map((slug) => (
+          <Chip key={slug} label={slug} selected={filters.interests.includes(slug)} onPress={() => setFilters(toggleInterest(filters, slug, catalog))} />
         ))}
       </Row>
       <Text style={{ fontWeight: "600" }}>{DISCOVERY_LABELS.languagesHeading}</Text>
       <Row>
-        {LANGUAGE_SUGGESTIONS.map((code) => (
-          <Chip key={code} label={code} selected={filters.languages.includes(code)} onPress={() => setFilters(toggleLanguage(filters, code))} />
+        {catalog.languages.map((code) => (
+          <Chip key={code} label={code} selected={filters.languages.includes(code)} onPress={() => setFilters(toggleLanguage(filters, code, catalog))} />
         ))}
       </Row>
       <Button label={DISCOVERY_LABELS.search} disabled={!canBrowse(filters)} onPress={() => void browse()} />

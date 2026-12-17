@@ -9,7 +9,8 @@ import { EventBus } from "./events/bus";
 import { connectEvents, type SocketStatus } from "./events/eventSocket";
 import { eventsUrl } from "./events/serverEvents";
 import { useCalls } from "./hooks/useCalls";
-import { useLoader } from "./hooks/useLoader";
+import { useLoader, type Loaded } from "./hooks/useLoader";
+import { ProfileSetupScreen } from "./screens/ProfileSetupScreen";
 import { ChatScreen } from "./screens/ChatScreen";
 import { CallOverlay } from "./screens/CallScreens";
 import { DiscoveryScreen } from "./screens/DiscoveryScreen";
@@ -17,7 +18,7 @@ import { FriendsScreen } from "./screens/FriendsScreen";
 import { RequestsScreen } from "./screens/RequestsScreen";
 import { SettingsScreen } from "./screens/SettingsScreen";
 import type { SessionStore, StoredSession } from "./session/sessionStore";
-import { Button, Notice, Row } from "./ui/kit";
+import { Button, Notice, Row, Screen } from "./ui/kit";
 import { resyncQuietHours } from "./viewmodel/quietHours";
 
 type Tab = "friends" | "discover" | "requests" | "settings";
@@ -42,6 +43,8 @@ export function SignedInApp({ api, store, session, onSignOut }: SignedInAppProps
   const [socketStatus, setSocketStatus] = useState<SocketStatus>("connecting");
   const bus = useMemo(() => new EventBus(), []);
   const friends = useLoader(() => api.listFriends());
+  const catalog = useLoader(() => api.getCatalog());
+  const profile = useLoader(() => api.getMyProfile());
   const calls = useCalls(api, session.accountId, bus);
   const { reload: reloadFriends } = friends;
 
@@ -87,6 +90,16 @@ export function SignedInApp({ api, store, session, onSignOut }: SignedInAppProps
     reloadFriends();
   };
 
+  // A missing profile (404 not_found, always the case right after registration) needs the setup screen.
+  if (profile.errorCode === "not_found") {
+    return catalog.data === null ? (
+      <WaitScreen title="Set up your profile" state={catalog} />
+    ) : (
+      <ProfileSetupScreen api={api} catalog={catalog.data} onSaved={(saved) => profile.set(saved)} />
+    );
+  }
+  if (profile.data === null) return <WaitScreen title="Yaarian" state={profile} />;
+
   if (chatWith !== null) {
     return (
       <ChatScreen
@@ -105,7 +118,13 @@ export function SignedInApp({ api, store, session, onSignOut }: SignedInAppProps
     <View style={styles.root}>
       <View style={styles.content}>
         {tab === "friends" ? <FriendsScreen friends={friends} onOpen={setChatWith} /> : null}
-        {tab === "discover" ? <DiscoveryScreen api={api} /> : null}
+        {tab === "discover" ? (
+          catalog.data === null ? (
+            <WaitScreen title="Find friends" state={catalog} />
+          ) : (
+            <DiscoveryScreen api={api} catalog={catalog.data} own={profile.data} />
+          )
+        ) : null}
         {tab === "requests" ? <RequestsScreen api={api} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} /> : null}
         {tab === "settings" ? <SettingsScreen api={api} store={store} onSignOut={onSignOut} /> : null}
       </View>
@@ -117,6 +136,15 @@ export function SignedInApp({ api, store, session, onSignOut }: SignedInAppProps
         ))}
       </Row>
     </View>
+  );
+}
+
+function WaitScreen({ title, state }: { title: string; state: Pick<Loaded<unknown>, "error" | "reload"> }) {
+  return (
+    <Screen title={title}>
+      <Notice text={state.error ?? "Loading…"} tone={state.error === null ? "info" : "error"} />
+      {state.error === null ? null : <Button label="Try again" onPress={state.reload} />}
+    </Screen>
   );
 }
 

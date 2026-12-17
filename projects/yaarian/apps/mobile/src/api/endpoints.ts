@@ -9,19 +9,16 @@ import {
 import { z } from "zod";
 
 /**
- * Every REST path and response shape the app uses, in one place.
- *
- * Paths documented in `@yaarian/shared` are used as written. The READ endpoints below are not documented
- * in the contract yet; they are ASSUMED here and must be aligned with the backend (T-009) by the
- * orchestrator: friend list, request inbox, message list, consent read, call-settings read, call actions.
+ * Every REST path and response shape the app uses, in one place. The paths and list shapes follow the
+ * binding "API alignment" table in tasks/T-009.md (lists are `{ items: T[] }`, at most 200 items).
  * Response bodies are always parsed with strict schemas built from the shared ones.
  */
 export const PATHS = {
   accounts: "/v1/accounts",
   discovery: "/v1/discovery",
+  catalog: "/v1/catalog",
   myProfile: "/v1/me/profile",
   friendRequests: "/v1/friend-requests",
-  friendRequestInbox: "/v1/friend-requests",
   friendRequestAction: (id: string) => `/v1/friend-requests/${id}/actions`,
   friendships: "/v1/friendships",
   messages: (id: FriendshipId) => `/v1/friendships/${id}/messages`,
@@ -37,18 +34,15 @@ export const PATHS = {
 
 const MAX_LIST_ITEMS = 200;
 
-/** ASSUMED: `GET /v1/friend-requests` returns both directions for the calling account. */
-export const FriendRequestInbox = z.strictObject({
-  incoming: z.array(FriendRequest).max(MAX_LIST_ITEMS),
-  outgoing: z.array(FriendRequest).max(MAX_LIST_ITEMS),
-});
-export type FriendRequestInbox = z.infer<typeof FriendRequestInbox>;
+/** `GET /v1/friend-requests`: both directions, newest first; the client splits them by `to`. */
+export const FriendRequestList = z.strictObject({ items: z.array(FriendRequest).max(MAX_LIST_ITEMS) });
+export type FriendRequestList = z.infer<typeof FriendRequestList>;
 
-/** ASSUMED: `GET /v1/friendships`. */
+/** `GET /v1/friendships`. */
 export const FriendshipList = z.strictObject({ items: z.array(Friendship).max(MAX_LIST_ITEMS) });
 export type FriendshipList = z.infer<typeof FriendshipList>;
 
-/** ASSUMED: `GET /v1/friendships/:id/messages`, oldest first. */
+/** `GET /v1/friendships/:id/messages`, oldest first, latest 200. */
 export const MessageList = z.strictObject({ items: z.array(ChatMessage).max(MAX_LIST_ITEMS) });
 export type MessageList = z.infer<typeof MessageList>;
 

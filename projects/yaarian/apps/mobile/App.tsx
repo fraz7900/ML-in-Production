@@ -5,6 +5,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ApiClient } from "./src/api/client";
 import { API_BASE_URL } from "./src/config";
 import { RegisterScreen } from "./src/screens/RegisterScreen";
+import { InstallIdUnavailableError } from "./src/session/installId";
 import { SessionStore, type StoredSession } from "./src/session/sessionStore";
 import { SignedInApp } from "./src/SignedInApp";
 import { messageFor } from "./src/hooks/useLoader";
@@ -39,7 +40,11 @@ export default function App() {
       await store.save(session);
       setAuth({ kind: "signedIn", session });
     } catch (failure) {
-      setError(messageFor(failure));
+      setError(
+        failure instanceof InstallIdUnavailableError
+          ? "This device can't create a secure install id, so Yaarian can't register here."
+          : messageFor(failure),
+      );
     } finally {
       setBusy(false);
     }

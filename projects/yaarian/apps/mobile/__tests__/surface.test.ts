@@ -17,6 +17,9 @@ import {
   toggleLanguage,
 } from "../src/viewmodel/discovery";
 import { FRIEND } from "../test-support/fixtures";
+import type { Catalog } from "../src/catalog";
+
+const CATALOG: Catalog = { interests: ["cricket", "cooking"], languages: ["ur", "en"] };
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -45,9 +48,10 @@ describe("discovery surface", () => {
   it("needs at least one filter before browsing", () => {
     expect(canBrowse(EMPTY_FILTERS)).toBe(false);
     expect(discoveryQuery(EMPTY_FILTERS)).toBeNull();
-    const filters = toggleLanguage(toggleInterest(EMPTY_FILTERS, "cricket"), "ur");
+    const filters = toggleLanguage(toggleInterest(EMPTY_FILTERS, "cricket", CATALOG), "ur", CATALOG);
     expect(discoveryQuery(filters, "cur_1")).toEqual({ interests: ["cricket"], languages: ["ur"], cursor: "cur_1" });
-    expect(toggleInterest(filters, "cricket").interests).toEqual([]);
+    expect(toggleInterest(filters, "cricket", CATALOG).interests).toEqual([]);
+    expect(toggleInterest(EMPTY_FILTERS, "dm-me-on-telegram", CATALOG).interests).toEqual([]);
   });
 
   it("pages in server order without duplicates", () => {
