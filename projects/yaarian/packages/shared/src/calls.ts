@@ -6,13 +6,20 @@ import { AccountId, CallId, DisplayHandle, FriendshipId, opaqueId, UtcTimestamp,
  * Consent-gated 1-on-1 voice calls.
  *
  * `POST /v1/calls` {friendshipId} rings the friend (only if `callRingEligibility` passes). The callee
- * must accept within CALL_RING_TIMEOUT_SECONDS or the call expires; either side may decline/cancel.
+ * must accept within the configured ring window (default CALL_RING_TIMEOUT_SECONDS) or the call expires; either side may decline/cancel.
  * Only then may a participant ask `POST /v1/calls/:callId/token` for a LiveKit token, which the server
  * issues only if `roomTokenEligibility` passes. All media flows through the LiveKit SFU (server-routed);
  * peers never connect directly, so neither learns the other's IP address.
  */
 
-export const CALL_RING_TIMEOUT_SECONDS = 30;
+/**
+ * Default ring window (Amendment 2: 60 s, was 30 s). The server reads env `CALL_RING_TIMEOUT_SECONDS`
+ * (1..MAX_CALL_RING_TIMEOUT_SECONDS) and stamps it into each call's `ringExpiresAt`; clients count down
+ * to `ringExpiresAt`, never to this constant.
+ */
+export const CALL_RING_TIMEOUT_SECONDS = 60;
+/** Upper bound for any configured ring window; the Call schema rejects longer windows. */
+export const MAX_CALL_RING_TIMEOUT_SECONDS = 120;
 export const ROOM_TOKEN_TTL_SECONDS = 600;
 
 export const CallState = z.enum(["ringing", "accepted", "declined", "expired", "cancelled", "ended"]);
@@ -42,15 +49,15 @@ export const Call = z
     callee: AccountId,
     state: CallState,
     createdAt: UtcTimestamp,
-    /** createdAt + CALL_RING_TIMEOUT_SECONDS; after this a ringing call becomes `expired`. */
+    /** createdAt + the configured ring window; after this a ringing call becomes `expired`. */
     ringExpiresAt: UtcTimestamp,
   })
   .refine((call) => call.caller !== call.callee, "caller and callee must differ")
   .refine((call) => {
-    // Integer-millisecond comparison (UtcTimestamp has at most millisecond precision): exactly 30 s passes.
+    // Integer-millisecond comparison (UtcTimestamp has at most millisecond precision): exactly the max passes.
     const windowMs = utcMillis(call.ringExpiresAt) - utcMillis(call.createdAt);
-    return windowMs > 0 && windowMs <= CALL_RING_TIMEOUT_SECONDS * MS_PER_SECOND;
-  }, `ring window must be positive and at most ${CALL_RING_TIMEOUT_SECONDS} s (integer milliseconds)`);
+    return windowMs > 0 && windowMs <= MAX_CALL_RING_TIMEOUT_SECONDS * MS_PER_SECOND;
+  }, `ring window must be positive and at most ${MAX_CALL_RING_TIMEOUT_SECONDS} s (integer milliseconds)`);
 export type Call = z.infer<typeof Call>;
 
 /** A call in the `ringing` state: the only shape a `call.ringing` event may carry. */
@@ -201,6 +208,8 @@ const RelationshipFacts = {
   calleeDeclaredAdult: z.boolean(),
   /** Either account is suspended or banned. */
   eitherSuspended: z.boolean(),
+  /** The friendship has reached warm-up (consent.ts `friendshipWarmedUp`, persisted by the server). */
+  warmedUp: z.boolean(),
 };
 
 export const CallIneligibleReason = z.enum([
@@ -209,6 +218,8 @@ export const CallIneligibleReason = z.enum([
   "blocked",
   "suspended",
   "not_adult",
+  /** Also the error code for refusing `PUT .../call-consent {enabled: true}` before warm-up. */
+  "not_warmed_up",
   "no_mutual_consent",
   "receiving_off",
   "quiet_hours",
@@ -226,6 +237,7 @@ function relationshipIneligibility(facts: RelationshipFactValues): CallIneligibl
   if (facts.blockedEitherWay) return "blocked";
   if (facts.eitherSuspended) return "suspended";
   if (!facts.callerDeclaredAdult || !facts.calleeDeclaredAdult) return "not_adult";
+  if (!facts.warmedUp) return "not_warmed_up";
   if (!facts.mutualConsent) return "no_mutual_consent";
   return null;
 }
@@ -256,7 +268,8 @@ export type RoomTokenFacts = z.infer<typeof RoomTokenFacts>;
 
 /**
  * May the server mint a LiveKit token for this request? Only for a participant of an ACCEPTED call
- * between friends who are not blocked, not suspended, both declared 18+ and still mutually consenting.
+ * between warmed-up friends who are not blocked, not suspended, both declared 18+ and still mutually
+ * consenting.
  * Every check is re-evaluated at mint time (consent or a block may have changed since the ring).
  */
 export function roomTokenEligibility(input: RoomTokenFacts): Eligibility {
