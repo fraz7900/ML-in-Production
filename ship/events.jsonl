@@ -73,3 +73,6 @@
 {"ts": "2026-12-17T00:21:00.431310+00:00", "actor_role": "boilerplate", "event": "report", "task": "T-008", "detail": "done"}
 {"ts": "2026-12-17T00:22:11.946927+00:00", "actor_role": "boilerplate", "event": "report", "task": "T-008", "detail": "done"}
 {"ts": "2026-12-17T00:28:09.905356+00:00", "actor_role": "reviewer", "event": "review_record", "task": "T-007", "detail": "FAIL T-007.3.json"}
+{"ts": "2026-12-17T00:30:58.108725+00:00", "actor_role": "reviewer", "event": "review_record", "task": "T-007", "detail": "PASS T-007.4.json"}
+{"ts": "2026-12-17T00:30:58.161620+00:00", "actor_role": "orchestrator", "event": "reject", "task": "T-007", "detail": "attempt 2: review-astra FAIL (T-007.3: BLOCKER exact-path coverage lets a reviewed deletion of gitlink/critical file be replaced by unreviewed contents under that path; MAJOR superseded approvals satisfy reviewer independence; MAJOR Opus model-id variants escape Opus negative-verdict rule; MAJOR invalid tz offsets accepted and reorder verdicts, orchestrator-confirmed). Opus PASS (T-007.4) with minors (bytecode/.so/__init__.py policy gaps, FAIL escaped by force-push, stale-run semantics). Both PASS required; second rejection."}
+{"ts": "2026-12-17T00:30:59.793831+00:00", "actor_role": "orchestrator", "event": "handoff", "task": null, "detail": ""}
