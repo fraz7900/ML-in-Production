@@ -106,6 +106,23 @@ describe("session storage", () => {
     delete (globalThis as { crypto?: unknown }).crypto;
   });
 
+  it("never trusts a bound JavaScript shim of crypto.getRandomValues, which stringifies as native code", () => {
+    const { randomUUID } = jest.requireMock("expo-crypto") as { randomUUID: jest.Mock };
+    randomUUID.mockImplementationOnce(() => {
+      throw new Error("native module missing");
+    });
+    const shimCalls = jest.fn();
+    const shim = ((array: Uint8Array) => {
+      shimCalls();
+      return array.fill(7);
+    }).bind(null); // toString() contains "[native code]", the check the review bypassed
+    expect(Function.prototype.toString.call(shim)).toContain("[native code]");
+    (globalThis as { crypto?: unknown }).crypto = { getRandomValues: shim, randomUUID: () => INSTALL_ID };
+    expect(() => generateInstallId()).toThrow(InstallIdUnavailableError);
+    expect(shimCalls).not.toHaveBeenCalled();
+    delete (globalThis as { crypto?: unknown }).crypto;
+  });
+
   it("fails closed when the native value is not a valid install id", () => {
     expect(() => generateInstallId(() => "not-a-uuid")).toThrow(InstallIdUnavailableError);
     expect(() => generateInstallId(() => undefined as unknown as string)).toThrow(InstallIdUnavailableError);
