@@ -30,7 +30,7 @@ describe("backend origin validation (M2)", () => {
 
   it("rejects credentials, paths, queries and fragments", () => {
     for (const raw of [
-      "https://user:pw@api.yaarian.example",
+      "https://user:pw@api.yaarian.example", // pragma: allowlist secret
       "https://api.yaarian.example/v1",
       "https://api.yaarian.example?x=1",
       "https://api.yaarian.example#frag",
