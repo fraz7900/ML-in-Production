@@ -16,12 +16,13 @@ describe("server configuration", () => {
   });
 
   it("requires production configuration and a canonical secure LiveKit origin", () => {
+    const fixtureSecret = "x".repeat(32);
     const env = {
       NODE_ENV: "production",
       DATABASE_URL: "postgresql://localhost/example",
       REDIS_URL: "redis://localhost",
       LIVEKIT_API_KEY: "example",
-      LIVEKIT_API_SECRET: "x".repeat(32), // pragma: allowlist secret (synthetic test fixture)
+      LIVEKIT_API_SECRET: fixtureSecret,
       LIVEKIT_URL: "wss://voice.example.com/",
     };
     expect(readConfig(env).LIVEKIT_URL).toBe("wss://voice.example.com");
