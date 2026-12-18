@@ -1,16 +1,80 @@
-import { StyleSheet, Text, View } from "react-native";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { ActivityIndicator, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-export default function App() {
-  return (
-    <SafeAreaProvider>
-      <View style={styles.container}>
-        <Text>Yaarian</Text>
+import { ApiClient } from "./src/api/client";
+import { loadBackendOrigins } from "./src/config";
+import { RegisterScreen } from "./src/screens/RegisterScreen";
+import { AuthController, STORAGE_READ_TEXT } from "./src/session/authController";
+import { SessionStore } from "./src/session/sessionStore";
+import { SignedInApp } from "./src/SignedInApp";
+import { Button, Notice, Screen } from "./src/ui/kit";
+
+export interface AppRootProps {
+  origins: { http: string; ws: string };
+  store: SessionStore;
+  fetchImpl?: typeof fetch;
+  allowLocalDevLiveKit?: boolean;
+}
+
+/** The signed-in or signed-out app for an already validated backend origin. */
+export function AppRoot({ origins, store, fetchImpl, allowLocalDevLiveKit = false }: AppRootProps) {
+  const { auth, api } = useMemo(() => {
+    let controller: AuthController | null = null;
+    const client = new ApiClient({
+      baseUrl: origins.http,
+      getToken: () => controller?.token() ?? null,
+      // A 401 to any signed-in call ends the session at once and returns to registration.
+      onUnauthorized: () => void controller?.sessionRejected(),
+      allowLocalDevLiveKit,
+      ...(fetchImpl === undefined ? {} : { fetchImpl }),
+    });
+    controller = new AuthController(store, (request) => client.register(request));
+    return { auth: controller, api: client };
+  }, [origins.http, store, allowLocalDevLiveKit, fetchImpl]);
+  const view = useSyncExternalStore(auth.subscribe, auth.getView);
+
+  useEffect(() => {
+    void auth.load();
+  }, [auth]);
+
+  const { state } = view;
+  if (state.kind === "loading") {
+    return (
+      <View style={{ flex: 1, justifyContent: "center" }}>
+        <ActivityIndicator />
       </View>
-    </SafeAreaProvider>
+    );
+  }
+  if (state.kind === "storageError") {
+    return (
+      <Screen title="Yaarian">
+        <Notice text={STORAGE_READ_TEXT} tone="error" />
+        <Button label="Try again" onPress={() => void auth.load()} />
+        <Button label="Sign in again" kind="secondary" onPress={() => void auth.signOut()} />
+      </Screen>
+    );
+  }
+  if (state.kind === "signedOut") {
+    return <RegisterScreen busy={view.busy} error={view.error} onSubmit={(form) => void auth.register(form)} />;
+  }
+  return (
+    <SignedInApp api={api} store={store} session={state.session} wsOrigin={origins.ws} notice={view.notice} onSignOut={() => void auth.signOut()} />
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: "center", justifyContent: "center" },
-});
+export default function App() {
+  const origins = useMemo(loadBackendOrigins, []);
+  const store = useMemo(() => new SessionStore(), []);
+  return (
+    <SafeAreaProvider>
+      {origins.ok ? (
+        <AppRoot origins={origins} store={store} allowLocalDevLiveKit={__DEV__} />
+      ) : (
+        <Screen title="Yaarian">
+          <Notice text={`This build can't start: ${origins.reason}.`} tone="error" />
+        </Screen>
+      )}
+    </SafeAreaProvider>
+  );
+}

@@ -1,0 +1,270 @@
+import {
+  AccountId as AccountIdSchema,
+  CallId as CallIdSchema,
+  type AccountId,
+  type CallId,
+  Block,
+  Call,
+  CallAction,
+  CallRequest,
+  CallSettings,
+  CallConsentUpdate,
+  DiscoveryPage,
+  DiscoveryQuery,
+  FriendRequest,
+  FriendRequestAction,
+  FriendRequestCreate,
+  RegisterRequest,
+  RegisterResponse,
+  Report,
+  RoomTokenRequest,
+  SendChatMessage,
+  ChatMessage,
+  ProfileCard,
+  CallConsentState,
+  roomTokenResponseSchema,
+  type DiscoveryQueryInput,
+  type FriendshipId,
+} from "@yaarian/shared";
+import { z } from "zod";
+
+import { ApiError, errorCodeFromBody } from "./errors";
+import { Catalog, ProfileUpdate } from "../catalog";
+import { FriendRequestList, FriendshipList, MessageList, PATHS } from "./endpoints";
+
+export interface ApiClientOptions {
+  baseUrl: string;
+  /** Returns the session token, or null before registration. Read on every call. */
+  getToken: () => string | null;
+  fetchImpl?: typeof fetch;
+  /** Development builds against the local compose stack only; production leaves this false. */
+  allowLocalDevLiveKit?: boolean;
+  /** Called when the server answers 401 to a signed-in request: the session is invalid. */
+  onUnauthorized?: () => void;
+}
+
+interface RequestSpec<T> {
+  method: "GET" | "POST" | "PUT";
+  path: string;
+  /** Already validated with the shared request schema. */
+  body?: unknown;
+  query?: Readonly<Record<string, string>>;
+  /** Strict response schema; null means the endpoint answers 204 No Content (anything else is invalid). */
+  response: z.ZodType<T> | null;
+  authenticated?: boolean;
+}
+
+const NO_CONTENT = 204;
+const HTTP_UNAUTHORIZED = 401;
+
+function withQuery(path: string, query: Readonly<Record<string, string>> | undefined): string {
+  if (query === undefined || Object.keys(query).length === 0) return path;
+  const search = Object.entries(query)
+    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+    .join("&");
+  return `${path}?${search}`;
+}
+
+async function readJson(response: Response): Promise<unknown> {
+  try {
+    return await response.json();
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Typed REST client. Request bodies are validated with the shared (strict) schemas BEFORE they are sent,
+ * so the app cannot send an unknown key; response bodies are validated AFTER, and anything that fails the
+ * schema is rejected as `invalid_response` instead of reaching the UI. Nothing is logged.
+ */
+export class ApiClient {
+  private readonly options: ApiClientOptions;
+
+  constructor(options: ApiClientOptions) {
+    this.options = options;
+  }
+
+  private async request<T>(spec: RequestSpec<T>): Promise<T> {
+    const fetchImpl = this.options.fetchImpl ?? fetch;
+    const headers: Record<string, string> = { Accept: "application/json" };
+    if (spec.body !== undefined) headers["Content-Type"] = "application/json";
+    const token = this.options.getToken();
+    if (spec.authenticated !== false) {
+      if (token === null) throw new ApiError("unauthorized", 401);
+      headers.Authorization = `Bearer ${token}`;
+    }
+    let response: Response;
+    try {
+      response = await fetchImpl(`${this.options.baseUrl}${withQuery(spec.path, spec.query)}`, {
+        method: spec.method,
+        headers,
+        ...(spec.body === undefined ? {} : { body: JSON.stringify(spec.body) }),
+      });
+    } catch {
+      throw new ApiError("network", 0);
+    }
+    if (response.status === HTTP_UNAUTHORIZED && spec.authenticated !== false) this.options.onUnauthorized?.();
+    if (!response.ok) throw new ApiError(errorCodeFromBody(await readJson(response)), response.status);
+    if (spec.response === null) {
+      if (response.status !== NO_CONTENT) throw new ApiError("invalid_response", response.status);
+      return undefined as T;
+    }
+    const parsed = spec.response.safeParse(await readJson(response));
+    if (!parsed.success) throw new ApiError("invalid_response", response.status);
+    return parsed.data;
+  }
+
+  async register(input: unknown): Promise<RegisterResponse> {
+    return await this.request({
+      method: "POST",
+      path: PATHS.accounts,
+      body: RegisterRequest.parse(input),
+      response: RegisterResponse,
+      authenticated: false,
+    });
+  }
+
+  async discover(input: DiscoveryQueryInput): Promise<DiscoveryPage> {
+    const query = DiscoveryQuery.parse(input);
+    return await this.request({
+      method: "GET",
+      path: PATHS.discovery,
+      query: {
+        ...(query.interests.length > 0 ? { interests: query.interests.join(",") } : {}),
+        ...(query.languages.length > 0 ? { languages: query.languages.join(",") } : {}),
+        ...(query.cursor === undefined ? {} : { cursor: query.cursor }),
+        limit: String(query.limit),
+      },
+      response: DiscoveryPage,
+    });
+  }
+
+  async getCatalog(): Promise<Catalog> {
+    return await this.request({ method: "GET", path: PATHS.catalog, response: Catalog, authenticated: false });
+  }
+
+  /** 404 `not_found` until the profile is set up. */
+  async getMyProfile(): Promise<ProfileCard> {
+    return await this.request({ method: "GET", path: PATHS.myProfile, response: ProfileCard });
+  }
+
+  /** Another account's card; 404 `not_found` if unknown, blocked or without a profile. */
+  async getProfile(accountId: AccountId): Promise<ProfileCard> {
+    return await this.request({ method: "GET", path: PATHS.profile(AccountIdSchema.parse(accountId)), response: ProfileCard });
+  }
+
+  async saveMyProfile(input: unknown): Promise<ProfileCard> {
+    return await this.request({
+      method: "PUT",
+      path: PATHS.myProfile,
+      body: ProfileUpdate.parse(input),
+      response: ProfileCard,
+    });
+  }
+
+  async sendFriendRequest(input: unknown): Promise<FriendRequest> {
+    return await this.request({
+      method: "POST",
+      path: PATHS.friendRequests,
+      body: FriendRequestCreate.parse(input),
+      response: FriendRequest,
+    });
+  }
+
+  async listFriendRequests(): Promise<FriendRequestList> {
+    return await this.request({ method: "GET", path: PATHS.friendRequests, response: FriendRequestList });
+  }
+
+  async actOnFriendRequest(input: unknown): Promise<FriendRequest> {
+    const action = FriendRequestAction.parse(input);
+    return await this.request({
+      method: "POST",
+      path: PATHS.friendRequestAction(action.requestId),
+      body: action,
+      response: FriendRequest,
+    });
+  }
+
+  async listFriends(): Promise<FriendshipList> {
+    return await this.request({ method: "GET", path: PATHS.friendships, response: FriendshipList });
+  }
+
+  async listMessages(friendshipId: FriendshipId): Promise<MessageList> {
+    return await this.request({ method: "GET", path: PATHS.messages(friendshipId), response: MessageList });
+  }
+
+  async sendMessage(input: unknown): Promise<ChatMessage> {
+    const message = SendChatMessage.parse(input);
+    return await this.request({
+      method: "POST",
+      path: PATHS.messages(message.friendshipId),
+      body: message,
+      response: ChatMessage,
+    });
+  }
+
+  async getCallConsent(friendshipId: FriendshipId): Promise<CallConsentState> {
+    return await this.request({ method: "GET", path: PATHS.callConsent(friendshipId), response: CallConsentState });
+  }
+
+  async setCallConsent(input: unknown): Promise<CallConsentState> {
+    const update = CallConsentUpdate.parse(input);
+    return await this.request({
+      method: "PUT",
+      path: PATHS.callConsent(update.friendshipId),
+      body: update,
+      response: CallConsentState,
+    });
+  }
+
+  async getCallSettings(): Promise<CallSettings> {
+    return await this.request({ method: "GET", path: PATHS.callSettings, response: CallSettings });
+  }
+
+  async setCallSettings(input: unknown): Promise<CallSettings> {
+    return await this.request({
+      method: "PUT",
+      path: PATHS.callSettings,
+      body: CallSettings.parse(input),
+      response: CallSettings,
+    });
+  }
+
+  async startCall(input: unknown): Promise<Call> {
+    return await this.request({ method: "POST", path: PATHS.calls, body: CallRequest.parse(input), response: Call });
+  }
+
+  /** Reconciles a call's state (participants only; 404 once it is gone). */
+  async getCall(callId: CallId): Promise<Call> {
+    return await this.request({ method: "GET", path: PATHS.call(CallIdSchema.parse(callId)), response: Call });
+  }
+
+  async actOnCall(input: unknown): Promise<Call> {
+    const action = CallAction.parse(input);
+    return await this.request({
+      method: "POST",
+      path: PATHS.callAction(action.callId),
+      body: action,
+      response: Call,
+    });
+  }
+
+  /** The ONLY source of a LiveKit token and server URL. */
+  async requestRoomToken(input: unknown) {
+    const { callId } = RoomTokenRequest.parse(input);
+    return await this.request({
+      method: "POST",
+      path: PATHS.callToken(callId),
+      response: roomTokenResponseSchema({ allowLocalDev: this.options.allowLocalDevLiveKit === true }),
+    });
+  }
+
+  async block(input: unknown): Promise<void> {
+    return await this.request({ method: "POST", path: PATHS.blocks, body: Block.parse(input), response: null });
+  }
+
+  async report(input: unknown): Promise<void> {
+    return await this.request({ method: "POST", path: PATHS.reports, body: Report.parse(input), response: null });
+  }
+}
