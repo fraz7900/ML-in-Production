@@ -69,11 +69,15 @@ const resyncModule = jest.requireActual("../src/session/quietResync") as {
 
 /** Quiet-window storage that works with both store signatures (the last argument is the window). */
 function quietStore(initial: unknown) {
-  const memory = { window: initial };
+  const memory = { window: initial, saves: 0, saveGate: null as Promise<void> | null };
   return {
     memory,
     loadQuietWindow: async () => memory.window,
     saveQuietWindow: async (...args: unknown[]) => {
+      memory.saves += 1;
+      const gate = memory.saveGate;
+      memory.saveGate = null;
+      if (gate !== null) await gate;
       memory.window = args[args.length - 1];
       return true;
     },
@@ -135,11 +139,27 @@ describe("foreground resync entry point (quiet-hours finding)", () => {
       resyncModule.runQuietResync({ accountId: ME, store, api: server.api, offsetMinutes: () => SUMMER });
   }
 
-  it("two overlapping foreground resyncs leave the repaired window remembered", async () => {
+  it("a second foreground resync that starts while the first is still saving does not forget the repaired window", async () => {
     const server = statefulServer({ receiveCalls: true, quietHours: winterUtc });
     const store = quietStore({ accountId: ME, ...LOCAL, confirmedUtc: winterUtc });
     const resync = startResync(server, store);
-    await Promise.all([resync(), resync()]);
+    const saveGate = deferred();
+    store.memory.saveGate = saveGate.promise;
+    const first = resync();
+    for (let i = 0; i < 20 && store.memory.saves === 0; i += 1) await later(); // run 1 uploaded and is now saving
+    expect(server.state.current.quietHours).toEqual(summerUtc);
+    const readGate = deferred();
+    const read = server.api.getCallSettings.getMockImplementation()!;
+    server.api.getCallSettings.mockImplementationOnce(async () => {
+      await readGate.promise; // run 2's settings read
+      return await read();
+    });
+    const second = resync();
+    await later();
+    saveGate.resolve(); // run 1 remembers the repaired window ...
+    await later();
+    readGate.resolve(); // ... and only now does run 2 compare it with the server
+    await Promise.all([first, second]);
     expect(server.state.current.quietHours).toEqual(summerUtc);
     expect(store.memory.window).toEqual({ accountId: ME, ...LOCAL, confirmedUtc: summerUtc });
   });
