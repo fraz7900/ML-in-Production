@@ -45,6 +45,7 @@ describe("registration", () => {
     const storage = memoryStorage();
     const { controller, register } = controllerWith(storage);
     await controller.register(FORM);
+    await controller.settled();
     expect(register).toHaveBeenCalledTimes(1);
     expect(controller.getView().state).toMatchObject({ kind: "signedIn" });
     expect(controller.token()).toBe(TOKEN);
@@ -58,6 +59,7 @@ describe("registration", () => {
     await controller.register(FORM);
     expect(register).toHaveBeenCalledTimes(1);
     expect(controller.getView().state.kind).toBe("signedIn");
+    await controller.settled(); // saving is queued in the background; the user is signed in meanwhile
     expect(controller.getView().notice).toBe(STORAGE_SAVE_TEXT);
   });
 
@@ -98,7 +100,7 @@ describe("secure-storage failures (M10)", () => {
 
 describe("auth failures return to registration (item 9)", () => {
   async function signedInApp(status: number) {
-    const storage = memoryStorage({ "yaarian.session": JSON.stringify(SESSION), "yaarian.quietWindow": "{}" });
+    const storage = memoryStorage({ "yaarian.session": JSON.stringify(SESSION), [`yaarian.quietWindow.${ME}`]: "{}" });
     const { controller } = controllerWith(storage);
     await controller.load();
     const fetchImpl = (async () => jsonResponse({ error: "unauthorized" }, status)) as unknown as typeof fetch;
@@ -119,7 +121,7 @@ describe("auth failures return to registration (item 9)", () => {
     expect(controller.getView()).toMatchObject({ state: { kind: "signedOut" }, error: SESSION_ENDED_TEXT });
     expect(controller.token()).toBeNull();
     expect(storage.data.has("yaarian.session")).toBe(false);
-    expect(storage.data.has("yaarian.quietWindow")).toBe(false);
+    expect(storage.data.has(`yaarian.quietWindow.${ME}`)).toBe(false);
   });
 
   it("several in-flight 401s end the session once, and a later registration signs in again", async () => {

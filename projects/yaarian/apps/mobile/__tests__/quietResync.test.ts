@@ -1,10 +1,12 @@
 import type { CallSettings, QuietHours } from "@yaarian/shared";
 
+
 import { CallSettingsWriter } from "../src/session/callSettingsWriter";
 import { runQuietResync } from "../src/session/quietResync";
-import { StoredQuietWindow } from "../src/session/sessionStore";
+import { SessionStore, StoredQuietWindow } from "../src/session/sessionStore";
 import { planQuietResync, toUtcQuietHours, type RememberedQuietWindow } from "../src/viewmodel/quietHours";
-import { ME } from "../test-support/fixtures";
+import { INSTALL_ID, ME } from "../test-support/fixtures";
+import { memoryStorage, sessionOf, statefulServer } from "../test-support/storageFakes";
 
 const OTHER = "acct_ZZZZZZZZZZZZZZZZZZZZZZ";
 const LOCAL = { startLocalMinute: 22 * 60, endLocalMinute: 7 * 60 };
@@ -49,44 +51,46 @@ describe("planQuietResync (item 10)", () => {
 });
 
 describe("runQuietResync (item 10)", () => {
-  function setup(server: CallSettings, stored: RememberedQuietWindow | null) {
-    let saved: StoredQuietWindow | null = stored;
-    const store = {
-      loadQuietWindow: jest.fn(async () => saved),
-      saveQuietWindow: jest.fn(async (next: StoredQuietWindow | null) => {
-        saved = next;
-      }),
-    };
-    const api = {
-      getCallSettings: jest.fn(async () => server),
-      setCallSettings: jest.fn(async (input: { receiveCalls: boolean; quietHours: QuietHours | null }) => ({ ...server, ...input })),
-    };
-    return { store, api, saved: () => saved };
+  async function setup(serverInitial: CallSettings, stored: RememberedQuietWindow | null) {
+    const storage = memoryStorage();
+    const store = new SessionStore(storage, () => INSTALL_ID);
+    const session = sessionOf("A", ME);
+    await store.save(session);
+    if (stored !== null) await store.saveQuietWindow(session, stored);
+    const server = statefulServer(serverInitial);
+    const writer = new CallSettingsWriter(server.api);
+    const run = (offset: number) => runQuietResync({ session, store, writer, offsetMinutes: () => offset, isCurrent: () => true });
+    return { store, session, server, run, window: () => store.loadQuietWindow(session) };
   }
-  const run = (s: ReturnType<typeof setup>, offset: number) =>
-    runQuietResync({ accountId: ME, store: s.store, writer: new CallSettingsWriter(s.api), offsetMinutes: () => offset, isCurrent: () => true });
 
   it("a server-disabled window is not re-enabled: no upload, the stale memory is erased", async () => {
-    const s = setup({ receiveCalls: true, quietHours: null }, remembered());
-    await run(s, SUMMER_OFFSET);
-    expect(s.api.setCallSettings).not.toHaveBeenCalled();
-    expect(s.saved()).toBeNull();
+    const s = await setup({ receiveCalls: true, quietHours: null }, remembered());
+    await s.run(SUMMER_OFFSET);
+    expect(s.server.api.setCallSettings).not.toHaveBeenCalled();
+    expect(s.server.state.current).toEqual({ receiveCalls: true, quietHours: null });
+    expect(await s.window()).toBeNull();
   });
 
-  it("a DST repair uploads once and remembers the value the server confirmed", async () => {
-    const s = setup({ receiveCalls: false, quietHours: confirmed }, remembered());
-    await run(s, SUMMER_OFFSET);
-    expect(s.api.setCallSettings).toHaveBeenCalledWith({ receiveCalls: false, quietHours: toUtcQuietHours(LOCAL, SUMMER_OFFSET) });
-    expect(s.saved()).toMatchObject({ accountId: ME, confirmedUtc: toUtcQuietHours(LOCAL, SUMMER_OFFSET) });
-    await run(s, SUMMER_OFFSET);
-    expect(s.api.setCallSettings).toHaveBeenCalledTimes(1); // now in sync
+  it("a DST repair uploads once, the server ends on the repaired window, and the local window is retained", async () => {
+    const s = await setup({ receiveCalls: false, quietHours: confirmed }, remembered());
+    await s.run(SUMMER_OFFSET);
+    const repaired = toUtcQuietHours(LOCAL, SUMMER_OFFSET);
+    expect(s.server.state.current).toEqual({ receiveCalls: false, quietHours: repaired });
+    expect(await s.window()).toEqual({ accountId: ME, ...LOCAL, confirmedUtc: repaired });
+    await s.run(SUMMER_OFFSET);
+    expect(s.server.api.setCallSettings).toHaveBeenCalledTimes(1); // now in sync
+    expect(await s.window()).toEqual({ accountId: ME, ...LOCAL, confirmedUtc: repaired }); // still remembered
+    await s.run(WINTER_OFFSET); // a later time-zone change can repair it again
+    expect(s.server.state.current.quietHours).toEqual(confirmed);
+    expect(s.server.api.setCallSettings).toHaveBeenCalledTimes(2);
   });
 
   it("a memory bound to another account never touches this account's settings", async () => {
-    const s = setup({ receiveCalls: true, quietHours: confirmed }, remembered({ accountId: OTHER }));
-    await run(s, SUMMER_OFFSET);
-    expect(s.api.setCallSettings).not.toHaveBeenCalled();
-    expect(s.saved()).toBeNull();
+    const s = await setup({ receiveCalls: true, quietHours: confirmed }, null);
+    await s.store.saveQuietWindow(sessionOf("A", OTHER), remembered({ accountId: OTHER })).catch(() => undefined);
+    await s.run(SUMMER_OFFSET);
+    expect(s.server.api.setCallSettings).not.toHaveBeenCalled();
+    expect(s.server.state.current.quietHours).toEqual(confirmed);
   });
 
   it("the stored shape is strict and carries the account and the confirmed UTC value", () => {

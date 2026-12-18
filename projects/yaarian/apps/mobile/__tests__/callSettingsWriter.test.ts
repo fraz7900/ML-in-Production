@@ -2,22 +2,15 @@ import type { CallSettings, QuietHours } from "@yaarian/shared";
 
 import { CallSettingsWriter } from "../src/session/callSettingsWriter";
 import { runQuietResync } from "../src/session/quietResync";
-import type { StoredQuietWindow } from "../src/session/sessionStore";
+import { SessionStore, type StoredQuietWindow } from "../src/session/sessionStore";
 import { toUtcQuietHours } from "../src/viewmodel/quietHours";
-import { ME } from "../test-support/fixtures";
+import { INSTALL_ID, ME } from "../test-support/fixtures";
+import { deferred, memoryStorage, sessionOf } from "../test-support/storageFakes";
 
 const LOCAL = { startLocalMinute: 22 * 60, endLocalMinute: 7 * 60 };
 const WINTER = 300;
 const SUMMER = 240;
 const CONFIRMED = toUtcQuietHours(LOCAL, WINTER)!;
-
-function deferred<T>() {
-  let resolve!: (value: T) => void;
-  const promise = new Promise<T>((done) => {
-    resolve = done;
-  });
-  return { promise, resolve };
-}
 
 function fakeServer(initial: CallSettings) {
   const state = { current: initial };
@@ -93,50 +86,37 @@ describe("CallSettingsWriter (quiet hours: fresh server state, serialized writes
 });
 
 describe("runQuietResync is cancelled with its session (no cross-account write)", () => {
-  function setup(server: ReturnType<typeof fakeServer>, stored: StoredQuietWindow | null) {
-    const memory = { saved: stored };
-    const store = {
-      loadQuietWindow: jest.fn(async () => memory.saved),
-      saveQuietWindow: jest.fn(async (next: StoredQuietWindow | null) => {
-        memory.saved = next;
-      }),
-    };
-    return { store, memory, writer: new CallSettingsWriter(server.api) };
-  }
   const remembered: StoredQuietWindow = { accountId: ME, ...LOCAL, confirmedUtc: CONFIRMED };
 
-  it("a run whose session ended while the settings read was in flight writes nothing anywhere", async () => {
+  it("a run whose session ended while its settings read was in flight writes nothing anywhere", async () => {
+    const store = new SessionStore(memoryStorage(), () => INSTALL_ID);
+    const session = sessionOf("A", ME);
+    await store.save(session);
+    await store.saveQuietWindow(session, remembered);
     const server = fakeServer({ receiveCalls: true, quietHours: CONFIRMED });
-    const gate = deferred<void>();
-    const slowGet = server.api.getCallSettings.getMockImplementation()!;
+    const started = deferred();
+    const release = deferred();
+    const read = server.api.getCallSettings.getMockImplementation()!;
     server.api.getCallSettings.mockImplementationOnce(async () => {
-      await gate.promise;
-      return await slowGet();
+      started.resolve(); // the explicit signal: the GET is really in flight
+      await release.promise;
+      return await read();
     });
-    const { store, writer } = setup(server, remembered);
-    const session = { current: true };
-    const run = runQuietResync({ accountId: ME, store, writer, offsetMinutes: () => SUMMER, isCurrent: () => session.current });
-    await Promise.resolve();
-    session.current = false; // signed out / another account signed in
-    gate.resolve();
+    const saveSpy = jest.spyOn(store, "saveQuietWindow");
+    const current = { value: true };
+    const run = runQuietResync({
+      session,
+      store,
+      writer: new CallSettingsWriter(server.api),
+      offsetMinutes: () => SUMMER,
+      isCurrent: () => current.value,
+    });
+    await started.promise;
+    expect(server.api.getCallSettings).toHaveBeenCalledTimes(1);
+    current.value = false; // signed out / another account signed in
+    release.resolve();
     await run;
     expect(server.api.setCallSettings).not.toHaveBeenCalled();
-    expect(store.saveQuietWindow).not.toHaveBeenCalled();
-  });
-
-  it("a DST repair still uploads and remembers the confirmed value while the session is current", async () => {
-    const server = fakeServer({ receiveCalls: false, quietHours: CONFIRMED });
-    const { store, memory, writer } = setup(server, remembered);
-    await runQuietResync({ accountId: ME, store, writer, offsetMinutes: () => SUMMER, isCurrent: () => true });
-    expect(server.api.setCallSettings).toHaveBeenCalledWith({ receiveCalls: false, quietHours: toUtcQuietHours(LOCAL, SUMMER) });
-    expect(memory.saved).toMatchObject({ accountId: ME, confirmedUtc: toUtcQuietHours(LOCAL, SUMMER) });
-  });
-
-  it("a window the server disabled is not re-enabled: no upload, the stale memory is erased", async () => {
-    const server = fakeServer({ receiveCalls: true, quietHours: null });
-    const { store, memory, writer } = setup(server, remembered);
-    await runQuietResync({ accountId: ME, store, writer, offsetMinutes: () => SUMMER, isCurrent: () => true });
-    expect(server.api.setCallSettings).not.toHaveBeenCalled();
-    expect(memory.saved).toBeNull();
+    expect(saveSpy).not.toHaveBeenCalled();
   });
 });
