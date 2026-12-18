@@ -1,12 +1,7 @@
 import {
   AccountId as AccountIdSchema,
-  CallId as CallIdSchema,
   type AccountId,
-  type CallId,
   Block,
-  Call,
-  CallAction,
-  CallRequest,
   CallSettings,
   CallConsentUpdate,
   DiscoveryPage,
@@ -17,12 +12,10 @@ import {
   RegisterRequest,
   RegisterResponse,
   Report,
-  RoomTokenRequest,
   SendChatMessage,
   ChatMessage,
   ProfileCard,
   CallConsentState,
-  roomTokenResponseSchema,
   type DiscoveryQueryInput,
   type FriendshipId,
 } from "@yaarian/shared";
@@ -37,10 +30,11 @@ export interface ApiClientOptions {
   /** Returns the session token, or null before registration. Read on every call. */
   getToken: () => string | null;
   fetchImpl?: typeof fetch;
-  /** Development builds against the local compose stack only; production leaves this false. */
-  allowLocalDevLiveKit?: boolean;
-  /** Called when the server answers 401 to a signed-in request: the session is invalid. */
-  onUnauthorized?: () => void;
+  /**
+   * Called when the server answers 401 to a signed-in request, with the token THAT request carried, so the
+   * owner can tell a rejection of the current session from a late answer to an earlier account's request.
+   */
+  onUnauthorized?: (rejectedToken: string) => void;
 }
 
 interface RequestSpec<T> {
@@ -85,6 +79,14 @@ export class ApiClient {
     this.options = options;
   }
 
+  /**
+   * A client pinned to one session token. Work started for an account keeps using that account's token even
+   * if the app signs in as someone else before it finishes, so it can never read or write the new account.
+   */
+  forSession(token: string): ApiClient {
+    return new ApiClient({ ...this.options, getToken: () => token });
+  }
+
   private async request<T>(spec: RequestSpec<T>): Promise<T> {
     const fetchImpl = this.options.fetchImpl ?? fetch;
     const headers: Record<string, string> = { Accept: "application/json" };
@@ -104,7 +106,7 @@ export class ApiClient {
     } catch {
       throw new ApiError("network", 0);
     }
-    if (response.status === HTTP_UNAUTHORIZED && spec.authenticated !== false) this.options.onUnauthorized?.();
+    if (response.status === HTTP_UNAUTHORIZED && spec.authenticated !== false && token !== null) this.options.onUnauthorized?.(token);
     if (!response.ok) throw new ApiError(errorCodeFromBody(await readJson(response)), response.status);
     if (spec.response === null) {
       if (response.status !== NO_CONTENT) throw new ApiError("invalid_response", response.status);
@@ -228,35 +230,6 @@ export class ApiClient {
       path: PATHS.callSettings,
       body: CallSettings.parse(input),
       response: CallSettings,
-    });
-  }
-
-  async startCall(input: unknown): Promise<Call> {
-    return await this.request({ method: "POST", path: PATHS.calls, body: CallRequest.parse(input), response: Call });
-  }
-
-  /** Reconciles a call's state (participants only; 404 once it is gone). */
-  async getCall(callId: CallId): Promise<Call> {
-    return await this.request({ method: "GET", path: PATHS.call(CallIdSchema.parse(callId)), response: Call });
-  }
-
-  async actOnCall(input: unknown): Promise<Call> {
-    const action = CallAction.parse(input);
-    return await this.request({
-      method: "POST",
-      path: PATHS.callAction(action.callId),
-      body: action,
-      response: Call,
-    });
-  }
-
-  /** The ONLY source of a LiveKit token and server URL. */
-  async requestRoomToken(input: unknown) {
-    const { callId } = RoomTokenRequest.parse(input);
-    return await this.request({
-      method: "POST",
-      path: PATHS.callToken(callId),
-      response: roomTokenResponseSchema({ allowLocalDev: this.options.allowLocalDevLiveKit === true }),
     });
   }
 

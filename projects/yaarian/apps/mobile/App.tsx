@@ -14,24 +14,22 @@ export interface AppRootProps {
   origins: { http: string; ws: string };
   store: SessionStore;
   fetchImpl?: typeof fetch;
-  allowLocalDevLiveKit?: boolean;
 }
 
 /** The signed-in or signed-out app for an already validated backend origin. */
-export function AppRoot({ origins, store, fetchImpl, allowLocalDevLiveKit = false }: AppRootProps) {
+export function AppRoot({ origins, store, fetchImpl }: AppRootProps) {
   const { auth, api } = useMemo(() => {
     let controller: AuthController | null = null;
     const client = new ApiClient({
       baseUrl: origins.http,
       getToken: () => controller?.token() ?? null,
       // A 401 to any signed-in call ends the session at once and returns to registration.
-      onUnauthorized: () => void controller?.sessionRejected(),
-      allowLocalDevLiveKit,
+      onUnauthorized: (rejectedToken) => void controller?.sessionRejected(rejectedToken),
       ...(fetchImpl === undefined ? {} : { fetchImpl }),
     });
     controller = new AuthController(store, (request) => client.register(request));
     return { auth: controller, api: client };
-  }, [origins.http, store, allowLocalDevLiveKit, fetchImpl]);
+  }, [origins.http, store, fetchImpl]);
   const view = useSyncExternalStore(auth.subscribe, auth.getView);
 
   useEffect(() => {
@@ -69,7 +67,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       {origins.ok ? (
-        <AppRoot origins={origins} store={store} allowLocalDevLiveKit={__DEV__} />
+        <AppRoot origins={origins} store={store} />
       ) : (
         <Screen title="Yaarian">
           <Notice text={`This build can't start: ${origins.reason}.`} tone="error" />

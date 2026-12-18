@@ -1,4 +1,4 @@
-import type { AccountId, Friendship } from "@yaarian/shared";
+import type { Friendship } from "@yaarian/shared";
 import { useEffect, useMemo, useState } from "react";
 import { AppState, StyleSheet, View } from "react-native";
 
@@ -7,9 +7,7 @@ import { PATHS } from "./api/endpoints";
 import { EventBus } from "./events/bus";
 import { connectEvents, type SocketStatus } from "./events/eventSocket";
 import { eventsUrl } from "./events/serverEvents";
-import { useCalls } from "./hooks/useCalls";
 import { useLoader, type Loaded } from "./hooks/useLoader";
-import { CallOverlay } from "./screens/CallScreens";
 import { ChatScreen } from "./screens/ChatScreen";
 import { DiscoveryScreen } from "./screens/DiscoveryScreen";
 import { FriendsScreen } from "./screens/FriendsScreen";
@@ -18,6 +16,7 @@ import { RequestsScreen } from "./screens/RequestsScreen";
 import { SettingsScreen } from "./screens/SettingsScreen";
 import type { SessionStore, StoredSession } from "./session/sessionStore";
 import { Button, Notice, Row, Screen } from "./ui/kit";
+import { CallSettingsWriter } from "./session/callSettingsWriter";
 import { runQuietResync } from "./session/quietResync";
 
 type Tab = "friends" | "discover" | "requests" | "settings";
@@ -50,7 +49,11 @@ function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Lo
 }
 
 /** Simple state-based navigation (the pinned dependencies have no navigation library). */
-export function SignedInApp({ api, store, session, wsOrigin, onSignOut, notice = null }: SignedInAppProps) {
+export function SignedInApp({ api: rootApi, store, session, wsOrigin, onSignOut, notice = null }: SignedInAppProps) {
+  // Everything this session starts is pinned to ITS token: work still running after a sign-out and a new
+  // registration can only ever reach the old (now invalid) account, never the new one.
+  const api = useMemo(() => rootApi.forSession(session.sessionToken), [rootApi, session.sessionToken]);
+  const settingsWriter = useMemo(() => new CallSettingsWriter(api), [api]);
   const [tab, setTab] = useState<Tab>("friends");
   const [chatWith, setChatWith] = useState<Friendship | null>(null);
   const [socketStatus, setSocketStatus] = useState<SocketStatus>("connecting");
@@ -58,7 +61,6 @@ export function SignedInApp({ api, store, session, wsOrigin, onSignOut, notice =
   const friends = useLoader(() => api.listFriends());
   const catalog = useLoader(() => api.getCatalog());
   const profile = useLoader(() => api.getMyProfile());
-  const calls = useCalls(api, session.accountId, bus, socketStatus);
   const { reload: reloadFriends } = friends;
 
   useEffect(
@@ -79,9 +81,16 @@ export function SignedInApp({ api, store, session, wsOrigin, onSignOut, notice =
 
   useEffect(() => {
     // Time zone or DST changes move the UTC quiet-hours window: re-upload when it no longer matches.
+    let current = true;
     const resync = async () => {
       try {
-        await runQuietResync({ accountId: session.accountId, store, api, offsetMinutes: () => new Date().getTimezoneOffset() });
+        await runQuietResync({
+          accountId: session.accountId,
+          store,
+          writer: settingsWriter,
+          offsetMinutes: () => new Date().getTimezoneOffset(),
+          isCurrent: () => current,
+        });
       } catch {
         // Best effort: the next foreground retries. Nothing is logged.
       }
@@ -90,13 +99,12 @@ export function SignedInApp({ api, store, session, wsOrigin, onSignOut, notice =
     const subscription = AppState.addEventListener("change", (state) => {
       if (state === "active") void resync();
     });
-    return () => subscription.remove();
-  }, [api, store, session.accountId]);
-
-  const handleOf = (accountId: AccountId): string | null =>
-    friends.data?.items.find((friendship) => friendship.friend === accountId)?.friendHandle ?? null;
-
-  if (calls.phase.kind !== "idle") return <CallOverlay api={api} me={session.accountId} calls={calls} handleOf={handleOf} />;
+    return () => {
+      // Cancels the in-flight run: a session change must not cause any later write.
+      current = false;
+      subscription.remove();
+    };
+  }, [settingsWriter, store, session.accountId]);
 
   const leaveChat = () => {
     setChatWith(null);
@@ -108,7 +116,7 @@ export function SignedInApp({ api, store, session, wsOrigin, onSignOut, notice =
     return catalog.data === null ? (
       <WaitScreen title="Set up your profile" state={catalog} onSignOut={onSignOut} />
     ) : (
-      <ProfileSetupScreen api={api} catalog={catalog.data} onSaved={(saved) => profile.set(saved)} />
+      <ProfileSetupScreen api={api} catalog={catalog.data} onSaved={(saved) => profile.set(saved)} onSignOut={onSignOut} />
     );
   }
   if (profile.data === null) return <WaitScreen title="Yaarian" state={profile} onSignOut={onSignOut} />;
@@ -121,9 +129,7 @@ export function SignedInApp({ api, store, session, wsOrigin, onSignOut, notice =
         friendship={chatWith}
         bus={bus}
         onBack={leaveChat}
-        onCall={() => calls.start(chatWith.id)}
         onBlocked={leaveChat}
-        callError={calls.error}
       />
     );
   }
@@ -140,9 +146,9 @@ export function SignedInApp({ api, store, session, wsOrigin, onSignOut, notice =
           )
         ) : null}
         {tab === "requests" ? <RequestsScreen api={api} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} /> : null}
-        {tab === "settings" ? <SettingsScreen api={api} store={store} accountId={session.accountId} onSignOut={onSignOut} /> : null}
+        {tab === "settings" ? <SettingsScreen api={api} writer={settingsWriter} store={store} accountId={session.accountId} onSignOut={onSignOut} /> : null}
       </View>
-      <Notice text={notice ?? calls.error} tone="error" />
+      <Notice text={notice} tone="error" />
       {socketStatus === "update_required" ? <Notice text="Please update Yaarian to keep receiving live updates." tone="error" /> : null}
       <Row>
         {TABS.map((item) => (

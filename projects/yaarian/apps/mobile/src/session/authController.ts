@@ -102,11 +102,12 @@ export class AuthController {
   }
 
   /**
-   * The server answered 401 to a signed-in call: the session is invalid (revoked, expired on the server),
-   * so clear it and return to registration at once. Repeated 401s from in-flight calls are no-ops.
+   * The server answered 401 to a request that carried `rejectedToken`. Only a rejection of the CURRENT session
+   * ends it (revoked, expired on the server): a late 401 for an earlier account's token, or a repeated 401
+   * after the session already ended, is a no-op and never clears a newer session.
    */
-  async sessionRejected(): Promise<void> {
-    if (this.view.state.kind !== "signedIn") return;
+  async sessionRejected(rejectedToken: string): Promise<void> {
+    if (this.view.state.kind !== "signedIn" || this.view.state.session.sessionToken !== rejectedToken) return;
     this.update({ state: { kind: "signedOut" }, error: SESSION_ENDED_TEXT, notice: null });
     try {
       await this.store.clear();

@@ -16,7 +16,18 @@ import {
 } from "../viewmodel/profileSetup";
 
 /** Shown after registration and whenever the profile is missing: choose from the server catalog only. */
-export function ProfileSetupScreen({ api, catalog, onSaved }: { api: ApiClient; catalog: Catalog; onSaved: (profile: ProfileCard) => void }) {
+export function ProfileSetupScreen({
+  api,
+  catalog,
+  onSaved,
+  onSignOut,
+}: {
+  api: ApiClient;
+  catalog: Catalog;
+  onSaved: (profile: ProfileCard) => void;
+  /** Always reachable, so a user who cannot finish setup is never trapped. */
+  onSignOut: () => void;
+}) {
   const [draft, setDraft] = useState<ProfileDraft>(EMPTY_PROFILE_DRAFT);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -51,6 +62,7 @@ export function ProfileSetupScreen({ api, catalog, onSaved }: { api: ApiClient; 
       </Row>
       <Notice text={error} tone="error" />
       <Button label="Save profile" disabled={update === null || busy} onPress={() => void save()} />
+      <Button label="Sign out on this phone" kind="danger" onPress={onSignOut} />
     </Screen>
   );
 }
