@@ -1,4 +1,3 @@
-import type { CallSettings } from "@yaarian/shared";
 import { useEffect, useRef, useState } from "react";
 import { Switch, Text, View } from "react-native";
 
