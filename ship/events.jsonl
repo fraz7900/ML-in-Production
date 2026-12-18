@@ -159,3 +159,6 @@
 {"ts": "2026-12-17T19:33:28.612381+00:00", "actor_role": "reviewer", "event": "review_record", "task": "T-009", "detail": "FAIL T-009.8.json"}
 {"ts": "2026-12-17T19:33:28.692867+00:00", "actor_role": "orchestrator", "event": "block", "task": "T-009", "detail": "STOPPED FOR GOOD: Astra FAIL after the third and last fix pass (T-009.8: 2 BLOCKER, 2 MAJOR); Opus final review running for information; decision with the human"}
 {"ts": "2026-12-17T19:40:10.828351+00:00", "actor_role": "reviewer", "event": "review_record", "task": "T-009", "detail": "PASS T-009.9.json"}
+{"ts": "2026-12-18T01:08:31.572956+00:00", "actor_role": "orchestrator", "event": "task_new", "task": "T-016", "detail": "M1-A2 Yaarian backend delivery hardening and stuck-create liveness (T-009 follow-up, CRITICAL)"}
+{"ts": "2026-12-18T01:08:31.655820+00:00", "actor_role": "orchestrator", "event": "block", "task": "T-009", "detail": "awaiting T-016 (delivery hardening follow-up, human option A 2026-12-17); PR #7 merges only after T-016 passes review"}
+{"ts": "2026-12-18T01:08:31.732927+00:00", "actor_role": "orchestrator", "event": "block", "task": "T-011", "detail": "awaiting T-009 + T-016 merge"}
