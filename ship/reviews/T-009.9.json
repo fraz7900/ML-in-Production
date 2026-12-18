@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "task": "T-009",
+  "verdict": "PASS",
+  "reviewed_head": "ffeb50ed4cdf8097e04b744f2ebe5d835882479f",
+  "base": "4cae93537b9615169eab1af284cdb140977ebc45",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "94b1a84f-10bd-4c33-933a-42b57a72575e"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/calls.ts",
+    "projects/yaarian/packages/shared/src/consent.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/signaling.ts",
+    "projects/yaarian/services/backend/src/auth/revocations.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts",
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-17T19:40:10.827679+00:00",
+  "findings": {
+    "summary": "PASS at ffeb50e (Opus final second review after the third fix pass; informational, since T-009.8 Astra FAIL stopped the task). npm ci, typecheck, lint, test:m1 (213 + 71), check.sh pass. 19 probes through a real TCP proxy in front of real LiveKit with real /rtc upgrades (/tmp/opus4r/). All 7 Fix pass 3 items and all Fix pass 2 scenarios RESOLVED in its probes (held CreateRoom then block/end then single forward: room deleted and old JWT refused; TTL 1..60 and exp clamp; alert content; sender reply 10 ms vs 3035 ms; VoIP outside locks; ws:// per environment). Regression checks pass (no 500s or deadlocks, consistent lock order, bounded backoff, fail-closed). Did not probe post-expiry admission leeway.",
+    "blocker": [],
+    "major": [],
+    "minor": [
+      "m1 calls/routes.ts:146, rooms/media.ts:11,37-40, safety/routes.ts:65: a CreateRoom that never reaches LiveKit (connection refused, or an intermediary 503 never forwarded) is never settled, so accept/mint/re-ring/end and later blocks for that pair return 503 indefinitely (fails closed, liveness gap). Map pre-send errors to RoomCreateNotSent; settle after the latest issued JWT exp plus skew once the room is confirmed absent.",
+      "m2 rooms/media.ts:107-108,134: a duplicate forward of a settled CreateRoom re-creates the room with no cleanup row and the old JWT (<= 60 s) joins; documented at README:47; same fix as m1 (keep cleanup until the latest token expiry).",
+      "m3 delivery.ts:65-88: one serial delivery queue per process with no per-action timeout; one locked session delayed an unrelated user's chat by 3031 ms, a hung push provider stalls all deliveries; overflow past 256 dropped silently (latent: no push provider configured).",
+      "m4 config.ts:15 (pre-existing): with neither DEPLOY_ENV nor NODE_ENV set, config defaults to development (ws:// and dev secret defaults allowed).",
+      "m5 migrations/006_room_provisioning.sql:173-175: legacy: provisioning nonces can never match, so carried-forward cleanups never clear (no production data yet)."
+    ]
+  }
+}

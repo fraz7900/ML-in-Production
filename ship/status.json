@@ -94,13 +94,13 @@
     "T-009": {
       "title": "M1-A Yaarian backend",
       "gate": "G1",
-      "state": "running",
+      "state": "blocked",
       "spec": "tasks/T-009.md",
       "branch": "agent/T-009-yaarian-backend",
       "owner_role": "worker",
       "attempts": 0,
-      "updated_at": "2026-12-17T19:14:11.976105+00:00",
-      "reason": null
+      "updated_at": "2026-12-18T01:08:31.655242+00:00",
+      "reason": "awaiting T-016 (delivery hardening follow-up, human option A 2026-12-17); PR #7 merges only after T-016 passes review"
     },
     "T-010": {
       "title": "M1-B Yaarian mobile non-call screens (re-scoped 2026-12-17; calls moved to T-015)",
@@ -110,7 +110,7 @@
       "branch": "agent/T-010-yaarian-screens",
       "owner_role": "worker",
       "attempts": 0,
-      "updated_at": "2026-12-17T19:14:12.021970+00:00",
+      "updated_at": "2026-12-18T02:03:24.856735+00:00",
       "reason": null
     },
     "T-011": {
@@ -121,8 +121,8 @@
       "branch": null,
       "owner_role": "worker",
       "attempts": 0,
-      "updated_at": "2026-12-17T05:48:08.855730+00:00",
-      "reason": "awaiting T-009 (stopped after second FAIL, human deciding); T-013 merged, @livekit/rtc-node available"
+      "updated_at": "2026-12-18T01:08:31.732495+00:00",
+      "reason": "awaiting T-009 + T-016 merge"
     },
     "T-012": {
       "title": "M1-D Yaarian CI",
@@ -166,6 +166,17 @@
       "owner_role": "worker",
       "attempts": 0,
       "updated_at": "2026-12-17T18:44:57.550049+00:00",
+      "reason": null
+    },
+    "T-016": {
+      "title": "M1-A2 Yaarian backend delivery hardening and stuck-create liveness (T-009 follow-up, CRITICAL)",
+      "gate": "G1",
+      "state": "ready",
+      "spec": "tasks/T-016.md",
+      "branch": null,
+      "owner_role": "worker",
+      "attempts": 0,
+      "updated_at": "2026-12-18T01:08:31.572109+00:00",
       "reason": null
     }
   },
