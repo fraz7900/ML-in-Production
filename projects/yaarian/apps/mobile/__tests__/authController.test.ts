@@ -105,7 +105,7 @@ describe("auth failures return to registration (item 9)", () => {
     const api = new ApiClient({
       baseUrl: "https://api.example.test",
       getToken: () => controller.token(),
-      onUnauthorized: () => void controller.sessionRejected(),
+      onUnauthorized: (rejected) => void controller.sessionRejected(rejected),
       fetchImpl,
     });
     return { controller, api, storage };

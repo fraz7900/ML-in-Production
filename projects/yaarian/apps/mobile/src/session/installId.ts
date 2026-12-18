@@ -13,7 +13,7 @@ export class InstallIdUnavailableError extends Error {
  * A UUID v4 install id from `expo-crypto`'s native `randomUUID()` (the human-approved source, T-013). If the
  * native call throws or returns something that is not a valid install id, this throws
  * `InstallIdUnavailableError`: it never falls back to any JavaScript source (the global `crypto` helpers
- * that @livekit/react-native shims are not trusted). NOT a hardware or advertising id.
+ * that calling libraries may shim are not trusted). NOT a hardware or advertising id.
  */
 export function generateInstallId(nativeRandomUUID: () => string = randomUUID): InstallId {
   try {

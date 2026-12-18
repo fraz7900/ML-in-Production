@@ -1,5 +1,6 @@
 import type { CallSettings, QuietHours } from "@yaarian/shared";
 
+import { CallSettingsWriter } from "../src/session/callSettingsWriter";
 import { runQuietResync } from "../src/session/quietResync";
 import { StoredQuietWindow } from "../src/session/sessionStore";
 import { planQuietResync, toUtcQuietHours, type RememberedQuietWindow } from "../src/viewmodel/quietHours";
@@ -63,7 +64,7 @@ describe("runQuietResync (item 10)", () => {
     return { store, api, saved: () => saved };
   }
   const run = (s: ReturnType<typeof setup>, offset: number) =>
-    runQuietResync({ accountId: ME, store: s.store, api: s.api, offsetMinutes: () => offset });
+    runQuietResync({ accountId: ME, store: s.store, writer: new CallSettingsWriter(s.api), offsetMinutes: () => offset, isCurrent: () => true });
 
   it("a server-disabled window is not re-enabled: no upload, the stale memory is erased", async () => {
     const s = setup({ receiveCalls: true, quietHours: null }, remembered());

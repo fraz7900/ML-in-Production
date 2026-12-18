@@ -1,8 +1,6 @@
 import { ApiClient } from "../src/api/client";
 import { ApiError } from "../src/api/errors";
-import { CALL_ID, FRIEND, FRIENDSHIP, TOKEN, jsonResponse, makeCall } from "../test-support/fixtures";
-
-const LIVEKIT_JWT = "aaaa.bbbb.cccc";
+import { FRIEND, FRIENDSHIP, TOKEN, jsonResponse } from "../test-support/fixtures";
 
 function clientWith(responder: (url: string, init: RequestInit) => Response, token: string | null = TOKEN) {
   const calls: { url: string; init: RequestInit }[] = [];
@@ -15,8 +13,8 @@ function clientWith(responder: (url: string, init: RequestInit) => Response, tok
 
 describe("API client response validation", () => {
   it("rejects a response with an extra key as invalid_response", async () => {
-    const { client } = clientWith(() => jsonResponse({ ...makeCall(), extra: "x" }));
-    await expect(client.startCall({ friendshipId: FRIENDSHIP })).rejects.toMatchObject({
+    const { client } = clientWith(() => jsonResponse({ receiveCalls: true, quietHours: null, extra: "x" }));
+    await expect(client.getCallSettings()).rejects.toMatchObject({
       name: "ApiError",
       code: "invalid_response",
     });
@@ -31,9 +29,9 @@ describe("API client response validation", () => {
     await expect(client.discover({ languages: ["ur"] })).rejects.toBeInstanceOf(ApiError);
   });
 
-  it("accepts a valid call response", async () => {
-    const { client } = clientWith(() => jsonResponse(makeCall()));
-    await expect(client.startCall({ friendshipId: FRIENDSHIP })).resolves.toMatchObject({ id: CALL_ID });
+  it("accepts a valid call-settings response", async () => {
+    const { client } = clientWith(() => jsonResponse({ receiveCalls: true, quietHours: null }));
+    await expect(client.getCallSettings()).resolves.toEqual({ receiveCalls: true, quietHours: null });
   });
 
   it("maps a strict { error } body to its code and never exposes the body", async () => {
@@ -83,7 +81,7 @@ describe("API client response validation", () => {
 describe("API client requests", () => {
   it("validates request bodies with the shared strict schemas before sending", async () => {
     const { client, calls } = clientWith(() => jsonResponse({}));
-    await expect(client.startCall({ friendshipId: FRIENDSHIP, extra: 1 })).rejects.toThrow();
+    await expect(client.setCallConsent({ friendshipId: FRIENDSHIP, enabled: true, extra: 1 })).rejects.toThrow();
     await expect(client.sendMessage({ friendshipId: FRIENDSHIP, text: "   " })).rejects.toThrow();
     await expect(client.register({ declaredAdult: false })).rejects.toThrow();
     expect(calls).toHaveLength(0);
@@ -106,22 +104,6 @@ describe("API client requests", () => {
     const { client, calls } = clientWith(() => jsonResponse({ items: [], nextCursor: null }));
     await expect(client.discover({ interests: [], languages: [] })).rejects.toThrow();
     expect(calls).toHaveLength(0);
-  });
-
-  it("takes the LiveKit token and server URL only from the token endpoint response", async () => {
-    const { client, calls } = clientWith(() =>
-      jsonResponse({ token: LIVEKIT_JWT, serverUrl: "wss://lk.example.com", expiresAt: "2026-12-16T12:10:00.000Z" }),
-    );
-    const room = await client.requestRoomToken({ callId: CALL_ID });
-    expect(room).toEqual({ token: LIVEKIT_JWT, serverUrl: "wss://lk.example.com", expiresAt: "2026-12-16T12:10:00.000Z" });
-    expect(calls[0]!.url).toBe(`https://api.example.test/v1/calls/${CALL_ID}/token`);
-  });
-
-  it("rejects a token response pointing at a non-wss or IP server in production", async () => {
-    const bad = clientWith(() =>
-      jsonResponse({ token: LIVEKIT_JWT, serverUrl: "ws://10.0.0.1:7880", expiresAt: "2026-12-16T12:10:00.000Z" }),
-    );
-    await expect(bad.client.requestRoomToken({ callId: CALL_ID })).rejects.toMatchObject({ code: "invalid_response" });
   });
 
   it("sends block and report bodies exactly as the contract defines", async () => {

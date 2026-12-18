@@ -7,6 +7,7 @@ import { SessionStore, type SecretStorage, type StoredSession } from "../src/ses
 import { EMPTY_REGISTER_FORM } from "../src/viewmodel/register";
 import { INSTALL_ID, ME, jsonResponse } from "../test-support/fixtures";
 
+jest.mock("react", () => ({ ...jest.requireActual<typeof React>("react"), useState: jest.fn() }));
 jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
 jest.mock("expo-secure-store", () => ({ getItemAsync: jest.fn(), setItemAsync: jest.fn(), deleteItemAsync: jest.fn() }));
 
@@ -120,8 +121,8 @@ function findElement(node: unknown, match: (props: Record<string, unknown>) => b
 describe("sign-out is reachable from profile setup (auth finding)", () => {
   // Direct-call element-tree test (no renderer is declared): hooks are stubbed, the returned tree is inspected.
   it("offers a sign-out button wired to onSignOut", () => {
-    jest.spyOn(React, "useState").mockImplementation(((initial: unknown) => [initial, jest.fn()]) as never);
-    try {
+    jest.mocked(React.useState).mockImplementation(((initial: unknown) => [initial, jest.fn()]) as never);
+    {
       const onSignOut = jest.fn();
       const tree = ProfileSetupScreen({
         api: {} as ApiClient,
@@ -133,8 +134,6 @@ describe("sign-out is reachable from profile setup (auth finding)", () => {
       expect(button).not.toBeNull();
       (button!.props as { onPress: () => void }).onPress();
       expect(onSignOut).toHaveBeenCalledTimes(1);
-    } finally {
-      jest.restoreAllMocks();
     }
   });
 });
