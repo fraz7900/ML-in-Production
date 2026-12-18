@@ -1,5 +1,7 @@
 import type { CallSettings, QuietHours } from "@yaarian/shared";
 
+import { SerialQueue } from "./serialQueue";
+
 export interface CallSettingsApi {
   getCallSettings(): Promise<CallSettings>;
   setCallSettings(input: { receiveCalls: boolean; quietHours: QuietHours | null }): Promise<CallSettings>;
@@ -19,15 +21,19 @@ export type CallSettingsDecision = (fresh: CallSettings) => CallSettingsPatch | 
  * whole object, so writing a value remembered from an older read would silently undo a change made elsewhere
  * (for example turning receive-calls on must never switch back on quiet hours the server has disabled).
  * Create one writer per signed-in session over a client pinned to that session's token.
+ *
+ * KNOWN LIMIT (T-014): the GET and the PUT are two requests, so a change made on another device between them
+ * is still overwritten. Closing that gap needs a contract change (conditional or field-level CallSettings
+ * writes), which only the orchestrator and the human can approve; the app deliberately does not try to.
  */
 export class CallSettingsWriter {
-  private tail: Promise<unknown> = Promise.resolve();
+  private readonly queue = new SerialQueue();
 
   constructor(private readonly api: CallSettingsApi) {}
 
   /** Resolves to what the server holds afterwards (the unchanged fresh read when the decision was null). */
   update(decide: CallSettingsDecision): Promise<CallSettings> {
-    const run = async (): Promise<CallSettings> => {
+    return this.queue.run(async (): Promise<CallSettings> => {
       const fresh = await this.api.getCallSettings();
       const patch = decide(fresh);
       if (patch === null) return fresh;
@@ -35,9 +41,6 @@ export class CallSettingsWriter {
         receiveCalls: patch.receiveCalls ?? fresh.receiveCalls,
         quietHours: patch.quietHours === undefined ? fresh.quietHours : patch.quietHours,
       });
-    };
-    const result = this.tail.then(run, run);
-    this.tail = result.catch(() => undefined);
-    return result;
+    });
   }
 }

@@ -3,6 +3,7 @@ import * as SecureStore from "expo-secure-store";
 import { z } from "zod";
 
 import { generateInstallId } from "./installId";
+import { SerialQueue } from "./serialQueue";
 
 /** The only storage the app uses for identity: expo-secure-store (Keychain / Keystore). */
 export interface SecretStorage {
@@ -19,7 +20,15 @@ export const secureStorage: SecretStorage = {
 
 const SESSION_KEY = "yaarian.session";
 const INSTALL_ID_KEY = "yaarian.installId";
-const QUIET_WINDOW_KEY = "yaarian.quietWindow";
+const QUIET_WINDOW_PREFIX = "yaarian.quietWindow.";
+/** The characters SecureStore accepts in a key; an account id always matches. */
+const KEY_SAFE = /^[A-Za-z0-9._-]+$/;
+
+/** The remembered quiet window is namespaced by account, so one account's data can never be another's. */
+function quietKey(accountId: string): string {
+  if (!KEY_SAFE.test(accountId)) throw new Error("invalid account id for a storage key");
+  return `${QUIET_WINDOW_PREFIX}${accountId}`;
+}
 
 const MINUTE_OF_DAY = z.int().min(0).max(1439);
 /** The user's quiet hours in LOCAL minutes, bound to the account and the last server-confirmed UTC value. */
@@ -40,17 +49,40 @@ export const StoredSession = z.strictObject({
 });
 export type StoredSession = z.infer<typeof StoredSession>;
 
+/**
+ * Identity storage. EVERY operation runs through one queue, in call order, so storage work that belongs to an
+ * earlier session (its cleanup, its quiet-window write) always finishes before anything a newer session
+ * persists, and can never touch the newer session's data:
+ * - `live` is the session this store currently serves. It changes synchronously, when `save`/`clear` are CALLED,
+ *   so a queued task can tell whether it still belongs to the live session.
+ * - `clear(A)` while B is already live skips the session key (it is B's now) and deletes only A's own window.
+ * - `saveQuietWindow(A, ...)` after A stopped being live writes nothing.
+ */
 export class SessionStore {
   private readonly storage: SecretStorage;
   private readonly newInstallId: () => InstallId;
+  private readonly queue = new SerialQueue();
+  private installId: Promise<InstallId> | null = null;
+  private live: StoredSession | null = null;
 
   constructor(storage: SecretStorage = secureStorage, newInstallId: () => InstallId = generateInstallId) {
     this.storage = storage;
     this.newInstallId = newInstallId;
   }
 
-  /** The stored install id, minting and saving one on first launch. */
-  async getOrCreateInstallId(): Promise<InstallId> {
+  /** The stored install id, minting and saving one on first launch (never queued behind session cleanup). */
+  getOrCreateInstallId(): Promise<InstallId> {
+    if (this.installId === null) {
+      const pending = this.readOrMintInstallId();
+      this.installId = pending;
+      pending.catch(() => {
+        if (this.installId === pending) this.installId = null; // a failure is retried, not remembered
+      });
+    }
+    return this.installId;
+  }
+
+  private async readOrMintInstallId(): Promise<InstallId> {
     const existing = InstallId.safeParse(await this.storage.getItem(INSTALL_ID_KEY));
     if (existing.success) return existing.data;
     const created = this.newInstallId();
@@ -59,48 +91,95 @@ export class SessionStore {
   }
 
   /** The saved session, or null when absent, corrupt or expired (a bad value is discarded). */
-  async load(now: Date): Promise<StoredSession | null> {
-    const raw = await this.storage.getItem(SESSION_KEY);
-    if (raw === null) return null;
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(raw);
-    } catch {
-      parsed = undefined;
-    }
-    const session = StoredSession.safeParse(parsed);
-    if (!session.success || Date.parse(session.data.expiresAt) <= now.getTime()) {
-      await this.clear();
-      return null;
-    }
-    return session.data;
+  load(now: Date): Promise<StoredSession | null> {
+    return this.queue.run(async () => {
+      const raw = await this.storage.getItem(SESSION_KEY);
+      if (raw === null) return null;
+      const parsed = parseJson(raw);
+      const session = StoredSession.safeParse(parsed);
+      if (!session.success || Date.parse(session.data.expiresAt) <= now.getTime()) {
+        await this.deleteKeys(true, accountIdOf(parsed));
+        return null;
+      }
+      this.live = session.data;
+      return session.data;
+    });
   }
 
-  async save(session: StoredSession): Promise<void> {
-    await this.storage.setItem(SESSION_KEY, JSON.stringify(StoredSession.parse(session)));
+  /** `live` is set at call time (even if the write later fails): the session exists in memory either way. */
+  save(session: StoredSession): Promise<void> {
+    const valid = StoredSession.parse(session);
+    this.live = valid;
+    return this.queue.run(() => this.storage.setItem(SESSION_KEY, JSON.stringify(valid)));
   }
 
-  async clear(): Promise<void> {
-    await this.storage.deleteItem(SESSION_KEY);
-    await this.storage.deleteItem(QUIET_WINDOW_KEY);
+  /**
+   * Ends `session` (null: whatever is stored, the "start over" path). Always erases that session's own data.
+   * The shared session key is erased only if the session is still the live one.
+   */
+  clear(session: StoredSession | null): Promise<void> {
+    const live = this.live;
+    const owns = session === null || live === null || live.sessionToken === session.sessionToken;
+    if (owns) this.live = null;
+    const survivorAccount = owns || live === null ? null : live.accountId;
+    return this.queue.run(async () => {
+      const accountId = session === null ? accountIdOf(parseJson(await this.storage.getItem(SESSION_KEY))) : session.accountId;
+      await this.deleteKeys(owns, accountId === survivorAccount ? null : accountId);
+    });
   }
 
-  async saveQuietWindow(window: StoredQuietWindow | null): Promise<void> {
-    if (window === null) {
-      await this.storage.deleteItem(QUIET_WINDOW_KEY);
-      return;
-    }
-    await this.storage.setItem(QUIET_WINDOW_KEY, JSON.stringify(StoredQuietWindow.parse(window)));
+  /** Deletes what was asked for; every delete is attempted, and the first failure is reported. */
+  private async deleteKeys(sessionKey: boolean, quietAccountId: string | null): Promise<void> {
+    const failures: unknown[] = [];
+    const attempt = async (key: () => string) => {
+      try {
+        await this.storage.deleteItem(key());
+      } catch (failure) {
+        failures.push(failure);
+      }
+    };
+    if (sessionKey) await attempt(() => SESSION_KEY);
+    if (quietAccountId !== null) await attempt(() => quietKey(quietAccountId));
+    if (failures.length > 0) throw failures[0];
   }
 
-  async loadQuietWindow(): Promise<StoredQuietWindow | null> {
-    const raw = await this.storage.getItem(QUIET_WINDOW_KEY);
-    if (raw === null) return null;
-    try {
-      const parsed = StoredQuietWindow.safeParse(JSON.parse(raw));
-      return parsed.success ? parsed.data : null;
-    } catch {
-      return null;
-    }
+  /** False (and nothing is written) when `session` is no longer the live session. */
+  saveQuietWindow(session: StoredSession, window: StoredQuietWindow | null): Promise<boolean> {
+    return this.queue.run(async () => {
+      if (this.live?.sessionToken !== session.sessionToken) return false;
+      const key = quietKey(session.accountId);
+      if (window === null) {
+        await this.storage.deleteItem(key);
+        return true;
+      }
+      const valid = StoredQuietWindow.parse(window);
+      if (valid.accountId !== session.accountId) throw new Error("quiet window belongs to another account");
+      await this.storage.setItem(key, JSON.stringify(valid));
+      return true;
+    });
   }
+
+  loadQuietWindow(session: StoredSession): Promise<StoredQuietWindow | null> {
+    return this.queue.run(async () => {
+      const raw = await this.storage.getItem(quietKey(session.accountId));
+      if (raw === null) return null;
+      const parsed = StoredQuietWindow.safeParse(parseJson(raw));
+      return parsed.success && parsed.data.accountId === session.accountId ? parsed.data : null;
+    });
+  }
+}
+
+function parseJson(raw: string | null): unknown {
+  if (raw === null) return undefined;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
+}
+
+/** The account id inside a stored session, when it still parses well enough to name one. */
+function accountIdOf(value: unknown): string | null {
+  const id = (value as { accountId?: unknown } | undefined)?.accountId;
+  return typeof id === "string" && KEY_SAFE.test(id) ? id : null;
 }

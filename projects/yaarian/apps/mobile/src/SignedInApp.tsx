@@ -17,7 +17,7 @@ import { SettingsScreen } from "./screens/SettingsScreen";
 import type { SessionStore, StoredSession } from "./session/sessionStore";
 import { Button, Notice, Row, Screen } from "./ui/kit";
 import { CallSettingsWriter } from "./session/callSettingsWriter";
-import { runQuietResync } from "./session/quietResync";
+import { QuietHoursSync } from "./session/quietHoursSync";
 
 type Tab = "friends" | "discover" | "requests" | "settings";
 const TABS: readonly { key: Tab; label: string }[] = [
@@ -54,6 +54,10 @@ export function SignedInApp({ api: rootApi, store, session, wsOrigin, onSignOut,
   // registration can only ever reach the old (now invalid) account, never the new one.
   const api = useMemo(() => rootApi.forSession(session.sessionToken), [rootApi, session.sessionToken]);
   const settingsWriter = useMemo(() => new CallSettingsWriter(api), [api]);
+  const quietSync = useMemo(
+    () => new QuietHoursSync({ session, store, writer: settingsWriter, offsetMinutes: () => new Date().getTimezoneOffset() }),
+    [session, store, settingsWriter],
+  );
   const [tab, setTab] = useState<Tab>("friends");
   const [chatWith, setChatWith] = useState<Friendship | null>(null);
   const [socketStatus, setSocketStatus] = useState<SocketStatus>("connecting");
@@ -80,17 +84,12 @@ export function SignedInApp({ api: rootApi, store, session, wsOrigin, onSignOut,
   );
 
   useEffect(() => {
-    // Time zone or DST changes move the UTC quiet-hours window: re-upload when it no longer matches.
-    let current = true;
+    // Time zone or DST changes move the UTC quiet-hours window: repair it when the app is foregrounded.
+    // Triggers are coalesced and run in one queue with the user's own quiet-hours saves.
+    quietSync.attach();
     const resync = async () => {
       try {
-        await runQuietResync({
-          accountId: session.accountId,
-          store,
-          writer: settingsWriter,
-          offsetMinutes: () => new Date().getTimezoneOffset(),
-          isCurrent: () => current,
-        });
+        await quietSync.resync();
       } catch {
         // Best effort: the next foreground retries. Nothing is logged.
       }
@@ -100,11 +99,11 @@ export function SignedInApp({ api: rootApi, store, session, wsOrigin, onSignOut,
       if (state === "active") void resync();
     });
     return () => {
-      // Cancels the in-flight run: a session change must not cause any later write.
-      current = false;
+      // A session change must not cause any later write.
+      quietSync.detach();
       subscription.remove();
     };
-  }, [settingsWriter, store, session.accountId]);
+  }, [quietSync]);
 
   const leaveChat = () => {
     setChatWith(null);
@@ -146,7 +145,7 @@ export function SignedInApp({ api: rootApi, store, session, wsOrigin, onSignOut,
           )
         ) : null}
         {tab === "requests" ? <RequestsScreen api={api} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} /> : null}
-        {tab === "settings" ? <SettingsScreen api={api} writer={settingsWriter} store={store} accountId={session.accountId} onSignOut={onSignOut} /> : null}
+        {tab === "settings" ? <SettingsScreen api={api} writer={settingsWriter} quietSync={quietSync} onSignOut={onSignOut} /> : null}
       </View>
       <Notice text={notice} tone="error" />
       {socketStatus === "update_required" ? <Notice text="Please update Yaarian to keep receiving live updates." tone="error" /> : null}

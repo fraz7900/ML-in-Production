@@ -1,10 +1,10 @@
-import type { AccountId, CallSettings, QuietHours } from "@yaarian/shared";
+import type { CallSettings } from "@yaarian/shared";
 import { useEffect, useRef, useState } from "react";
 import { Switch, Text, View } from "react-native";
 
 import type { CallSettingsWriter } from "../session/callSettingsWriter";
 import type { ApiClient } from "../api/client";
-import type { SessionStore } from "../session/sessionStore";
+import type { QuietHoursSync } from "../session/quietHoursSync";
 import { messageFor, useLoader } from "../hooks/useLoader";
 import { Button, Field, Notice, Screen } from "../ui/kit";
 import { formatClock, parseClock, toLocalWindow, toUtcQuietHours, type LocalQuietWindow } from "../viewmodel/quietHours";
@@ -20,14 +20,12 @@ function localOffsetMinutes(): number {
 export function SettingsScreen({
   api,
   writer,
-  store,
-  accountId,
+  quietSync,
   onSignOut,
 }: {
   api: ApiClient;
   writer: CallSettingsWriter;
-  store: SessionStore;
-  accountId: AccountId;
+  quietSync: QuietHoursSync;
   onSignOut: () => void;
 }) {
   const settings = useLoader(() => api.getCallSettings());
@@ -48,32 +46,27 @@ export function SettingsScreen({
   const startText = start ?? (localQuiet === null ? DEFAULT_START : formatClock(localQuiet.startLocalMinute));
   const endText = end ?? (localQuiet === null ? DEFAULT_END : formatClock(localQuiet.endLocalMinute));
 
-  /** Saves to the server; resolves to what the SERVER confirmed, or null when it refused. */
-  const save = async (patch: { receiveCalls: boolean } | { quietHours: QuietHours | null }): Promise<CallSettings | null> => {
+  /** Receive-calls: only that field is sent; the writer fills the rest from the server's CURRENT state. */
+  const saveReceiveCalls = async (receiveCalls: boolean): Promise<void> => {
     try {
-      // Only the changed field is sent from here; the writer fills the rest from the server's CURRENT state.
-      const confirmed = await writer.update(() => patch);
-      if (active.current) {
-        settings.set(confirmed);
-        setNotice("Saved.");
-      }
-      return confirmed;
+      const confirmed = await writer.update(() => ({ receiveCalls }));
+      if (!active.current) return;
+      settings.set(confirmed);
+      setNotice("Saved.");
     } catch (failure) {
       if (active.current) setNotice(messageFor(failure));
-      return null;
     }
   };
 
-  /** The local window is remembered only AFTER the server confirmed it, bound to this account and that value. */
-  const saveAndRemember = async (quietHours: QuietHours | null, window: LocalQuietWindow | null) => {
-    const confirmed = await save({ quietHours });
-    if (confirmed === null || !active.current) return;
+  /** Quiet hours: the server write and remembering the local window are ONE queued step (`QuietHoursSync`). */
+  const saveQuietWindow = async (window: LocalQuietWindow | null): Promise<void> => {
     try {
-      await store.saveQuietWindow(
-        window === null || confirmed.quietHours === null ? null : { accountId, ...window, confirmedUtc: confirmed.quietHours },
-      );
-    } catch {
-      setNotice("Saved, but this phone couldn't remember it for time-zone changes.");
+      const { settings: confirmed, remembered } = await quietSync.saveLocalWindow(window);
+      if (!active.current) return;
+      settings.set(confirmed);
+      setNotice(remembered || window === null ? "Saved." : "Saved, but this phone couldn't remember it for time-zone changes.");
+    } catch (failure) {
+      if (active.current) setNotice(messageFor(failure));
     }
   };
 
@@ -87,7 +80,7 @@ export function SettingsScreen({
       setNotice("Enter two different times as HH:MM, for example 22:00 and 07:00.");
       return;
     }
-    void saveAndRemember(quietHours, window);
+    void saveQuietWindow(window);
   };
 
   return (
@@ -98,7 +91,7 @@ export function SettingsScreen({
           accessibilityLabel="Receive calls"
           disabled={current === null}
           value={current?.receiveCalls ?? false}
-          onValueChange={(value) => void save({ receiveCalls: value })}
+          onValueChange={(value) => void saveReceiveCalls(value)}
         />
         <Text>Receive calls from friends</Text>
       </View>
@@ -106,7 +99,7 @@ export function SettingsScreen({
       <Field label="From" value={startText} onChangeText={setStart} />
       <Field label="Until" value={endText} onChangeText={setEnd} />
       <Button label="Save quiet hours" disabled={current === null} onPress={saveQuietHours} />
-      <Button label="Turn quiet hours off" kind="secondary" disabled={current?.quietHours == null} onPress={() => void saveAndRemember(null, null)}
+      <Button label="Turn quiet hours off" kind="secondary" disabled={current?.quietHours == null} onPress={() => void saveQuietWindow(null)}
       />
       <Button label="Sign out on this phone" kind="danger" onPress={onSignOut} />
     </Screen>

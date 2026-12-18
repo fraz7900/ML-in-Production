@@ -38,6 +38,8 @@ type Listener = () => void;
 export class AuthController {
   private view: AuthView = { state: { kind: "loading" }, busy: false, error: null, notice: null };
   private readonly listeners = new Set<Listener>();
+  /** The latest persistence or cleanup this controller started (see `settled`). */
+  private pending: Promise<unknown> = Promise.resolve();
 
   constructor(
     private readonly store: SessionStore,
@@ -50,6 +52,11 @@ export class AuthController {
   subscribe = (listener: Listener): (() => void) => {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  };
+
+  /** Resolves when every storage operation started so far has finished (the UI never waits on it). */
+  settled = async (): Promise<void> => {
+    await this.pending;
   };
 
   /** The token for the API client; null unless signed in. */
@@ -77,13 +84,14 @@ export class AuthController {
       if (request === null) return;
       const { accountId, handle, sessionToken, expiresAt } = await this.registerApi(request);
       const session = { accountId, handle, sessionToken, expiresAt };
-      let notice: string | null = null;
-      try {
-        await this.store.save(session);
-      } catch {
-        notice = STORAGE_SAVE_TEXT;
-      }
-      this.update({ state: { kind: "signedIn", session }, notice });
+      // Signed in at once. Saving is queued behind any cleanup of an earlier session, so it must not hold the
+      // UI; if it fails the user is told, but only while this session is still the current one.
+      this.update({ state: { kind: "signedIn", session }, notice: null });
+      this.track(
+        this.store.save(session).catch(() => {
+          if (this.token() === sessionToken) this.update({ notice: STORAGE_SAVE_TEXT });
+        }),
+      );
     } catch (failure) {
       this.update({ error: failure instanceof InstallIdUnavailableError ? INSTALL_ID_TEXT : messageFor(failure) });
     } finally {
@@ -93,12 +101,22 @@ export class AuthController {
 
   /** Always ends the session in memory; a failure to erase the stored copy is reported, not hidden. */
   async signOut(): Promise<void> {
+    const ending = this.currentSession();
     this.update({ state: { kind: "signedOut" }, error: null, notice: null });
     try {
-      await this.store.clear();
+      await this.track(this.store.clear(ending));
     } catch {
       this.update({ error: STORAGE_CLEAR_TEXT });
     }
+  }
+
+  private currentSession(): StoredSession | null {
+    return this.view.state.kind === "signedIn" ? this.view.state.session : null;
+  }
+
+  private track<T>(operation: Promise<T>): Promise<T> {
+    this.pending = operation.catch(() => undefined);
+    return operation;
   }
 
   /**
@@ -108,9 +126,10 @@ export class AuthController {
    */
   async sessionRejected(rejectedToken: string): Promise<void> {
     if (this.view.state.kind !== "signedIn" || this.view.state.session.sessionToken !== rejectedToken) return;
+    const ending = this.view.state.session;
     this.update({ state: { kind: "signedOut" }, error: SESSION_ENDED_TEXT, notice: null });
     try {
-      await this.store.clear();
+      await this.track(this.store.clear(ending));
     } catch {
       this.update({ error: `${SESSION_ENDED_TEXT} ${STORAGE_CLEAR_TEXT}` });
     }
