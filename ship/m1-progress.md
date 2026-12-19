@@ -196,3 +196,7 @@ WSL (as your normal user):
   T-009). With the Opus PASS (T-021.1) both reviews pass: PR #28 READY TO MERGE (human). After merge the orchestrator
   recreates the shared stack once at a quiet time (F-T-021-101 switch-over) and coordinates the T-009/T-016 compose
   rebase.
+- 2026-12-19 03:25 T-018.1 Astra round-1: FAIL (MAJOR F-T-018-1 PUT clears uncertainty, 2 refresh overwrites newer
+  confirmation, 3 delayed consent event undoes disable, 4 settings patch replacement loses choices; 7 MINOR). Fix pass
+  brief PR #34; fix pass 1 sent to the T-018 Opus design author (claude4). D-026 recorded: T-022 npm -> pnpm migration;
+  Step 1 design consult launched on a fresh Opus agent (claude5).
