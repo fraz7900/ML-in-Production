@@ -310,3 +310,7 @@ WSL (as your normal user):
   as tasks-only PR #40 (drafted by the Planner); starts after PR #25 merges (which waits for D-043). Slice 1 carries
   F-T-018-303/304, the D-040 M4 change and F-T-010-6/7/8 as tests first. Orchestrator note: one tiny git test repo
   made in /tmp (/tmp/gt.LcV1, a few KB) while checking an untracked-file merge; left for the operator, not removed.
+- 2026-12-19 08:15 T-016 fix pass 3 (D-037) pushed: PR #23 at 7356d07 (tests first 9fcc70b R3-P1, fa5fe1e four
+  session-loss/held-request tests with a killed child-process sender; README operator recovery now stops the backend
+  and confirms it is down before the unchanged release SQL; no production code change; backend 111/111; CI green).
+  Checker re-running; fresh Astra delta review 8672b407 launched on codex-personal (D-038 ended).
