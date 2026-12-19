@@ -1,0 +1,22 @@
+cdf81b229feaa29e35e35c41aa687036014ca97e
+3d8f82b3659992abd3940926eee8e07617dcc6b2
+cdf81b2 feat(yaarian): T-023 slice 2 session scope, sign-out drain, save status (M1-G.2)
+d044473 feat(yaarian): T-023 slice 2 cleanup record merge (F-T-010-6, F-T-010-7) (M1-G.2)
+9b513cc test(yaarian): T-023 slice 2 tests first: cleanup record merge, session scope, sign-out drain, save status (M1-G.2)
+18	5	projects/yaarian/apps/mobile/App.tsx
+3	1	projects/yaarian/apps/mobile/__tests__/behaviour.test.ts
+141	0	projects/yaarian/apps/mobile/__tests__/cleanupRecord.test.ts
+181	11	projects/yaarian/apps/mobile/__tests__/clientSync.acceptance.test.ts
+222	0	projects/yaarian/apps/mobile/__tests__/sessionScope.test.ts
+17	6	projects/yaarian/apps/mobile/docs/client-sync.md
+9	4	projects/yaarian/apps/mobile/src/SignedInApp.tsx
+3	2	projects/yaarian/apps/mobile/src/api/client.ts
+17	18	projects/yaarian/apps/mobile/src/screens/ConsentToggle.tsx
+58	22	projects/yaarian/apps/mobile/src/session/authController.ts
+108	26	projects/yaarian/apps/mobile/src/session/sessionStore.ts
+54	3	projects/yaarian/apps/mobile/src/sync/resource.ts
+147	0	projects/yaarian/apps/mobile/src/sync/sessionScope.ts
+29	2	projects/yaarian/apps/mobile/src/viewmodel/consentSync.ts
+96	0	projects/yaarian/apps/mobile/test-support/scopeHarness.ts
+diff-check=0
+total 1203 non-test 548

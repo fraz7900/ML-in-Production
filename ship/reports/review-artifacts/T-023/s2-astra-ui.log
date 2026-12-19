@@ -1,0 +1,57 @@
+head
+FAIL __tests__/s2-astra-ui.test.ts
+  ● 305 remount after a completed OFF must not show mutual ON
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "you can both call"
+
+      43 |   await later();
+      44 |   const third = mount();
+    > 45 |   expect(third.first.note).not.toBe("you can both call");
+         |                                ^
+      46 | });
+      47 | it("306 unmounting a second view must not drop the first view's disable",async()=>{
+      48 |   const {mount,fake} = fixture();
+
+      at Object.toBe (__tests__/s2-astra-ui.test.ts:45:32)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 306 unmounting a second view must not drop the first view's disable
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   false,
+    - ]
+    + Array []
+
+      57 |   toggle.onValueChange(false);
+      58 |   await later();
+    > 59 |   expect(fake.puts.map(p=>p.enabled)).toEqual([false]);
+         |                                       ^
+      60 | });
+      61 |
+
+      at Object.toEqual (__tests__/s2-astra-ui.test.ts:59:39)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 2 total
+Snapshots:   0 total
+Time:        0.988 s
+Ran all test suites matching s2-astra-ui.
+exit 1
+main UI, consentSync, resource with head test support
+Test Suites: 1 passed, 1 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        1.111 s
+Ran all test suites matching s2-astra-ui.
+exit 0
+exit=0

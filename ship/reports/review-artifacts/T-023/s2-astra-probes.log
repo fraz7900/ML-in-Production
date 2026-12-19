@@ -3,7 +3,7 @@ FAIL __tests__/s2-astra-storage.test.ts
 
     expect(received).toBeNull()
 
-    Received: "acct_AAAAAAAAAAAAAAAAAAAAAA"
+    Received: "<fixture>"
 
       32 |   expect(storage.log.at(-1)).toBe("delete " + key);
       33 |   expect(storage.log).toContain("set " + record);

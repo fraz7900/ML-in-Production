@@ -1,0 +1,174 @@
+head
+Test Suites: 1 passed, 1 total
+Tests:       1 skipped, 4 passed, 5 total
+Snapshots:   0 total
+Time:        0.468 s
+Ran all test suites matching s2-astra-guards with tests matching "30[78] ".
+status 0
+retention
+FAIL __tests__/s2-astra-guards.test.ts
+  ● 309 owner releases its closed scope after sign-out
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      52 |   await t.app.signOut();
+      53 |   expect(old.state).toBe("closed");
+    > 54 |   expect(t.owner.current() === null).toBe(true);
+         |                                      ^
+      55 | });
+      56 |
+
+      at Object.toBe (__tests__/s2-astra-guards.test.ts:54:38)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 4 skipped, 5 total
+Snapshots:   0 total
+Time:        0.268 s, estimated 1 s
+Ran all test suites matching s2-astra-guards with tests matching "309 ".
+status 1
+mutate scope?.close();
+FAIL __tests__/s2-astra-guards.test.ts
+  ● 307 401 during drain drops a pending OFF even when a held hint prevents retireSatisfied
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [{"answer": {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, "body": {"enabled": true, "friendshipId": "fshp_CCCCCCCCCCCCCCCCCCCCCC"}, "method": "PUT"}, {"answer": {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, "body": {"enabled": false, "friendshipId": "fshp_CCCCCCCCCCCCCCCCCCCCCC"}, "method": "PUT"}]
+
+      26 |   wire.unauthorized(wire.puts()[0]!);
+      27 |   await later();
+    > 28 |   expect(wire.puts()).toHaveLength(1);
+         |                       ^
+      29 |   expect(t.scope().state).toBe("closed");
+      30 |   await ended;
+      31 | });
+
+      at Object.toHaveLength (__tests__/s2-astra-guards.test.ts:28:23)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 skipped, 3 passed, 5 total
+Snapshots:   0 total
+Time:        0.281 s, estimated 1 s
+Ran all test suites matching s2-astra-guards with tests matching "30[78] ".
+status 1
+mutate SIGN_OUT_DRAIN_MS = 5_000
+FAIL __tests__/s2-astra-guards.test.ts
+  ● 308 drain deadline is five seconds
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 5000
+    Received: 50000
+
+      30 |   await ended;
+      31 | });
+    > 32 | it("308 drain deadline is five seconds", () => expect(SIGN_OUT_DRAIN_MS).toBe(5000));
+         |                                                                          ^
+      33 | it("308 closing releases the consent listener", async () => {
+      34 |   const t = await signedInApp(routedClient().client);
+      35 |   const unsubscribe = jest.fn();
+
+      at Object.toBe (__tests__/s2-astra-guards.test.ts:32:74)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 skipped, 3 passed, 5 total
+Snapshots:   0 total
+Time:        0.285 s, estimated 1 s
+Ran all test suites matching s2-astra-guards with tests matching "30[78] ".
+status 1
+mutate this.unsubscribe?.();
+FAIL __tests__/s2-astra-guards.test.ts
+  ● 308 closing releases the consent listener
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 0
+
+      37 |   consentSyncFor(t.scope(),FRIENDSHIP);
+      38 |   t.scope().close();
+    > 39 |   expect(unsubscribe).toHaveBeenCalledTimes(1);
+         |                       ^
+      40 | });
+      41 | it("308 first signed-in publication already has a scope", async () => {
+      42 |   const owner = new ScopeOwner(routedClient().client, jest.fn());
+
+      at Object.toHaveBeenCalledTimes (__tests__/s2-astra-guards.test.ts:39:23)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 skipped, 3 passed, 5 total
+Snapshots:   0 total
+Time:        0.284 s, estimated 1 s
+Ran all test suites matching s2-astra-guards with tests matching "30[78] ".
+status 1
+mutate this.hooks.opened(session);
+      const generation
+FAIL __tests__/s2-astra-guards.test.ts
+  ● 307 401 during drain drops a pending OFF even when a held hint prevents retireSatisfied
+
+    TypeError: Cannot read properties of null (reading 'owned')
+
+      132 | /** The scope's consent object for a friendship (one per friendship), or null once the scope is draining or closed. */
+      133 | export function consentSyncFor(scope: SessionScope, friendshipId: FriendshipId): ConsentSync | null {
+    > 134 |   return scope.owned(`consent:${friendshipId}`, ({ api, bus }) => new ConsentSync(api, friendshipId, bus));
+          |                ^
+      135 | }
+      136 |
+
+      at owned (src/viewmodel/consentSync.ts:134:16)
+      at Object.<anonymous> (__tests__/s2-astra-guards.test.ts:16:30)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 308 closing releases the consent listener
+
+    TypeError: Cannot read properties of null (reading 'bus')
+
+      34 |   const t = await signedInApp(routedClient().client);
+      35 |   const unsubscribe = jest.fn();
+    > 36 |   jest.spyOn(t.scope().bus,"subscribe").mockReturnValue(unsubscribe);
+         |                       ^
+      37 |   consentSyncFor(t.scope(),FRIENDSHIP);
+      38 |   t.scope().close();
+      39 |   expect(unsubscribe).toHaveBeenCalledTimes(1);
+
+      at Object.<anonymous> (__tests__/s2-astra-guards.test.ts:36:23)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 308 first signed-in publication already has a scope
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "open"
+    Received: undefined
+
+      45 |   app.subscribe(()=>{if(app.getView().state.kind==="signedIn") states.push(owner.current()?.state);});
+      46 |   await app.register(REGISTER_FORM);
+    > 47 |   expect(states[0]).toBe("open");
+         |                     ^
+      48 | });
+      49 | it("309 owner releases its closed scope after sign-out", async () => {
+      50 |   const t = await signedInApp(routedClient().client);
+
+      at Object.toBe (__tests__/s2-astra-guards.test.ts:47:21)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 1 skipped, 1 passed, 5 total
+Snapshots:   0 total
+Time:        0.271 s, estimated 1 s
+Ran all test suites matching s2-astra-guards with tests matching "30[78] ".
+status 1
+exit=0

@@ -1,0 +1,149 @@
+mutation api/client.ts if (response.status === HTTP_UNAUTHORIZED && spec.authenticated !== false && token !== null) this.options.onUnauthorized?.(token); => if (response.status === HTTP_UNAUTHORIZED) throw new ApiError("network",0);
+FAIL __tests__/clientSync.acceptance.test.ts (7.125 s)
+  ● A5-A6 session generation and the sign-out drain (T-010.5 #5, #6; T-010.6 F-T-010-1) › A6a-A6d the session scope and the sign-out drain (design section 6) › A6d a 401 during the drain ends it at once: pending entries are dropped and registration follows cleanup
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [{"answer": {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, "body": {"enabled": true, "friendshipId": "fshp_CCCCCCCCCCCCCCCCCCCCCC"}, "method": "PUT"}, {"answer": {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, "body": {"enabled": false, "friendshipId": "fshp_CCCCCCCCCCCCCCCCCCCCCC"}, "method": "PUT"}]
+
+      567 |       wire.unauthorized(wire.puts()[0]!);
+      568 |       await signingOut;
+    > 569 |       expect(wire.puts()).toHaveLength(1);
+          |                           ^
+      570 |       expect(t.app.getView().state.kind).toBe("signedOut");
+      571 |     });
+      572 |   });
+
+      at Object.toHaveLength (__tests__/clientSync.acceptance.test.ts:569:27)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/sessionScope.test.ts (5.107 s)
+  ● 5 and 6: the sign-out drain and a 401, a failed cleanup and its retry (design consult section 3) › 5 a 401 reply to the enable during the drain closes the scope first: the pending disable is never sent
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [{"answer": {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, "body": {"enabled": true, "friendshipId": "fshp_CCCCCCCCCCCCCCCCCCCCCC"}, "method": "PUT"}, {"answer": {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, "body": {"enabled": false, "friendshipId": "fshp_CCCCCCCCCCCCCCCCCCCCCC"}, "method": "PUT"}]
+
+      159 |     await signingOut;
+      160 |     await settle();
+    > 161 |     expect(wire.puts()).toHaveLength(1);
+          |                         ^
+      162 |     expect(t.app.getView().state.kind).toBe("signedOut"); // registration is shown once cleanup settled
+      163 |     expect(t.storage.data.has(SESSION_KEY)).toBe(false);
+      164 |   });
+
+      at Object.toHaveLength (__tests__/sessionScope.test.ts:161:25)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 2 failed, 2 total
+Tests:       2 failed, 55 skipped, 57 total
+Snapshots:   0 total
+Time:        12.373 s
+Ran all test suites matching clientSync.acceptance.test.ts|sessionScope.test.ts with tests matching "A6d a 401 during|5 a 401".
+jest status 1
+mutation session/authController.ts await this.eraseStoredSession(null); => await this.eraseStoredSession(this.ending);
+FAIL __tests__/sessionScope.test.ts
+  ● 5 and 6: the sign-out drain and a 401, a failed cleanup and its retry (design consult section 3) › 6 retrySignOut after a failed clear re-runs only the clear: no second drain, no new PUT
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 2
+
+      190 |     await t.app.retrySignOut();
+      191 |     expect(t.app.getView().state.kind).toBe("signedOut");
+    > 192 |     expect(ending).toHaveBeenCalledTimes(1);
+          |                    ^
+      193 |     expect(fake.puts.map((put) => put.enabled)).toEqual([true, false]);
+      194 |   });
+      195 |
+
+      at Object.toHaveBeenCalledTimes (__tests__/sessionScope.test.ts:192:20)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 skipped, 1 of 2 total
+Tests:       1 failed, 56 skipped, 57 total
+Snapshots:   0 total
+Time:        0.618 s, estimated 13 s
+Ran all test suites matching clientSync.acceptance.test.ts|sessionScope.test.ts with tests matching "retrySignOut after".
+jest status 1
+mutation session/authController.ts if (erased.status === "fulfilled") => if (erased.status === "fulfilled" && (await drained) === undefined)
+FAIL __tests__/sessionScope.test.ts
+  ● 5 and 6: the sign-out drain and a 401, a failed cleanup and its retry (design consult section 3) › an ending that rejects counts as settled: sign-out still reaches signed out
+
+    drain failed
+
+      196 |   it("an ending that rejects counts as settled: sign-out still reaches signed out", async () => {
+      197 |     const storage: MemoryStorage = memoryStorage({ "yaarian.installId": INSTALL_ID });
+    > 198 |     const hooks = { opened: jest.fn(), ending: jest.fn(async () => Promise.reject(new Error("drain failed"))) };
+          |                                                                                   ^
+      199 |     const app = new AuthController(new SessionStore(storage, () => INSTALL_ID), async () => ({ ...sessionOf("A"), ageAssurance: "declared" }) as never, undefined, hooks);
+      200 |     await app.load();
+      201 |     await app.register(REGISTER_FORM);
+
+      at Object.<anonymous> (__tests__/sessionScope.test.ts:198:83)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at AuthController.ending (src/session/authController.ts:161:72)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at AuthController.<anonymous> (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at AuthController.apply [as eraseStoredSession] (src/session/authController.ts:159:35)
+      at AuthController.eraseStoredSession (src/session/authController.ts:149:16)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at AuthController.<anonymous> (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at AuthController.apply [as signOut] (src/session/authController.ts:146:16)
+      at Object.signOut (__tests__/sessionScope.test.ts:202:15)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 skipped, 1 of 2 total
+Tests:       1 failed, 56 skipped, 57 total
+Snapshots:   0 total
+Time:        0.68 s, estimated 8 s
+Ran all test suites matching clientSync.acceptance.test.ts|sessionScope.test.ts with tests matching "an ending that rejects".
+jest status 1
+mutation sync/sessionScope.ts return generation === this.count && this.phase !== "closed" ? apply() : undefined; => return apply();
+FAIL __tests__/sessionScope.test.ts
+  ● scope.owned: one object per key until the scope closes (design section 1) › closing closes every owned object once; the generation grows on open, drain and close; a guard stops applying
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 2
+
+      Array [
+        "open",
+    +   "draining",
+    +   "stale",
+      ]
+
+      64 |     expect(item.closed).toBe(1);
+      65 |     scope.guard(scope.generation - 1, () => applied.push("stale"));
+    > 66 |     expect(applied).toEqual(["open"]);
+         |                     ^
+      67 |   });
+      68 |
+      69 |   it("the drain waits for every owned object and gives up after SIGN_OUT_DRAIN_MS, clearing its timer when it settles", async () => {
+
+      at Object.toEqual (__tests__/sessionScope.test.ts:66:21)
+
+Test Suites: 1 failed, 1 skipped, 1 of 2 total
+Tests:       1 failed, 56 skipped, 57 total
+Snapshots:   0 total
+Time:        0.742 s, estimated 8 s
+Ran all test suites matching clientSync.acceptance.test.ts|sessionScope.test.ts with tests matching "a guard stops applying".
+jest status 1
+exit=0

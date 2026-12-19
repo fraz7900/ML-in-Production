@@ -779,3 +779,10 @@ WSL (as your normal user):
   allowed after a block, pre-existing). Checker: postblock and compact pass at 85c4654 and fail at 53373fc; unchanged
   e2e 8/8, hostname check, typecheck, lint, CI green; nothing weakened. Backlog also: stack traces print the local
   username and home path (D-065). PR #44 is READY TO MERGE (human).
+- 2026-12-19 ~18:30 EST T-023.6 fresh Astra review of PR #59 (codex-academic, D-059): FAIL. MAJOR F-T-023-301 (start
+  over restores the signed-out account), 304 (sign-out still publishes drain results), 305 (remount shows mutual ON
+  after an accepted OFF), 306 (unmounting one view drops another view's OFF); pre-existing MAJOR 302, 303; MINOR
+  307-310; F-T-010-6/7 and F-T-023-154 fixed. Protocol 5: Astra stands over the T-023.5 Opus PASS. Findings routed at
+  once to the slice 2 implementer (0f4c306d, claude3; tests first); brief tasks/T-023.s2.fix1.md (tasks-only PR). T-023
+  rejected and restarted. T-020 fix pass 1 done (d6c1acc; tests first 58e08a8, 09ad612; 11/11 marked fixed; new O-6);
+  round-2 Astra delta launched on codex-academic (d7668828, D-063).

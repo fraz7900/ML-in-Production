@@ -244,7 +244,7 @@ FAIL __tests__/clientSync.acceptance.test.ts
     expect(received).toBe(expected) // Object.is equality
 
     Expected: "signedOut"
-    Received: "acct_AAAAAAAAAAAAAAAAAAAAAA"
+    Received: "<fixture>"
 
       438 |       second.resolve();
       439 |       await ending;
@@ -263,7 +263,7 @@ FAIL __tests__/clientSync.acceptance.test.ts
     expect(received).toBe(expected) // Object.is equality
 
     Expected: "signedOut"
-    Received: "acct_AAAAAAAAAAAAAAAAAAAAAA"
+    Received: "<fixture>"
 
       438 |       second.resolve();
       439 |       await ending;
@@ -282,7 +282,7 @@ FAIL __tests__/clientSync.acceptance.test.ts
     expect(received).toBe(expected) // Object.is equality
 
     Expected: "signedOut"
-    Received: "acct_AAAAAAAAAAAAAAAAAAAAAA"
+    Received: "<fixture>"
 
       461 |       gate.resolve();
       462 |       await pending;
@@ -305,7 +305,7 @@ FAIL __tests__/clientSync.acceptance.test.ts
 
       Object {
     -   "oldQuiet": false,
-    -   "restored": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    -   "restored": "<fixture>",
     +   "oldQuiet": true,
     +   "restored": undefined,
       }
@@ -354,7 +354,7 @@ FAIL __tests__/cleanupRecord.test.ts
 
     expect(received).toContain(expected) // indexOf
 
-    Expected value: "yr1_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    Expected value: "<fixture>"
     Received array: []
 
       119 |     }
@@ -373,7 +373,7 @@ FAIL __tests__/cleanupRecord.test.ts
 
     expect(received).toBe(expected) // Object.is equality
 
-    Expected: "acct_AAAAAAAAAAAAAAAAAAAAAA"
+    Expected: "<fixture>"
     Received: null
 
       129 |       [quietKey(B.accountId)]: "{}",

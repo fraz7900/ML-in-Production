@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "task": "T-023",
+  "verdict": "FAIL",
+  "reviewed_head": "cdf81b229feaa29e35e35c41aa687036014ca97e",
+  "base": "b6f99039308afd948734d087390d0a04d51a0c3c",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "1d7311bf-3663-4001-8dde-793e5ccf5b06"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-19T23:10:20.674608+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. PR 59 round 1, cdf81b229feaa29e35e35c41aa687036014ca97e against 3d8f82b. Four gating MAJOR findings (301, 304, 305, 306), two pre-existing MAJOR findings and four MINOR findings. Original three reproductions fixed. D-053 unchanged. No deleted or weakened main assertions and no token exposure in changed logs, URLs or bodies found. The scope tests use simulated storage and network, and the parked component tests use the hook shim. The lockfile install, typecheck, lint, shared-stack M1 and repository gate passed. See s2-astra-run.md for commands, logs and mutation controls. [Orchestrator normalisation: carried-over F-T-010-6, F-T-010-7 kept in the original s2-astra-findings.json; shipctl accepts only F-T-023 ids.]",
+    "findings": [
+      {
+        "id": "F-T-023-301",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+        "line": 210,
+        "title": "Start over can restore the signed-out account after the cleanup record lands",
+        "evidence": "Section 6 restart guarantee. A previous cleanup names A, B is saved, and session reads fail during load and start over. The new record is durable before the blocked delete. Both identity reads failed, so the merge carries forward only A. Replay skips B, retires the record and signs B in. Probe 301 passes with main storage and controller and fails at head (matrix.log and verified.log). Preserve the erase-whatever-is-stored meaning of clear(null) when identity is unknown. Resolve that intent before allowing a later replacement save.",
+        "test": "ship/reports/review-artifacts/T-023/s2-astra-storage.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-023-302",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+        "line": 211,
+        "title": "A double read failure still lets the next cleanup uncover rejected A",
+        "evidence": "Section 6 and A5e variant. A has a durable intent and failed deletes. B fails to save. Both merge reads reject before B signs out. The fallback has no owners, then adding B makes the record cover only B. A restart at the second delete signs A in. Probe 302 fails on both main and head (matrix.log and verified.log). Preserve unreadable prior work separately or retry the merge before replacing it. Keep new saves protected by the D-011 owner check.",
+        "test": "ship/reports/review-artifacts/T-023/s2-astra-storage.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-023-303",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+        "line": 222,
+        "title": "A failed cleanup read silently drops earlier quiet-window cleanup",
+        "evidence": "Section 6 requires every listed quiet window to be deleted before retiring the record. After A cleanup fails, one transient record read failure during B cleanup substitutes an empty account list. The record disappears and A’s quiet key survives successful cleanup and restart. Probe 303 fails on both versions (matrix.log and verified.log). Retain the previous record until it can be read and merged, and surface a retry if outstanding work remains.",
+        "test": "ship/reports/review-artifacts/T-023/s2-astra-storage.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-023-304",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/sync/resource.ts",
+        "line": 185,
+        "title": "Sign-out still publishes drain results to subscribers",
+        "evidence": "Section 6 step 1 stops publication as soon as draining starts. With a view still subscribed, ON in flight and OFF queued, both PUTs run in order but the subscriber receives three callbacks during sign-out (verified.log, 304). emit checks only detached. Suppress publication while finishing, keeping internal state transitions for the pending write.",
+        "test": "ship/reports/review-artifacts/T-023/s2-astra-scope.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-023-305",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSync.ts",
+        "line": 82,
+        "title": "First remount render shows mutual ON after an accepted OFF read",
+        "evidence": "Section 2 rule 6 requires the confirmed value with no desired entry. Load mutual ON, remount and leave before the new GET resolves OFF, then return. The first tree still says “you can both call” and has the switch on. attach corrects the next render. Resource updated its snapshot while detached but the shared wrapper cached the previous view. No event is involved. UI probe 305 passes on main and fails on head (ui.log, verified.log). Derive a stable snapshot from the latest resource snapshot before render, even without notifications. The toggle is parked.",
+        "test": "ship/reports/review-artifacts/T-023/s2-astra-ui.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-023-306",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSync.ts",
+        "line": 117,
+        "title": "Unmounting one view makes another enabled switch silently drop OFF",
+        "evidence": "Section 1 says unmounting only unsubscribes. Mount the same friendship twice, complete both reads as ON, unmount the second view and disable from the first. The global detached flag causes intend to return. Zero PUTs on head versus one OFF on main (ui.log, 306). The toggle is parked. Track active view attachments and detach the resource only when the last one leaves.",
+        "test": "ship/reports/review-artifacts/T-023/s2-astra-ui.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-023-307",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/clientSync.acceptance.test.ts",
+        "line": 562,
+        "title": "Both drain 401 tests miss removal of the synchronous close",
+        "evidence": "In matrix.log the skip drain 401 close only mutant survives A6d and test 5. The cached OFF retires the queued OFF after a definite refusal even without closing. Both tests do catch a 401 misclassified as a network error (extra.log). Keep a conflicting hint so the queued OFF cannot retire. Probe 307 passes on head and catches the extra PUT with close removed (guards.log).",
+        "test": "ship/reports/review-artifacts/T-023/s2-astra-guards.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-023-308",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/sessionScope.test.ts",
+        "line": 206,
+        "title": "Order, unsubscribe and timeout tests accept missing behavior",
+        "evidence": "In matrix.log, deleting the registration opened hook passes its order test because indexOf returns -1. Removing unsubscribe passes because a closed resource ignores events. Changing 5 seconds to 50 passes the timer tests that use the production constant. Assert first publication has a scope, spy on unsubscribe and assert the specified duration independently. Probe 308 catches each mutation (guards.log).",
+        "test": "ship/reports/review-artifacts/T-023/s2-astra-guards.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-023-309",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/sync/sessionScope.ts",
+        "line": 145,
+        "title": "The owner retains the closed scope and its pinned client after sign-out",
+        "evidence": "Probe 309 in guards.log confirms current() still returns the closed scope. Its map retains resources and the pinned client closes over the old token. No cross-account request or token disclosure was observed. Release the owner reference after closure if it still points to that scope, clear the owned map and release the controller retry identity after successful erase.",
+        "test": "ship/reports/review-artifacts/T-023/s2-astra-guards.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-023-310",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 227,
+        "title": "Slice exceeds the review size guidance",
+        "evidence": "Diff totals 1,203 changed lines including 548 outside tests and test support. The task targets about 400 non-test lines and protocol section 1 calls for splitting above about 600 total. Separate storage merge from scope lifecycle in future stacks.",
+        "test": "ship/reports/review-artifacts/T-023/s2-astra-diff.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-023-154",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSync.ts",
+        "line": 134,
+        "title": "Sequential remount reuses the same queue",
+        "evidence": "R2-5 passes with the shared object and fails when key reuse is removed. No older queued ON is sent after the newer OFF. F-T-023-306 covers overlapping views.",
+        "test": "ship/reports/review-artifacts/T-023/s2-astra-matrix.log",
+        "decision": null
+      }
+    ]
+  }
+}
