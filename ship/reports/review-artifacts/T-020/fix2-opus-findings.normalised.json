@@ -1,0 +1,95 @@
+{
+ "summary": "PASS at 57caad0 (worktree head and PR #51 head agree). Fresh Opus check of fix pass 2 (d6c1acc..57caad0; tests first in a6319d6). bash -n OK; jest __tests__/twoPhoneRun.test.ts 20/20 after lockfile-only npm ci --ignore-scripts. Reviewer p2-r2-astra-delta.py: 9/10 pass, only Delta.test_probe fails, by design (see 204). 102 mutant (age default 60 -> 3) is killed by the reviewer check, the Python port and jest. No existing assertion was weakened versus d6c1acc: the test diff only adds checks; the stub changes (metro LISTMODE, invoke 'extra' snippet, 'log' field) are listed in the PR 'Fix pass 2' table. All six round-2 targets (104, 110, 201, 202, 203, 204) are fixed. Two new MINOR residuals: the jest 102 port passes on NaN if the age key cannot be read (F-T-020-301), and setup writes without --no-rebind, so a rule added between the check and the write is silently overwritten (F-T-020-302). Nit, not filed: 'read' keeps an existing export attribute, so a T3 shell that earlier ran the old 'export A B' still exports the ids; 'export -n A B' or 'unset A B' first would close it. No hostnames, usernames, serials, home paths or non-loopback addresses in the changed lines. No phones, Gradle or full suites run. Reproduction: fix2-opus-repro.sh, output fix2-opus-repro.log.",
+ "findings": [
+  {
+   "id": "F-T-020-201",
+   "severity": "MAJOR",
+   "class": "new",
+   "status": "fixed",
+   "file": "projects/yaarian/apps/mobile/__tests__/twoPhoneRun.test.ts",
+   "line": 202,
+   "evidence": "Jest 102 and Python 102 now carry the reviewer's expression verbatim: warn = 1 >= attempts || 3 >= age, expect false. The age 60 -> 3 mutant fails in the reviewer check, the Python port and jest (fix2-opus-repro.log B1). See 301 for one residual difference in how jest handles an unreadable key.",
+   "test": "bash ship/reports/review-artifacts/T-020/fix2-opus-repro.sh (section B1)",
+   "decision": null
+  },
+  {
+   "id": "F-T-020-104",
+   "severity": "MAJOR",
+   "class": "new",
+   "status": "fixed",
+   "file": "projects/yaarian/apps/mobile/scripts/two-phone-run.sh",
+   "line": 115,
+   "evidence": "Setup refuses any existing rule on phone ports 3000/7880/7881/8081, including an identical pair, before any write, so --clear (exact phone:host pair match, never --remove-all) can only meet rules created by a setup run. Delta.test_104_identical and jest 104 pass. A listing that exits non-zero is refused even if its output looks valid (line 115 'if ! listing=...'). Residual race in 302. A standalone --clear still removes a matching pair it did not create, but the refusal message and doc section D tell the user to use --clear only for an earlier run of this script.",
+   "test": "python3 -B ship/reports/review-artifacts/T-020/p2-r2-astra-delta.py Delta.test_104_identical",
+   "decision": null
+  },
+  {
+   "id": "F-T-020-202",
+   "severity": "MAJOR",
+   "class": "new",
+   "status": "fixed",
+   "file": "projects/yaarian/apps/mobile/scripts/two-phone-run.sh",
+   "line": 63,
+   "evidence": "listing_has separates grep exit 0/1 from >=2 (including 127 for a missing grep). In setup, exit 2 is 'bad' with exit before any write. In --clear it sets phone_fail, suppresses the OK line and exits 1. A non-zero 'adb reverse --list' stops setup before writes and fails --clear. Delta.test_parser_setup, Delta.test_parser_clear and jest 202 pass. awk is no longer used. A truncated listing that exits 0 cannot be detected by any parser (adb's contract), but the setup check matches the port in either field, so it fails closed on partial data that contains the port.",
+   "test": "python3 -B ship/reports/review-artifacts/T-020/p2-r2-astra-delta.py Delta.test_parser_setup Delta.test_parser_clear",
+   "decision": null
+  },
+  {
+   "id": "F-T-020-110",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "fixed",
+   "file": "projects/yaarian/apps/mobile/scripts/two-phone-run.sh",
+   "line": 35,
+   "evidence": "Canonical ^[1-9][0-9]{0,4}$ plus a <= 65535 check now runs before the clear branch and before any adb call. 07881, oversized digits and 3.* are rejected with no TRACE. Phone-port overlap is checked numerically in Bash; with LK_PORT pinned to 7880 it cannot trigger, which is harmless. Delta.test_110_numeric, Delta.test_110_clear and jest 110 pass.",
+   "test": "python3 -B ship/reports/review-artifacts/T-020/p2-r2-astra-delta.py Delta.test_110_numeric Delta.test_110_clear",
+   "decision": null
+  },
+  {
+   "id": "F-T-020-203",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "fixed",
+   "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+   "line": 33,
+   "evidence": "'export A B' is removed and the doc says to pass quoted \"$A\" \"$B\". Delta.test_private and jest 203 pass. Nit, not filed: an export attribute set earlier in the same shell survives 'read'.",
+   "test": "python3 -B ship/reports/review-artifacts/T-020/p2-r2-astra-delta.py Delta.test_private",
+   "decision": null
+  },
+  {
+   "id": "F-T-020-204",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "fixed",
+   "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+   "line": 107,
+   "evidence": "Acceptable resolution, not a defect. The reviewer's own 204 evidence offered 'Require the default explicitly' as a fix. The helper now exits 1 on any YAARIAN_LK_PORT other than 7880 before any adb call, and O-5, section B, section D, the backend LIVEKIT_URL line and the probe literal all use 7880. Delta.test_probe asserts the helper accepts 17880 and prints LIVEKIT_URL=...:17880, which contradicts that option, so its failure is expected; jest 204 checks the chosen option instead. The compose file can still publish another signalling port, but the helper's loopback :7880 prerequisite probe then fails, so a mismatched run cannot start through the helper.",
+   "test": "npx jest __tests__/twoPhoneRun.test.ts -t '204:' (from apps/mobile)",
+   "decision": null
+  },
+  {
+   "id": "F-T-020-301",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/apps/mobile/__tests__/twoPhoneRun.test.ts",
+   "line": 202,
+   "title": "Jest 102 passes when the age threshold cannot be read (NaN), unlike the reviewer and Python checks",
+   "evidence": "threshold() returns Number(undefined) = NaN when the regex misses, and 3 >= NaN is false, so warn stays false. Attempts is protected by the earlier toBeGreaterThan(1); age is not. Mutant B2 renames ROOM_CLEANUP_ALERT_AGE_SECONDS: the reviewer test_102 and the Python port fail (int(None[1]) raises), jest 102 passes (fix2-opus-repro.log B2). Proposed fix: add expect(threshold('ROOM_CLEANUP_ALERT_AGE_SECONDS')).toBeGreaterThan(3), or assert Number.isFinite for both thresholds, keeping the reviewer expression unchanged.",
+   "test": "bash ship/reports/review-artifacts/T-020/fix2-opus-repro.sh (section B2: jest exit=0 is the failure)",
+   "decision": null
+  },
+  {
+   "id": "F-T-020-302",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/apps/mobile/scripts/two-phone-run.sh",
+   "line": 135,
+   "title": "Setup writes without --no-rebind, so a rule added after the check is silently overwritten",
+   "evidence": "Both phones are listed first, then 'adb reverse tcp:P tcp:H' runs, which rebinds by default. With a stateful fake adb, a rule fakeA tcp:8081 -> tcp:19000 that appears after the check is replaced by 8081 -> 8081, setup exits 0, and a later --clear removes the replacement, so the other tool's rule is lost (fix2-opus-repro.log C). The window is short and this is a local dev helper, hence MINOR. Proposed fix: 'adb -s \"$s\" reverse --no-rebind tcp:P tcp:H' and report a failure as a conflict (the r1 path already prints 'run --clear').",
+   "test": "bash ship/reports/review-artifacts/T-020/fix2-opus-repro.sh (section C)",
+   "decision": null
+  }
+ ]
+}
