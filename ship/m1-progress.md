@@ -1,8 +1,9 @@
 # Yaarian M1 progress (ledger; plan: tasks/M1-plan.md; decisions: ship/decisions.md)
 
-Updated: 2026-12-18 21:06 EST by the orchestrator. Updated whenever a PR is opened, reviewed, fixed or merged.
+Updated: 2026-12-18 21:25 EST by the orchestrator. Updated whenever a PR is opened, reviewed, fixed or merged.
 Forecast: earliest 2026-12-23, likely 2026-12-28, latest 2027-01-08 (plan revised for D-001; first baseline was
-2026-12-22 / 2026-12-24 / 2026-12-31).
+2026-12-22 / 2026-12-24 / 2026-12-31). Unchanged by the D-002..D-006 answers; D-007 (T-010 permission denial) is the
+current risk to the critical path.
 Hours are wall-clock. "Human wait" = hours a PR or task sat waiting for a human decision or merge.
 Verdicts: A = Astra reviewer, O = Opus second reviewer, with the round number.
 
@@ -10,28 +11,59 @@ Verdicts: A = Astra reviewer, O = Opus second reviewer, with the round number.
 
 | ID | PR | Planned lines | Actual lines (+/-) | Review rounds | Fix passes | Hours | Human wait h | Verdicts | State |
 |---|---|---|---|---|---|---|---|---|---|
-| M1-A (T-009) | #7 | (pre-plan) | +3908/-56 | 9 | 3 | (pre-plan) | (pre-plan) | A8 FAIL, O9 PASS (final pass-3 pair) | MERGE HOLD (D-001) until D-004; then after T-016 PASS |
-| M1-A2 (T-016) | #10 | 400 | +502/-130 (365 non-test) | 1 | 1 (stopped) | 1.5 impl + 0.6 review | 0.3 (D-002 so far) | A1 FAIL, O1 FAIL (7df1c84); CI yaarian PASS at 7df1c84 (first run, 213 + 82 tests) | MERGE HOLD (D-001); retargeted to main 21:01; fix pass waiting on D-002 |
-| M1-A2.fix1 | #10 delta | 250 | - | - | - | - | - | - | waiting on D-002 |
-| M1-A2.2 | - | 350 | - | - | - | - | - | - | not started |
-| M1-A3 (D-004) | - | 300-500 | - | - | - | - | - | - | waiting on D-004 |
-| M1-B (T-010) | #9 | 335 (narrowed) | +5885/-36 (narrowed delta 335) | 6 | 1 (narrowed pass) | (pre-plan) | 0.7 (D-003 so far) | A6 FAIL (c9c652f: 1 MAJOR, 2 MINOR) | blocked; waiting on D-003 |
-| M1-B.fix | #9 delta | 150 | - | - | - | - | - | - | waiting on D-003 |
-| M1-P.1 / M1-P.2 | - | 400 / 50 | - | - | - | - | - | - | waiting on D-006 |
+| M1-A (T-009) | #7 | (pre-plan) | +3908/-56 | 9 | 3 | (pre-plan) | (pre-plan) | A8 FAIL, O9 PASS (final pass-3 pair) | MERGE HOLD (D-001/D-004) until T-019 passes review |
+| M1-A2 (T-016) | #10 | 400 | +502/-130 (365 non-test) | 1 | 1 (restarted) | 1.5 impl + 0.6 review | 0.6 (D-002) | A1 FAIL, O1 FAIL (7df1c84); CI yaarian PASS at 7df1c84 | MERGE HOLD until T-019 passes; fix pass 1 running on the Claude implementer since 21:20 |
+| M1-A2.fix1 | #10 delta | 250 | - | - | - | - | - | - | running (brief tasks/T-016.fix1.md) |
+| M1-A2.2 | - | 350 | - | - | - | - | - | - | split decided by the worker |
+| M1-A3 (T-019) | - | 2 x <= 400 | - | - | - | - | 0.2 (D-004) | - | spec merged (#16); starts after the T-016 fix pass |
+| M1-B (T-010) | #9 | 335 (narrowed) | +5885/-36 (narrowed delta 335) | 6 | 1 (narrowed pass) | (pre-plan) | 0.8 (D-003) | A6 FAIL (c9c652f: 1 MAJOR, 2 MINOR) | fix pass started 21:17, BLOCKED 21:20 by a permission deny (D-007); WIP 3e6acdb |
+| M1-B.fix | #9 delta | 150 | - | - | - | - | from 21:20 (D-007) | - | blocked on D-007 |
+| M1-P.1 / M1-P.2 | - | 400 / 50 | - | - | - | - | - | - | waiting on D-008 (toolchain install) |
 | M1-C.1 (T-011) | - | 400 | branch 0a39d5a: +699/-1 (to be split) | - | - | - | - | - | blocked on M1-A merge |
 | M1-C.2 | - | 300 | - | - | - | - | - | - | not started |
-| M1-D.fix (T-012) | - | 40 | - | - | - | - | - | - | not started |
+| M1-D.fix (T-012) | - | 40 | - | - | - | - | - | - | not started (PR #13 merged) |
 | M1-G.1..6 (T-018) | - | 200/350/300/400/250/350 | - | - | - | - | - | - | not started (after M1-B accepted) |
 | M1-F.1..7 (T-015) | - | 250/400/350/200/400/350/250 | - | - | - | - | - | - | not started (M1-F.2+ after M1-P.2) |
 
 ## Human decisions and merges (open)
 
-1. D-002 T-016 fix-pass seat after the provider stop: asked 20:46; need by 2026-12-19 morning.
-2. D-003 T-010 extra narrow fix pass: asked 20:27; need by 2026-12-19 morning.
-3. D-004 media-termination guarantee: asked 21:06; need by 2026-12-20 (PR #7 and PR #10 on hold until then).
-4. D-005 seat-name scrub in older task specs: asked 2026-12-18; need by 2026-12-20.
-5. D-006 native prototype build route, devices and network path: asked 21:06; need by 2026-12-19.
-6. Merges pending: PR #11 (review protocol), PR #13 (operator CI hardening).
+1. D-007 permission deny on apps/mobile/** for the T-010 fix-pass seat (and dcg allow-once 489310): asked 21:25;
+   need by 2026-12-19 morning (critical path).
+2. D-008 Android toolchain install for M1-P (steps below): asked 21:25; need by 2026-12-20.
+3. Merges: none waiting on the human right now (#11, #13, #17 merged). PR #7 and PR #10 are on hold by decision.
+
+## D-008 install steps (user-local, no sudo in WSL; values checked 2026-12-18 against official sources)
+
+Requirements read from the installed packages: React Native 0.88.2 (`jvmToolchain(17)`, compileSdk 37,
+build-tools 37.0.0, NDK 27.1.12297006, CMake 3.30.5), Expo SDK 58.1.4. Disk: about 6 GB.
+
+Windows (administrator PowerShell; Windows 11 or recent Windows 10; WSL kernel 5.10.60.1 or newer, `wsl --update` if
+older):
+1. `winget install --interactive --exact dorssel.usbipd-win` (usbipd-win 5.3.0).
+2. On each phone: Developer options, USB debugging on; connect by USB.
+3. `usbipd list`, then for each phone `usbipd bind --busid <BUSID>` (administrator) and
+   `usbipd attach --wsl --busid <BUSID>` (no administrator needed). Re-attach after replugging.
+
+WSL (as your normal user):
+4. JDK 17 (Eclipse Temurin 17.0.21.1+2):
+   - `mkdir -p ~/.local/opt && cd ~/.local/opt`
+   - `curl -fLO https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2/OpenJDK17U-jdk_x64_linux_hotspot_17.0.21.1_2.tar.gz`
+   - `echo "0b0ac5eab6db6abaec68c9913bcddb31321e5da411c45073d520d9c125e6f7b4  OpenJDK17U-jdk_x64_linux_hotspot_17.0.21.1_2.tar.gz" | sha256sum -c -`
+   - `tar -xzf OpenJDK17U-jdk_x64_linux_hotspot_17.0.21.1_2.tar.gz` (creates `~/.local/opt/jdk-17.0.21.1+2`)
+5. Android command-line tools 24.0 (Google publishes only SHA-1 for SDK archives):
+   - `mkdir -p ~/Android/Sdk/cmdline-tools && cd ~/Android/Sdk/cmdline-tools`
+   - `curl -fLO https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip`
+   - `echo "004febf4fc1c08a429c3a8bb9811ce5b48c69652  commandlinetools-linux-17093898_latest.zip" | sha1sum -c -`
+   - `unzip -q commandlinetools-linux-17093898_latest.zip && mv cmdline-tools latest`
+6. Environment (add to your shell profile yourself):
+   - `export JAVA_HOME="$HOME/.local/opt/jdk-17.0.21.1+2"`
+   - `export ANDROID_HOME="$HOME/Android/Sdk"`
+   - `export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"`
+7. Accept the SDK licences (a legal acceptance, yours to make): `sdkmanager --licenses`
+8. SDK packages (sdkmanager verifies each download against Google's manifest):
+   `sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.30.5"`
+9. Verify and send the output: `java -version`, `sdkmanager --list_installed`, `adb devices` (both phones listed as
+   `device` after accepting the RSA prompt on each phone).
 
 ## Log (EST)
 
@@ -47,3 +79,11 @@ Verdicts: A = Astra reviewer, O = Opus second reviewer, with the round number.
 - 2026-12-18 21:01 PR #10 retargeted to main and reopened; first yaarian run on T-016 code: PASS.
 - 2026-12-18 21:03 hold notices posted on PR #7 and PR #10.
 - 2026-12-18 21:05 PR #15 (D-001 changes to the T-016 brief and the M1 plan) opened; merged after required checks passed.
+- 2026-12-18 21:16 answers to D-002..D-006 recorded verbatim and published (82eab4d).
+- 2026-12-18 21:17 T-010 fix pass (D-003) started on the original Claude implementer.
+- 2026-12-18 21:20 T-016 fix pass 1 restarted fresh from 7df1c84 on the Claude implementer (D-002), new worktree.
+- 2026-12-18 21:20 T-010 fix pass blocked by the seat's permission deny on apps/mobile/** and a dcg rule (D-007);
+  WIP 3e6acdb pushed with plain git; worker holding.
+- 2026-12-18 21:22 PR #16 (fix briefs, T-019 spec) and PR #18 (D-005 seat-name scrub) merged after required checks;
+  PR #17 (PROJECT.md D-004 limitation) merged by the human.
+- 2026-12-18 21:25 D-007 and D-008 added as pending; ledger published.

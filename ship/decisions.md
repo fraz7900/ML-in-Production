@@ -240,3 +240,32 @@ orchestrator's options and recommendations. The operator's message, quoted:
 - Changes: M1-P uses a local Expo dev-client build on two Android phones over USB, keeping the loopback `ws://` rule.
   The Android SDK and a JDK are installed by the human; the orchestrator writes exact user-local install steps (versions
   and checksums) as one numbered request and installs nothing itself.
+
+---
+
+## D-007 (PENDING, asked 2026-12-18): permission denial blocks the T-010 fix pass
+
+- Asked by: the orchestrator. Need by: 2026-12-19 morning (critical path).
+- Question: The Claude implementer running the D-003 fix pass on PR #9 (worktree `t-010-yaarian-screens`) is refused by
+  its own permission settings: its Write and Edit tools report "File is in a directory that is denied by your
+  permission settings" for every file under `projects/yaarian/apps/mobile/`, and the shell guard refused a heredoc
+  that creates a new test file (rule `core.filesystem:redirect-truncate-dynamic-path`, grant id 489310). It stopped
+  without routing around the rule and pushed its two finished test files as WIP commit 3e6acdb. Mobile code cannot be
+  written by that seat until the setting changes. What should happen?
+  - (a) Recommended: the human (or operator) lifts the deny on `projects/yaarian/apps/mobile/**` for task worktrees
+    of the Claude implementer seat (and, if wanted, grants allow-once 489310), then the orchestrator resumes the same
+    worker.
+  - (b) The human explicitly allows Bash-based file edits for this fix pass.
+  - (c) Something else (for example another seat whose settings allow `apps/mobile/**`).
+- Answer: pending.
+
+## D-008 (PENDING, asked 2026-12-18): install the Android build toolchain for the M1-P prototype (D-006)
+
+- Asked by: the orchestrator, per D-006. Need by: 2026-12-20 (the prototype build needs it; the device session is
+  planned for 2026-12-21).
+- Request: the human installs, user-locally, the toolchain the app's React Native 0.88.2 / Expo SDK 58 build
+  requires (read from the installed packages: JDK 17 via `jvmToolchain(17)`; compileSdk 37, build-tools 37.0.0,
+  NDK 27.1.12297006, CMake 3.30.5), plus usbipd-win on Windows for the USB phones. The exact steps, versions and
+  checksums are in the orchestrator's message of 2026-12-18 to the operator and repeated in `ship/m1-progress.md`
+  under "D-008 install steps". Answer "done" (with the output of the verify step) or "changed" with what differs.
+- Answer: pending.
