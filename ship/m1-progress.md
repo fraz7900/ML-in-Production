@@ -355,3 +355,7 @@ WSL (as your normal user):
   migration 010 room_nonce/room_sid/stale_sid; media.ts probe/open return SID, missing SID = uncertain; rooms,
   participants, remove on the no-redirect transport; +228/-10, about 100 non-test; CI green). Checker re-running;
   fresh Astra review 93228e1e (codex-personal) and fresh Opus second review 29650c26 (claude5, D-019) launched.
+- 2026-12-19 10:55 Checker on T-019.1a at d27f1c5: PASS (typecheck, lint, test:m1 213 + backend 124/124, check.sh;
+  scope 5 files under services/backend, no deletions, 53 non-test lines; tests-first verified: 13 of 19 fail at
+  8eaabaa, 19/19 at d27f1c5; CI green). Noted for reviewers: backend.test.ts media stub changed (+5/-2, pass-through to
+  the new interface). Astra review reports two possible malformed-reply-as-success cases; reviews still running.
