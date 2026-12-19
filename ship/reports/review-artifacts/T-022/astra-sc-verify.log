@@ -1,0 +1,16 @@
+main 1137 app 1136 omitted react@19.3.1 only, identical common integrity, tool-only 17
+D-045 + D-048 exact 101 + 68, no duplicate or unapproved entry
+direct declarations matched including workspace links and docs 50
+cached public registry name/version/tarball/sha512 matched 18
+cached public registry name/version/tarball/sha512 matched 1136
+available dates 420 excluded with dates 169
+exclusion dates 2026-12-06T17:38:35.506Z 2026-12-16T23:04:17.228Z
+pnpm@11.29.0+sha512.d913f9b37cd5fe6780052e809774edabb7bdcf69a6e6d9b8fd3b38bc052fa8a7d891b6c201a38fb504a07ffce2e5e8c262ef54fb8f57db62f22d353a30bc8a96
+Metro sources 747 react-dom/components-react 0
+13-npm-base-audit.json provenance copies 370 unique 306 afb80f2164af88b4815b555ded18160f234937665275c81463b1a1350aee4337
+14-pnpm-hoisted-audit.json provenance copies 323 unique 305 9d2d83feb45a81b77fd6ad68000508a2da3702aca2aec4f6d391a133a127448c
+Traceback (most recent call last):
+  File "[review test]", line 85, in <module>
+    assert len(json.loads(artifact('13-npm-base-audit.json'))['verified'])==len(json.loads(artifact('14-pnpm-hoisted-audit.json'))['verified']), 'T-022 criterion 5 requires baseline attestation count'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: T-022 criterion 5 requires baseline attestation count

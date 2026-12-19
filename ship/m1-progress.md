@@ -811,3 +811,9 @@ WSL (as your normal user):
   pass; typecheck, lint, test:m1 (shared 214, backend 111, mobile 291 + 10 todo), check.sh, CI green; scope
   apps/mobile/** only (+453/-20), no package; nothing weakened; privacy clean. Note: backend F-T-016-201 (R3-P1) failed
   once and passed on rerun (shared-DB flake, backend untouched). Waiting: the Opus round-2 delta (1caedfa4) and D-068.
+- 2026-12-19 ~19:40 EST T-023.7 fresh Opus round-2 delta of PR #59 (5579246, claude3): FAIL. MUST 301, 304, 305, 306
+  fixed (mutation-proven); 302, 303, 307-309, 201, 202 fixed; new MAJOR F-T-023-401 (regression from the 302 fix: an
+  "erase whatever is stored" record can erase a newly registered account's session at the next start); 205 partly
+  fixed; known limit accepted as MINOR backlog. A dcg block (860011, python heredoc running jest) left two extra
+  mutation checks unrun; the reviewer did not work around it. App-code MAJOR, so D-066 does not apply: asked as D-069
+  (PENDING; supersedes D-068). The finding was sent to the implementer as read-only until D-069 is answered.

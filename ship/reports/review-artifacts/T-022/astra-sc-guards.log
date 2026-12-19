@@ -1,0 +1,22 @@
+pnpm guard check passed (minimumReleaseAge 20160, 1355 locked packages)
+clean guard exit 0
+resolved scoped override
+pnpm guard check passed (minimumReleaseAge 20160, 1355 locked packages)
+scoped guard exit 0
+FAIL scoped expected 1
+resolved custom hook
+pnpm guard check passed (minimumReleaseAge 20160, 1355 locked packages)
+hook guard exit 0
+FAIL hook expected 1
+pnpm guard check passed (minimumReleaseAge 20160, 1355 locked packages)
+extra guard exit 0
+FAIL extra expected 1
+pnpm guard check passed (minimumReleaseAge 20160, 1355 locked packages)
+missing guard exit 0
+FAIL missing expected 1
+pnpm guard check FAILED:
+- .pnpmfile.* hooks are not allowed
+default_hook guard exit 1
+pnpm guard check FAILED:
+- minimumReleaseAgeExclude entry missing@1.0.0 is not in pnpm-lock.yaml
+unlocked guard exit 1

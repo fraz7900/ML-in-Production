@@ -1,0 +1,11 @@
+$ pnpm run build:shared && pnpm -r --if-present run typecheck
+$ pnpm --filter @yaarian/shared run build
+$ tsc -p tsconfig.build.json
+Scope: 3 of 4 workspace projects
+packages/shared typecheck$ tsc --noEmit -p tsconfig.json
+packages/shared typecheck: Done
+apps/mobile typecheck$ tsc --noEmit -p tsconfig.json
+services/backend typecheck$ tsc --noEmit -p tsconfig.json
+apps/mobile typecheck: Done
+services/backend typecheck: Done
+$ eslint .

@@ -1648,7 +1648,7 @@ six are the recommended options"). The operator's message, quoted:
   second review on claude4 (53793f3e); both seats had no running agent and no imminent fix pass.
 - The "D-059 extension" in the same message was already recorded as D-063.
 
-## D-068 (PENDING, asked 2026-12-19 ~18:55 EST): where the T-023 slice 2 round-2 Astra delta runs
+## D-068 (SUPERSEDED by D-069 before an answer; asked 2026-12-19 ~18:55 EST): where the T-023 slice 2 round-2 Astra delta runs
 
 - Asked by: the orchestrator. Facts: T-023 slice 2 (PR #59) fix pass 1 is done at 5579246 (round 1: T-023.5 Opus
   PASS, T-023.6 Astra FAIL with four MAJOR findings). Protocol 4.3 gives round 2 a fresh Astra delta review plus a
@@ -1660,3 +1660,24 @@ six are the recommended options"). The operator's message, quoted:
       limit). The seat was at 15% weekly. RECOMMENDED.
   (b) codex-personal, from its remaining weekly budget.
   (c) Wait for the codex-personal weekly reset (Tue 2026-12-22 after 22:50 EST).
+
+## D-069 (PENDING, asked 2026-12-19 ~19:40 EST): T-023 slice 2 (PR #59) after round 2: one new MAJOR in app code
+
+- Asked by: the orchestrator (review protocol 4.4). Replaces D-068 (where the round-2 Astra delta runs), which is
+  folded into the options below.
+- Facts: round 1 (T-023.5 Opus PASS, T-023.6 Astra FAIL with four MAJOR) → fix pass 1 at 5579246 (Checker PASS). The
+  fresh Opus round-2 delta (T-023.7) confirms all four MAJORs fixed (each reproduction fails at cdf81b2 and passes at
+  5579246; reverting each fix makes it fail again) but FAILS on one new MAJOR caused by the fix for 302:
+  - F-T-023-401 (regression): when the cleanup record cannot be read, the fix writes an "erase whatever is stored"
+    record. After a 401 rejection the user can register a new account C at once; if that record survives, C's saved
+    session is erased at the next app start and the account is lost on that device. The reviewer's test fails at
+    5579246 and passes at cdf81b2, and a small fix (record the stored token as owner when it can be read) passes the
+    whole mobile suite on a scratch copy.
+  - The change is app (production) code in apps/mobile, so D-066 does not cover it. No BLOCKER. The round-2 Astra
+    delta has not run (D-068 was pending).
+- Question 1. How should T-023 slice 2 proceed?
+  (a) One narrow fix pass for F-T-023-401 only (the reviewer's test committed first), a Checker re-run, a short fresh
+      Opus check of that diff, then ONE fresh Astra delta of the whole fix (cdf81b2..new head) on codex-academic on the
+      D-059 terms. Then accept if it passes. RECOMMENDED.
+  (b) As (a) but without the Astra delta: the Opus round-2 delta plus the short Opus check close the slice.
+  (c) As (a) but the Astra delta waits for the codex-personal weekly reset (Tue 2026-12-22 after 22:50 EST).

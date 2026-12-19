@@ -1,0 +1,13 @@
+73e46992e05b19abd31f2f3c20e0e7370d762115 dist/index.js sha256 25e73ed48df2818a582501991b710d2a08c4eebfcdf2cf3387a7a5c9cae623f9
+i=A.packageManager
+i.slice(5).split("+")[0]
+i=JLe({version:e,packageJsonFile:n})
+dependencies:{pnpm:"11.28.10"}
+NX("npm",["ci"]
+[m,"self-update",i]
+Node 24 path uses bootstrap 11.28.10 then selects 11.29.0
+Traceback (most recent call last):
+  File "[review test]", line 14, in <module>
+    assert pm[5:].split('+')[0]==pm[5:], 'CI selector discards the committed SHA-512 before self-update'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CI selector discards the committed SHA-512 before self-update
