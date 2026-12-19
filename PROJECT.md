@@ -67,6 +67,17 @@ An agent may add or bump a registry package in its own task worktree, without as
 - **Still human-approved:** deletes, system packages (`apt`, `sudo`), global or tool installs (`uv tool install`, `cargo install`, `conda`), `pip install`, `npm rebuild`, and any package the checks above flag.
 - Violations (a package added without a report, or with an overridden guard) are a BLOCKER in review.
 
+## Temporary storage (operator decisions D-022 and D-035, 2026-12-19)
+- `/tmp` is a shared 11 GB RAM disk. Never put package caches (`UV_CACHE_DIR`, npm/pnpm caches), review copies
+  (`git archive` / checkouts with dependencies) or large `TMPDIR` contents there. Keep them in a git-ignored folder inside
+  your own worktree: `<worktree>/data/<name>` or `<worktree>/.review-scratch`. If `/tmp` is truly the only option, keep at
+  most one copy per agent.
+- As the last step of every task or review, delete your own scratch with `agent-scratch-clean [--dry-run] PATH...`, run
+  from your own worktree (never `rm -r`). It only deletes git-ignored, untracked paths under `data/<name>` or
+  `.review-scratch` in that worktree. Exit 1 means something was refused: report the path, never work around it.
+- Before launching more than two reviews or builds at once, the orchestrator checks `df -h /tmp` and keeps at least
+  3 GB free.
+
 ## Large files (Google Drive; account in PROJECT.local.md)
 - Never commit data, checkpoints or large results; `data/` is gitignored.
 - Push with `shipctl store push PATH`, fetch with `shipctl store pull PATH`; check with `shipctl store verify`.
@@ -84,7 +95,7 @@ An agent may add or bump a registry package in its own task worktree, without as
 ## CI
 - Every agent PR must pass the `check` workflow.
 - Run `bash scripts/check.sh` locally before `shipctl report`. The orchestrator runs it again before `shipctl accept`.
-- Mark GPU tests `gpu` and run them only via `shipctl gpu`.
+- Mark GPU tests `gpu` and run them only via `shipctl gpu` (Colab) or, on this machine's local GPU, with `uv run --group gpu python3 -m pytest -m gpu ...` (human decision D-020, 2026-12-19): local runs use no units and need no approval, never run in CI, and their output goes in the task report.
 
 ## yaarian
 `projects/yaarian/` (brand: Yaarian) is a friends-first app with consent-gated 1-on-1 voice calls. It is NOT a random or anonymous chat app (Apple Guideline 1.2 since 6 Feb 2026; Google Child Safety Standards). It is a TypeScript npm-workspaces monorepo (Node 24, see `.nvmrc`):
@@ -119,6 +130,7 @@ Rules:
   - Revisit before beta with those measured numbers, including whether staging and production move to LiveKit Cloud with token revocation. Nothing else is relaxed.
 - Accepted limitation: M1 delivery model (human, 2026-12-18): Milestone 1 runs a SINGLE backend instance. WebSocket events and pushes are best-effort hints, not a durable log: a delivery can be dropped (with a fixed-code `delivery_dropped` warning) or lost on restart, and clients must resync state over REST on (re)connect and on foreground. A durable transactional outbox with cursor replay is deferred to a pre-beta task (T-017). Cross-device CallSettings writes are last-writer-wins until T-014 adds field-level or conditional writes.
 - iOS camera purpose string (human, 2026-12-17): keep a truthful neutral `NSCameraUsageDescription` (the calling library references camera APIs; Yaarian never uses the camera) and never request camera access at runtime. An audio-only native build is a later option.
+- Native Android builds (human, D-013 and D-014, 2026-12-18): every agent Gradle build passes `-Pandroid.builder.sdkDownload=false`, so Gradle can never download or install SDK components. A missing component is reported to the human, who installs it. The human-approved local toolchain is JDK 17 and the Android SDK under the user's home (see `apps/mobile/docs/native-build.md`), including CMake 3.22.1 (auto-installed once by Gradle, then approved) and build-tools 36.0.0 and 37.0.0.
 - Interface lock: `packages/shared/**` changes only through the orchestrator, plus an Astra reviewer review (and an Opus second reviewer review, since the area is critical). Implementers who need a contract change stop and ask; they do not edit it.
 - Privacy: no email, phone, real name, IP, device or location data in any client-visible payload, token, participant identity, display name, metadata or log line. All contract objects are strict, so unknown keys are rejected. The backend logger must not record the request IP.
 - Critical paths (in `ship/critical_paths.txt`): `packages/shared/**`, plus `services/backend/src/{auth,rooms,calls,consent,safety}/**`.
