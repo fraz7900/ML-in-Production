@@ -246,3 +246,6 @@ WSL (as your normal user):
 - 2026-12-19 02:54 Human merged PR #31 (8935ab5, PROJECT.md native Android build rule, D-013/D-014) and PR #33
   (56dffe8, PROJECT.md local GPU tests, D-020). Main checkout pulled to 56dffe8. PR #37 (storage rules, D-022/D-035)
   still MERGEABLE/CLEAN. Still ready for human merge: #9, #20, #22, #28, #37.
+- 2026-12-19 02:58 T-003 fix pass 2 (D-033) pushed: PR #32 at 9acc6f6 (repro commit 55ce726; device test now
+  asserts the 30 s budget; fake-CUDA subprocess harness kills all 11 mutants; local RTX 5070 run 4 passed 8.19 s; CI
+  green; scratch 5.1 GiB cleaned). Checker re-running; fresh Astra delta review 71c045f1 launched (/tmp 24%).

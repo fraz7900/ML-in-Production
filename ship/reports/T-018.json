@@ -8,7 +8,7 @@
     "agent_id": "31bd534d-14ec-4638-9064-c6596ac1b20e"
   },
   "branch": "agent/T-018-yaarian-sync",
-  "head_commit": "ef70df6dd98ce24cd1ef1e72d59e444e999961c3",
+  "head_commit": "c1a02a27f9c10565604e4b8f4ca0acbe66ca4a6d",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-018-yaarian-sync",
   "files_changed": [
     "projects/yaarian/apps/mobile/docs/client-sync.md",
@@ -19,21 +19,26 @@
     "npm run typecheck",
     "npm run lint",
     "npm run test:m1",
-    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh",
+    "gh pr checks 25",
+    "agent-scratch-clean data/t018-fix2"
   ],
-  "test_output_tail": "shared 213 passed; backend 8 passed; mobile 205 passed, 17 todo; check.sh pass (65 passed, 100% coverage). Wrapper verified: unwrapped A1/A2/A3a/A3b/A4/A8 fail at their invariant; a TypeError inside stillBroken fails the test.",
+  "test_output_tail": "shared 213; backend 8; mobile 213 passed, 20 todo; check.sh pass; CI check (3.11), check (3.12), yaarian pass at c1a02a2",
   "metrics_files": [
     "pr=25",
-    "head=ef70df6dd98ce24cd1ef1e72d59e444e999961c3",
-    "fix_pass=1",
-    "pr_added_lines=449",
-    "still_broken=6",
-    "it_todo=17",
-    "findings_fixed=11"
+    "head=c1a02a27f9c10565604e4b8f4ca0acbe66ca4a6d",
+    "fix_pass=2",
+    "decision=D-034",
+    "pr_added_lines=598",
+    "r2_cases_passing=6",
+    "it_todo=20",
+    "open_questions=2"
   ],
   "assumptions": [
-    "Fix pass 1 for T-018.1: all 4 MAJOR and 7 MINOR addressed in the design and tests. F-T-018-2 already holds in ConsentSync, so A3h is a green keep-test. F-T-018-1 and -4 cannot run on current code, so they are precise todos (A2b, A4b, A4c). it.failing was replaced by a stillBroken wrapper per F-T-018-10. The PR is 449 added lines, over the ~400 target. dcg blocked two log redirects (a dynamic path, then overwriting an existing file); reran writing to new literal log files in the scratch folder, with no allow-once. F-T-010-6/-7 are listed as conditional A5e-f pending D-024."
+    "Fix pass 2 (D-034) covers F-T-018-12, 13 and 14 only. F12 and F13a are green keep-tests because current ConsentSync already holds; F13b, F14a and F14b are precise todos. The M4 tests are not edited: consentSync.test.ts:114 (OQ-1) and :141 (OQ-2, not flagged by the reviewer but broken by the same rule) need an orchestrator disposition, with proposed replacements in section 7 and the PR body. The brief tasks/T-018.fix2.md was not in local origin/main (9774e61 is absent and fetching was not allowed), so it was read from origin/docs/T-003-T-018-fix2. The PR is 598 added lines against the merge base."
   ],
-  "open_questions": [],
-  "written_at": "2026-12-19T07:26:17.712919+00:00"
+  "open_questions": [
+    "OQ-1 and OQ-2: accept the proposed replacements for consentSync.test.ts:114 and :141 before slice 1 ports the M4 tests?"
+  ],
+  "written_at": "2026-12-19T07:58:49.086783+00:00"
 }
