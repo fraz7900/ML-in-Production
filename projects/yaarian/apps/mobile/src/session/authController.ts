@@ -160,7 +160,10 @@ export class AuthController {
     this.update({ state: { kind: "signingOut", failed: false }, error: null, notice: null, saveStatus: "none" });
     const drained = draining === null ? Promise.resolve() : this.hooks.ending(draining, "signOut");
     const [erased] = await Promise.allSettled([this.track(this.store.clear(this.ending)), drained]); // a failed drain counts as settled
-    if (erased.status === "fulfilled") this.update({ state: { kind: "signedOut" } });
+    if (erased.status === "fulfilled") {
+      this.ending = null; // nothing left to retry
+      this.update({ state: { kind: "signedOut" } });
+    }
     else this.update({ state: { kind: "signingOut", failed: true }, error: STORAGE_CLEAR_TEXT });
   }
 

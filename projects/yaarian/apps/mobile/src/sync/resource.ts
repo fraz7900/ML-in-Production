@@ -182,7 +182,7 @@ export class Resource<S, F extends object> {
 
   private emit(): void {
     this.snapshot = this.build();
-    if (this.detached) return;
+    if (this.detached || this.finishing !== null) return; // nothing is published to views once the sign-out drain starts
     for (const listener of [...this.listeners]) listener();
   }
 

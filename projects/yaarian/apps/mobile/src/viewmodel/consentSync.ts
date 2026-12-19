@@ -53,6 +53,9 @@ type ConsentFields = { enabled: boolean };
 export class ConsentSync implements ScopeOwned {
   private readonly resource: Resource<CallConsentState, ConsentFields>;
   private snapshot: ConsentSyncSnapshot;
+  private source: ResourceSnapshot<CallConsentState, ConsentFields>;
+  /** Views currently attached: the resource detaches only when the last one leaves (F-T-023-306). */
+  private views = 0;
   private readonly listeners = new Set<() => void>();
 
   private readonly unsubscribe: (() => void) | null;
@@ -71,15 +74,23 @@ export class ConsentSync implements ScopeOwned {
       isAmbiguous,
       describe: messageFor,
     });
-    this.snapshot = this.build(this.resource.getSnapshot());
+    this.source = this.resource.getSnapshot();
+    this.snapshot = this.build(this.source);
     this.resource.subscribe(() => {
-      this.snapshot = this.build(this.resource.getSnapshot());
       for (const listener of [...this.listeners]) listener();
     });
     this.unsubscribe = events?.subscribe((event) => event.type === "consent.updated" && this.onEvent(event.state)) ?? null;
   }
 
-  getSnapshot = (): ConsentSyncSnapshot => this.snapshot;
+  /** Derived from the resource's latest snapshot (stable while it is unchanged), so a view that was detached never reads a stale one. */
+  getSnapshot = (): ConsentSyncSnapshot => {
+    const latest = this.resource.getSnapshot();
+    if (latest !== this.source) {
+      this.source = latest;
+      this.snapshot = this.build(latest);
+    }
+    return this.snapshot;
+  };
 
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
@@ -94,6 +105,7 @@ export class ConsentSync implements ScopeOwned {
 
   /** Serves again after dispose (a development remount reuses the same object). */
   attach(): void {
+    this.views += 1;
     this.resource.attach();
   }
 
@@ -114,7 +126,8 @@ export class ConsentSync implements ScopeOwned {
 
   /** The view goes away: no more notifications, but a pending change still completes. */
   dispose(): void {
-    this.resource.detach();
+    this.views = Math.max(0, this.views - 1);
+    if (this.views === 0) this.resource.detach();
   }
 
   /** The sign-out drain (ScopeOwned): the queue finishes, nothing new is read or accepted. */

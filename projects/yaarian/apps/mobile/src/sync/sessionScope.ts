@@ -29,6 +29,8 @@ type Schedule = (run: () => void, delayMs: number) => () => void;
 
 export interface SessionScopeOptions extends ScopeContext {
   schedule?: Schedule | undefined;
+  /** Called once when the scope closes, so its owner can let go of it. */
+  onClose?: (() => void) | undefined;
 }
 
 export class SessionScope {
@@ -39,11 +41,13 @@ export class SessionScope {
   private readonly objects = new Map<string, ScopeOwned>();
   private draining: Promise<void> | null = null;
   private readonly schedule: Schedule;
+  private readonly onClose: (() => void) | undefined;
 
-  constructor({ api, bus, schedule }: SessionScopeOptions) {
+  constructor({ api, bus, schedule, onClose }: SessionScopeOptions) {
     this.api = api;
     this.bus = bus;
     this.schedule = schedule ?? defaultSchedule;
+    this.onClose = onClose;
   }
 
   get state(): ScopeState {
@@ -98,6 +102,8 @@ export class SessionScope {
     this.phase = "closed";
     this.count += 1;
     for (const item of this.objects.values()) item.close();
+    this.objects.clear(); // nothing is kept alive by a closed scope
+    this.onClose?.();
   }
 }
 
@@ -105,7 +111,13 @@ export class SessionScope {
  * Opens the scope for `session`. Its pinned client reports a 401 to the scope BEFORE the reply reaches a resource, so
  * the scope is closed before any further pending entry is sent (section 6); then `onRejected` tells the controller.
  */
-export function openScope(options: { rootApi: ApiClient; session: StoredSession; onRejected: (token: string) => void; schedule?: Schedule | undefined }): SessionScope {
+export function openScope(options: {
+  rootApi: ApiClient;
+  session: StoredSession;
+  onRejected: (token: string) => void;
+  schedule?: Schedule | undefined;
+  onClose?: (() => void) | undefined;
+}): SessionScope {
   let scope: SessionScope | null = null;
   const api = options.rootApi.forSession(options.session.sessionToken, {
     onUnauthorized: (token) => {
@@ -113,7 +125,7 @@ export function openScope(options: { rootApi: ApiClient; session: StoredSession;
       options.onRejected(token);
     },
   });
-  scope = new SessionScope({ api, bus: new EventBus(), schedule: options.schedule });
+  scope = new SessionScope({ api, bus: new EventBus(), schedule: options.schedule, onClose: options.onClose });
   return scope;
 }
 
@@ -133,7 +145,16 @@ export class ScopeOwner implements SessionHooks {
 
   opened(session: StoredSession): void {
     this.scope?.close();
-    this.scope = openScope({ rootApi: this.rootApi, session, onRejected: this.onRejected, schedule: this.schedule });
+    const opened: SessionScope = openScope({
+      rootApi: this.rootApi,
+      session,
+      onRejected: this.onRejected,
+      schedule: this.schedule,
+      onClose: () => {
+        if (this.scope === opened) this.scope = null; // let go of the closed scope and its pinned client (F-T-023-309)
+      },
+    });
+    this.scope = opened;
   }
 
   /** A rejection closes the scope synchronously (no drain: the token is dead); a sign-out drains it. */

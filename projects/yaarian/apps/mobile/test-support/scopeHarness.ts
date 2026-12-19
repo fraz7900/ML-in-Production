@@ -92,5 +92,6 @@ export async function signedInApp(root: object, options: { storage?: MemoryStora
   app = new AuthController(new SessionStore(storage, () => INSTALL_ID), async () => ({ ...sessionOf("A"), ageAssurance: "declared" }) as never, undefined, owner);
   await app.load();
   await app.register(REGISTER_FORM);
-  return { app, owner, storage, rejections, scope: () => owner.current()! };
+  const scope = owner.current()!; // kept here: the owner lets go of a closed scope
+  return { app, owner, storage, rejections, scope: () => scope };
 }

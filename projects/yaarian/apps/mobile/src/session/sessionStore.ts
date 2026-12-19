@@ -69,6 +69,7 @@ interface EndedIdentity {
   sessionToken: string | null;
 }
 
+const UNREADABLE = Symbol("unreadable cleanup record");
 const ERASE_STORED_SESSION: Cleanup = { sessionKey: true, owners: [], quietAccountIds: [] };
 function parseCleanup(raw: string): Cleanup {
   const parsed = CleanupRecord.safeParse(parseJson(raw));
@@ -205,22 +206,32 @@ export class SessionStore {
    */
   private async mergeIntoRecord(ending: EndedIdentity, owns: boolean, survivor: StoredSession | null): Promise<Cleanup> {
     const old = await this.readRecord();
+    if (old === UNREADABLE) {
+      // What the old record held is unknown, so the new one says "erase whatever is stored" rather than drop that work
+      // (F-T-023-302). It cannot do that while another session is live: the cleanup fails and is retried instead.
+      if (survivor !== null) throw new Error("the cleanup record cannot be read");
+      return { sessionKey: true, owners: [], quietAccountIds: unique([ending.accountId]) };
+    }
     const stored = await this.storedToken();
     const covered = old !== null && old.sessionKey && typeof stored === "string" && (old.owners.length === 0 || old.owners.includes(stored));
     const kept = stored === undefined ? (old?.owners ?? []) : covered && stored !== survivor?.sessionToken ? [stored] : [];
-    const owners = unique([ending.sessionToken, ...kept]);
+    // An ending session whose token is unknown (start over with an unreadable store) leaves no owner: erase whatever is stored (F-T-023-301).
+    const owners = ending.sessionToken === null ? [] : unique([ending.sessionToken, ...kept]);
     const quietAccountIds = unique([ending.accountId, ...(old?.quietAccountIds ?? [])]).filter((id) => id !== survivor?.accountId);
     return { sessionKey: owns || (old?.sessionKey ?? false), owners, quietAccountIds };
   }
 
-  /** The unfinished record, if any. One that cannot be read counts as an old record with no owner (never dropped). */
-  private async readRecord(): Promise<Cleanup | null> {
-    try {
-      const raw = await this.storage.getItem(CLEANUP_KEY);
-      return raw === null ? null : parseCleanup(raw);
-    } catch {
-      return ERASE_STORED_SESSION;
+  /** The unfinished record, if any; one transient read failure is retried (F-T-023-303), a second one is `UNREADABLE`. */
+  private async readRecord(): Promise<Cleanup | null | typeof UNREADABLE> {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const raw = await this.storage.getItem(CLEANUP_KEY);
+        return raw === null ? null : parseCleanup(raw);
+      } catch {
+        // try once more
+      }
     }
+    return UNREADABLE;
   }
 
   /** The stored token; null when absent or unparseable (the routine erases an unparseable value anyway); undefined when unreadable. */
