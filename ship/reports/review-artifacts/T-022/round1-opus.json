@@ -1,0 +1,101 @@
+{
+  "summary": "Fresh Opus second review (D-026 Step 3, D-019) of T-022 PR #58 at eed6bcb (branch point 3839443; origin/main b6f9903 has not changed projects/yaarian/package-lock.json or any manifest since). VERDICT: PASS, with 7 new MINORs and 1 pre-existing MINOR. No BLOCKER or MAJOR. Re-run by the reviewer in a scratch copy (pnpm 11.29.0 via corepack with a scratch COREPACK_HOME, shared store, only `pnpm install --frozen-lockfile`): guard script exit 0; guard unit test 5/5; lockfile-diff exit 0 (1137 npm ids, 1136 pnpm, only react@19.3.1->19.3.0 D-048 and 6 root declarations); typecheck 0 (3 workspaces); lint 0; test:m1 with YAARIAN_DB_TESTS=1: shared 213, mobile 219 + 20 todo, backend 111 (the first run hit 2 spawn timeouts under load average ~9, see F-T-022-58; they passed 3/3 alone and in a full re-run); test:e2e 6/6; Metro `expo export --platform android` 753 modules, same bundle file hash as the worker's npm baseline (index-1c445c8d...); `pnpm peers check` clean; `pnpm store status` untouched; the frozen install left pnpm-lock.yaml byte-identical; `gh pr checks 58`: check (3.11), check (3.12), yaarian all pass (CI log: guard passed, pnpm audit signatures 951 verified, parity OK 305). Not re-run (taken from the worker's logs): Android Gradle build (acceptance 4), the 3-way concurrent install and disk numbers (7, 8), the tampered-integrity and npm-ci negatives. Answers to the brief: (1) No new or upgraded package: an independent check with a real YAML parser (round1-opus/verify-lock.mjs, verify-lock.txt) finds the same 1136 name@version and integrity as main's package-lock.json except react@19.3.1, every resolution integrity-only, and per-package dependency edges equal except react (20 packages), two npm-alias artefacts and debug's optional supports-color peer. But lockfile-diff.mjs itself can be fooled: it ignores dependency edges and YAML flow-style entries, so a sneaked ws 7->8 bump passes it (F-T-022-51). (2) The committed exclude list is exactly the 169 approved entries (the 101 of D-045, parsed from 02-pnpm-import.txt, plus the 68 of D-048; zero extra, zero missing). Every entry is in the lockfile. The guard passes on 2026-12-31T23:59Z and fails on 2027-01-01 (tested with a faked Date). The latest excluded version was published 2026-12-16T23:04Z, so all are mature before expiry. pnpm 11.29.0 treats `name@version` entries as version-scoped (evaluateVersionPolicy), so `minimumReleaseAge 20160` still applies to bumps. The guard does not pin the list, though, and pnpm's TTY prompt can append to it (F-T-022-53). (3) D-052: the only peer rule is {\"react-dom>react\": \"19.3.0\"} (guard asserts exact equality); the reviewer's own sourcemap export has 747 sources and none inside a react-dom or @livekit/components-react package directory (59 paths only mention react-dom in pnpm peer-suffix folder names of expo, expo-asset, expo-constants, expo-crypto); react@19.3.0 is the only React. (4) Install scripts: ignoreScripts resolves true; after install .modules.yaml records pendingBuilds [esbuild@0.28.2, @parcel/watcher@2.6.0] (not run) and bin/esbuild is the 9,350-byte JS stub. No allowBuilds true entry, no .pnpmfile, no overrides or patchedDependencies, no non-integrity resolution in the committed lockfile. Gaps for future changes: the guard's registry check misses flow-style tarball entries and scoped .npmrc registries (F-T-022-52), and the Paseo patch misses `--no-ignore-scripts` and `--no-minimum-release-age-strict` (F-T-022-55). (5) The parity change is sound and stronger than the spec's count check: npm counts installed copies, so counts are layout-dependent, while a sorted-set sha256 cannot match with different members. Traced: 13-npm-base-unique-attested.txt is 306 lines, sha256 afb80f21...4337; minus react@19.3.1 gives 305, 9d2d83fe...448c, which equals the set recomputed from 14-pnpm-hoisted-audit.json (invalid 0, missing 0 in both). react@19.3.0 is in both sets. (6) Q1: yes, but not in the worker's form. pnpm 11.29.0 skips the strictDepBuilds check whenever ignoreScripts is true (installDeps.js assertRecordedBuildsAreApproved returns early), so the spec negative cannot be met under the required config. Recommended replacement: a CI step asserting that every .modules.yaml pendingBuilds entry has a reviewed `allowBuilds: false` entry and ignoreScripts is true (round1-opus/check-pending-builds.mjs). It passes today and fails when `esbuild: false` is removed, which restores the spec's negative (F-T-022-54). (7) CI, PROJECT.md and DEPENDENCIES.md agree on the commands and guards, with small inaccuracies (F-T-022-56). (8) Size is 835 changed lines excluding lockfiles and the design note (738 without the Paseo patch, about 570 without the 169 data lines), not the PR body's \"about 650\" (F-T-022-57). Two dcg blocks were hit while writing scratch logs with shell redirects: codes 680243 and 050831. Neither was allowed: the commands were re-run with literal paths via `dcg create-new`. Reproductions: round1-opus/probes.test.mjs (5 probes fail today, the control passes; log probes.tap.txt), check-pending-builds.mjs + pending-builds.txt, verify-lock.mjs + verify-lock.txt.",
+  "findings": [
+    {
+      "id": "F-T-022-51",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/lockfile-diff.mjs",
+      "line": 58,
+      "title": "lockfile-diff.mjs does not prove 'resolves exactly what npm resolved': blind to dependency edges and to YAML flow-style entries; the design's parser cross-check (design note section 5 step 6) is missing",
+      "evidence": "The script compares only the set of `packages:` keys and integrities, direct deps and links; snapshot edges are read only to compute pnpm's own closure. Probe 1: retarget react-devtools-core@6.1.5's `ws: 7.5.15` to `ws: 8.23.3` (canonical block style, a major bump of a transitive dependency) -> lockfile-diff exit 0, all categories 0. Probe 2: add `zod@4.6.8: {resolution: {integrity: ...}}` in flow style -> lockfile-diff exit 0 (only-in-pnpm 0; the line parser only registers keys ending in ':'). The design note section 5 step 6 requires a cross-check against `pnpm list -r --depth Infinity --json --lockfile-only` 'to catch parser misses'; it is not implemented and no evidence file shows it was run. Impact on THIS PR is nil: the reviewer's independent YAML parse (round1-opus/verify-lock.txt) finds the committed lockfile equivalent except the documented react change, two npm-alias artefacts, and one undocumented tiny difference: debug@4.3.4 and 4.4.3 now get the optional peer supports-color@8.1.1, while under npm the root debug resolved the hoisted supports-color@7.2.0 (affects only debug's terminal colour detection in dev tooling). The script stays committed and its header claims more than it checks. Proposed fix: also compare per-package edges (npm via Node lookup over package-lock paths, pnpm via snapshots with peer suffixes stripped and aliases resolved), and add the design's `pnpm list --lockfile-only` cross-check, or parse the lockfile with a YAML parser.",
+      "test": "ship/reports/review-artifacts/T-022/round1-opus/probes.test.mjs (tests 2 and 3, 'F-T-022-51'); log probes.tap.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-52",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/check-pnpm-guards.mjs",
+      "line": 58,
+      "title": "The CI guard's 'registry only' check is line-based and ignores .npmrc scoped registries: a flow-style tarball resolution and an `@scope:registry=` line both pass",
+      "evidence": "Probe 3: add `zod@4.6.8: {resolution: {tarball: 'https://registry.example.invalid/zod-4.6.8.tgz'}}` to pnpm-lock.yaml -> guard exit 0, because the check only inspects lines that start with `resolution:`. Probe 4: add `@livekit:registry=https://registry.example.invalid/` to projects/yaarian/.npmrc -> `pnpm config get @livekit:registry` returns the alternate URL (pnpm 11 still reads registry settings from .npmrc, as the PR's own .npmrc comment says) and the guard exits 0; it asserts only the default `registry`. Locked versions stay protected by their pinned integrity, but a later add or bump in that scope would resolve from the alternate registry, and `pnpm audit signatures` checks against keys that registry publishes. PROJECT.md forbids .npmrc changes, so this is defence in depth for the guard that DEPENDENCIES.md describes as enforcing 'registry only'. Proposed fix: reject any `packages:` entry whose key line is not followed by a canonical `resolution: {integrity: sha512-...}` line (or check `pnpm list --lockfile-only --json` resolutions); fail on any `registry=` other than the default and on any `@*:registry` key in .npmrc or `pnpm config list --json`.",
+      "test": "ship/reports/review-artifacts/T-022/round1-opus/probes.test.mjs (tests 4 and 5, 'F-T-022-52')",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-53",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/pnpm-guard-exclude.mjs",
+      "line": 15,
+      "title": "Until 2026-12-31 the guard accepts any additional locked minimumReleaseAgeExclude entry, and pnpm 11 can write one itself from a TTY prompt, so 'the floor still applies to every add or bump' is not enforced by CI in that window",
+      "evidence": "Probe 5: add a 170th entry `zod@4.6.8` to minimumReleaseAgeExclude and a matching lockfile entry -> guard exit 0 (it checks only exact format and presence in the lockfile, which D-051 asked for). pnpm 11.29.0 source (policyHandlers.js): with minimumReleaseAgeStrict true, an interactive install outside CI (`canPrompt = !isCI && stdin.isTTY`) asks 'Add to minimumReleaseAgeExclude in pnpm-workspace.yaml and proceed with the install?'. On yes it appends the young versions and installs. With strict false it appends them without asking. So one 'y' in a TTY (including an agent driving a Paseo terminal) produces exactly the change that passes the guard. After 2026-12-31 any non-empty list fails, so the window is 12 days. Review of pnpm-workspace.yaml diffs and the PROJECT.md 'Do not override' rule still apply. Proposed fix: pin the list in the guard (count 169 plus sha256 of the sorted entries, as the parity script does), and add to PROJECT.md 'never approve pnpm's minimumReleaseAge prompt; never add minimumReleaseAgeExclude entries'.",
+      "test": "ship/reports/review-artifacts/T-022/round1-opus/probes.test.mjs (test 6, 'F-T-022-53')",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-54",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/pnpm-workspace.yaml",
+      "line": 15,
+      "title": "Q1: acceptance 6 'removing an allowed build fails' cannot be met under ignoreScripts true (pnpm skips strictDepBuilds); the worker's one-off esbuild-stub observation is not a standing replacement, but a pendingBuilds CI check is",
+      "evidence": "pnpm 11.29.0 installDeps.js: `async function assertRecordedBuildsAreApproved(opts) { if (opts.ignoreScripts || opts.lockfileOnly || !opts.strictDepBuilds) return; ... }`, so strictDepBuilds and allowBuilds are inert whenever ignoreScripts is true, by design and not because of missing requiresBuild markers. The security property holds: the reviewer's install shows .modules.yaml pendingBuilds [esbuild@0.28.2, @parcel/watcher@2.6.0] and the 9,350-byte esbuild JS stub, so no dependency script ran. But allowBuilds is now documentation only: a new package with an install script would not be noticed by CI, and the guard does not notice a deleted `esbuild: false` (pending-builds.txt). Recommended answer to Q1: yes, replace the negative, in this form: a CI step (round1-opus/check-pending-builds.mjs, about 30 lines) that requires ignoreScripts true and an `allowBuilds: false` entry for every pendingBuilds package. It passes on the committed tree and fails (exit 1) with `esbuild: false` removed, which is the spec's negative with real effect. The spec cannot change after the task starts, so the substitution needs a recorded orchestrator or human decision.",
+      "test": "ship/reports/review-artifacts/T-022/round1-opus/check-pending-builds.mjs; log pending-builds.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-55",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/docs/t-022-paseo_policy.patch",
+      "line": 26,
+      "title": "Paseo deny rules miss the boolean negation flags `--no-ignore-scripts` and `--no-minimum-release-age-strict` (and `--ignore-scripts false`)",
+      "evidence": "pnpm 11.29.0 declares `\"ignore-scripts\": Boolean` and `\"minimum-release-age-strict\": Boolean` among its CLI and config types, so nopt accepts the `--no-` forms. The patch's substring rules are `*ignore_scripts=false*`, `*IGNORE_SCRIPTS=false*`, the existing `--ignore-scripts=false` fragment, and `--minimum-release-age`. None of them matches `pnpm install --no-ignore-scripts`, `pnpm add x --ignore-scripts false` or `pnpm add x --no-minimum-release-age-strict`: in `--no-minimum` only one dash precedes `minimum`. The last one turns on pnpm's non-strict path, which installs a young version and auto-appends it to minimumReleaseAgeExclude (see F-T-022-53). Not executed: the brief forbids overriding ignoreScripts or the age floor. Evidence is the pnpm source and the patch text. The patch itself says string rules are a guardrail, not a sandbox. Proposed fix: add fragments `ignore-scripts` and `minimum-release-age` without the leading dashes for pnpm (covers every form), and a test for each `--no-` form in the patch's test file.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-022-56",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/docs/pnpm-migration-design.md",
+      "line": 327,
+      "title": "Docs consistency: the design note added to main is stale against the implementation, and the CI, PROJECT.md and DEPENDENCIES.md wording overstates three points",
+      "evidence": "(a) The design note, 'authoritative for details' per the spec, still gives the numeric N/M parity rule (section 3), 'npm ci fails (devEngines)' (section 7 acceptance 6), the unimplemented parser cross-check (section 5 step 6) and 'removing an allowBuilds entry fails' (section 7). Its Step 2 decisions list stops at item 3, which points to D-045's uncommitted override although D-051 superseded it with a committed list. D-048, D-051, D-052, the set-based parity and the inert allowBuilds finding appear only in DEPENDENCIES.md and the PR body. (b) The yaarian.yml comment 'pnpm version comes from `packageManager` (with its sha512)': the CI log shows action-setup installs its own bootstrap pnpm 11.28.10 from the action's lockfile, then 'Switching pnpm from v11.28.10 to v11.29.0' by self-update. The sha512 in packageManager is verified only by corepack locally, never in CI (registry integrity still applies). (c) PROJECT.md 'Dependencies' lists strictDepBuilds and allowBuilds as guards without saying they are inert while ignoreScripts is true; DEPENDENCIES.md does say so. (d) DEPENDENCIES.md says npm hoisted react@19.3.1 'for react-dom's peer'. Under npm's Node lookup, 20 root-hoisted packages, including react-native, expo, expo-modules-core and @livekit/react-native, resolved react 19.3.1 (verify-lock.txt). The shipped bundle used 19.3.0 either way (Expo autolinking module resolution; same bundle file hash), so app behaviour is unchanged, but Node and jest-side resolution did change. Proposed fix: append Step 2 decisions 4-8 to the design note (or point it at DEPENDENCIES.md), and correct (b) to (d) in place.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-022-57",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "PR #58",
+      "line": null,
+      "title": "PR size: 835 changed lines excluding lockfiles and the design note, against the ~400 review-protocol limit and the spec's 300-380; the PR body's 'about 650' does not trace",
+      "evidence": "`git diff --numstat 3839443..eed6bcb` without package-lock.json, pnpm-lock.yaml and pnpm-migration-design.md: 779 added + 56 deleted = 835. Without the 97-line Paseo patch: 738. Without the 169 exclude-list data lines as well: about 570. The largest items are pnpm-workspace.yaml (205), lockfile-diff.mjs (133), the patch (97), check-pnpm-guards.mjs (75) and DEPENDENCIES.md (78). Most of the growth came from D-048, D-051 and D-052 after the spec was written. A split now would only add churn, so this is a process note for the record. Correct the number in the PR body.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-022-58",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/app.test.ts",
+      "line": 37,
+      "title": "Backend startup tests spawn `node --import tsx` with a 2.5 s timeout and fail with empty stderr under host load",
+      "evidence": "The reviewer's first test:m1 run (load average about 9 from other agents) failed 'fails startup with a fixed code when DEPLOY_ENV is missing outside tests' and 'F-T-016-6 ...', both with `expected '' to be 'deploy_env_required\\n'` (spawnSync timed out). Run alone 3/3 they pass (about 5 s per vitest run, including startup), and a full re-run passed 111/111; CI took 1.47 s and 1.22 s. These are pre-existing tests with a tight timeout, not caused by the layout change (CI on pnpm is well inside the limit). Backlog: raise the spawn timeout or assert on the exit signal.",
+      "test": null,
+      "decision": null
+    }
+  ]
+}

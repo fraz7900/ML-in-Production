@@ -702,3 +702,7 @@ WSL (as your normal user):
   mid-run: it counts as not run (restart recovery 3) and is relaunched fresh after the reset. The T-026 design fix pass
   and the T-022 Opus second review (also claude5) may stop too; if so, they are relaunched fresh from pushed state after
   the reset. The T-023 codex-academic Astra review (D-059) still waits for that Opus review.
+- 2026-12-19 18:15 EST The T-022 PR #58 Opus second review (bdd761da, claude5) also stopped at the 5-hour limit: not
+  run; relaunched fresh after 21:20 EST. Its brief then also asks it to check whether the planned .npmrc parser
+  cross-check is implemented (the stopped run was testing that on a scratch copy). T-022's codex-academic Astra
+  supply-chain review (D-059) waits for it.
