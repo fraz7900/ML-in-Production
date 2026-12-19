@@ -9,7 +9,7 @@ const privateKeys = new Set([
   "realname", "devicemodel", "timezone",
 ]);
 const email = /[\w.+-]+@[\w.-]+\.[a-z]{2,}/i;
-const phone = /(?<![\w])\+?(?:\(\d{2,4}\)|\d)(?:[ ().-]*\d){6,14}(?![\w])/;
+const phone = /(?<![a-z\d])\+?(?:\(\d{2,4}\)|\d)(?:[ ().-]*\d){6,14}(?![a-z\d])/i;
 const ipv4Candidates = /(?<!\d)\d{1,3}(?:\.\d{1,3}){3}(?!\d)/g;
 
 function hasIPv6(text: string): boolean {

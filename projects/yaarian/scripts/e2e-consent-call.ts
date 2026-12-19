@@ -1,18 +1,21 @@
 import assert from "node:assert/strict";
+import { fork } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
+import { once } from "node:events";
 import { setTimeout as delay } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
 
 import {
   Block, Call, CallAction, CallConsentState, CallConsentUpdate, CallRequest, ChatMessage,
   DiscoveryPage, DiscoveryQuery, Friendship, FriendRequest, FriendRequestAction, FriendRequestCreate,
   InterestSlug, LanguageCode, MAX_INTERESTS, MAX_LANGUAGES, ProfileCard, RegisterRequest, RegisterResponse,
-  SendChatMessage, roomTokenResponseSchema, utcMillis, type CallId, type FriendshipId,
+  SendChatMessage, roomTokenResponseSchema, utcMillis, type CallId, type FriendshipId, type ServerEvent,
 } from "@yaarian/shared";
 import { z } from "zod";
 
 import { withBackend } from "./e2e-backend.js";
 import { EventStream, HttpClient, refused, success } from "./e2e-client.js";
-import { verifyLiveKitMedia } from "./e2e-media.js";
+import type { MediaPeer } from "./e2e-media.js";
 import { inspectToken } from "./e2e-token.js";
 
 const catalogSchema = z.strictObject({ interests: z.array(InterestSlug), languages: z.array(LanguageCode) });
@@ -24,17 +27,48 @@ const friendshipList = z.strictObject({ items: z.array(Friendship).max(200) });
 const roomToken = roomTokenResponseSchema({ allowLocalDev: true });
 const passed = (label: string) => console.log(`PASS ${label}`);
 
+async function verifyLiveKitMedia(callId: CallId, peers: readonly [MediaPeer, MediaPeer]): Promise<void> {
+  // Keep native SDK output off both test streams. Tokens travel over IPC.
+  const child = fork(fileURLToPath(new URL("./e2e-media.ts", import.meta.url)), {
+    env: { TMPDIR: process.env.TMPDIR },
+    execArgv: ["--import", "tsx"],
+    stdio: ["ignore", "ignore", "ignore", "ipc"],
+  });
+  const exited = once(child, "exit").catch(() => [null]);
+  const timer = setTimeout(() => child.kill("SIGKILL"), 30_000);
+  child.send({ callId, peers }, (error) => { if (error) child.kill("SIGKILL"); });
+  try {
+    const [code] = await exited;
+    assert(code !== 2, "generated audio did not reach both LiveKit peers");
+    assert(code === 0, "LiveKit media verification failed");
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 interface Peer {
   account: RegisterResponse;
+  installId: string;
   http: HttpClient;
   events: EventStream;
+  allowedEvents: Array<(event: ServerEvent, index: number) => boolean>;
+}
+
+function allowEvents(...peers: Peer[]) {
+  const starts = peers.map(({ events }) => events.frames.length);
+  return (matches: (event: ServerEvent, peer: Peer) => boolean) => {
+    for (const [index, peer] of peers.entries()) {
+      peer.allowedEvents.push((event, offset) => offset >= starts[index]! && matches(event, peer));
+    }
+  };
 }
 
 async function register(base: URL, label: string, streams: EventStream[]): Promise<Peer> {
   const handle = label + randomBytes(5).toString("hex").replace(/\d/g, (digit) => "ghijklmnop".charAt(Number(digit)));
+  const installId = randomUUID();
   const account = success(await new HttpClient(base).request({
     method: "POST", path: "/v1/accounts", body: RegisterRequest.parse({
-      handle, installId: randomUUID(), clientVersion: "1.0.0", declaredAdult: true,
+      handle, installId, clientVersion: "1.0.0", declaredAdult: true,
       acceptedTermsVersion: "2026-12-16",
     }),
   }, RegisterResponse), "register");
@@ -43,16 +77,22 @@ async function register(base: URL, label: string, streams: EventStream[]): Promi
   const events = http.events();
   streams.push(events);
   await events.ready();
-  return { account, http, events };
+  return { account, installId, http, events, allowedEvents: [] };
 }
 
 async function befriend(sender: Peer, recipient: Peer): Promise<FriendshipId> {
+  const allowRequest = allowEvents(recipient);
   const request = success(await sender.http.request({
     method: "POST", path: "/v1/friend-requests",
     body: FriendRequestCreate.parse({ to: recipient.account.accountId, introPromptId: "say_salaam" }),
   }, FriendRequest), "send fixed-prompt friend request");
   assert(request.from === sender.account.accountId && request.to === recipient.account.accountId &&
     request.status === "pending" && request.introPromptId === "say_salaam", "wrong friend request");
+  const sameRequest = (event: FriendRequest) => event.id === request.id &&
+    event.from === request.from && event.to === request.to;
+  allowRequest((event) => event.type === "friend.request.received" &&
+    sameRequest(event.request) && event.request.status === "pending");
+  const allowFriendship = allowEvents(sender, recipient);
   const accepted = success(await recipient.http.request({
     method: "POST", path: `/v1/friend-requests/${request.id}/actions`,
     body: FriendRequestAction.parse({ requestId: request.id, action: "accept" }),
@@ -67,7 +107,21 @@ async function befriend(sender: Peer, recipient: Peer): Promise<FriendshipId> {
     return friendship.id;
   }));
   assert(ids[0] && ids[0] === ids[1], "friends disagree on friendship ID");
-  return ids[0];
+  const friendshipId = ids[0];
+  allowFriendship((event) => {
+    switch (event.type) {
+      case "friend.request.updated":
+        return sameRequest(event.request) && event.request.status === "accepted";
+      case "consent.updated":
+        return event.state.friendshipId === friendshipId;
+      case "chat.message":
+        return event.message.friendshipId === friendshipId &&
+          (event.message.from === request.from || event.message.from === request.to);
+      default:
+        return false;
+    }
+  });
+  return friendshipId;
 }
 
 function consent(peer: Peer, friendshipId: FriendshipId, enabled: boolean) {
@@ -85,17 +139,28 @@ function message(peer: Peer, friendshipId: FriendshipId, text: string) {
 }
 
 async function warmUp(a: Peer, b: Peer, friendshipId: FriendshipId): Promise<void> {
-  for (const text of ["Hello from the consent test", "Have a good day"]) {
-    for (const [from, to] of [[a, b], [b, a]] as const) {
-      const sent = success(await message(from, friendshipId, text), "send a warm-up message");
-      assert(sent.from === from.account.accountId && sent.friendshipId === friendshipId && sent.text === text,
-        "chat response changed the sender, friendship or text");
-      await to.events.wait("chat.message", ({ message }) =>
-        message.id === sent.id && message.from === sent.from && message.friendshipId === friendshipId && message.text === text);
-    }
+  async function send(from: Peer, to: Peer, text: string) {
+    const sent = success(await message(from, friendshipId, text), "send a warm-up message");
+    assert(sent.from === from.account.accountId && sent.friendshipId === friendshipId && sent.text === text,
+      "chat response changed the sender, friendship or text");
+    await to.events.wait("chat.message", ({ message }) =>
+      message.id === sent.id && message.from === sent.from && message.friendshipId === friendshipId && message.text === text);
   }
-  await Promise.all([a, b].map(({ events }) => events.wait("consent.updated", ({ state }) =>
-    state.friendshipId === friendshipId && state.warmedUp && !state.mine && !state.mutual)));
+  await send(a, b, "Hello from the consent test");
+  await send(b, a, "Hello from the consent test");
+  await send(a, b, "Have a good day");
+
+  const pair = [a, b];
+  await Promise.all(pair.map(async ({ http }) => {
+    const state = success(await http.request({
+      method: "GET", path: `/v1/friendships/${friendshipId}/call-consent`,
+    }, CallConsentState), "read consent before the last message");
+    assert(state.friendshipId === friendshipId && !state.warmedUp, "friendship warmed up before the last message");
+  }));
+  const starts = pair.map(({ events }) => events.frames.length);
+  await send(b, a, "Have a good day");
+  await Promise.all(pair.map(({ events }, index) => events.wait("consent.updated", ({ state }) =>
+    state.friendshipId === friendshipId && state.warmedUp && !state.mine && !state.mutual, starts[index]!)));
 }
 
 function ring(peer: Peer, friendshipId: FriendshipId) {
@@ -115,10 +180,13 @@ function token(peer: Peer, callId: CallId) {
 }
 
 async function ringingCall(caller: Peer, callee: Peer, friendshipId: FriendshipId): Promise<Call> {
+  const allowRinging = allowEvents(callee);
   const call = success(await ring(caller, friendshipId), "ring warmed-up and consenting friend");
   assert(call.state === "ringing" && call.friendshipId === friendshipId &&
     call.caller === caller.account.accountId && call.callee === callee.account.accountId, "wrong ringing call");
   assert.equal(utcMillis(call.ringExpiresAt) - utcMillis(call.createdAt), 2_000, "expected a two-second ring");
+  allowRinging((event) => event.type === "call.ringing" && event.call.id === call.id &&
+    event.call.friendshipId === friendshipId && event.call.caller === call.caller && event.call.callee === call.callee);
   await callee.events.wait("call.ringing", (event) => event.call.id === call.id);
   return call;
 }
@@ -126,6 +194,8 @@ async function ringingCall(caller: Peer, callee: Peer, friendshipId: FriendshipI
 async function withAcceptedCall<T>(caller: Peer, callee: Peer, friendshipId: FriendshipId,
   run: (callId: CallId) => Promise<T>): Promise<T> {
   const { id } = await ringingCall(caller, callee, friendshipId);
+  allowEvents(caller, callee)((event) =>
+    (event.type === "call.accepted" || event.type === "call.ended") && event.callId === id);
   try {
     const call = success(await action(callee, id, "accept"), "accept call");
     assert(call.id === id && call.state === "accepted", "call was not accepted");
@@ -141,6 +211,7 @@ async function withAcceptedCall<T>(caller: Peer, callee: Peer, friendshipId: Fri
 
 async function blockDuringCall(caller: Peer, callee: Peer, blocker: Peer, id: CallId, direction: string) {
   const other = blocker === caller ? callee : caller;
+  allowEvents(blocker)((event) => event.type === "block.applied" && event.accountId === other.account.accountId);
   const result = await blocker.http.request({
     method: "POST", path: "/v1/blocks", body: Block.parse({ accountId: other.account.accountId }),
   }, z.undefined());
@@ -161,7 +232,10 @@ async function exercise(base: URL): Promise<void> {
     const bob = await register(base, "bob", streams);
     const carol = await register(base, "carol", streams);
     const dan = await register(base, "dan", streams);
-    const accountIds = [alice, bob, carol, dan].map(({ account }) => account.accountId);
+    const peers = [alice, bob, carol, dan];
+    const accountIds = peers.map(({ account }) => account.accountId);
+    const stableValues = peers.flatMap(({ account, installId }) =>
+      [account.accountId, account.handle, account.sessionToken, installId]);
     assert.equal(new Set(accountIds).size, accountIds.length);
     const catalog = success(await alice.http.request({ method: "GET", path: "/v1/catalog" }, catalogSchema), "get catalog");
     const interest = catalog.interests[0];
@@ -210,8 +284,10 @@ async function exercise(base: URL): Promise<void> {
       refused(await message(carol, friendshipId, "Hello"), "not_found", "non-friend attempts to chat", 404);
       passed("non-friend chat attempt returns 404 not_found");
 
-      const a = inspectToken(success(await token(alice, id), "mint Alice's token"), id, alice.account.handle, accountIds);
-      const b = inspectToken(success(await token(bob, id), "mint Bob's token"), id, bob.account.handle, accountIds);
+      const a = inspectToken(success(await token(alice, id), "mint Alice's token"), id, alice.account.handle,
+        accountIds, stableValues);
+      const b = inspectToken(success(await token(bob, id), "mint Bob's token"), id, bob.account.handle,
+        accountIds, stableValues);
       assert(a.identity !== b.identity, "call participants have the same identity");
       passed("both JWTs carry only expected claims and opaque participant identities");
       await verifyLiveKitMedia(id, [a, b]);
@@ -225,7 +301,9 @@ async function exercise(base: URL): Promise<void> {
       return [a.identity, b.identity];
     });
 
+    const allowExpired = allowEvents(alice, bob);
     const expired = await ringingCall(alice, bob, friendshipId);
+    allowExpired((event) => event.type === "call.expired" && event.callId === expired.id);
     await bob.events.wait("call.expired", ({ callId }) => callId === expired.id);
     refused(await token(bob, expired.id), "ring_expired", "mint after ring timeout", 403);
     passed("expired two-second ring gives 403 ring_expired");
@@ -234,7 +312,7 @@ async function exercise(base: URL): Promise<void> {
       const identities = [];
       for (const peer of [alice, bob]) {
         identities.push(inspectToken(success(await token(peer, id), "mint for second call"),
-          id, peer.account.handle, accountIds).identity);
+          id, peer.account.handle, accountIds, stableValues).identity);
       }
       assert.equal(new Set([...first, ...identities]).size, 4, "participant identities were reused across calls");
       passed("both peers receive fresh cp_ identities on the next call");
@@ -251,16 +329,26 @@ async function exercise(base: URL): Promise<void> {
           refused(await carol.http.request({ method, path }, z.never()), "not_found", `${method} ${path}`, 404);
         }
       }
+      for (const method of ["POST", "PUT"] as const) {
+        const path = `/v1/calls/${suffix}`;
+        refused(await carol.http.request({ method, path }, z.never()), "not_found", `${method} ${path}`, 404);
+      }
       // The existing call lookup validates these path segments as call IDs.
       refused(await carol.http.request({ method: "GET", path: `/v1/calls/${suffix}` }, Call),
         "invalid_request", "call lookup rejects a pairing word as a call ID", 400);
     }
     passed("54 random-pairing route probes return 404 not_found");
+    passed("12 direct POST and PUT call pairing probes return 404 not_found");
     passed("call lookup rejects pairing words with 400 invalid_request");
     await delay(250);
     for (const stream of streams) stream.assertHealthy();
     assert(carol.events.frames.length === 0, "Carol received a private WebSocket event");
     passed("Carol receives no call.ringing, chat.message or other private events");
+    for (const peer of peers) {
+      assert(peer.events.frames.every((event, index) => peer.allowedEvents.some((allows) => allows(event, index))),
+        "unexpected WebSocket event in a peer stream");
+    }
+    passed("all WebSocket events match each peer's expected friendships, participants and calls");
     passed("API responses and WebSocket frames pass strict schema and privacy checks");
   } finally {
     for (const stream of streams) stream.close();

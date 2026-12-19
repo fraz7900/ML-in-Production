@@ -91,7 +91,7 @@ export async function withBackend(run: (base: URL) => Promise<void>): Promise<vo
           WARMUP_MIN_AGE_HOURS: "24",
           CALL_RING_TIMEOUT_SECONDS: "2",
         },
-        stdio: ["ignore", "ignore", "inherit"],
+        stdio: "ignore",
       });
       child.on("error", () => { spawnFailed = true; });
     }

@@ -42,6 +42,7 @@ export function inspectToken(
   callId: CallId,
   handle: DisplayHandle,
   accountIds: readonly string[],
+  stableValues: readonly string[] = accountIds,
 ): MediaPeer {
   const [header, body] = access.token.split(".");
   assert(header && body, "LiveKit JWT is missing a required segment");
@@ -49,6 +50,9 @@ export function inspectToken(
   const decoded = decode(body);
   assert(accountIds.every((id) => !JSON.stringify(decoded).includes(id)), "LiveKit JWT contains an account ID");
   const claims = parsePrivate(payload, decoded, "LiveKit JWT payload");
+  const identity = claims.sub.toLowerCase();
+  assert(stableValues.every((value) => !identity.includes(value.toLowerCase())),
+    "LiveKit participant identity contains a stable user value");
   const expectedIssuer = process.env.LIVEKIT_API_KEY ?? "devkey";
   assert(claims.iss === expectedIssuer, "LiveKit JWT issuer differs from the configured key");
   assert(claims.video.room === callId, "LiveKit JWT grants access to the wrong room");
