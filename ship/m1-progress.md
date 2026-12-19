@@ -221,3 +221,10 @@ WSL (as your normal user):
   generation; 7 slices T-019.1a-g. Fresh delta reviews launched: Astra (codex-personal) and Opus (claude5, D-019).
   Leftover scratch outside the allowed locations (made before D-035): t-019-design/.scratch/pr22-body.md (dcg 817686
   refused rm; agent-scratch-clean refused): operator to remove.
+- 2026-12-19 05:00 T-019.6 Opus delta (claude5, D-019): PASS (201/6, 108, 112, 202 fixed; new MINOR 301-304). With
+  T-019.5 Astra PASS, the T-019 Phase 1 design (PR #22, 54c0e86) is accepted: READY TO MERGE (human). T-019
+  implementation (slices 1a-g) starts after T-016 merges.
+- 2026-12-19 05:00 D-036 helpers launched: Planner 444f9141 (Opus, claude4), Checker aabde2ff (Sonnet, claude-default).
+  T-016 fix pass 2 (D-025) pushed: PR #23 at 1e514a6 (+63/-15 non-test; reproductions first e762fa6; advisory lock for
+  release vs sender; alert for accepted-but-uncertain records; migration 009); Checker verifying; delta reviews
+  launched.
