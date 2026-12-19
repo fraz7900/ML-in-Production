@@ -539,3 +539,8 @@ WSL (as your normal user):
   OFF: the early return bypasses the outstanding-GET check), MAJOR 5 (a follow-up verification restarts the 5 s
   deadline, so a disable can be starved), MAJOR new 101 (an idle detached resource still issues explicit GETs),
   MINOR 8, 102. Waiting for the Opus round-2 review, then the human question per protocol 4.4.
+- 2026-12-19 20:05 T-011 C.2 fix pass 1 done at 85c4654 (PR #44; tests first 80645c6): all 11 replay faults and the
+  both-silent control fail at their checks; no hostname in output; F-T-011-201..207 addressed; PR now 573 lines
+  (scripts only; under the ~600 split threshold). Possible flaky backend test F-T-016-6 (app.test.ts failed once,
+  passed on retry). Checker launched (including a 5x rerun of that test). The fresh Astra delta review waits for
+  tomorrow's Astra budget (today's 3 used: T-024, T-019.1a, T-023) unless the human approves codex-academic.

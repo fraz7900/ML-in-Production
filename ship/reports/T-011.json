@@ -1,34 +1,51 @@
 {
   "schema": 1,
   "task": "T-011",
-  "status": "blocked",
+  "status": "done",
   "agent": {
     "role": "worker",
     "provider": "codex-work/gpt-6.2-sol",
     "agent_id": "439d6e9b-b80a-4349-994b-711f1aac7301"
   },
   "branch": "agent/T-011-yaarian-e2e-2",
-  "head_commit": "892562d48cf1c7e2b3e726887cc09fd46bd32646",
+  "head_commit": "85c465416c8eef308752b1ee3afc8e6fc303f48c",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-e2e-2",
-  "files_changed": [],
-  "commands_run": [
-    "ss -ltnH '( sport = :5432 or sport = :6379 or sport = :7880 )'"
+  "files_changed": [
+    "projects/yaarian/scripts/e2e-backend.ts",
+    "projects/yaarian/scripts/e2e-consent-call.ts",
+    "projects/yaarian/scripts/e2e-hostname.py",
+    "projects/yaarian/scripts/e2e-media.ts",
+    "projects/yaarian/scripts/e2e-privacy.ts",
+    "projects/yaarian/scripts/e2e-smoke.ts",
+    "projects/yaarian/scripts/e2e-token.ts"
   ],
-  "test_output_tail": "",
+  "commands_run": [
+    "npm ci --ignore-scripts",
+    "npm run typecheck",
+    "npm run lint",
+    "YAARIAN_DB_TESTS=1 npm run test:m1",
+    "COMPOSE_PROFILES=media npm run test:e2e",
+    "python3 scripts/e2e-hostname.py",
+    "reviewer replay.py with npm run test:e2e on isolated copies plus both-silent control",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
+  ],
+  "test_output_tail": "Local repository gate: 83 passed, 1 skipped. DB-backed test:m1 passed on its one retry (213 shared, 111 backend, command exit 0). The initial run exited 1 for services/backend/src/app.test.ts, F-T-016-6: fails startup with a fixed code when NODE_ENV=test but DEPLOY_ENV is missing. The initial runner retained the test name and aggregate failure, with no assertion detail. No backend changes.",
   "metrics_files": [
     "M1-C.2 fix pass 1",
-    "Head 892562d48cf1c7e2b3e726887cc09fd46bd32646",
-    "201 full stdout/stderr hostname check: pending",
-    "202 sustained two-way tone check: audio0, audio1, both silent pending",
-    "203 WebSocket scope check: dan pending",
-    "204 stable identity check: install pending",
-    "205 warm-up boundary check: early pending",
-    "206 POST and PUT pairing path checks: route pending",
-    "207 underscore phone detector fixture and live replay: phone pending"
+    "Head 85c465416c8eef308752b1ee3afc8e6fc303f48c",
+    "F-T-011-201: complete stdout and stderr check passed; unchanged scenario hostname reproduction",
+    "F-T-011-202: sustained opposite-peer tone check rejected audio0, audio1 and both senders silent",
+    "F-T-011-203: per-stream event scope rejected dan and preserved rejection of carol",
+    "F-T-011-204: stable user value exclusion and observed identity match rejected install",
+    "F-T-011-205: cold consent immediately before final message and suffix-only event waits rejected early",
+    "F-T-011-206: direct POST and PUT 404 probes rejected route and retained GET 400",
+    "F-T-011-207: underscore phone fixture and privacy check rejected phone",
+    "Replay 11/11 plus both silent; unchanged e2e passed; no hostname match across tested stdout and stderr",
+    "PR #44 Fix pass 1 table published and verified; check (3.11), check (3.12), yaarian green on reported head"
   ],
   "assumptions": [
-    "The socket-status probe was denied by netlink with EPERM (Operation not permitted). Stopped under the task denial rule. Scratch cleanup succeeded. No edits, acceptance runs, push or PR update."
+    "Ran the reviewer reproductions before editing. The hostname and phone red checks were committed first in 80645c6. Dan and Carol original patches fail TypeScript, and adding non-null assertions in scratch allowed the same behavioral faults to fail at runtime. The prior PR diff already exceeded 400 changed lines. This pass adds 215 changed lines, for 573 total. Scratch cleaned."
   ],
   "open_questions": [],
-  "written_at": "2026-12-19T19:04:45.411000+00:00"
+  "written_at": "2026-12-19T19:29:33.715353+00:00"
 }
