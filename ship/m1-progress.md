@@ -342,3 +342,8 @@ WSL (as your normal user):
   origin/main; Astra + Opus second review per slice, CRITICAL; D-037 sweep test in 1f) - brief requested from the
   Planner. T-022 Step 2: still waits for PRs #25 and #27 (both CLEAN). Shared stack: ask the operator to recreate it
   once from main's compose (F-T-021-101) while no agent uses it.
+- 2026-12-19 10:05 T-019 implementation brief merged (tasks-only PR #41, 0fe1bf4; drafted by the Planner, who kept to
+  the accepted design: the webhook lives in a per-project override file, never in the shared stack). shipctl: T-019
+  started. Slice 1a launched: fresh Sonnet implementer c889262a on claude3, worktree t-019-join-check, branch
+  agent/T-019-yaarian-join-check from origin/main. Each slice: Checker, fresh Astra and fresh Opus second review
+  (claude5, D-019).
