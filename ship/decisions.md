@@ -535,3 +535,25 @@ Channel: relayed by the operator in Paseo (human answered on mobile). The operat
 - What it changes: T-003 spec written (`tasks/T-003.md`, PR #30). One Claude implementer (network for wheels and
   Colab; `shipctl gpu` writes `ship/gpu/`, which Codex seats cannot) runs both parts. Fresh Astra review incl.
   supply chain (after the Astra reset).
+
+## D-017 (2026-12-19): human addendum to D-016: a large GPU run is possible once prerequisites are met
+
+- Asked by: the human, relayed by the operator in Paseo. Verbatim: "we can do a large GPU run as long as every other
+  dependency is fulfilled." Operator's reading (quoted in short): keep Part A and Part B exactly as briefed and do
+  them first; a large run only for a real workload (do not invent one); ask the human ONE numbered question for the
+  workload unless a spec defines it; for any large run: timing run, `shipctl gpu plan`, then the plan to the human as
+  one numbered question for approval; never approved by an agent; chunked/detached per colab-long-runs; stop after two
+  failed runs; no Drive paths; Dependencies policy for torch; humans merge.
+- What it changes: no large run is planned until D-018 is answered and Parts A and B pass. Not a blanket approval.
+
+## D-018 (PENDING, asked 2026-12-19): what should a large T-003 GPU run be?
+
+- Asked by: the orchestrator, per D-017. Need by: no deadline (after T-003 Parts A and B pass).
+- Question: The repo has no GPU workload today (T-003 only proves the wiring; no other task defines model training or
+  inference). A large Colab run needs a real workload. What should it be?
+  - (a) Recommended: none for now; close T-003 after Parts A and B, and plan a large run only when an ML task defines
+    a model, data and success metric (the human or a future task spec names it).
+  - (b) A named workload: the human states the model or job, the data (repo or generated; no Drive while the rclone
+    login is expired), the expected duration, and the success metric; the orchestrator then writes a task spec, runs
+    a timing run and brings the `shipctl gpu plan` back for approval.
+- Answer: pending.
