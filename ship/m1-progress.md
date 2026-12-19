@@ -243,3 +243,6 @@ WSL (as your normal user):
   recreates a LiveKit room with no cleanup record (reproduced 3x against real LiveKit); new MINOR F-T-016-15 (a falsy
   media rejection is treated as success). Checks all pass; 8/8 guard mutations caught. Record shape normalised
   (findings list) before publishing. Waiting for the Opus delta (claude5) before the D-025 follow-up question.
+- 2026-12-19 02:54 Human merged PR #31 (8935ab5, PROJECT.md native Android build rule, D-013/D-014) and PR #33
+  (56dffe8, PROJECT.md local GPU tests, D-020). Main checkout pulled to 56dffe8. PR #37 (storage rules, D-022/D-035)
+  still MERGEABLE/CLEAN. Still ready for human merge: #9, #20, #22, #28, #37.
