@@ -20,7 +20,11 @@ import { AccountId, CallId, DisplayHandle, FriendshipId, opaqueId, UtcTimestamp,
 export const CALL_RING_TIMEOUT_SECONDS = 60;
 /** Upper bound for any configured ring window; the Call schema rejects longer windows. */
 export const MAX_CALL_RING_TIMEOUT_SECONDS = 120;
-export const ROOM_TOKEN_TTL_SECONDS = 600;
+/**
+ * Upper bound for a LiveKit room token's lifetime. PROJECT.md (LiveKit room-token exception, D-004) allows only
+ * short-lived, single-call room tokens: TTL 1-60 s. `RoomParticipantClaims` rejects anything longer.
+ */
+export const ROOM_TOKEN_TTL_SECONDS = 60;
 
 export const CallState = z.enum(["ringing", "accepted", "declined", "expired", "cancelled", "ended"]);
 export type CallState = z.infer<typeof CallState>;
