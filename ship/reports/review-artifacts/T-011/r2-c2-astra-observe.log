@@ -1,0 +1,6 @@
+dan exit 1 PASS lines 21 stdout {'host': False, 'user': False, 'home': False, 'network': False} stderr {'host': False, 'user': True, 'home': True, 'network': False}
+OBSERVED unrelated Alice/Bob chats at Dan 8
+AssertionError [ERR_ASSERTION]: unexpected WebSocket event in a peer stream
+early exit 1 PASS lines 4 stdout {'host': False, 'user': False, 'home': False, 'network': False} stderr {'host': False, 'user': True, 'home': True, 'network': False}
+OBSERVED warmedUp at 1+1 true
+AssertionError [ERR_ASSERTION]: friendship warmed up before the last message

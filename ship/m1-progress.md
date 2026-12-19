@@ -698,3 +698,7 @@ WSL (as your normal user):
   per PR), else Opus.
   T-027 slice 1 (orchestrator): PR #61 at ca71ec1, comment-only unfriend contract in packages/shared/src/friends.ts
   (+27; D-054, D-055, D-061); typecheck, lint, shared 214 pass. Needs a fresh Astra and a fresh Opus review (CRITICAL).
+- 2026-12-19 18:10 EST claude5 hit its 5-hour limit (resets 21:20 EST). The fresh Opus review of T-023 PR #59 errored
+  mid-run: it counts as not run (restart recovery 3) and is relaunched fresh after the reset. The T-026 design fix pass
+  and the T-022 Opus second review (also claude5) may stop too; if so, they are relaunched fresh from pushed state after
+  the reset. The T-023 codex-academic Astra review (D-059) still waits for that Opus review.
