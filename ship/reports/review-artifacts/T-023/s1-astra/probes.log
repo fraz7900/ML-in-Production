@@ -1,0 +1,213 @@
+FAIL __tests__/astra.test.ts
+  ● 1 detached ambiguous enable and failed GET still dispatch the pending disable without spinning
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        true,
+    -   false,
+      ]
+
+      50 |     await tick();
+      51 |   }
+    > 52 |   expect(t.puts.map(p=>p.enabled)).toEqual([true,false]);
+         |                                    ^
+      53 |   expect(t.gets.length).toBeLessThanOrEqual(2);
+      54 | });
+      55 |
+
+      at Object.toEqual (__tests__/astra.test.ts:52:36)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 2 quick flips that coalesce leave no pending intent
+
+    expect(received).toBeNull()
+
+    Received: true
+
+      62 |   await tick();
+      63 |   expect(t.puts).toHaveLength(1);
+    > 64 |   expect(t.sync.getSnapshot().desired).toBeNull();
+         |                                        ^
+      65 | });
+      66 |
+      67 | it("3 an OFF hint while refreshing OFF invalidates a captured mutual result", async () => {
+
+      at Object.toBeNull (__tests__/astra.test.ts:64:40)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 3 an OFF hint while refreshing OFF invalidates a captured mutual result
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+    -   "canCall": false,
+    -   "checked": false,
+    -   "note": null,
+    +   "canCall": true,
+    +   "checked": true,
+    +   "note": "you can both call",
+      }
+
+      73 |   await refresh;
+      74 |   await tick();
+    > 75 |   expect(t.sync.getSnapshot().view).toMatchObject({checked:false, note:null,canCall:false});
+         |                                     ^
+      76 | });
+      77 |
+      78 | it("4 do not retire a newer disable against an unverified cache after a failed hint read", async () => {
+
+      at Object.toMatchObject (__tests__/astra.test.ts:75:37)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 4 do not retire a newer disable against an unverified cache after a failed hint read
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   false,
+    - ]
+    + Array []
+
+      89 |     await refresh;
+      90 |   }
+    > 91 |   expect(t.puts.map(p=>p.enabled)).toEqual([false]);
+         |                                    ^
+      92 | });
+      93 |
+      94 | it("5 a newer accepted verification frees the pending disable even if a superseded GET hangs", async () => {
+
+      at Object.toEqual (__tests__/astra.test.ts:91:36)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 5 a newer accepted verification frees the pending disable even if a superseded GET hangs
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        true,
+    -   false,
+      ]
+
+      103 |   await tick();
+      104 |   expect(t.sync.getSnapshot().checking).toBe(false);
+    > 105 |   expect(t.puts.map(p=>p.enabled)).toEqual([true,false]);
+          |                                    ^
+      106 | });
+      107 |
+      108 | it("6 one coalesced verification for repeated identical hints during an outstanding GET", async () => {
+
+      at Object.toEqual (__tests__/astra.test.ts:105:36)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 6 one coalesced verification for repeated identical hints during an outstanding GET
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 3
+    Received:    11
+
+      110 |   for(let i=0;i<10;i++) t.sync.onEvent(state(true));
+      111 |   // Allow one in progress plus one follow-up.
+    > 112 |   expect(t.gets.length).toBeLessThanOrEqual(3);
+          |                         ^
+      113 | });
+      114 |
+      115 | it("8 after recovery, old verification backoff cannot delay a new hint", async () => {
+
+      at Object.toBeLessThanOrEqual (__tests__/astra.test.ts:112:25)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 8 after recovery, old verification backoff cannot delay a new hint
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 4
+    Received length: 3
+    Received array:  [{"answer": {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}}, {"answer": {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}}, {"answer": {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}}]
+
+      126 |   t.sync.onEvent(state(false));
+      127 |   await tick();
+    > 128 |   expect(t.gets).toHaveLength(4);
+          |                  ^
+      129 | });
+      130 |
+      131 | it("5b a hung verification cannot hold a newer disable indefinitely", async () => {
+
+      at Object.toHaveLength (__tests__/astra.test.ts:128:18)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 5b a hung verification cannot hold a newer disable indefinitely
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: false
+    Received array: [true]
+
+      140 |     // A generous observation window, not a required timeout constant.
+      141 |     await jest.advanceTimersByTimeAsync(60000);
+    > 142 |     expect(t.puts.map(p=>p.enabled)).toContain(false);
+          |                                      ^
+      143 |   } finally { jest.useRealTimers(); }
+      144 | });
+      145 |
+
+      at Object.toContain (__tests__/astra.test.ts:142:38)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 9 reattaching exposes the completed change before a second load answers
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+    -   "desired": null,
+    +   "desired": true,
+        "server": Object {
+          "friendshipId": "fshp_CCCCCCCCCCCCCCCCCCCCCC",
+    -     "mine": true,
+    -     "mutual": true,
+    +     "mine": false,
+    +     "mutual": false,
+          "warmedUp": true,
+        },
+      }
+
+      151 |   await tick();
+      152 |   t.sync.attach();
+    > 153 |   expect(t.sync.getSnapshot()).toMatchObject({server:state(true,true),desired:null});
+          |                                ^
+      154 | });
+      155 |
+
+      at Object.toMatchObject (__tests__/astra.test.ts:153:32)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       9 failed, 9 total
+Snapshots:   0 total
+Time:        0.737 s, estimated 1 s
+Ran all test suites matching astra.test.ts.

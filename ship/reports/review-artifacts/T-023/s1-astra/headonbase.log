@@ -1,0 +1,331 @@
+FAIL __tests__/clientSync.acceptance.test.ts
+  ● A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) › A1 leaving chat while an enable reply is pending still sends the queued disable
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        true,
+    -   false,
+      ]
+
+      105 |     t.puts[0]!.answer.resolve(consent(true));
+      106 |     await settle();
+    > 107 |     expect(t.puts.map((put) => put.enabled)).toEqual([true, false]);
+          |                                              ^
+      108 |   });
+      109 |
+      110 |   it("A2 an ambiguous enable plus a failed verification read never discards the newer disable", async () => {
+
+      at Object.toEqual (__tests__/clientSync.acceptance.test.ts:107:46)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) › A2 an ambiguous enable plus a failed verification read never discards the newer disable
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        true,
+    -   false,
+      ]
+
+      118 |     t.gets[1]!.reject(new Error("offline")); // and fails too: still uncertain
+      119 |     await settle();
+    > 120 |     expect(t.puts.map((put) => put.enabled)).toEqual([true, false]);
+          |                                              ^
+      121 |   });
+      122 |
+      123 |   it("A2b after A2 the disable PUT succeeds OFF: still 'checking' until an accepted GET, whose value is then shown (F-T-018-1)", async () => {
+
+      at Object.toEqual (__tests__/clientSync.acceptance.test.ts:120:46)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) › A2b after A2 the disable PUT succeeds OFF: still 'checking' until an accepted GET, whose value is then shown (F-T-018-1)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        true,
+    -   false,
+      ]
+
+      130 |     t.gets[1]!.reject(new Error("offline")); // the first verification read fails: still uncertain
+      131 |     await settle();
+    > 132 |     expect(t.puts.map((put) => put.enabled)).toEqual([true, false]);
+          |                                              ^
+      133 |     t.puts[1]!.answer.resolve(consent(false));
+      134 |     await settle();
+      135 |     expect(t.sync.getSnapshot().view.checked).toBe(false);
+
+      at Object.toEqual (__tests__/clientSync.acceptance.test.ts:132:46)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) › A8 a delayed consent ON event never undoes a newer confirmed disable (F-T-018-3)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      184 |     t.sync.onEvent(consent(true)); // the enable's event, delayed past the disable (its own event was lost)
+      185 |     await settle();
+    > 186 |     expect(t.sync.getSnapshot().server?.mine).toBe(false); // the event is only a hint
+          |                                               ^
+      187 |     expect(t.gets).toHaveLength(2); // and a read was queued to check it
+      188 |   });
+      189 |
+
+      at Object.toBe (__tests__/clientSync.acceptance.test.ts:186:47)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) › A4c a refused older consent request retires only its own entry: a newer pending entry, even with the same value, is still sent
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        true,
+    -   true,
+      ]
+
+      196 |     t.puts[0]!.answer.reject(new ApiError("not_warmed_up", 409)); // the older request is refused (certain)
+      197 |     await settle();
+    > 198 |     expect(t.puts.map((put) => put.enabled)).toEqual([true, true]); // retired by generation, not by value
+          |                                              ^
+      199 |     expect(t.gets).toHaveLength(1); // a refusal is certain: no verification read
+      200 |     t.puts[1]!.answer.resolve(consent(true));
+      201 |     await settle();
+
+      at Object.toEqual (__tests__/clientSync.acceptance.test.ts:198:46)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-018-12, -13, -14: read order, idle-only retire, hint-only events (T-018.2, design section 2) › F12 (F-T-018-305) a fresh sync with two reads, newest answering first = false: the newest read wins
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "friendshipId": "fshp_CCCCCCCCCCCCCCCCCCCCCC",
+        "mine": true,
+    -   "mutual": true,
+    +   "mutual": false,
+        "warmedUp": true,
+      }
+
+      428 |       gets[index]!.resolve(consent(true, index === 1));
+      429 |       await loads[index];
+    > 430 |       if (index === 1) expect(sync.getSnapshot().server).toEqual(consent(true, true));
+          |                                                          ^
+      431 |     }
+      432 |     expect(sync.getSnapshot().server).toEqual(consent(true, true));
+      433 |   });
+
+      at toEqual (__tests__/clientSync.acceptance.test.ts:430:58)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-018-12, -13, -14: read order, idle-only retire, hint-only events (T-018.2, design section 2) › F14a (F-T-018-14, D-040) OFF loaded, enable in flight, event ON+mutual, then reply ON not mutual: the event confirms nothing, the reply shows with 'checking', the GET decides
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+        "friendshipId": "fshp_CCCCCCCCCCCCCCCCCCCCCC",
+    -   "mine": false,
+    -   "mutual": false,
+    +   "mine": true,
+    +   "mutual": true,
+        "warmedUp": true,
+      }
+
+      449 |     await later();
+      450 |     t.sync.onEvent(consent(true, true));
+    > 451 |     expect(t.sync.getSnapshot().server).toEqual(consent(false)); // the event is a hint: nothing confirmed, nothing sent
+          |                                         ^
+      452 |     expect(t.sync.getSnapshot().checking).toBe(true);
+      453 |     t.puts[0]!.answer.resolve(consent(true));
+      454 |     await settle();
+
+      at Object.toEqual (__tests__/clientSync.acceptance.test.ts:451:41)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-018-12, -13, -14: read order, idle-only retire, hint-only events (T-018.2, design section 2) › F14b (F-T-018-14, D-040) ambiguous enable, reconcile GET in flight, event ON+mutual, then that GET answers OFF: OFF is discarded, a third GET decides
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 3
+    Received length: 2
+    Received array:  [{"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}]
+
+      472 |     t.gets[1]!.resolve(consent(false));
+      473 |     await settle();
+    > 474 |     expect(t.gets).toHaveLength(3);
+          |                    ^
+      475 |     expect(t.sync.getSnapshot()).toMatchObject({ server: consent(false), checking: true });
+      476 |     t.gets[2]!.resolve(consent(true, true));
+      477 |     await settle();
+
+      at Object.toHaveLength (__tests__/clientSync.acceptance.test.ts:474:20)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-018-303 events without a revision: conflicting hints keep the verification read (D-039) › trace 1: a delayed matching echo of my own enable, after another session's disable, does not skip verification
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 1
+    Received array:  [{"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}]
+
+      489 |     t.puts[0]!.answer.resolve(consent(true, true)); // the reply matches the LAST hint only
+      490 |     await settle();
+    > 491 |     expect(t.gets).toHaveLength(2); // the hints disagree with each other: the server must be read
+          |                    ^
+      492 |     expect(t.sync.getSnapshot().checking).toBe(true);
+      493 |     t.gets[1]!.resolve(consent(false)); // the disable was delivered
+      494 |     await settle();
+
+      at Object.toHaveLength (__tests__/clientSync.acceptance.test.ts:491:20)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-018-303 events without a revision: conflicting hints keep the verification read (D-039) › trace 2: an ON hint starts a read; an OFF event equal to the cached OFF still invalidates that read
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 1
+    Received array:  [{"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}]
+
+      501 |     t.sync.onEvent(consent(true)); // idle, differs from the cached OFF: held as a hint and a read is sent
+      502 |     await settle();
+    > 503 |     expect(t.gets).toHaveLength(2);
+          |                    ^
+      504 |     t.sync.onEvent(consent(false)); // another session reverses; equals the cached OFF but not the pending hint
+      505 |     t.gets[1]!.resolve(consent(true)); // the read captured ON before the reversal
+      506 |     await settle();
+
+      at Object.toHaveLength (__tests__/clientSync.acceptance.test.ts:503:20)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/consentSync.test.ts
+  ● consent changes are serialized per friendship (M4) › a consent.updated event between request and reply is not clobbered by that older reply
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "friendshipId": "fshp_CCCCCCCCCCCCCCCCCCCCCC",
+        "mine": true,
+    -   "mutual": false,
+    +   "mutual": true,
+        "warmedUp": true,
+      }
+
+      113 |     await tick();
+      114 |     // D-040 (F-T-018-301): the reply confirms; the event only queued the read. Nothing shows "mutual" until the read.
+    > 115 |     expect(t.sync.getSnapshot().server).toEqual(state(true, false));
+          |                                         ^
+      116 |     expect(t.sync.getSnapshot().view).toMatchObject({ checked: true, note: null, canCall: false });
+      117 |     expect(t.sync.getSnapshot().checking).toBe(true);
+      118 |     expect(t.api.getCallConsent).toHaveBeenCalledTimes(2); // the disagreement is settled by the server
+
+      at Object.toEqual (__tests__/consentSync.test.ts:115:41)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● consent changes are serialized per friendship (M4) › an event that arrives during the reconcile read wins over that read
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 3
+    Received number of calls: 2
+
+      143 |     await tick();
+      144 |     // D-040 (F-T-018-302): the older read is discarded, not applied; the event only queued a read that started after it.
+    > 145 |     expect(t.api.getCallConsent).toHaveBeenCalledTimes(3);
+          |                                  ^
+      146 |     expect(t.sync.getSnapshot().server).toEqual(state(false));
+      147 |     expect(t.sync.getSnapshot().checking).toBe(true);
+      148 |     t.gets[2]!.answer.resolve(state(true, true));
+
+      at Object.toHaveBeenCalledTimes (__tests__/consentSync.test.ts:145:34)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● consent changes are serialized per friendship (M4) › a stale ON read that disagrees with the event is discarded as well: only the fresh read decides (F-T-018-302)
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 3
+    Received number of calls: 2
+
+      161 |     t.gets[1]!.answer.resolve(state(true, false)); // stale ON, not mutual: differs from the initial OFF and from the event
+      162 |     await tick();
+    > 163 |     expect(t.api.getCallConsent).toHaveBeenCalledTimes(3);
+          |                                  ^
+      164 |     expect(t.sync.getSnapshot().server).toEqual(state(false));
+      165 |     expect(t.sync.getSnapshot().checking).toBe(true);
+      166 |     t.gets[2]!.answer.resolve(state(true, true));
+
+      at Object.toHaveBeenCalledTimes (__tests__/consentSync.test.ts:163:34)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● consent changes are serialized per friendship (M4) › an event alone confirms nothing: the server value, the note and the call action wait for a read (F-T-018-301)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+        "friendshipId": "fshp_CCCCCCCCCCCCCCCCCCCCCC",
+    -   "mine": false,
+    -   "mutual": false,
+    +   "mine": true,
+    +   "mutual": true,
+        "warmedUp": true,
+      }
+
+      175 |     await tick();
+      176 |     t.sync.onEvent(state(true, true));
+    > 177 |     expect(t.sync.getSnapshot().server).toEqual(state(false));
+          |                                         ^
+      178 |     expect(t.sync.getSnapshot().view).toMatchObject({ note: null, canCall: false });
+      179 |     expect(t.sync.getSnapshot().checking).toBe(true);
+      180 |     t.puts[0]!.answer.resolve(state(true, false));
+
+      at Object.toEqual (__tests__/consentSync.test.ts:177:41)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 2 failed, 1 passed, 3 total
+Tests:       14 failed, 15 todo, 31 passed, 60 total
+Snapshots:   0 total
+Time:        0.578 s, estimated 1 s
+Ran all test suites matching clientSync.acceptance|consentSync|cleanupOwnership.

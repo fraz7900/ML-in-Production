@@ -1,0 +1,89 @@
+FAIL __tests__/clientSync.acceptance.test.ts
+  ● A5-A6 session generation and the sign-out drain (T-010.5 #5, #6; T-010.6 F-T-010-1) › A5e-A5f D-024 deferrals: expected failures until slice 2 (the session-storage lifecycle) makes them pass › A5e F-T-010-6 B signOut while A's delete is pending and B's save is queued must not revive rejected A
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "signedOut"
+    Received: "acct_AAAAAAAAAAAAAAAAAAAAAA"
+
+      360 |       second.resolve();
+      361 |       await ending;
+    > 362 |       expect(restored).toBe("signedOut");
+          |                        ^
+      363 |     });
+      364 |
+      365 |     it("A5e F-T-010-6 A's delete and B's save fail, then a restart during B's sign-out must not revive rejected A", async () => {
+
+      at toBe (__tests__/clientSync.acceptance.test.ts:362:24)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A5-A6 session generation and the sign-out drain (T-010.5 #5, #6; T-010.6 F-T-010-1) › A5e-A5f D-024 deferrals: expected failures until slice 2 (the session-storage lifecycle) makes them pass › A5e F-T-010-6 B 401 while A's delete is pending and B's save is queued must not revive rejected A
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "signedOut"
+    Received: "acct_AAAAAAAAAAAAAAAAAAAAAA"
+
+      360 |       second.resolve();
+      361 |       await ending;
+    > 362 |       expect(restored).toBe("signedOut");
+          |                        ^
+      363 |     });
+      364 |
+      365 |     it("A5e F-T-010-6 A's delete and B's save fail, then a restart during B's sign-out must not revive rejected A", async () => {
+
+      at toBe (__tests__/clientSync.acceptance.test.ts:362:24)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A5-A6 session generation and the sign-out drain (T-010.5 #5, #6; T-010.6 F-T-010-1) › A5e-A5f D-024 deferrals: expected failures until slice 2 (the session-storage lifecycle) makes them pass › A5e F-T-010-6 A's delete and B's save fail, then a restart during B's sign-out must not revive rejected A
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "signedOut"
+    Received: "acct_AAAAAAAAAAAAAAAAAAAAAA"
+
+      383 |       gate.resolve();
+      384 |       await pending;
+    > 385 |       expect(restored).toBe("signedOut");
+          |                        ^
+      386 |     });
+      387 |
+      388 |     it("A5f F-T-010-7 a legacy quiet-only cleanup record never erases the shared session", async () => {
+
+      at Object.toBe (__tests__/clientSync.acceptance.test.ts:385:24)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A5-A6 session generation and the sign-out drain (T-010.5 #5, #6; T-010.6 F-T-010-1) › A5e-A5f D-024 deferrals: expected failures until slice 2 (the session-storage lifecycle) makes them pass › A5f F-T-010-7 a legacy quiet-only cleanup record never erases the shared session
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "oldQuiet": false,
+    -   "restored": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +   "oldQuiet": true,
+    +   "restored": undefined,
+      }
+
+      394 |       });
+      395 |       const restored = await new SessionStore(storage).load(new Date("2026-12-19"));
+    > 396 |       expect({ restored: restored?.accountId, oldQuiet: storage.data.has(quietKey) }).toEqual({ restored: B.accountId, oldQuiet: false });
+          |                                                                                       ^
+      397 |     });
+      398 |   });
+      399 |   it.todo("A6a a mutation reply that arrives after the scope closed is not applied and starts no further request");
+
+      at Object.toEqual (__tests__/clientSync.acceptance.test.ts:396:87)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 38 skipped, 42 total
+Snapshots:   0 total
+Time:        0.896 s, estimated 5 s
+Ran all test suites matching clientSync.acceptance with tests matching "A5e".

@@ -1,0 +1,56 @@
+last-only clientSync.acceptance 1
+FAIL __tests__/clientSync.acceptance.test.ts
+  ● F-T-018-303 events without a revision: conflicting hints keep the verification read (D-039) › trace 1: a delayed matching echo of my own enable, after another session's disable, does not skip verification
+    > 491 |     expect(t.gets).toHaveLength(2); // the hints disagree with each other: the server must be read
+Tests:       1 failed, 15 todo, 56 passed, 72 total
+ignore-disagreement clientSync.acceptance 1
+FAIL __tests__/clientSync.acceptance.test.ts
+  ● A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) › A8 a delayed consent ON event never undoes a newer confirmed disable (F-T-018-3)
+    > 187 |     expect(t.gets).toHaveLength(2); // and a read was queued to check it
+  ● F-T-018-12, -13, -14: read order, idle-only retire, hint-only events (T-018.2, design section 2) › F14a (F-T-018-14, D-040) OFF loaded, enable in flight, event ON+mutual, then reply ON not mutual: the event confirms nothing, the reply shows with 'checking', the GET decides
+    > 452 |     expect(t.sync.getSnapshot().checking).toBe(true);
+  ● F-T-018-12, -13, -14: read order, idle-only retire, hint-only events (T-018.2, design section 2) › F14b (F-T-018-14, D-040) ambiguous enable, reconcile GET in flight, event ON+mutual, then that GET answers OFF: OFF is discarded, a third GET decides
+    > 474 |     expect(t.gets).toHaveLength(3);
+  ● F-T-018-303 events without a revision: conflicting hints keep the verification read (D-039) › trace 1: a delayed matching echo of my own enable, after another session's disable, does not skip verification
+    > 491 |     expect(t.gets).toHaveLength(2); // the hints disagree with each other: the server must be read
+  ● F-T-018-303 events without a revision: conflicting hints keep the verification read (D-039) › trace 2: an ON hint starts a read; an OFF event equal to the cached OFF still invalidates that read
+    > 503 |     expect(t.gets).toHaveLength(2);
+FAIL __tests__/behaviour.test.ts
+  ● consent switch (M4) › a consent.updated event between request and reply is not clobbered by the older reply
+    > 233 |     expect(note).not.toBeNull();
+FAIL __tests__/consentSync.test.ts
+  ● consent changes are serialized per friendship (M4) › a consent.updated event between request and reply is not clobbered by that older reply
+    > 117 |     expect(t.sync.getSnapshot().checking).toBe(true);
+  ● consent changes are serialized per friendship (M4) › an event that arrives during the reconcile read wins over that read
+    > 145 |     expect(t.api.getCallConsent).toHaveBeenCalledTimes(3);
+  ● consent changes are serialized per friendship (M4) › a stale ON read that disagrees with the event is discarded as well: only the fresh read decides (F-T-018-302)
+    > 163 |     expect(t.api.getCallConsent).toHaveBeenCalledTimes(3);
+  ● consent changes are serialized per friendship (M4) › an event alone confirms nothing: the server value, the note and the call action wait for a read (F-T-018-301)
+    > 179 |     expect(t.sync.getSnapshot().checking).toBe(true);
+Tests:       10 failed, 15 todo, 47 passed, 72 total
+warning clientSync.acceptance 1
+FAIL __tests__/behaviour.test.ts
+  ● storage across session generations (M3) › a delayed quiet-window save from A does not overwrite B's window
+    > 124 |       await this.storage.setItem(SESSION_KEY, JSON.stringify(valid)); throw new Error("simulated warning after write");
+FAIL __tests__/cleanupOwnership.test.ts
+  ● a cleanup never removes a newer session (F-T-010-4) › A's failed 401 cleanup (one failed delete of yaarian.session) does not erase B's saved session on restart
+    > 44 |     expect(controller.getView().notice).toBeNull(); // F-T-010-8: and no save warning is shown (warning.diff makes this fail)
+  ● a cleanup never removes a newer session (F-T-010-4) › A's failed 401 cleanup (one failed delete of yaarian.quietWindow.acct_AAAAAAAAAAAAAAAAAAAAAA) does not erase B's saved session on restart
+    > 44 |     expect(controller.getView().notice).toBeNull(); // F-T-010-8: and no save warning is shown (warning.diff makes this fail)
+Tests:       3 failed, 15 todo, 54 passed, 72 total
+transient clientSync.acceptance 0
+Tests:       15 todo, 57 passed, 72 total
+transient stronger.test 1
+FAIL __tests__/stronger.test.ts
+  ● 7 D-040 after an event, ambiguous PUT = true, the fresh GET disagrees with both hint and cache
+    > 47 |   expect(t.sync.getSnapshot()).toMatchObject({server:state(false),checking:true,view:{note:null,canCall:false}});
+Tests:       1 failed, 1 passed, 2 total
+ignore-contrary clientSync.acceptance 0
+Tests:       15 todo, 57 passed, 72 total
+ignore-contrary stronger.test 1
+FAIL __tests__/stronger.test.ts
+  ● 7 D-040 after an event, ambiguous PUT = true, the fresh GET disagrees with both hint and cache
+    > 55 |   expect(t.sync.getSnapshot()).toMatchObject({server:fresh,checking:false,view:{checked:ambiguous,note:null,canCall:false}});
+  ● 7 D-040 after an event, ambiguous PUT = false, the fresh GET disagrees with both hint and cache
+    > 55 |   expect(t.sync.getSnapshot()).toMatchObject({server:fresh,checking:false,view:{checked:ambiguous,note:null,canCall:false}});
+Tests:       2 failed, 2 total

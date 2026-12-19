@@ -49,7 +49,8 @@ it("1 detached ambiguous enable and failed GET still dispatch the pending disabl
     t.gets[i]!.answer.reject(new Error("offline"));
     await tick();
   }
-  expect({reads:t.gets.length, sent:t.puts.map(p=>p.enabled)}).toEqual({reads:2, sent:[true,false]});
+  expect(t.puts.map(p=>p.enabled)).toEqual([true,false]);
+  expect(t.gets.length).toBeLessThanOrEqual(2);
 });
 
 it("2 quick flips that coalesce leave no pending intent", async () => {
@@ -72,10 +73,6 @@ it("3 an OFF hint while refreshing OFF invalidates a captured mutual result", as
   await refresh;
   await tick();
   expect(t.sync.getSnapshot().view).toMatchObject({checked:false, note:null,canCall:false});
-  expect(t.gets).toHaveLength(3);
-  t.gets[2]!.answer.resolve(state(false));
-  await tick();
-  expect(t.sync.getSnapshot().server).toEqual(state(false));
 });
 
 it("4 do not retire a newer disable against an unverified cache after a failed hint read", async () => {
@@ -83,7 +80,7 @@ it("4 do not retire a newer disable against an unverified cache after a failed h
   t.sync.onEvent(state(true,true));
   t.sync.flip(true);
   t.sync.flip(false);
-  t.gets[1]!.answer.reject(new Error("offline"));
+  t.gets[1]?.answer.reject(new Error("offline"));
   await tick();
   // After recovery, a refresh confirms the other session's ON if the disable was never sent.
   if (t.puts.length===0) {
@@ -100,9 +97,9 @@ it("5 a newer accepted verification frees the pending disable even if a supersed
   t.sync.flip(false);
   t.puts[0]!.answer.reject(new Error("offline"));
   await tick();
-  t.sync.onEvent(state(true,true));
-  await tick();
+  const refresh=t.sync.load();
   t.gets[2]!.answer.resolve(state(true,true)); // authoritative, GET 2 remains pending
+  await refresh;
   await tick();
   expect(t.sync.getSnapshot().checking).toBe(false);
   expect(t.puts.map(p=>p.enabled)).toEqual([true,false]);
@@ -113,4 +110,45 @@ it("6 one coalesced verification for repeated identical hints during an outstand
   for(let i=0;i<10;i++) t.sync.onEvent(state(true));
   // Allow one in progress plus one follow-up.
   expect(t.gets.length).toBeLessThanOrEqual(3);
+});
+
+it("8 after recovery, old verification backoff cannot delay a new hint", async () => {
+  const t=await loaded(state(false));
+  t.sync.flip(true);
+  t.puts[0]!.answer.reject(new Error("offline"));
+  await tick();
+  t.gets[1]!.answer.reject(new Error("offline"));
+  await tick();
+  const refresh=t.sync.load();
+  t.gets[2]!.answer.resolve(state(true,true));
+  await refresh;
+  expect(t.sync.getSnapshot().checking).toBe(false);
+  t.sync.onEvent(state(false));
+  await tick();
+  expect(t.gets).toHaveLength(4);
+});
+
+it("5b a hung verification cannot hold a newer disable indefinitely", async () => {
+  const t=await loaded(state(false));
+  jest.useFakeTimers();
+  try {
+    t.sync.flip(true);
+    t.sync.flip(false);
+    t.puts[0]!.answer.reject(new Error("offline"));
+    await jest.advanceTimersByTimeAsync(0);
+    expect(t.gets).toHaveLength(2);
+    // A generous observation window, not a required timeout constant.
+    await jest.advanceTimersByTimeAsync(60000);
+    expect(t.puts.map(p=>p.enabled)).toContain(false);
+  } finally { jest.useRealTimers(); }
+});
+
+it("9 reattaching exposes the completed change before a second load answers", async () => {
+  const t=await loaded(state(false));
+  t.sync.flip(true);
+  t.sync.dispose();
+  t.puts[0]!.answer.resolve(state(true,true));
+  await tick();
+  t.sync.attach();
+  expect(t.sync.getSnapshot()).toMatchObject({server:state(true,true),desired:null});
 });

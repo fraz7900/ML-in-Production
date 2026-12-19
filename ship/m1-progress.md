@@ -455,3 +455,10 @@ WSL (as your normal user):
   reset after a settled write) confirmed with conditions; choice 4 (detach-only dispose) needs backoff while detached
   (today a failed read retries with no delay offline). Saved as ship/reports/review-artifacts/T-023/s1-design-consult.md
   with the proposed client-sync.md sentences; goes into the slice 1 fix pass together with the Astra findings.
+- 2026-12-19 16:00 Checker on T-023 slice 1 at 08d4877: PASS (typecheck, lint, test:m1 mobile 234 passed/15 todo,
+  check.sh, CI; scope apps/mobile only, no deletions, +326/-96 non-test; tests-first: 11 fail at 1de704e; only the 4
+  declared it.failing cases fail at head; consentSync.test.ts changed only at 114 and 141 (D-040); existing-test edits:
+  three stillBroken wrappers became plain expects (stricter), F12 data fixed, case-6 text updated). Noted:
+  resource.test.ts arrived with the code, not tests-first; fresh trees need build:shared before mobile jest.
+  T-019.1a fix-pass-2 brief merged (tasks-only PR #47, 113d480); T-019 rejected (round 2 gate FAIL) and restarted;
+  fresh Sonnet implementer launched on claude3 (the previous one was closed by the restart).

@@ -1,0 +1,50 @@
+4	0	projects/yaarian/apps/mobile/__tests__/cleanupOwnership.test.ts
+250	15	projects/yaarian/apps/mobile/__tests__/clientSync.acceptance.test.ts
+46	1	projects/yaarian/apps/mobile/__tests__/consentSync.test.ts
+97	0	projects/yaarian/apps/mobile/__tests__/resource.test.ts
+4	1	projects/yaarian/apps/mobile/src/screens/ConsentToggle.tsx
+287	0	projects/yaarian/apps/mobile/src/sync/resource.ts
+35	95	projects/yaarian/apps/mobile/src/viewmodel/consentSync.ts
+added 1353 packages, and audited 1357 packages in 17s
+npm run typecheck exit 0
+
+> typecheck
+> npm run build:shared && npm run typecheck --workspaces --if-present
+
+
+> build:shared
+> npm run build -w @yaarian/shared
+
+
+> @yaarian/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @yaarian/shared@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> typecheck
+> tsc --noEmit -p tsconfig.json
+
+npm run lint exit 0
+
+> lint
+> eslint .
+
+npm run test:m1 first attempt sandbox loopback failure
+Error: listen EPERM: operation not permitted
+npm run test:m1 approved retry exit 0
+ Test Files  1 passed (1)
+      Tests  213 passed (213)
+ Test Files  5 passed (5)
+      Tests  111 passed (111)
+Test Suites: 28 passed, 28 total
+Tests:       15 todo, 234 passed, 249 total
+T-018 r3-mutant.py
+  ● R2 reviewer design traces (r2-design.test.cjs), adapted to section 2 rules 3-5 (F-T-018-12, -13, -14) › case 6, F14 (D-040, F-T-018-304): M4 is reconciled in the design; the two replaced assertions and F14a-b exercise the before and after states
+Tests:       1 failed, 36 skipped, 5 passed, 42 total
