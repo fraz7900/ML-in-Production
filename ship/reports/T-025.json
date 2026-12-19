@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "task": "T-025",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude5/claude-opus-5-5",
+    "agent_id": "a0d40cbe-aee2-4f77-8a84-e0de74f5b2c9"
+  },
+  "branch": "agent/T-025-yaarian-finish-design",
+  "head_commit": "b3064cb26d60ba63804ccc36f9b3345074d4c62f",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-025-finish-design",
+  "files_changed": [
+    "projects/yaarian/services/backend/docs/finish-on-ineligibility.md"
+  ],
+  "commands_run": [
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh",
+    "gh pr checks 52",
+    "gh api -X PATCH repos/.../pulls/52 (PR body: Fix pass 1 table)"
+  ],
+  "test_output_tail": "83 passed, 1 skipped (scripts/check.sh); PR #52 CI all green at b3064cb",
+  "metrics_files": [
+    "head=b3064cb26d60ba63804ccc36f9b3345074d4c62f",
+    "pr=52",
+    "fix_pass=1",
+    "doc_lines=357",
+    "ci=check(3.11) pass, check(3.12) pass, yaarian pass"
+  ],
+  "assumptions": [
+    "Fix pass 1 table: F-T-025-1 fixed (section 1.4, A3/A3b); 2 fixed (1.2, A4b); 3 fixed (A1c/A3c); 4 fixed (1.1, A2b); 5 fixed (B4b); 6 fixed (section 2/9, B6/B6b); 7 fixed (section 3); 8 fixed (sections 4/5, T-015); 9 fixed (Tier A via roomsDeleted, A7 to 25.3b); 10 fixed (A6); 11 fixed (A7b); 12 fixed (A9, T-025.4 on main only); 13 fixed (section 5, A8b). None left out.",
+    "F-T-025-1: the operator entry point is an in-process internal admin route on a dedicated bearer-token listener, not a CLI, because event delivery and cleanup are in-process (delivery.ts:182, 214, 230)",
+    "F-T-025-6: T-025 no longer changes stale_sid; it needs T-019.1e to re-evaluate a mismatched-SID room immediately (join-check section 3 step 2, section 4.3); B6b records the observed path"
+  ],
+  "open_questions": [
+    "OQ-1 (D-054, pending human): end reason for withdrawal/unfriend; recommended hangup/cancelled/declined; caveat: deniability, not secrecy",
+    "OQ-2 (D-055, pending human): unfriend route scope, owning task and what the ex-friend sees",
+    "OQ-3: the moderation review workflow needs a task id (operator surface is now T-025.3b)",
+    "OQ-4: optional comment-only @yaarian/shared change (orchestrator's call)"
+  ],
+  "written_at": "2026-12-19T19:52:52.341696+00:00"
+}

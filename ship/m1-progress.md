@@ -570,3 +570,8 @@ WSL (as your normal user):
 - 2026-12-19 21:15 T-025 design fix-pass-1 brief merged (tasks-only PR #53, e30faaf; Planner). T-025 rejected (round 1)
   and restarted; fix pass sent to the design author a0d40cbe (claude5): operator entry point for suspension/ban,
   separate scan loop with an honest bound, doc-level MINORs; OQ-1/OQ-2 stay open (D-054, D-055).
+- 2026-12-19 21:35 T-025 design fix pass 1 done: PR #52 at b3064cb (357 lines; all 13 round-1 findings addressed:
+  internal admin route on a private listener with a bearer token for suspension/ban/reactivation (slice T-025.3b),
+  separate scan loop with a stated bound, token-route order as its own slice T-025.4, stale-SID re-check moved to
+  T-019.1e). Fresh Opus round-2 delta design review launched (claude5); it is also asked whether the new admin route
+  belongs in docs/threat-model.md.
