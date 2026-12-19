@@ -5,29 +5,31 @@
   "agent": {
     "role": "worker",
     "provider": "claude4/claude-sonnet-5-5",
-    "agent_id": "90c0e5f7-fc98-4bef-b90f-b5106c9db1f4"
+    "agent_id": "751b1a84-6ff9-4e99-be58-becab2271878"
   },
   "branch": "agent/T-020-native-build",
-  "head_commit": "2a7c7d9a1085df205c96cf19f625914e564d0d8a",
+  "head_commit": "045947f70a600f648b87d8220c82d763f1a10cca",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-020-native-build",
   "files_changed": [
     "projects/yaarian/apps/mobile/docs/native-build.md"
   ],
   "commands_run": [
     "npx expo prebuild --platform android --no-install",
-    "./gradlew assembleDebug -I <build-tools init script>"
+    "./gradlew assembleDebug -Pandroid.builder.sdkDownload=false --console=plain"
   ],
   "test_output_tail": "",
   "metrics_files": [
-    "gradle_build_time=2m55s",
-    "prebuild_time=1s",
+    "head_sha=045947f70a600f648b87d8220c82d763f1a10cca",
+    "build=BUILD SUCCESSFUL",
+    "build_time=1m54s",
     "apk_bytes=227222262",
-    "apk_path=projects/yaarian/apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk",
-    "pr=27"
+    "apk_sha256=d16199b9a8896b4a63be4dc1408e320ca82b4176b2697f91ae618d80c38be5c7",
+    "init_script=none",
+    "sdk_installs=none"
   ],
   "assumptions": [
-    "Build passes only with an init script forcing build-tools 37.0.0 (AGP 9.2.1 defaults 15 library modules to 36.0.0; verified read-only, not re-run without the script). Gradle itself auto-installed CMake 3.22.1 into ~/Android/Sdk/cmake during the build (licences pre-accepted; no install command run by me): human please review. CMake 3.30.5 not needed. npm ci not re-run (it deletes node_modules; lockfile unchanged). app.json left modified and uncommitted (expo prebuild noise: plugin permissions, placeholder android.package, ios.bitcode). LiveKit compose node IP is 172.19.0.3: prototype needs --node-ip 127.0.0.1 (infra, not changed). Human installs needed: none required; optional build-tools 36.0.0. PR #27 stacked on agent/T-010-yaarian-screens, Review rounds: 1 pending."
+    "app.json prebuild noise left uncommitted; no SDK components installed (build-tools 36.0.0, 37.0.0, cmake 3.22.1 unchanged); PR #27 body updated with D-013/D-014 note"
   ],
   "open_questions": [],
-  "written_at": "2026-12-19T03:48:54.934469+00:00"
+  "written_at": "2026-12-19T04:30:44.047368+00:00"
 }

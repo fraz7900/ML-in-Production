@@ -160,3 +160,6 @@ WSL (as your normal user):
   Branches all pushed. Stack restarted at 23:28 from the T-016 compose (auto_create=false). Relaunched fresh: T-010
   fix-pass-2 finisher (claude-default), T-020 rebuild (claude4), T-019 Opus round-2 delta (counts as new; the killed
   one did not run), T-003 worker (claude3).
+- 2026-12-18 23:40 D-014 done: T-020 rebuild without the init-script override, with -Pandroid.builder.sdkDownload=false:
+  BUILD SUCCESSFUL in 1m54s (warm cache), APK 227,222,262 bytes (same sha256 as before); no installs during the build
+  (SDK: build-tools 36.0.0 + 37.0.0, CMake 3.22.1). native-build.md updated with the D-013 rule (045947f, PR #27).
