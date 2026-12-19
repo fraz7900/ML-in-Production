@@ -95,3 +95,10 @@ WSL (as your normal user):
   (Astra designer) and T-020 build check (claude4 Sonnet) launched in new worktrees.
 - 2026-12-18 21:35 PR #19 (T-020 spec, T-019 design brief) merged after required checks. D-008 effectively done: the
   human installed the JDK and SDK user-local (paths in D-009).
+- 2026-12-18 PR #20 (M1-C.1 T-011 e2e skeleton, +397/-0, head 1c90249) opened; orchestrator re-ran npm ci, typecheck,
+  lint, test:m1 (189 + 8), test:e2e offline smoke: PASS. Round-1 Astra review launched.
+- 2026-12-18 PR #22 (T-019 phase 1 design, join-check.md +246/-0, head 0dc2f5f) opened, CI green. Round-1 Astra review
+  and Opus second review launched.
+- 2026-12-18 PR #9 D-003 fix pass pushed: c9c652f..42ce539 (+318/-42 in 9 mobile files, tests first in ac92d82).
+  Orchestrator re-ran npm ci, typecheck, lint, test:m1 (213 + 8 + 198 mobile): PASS; CI green. Round-2 delta Astra
+  review launched.

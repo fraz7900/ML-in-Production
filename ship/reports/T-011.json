@@ -1,40 +1,39 @@
 {
   "schema": 1,
   "task": "T-011",
-  "status": "blocked",
+  "status": "done",
   "agent": {
     "role": "worker",
     "provider": "codex-work/gpt-6.2-sol",
     "agent_id": "6d887f92-3f02-4f05-aff7-7ff9f17ad69c"
   },
-  "branch": "agent/T-011-yaarian-e2e",
-  "head_commit": "0a39d5aa1bc00c6e45bb25787fa8f52c9b5337d1",
+  "branch": "agent/T-011-e2e-skeleton",
+  "head_commit": "1c90249618bd83e6b2fc8bd9207c95173c0c2227",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-yaarian-e2e",
   "files_changed": [
+    "projects/yaarian/package.json",
+    "projects/yaarian/scripts/e2e-backend.ts",
     "projects/yaarian/scripts/e2e-client.ts",
-    "projects/yaarian/scripts/e2e-consent-call.ts",
-    "projects/yaarian/scripts/e2e-media.ts"
+    "projects/yaarian/scripts/e2e-media.ts",
+    "projects/yaarian/scripts/e2e-privacy.ts",
+    "projects/yaarian/scripts/e2e-smoke.ts",
+    "projects/yaarian/scripts/e2e-token.ts",
+    "projects/yaarian/scripts/tsconfig.json"
   ],
   "commands_run": [
-    "git worktree add --detach /tmp/t009-e2e 31ccf0c",
-    "npm ci && npm run build:shared (detached checkout)",
-    "docker compose -f projects/yaarian/infra/docker-compose.yml ps",
-    "docker exec yaarian-postgres createdb -U yaarian yaarian_t011_e2e",
-    "Start T-009 with NODE_ENV=test, DATABASE_URL targeting yaarian_t011_e2e, Redis db 11, WARMUP_MIN_MESSAGES_EACH=2, WARMUP_MIN_AGE_HOURS=24, CALL_RING_TIMEOUT_SECONDS=2, LIVEKIT_URL=ws://localhost:7880, PORT=33111",
-    "YAARIAN_E2E_BASE_URL=http://127.0.0.1:33111 npm run test:e2e",
-    "YAARIAN_DB_TESTS=1 npm test -w @yaarian/backend -- -t \"rechecks warm-up, consent, suspension and declared adulthood from storage at mint time\" (detached checkout)",
-    "npm run typecheck && npm run lint && npm run test:m1",
-    "bash scripts/check.sh",
-    "git push origin HEAD:refs/heads/agent/T-011-yaarian-e2e"
+    "npm ci",
+    "npm run typecheck && npm run lint && npm run test:m1 && npm run test:e2e",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh",
+    "git push -u origin agent/T-011-e2e-skeleton",
+    "gh pr create --base main --head agent/T-011-e2e-skeleton",
+    "gh pr checks 20 --watch --interval 10",
+    "gh run view 50431959538 --job 155607416919 --log"
   ],
-  "test_output_tail": "Real T-009 pre-run at 31ccf0c on dedicated yaarian_t011_e2e passed public catalog and profile setup, adult registration, filtered discovery, fixed friend request and acceptance, chat and both warm-up events, mutual consent, ring and acceptance, and strict HTTP/WS and JWT privacy checks. Both participants received audio-only grants with fresh per-call identities. Early consent and ring refused; token refused for one-sided consent, two-second expiry, former non-friends after a block in either direction (both calls ended), and third user; Carol received neither chat nor ring; pairing probes returned 404. No backend mismatch observed. Seeded T-009 integration test separately passed HTTP 403 not_warmed_up before warm-up with an accepted call and no participant mapping. test:e2e exited 1 solely with \"LiveKit media verification pending T-013 integration of @livekit/rtc-node@1.2.4\". Typecheck/lint/test:m1 passed (213 shared and 8 baseline backend tests); repo gate passed (65 tests, 100% coverage). Pushed 0a39d5a.",
+  "test_output_tail": "M1-C.1 PR #20 to main, head 1c90249618bd83e6b2fc8bd9207c95173c0c2227, 397 additions and 0 deletions across 8 files. npm ci with committed ignore-scripts, typecheck, lint, test:m1 (189 shared and 8 backend tests), offline test:e2e, and repo gate (65 tests) all passed. GitHub check (3.11), check (3.12), and yaarian all passed. The yaarian job log confirms the offline smoke success marker. Review rounds: 1 pending; fix passes: 0.",
   "metrics_files": [],
   "assumptions": [
-    "The earlier Astra consult placed unreachable token states in T-009 seeded tests. Pre-warm-up 403 was verified there. The public test exercises not_friends after a block removes the friendship; a standalone non-blocked non-friends token state is unreachable through the public API.",
-    "The detached checkout /tmp/t009-e2e and dedicated database yaarian_t011_e2e were retained. The test backend process was stopped; the shared Compose stack was left running."
+    "D-009 authorizes the skeleton slice. Thin offline fixtures exercise shared-contract parsing, privacy checks, and JWT claim inspection with no running backend or LiveKit. The consent ladder flow, media leg, and live run after the backend merge are deferred to M1-C.2. The old branch remains at 0a39d5a."
   ],
-  "open_questions": [
-    "T-013 integration of the human-approved @livekit/rtc-node@1.2.4 remains pending, including LiveKit joins, both audio subscriptions and received frames, and remote metadata/attributes. Final e2e run follows the backend merge and media integration."
-  ],
-  "written_at": "2026-12-17T03:03:16.550394+00:00"
+  "open_questions": [],
+  "written_at": "2026-12-19T02:32:07.395777+00:00"
 }

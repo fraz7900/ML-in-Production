@@ -1,0 +1,32 @@
+
+> test:e2e
+> npm run build:shared && tsc -p scripts/tsconfig.json && tsx scripts/e2e-smoke.ts
+
+
+> build:shared
+> npm run build -w @yaarian/shared
+
+
+> @yaarian/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+node:net:2306
+      const error = new UVExceptionWithHostPort(rval, 'listen', address, port);
+                    ^
+
+Error: listen EPERM: operation not permitted /tmp/tsx-1000/419.pipe
+    at Server.setupListenHandle [as _listen2] (node:net:2306:21)
+    at listenInCluster (node:net:2437:12)
+    at Server.listen (node:net:2579:5)
+    at file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-review-astra/projects/yaarian/node_modules/tsx/dist/cli.mjs:53:32103
+    at new Promise (<anonymous>)
+    at createIpcServer (file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-review-astra/projects/yaarian/node_modules/tsx/dist/cli.mjs:53:32081)
+    at async file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-review-astra/projects/yaarian/node_modules/tsx/dist/cli.mjs:55:542 {
+  code: 'EPERM',
+  errno: -1,
+  syscall: 'listen',
+  address: '/tmp/tsx-1000/419.pipe',
+  port: -1
+}
+
+Node.js v24.21.0
