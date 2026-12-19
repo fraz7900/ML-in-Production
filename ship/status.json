@@ -105,13 +105,13 @@
     "T-010": {
       "title": "M1-B Yaarian mobile non-call screens (re-scoped 2026-12-17; calls moved to T-015)",
       "gate": "G1",
-      "state": "blocked",
+      "state": "running",
       "spec": "tasks/T-010.md",
       "branch": "agent/T-010-yaarian-screens",
       "owner_role": "worker",
       "attempts": 0,
-      "updated_at": "2026-12-19T01:12:08.975209+00:00",
-      "reason": "second review FAIL after the fix pass of the re-scoped non-call task (T-010.5: 6 MAJOR); decision with the human"
+      "updated_at": "2026-12-19T01:18:24.882428+00:00",
+      "reason": null
     },
     "T-011": {
       "title": "M1-C Yaarian e2e",
@@ -171,12 +171,12 @@
     "T-016": {
       "title": "M1-A2 Yaarian backend delivery hardening and stuck-create liveness (T-009 follow-up, CRITICAL)",
       "gate": "G1",
-      "state": "running",
+      "state": "reported",
       "spec": "tasks/T-016.md",
       "branch": "agent/T-016-yaarian-delivery",
       "owner_role": "worker",
       "attempts": 0,
-      "updated_at": "2026-12-19T01:08:04.113618+00:00",
+      "updated_at": "2026-12-19T01:18:31.669844+00:00",
       "reason": null
     },
     "T-017": {
@@ -188,6 +188,17 @@
       "owner_role": "worker",
       "attempts": 0,
       "updated_at": "2026-12-19T01:07:03.841912+00:00",
+      "reason": null
+    },
+    "T-018": {
+      "title": "M1-G Yaarian mobile client state sync (consent, call settings and quiet hours, session storage lifecycle; design-first)",
+      "gate": "G1",
+      "state": "ready",
+      "spec": "tasks/T-018.md",
+      "branch": null,
+      "owner_role": "worker",
+      "attempts": 0,
+      "updated_at": "2026-12-19T01:18:04.004421+00:00",
       "reason": null
     }
   },

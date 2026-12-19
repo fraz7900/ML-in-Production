@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "task": "T-016",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "codex-work/gpt-6.2-sol",
+    "agent_id": "76ffae69-1462-48b4-8ea0-75c8a8b8463a"
+  },
+  "branch": "agent/T-016-yaarian-delivery",
+  "head_commit": "7df1c84fdc52bf759ab9a47ea98f019646fd1e22",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-yaarian-delivery",
+  "files_changed": [
+    "projects/yaarian/services/backend/README.md",
+    "projects/yaarian/services/backend/migrations/007_latest_token_expiry.sql",
+    "projects/yaarian/services/backend/src/app.test.ts",
+    "projects/yaarian/services/backend/src/app.ts",
+    "projects/yaarian/services/backend/src/backend.test.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/chat.ts",
+    "projects/yaarian/services/backend/src/config.test.ts",
+    "projects/yaarian/services/backend/src/config.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts",
+    "projects/yaarian/services/backend/src/delivery.ts",
+    "projects/yaarian/services/backend/src/friends.ts",
+    "projects/yaarian/services/backend/src/index.ts",
+    "projects/yaarian/services/backend/src/logging.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts",
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "commands_run": [
+    "git fetch origin and reviewed origin/main task, project rules and T-009 reviews",
+    "NPM_CONFIG_IGNORE_SCRIPTS=true NPM_CONFIG_MIN_RELEASE_AGE=14 npm ci (worktree and archive)",
+    "git archive ffeb50e | tar -x -C <fresh mktemp directory>, copied only final test files, npm run build:shared and ran backend test filter",
+    "npm run typecheck && npm run lint && npm run test:m1 (Postgres, Redis and real LiveKit enabled)",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh",
+    "git diff --check and git push -u origin agent/T-016-yaarian-delivery"
+  ],
+  "test_output_tail": "Pushed 7df1c84fdc52bf759ab9a47ea98f019646fd1e22. Changed lines excluding tests: 365 (245 added, 120 removed), one PR. Final gate: 213 shared + 82 backend tests passed, DB and real LiveKit integration tests ran; existing T-009 pass 2 and 3 scenarios pass, with the repeated block HTTP expectation changed per T-016. Repo gate: 65 passed.\nFresh ffeb50e archive evidence: /tmp/t016-base.55afW1Nc/failing-first-evidence.log. 11 selected tests failed at baseline and passed at HEAD:\n- Independent VoIP and WebSocket work: \"rings an unrelated pair before its deadline while a VoIP provider stalls\" (lines 103–124, no ring before the deadline); \"preserves chat order per recipient while a locked session cannot stall unrelated chat\" (125–148, unrelated recipient got no message while locked).\n- Bounded ordering: \"warns on delivery overflow and keeps one active dispatch per recipient\" (194–219, zero warnings and all 257 calls invoked at once); \"limits concurrent pushes for distinct recipients to four workers\" (220–250, all eight dispatched immediately).\n- Timeout and fixed-code logging: \"warns with a fixed code and aborts a hung push provider\" (169–193, warning absent).\n- Standard pushes outside account locks with fresh eligibility: \"blocks promptly and drops stale chat.message pushes while the provider stalls\" and the consent.mutual variant (149–168, call stayed accepted in both cases); final assertions ensure the actual-send check refuses dispatch after block.\n- Pre-send liveness: \"recovers accept, re-ring and end after CreateRoom gets connection refused\" (46–64, retry accept still 503).\n- Ambiguous provisioning: \"settles an intermediary 503 that never forwarded CreateRoom after the latest token window\" (65–83, cleanup row persisted after expiry + skew); final test checks LiveKit admission and idempotent end.\n- Request-local block status: \"returns 204 for a block with only historical pending cleanup\" (84–102, baseline returned 503).\n- Required deployment env: \"fails startup with a fixed code when DEPLOY_ENV is missing outside tests\" (26–45, generic startup_failed instead of deploy_env_required). Existing loopback/DNS signaling assertions retained.\n- README checked against origin/main PROJECT.md and T-016: single-instance delivery and REST reconnect/foreground resync, fixed warnings, T-017 deferral, duplicate CreateRoom forwarding and verifier tolerance, and migration-006 legacy nonces.",
+  "metrics_files": [],
+  "assumptions": [
+    "design-astra-codex-personal (1bd55ffd-96a4-47a8-b0ec-6a78d1d359d7): use recipient-keyed FIFO WebSocket and push queues, four workers per queue, 256 actions each, and 1.5s push timeouts. Preserve in-flight capacity for noncooperative adapters until their promises settle. Preserve the existing ring deadline guard before scheduling VoIP. Standard providers receive AbortSignal and a final eligibility callback for adapters that defer actual submission.",
+    "Astra: classify only confirmed pre-send transport failures, persist latest signed token expiry in migration 007, settle a terminal reservation on confirmed absence after expiry plus five seconds, and fall back to cleanup creation plus 65 seconds without token history.",
+    "Astra: block checks only cleanup IDs queued by this HTTP request; an idempotent retry returns 204. Updated the contradictory repeated-block assertion only, keeping initial 503, repeated-end 503, durable fence, late forwarding, teardown and old JWT refusal checks.",
+    "Optional maintenance-loop time cap omitted to keep the re-scoped task small. Fresh Astra and Opus reviews remain with the orchestrator before acceptance."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-19T01:18:17.443998+00:00"
+}
