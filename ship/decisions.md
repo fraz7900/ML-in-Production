@@ -459,3 +459,58 @@ orchestrator's options and recommendations. The operator's message, quoted:
      F-T-010-4 (D-011), T-018 phase 2 (needs the phase-1 review and acknowledgement), T-020 phase 2 (phones, D-013),
      T-015 (needs T-018 and the two-phone run), the shared-contract TTL fix F-T-011-6 (applies cleanly only after T-009
      merges), T-014 and T-017 (not M1).
+
+---
+
+## Answers to D-010, D-011, D-013, D-014 (2026-12-18 ~23:30, recorded by the orchestrator)
+
+Channel: relayed by the operator in Paseo (human answered on mobile). The operator's message, quoted:
+
+> Operator message: human answers (2026-12-18 ~23:30, via the operator on mobile). Please record each in
+> ship/decisions.md under its D-number, publish the ledger, and carry them out.
+>
+> D-010: (a). Approved. Merge main into agent/T-009-yaarian-backend with the one-line resolution (keep main's "test":
+> "vitest run" plus T-009's "seed" script), then merge the result into agent/T-016-yaarian-delivery and
+> agent/T-016-yaarian-delivery-2, and push. The removal of the 30 ship/ ledger files on those branches is approved. PR
+> #7 and PR #10 stay on merge hold (D-001/D-004). Then get the yaarian CI check running on #7, #10 and #23 and report
+> the results.
+>
+> D-011: (a). Approved. One more narrowly scoped pass on PR #9 for F-T-010-4 and F-T-010-5 only: bind the cleanup
+> record to the session that is ending (or drain a pending cleanup before saving a replacement session), with the
+> reviewer's saved reproduction committed first as a failing test. Then one fresh delta review of that pass only
+> (fresh Astra per PROJECT.md, so after 00:38 if the Astra seat is still capped). No third full fix pass and no other
+> changes.
+>
+> D-013: (a). Approved. Keep the auto-installed CMake 3.22.1 and record it as human-approved. From now on every agent
+> build passes -Pandroid.builder.sdkDownload=false so Gradle can never install anything; a missing component is
+> reported to the human instead. Please put that rule in the native-build doc / PROJECT.md in the next docs PR.
+>
+> D-014: (a). Done by the operator: build-tools;36.0.0 is now installed in ~/Android/Sdk/build-tools (alongside
+> 37.0.0), installed with the android CLI and --no-metrics. The temporary Gradle init-script override for 37.0.0 should
+> no longer be needed; please re-check the native build without it, and update apps/mobile/docs/native-build.md
+> accordingly.
+>
+> Still open for the human (not answered): none of D-010..D-015. Reply with a one-line confirmation per decision and
+> anything you could not do.
+
+### D-010 answer
+- Answer (verbatim): "(a). Approved." (full text above).
+- Changes: the orchestrator merges main into `agent/T-009-yaarian-backend` (resolution: main's `"test": "vitest run"`
+  plus T-009's `"seed"` script), then into both T-016 branches, and pushes; the 30 `ship/` file removals on those
+  branches are approved. PR #7 and PR #10 stay on merge hold.
+
+### D-011 answer
+- Answer (verbatim): "(a). Approved." (full text above).
+- Changes: one narrowly scoped pass on PR #9 for F-T-010-4 and F-T-010-5 only (brief `tasks/T-010.fix2.md`), the
+  reviewer's reproduction committed first as a failing test; then one fresh Astra delta review of that pass only.
+
+### D-013 answer
+- Answer (verbatim): "(a). Approved." (full text above).
+- Changes: CMake 3.22.1 in `~/Android/Sdk/cmake/3.22.1` is human-approved. Every agent build passes
+  `-Pandroid.builder.sdkDownload=false`; a missing component is reported to the human. The rule goes into
+  `apps/mobile/docs/native-build.md` (PR #27) and PROJECT.md (orchestrator PR, human merge).
+
+### D-014 answer
+- Answer (verbatim): "(a). Done by the operator" (full text above).
+- Changes: build-tools 36.0.0 installed by the operator; the native build is re-checked without the init-script
+  override and `apps/mobile/docs/native-build.md` is updated.
