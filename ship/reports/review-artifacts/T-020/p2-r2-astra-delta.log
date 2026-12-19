@@ -1,0 +1,348 @@
+test_104_identical (__main__.Delta.test_104_identical) ... () {'LISTMODE': 'metro'} adb_original=1 0 == Prerequisites (presence checks, except Node major version) ==
+  OK    JAVA_HOME set (java present; native-build.md expects JDK 17)
+  OK    ANDROID_HOME set
+  OK    node v24.0.0
+  OK    docker found
+  OK    backend answers on loopback :3000/health
+  OK    LiveKit answers on loopback :7880
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+== Checking existing adb reverse rules ==
+TRACE -s fakeA reverse --list
+TRACE -s fakeB reverse --list
+== adb reverse (TCP only) ==
+TRACE -s fakeA reverse tcp:3000 tcp:3000
+TRACE -s fakeA reverse tcp:7880 tcp:7880
+TRACE -s fakeA reverse tcp:7881 tcp:7881
+TRACE -s fakeA reverse tcp:8081 tcp:8081
+  OK    phone A: reversed phone 3000->3000, 7880, 7881->7881, 8081->8081
+TRACE -s fakeB reverse tcp:3000 tcp:3000
+TRACE -s fakeB reverse tcp:7880 tcp:7880
+TRACE -s fakeB reverse tcp:7881 tcp:7881
+TRACE -s fakeB reverse tcp:8081 tcp:8081
+  OK    phone B: reversed phone 3000->3000, 7880, 7881->7881, 8081->8081
+== Reminders (not checked by this script) ==
+  - LiveKit must run with --node-ip 127.0.0.1 (open item O-1 in docs/two-phone-run.md).
+  - Backend must run with LIVEKIT_URL=ws://127.0.0.1:7880 and DEPLOY_ENV=development.
+  - UDP 7882 is not reversed on purpose: audio must use the TCP fallback.
+  - Do not paste adb serials into the results template.
+ 
+('--clear',) {'LISTMODE': 'all'}  0 == adb reverse cleanup (only this script's mappings) ==
+TRACE -s fakeA reverse --list
+TRACE -s fakeA reverse --remove tcp:3000
+TRACE -s fakeA reverse --remove tcp:7880
+TRACE -s fakeA reverse --remove tcp:7881
+TRACE -s fakeA reverse --remove tcp:8081
+  OK    phone A: removed 4 of this run's mappings; other rules untouched
+TRACE -s fakeB reverse --list
+TRACE -s fakeB reverse --remove tcp:3000
+TRACE -s fakeB reverse --remove tcp:7880
+TRACE -s fakeB reverse --remove tcp:7881
+TRACE -s fakeB reverse --remove tcp:8081
+  OK    phone B: removed 4 of this run's mappings; other rules untouched
+ 
+FAIL
+test_105_reachable (__main__.Delta.test_105_reachable) ... ('--clear',) {'LISTMODE': 'all', 'FAULT': 'offline'}  0 == adb reverse cleanup (only this script's mappings) ==
+TRACE -s fakeA reverse --list
+TRACE -s fakeA reverse --remove tcp:3000
+TRACE -s fakeA reverse --remove tcp:7880
+TRACE -s fakeA reverse --remove tcp:7881
+TRACE -s fakeA reverse --remove tcp:8081
+  OK    phone A: removed 4 of this run's mappings; other rules untouched
+TRACE -s fakeB reverse --list
+TRACE -s fakeB reverse --remove tcp:3000
+TRACE -s fakeB reverse --remove tcp:7880
+TRACE -s fakeB reverse --remove tcp:7881
+TRACE -s fakeB reverse --remove tcp:8081
+  OK    phone B: removed 4 of this run's mappings; other rules untouched
+ 
+('--clear',) {'LISTMODE': 'all', 'FAULT': 'gone'}  1 == adb reverse cleanup (only this script's mappings) ==
+TRACE -s fakeA reverse --list
+TRACE -s fakeA reverse --remove tcp:3000
+TRACE -s fakeA reverse --remove tcp:7880
+TRACE -s fakeA reverse --remove tcp:7881
+TRACE -s fakeA reverse --remove tcp:8081
+  OK    phone A: removed 4 of this run's mappings; other rules untouched
+TRACE -s fakeB reverse --list
+  FAIL  phone B: not reachable, nothing removed
+ 
+ok
+test_107_node_fault (__main__.Delta.test_107_node_fault) ... ('--check-only',) {'FAULT': 'node'}  1 == Prerequisites (presence checks, except Node major version) ==
+  OK    JAVA_HOME set (java present; native-build.md expects JDK 17)
+  OK    ANDROID_HOME set
+  FAIL  node 24 required (got 'none')
+  OK    docker found
+  OK    backend answers on loopback :3000/health
+  OK    LiveKit answers on loopback :7880
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+ Prerequisites failed; nothing was changed.
+
+ok
+test_107_node_missing (__main__.Delta.test_107_node_missing) ... ('--check-only',) {'PATH': '/nonexistent'} sort(){ /usr/bin/sort "$@"; }
+wc(){ /usr/bin/wc "$@"; }
+awk(){ /usr/bin/awk "$@"; }
+grep(){ /usr/bin/grep "$@"; } 0 == Prerequisites (presence checks, except Node major version) ==
+  OK    JAVA_HOME set (java present; native-build.md expects JDK 17)
+  OK    ANDROID_HOME set
+  OK    node v24.0.0
+  OK    docker found
+  OK    backend answers on loopback :3000/health
+  OK    LiveKit answers on loopback :7880
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+All prerequisites pass.
+ 
+('--check-only',) {'PATH': '/nonexistent'} sort(){ /usr/bin/sort "$@"; }
+wc(){ /usr/bin/wc "$@"; }
+awk(){ /usr/bin/awk "$@"; }
+grep(){ /usr/bin/grep "$@"; }
+unset -f node; command -v node && exit 99 1 == Prerequisites (presence checks, except Node major version) ==
+  OK    JAVA_HOME set (java present; native-build.md expects JDK 17)
+  OK    ANDROID_HOME set
+  FAIL  node 24 required (got 'none')
+  OK    docker found
+  OK    backend answers on loopback :3000/health
+  OK    LiveKit answers on loopback :7880
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+ Prerequisites failed; nothing was changed.
+
+ok
+test_110_clear (__main__.Delta.test_110_clear) ... ('--clear',) {'LISTMODE': 'conflict', 'YAARIAN_BACKEND_PORT': '3.*'}  0 == adb reverse cleanup (only this script's mappings) ==
+TRACE -s fakeA reverse --list
+TRACE -s fakeA reverse --remove tcp:3000
+  OK    phone A: removed 1 of this run's mappings; other rules untouched
+TRACE -s fakeB reverse --list
+TRACE -s fakeB reverse --remove tcp:3000
+  OK    phone B: removed 1 of this run's mappings; other rules untouched
+ 
+FAIL
+test_110_numeric (__main__.Delta.test_110_numeric) ... () {'YAARIAN_LK_PORT': '07881', 'YAARIAN_LK_TCP': '17881'}  0 == Prerequisites (presence checks, except Node major version) ==
+  OK    JAVA_HOME set (java present; native-build.md expects JDK 17)
+  OK    ANDROID_HOME set
+  OK    node v24.0.0
+  OK    docker found
+  OK    backend answers on loopback :3000/health
+  OK    LiveKit answers on loopback :07881
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+== Checking existing adb reverse rules ==
+TRACE -s fakeA reverse --list
+TRACE -s fakeB reverse --list
+== adb reverse (TCP only) ==
+TRACE -s fakeA reverse tcp:3000 tcp:3000
+TRACE -s fakeA reverse tcp:07881 tcp:07881
+TRACE -s fakeA reverse tcp:7881 tcp:17881
+TRACE -s fakeA reverse tcp:8081 tcp:8081
+  OK    phone A: reversed phone 3000->3000, 07881, 7881->17881, 8081->8081
+TRACE -s fakeB reverse tcp:3000 tcp:3000
+TRACE -s fakeB reverse tcp:07881 tcp:07881
+TRACE -s fakeB reverse tcp:7881 tcp:17881
+TRACE -s fakeB reverse tcp:8081 tcp:8081
+  OK    phone B: reversed phone 3000->3000, 07881, 7881->17881, 8081->8081
+== Reminders (not checked by this script) ==
+  - LiveKit must run with --node-ip 127.0.0.1 (open item O-1 in docs/two-phone-run.md).
+  - Backend must run with LIVEKIT_URL=ws://127.0.0.1:07881 and DEPLOY_ENV=development.
+  - UDP 7882 is not reversed on purpose: audio must use the TCP fallback.
+  - Do not paste adb serials into the results template.
+ 
+
+  test_110_numeric (__main__.Delta.test_110_numeric) (port='07881') ... FAIL
+() {'YAARIAN_LK_PORT': '9999999999999999999999999', 'YAARIAN_LK_TCP': '17881'}  0 == Prerequisites (presence checks, except Node major version) ==
+  OK    JAVA_HOME set (java present; native-build.md expects JDK 17)
+  OK    ANDROID_HOME set
+  OK    node v24.0.0
+  OK    docker found
+  OK    backend answers on loopback :3000/health
+  OK    LiveKit answers on loopback :9999999999999999999999999
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+== Checking existing adb reverse rules ==
+TRACE -s fakeA reverse --list
+TRACE -s fakeB reverse --list
+== adb reverse (TCP only) ==
+TRACE -s fakeA reverse tcp:3000 tcp:3000
+TRACE -s fakeA reverse tcp:9999999999999999999999999 tcp:9999999999999999999999999
+TRACE -s fakeA reverse tcp:7881 tcp:17881
+TRACE -s fakeA reverse tcp:8081 tcp:8081
+  OK    phone A: reversed phone 3000->3000, 9999999999999999999999999, 7881->17881, 8081->8081
+TRACE -s fakeB reverse tcp:3000 tcp:3000
+TRACE -s fakeB reverse tcp:9999999999999999999999999 tcp:9999999999999999999999999
+TRACE -s fakeB reverse tcp:7881 tcp:17881
+TRACE -s fakeB reverse tcp:8081 tcp:8081
+  OK    phone B: reversed phone 3000->3000, 9999999999999999999999999, 7881->17881, 8081->8081
+== Reminders (not checked by this script) ==
+  - LiveKit must run with --node-ip 127.0.0.1 (open item O-1 in docs/two-phone-run.md).
+  - Backend must run with LIVEKIT_URL=ws://127.0.0.1:9999999999999999999999999 and DEPLOY_ENV=development.
+  - UDP 7882 is not reversed on purpose: audio must use the TCP fallback.
+  - Do not paste adb serials into the results template.
+ projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 58: [: 9999999999999999999999999: integer expected
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 58: [: 9999999999999999999999999: integer expected
+
+  test_110_numeric (__main__.Delta.test_110_numeric) (port='9999999999999999999999999') ... FAIL
+test_parser_clear (__main__.Delta.test_parser_clear) ... ('--clear',) {'LISTMODE': 'all'} grep(){ return 2; } 0 == adb reverse cleanup (only this script's mappings) ==
+TRACE -s fakeA reverse --list
+  OK    phone A: removed 0 of this run's mappings; other rules untouched
+TRACE -s fakeB reverse --list
+  OK    phone B: removed 0 of this run's mappings; other rules untouched
+ 
+FAIL
+test_parser_setup (__main__.Delta.test_parser_setup) ... () {'LISTMODE': 'conflict'} awk(){ return 2; } 0 == Prerequisites (presence checks, except Node major version) ==
+  OK    JAVA_HOME set (java present; native-build.md expects JDK 17)
+  OK    ANDROID_HOME set
+  OK    node v24.0.0
+  OK    docker found
+  OK    backend answers on loopback :3000/health
+  OK    LiveKit answers on loopback :7880
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+== Checking existing adb reverse rules ==
+TRACE -s fakeA reverse --list
+TRACE -s fakeB reverse --list
+== adb reverse (TCP only) ==
+TRACE -s fakeA reverse tcp:3000 tcp:3000
+TRACE -s fakeA reverse tcp:7880 tcp:7880
+TRACE -s fakeA reverse tcp:7881 tcp:7881
+TRACE -s fakeA reverse tcp:8081 tcp:8081
+  OK    phone A: reversed phone 3000->3000, 7880, 7881->7881, 8081->8081
+TRACE -s fakeB reverse tcp:3000 tcp:3000
+TRACE -s fakeB reverse tcp:7880 tcp:7880
+TRACE -s fakeB reverse tcp:7881 tcp:7881
+TRACE -s fakeB reverse tcp:8081 tcp:8081
+  OK    phone B: reversed phone 3000->3000, 7880, 7881->7881, 8081->8081
+== Reminders (not checked by this script) ==
+  - LiveKit must run with --node-ip 127.0.0.1 (open item O-1 in docs/two-phone-run.md).
+  - Backend must run with LIVEKIT_URL=ws://127.0.0.1:7880 and DEPLOY_ENV=development.
+  - UDP 7882 is not reversed on purpose: audio must use the TCP fallback.
+  - Do not paste adb serials into the results template.
+ 
+FAIL
+test_private (__main__.Delta.test_private) ... 
+
+FAIL
+test_probe (__main__.Delta.test_probe) ... () {'YAARIAN_LK_PORT': '17880'}  0 == Prerequisites (presence checks, except Node major version) ==
+  OK    JAVA_HOME set (java present; native-build.md expects JDK 17)
+  OK    ANDROID_HOME set
+  OK    node v24.0.0
+  OK    docker found
+  OK    backend answers on loopback :3000/health
+  OK    LiveKit answers on loopback :17880
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+== Checking existing adb reverse rules ==
+TRACE -s fakeA reverse --list
+TRACE -s fakeB reverse --list
+== adb reverse (TCP only) ==
+TRACE -s fakeA reverse tcp:3000 tcp:3000
+TRACE -s fakeA reverse tcp:17880 tcp:17880
+TRACE -s fakeA reverse tcp:7881 tcp:7881
+TRACE -s fakeA reverse tcp:8081 tcp:8081
+  OK    phone A: reversed phone 3000->3000, 17880, 7881->7881, 8081->8081
+TRACE -s fakeB reverse tcp:3000 tcp:3000
+TRACE -s fakeB reverse tcp:17880 tcp:17880
+TRACE -s fakeB reverse tcp:7881 tcp:7881
+TRACE -s fakeB reverse tcp:8081 tcp:8081
+  OK    phone B: reversed phone 3000->3000, 17880, 7881->7881, 8081->8081
+== Reminders (not checked by this script) ==
+  - LiveKit must run with --node-ip 127.0.0.1 (open item O-1 in docs/two-phone-run.md).
+  - Backend must run with LIVEKIT_URL=ws://127.0.0.1:17880 and DEPLOY_ENV=development.
+  - UDP 7882 is not reversed on purpose: audio must use the TCP fallback.
+  - Do not paste adb serials into the results template.
+ 
+FAIL
+
+======================================================================
+FAIL: test_104_identical (__main__.Delta.test_104_identical)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "ship/reports/review-artifacts/T-020/p2-r2-astra-delta.py", line 25, in test_104_identical
+    self.assertNotIn('reverse --remove tcp:8081',clear.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'reverse --remove tcp:8081' unexpectedly found in "== adb reverse cleanup (only this script's mappings) ==\nTRACE -s fakeA reverse --list\nTRACE -s fakeA reverse --remove tcp:3000\nTRACE -s fakeA reverse --remove tcp:7880\nTRACE -s fakeA reverse --remove tcp:7881\nTRACE -s fakeA reverse --remove tcp:8081\n  OK    phone A: removed 4 of this run's mappings; other rules untouched\nTRACE -s fakeB reverse --list\nTRACE -s fakeB reverse --remove tcp:3000\nTRACE -s fakeB reverse --remove tcp:7880\nTRACE -s fakeB reverse --remove tcp:7881\nTRACE -s fakeB reverse --remove tcp:8081\n  OK    phone B: removed 4 of this run's mappings; other rules untouched\n"
+
+======================================================================
+FAIL: test_110_clear (__main__.Delta.test_110_clear)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "ship/reports/review-artifacts/T-020/p2-r2-astra-delta.py", line 54, in test_110_clear
+    self.assertNotIn('TRACE',r.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRACE' unexpectedly found in "== adb reverse cleanup (only this script's mappings) ==\nTRACE -s fakeA reverse --list\nTRACE -s fakeA reverse --remove tcp:3000\n  OK    phone A: removed 1 of this run's mappings; other rules untouched\nTRACE -s fakeB reverse --list\nTRACE -s fakeB reverse --remove tcp:3000\n  OK    phone B: removed 1 of this run's mappings; other rules untouched\n"
+
+======================================================================
+FAIL: test_110_numeric (__main__.Delta.test_110_numeric) (port='07881')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "ship/reports/review-artifacts/T-020/p2-r2-astra-delta.py", line 50, in test_110_numeric
+    self.assertNotIn('TRACE',r.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRACE' unexpectedly found in '== Prerequisites (presence checks, except Node major version) ==\n  OK    JAVA_HOME set (java present; native-build.md expects JDK 17)\n  OK    ANDROID_HOME set\n  OK    node v24.0.0\n  OK    docker found\n  OK    backend answers on loopback :3000/health\n  OK    LiveKit answers on loopback :07881\nTRACE -s fakeA get-state\n  OK    phone A attached and authorised\nTRACE -s fakeB get-state\n  OK    phone B attached and authorised\n== Checking existing adb reverse rules ==\nTRACE -s fakeA reverse --list\nTRACE -s fakeB reverse --list\n== adb reverse (TCP only) ==\nTRACE -s fakeA reverse tcp:3000 tcp:3000\nTRACE -s fakeA reverse tcp:07881 tcp:07881\nTRACE -s fakeA reverse tcp:7881 tcp:17881\nTRACE -s fakeA reverse tcp:8081 tcp:8081\n  OK    phone A: reversed phone 3000->3000, 07881, 7881->17881, 8081->8081\nTRACE -s fakeB reverse tcp:3000 tcp:3000\nTRACE -s fakeB reverse tcp:07881 tcp:07881\nTRACE -s fakeB reverse tcp:7881 tcp:17881\nTRACE -s fakeB reverse tcp:8081 tcp:8081\n  OK    phone B: reversed phone 3000->3000, 07881, 7881->17881, 8081->8081\n== Reminders (not checked by this script) ==\n  - LiveKit must run with --node-ip 127.0.0.1 (open item O-1 in docs/two-phone-run.md).\n  - Backend must run with LIVEKIT_URL=ws://127.0.0.1:07881 and DEPLOY_ENV=development.\n  - UDP 7882 is not reversed on purpose: audio must use the TCP fallback.\n  - Do not paste adb serials into the results template.\n'
+
+======================================================================
+FAIL: test_110_numeric (__main__.Delta.test_110_numeric) (port='9999999999999999999999999')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "ship/reports/review-artifacts/T-020/p2-r2-astra-delta.py", line 50, in test_110_numeric
+    self.assertNotIn('TRACE',r.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRACE' unexpectedly found in '== Prerequisites (presence checks, except Node major version) ==\n  OK    JAVA_HOME set (java present; native-build.md expects JDK 17)\n  OK    ANDROID_HOME set\n  OK    node v24.0.0\n  OK    docker found\n  OK    backend answers on loopback :3000/health\n  OK    LiveKit answers on loopback :9999999999999999999999999\nTRACE -s fakeA get-state\n  OK    phone A attached and authorised\nTRACE -s fakeB get-state\n  OK    phone B attached and authorised\n== Checking existing adb reverse rules ==\nTRACE -s fakeA reverse --list\nTRACE -s fakeB reverse --list\n== adb reverse (TCP only) ==\nTRACE -s fakeA reverse tcp:3000 tcp:3000\nTRACE -s fakeA reverse tcp:9999999999999999999999999 tcp:9999999999999999999999999\nTRACE -s fakeA reverse tcp:7881 tcp:17881\nTRACE -s fakeA reverse tcp:8081 tcp:8081\n  OK    phone A: reversed phone 3000->3000, 9999999999999999999999999, 7881->17881, 8081->8081\nTRACE -s fakeB reverse tcp:3000 tcp:3000\nTRACE -s fakeB reverse tcp:9999999999999999999999999 tcp:9999999999999999999999999\nTRACE -s fakeB reverse tcp:7881 tcp:17881\nTRACE -s fakeB reverse tcp:8081 tcp:8081\n  OK    phone B: reversed phone 3000->3000, 9999999999999999999999999, 7881->17881, 8081->8081\n== Reminders (not checked by this script) ==\n  - LiveKit must run with --node-ip 127.0.0.1 (open item O-1 in docs/two-phone-run.md).\n  - Backend must run with LIVEKIT_URL=ws://127.0.0.1:9999999999999999999999999 and DEPLOY_ENV=development.\n  - UDP 7882 is not reversed on purpose: audio must use the TCP fallback.\n  - Do not paste adb serials into the results template.\n'
+
+======================================================================
+FAIL: test_parser_clear (__main__.Delta.test_parser_clear)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "ship/reports/review-artifacts/T-020/p2-r2-astra-delta.py", line 62, in test_parser_clear
+    self.assertNotEqual(r.returncode,0)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0
+
+======================================================================
+FAIL: test_parser_setup (__main__.Delta.test_parser_setup)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "ship/reports/review-artifacts/T-020/p2-r2-astra-delta.py", line 58, in test_parser_setup
+    self.assertNotIn('reverse tcp:3000',r.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'reverse tcp:3000' unexpectedly found in '== Prerequisites (presence checks, except Node major version) ==\n  OK    JAVA_HOME set (java present; native-build.md expects JDK 17)\n  OK    ANDROID_HOME set\n  OK    node v24.0.0\n  OK    docker found\n  OK    backend answers on loopback :3000/health\n  OK    LiveKit answers on loopback :7880\nTRACE -s fakeA get-state\n  OK    phone A attached and authorised\nTRACE -s fakeB get-state\n  OK    phone B attached and authorised\n== Checking existing adb reverse rules ==\nTRACE -s fakeA reverse --list\nTRACE -s fakeB reverse --list\n== adb reverse (TCP only) ==\nTRACE -s fakeA reverse tcp:3000 tcp:3000\nTRACE -s fakeA reverse tcp:7880 tcp:7880\nTRACE -s fakeA reverse tcp:7881 tcp:7881\nTRACE -s fakeA reverse tcp:8081 tcp:8081\n  OK    phone A: reversed phone 3000->3000, 7880, 7881->7881, 8081->8081\nTRACE -s fakeB reverse tcp:3000 tcp:3000\nTRACE -s fakeB reverse tcp:7880 tcp:7880\nTRACE -s fakeB reverse tcp:7881 tcp:7881\nTRACE -s fakeB reverse tcp:8081 tcp:8081\n  OK    phone B: reversed phone 3000->3000, 7880, 7881->7881, 8081->8081\n== Reminders (not checked by this script) ==\n  - LiveKit must run with --node-ip 127.0.0.1 (open item O-1 in docs/two-phone-run.md).\n  - Backend must run with LIVEKIT_URL=ws://127.0.0.1:7880 and DEPLOY_ENV=development.\n  - UDP 7882 is not reversed on purpose: audio must use the TCP fallback.\n  - Do not paste adb serials into the results template.\n'
+
+======================================================================
+FAIL: test_private (__main__.Delta.test_private)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "ship/reports/review-artifacts/T-020/p2-r2-astra-delta.py", line 67, in test_private
+    self.assertEqual(r.returncode,0,'subsequent unrelated child inherited phone IDs')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : subsequent unrelated child inherited phone IDs
+
+======================================================================
+FAIL: test_probe (__main__.Delta.test_probe)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "ship/reports/review-artifacts/T-020/p2-r2-astra-delta.py", line 78, in test_probe
+    self.assertEqual(rooms[target],rooms[port])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.238s
+
+FAILED (failures=8)
+call stack 17880 rooms 1 probe 7880 rooms 0
+exit=1

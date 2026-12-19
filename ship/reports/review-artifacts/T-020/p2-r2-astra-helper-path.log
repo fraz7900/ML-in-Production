@@ -1,0 +1,133 @@
+test_104 (__main__.Review.test_104) ... ('--clear',)  {} exit 0 == adb reverse cleanup (only this script's mappings) ==
+TRACE -s fakeA reverse --list
+TRACE -s fakeA reverse --remove tcp:3000
+TRACE -s fakeA reverse --remove tcp:7880
+TRACE -s fakeA reverse --remove tcp:7881
+TRACE -s fakeA reverse --remove tcp:8081
+  OK    phone A: removed 4 of this run's mappings; other rules untouched
+TRACE -s fakeB reverse --list
+TRACE -s fakeB reverse --remove tcp:3000
+TRACE -s fakeB reverse --remove tcp:7880
+TRACE -s fakeB reverse --remove tcp:7881
+TRACE -s fakeB reverse --remove tcp:8081
+  OK    phone B: removed 4 of this run's mappings; other rules untouched
+
+ok
+test_105 (__main__.Review.test_105) ... ('--clear',) offline {} exit 0 == adb reverse cleanup (only this script's mappings) ==
+TRACE -s fakeA reverse --list
+TRACE -s fakeA reverse --remove tcp:3000
+TRACE -s fakeA reverse --remove tcp:7880
+TRACE -s fakeA reverse --remove tcp:7881
+TRACE -s fakeA reverse --remove tcp:8081
+  OK    phone A: removed 4 of this run's mappings; other rules untouched
+TRACE -s fakeB reverse --list
+TRACE -s fakeB reverse --remove tcp:3000
+TRACE -s fakeB reverse --remove tcp:7880
+TRACE -s fakeB reverse --remove tcp:7881
+TRACE -s fakeB reverse --remove tcp:8081
+  OK    phone B: removed 4 of this run's mappings; other rules untouched
+
+ok
+test_107 (__main__.Review.test_107) ... ('--check-only',) node {} exit 1 == Prerequisites (presence checks, except Node major version) ==
+  OK    JAVA_HOME set (java present; native-build.md expects JDK 17)
+  OK    ANDROID_HOME set
+  FAIL  node 24 required (got 'none')
+  OK    docker found
+  OK    backend answers on loopback :3000/health
+  OK    LiveKit answers on loopback :7880
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+Prerequisites failed; nothing was changed.
+
+ok
+test_110 (__main__.Review.test_110) ... ()  {'YAARIAN_LK_PORT': '7881', 'YAARIAN_LK_TCP': '17881'} exit 1   FAIL  phone listener ports overlap (3000, YAARIAN_LK_PORT, 7881, 8081 must be distinct); nothing was changed
+
+ok
+test_controls (__main__.Review.test_controls) ... ('--check-only',)  {} exit 0 == Prerequisites (presence checks, except Node major version) ==
+  OK    JAVA_HOME set (java present; native-build.md expects JDK 17)
+  OK    ANDROID_HOME set
+  OK    node v24.0.0
+  OK    docker found
+  OK    backend answers on loopback :3000/health
+  OK    LiveKit answers on loopback :7880
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+All prerequisites pass.
+
+() offline {} exit 1 == Prerequisites (presence checks, except Node major version) ==
+  OK    JAVA_HOME set (java present; native-build.md expects JDK 17)
+  OK    ANDROID_HOME set
+  OK    node v24.0.0
+  OK    docker found
+  FAIL  backend does not answer on 127.0.0.1:3000/health
+  FAIL  LiveKit does not answer on 127.0.0.1:7880 (start the 'media' compose profile)
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+Prerequisites failed; nothing was changed.
+
+() reverse {} exit 1 == Prerequisites (presence checks, except Node major version) ==
+  OK    JAVA_HOME set (java present; native-build.md expects JDK 17)
+  OK    ANDROID_HOME set
+  OK    node v24.0.0
+  OK    docker found
+  OK    backend answers on loopback :3000/health
+  OK    LiveKit answers on loopback :7880
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+== Checking existing adb reverse rules ==
+TRACE -s fakeA reverse --list
+TRACE -s fakeB reverse --list
+== adb reverse (TCP only) ==
+TRACE -s fakeA reverse tcp:3000 tcp:3000
+TRACE -s fakeA reverse tcp:7880 tcp:7880
+TRACE -s fakeA reverse tcp:7881 tcp:7881
+TRACE -s fakeA reverse tcp:8081 tcp:8081
+  OK    phone A: reversed phone 3000->3000, 7880, 7881->7881, 8081->8081
+TRACE -s fakeB reverse tcp:3000 tcp:3000
+TRACE -s fakeB reverse tcp:7880 tcp:7880
+TRACE -s fakeB reverse tcp:7881 tcp:7881
+TRACE -s fakeB reverse tcp:8081 tcp:8081
+  FAIL  phone B: an adb reverse failed
+
+()  {'YAARIAN_LK_TCP': '17881'} exit 1 == Prerequisites (presence checks, except Node major version) ==
+  OK    JAVA_HOME set (java present; native-build.md expects JDK 17)
+  OK    ANDROID_HOME set
+  OK    node v24.0.0
+  OK    docker found
+  OK    backend answers on loopback :3000/health
+  OK    LiveKit answers on loopback :7880
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+== Checking existing adb reverse rules ==
+TRACE -s fakeA reverse --list
+  FAIL  phone A: tcp:7881 already maps to another target; remove it yourself first
+TRACE -s fakeB reverse --list
+  FAIL  phone B: tcp:7881 already maps to another target; remove it yourself first
+Conflicting reverse rules; nothing was changed.
+
+FAIL
+
+======================================================================
+FAIL: test_controls (__main__.Review.test_controls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "ship/reports/review-artifacts/T-020/p2-r2-astra-helper-path.py", line 44, in test_controls
+    self.assertEqual(status, 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.127s
+
+FAILED (failures=1)
+exit=1

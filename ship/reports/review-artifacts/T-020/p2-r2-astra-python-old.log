@@ -1,0 +1,354 @@
+test_104 (__main__.Helper.test_104) ... ('--clear',)  {} exit 0 == Prerequisites ==
+  OK    adb found
+  OK    JAVA_HOME set (JDK present)
+  OK    ANDROID_HOME set
+  OK    node v24.0.0
+  OK    docker found
+  OK    backend answers on loopback :3000/health
+  OK    LiveKit answers on loopback :7880
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+== adb reverse (TCP only) ==
+TRACE -s fakeA reverse --remove-all
+  OK    phone A: reverse rules removed
+TRACE -s fakeB reverse --remove-all
+  OK    phone B: reverse rules removed
+== Reminders (not checked by this script) ==
+  - LiveKit must run with --node-ip 127.0.0.1 (open item O-1 in docs/two-phone-run.md).
+  - Backend must run with LIVEKIT_URL=ws://127.0.0.1:7880 and DEPLOY_ENV=development.
+  - UDP 7882 is not reversed on purpose: audio must use the TCP fallback.
+  - Do not paste adb serials into the results template.
+
+FAIL
+test_104_conflict_refused (__main__.Helper.test_104_conflict_refused) ... ()  {'LISTMODE': 'conflict'} exit 0 == Prerequisites ==
+  OK    adb found
+  OK    JAVA_HOME set (JDK present)
+  OK    ANDROID_HOME set
+  OK    node v24.0.0
+  OK    docker found
+  OK    backend answers on loopback :3000/health
+  OK    LiveKit answers on loopback :7880
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+== adb reverse (TCP only) ==
+TRACE -s fakeA reverse tcp:3000 tcp:3000
+TRACE -s fakeA reverse tcp:7880 tcp:7880
+TRACE -s fakeA reverse tcp:7881 tcp:7881
+TRACE -s fakeA reverse tcp:8081 tcp:8081
+  OK    phone A: reversed 3000, 7880, 7881->7881, 8081
+TRACE -s fakeB reverse tcp:3000 tcp:3000
+TRACE -s fakeB reverse tcp:7880 tcp:7880
+TRACE -s fakeB reverse tcp:7881 tcp:7881
+TRACE -s fakeB reverse tcp:8081 tcp:8081
+  OK    phone B: reversed 3000, 7880, 7881->7881, 8081
+== Reminders (not checked by this script) ==
+  - LiveKit must run with --node-ip 127.0.0.1 (open item O-1 in docs/two-phone-run.md).
+  - Backend must run with LIVEKIT_URL=ws://127.0.0.1:7880 and DEPLOY_ENV=development.
+  - UDP 7882 is not reversed on purpose: audio must use the TCP fallback.
+  - Do not paste adb serials into the results template.
+
+FAIL
+test_105 (__main__.Helper.test_105) ... ('--clear',) offline {} exit 1 == Prerequisites ==
+  OK    adb found
+  OK    JAVA_HOME set (JDK present)
+  OK    ANDROID_HOME set
+  OK    node v24.0.0
+  OK    docker found
+  FAIL  backend does not answer on 127.0.0.1:3000/health
+  FAIL  LiveKit does not answer on 127.0.0.1:7880 (start the 'media' compose profile)
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+Prerequisites failed; nothing was changed.
+
+FAIL
+test_107 (__main__.Helper.test_107) ... ('--check-only',) node {} exit 0 == Prerequisites ==
+  OK    adb found
+  OK    JAVA_HOME set (JDK present)
+  OK    ANDROID_HOME set
+  OK    node 
+  OK    docker found
+  OK    backend answers on loopback :3000/health
+  OK    LiveKit answers on loopback :7880
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+All prerequisites pass.
+
+FAIL
+test_110 (__main__.Helper.test_110) ... ()  {'YAARIAN_LK_PORT': '7881', 'YAARIAN_LK_TCP': '17881'} exit 0 == Prerequisites ==
+  OK    adb found
+  OK    JAVA_HOME set (JDK present)
+  OK    ANDROID_HOME set
+  OK    node v24.0.0
+  OK    docker found
+  OK    backend answers on loopback :3000/health
+  OK    LiveKit answers on loopback :7881
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+== adb reverse (TCP only) ==
+TRACE -s fakeA reverse tcp:3000 tcp:3000
+TRACE -s fakeA reverse tcp:7881 tcp:7881
+TRACE -s fakeA reverse tcp:7881 tcp:17881
+TRACE -s fakeA reverse tcp:8081 tcp:8081
+  OK    phone A: reversed 3000, 7881, 7881->17881, 8081
+TRACE -s fakeB reverse tcp:3000 tcp:3000
+TRACE -s fakeB reverse tcp:7881 tcp:7881
+TRACE -s fakeB reverse tcp:7881 tcp:17881
+TRACE -s fakeB reverse tcp:8081 tcp:8081
+  OK    phone B: reversed 3000, 7881, 7881->17881, 8081
+== Reminders (not checked by this script) ==
+  - LiveKit must run with --node-ip 127.0.0.1 (open item O-1 in docs/two-phone-run.md).
+  - Backend must run with LIVEKIT_URL=ws://127.0.0.1:7881 and DEPLOY_ENV=development.
+  - UDP 7882 is not reversed on purpose: audio must use the TCP fallback.
+  - Do not paste adb serials into the results template.
+
+FAIL
+test_controls (__main__.Helper.test_controls) ... ('--check-only',)  {} exit 0 == Prerequisites ==
+  OK    adb found
+  OK    JAVA_HOME set (JDK present)
+  OK    ANDROID_HOME set
+  OK    node v24.0.0
+  OK    docker found
+  OK    backend answers on loopback :3000/health
+  OK    LiveKit answers on loopback :7880
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+All prerequisites pass.
+
+() offline {} exit 1 == Prerequisites ==
+  OK    adb found
+  OK    JAVA_HOME set (JDK present)
+  OK    ANDROID_HOME set
+  OK    node v24.0.0
+  OK    docker found
+  FAIL  backend does not answer on 127.0.0.1:3000/health
+  FAIL  LiveKit does not answer on 127.0.0.1:7880 (start the 'media' compose profile)
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+Prerequisites failed; nothing was changed.
+
+() reverse {'LISTMODE': 'other'} exit 1 == Prerequisites ==
+  OK    adb found
+  OK    JAVA_HOME set (JDK present)
+  OK    ANDROID_HOME set
+  OK    node v24.0.0
+  OK    docker found
+  OK    backend answers on loopback :3000/health
+  OK    LiveKit answers on loopback :7880
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+== adb reverse (TCP only) ==
+TRACE -s fakeA reverse tcp:3000 tcp:3000
+TRACE -s fakeA reverse tcp:7880 tcp:7880
+TRACE -s fakeA reverse tcp:7881 tcp:7881
+TRACE -s fakeA reverse tcp:8081 tcp:8081
+  OK    phone A: reversed 3000, 7880, 7881->7881, 8081
+TRACE -s fakeB reverse tcp:3000 tcp:3000
+TRACE -s fakeB reverse tcp:7880 tcp:7880
+TRACE -s fakeB reverse tcp:7881 tcp:7881
+TRACE -s fakeB reverse tcp:8081 tcp:8081
+  FAIL  phone B: an adb reverse failed
+
+()  {'YAARIAN_LK_TCP': '17881', 'LISTMODE': 'other'} exit 0 == Prerequisites ==
+  OK    adb found
+  OK    JAVA_HOME set (JDK present)
+  OK    ANDROID_HOME set
+  OK    node v24.0.0
+  OK    docker found
+  OK    backend answers on loopback :3000/health
+  OK    LiveKit answers on loopback :7880
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+== adb reverse (TCP only) ==
+TRACE -s fakeA reverse tcp:3000 tcp:3000
+TRACE -s fakeA reverse tcp:7880 tcp:7880
+TRACE -s fakeA reverse tcp:7881 tcp:17881
+TRACE -s fakeA reverse tcp:8081 tcp:8081
+  OK    phone A: reversed 3000, 7880, 7881->17881, 8081
+TRACE -s fakeB reverse tcp:3000 tcp:3000
+TRACE -s fakeB reverse tcp:7880 tcp:7880
+TRACE -s fakeB reverse tcp:7881 tcp:17881
+TRACE -s fakeB reverse tcp:8081 tcp:8081
+  OK    phone B: reversed 3000, 7880, 7881->17881, 8081
+== Reminders (not checked by this script) ==
+  - LiveKit must run with --node-ip 127.0.0.1 (open item O-1 in docs/two-phone-run.md).
+  - Backend must run with LIVEKIT_URL=ws://127.0.0.1:7880 and DEPLOY_ENV=development.
+  - UDP 7882 is not reversed on purpose: audio must use the TCP fallback.
+  - Do not paste adb serials into the results template.
+
+ok
+test_101 (__main__.Runbook.test_101) ... FAIL
+test_102 (__main__.Runbook.test_102) ... 
+  test_102 (__main__.Runbook.test_102) (step=12) ... FAIL
+  test_102 (__main__.Runbook.test_102) (step=13) ... FAIL
+test_103 (__main__.Runbook.test_103) ... FAIL
+test_106 (__main__.Runbook.test_106) ... FAIL
+test_108 (__main__.Runbook.test_108) ... FAIL
+test_109 (__main__.Runbook.test_109) ... FAIL
+test_111 (__main__.Runbook.test_111) ... FAIL
+
+======================================================================
+FAIL: test_104 (__main__.Helper.test_104)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./data/p2-r2-astra/projects/yaarian/apps/mobile/scripts/check_two_phone_run.py", line 86, in test_104
+    self.assertFalse(any("--remove-all" in line or "9191" in line for line in writes(trace)), trace)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : ['TRACE -s fakeA reverse --remove-all', 'TRACE -s fakeB reverse --remove-all']
+
+======================================================================
+FAIL: test_104_conflict_refused (__main__.Helper.test_104_conflict_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./data/p2-r2-astra/projects/yaarian/apps/mobile/scripts/check_two_phone_run.py", line 93, in test_104_conflict_refused
+    self.assertNotEqual(status, 0)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: 0 == 0
+
+======================================================================
+FAIL: test_105 (__main__.Helper.test_105)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./data/p2-r2-astra/projects/yaarian/apps/mobile/scripts/check_two_phone_run.py", line 98, in test_105
+    self.assertEqual(status, 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_107 (__main__.Helper.test_107)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./data/p2-r2-astra/projects/yaarian/apps/mobile/scripts/check_two_phone_run.py", line 105, in test_107
+    self.assertNotEqual(invoke("--check-only", fault="node")[0], 0)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0
+
+======================================================================
+FAIL: test_110 (__main__.Helper.test_110)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./data/p2-r2-astra/projects/yaarian/apps/mobile/scripts/check_two_phone_run.py", line 109, in test_110
+    self.assertNotEqual(status, 0)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: 0 == 0
+
+======================================================================
+FAIL: test_101 (__main__.Runbook.test_101)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./data/p2-r2-astra/projects/yaarian/apps/mobile/scripts/check_two_phone_run.py", line 118, in test_101
+    self.assertRegex(criterion, "(?i)" + requirement)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Regex didn't match: '(?i)TCP' not found in 'Two-way audio: A speaks 10 s, then B speaks 10 s. | The other phone plays the voice clearly both ways. Record time from accept to first audio, and whether it exceeded 15 s. | Overall: PASS (steps 1 to 14 all PASS) / FAIL / BLOCKED'
+
+======================================================================
+FAIL: test_102 (__main__.Runbook.test_102) (step=12)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./data/p2-r2-astra/projects/yaarian/apps/mobile/scripts/check_two_phone_run.py", line 130, in test_102
+    self.assertRegex(
+    ~~~~~~~~~~~~~~~~^
+        rows[n],
+        ^^^^^^^^
+        r"(?i)ListRooms|room_cleanup\b|room probe|verify.*absence|confirm.*absen|room list",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: Regex didn't match: '(?i)ListRooms|room_cleanup\\b|room probe|verify.*absence|confirm.*absen|room list' not found in 'End: A ends the call. | Both phones leave the call within 3 s, microphones stop (no mic indicator on either phone), and the room is gone (backend shows no cleanup warning `room_cleanup_stuck`). |'
+
+======================================================================
+FAIL: test_102 (__main__.Runbook.test_102) (step=13)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./data/p2-r2-astra/projects/yaarian/apps/mobile/scripts/check_two_phone_run.py", line 130, in test_102
+    self.assertRegex(
+    ~~~~~~~~~~~~~~~~^
+        rows[n],
+        ^^^^^^^^
+        r"(?i)ListRooms|room_cleanup\b|room probe|verify.*absence|confirm.*absen|room list",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: Regex didn't match: '(?i)ListRooms|room_cleanup\\b|room probe|verify.*absence|confirm.*absen|room list' not found in 'Second call, then block: A calls B again, B accepts, then A blocks B during the call. | The call ends on both phones within 5 s, mic indicator off on both, the friendship and consent disappear on both, a new friend request from B to A is refused, and A cannot call B. |'
+
+======================================================================
+FAIL: test_103 (__main__.Runbook.test_103)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./data/p2-r2-astra/projects/yaarian/apps/mobile/scripts/check_two_phone_run.py", line 146, in test_103
+    self.assertEqual(host, "localhost")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 'lan' != 'localhost'
+- lan
++ localhost
+
+
+======================================================================
+FAIL: test_106 (__main__.Runbook.test_106)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./data/p2-r2-astra/projects/yaarian/apps/mobile/scripts/check_two_phone_run.py", line 154, in test_106
+    self.assertEqual([x for x in examples if not re.fullmatch(pattern, x)], [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['alice-test', 'bob-test'] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+'alice-test'
+
+- ['alice-test', 'bob-test']
++ []
+
+======================================================================
+FAIL: test_108 (__main__.Runbook.test_108)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./data/p2-r2-astra/projects/yaarian/apps/mobile/scripts/check_two_phone_run.py", line 158, in test_108
+    self.assertRegex(
+    ~~~~~~~~~~~~~~~~^
+        rows[11] + rows[12], r"(?i)re-?dial|new call|fresh call|another call|call again|re-?establish"
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: Regex didn't match: '(?i)re-?dial|new call|fresh call|another call|call again|re-?establish' not found in 'Interruption: on B, receive an ordinary phone call or play a media app, then end it (or lock the screen for 30 s and unlock). | Call audio resumes after the interruption within 10 s, or the call ends cleanly with a message; the app does not freeze. |End: A ends the call. | Both phones leave the call within 3 s, microphones stop (no mic indicator on either phone), and the room is gone (backend shows no cleanup warning `room_cleanup_stuck`). |'
+
+======================================================================
+FAIL: test_109 (__main__.Runbook.test_109)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./data/p2-r2-astra/projects/yaarian/apps/mobile/scripts/check_two_phone_run.py", line 167, in test_109
+    self.assertTrue((cwd / args[args.index("-f") + 1]).is_file(), line)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : Cleanup: run `bash scripts/two-phone-run.sh --clear "$A" "$B"`; stop Metro and the backend; `docker compose -f infra/docker-compose.yml --profile media down`. | The helper reports reverse rules removed on both phones and the stack stops. |
+
+======================================================================
+FAIL: test_111 (__main__.Runbook.test_111)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./data/p2-r2-astra/projects/yaarian/apps/mobile/scripts/check_two_phone_run.py", line 170, in test_111
+    self.assertNotRegex(doc, r"export (JAVA_HOME|ANDROID_HOME)=~")
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Regex matched: 'export JAVA_HOME=~' matches 'export (JAVA_HOME|ANDROID_HOME)=~' in '# Two-phone native audio run (T-020 Phase 2, M1-P.1b and M1-P.2)\n\nA checklist for the human or operator, about 30 to 60 minutes with two Android phones on USB. Every step has an\nobservable yes/no pass criterion. Build facts come from `native-build.md`; rules come from `PROJECT.md`.\nDo not record device names, serial numbers, phone numbers, hostnames or IP addresses anywhere you save results.\n\n## Open items for the orchestrator (resolve BEFORE the run; this PR changes none of them)\n\n| ID | Item | Why it blocks or risks the run |\n| --- | --- | --- |\n| O-1 | `infra/docker-compose.yml` LiveKit has no `--node-ip`; it advertises the Docker bridge address. Needed: add `--node-ip 127.0.0.1` to the `livekit` command (or `rtc.node_ip: 127.0.0.1` in `LIVEKIT_CONFIG`). | Without it, signalling connects but ICE to the advertised candidate fails: no audio (step 8 fails). |\n| O-2 | The app has no consent toggle, call, ring or in-call audio UI yet (`NotYet.tsx` says calls arrive with T-018 and T-015). Steps 6 to 12 need a minimal dev-only flow, or can be driven by REST calls to the backend plus a dev-only call screen. | Steps 6 to 12 cannot be run from the current screens. |\n| O-3 | Expect ICE to try the advertised UDP candidate (`127.0.0.1:7882/udp`) first, which cannot work over `adb reverse`, then fall back to TCP 7881. If connection takes longer than the 15 s `peerConnectionTimeout`, a server setting that disables UDP (verify the name against LiveKit v1.14.1 docs) or a client `rtcConfig` change is needed. | Step 8 timing. The run measures it. |\n| O-4 | `android.package` is still Expo\'s placeholder (`com.anonymous.yaarian`); fine for local installs only. | Informational. |\n| O-5 | The compose LiveKit publishes host ports from `YAARIAN_LK_PORT` / `YAARIAN_LK_TCP`, but LiveKit always advertises container port 7881 for ICE-TCP. The helper maps phone `7881` to `YAARIAN_LK_TCP`, so non-default host ports work for TCP. The backend `LIVEKIT_URL` is used both by the backend and by the phone, so use one signalling port that works in both places (the default 7880 is simplest). | Avoid per-worktree port offsets for LiveKit signalling during this run. |\n\nIf O-1 or O-2 are unresolved, record the run as BLOCKED at the named step; do not improvise config.\n\n## A. Prerequisites\n\n- Two Android phones (developer options and USB debugging on, USB authorisation accepted), two USB cables.\n- Toolchain per `native-build.md`: JDK 17 (`JAVA_HOME`), Android SDK (`ANDROID_HOME`) with build-tools 36.0.0 and 37.0.0, CMake 3.22.1, `adb` on `PATH`, Docker, Node 24.\n- Nothing is installed or downloaded by these steps. If a component is missing, stop and report its name (D-013, D-014).\n- Both phones and this computer need no shared Wi-Fi: all traffic goes over `adb reverse`.\n\nPass: `adb devices` lists exactly two phones as `device` (not `unauthorized`).\n\n## B. Start the stack (from `projects/yaarian/`)\n\n```bash\nnpm ci\nnpm run build:shared\ndocker compose -f infra/docker-compose.yml --profile media up -d      # needs O-1 applied\nDEPLOY_ENV=development LIVEKIT_URL=ws://127.0.0.1:7880 npm run dev -w @yaarian/backend\n```\n\nUse the default compose ports (backend 3000, LiveKit 7880/7881/7882). Set LiveKit API key and secret only if the backend\nREADME says they are not defaulted for development; never put real secrets in notes or results.\n\nPass: `curl -fsS http://127.0.0.1:3000/health` succeeds and `docker compose -f infra/docker-compose.yml --profile media ps`\nshows postgres, redis and livekit healthy.\n\n## C. Build and install the dev client on both phones\n\n```bash\nexport JAVA_HOME=[toolchain path omitted]\nexport ANDROID_HOME=[toolchain path omitted]\ncd apps/mobile\nnpx expo prebuild --platform android --no-install\ncd android\n./gradlew assembleDebug -Pandroid.builder.sdkDownload=false -PreactNativeArchitectures=arm64-v8a --console=plain\n```\n\n`-PreactNativeArchitectures=arm64-v8a` assumes arm64 phones (not measured in phase 1; drop it for the 4-ABI build if\ninstall fails with an ABI error). `expo prebuild` rewrites `apps/mobile/app.json`; do not commit that change.\nInstall on each phone (serials are shell variables, never written to files):\n\n```bash\nAPK=app/build/outputs/apk/debug/app-debug.apk\nadb -s "$A" install -r "$APK"\nadb -s "$B" install -r "$APK"\n```\n\nPass: the build prints BUILD SUCCESSFUL with no `Installing` line (no SDK download); both installs print `Success`;\nthe Yaarian dev client icon appears on both phones.\n\n## D. Reverse ports and Metro\n\nFrom `projects/yaarian/apps/mobile/`:\n\n```bash\nbash scripts/two-phone-run.sh --check-only "$A" "$B"   # prerequisites only\nbash scripts/two-phone-run.sh "$A" "$B"                # prerequisites, then adb reverse on both phones\nEXPO_PUBLIC_APP_ENV=development npx expo start --dev-client\n```\n\nThe helper reverses, per phone: backend 3000, LiveKit signalling 7880, LiveKit RTC TCP (phone 7881 to host\n`YAARIAN_LK_TCP`) and Metro 8081. It does not reverse UDP 7882 on purpose, so audio must use the TCP fallback.\nSignalling stays `ws://127.0.0.1:7880` on the phone (loopback, development only).\n\nPass: helper exits 0 and prints OK for both phones; `adb -s "$A" reverse --list` shows the four rules (do not paste\nits output into results); opening the dev client on each phone loads the app from Metro.\n\n## E. The flow\n\nUse two different handles, one per phone (phone A = "alice-test" style, phone B = "bob-test" style; pseudonyms only).\nGrant the microphone permission when asked. Record the time of each step in the results template.\n\n| # | Step | Pass (yes/no) |\n| --- | --- | --- |\n| 1 | Register on both phones (adult declaration, terms, handle). | Both reach the signed-in screens; no error banner. |\n| 2 | Finish profile setup on both. | Both profiles save; each phone can find the other in Discovery by interest or language. |\n| 3 | A sends a friend request (fixed prompt only); B accepts. | A and B each show the other under Friends; no message was possible before acceptance. |\n| 4 | Warm up: exchange at least 5 messages each (or, if the server config allows, wait 24 h with one message each; the 5-each route is the quick one). | The chat shows all 10 messages on both phones. |\n| 5 | Before warm-up check (do this before step 4 completes): try consent. | The server refuses with `not_warmed_up`. After step 4 the same action succeeds. |\n| 6 | Mutual consent: A turns consent on; B does not yet. Then B turns it on. | A never sees B\'s toggle until both are on; after both on, call is enabled on both. |\n| 7 | A calls B. B\'s phone rings. B accepts. | B is notified within 5 s of A starting the call; accepting takes both phones to the in-call state; no call to a non-friend is possible anywhere. |\n| 8 | Two-way audio: A speaks 10 s, then B speaks 10 s. | The other phone plays the voice clearly both ways. Record time from accept to first audio, and whether it exceeded 15 s. |\n| 9 | Microphone permission: on a fresh install (or after revoking mic permission in system settings), start a call on that phone. | The app asks for the permission and, if denied, shows a clear message and does not publish audio; granting it makes audio work. |\n| 10 | Audio routing: on A toggle earpiece and speaker twice. | Audio moves to the selected output each time within 2 s and the in-app indicator matches; B hears no echo loop. |\n| 11 | Interruption: on B, receive an ordinary phone call or play a media app, then end it (or lock the screen for 30 s and unlock). | Call audio resumes after the interruption within 10 s, or the call ends cleanly with a message; the app does not freeze. |\n| 12 | End: A ends the call. | Both phones leave the call within 3 s, microphones stop (no mic indicator on either phone), and the room is gone (backend shows no cleanup warning `room_cleanup_stuck`). |\n| 13 | Second call, then block: A calls B again, B accepts, then A blocks B during the call. | The call ends on both phones within 5 s, mic indicator off on both, the friendship and consent disappear on both, a new friend request from B to A is refused, and A cannot call B. |\n| 14 | Cleanup: run `bash scripts/two-phone-run.sh --clear "$A" "$B"`; stop Metro and the backend; `docker compose -f infra/docker-compose.yml --profile media down`. | The helper reports reverse rules removed on both phones and the stack stops. |\n\nFailure rule: if a step fails, note the step number, the symptom and the first error text (no hostnames, IPs or serials),\nthen stop after two failed attempts at that step and continue with the next independent step only if it does not\ndepend on it.\n\n## F. Results template (copy into the ledger; fill every row)\n\n```text\nT-020 Phase 2 results\nDate:\nRun by (role, not a name):\nBranch / commit built (short SHA):\nAndroid versions of phone A / phone B (major version only):\nOrchestrator open items applied (O-1 yes/no, O-2 yes/no, O-3 yes/no):\n\nStep 1  Register:                    PASS / FAIL / BLOCKED   notes:\nStep 2  Profiles and discovery:      PASS / FAIL / BLOCKED   notes:\nStep 3  Friend request and accept:   PASS / FAIL / BLOCKED   notes:\nStep 4  Warm up:                     PASS / FAIL / BLOCKED   notes:\nStep 5  Consent refused before warm-up (not_warmed_up): PASS / FAIL / BLOCKED   notes:\nStep 6  Mutual consent:              PASS / FAIL / BLOCKED   notes:\nStep 7  Ring and accept:             PASS / FAIL / BLOCKED   ring delay (s):\nStep 8  Two-way audio:               PASS / FAIL / BLOCKED   accept-to-audio (s):   over 15 s? yes/no\nStep 9  Microphone permission:       PASS / FAIL / BLOCKED   notes:\nStep 10 Earpiece/speaker switch:     PASS / FAIL / BLOCKED   notes:\nStep 11 Interruption:                PASS / FAIL / BLOCKED   interruption type, recovery time (s):\nStep 12 End call, mic stops:         PASS / FAIL / BLOCKED   notes:\nStep 13 Block during call:           PASS / FAIL / BLOCKED   end time on both phones (s):\nStep 14 Cleanup:                     PASS / FAIL / BLOCKED   notes:\n\nAudio path used (UDP or TCP fallback, from the LiveKit log or client stats), if known:\nPerceived audio quality (1 to 5) A to B / B to A:\nAny `room_cleanup_stuck` or `delivery_dropped` warning in the backend log: yes / no\nOverall: PASS (steps 1 to 14 all PASS) / FAIL / BLOCKED\nProblems and proposed config changes (no hostnames, IPs, serials or numbers):\n```\n'
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.052s
+
+FAILED (failures=13)
+exit=1

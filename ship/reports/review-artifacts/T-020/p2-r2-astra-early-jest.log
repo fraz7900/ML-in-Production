@@ -1,0 +1,41 @@
+FAIL __tests__/twoPhoneRun.test.ts
+  ● two-phone helper (F-T-020-104, 105, 107, 110) › 104: cleanup removes only this run's four mappings, never --remove-all or an unrelated rule
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      80 |   it("104: cleanup removes only this run's four mappings, never --remove-all or an unrelated rule", () => {
+      81 |     const { status, trace, writes } = invoke(["--clear"]);
+    > 82 |     expect(status).toBe(0);
+         |                    ^
+      83 |     expect(writes.some((line) => line.includes("--remove-all") || line.includes("9191"))).toBe(false);
+      84 |     for (const phone of ["fakeA", "fakeB"]) {
+      85 |       for (const port of [3000, 7880, 7881, 8081]) {
+
+      at Object.toBe (__tests__/twoPhoneRun.test.ts:82:20)
+
+  ● two-phone helper (F-T-020-104, 105, 107, 110) › 105: cleanup runs without healthy services and still reports an unreachable phone
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+       97 |   it("105: cleanup runs without healthy services and still reports an unreachable phone", () => {
+       98 |     const offline = invoke(["--clear"], "offline");
+    >  99 |     expect(offline.status).toBe(0);
+          |                            ^
+      100 |     expect(offline.trace.length).toBeGreaterThan(0);
+      101 |     const gone = invoke(["--clear"], "gone");
+      102 |     expect(gone.status).not.toBe(0);
+
+      at Object.toBe (__tests__/twoPhoneRun.test.ts:99:28)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 11 passed, 13 total
+Snapshots:   0 total
+Time:        1.358 s
+Ran all test suites within paths "__tests__/twoPhoneRun.test.ts".
+exit=1

@@ -786,3 +786,10 @@ WSL (as your normal user):
   once to the slice 2 implementer (0f4c306d, claude3; tests first); brief tasks/T-023.s2.fix1.md (tasks-only PR). T-023
   rejected and restarted. T-020 fix pass 1 done (d6c1acc; tests first 58e08a8, 09ad612; 11/11 marked fixed; new O-6);
   round-2 Astra delta launched on codex-academic (d7668828, D-063).
+- 2026-12-19 ~18:40 EST T-020.3 fresh Astra round-2 delta (codex-academic, D-063) of PR #51 at d6c1acc: FAIL. 9 of
+  11 round-1 findings fixed; MAJOR 104 and MINOR 110 not fixed; new MAJOR 201 (both committed test ports dropped the
+  age condition from reviewer check 102, i.e. a weakened check), 202 (reverse-list parse errors allow conflicting
+  writes and a false cleanup OK); MINOR 203, 204. All open findings are in docs, a dev helper script and tests, no
+  BLOCKER, no Astra cost: under D-066 the orchestrator runs ONE narrow fix pass (brief tasks/T-020.p2.fix2.md,
+  tasks-only PR #65; routed at once to the copilot author) plus a Checker re-run of the saved reproductions and one
+  fresh Opus check, then informs the human. T-020 rejected and restarted. T-023 slice 2 fix brief merged (PR #64).

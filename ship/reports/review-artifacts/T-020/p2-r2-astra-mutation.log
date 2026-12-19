@@ -1,0 +1,30 @@
+    ROOM_CLEANUP_ALERT_ATTEMPTS: integer(1).default(5),
+    ROOM_CLEANUP_ALERT_AGE_SECONDS: integer(1).default(3),
+F
+======================================================================
+FAIL: test_102 (__main__.Review.test_102)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "ship/reports/review-artifacts/T-020/p2-r2-astra-runbook.py", line 29, in test_102
+    self.assertFalse(warn)
+    ~~~~~~~~~~~~~~~~^^^^^^
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)
+102 room still exists, attempts=1, age=3s, both UIs closed, both mics off, warning=True
+original exit=1
+test_102 (__main__.Runbook.test_102) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+OK
+Test Suites: 1 passed, 1 total
+Tests:       12 skipped, 1 passed, 13 total
+Snapshots:   0 total
+Time:        0.809 s
+Ran all test suites within paths "__tests__/twoPhoneRun.test.ts".
+exit=0

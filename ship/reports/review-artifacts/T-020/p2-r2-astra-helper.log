@@ -1,0 +1,226 @@
+test_104 (__main__.Review.test_104) ... ('--clear',)  {} exit 0 == adb reverse cleanup (only this script's mappings) ==
+TRACE -s fakeA reverse --list
+  OK    phone A: removed 0 of this run's mappings; other rules untouched
+TRACE -s fakeB reverse --list
+  OK    phone B: removed 0 of this run's mappings; other rules untouched
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 48: grep: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 48: grep: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 48: grep: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 48: grep: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 48: grep: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 48: grep: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 48: grep: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 48: grep: command not found
+
+FAIL
+test_105 (__main__.Review.test_105) ... ('--clear',) offline {} exit 0 == adb reverse cleanup (only this script's mappings) ==
+TRACE -s fakeA reverse --list
+  OK    phone A: removed 0 of this run's mappings; other rules untouched
+TRACE -s fakeB reverse --list
+  OK    phone B: removed 0 of this run's mappings; other rules untouched
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 48: grep: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 48: grep: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 48: grep: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 48: grep: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 48: grep: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 48: grep: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 48: grep: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 48: grep: command not found
+
+ok
+test_107 (__main__.Review.test_107) ... ('--check-only',) node {} exit 1 == Prerequisites (presence checks, except Node major version) ==
+  OK    JAVA_HOME set (java present; native-build.md expects JDK 17)
+  OK    ANDROID_HOME set
+  FAIL  node 24 required (got 'none')
+  OK    docker found
+  OK    backend answers on loopback :3000/health
+  OK    LiveKit answers on loopback :7880
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 63: sort: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 63: wc: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 63: [: : integer expected
+Prerequisites failed; nothing was changed.
+
+ok
+test_110 (__main__.Review.test_110) ... ()  {'YAARIAN_LK_PORT': '7881', 'YAARIAN_LK_TCP': '17881'} exit 0 == Prerequisites (presence checks, except Node major version) ==
+  OK    JAVA_HOME set (java present; native-build.md expects JDK 17)
+  OK    ANDROID_HOME set
+  OK    node v24.0.0
+  OK    docker found
+  OK    backend answers on loopback :3000/health
+  OK    LiveKit answers on loopback :7881
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+== Checking existing adb reverse rules ==
+TRACE -s fakeA reverse --list
+TRACE -s fakeB reverse --list
+== adb reverse (TCP only) ==
+TRACE -s fakeA reverse tcp:3000 tcp:3000
+TRACE -s fakeA reverse tcp:7881 tcp:7881
+TRACE -s fakeA reverse tcp:7881 tcp:17881
+TRACE -s fakeA reverse tcp:8081 tcp:8081
+  OK    phone A: reversed phone 3000->3000, 7881, 7881->17881, 8081->8081
+TRACE -s fakeB reverse tcp:3000 tcp:3000
+TRACE -s fakeB reverse tcp:7881 tcp:7881
+TRACE -s fakeB reverse tcp:7881 tcp:17881
+TRACE -s fakeB reverse tcp:8081 tcp:8081
+  OK    phone B: reversed phone 3000->3000, 7881, 7881->17881, 8081->8081
+== Reminders (not checked by this script) ==
+  - LiveKit must run with --node-ip 127.0.0.1 (open item O-1 in docs/two-phone-run.md).
+  - Backend must run with LIVEKIT_URL=ws://127.0.0.1:7881 and DEPLOY_ENV=development.
+  - UDP 7882 is not reversed on purpose: audio must use the TCP fallback.
+  - Do not paste adb serials into the results template.
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 63: sort: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 63: wc: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 63: [: : integer expected
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 95: awk: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 95: awk: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 95: awk: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 95: awk: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 95: awk: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 95: awk: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 95: awk: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 95: awk: command not found
+
+FAIL
+test_controls (__main__.Review.test_controls) ... ('--check-only',)  {} exit 0 == Prerequisites (presence checks, except Node major version) ==
+  OK    JAVA_HOME set (java present; native-build.md expects JDK 17)
+  OK    ANDROID_HOME set
+  OK    node v24.0.0
+  OK    docker found
+  OK    backend answers on loopback :3000/health
+  OK    LiveKit answers on loopback :7880
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+All prerequisites pass.
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 63: wc: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 63: sort: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 63: [: : integer expected
+
+() offline {} exit 1 == Prerequisites (presence checks, except Node major version) ==
+  OK    JAVA_HOME set (java present; native-build.md expects JDK 17)
+  OK    ANDROID_HOME set
+  OK    node v24.0.0
+  OK    docker found
+  FAIL  backend does not answer on 127.0.0.1:3000/health
+  FAIL  LiveKit does not answer on 127.0.0.1:7880 (start the 'media' compose profile)
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 63: sort: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 63: wc: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 63: [: : integer expected
+Prerequisites failed; nothing was changed.
+
+() reverse {} exit 1 == Prerequisites (presence checks, except Node major version) ==
+  OK    JAVA_HOME set (java present; native-build.md expects JDK 17)
+  OK    ANDROID_HOME set
+  OK    node v24.0.0
+  OK    docker found
+  OK    backend answers on loopback :3000/health
+  OK    LiveKit answers on loopback :7880
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+== Checking existing adb reverse rules ==
+TRACE -s fakeA reverse --list
+TRACE -s fakeB reverse --list
+== adb reverse (TCP only) ==
+TRACE -s fakeA reverse tcp:3000 tcp:3000
+TRACE -s fakeA reverse tcp:7880 tcp:7880
+TRACE -s fakeA reverse tcp:7881 tcp:7881
+TRACE -s fakeA reverse tcp:8081 tcp:8081
+  OK    phone A: reversed phone 3000->3000, 7880, 7881->7881, 8081->8081
+TRACE -s fakeB reverse tcp:3000 tcp:3000
+TRACE -s fakeB reverse tcp:7880 tcp:7880
+TRACE -s fakeB reverse tcp:7881 tcp:7881
+TRACE -s fakeB reverse tcp:8081 tcp:8081
+  FAIL  phone B: an adb reverse failed
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 63: wc: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 63: sort: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 63: [: : integer expected
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 95: awk: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 95: awk: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 95: awk: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 95: awk: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 95: awk: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 95: awk: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 95: awk: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 95: awk: command not found
+
+()  {'YAARIAN_LK_TCP': '17881'} exit 0 == Prerequisites (presence checks, except Node major version) ==
+  OK    JAVA_HOME set (java present; native-build.md expects JDK 17)
+  OK    ANDROID_HOME set
+  OK    node v24.0.0
+  OK    docker found
+  OK    backend answers on loopback :3000/health
+  OK    LiveKit answers on loopback :7880
+TRACE -s fakeA get-state
+  OK    phone A attached and authorised
+TRACE -s fakeB get-state
+  OK    phone B attached and authorised
+== Checking existing adb reverse rules ==
+TRACE -s fakeA reverse --list
+TRACE -s fakeB reverse --list
+== adb reverse (TCP only) ==
+TRACE -s fakeA reverse tcp:3000 tcp:3000
+TRACE -s fakeA reverse tcp:7880 tcp:7880
+TRACE -s fakeA reverse tcp:7881 tcp:17881
+TRACE -s fakeA reverse tcp:8081 tcp:8081
+  OK    phone A: reversed phone 3000->3000, 7880, 7881->17881, 8081->8081
+TRACE -s fakeB reverse tcp:3000 tcp:3000
+TRACE -s fakeB reverse tcp:7880 tcp:7880
+TRACE -s fakeB reverse tcp:7881 tcp:17881
+TRACE -s fakeB reverse tcp:8081 tcp:8081
+  OK    phone B: reversed phone 3000->3000, 7880, 7881->17881, 8081->8081
+== Reminders (not checked by this script) ==
+  - LiveKit must run with --node-ip 127.0.0.1 (open item O-1 in docs/two-phone-run.md).
+  - Backend must run with LIVEKIT_URL=ws://127.0.0.1:7880 and DEPLOY_ENV=development.
+  - UDP 7882 is not reversed on purpose: audio must use the TCP fallback.
+  - Do not paste adb serials into the results template.
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 63: sort: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 63: wc: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 63: [: : integer expected
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 95: awk: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 95: awk: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 95: awk: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 95: awk: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 95: awk: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 95: awk: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 95: awk: command not found
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh: line 95: awk: command not found
+
+ok
+
+======================================================================
+FAIL: test_104 (__main__.Review.test_104)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "ship/reports/review-artifacts/T-020/p2-r2-astra-helper.py", line 56, in test_104
+    self.assertIn(f"TRACE -s {phone} reverse --remove tcp:{port}",trace)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'TRACE -s fakeA reverse --remove tcp:3000' not found in ['TRACE -s fakeA reverse --list', 'TRACE -s fakeB reverse --list']
+
+======================================================================
+FAIL: test_110 (__main__.Review.test_110)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "ship/reports/review-artifacts/T-020/p2-r2-astra-helper.py", line 69, in test_110
+    self.assertNotEqual(status,0)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+AssertionError: 0 == 0
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.198s
+
+FAILED (failures=2)
+exit=1

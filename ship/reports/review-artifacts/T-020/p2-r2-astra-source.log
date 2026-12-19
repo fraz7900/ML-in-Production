@@ -1,0 +1,86 @@
+GitHub PR 51 head d6c1acc4b23804a2628cffcdb6c6133d5fbc64c3
+[[50551528223,"check (3.11)","success"],[50551528223,"check (3.12)","success"],[50551528184,"yaarian","success"]]
+d6c1acc docs(yaarian): T-020 phase 2 fix pass 1 for review T-020.2 (F-T-020-101..111)
+09ad612 test(yaarian): T-020 phase 2 jest checks for review T-020.2 findings (failing at 1207cfa)
+58e08a8 test(yaarian): T-020 phase 2 failing checks for review T-020.2 findings
+diff --git a/projects/yaarian/apps/mobile/__tests__/twoPhoneRun.test.ts b/projects/yaarian/apps/mobile/__tests__/twoPhoneRun.test.ts
+index b822e11..39784cc 100644
+--- a/projects/yaarian/apps/mobile/__tests__/twoPhoneRun.test.ts
++++ b/projects/yaarian/apps/mobile/__tests__/twoPhoneRun.test.ts
+@@ -20,11 +20,13 @@ const overall = doc.split("\n").find((line) => line.startsWith("Overall")) ?? ""
+ 
+ const STUBS = String.raw`
+ exec 3>&1
++LISTMODE=$LISTMODE
+ adb() {
+   echo "TRACE $*" >&3
+   case "$3" in
+     get-state) if [[ $FAULT == gone && $2 == fakeB ]]; then return 1; fi; echo device ;;
+     reverse)
++      if [[ $FAULT == gone && $2 == fakeB ]]; then return 1; fi
+       if [[ $FAULT == reverse && $2 == fakeB && $4 == tcp:7881 ]]; then return 1; fi
+       if [[ $4 == --list ]]; then
+         echo "Usb tcp:9191 tcp:9191"
+@@ -52,10 +54,17 @@ beforeAll(() => {
+ afterAll(() => rmSync(javaHome, { recursive: true, force: true }));
+ 
+ function invoke(args: string[], fault = "", env: Record<string, string> = {}) {
++  const childEnv: Record<string, string> = {
++    PATH: "/usr/bin:/bin",
++    JAVA_HOME: javaHome,
++    ANDROID_HOME: "/usr",
++    FAULT: fault,
++    ...env,
++  };
+   const result = spawnSync("/bin/bash", ["-c", STUBS, SCRIPT, ...args, "fakeA", "fakeB"], {
+     encoding: "utf8",
+     timeout: 10000,
+-    env: { PATH: "/usr/bin:/bin", JAVA_HOME: javaHome, ANDROID_HOME: "/usr", FAULT: fault, ...env },
++    env: childEnv as NodeJS.ProcessEnv,
+   });
+   const log = `${result.stdout}${result.stderr}`;
+   const trace = log.split("\n").filter((line) => line.startsWith("TRACE") && line.includes(" reverse "));
+diff --git a/projects/yaarian/apps/mobile/scripts/check_two_phone_run.py b/projects/yaarian/apps/mobile/scripts/check_two_phone_run.py
+index c7d8ca1..ef8f14d 100644
+--- a/projects/yaarian/apps/mobile/scripts/check_two_phone_run.py
++++ b/projects/yaarian/apps/mobile/scripts/check_two_phone_run.py
+@@ -20,11 +20,13 @@ overall = next(line for line in doc.splitlines() if line.startswith("Overall"))
+ 
+ STUBS = r"""
+ exec 3>&1
++LISTMODE=$LISTMODE
+ adb() {
+   echo "TRACE $*" >&3
+   case "$3" in
+     get-state) if [[ $FAULT == gone && $2 == fakeB ]]; then return 1; fi; echo device ;;
+     reverse)
++      if [[ $FAULT == gone && $2 == fakeB ]]; then return 1; fi
+       if [[ $FAULT == reverse && $2 == fakeB && $4 == tcp:7881 ]]; then return 1; fi
+       if [[ $4 == --list ]]; then
+         echo "Usb tcp:9191 tcp:9191"
+@@ -45,7 +47,7 @@ source "$0"
+ def invoke(*args, fault="", **env):
+     result = subprocess.run(
+         ["/bin/bash", "-c", STUBS, SCRIPT, *args, "fakeA", "fakeB"],
+-        env=dict(PATH="/nonexistent", JAVA_HOME="/usr", ANDROID_HOME="/usr", FAULT=fault, **env),
++        env=dict(PATH="/usr/bin:/bin", JAVA_HOME="/usr", ANDROID_HOME="/usr", FAULT=fault, **env),
+         capture_output=True,
+         text=True,
+         timeout=10,
+16:| O-6 | Step 8 needs the transport and remote port of the selected media candidate pair on each phone. The dev-only flow of O-2 should print only those two values (from the peer connection `getStats()` selected candidate pair), never addresses. | Without it step 8 is BLOCKED, never PASS. |
+18:If O-1, O-2 or O-6 are unresolved, record the run as BLOCKED at the named step; do not improvise config.
+24:- Use a clean checkout of the branch under test. These steps install no SDK component and no system tool. They do install locked npm packages (`npm ci` replaces `node_modules/`), Compose may pull images, and Section C installs the APK on both phones. If an SDK component is missing, stop and report its name (D-013, D-014).
+33:read -rs -p "Phone A id: " A; echo; read -rs -p "Phone B id: " B; echo; export A B
+61:./gradlew assembleDebug -Pandroid.builder.sdkDownload=false -PreactNativeArchitectures=arm64-v8a --console=plain
+84:EXPO_PUBLIC_APP_ENV=development npx expo start --dev-client --localhost --port 8081
+90:`ws://127.0.0.1:7880` on the phone (loopback, development only). `--localhost` keeps Metro on loopback so nothing is
+122:| 8 | Two-way audio: A speaks 10 s, then B speaks 10 s; then read the selected candidate pair on both phones (O-6) and note only its transport and remote port. | PASS needs clear voice both ways AND evidence on both phones (A and B) that the selected pair is ICE/TCP with remote port 7881. FAIL if either phone shows UDP or another port. BLOCKED if evidence is missing on either phone. Record time from accept to first audio and whether it exceeded 15 s. |
+123:| 9 | End the step 8 call with A's end control (hang up) so no call stays open. Then revoke the microphone permission for the app on B in system settings, A calls B again and B accepts. | The app asks B for the permission; if denied it shows a clear message and publishes no audio; granting it makes audio work. When done, end this call too. |
+125:| 11 | Interruption: on B, receive an ordinary phone call or play a media app, then end it (or lock the screen for 30 s and unlock). First confirm A actually stopped hearing B. | Credit recovery only if the interruption was observed (A lost B's audio) and audio resumes within 10 s. If the call ends cleanly instead, record that and call again from A so a live two-way call exists for step 12. The app does not freeze. |
+126:| 12 | End: A ends the live call. Check each phone separately, then probe the room. | Immediately (at once, within 1 s) on each phone, judged per phone and apart from the other: its microphone stops (no mic indicator) and it leaves the room; the peer leaves within 3 s. Then room probe: `rooms: 0` within 65 s. A room still listed after 65 s is recorded PENDING, which withholds PASS. |
+127:| 13 | Block: A calls B again, B accepts, then A blocks B during the call. | Immediately (at once) A's phone stops its microphone and leaves; B's phone does the same within 5 s; the friendship and consent disappear on both; a new friend request from B to A is refused; A cannot call B. Then room probe: `rooms: 0` within 65 s, else PENDING. |
+128:| 14 | Cleanup: from `projects/yaarian/apps/mobile/` run `bash scripts/two-phone-run.sh --clear "$A" "$B"`; stop Metro (T2) and the backend (T1); from `projects/yaarian/` run `docker compose -f infra/docker-compose.yml --profile media down`. | The helper reports this run's mappings removed on both phones and leaves any other reverse rules in place; the stack stops. |
+142:Orchestrator open items applied (O-1 yes/no, O-2 yes/no, O-3 yes/no, O-6 yes/no):
+165:Overall: PASS only if steps 1 to 14 are all PASS (including step 8 ICE/TCP 7881 on both phones) / FAIL / BLOCKED / PENDING
+986:            host: options.location.hostType === 'localhost' ? '127.0.0.1' : undefined,
+lockfile_diff_exit=0
