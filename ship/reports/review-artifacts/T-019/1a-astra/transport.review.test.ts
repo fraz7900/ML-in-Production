@@ -21,6 +21,10 @@ it("F-T-019-401 ListParticipants envelope cannot prove no rooms", async () => {
   reply({ participants: [{ identity: "cp_1", sid: "PA_1" }] });
   await expect(media.rooms(["call_a"])).rejects.toThrow();
 });
+it("F-T-019-401 ListRooms error envelope cannot confirm absence", async () => {
+  reply({ code: "unavailable", msg: "upstream unavailable" });
+  await expect(media.rooms(["call_a"])).rejects.toThrow();
+});
 it("F-T-019-401 occupied fails closed on ambiguous success", async () => {
   reply({ code: "internal", msg: "not a participant list" });
   await expect(media.occupied("call_a")).rejects.toMatchObject({ status: 503 });
@@ -37,8 +41,8 @@ it("F-T-019-402 no empty room name", async () => {
   reply({ rooms: [{ name: "", sid: "RM_one" }] });
   await expect(media.rooms(["call_a"])).rejects.toThrow();
 });
-it("a probe cannot decide between two SIDs for the same name", async () => {
-  reply({ rooms: [{ name: "call_a", sid: "RM_old" }, { name: "call_a", sid: "RM_new" }] });
+it("F-T-019-403 a probe cannot decide between two SIDs for the same name", async () => {
+  reply({ rooms: [{ name: "call_a", sid: "RM_old", metadata: "old" }, { name: "call_a", sid: "RM_new", metadata: "new" }] });
   await expect(media.probe("call_a")).rejects.toThrow();
 });
 it.each(["", undefined, null, 1])("reject SID %j for every generation", async (sid) => {

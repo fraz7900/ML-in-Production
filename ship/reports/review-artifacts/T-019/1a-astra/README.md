@@ -1,0 +1,11 @@
+# PR 42 round 1 Astra
+
+I used Node 24.21.0 and npm 11.19.0. I archived projects/yaarian from d27f1c5 for the clean run and a second copy for the probes. I used 8eaabaa for the red run. Its parent is 0fe1bf4 and its only changes are test additions. The copies shared the head install and built shared workspace through a node_modules symlink. No manifest or shared changes are in this diff.
+
+From projects/yaarian on the clean head I ran npm ci --ignore-scripts, npm run typecheck, npm run lint and npm run test:m1 with YAARIAN_DB_TESTS=1. All exited 0. The locked install reported 23 moderate advisories. The sandbox returned EAI_AGAIN on npm and could not reach GitHub. The network-enabled retries succeeded. gh pr checks 42 returned pass for check (3.11) and check (3.12) in run 50508542216 and yaarian in run 50508542230.
+
+For the following commands use services/backend as the working directory, YAARIAN_DB_TESTS=1, the existing local services and the standard isolatedDatabase helper. Keep TMPDIR and npm cache inside review scratch.
+
+- probes.log and shape.log use d27f1c5. Copy transport.review.test.ts and controls.review.test.ts to src/. Run each with ../../node_modules/.bin/vitest run src/transport.review.test.ts or ../../node_modules/.bin/vitest run src/controls.review.test.ts --reporter verbose. Filter with -t F-T-019-401 or -t F-T-019-402 for the two gating cases. The transport test injects HTTP 200 responses at fetch. The control tests check actual empty response bodies and stall local HTTP responses after headers.
+- red.log uses 8eaabaa. Copy upgrade.review.test.ts to src/ and set MIGRATION to the absolute path of the head migration 010_room_generation.sql. Run ../../node_modules/.bin/vitest run src/media.test.ts src/room-generation.test.ts src/upgrade.review.test.ts --reporter verbose. The extra passing test uses schema 009 and seeds records before applying the exact 010 SQL. The 13 failures all come from the PR tests.
+- inherited.log uses 8eaabaa. Copy transport.review.test.ts to src/ and run ../../node_modules/.bin/vitest run src/transport.review.test.ts -t 'occupied|F-T-019-403'. These three failures also occur on base production code. The two new listing methods do not exist there.

@@ -359,3 +359,7 @@ WSL (as your normal user):
   scope 5 files under services/backend, no deletions, 53 non-test lines; tests-first verified: 13 of 19 fail at
   8eaabaa, 19/19 at d27f1c5; CI green). Noted for reviewers: backend.test.ts media stub changed (+5/-2, pass-through to
   the new interface). Astra review reports two possible malformed-reply-as-success cases; reviews still running.
+- 2026-12-19 11:05 T-019.7 Astra round 1 of slice 1a (d27f1c5): FAIL. MAJOR F-T-019-401 (rooms/participants parse a
+  200 error object or the wrong response type as an empty list) and 402 (empty room name or participant identity
+  passes validation); MINOR 403 pre-existing (probe picks the first of two conflicting generations). Tests,
+  migration, timeouts and grants otherwise verified. Waiting for the Opus second review before one fix-pass brief.

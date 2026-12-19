@@ -14,7 +14,7 @@ it("observes the real empty-list envelopes", async () => {
     const r = await realFetch(...args);
     if (String(args[0]).includes("/List")) {
       const body = await r.clone().json() as Record<string, unknown[]>;
-      console.log(Object.keys(body).map(k => [k, body[k]?.length]));
+      expect(body).toEqual(String(args[0]).endsWith("ListRooms") ? { rooms: [] } : { participants: [] });
     }
     return r;
   });

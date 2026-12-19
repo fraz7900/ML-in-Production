@@ -1,0 +1,204 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-astra/data/astra1a/red/projects/yaarian/services/backend
+
+ ✓ src/media.test.ts > LiveKit media transport > F-T-016-8: never follows a redirect on any request 57ms
+ ✓ src/media.test.ts > LiveKit media transport > F-T-016-8: a redirect to a refusing destination is not 'not sent' 22ms
+ ✓ src/media.test.ts > LiveKit media transport > maps only a refused first connection to 'not sent' (regression guard) 8ms
+ ✓ src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 502 uncertain (regression guard) 9ms
+ ✓ src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 503 uncertain (regression guard) 6ms
+ ✓ src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 504 uncertain (regression guard) 12ms
+ × src/media.test.ts > LiveKit media transport > returns the room SID from CreateRoom and from the probe 19ms
+   → expected undefined to be 'RM_one' // Object.is equality
+ × src/media.test.ts > LiveKit media transport > treats a CreateRoom reply with SID "" as uncertain, not as a created room 6ms
+   → expected undefined to be an instance of Error
+ × src/media.test.ts > LiveKit media transport > treats a CreateRoom reply with SID undefined as uncertain, not as a created room 6ms
+   → expected undefined to be an instance of Error
+ × src/media.test.ts > LiveKit media transport > lists rooms by name (or all rooms for an empty list) with SID and metadata, using only the list grant 5ms
+   → media.rooms is not a function
+ × src/media.test.ts > LiveKit media transport > lists participants as identity and SID with a room-scoped admin grant, and rejects a malformed entry 7ms
+   → mediaFor(...).participants is not a function
+ × src/media.test.ts > LiveKit media transport > removes a participant by identity with a room-scoped admin grant and resolves on any success reply 4ms
+   → mediaFor(...).remove is not a function
+ × src/media.test.ts > LiveKit media transport > never turns a 404 reply into an empty list or a completed removal 6ms
+   → media.rooms is not a function
+ × src/media.test.ts > LiveKit media transport > never turns a 500 reply into an empty list or a completed removal 6ms
+   → media.rooms is not a function
+ × src/media.test.ts > LiveKit media transport > never turns a 503 reply into an empty list or a completed removal 3ms
+   → media.rooms is not a function
+ × src/media.test.ts > LiveKit media transport > never follows a redirect on the new requests 6ms
+   → media.rooms is not a function
+ ✓ src/upgrade.review.test.ts > preserves an existing room, cleanup and ambiguous attempt through migration 010 623ms
+ × src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > adds nullable generation columns, empty for existing calls and cleanup rows 36ms
+   → expected [] to deeply equal [ { table_name: 'calls', …(3) }, …(2) ]
+ × src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > reserveProvisioning clears the retained generation together with room_ready_at 26ms
+   → column "room_nonce" of relation "calls" does not exist
+ × src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > against the real LiveKit: CreateRoom, the probe and ListRooms agree on one SID 36ms
+   → .toMatch() expects to receive a string, but got undefined
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > returns the room SID from CreateRoom and from the probe
+AssertionError: expected undefined to be 'RM_one' // Object.is equality
+
+- Expected:
+"RM_one"
+
++ Received:
+undefined
+
+ ❯ src/media.test.ts:107:68
+    105|     const room = { name: "call_a", sid: "RM_one", metadata: "room_n1" …
+    106|     const created = await recording(room);
+    107|     expect(await mediaFor(created.port).open("call_a", "room_n1")).toB…
+       |                                                                    ^
+    108|     expect(created.seen[0]!.method).toBe("CreateRoom");
+    109|     const listed = await recording({ rooms: [{ name: "call_other", sid…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > treats a CreateRoom reply with SID "" as uncertain, not as a created room
+ FAIL  src/media.test.ts > LiveKit media transport > treats a CreateRoom reply with SID undefined as uncertain, not as a created room
+AssertionError: expected undefined to be an instance of Error
+ ❯ src/media.test.ts:116:21
+    114|     const { port } = await recording({ name: "call_a", ...(sid === und…
+    115|     const failure: unknown = await mediaFor(port).open("call_a", "room…
+    116|     expect(failure).toBeInstanceOf(Error);
+       |                     ^
+    117|     expect(failure).not.toBeInstanceOf(RoomCreateNotSent);
+    118|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > lists rooms by name (or all rooms for an empty list) with SID and metadata, using only the list grant
+TypeError: media.rooms is not a function
+ ❯ src/media.test.ts:125:24
+    123|     });
+    124|     const media = mediaFor(port);
+    125|     expect(await media.rooms(["call_a", "call_b"])).toEqual([
+       |                        ^
+    126|       { name: "call_a", sid: "RM_one", metadata: "n" }, { name: "call_…
+    127|     await media.rooms([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > lists participants as identity and SID with a room-scoped admin grant, and rejects a malformed entry
+TypeError: mediaFor(...).participants is not a function
+ ❯ src/media.test.ts:135:38
+    133|   it("lists participants as identity and SID with a room-scoped admin …
+    134|     const good = await recording({ participants: [{ identity: "cp_1", …
+    135|     expect(await mediaFor(good.port).participants("call_a")).toEqual([
+       |                                      ^
+    136|       { identity: "cp_1", sid: "PA_1" }, { identity: "cp_2", sid: "PA_…
+    137|     expect(good.seen[0]).toMatchObject({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > removes a participant by identity with a room-scoped admin grant and resolves on any success reply
+TypeError: mediaFor(...).remove is not a function
+ ❯ src/media.test.ts:146:26
+    144|   it("removes a participant by identity with a room-scoped admin grant…
+    145|     const { port, seen } = await recording({});
+    146|     await mediaFor(port).remove("call_a", "cp_1");
+       |                          ^
+    147|     expect(seen[0]).toMatchObject({
+    148|       method: "RemoveParticipant", body: { room: "call_a", identity: "…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > never turns a 404 reply into an empty list or a completed removal
+ FAIL  src/media.test.ts > LiveKit media transport > never turns a 500 reply into an empty list or a completed removal
+ FAIL  src/media.test.ts > LiveKit media transport > never turns a 503 reply into an empty list or a completed removal
+TypeError: media.rooms is not a function
+ ❯ src/media.test.ts:155:24
+    153|     const { port } = await recording({ code: "not_found", msg: "x" }, …
+    154|     const media = mediaFor(port);
+    155|     await expect(media.rooms(["call_a"])).rejects.toThrow();
+       |                        ^
+    156|     await expect(media.participants("call_a")).rejects.toThrow();
+    157|     await expect(media.remove("call_a", "cp_1")).rejects.toThrow();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > never follows a redirect on the new requests
+TypeError: media.rooms is not a function
+ ❯ src/media.test.ts:166:24
+    164|     });
+    165|     const media = mediaFor(origin.port);
+    166|     await expect(media.rooms(["call_a"])).rejects.toThrow();
+       |                        ^
+    167|     await expect(media.participants("call_a")).rejects.toThrow();
+    168|     await expect(media.remove("call_a", "cp_1")).rejects.toThrow();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > adds nullable generation columns, empty for existing calls and cleanup rows
+AssertionError: expected [] to deeply equal [ { table_name: 'calls', …(3) }, …(2) ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "column_name": "room_nonce",
+-     "data_type": "text",
+-     "is_nullable": "YES",
+-     "table_name": "calls",
+-   },
+-   {
+-     "column_name": "room_sid",
+-     "data_type": "text",
+-     "is_nullable": "YES",
+-     "table_name": "calls",
+-   },
+-   {
+-     "column_name": "stale_sid",
+-     "data_type": "text",
+-     "is_nullable": "YES",
+-     "table_name": "room_cleanup",
+-   },
+- ]
++ []
+
+ ❯ src/room-generation.test.ts:53:18
+     51|         AND (table_name, column_name) IN (('calls','room_nonce'), ('ca…
+     52|       ORDER BY table_name, column_name`);
+     53|     expect(rows).toEqual([
+       |                  ^
+     54|       { table_name: "calls", column_name: "room_nonce", is_nullable: "…
+     55|       { table_name: "calls", column_name: "room_sid", is_nullable: "YE…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > reserveProvisioning clears the retained generation together with room_ready_at
+error: column "room_nonce" of relation "calls" does not exist
+ ❯ ../../../../../run/projects/yaarian/node_modules/pg-pool/index.js:45:11
+ ❯ src/room-generation.test.ts:65:5
+     63|   it("reserveProvisioning clears the retained generation together with…
+     64|     const id = await acceptedCall();
+     65|     await db.pool.query(`UPDATE calls SET room_ready_at = clock_timest…
+       |     ^
+     66|       room_nonce = 'room_old', room_sid = 'RM_old' WHERE id = $1`, [id…
+     67|     const attempt = await transact(db.pool, (client: PoolClient) => re…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 130, severity: 'ERROR', code: '42703', detail: undefined, hint: undefined, position: '89', internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'analyze.c', routine: 'transformUpdateTargetList' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > against the real LiveKit: CreateRoom, the probe and ListRooms agree on one SID
+TypeError: .toMatch() expects to receive a string, but got undefined
+ ❯ src/room-generation.test.ts:77:17
+     75|     opened.push(name);
+     76|     const sid = await media.open(name, "room_nonce_1");
+     77|     expect(sid).toMatch(/^RM_/);
+       |                 ^
+     78|     expect(await media.probe(name)).toEqual({ nonce: "room_nonce_1", s…
+     79|     expect(await media.rooms([name])).toEqual([{ name, sid, metadata: …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  13 failed | 7 passed (20)
+   Start at  11:10:47
+   Duration  1.73s (tests 53%, import 26%, transform 20%, worker 1%)
+

@@ -1,0 +1,41 @@
+{
+  "summary": "FAIL for PR #42, slice 1a, 0fe1bf4..d27f1c5. Two new MAJOR list validation defects and one inherited MINOR. All 13 added tests failed at 8eaabaa. Locked install, typecheck, lint, DB-enabled test:m1 (213 shared, 124 backend, 201 mobile) and all three GitHub checks passed. Independent tests verified populated migration 010, explicit empty lists on real LiveKit, exact grants, stalled-body timeouts and missing or empty SID rejection. The wrapper passes through results and retains failure hooks. No test deletions, new logging or timer settlement found. Reserve clears both fields. Media.open returns the SID, though sendFenced still discards it, so 1b should account for this when wiring optional SID settlement. Reproductions and outputs are in ship/reports/review-artifacts/T-019/1a-astra/.",
+  "findings": [
+    {
+      "id": "F-T-019-401",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 79,
+      "title": "New list methods turn error objects and wrong response types into confirmed empty lists",
+      "evidence": "The new rooms and participants methods at lines 79 and 97 parse through schemas at lines 19 and 21 that strip unknown keys and default a missing array to []. Both resolved [] for HTTP 200 with {code:'unavailable',msg:'upstream unavailable'} and for each other's response type. This violates the list contract at lines 46–49 and join-check §§4.2 and 4.5. A removal worker cannot distinguish failure from proof that its target is gone. The same fallback in occupied returned false on both base and head, which lets calls/routes.ts:258 end an accepted call. The new finding concerns the newly exposed list APIs. Require the expected array and reject unexpected envelopes. Real LiveKit returned explicit rooms:[] and participants:[] in shape.log. See probes.log and inherited.log.",
+      "test": "ship/reports/review-artifacts/T-019/1a-astra/transport.review.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-402",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 20,
+      "title": "The new inventory methods accept entries with empty lookup keys",
+      "evidence": "At lines 18 and 20 only sid has a minimum length. With a valid SID, participants returned an entry whose identity was the empty string and rooms returned one whose name was the empty string. Neither can identify the target required by join-check §§4.1–4.2. A consumer matching by name or identity can wrongly conclude the target is absent. This breaks the PR's malformed-entry guarantee. The shared occupied parser also returned true instead of 503 for the empty identity, an inherited behavior. Require nonempty name and identity and reject the whole list when either is unusable. See probes.log.",
+      "test": "ship/reports/review-artifacts/T-019/1a-astra/transport.review.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-403",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 82,
+      "title": "Probe chooses the first of two conflicting generations for one room",
+      "evidence": "Two entries for call_a with different metadata and SIDs resolved to nonce old on the base and nonce old with SID RM_old on the head. Array.find makes reply order decide which generation appears current. This is an unlikely provider inconsistency, but callers cannot detect the ambiguity after probe returns. Reject conflicting duplicates before selecting a generation. See inherited.log and probes.log.",
+      "test": "ship/reports/review-artifacts/T-019/1a-astra/transport.review.test.ts",
+      "decision": null
+    }
+  ]
+}

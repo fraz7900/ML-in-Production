@@ -1,0 +1,80 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-astra/data/astra1a/red/projects/yaarian/services/backend
+
+ ❯ src/transport.review.test.ts (13 tests | 3 failed | 10 skipped) 33ms
+   × F-T-019-401 occupied fails closed on ambiguous success 21ms
+   × F-T-019-402 occupied must reject unusable entries 3ms
+   × F-T-019-403 a probe cannot decide between two SIDs for the same name 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/transport.review.test.ts > F-T-019-401 occupied fails closed on ambiguous success
+AssertionError: promise resolved "false" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+false
+
+ ❯ src/transport.review.test.ts:30:41
+     28| it("F-T-019-401 occupied fails closed on ambiguous success", async () …
+     29|   reply({ code: "internal", msg: "not a participant list" });
+     30|   await expect(media.occupied("call_a")).rejects.toMatchObject({ statu…
+       |                                         ^
+     31| });
+     32| it("F-T-019-402 no empty participant identity", async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/transport.review.test.ts > F-T-019-402 occupied must reject unusable entries
+AssertionError: promise resolved "true" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+true
+
+ ❯ src/transport.review.test.ts:38:41
+     36| it("F-T-019-402 occupied must reject unusable entries", async () => {
+     37|   reply({ participants: [{ identity: "", sid: "PA_1" }] });
+     38|   await expect(media.occupied("call_a")).rejects.toMatchObject({ statu…
+       |                                         ^
+     39| });
+     40| it("F-T-019-402 no empty room name", async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/transport.review.test.ts > F-T-019-403 a probe cannot decide between two SIDs for the same name
+AssertionError: promise resolved "{ nonce: 'old' }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "nonce": "old",
+  }
+
+ ❯ src/transport.review.test.ts:46:38
+     44| it("F-T-019-403 a probe cannot decide between two SIDs for the same na…
+     45|   reply({ rooms: [{ name: "call_a", sid: "RM_old", metadata: "old" }, …
+     46|   await expect(media.probe("call_a")).rejects.toThrow();
+       |                                      ^
+     47| });
+     48| it.each(["", undefined, null, 1])("reject SID %j for every generation"…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 10 skipped (13)
+   Start at  11:11:40
+   Duration  708ms (import 70%, transform 21%, tests 7%, worker 2%)
+
