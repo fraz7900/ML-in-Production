@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude3/claude-sonnet-5-5",
+    "agent_id": "1e73f4ae-05f1-4a8a-a53b-1a32339ecaff"
+  },
+  "branch": "agent/T-019-yaarian-join-check",
+  "head_commit": "0a9eca83e41221e7bef74500a170e07057dd9ad4",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-join-check",
+  "files_changed": [
+    "projects/yaarian/services/backend/src/room-generation.test.ts"
+  ],
+  "commands_run": [
+    "four 010 mutants each fail room-generation.test.ts; 6/6 pass clean and with scratch 011 SELECT 1",
+    "npm ci --ignore-scripts; npm run typecheck; npm run lint; YAARIAN_DB_TESTS=1 npm run test:m1 (146 backend)",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh (83 passed, 1 skipped)"
+  ],
+  "test_output_tail": "CI check (3.11), check (3.12), yaarian green on 0a9eca8; slice 1a fix pass 3 (D-050), F-T-019-601 and 602",
+  "metrics_files": [],
+  "assumptions": [
+    "head SHA 0a9eca8 (PR #42), diff vs 7079e58 touches only room-generation.test.ts"
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-19T21:21:07.499588+00:00"
+}

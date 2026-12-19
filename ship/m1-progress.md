@@ -600,3 +600,6 @@ WSL (as your normal user):
   as block), DQ-2 re-friend after unfriend succeeds but after block returns 404, so an ex-friend can tell them apart
   (rec. accept and document; alternatives: cool-down or treat as block for requests), DQ-3 the unfriender's other
   devices (rec. no event, refresh). These will be asked as numbered questions before T-027 slice 2.
+- 2026-12-19 17:15 T-019.1a fix pass 3 (D-050) pushed at 0a9eca8: only room-generation.test.ts (12 calls columns named,
+  released_at in the snapshot); four mutants fail it; CI green. Checker relaunched fresh (claude-default) and a short
+  fresh Opus check (claude5) launched; no Astra review (D-050).
