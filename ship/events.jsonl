@@ -169,3 +169,11 @@
 {"ts": "2026-12-18T02:09:40.062751+00:00", "actor_role": "worker", "event": "report", "task": "T-010", "detail": "done"}
 {"ts": "2026-12-18T02:09:58.572038+00:00", "actor_role": "orchestrator", "event": "sync", "task": "T-010", "detail": "done"}
 {"ts": "2026-12-18T02:14:56.751598+00:00", "actor_role": "reviewer", "event": "review_record", "task": "T-010", "detail": "FAIL T-010.4.json"}
+{"ts": "2026-12-18T02:29:05.121658+00:00", "actor_role": "worker", "event": "report", "task": "T-010", "detail": "done"}
+{"ts": "2026-12-19T01:07:03.843650+00:00", "actor_role": "orchestrator", "event": "task_new", "task": "T-017", "detail": "Pre-beta Yaarian durable delivery: transactional outbox with cursor replay (deferred, not started)"}
+{"ts": "2026-12-19T01:08:04.114252+00:00", "actor_role": "orchestrator", "event": "task_start", "task": "T-016", "detail": "agent/T-016-yaarian-delivery"}
+{"ts": "2026-12-19T01:12:08.975703+00:00", "actor_role": "orchestrator", "event": "block", "task": "T-010", "detail": "second review FAIL after the fix pass of the re-scoped non-call task (T-010.5: 6 MAJOR); decision with the human"}
+{"ts": "2026-12-19T01:18:04.004681+00:00", "actor_role": "orchestrator", "event": "task_new", "task": "T-018", "detail": "M1-G Yaarian mobile client state sync (consent, call settings and quiet hours, session storage lifecycle; design-first)"}
+{"ts": "2026-12-19T01:18:24.838207+00:00", "actor_role": "orchestrator", "event": "block", "task": "T-010", "detail": "HUMAN DECISION 2026-12-18 (verbatim in tasks/T-010.md): T-010 after review 5 FAIL at 866c72b = Split, then design (option C plus A). T-010 narrowed to read-mostly screens (register, profile view/setup, discovery, requests, chat); consent, call settings/quiet hours and session-state mutation move to new design-first T-018; T-015 builds on T-018."}
+{"ts": "2026-12-19T01:18:24.882679+00:00", "actor_role": "orchestrator", "event": "task_start", "task": "T-010", "detail": "agent/T-010-yaarian-screens; T-010.attempt-1-3.json"}
+{"ts": "2026-12-19T01:18:31.670414+00:00", "actor_role": "orchestrator", "event": "sync", "task": "T-016", "detail": "done"}
