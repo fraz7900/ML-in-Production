@@ -81,15 +81,18 @@ describe("a restart during sign-out never restores the previous account (F-T-010
     if (gateOn !== null) storage.gates.set(gateOn, gate.promise);
     const signingOut = controller.signOut();
     if (gateOn !== null) await later();
+    if (gateOn !== null) expect(storage.log.at(-1)).toBe(gateOn); // the boundary was really reached
     const crashed = Object.fromEntries(storage.data); // the process dies here
     gate.resolve();
     await signingOut;
+    expect(storage.data.has("yaarian.cleanup")).toBe(false); // a successful cleanup leaves no intent
 
     const restarted = await restartOver(gateOn === null ? Object.fromEntries(storage.data) : crashed);
     expect(restarted.controller.getView().state.kind).toBe("signedOut");
     expect(restarted.controller.token()).toBeNull();
     expect(restarted.storage.data.has(SESSION_KEY)).toBe(false);
     expect(restarted.storage.data.has(QUIET_KEY)).toBe(false);
+    expect(restarted.storage.data.has("yaarian.cleanup")).toBe(false); // the restart retired the intent
   });
 });
 
