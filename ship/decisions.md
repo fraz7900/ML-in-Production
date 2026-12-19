@@ -589,3 +589,27 @@ Channel: relayed by the operator in Paseo (human answered on mobile). The operat
     local GPU tests are not run.
   - (c) Something else.
 - Answer: pending.
+
+---
+
+## Answers to D-018 and D-020 (2026-12-19 ~02:05, recorded by the orchestrator)
+
+Channel: relayed by the operator in Paseo (human decisions). The operator's message, quoted (items 2 and 3):
+
+> 2. D-018 answer: (a). No large T-003 run for now; close T-003 after PR #32 merges. Plan a large run only when an ML
+> task defines a model, data and success metric. Note for later (not for now): the human has pre-approved long Colab
+> runs up to 50 units per run once such a task exists and nothing blocks it; the operator records the approval per
+> plan, agents never approve.
+> 3. D-020 answer: (a). Amend PROJECT.md to allow local GPU tests with `uv run --group gpu python3 -m pytest -m gpu ...`:
+> no units, no approval, never in CI, output in the task report. Do it as a PR for the human to merge.
+
+### D-018 answer
+- Answer (verbatim): "(a)." (full text above).
+- Changes: no large T-003 run; T-003 closes after PR #32 merges. A large run is planned only when an ML task defines a
+  model, data and success metric. Recorded for later: long Colab runs up to 50 units per run are pre-approved by the
+  human once such a task exists and nothing blocks it; the operator records the approval per plan; agents never approve.
+
+### D-020 answer
+- Answer (verbatim): "(a)." (full text above).
+- Changes: PROJECT.md amendment PR (human merge): local GPU tests may run with
+  `uv run --group gpu python3 -m pytest -m gpu ...`, no units, no approval, never in CI, output in the task report.
