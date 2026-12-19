@@ -762,3 +762,31 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
     inside their own worktree, so D-022 rule 3 works without manual cleanup.
   - (b) Leave them; the operator cleans up worktrees periodically.
 - Answer: pending.
+
+## D-028..D-032 (PENDING, asked 2026-12-19 ~04:05): T-022 pnpm migration open questions (from the design note)
+
+Asked by: the orchestrator, from the T-022 design consult (design note `projects/yaarian/docs/pnpm-migration-design.md`
+on branch agent/T-022-pnpm-design, 2311a52; spec `tasks/T-022.md`, PR #35). Need by: before T-022 Step 2 starts
+(after the current M1 review round has merged). Also needed then, per D-026: approval of `corepack enable pnpm`, of
+creating the store directory `~/.local/share/pnpm/store` (mode 700), and of the paseo_policy.py patch.
+
+- **D-028 (PENDING): Codex seats and the shared pnpm store.** Codex sandboxes can only write their worktree and
+  ship/reports, so they cannot write the shared store without an escalated command.
+  - (a) Recommended: the orchestrator may approve an escalated `pnpm install --frozen-lockfile` (no other pnpm
+    command) that writes the shared store.
+  - (b) Codex seats use their own per-worktree store (no disk saving for them).
+- **D-029 (PENDING): removing the old npm `node_modules` (about 24 GB in 29 worktrees).** The saving appears only after
+  this deletion.
+  - (a) Recommended: one batch deletion by the human or operator after the T-022 PR merges.
+  - (b) One by one, as each worktree is next used.
+- **D-030 (PENDING): if the npm provenance (attestation) step cannot be made to work under pnpm.**
+  - (a) Recommended: keep the migration blocked until it works.
+  - (b) Accept `pnpm audit signatures` plus `trustPolicy: no-downgrade` instead.
+- **D-031 (PENDING): if `trustPolicy: no-downgrade` flags locked packages.**
+  - (a) Recommended: leave it off and record the flagged list in DEPENDENCIES.md.
+  - (b) Turn it on with per-package exclusions.
+- **D-032 (PENDING): compacting the WSL disk image.** Deleting files inside WSL may not free space on C: until the
+  virtual disk is compacted or set to sparse (not confirmed in Microsoft's documentation).
+  - (a) Recommended: add a human-run compaction step (or enable sparse mode) after D-029's deletion, and measure C:
+    before and after.
+  - (b) Not part of this plan.

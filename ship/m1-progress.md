@@ -208,3 +208,5 @@ WSL (as your normal user):
   lines, over target, under split threshold; CI green; acceptance file 7 passed, 17 todo). T-003 fix pass 1 pushed
   (7fcf2f6; reproductions first 30eeb32; local GPU 4 passed, 8.8 s, peak 44 MiB; check.sh 70 passed; CI green).
   Round-2 Astra delta reviews launched for both. Workers' own scratch deletion refused by dcg: D-027 asked.
+- 2026-12-19 04:05 T-022 design consult done (Opus, fresh, claude5): note 2311a52 on agent/T-022-pnpm-design; spec
+  PR #35; open questions D-028..D-032. Step 2 waits for the M1 review round and the approvals.
