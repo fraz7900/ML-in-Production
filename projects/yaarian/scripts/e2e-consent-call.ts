@@ -52,6 +52,7 @@ interface Peer {
   http: HttpClient;
   events: EventStream;
   allowedEvents: Array<(event: ServerEvent, index: number) => boolean>;
+  chatEnds: Map<FriendshipId, number>;
 }
 
 function allowEvents(...peers: Peer[]) {
@@ -77,7 +78,7 @@ async function register(base: URL, label: string, streams: EventStream[]): Promi
   const events = http.events();
   streams.push(events);
   await events.ready();
-  return { account, installId, http, events, allowedEvents: [] };
+  return { account, installId, http, events, allowedEvents: [], chatEnds: new Map() };
 }
 
 async function befriend(sender: Peer, recipient: Peer): Promise<FriendshipId> {
@@ -209,9 +210,11 @@ async function withAcceptedCall<T>(caller: Peer, callee: Peer, friendshipId: Fri
   }
 }
 
-async function blockDuringCall(caller: Peer, callee: Peer, blocker: Peer, id: CallId, direction: string) {
+async function blockDuringCall(caller: Peer, callee: Peer, blocker: Peer, id: CallId,
+  friendshipId: FriendshipId, direction: string) {
   const other = blocker === caller ? callee : caller;
   allowEvents(blocker)((event) => event.type === "block.applied" && event.accountId === other.account.accountId);
+  for (const peer of [caller, callee]) peer.chatEnds.set(friendshipId, peer.events.frames.length);
   const result = await blocker.http.request({
     method: "POST", path: "/v1/blocks", body: Block.parse({ accountId: other.account.accountId }),
   }, z.undefined());
@@ -316,12 +319,13 @@ async function exercise(base: URL): Promise<void> {
       }
       assert.equal(new Set([...first, ...identities]).size, 4, "participant identities were reused across calls");
       passed("both peers receive fresh cp_ identities on the next call");
-      await blockDuringCall(alice, bob, bob, id, "Callee-to-caller");
+      await blockDuringCall(alice, bob, bob, id, friendshipId, "Callee-to-caller");
     });
 
     await warmUp(dan, alice, otherFriendship);
     for (const peer of [dan, alice]) success(await consent(peer, otherFriendship, true), "enable consent for reverse block");
-    await withAcceptedCall(dan, alice, otherFriendship, (id) => blockDuringCall(dan, alice, dan, id, "Caller-to-callee"));
+    await withAcceptedCall(dan, alice, otherFriendship, (id) =>
+      blockDuringCall(dan, alice, dan, id, otherFriendship, "Caller-to-callee"));
 
     for (const suffix of ["random", "next", "match", "queue", "shuffle", "roulette"]) {
       for (const path of [`/v1/${suffix}`, `/v1/calls/${suffix}/join`, `/v1/discovery/${suffix}`]) {
@@ -344,6 +348,13 @@ async function exercise(base: URL): Promise<void> {
     for (const stream of streams) stream.assertHealthy();
     assert(carol.events.frames.length === 0, "Carol received a private WebSocket event");
     passed("Carol receives no call.ringing, chat.message or other private events");
+    for (const { chatEnds, events } of peers) {
+      for (const [friendshipId, end] of chatEnds) {
+        assert(!events.frames.slice(end).some((event) =>
+          event.type === "chat.message" && event.message.friendshipId === friendshipId),
+        "F-T-011-301: chat frame received after friendship removal");
+      }
+    }
     for (const peer of peers) {
       assert(peer.events.frames.every((event, index) => peer.allowedEvents.some((allows) => allows(event, index))),
         "unexpected WebSocket event in a peer stream");

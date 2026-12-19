@@ -35,10 +35,11 @@ const expiresAt = new Date(exp * 1_000).toISOString();
 const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
 const schema = roomTokenResponseSchema({ allowLocalDev: true });
 
-function inspectFixture(payload: object) {
+function inspectFixture(payload: object, stableValues = [accountId]) {
   // This fixture exercises claim inspection locally. It has no usable signature.
   const token = `${encode({ alg: "HS256" })}.${encode(payload)}.fixture`;
-  return inspectToken(parsePrivate(schema, { token, expiresAt, serverUrl }, "fixture token"), callId, handle, [accountId]);
+  return inspectToken(parsePrivate(schema, { token, expiresAt, serverUrl }, "fixture token"),
+    callId, handle, [accountId], stableValues);
 }
 
 assert.equal(inspectFixture(claims).identity, identity);
@@ -47,6 +48,15 @@ assert.throws(() => inspectFixture({ ...claims, metadata: "unexpected" }), /stri
 test("F-T-011-207: underscores delimit phone-like values inside a participant identity", () => {
   assert.equal(inspectFixture(claims).identity, identity);
   assert.throws(() => inspectFixture({ ...claims, sub: `cp_2025550100_${"p".repeat(22)}` }), /phone-like value/);
+});
+
+test("F-T-011-302: canonical and compact installation IDs are rejected regardless of case", () => {
+  const installId = "abcdefab-cdef-4abc-abcd-efabcdefabcd";
+  assert.equal(inspectFixture(claims, [accountId, installId]).identity, identity);
+  for (const spelling of [installId, installId.replaceAll("-", "")]) {
+    assert.throws(() => inspectFixture({ ...claims, sub: `cp_${spelling.toUpperCase()}` }, [accountId, installId]),
+      /contains a stable user value/);
+  }
 });
 
 const origin = "http://127.0.0.1:4000";
