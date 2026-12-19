@@ -964,3 +964,19 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
     created after a release; then one fresh delta review by both reviewers.
 - Open MINORs (backlog either way): F-T-016-15 (a falsy media rejection counts as success), F-T-016-201 to 204.
 - Answer: pending.
+
+## D-038 (2026-12-19 ~03:05, TEMPORARY): human: Astra reviews run on codex-academic until codex-personal resets
+
+- Asked by: the human, relayed by the operator in Paseo (an instruction, no options shown). Quoted: "do not wait for
+  the codex-personal reset. Until codex-personal's 5-hour window has reset (about 07:06), launch the queued Astra
+  reviews NOW on codex-academic: provider codex-academic, model gpt-6.3-astra, thinking high, fresh agent with no
+  authoring context. There is no review profile for codex-academic, so put the reviewer system prompt from profile
+  review-astra-codex-personal at the top of each review brief. Same review rules as always (fresh reviewer, delta
+  scope, ship/reviews record via shipctl). [...] If codex-academic reports a usage limit, stop launching and wait for
+  codex-personal. After codex-personal resets, new Astra reviews go back to codex-personal; reviews already running on
+  codex-academic finish there. Not a permanent seat-policy change: no PROJECT.md or config edit. Log it in
+  ship/decisions.md as a temporary human decision."
+- What it changes: until about 07:06, fresh Astra (gpt-6.3-astra) reviews launch on codex-academic, temporarily setting
+  aside "Codex seats never mix models" and "ALL Astra work runs on codex-personal" for review agents only. Records use
+  profile review-astra-codex-academic (D-038). The T-003 (71c045f1) and T-018 (9b97cfe6) reviews stopped by the
+  codex-personal limit count as not run and are relaunched fresh on codex-academic. No PROJECT.md or config change.

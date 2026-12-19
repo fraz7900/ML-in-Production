@@ -269,3 +269,5 @@ WSL (as your normal user):
   restored to shipctl's structured form {summary, findings} and validated with shipctl's own validator; T-016.6
   reviewer profile set to second-review-opus-claude2 as in T-016.3 and T-019.6. Opus reviewer left empty test
   databases yaarian_r3opus_* on the shared Postgres (not dropped; operator to decide).
+- 2026-12-19 03:05 D-038 (temporary): Astra delta reviews relaunched fresh on codex-academic: T-018 0ddd89a9
+  (c1a02a2), T-003 3ccdfaf7 (9acc6f6). T-019's delta reviews are already done (PASS); nothing else queued.
