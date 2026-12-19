@@ -194,6 +194,26 @@ describe("LiveKit media transport", () => {
       await expect(defaultMedia().rooms(["call_a"])).rejects.toThrow();
     });
 
+    // Fix pass 2 (D-046), Astra round 2: a z.object envelope strips the conflicting top-level keys, so the expected
+    // empty list next to an error code, or next to both lists, would read as "none" and end an accepted call.
+    describe.each([
+      ["an error envelope next to the empty list", { code: "unavailable", msg: "upstream unavailable" }],
+      ["both lists", { rooms: [], participants: [] }],
+    ])("F-T-019-401 mixed envelope: %s", (_label, extra) => {
+      it("ListRooms is an error", async () => {
+        stubReply({ rooms: [], ...extra });
+        await expect(defaultMedia().rooms(["call_a"])).rejects.toThrow();
+      });
+      it("ListParticipants is an error", async () => {
+        stubReply({ participants: [], ...extra });
+        await expect(defaultMedia().participants("call_a")).rejects.toThrow();
+      });
+      it("occupied refuses to answer (503)", async () => {
+        stubReply({ participants: [], ...extra });
+        await expect(defaultMedia().occupied("call_a")).rejects.toMatchObject({ status: 503 });
+      });
+    });
+
     it("still reads LiveKit v1.14.1's real empty replies as empty lists (raw-empty.out)", async () => {
       stubReply({ rooms: [] });
       expect(await defaultMedia().rooms([])).toEqual([]);
