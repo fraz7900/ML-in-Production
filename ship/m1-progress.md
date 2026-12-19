@@ -607,3 +607,7 @@ WSL (as your normal user):
   by the design consultant (Opus, claude5) on agent/T-026-revision-design (granularity vs privacy, storage, settings
   event, conditional writes, rollout with CI green; the exact slice 1 contract the orchestrator will write). T-027
   waits for T-025.1. Checker relaunched fresh (666c56d2) for T-019.1a fix pass 3 at 0a9eca8.
+- 2026-12-19 17:40 MERGED by the operator (human request): PR #46 T-023 slice 1 -> b6f9903 (reviewed head 2392255,
+  accepted under D-053). Main CI: green on 32302e6, e30faaf, edc6000; b6f9903 running. Unblocked: T-023 slice 2
+  (session scope, F-T-010-6/7 flip, F-T-023-154) launched on a fresh Sonnet (claude3) from main; revision ordering
+  (T-026 slice 3) will be its own stacked PR after T-026 slices 1-2 (design note running).
