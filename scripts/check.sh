@@ -6,8 +6,9 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 echo '==> uv lock --check'
 uv lock --check
 
-echo '==> uv sync --locked --all-groups'
-uv sync --locked --all-groups
+# The optional `gpu` group (PyTorch + CUDA, ~3 GB) is never installed here or in CI: GPU tests run via shipctl gpu.
+echo '==> uv sync --locked --all-groups --no-group gpu'
+uv sync --locked --all-groups --no-group gpu
 
 echo '==> uv run ruff check .'
 uv run ruff check .

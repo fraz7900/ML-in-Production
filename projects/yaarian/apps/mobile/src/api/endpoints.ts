@@ -1,0 +1,47 @@
+import {
+  CallConsentState,
+  CallSettings,
+  ChatMessage,
+  FriendRequest,
+  Friendship,
+  type FriendshipId,
+} from "@yaarian/shared";
+import { z } from "zod";
+
+/**
+ * Every REST path and response shape the app uses, in one place. The paths and list shapes follow the
+ * binding "API alignment" table in tasks/T-009.md (lists are `{ items: T[] }`, at most 200 items).
+ * Response bodies are always parsed with strict schemas built from the shared ones.
+ */
+export const PATHS = {
+  accounts: "/v1/accounts",
+  discovery: "/v1/discovery",
+  catalog: "/v1/catalog",
+  myProfile: "/v1/me/profile",
+  profile: (accountId: string) => `/v1/profiles/${accountId}`,
+  friendRequests: "/v1/friend-requests",
+  friendRequestAction: (id: string) => `/v1/friend-requests/${id}/actions`,
+  friendships: "/v1/friendships",
+  messages: (id: FriendshipId) => `/v1/friendships/${id}/messages`,
+  callConsent: (id: FriendshipId) => `/v1/friendships/${id}/call-consent`,
+  callSettings: "/v1/me/call-settings",
+  blocks: "/v1/blocks",
+  reports: "/v1/reports",
+  events: "/v1/events",
+} as const;
+
+const MAX_LIST_ITEMS = 200;
+
+/** `GET /v1/friend-requests`: both directions, newest first; the client splits them by `to`. */
+export const FriendRequestList = z.strictObject({ items: z.array(FriendRequest).max(MAX_LIST_ITEMS) });
+export type FriendRequestList = z.infer<typeof FriendRequestList>;
+
+/** `GET /v1/friendships`. */
+export const FriendshipList = z.strictObject({ items: z.array(Friendship).max(MAX_LIST_ITEMS) });
+export type FriendshipList = z.infer<typeof FriendshipList>;
+
+/** `GET /v1/friendships/:id/messages`, oldest first, latest 200. */
+export const MessageList = z.strictObject({ items: z.array(ChatMessage).max(MAX_LIST_ITEMS) });
+export type MessageList = z.infer<typeof MessageList>;
+
+export { CallConsentState, CallSettings };
