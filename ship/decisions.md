@@ -1057,3 +1057,22 @@ D-039 and D-040 above; the fourth question (D-041) is quoted below.
   - (a) Recommended: the human closes PR #6 without merging (its branch stays).
   - (b) Leave it open.
 - Answer: pending.
+
+## D-043 (PENDING, asked 2026-12-19 07:58): merging main into PRs #25 and #27 deletes 59 old ledger files on those branches
+
+- Asked by: the orchestrator (from the Checker's retarget chore). Need by: before PRs #25 (T-018 design, accepted) and
+  #27 (T-020 build check) can be retargeted from the merged T-010 branch to main.
+- Question: both PR branches still carry the old ship ledger (ship/events.jsonl, status.json, storage.json,
+  ship/gpu/T-003.*, ship/reports/**, ship/reviews/**: 59 files), which main no longer tracks (the ledger lives on the
+  ship-ledger branch). `git merge origin/main` into each branch deletes exactly those 59 files; the PRs' own files
+  (#25: client-sync.md and clientSync.acceptance.test.ts; #27: native-build.md) stay byte-identical to the reviewed
+  heads, and the add/add conflicts (2 in #25, 7 in #27, all files the PRs do not own) take main's version. Same case as
+  D-010 for the backend branches. May the Checker do these merges?
+  - (a) Recommended: yes, as in D-010: merge origin/main into both branches (removing those 59 ledger files there,
+    taking main's version of non-owned conflicting files), push, retarget to main, verify own files unchanged and all
+    checks green.
+  - (b) Keep the ledger files in the merge commits (the PR diffs would then show 59 ledger additions against main).
+  - (c) Rebase both branches onto main (rewrites the reviewed heads; needs a fresh delta check).
+- Also: the Checker's throwaway local branch `chk/merge-T-018` (at c1a02a2, in its own worktree) could not be removed
+  (dcg 467109 blocked `git branch -D`); it is harmless. The operator may delete it or leave it.
+- Answer: pending.
