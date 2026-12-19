@@ -1049,6 +1049,46 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     return { a, b, call, jwt, expiresAt };
   }
 
+  // F-T-016-201 (Opus probe R3-P1, round 3; mutations M2 and M3 in the sender's re-read must fail it).
+  const SEND_LOCK_TAKE = "SELECT pg_advisory_lock(hashtextextended('room_send:' || $1::text, 0))";
+  const SEND_LOCK_DROP = "SELECT pg_advisory_unlock(hashtextextended('room_send:' || $1::text, 0))";
+  const SEND_LOCK_WAITERS = `SELECT pid FROM pg_locks WHERE locktype = 'advisory' AND NOT granted
+    AND database = (SELECT oid FROM pg_database WHERE datname = current_database())`;
+
+  it("F-T-016-201 (R3-P1): a sender delayed before the fence finds the record released and sends nothing", async () => {
+    const { a, b, call } = await acceptedCallWithToken(60);
+    const holder = await db.pool.connect();
+    const opened = vi.spyOn(media, "open");
+    let request: Promise<unknown> | undefined;
+    try {
+      // Hold the sender's lock so the reserved sender waits before its re-read (a late-starting sender).
+      await holder.query(SEND_LOCK_TAKE, [call.id]);
+      request = Promise.resolve(token(a, call.id));
+      await expect.poll(async () => (await db.pool.query(SEND_LOCK_WAITERS)).rowCount, { timeout: 4000 }).toBe(1);
+      expect(await provisioningStates(call.id)).toEqual([{ state: "sending" }]);
+      expect((await block(a, b)).statusCode).toBe(503);
+      const nonce = (await db.pool.query("SELECT nonce FROM room_provisioning WHERE call_id = $1", [call.id])).rows[0].nonce;
+      // The README release, taken before the sender gets the lock (same session, so the try-lock is re-entrant).
+      await holder.query(OPERATOR_RELEASE, [call.id, nonce]);
+      expect(await provisioningStates(call.id)).toEqual([{ state: "released" }]);
+      await holder.query(SEND_LOCK_DROP, [call.id]);
+      await request;
+      await retryCleanupNow(call.id);
+      const result = {
+        opened: opened.mock.calls.filter(([id]) => id === call.id).length,
+        cleanup: await cleanupRows(call.id), states: await provisioningStates(call.id),
+        rooms: (await liveKit.listRooms([call.id])).length,
+      };
+      expect(result).toEqual({ opened: 0, cleanup: 0, states: [], rooms: 0 });
+    } finally {
+      await holder.query("SELECT pg_advisory_unlock_all()");
+      holder.release();
+      opened.mockRestore();
+      await request;
+      await media.close(call.id, []);
+    }
+  }, 12000);
+
   it("F-T-016-12: an accepted call whose provisioning stays uncertain raises room_cleanup_stuck once", async () => {
     const {a,call}=await acceptedCallWithToken(60);
     const fault=holdCreateRoom();
