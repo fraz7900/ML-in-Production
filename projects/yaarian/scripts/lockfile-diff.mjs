@@ -95,7 +95,11 @@ for (const importer of new Set([...npm.direct.keys(), ...pnpm.direct.keys()])) {
     if (normalisedGot !== want.get(name)) diff["direct-mismatch"].push(`${importer}: ${name} npm=${want.get(name)} pnpm=${normalisedGot}`);
   }
 }
-for (const link of npm.links) if (!pnpmLinks.has(link)) diff["link-mismatch"].push(`npm-only ${link}`);
+// npm links every workspace into the root node_modules; only links some importer declares are real edges.
+const declaredLinks = new Set([...npm.direct.values()].flatMap((deps) => [...deps.keys()]));
+for (const link of npm.links) {
+  if (declaredLinks.has(link.split("->")[0]) && !pnpmLinks.has(link)) diff["link-mismatch"].push(`npm-only ${link}`);
+}
 for (const link of pnpmLinks) if (!npm.links.has(link)) diff["link-mismatch"].push(`pnpm-only ${link}`);
 
 console.log(`npm: ${npm.resolved.size} name@version; pnpm: ${pnpm.resolved.size - pnpmSelf.length} (+${pnpmSelf.length} only for pnpm itself, e.g. ${pnpmSelf.slice(0, 3).join(", ")})`);
