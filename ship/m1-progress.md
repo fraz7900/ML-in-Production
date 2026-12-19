@@ -449,3 +449,9 @@ WSL (as your normal user):
   choices (hint set, owed read before writes, backoff reset, detach-only dispose).
 - 2026-12-19 15:35 Human answered D-045 (a) and D-046 (a) (relayed ~14:10 EST). T-022 Step 2 resumes with a fresh
   worker (the previous one was closed by the restart); T-019.1a fix pass 2 brief requested from the Planner.
+- 2026-12-19 15:45 T-023 slice 1 design consult (claude5): choice 1 (hint set) confirmed plus one gap (an event equal to
+  the cache is dropped while a read is outstanding: stale overwrite); choice 2 (owed read before writes) needs a bound
+  VERIFY_WAIT_MS 5 s, because a hung read can block a later disable forever (no request timeout); choice 3 (backoff
+  reset after a settled write) confirmed with conditions; choice 4 (detach-only dispose) needs backoff while detached
+  (today a failed read retries with no delay offline). Saved as ship/reports/review-artifacts/T-023/s1-design-consult.md
+  with the proposed client-sync.md sentences; goes into the slice 1 fix pass together with the Astra findings.
