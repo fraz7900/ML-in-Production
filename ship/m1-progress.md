@@ -856,3 +856,10 @@ WSL (as your normal user):
     not new tooling.
   - 408, 409 (documentation): MINOR, agreed with Opus.
   Merge order: PR #44 (accepted) first; PR #58 then rebases on main for the shared test:e2e line in package.json.
+- 2026-12-19 ~19:05 EST Human answers relayed by the operator ("go with all your recommendations"): D-071 (D-069 (a)),
+  D-072 (D-070 (a)), D-073 (dcg Write-tool handling acceptable), D-074 (operator's new recommendation: T-027 PR #61
+  Astra review on codex-academic). Acted: T-023 narrow fix pass 2 for F-T-023-401 sent to the slice 2 implementer
+  (0f4c306d; brief tasks/T-023.s2.fix2.md, tasks-only PR #67); D-072 sent to the T-022 author (CI no-script-ran check
+  plus the 405 gate in fix pass 1); T-027 PR #61 Astra review launched on codex-academic (caf56517). T-027's fresh
+  Opus review waits for a free Claude seat (claude3 runs the T-023 fix, claude4 the T-022 fix). Still open for the
+  human: the T-022 round-2 Astra seat (asked when fix pass 1 is ready); merges of PR #42, #44, #51.

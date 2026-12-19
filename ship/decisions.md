@@ -1661,7 +1661,7 @@ six are the recommended options"). The operator's message, quoted:
   (b) codex-personal, from its remaining weekly budget.
   (c) Wait for the codex-personal weekly reset (Tue 2026-12-22 after 22:50 EST).
 
-## D-069 (PENDING, asked 2026-12-19 ~19:40 EST): T-023 slice 2 (PR #59) after round 2: one new MAJOR in app code
+## D-069 (ANSWERED, see D-071; asked 2026-12-19 ~19:40 EST): T-023 slice 2 (PR #59) after round 2: one new MAJOR in app code
 
 - Asked by: the orchestrator (review protocol 4.4). Replaces D-068 (where the round-2 Astra delta runs), which is
   folded into the options below.
@@ -1682,7 +1682,7 @@ six are the recommended options"). The operator's message, quoted:
   (b) As (a) but without the Astra delta: the Opus round-2 delta plus the short Opus check close the slice.
   (c) As (a) but the Astra delta waits for the codex-personal weekly reset (Tue 2026-12-22 after 22:50 EST).
 
-## D-070 (PENDING, asked 2026-12-19 ~19:00 EST): T-022: accept the "no dependency script ran" check in place of the allowBuilds negative test?
+## D-070 (ANSWERED, see D-072; asked 2026-12-19 ~19:00 EST): T-022: accept the "no dependency script ran" check in place of the allowBuilds negative test?
 
 - Asked by: the orchestrator (raised as "Q1" since T-022 step 2; never given a D number until now).
 - Facts: T-022's spec asks for an allowBuilds negative test (remove a build entry, the install must fail). Under the
@@ -1699,3 +1699,42 @@ six are the recommended options"). The operator's message, quoted:
   (b) Keep the spec as written: T-022 must find a negative test that can fail (for example in a scratch copy with
       ignoreScripts false, which PROJECT.md currently forbids, so this would also need a rule change).
   (c) Drop the build-script check entirely and rely on ignoreScripts alone.
+
+## D-071 (2026-12-19 ~19:00 EST): human: answer to D-069 (and D-068), T-023 slice 2
+
+- Answered by the human ("Go with all your recommendations where you were waiting for me."), relayed by the operator
+  in Paseo. Relayed text: "D-069 (T-023 slice 2, PR #59, one new MAJOR F-T-023-401): option (a). One narrow fix pass
+  for F-T-023-401 only, the reviewer's test committed first, a Checker re-run, a short fresh Opus check of that diff,
+  then ONE fresh Astra delta of the whole fix (cdf81b2..new head) on codex-academic on the D-059 terms (fresh
+  reviewer, record via profile review-astra-codex-academic, no Sol agent on that seat while it runs, stop and report
+  on a usage limit). Then accept if it passes. This answers D-068 too."
+- What it changes: T-023 slice 2 fix pass 2 (narrow, F-T-023-401 only; brief tasks/T-023.s2.fix2.md), Checker, short
+  Opus check, one codex-academic Astra delta, then accept on PASS.
+
+## D-072 (2026-12-19 ~19:00 EST): human: answer to D-070, T-022 build-script rule
+
+- Answered by the human, relayed by the operator in Paseo. Relayed text: "D-070 (T-022 build-script rule): option
+  (a). Accept the replacement: keep the 'no dependency script ran' check, run it in CI on every install, and add the
+  F-T-022-405 gate (a removed or changed build decision fails CI). The spec's allowBuilds negative test is recorded as
+  replaced by this decision. The T-022 fix pass 1 can include both. Reminder: the check must run in CI, not only once
+  by a reviewer (Opus F-T-022-306)."
+- What it changes: T-022 acceptance: the allowBuilds negative test is replaced by the CI "no dependency script ran"
+  check plus the 405 gate; both land in T-022 fix pass 1.
+
+## D-073 (2026-12-19 ~19:00 EST): human: the dcg Write-tool question (T-023 reviewer, block 901696)
+
+- Answered by the human, relayed by the operator in Paseo. Relayed text: "acceptable. Writing the same file with the
+  Write tool after dcg blocked the heredoc, without dcg allow-once, is the right way to handle a block. No action
+  needed."
+- What it changes: nothing to fix; agents may write a file with their file tool after a dcg block on a heredoc
+  redirect, as long as they never run `dcg allow-once` and report the block.
+
+## D-074 (2026-12-19 ~19:00 EST, TEMPORARY): human: T-027 PR #61 Astra review on codex-academic
+
+- Relayed by the operator in Paseo as a NEW recommendation the operator formed today, approved under the human's
+  "go with all your recommendations" (not an earlier human answer). Relayed text: "T-027 PR #61 (comment-only unfriend
+  contract, ca71ec1): approved to run its one fresh Astra review on codex-academic on the D-059 terms, one review
+  only, in addition to the fresh Opus review the protocol already requires. [...] Stop and report on a usage limit."
+- What it changes: one more codex-academic Astra review (T-027 PR #61), on the D-059 terms.
+- Not covered (stays open): the round-2 Astra seat for T-022 PR #58 (asked when fix pass 1 is ready); merges of
+  PR #42, #44, #51 (the human merges).
