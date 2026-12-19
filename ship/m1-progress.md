@@ -740,3 +740,6 @@ WSL (as your normal user):
   - after round 2: "read only, human question D-NNN pending";
   - author's seat at its limit: a progress-log note with the delivery time.
   In parallel I ask the Planner for the brief.
+- 2026-12-19 18:50 EST T-020 fix-pass-1 brief merged (tasks-only PR #62, 8c2cd2b; Planner) and sent to the
+  copilot-overflow author, who was already working from the findings. Reproductions: p2-astra-runbook.py (101-103, 106,
+  108, 109), p2-astra-helper.py (104, 105, 107, 110), 111 evidence only.
