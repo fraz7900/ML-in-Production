@@ -439,3 +439,6 @@ WSL (as your normal user):
   (warm-up wait accepts a too-early event), 206 (direct POST/PUT pairing paths under /v1/calls not probed);
   pre-existing MAJOR 207 (underscores hide phone-like values in identities; backlog unless the fix pass touches it).
   The 11-fault replay is the evidence. Fix pass 1 brief next (Planner relaunched).
+- 2026-12-19 15:05 T-011 C.2 fix-pass-1 brief merged (tasks-only PR #45, 15503ee; file tasks/T-011.c2.fix1.md because
+  tasks/T-011.fix1.md is the C.1 brief). shipctl: T-011 rejected (C.2 round 1) and restarted. Fresh Sol implementer
+  launched on codex-work for the fix pass (acceptance: all 11 replay faults fail the e2e, no hostname in any output).
