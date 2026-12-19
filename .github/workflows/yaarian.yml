@@ -33,7 +33,8 @@ jobs:
           node-version-file: projects/yaarian/.nvmrc
           cache: pnpm
           cache-dependency-path: projects/yaarian/pnpm-lock.yaml
-      - run: node --test scripts/pnpm-guard-exclude.test.mjs
+      # Unit tests and mutation probes of the supply-chain guards (T-022 fix pass 1); probes use RUNNER_TEMP.
+      - run: node --test scripts/*.test.mjs
       - run: node scripts/check-pnpm-guards.mjs
       - run: pnpm install --frozen-lockfile
       # Registry signatures, checked against the lockfile integrity.
