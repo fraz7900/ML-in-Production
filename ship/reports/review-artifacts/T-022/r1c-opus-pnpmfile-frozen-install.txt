@@ -1,0 +1,13 @@
+F-T-022-302 follow-up: scratch copy (git archive of eed6bcb) with only 'pnpmfile: tools/hooks.cjs' appended to pnpm-workspace.yaml and a benign hook that appends a line per execution.
+Commands (in the copy): node scripts/check-pnpm-guards.mjs; pnpm install --frozen-lockfile --offline
+guard: exit 0 (passed)
+install: exit 1, tail:
+✓ Lockfile passes supply-chain policies (verified 3h ago)
+[ERR_PNPM_LOCKFILE_CONFIG_MISMATCH] Cannot proceed with the frozen installation. The current "pnpmfileChecksum" configuration doesn't match the value found in the lockfile
+
+Update your lockfile using "pnpm install --no-frozen-lockfile"
+hook executions recorded: 16 (15 during the guard's config reads, 1 during install); last lines:
+loaded argv=config get peerDependencyRules --json
+loaded argv=install --frozen-lockfile --offline
+lockfile unchanged: yes
+Reading: the hook (repo code, could equally require() a dependency file) runs on every pnpm call, including the guard itself and the install, before the frozen install aborts on the pnpmfileChecksum mismatch. A lockfile regenerated with the hook is expected to gain a top-level pnpmfileChecksum (lockfile v9 format; NOT regenerated here, no resolution run), which the guard rejects; so CI should not go green, but the code has already executed locally and in CI.

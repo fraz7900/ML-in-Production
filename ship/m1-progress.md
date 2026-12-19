@@ -793,3 +793,8 @@ WSL (as your normal user):
   BLOCKER, no Astra cost: under D-066 the orchestrator runs ONE narrow fix pass (brief tasks/T-020.p2.fix2.md,
   tasks-only PR #65; routed at once to the copilot author) plus a Checker re-run of the saved reproductions and one
   fresh Opus check, then informs the human. T-020 rejected and restarted. T-023 slice 2 fix brief merged (PR #64).
+- 2026-12-19 ~18:55 EST T-023 slice 2 fix pass 1 done at 5579246 (tests-first d56710c: the four Astra reproduction
+  files, 9 tests failing at cdf81b2, all pass now; MUST 301, 304, 305, 306 fixed; 302, 303, 309 fixed; Opus gap tests
+  202, 205, 206 added; 203, 204, 207, 208, 310 listed with reasons; test:m1 291 passed, 10 todo; CI green). Round 2:
+  Checker (666c56d2) and fresh Opus delta on claude3 (1caedfa4) launched; the Astra delta's seat asked as D-068
+  (PENDING; recommended codex-academic).

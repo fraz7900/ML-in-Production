@@ -1,0 +1,40 @@
+== 1. corepack default home (no COREPACK_HOME set by the PR): cached pnpm versions and lastKnownGood
+11.29.0
+12.30.1
+{
+  "pnpm": "12.30.1+sha512.d097715d3b7b03933428fe0674dbcebd8feba73d08a05d9e0280138846b4aefecf56d8bf809fca0cd7e7362f28e16cb5fdd5fcd9effd5b44269da9895d4ac7a9"
+}
+
+== registry publish dates and lifecycle scripts
+11.29.0 preinstall: - postinstall: -
+12.30.1 preinstall: node install.js postinstall: node install.js
+11.29.0 published 2026-11-22T13:58:03.882Z
+12.30.1 published 2026-12-17T08:34:04.570Z
+== 2. which pnpm runs, by directory (COREPACK_HOME unset)
+worktree root (no packageManager): 12.30.1
+projects/yaarian (packageManager pin): 11.29.0
+worktree root, pnpm -C projects/yaarian ls: ERR_PNPM_BAD_PM_VERSION
+
+== 3. corepack reuses a cached version folder without re-checking the pinned hash
+13398:async function installVersion(installTarget, locator, { spec }) {
+13399-  const locatorIsASupportedPackageManager = isSupportedPackageManagerLocator(locator);
+13400-  const locatorReference = locatorIsASupportedPackageManager ? (0, import_parse3.default)(locator.reference) : parseURLReference(locator);
+13401-  const { version, build } = locatorReference;
+13402-  const installFolder = import_path3.default.join(installTarget, locator.name, version);
+13403-  try {
+13404-    const corepackFile = import_path3.default.join(installFolder, `.corepack`);
+13405-    const corepackContent = await import_fs4.default.promises.readFile(corepackFile, `utf8`);
+13406-    const corepackData = JSON.parse(corepackContent);
+13407-    log(`Reusing ${locator.name}@${locator.reference} found in ${installFolder}`);
+13408-    return {
+== cached 11.29.0 hash recorded by corepack vs the pin
+cache : sha512.d913f9b37cd5fe6780052e809774edabb7bdcf69a6e6d9b8fd3b38bc052fa8a7d891b6c201a38fb504a07ffce2e5e8c262ef54fb8f57db62f22d353a30bc8a96
+pin   : sha512.d913f9b37cd5fe6780052e809774edabb7bdcf69a6e6d9b8fd3b38bc052fa8a7d891b6c201a38fb504a07ffce2e5e8c262ef54fb8f57db62f22d353a30bc8a96
+== 4. CI: pnpm/action-setup v6.1.1 strips the +sha512 and self-updates by version
+154-  // packageManager is always exact `pnpm@<version>[+<integrity>]` per spec.
+155:  // Strip the integrity hash for self-update.
+156-  const packageManagerVersion =
+157-    typeof packageManager === 'string' && packageManager.startsWith('pnpm@')
+158-      ? packageManager.slice('pnpm@'.length).split('+')[0]
+CI job log (yaarian, eed6bcb): 2026-12-19T21:38:37.2687720Z Switching pnpm from v11.28.10 to v11.29.0...
+CI job log (yaarian, eed6bcb): 2026-12-19T21:38:38.4635276Z Successfully updated pnpm to v11.29.0

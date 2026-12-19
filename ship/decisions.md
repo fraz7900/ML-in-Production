@@ -1647,3 +1647,16 @@ six are the recommended options"). The operator's message, quoted:
   only (not design authoring). Applied at once: T-023 PR #59 Opus review on claude3 (8b0940b9), T-022 PR #58 Opus
   second review on claude4 (53793f3e); both seats had no running agent and no imminent fix pass.
 - The "D-059 extension" in the same message was already recorded as D-063.
+
+## D-068 (PENDING, asked 2026-12-19 ~18:55 EST): where the T-023 slice 2 round-2 Astra delta runs
+
+- Asked by: the orchestrator. Facts: T-023 slice 2 (PR #59) fix pass 1 is done at 5579246 (round 1: T-023.5 Opus
+  PASS, T-023.6 Astra FAIL with four MAJOR findings). Protocol 4.3 gives round 2 a fresh Astra delta review plus a
+  fresh Opus delta (the Opus delta and a Checker run are already running). D-059 covered only ONE codex-academic Astra
+  review per PR (T-023's was used for round 1), and codex-personal has about 23% of its weekly budget left until Tue
+  2026-12-22 22:50 EST (D-058).
+- Question 1. Where should the T-023 slice 2 round-2 Astra delta run?
+  (a) codex-academic, on the D-059 terms (fresh reviewer, no Sol agent on that seat while it runs, stop on a usage
+      limit). The seat was at 15% weekly. RECOMMENDED.
+  (b) codex-personal, from its remaining weekly budget.
+  (c) Wait for the codex-personal weekly reset (Tue 2026-12-22 after 22:50 EST).

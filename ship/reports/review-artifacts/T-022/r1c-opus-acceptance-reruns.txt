@@ -1,0 +1,116 @@
+T-022 r1c Opus second review: reviewer re-runs at PR head eed6bcb, 2026-12-19T23:18:12Z. Paths scrubbed.
+pnpm: 11.29.0 via corepack with COREPACK_HOME inside the review worktree (fresh download, hash-verified); shared store ~/.local/share/pnpm/store/v11
+
+== pnpm install --frozen-lockfile (committed lockfile)
+Progress: resolved 1039, reused 1039, downloaded 0, added 11
+Progress: resolved 1039, reused 1039, downloaded 0, added 946
+Progress: resolved 1039, reused 1039, downloaded 0, added 1039, done
+
+devDependencies:
++ @eslint/js 10.0.1
++ @livekit/rtc-node 1.2.4
++ @types/node 24.19.5
++ @types/pg 8.23.1
++ @yaarian/shared 0.1.0 <- packages/shared
++ eslint 10.17.0
++ pg 8.23.1
++ tsx 4.23.16
++ typescript 6.0.3
++ typescript-eslint 8.76.0
++ zod 4.6.7
+
+Done in 4.2s using pnpm v11.29.0
+
+== git status after install (empty = lockfile untouched)
+
+== lockfile-diff.mjs vs main's package-lock.json (origin/main)
+npm: 1137 name@version; pnpm: 1136 (+17 only for pnpm itself, e.g. @pnpm/exe@11.29.0, @pnpm/linux-arm64@11.29.0, @pnpm/linux-x64@11.29.0)
+documented-deviation: 1
+  react@19.3.1 -> react@19.3.0 (D-048)
+root-declarations (same version npm hoisted): 6
+  @types/node @types/node@24.19.5
+  @types/pg @types/pg@8.23.1
+  @yaarian/shared link:packages/shared
+  pg pg@8.23.1
+  tsx tsx@4.23.16
+  zod zod@4.6.7
+only-in-npm: 0
+only-in-pnpm: 0
+integrity-mismatch: 0
+direct-mismatch: 0
+link-mismatch: 0
+
+== independent check (own parser over BOTH YAML documents + installed node_modules/.pnpm package.json files)
+installed real packages: 1039, not in main npm lock: 0; lock packages: 1153 (17 = pnpm's own packageManagerDependencies closure); integrity mismatches vs npm: 0; npm-only: react@19.3.1 (D-048)
+
+== exclude list (D-045 + D-048 = D-051)
+D-045 list from 02-pnpm-import.txt: 101; D-048 extra from 12-experiment-extra-68-young-versions.txt: 68; union: 169; committed: 169
+committed list IDENTICAL to the approved 169; all 169 present in main's package-lock.json
+pnpm 11.29.0 parses name@version entries as exact versions (createPackageVersionPolicy -> exactVersions)
+
+== guard script + exclude unit test
+pnpm guard check passed (minimumReleaseAge 20160, 1355 locked packages)
+
+== pnpm audit signatures
+audited 951 packages
+
+951 packages have verified registry signatures
+(--prod 568, --dev 628, --no-optional 830; 951 audited vs 1039 installed)
+
+== npm-signature-parity equivalent (hoisted scratch copy, --offline, npm audit signatures)
+audited 1120 packages in 11s
+
+1120 packages have verified registry signatures
+
+323 packages have verified attestations
+(use --json --include-attestations to view attestation details)
+attested unique 305, sha256 9d2d83feb45a81b77fd6ad68000508a2da3702aca2aec4f6d391a133a127448c (= EXPECTED in npm-signature-parity.sh); diff vs 13-npm-base-unique-attested.txt: only react@19.3.1; hoisted tree unique name@version: 1039
+
+== Q1: did any dependency lifecycle script run? (installed packages declaring preinstall/install/postinstall or binding.gyp: esbuild@0.28.2 postinstall, @parcel/watcher@2.6.0 install+binding.gyp; fsevents skipped on linux)
+esbuild bin/esbuild size: 9350 bytes (JS stub; postinstall would replace it)
+.pnpm/@parcel+watcher@2.6.0/node_modules/@parcel/watcher/build': No such file or directory
+  "pendingBuilds": [
+    "esbuild@0.28.2",
+    "@parcel/watcher@2.6.0"
+  ],
+
+== typecheck
+services/backend typecheck$ tsc --noEmit -p tsconfig.json
+apps/mobile typecheck: Done
+services/backend typecheck: Done
+== lint
+$ eslint .
+lint exit 0
+
+== test:m1 (shared stack on 127.0.0.1, not restarted)
+packages/shared test:  Test Files  1 passed (1)
+packages/shared test:       Tests  213 passed (213)
+apps/mobile test$ jest --passWithNoTests
+apps/mobile test: Test Suites: 28 passed, 28 total
+apps/mobile test: Tests:       20 todo, 219 passed, 239 total
+services/backend test:  Test Files  5 passed (5)
+services/backend test:       Tests  111 passed (111)
+
+== Metro: expo export --platform android --dump-sourcemap
+_expo/static/js/android/index-1c445c8da3d8e36bf798c2ee8e33cd22.hbc.map (5.2MB)
+Exported: <worktree>/data/<scratch>/bundle
+sourcemap: 747 sources, 27 packages + app; modules whose package is react-dom: 0; @livekit/components-react: 0; react versions bundled: react@19.3.0 only
+
+== bash scripts/check.sh
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_gpu_smoke.py:21: optional 'gpu' dependency group not installed
+======================== 83 passed, 1 skipped in 8.24s =========================
+check.sh exit 0
+
+== GitHub checks on eed6bcb
+check (3.11)	pass	33s
+check (3.12)	pass	31s
+yaarian	pass	2m14s
+
+== test:e2e (shared stack)
+ℹ tests 6
+ℹ pass 6
+ℹ fail 0
+test:e2e exit 0
+
+Not re-run by this reviewer (host load; heavy): Android prebuild + assembleDebug. Read-only check of the implementer log 09-gradle-assemble.txt only.

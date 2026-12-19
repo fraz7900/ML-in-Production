@@ -1,0 +1,23 @@
+=== baseline (unmodified PR head)
+guard exit=0 (expected for a working guard: 0)
+pnpm guard check passed (minimumReleaseAge 20160, 1355 locked packages)
+=== F-T-022-303: scoped registry line in .npmrc
+guard exit=0 (expected for a working guard: 1)
+pnpm guard check passed (minimumReleaseAge 20160, 1355 locked packages)
+pnpm config get @babel:registry -> https://registry.example.invalid/
+=== F-T-022-302: pnpmfile key in pnpm-workspace.yaml (not a .pnpmfile.* file)
+guard exit=0 (expected for a working guard: 1)
+pnpm guard check passed (minimumReleaseAge 20160, 1355 locked packages)
+pnpmfile executions recorded during the guard run: 15
+=== F-T-022-304: a 170th exclude entry (not in the D-045/D-048 lists, but locked)
+guard exit=0 (expected for a working guard: 1)
+pnpm guard check passed (minimumReleaseAge 20160, 1355 locked packages)
+resolved exclude entries: 170
+=== control: allowBuilds esbuild true
+guard exit=1 (expected for a working guard: 1)
+pnpm guard check FAILED:
+- allowBuilds approves builds without a human decision: esbuild
+=== control: dangerouslyAllowAllBuilds true
+guard exit=1 (expected for a working guard: 1)
+pnpm guard check FAILED:
+- dangerouslyAllowAllBuilds must not be true

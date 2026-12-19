@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "task": "T-023",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude3/claude-sonnet-5-5",
+    "agent_id": "0f4c306d-3049-421a-a11c-763262caf5d5"
+  },
+  "branch": "agent/T-023-yaarian-sync-impl-s2",
+  "head_commit": "55792469dc566f130688ff44589b1c90e5d50497",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-023-sync-impl-s2",
+  "files_changed": [
+    "projects/yaarian/apps/mobile"
+  ],
+  "commands_run": [
+    "npm run typecheck",
+    "npm run lint",
+    "npm run test:m1",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
+  ],
+  "test_output_tail": "test:m1: 37 suites, 291 passed, 10 todo; check.sh exit 0; CI check(3.11), check(3.12), yaarian green on PR #59 at 5579246",
+  "metrics_files": [
+    "slice=2 fix pass 1",
+    "head=55792469dc566f130688ff44589b1c90e5d50497",
+    "pr=59",
+    "F-T-023-301=s2AstraStorage.test.ts 301",
+    "F-T-023-302=s2AstraStorage.test.ts 302",
+    "F-T-023-303=s2AstraStorage.test.ts 303",
+    "F-T-023-304=s2AstraScope.test.ts 304",
+    "F-T-023-305=s2AstraScope.test.ts 305 + s2AstraUi.test.ts 305",
+    "F-T-023-306=s2AstraScope.test.ts 306 + s2AstraUi.test.ts 306",
+    "F-T-023-307=s2AstraGuards.test.ts 307 (guard)",
+    "F-T-023-308=s2AstraGuards.test.ts 308 (guard)",
+    "F-T-023-309=s2AstraGuards.test.ts 309",
+    "F-T-023-202/205/206=s2Fix1Guards.test.ts"
+  ],
+  "assumptions": [
+    "Fix pass 1. Skipped with reason in the PR table: F-T-023-203 (documented known window), 204 (needs AppRoot mount harness, slice 3), 207 (guard used by slices 3 and 4), 208/310 (size, no action). No design question needed. No heredoc used in this pass beyond two empty no-op calls."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-19T23:18:57.016468+00:00"
+}
