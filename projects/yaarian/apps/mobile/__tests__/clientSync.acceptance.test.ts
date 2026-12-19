@@ -376,7 +376,7 @@ describe("A5-A6 session generation and the sign-out drain (T-010.5 #5, #6; T-010
       expect(findProps(render(STORAGE_SAVE_TEXT, "error"), (p) => p.text === STORAGE_SAVE_TEXT)).toMatchObject({ tone: "error" });
     });
   });
-  describe("A5e-A5f D-024 deferrals: expected failures until slice 2 (the session-storage lifecycle) makes them pass", () => {
+  describe("A5e-A5f D-024 deferrals F-T-010-6 and F-T-010-7 (fixed in slice 2 by the cleanup-record merge)", () => {
     const A = sessionOf("A");
     const B = sessionOf("B");
     const SESSION_KEY = "yaarian.session";
@@ -411,7 +411,7 @@ describe("A5-A6 session generation and the sign-out drain (T-010.5 #5, #6; T-010
     }
 
     // Reviewer reproductions: round3.FEjUnOzs/variants.test.ts -t 'revive rejected' and legacy.test.ts (F-T-010-6, -7).
-    it.failing.each(["signOut", "401"])("A5e F-T-010-6 B %s while A's delete is pending and B's save is queued must not revive rejected A", async (action) => {
+    it.each(["signOut", "401"])("A5e F-T-010-6 B %s while A's delete is pending and B's save is queued must not revive rejected A", async (action) => {
       const storage = seeded();
       const app = appOver(storage);
       const first = deferred();
@@ -440,7 +440,7 @@ describe("A5-A6 session generation and the sign-out drain (T-010.5 #5, #6; T-010
       expect(restored).toBe("signedOut");
     });
 
-    it.failing("A5e F-T-010-6 A's delete and B's save fail, then a restart during B's sign-out must not revive rejected A", async () => {
+    it("A5e F-T-010-6 A's delete and B's save fail, then a restart during B's sign-out must not revive rejected A", async () => {
       const storage = seeded();
       const app = appOver(storage);
       const gate = deferred();
@@ -463,7 +463,7 @@ describe("A5-A6 session generation and the sign-out drain (T-010.5 #5, #6; T-010
       expect(restored).toBe("signedOut");
     });
 
-    it.failing("A5f F-T-010-7 a legacy quiet-only cleanup record never erases the shared session", async () => {
+    it("A5f F-T-010-7 a legacy quiet-only cleanup record never erases the shared session", async () => {
       const quietKey = `yaarian.quietWindow.${A.accountId}`;
       const storage = memoryStorage({
         [INTENT_KEY]: JSON.stringify({ sessionKey: false, quietAccountId: A.accountId }),
