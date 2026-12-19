@@ -1,0 +1,49 @@
+
+> test:m1
+> npm run build:shared && npm run test --workspaces --if-present
+
+
+> build:shared
+> npm run build -w @yaarian/shared
+
+
+> @yaarian/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @yaarian/shared@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 projects/yaarian/packages/shared
+
+
+ Test Files  1 passed (1)
+      Tests  214 passed (214)
+   Start at  18:03:47
+   Duration  660ms (import 43%, tests 39%, transform 16%, worker 2%)
+
+
+> test
+> vitest run
+
+
+ RUN  v5.1.2 projects/yaarian/services/backend
+
+
+ Test Files  5 passed (5)
+      Tests  111 passed (111)
+   Start at  18:03:48
+   Duration  61.11s (tests 98%, import 2%)
+
+
+> test
+> jest --passWithNoTests
+
+
+Test Suites: 32 passed, 32 total
+Tests:       10 todo, 272 passed, 282 total
+Snapshots:   0 total
+Time:        2.504 s, estimated 7 s
+Ran all test suites.
+exit=0

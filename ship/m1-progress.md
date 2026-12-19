@@ -773,3 +773,9 @@ WSL (as your normal user):
   to the human (possible work-around of a dcg block). Launched: T-023 Astra review on codex-academic (1d7311bf, D-059).
   T-011 fix pass 2 done at 53373fc (tests-first 24356b2; postblock and compact faults fail; 13 prior faults still fail;
   CI green). Per D-065: Checker re-run of the two faults (666c56d2) and a short fresh Opus check on claude3 (ba38601f).
+- 2026-12-19 ~18:15 EST T-011 M1-C.2 ACCEPTED (D-065). Fix pass 2 at 53373fc (tests-first 24356b2). T-011.5 short
+  fresh Opus check (claude3): PASS, 301 and 302 fixed, scripts/** only, stricter not weaker; backlog MINOR F-T-011-401
+  (partly-hyphenated, underscore or base64url install ids still pass) and 402 (consent and friend-request events stay
+  allowed after a block, pre-existing). Checker: postblock and compact pass at 85c4654 and fail at 53373fc; unchanged
+  e2e 8/8, hostname check, typecheck, lint, CI green; nothing weakened. Backlog also: stack traces print the local
+  username and home path (D-065). PR #44 is READY TO MERGE (human).

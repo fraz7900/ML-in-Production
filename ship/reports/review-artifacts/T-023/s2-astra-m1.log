@@ -1,0 +1,330 @@
+
+> test:m1
+> npm run build:shared && npm run test --workspaces --if-present
+
+
+> build:shared
+> npm run build -w @yaarian/shared
+
+
+> @yaarian/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @yaarian/shared@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 projects/yaarian/packages/shared
+
+
+ Test Files  1 passed (1)
+      Tests  214 passed (214)
+   Start at  18:02:30
+   Duration  304ms (transform 48%, import 27%, tests 24%, worker 1%)
+
+
+> test
+> vitest run
+
+
+ RUN  v5.1.2 projects/yaarian/services/backend
+
+ ❯ src/backend.test.ts (70 tests | 70 skipped) 17ms
+ ❯ src/app.test.ts (12 tests | 2 failed | 2 skipped) 915ms
+   ❯ buildApp (10)
+     × fails startup with a fixed code when DEPLOY_ENV is missing outside tests 399ms
+     × F-T-016-6: fails startup with a fixed code when NODE_ENV=test but DEPLOY_ENV is missing 400ms
+ ❯ src/media.test.ts (6 tests | 6 failed) 30023ms
+   ❯ LiveKit media transport (6)
+     × F-T-016-8: never follows a redirect on any request 5007ms
+     × F-T-016-8: a redirect to a refusing destination is not 'not sent' 5002ms
+     × maps only a refused first connection to 'not sent' (regression guard) 5004ms
+     × keeps a CreateRoom answered with 502 uncertain (regression guard) 5004ms
+     × keeps a CreateRoom answered with 503 uncertain (regression guard) 5001ms
+     × keeps a CreateRoom answered with 504 uncertain (regression guard) 5003ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app.test.ts > entry point (requires local Postgres and Redis; YAARIAN_DB_TESTS=0 skips)
+Error: connect EPERM <local>:5432 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ isolatedDatabase src/test-db.ts:16:11
+     14|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     15|   try {
+     16|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     17|       try {
+     18|         await admin.query(`CREATE DATABASE ${TEST_DATABASE}`);
+ ❯ src/app.test.ts:172:32
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips)
+Error: connect EPERM <local>:5432 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ isolatedDatabase src/test-db.ts:16:11
+     14|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     15|   try {
+     16|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     17|       try {
+     18|         await admin.query(`CREATE DATABASE ${TEST_DATABASE}`);
+ ❯ src/backend.test.ts:70:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app.test.ts > buildApp > fails startup with a fixed code when DEPLOY_ENV is missing outside tests
+AssertionError: expected '' to be 'deploy_env_required\n' // Object.is equality
+
+- Expected
++ Received
+
+- deploy_env_required
+-
+
+ ❯ src/app.test.ts:39:27
+     37|       cwd: backendDir, env, encoding: "utf8", timeout: 2_500,
+     38|     });
+     39|     expect(result.stderr).toBe("deploy_env_required\n");
+       |                           ^
+     40|     expect(result.stdout).toBe("");
+     41|     expect(result.status).toBe(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/app.test.ts > buildApp > F-T-016-6: fails startup with a fixed code when NODE_ENV=test but DEPLOY_ENV is missing
+AssertionError: expected '' to be 'deploy_env_required\n' // Object.is equality
+
+- Expected
++ Received
+
+- deploy_env_required
+-
+
+ ❯ src/app.test.ts:50:27
+     48|       cwd: backendDir, env, encoding: "utf8", timeout: 2_500,
+     49|     });
+     50|     expect(result.stderr).toBe("deploy_env_required\n");
+       |                           ^
+     51|     expect(result.stdout).toBe("");
+     52|     expect(result.status).toBe(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > F-T-016-8: never follows a redirect on any request
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/media.test.ts:46:3
+     44|
+     45| describe("LiveKit media transport", () => {
+     46|   it("F-T-016-8: never follows a redirect on any request", async () =>…
+       |   ^
+     47|     const target = await listen((_request, response) => { response.wri…
+     48|     const origin = await listen((_request, response) => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > F-T-016-8: a redirect to a refusing destination is not 'not sent'
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/media.test.ts:59:3
+     57|   });
+     58|
+     59|   it("F-T-016-8: a redirect to a refusing destination is not 'not sent…
+       |   ^
+     60|     const refused = await refusedPort();
+     61|     const origin = await listen((_request, response) => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > maps only a refused first connection to 'not sent' (regression guard)
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/media.test.ts:70:3
+     68|   });
+     69|
+     70|   it("maps only a refused first connection to 'not sent' (regression g…
+       |   ^
+     71|     await expect(mediaFor(await refusedPort()).open("call_refused", "n…
+     72|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 502 uncertain (regression guard)
+ FAIL  src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 503 uncertain (regression guard)
+ FAIL  src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 504 uncertain (regression guard)
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/media.test.ts:74:27
+     72|   });
+     73|
+     74|   it.each([502, 503, 504])("keeps a CreateRoom answered with %i uncert…
+       |                           ^
+     75|     const origin = await listen((_request, response) => { response.wri…
+     76|     const failure: unknown = await mediaFor(origin.port).open("call_st…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 6 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted <local>
+ ❯ Server.setupListenHandle [as _listen2] node:net:2306:21
+ ❯ listenInCluster node:net:2437:12
+ ❯ node:net:2666:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:90:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EPERM', errno: -1, syscall: 'listen', address: '<local>' }
+This error originated in "src/media.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "F-T-016-8: never follows a redirect on any request". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted <local>
+ ❯ Server.setupListenHandle [as _listen2] node:net:2306:21
+ ❯ listenInCluster node:net:2437:12
+ ❯ node:net:2666:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:90:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EPERM', errno: -1, syscall: 'listen', address: '<local>' }
+This error originated in "src/media.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "F-T-016-8: a redirect to a refusing destination is not 'not sent'". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted <local>
+ ❯ Server.setupListenHandle [as _listen2] node:net:2306:21
+ ❯ listenInCluster node:net:2437:12
+ ❯ node:net:2666:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:90:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EPERM', errno: -1, syscall: 'listen', address: '<local>' }
+This error originated in "src/media.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "maps only a refused first connection to 'not sent' (regression guard)". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted <local>
+ ❯ Server.setupListenHandle [as _listen2] node:net:2306:21
+ ❯ listenInCluster node:net:2437:12
+ ❯ node:net:2666:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:90:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EPERM', errno: -1, syscall: 'listen', address: '<local>' }
+This error originated in "src/media.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "keeps a CreateRoom answered with 502 uncertain (regression guard)". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted <local>
+ ❯ Server.setupListenHandle [as _listen2] node:net:2306:21
+ ❯ listenInCluster node:net:2437:12
+ ❯ node:net:2666:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:90:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EPERM', errno: -1, syscall: 'listen', address: '<local>' }
+This error originated in "src/media.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "keeps a CreateRoom answered with 503 uncertain (regression guard)". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted <local>
+ ❯ Server.setupListenHandle [as _listen2] node:net:2306:21
+ ❯ listenInCluster node:net:2437:12
+ ❯ node:net:2666:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:90:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EPERM', errno: -1, syscall: 'listen', address: '<local>' }
+This error originated in "src/media.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "keeps a CreateRoom answered with 504 uncertain (regression guard)". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  3 failed | 2 passed (5)
+      Tests  8 failed | 31 passed | 72 skipped (111)
+     Errors  6 errors
+   Start at  18:02:31
+   Duration  30.37s (tests 97%, transform 2%, import 1%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run
+
+
+> test
+> jest --passWithNoTests
+
+FAIL __tests__/generatedConfig.test.ts
+  ● Test suite failed to run
+
+    SyntaxError: Unexpected end of JSON input
+        at JSON.parse (<anonymous>)
+
+      15 |   });
+      16 |   if (result.status !== 0) throw new Error("expo config --type introspect failed");
+    > 17 |   return JSON.parse(result.stdout) as Introspected;
+         |               ^
+      18 | }
+      19 |
+      20 | const config = generatedConfig();
+
+      at parse (__tests__/generatedConfig.test.ts:17:15)
+      at Object.generatedConfig (__tests__/generatedConfig.test.ts:20:16)
+
+
+Summary of all failing tests
+FAIL __tests__/generatedConfig.test.ts
+  ● Test suite failed to run
+
+    SyntaxError: Unexpected end of JSON input
+        at JSON.parse (<anonymous>)
+
+      15 |   });
+      16 |   if (result.status !== 0) throw new Error("expo config --type introspect failed");
+    > 17 |   return JSON.parse(result.stdout) as Introspected;
+         |               ^
+      18 | }
+      19 |
+      20 | const config = generatedConfig();
+
+      at parse (__tests__/generatedConfig.test.ts:17:15)
+      at Object.generatedConfig (__tests__/generatedConfig.test.ts:20:16)
+
+
+Test Suites: 1 failed, 31 passed, 32 total
+Tests:       10 todo, 270 passed, 280 total
+Snapshots:   0 total
+Time:        7.027 s
+Ran all test suites.
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path projects/yaarian/apps/mobile
+npm error workspace @yaarian/mobile
+npm error location projects/yaarian/apps/mobile
+npm error command failed
+npm error command sh -c jest --passWithNoTests
+exit=1

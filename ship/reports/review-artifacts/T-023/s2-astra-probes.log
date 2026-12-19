@@ -1,0 +1,131 @@
+FAIL __tests__/s2-astra-storage.test.ts
+  ● 301 start over with unreadable session and older owner must erase the current account on restart
+
+    expect(received).toBeNull()
+
+    Received: "acct_AAAAAAAAAAAAAAAAAAAAAA"
+
+      32 |   expect(storage.log.at(-1)).toBe("delete " + key);
+      33 |   expect(storage.log).toContain("set " + record);
+    > 34 |   expect(JSON.parse(storage.data.get(record)!).quietAccountId).toBeNull();
+         |                                                                ^
+      35 |   const restart = app(memoryStorage(Object.fromEntries(storage.data)));
+      36 |   gate.resolve();
+      37 |   await ending;
+
+      at Object.toBeNull (__tests__/s2-astra-storage.test.ts:34:64)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 302 two read failures during B cleanup must not uncover rejected A
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "signedOut"
+    Received: "signedIn"
+
+      69 |   await ending;
+      70 |   await restart.load();
+    > 71 |   expect(restart.getView().state.kind).toBe("signedOut");
+         |                                        ^
+      72 | });
+      73 | it("303 a transient cleanup record read error must not retire an older quiet window without deleting it", async () => {
+      74 |   const {storage, controller} = await switchAfterFailure();
+
+      at Object.toBe (__tests__/s2-astra-storage.test.ts:71:40)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 303 a transient cleanup record read error must not retire an older quiet window without deleting it
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      85 |   await restart.load();
+      86 |   expect(copy.data.has(record)).toBe(false);
+    > 87 |   expect(copy.data.has(quiet)).toBe(false);
+         |                                ^
+      88 | });
+      89 |
+
+      at Object.toBe (__tests__/s2-astra-storage.test.ts:87:32)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/s2-astra-scope.test.ts
+  ● 304 a drain must send OFF without publishing either PUT result to a subscribed view
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 0
+    Received number of calls: 3
+
+      34 |   fake.puts[1]!.answer.resolve(consentState(false));
+      35 |   await ending;
+    > 36 |   expect(listener).toHaveBeenCalledTimes(0);
+         |                    ^
+      37 | });
+      38 | it("305 first remount render must not claim mutual ON after an accepted detached OFF read", async () => {
+      39 |   const {scope,sync,fake} = await setup(true);
+
+      at Object.toHaveBeenCalledTimes (__tests__/s2-astra-scope.test.ts:36:20)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 305 first remount render must not claim mutual ON after an accepted detached OFF read
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "checked": false,
+    -   "note": null,
+    +   "checked": true,
+    +   "note": "you can both call",
+      }
+
+      49 |   const first = render();
+      50 |   expect(render()).toEqual({checked:false,note:null});
+    > 51 |   expect(first).toEqual({checked:false,note:null});
+         |                 ^
+      52 | });
+      53 | it("306 detaching one of two subscribed views must not silently discard OFF from the other", async () => {
+      54 |   const {scope,sync,fake} = await setup(true);
+
+      at Object.toEqual (__tests__/s2-astra-scope.test.ts:51:17)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 306 detaching one of two subscribed views must not silently discard OFF from the other
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   false,
+    - ]
+    + Array []
+
+      61 |   other.flip(false);
+      62 |   await later();
+    > 63 |   expect(fake.puts.map(p=>p.enabled)).toEqual([false]);
+         |                                       ^
+      64 | });
+      65 |
+
+      at Object.toEqual (__tests__/s2-astra-scope.test.ts:63:39)
+      at asyncGeneratorStep (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 2 failed, 2 total
+Tests:       6 failed, 6 total
+Snapshots:   0 total
+Time:        6.985 s
+Ran all test suites matching s2-astra.
+exit=1

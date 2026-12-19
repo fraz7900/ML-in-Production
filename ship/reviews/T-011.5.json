@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-011",
+  "verdict": "PASS",
+  "reviewed_head": "53373fcda4a0a17770e57266b3ba52ff84322d9c",
+  "base": "85c465416c8eef308752b1ee3afc8e6fc303f48c",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "ba38601f-3e86-4536-828b-7fdae218a2d3"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-19T23:04:54.548890+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Fresh Opus fix-pass-2 check (D-065) of T-011 M1-C.2 PR #44, diff 85c4654..53373fc (tests first 24356b2, fix 53373fc). Worktree head verified as 53373fc. Only projects/yaarian/scripts/{e2e-consent-call,e2e-smoke,e2e-token}.ts change. No existing check is weakened or deleted: the old befriend chat rule (any chat in the pair for the rest of the run) is replaced by a stricter warm-up rule, the 301 tail assertion only moved after the allow-list assertion, and inspectToken keeps its original substring test and adds the compact one. Both findings are closed for the reproduced faults and the spellings the brief names. Two residual MINORs go to the backlog: other spellings of the install UUID, and pre-existing non-chat permissions for a removed friendship. Locked npm ci --ignore-scripts, build:shared, scripts tsc, npm run typecheck and npm run lint all passed. Full e2e and test:m1 were not run, by the brief (another agent runs them). Saved 302 offline probe: fix2-opus-302-probe.ts and .log.",
+    "findings": [
+      {
+        "id": "F-T-011-301",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/e2e-consent-call.ts",
+        "line": 141,
+        "title": "Chat permissions end at the block and match message IDs the scenario sent",
+        "evidence": "Two independent guards. (a) warmUp allows a chat.message only if its friendshipId matches, its stream offset is below chatEnds for that friendship, and sentBy maps its id to the same sender (from the HTTP responses of the messages the scenario sent). (b) A tail assertion (lines 357-361) fails on any chat.message for a removed friendship at or after chatEnds. chatEnds is the frame count recorded BEFORE the block POST, so an event created before removal but delivered afterwards is still caught. A late re-delivery of a real warm-up message is also caught. Both rules run at the end of the run over the final maps, so the order of HTTP responses and WS frames cannot open a window. The befriend chat case is removed, so chat before warm-up and chat with unsent IDs are now rejected too (stricter). Would it fail on 85c4654? Reasoned from the saved r2-c2-astra-replay.py postblock fault: it delivers a fresh msg_ ID with the removed friendshipId to the blocked peer during POST /v1/blocks, after chatEnds is set. The 24356b2 tail assertion trips on it, and at 53373fc the sentBy/offset allow rule trips too. At 85c4654 neither existed, and the befriend rule allowed the frame (Astra extra.log). The Checker re-runs the live fault separately.",
+        "test": "projects/yaarian/scripts/e2e-consent-call.ts (F-T-011-301 assertion plus the warm-up allow rule); fault r2-c2-astra-extra.py postblock",
+        "decision": null
+      },
+      {
+        "id": "F-T-011-302",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/e2e-token.ts",
+        "line": 150,
+        "title": "Canonical and compact installation UUIDs are rejected case-insensitively",
+        "evidence": "The identity and each stable value are lowercased. Every value is tested as a canonical substring, and every UUID-shaped value also as its hyphen-less form. The offline fixture in e2e-smoke.ts has one positive and two negative cases (upper-case canonical and upper-case compact). Saved probe fix2-opus-302-probe.ts/.log, run against the HEAD module: canonicalUpper REJECTED, compactUpper REJECTED, control ACCEPTED. The 85c4654 predicate accepts compactUpper, so the new e2e-smoke fixture fails on 85c4654 (assert.throws gets no throw). The compact scratch fault (replay case 'compact', 32 hex digits in the identity) matches this case. Residual spellings: see F-T-011-401.",
+        "test": "projects/yaarian/scripts/e2e-smoke.ts test 'F-T-011-302: canonical and compact installation IDs are rejected regardless of case'; ship/reports/review-artifacts/T-011/fix2-opus-302-probe.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-011-401",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/e2e-token.ts",
+        "line": 152,
+        "title": "Partly hyphenated, underscore-separated or base64url-encoded installation UUIDs still pass",
+        "evidence": "CallParticipantIdentity is cp_ plus base64url, so '-' and '_' are legal identity characters. Probe log at HEAD: partlyHyphenated (one group hyphen dropped) ACCEPTED, underscoreSeparated ACCEPTED, base64urlBytes (16 raw bytes, 22 chars) ACCEPTED. All three embed the full installation ID. This goes beyond the canonical and compact fix that the brief and D-065 require, and no backend fault produces it, so it is MINOR (backlog). Proposed fix: compare the compact value against identity.replace(/[-_]/g, '') as well, and also test Buffer.from(compact, 'hex').toString('base64url'). A random 22+ character identity makes false positives negligible. The probe is the failing test to adopt.",
+        "test": "ship/reports/review-artifacts/T-011/fix2-opus-302-probe.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-011-402",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/scripts/e2e-consent-call.ts",
+        "line": 112,
+        "title": "Non-chat permissions for a removed friendship still have no end",
+        "evidence": "The befriend allow rule keeps consent.updated for the friendshipId and friend.request.updated for the request allowed for the whole run, including after the block removes the friendship. A backend that sends a consent.updated (e.g. warmedUp or mutual true) for the removed pair after the block would pass the stream check. The 301 brief limits the fix to chat events, and these rules predate this diff, so this goes to the backlog. Proposed fix: bound the befriend rule with the same chatEnds offset (rename it friendshipEnds), and allow only the expected terminal events after it.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
