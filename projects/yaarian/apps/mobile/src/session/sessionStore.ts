@@ -42,7 +42,8 @@ export const StoredQuietWindow = z.strictObject({
 });
 export type StoredQuietWindow = z.infer<typeof StoredQuietWindow>;
 
-const CleanupIntent = z.strictObject({ sessionKey: z.boolean(), quietAccountId: z.string().regex(KEY_SAFE).nullable() });
+/** `ownerToken` names the session being ended (null: whatever is stored): a cleanup only erases data still belonging to it. */
+const CleanupIntent = z.strictObject({ sessionKey: z.boolean(), ownerToken: z.string().nullable(), quietAccountId: z.string().regex(KEY_SAFE).nullable() });
 type CleanupIntent = z.infer<typeof CleanupIntent>;
 
 /** Exactly what we persist: no email, phone, name or device data exists to store. */
@@ -134,8 +135,8 @@ export class SessionStore {
     if (owns) this.live = null;
     const survivorAccount = owns || live === null ? null : live.accountId;
     return this.queue.run(async () => {
-      const accountId = session === null ? await this.storedAccountId() : session.accountId;
-      const intent: CleanupIntent = { sessionKey: owns, quietAccountId: accountId === survivorAccount ? null : accountId };
+      const { accountId, sessionToken } = session ?? (await this.storedIdentity());
+      const intent: CleanupIntent = { sessionKey: owns, ownerToken: sessionToken, quietAccountId: accountId === survivorAccount ? null : accountId };
       // Intent first (best effort: a store that cannot write it is reported through the deletes below), so a
       // restart at any later point finishes this cleanup instead of restoring the session.
       await this.storage.setItem(CLEANUP_KEY, JSON.stringify(intent)).catch(() => undefined);
@@ -149,18 +150,30 @@ export class SessionStore {
     const raw = await this.storage.getItem(CLEANUP_KEY);
     if (raw === null) return;
     const parsed = CleanupIntent.safeParse(parseJson(raw));
-    const intent = parsed.success ? parsed.data : { sessionKey: true, quietAccountId: null };
-    await this.deleteKeys(intent.sessionKey, intent.quietAccountId);
+    const intent = parsed.success ? parsed.data : { sessionKey: true, ownerToken: null, quietAccountId: null };
+    // A newer session may have been saved since: the shared key is erased only while it still holds the ending one.
+    const eraseSession = intent.sessionKey && (await this.sessionKeyHeldBy(intent.ownerToken));
+    await this.deleteKeys(eraseSession, intent.quietAccountId);
     await this.storage.deleteItem(CLEANUP_KEY);
   }
 
   /** Best effort: "start over" must still delete the session key when the store cannot be READ. */
-  private async storedAccountId(): Promise<string | null> {
+  private async storedIdentity(): Promise<{ accountId: string | null; sessionToken: string | null }> {
     try {
-      return accountIdOf(parseJson(await this.storage.getItem(SESSION_KEY)));
+      const stored = parseJson(await this.storage.getItem(SESSION_KEY));
+      const token = (stored as { sessionToken?: unknown } | undefined)?.sessionToken;
+      return { accountId: accountIdOf(stored), sessionToken: typeof token === "string" ? token : null };
     } catch {
-      return null;
+      return { accountId: null, sessionToken: null };
     }
+  }
+
+  /** True when the stored session is `ownerToken`'s (or `ownerToken` is null, or the value is unusable anyway). */
+  private async sessionKeyHeldBy(ownerToken: string | null): Promise<boolean> {
+    const raw = await this.storage.getItem(SESSION_KEY);
+    if (raw === null) return false;
+    const stored = StoredSession.safeParse(parseJson(raw));
+    return ownerToken === null || !stored.success || stored.data.sessionToken === ownerToken;
   }
 
   /** Deletes what was asked for; every delete is attempted, and the first failure is reported. */
