@@ -76,8 +76,11 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       async open(id, nonce) {
         if (failRoomOpen.has(id)) throw new RoomCreateNotSent("test provisioning outage");
         roomsOpened.add(id);
-        await live.open(id, nonce);
+        return live.open(id, nonce);
       },
+      rooms: live.rooms,
+      participants: live.participants,
+      remove: live.remove,
       occupied: live.occupied,
       async close(id, identities) {
         if (failRoomClose.has(id)) throw new Error("test media outage");
