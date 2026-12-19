@@ -1,0 +1,4 @@
+M2-reread-ignores-state exit 0 Tests  65 passed (65) | failed: NONE
+M3-no-reread-guard exit 0 Tests  65 passed (65) | failed: NONE
+M8-no-attempts-threshold exit 1 Tests 6 ⎯⎯⎯⎯⎯⎯⎯ | failed: ['LiveKit refuses a valid room-scoped JWT when the room does not exist', 'charges the shared registration budget only for schema-valid and moderated handles', 'ends the call when a participant-mapping lock wait crosses the mint deadline', 'recreates an evicted LiveKit room before issuing a usable token', 'suppresses ring and VoIP delivery if the ring deadline passes before commit', 'suppresses ringing when the recipient session lock outlasts the deadline']
+M9-no-age-threshold exit 0 Tests  65 passed (65) | failed: NONE

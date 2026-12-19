@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-r3-review-opus/data/r3/mut/projects/yaarian/services/backend
+
+stdout | src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > R3-P1: a sender delayed before the fence finds the record released and sends nothing
+R3-P1 {"opened":1,"cleanup":0,"states":[],"rooms":0}
+
+ ❯ src/backend.test.ts (68 tests | 1 failed | 63 skipped) 20806ms
+   ❯ backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) (68)
+     × R3-P1: a sender delayed before the fence finds the record released and sends nothing 272ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed | 63 skipped (68)
+   Start at  02:53:36
+   Duration  21.21s (tests 98%, import 1%, transform 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > R3-P1: a sender delayed before the fence finds the record released and sends nothing
+AssertionError: expected { opened: 1, cleanup: +0, …(2) } to deeply equal { opened: +0, cleanup: +0, …(2) }
+
+- Expected
++ Received
+
+  {
+    "cleanup": 0,
+-   "opened": 0,
++   "opened": 1,
+    "rooms": 0,
+    "states": [],
+  }
+
+ ❯ src/backend.test.ts:1083:22
+    1081|       };
+    1082|       console.log("R3-P1", JSON.stringify(result));
+    1083|       expect(result).toEqual({ opened: 0, cleanup: 0, states: [], room…
+       |                      ^
+    1084|     } finally {
+    1085|       await holder.query("SELECT pg_advisory_unlock_all()");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

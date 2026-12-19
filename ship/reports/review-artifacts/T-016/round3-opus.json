@@ -1,0 +1,72 @@
+{
+  "summary": "Opus delta second review (round 3, D-025 fix pass 2) of T-016 PR #23, e607d31..1e514a6 (reproductions first at e762fa6). Fresh agent, no authoring context, Astra output not read. Re-ran everything at 1e514a6: npm ci --ignore-scripts, typecheck 0, lint 0, test:m1 shared 213/213 and backend 106/106 with Postgres and LiveKit. The committed reproductions fail at e762fa6 (pre-fix code) for the reported reasons and pass at 1e514a6. F-T-016-12 FIXED: prepareRoom counts each uncertain pass in room_provisioning.attempts and raises the fixed-code alert once per record; the line is exactly {\"error\":\"room_cleanup_stuck\"} with no identifiers; mutations removing the alerted guard, the warn call or the note call are caught. F-T-016-13 FIXED: CreateRoom goes out only from sendFenced, which holds a per-call session advisory lock on a dedicated pool connection, then re-reads the nonce and 'sending' state under the lock, sends, and unlocks (or destroys the connection if unlock fails). The README release takes the same key with pg_try_advisory_xact_lock and is byte-identical to the test constant. Both orders were shown safe: lock held means the release changes nothing (committed test), and release first means the late sender is refused (my probe R3-P1). Key match, unlock and lock are each pinned by mutation. Migration 009 is safe on existing rows (an aged record alerts on its first pass). No timer settles anything (D-001): age only drives the alert. The worker's one-line change to the round-2 reviewer's test replaced an assertion that encoded the bug (the release deletes the cleanup row) with the fixed expectation (the release is refused and the record stays 'sending'), and kept the reviewer's end-state assertion [0,[],0]. It still fails at e607d31. It is legitimate and not a weakening, but the pause now sits inside the fence, so the pre-lock order is untested (F-T-016-201). Four new MINORs, no new BLOCKER or MAJOR. Not run: scripts/check.sh (repo-wide Python gate; the delta is TS/SQL/MD only). Artifacts: review-artifacts/T-016/round3-opus/ (REPRO.md, probes.inc, insert.py, mutations.py, logs/).",
+  "decision": null,
+  "findings": [
+    {
+      "id": "F-T-016-12",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 142,
+      "title": "Accepted-but-uncertain provisioning now raises room_cleanup_stuck once per record",
+      "evidence": "noteUncertainProvisioning (media.ts:142-150) increments room_provisioning.attempts per uncertain prepareRoom pass and returns warn once (NOT alerted, then alerted=true in the same transaction); routes.ts:169,174 emits services.warnRoomCleanup() after commit. The test fails at e762fa6 ('expected [] to have a length of 1 but got +0') and passes at 1e514a6. R3-P3 (attempts=3, age=3600): exactly one line {\"error\":\"room_cleanup_stuck\"}, row {attempts:5, alerted:true}, no call id or nonce in the line. Mutations M4 (alerted guard), M5 (warn call), M10 (note call) are caught by the committed F-T-016-12 test. Migration 009 is safe on existing rows (attempts 0, alerted false; an aged record warns on its first pass). Logs: round3-opus/logs/focused-*.log, probes-p3.log, mutations-summary.log, migration009.log.",
+      "test": "src/backend.test.ts 'F-T-016-12: an accepted call whose provisioning stays uncertain raises room_cleanup_stuck once'; round3-opus/probes.inc R3-P3"
+    },
+    {
+      "id": "F-T-016-13",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 160,
+      "title": "Operator release can no longer race a reserved CreateRoom sender",
+      "evidence": "Every CreateRoom path (calls/routes.ts prepareRoom and rooms/routes.ts mint repair) goes through sendRoomProvisioning, which calls sendFenced. sendFenced takes pg_advisory_lock(hashtextextended('room_send:'||call_id,0)) on a dedicated pool client, re-reads call_id+nonce+state='sending', sends, then unlocks; if unlock fails the client is destroyed, which drops the lock. The README release adds pg_try_advisory_xact_lock on the same key and is byte-identical to the test OPERATOR_RELEASE. Lock-first order: the committed test shows the release changes nothing ([1,[{state:'sending'}]]) and the end state is [0,[],0]; it fails at e762fa6 and passes at head. Release-first order (late sender): R3-P1 passes, {opened:0,cleanup:0,states:[],rooms:0}. Mutations M1 (no sender lock), M6 (no unlock) and M7 (key mismatch between the JS $1::text and the SQL call_id) are caught. The release and the sender are both bounded by the transaction or the request (no statement_timeout or idle_session_timeout on the stack). No timer settles a record (D-001).",
+      "test": "src/backend.test.ts 'F-T-016-13: reservation age alone cannot release a record whose sender has not drained' and 'F-T-016-13: an operator release of a retired accepted record retries once after restart'; round3-opus/probes.inc R3-P1"
+    },
+    {
+      "id": "F-T-016-201",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 166,
+      "title": "The re-read guard that refuses a late-starting sender after a release is not pinned by any committed test",
+      "evidence": "The committed F-T-016-13 test pauses inside media.open, which is now inside the fence. Since the worker's one-line assertion change it exercises only the lock-held order. The F-T-016-13 scenario where the reserved sender has not yet started (release first, sender later) depends only on the re-read at media.ts:166-168. With M2 (drop AND state='sending') or M3 (drop 'if (!live) return \"refused\"') applied, all 65 committed backend tests pass (logs/mutations-committed-summary.log, mut-M2/M3-*-committed.log). Only R3-P1 fails under either mutation (mutations-summary.log). The code is correct today; a regression would go unnoticed.",
+      "test": "round3-opus/probes.inc R3-P1 (holds the room_send lock on a test session so the reserved sender waits before its re-read, runs the README release on that session, then unlocks; asserts no open, no room, and both rows cleared). It passes at 1e514a6 and fails under M2/M3. Proposed fix: commit R3-P1."
+    },
+    {
+      "id": "F-T-016-202",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 162,
+      "title": "A database error inside the fence leaves a never-sent 'sending' record that only an operator can clear",
+      "evidence": "sendFenced now needs the database before it sends: pool.connect (connectionTimeoutMillis 2500 under pool exhaustion), the lock, and the re-read. Each sender also holds a pool connection for up to the 2 s RPC timeout, which makes exhaustion more likely when LiveKit is slow. Any error there propagates (HTTP 500), and the record stays 'sending' although nothing was sent. Before the fix only a process crash could leave such a record. R3-P2 (pg_cancel_backend on the waiting sender): {first:500, later:[503,503,503], opened:0, states:[{state:'sending'}], rooms:0}. The README transition 'sending to deleted: not sent ... by the Sender' is not applied, so the accepted call stays at 503 until an operator release. It fails closed and, with the F-T-016-12 fix, alerts, so it is MINOR. Proposed fix: in sendFenced, map any failure before media.open to RoomCreateNotSent so sendRoomProvisioning settles with created=false when the database is reachable again; settlement is keyed by nonce, so this is safe.",
+      "test": "round3-opus/probes.inc R3-P2 (documents the current behaviour; invert its expectation to {states: []} for the fix)."
+    },
+    {
+      "id": "F-T-016-203",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 84,
+      "title": "Operator recovery gives no signal whether the release took effect, and overstates lock release on sender death",
+      "evidence": "(1) The release ends with 'UPDATE calls ... AND state = ''accepted''', so for a terminated call psql prints UPDATE 0 whether the release succeeded or the try-lock refused it. The README says 'run it again later' but gives the operator no way to tell which happened, short of re-querying room_reconciliation. (2) The README says passes are counted in room_provisioning.attempts, but the room_reconciliation view it tells operators to query (migration 008) shows only room_cleanup.attempts/alerted, so an alerted accepted-call record shows NULLs. (3) 'A sender whose process has died has dropped its connection and the lock' is true for a killed process. For a host loss or a network partition the session, and with it the lock, lasts until TCP keepalive (stack: tcp_keepalives_idle=0, so the OS default of about 2 h). Releases are refused in that time, which is fail-safe but undocumented, and pg_locks is not mentioned.",
+      "test": "Documentation: add a closing 'SELECT provisioning_state FROM room_reconciliation WHERE call_id = $1' to the procedure, and mention checking pg_locks for a held room_send advisory lock."
+    },
+    {
+      "id": "F-T-016-204",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 145,
+      "title": "The attempts and age thresholds of the new alert are not individually pinned",
+      "evidence": "The committed F-T-016-12 test sets ROOM_CLEANUP_ALERT_ATTEMPTS=1 and AGE_SECONDS=1 and back-dates started_at by a day, so either clause alone raises the alert. M9 (age clause removed) passes the whole committed suite and my probes. M8 (attempts clause removed) passes the committed F-T-016-12 test; its full-suite run had 6 failures, all unrelated 5 s timeouts on the shared stack. R3-P3 pins the attempts threshold. Logs: mutations-committed-summary.log, mut-M8/M9-*.log.",
+      "test": "round3-opus/probes.inc R3-P3 pins attempts. An age-only variant (ATTEMPTS high, AGE 1, back-dated started_at) would pin age."
+    }
+  ]
+}

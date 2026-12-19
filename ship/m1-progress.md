@@ -263,3 +263,9 @@ WSL (as your normal user):
 - 2026-12-19 03:01 Checker on T-018 at c1a02a2: PASS (npm ci, typecheck, lint, test:m1 shared 213 + backend 8 +
   mobile 213 passed/20 todo; check.sh 65 passed 100%; scope 2 allowed files +164/-15; src and consentSync.test.ts
   untouched; CI green). Astra delta review waits for the codex-personal reset.
+- 2026-12-19 03:05 T-016.6 Opus delta (claude5, D-019) of fix pass 2: PASS (12 and 13 fixed; new MINOR 201-204).
+  With T-016.5 Astra FAIL (13 not fixed, saved failing test), protocol section 5 keeps F-T-016-13 open: T-016 gate FAIL.
+  D-037 asked. Record fix: T-016.5 and T-016.6 were first stored with bare findings lists (shipctl skips those);
+  restored to shipctl's structured form {summary, findings} and validated with shipctl's own validator; T-016.6
+  reviewer profile set to second-review-opus-claude2 as in T-016.3 and T-019.6. Opus reviewer left empty test
+  databases yaarian_r3opus_* on the shared Postgres (not dropped; operator to decide).

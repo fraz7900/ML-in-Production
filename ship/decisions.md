@@ -940,3 +940,27 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
   reconciled with the hint-only rule; each reviewer trace becomes a test or a precise todo. Then one fresh Astra delta
   review.
 - Briefs are drafted by the Planner helper (D-036) and registered by the orchestrator.
+
+## D-037 (PENDING, asked 2026-12-19 03:05): T-016 (PRs #10 and #23) after the D-025 pass (review protocol 4.4 and 5)
+
+- Asked by: the orchestrator. Need by: 2026-12-19 (PRs #7, #10, #23 and the T-019 implementation wait on this).
+- Question: the D-025 pass (PR #23 at 1e514a6) fixed F-T-016-12 (both reviewers agree) and added a Postgres advisory
+  lock so the operator's README release cannot run while the room-creating sender holds the lock. The two fresh delta
+  reviews disagree on F-T-016-13: the Opus second reviewer (ship/reviews/T-016.6.json) says fixed (PASS, 4 new MINORs);
+  the Astra reviewer (T-016.5, FAIL) reproduced, three times against real LiveKit, a remaining case: if Postgres ends
+  the sender's session while the sender is still running (for example an idle-session timeout, with the disconnect
+  noticed late), the lock is freed, the README release clears both records, and the resumed sender then creates a
+  LiveKit room that no cleanup record covers. By protocol section 5 the finding with a saved failing test and a named
+  rule (Astra's) stands, so T-016 fails the gate. Both reviewers: typecheck, lint and all 213 shared and 106 backend
+  tests pass. Note: M1 runs a single backend instance, and T-019 (accepted design, PR #22) adds a periodic sweep that
+  deletes LiveKit rooms of ended or blocked calls and removes ineligible joiners. What should happen?
+  - (a) Recommended: one narrow documentation-and-test pass: the README release procedure first stops the backend
+    and confirms it is down (independent proof that no sender is alive; cheap with a single M1 instance), with
+    Astra's race adapted as a test of that procedure and the Opus probe for F-T-016-201 committed; plus a mandatory
+    T-019 sweep acceptance test that deletes a LiveKit room with no live call or record. Then one fresh Astra delta
+    review of that pass only.
+  - (b) Accept PR #23 at 1e514a6 now and defer F-T-016-13 to T-019 (the README change and the sweep test move there).
+  - (c) A code fix in T-016: after sending, the sender re-verifies its record and session and deletes any room it
+    created after a release; then one fresh delta review by both reviewers.
+- Open MINORs (backlog either way): F-T-016-15 (a falsy media rejection counts as success), F-T-016-201 to 204.
+- Answer: pending.

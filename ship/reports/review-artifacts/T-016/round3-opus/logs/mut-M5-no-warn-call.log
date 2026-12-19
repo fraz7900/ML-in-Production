@@ -1,0 +1,57 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-r3-review-opus/data/r3/mut/projects/yaarian/services/backend
+
+stdout | src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > R3-P3: the accepted-call alert is one fixed-code line with no identifiers, and is not repeated
+R3-P3 {"stuck":[],"row":{"attempts":5,"alerted":true}}
+
+ ❯ src/backend.test.ts (68 tests | 2 failed | 63 skipped) 21672ms
+   ❯ backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) (68)
+     × R3-P3: the accepted-call alert is one fixed-code line with no identifiers, and is not repeated 13153ms
+     × F-T-016-12: an accepted call whose provisioning stays uncertain raises room_cleanup_stuck once 4204ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed | 63 skipped (68)
+   Start at  02:54:41
+   Duration  22.04s (tests 99%, import 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > R3-P3: the accepted-call alert is one fixed-code line with no identifiers, and is not repeated
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/backend.test.ts:1140:21
+    1138|       const row = (await db.pool.query("SELECT attempts, alerted FROM …
+    1139|       console.log("R3-P3", JSON.stringify({ stuck, row }));
+    1140|       expect(stuck).toHaveLength(1);
+       |                     ^
+    1141|       expect(stuck[0]).not.toContain(call.id);
+    1142|       expect(Object.keys(JSON.parse(stuck[0]!))).toHaveLength(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-12: an accepted call whose provisioning stays uncertain raises room_cleanup_stuck once
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/backend.test.ts:1162:70
+    1160|       expect((await db.pool.query("SELECT call_state,provisioning_stat…
+    1161|         .toEqual([{call_state:"accepted",provisioning_state:"ambiguous…
+    1162|       expect(logs.filter(line=>line.includes("room_cleanup_stuck"))).t…
+       |                                                                      ^
+    1163|     } finally { fault.restore(); await restarted.close(); }
+    1164|   },12000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

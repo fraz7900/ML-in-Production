@@ -1,0 +1,65 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-r3-review-opus/data/r3/mut/projects/yaarian/services/backend
+
+ ❯ src/backend.test.ts (68 tests | 2 failed | 63 skipped) 25031ms
+   ❯ backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) (68)
+     × R3-P1: a sender delayed before the fence finds the record released and sends nothing 4256ms
+     × F-T-016-13: reservation age alone cannot release a record whose sender has not drained 2576ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed | 63 skipped (68)
+   Start at  02:55:52
+   Duration  25.78s (tests 97%, import 1%, transform 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > R3-P1: a sender delayed before the fence finds the record released and sends nothing
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/backend.test.ts:1067:100
+    1065|       await holder.query(R3_LOCK, [call.id]);
+    1066|       request = Promise.resolve(token(a, call.id));
+    1067|       await expect.poll(async () => (await db.pool.query(R3_WAITERS)).…
+       |                                                                                                    ^
+    1068|       expect(await provisioningStates(call.id)).toEqual([{ state: "sen…
+    1069|       expect((await block(a, b)).statusCode).toBe(503);
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/backend.test.ts:1067:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-13: reservation age alone cannot release a record whose sender has not drained
+AssertionError: expected [ +0, [] ] to deeply equal [ 1, [ { state: 'sending' } ] ]
+
+- Expected
++ Received
+
+  [
+-   1,
+-   [
+-     {
+-       "state": "sending",
+-     },
+-   ],
++   0,
++   [],
+  ]
+
+ ❯ src/backend.test.ts:1182:78
+    1180|       for(let i=0;i<2;i++) await db.pool.query(OPERATOR_RELEASE,[call.…
+    1181|       await retryCleanupNow(call.id);
+    1182|       expect([await cleanupRows(call.id),await provisioningStates(call…
+       |                                                                              ^
+    1183|       resume.resolve();
+    1184|       await request;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

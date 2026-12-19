@@ -1,0 +1,114 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-r3-review-opus/data/r3/head/projects/yaarian/services/backend
+
+ ❯ src/backend.test.ts (65 tests | 6 failed) 92755ms
+   ❯ backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) (65)
+     × suppresses ring and VoIP delivery if the ring deadline passes before commit 8177ms
+     × suppresses ringing when the recipient session lock outlasts the deadline 7000ms
+     × ends the call when a participant-mapping lock wait crosses the mint deadline 13690ms
+     × recreates an evicted LiveKit room before issuing a usable token 4354ms
+     × LiveKit refuses a valid room-scoped JWT when the room does not exist 5008ms
+     × charges the shared registration budget only for schema-valid and moderated handles 7952ms
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 59 passed (65)
+   Start at  02:59:24
+   Duration  93.33s (tests 100%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > suppresses ring and VoIP delivery if the ring deadline passes before commit
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/backend.test.ts:1530:3
+    1528|   });
+    1529|
+    1530|   it("suppresses ring and VoIP delivery if the ring deadline passes be…
+       |   ^
+    1531|     const [a, b] = await Promise.all([user(), user()]);
+    1532|     const id = await callEnabled(a, b);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > suppresses ringing when the recipient session lock outlasts the deadline
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/backend.test.ts:1554:3
+    1552|   });
+    1553|
+    1554|   it("suppresses ringing when the recipient session lock outlasts the …
+       |   ^
+    1555|     const [a, b] = await Promise.all([user(), user()]);
+    1556|     const id = await callEnabled(a, b);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > ends the call when a participant-mapping lock wait crosses the mint deadline
+AssertionError: expected 500 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 500
+
+ ❯ user src/backend.test.ts:119:31
+    117|       method: "POST", url: "/v1/accounts", payload: requestBody(`mint_…
+    118|     });
+    119|     expect(result.statusCode).toBe(201);
+       |                               ^
+    120|     return RegisterResponse.parse(result.json());
+    121|   }
+ ❯ src/backend.test.ts:1580:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > recreates an evicted LiveKit room before issuing a usable token
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ requestFriend src/backend.test.ts:141:33
+    139|   async function requestFriend(a: User, b: User): Promise<FriendReques…
+    140|     const response = await send("POST", "/v1/friend-requests", a, { to…
+    141|     expect(response.statusCode).toBe(201);
+       |                                 ^
+    142|     return FriendRequest.parse(response.json());
+    143|   }
+ ❯ friends src/backend.test.ts:150:22
+ ❯ callEnabled src/backend.test.ts:171:16
+ ❯ src/backend.test.ts:1612:42
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > LiveKit refuses a valid room-scoped JWT when the room does not exist
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/backend.test.ts:1628:3
+    1626|   });
+    1627|
+    1628|   it("LiveKit refuses a valid room-scoped JWT when the room does not e…
+       |   ^
+    1629|     const room = newOpaqueId("call");
+    1630|     const credential = new AccessToken(db.config.LIVEKIT_API_KEY, db.c…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > charges the shared registration budget only for schema-valid and moderated handles
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/backend.test.ts:1781:3
+    1779|   });
+    1780|
+    1781|   it("charges the shared registration budget only for schema-valid and…
+       |   ^
+    1782|     const limited = buildApp({ ...db, redisPrefix: `${db.redisPrefix}:…
+    1783|     try {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+

@@ -1,0 +1,64 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-r3-review-opus/data/r3/mut/projects/yaarian/services/backend
+
+ ❯ src/backend.test.ts (68 tests | 2 failed | 63 skipped) 48379ms
+   ❯ backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) (68)
+     × R3-P1: a sender delayed before the fence finds the record released and sends nothing 12013ms
+     × F-T-016-13: an operator release of a retired accepted record retries once after restart 1212ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed | 63 skipped (68)
+   Start at  02:55:03
+   Duration  48.79s (tests 99%)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips)
+HookTimeoutError: Hook timed out in 15000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ src/backend.test.ts:97:3
+     95|   }, 15_000);
+     96|
+     97|   afterAll(async () => {
+       |   ^
+     98|     for (const socket of sockets) socket.close();
+     99|     await app?.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > R3-P1: a sender delayed before the fence finds the record released and sends nothing
+TestTimeoutError: Test timed out in 12000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/backend.test.ts:1058:3
+    1056|     AND database = (SELECT oid FROM pg_database WHERE datname = curren…
+    1057|
+    1058|   it("R3-P1: a sender delayed before the fence finds the record releas…
+       |   ^
+    1059|     const { a, b, call } = await acceptedCallWithToken(60);
+    1060|     const holder = await db.pool.connect();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-13: an operator release of a retired accepted record retries once after restart
+AssertionError: expected [ [ …(2) ], [ …(2) ], [ …(2) ] ] to have a length of 1 but got 3
+
+- Expected
++ Received
+
+- 1
++ 3
+
+ ❯ src/backend.test.ts:1202:62
+    1200|       await expect.poll(()=>provisioningStates(call.id),{timeout:4500}…
+    1201|       expect((await token(a,call.id)).statusCode).toBe(200);
+    1202|       expect(opened.mock.calls.filter(([id])=>id===call.id)).toHaveLen…
+       |                                                              ^
+    1203|     }finally{opened.mockRestore();await restarted.close();await media.…
+    1204|   },9000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

@@ -1,0 +1,10 @@
+M1-no-sender-lock exit 1 Tests 2 ⎯⎯⎯⎯⎯⎯⎯ | failed: ['F-T-016-13: reservation age alone cannot release a record whose sender has not drained', 'R3-P1: a sender delayed before the fence finds the record released and sends nothing']
+M2-reread-ignores-state exit 1 Tests 1 ⎯⎯⎯⎯⎯⎯⎯ | failed: ['R3-P1: a sender delayed before the fence finds the record released and sends nothing']
+M3-no-reread-guard exit 1 Tests 1 ⎯⎯⎯⎯⎯⎯⎯ | failed: ['R3-P1: a sender delayed before the fence finds the record released and sends nothing']
+M4-alert-not-once exit 1 Tests 2 ⎯⎯⎯⎯⎯⎯⎯ | failed: ['F-T-016-12: an accepted call whose provisioning stays uncertain raises room_cleanup_stuck once', 'R3-P3: the accepted-call alert is one fixed-code line with no identifiers, and is not repeated']
+M5-no-warn-call exit 1 Tests 2 ⎯⎯⎯⎯⎯⎯⎯ | failed: ['F-T-016-12: an accepted call whose provisioning stays uncertain raises room_cleanup_stuck once', 'R3-P3: the accepted-call alert is one fixed-code line with no identifiers, and is not repeated']
+M6-no-unlock exit 1 Tests 2 ⎯⎯⎯⎯⎯⎯⎯ | failed: ['F-T-016-13: an operator release of a retired accepted record retries once after restart', 'R3-P1: a sender delayed before the fence finds the record released and sends nothing', '{']
+M7-key-mismatch exit 1 Tests 2 ⎯⎯⎯⎯⎯⎯⎯ | failed: ['F-T-016-13: reservation age alone cannot release a record whose sender has not drained', 'R3-P1: a sender delayed before the fence finds the record released and sends nothing']
+M8-no-attempts-threshold exit 1 Tests 2 ⎯⎯⎯⎯⎯⎯⎯ | failed: ['F-T-016-12: an accepted call whose provisioning stays uncertain raises room_cleanup_stuck once', 'R3-P3: the accepted-call alert is one fixed-code line with no identifiers, and is not repeated']
+M9-no-age-threshold exit 0 Tests  5 passed | 63 skipped (68) | failed: NONE
+M10-no-note-call exit 1 Tests 2 ⎯⎯⎯⎯⎯⎯⎯ | failed: ['F-T-016-12: an accepted call whose provisioning stays uncertain raises room_cleanup_stuck once', 'R3-P3: the accepted-call alert is one fixed-code line with no identifiers, and is not repeated']
