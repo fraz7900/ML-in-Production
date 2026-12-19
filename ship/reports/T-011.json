@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "task": "T-011",
+  "status": "blocked",
+  "agent": {
+    "role": "worker",
+    "provider": "codex-work/gpt-6.2-sol",
+    "agent_id": "439d6e9b-b80a-4349-994b-711f1aac7301"
+  },
+  "branch": "agent/T-011-yaarian-e2e-2",
+  "head_commit": "892562d48cf1c7e2b3e726887cc09fd46bd32646",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-e2e-2",
+  "files_changed": [],
+  "commands_run": [
+    "ss -ltnH '( sport = :5432 or sport = :6379 or sport = :7880 )'"
+  ],
+  "test_output_tail": "",
+  "metrics_files": [
+    "M1-C.2 fix pass 1",
+    "Head 892562d48cf1c7e2b3e726887cc09fd46bd32646",
+    "201 full stdout/stderr hostname check: pending",
+    "202 sustained two-way tone check: audio0, audio1, both silent pending",
+    "203 WebSocket scope check: dan pending",
+    "204 stable identity check: install pending",
+    "205 warm-up boundary check: early pending",
+    "206 POST and PUT pairing path checks: route pending",
+    "207 underscore phone detector fixture and live replay: phone pending"
+  ],
+  "assumptions": [
+    "The socket-status probe was denied by netlink with EPERM (Operation not permitted). Stopped under the task denial rule. Scratch cleanup succeeded. No edits, acceptance runs, push or PR update."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-19T19:04:45.411000+00:00"
+}

@@ -447,3 +447,5 @@ WSL (as your normal user):
   Implementer edited existing acceptance tests (A4c, F12 fixture, case 6) and made four undocumented design choices.
   Launched: Checker, fresh Astra review ff2a3bb4, and a fresh design-consultant consult a7a0ce22 (claude5) on the four
   choices (hint set, owed read before writes, backoff reset, detach-only dispose).
+- 2026-12-19 15:35 Human answered D-045 (a) and D-046 (a) (relayed ~14:10 EST). T-022 Step 2 resumes with a fresh
+  worker (the previous one was closed by the restart); T-019.1a fix pass 2 brief requested from the Planner.

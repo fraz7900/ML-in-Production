@@ -1129,7 +1129,7 @@ options)"). The operator's message, quoted in substance:
   full content (T-009 + T-016). The operator squash-merges #23; PRs #7 and #10 are then closed as included (branches
   and review records kept).
 
-## D-045 (PENDING, asked 2026-12-19 12:35): T-022 `pnpm import` fails the 14-day age floor on 101 already-locked versions
+## D-045 (ANSWERED, see the answer entries below; asked 2026-12-19 12:35): T-022 `pnpm import` fails the 14-day age floor on 101 already-locked versions
 
 - Asked by: the T-022 Step 2 worker (Sonnet), routed by the orchestrator. Need by: before the T-022 conversion; the
   worker continues with everything that does not depend on it.
@@ -1154,7 +1154,7 @@ options)"). The operator's message, quoted in substance:
   `packageManager` pin when it is present, and makes npm refuse via `engines.npm` plus `engine-strict=true` (tested:
   npm install exits 1). Accepted by the orchestrator as a design detail; it must be documented in the design note.
 
-## D-046 (PENDING, asked 2026-12-19 13:35): T-019 slice 1a (PR #42) after round 2 (review protocol 4.4 and 5)
+## D-046 (ANSWERED, see the answer entries below; asked 2026-12-19 13:35): T-019 slice 1a (PR #42) after round 2 (review protocol 4.4 and 5)
 
 - Asked by: the orchestrator. Need by: before slice 1b (T-019 implementation waits on 1a).
 - Question: fix pass 1 (PR #42 at 4362354) fixed F-T-019-402, 451, 403 and 452-458 (both reviewers agree). The two
@@ -1171,3 +1171,24 @@ options)"). The operator's message, quoted in substance:
   - (b) Accept slice 1a now and make 401 (and the MINORs) mandatory tests of slice 1b.
   - (c) Something else.
 - Answer: pending.
+
+## Answers to D-045 and D-046 (2026-12-19 ~14:10 EST, recorded by the orchestrator)
+
+Channel: relayed by the operator in Paseo ("Human answers (relayed by the operator, 2026-12-19 ~14:10 EST). The
+AskUserQuestion was interrupted by the restart, so here they are"). The operator's message, quoted:
+
+> - D-045 (a): for the T-022 conversion only, a one-off, uncommitted override: `pnpm import` with a temporary
+>   minimumReleaseAgeExclude of exactly the 101 name@version entries listed in
+>   ship/reports/review-artifacts/T-022/02-pnpm-import.txt, nothing else. The committed pnpm-workspace.yaml keeps
+>   minimumReleaseAge 20160. lockfile-diff.mjs must prove no new or upgraded package. Resume the T-022 Step 2 worker.
+> - D-046 (a): one narrow fix pass on T-019 slice 1a (PR #42): strict outer reply schemas for F-T-019-401 with Astra's
+>   six assertions as tests, plus the MINOR test fixes 501/552, 502 and 551 using the reviewers' reproductions; then one
+>   fresh Astra delta review of that pass only.
+
+- D-045: "(a)". T-022 Step 2 resumes: the conversion run alone uses a temporary, uncommitted
+  minimumReleaseAgeExclude of exactly the 101 listed name@version entries; the committed config stays strict
+  (minimumReleaseAge 20160); lockfile-diff.mjs must show no new or upgraded package. Reviewers verify the override is
+  absent from every committed file.
+- D-046: "(a)". T-019 slice 1a fix pass 2 (brief tasks/T-019.1a.fix2.md): strict outer reply schemas for F-T-019-401
+  with Astra's six assertions (T-019.9) as tests, plus MINOR 501/552, 502 and 551 from the reviewers' reproductions;
+  then one fresh Astra delta review of that pass only.
