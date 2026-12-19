@@ -12,7 +12,11 @@ import {
   CallRequest,
   callRingEligibility,
   CallSettings,
+  CALL_RING_TIMEOUT_SECONDS,
   ChatMessage,
+  DEFAULT_WARMUP_POLICY,
+  friendshipWarmedUp,
+  MAX_CALL_RING_TIMEOUT_SECONDS,
   DiscoveryPage,
   DiscoveryQuery,
   DisplayHandle,
@@ -118,7 +122,7 @@ const valid: Array<[string, z.ZodType, Record<string, unknown>]> = [
   ["SendChatMessage", SendChatMessage, { friendshipId, text: "salaam!" }],
   ["ChatMessage", ChatMessage, chatMessage],
   ["CallConsentUpdate", CallConsentUpdate, { friendshipId, enabled: true }],
-  ["CallConsentState", CallConsentState, { friendshipId, mine: true, mutual: false }],
+  ["CallConsentState", CallConsentState, { friendshipId, mine: true, mutual: false, warmedUp: true }],
   ["CallSettings", CallSettings, { receiveCalls: true, quietHours: { startUtcMinute: 1200, endUtcMinute: 60 } }],
   ["CallRequest", CallRequest, { friendshipId }],
   ["CallAction", CallAction, { callId, action: "accept" }],
@@ -304,16 +308,93 @@ describe("friend requests and chat", () => {
 
 describe("call consent", () => {
   it("never reveals the friend's toggle unless mutual", () => {
-    expect(projectConsentState(friendshipId, false, true)).toEqual({ friendshipId, mine: false, mutual: false });
-    expect(projectConsentState(friendshipId, true, false)).toEqual({ friendshipId, mine: true, mutual: false });
-    expect(projectConsentState(friendshipId, true, true)).toEqual({ friendshipId, mine: true, mutual: true });
-    expect(CallConsentState.safeParse({ friendshipId, mine: true, mutual: false, theirs: true }).success).toBe(
-      false,
-    );
+    const base = { friendshipId, warmedUp: true };
+    expect(projectConsentState(friendshipId, false, true, true)).toEqual({ ...base, mine: false, mutual: false });
+    expect(projectConsentState(friendshipId, true, false, true)).toEqual({ ...base, mine: true, mutual: false });
+    expect(projectConsentState(friendshipId, true, true, true)).toEqual({ ...base, mine: true, mutual: true });
+    const state = { ...base, mine: true, mutual: false };
+    for (const key of ["theirs", "friendEnabled", "messageCount", "friendMessages"]) {
+      expect(CallConsentState.safeParse({ ...state, [key]: true }).success, key).toBe(false);
+    }
   });
 
   it("rejects mutual without my own consent", () => {
-    expect(CallConsentState.safeParse({ friendshipId, mine: false, mutual: true }).success).toBe(false);
+    expect(CallConsentState.safeParse({ friendshipId, mine: false, mutual: true, warmedUp: true }).success).toBe(false);
+  });
+
+  it("requires warm-up before consent and never hides the warm-up flag", () => {
+    expect(projectConsentState(friendshipId, false, false, false)).toEqual({
+      friendshipId,
+      mine: false,
+      mutual: false,
+      warmedUp: false,
+    });
+    // the friend's pre-warm-up toggle (impossible server state) still never shows up
+    expect(projectConsentState(friendshipId, false, true, false).mutual).toBe(false);
+    expect(() => projectConsentState(friendshipId, true, false, false)).toThrow();
+    expect(() => projectConsentState(friendshipId, true, true, false)).toThrow();
+    expect(CallConsentState.safeParse({ friendshipId, mine: true, mutual: false, warmedUp: false }).success).toBe(false);
+    expect(CallConsentState.safeParse({ friendshipId, mine: false, mutual: false }).success).toBe(false);
+  });
+
+  describe("friendshipWarmedUp", () => {
+    const now = new Date("2026-12-17T12:00:00Z");
+    const hoursAgo = (h: number) => new Date(now.getTime() - h * 3_600_000);
+    const policy = DEFAULT_WARMUP_POLICY;
+
+    it("defaults are 5 messages each or 24 h plus one message each", () => {
+      expect(policy).toEqual({ minMessagesEach: 5, minAgeHours: 24 });
+    });
+
+    it.each([
+      // [fromA, fromB, ageHours, expected]
+      [5, 5, 0, true],
+      [5, 4, 0, false],
+      [4, 5, 0, false],
+      [50, 0, 0, false],
+      [0, 50, 100, false],
+      [1, 1, 24, true],
+      [1, 1, 23.999, false],
+      [1, 0, 1000, false],
+      [0, 0, 1000, false],
+      [0, 0, 0, false],
+    ])("A=%i B=%i age=%sh -> %s", (fromA, fromB, ageHours, expected) => {
+      expect(friendshipWarmedUp({ messagesFromA: fromA, messagesFromB: fromB, friendsSince: hoursAgo(ageHours) }, policy, now)).toBe(
+        expected,
+      );
+    });
+
+    it("exact age boundary is inclusive at the millisecond", () => {
+      const since = new Date(now.getTime() - 24 * 3_600_000);
+      const facts = { messagesFromA: 1, messagesFromB: 1, friendsSince: since };
+      expect(friendshipWarmedUp(facts, policy, now)).toBe(true);
+      expect(friendshipWarmedUp(facts, policy, new Date(now.getTime() - 1))).toBe(false);
+    });
+
+    it("honours a configured policy and never warms up without a message from each side", () => {
+      const small = { minMessagesEach: 1, minAgeHours: 0 };
+      expect(friendshipWarmedUp({ messagesFromA: 1, messagesFromB: 1, friendsSince: now }, small, now)).toBe(true);
+      expect(friendshipWarmedUp({ messagesFromA: 1, messagesFromB: 0, friendsSince: now }, small, now)).toBe(false);
+      const zero = { minMessagesEach: 0, minAgeHours: 0 };
+      expect(friendshipWarmedUp({ messagesFromA: 0, messagesFromB: 0, friendsSince: now }, zero, now)).toBe(false);
+      expect(friendshipWarmedUp({ messagesFromA: 1, messagesFromB: 1, friendsSince: now }, zero, now)).toBe(true);
+    });
+
+    it.each([
+      [{ messagesFromA: -1, messagesFromB: 5 }, policy],
+      [{ messagesFromA: 1.5, messagesFromB: 5 }, policy],
+      [{ messagesFromA: Number.NaN, messagesFromB: 5 }, policy],
+      [{ messagesFromA: 5, messagesFromB: 5 }, { minMessagesEach: -1, minAgeHours: 24 }],
+      [{ messagesFromA: 5, messagesFromB: 5 }, { minMessagesEach: 5, minAgeHours: Number.POSITIVE_INFINITY }],
+    ])("throws on invalid counts or thresholds %#", (counts, badPolicy) => {
+      expect(() => friendshipWarmedUp({ ...counts, friendsSince: now }, badPolicy, now)).toThrow(RangeError);
+    });
+
+    it("throws on invalid dates", () => {
+      const facts = { messagesFromA: 5, messagesFromB: 5, friendsSince: new Date("nope") };
+      expect(() => friendshipWarmedUp(facts, policy, now)).toThrow(RangeError);
+      expect(() => friendshipWarmedUp({ ...facts, friendsSince: now }, policy, new Date("nope"))).toThrow(RangeError);
+    });
   });
 
   it("handles quiet hours that wrap midnight", () => {
@@ -336,6 +417,7 @@ describe("call eligibility", () => {
     callerDeclaredAdult: true,
     calleeDeclaredAdult: true,
     eitherSuspended: false,
+    warmedUp: true,
   };
   const tokenOk: RoomTokenFacts = { ...relationship, requesterIsParticipant: true, callState: "accepted" };
   const ringOk: CallRingFacts = { ...relationship, calleeReceivesCalls: true, calleeInQuietHours: false };
@@ -347,6 +429,7 @@ describe("call eligibility", () => {
       "mutualConsent",
       "callerDeclaredAdult",
       "calleeDeclaredAdult",
+      "warmedUp",
     ] as const;
     const states = ["ringing", "accepted", "declined", "expired", "cancelled", "ended"] as const;
     let checked = 0;
@@ -365,7 +448,7 @@ describe("call eligibility", () => {
         checked += 1;
       }
     }
-    expect(checked).toBe(128 * 6);
+    expect(checked).toBe(256 * 6);
   });
 
   const tokenRefusals: Array<{ override: Partial<RoomTokenFacts>; reason: CallIneligibleReason }> = [
@@ -375,6 +458,8 @@ describe("call eligibility", () => {
     { override: { eitherSuspended: true }, reason: "suspended" },
     { override: { calleeDeclaredAdult: false }, reason: "not_adult" },
     { override: { callerDeclaredAdult: false }, reason: "not_adult" },
+    { override: { warmedUp: false }, reason: "not_warmed_up" },
+    { override: { warmedUp: false, mutualConsent: false }, reason: "not_warmed_up" },
     { override: { mutualConsent: false }, reason: "no_mutual_consent" },
     { override: { callState: "ringing" }, reason: "not_accepted" },
     { override: { callState: "declined" }, reason: "not_accepted" },
@@ -388,8 +473,12 @@ describe("call eligibility", () => {
   });
 
   it("rejects incomplete facts instead of defaulting them", () => {
-    const missing = Object.fromEntries(Object.entries(tokenOk).filter(([key]) => key !== "mutualConsent"));
-    expect(() => roomTokenEligibility(missing as unknown as RoomTokenFacts)).toThrow();
+    for (const omitted of ["mutualConsent", "warmedUp"]) {
+      const missing = Object.fromEntries(Object.entries(tokenOk).filter(([key]) => key !== omitted));
+      expect(() => roomTokenEligibility(missing as unknown as RoomTokenFacts), omitted).toThrow();
+      const ringMissing = Object.fromEntries(Object.entries(ringOk).filter(([key]) => key !== omitted));
+      expect(() => callRingEligibility(ringMissing as unknown as CallRingFacts), omitted).toThrow();
+    }
   });
 
   const ringCases: Array<{ override: Partial<CallRingFacts>; expected: Eligibility }> = [
@@ -400,6 +489,7 @@ describe("call eligibility", () => {
     { override: { eitherSuspended: true }, expected: { eligible: false, reason: "suspended" } },
     { override: { callerDeclaredAdult: false }, expected: { eligible: false, reason: "not_adult" } },
     { override: { calleeDeclaredAdult: false }, expected: { eligible: false, reason: "not_adult" } },
+    { override: { warmedUp: false }, expected: { eligible: false, reason: "not_warmed_up" } },
     { override: { calleeReceivesCalls: false }, expected: { eligible: false, reason: "receiving_off" } },
     { override: { calleeInQuietHours: true }, expected: { eligible: false, reason: "quiet_hours" } },
   ];
@@ -485,10 +575,18 @@ describe("call eligibility", () => {
     expect(ringIsLive(Call.parse(ms), new Date("2026-12-17T00:00:00.009Z"))).toBe(true);
     expect(ringIsLive(Call.parse(ms), new Date("2026-12-17T00:00:30.008Z"))).toBe(true);
     expect(ringIsLive(Call.parse(ms), new Date("2026-12-17T00:00:30.009Z"))).toBe(false);
-    // exact 30 s windows pass; 30.001 s fails
+    // windows up to the configurable maximum (120 s) pass, exactly; the 60 s default and short test overrides pass
     expect(Call.safeParse(ms).success).toBe(true);
-    expect(Call.safeParse({ ...call, ringExpiresAt: "2026-12-17T00:00:30.000Z" }).success).toBe(true);
-    expect(Call.safeParse({ ...call, ringExpiresAt: "2026-12-17T00:00:30.001Z" }).success).toBe(false);
+    expect(Call.safeParse({ ...call, ringExpiresAt: "2026-12-17T00:00:01.000Z" }).success).toBe(true);
+    expect(Call.safeParse({ ...call, ringExpiresAt: "2026-12-17T00:01:00.000Z" }).success).toBe(true);
+    expect(Call.safeParse({ ...call, ringExpiresAt: "2026-12-17T00:02:00.000Z" }).success).toBe(true);
+    expect(Call.safeParse({ ...call, ringExpiresAt: "2026-12-17T00:02:00.001Z" }).success).toBe(false);
+  });
+
+  it("ring window default is 60 s and the maximum is 120 s (Amendment 2)", () => {
+    expect(CALL_RING_TIMEOUT_SECONDS).toBe(60);
+    expect(MAX_CALL_RING_TIMEOUT_SECONDS).toBe(120);
+    expect(CALL_RING_TIMEOUT_SECONDS).toBeLessThanOrEqual(MAX_CALL_RING_TIMEOUT_SECONDS);
   });
 
   // review-5 cases: fractions beyond milliseconds are rejected at parse (Node's Date.parse misreads them)
@@ -521,7 +619,7 @@ describe("signaling and push", () => {
     { ...env, type: "friend.request.received", request: friendRequest },
     { ...env, type: "friend.request.updated", request: { ...friendRequest, status: "accepted" } },
     { ...env, type: "chat.message", message: chatMessage },
-    { ...env, type: "consent.updated", state: { friendshipId, mine: true, mutual: true } },
+    { ...env, type: "consent.updated", state: { friendshipId, mine: true, mutual: true, warmedUp: true } },
     { ...env, type: "call.ringing", call },
     { ...env, type: "call.accepted", callId },
     { ...env, type: "call.declined", callId },

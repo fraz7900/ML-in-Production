@@ -17,7 +17,8 @@ import { FriendRequest } from "./friends.js";
  * Delivery rules the server must follow:
  * - friend.request.received: to the recipient; friend.request.updated: to both sides.
  * - consent.updated: always to the toggling account's own sessions; to the friend ONLY when the change
- *   makes consent mutual. Revoking is silent for the friend.
+ *   makes consent mutual. Revoking is silent for the friend. When a friendship first becomes warmed up,
+ *   each side gets its own projected state (`warmedUp: true`, its own `mine`, `mutual: false`).
  * - call.*: to both participants, except call.ringing which goes to the callee only.
  * - block.applied: to the blocker's sessions only; the blocked side is never told.
  */
