@@ -387,3 +387,7 @@ WSL (as your normal user):
   only (no DB seeding) and cites the backend integration test that covers the token endpoint's not_warmed_up. The
   worker could not verify the shared LiveKit's room.auto_create (no Docker socket access, correctly not attempted
   further); asked the operator to confirm it after recreating the shared stack from main's compose.
+- 2026-12-19 12:15 T-019.1a fix pass 1 pushed: PR #42 at 4362354 (reproductions fdedeef: 401/402/403/451/458 failed
+  first; strict list schemas, non-empty name/identity, occupied 503, sendFenced returns { sid }, probe 503 on duplicate
+  names (403 fixed, tiny); 16/16 mutants killed; backend 139 tests; about 406 PR lines; CI green). Round 2 launched:
+  Checker, fresh Astra delta fd571c49 (codex-personal), fresh Opus delta d251c86b (claude5, D-019).
