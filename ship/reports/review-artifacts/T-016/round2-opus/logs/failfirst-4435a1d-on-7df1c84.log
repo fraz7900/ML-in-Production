@@ -1,0 +1,181 @@
+
+ RUN  v5.1.2 /tmp/t016r2opus-base.pTDP/4435a1d/projects/yaarian/services/backend
+
+ ❯ src/app.test.ts (12 tests | 1 failed | 11 skipped) 700ms
+   ❯ buildApp (10)
+     × F-T-016-6: fails startup with a fixed code when NODE_ENV=test but DEPLOY_ENV is missing 698ms
+ ❯ src/backend.test.ts (59 tests | 1 failed | 58 skipped) 3631ms
+   ❯ backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) (59)
+     × F-T-016-9: one locked session with many sockets cannot exhaust the DB pool for unrelated chat 2661ms
+ ❯ src/delivery.test.ts (8 tests | 6 failed) 18470ms
+   ❯ provider call budget (T-016 fix pass 1) (8)
+     × F-T-016-10: shares one outstanding-provider budget across standard and VoIP pushes until promises settle 2312ms
+     × F-T-016-3: an abort-honouring provider that rejects-late on timeout does not drop the next push to the same recipient 3002ms
+     × F-T-016-3: an abort-honouring provider that resolves-late on timeout does not drop the next push to the same recipient 3002ms
+     × F-T-016-3: a stalled chat push does not drop the next incoming-call VoIP push for that recipient 3003ms
+     × F-T-016-4: conformance, repeated standard timeouts from an abort-honouring provider never stop later pushes 2519ms
+     × F-T-016-4: conformance, repeated voip timeouts from an abort-honouring provider never stop later pushes 1579ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app.test.ts > buildApp > F-T-016-6: fails startup with a fixed code when NODE_ENV=test but DEPLOY_ENV is missing
+AssertionError: expected 'startup_failed\n' to be 'deploy_env_required\n' // Object.is equality
+
+- Expected
++ Received
+
+- deploy_env_required
++ startup_failed
+
+
+ ❯ src/app.test.ts:50:27
+     48|       cwd: backendDir, env, encoding: "utf8", timeout: 2_500,
+     49|     });
+     50|     expect(result.stderr).toBe("deploy_env_required\n");
+       |                           ^
+     51|     expect(result.stdout).toBe("");
+     52|     expect(result.status).toBe(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-9: one locked session with many sockets cannot exhaust the DB pool for unrelated chat
+AssertionError: expected 500 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 500
+
+ ❯ src/backend.test.ts:1186:35
+    1184|       const started = Date.now();
+    1185|       const response = await chat(c, second, "unrelated");
+    1186|       expect(response.statusCode).toBe(201);
+       |                                   ^
+    1187|       expect(Date.now() - started).toBeLessThan(1_500);
+    1188|       const unrelated = ChatMessage.parse(response.json());
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-10: shares one outstanding-provider budget across standard and VoIP pushes until promises settle
+AssertionError: expected 8 to be 4 // Object.is equality
+
+- Expected
++ Received
+
+- 4
++ 8
+
+ ❯ src/delivery.test.ts:55:20
+     53|     await sleep(SETTLE_MS);
+     54|     try {
+     55|       expect(peak).toBe(4);
+       |                    ^
+     56|       expect(outstanding).toBe(4);
+     57|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-3: an abort-honouring provider that rejects-late on timeout does not drop the next push to the same recipient
+ FAIL  src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-3: an abort-honouring provider that resolves-late on timeout does not drop the next push to the same recipient
+AssertionError: expected [] to deeply equal [ 'recipient' ]
+
+- Expected
++ Received
+
+- [
+-   "recipient",
+- ]
++ []
+
+ ❯ src/delivery.test.ts:84:80
+     82|       delivery.standard("recipient", friendRequest);
+     83|       delivery.standard("recipient", friendRequest);
+     84|       await expect.poll(() => delivered, { timeout: PUSH_TIMEOUT_MS + …
+       |                                                                                ^
+     85|       // Only the timeout itself is reported.
+     86|       expect(dropped).toHaveBeenCalledTimes(1);
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/delivery.test.ts:84:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-3: a stalled chat push does not drop the next incoming-call VoIP push for that recipient
+AssertionError: expected [] to deeply equal [ 'callee' ]
+
+- Expected
++ Received
+
+- [
+-   "callee",
+- ]
++ []
+
+ ❯ src/delivery.test.ts:98:78
+     96|     delivery.standard("callee", { kind: "chat.message", friendshipId: …
+     97|     delivery.voip("callee", ringing);
+     98|     await expect.poll(() => delivered, { timeout: PUSH_TIMEOUT_MS + 1_…
+       |                                                                              ^
+     99|     expect(dropped).toHaveBeenCalledTimes(1);
+    100|   }, 10_000);
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/delivery.test.ts:98:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-4: conformance, repeated standard timeouts from an abort-honouring provider never stop later pushes
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/delivery.test.ts:123:80
+    121|       await expect.poll(() => dropped.mock.calls.length, { timeout: 2 …
+    122|       push("healthy");
+    123|       await expect.poll(() => reached.includes("healthy"), { timeout: …
+       |                                                                                ^
+    124|       expect(reached.slice(0, rounds)).toEqual(Array.from({ length: ro…
+    125|       // One warning per timeout; nothing was dropped for lack of budg…
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/delivery.test.ts:123:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-4: conformance, repeated voip timeouts from an abort-honouring provider never stop later pushes
+AssertionError: expected [ 'recipient-0', 'recipient-1', …(3) ] to deeply equal [ 'recipient-0', 'recipient-1', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "recipient-0",
+    "recipient-1",
+    "recipient-2",
+    "recipient-3",
+-   "recipient-4",
+-   "recipient-5",
++   "healthy",
+  ]
+
+ ❯ src/delivery.test.ts:124:40
+    122|       push("healthy");
+    123|       await expect.poll(() => reached.includes("healthy"), { timeout: …
+    124|       expect(reached.slice(0, rounds)).toEqual(Array.from({ length: ro…
+       |                                        ^
+    125|       // One warning per timeout; nothing was dropped for lack of budg…
+    126|       expect(dropped).toHaveBeenCalledTimes(rounds);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  8 failed | 2 passed | 69 skipped (79)
+   Start at  22:47:55
+   Duration  18.86s (tests 95%, transform 2%, import 2%)
+

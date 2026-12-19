@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /tmp/t016r2opus-base.pTDP/headmig/projects/yaarian/services/backend
+
+PROBE {"probe":"G","label":"reset after the request arrived","hits":1,"ms":12,"outcome":"RoomCreateNotSent","notSent":true}
+PROBE {"probe":"G","label":"timeout (never answers)","hits":1,"ms":2001,"outcome":"RoomCreateNotSent","notSent":true}
+PROBE {"probe":"G","label":"200 with a truncated body","hits":1,"ms":24,"outcome":"TypeError","notSent":false}
+ ❯ src/probe-transport.test.ts (3 tests | 2 failed) 2053ms
+   × PROBE-G CreateRoom reset after the request arrived is uncertain, not 'not sent' 24ms
+   × PROBE-G CreateRoom timeout (never answers) is uncertain, not 'not sent' 2004ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/probe-transport.test.ts > PROBE-G CreateRoom reset after the request arrived is uncertain, not 'not sent'
+AssertionError: expected Error to not be an instance of RoomCreateNotSent
+ ❯ src/probe-transport.test.ts:44:23
+     42|   expect(hits.n).toBe(1);
+     43|   expect(failure).not.toBe("resolved");
+     44|   expect(failure).not.toBeInstanceOf(RoomCreateNotSent);
+       |                       ^
+     45| }, 10_000);
+     46|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/probe-transport.test.ts > PROBE-G CreateRoom timeout (never answers) is uncertain, not 'not sent'
+AssertionError: expected Error to not be an instance of RoomCreateNotSent
+ ❯ src/probe-transport.test.ts:44:23
+     42|   expect(hits.n).toBe(1);
+     43|   expect(failure).not.toBe("resolved");
+     44|   expect(failure).not.toBeInstanceOf(RoomCreateNotSent);
+       |                       ^
+     45| }, 10_000);
+     46|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  22:56:05
+   Duration  2.28s (tests 93%, import 5%, transform 2%)
+

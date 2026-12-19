@@ -140,3 +140,9 @@ WSL (as your normal user):
   yaarian-* containers untouched (checked). Reviews (Astra + Opus, .github critical) start with the Astra reset. Note
   for the switch-over: the compose project name stays `yaarian`, so after merge a default `up` creates
   yaarian-<svc>-1 containers that collide on ports with today's yaarian-postgres/redis/livekit.
+- 2026-12-18 23:00 T-016 round-2 Opus delta review: PASS (T-016.3). All round-1 BLOCKER/MAJOR fixed (1, 2, 8, 9, 10;
+  minors 3, 4, 6, 11 fixed, 7 not fixed/optional). New MINOR F-T-016-101..107 (untested post-send reset, untested
+  operator release, 50 ms abort grace undocumented, late single forward while fenced re-admits an old JWT for up to
+  ~30 s until the next pass, sequential socket auth delays unrelated WS events ~15 s, README recovery claims). Backend
+  suite 103/103 in 8 runs under load. Still needed for T-016: the Astra round-2 delta (after the 00:38 reset) and
+  `yaarian` CI on the head (blocked by the main conflict, D-010).

@@ -1,0 +1,227 @@
+{
+  "schema": 1,
+  "task": "T-016",
+  "verdict": "PASS",
+  "reviewed_head": "0be9a1ba2348fc814a08ca409b16b53ac1b532d7",
+  "base": "7df1c84fdc52bf759ab9a47ea98f019646fd1e22",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "c4d1989e-0b7e-44e2-aadc-e2dd5cfeaad9"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts"
+  ],
+  "written_at": "2026-12-19T04:00:21.201347+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Round-2 DELTA cross-family second review of T-016 (PR #10 head 0f675fb + PR #23 head 0be9a1b, delta 7df1c84..0be9a1b), Opus second reviewer, gate PASS. Own runs from projects/yaarian at 0be9a1b: npm ci --ignore-scripts, typecheck exit 0, lint exit 0, test:m1 run 1 and run 2 (213 shared + 103 backend, Postgres, Redis and the shared LiveKit with auto_create=false) all pass. Load: the backend suite ran 8 times in total, including 2 and 3 parallel suites alongside mutation runs, 103/103 every time. No intermittent failure was reproduced, including the room_cleanup_stuck threshold test the orchestrator saw fail once; its 2.5 s poll window is the most timing-sensitive point. Failing-first: the 4435a1d delivery tests fail at 7df1c84 for the right reasons (500 vs 201, peak 8 vs 4, next push dropped, startup_failed vs deploy_env_required). The F-T-016-3 'rejects'/'resolves' variants already pass at baseline; the '-late' variants fail. The 2a55961 provisioning tests fail at 7df1c84 on behaviour, checked with a state-agnostic helper (rows settled to 0; block 204 instead of 503). The F-T-016-11 assertion passes at baseline because it only strengthens a test. Mutations (12, in a /tmp copy): 10 killed; M3 (every transport error = not sent) and M5 (ignore release for accepted calls) survive -> F-T-016-101/102. No timer settles anything: grep of src (only retry/backoff schedules and the alert age remain), M1 killed, P5b probe A and restart test pass. Migration 008 probe F: pre-existing rows (incl. legacy: nonces) become ambiguous, state has no default afterwards, an arrived nonce reconciles, legacy rows wait for the idempotent operator release. Redirects 301/302/303/307/308 to the real LiveKit are never followed (no room created); reset/timeout/truncated 200 stay uncertain. Locked-session pool: unrelated chat 201 in 9 ms (baseline 500 after 2.5 s). Every round-1 gating finding (F-T-016-1, 2, 8, 9, 10) is fixed; F-T-016-7 (MINOR, optional) is not fixed. The 7 new findings are all MINOR. Acceptance precondition for the orchestrator: neither head has a 'yaarian' workflow run (PR #10 conflicts with main; PR #23 ran only the Python 'check', which passed), so D-001 item 3 is still unmet. I did not run scripts/check.sh: it runs uv sync and pre-commit fixers, which the no-install and no-edit rules forbid. Design trade-off documented, not a finding: under the shared budget, four hung abort-ignoring chat pushes now also drop VoIP rings (probe D2; baseline kept VoIP alive). Artifacts: ship/reports/review-artifacts/T-016/round2-opus/ (README.md lists every log and probe).",
+    "findings": [
+      {
+        "id": "F-T-016-1",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 165,
+        "title": "Stuck-create settle at latest expiry + 5 s released the fence inside LiveKit's ~60 s JWT leeway",
+        "evidence": "Timer rule removed; records leave only on nonce proof, not-sent, or operator release (media.ts 165-184, calls/routes.ts 158-178). grep of src finds no settlement clock. Mutation M1 (settle on absence) kills 7 tests. P5b/restart tests fail at 7df1c84 (state-agnostic run) and pass at head. Probe A: after a late forward the room is removed at the next pass and rows go to [0, []]. logs/failfirst-2a55961tests-on-7df1c84-stateagnostic.log, logs/mutations.log, logs/probes-head-0be9a1b.log",
+        "test": "backend.test.ts 'F-T-016-1: keeps the records and removes the room again...' and 'F-T-016-1: a restart in the middle...'",
+        "decision": null
+      },
+      {
+        "id": "F-T-016-2",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 49,
+        "title": "README stated a few-second verifier tolerance bounded by TTL; measured ~60 s",
+        "evidence": "README 49-51 states the measured ~59 s admission and 60.5 s refusal, that expiry does not end connected media, and that the guarantee is pending D-004/T-019. grep finds no remaining 'few seconds'/'2.8 seconds'/'plus five seconds' text. States, transitions and operator recovery are documented (53-98). Residual doc inaccuracies are filed as F-T-016-103/106/107.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-016-3",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/delivery.ts",
+        "line": 37,
+        "title": "After any provider timeout the next push to the same recipient was dropped",
+        "evidence": "Probe D: an abort-honouring provider that settles 20 or 49 ms after abort no longer drops the next push (baseline 7df1c84 drops it in every case). At 60, 100 or 250 ms it is still dropped, because the fix is a 50 ms grace; filed as F-T-016-103. Mutation M9 (grace 0) kills 5 tests. logs/probe-delivery-head.log, logs/probe-delivery-baseline-7df1c84.log",
+        "test": "delivery.test.ts F-T-016-3 cases",
+        "decision": null
+      },
+      {
+        "id": "F-T-016-4",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 39,
+        "title": "A provider that ignores the abort signal permanently stopped that push kind after 4 hung calls",
+        "evidence": "README now makes honouring the signal a MUST and documents the consequence; the conformance test exists (delivery.test.ts F-T-016-4) and fails at 7df1c84. With an abort-ignoring provider the stop now spans both kinds (probe D2), which is documented.",
+        "test": "delivery.test.ts 'F-T-016-4: conformance...'",
+        "decision": null
+      },
+      {
+        "id": "F-T-016-6",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/index.ts",
+        "line": 27,
+        "title": "NODE_ENV=test without DEPLOY_ENV silently selected test config",
+        "evidence": "The executable now refuses a missing DEPLOY_ENV whatever NODE_ENV is. The app.test.ts F-T-016-6 test fails at 7df1c84 (startup_failed) and passes at head; mutation M11 kills it. Note: config.ts readConfig() still falls back when NODE_ENV=test (used by tests and by seed.ts), which is outside the server executable.",
+        "test": "app.test.ts 'F-T-016-6: fails startup with a fixed code...'",
+        "decision": null
+      },
+      {
+        "id": "F-T-016-7",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/delivery.ts",
+        "line": 214,
+        "title": "Deliveries are dropped silently if registerEvents was never called for the pool",
+        "evidence": "Unchanged: `deliveryQueues.get(pool)?.enqueue(job)` still drops without a warning. The brief made this item optional ('if small'), and it is not reachable through buildApp.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-016-8",
+        "severity": "BLOCKER",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 49,
+        "title": "Nested ECONNREFUSED after a redirect was classified as never-sent and cleared provisioning",
+        "evidence": "Native fetch with redirect: 'manual'. Only first-hop ECONNREFUSED/ENOTFOUND/EAI_AGAIN counts as not sent. Probe B: 301/302/303/307/308 pointing at the real LiveKit CreateRoom give a ServerError, not RoomCreateNotSent, and no room is created. Probe G: a reset, a timeout or a truncated 200 stays uncertain. media.test.ts and backend.test.ts F-T-016-8 fail at 7df1c84 and pass at head; mutation M2 kills 3 tests. logs/probes-head-0be9a1b.log, logs/probe-transport-head.log",
+        "test": "media.test.ts F-T-016-8 cases; backend.test.ts 'F-T-016-8: a redirected CreateRoom stays fenced...'",
+        "decision": null
+      },
+      {
+        "id": "F-T-016-9",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/delivery.ts",
+        "line": 124,
+        "title": "One locked session's sockets exhausted the DB pool (unrelated chat POST 500)",
+        "evidence": "Socket authorization is sequential per recipient and limited by Gate(4). Probe C (4 locked recipients x 5 sockets): unrelated chat POST 201 in 9 ms at head versus 500 after 2502 ms at 7df1c84. The backend F-T-016-9 test fails at 7df1c84 (500) and passes at head. Mutation M7b (parallel sockets) kills it; M7a (gate unbounded) survives because the sequential loop is the effective bound. The side effect is filed as F-T-016-105. logs/probes-head-0be9a1b.log, logs/probe-c-baseline-7df1c84.log",
+        "test": "backend.test.ts 'F-T-016-9: one locked session with many sockets...'",
+        "decision": null
+      },
+      {
+        "id": "F-T-016-10",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/delivery.ts",
+        "line": 149,
+        "title": "Per-kind in-flight counters allowed 8 outstanding provider calls against a bound of 4",
+        "evidence": "One outstanding set across kinds, held until the provider promise settles. The test fails at 7df1c84 (peak 8) and passes at head (peak 4). Mutations M8 and M10 are killed. Weakness: the test's 'budget free again' step uses a NEW Delivery instance, so it proves nothing about release; the F-T-016-3/4 tests cover release instead (M10 kills them).",
+        "test": "delivery.test.ts 'F-T-016-10: shares one outstanding-provider budget...'",
+        "decision": null
+      },
+      {
+        "id": "F-T-016-11",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/backend.test.ts",
+        "line": 1162,
+        "title": "Assert cleanup and provisioning rows right after the repeated-block retry",
+        "evidence": "The assertion `[cleanupRows, provisioningStates] == [1, [ambiguous]]` was added right after the retry for block, end and expiry. It passes at 7df1c84 in the state-agnostic run, as expected for a test-strengthening item, and mutation M12 kills it.",
+        "test": "backend.test.ts 'fences a held mint-time CreateRoom through %s and confirms absence'",
+        "decision": null
+      },
+      {
+        "id": "F-T-016-101",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 53,
+        "title": "No test pins that a reset or timeout AFTER the request was sent stays uncertain (mutation survives)",
+        "evidence": "Mutation M3 (`throw new FirstHopFailure()` for every fetch error) passes the whole suite: every fault injection answers with an HTTP response or a refused first connection. Head behaviour is correct (probe G), so this is a coverage gap on the classification guard of F-T-016-8's class. The proposed test probes/probe-transport.test.ts passes at head and fails under M3 (logs/probe-transport-under-M3.log).",
+        "test": "round2-opus/probes/probe-transport.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-016-102",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 171,
+        "title": "Operator release for an ACCEPTED call (re-provision path) is untested (mutation survives)",
+        "evidence": "Mutation M5 (never honour 'released' in prepareRoom) passes all 62 backend tests; OPERATOR_RELEASE is only exercised on a terminated call. Probe H: at head, after the README release, maintenance re-provisions and token returns 200 with no rows left. Under M5 the record stays 'released' and token never succeeds (logs/probe-h-head.log, logs/probe-h-under-M5.log).",
+        "test": "round2-opus/probes/integration-probe-h.part.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-016-103",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 39,
+        "title": "README says an abort-honouring adapter 'never stops later pushes'; true only if it settles within an undocumented 50 ms",
+        "evidence": "PUSH_ABORT_GRACE_MS = 50 (delivery.ts:37). Probe D: settling 60, 100 or 250 ms after abort still drops the next push to the same recipient (2 warnings), including a VoIP ring after a stalled chat push. Fix: state the bound in the contract ('settle within 50 ms of abort') or don't drop a same-recipient push whose predecessor was aborted. logs/probe-delivery-head.log",
+        "test": "round2-opus/probes/probe-delivery.test.ts (PROBE-D)",
+        "decision": null
+      },
+      {
+        "id": "F-T-016-104",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 145,
+        "title": "A single late CreateRoom forward while fenced re-admits the blocked user's old JWT until the next pass (up to 30 s), undocumented",
+        "evidence": "Probe A: block during an ambiguous create, then the cleanup backoff reaches its 30 s cap and the held request is forwarded 5.4 s past the signed expiry. The blocked user's JWT is admitted 7 ms after the forward, and the room is removed 30.16 s later with rows [0, []]. This meets the brief ('room is removed again'), but README 74 documents only the backoff, not this admission window, and it is not the accepted duplicate-forward case. Suggest capping the retry interval at a few seconds while a fenced record exists and a token may still be admitted (a schedule, not a settlement), and documenting the window next to D-004. logs/probes-head-0be9a1b.log",
+        "test": "round2-opus/probes/integration-probes.part.ts (PROBE-A)",
+        "decision": null
+      },
+      {
+        "id": "F-T-016-105",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/delivery.ts",
+        "line": 124,
+        "title": "Sequential per-socket authorization multiplies head-of-line time by socket count; unrelated WS events wait ~15 s",
+        "evidence": "Probe C: with 4 locked recipients x 5 sockets, each queue worker spends 5 x 3 s lock_timeout, and an unrelated user's chat.message WS event arrives after 14,851 ms (HTTP is fine: 201 in 9 ms). With 10 sockets this is about 30 s per locked recipient, which reaches into the ring window for call.ringing events. WS events are documented as best-effort hints, hence MINOR. Option: a shorter lock_timeout for socket authorization, or a per-recipient socket cap. logs/probes-head-0be9a1b.log",
+        "test": "round2-opus/probes/integration-probes.part.ts (PROBE-C)",
+        "decision": null
+      },
+      {
+        "id": "F-T-016-106",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 96,
+        "title": "Operator recovery claims a wrongly released terminated call's room 'is closed by any later cleanup'; no later cleanup exists",
+        "evidence": "After the release pass deletes the cleanup row, retryRoomCleanup scans only room_cleanup (media.ts:197-201), and media.close is called only from cleanRoom (media.ts:180). A create that arrives after a wrong release leaves a room nothing will remove (only LiveKit's emptyTimeout applies). Found by code reading, with no reproduction, so it stays at MINOR. Fix the text, or keep the cleanup row until a later probe confirms absence after the release.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-016-107",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 74,
+        "title": "README 'the pair can ring again' needs a second attempt: the first ring after a fenced accepted call answers 503",
+        "evidence": "Probe E/E2: accept with an ambiguous create returns 503 and token 503. The first ring-again returns 503 and commits the end of the old call; the second returns 201, and accept and token then return 200. The behaviour predates this delta (calls/routes.ts 258-261), but the new README sentence overstates it. logs/probe-e2-head.log",
+        "test": "round2-opus/probes/integration-probes-e2.part.ts (PROBE-E2)",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /tmp/t016r2opus-base.pTDP/headmig/projects/yaarian/services/backend
+
+PROBE {"probe":"H","acceptStatus":503,"before":{"states":[{"state":"ambiguous"}],"token":503},"tokenAfterRelease":429,"statesAfter":[{"state":"released"}]}
+ ❯ src/probe-h.test.ts (63 tests | 1 failed | 62 skipped) 6946ms
+   ❯ backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) (63)
+     × PROBE-H operator release of an accepted call's ambiguous record lets maintenance re-provision it 6357ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/probe-h.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > PROBE-H operator release of an accepted call's ambiguous record lets maintenance re-provision it
+AssertionError: expected 429 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 429
+
+ ❯ src/probe-h.test.ts:1761:120
+    1759|     let after: number | undefined;
+    1760|     try {
+    1761|       await expect.poll(async () => (after = (await token(b, call.id))…
+       |                                                                                                                        ^
+    1762|     } finally {
+    1763|       await maintenance.close();
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/probe-h.test.ts:1761:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 62 skipped (63)
+   Start at  22:56:23
+   Duration  7.51s (tests 94%, import 4%, transform 2%)
+

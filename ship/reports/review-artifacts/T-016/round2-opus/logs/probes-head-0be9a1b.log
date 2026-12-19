@@ -1,0 +1,87 @@
+
+ RUN  v5.1.2 /tmp/t016r2opus-base.pTDP/0be9a1b/projects/yaarian/services/backend
+
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > registers an adult pseudonymous account, hashes the session, and authenticates via headers
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > negotiates a fixed WebSocket protocol and suppresses delivery to a deleted session
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > closes idle WebSocket sessions when a session is revoked or the account is banned
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > checks session expiry after a lock wait before sending private chat
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > releases the sender's account locks while waiting to authorize chat delivery
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > closes a naturally expired idle socket without a frame
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > accepts the mobile two-protocol offer, selects the fixed protocol, and delivers a version-one frame
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > seeds 32 profiles and filters stable discovery pages by catalog, blockers and self
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > authenticates discovery cursors against the viewer, filters and position
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > validates fixed intros and transitions requests with participant roles, expiry and pair uniqueness
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rejects shared write objects whose body IDs differ from the path
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > returns capped list envelopes and the latest 200 messages oldest first
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > warms exactly once, keeps individual toggles private and allows friend chat with contact details
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > enforces global call settings and only rings the eligible callee with a live window
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > mints audio-only LiveKit JWTs solely for accepted participants and refuses blocks symmetrically
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > expires rings on request even with maintenance disabled, and never expires accepted calls
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > serializes concurrent rings and rejects every mint after a concurrent block commits
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > refuses tokens for old accepted calls and allows the pair to ring again
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > persists an accepted call while provisioning is unavailable and withholds tokens until retry succeeds
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > recovers accept, re-ring and end after CreateRoom gets connection refused
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > replaces an empty accepted call before ringing the pair again
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > disconnects both LiveKit participants and rejects old tokens after block
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > disconnects both LiveKit participants and rejects old tokens after end
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > persists failed media cleanup and retries it after the block commits
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > retains ambiguous HTTP 404 cleanup and refuses LiveKit replay after block
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > retains ambiguous HTTP 404 cleanup and refuses LiveKit replay after end
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > retries cleanup after a control-plane outage returning 404
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > retries cleanup after a control-plane outage returning 502
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > treats an unrelated LiveKit occupancy 404 as unavailable
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > keeps an intermediary 503 that never forwarded CreateRoom fenced past the old settle time until an operator releases it
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-1: keeps the records and removes the room again when a held CreateRoom is forwarded after the old settle time
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-8: a redirected CreateRoom stays fenced and its single late forward is cleaned up
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-1: a restart in the middle keeps the records and reconciles the late arrival
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > returns 204 for a block with only historical pending cleanup
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > fences a held mint-time CreateRoom through block and confirms absence
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > fences a held mint-time CreateRoom through end and confirms absence
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > fences a held mint-time CreateRoom through expiry and confirms absence
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > fences a held accept CreateRoom and sends it only once
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > does not create a room again when mint finds it ready
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > emits one fixed-code warning when room cleanup passes the configured attempt threshold
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > releases account locks before invoking a slow VoIP provider
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rings an unrelated pair before its deadline while a VoIP provider stalls
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > preserves chat order per recipient while a locked session cannot stall unrelated chat
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-9: one locked session with many sockets cannot exhaust the DB pool for unrelated chat
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > blocks promptly and drops stale chat.message pushes while the provider stalls
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > blocks promptly and drops stale consent.mutual pushes while the provider stalls
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > warns with a fixed code and aborts a hung push provider
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > warns on delivery overflow and keeps one active dispatch per recipient
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > limits concurrent pushes for distinct recipients to four workers
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > clamps the JWT expiry to the accepted-call deadline (regression guard)
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > suppresses ring and VoIP delivery if the ring deadline passes before commit
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > suppresses ringing when the recipient session lock outlasts the deadline
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > ends the call when a participant-mapping lock wait crosses the mint deadline
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > recreates an evicted LiveKit room before issuing a usable token
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > LiveKit refuses a valid room-scoped JWT when the room does not exist
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > declines the blocked sender’s pending request and hides the block
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > returns the same 404 for removed, suspended and unknown friendships
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > returns the same token 404 for real and fake calls without locking their account rows
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rechecks warm-up, consent, suspension and declared adulthood from storage at mint time
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > validates reports and retains preserved rows both before and after their retention date
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rate-limits repeated registration attempts through Redis
+ ↓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > charges the shared registration budget only for schema-valid and moderated handles
+PROBE {"probe":"A","nextPassInMs":29996,"blockedUserAdmitted":true,"admittedAfterMs":7,"msPastSignedExpiry":5388,"roomRemovedAfterMs":30162,"rowsAfter":[0,[]]}
+ ✓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > PROBE-A late single forward while fenced: old JWT admission window until the next cleanup pass 37641ms
+PROBE {"probe":"B","status":301,"outcome":"ServerError","notSent":false,"roomCreatedOnLiveKit":false}
+PROBE {"probe":"B","status":302,"outcome":"ServerError","notSent":false,"roomCreatedOnLiveKit":false}
+PROBE {"probe":"B","status":303,"outcome":"ServerError","notSent":false,"roomCreatedOnLiveKit":false}
+PROBE {"probe":"B","status":307,"outcome":"ServerError","notSent":false,"roomCreatedOnLiveKit":false}
+PROBE {"probe":"B","status":308,"outcome":"ServerError","notSent":false,"roomCreatedOnLiveKit":false}
+ ✓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > PROBE-B redirect 301 to the real LiveKit CreateRoom is never followed 8ms
+ ✓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > PROBE-B redirect 302 to the real LiveKit CreateRoom is never followed 6ms
+ ✓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > PROBE-B redirect 303 to the real LiveKit CreateRoom is never followed 6ms
+ ✓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > PROBE-B redirect 307 to the real LiveKit CreateRoom is never followed 5ms
+ ✓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > PROBE-B redirect 308 to the real LiveKit CreateRoom is never followed 9ms
+PROBE {"probe":"C","lockedChatStatuses":[201,201,201,201],"unrelatedStatus":201,"unrelatedHttpMs":9,"unrelatedWsEventMs":14851}
+ ✓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > PROBE-C four locked recipients with five sockets each: unrelated chat HTTP and WS latency 15264ms
+PROBE {"probe":"E","acceptStatus":503,"statesAfterAccept":[{"state":"ambiguous"}],"stuckToken":503,"stuckTokenAfterRestore":503,"ringAgain":503,"ringAgainBody":{"error":"internal"},"firstCallRowsAfter":[1,[{"state":"ambiguous"}]]}
+ ✓ src/probe-r2.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > PROBE-E accepted call with an ambiguous CreateRoom: the pair can ring again and get a working call 99ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed | 62 skipped (70)
+   Start at  22:51:22
+   Duration  54.18s (tests 99%, import 1%)
+
