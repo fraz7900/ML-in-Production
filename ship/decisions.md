@@ -322,3 +322,45 @@ orchestrator's options and recommendations. The operator's message, quoted:
   5. T-011 M1-C.1 harness skeleton on the Sol implementer on codex-work (existing T-011 worker).
   Reviews: a fresh Astra reviewer per PR; T-019's design also gets a fresh Opus second reviewer (critical area).
   codex-academic is not used.
+
+---
+
+## D-010 (PENDING, asked 2026-12-18): merge main into the backend branches so their CI can run
+
+- Asked by: the orchestrator. Need by: 2026-12-19 (T-016 cannot be accepted until the `yaarian` check passes on its
+  head, D-001).
+- Question: PR #13 (CI hardening, merged by the human) changed `projects/yaarian/services/backend/package.json` on
+  main (`"test": "vitest run"`, no `--passWithNoTests`). The T-009 branch changed the same lines (it also adds a
+  `"seed"` script). So PR #7 (T-009), PR #10 and PR #23 (T-016) now conflict with main, GitHub marks them not
+  mergeable, and pull-request CI does not run on them at all. The orchestrator verified locally that a one-line
+  change on the branch does not remove the conflict; only a real merge of main does. Merging main into
+  `agent/T-009-yaarian-backend` (then into the two T-016 branches) also removes the 30 `ship/` ledger files from those
+  branches (main stopped tracking them on 2026-12-18; they are preserved on `ship-ledger` and in history). What should
+  happen?
+  - (a) Recommended: approve the merge. The orchestrator merges main into the T-009 branch with the one-line
+    resolution (keep main's `"test": "vitest run"` plus T-009's `"seed"` script), then merges the result into
+    `agent/T-016-yaarian-delivery` and `agent/T-016-yaarian-delivery-2`, and pushes. The ledger-file removals on those
+    branches are approved by this answer. CI then runs on PRs #7, #10 and #23. PR #7 and PR #10 stay on merge hold.
+  - (b) No merge now; the human resolves the conflict when merging. Until then the orchestrator runs the `yaarian`
+    checks locally on the merged tree as the CI evidence for T-016.
+  - (c) Something else.
+- Answer: pending.
+
+## D-011 (PENDING, asked 2026-12-18): T-010 after round 2 (review protocol 4.4)
+
+- Asked by: the orchestrator. Need by: 2026-12-19 morning (critical path: T-018 and the call UI build on T-010).
+- Question: The narrow T-010 fix pass (D-003) on PR #9 fixed all three round-1 findings (F-T-010-1 sign-out
+  persistence, F-T-010-2 chat banner, F-T-010-3 import walk), confirmed by a fresh round-2 delta review at 42ce539
+  (ship/reviews/T-010.8.json). That review found one new gating finding in the fix itself: F-T-010-4 (MAJOR,
+  regression): if account A's sign-out cleanup after a server 401 fails, the leftover cleanup record has no owner, and
+  on the next app start it deletes account B's newly saved session (reproduced at 42ce539; B survives at c9c652f).
+  Because accounts are pseudonymous, B may lose access to the account. Plus F-T-010-5 (MINOR): the restart tests can
+  pass without reaching the final cleanup deletion. The protocol allows no third full fix pass. What should happen?
+  - (a) Recommended: one more narrowly scoped pass for F-T-010-4 and F-T-010-5 only: bind the cleanup record to the
+    session that is ending (or drain a pending cleanup before saving a replacement session), with the reviewer's saved
+    reproduction committed first as a failing test; then one fresh delta review of that pass only.
+  - (b) Accept F-T-010-4 as a documented limitation for M1 (no deployment, no real users yet), tracked as a release
+    blocker in T-018 (whose design already owns the sign-out generation and cleanup drain).
+  - (c) Split: revert the cleanup-record part of the fix from PR #9 and move all sign-out persistence work to T-018.
+  - (d) Stop T-010 and decide its fate separately.
+- Answer: pending.

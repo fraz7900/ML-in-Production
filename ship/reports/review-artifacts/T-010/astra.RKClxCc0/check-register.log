@@ -1,0 +1,27 @@
+FAIL __tests__/signOutPersistence.test.ts
+  ● sign-out while a registration save is in flight (F-T-010-1a) › stays on the pending state while the delete is slow, and ignores a registration attempt meanwhile
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: {"acceptedTermsVersion": "2026-12-16", "clientVersion": "0.1.0", "declaredAdult": true, "handle": "chai_lover", "installId": "3f1c9a52-7d0e-4b6a-9c1d-2a5e8f4b7c10"}
+
+      59 |     expect(controller.getView().state).toEqual({ kind: "signingOut", failed: false });
+      60 |     await controller.register(FORM);
+    > 61 |     expect(register).not.toHaveBeenCalled();
+         |                          ^
+      62 |     gate.resolve();
+      63 |     await signingOut;
+      64 |     expect(controller.getView().state.kind).toBe("signedOut");
+
+      at Object.toHaveBeenCalled (__tests__/signOutPersistence.test.ts:61:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 9 passed, 10 total
+Snapshots:   0 total
+Time:        1.52 s
+Ran all test suites matching signOutPersistence.test.ts.

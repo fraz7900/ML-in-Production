@@ -1,0 +1,48 @@
+
+> test:m1
+> npm run build:shared && npm run test --workspaces --if-present
+
+
+> build:shared
+> npm run build -w @yaarian/shared
+
+
+> @yaarian/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @yaarian/shared@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-010-fix1-review-astra/projects/yaarian/packages/shared
+
+
+ Test Files  1 passed (1)
+      Tests  213 passed (213)
+   Start at  22:40:56
+   Duration  360ms (transform 42%, import 36%, tests 21%, worker 1%)
+
+
+> test
+> vitest run --passWithNoTests
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-010-fix1-review-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  22:40:56
+   Duration  1.45s (tests 91%, import 6%, transform 3%)
+
+
+> test
+> jest --passWithNoTests
+
+
+Test Suites: 25 passed, 25 total
+Tests:       198 passed, 198 total
+Snapshots:   0 total
+Time:        6.558 s
+Ran all test suites.

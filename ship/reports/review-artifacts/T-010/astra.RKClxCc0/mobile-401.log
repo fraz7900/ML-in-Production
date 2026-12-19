@@ -1,0 +1,25 @@
+  console.log
+    {
+      target: 'yaarian.session',
+      markerBeforeRestart: false,
+      restartOperations: [ 'get yaarian.session' ],
+      savedSessionSurvived: true
+    }
+
+      at log (__tests__/delta.test.ts:38:11)
+
+  console.log
+    {
+      target: 'yaarian.quietWindow.acct_AAAAAAAAAAAAAAAAAAAAAA',
+      markerBeforeRestart: false,
+      restartOperations: [ 'get yaarian.session' ],
+      savedSessionSurvived: true
+    }
+
+      at log (__tests__/delta.test.ts:38:11)
+
+Test Suites: 1 passed, 1 total
+Tests:       3 skipped, 2 passed, 5 total
+Snapshots:   0 total
+Time:        0.482 s, estimated 2 s
+Ran all test suites matching delta.test.ts with tests matching "failed 401 cleanup".

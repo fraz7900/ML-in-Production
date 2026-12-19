@@ -1,0 +1,56 @@
+FAIL __tests__/signOutPersistence.test.ts
+  ● sign-out while a registration save is in flight (F-T-010-1a) › never leaves a token on disk after cleanup, and shows registration only after cleanup settles
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 1
+
+      Object {
+    -   "failed": false,
+    -   "kind": "signingOut",
+    +   "kind": "signedOut",
+      }
+
+      40 |
+      41 |     const signingOut = controller.signOut();
+    > 42 |     expect(controller.getView().state).toEqual({ kind: "signingOut", failed: false });
+         |                                        ^
+      43 |     expect(controller.token()).toBeNull(); // the in-memory token is invalid at once
+      44 |     gate.resolve();
+      45 |     await signingOut;
+
+      at Object.toEqual (__tests__/signOutPersistence.test.ts:42:40)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● sign-out while a registration save is in flight (F-T-010-1a) › stays on the pending state while the delete is slow, and ignores a registration attempt meanwhile
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 1
+
+      Object {
+    -   "failed": false,
+    -   "kind": "signingOut",
+    +   "kind": "signedOut",
+      }
+
+      57 |     const signingOut = controller.signOut();
+      58 |     await later();
+    > 59 |     expect(controller.getView().state).toEqual({ kind: "signingOut", failed: false });
+         |                                        ^
+      60 |     await controller.register(FORM);
+      61 |     expect(register).not.toHaveBeenCalled();
+      62 |     gate.resolve();
+
+      at Object.toEqual (__tests__/signOutPersistence.test.ts:59:40)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 8 passed, 10 total
+Snapshots:   0 total
+Time:        1.452 s
+Ran all test suites matching signOutPersistence.test.ts.

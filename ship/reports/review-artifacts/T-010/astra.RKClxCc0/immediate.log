@@ -1,0 +1,37 @@
+FAIL __tests__/signOutPersistence.test.ts
+  ● sign-out while a registration save is in flight (F-T-010-1a) › never leaves a token on disk after cleanup, and shows registration only after cleanup settles
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 7
+
+      Object {
+    -   "failed": false,
+    -   "kind": "signingOut",
+    +   "kind": "signedIn",
+    +   "session": Object {
+    +     "accountId": "acct_AAAAAAAAAAAAAAAAAAAAAA",
+    +     "expiresAt": "2099-01-01T00:00:00.000Z",
+    +     "handle": "chai_lover",
+    +     "sessionToken": "yr1_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    +   },
+      }
+
+      40 |
+      41 |     const signingOut = controller.signOut();
+    > 42 |     expect(controller.getView().state).toEqual({ kind: "signingOut", failed: false });
+         |                                        ^
+      43 |     expect(controller.token()).toBeNull(); // the in-memory token is invalid at once
+      44 |     gate.resolve();
+      45 |     await signingOut;
+
+      at Object.toEqual (__tests__/signOutPersistence.test.ts:42:40)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 9 passed, 10 total
+Snapshots:   0 total
+Time:        1.043 s
+Ran all test suites matching signOutPersistence.test.ts.

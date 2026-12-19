@@ -1,0 +1,89 @@
+{
+  "summary": "FAIL for PR #20 at 1c90249 against origin/main 5967da8. Five new gating findings, one new minor and one non-gating shared contract finding. D-009 limits review to the skeleton. Diff confined to seven scripts files and one package.json line. Offline npm ci --ignore-scripts, typecheck, lint, test:m1 and test:e2e passed after permission for local listeners. M1 passed 189 shared and 8 backend tests, with no mobile tests discovered. A zero-lifetime fixture in a temporary archive made npm run test:e2e exit 1 with invalid LiveKit JWT lifetime. No JWT or session value appeared in checked diagnostics. No live run, Docker operations or tracked edits. Repo-wide scripts/check.sh omitted because it runs uv sync outside the allowed npm-only install scope. See astra-retry-m1.log, astra-retry-e2e.log, astra-mutated.log, astra-round1.log and astra-sdk.log beside this report.",
+  "findings": [
+    {
+      "id": "F-T-011-1",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/e2e-token.ts",
+      "line": 56,
+      "title": "Room-token inspection accepts signed lifetimes above 60 seconds",
+      "evidence": "PROJECT.md lines 112 and 116 limit room JWTs to 1–60 seconds. inspectToken compares exp minus nbf with the shared maximum of 600. The pinned LiveKit SDK minted otherwise valid microphone-only JWTs for 60, 61 and 600 seconds locally. All three passed inspection. This is a false pass in the harness, with no evidence that the backend issues these longer lifetimes. Enforce the 60-second policy independently of the shared ceiling and test both boundaries. Reproduce from projects/yaarian after build:shared with node --import tsx /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-sdk.mjs. Output in /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-sdk.log.",
+      "test": "ship/reports/review-artifacts/T-011/astra-sdk.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-011-2",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/e2e-client.ts",
+      "line": 70,
+      "title": "The WebSocket client offers only the credential and requires the server to echo it",
+      "evidence": "T-011 requires the T-009 API table. tasks/T-009.md:108,205 and backend ffeb50e delivery.ts:131 require two protocols and fixed selection of yaarian.v1. The mocked constructor received only the session token. Even a socket selecting yaarian.v1 failed assertHealthy at line 108. The URL was clean. Offer ['yaarian.v1', session] and require only yaarian.v1 in the reply. Reproduce from projects/yaarian after build:shared with node --import tsx /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-round1.mjs F-T-011-2. Output in /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-round1.log.",
+      "test": "ship/reports/review-artifacts/T-011/astra-round1.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-011-3",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/e2e-privacy.ts",
+      "line": 20,
+      "title": "IPv6 literals beside punctuation pass strict event validation",
+      "evidence": "T-011 step 6 requires detection of IPv6 literals in every response and event. Valid chat.message events with text ip:2001:db8::1 or Host:fe80::abcd passed parsePrivate(ServerEvent, ...). The regex consumes the label separator and isIP checks only the entire match. Bare, bracketed and IPv4-mapped controls were caught. Check plausible IPv6 substrings at punctuation boundaries while retaining UTC timestamp handling. Reproduce from projects/yaarian after build:shared with node --import tsx /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-round1.mjs F-T-011-3. Output in /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-round1.log.",
+      "test": "ship/reports/review-artifacts/T-011/astra-round1.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-011-4",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/e2e-backend.ts",
+      "line": 57,
+      "title": "The spawned backend inherits shared database and Redis settings",
+      "evidence": "The review brief requires a dedicated database and Redis prefix. T-009.md:212,256 requires dedicated test databases. Mocked spawn captured the parent's shared DATABASE_URL, REDIS_URL and REDIS_PREFIX unchanged. No isolated namespace was supplied. The current stub does not run maintenance, but T-009 ffeb50e index.ts enables it, app.ts:84,104–114 migrates and prunes the selected database and limits.ts defaults to the yaarian prefix. That backend takes redisPrefix through buildApp options, so setting an environment variable alone will not isolate it. Use a per-run local database and a test launcher supplying the prefix, or fail before spawn when isolation is unavailable. No database or Docker action was performed. Reproduce from projects/yaarian after build:shared with node --import tsx /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-round1.mjs F-T-011-4. Output in /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-round1.log.",
+      "test": "ship/reports/review-artifacts/T-011/astra-round1.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-011-5",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/e2e-client.ts",
+      "line": 40,
+      "title": "The client can send its bearer credential beyond the local backend",
+      "evidence": "The brief limits networking to loopback. With a loopback base, both //other.invalid/test and https://other.invalid/test replaced the origin and the mocked fetch received the session Authorization header. Separately, e2e-backend.ts:44–48 accepted http://backend.invalid for a health probe. No network call was made in these tests. Restrict backend origins to loopback and validate the final resolved origin against the base before attaching credentials or opening a socket. Reproduce from projects/yaarian after build:shared with node --import tsx /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-round1.mjs F-T-011-5. Output in /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-round1.log.",
+      "test": "ship/reports/review-artifacts/T-011/astra-round1.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-011-6",
+      "severity": "BLOCKER",
+      "class": "out-of-diff",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/calls.ts",
+      "line": 16,
+      "title": "Shared room claims allow a 600-second lifetime",
+      "evidence": "PROJECT.md:112,116 specifies at most 60 seconds. The unchanged ROOM_TOKEN_TTL_SECONDS is 600 and line 190 applies that maximum. RoomParticipantClaims.safeParse accepts 61 and 600, rejects 601, and contracts.test.ts:138 uses 600 as a valid example. This is a contract discrepancy, not evidence of actual issuance. Route to the orchestrator under the interface lock. It does not gate this PR. Reproduce from projects/yaarian after build:shared with node --import tsx /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-round1.mjs F-T-011-6. Output in /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-round1.log.",
+      "test": "ship/reports/review-artifacts/T-011/astra-round1.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-011-7",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/e2e-privacy.ts",
+      "line": 6,
+      "title": "The standalone privacy assertion misses identifying field names",
+      "evidence": "assertPrivate alone accepts realName, real_name, deviceModel and timeZone. The strict ServerEvent schema rejected each added key, so this did not bypass the combined validation path. Cover the normalized field names already used in shared privacy fixtures and retain strict parsing. Reproduce from projects/yaarian after build:shared with node --import tsx /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-round1.mjs F-T-011-7. Output in /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-round1.log.",
+      "test": "ship/reports/review-artifacts/T-011/astra-round1.mjs",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+
+> test:m1
+> npm run build:shared && npm run test --workspaces --if-present
+
+
+> build:shared
+> npm run build -w @yaarian/shared
+
+
+> @yaarian/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @yaarian/shared@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-review-astra/projects/yaarian/packages/shared
+
+
+ Test Files  1 passed (1)
+      Tests  189 passed (189)
+   Start at  22:40:12
+   Duration  380ms (transform 42%, import 31%, tests 25%, worker 2%)
+
+
+> test
+> vitest run
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-review-astra/projects/yaarian/services/backend
+
+ ❯ src/app.test.ts (8 tests | 2 failed) 137ms
+   ❯ entry point (2)
+     × prints only startup_failed when the port is taken 6ms
+     × starts silently on a free port 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app.test.ts > entry point > prints only startup_failed when the port is taken
+ FAIL  src/app.test.ts > entry point > starts silently on a free port
+Error: listen EPERM: operation not permitted 127.0.0.1
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 passed (8)
+   Start at  22:40:12
+   Duration  352ms (tests 57%, import 25%, transform 16%, worker 2%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-review-astra/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-review-astra/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run
+
+
+> test
+> jest --passWithNoTests
+
+No tests found, exiting with code 0

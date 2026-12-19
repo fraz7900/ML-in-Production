@@ -1,0 +1,32 @@
+
+> test:e2e
+> npm run build:shared && tsc -p scripts/tsconfig.json && tsx scripts/e2e-smoke.ts
+
+
+> build:shared
+> npm run build -w @yaarian/shared
+
+
+> @yaarian/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: invalid LiveKit JWT lifetime
+    at inspectToken (/tmp/t011-astra.TmzfIxUs/projects/yaarian/scripts/e2e-token.ts:56:3)
+    at inspectFixture (/tmp/t011-astra.TmzfIxUs/projects/yaarian/scripts/e2e-smoke.ts:33:10)
+    at <anonymous> (/tmp/t011-astra.TmzfIxUs/projects/yaarian/scripts/e2e-smoke.ts:36:14)
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.21.0

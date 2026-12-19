@@ -1,0 +1,25 @@
+FAIL __tests__/completion.test.ts
+  ● reaches the final cleanup deletion and retires the intent before registration
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "delete yaarian.cleanup"
+    Received: "delete yaarian.quietWindow.acct_AAAAAAAAAAAAAAAAAAAAAA"
+
+      24 |   gate.resolve();
+      25 |   await pending;
+    > 26 |   expect(last).toBe("delete " + marker);
+         |                ^
+      27 |   expect(state).toBe("signingOut");
+      28 |   expect(marked).toBe(true);
+      29 |   expect(s.data.has(marker)).toBe(false);
+
+      at Object.toBe (__tests__/completion.test.ts:26:16)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 total
+Snapshots:   0 total
+Time:        0.749 s
+Ran all test suites matching completion.test.ts.

@@ -1,0 +1,91 @@
+  console.log
+    {
+      target: 'yaarian.session',
+      markerBeforeRestart: false,
+      restartOperations: [ 'get yaarian.session' ],
+      savedSessionSurvived: true
+    }
+
+      at log (__tests__/delta.test.ts:38:11)
+
+  console.log
+    {
+      target: 'yaarian.quietWindow.acct_AAAAAAAAAAAAAAAAAAAAAA',
+      markerBeforeRestart: false,
+      restartOperations: [ 'get yaarian.session' ],
+      savedSessionSurvived: true
+    }
+
+      at log (__tests__/delta.test.ts:38:11)
+
+  console.log
+    {
+      pendingView: 'signedOut',
+      lastOp: 'delete yaarian.session',
+      markerPresent: false
+    }
+
+      at Object.log (__tests__/delta.test.ts:51:11)
+
+FAIL __tests__/delta.test.ts
+  ● checks restart before the first durable cleanup write
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "signedOut"
+    Received: "signedIn"
+
+      54 |   const restarted = app(snapshot);
+      55 |   await restarted.load();
+    > 56 |   expect(restarted.getView().state.kind).toBe("signedOut");
+         |                                          ^
+      57 | });
+      58 | it("blocks registration after persistent delete failure and exposes retry", async () => {
+      59 |   const s = seed(), c = app(s);
+
+      at Object.toBe (__tests__/delta.test.ts:56:42)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● blocks registration after persistent delete failure and exposes retry
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      61 |   s.deleteItem = async () => {throw Error("delete");};
+      62 |   await c.signOut(); await c.register(form);
+    > 63 |   expect(c.token() === null).toBe(true);
+         |                              ^
+      64 |   expect(c.getView()).toMatchObject({state:{kind:"signingOut",failed:true},error:STORAGE_CLEAR_TEXT});
+      65 | });
+      66 | it("crash at the first delete after a completed in-flight save cannot restore B",async () => {
+
+      at Object.toBe (__tests__/delta.test.ts:63:30)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● crash at the first delete after a completed in-flight save cannot restore B
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "signedOut"
+    Received: "signedIn"
+
+      80 |   expect(s.data.has(key)).toBe(false);
+      81 |   await restarted.load();
+    > 82 |   expect(restarted.getView().state.kind).toBe("signedOut");
+         |                                          ^
+      83 | });
+      84 |
+
+      at Object.toBe (__tests__/delta.test.ts:82:42)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 2 passed, 5 total
+Snapshots:   0 total
+Time:        1.547 s
+Ran all test suites matching delta.test.ts.

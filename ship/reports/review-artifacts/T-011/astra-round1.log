@@ -1,0 +1,72 @@
+PASS F-T-011-1 inspector enforces 1..60 at -1
+PASS F-T-011-6 shared claims enforce 1..60 at -1
+PASS F-T-011-1 inspector enforces 1..60 at 0
+PASS F-T-011-6 shared claims enforce 1..60 at 0
+PASS F-T-011-1 inspector enforces 1..60 at 1
+PASS F-T-011-6 shared claims enforce 1..60 at 1
+PASS F-T-011-1 inspector enforces 1..60 at 60
+PASS F-T-011-6 shared claims enforce 1..60 at 60
+FAIL F-T-011-1 inspector enforces 1..60 at 61
+FAIL F-T-011-6 shared claims enforce 1..60 at 61
+FAIL F-T-011-1 inspector enforces 1..60 at 600
+FAIL F-T-011-6 shared claims enforce 1..60 at 600
+PASS F-T-011-1 inspector enforces 1..60 at 601
+PASS F-T-011-6 shared claims enforce 1..60 at 601
+PASS controls JWT rejects metadata
+PASS controls JWT rejects attributes
+PASS controls JWT rejects realName
+PASS controls JWT rejects deviceModel
+PASS controls JWT rejects location
+PASS controls JWT rejects extra
+PASS controls JWT rejects nested unknown
+PASS controls JWT rejects mismatched name
+PASS controls JWT rejects account ID
+PASS controls failure does not expose session or JWT
+PASS controls websocket URL has no session
+FAIL F-T-011-2 offers fixed protocol then credential
+FAIL F-T-011-2 accepts fixed protocol selection
+PASS controls clean event passes
+PASS F-T-011-3 strict frame rejects email
+PASS F-T-011-3 strict frame rejects phone
+PASS F-T-011-3 strict frame rejects v4
+PASS F-T-011-3 strict frame rejects v6
+PASS F-T-011-3 strict frame rejects mapped
+PASS F-T-011-3 strict frame rejects compact
+PASS F-T-011-3 strict frame rejects brackets
+PASS F-T-011-3 strict frame rejects unspecified
+PASS F-T-011-3 strict frame rejects scope
+FAIL F-T-011-3 strict frame rejects prefixed
+FAIL F-T-011-3 strict frame rejects suffix
+FAIL F-T-011-3 strict frame rejects sentence
+FAIL F-T-011-3 strict frame rejects keyValue
+PASS controls strict frame rejects realName
+FAIL F-T-011-7 standalone assertion rejects realName
+PASS controls strict frame rejects real_name
+FAIL F-T-011-7 standalone assertion rejects real_name
+PASS controls strict frame rejects deviceModel
+FAIL F-T-011-7 standalone assertion rejects deviceModel
+PASS controls strict frame rejects timeZone
+FAIL F-T-011-7 standalone assertion rejects timeZone
+PASS controls strict frame rejects ip
+PASS F-T-011-7 standalone assertion rejects ip
+PASS controls strict frame rejects email
+PASS F-T-011-7 standalone assertion rejects email
+PASS controls strict frame rejects location
+PASS F-T-011-7 standalone assertion rejects location
+PASS controls strict frame rejects userAgent
+PASS F-T-011-7 standalone assertion rejects userAgent
+PASS controls strict frame rejects deviceId
+PASS F-T-011-7 standalone assertion rejects deviceId
+PASS controls strict frame rejects lat
+PASS F-T-011-7 standalone assertion rejects lat
+PASS controls strict frame rejects lon
+PASS F-T-011-7 standalone assertion rejects lon
+PASS controls strict frame rejects unknown
+FAIL F-T-011-4 dedicated child database
+FAIL F-T-011-4 child does not inherit shared Redis namespace
+PASS controls test overrides
+FAIL F-T-011-5 external non-loopback origin rejected before fetch
+FAIL F-T-011-5 no cross-origin request or bearer for //other.invalid/test
+FAIL F-T-011-5 no cross-origin request or bearer for https://other.invalid/test
+mock fetch //other.invalid/test foreign origin true bearer present true
+mock fetch https://other.invalid/test foreign origin true bearer present true

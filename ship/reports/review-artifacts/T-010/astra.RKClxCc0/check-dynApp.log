@@ -1,0 +1,28 @@
+FAIL __tests__/parkedModules.test.ts
+  ● parked modules (T-018) › none of them is reachable from App.tsx
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "src/viewmodel/consentSync",
+    + ]
+
+      13 |   it("none of them is reachable from App.tsx", () => {
+      14 |     const reachable = [...reachableFromApp()].map((file) => file.slice(ROOT.length + 1).replace(/\.tsx?$/, ""));
+    > 15 |     expect(reachable.filter((file) => PARKED.some((parked) => file === `src/${parked}`))).toEqual([]);
+         |                                                                                           ^
+      16 |     expect(reachable).toContain("src/SignedInApp"); // the walk really reached the app
+      17 |   });
+      18 |
+
+      at Object.toEqual (__tests__/parkedModules.test.ts:15:91)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 2 passed, 3 total
+Snapshots:   0 total
+Time:        0.951 s
+Ran all test suites matching parkedModules.test.ts.

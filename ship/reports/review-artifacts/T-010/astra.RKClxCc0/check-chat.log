@@ -1,0 +1,22 @@
+FAIL __tests__/sessionLifecycle.test.ts
+  ● opening a chat keeps the storage warning visible (F-T-010-2) › shows the notice on the chat screen too
+
+    expect(received).not.toBeNull()
+
+    Received: null
+
+      114 |     const chatTree = app.render();
+      115 |     expect(find(chatTree, (p) => typeof p.onBlocked === "function")).not.toBeNull(); // the chat screen is showing
+    > 116 |     expect(find(chatTree, (p) => p.text === NOTICE)).not.toBeNull();
+          |                                                          ^
+      117 |   });
+      118 | });
+      119 |
+
+      at Object.toBeNull (__tests__/sessionLifecycle.test.ts:116:58)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 6 passed, 7 total
+Snapshots:   0 total
+Time:        2.7 s
+Ran all test suites matching sessionLifecycle.test.ts.

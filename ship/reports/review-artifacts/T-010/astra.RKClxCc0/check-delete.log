@@ -1,0 +1,164 @@
+FAIL __tests__/signOutPersistence.test.ts
+  ● sign-out while a registration save is in flight (F-T-010-1a) › never leaves a token on disk after cleanup, and shows registration only after cleanup settles
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      46 |
+      47 |     expect(controller.getView().state.kind).toBe("signedOut");
+    > 48 |     expect(storage.data.has(SESSION_KEY)).toBe(false);
+         |                                           ^
+      49 |   });
+      50 |
+      51 |   it("stays on the pending state while the delete is slow, and ignores a registration attempt meanwhile", async () => {
+
+      at Object.toBe (__tests__/signOutPersistence.test.ts:48:43)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● sign-out while a registration save is in flight (F-T-010-1a) › stays on the pending state while the delete is slow, and ignores a registration attempt meanwhile
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 1
+
+      Object {
+    -   "failed": false,
+    -   "kind": "signingOut",
+    +   "kind": "signedOut",
+      }
+
+      57 |     const signingOut = controller.signOut();
+      58 |     await later();
+    > 59 |     expect(controller.getView().state).toEqual({ kind: "signingOut", failed: false });
+         |                                        ^
+      60 |     await controller.register(FORM);
+      61 |     expect(register).not.toHaveBeenCalled();
+      62 |     gate.resolve();
+
+      at Object.toEqual (__tests__/signOutPersistence.test.ts:59:40)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a restart during sign-out never restores the previous account (F-T-010-1b) › restart before the session key is deleted (cleanup intent recorded)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "signedOut"
+    Received: "signedIn"
+
+      87 |
+      88 |     const restarted = await restartOver(gateOn === null ? Object.fromEntries(storage.data) : crashed);
+    > 89 |     expect(restarted.controller.getView().state.kind).toBe("signedOut");
+         |                                                       ^
+      90 |     expect(restarted.controller.token()).toBeNull();
+      91 |     expect(restarted.storage.data.has(SESSION_KEY)).toBe(false);
+      92 |     expect(restarted.storage.data.has(QUIET_KEY)).toBe(false);
+
+      at toBe (__tests__/signOutPersistence.test.ts:89:55)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a restart during sign-out never restores the previous account (F-T-010-1b) › restart during clear: session key gone, quiet window not yet deleted
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "signedOut"
+    Received: "signedIn"
+
+      87 |
+      88 |     const restarted = await restartOver(gateOn === null ? Object.fromEntries(storage.data) : crashed);
+    > 89 |     expect(restarted.controller.getView().state.kind).toBe("signedOut");
+         |                                                       ^
+      90 |     expect(restarted.controller.token()).toBeNull();
+      91 |     expect(restarted.storage.data.has(SESSION_KEY)).toBe(false);
+      92 |     expect(restarted.storage.data.has(QUIET_KEY)).toBe(false);
+
+      at toBe (__tests__/signOutPersistence.test.ts:89:55)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a restart during sign-out never restores the previous account (F-T-010-1b) › restart during clear: everything deleted, cleanup intent not yet removed
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "signedOut"
+    Received: "signedIn"
+
+      87 |
+      88 |     const restarted = await restartOver(gateOn === null ? Object.fromEntries(storage.data) : crashed);
+    > 89 |     expect(restarted.controller.getView().state.kind).toBe("signedOut");
+         |                                                       ^
+      90 |     expect(restarted.controller.token()).toBeNull();
+      91 |     expect(restarted.storage.data.has(SESSION_KEY)).toBe(false);
+      92 |     expect(restarted.storage.data.has(QUIET_KEY)).toBe(false);
+
+      at toBe (__tests__/signOutPersistence.test.ts:89:55)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a restart during sign-out never restores the previous account (F-T-010-1b) › restart after clear has finished
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "signedOut"
+    Received: "signedIn"
+
+      87 |
+      88 |     const restarted = await restartOver(gateOn === null ? Object.fromEntries(storage.data) : crashed);
+    > 89 |     expect(restarted.controller.getView().state.kind).toBe("signedOut");
+         |                                                       ^
+      90 |     expect(restarted.controller.token()).toBeNull();
+      91 |     expect(restarted.storage.data.has(SESSION_KEY)).toBe(false);
+      92 |     expect(restarted.storage.data.has(QUIET_KEY)).toBe(false);
+
+      at toBe (__tests__/signOutPersistence.test.ts:89:55)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a cleanup that fails is reported and can be retried (F-T-010-1c) › retry completes the cleanup and then shows registration
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      116 |     await controller.retrySignOut();
+      117 |     expect(controller.getView()).toMatchObject({ state: { kind: "signedOut" }, error: null });
+    > 118 |     expect(storage.data.has(SESSION_KEY)).toBe(false);
+          |                                           ^
+      119 |   });
+      120 |
+      121 |   it("a restart after the failure completes the pending cleanup before restoring anything", async () => {
+
+      at Object.toBe (__tests__/signOutPersistence.test.ts:118:43)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a cleanup that fails is reported and can be retried (F-T-010-1c) › a restart after the failure completes the pending cleanup before restoring anything
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "signedOut"
+    Received: "signedIn"
+
+      122 |     const { storage } = await failedSignOut();
+      123 |     const restarted = await restartOver(Object.fromEntries(storage.data));
+    > 124 |     expect(restarted.controller.getView().state.kind).toBe("signedOut");
+          |                                                       ^
+      125 |     expect(restarted.storage.data.has(SESSION_KEY)).toBe(false);
+      126 |   });
+      127 |
+
+      at Object.toBe (__tests__/signOutPersistence.test.ts:124:55)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       8 failed, 2 passed, 10 total
+Snapshots:   0 total
+Time:        1.296 s
+Ran all test suites matching signOutPersistence.test.ts.

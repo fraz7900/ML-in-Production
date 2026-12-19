@@ -1,4 +1,65 @@
 {
-  "summary": "INCONCLUSIVE at 42ce539. Review stopped on EPERM during npm ci (esbuild install.js, spawnSync esbuild --version). The expected NPM_CONFIG_IGNORE_SCRIPTS and NPM_CONFIG_MIN_RELEASE_AGE were absent. I ran npm ci without verifying those settings first. See /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-010/checks.log. No retry or workaround. Typecheck, lint, test:m1, baseline, mutation and limitation reproductions did not run. F-T-010-1, F-T-010-2 and F-T-010-3 remain unverified. The empty findings array is not a PASS and must not be used to close any IDs or compute the gate.",
-  "findings": []
+  "summary": "FAIL. PR #9 round 2, c9c652f..42ce539. Three D-003 findings fixed. F-T-010-4 is a gating regression requiring human disposition under section 4.4. F-T-010-5 is a non-gating coverage gap. The legacy round-1 record has no class fields. Classes inferred from D-003 and the narrowed review scope. Nine mobile files, 318 additions and 42 removals exceed the approximate 200-line target. Both guarded npm ci installs, head typecheck, lint and test:m1 passed (213 shared, 8 backend, 198 mobile). With ac92d82 tests and extracted regex on c9c652f, 11 of 29 focused tests failed. All 29 passed at head. Fresh logs and reproductions in ship/reports/review-artifacts/T-010/astra.RKClxCc0/.",
+  "findings": [
+    {
+      "id": "F-T-010-1",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+      "line": 123,
+      "title": "Sign-out exposed registration while the previous account could still be restored",
+      "evidence": "ship/reports/review-artifacts/T-010/astra.RKClxCc0/ — D-003 identifies the original race as also present on the baseline. red.log and green.log show the state and restart failures resolved. delta.test.ts blocks a started save, verifies deletion waits, then restarts at session deletion. Baseline restores the old account, head does not (mobile-review.log and cleanhead-review.log). checks.log and marker.log show failures when pending state, immediate invalidation, registration exclusion, retry, deletion, intent ordering or replay are broken. The authController.test.ts change preserves the null token and identical warning and requires failed signingOut with retry. No bypass during persistent delete failure is consistent with D-003. A crash before any intent is durable can still restore the account on both revisions. Head shows signingOut at that point and has not claimed completion. This pre-existing window is outside the pending-intent guarantee.",
+      "test": "ship/reports/review-artifacts/T-010/astra.RKClxCc0/delta.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-010-2",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 119,
+      "title": "Chat bypassed the storage warning",
+      "evidence": "ship/reports/review-artifacts/T-010/astra.RKClxCc0/ — The shimmed chat test confirms both chat and the notice render. It fails on c9c652f (red.log), passes on head (green.log) and fails when only the chat banner is removed (check-chat.log).",
+      "test": "ship/reports/review-artifacts/T-010/astra.RKClxCc0/checks.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-010-3",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/test-support/importGraph.ts",
+      "line": 24,
+      "title": "The parked-module walk missed single-quoted, side-effect and dynamic imports",
+      "evidence": "ship/reports/review-artifacts/T-010/astra.RKClxCc0/ — The test-first fixture fails with the extracted baseline regex (red.log) and passes with the TS parser and resolver (green.log). Each injected parked import passes undetected with the original c9c652f walk (orig-single.log, orig-side.log, orig-dynamic.log) and fails the head reachability assertion (check-singleApp.log, check-sideApp.log, check-dynApp.log). Disabling each form also fails the fixture (checks.log).",
+      "test": "ship/reports/review-artifacts/T-010/astra.RKClxCc0/checks.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-010-4",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+      "line": 153,
+      "title": "A failed 401 cleanup for A deletes B’s successfully saved session on restart",
+      "evidence": "ship/reports/review-artifacts/T-010/astra.RKClxCc0/ — T-010.md lines 128–129 bind 401 effects to the originating session. SessionStore lines 58–60 guarantee earlier cleanup cannot touch newer data. Fail one session or quiet-window delete during A's 401 cleanup, then register B, await settled and verify B is on disk without a save warning. Both cases restore B at c9c652f (mobile-401.log). Both lose B at 42ce539 (cleanhead-401.log). The old intent stores sessionKey=true without ownership and startup deletes the shared key before reading it. Drain pending cleanup before saving a replacement session and surface failure, or bind replay to the ending session generation. D-003 does not accept this regression.",
+      "test": "ship/reports/review-artifacts/T-010/astra.RKClxCc0/delta.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-010-5",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/__tests__/signOutPersistence.test.ts",
+      "line": 83,
+      "title": "Restart tests can pass without ever reaching the final cleanup deletion",
+      "evidence": "ship/reports/review-artifacts/T-010/astra.RKClxCc0/ — marker-check.py removes the final cleanup-key deletion in a disposable copy. All ten signOutPersistence tests still pass (check-finish.log). The test waits one turn without verifying the gate was hit, and startup removes the leftover intent. Assert the requested operation was reached and the original store has no intent after successful cleanup. The saved test passes on head and fails on the mutant (cleanhead-completion.log, run2-finish-completion.log).",
+      "test": "ship/reports/review-artifacts/T-010/astra.RKClxCc0/completion.test.ts",
+      "decision": null
+    }
+  ]
 }

@@ -1,0 +1,13 @@
+
+> test:e2e
+> npm run build:shared && tsc -p scripts/tsconfig.json && tsx scripts/e2e-smoke.ts
+
+
+> build:shared
+> npm run build -w @yaarian/shared
+
+
+> @yaarian/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+Yaarian e2e harness smoke passed (offline fixtures).

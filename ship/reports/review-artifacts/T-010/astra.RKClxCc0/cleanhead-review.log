@@ -1,0 +1,104 @@
+  console.log
+    {
+      target: 'yaarian.session',
+      markerBeforeRestart: true,
+      restartOperations: [
+        'get yaarian.cleanup',
+        'delete yaarian.session',
+        'delete yaarian.quietWindow.acct_AAAAAAAAAAAAAAAAAAAAAA',
+        'delete yaarian.cleanup',
+        'get yaarian.session'
+      ],
+      savedSessionSurvived: false
+    }
+
+      at log (__tests__/delta.test.ts:38:11)
+
+  console.log
+    {
+      target: 'yaarian.quietWindow.acct_AAAAAAAAAAAAAAAAAAAAAA',
+      markerBeforeRestart: true,
+      restartOperations: [
+        'get yaarian.cleanup',
+        'delete yaarian.session',
+        'delete yaarian.quietWindow.acct_AAAAAAAAAAAAAAAAAAAAAA',
+        'delete yaarian.cleanup',
+        'get yaarian.session'
+      ],
+      savedSessionSurvived: false
+    }
+
+      at log (__tests__/delta.test.ts:38:11)
+
+  console.log
+    {
+      pendingView: 'signingOut',
+      lastOp: 'set yaarian.cleanup',
+      markerPresent: false
+    }
+
+      at Object.log (__tests__/delta.test.ts:51:11)
+
+FAIL __tests__/delta.test.ts
+  ● A's failed 401 cleanup must not erase a successful B save on restart (one failed delete of yaarian.session)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "signedIn"
+    Received: "signedOut"
+
+      37 |   await restarted.load();
+      38 |   console.log({ target, markerBeforeRestart: s.data.has(marker), restartOperations: fresh.log, savedSessionSurvived: fresh.data.has(key) });
+    > 39 |   expect(restarted.getView().state.kind).toBe("signedIn");
+         |                                          ^
+      40 |   expect(restarted.token() === B.sessionToken).toBe(true);
+      41 | });
+      42 | it("checks restart before the first durable cleanup write", async () => {
+
+      at toBe (__tests__/delta.test.ts:39:42)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A's failed 401 cleanup must not erase a successful B save on restart (one failed delete of yaarian.quietWindow.acct_AAAAAAAAAAAAAAAAAAAAAA)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "signedIn"
+    Received: "signedOut"
+
+      37 |   await restarted.load();
+      38 |   console.log({ target, markerBeforeRestart: s.data.has(marker), restartOperations: fresh.log, savedSessionSurvived: fresh.data.has(key) });
+    > 39 |   expect(restarted.getView().state.kind).toBe("signedIn");
+         |                                          ^
+      40 |   expect(restarted.token() === B.sessionToken).toBe(true);
+      41 | });
+      42 | it("checks restart before the first durable cleanup write", async () => {
+
+      at toBe (__tests__/delta.test.ts:39:42)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● checks restart before the first durable cleanup write
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "signedOut"
+    Received: "signedIn"
+
+      54 |   const restarted = app(snapshot);
+      55 |   await restarted.load();
+    > 56 |   expect(restarted.getView().state.kind).toBe("signedOut");
+         |                                          ^
+      57 | });
+      58 | it("blocks registration after persistent delete failure and exposes retry", async () => {
+      59 |   const s = seed(), c = app(s);
+
+      at Object.toBe (__tests__/delta.test.ts:56:42)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 2 passed, 5 total
+Snapshots:   0 total
+Time:        1.25 s
+Ran all test suites matching delta.test.ts.

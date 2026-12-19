@@ -1,0 +1,37 @@
+FAIL __tests__/parkedModules.test.ts
+  ● the import walk catches every import form (F-T-010-3) › follows single-quoted, side-effect, dynamic, require, re-export, type and index imports, and ignores comments and strings
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 0
+
+    @@ -2,12 +2,10 @@
+        "/p/dir/index.tsx",
+        "/p/dyn.ts",
+        "/p/entry.ts",
+        "/p/eq.ts",
+        "/p/imptype.ts",
+    -   "/p/named.ts",
+        "/p/reexport.ts",
+        "/p/req.ts",
+        "/p/side.ts",
+    -   "/p/single.ts",
+        "/p/typeOnly.ts",
+      ]
+
+      46 |     const reached = [...reachableFiles("/p/entry.ts", host)].sort();
+      47 |     const expected = ["entry", "single", "side", "reexport", "named", "typeOnly", "eq", "imptype", "dyn", "req"].map((n) => `/p/${n}.ts`);
+    > 48 |     expect(reached).toEqual([...expected, "/p/dir/index.tsx"].sort());
+         |                     ^
+      49 |   });
+      50 | });
+      51 |
+
+      at Object.toEqual (__tests__/parkedModules.test.ts:48:21)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 2 passed, 3 total
+Snapshots:   0 total
+Time:        1.594 s
+Ran all test suites matching parkedModules.test.ts.
