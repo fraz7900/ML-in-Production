@@ -5,7 +5,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ApiClient } from "./src/api/client";
 import { loadBackendOrigins } from "./src/config";
 import { RegisterScreen } from "./src/screens/RegisterScreen";
-import { AuthController, STORAGE_READ_TEXT } from "./src/session/authController";
+import { AuthController, STORAGE_CLEAR_TEXT, STORAGE_READ_TEXT } from "./src/session/authController";
 import { SessionStore } from "./src/session/sessionStore";
 import { SignedInApp } from "./src/SignedInApp";
 import { Button, Notice, Screen } from "./src/ui/kit";
@@ -50,6 +50,21 @@ export function AppRoot({ origins, store, fetchImpl }: AppRootProps) {
         <Notice text={STORAGE_READ_TEXT} tone="error" />
         <Button label="Try again" onPress={() => void auth.load()} />
         <Button label="Sign in again" kind="secondary" onPress={() => void auth.signOut()} />
+      </Screen>
+    );
+  }
+  if (state.kind === "signingOut") {
+    if (!state.failed) {
+      return (
+        <View style={{ flex: 1, justifyContent: "center" }}>
+          <ActivityIndicator />
+        </View>
+      );
+    }
+    return (
+      <Screen title="Yaarian">
+        <Notice text={view.error ?? STORAGE_CLEAR_TEXT} tone="error" />
+        <Button label="Try again" onPress={() => void auth.retrySignOut()} />
       </Screen>
     );
   }

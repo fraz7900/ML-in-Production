@@ -20,6 +20,8 @@ export const secureStorage: SecretStorage = {
 
 const SESSION_KEY = "yaarian.session";
 const INSTALL_ID_KEY = "yaarian.installId";
+/** A durable "cleanup in progress" intent: a restart completes it before any stored session is restored. */
+const CLEANUP_KEY = "yaarian.cleanup";
 const QUIET_WINDOW_PREFIX = "yaarian.quietWindow.";
 /** The characters SecureStore accepts in a key; an account id always matches. */
 const KEY_SAFE = /^[A-Za-z0-9._-]+$/;
@@ -39,6 +41,9 @@ export const StoredQuietWindow = z.strictObject({
   confirmedUtc: QuietHours,
 });
 export type StoredQuietWindow = z.infer<typeof StoredQuietWindow>;
+
+const CleanupIntent = z.strictObject({ sessionKey: z.boolean(), quietAccountId: z.string().regex(KEY_SAFE).nullable() });
+type CleanupIntent = z.infer<typeof CleanupIntent>;
 
 /** Exactly what we persist: no email, phone, name or device data exists to store. */
 export const StoredSession = z.strictObject({
@@ -93,6 +98,7 @@ export class SessionStore {
   /** The saved session, or null when absent, corrupt or expired (a bad value is discarded). */
   load(now: Date): Promise<StoredSession | null> {
     return this.queue.run(async () => {
+      await this.completePendingCleanup(); // a failure rejects: nothing is restored while a cleanup is unfinished
       const raw = await this.storage.getItem(SESSION_KEY);
       if (raw === null) return null;
       const parsed = parseJson(raw);
@@ -129,8 +135,23 @@ export class SessionStore {
     const survivorAccount = owns || live === null ? null : live.accountId;
     return this.queue.run(async () => {
       const accountId = session === null ? await this.storedAccountId() : session.accountId;
-      await this.deleteKeys(owns, accountId === survivorAccount ? null : accountId);
+      const intent: CleanupIntent = { sessionKey: owns, quietAccountId: accountId === survivorAccount ? null : accountId };
+      // Intent first (best effort: a store that cannot write it is reported through the deletes below), so a
+      // restart at any later point finishes this cleanup instead of restoring the session.
+      await this.storage.setItem(CLEANUP_KEY, JSON.stringify(intent)).catch(() => undefined);
+      await this.deleteKeys(intent.sessionKey, intent.quietAccountId);
+      await this.storage.deleteItem(CLEANUP_KEY); // a failure leaves the intent for the retry or the next start
     });
+  }
+
+  /** Runs inside the queue. An unreadable intent is treated as "erase the stored session". */
+  private async completePendingCleanup(): Promise<void> {
+    const raw = await this.storage.getItem(CLEANUP_KEY);
+    if (raw === null) return;
+    const parsed = CleanupIntent.safeParse(parseJson(raw));
+    const intent = parsed.success ? parsed.data : { sessionKey: true, quietAccountId: null };
+    await this.deleteKeys(intent.sessionKey, intent.quietAccountId);
+    await this.storage.deleteItem(CLEANUP_KEY);
   }
 
   /** Best effort: "start over" must still delete the session key when the store cannot be READ. */
