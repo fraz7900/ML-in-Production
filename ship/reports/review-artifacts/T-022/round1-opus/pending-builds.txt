@@ -1,0 +1,15 @@
+T-022 round 1 (Opus), F-T-022-54 / Q1: proposed check-pending-builds.mjs, run 2026-12-19 in a scratch copy at eed6bcb
+after `pnpm install --frozen-lockfile` (pnpm 11.29.0). The second config dir is a scratch copy whose pnpm-workspace.yaml
+has the `esbuild: false` line deleted (no install was run with it). ignoreScripts stayed true throughout.
+
+$ check-pending-builds.mjs <committed tree>
+pending-builds check passed: esbuild@0.28.2, @parcel/watcher@2.6.0 not run, each reviewed as allowBuilds false
+exit 0
+$ check-pending-builds.mjs <committed node_modules> <config without esbuild: false>
+pending-builds check FAILED:
+- esbuild@0.28.2 has a build script that no allowBuilds: false entry reviews
+exit 1
+$ check-pnpm-guards.mjs <config without esbuild: false> (the PR's CI guard)
+pnpm guard check passed (minimumReleaseAge 20160, 1355 locked packages)
+exit 0   <- the removed review entry is not noticed by the current guard or by the install (strictDepBuilds is skipped
+            when ignoreScripts is true: pnpm 11.29.0 installDeps.js assertRecordedBuildsAreApproved)

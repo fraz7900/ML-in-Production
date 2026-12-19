@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: control: the committed tree passes the guard and lockfile-diff
+ok 1 - control: the committed tree passes the guard and lockfile-diff
+  duration_ms: 7468.767897
+  type: 'test'
+# Subtest: F-T-022-51: lockfile-diff must fail when a dependency edge is retargeted (ws 7 -> 8 for react-devtools-core)
+not ok 2 - F-T-022-51: lockfile-diff must fail when a dependency edge is retargeted (ws 7 -> 8 for react-devtools-core)
+  duration_ms: 80.200686
+  type: 'test'
+  failureType: 'testCodeFailure'
+  error: |-
+    a sneaked major bump of a transitive dependency passed lockfile-diff
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+    TestContext.<anonymous> (file://~/projects/paseo-trial-repo/ship/reports/review-artifacts/T-022/round1-opus/probes.test.mjs:53:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+# Subtest: F-T-022-51: lockfile-diff must see a flow-style packages entry (parser miss)
+not ok 3 - F-T-022-51: lockfile-diff must see a flow-style packages entry (parser miss)
+  duration_ms: 106.467107
+  type: 'test'
+  failureType: 'testCodeFailure'
+  error: |-
+    an extra package written in YAML flow style is invisible to lockfile-diff
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+    TestContext.<anonymous> (file://~/projects/paseo-trial-repo/ship/reports/review-artifacts/T-022/round1-opus/probes.test.mjs:60:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+# Subtest: F-T-022-52: the guard must reject a non-registry (tarball) resolution in flow style
+not ok 4 - F-T-022-52: the guard must reject a non-registry (tarball) resolution in flow style
+  duration_ms: 7733.813828
+  type: 'test'
+  failureType: 'testCodeFailure'
+  error: |-
+    a tarball resolution passed the registry-only check
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+    TestContext.<anonymous> (file://~/projects/paseo-trial-repo/ship/reports/review-artifacts/T-022/round1-opus/probes.test.mjs:67:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+# Subtest: F-T-022-52: the guard must reject a scoped alternate registry in .npmrc
+not ok 5 - F-T-022-52: the guard must reject a scoped alternate registry in .npmrc
+  duration_ms: 6339.094599
+  type: 'test'
+  failureType: 'testCodeFailure'
+  error: |-
+    pnpm resolves @livekit:registry to the alternate registry; the guard passed
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+    TestContext.<anonymous> (file://~/projects/paseo-trial-repo/ship/reports/review-artifacts/T-022/round1-opus/probes.test.mjs:75:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+# Subtest: F-T-022-53: the guard must pin the D-051 list to exactly the 169 approved entries
+not ok 6 - F-T-022-53: the guard must pin the D-051 list to exactly the 169 approved entries
+  duration_ms: 6049.930171
+  type: 'test'
+  failureType: 'testCodeFailure'
+  error: |-
+    a 170th (young, locked) exclude entry passed the guard before 2026-12-31
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+    TestContext.<anonymous> (file://~/projects/paseo-trial-repo/ship/reports/review-artifacts/T-022/round1-opus/probes.test.mjs:83:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+1..6
+# tests 6
+# suites 0
+# pass 1
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27833.539815

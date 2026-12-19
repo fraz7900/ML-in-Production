@@ -30,3 +30,55 @@ RTC records containing the actual device hostname: 0
 lifecycle exit 0 PASS lines 0 stdout {'host': False, 'user': False, 'home': False, 'network': False} stderr {'host': False, 'user': False, 'home': False, 'network': False}
 success CREATE -> spawn -> ready -> exit -> DROP absent afterward
 failure CREATE -> spawn -> ready -> exit -> DROP absent afterward
+phone exit 1 PASS lines 10 stdout {'host': False, 'user': False, 'home': False, 'network': False} stderr {'host': False, 'user': True, 'home': True, 'network': False}
+ℹ pass 7
+ℹ fail 0
+AssertionError [ERR_ASSERTION]: LiveKit JWT payload: contains a phone-like value
+install exit 1 PASS lines 10 stdout {'host': False, 'user': False, 'home': False, 'network': False} stderr {'host': False, 'user': True, 'home': True, 'network': False}
+ℹ pass 7
+ℹ fail 0
+AssertionError [ERR_ASSERTION]: LiveKit participant identity contains a stable user value
+early exit 1 PASS lines 4 stdout {'host': False, 'user': False, 'home': False, 'network': False} stderr {'host': False, 'user': True, 'home': True, 'network': False}
+ℹ pass 7
+ℹ fail 0
+AssertionError [ERR_ASSERTION]: friendship warmed up before the last message
+route exit 1 PASS lines 17 stdout {'host': False, 'user': False, 'home': False, 'network': False} stderr {'host': False, 'user': True, 'home': True, 'network': False}
+ℹ pass 7
+ℹ fail 0
+AssertionError [ERR_ASSERTION]: POST response (200): response failed strict schema validation
+dan exit 1 PASS lines 21 stdout {'host': False, 'user': False, 'home': False, 'network': False} stderr {'host': False, 'user': True, 'home': True, 'network': False}
+ℹ pass 7
+ℹ fail 0
+AssertionError [ERR_ASSERTION]: unexpected WebSocket event in a peer stream
+carol exit 1 PASS lines 20 stdout {'host': False, 'user': False, 'home': False, 'network': False} stderr {'host': False, 'user': True, 'home': True, 'network': False}
+ℹ pass 7
+ℹ fail 0
+AssertionError [ERR_ASSERTION]: Carol received a private WebSocket event
+audio0 exit 1 PASS lines 11 stdout {'host': False, 'user': False, 'home': False, 'network': False} stderr {'host': False, 'user': True, 'home': True, 'network': False}
+ℹ pass 7
+ℹ fail 0
+AssertionError [ERR_ASSERTION]: generated audio did not reach both LiveKit peers
+audio1 exit 1 PASS lines 11 stdout {'host': False, 'user': False, 'home': False, 'network': False} stderr {'host': False, 'user': True, 'home': True, 'network': False}
+ℹ pass 7
+ℹ fail 0
+AssertionError [ERR_ASSERTION]: generated audio did not reach both LiveKit peers
+extra exit 1 PASS lines 17 stdout {'host': False, 'user': False, 'home': False, 'network': False} stderr {'host': False, 'user': True, 'home': True, 'network': False}
+ℹ pass 7
+ℹ fail 0
+AssertionError [ERR_ASSERTION]: GET response (404): response failed strict schema validation
+metadata exit 1 PASS lines 10 stdout {'host': False, 'user': False, 'home': False, 'network': False} stderr {'host': False, 'user': True, 'home': True, 'network': False}
+ℹ pass 7
+ℹ fail 0
+AssertionError [ERR_ASSERTION]: LiveKit JWT payload: response failed strict schema validation
+noend exit 1 PASS lines 15 stdout {'host': False, 'user': False, 'home': False, 'network': False} stderr {'host': False, 'user': True, 'home': True, 'network': False}
+ℹ pass 7
+ℹ fail 0
+Error: timed out waiting for call.ended
+silent exit 1 PASS lines 11 stdout {'host': False, 'user': False, 'home': False, 'network': False} stderr {'host': False, 'user': True, 'home': True, 'network': False}
+ℹ pass 7
+ℹ fail 0
+AssertionError [ERR_ASSERTION]: generated audio did not reach both LiveKit peers
+wrongTone exit 1 PASS lines 11 stdout {'host': False, 'user': False, 'home': False, 'network': False} stderr {'host': False, 'user': True, 'home': True, 'network': False}
+ℹ pass 7
+ℹ fail 0
+AssertionError [ERR_ASSERTION]: generated audio did not reach both LiveKit peers

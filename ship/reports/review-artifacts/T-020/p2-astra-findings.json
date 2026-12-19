@@ -1,0 +1,137 @@
+{
+  "summary": "FAIL at PR #51 1207cfaeaac27a9bd6bc102a9c2777d1ae2a54fb, confirmed on GitHub. Round 1, 5 new MAJOR and 6 new MINOR. No BLOCKER. Phase 1 F-T-020-1 redactions already on base. No phase 1 file changes. Partial overlap with -3 (backend LIVEKIT_URL) and -4 (timing), no closure of -2 through -5. O-1 and O-2 excluded. bash -n and git diff --check passed. ShellCheck unavailable. Root bash scripts/check.sh passed with 83 passed, 1 optional GPU skip after isolating copied hook caches from Ruff. See p2-astra-gate.log. Helper controls passed, four negative cases and six runbook tests failed as expected. No phones, builds, Gradle, service startup or device installation. No tokens, concrete user paths or non-loopback LiveKit URLs in the diff. D-013 present. Tests use doubles, contract checks and static source evidence.",
+  "findings": [
+    {
+      "id": "F-T-020-101",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+      "line": 98,
+      "title": "Require selected TCP 7881 evidence on both phones for PASS",
+      "evidence": "T-020 lines 31–33 require ICE/TCP on each phone. Clear speech and a recorded delay pass step 8. Line 135 makes the path optional and line 138 still allows overall PASS with UDP or an unknown path. A reverse rule only proves mapping. Require a selected media pair check on each phone, with instructions for obtaining the transport and remote port via client stats or an equivalent diagnostic. Record only sanitized results. Fail UDP or wrong ports and mark missing evidence BLOCKED.",
+      "test": "python3 -B ship/reports/review-artifacts/T-020/p2-astra-runbook.py Review.test_101",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-102",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+      "line": 102,
+      "title": "Check room absence after end and block independently of delayed alerts",
+      "evidence": "Steps 12–13 cannot establish T-020 media cleanup. At one failed cleanup attempt and age 3 s, the room can remain while both UIs and mics are off and no warning appears. Backend config.ts:34–35 and rooms/media.ts:185–194 alert at 5 attempts or 60 s. backend.test.ts:1513–1523 explicitly covers failed teardown without a warning. Step 13 omits room verification entirely. Require immediate local mic stop and leave per D-004 separately from peer timing. Confirm room absence via a sanitized LiveKit room list or equivalent probe after each action. Record unconfirmed cleanup as pending and withhold PASS. See p2-astra-source.log.",
+      "test": "python3 -B ship/reports/review-artifacts/T-020/p2-astra-runbook.py Review.test_102",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-103",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+      "line": 74,
+      "title": "Expo defaults to LAN despite the USB-only instructions",
+      "evidence": "Section A promises no shared Wi-Fi and all traffic via adb reverse. The supplied command selects lan on a normal desktop. Locked @expo/cli 58.1.26 resolveOptions.js:126–154, MetroBundlerDevServer.js:986 and runServer-fork.js:159 pass an unspecified host to listen, allowing non-loopback connections and advertising a LAN path. See p2-astra-source.log from a read-only matching installation. Add --localhost --port 8081, keep the chosen port consistent and explain how both clients open the loopback URL.",
+      "test": "python3 -B ship/reports/review-artifacts/T-020/p2-astra-runbook.py Review.test_103",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-104",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/scripts/two-phone-run.sh",
+      "line": 60,
+      "title": "Cleanup removes unrelated adb reverse rules on both phones",
+      "evidence": "Section D defines four mappings per device. Step 14 invokes reverse --remove-all on each, including an unrelated tcp:9191 fixture. Setup also allows rebinding existing ports. Scope cleanup to mappings created for this run. Check existing mappings before setup, refuse conflicts and preserve pre-existing rules. See p2-astra-helper.log lines 14–16.",
+      "test": "python3 -B ship/reports/review-artifacts/T-020/p2-astra-helper.py Review.test_104",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-105",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/scripts/two-phone-run.sh",
+      "line": 50,
+      "title": "Cleanup depends on healthy services and both phones",
+      "evidence": "When both curl probes fail, --clear exits 1 before any reverse removal even though both stub phones are attached. A disconnected peer also prevents cleanup on the other phone. Dispatch --clear before service and build checks, attempt each reachable phone and return failure for unresolved removals.",
+      "test": "python3 -B ship/reports/review-artifacts/T-020/p2-astra-helper.py Review.test_105",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-106",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+      "line": 86,
+      "title": "Both suggested handle examples disable registration",
+      "evidence": "DisplayHandle in packages/shared/src/common.ts:70–74 excludes hyphens. The mobile registerBlockers check at src/viewmodel/register.ts:22 disables Continue for both examples. Use alice_test and bob_test or other unique compliant pseudonyms.",
+      "test": "python3 -B ship/reports/review-artifacts/T-020/p2-astra-runbook.py Review.test_106",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-107",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/scripts/two-phone-run.sh",
+      "line": 34,
+      "title": "A failed Node version probe prints OK",
+      "evidence": "With node --version exiting 42, --check-only prints an empty Node version, All prerequisites pass and exits 0. The helper uses set -u and wraps the failed substitution inside ok. Capture and test status explicitly, check the Node 24 and JDK 17 requirements or label checks as presence-only. See p2-astra-helper.log lines 44–52.",
+      "test": "python3 -B ship/reports/review-artifacts/T-020/p2-astra-helper.py Review.test_107",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-108",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+      "line": 101,
+      "title": "A passing interruption can leave no call to end",
+      "evidence": "Step 11 allows a clean termination to pass, then step 12 asks A to end that already terminated call. This branch cannot exercise T-020 explicit end cleanup. Step 9 also starts a new permission test during the live step 8 call. End the initial call before changing permissions, retain the registered session, restore two-way audio and re-establish a call whenever the interruption ended it. Require an observed audio interruption before crediting recovery.",
+      "test": "python3 -B ship/reports/review-artifacts/T-020/p2-astra-runbook.py Review.test_108",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-109",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+      "line": 104,
+      "title": "Teardown commands assume incompatible working directories",
+      "evidence": "From apps/mobile the helper exists but infra/docker-compose.yml does not. Run Compose down from projects/yaarian or use ../../infra/docker-compose.yml. Identify separate terminals for foreground services and show how to populate A and B privately with read -rs before install and cleanup.",
+      "test": "python3 -B ship/reports/review-artifacts/T-020/p2-astra-runbook.py Review.test_109",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-110",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/scripts/two-phone-run.sh",
+      "line": 66,
+      "title": "Overlapping phone ports silently replace signalling with media",
+      "evidence": "YAARIAN_LK_PORT=7881 and YAARIAN_LK_TCP=17881 give distinct host ports but issue reverse tcp:7881 twice per phone. Both commands can succeed while only the last target remains. See p2-astra-helper.log lines 69–75. Validate numeric port ranges and distinct phone listeners before probes and writes. For backend and Metro overrides either keep fixed phone ports or document matching PORT, EXPO_PUBLIC_API_URL and Expo port settings.",
+      "test": "python3 -B ship/reports/review-artifacts/T-020/p2-astra-helper.py Review.test_110",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-111",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+      "line": 23,
+      "title": "Qualify the no-install claim and avoid hardcoded home-relative exports",
+      "evidence": "Section B runs npm ci, which installs locked dependencies and replaces existing node_modules. Compose may fetch images. Section C installs APKs and overrides existing toolchain variables with home-relative paths at lines 46–47. Limit the promise to no SDK or system tool installation, direct the operator to a clean checkout and use the existing JAVA_HOME and ANDROID_HOME. D-013 is present.",
+      "test": "See ship/reports/review-artifacts/T-020/p2-astra-prereqs.log. Compare sections A-C with native-build.md lines 171-174.",
+      "decision": null
+    }
+  ]
+}

@@ -690,3 +690,11 @@ WSL (as your normal user):
 - 2026-12-19 17:35 EST D-061 (human): T-027 DQ-1, DQ-2, DQ-3 all (a). The orchestrator writes T-027 slice 1 (shared
   contract comment for DELETE /v1/friendships/:friendshipId); slice 2 waits for the T-025 helper on main; no seat on
   T-027 before then (claude3 and claude4 reserved for the T-023 slice 2 and T-022 fix passes).
+- 2026-12-19 17:50 EST T-020.2 Astra round-1 review (codex-academic, D-059) of PR #51 at 1207cfa: FAIL. MAJOR
+  F-T-020-101 (TCP 7881 evidence optional for PASS), 102 (room absence inferred from missing alerts), 103 (Expo
+  defaults to LAN), 104 (cleanup removes unrelated adb reverse rules), 108 (a passing interruption can leave no call to
+  end); MINOR 105-107, 109-111. bash -n and check.sh pass. The Planner writes tasks/T-020.p2.fix1.md; the fix pass goes
+  back to the copilot-overflow author; round 2 delta on codex-academic only if D-059 is extended (it covers one review
+  per PR), else Opus.
+  T-027 slice 1 (orchestrator): PR #61 at ca71ec1, comment-only unfriend contract in packages/shared/src/friends.ts
+  (+27; D-054, D-055, D-061); typecheck, lint, shared 214 pass. Needs a fresh Astra and a fresh Opus review (CRITICAL).

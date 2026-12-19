@@ -11,7 +11,7 @@ test_109 (__main__.Review.test_109) ... FAIL
 FAIL: test_101 (__main__.Review.test_101)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-020/p2-astra-runbook.py", line 19, in test_101
+  File "<home>/projects/paseo-trial-repo/ship/reports/review-artifacts/T-020/p2-astra-runbook.py", line 19, in test_101
     self.assertRegex(criterion, "(?i)" + requirement)
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: Regex didn't match: '(?i)TCP' not found in 'Two-way audio: A speaks 10 s, then B speaks 10 s. | The other phone plays the voice clearly both ways. Record time from accept to first audio, and whether it exceeded 15 s. | Overall: PASS (steps 1 to 14 all PASS) / FAIL / BLOCKED'
@@ -20,7 +20,7 @@ AssertionError: Regex didn't match: '(?i)TCP' not found in 'Two-way audio: A spe
 FAIL: test_102 (__main__.Review.test_102) (step=12)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-020/p2-astra-runbook.py", line 32, in test_102
+  File "<home>/projects/paseo-trial-repo/ship/reports/review-artifacts/T-020/p2-astra-runbook.py", line 32, in test_102
     self.assertRegex(rows[n], r"(?i)ListRooms|room_cleanup\b|room probe|verify.*absence|confirm.*absen|room list")
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: Regex didn't match: '(?i)ListRooms|room_cleanup\\b|room probe|verify.*absence|confirm.*absen|room list' not found in 'End: A ends the call. | Both phones leave the call within 3 s, microphones stop (no mic indicator on either phone), and the room is gone (backend shows no cleanup warning `room_cleanup_stuck`). |'
@@ -29,7 +29,7 @@ AssertionError: Regex didn't match: '(?i)ListRooms|room_cleanup\\b|room probe|ve
 FAIL: test_102 (__main__.Review.test_102) (step=13)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-020/p2-astra-runbook.py", line 32, in test_102
+  File "<home>/projects/paseo-trial-repo/ship/reports/review-artifacts/T-020/p2-astra-runbook.py", line 32, in test_102
     self.assertRegex(rows[n], r"(?i)ListRooms|room_cleanup\b|room probe|verify.*absence|confirm.*absen|room list")
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: Regex didn't match: '(?i)ListRooms|room_cleanup\\b|room probe|verify.*absence|confirm.*absen|room list' not found in 'Second call, then block: A calls B again, B accepts, then A blocks B during the call. | The call ends on both phones within 5 s, mic indicator off on both, the friendship and consent disappear on both, a new friend request from B to A is refused, and A cannot call B. |'
@@ -38,7 +38,7 @@ AssertionError: Regex didn't match: '(?i)ListRooms|room_cleanup\\b|room probe|ve
 FAIL: test_103 (__main__.Review.test_103)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-020/p2-astra-runbook.py", line 41, in test_103
+  File "<home>/projects/paseo-trial-repo/ship/reports/review-artifacts/T-020/p2-astra-runbook.py", line 41, in test_103
     self.assertEqual(host,"localhost")
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
 AssertionError: 'lan' != 'localhost'
@@ -50,7 +50,7 @@ AssertionError: 'lan' != 'localhost'
 FAIL: test_106 (__main__.Review.test_106)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-020/p2-astra-runbook.py", line 47, in test_106
+  File "<home>/projects/paseo-trial-repo/ship/reports/review-artifacts/T-020/p2-astra-runbook.py", line 47, in test_106
     self.assertEqual([x for x in examples if not re.fullmatch(pattern,x)],[])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: Lists differ: ['alice-test', 'bob-test'] != []
@@ -66,7 +66,7 @@ First extra element 0:
 FAIL: test_108 (__main__.Review.test_108)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-020/p2-astra-runbook.py", line 52, in test_108
+  File "<home>/projects/paseo-trial-repo/ship/reports/review-artifacts/T-020/p2-astra-runbook.py", line 52, in test_108
     self.assertRegex(rows[11] + rows[12], r"(?i)re-?dial|new call|fresh call|another call|call again|re-?establish")
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: Regex didn't match: '(?i)re-?dial|new call|fresh call|another call|call again|re-?establish' not found in 'Interruption: on B, receive an ordinary phone call or play a media app, then end it (or lock the screen for 30 s and unlock). | Call audio resumes after the interruption within 10 s, or the call ends cleanly with a message; the app does not freeze. |End: A ends the call. | Both phones leave the call within 3 s, microphones stop (no mic indicator on either phone), and the room is gone (backend shows no cleanup warning `room_cleanup_stuck`). |'
@@ -75,7 +75,7 @@ AssertionError: Regex didn't match: '(?i)re-?dial|new call|fresh call|another ca
 FAIL: test_109 (__main__.Review.test_109)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-020/p2-astra-runbook.py", line 60, in test_109
+  File "<home>/projects/paseo-trial-repo/ship/reports/review-artifacts/T-020/p2-astra-runbook.py", line 60, in test_109
     self.assertTrue((cwd / args[args.index("-f")+1]).is_file(), line)
     ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: False is not true : Cleanup: run `bash scripts/two-phone-run.sh --clear "$A" "$B"`; stop Metro and the backend; `docker compose -f infra/docker-compose.yml --profile media down`. | The helper reports reverse rules removed on both phones and the stack stops. |

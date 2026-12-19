@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "task": "T-027",
+  "status": "done",
+  "agent": {
+    "role": "orchestrator",
+    "provider": "claude2/claude-opus-5-5",
+    "agent_id": "fbb14b54-5fcf-4f6f-a27b-624edc5382c8"
+  },
+  "branch": "main",
+  "head_commit": "dd24e8d70c31883e9f068ff5d49817a7ef1a5ed0",
+  "worktree": "/home/fraz79/projects/paseo-trial-repo",
+  "files_changed": [],
+  "commands_run": [],
+  "test_output_tail": "",
+  "metrics_files": [],
+  "assumptions": [
+    "Slice 1 only (shared contract comment, PR #61, head ca71ec1); slices 2-3 wait for the T-025 helper on main (D-061)."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-19T22:04:56.080201+00:00"
+}
