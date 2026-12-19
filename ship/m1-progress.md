@@ -324,3 +324,7 @@ WSL (as your normal user):
   D-043 done by the Checker: #25 -> 90b74d1 and #27 -> 2563ee4, both retargeted to main, own files byte-identical, all
   checks green. PR #25 READY TO MERGE (human). PR #27: F-T-020-1 redaction (a local account path is in the public doc)
   sent to a fresh Sonnet on claude4 first.
+- 2026-12-19 08:58 F-T-020-1 fixed on PR #27 at b286dbe (redaction only, 4 lines in native-build.md; diff checked by the
+  orchestrator; CI green). PR #27 (T-020 slice M1-P.1a) READY TO MERGE (human); T-020 itself continues (device
+  prototype). Leftover: an uncommitted app.json change in the t-020-native-build worktree from the earlier native build
+  (not in the PR; left as is).
