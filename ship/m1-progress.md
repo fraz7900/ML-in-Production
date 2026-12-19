@@ -666,3 +666,6 @@ WSL (as your normal user):
   d044473, 2b scope cdf81b2): A5e/A5f flipped (F-T-010-6/7), the consultant's nine tests, A5d, A6a-d, F-T-023-154;
   test:m1 272 passed, 10 todo (later slices). Non-test 443 added / 525 changed: the orchestrator decided one PR (under
   the ~600 split threshold, commits ordered for review). One heredoc used (rule slip, disclosed).
+- 2026-12-19 20:00 T-026 design fix pass 1 brief merged (PR #60, dd24e8d); T-026 rejected (T-026.1 FAIL) and restarted;
+  the design author was sent tasks/T-026.fix1.md (MUST F-T-026-1/2, SHOULD 3-7, rewritten H1/H2 questions). Fresh Opus
+  delta review follows. T-023 slice 2 PR #59 (cdf81b2, CI green) sent to the Checker; Opus then Astra review after.
