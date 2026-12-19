@@ -278,3 +278,5 @@ WSL (as your normal user):
   for both (their reports archived as attempt-1) and asked the authors to re-file unchanged. Known gap: deferrals by
   decision (F-T-010-6/7/8, D-024) are in no review record, so shipctl still lists F-T-010-6 as gating; asked the
   operator whether to add disposition records.
+- 2026-12-19 03:22 T-003 ACCEPTED at 9acc6f6 (shipctl accept; reviews T-003.1-3; Checker PASS). PR #32 READY TO MERGE
+  (human). T-018 report re-filed (state reported); its delta review is still running.
