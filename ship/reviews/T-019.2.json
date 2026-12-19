@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "0dc2f5f4e78c906f9405eb54b77c64b3269ffd86",
+  "base": "e238103c08a8298d9810681caca0699b5e84a873",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "4a657809-6751-4f8c-b4af-22012927ade0"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-19T03:47:41.143013+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Round-1 Opus cross-family second review of PR #22 (T-019 Phase 1 design, projects/yaarian/services/backend/docs/join-check.md, head 0dc2f5f, base main). Verdict: PASS (computed gate: no open BLOCKER or MAJOR finding of class new or regression). Checked against: tasks/T-019.md and tasks/T-019.design.md (all six sections are present; 246 lines, within the ~300 limit), PROJECT.md media-termination limitation and product and privacy rules, docs/threat-model.md TB2-TB5, docs/review-protocol.md, T-016 fix head origin/agent/T-016-yaarian-delivery-2 0be9a1b (rooms/media.ts, rooms/routes.ts, calls/routes.ts, safety/routes.ts, consent/routes.ts, migrations 004/006/008), and livekit-server-sdk 2.20.2 sources (installed with lockfile-only npm ci --ignore-scripts). Verified true: WebhookReceiver.receive checks the JWT signature, issuer and required exp (jose, configurable clockTolerance), then compares a base64 SHA-256 of the body string to the sha256 claim, then decodes with ignoreUnknownFields; authorizeHeader exports 'Authorize'; the SDK event union has no reconnect event; WebhookEvent.id is a string and createdAt is int64 seconds; RemoveParticipant addresses by identity; settleRoomProvisioning deletes the nonce on settlement; call_participants identities are opaque cp ids unique per (call, account); the shared LiveKit is v1.14.1, bridged, with loopback-published ports and --bind 0.0.0.0; --config-body exists in v1.14.1 (read-only `--help` via docker exec). Webhook authenticity (raw body, exact bytes, signature, issuer, exp, replay window, event-id inbox, never age out pending work), fail-closed removal on check errors, the eligibility predicate (same roomTokenEligibility inputs as the token route; quiet hours and receive-calls correctly excluded), identity and room mapping (both call_id and identity, never handle/SID/metadata), log redaction, no timer settlement (D-001; alerts and delays never clear records) and outage behaviour all match D-004 and the accepted limitation. LiveKit behaviour claims are either verified in source or marked as hypotheses or assumptions. The measurement plan measures first connection, reconnect and connected audio separately with a 5 s bound, plus control plane unreachable, and refuses to count refusals or missing observations as passes. Findings: 13 MINOR (12 new, 1 out-of-diff). The most important ones to fix before T-019.1: F-T-019-101 (generation proof plus 'leave a live accepted call alone' can permanently lock out a legitimate call after LiveKit auto-creates a room), F-T-019-106 (the shared local LiveKit would send every suite's events to one backend, which then removes participants and deletes rooms of other suites) and F-T-019-102 (no deterministic readmitted-reconnect variant). Scenario traces are in round1-opus-scenarios.md in this directory. No experiment ran against the shared LiveKit and no tracked file was edited.",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "id": "F-T-019-101",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 74,
+        "title": "Generation proof plus 'leave a live accepted call alone' can permanently lock out a legitimate call after LiveKit auto-creates its room",
+        "evidence": "§2.3 (lines 74-82) allows a join only when the room metadata equals the retained nonce and the SID matches. §3 (lines 117-119) leaves room_started alone for a live accepted call. The design itself expects auto-created replacements (lines 76-77, 196-197). T-016 creates rooms with emptyTimeout 60 (media.ts:82), so LiveKit closes rooms once they are empty (assumed). The token route (rooms/routes.ts:55-66) repairs only when the room is absent. Trace S-101: the room empties and closes, an SDK rejoin auto-creates it with metadata '', the join check removes the participant, the new token is minted into the same impostor room (present, nothing pending, no repair), the next join is removed again, and room_started never deletes the room. The call stays unusable until its deadline. No safety rule breaks (it fails closed), but it defeats T-016's documented repair path. Recommend: for a live accepted call with no provisioning in flight, treat a room whose metadata is not the retained nonce as absent. Queue its deletion fenced like the ringing-call case, have the token route repair on a nonce mismatch, and add a test (room closed while the call is live, both parties rejoin, the call recovers).",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-019-102",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 199,
+        "title": "Reconnect measurement has no deterministic readmitted variant and does not separate join-check removal from block-path cleanup",
+        "evidence": "§5.2 (lines 199-207): interrupt B, block from A, let B rejoin. The block path itself removes B and deletes the room (finishCall -> queueRoomCleanup -> close). So the measured removal may come from block cleanup, and if auto-create is refused the rejoin is only refused ('report prevention separately'). Unlike §5.1 (lines 196-198: stage a late room creation, hold room-start cleanup), no variant guarantees a readmitted reconnect whose removal must come from the participant_joined check. Lines 207 and 226 correctly stop a refused attempt or a missing observation from passing, so this cannot pass falsely, but the reconnect guarantee may end up unmeasured. Recommend: (a) wait for confirmed cleanup before B's rejoin, then stage a late room creation if auto-create is refused (as in §5.1); (b) a variant with block-path cleanup held so that a resume into the still-present room is attributed to the join check or reported as a path with no participant_joined; (c) require at least one readmitted trial per reconnect path.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-019-103",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 83,
+        "title": "Connected participants who become ineligible without an end or block (suspension/ban, consent withdrawn, unfriended) are removed only on rejoin or by an unscheduled inventory sweep",
+        "evidence": "§2.4 (lines 83-92) runs the full predicate only on a join. The only trigger for an already-connected participant is the inventory sweep, 'repeat via maintenance' (lines 140-143), which has no cadence or bound. §5 measures only end and block. PROJECT.md D-004 lists 'suspended, no longer friends, consent withdrawn' as removal reasons, and the D-004 question named 'a suspension by moderation' as a case for server enforcement. On the T-016 head, consent revocation (consent/routes.ts:91) deletes the consent row but does not end the active call, and suspension is a bare status update, so nothing ends the call (pre-existing, out of this diff). PROJECT.md's wording ties removal to the join check, so this is not a written-rule break. Recommend: either end the call through finishCall and cleanup on suspension/ban, consent withdrawal and friendship removal, or state the sweep cadence and the resulting window in the design and README. Add one test.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-019-104",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 34,
+        "title": "Verified but stale (>300 s) participant_joined events are rejected with no check, contrary to the spec's fail-closed rule",
+        "evidence": "Lines 34-36 reject events outside [now-300 s, now+5 s] with 401 and rely on the recovery inventory. T-019.md: 'Fail closed: any error while checking means remove.' A verified event names a concrete room and identity. The decision is a fresh check at processing time, deduplicated by event id, so replaying an authentic old event can at worst trigger a fresh check that removes only an ineligible participant (or cause a false disconnect, which the design already accepts). Discarding it leaves the window open until the unscheduled sweep (see F-T-019-105). Recommend: for verified stale join or room_started events with concrete targets, run the fresh check (or an immediate inventory of that room) and still record the stale-delivery alert.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-019-105",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 140,
+        "title": "Inventory reconciliation has no cadence, and the 'suppress webhooks' test has no pass bound",
+        "evidence": "Lines 140-143 say to reconcile at startup, after outages and 'via maintenance' but give no interval. Line 221 says to 'suppress webhooks alone and verify inventory recovery' with no bound, unlike the 5 s bounds elsewhere. Inventory is the only backstop for missed, stale (F-T-019-104), oversized or malformed (400/413, lines 21, 33-38) events and for F-T-019-103. Recommend: name a configurable interval, bound each sweep's cost (batches are already proposed), and assert recovery within one interval plus 5 s in §5.4.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-019-106",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 153,
+        "title": "The local Compose change sends every suite's events on the shared LiveKit to one backend, whose foreign-room handling removes other suites' participants and deletes their rooms",
+        "evidence": "§4 (lines 153-178) reconfigures the single shared infra/docker-compose.yml LiveKit, which every worktree and the yaarian CI workflow use, to POST all events to 127.0.0.1:3001. §2.1 (line 67) removes any participant with a 'missing or foreign mapping', and §3 (lines 131-135, 140-143) deletes orphan rooms and runs inventory over every listed room. Line 134 says this 'requires sole ownership', but the design names no mechanism that enforces it. Trace S-106: a T-019 backend on 3001 with its own test DB would remove the T-011 or T-016 suites' participants and delete their rooms on the shared instance. That conflicts with T-019.md 'Dedicated test databases ... never restart ... the shared stack' and with §1's 'dedicated LiveKit deployment per backend environment'. Recommend one of: a per-deployment room-name namespace (ignore rooms outside it), or an explicit exclusive-instance setting, off by default in dev/test, that gates foreign-room removal, orphan deletion and inventory. Run the T-019.2 measurement on an operator-approved isolated LiveKit rather than repointing the shared one.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-019-107",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 49,
+        "title": "Fail-closed on bounded lock waits will disconnect eligible joiners while the peer's token mint holds lockCall across a LiveKit probe",
+        "evidence": "Lines 49-52 bound lock waits and remove on any check error. Line 69 takes lockCall. On the T-016 head, the token route holds lockCall (account and call rows) while probing LiveKit (rooms/routes.ts:29,55; RPC timeout 2 s, media.ts:16). Both parties typically fetch tokens and join within seconds of acceptance, so a join check that runs during the peer's mint can time out and remove an eligible participant (trace S-107). The design gives no lock budget. Recommend: set the join-check lock wait above the longest RPC any lockCall holder makes (or move T-016's probes out of the locked section), and add a concurrent join plus peer mint test asserting the join stays.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-019-108",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 108,
+        "title": "A delayed join event from an old room generation removes the legitimate current participant by identity",
+        "evidence": "A join whose event room SID is not the current SID is denied (lines 79-81) and removed with removeParticipant(room, identity) (line 109). The identity is stable per (call, account) (rooms/routes.ts:50-53), and RemoveParticipant addresses by identity (verified in RoomServiceClient.ts:238). A delivery delayed by up to 300 s from before a repair therefore disconnects the same account's current, eligible participant in the new generation. The participant-SID comparison is only specified 'on retry' (lines 110-113). This is availability only (the client can rejoin), since the design deliberately errs toward disconnect. Recommend: on the first attempt as well, list participants and remove only when the listed SID equals the event's participant SID, or when the listed participant itself fails a fresh check.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-019-109",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 103,
+        "title": "'Use RoomServiceClient ... redirects refused' cannot be met by RoomServiceClient; it must reuse T-016's raw transport",
+        "evidence": "Lines 103-104. In SDK 2.20.2, TwirpRPC calls fetch with the default redirect mode (no 'redirect' option in src/TwirpRPC.ts), and failover defaults to true (TwirpRPC.ts:162). T-016 fixed F-T-016-8 by not using RoomServiceClient's RPC: media.ts:42-61 uses it only as a signer and calls fetch with redirect: 'manual'. An implementer following the design text literally would reintroduce redirect-following for RemoveParticipant and DeleteRoom, and for the independent fail-closed client in line 51. Recommend: say 'extend T-016's rpc() transport in rooms/media.ts (RemoveParticipant, ListParticipants, ListRooms with sid)' rather than RoomServiceClient methods.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-019-110",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 231,
+        "title": "Open risks omit the SDK's RemoveParticipant revokeTokenTs option",
+        "evidence": "livekit-server-sdk 2.20.2 RoomServiceClient.ts:111-116 exposes RemoveParticipantOptions.revokeTokenTs: 'Unix timestamp used to invalidate tokens whose nbf is before this value.' PROJECT.md says revocation exists only on LiveKit Cloud. Whether self-hosted v1.14.1 ignores or honours this field is not stated anywhere. If it is honoured, it would turn reconnect and first connection from post-join removal into admission refusal. If it is ignored, it is a free no-op. It would also need nbf on minted tokens. Recommend: add it to §6 as a measured question in T-019.2 (a read of server behaviour on the isolated instance) and record the result for the pre-beta D-004 revisit. Not verified here (no writes to the shared LiveKit).",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-019-111",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 208,
+        "title": "Connected-audio measurement covers only the blocked party's audio reaching the blocker",
+        "evidence": "§5.3 (lines 208-213) has B publish a tone and A (the blocker) consume it. That matches the T-019.md wording, but the more privacy-relevant direction after a block is the blocker's audio (or the audio of the blocker's second device) still reaching the blocked party, which the server must stop when the blocker's client does not cooperate (the D-004 motivation). Room deletion stops both directions, so a second tone A->B in the same trial costs little. Recommend: measure both directions, keeping A deliberately connected and publishing.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-019-112",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 237,
+        "title": "Slice plan: T-019.1 is 600-750 lines across two critical areas and T-019.2's estimate is optimistic",
+        "evidence": "Lines 237-245: T-019.1 is '350-400 ... plus 250-350' (600-750 lines) as 'a stack within this slice', touching rooms/** and calls/** (provisioning nonce retention, ringing fence). T-019.md lists T-019.1 as one slice of <= about 400 lines, and review-protocol §1 allows at most one critical area per PR. T-019.2 puts a real-media harness, four scenarios with variants, transport fault injection, a backend restart, inventory suppression and the README into 350-400 lines. Recommend naming the stack explicitly (for example T-019.1a intake and inbox, 1b calls generation proof and fence, 1c rooms decision, removal and inventory, 1d Compose; T-019.2a harness plus first connection and audio, 2b reconnect plus outage plus README), each <= about 400 lines and one critical area, and confirming with the orchestrator, since the spec's slice list does not change after the task starts.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-019-113",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "ship/decisions.md",
+        "line": 96,
+        "title": "D-004 is still PENDING in the decision log while PROJECT.md and this design treat it as decided",
+        "evidence": "origin/ship-ledger 8ee2fdf ship/decisions.md:96 reads 'D-004 (PENDING ...)' with 'Answer: pending', and the main checkout's working copy matches. PROJECT.md (merged in #17) cites 'human, D-004, 2026-12-18' for the media-termination limitation, and join-check.md:3 cites D-004. PROJECT.md: 'A decision that is not in the log does not exist.' For the orchestrator: record the human's D-004 answer (option and channel) as the log requires. This does not gate this PR.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}

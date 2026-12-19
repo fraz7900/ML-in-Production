@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /tmp/tmp.K5AOfoVtqb/projects/yaarian/services/backend
+
+stdout | src/astra-upgrade.test.ts > Astra 005 through 008 upgrade and restart
+[
+  {
+    nonce: 'sentonce',
+    provisioning_state: 'ambiguous',
+    status: 'cleanup_awaiting_create',
+    attempts: 2
+  },
+  {
+    nonce: null,
+    provisioning_state: null,
+    status: 'cleanup_pending',
+    attempts: 3
+  },
+  {
+    nonce: 'legacy:legacy',
+    provisioning_state: 'ambiguous',
+    status: 'cleanup_awaiting_create',
+    attempts: 4
+  }
+]
+
+stdout | src/astra-upgrade.test.ts > Astra 005 through 008 upgrade and restart
+restart removed matching late room and retained legacy fence until explicit repeated release
+
+ ✓ src/astra-upgrade.test.ts > Astra 005 through 008 upgrade and restart 2583ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  22:47:37
+   Duration  2.98s (tests 91%, import 7%, transform 3%)
+

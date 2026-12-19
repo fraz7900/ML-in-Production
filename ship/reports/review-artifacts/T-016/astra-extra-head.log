@@ -1,0 +1,130 @@
+
+ RUN  v5.1.2 /tmp/tmp.K5AOfoVtqb/projects/yaarian/services/backend
+
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > registers an adult pseudonymous account, hashes the session, and authenticates via headers
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > negotiates a fixed WebSocket protocol and suppresses delivery to a deleted session
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > closes idle WebSocket sessions when a session is revoked or the account is banned
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > checks session expiry after a lock wait before sending private chat
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > releases the sender's account locks while waiting to authorize chat delivery
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > closes a naturally expired idle socket without a frame
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > accepts the mobile two-protocol offer, selects the fixed protocol, and delivers a version-one frame
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > seeds 32 profiles and filters stable discovery pages by catalog, blockers and self
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > authenticates discovery cursors against the viewer, filters and position
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > validates fixed intros and transitions requests with participant roles, expiry and pair uniqueness
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rejects shared write objects whose body IDs differ from the path
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > returns capped list envelopes and the latest 200 messages oldest first
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > warms exactly once, keeps individual toggles private and allows friend chat with contact details
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > enforces global call settings and only rings the eligible callee with a live window
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > mints audio-only LiveKit JWTs solely for accepted participants and refuses blocks symmetrically
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > expires rings on request even with maintenance disabled, and never expires accepted calls
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > serializes concurrent rings and rejects every mint after a concurrent block commits
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > refuses tokens for old accepted calls and allows the pair to ring again
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > persists an accepted call while provisioning is unavailable and withholds tokens until retry succeeds
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > recovers accept, re-ring and end after CreateRoom gets connection refused
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > replaces an empty accepted call before ringing the pair again
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > disconnects both LiveKit participants and rejects old tokens after block
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > disconnects both LiveKit participants and rejects old tokens after end
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > persists failed media cleanup and retries it after the block commits
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > retains ambiguous HTTP 404 cleanup and refuses LiveKit replay after block
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > retains ambiguous HTTP 404 cleanup and refuses LiveKit replay after end
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > retries cleanup after a control-plane outage returning 404
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > retries cleanup after a control-plane outage returning 502
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > treats an unrelated LiveKit occupancy 404 as unavailable
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > keeps an intermediary 503 that never forwarded CreateRoom fenced past the old settle time until an operator releases it
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-1: keeps the records and removes the room again when a held CreateRoom is forwarded after the old settle time
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-8: a redirected CreateRoom stays fenced and its single late forward is cleaned up
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-1: a restart in the middle keeps the records and reconciles the late arrival
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > returns 204 for a block with only historical pending cleanup
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > fences a held mint-time CreateRoom through block and confirms absence
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > fences a held mint-time CreateRoom through end and confirms absence
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > fences a held mint-time CreateRoom through expiry and confirms absence
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > fences a held accept CreateRoom and sends it only once
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > does not create a room again when mint finds it ready
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > emits one fixed-code warning when room cleanup passes the configured attempt threshold
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > releases account locks before invoking a slow VoIP provider
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rings an unrelated pair before its deadline while a VoIP provider stalls
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > preserves chat order per recipient while a locked session cannot stall unrelated chat
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-9: one locked session with many sockets cannot exhaust the DB pool for unrelated chat
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > blocks promptly and drops stale chat.message pushes while the provider stalls
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > blocks promptly and drops stale consent.mutual pushes while the provider stalls
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > warns with a fixed code and aborts a hung push provider
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > warns on delivery overflow and keeps one active dispatch per recipient
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > limits concurrent pushes for distinct recipients to four workers
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > clamps the JWT expiry to the accepted-call deadline (regression guard)
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > suppresses ring and VoIP delivery if the ring deadline passes before commit
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > suppresses ringing when the recipient session lock outlasts the deadline
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > ends the call when a participant-mapping lock wait crosses the mint deadline
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > recreates an evicted LiveKit room before issuing a usable token
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > LiveKit refuses a valid room-scoped JWT when the room does not exist
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > declines the blocked sender’s pending request and hides the block
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > returns the same 404 for removed, suspended and unknown friendships
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > returns the same token 404 for real and fake calls without locking their account rows
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rechecks warm-up, consent, suspension and declared adulthood from storage at mint time
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > validates reports and retains preserved rows both before and after their retention date
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rate-limits repeated registration attempts through Redis
+ ↓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > charges the shared registration budget only for schema-valid and moderated handles
+stdout | src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra arrival after absent probe before cleanup delete
+{ status: 503, afterBlock: 0, rows: [ 1, 1 ] }
+
+ × src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra arrival after absent probe before cleanup delete 519ms
+   → expected [ 1, 1 ] to deeply equal [ +0, +0 ]
+stdout | src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra change without registerEvents
+{ calls: 0 }
+
+ × src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra change without registerEvents 116ms
+   → expected +0 to be 1 // Object.is equality
+stdout | src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra direct concurrent socket authorization cap
+{ waiting: 4 }
+
+ ✓ src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra direct concurrent socket authorization cap 399ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra arrival after absent probe before cleanup delete
+AssertionError: expected [ 1, 1 ] to deeply equal [ +0, +0 ]
+
+- Expected
++ Received
+
+  [
+-   0,
+-   0,
++   1,
++   1,
+  ]
+
+ ❯ src/extra.test.ts:1760:20
+    1758|       const rows=[await cleanupRows(call.id),(await db.pool.query("SEL…
+    1759|       console.log({status,afterBlock,rows});
+    1760|       expect(rows).toEqual([0,0]);
+       |                    ^
+    1761|     }finally{media.close=close;p.restore();await close(call.id,[])}
+    1762|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/extra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra change without registerEvents
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/extra.test.ts:1770:42
+    1768|       await change(fresh,async(_db,deliver)=>{deliver(["a"],()=>{calls…
+    1769|       await new Promise(resolve=>setTimeout(resolve,100));
+    1770|       console.log({calls});expect(calls).toBe(1)
+       |                                          ^
+    1771|     } finally {await fresh.end()}
+    1772|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 62 skipped (65)
+   Start at  22:49:12
+   Duration  2.24s (tests 73%, import 17%, transform 10%)
+

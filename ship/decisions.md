@@ -405,3 +405,29 @@ orchestrator's options and recommendations. The operator's message, quoted:
   `-p` names it created) is approved by this decision; nothing else may be stopped or removed. `.github/**` is a
   critical path, so the PR gets an Astra reviewer and an Opus second reviewer; the human merges.
   `agent/infra-ci-hardening` (PR #13) is already merged, so there is no sequencing conflict on yaarian.yml.
+
+---
+
+## D-013 (PENDING, asked 2026-12-18): CMake 3.22.1 was auto-installed into the Android SDK during the T-020 build
+
+- Asked by: the orchestrator. Need by: 2026-12-20 (before the next native build).
+- Question: During the T-020 native build check (PR #27), Gradle's Android plugin downloaded CMake 3.22.1 into
+  `~/Android/Sdk/cmake/3.22.1` (about 61 MB) on its own, because the SDK licences were already accepted. No agent ran
+  an install command, but it is a tool install that PROJECT.md reserves for the human. The build needs it (CMake
+  3.30.5 was not needed). What should happen?
+  - (a) Recommended: keep it and record it as human-approved; every later agent build passes
+    `-Pandroid.builder.sdkDownload=false` so Gradle can never install anything again, and a missing component is
+    reported to the human instead.
+  - (b) The human removes it and installs a version of their choice; builds wait until then.
+  - (c) Something else.
+- Answer: pending.
+
+## D-014 (PENDING, asked 2026-12-18): optional install of Android build-tools 36.0.0
+
+- Asked by: the orchestrator. Need by: no deadline (convenience only).
+- Question: AGP 9.2.1 defaults 15 library modules to build-tools 36.0.0; only 37.0.0 is installed, so the T-020 build
+  used a temporary Gradle init script (in /tmp, not committed) that forces 37.0.0. Should the human also install
+  build-tools 36.0.0 so builds need no override?
+  - (a) Recommended: yes, the human runs the `android` CLI (with `--no-metrics`) to install `build-tools;36.0.0`.
+  - (b) No; builds keep the init-script override, documented in `apps/mobile/docs/native-build.md`.
+- Answer: pending.

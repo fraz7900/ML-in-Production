@@ -108,3 +108,25 @@ WSL (as your normal user):
   (NPM_CONFIG_IGNORE_SCRIPTS etc.) and PR #9's branch predates main's committed .npmrc; esbuild's install script was
   refused by the sandbox. Recorded INCONCLUSIVE (T-010.7, counts as not run). Relaunched fresh with
   `npm ci --ignore-scripts` (main's CI method). Guard gap reported to the operator.
+- 2026-12-18 22:36 HOST RESTART. All agents closed; every task branch was pushed except T-020 (no commits; rerun
+  fresh). Killed reviews (T-010 delta, T-011 r1, T-019 Opus r1) count as not run and were relaunched. Docker stack
+  was down; brought up at 22:38 (LiveKit recreated at 22:45 with room.auto_create=false after the orchestrator first
+  used main's compose by mistake).
+- 2026-12-18 T-016 fix pass 1 complete before the restart: split into PR #10 (delivery, 0f675fb) and PR #23
+  (provisioning, 0be9a1b, stacked). Orchestrator verified at 0be9a1b: typecheck, lint, test:m1 102/103 backend + 213
+  shared on the shared stack (the 1 failure, the room_cleanup_stuck alert test, passes alone twice: timing under
+  load), check.sh 65 passed. PR #7/#10/#23 conflict with main (backend package.json vs PR #13), so pull-request CI
+  cannot run: D-010 asked.
+- 2026-12-18 T-010.8 round-2 delta FAIL: F-T-010-1..3 fixed; new F-T-010-4 MAJOR regression (unowned cleanup intent
+  deletes a newer session), F-T-010-5 MINOR: D-011 asked.
+- 2026-12-18 T-011.1 round-1 FAIL (F-T-011-1 BLOCKER TTL > 60 s accepted, 2-5 MAJOR, 7 MINOR; F-T-011-6 out-of-diff:
+  shared ROOM_TOKEN_TTL_SECONDS = 600, backend config already clamps 1-60). Fix pass 1 running (Sol, brief #24 merged).
+- 2026-12-18 T-019.1 Astra FAIL (F-T-019-1 MAJOR) and T-019.2 Opus PASS (13 MINOR) on PR #22. Fix pass brief merged
+  (#26); fix pass started, then stopped by the codex-personal usage limit.
+- 2026-12-18 PR #25 (T-018 phase 1, +418, stacked on #9) and PR #27 (T-020 build check, +189, stacked on #9) opened.
+  T-020: assembleDebug 2m55s warm, APK 217 MiB; needed a build-tools 37 override; Gradle auto-installed CMake 3.22.1
+  (D-013, D-014 asked); LiveKit needs --node-ip 127.0.0.1 for adb reverse (phase 2).
+- 2026-12-18 D-012 recorded (T-021 one stack per worktree); spec merged (#26); Copilot implementer running.
+- 2026-12-18 22:50 codex-personal (all Astra work) hit its usage limit until 00:38: T-016 round-2 Astra delta review
+  (partial, counts as not run), T-019 design fix pass and T-018 round-1 review stopped; relaunch after 00:38. The
+  T-016 Opus round-2 delta review continues on its own seat.
