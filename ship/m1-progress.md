@@ -589,3 +589,7 @@ WSL (as your normal user):
   are relaunched fresh as needed. T-023 slice 1 ACCEPTED under D-053 (disposition T-023.4: F-T-023-3, 5, 101 deferred
   as mandatory tests before slice 4); PR #46 READY TO MERGE (human). New tasks registered: T-026 (per-resource
   revision, D-039/D-053; orchestrator-owned contract) and T-027 (unfriend, D-055).
+- 2026-12-19 16:45 T-019.1a fix-pass-3 brief merged (tasks-only PR #54, edc6000); T-019 restarted; fresh Sonnet
+  implementer on claude3 (test-only: F-T-019-601/602). T-026 spec PR #55 opened (tasks-only; Planner; per-viewer
+  revision privacy rule; slice 1 contract by the orchestrator). T-027 spec in progress (Planner). T-022 worker
+  resumed (D-051/D-052) and running the frozen install with the committed config.
