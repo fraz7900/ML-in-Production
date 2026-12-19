@@ -249,3 +249,9 @@ WSL (as your normal user):
 - 2026-12-19 02:58 T-003 fix pass 2 (D-033) pushed: PR #32 at 9acc6f6 (repro commit 55ce726; device test now
   asserts the 30 s budget; fake-CUDA subprocess harness kills all 11 mutants; local RTX 5070 run 4 passed 8.19 s; CI
   green; scratch 5.1 GiB cleaned). Checker re-running; fresh Astra delta review 71c045f1 launched (/tmp 24%).
+- 2026-12-19 02:59 Checker on T-003 at 9acc6f6: PASS (check.sh 83 passed 1 skipped 100%; budgets 18/18; scope
+  2 test files only, no pyproject/uv.lock change; CI 3/3). T-018 design fix pass 2 (D-034) pushed: PR #25 at c1a02a2
+  (+164/-15 this pass, PR 598 lines; per-resource read sequence, idle-only retire, hint rules; R2 cases 1-6 folded in
+  and passing; CI green). Author raises OQ-1 (consentSync.test.ts:114) and OQ-2 (:141): two M4 assertions cannot hold
+  under the hint-only rule; replacements proposed, M4 tests unedited. Fresh Astra delta review 9b97cfe6 launched
+  (also assesses OQ-1/OQ-2); Checker re-running T-018.
