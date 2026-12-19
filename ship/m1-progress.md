@@ -175,3 +175,8 @@ WSL (as your normal user):
   shipctl gpu: SHORT, never approved, 0.08 units (148.61 -> 148.53), ~6 min GPU time, 1 failed run (connection lost,
   no cost) then pass, no leaked session. Rule gap: D-020 asked. Balance was 148.61 at start, not 149.17 as briefed
   (0.56 unexplained, before this work). Astra review (incl. supply chain) after the reset.
+- 2026-12-19 02:10 Astra seat available (5h 0%, weekly 48%). Wave 1 launched on codex-personal: T-016 round-2 delta
+  (#10/#23), T-011 round-2 delta (#20), T-010 round-3 delta of the D-011 pass (#9), T-019 round-2 delta (#22). Wave 2
+  (T-021 #28, T-018 #25, T-020 #27, T-003 #32 with supply chain) starts as wave 1 finishes, to stay under the 5-hour
+  cap that stopped four parallel reviews last time. D-018 (no large run) and D-020 (local GPU tests; PROJECT.md PR)
+  answered.
