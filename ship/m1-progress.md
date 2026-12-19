@@ -583,3 +583,9 @@ WSL (as your normal user):
   must run at once, not wait for the sweep (T-025 design section on F-6). Next: one fresh Astra design review within
   the Astra budget (tomorrow) before T-025 Phase 1 can be accepted; MINORs 101-104 to be folded into the Phase 2
   slice briefs (103 must land with T-025.3b, including the threat-model entry).
+- 2026-12-19 16:20 (system clock; resumed after the orchestrator was closed) Human answered D-050..D-055, all the
+  recommended options; recorded. Restart check: all task worktrees match their pushed heads; no pending permissions;
+  shared stack healthy; agents closed by the restart (Checker, Planner, T-022, T-023, T-019 workers, T-025 designer)
+  are relaunched fresh as needed. T-023 slice 1 ACCEPTED under D-053 (disposition T-023.4: F-T-023-3, 5, 101 deferred
+  as mandatory tests before slice 4); PR #46 READY TO MERGE (human). New tasks registered: T-026 (per-resource
+  revision, D-039/D-053; orchestrator-owned contract) and T-027 (unfriend, D-055).

@@ -1287,7 +1287,7 @@ Channel: relayed by the operator in Paseo ("Human answers (relayed by the operat
   follow-ups kept open in the backlog: F-T-024-1, F-T-024-51 (the shared test does not probe non-integer or string
   TTLs), F-T-024-52 (the e2e smoke run is mocked).
 
-## D-050 (PENDING, asked 2026-12-19 19:05): T-019 slice 1a (PR #42) after the D-046 pass: a weakened migration test
+## D-050 (ANSWERED, see the answer entries below; asked 2026-12-19 19:05): T-019 slice 1a (PR #42) after the D-046 pass: a weakened migration test
 
 - Asked by: the orchestrator. Need by: before T-019 slice 1b starts.
 - Facts: the D-046 fix pass (PR #42 at 7079e58) fixed everything it was asked to: F-T-019-401 (MAJOR, strict
@@ -1306,7 +1306,7 @@ Channel: relayed by the operator in Paseo ("Human answers (relayed by the operat
   - (c) Accept slice 1a now and make 601/602 the first commit of slice 1b.
 - Answer: pending.
 
-## D-051 (PENDING, asked 2026-12-19 19:30): T-022: pnpm re-checks the age floor on every frozen install
+## D-051 (ANSWERED, see the answer entries below; asked 2026-12-19 19:30): T-022: pnpm re-checks the age floor on every frozen install
 
 - Asked by: the T-022 Step 2 worker, routed by the orchestrator. Need by: before T-022 can run its acceptance tests.
 - Facts: the D-048 conversion worked (pnpm import with the uncommitted 169-entry exclude; lockfile-diff.mjs exits 0
@@ -1325,7 +1325,7 @@ Channel: relayed by the operator in Paseo ("Human answers (relayed by the operat
     and (b) with the results.
 - Answer: pending.
 
-## D-052 (PENDING, asked 2026-12-19 19:30): T-022: the react 19.3.0 deviation leaves react-dom's peer unmet
+## D-052 (ANSWERED, see the answer entries below; asked 2026-12-19 19:30): T-022: the react 19.3.0 deviation leaves react-dom's peer unmet
 
 - Asked by: the T-022 Step 2 worker, routed by the orchestrator. Need by: with D-051.
 - Facts: D-048 accepted react 19.3.1 -> 19.3.0 for the root-hoisted peer only if the reviewers confirm react-dom's peer
@@ -1341,7 +1341,7 @@ Channel: relayed by the operator in Paseo ("Human answers (relayed by the operat
   - (c) Something else.
 - Answer: pending.
 
-## D-053 (PENDING, asked 2026-12-19 20:40): T-023 slice 1 (PR #46) after round 2 (review protocol 4.4 and 5)
+## D-053 (ANSWERED, see the answer entries below; asked 2026-12-19 20:40): T-023 slice 1 (PR #46) after round 2 (review protocol 4.4 and 5)
 
 - Asked by: the orchestrator. Need by: before T-023 slice 2.
 - Facts: fix pass 1 (PR #46 at 2392255) closed six of nine round-1 findings for both reviewers. The fresh Opus second
@@ -1361,7 +1361,7 @@ Channel: relayed by the operator in Paseo ("Human answers (relayed by the operat
   - (c) Pause T-023 until the per-resource revision exists, then redo slice 1 on top of it.
 - Answer: pending.
 
-## D-054 (PENDING, asked 2026-12-19 21:00): T-025: what end reason does the friend see when a call ends because of ineligibility?
+## D-054 (ANSWERED, see the answer entries below; asked 2026-12-19 21:00): T-025: what end reason does the friend see when a call ends because of ineligibility?
 
 - Asked by: the orchestrator (T-025 design open question OQ-1; the design consultant and the Opus design reviewer agree).
 - Facts: PROJECT.md says consent is private and revoking is silent. When a call ends because one side withdrew consent
@@ -1378,7 +1378,7 @@ Channel: relayed by the operator in Paseo ("Human answers (relayed by the operat
     happened).
 - Answer: pending.
 
-## D-055 (PENDING, asked 2026-12-19 21:00): T-025: is "unfriend" in scope before beta, and what does the ex-friend see?
+## D-055 (ANSWERED, see the answer entries below; asked 2026-12-19 21:00): T-025: is "unfriend" in scope before beta, and what does the ex-friend see?
 
 - Asked by: the orchestrator (T-025 design open question OQ-2).
 - Facts: there is no unfriend route today; only block removes a friendship. T-025's rule (end any live call in the same
@@ -1389,3 +1389,42 @@ Channel: relayed by the operator in Paseo ("Human answers (relayed by the operat
     with block) and simply no longer sees the friendship after their next refresh.
   - (b) Not before beta: block stays the only way to end a friendship.
 - Answer: pending.
+
+## Answers to D-050 to D-055 (2026-12-19 ~16:20 EST, recorded by the orchestrator)
+
+Channel: relayed by the operator in Paseo ("Human answers (relayed by the operator, 2026-12-19 ~16:20 EST). [...] All
+six are the recommended options"). The operator's message, quoted:
+
+> - D-050 (a): one test-only micro-pass on T-019 slice 1a (PR #42) applying exactly the Astra reviewer's verified
+>   projection (F-T-019-601, 602; all 12 `calls` columns plus `released_at`), no production change; verified by the
+>   Checker (re-run the reviewer's mutants and verify.py) and a short fresh Opus check on claude5; no further Astra
+>   review (budget). Then accept slice 1a.
+> - D-051 (a): commit `minimumReleaseAgeExclude` with exactly the 169 name@version entries (all already locked and
+>   installed by npm on main), the guard script asserting every entry is in the lockfile and failing CI once
+>   2026-12-31 has passed while the list is non-empty; the floor still applies to every add or bump.
+> - D-052 (a): accept react-dom's unmet react peer with a narrowly scoped `peerDependencyRules.allowedVersions` entry,
+>   documented in DEPENDENCIES.md, on condition that the Metro bundle shows react-dom is not bundled and the full
+>   acceptance suite passes; reviewers verify both.
+> - D-053 (b): accept T-023 slice 1 (PR #46) as an unreachable foundation; F-T-023-3, 5 and 101 become mandatory
+>   failing-first tests that must pass before slice 4 re-enables the toggle; start the per-resource revision now (the
+>   D-039 follow-up: small shared-contract and backend change, orchestrator-owned contract, CRITICAL reviews) so slices
+>   2-4 build on revision ordering.
+> - D-054 (a): consent withdrawal or unfriend during an accepted call -> `hangup`; on a ringing call -> `cancelled` or
+>   `declined` depending on who withdrew; suspension, ban and the backstop scan -> `ended`. Comment-only update in
+>   `@yaarian/shared` documenting the mapping (no schema change).
+> - D-055 (a): yes, build unfriend before beta as a new pre-beta task (spec by you): it deletes the friendship and both
+>   consents and ends any live call through the T-025 helper in the same transaction; the ex-friend gets no event (as
+>   with block) and just stops seeing the friendship after their next refresh.
+
+- D-050: "(a)". T-019 slice 1a test-only micro-pass (brief tasks/T-019.1a.fix3.md) for F-T-019-601 and 602; verified by
+  the Checker and a short fresh Opus check; no Astra review; then slice 1a is accepted.
+- D-051: "(a)". T-022 commits minimumReleaseAgeExclude with exactly the 169 entries, guarded (entries must be in the
+  lockfile; CI fails after 2026-12-31 while non-empty); the floor applies to every add or bump.
+- D-052: "(a)". A scoped peerDependencyRules.allowedVersions entry for react-dom's react peer, documented in
+  DEPENDENCIES.md; conditional on the Metro bundle showing react-dom not bundled and the full acceptance suite passing.
+- D-053: "(b)". T-023 slice 1 (PR #46) is accepted as an unreachable foundation; F-T-023-3, 5 and 101 are deferred with
+  decision D-053 as mandatory failing-first tests that must pass before slice 4 re-enables the toggle. New task: the
+  per-resource revision (D-039 follow-up), orchestrator-owned contract, CRITICAL reviews.
+- D-054: "(a)". The end-reason mapping as stated; T-025 Phase 2 implements it; the orchestrator makes the comment-only
+  `@yaarian/shared` update.
+- D-055: "(a)". New pre-beta task: unfriend (spec by the orchestrator), using the T-025 helper.

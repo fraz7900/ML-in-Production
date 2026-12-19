@@ -1,0 +1,41 @@
+{
+  "summary": "Orchestrator disposition per D-041 (not a review): human decision D-053 (b) accepted T-023 slice 1 (PR #46 at 2392255) as an unreachable foundation; F-T-023-3, 5 and 101 (from T-023.2) are deferred as mandatory failing-first tests that must pass before slice 4 re-enables the consent toggle. Finding fields copied from ship/reviews/T-023.2.json except status and decision. Verdict field = the existing gate of T-023.2.",
+  "findings": [
+    {
+      "id": "F-T-023-3",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "deferred",
+      "file": "projects/yaarian/apps/mobile/src/sync/resource.ts",
+      "line": 128,
+      "title": "Detached reads still discard delivered changes and can erase OFF",
+      "evidence": "Attached probe 3 passes. Section 2 rule 4 still fails when detached. The early return checks only the PUT, bypassing the outstanding GET check. Refresh cached OFF, detach, deliver OFF, then resolve the older GET mutual ON. Attach publishes canCall=true, the mutual note and checking=false. In the second trace queue ON then OFF, lose the ON reply, detach during reconciliation, deliver another session's ON, then return pre-event OFF. The resource retires OFF and only ON was sent even after 5 s. Retain hints across outstanding reads and pending work, gating requests separately from event intake.",
+      "test": "ship/reports/review-artifacts/T-023/s1-r2-astra/delta.test.ts",
+      "decision": "D-053"
+    },
+    {
+      "id": "F-T-023-5",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "deferred",
+      "file": "projects/yaarian/apps/mobile/src/sync/resource.ts",
+      "line": 281,
+      "title": "A follow-up verification restarts the disable deadline",
+      "evidence": "Probes 5 and 5b, the scheduled test and a distinct late mutual result pass for a single hung read. Rule 3 still fails. With mutual ON cached, receive mine-only ON and queue OFF. At 4900 ms receive mutual ON and resolve the first GET mine-only. The conflict discards it, endVerify cancels the timer, and drain starts a new 5000 ms wait. At 5000 ms zero PUTs have gone out. Repeating the schedule can starve OFF. Also, when a timed-out hint GET is followed by a PUT matching the hint, only two GETs including initial load occur instead of three. Preserve one deadline across follow-ups and explicitly owe the post-timeout read across write settlement.",
+      "test": "ship/reports/review-artifacts/T-023/s1-r2-astra/delta.test.ts",
+      "decision": "D-053"
+    },
+    {
+      "id": "F-T-023-101",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "deferred",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 16,
+      "title": "An idle detached resource still issues explicit GETs",
+      "evidence": "The new section 1 stop condition and consult choice 4 say no new request until reattachment. After a completed load, dispose then load with nothing pending increases GET count from one to two. The guard in resource.ts:172 covers drain only. refresh at lines 112\u2013113 calls read(false) directly. Apply the same idle guard to explicit refresh or defer the request to attach.",
+      "test": "ship/reports/review-artifacts/T-023/s1-r2-astra/delta.test.ts",
+      "decision": "D-053"
+    }
+  ]
+}
