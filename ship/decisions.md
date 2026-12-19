@@ -179,3 +179,64 @@ Which guarantee should Yaarian have for M1?
     backend, which means a TLS tunnel or a small hosted test stack: new infrastructure, which needs its own approval.
   - (c) Something else (for example one Android and one iPhone, or a different network path).
 - Answer: pending.
+
+---
+
+## Answers to D-002 to D-006 (2026-12-18, recorded 2026-12-18 by the orchestrator)
+
+Channel for all five: relayed by the operator, who showed the questions to the human with AskUserQuestion, with the
+orchestrator's options and recommendations. The operator's message, quoted:
+
+> Human answers (2026-12-18, via operator; record each verbatim in ship/decisions.md, channel: relayed by operator
+> via AskUserQuestion, then publish the ledger). Questions were shown to the human with your options and
+> recommendations.
+>
+> - D-004 (media termination): "(c) Server checks joins (Recommended)". Implement as you described: backend handles
+> LiveKit's participant-joined webhook and removes anyone whose call ended or who is blocked; add the measured test
+> of first connection, reconnect and already-connected audio, separately. Put the new PROJECT.md limitation text
+> (including "no hard limit during a LiveKit outage" and the revisit-before-beta with measured numbers) in a PR for
+> the human to merge. PRs #7 and #10 stay on hold until that work passes review.
+> - D-003 (T-010): "Yes, narrow pass (Recommended)": exactly the three findings plus a test that restarts during
+> sign-out, then a round-2 delta review under docs/review-protocol.md.
+> - D-006 (prototype phones): "2 Android phones, USB (Recommended)": local Expo dev-client build, loopback ws:// rule
+> kept. The Android SDK and a JDK are system/tool installs, so they need the human: write exact install steps
+> (prefer user-local installs without sudo where possible, e.g. Android command-line tools under ~/Android/Sdk and a
+> JDK tarball under ~/.local, with versions and checksums) as one numbered request to the human; do not install them
+> yourself.
+> - D-002 and D-005: "Accept both (Recommended)": the free Claude implementer runs the T-016 fix pass fresh from
+> 7df1c84 (with the D-001 brief changes, and the yaarian CI must run on its head); scrub seat/account names from the
+> older tasks/ specs in a tasks-only PR.
+>
+> Note: the human already merged PR #11 (review protocol, threat model, decision log; now in force) and PR #13 (CI
+> hardening: committed .npmrc, npm ci --ignore-scripts, npm audit signatures, actions pinned to SHAs, backend test
+> without --passWithNoTests). The T-009/T-010 branches need main merged in so their CI uses the new workflow.
+> shipctl now supports structured findings (`shipctl review record --findings` with the C4 format;
+> `shipctl review findings T-NNN`); old free-form findings still record. Use the structured format from now on.
+
+### D-002 answer
+- Answer (verbatim): "Accept both (Recommended)" (shared with D-005), option (a).
+- Changes: T-016 fix pass 1 runs on the free Claude implementer, fresh from 7df1c84, with the D-001 brief
+  (`tasks/T-016.md` "Fix pass 1"); `yaarian` CI must pass on its head. The Sol worktree's uncommitted edits are not used.
+
+### D-003 answer
+- Answer (verbatim): "Yes, narrow pass (Recommended)", option (a).
+- Changes: one narrow T-010 fix pass for exactly the three T-010.6 findings plus a restart-during-sign-out test, then a
+  round-2 delta review under `docs/review-protocol.md`. Brief: `tasks/T-010.fix1.md`.
+
+### D-004 answer
+- Answer (verbatim): "(c) Server checks joins (Recommended)".
+- Changes: new task (M1-A3): the backend handles LiveKit's participant-joined webhook and removes anyone whose call
+  ended or who is blocked, plus a measured test of first connection, reconnect and already-connected audio,
+  separately. New PROJECT.md limitation text (including "no hard limit during a LiveKit outage" and a revisit before
+  beta with measured numbers) goes in a PR for the human to merge. PR #7 and PR #10 stay on hold until that work
+  passes review.
+
+### D-005 answer
+- Answer (verbatim): "Accept both (Recommended)" (shared with D-002), option (a).
+- Changes: a tasks-only PR replaces seat and account names in older `tasks/` specs with role names.
+
+### D-006 answer
+- Answer (verbatim): "2 Android phones, USB (Recommended)", option (a).
+- Changes: M1-P uses a local Expo dev-client build on two Android phones over USB, keeping the loopback `ws://` rule.
+  The Android SDK and a JDK are installed by the human; the orchestrator writes exact user-local install steps (versions
+  and checksums) as one numbered request and installs nothing itself.
