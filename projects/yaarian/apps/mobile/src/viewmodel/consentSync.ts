@@ -1,13 +1,19 @@
-import type { CallConsentState, FriendshipId } from "@yaarian/shared";
+import type { CallConsentState, FriendshipId, ServerEvent } from "@yaarian/shared";
 
 import { ApiError } from "../api/errors";
 import { messageFor } from "../hooks/loaderStore";
 import { Resource, type ResourceSnapshot } from "../sync/resource";
+import type { ScopeOwned, SessionScope } from "../sync/sessionScope";
 import { consentToggleView, optimisticConsent, type ConsentToggleView } from "./consent";
 
 export interface ConsentApi {
   getCallConsent(friendshipId: FriendshipId): Promise<CallConsentState>;
   setCallConsent(input: { friendshipId: FriendshipId; enabled: boolean }): Promise<CallConsentState>;
+}
+
+/** The scope's `EventBus` (only `subscribe` is used). */
+interface EventSource {
+  subscribe(listener: (event: ServerEvent) => void): () => void;
 }
 
 export interface ConsentSyncSnapshot {
@@ -44,14 +50,18 @@ type ConsentFields = { enabled: boolean };
  * ordering, retirement by generation, hint-only events and the uncertain state. Unmounting (`dispose`) only detaches
  * the view; a pending change still completes.
  */
-export class ConsentSync {
+export class ConsentSync implements ScopeOwned {
   private readonly resource: Resource<CallConsentState, ConsentFields>;
   private snapshot: ConsentSyncSnapshot;
   private readonly listeners = new Set<() => void>();
 
+  private readonly unsubscribe: (() => void) | null;
+
+  /** `events`: the scope's bus. An owned instance listens itself, so a detached one still holds the hints it gets (rule 4). */
   constructor(
     api: ConsentApi,
     private readonly friendshipId: FriendshipId,
+    events?: EventSource,
   ) {
     this.resource = new Resource<CallConsentState, ConsentFields>({
       read: () => api.getCallConsent(friendshipId),
@@ -66,6 +76,7 @@ export class ConsentSync {
       this.snapshot = this.build(this.resource.getSnapshot());
       for (const listener of [...this.listeners]) listener();
     });
+    this.unsubscribe = events?.subscribe((event) => event.type === "consent.updated" && this.onEvent(event.state)) ?? null;
   }
 
   getSnapshot = (): ConsentSyncSnapshot => this.snapshot;
@@ -105,4 +116,20 @@ export class ConsentSync {
   dispose(): void {
     this.resource.detach();
   }
+
+  /** The sign-out drain (ScopeOwned): the queue finishes, nothing new is read or accepted. */
+  finish(): Promise<void> {
+    return this.resource.finish();
+  }
+
+  /** The scope closed (ScopeOwned): stop listening; nothing is sent or applied afterwards. */
+  close(): void {
+    this.unsubscribe?.();
+    this.resource.close();
+  }
+}
+
+/** The scope's consent object for a friendship (one per friendship), or null once the scope is draining or closed. */
+export function consentSyncFor(scope: SessionScope, friendshipId: FriendshipId): ConsentSync | null {
+  return scope.owned(`consent:${friendshipId}`, ({ api, bus }) => new ConsentSync(api, friendshipId, bus));
 }

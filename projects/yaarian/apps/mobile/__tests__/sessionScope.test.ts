@@ -96,7 +96,13 @@ describe("the owned ConsentSync subscribes to the scope's bus itself (design con
     await later();
     sync.dispose(); // no view
     bus.publish(consentEvent(true, true));
-    expect(sync.getSnapshot()).toMatchObject({ checking: true, server: consentState(false) });
+    fake.puts[0]!.answer.resolve(consentState(true)); // the reply does not match the held hint
+    await settle();
+    expect(fake.gets).toHaveLength(1); // an idle detached resource sends no request (D-053)...
+    sync.attach();
+    await settle();
+    expect(fake.gets).toHaveLength(2); // ...but the hint was kept, so the read follows once a view is back
+    expect(sync.getSnapshot()).toMatchObject({ checking: true, server: consentState(true) });
   });
 
   it("closing the scope unsubscribes it: a later event changes nothing", async () => {

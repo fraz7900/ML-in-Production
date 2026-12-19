@@ -53,7 +53,7 @@ const RETRY_MAX_MS = 30_000;
 /** How long a pending write waits for a read the resource owes (as SIGN_OUT_DRAIN_MS); the API has no request timeout. */
 export const VERIFY_WAIT_MS = 5_000;
 
-const defaultSchedule = (run: () => void, delayMs: number): (() => void) => {
+export const defaultSchedule = (run: () => void, delayMs: number): (() => void) => {
   const timer = setTimeout(run, delayMs);
   (timer as { unref?: () => void }).unref?.();
   return () => clearTimeout(timer);
@@ -79,6 +79,8 @@ export class Resource<S, F extends object> {
   private notice: string | null = null;
   private loadError: string | null = null;
   private detached = false;
+  private closed = false; // terminal (`close`): every later completion is ignored and starts nothing
+  private finishing: { sent: boolean; done: () => void; promise: Promise<void> } | null = null; // `finish`: the sign-out drain
   private snapshot: ResourceSnapshot<S, F>;
   private readonly listeners = new Set<() => void>();
 
@@ -95,6 +97,7 @@ export class Resource<S, F extends object> {
 
   /** Republishes the current state (changes while detached were not announced) and resumes any waiting work. */
   attach(): void {
+    if (this.closed) return;
     this.detached = false;
     this.emit();
     this.drain();
@@ -110,12 +113,42 @@ export class Resource<S, F extends object> {
 
   /** An explicit read (first load, refresh). Resolves when that read has answered. */
   refresh(): Promise<void> {
-    return this.read(false);
+    return this.closed || this.finishing !== null ? Promise.resolve() : this.read(false);
+  }
+
+  /**
+   * The scope is ending (sign-out drain): no reads, no hints, no intents. Waits for the write in flight without
+   * resending it, sends every pending field once, and resolves whatever the outcome (or when the resource closes).
+   */
+  finish(): Promise<void> {
+    if (this.finishing === null) {
+      let done!: () => void;
+      const promise = new Promise<void>((resolve) => (done = resolve));
+      this.finishing = { sent: false, done, promise };
+      this.stopTimers();
+      this.drain();
+    }
+    return this.finishing.promise;
+  }
+
+  /** Terminal: cancels the timers and drops the pending intents; later completions are ignored and start nothing. */
+  close(): void {
+    this.closed = true;
+    this.stopTimers();
+    this.desired = new Map();
+    this.finishing?.done();
+  }
+
+  private stopTimers(): void {
+    this.cancelRetry?.();
+    this.cancelRetry = null;
+    for (const verify of this.verifies.values()) verify.cancel();
+    this.verifies.clear();
   }
 
   /** The user's newest intent for one field. Ignored until the first read has produced a state. */
   intend<K extends keyof F>(field: K, value: F[K]): void {
-    if (this.detached || this.confirmed === null) return;
+    if (this.detached || this.closed || this.finishing !== null || this.confirmed === null) return;
     this.gen += 1;
     this.desired = new Map(this.desired).set(field, { value, gen: this.gen });
     this.notice = null;
@@ -125,6 +158,7 @@ export class Resource<S, F extends object> {
 
   /** A live event: a hint, never written into `confirmed`. */
   receive(event: S): void {
+    if (this.closed || this.finishing !== null) return;
     if (this.detached && this.inFlight === null) return; // a write in flight still needs every hint (F-T-018-303)
     const known = this.confirmed !== null && this.spec.same(event, this.confirmed);
     const idle = this.inFlight === null && this.reading === 0 && !this.uncertain && this.hints.length === 0;
@@ -168,6 +202,11 @@ export class Resource<S, F extends object> {
 
   /** Decides the next request. A read the resource owes goes before any write, for at most VERIFY_WAIT_MS. */
   private drain(): void {
+    if (this.closed) return;
+    if (this.finishing !== null) {
+      this.drainFinish(this.finishing);
+      return;
+    }
     if (this.inFlight !== null) return;
     if (this.detached && this.desired.size === 0) return;
     if (this.readIsOwed() && this.cancelRetry === null && !this.currentVerify()) {
@@ -176,6 +215,16 @@ export class Resource<S, F extends object> {
     }
     if (this.holdsWrites()) return;
     this.dispatchWrite();
+  }
+
+  /** The drain: wait for the write in flight, send what is pending once, then report done. */
+  private drainFinish(finishing: { sent: boolean; done: () => void }): void {
+    if (this.inFlight !== null) return;
+    if (!finishing.sent) {
+      finishing.sent = true;
+      this.dispatchWrite();
+    }
+    if (this.inFlight === null) finishing.done();
   }
 
   private dispatchWrite(): void {
@@ -223,6 +272,7 @@ export class Resource<S, F extends object> {
       failed = true;
       failure = error;
     }
+    if (this.closed) return; // the scope ended while this was in flight (A6a)
     this.epoch += 1;
     this.inFlight = null;
     this.retire(sent);
@@ -264,6 +314,7 @@ export class Resource<S, F extends object> {
       failed = true;
       failure = error;
     }
+    if (this.closed) return;
     this.reading -= 1;
     if (verifying) this.endVerify(ticket.seq);
     if (!failed) this.applyRead(ticket, fresh as S);

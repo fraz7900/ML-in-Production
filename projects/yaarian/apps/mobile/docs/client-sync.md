@@ -11,7 +11,9 @@ A `SessionScope` opens when a session becomes signed in and closes when it ends.
 session-pinned `ApiClient` (`rootApi.forSession(token)`), the `EventBus` and socket, one `Resource` per synced object
 (created lazily, kept until the scope closes), the `generation` and the refresh scheduler. Screens read with
 `useSyncExternalStore(resource.subscribe, resource.getSnapshot)` and call `resource.intend(field, value)`. Unmounting
-only unsubscribes; nothing a screen does cancels a mutation. Detaching a view stops notifications only: pending
+only unsubscribes; nothing a screen does cancels a mutation. Screens get a synced object only through
+`scope.owned(key, create)`: one object per key until the scope closes, and none from a draining or closed scope. The
+owned object, not the screen, subscribes to the scope's `EventBus`. Detaching a view stops notifications only: pending
 entries, in-flight requests and owed reads still complete, and failed reads keep their backoff. A detached resource with
 no pending entry and nothing in flight starts no new request until it is attached again or its scope closes.
 
@@ -123,21 +125,30 @@ Until contract need 1 lands the key stays in memory (ordering and tests only).
   3. In parallel, the drain lets each absolute-set resource's queue keep advancing on the session-pinned client: the
      in-flight request is awaited (never resent), then the pending entries are sent once. Local erase and the drain's
      sends are NOT ordered against each other (the pinned client holds the token in memory) (F-T-018-5). POSTs are
-     not sent. A 401 during the drain ends it at once and drops what is left.
+     not sent. A 401 during the drain ends it at once and drops what is left. The scope's pinned client reports a 401 to
+     the scope before the reply reaches the resource, so the scope closes before any further pending entry is sent.
   4. The scope closes when the drain finishes or after `SIGN_OUT_DRAIN_MS` (5 s); later completions are dropped by the
      guard and start nothing. Registration is shown only after cleanup AND drain settle; a cleanup failure keeps the
      warning with retry.
 - **A 401** outside sign-out closes the scope with no drain: the token is dead, pending entries are dropped.
 - **Restart guarantee (narrowed, F-T-018-6):** a restart never restores the account ONCE the cleanup intent is durable.
   The intent is best effort and queues behind earlier saves; a restart before it lands may restore the account (a
-  known window, tested only from the durable point). Replays keep the D-011 `ownerToken` check.
+  known window, tested only from the durable point). Replays keep the D-011 owner check.
+- **Cleanup record (F-T-010-6, F-T-010-7, D-024):** a cleanup never replaces an unfinished record; it merges into it. The
+  record lists the ended session tokens that may still be on disk (the ending one, plus the stored one if the old record
+  covered it) and every ended account whose quiet window may remain (never the live account). Clear and replay apply it
+  with one routine: the shared session key is erased when the ending session is live, and otherwise only while it holds a
+  listed token or cannot be parsed; every listed quiet window is deleted before the record is. A record without owner
+  fields (from an earlier build) keeps its meaning: `sessionKey: false` never touches the session key; `sessionKey: true`
+  erases whatever is stored.
 - **Start over with unreadable storage:** `clear(null)` attempts a best-effort identity read and deletes the key even
   if that read fails (T-010.5 #5).
 - **Save status (F-T-018-8):** `AuthController` tracks the registration save as pending, saved or failed per generation.
   Signed in without a persisted token is allowed only while the storage notice shows (pending or failed) on every
-  signed-in screen, including profile setup and chat. The scope only reads this status.
-- **D-024 (pending):** if the human defers F-T-010-6 (a rejected account revived by a replaced cleanup record) and
-  F-T-010-7 (a legacy quiet-only record erasing the shared session), slice 2 owns them as release blockers, with the
+  signed-in screen, including profile setup and chat. The scope only reads this status. While the save is pending the
+  notice says the sign-in is still being saved; only a failed save says it could not be saved.
+- **D-024 (deferred to slice 2, done there):** F-T-010-6 (a rejected account revived by a replaced cleanup record) and
+  F-T-010-7 (a legacy quiet-only record erasing the shared session) are fixed by the cleanup record above, with the
   reviewer's reproductions (`variants.test.ts -t 'revive rejected'` and the legacy case) as acceptance tests A5e-A5f.
 - Known limit: an app kill during the drain loses unsent entries (memory only); the server keeps its value.
 

@@ -70,9 +70,6 @@ interface EndedIdentity {
 }
 
 const ERASE_STORED_SESSION: Cleanup = { sessionKey: true, owners: [], quietAccountIds: [] };
-/** Pruning keeps the record small (SecureStore limits a value): only the ending token and the stored one can matter. */
-const MAX_OWNERS = 2;
-
 function parseCleanup(raw: string): Cleanup {
   const parsed = CleanupRecord.safeParse(parseJson(raw));
   if (!parsed.success) return ERASE_STORED_SESSION;
