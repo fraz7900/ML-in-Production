@@ -756,3 +756,8 @@ WSL (as your normal user):
   refuses it. The leftover untracked .review-scratch/ in worktree t-023-s2-review-opus needs the human to delete it;
   proposed fix: add `.review-scratch/` to .gitignore (human-merged PR). Until then briefs use data/<name> only.
   T-025 fix pass 2 waits for claude5 (21:20 EST); the T-020 copilot worker survived and continues.
+- 2026-12-19 17:35 EST Correction (orchestrator): the clock times on this log's entries from "17:50 EST" to "~19:30 EST"
+  above were estimates and run ahead of the real time; the host clock reads 17:35 EST now. Order of events is correct;
+  the host-overload recovery happened at about 17:28 EST. claude5 resets at 21:20 EST (T-025 fix pass 2 and the T-026
+  report completion wait for it). Approved just now: T-011 fix-pass-2 tests-first push, the T-022 Opus reviewer's
+  frozen pnpm install (COREPACK_HOME inside its worktree), the T-020 author's jest run against the old-version copy.
