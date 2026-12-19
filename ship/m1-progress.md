@@ -475,3 +475,7 @@ WSL (as your normal user):
   T-023 fix-pass-1 brief PR #48 (tasks-only) waiting on CI. T-019.1a fix pass 2: denied one command that mutated a
   tracked migration in place and ended in rm; told to run mutants in scratch copies. T-011 fix pass: baseline
   confirmed (hostname leak and 7 of 11 faults plus both-silent accepted before the fix); reproductions committed.
+- 2026-12-19 16:45 T-022 blocked at the conversion: with the 101-entry exclude, pnpm picks 70 older versions (68 more
+  young ones, regjsgen knock-on, react 19.3.1 -> 19.3.0 peer); 169 entries leave only react. lockfile-diff false
+  positive fixed (9ff2133). D-048 asked. dcg 055265 blocked a redirect to a variable path (not allowed; output saved
+  with the Write tool instead).

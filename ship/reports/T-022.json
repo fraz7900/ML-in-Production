@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-022",
+  "status": "blocked",
+  "agent": {
+    "role": "worker",
+    "provider": "claude4/claude-sonnet-5-5",
+    "agent_id": "4380bb7d-ddc6-409e-8b80-4a90ec3f00dd"
+  },
+  "branch": "agent/T-022-pnpm",
+  "head_commit": "9ff2133f09875423f63cf4a7a3721fb90d7eb55d",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-022-pnpm",
+  "files_changed": [
+    "projects/yaarian/scripts/lockfile-diff.mjs"
+  ],
+  "commands_run": [
+    "pnpm import with scratch XDG_CONFIG_HOME config.yaml: minimumReleaseAgeExclude = the 101 entries (exit 0)",
+    "node scripts/lockfile-diff.mjs --npm main package-lock.json --pnpm pnpm-lock.yaml (exit 1: 70 only-in-npm, 70 only-in-pnpm, integrity 0, direct 0, links 0)"
+  ],
+  "test_output_tail": "",
+  "metrics_files": [
+    "lockfile_diff_only_in_npm=70",
+    "scratch_experiment_169_excludes_diff=1 (react@19.3.1)"
+  ],
+  "assumptions": [
+    "pnpm-lock.yaml left untracked and uncommitted; artifacts 10-12 in review-artifacts/T-022"
+  ],
+  "open_questions": [
+    "D-045(a) with exactly 101 entries gives a lockfile that is not identical to main's (68 more young locked versions silently swapped for older mature ones, 2 cascade/peer diffs). How should the conversion proceed? (a) extend the one-off uncommitted exclude by the 68 listed versions (12-experiment-extra-68-*.txt) and accept react@19.3.1 -> 19.3.0 as a documented peer-resolution difference, (b) wait until 2026-12-30 (all mature) and migrate then, (c) other."
+  ],
+  "written_at": "2026-12-19T19:13:56.458816+00:00"
+}

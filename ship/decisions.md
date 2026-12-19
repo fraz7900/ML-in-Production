@@ -1208,3 +1208,26 @@ AskUserQuestion was interrupted by the restart, so here they are"). The operator
   lock (PROJECT.md: shared contracts change only through the orchestrator). One small PR from origin/main, independent
   of other passes. Reviews: the requested fresh Astra review AND, because `packages/shared/**` is a critical path, a
   fresh Opus second review (PROJECT.md "Interface lock"). F-T-011-6 gets decision D-047 when closed.
+
+## D-048 (PENDING, asked 2026-12-19 16:45): T-022 conversion under D-045 (a) does not reproduce main's lockfile exactly
+
+- Asked by: the T-022 Step 2 worker, routed by the orchestrator. Need by: before T-022 continues (everything after the
+  conversion waits; the worker's other parts are pushed).
+- Facts: with the D-045 (a) one-off, uncommitted exclude of the 101 listed versions, `pnpm import` succeeds, but
+  lockfile-diff.mjs finds 70 versions of main's lockfile replaced by OLDER versions (integrity, direct dependencies and
+  workspace links identical; nothing newer or new). The 101 list only had versions with no mature alternative; where a
+  mature older version exists in range, pnpm silently picks it. 68 of the 70 are further young versions (for example
+  @babel/core 7.29.20 -> 7.29.17, metro* 0.87.4 -> 0.87.3); 1 (regjsgen 0.9.0) is a knock-on; 1 is react@19.3.1 ->
+  19.3.0, a peer-resolution difference (npm hoisted react 19.3.1 at the root for react-dom's peer while apps/mobile
+  pins 19.3.0) that no exclude list removes. With 101 + 68 = 169 excluded entries only the react difference remains.
+  Evidence: ship/reports/review-artifacts/T-022/10-*, 11-*, 12-* (the 68-version list with publish dates). The
+  committed pnpm-workspace.yaml stays strict (minimumReleaseAge 20160); nothing is committed yet.
+- Question: how should the conversion proceed?
+  - (a) Recommended: widen the one-off, uncommitted exclude to the 169 listed versions (D-045's rule otherwise
+    unchanged), and accept react 19.3.1 -> 19.3.0 for the root-hoisted peer as a documented deviation, provided the
+    full acceptance suite (typecheck, lint, test:m1, e2e, Metro bundle within 1 %, Android build) passes and the
+    reviewers confirm react-dom's peer range allows 19.3.0.
+  - (b) Wait until 2026-12-30 (all versions mature) and migrate then; the react difference remains and needs (a)'s
+    deviation anyway.
+  - (c) Something else.
+- Answer: pending.
