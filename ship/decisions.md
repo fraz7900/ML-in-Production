@@ -1516,3 +1516,30 @@ six are the recommended options"). The operator's message, quoted:
   3. No Sol agent is launched on codex-academic while any of these reviews runs there. On a usage-limit report from
      codex-academic, launches stop; no fallback to codex-personal.
   4. Review records use profile review-astra-codex-academic.
+
+## D-060 (PENDING, asked 2026-12-19 ~17:30 EST): T-025 Phase 1 design after round 2: how to handle two new MAJOR findings
+
+- Asked by: the orchestrator (review protocol 4.4: after round 2, anything still open goes to the human as one
+  numbered question).
+- Facts: the T-025 Phase 1 design note (PR #52, head b3064cb, one doc, no code) had round 1 (Opus, FAIL), one fix
+  pass, and round 2 (Opus delta, PASS, T-025.2). The fresh Astra design review approved in D-058 (T-025.3) FAILED it
+  with two new MAJOR findings, each with a saved design test sketch (not an executed test; Phase 2 code does not exist
+  yet):
+  - F-T-025-201: three suspensions or bans at the same time can deadlock. Each takes only its own account lock and then
+    locks that account's live calls in no fixed order; with live calls A-B, B-C and C-A, three moderators can wait on
+    each other. PostgreSQL aborts one, which can leave that account's other calls live. Fix: lock calls in one fixed
+    order (call id) and test three concurrent suspensions.
+  - F-T-025-202: suspending an account with many live calls cleans up the rooms one after another, so the last room can
+    miss the design's own "participant removed within 5 s of commit" bound even with LiveKit healthy. Fix: state how
+    many rooms are cleaned at once and the real bound, and test the last room, not just the first.
+  - Also four new MINOR findings (203-206) and the known MINOR 101-104; no privacy or consent-toggle leak found and no
+    shared contract change needed. By protocol section 5 the Astra findings stand over the Opus PASS (saved reproduction
+    plus a broken Phase 1 acceptance item), so the gate is FAIL.
+- Question 1. How should T-025 Phase 1 proceed?
+  (a) One narrow doc-only fix pass on the design note for F-T-025-201 and 202 (plus the MINORs where cheap), then one
+      fresh Opus delta review of just those changes (no Astra), then accept Phase 1. Costs about an hour; Phase 2 cannot
+      start before T-023 merges anyway, so it delays nothing. RECOMMENDED.
+  (b) Accept Phase 1 now and carry F-T-025-201 and 202 into the Phase 2 slice briefs as required acceptance tests (a
+      three-way concurrent-suspension test and a last-room removal bound), checked in the Phase 2 code reviews.
+  (c) One narrow doc-only fix pass as in (a), but reviewed by a fresh Astra delta (uses codex-personal weekly budget,
+      23% left, or needs a new codex-academic approval).

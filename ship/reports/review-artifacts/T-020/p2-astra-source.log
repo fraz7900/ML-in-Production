@@ -1,0 +1,105 @@
+    if (args['--dev-client'] && args['--go']) {
+        throw new _errors.CommandError('BAD_ARGS', 'Cannot use both --dev-client and --go together.');
+    }
+    const host = resolveHostType({
+        host: args['--host'],
+        offline: args['--offline'],
+        lan: args['--lan'],
+        localhost: args['--localhost'],
+        tunnel: !!args['--tunnel']
+    });
+    const tunnelProvider = resolveTunnelProvider(args['--tunnel'], host);
+    if (args['--https']) {
+function resolveHostType(options) {
+    if ([
+        options.offline,
+        options.host,
+        options.lan,
+        options.localhost,
+        options.tunnel
+    ].filter((i)=>i).length > 1) {
+        throw new _errors.CommandError('BAD_ARGS', 'Specify at most one of: --offline, --host, --tunnel, --lan, --localhost');
+    }
+    if (options.offline) {
+        // Force `lan` in offline mode.
+        return 'lan';
+    } else if (options.host) {
+        _assert().default.match(options.host, /^(lan|tunnel|localhost)$/);
+        return options.host;
+    } else if (options.tunnel) {
+        return 'tunnel';
+    } else if (options.lan) {
+        return 'lan';
+    } else if (options.localhost) {
+        return 'localhost';
+    }
+    // If no option is provided, and we are running in Stackblitz, enable tunnel by default
+    if ((0, _env.envIsWebcontainer)()) {
+        return 'tunnel';
+    }
+    return 'lan';
+}
+            mode,
+            routerRoot,
+            reactCompiler,
+            minify: options.minify,
+            asyncRoutes
+        };
+        this.instanceMetroOptions = instanceMetroOptions;
+        const parsedOptions = {
+            host: options.location.hostType === 'localhost' ? '127.0.0.1' : undefined,
+            port: this.getPort(),
+            maxWorkers: options.maxWorkers,
+            resetCache: options.resetDevServer
+        };
+        key: tls.key,
+        cert: tls.cert,
+        ca: tls.ca,
+        requestCert: tls.requestCert
+    } : undefined;
+    const watch = !isExporting && isWatchEnabled();
+    const { address, server, hmrServer, metro } = await (0, _createFileMapfork.replaceMetroFileMap)(()=>{
+        return (0, _runServerfork.runServer)(metroBundler, metroConfig, {
+            host: options.host,
+            websocketEndpoints,
+            watch,
+            secureServerOptions
+        }, {
+  "version": "58.1.26",
+    "node_modules/@expo/cli": {
+      "version": "58.1.26",
+
+async function postponeCleanup(db: PoolClient, { config }: CleanupServices, callId: string): Promise<boolean> {
+  const row = await one<{ warn: boolean }>(db, `
+    UPDATE room_cleanup SET attempts = attempts + 1,
+      retry_at = clock_timestamp() + least(attempts + 1, 30) * interval '1 second'
+    WHERE call_id = $1
+    RETURNING NOT alerted AND (attempts >= $2 OR
+      created_at <= clock_timestamp() - $3 * interval '1 second') AS warn
+  `, [callId, config.ROOM_CLEANUP_ALERT_ATTEMPTS, config.ROOM_CLEANUP_ALERT_AGE_SECONDS]);
+  if (row?.warn) await db.query("UPDATE room_cleanup SET alerted = true WHERE call_id = $1", [callId]);
+  return row?.warn === true;
+    ROOM_CLEANUP_ALERT_ATTEMPTS: integer(1).default(5),
+    ROOM_CLEANUP_ALERT_AGE_SECONDS: integer(1).default(60),
+  it("emits one fixed-code warning when room cleanup passes the configured attempt threshold", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const call = await registeredCall(a, await callEnabled(a, b));
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    const before = logLines.length;
+    failRoomClose.add(call.id);
+    try {
+      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await action(a, call.id, "end")).statusCode).toBe(503);
+      expect(logLines.slice(before)).not.toContain('{"error":"room_cleanup_stuck"}\n');
+
+export const DisplayHandle = z
+  .string()
+  .regex(/^[A-Za-z][A-Za-z0-9_]{2,19}$/, "must be 3-20 letters, digits or _, starting with a letter")
+  .refine(
+    (handle) => (handle.match(/[0-9]/g)?.length ?? 0) <= MAX_HANDLE_DIGITS,
+22:  if (!RegisterRequest.shape.handle.safeParse(form.handle).success) blockers.push("handle");
+67:    if (route === "/health" || route === "/healthz") return;
+88:  app.get("/health", async () => ({ ok: true }));
+89:  app.get("/healthz", async () => ({ ok: true }));
+131:  await app.listen({ host: "127.0.0.1", port });
+97:        token: jwt, serverUrl: config.LIVEKIT_URL, expiresAt: new Date(expiresAt).toISOString(),

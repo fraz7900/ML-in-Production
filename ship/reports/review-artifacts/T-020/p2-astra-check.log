@@ -1,0 +1,1499 @@
+==> uv lock --check
+Using CPython 3.13.15
+Resolved 71 packages in 2ms
+==> uv sync --locked --all-groups --no-group gpu
+Using CPython 3.13.15
+Creating virtual environment at: .review-scratch/venv
+Resolved 71 packages in 2ms
+Installed 41 packages in 72ms
+ + annotated-types==0.8.0
+ + ast-serialize==0.13.1
+ + certifi==2026.11.20
+ + cfgv==3.5.0
+ + charset-normalizer==3.5.3
+ + coverage==7.18.0
+ + detect-secrets==1.5.0
+ + distlib==0.4.5
+ + filelock==4.6.1
+ + hypothesis==6.177.0
+ + identify==2.6.20
+ + idna==3.22
+ + iniconfig==2.3.1
+ + librt==0.17.0
+ + mypy==2.5.0
+ + mypy-extensions==1.2.0
+ + nodeenv==1.12.0
+ + packaging==26.4
+ + pandera==0.36.0
+ + pathspec==1.1.1
+ + platformdirs==4.15.1
+ + pluggy==1.7.0
+ + polars==2.2.0
+ + polars-runtime-32==2.2.0
+ + pre-commit==4.7.0
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pygments==2.21.0
+ + pytest==9.2.0
+ + pytest-cov==7.1.0
+ + python-discovery==1.9.14
+ + pyyaml==6.0.5
+ + requests==2.34.2
+ + ruff==0.17.7
+ + sortedcontainers==2.4.0
+ + typeguard==4.7.0
+ + typing-extensions==4.16.0
+ + typing-inspect==0.9.0
+ + typing-inspection==0.4.5
+ + urllib3==2.8.1
+ + virtualenv==21.18.1
+==> uv run ruff check .
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/build/lib/pre_commit_hooks/check_added_large_files.py:1:1
+   |
+ 1 | / from __future__ import annotations
+ 2 | |
+ 3 | | import argparse
+ 4 | | import math
+ 5 | | import os
+ 6 | | import subprocess
+ 7 | | from collections.abc import Sequence
+ 8 | |
+ 9 | | from pre_commit_hooks.util import added_files
+10 | | from pre_commit_hooks.util import zsplit
+   | |________________________________________^
+help: Organize imports
+   |
+8  |
+   - from pre_commit_hooks.util import added_files
+   - from pre_commit_hooks.util import zsplit
+9  + from pre_commit_hooks.util import added_files, zsplit
+10 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/build/lib/pre_commit_hooks/check_builtin_literals.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import argparse
+4 | | import ast
+5 | | from collections.abc import Sequence
+6 | | from typing import NamedTuple
+  | |_____________________________^
+help: Organize imports
+  |
+7 |
+  -
+8 | BUILTIN_TYPES = {
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/build/lib/pre_commit_hooks/check_case_conflict.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import argparse
+4 | | from collections.abc import Iterable
+5 | | from collections.abc import Iterator
+6 | | from collections.abc import Sequence
+7 | |
+8 | | from pre_commit_hooks.util import added_files
+9 | | from pre_commit_hooks.util import cmd_output
+  | |____________________________________________^
+help: Organize imports
+  |
+3 | import argparse
+  - from collections.abc import Iterable
+  - from collections.abc import Iterator
+  - from collections.abc import Sequence
+4 + from collections.abc import Iterable, Iterator, Sequence
+5 |
+  - from pre_commit_hooks.util import added_files
+  - from pre_commit_hooks.util import cmd_output
+6 + from pre_commit_hooks.util import added_files, cmd_output
+7 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/build/lib/pre_commit_hooks/check_executables_have_shebangs.py:2:1
+   |
+ 1 |   """Check that executable text files have a shebang."""
+ 2 | / from __future__ import annotations
+ 3 | |
+ 4 | | import argparse
+ 5 | | import shlex
+ 6 | | import sys
+ 7 | | from collections.abc import Generator
+ 8 | | from collections.abc import Sequence
+ 9 | | from typing import NamedTuple
+10 | |
+11 | | from pre_commit_hooks.util import cmd_output
+12 | | from pre_commit_hooks.util import zsplit
+   | |________________________________________^
+13 |
+14 |   EXECUTABLE_VALUES = frozenset(('1', '3', '5', '7'))
+   |
+help: Organize imports
+   |
+6  | import sys
+   - from collections.abc import Generator
+   - from collections.abc import Sequence
+7  + from collections.abc import Generator, Sequence
+8  | from typing import NamedTuple
+9  |
+   - from pre_commit_hooks.util import cmd_output
+   - from pre_commit_hooks.util import zsplit
+10 + from pre_commit_hooks.util import cmd_output, zsplit
+11 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/build/lib/pre_commit_hooks/check_merge_conflict.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import argparse
+4 | | import os.path
+5 | | from collections.abc import Sequence
+6 | |
+7 | | from pre_commit_hooks.util import cmd_output
+  | |____________________________________________^
+help: Organize imports
+  |
+8 |
+  -
+9 | CONFLICT_PATTERNS = [
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/build/lib/pre_commit_hooks/check_shebang_scripts_are_executable.py:2:1
+   |
+ 1 |   """Check that text files with a shebang are executable."""
+ 2 | / from __future__ import annotations
+ 3 | |
+ 4 | | import argparse
+ 5 | | import shlex
+ 6 | | import sys
+ 7 | | from collections.abc import Sequence
+ 8 | |
+ 9 | | from pre_commit_hooks.check_executables_have_shebangs import EXECUTABLE_VALUES
+10 | | from pre_commit_hooks.check_executables_have_shebangs import git_ls_files
+11 | | from pre_commit_hooks.check_executables_have_shebangs import has_shebang
+   | |________________________________________________________________________^
+help: Organize imports
+   |
+8  |
+   - from pre_commit_hooks.check_executables_have_shebangs import EXECUTABLE_VALUES
+   - from pre_commit_hooks.check_executables_have_shebangs import git_ls_files
+   - from pre_commit_hooks.check_executables_have_shebangs import has_shebang
+9  + from pre_commit_hooks.check_executables_have_shebangs import EXECUTABLE_VALUES, git_ls_files, has_shebang
+10 |
+   |
+
+UP036 Version block is outdated for minimum Python version
+ --> .review-scratch/pre-commit/repo0ruzc9st/build/lib/pre_commit_hooks/check_toml.py:7:4
+  |
+5 | from collections.abc import Sequence
+6 |
+7 | if sys.version_info >= (3, 11):  # pragma: >=3.11 cover
+  |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+8 |     import tomllib
+9 | else:  # pragma: <3.11 cover
+  |
+help: Remove outdated version block
+  |
+6 |
+  - if sys.version_info >= (3, 11):  # pragma: >=3.11 cover
+  -     import tomllib
+  - else:  # pragma: <3.11 cover
+  -     import tomli as tomllib
+7 + import tomllib
+8 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/build/lib/pre_commit_hooks/check_yaml.py:1:1
+   |
+ 1 | / from __future__ import annotations
+ 2 | |
+ 3 | | import argparse
+ 4 | | from collections.abc import Generator
+ 5 | | from collections.abc import Sequence
+ 6 | | from typing import Any
+ 7 | | from typing import NamedTuple
+ 8 | |
+ 9 | | import ruamel.yaml
+   | |__________________^
+10 |
+11 |   yaml = ruamel.yaml.YAML(typ='safe')
+   |
+help: Organize imports
+  |
+3 | import argparse
+  - from collections.abc import Generator
+  - from collections.abc import Sequence
+  - from typing import Any
+  - from typing import NamedTuple
+4 + from collections.abc import Generator, Sequence
+5 + from typing import Any, NamedTuple
+6 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/build/lib/pre_commit_hooks/debug_statement_hook.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import argparse
+4 | | import ast
+5 | | import traceback
+6 | | from collections.abc import Sequence
+7 | | from typing import NamedTuple
+  | |_____________________________^
+help: Organize imports
+  |
+8 |
+  -
+9 | DEBUG_STATEMENTS = {
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/build/lib/pre_commit_hooks/destroyed_symlinks.py:1:1
+   |
+ 1 | / from __future__ import annotations
+ 2 | |
+ 3 | | import argparse
+ 4 | | import shlex
+ 5 | | import subprocess
+ 6 | | from collections.abc import Sequence
+ 7 | |
+ 8 | | from pre_commit_hooks.util import cmd_output
+ 9 | | from pre_commit_hooks.util import zsplit
+   | |________________________________________^
+10 |
+11 |   ORDINARY_CHANGED_ENTRIES_MARKER = '1'
+   |
+help: Organize imports
+  |
+7 |
+  - from pre_commit_hooks.util import cmd_output
+  - from pre_commit_hooks.util import zsplit
+8 + from pre_commit_hooks.util import cmd_output, zsplit
+9 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/build/lib/pre_commit_hooks/file_contents_sorter.py:12:1
+   |
+10 |   conflicts and keep the file nicely ordered.
+11 |   """
+12 | / from __future__ import annotations
+13 | |
+14 | | import argparse
+15 | | from collections.abc import Iterable
+16 | | from collections.abc import Sequence
+17 | | from typing import Any
+18 | | from typing import Callable
+19 | | from typing import IO
+   | |_____________________^
+20 |
+21 |   PASS = 0
+   |
+help: Organize imports
+   |
+14 | import argparse
+   - from collections.abc import Iterable
+   - from collections.abc import Sequence
+   - from typing import Any
+   - from typing import Callable
+   - from typing import IO
+15 + from collections.abc import Iterable, Sequence
+16 + from typing import IO, Any, Callable
+17 |
+   |
+
+UP035 [*] Import from `collections.abc` instead: `Callable`
+  --> .review-scratch/pre-commit/repo0ruzc9st/build/lib/pre_commit_hooks/file_contents_sorter.py:18:1
+   |
+16 | from collections.abc import Sequence
+17 | from typing import Any
+18 | from typing import Callable
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+19 | from typing import IO
+   |
+help: Import from `collections.abc`
+   |
+17 | from typing import Any
+   - from typing import Callable
+18 + from collections.abc import Callable
+19 | from typing import IO
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/build/lib/pre_commit_hooks/mixed_line_ending.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import argparse
+4 | | import collections
+5 | | from collections.abc import Sequence
+  | |____________________________________^
+help: Organize imports
+  |
+6 |
+  -
+7 | CRLF = b'\r\n'
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/build/lib/pre_commit_hooks/no_commit_to_branch.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import argparse
+4 | | import re
+5 | | from collections.abc import Sequence
+6 | | from typing import AbstractSet
+7 | |
+8 | | from pre_commit_hooks.util import CalledProcessError
+9 | | from pre_commit_hooks.util import cmd_output
+  | |____________________________________________^
+help: Organize imports
+  |
+7 |
+  - from pre_commit_hooks.util import CalledProcessError
+  - from pre_commit_hooks.util import cmd_output
+8 + from pre_commit_hooks.util import CalledProcessError, cmd_output
+9 |
+  |
+
+UP035 `typing.AbstractSet` is deprecated, use `collections.abc.Set` instead
+ --> .review-scratch/pre-commit/repo0ruzc9st/build/lib/pre_commit_hooks/no_commit_to_branch.py:6:1
+  |
+4 | import re
+5 | from collections.abc import Sequence
+6 | from typing import AbstractSet
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+7 |
+8 | from pre_commit_hooks.util import CalledProcessError
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/build/lib/pre_commit_hooks/pretty_format_json.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import argparse
+4 | | import json
+5 | | import sys
+6 | | from collections.abc import Mapping
+7 | | from collections.abc import Sequence
+8 | | from difflib import unified_diff
+  | |________________________________^
+help: Organize imports
+  |
+5 | import sys
+  - from collections.abc import Mapping
+  - from collections.abc import Sequence
+6 + from collections.abc import Mapping, Sequence
+7 | from difflib import unified_diff
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/build/lib/pre_commit_hooks/requirements_txt_fixer.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import argparse
+4 | | import re
+5 | | from collections.abc import Sequence
+6 | | from typing import IO
+  | |_____________________^
+help: Organize imports
+  |
+7 |
+  -
+8 | PASS = 0
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/build/lib/pre_commit_hooks/sort_simple_yaml.py:20:1
+   |
+18 |   complicated YAML files.
+19 |   """
+20 | / from __future__ import annotations
+21 | |
+22 | | import argparse
+23 | | from collections.abc import Sequence
+   | |____________________________________^
+help: Organize imports
+   |
+24 |
+   -
+25 | QUOTES = ["'", '"']
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/pre_commit_hooks/check_added_large_files.py:1:1
+   |
+ 1 | / from __future__ import annotations
+ 2 | |
+ 3 | | import argparse
+ 4 | | import math
+ 5 | | import os
+ 6 | | import subprocess
+ 7 | | from collections.abc import Sequence
+ 8 | |
+ 9 | | from pre_commit_hooks.util import added_files
+10 | | from pre_commit_hooks.util import zsplit
+   | |________________________________________^
+help: Organize imports
+   |
+8  |
+   - from pre_commit_hooks.util import added_files
+   - from pre_commit_hooks.util import zsplit
+9  + from pre_commit_hooks.util import added_files, zsplit
+10 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/pre_commit_hooks/check_builtin_literals.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import argparse
+4 | | import ast
+5 | | from collections.abc import Sequence
+6 | | from typing import NamedTuple
+  | |_____________________________^
+help: Organize imports
+  |
+7 |
+  -
+8 | BUILTIN_TYPES = {
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/pre_commit_hooks/check_case_conflict.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import argparse
+4 | | from collections.abc import Iterable
+5 | | from collections.abc import Iterator
+6 | | from collections.abc import Sequence
+7 | |
+8 | | from pre_commit_hooks.util import added_files
+9 | | from pre_commit_hooks.util import cmd_output
+  | |____________________________________________^
+help: Organize imports
+  |
+3 | import argparse
+  - from collections.abc import Iterable
+  - from collections.abc import Iterator
+  - from collections.abc import Sequence
+4 + from collections.abc import Iterable, Iterator, Sequence
+5 |
+  - from pre_commit_hooks.util import added_files
+  - from pre_commit_hooks.util import cmd_output
+6 + from pre_commit_hooks.util import added_files, cmd_output
+7 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/pre_commit_hooks/check_executables_have_shebangs.py:2:1
+   |
+ 1 |   """Check that executable text files have a shebang."""
+ 2 | / from __future__ import annotations
+ 3 | |
+ 4 | | import argparse
+ 5 | | import shlex
+ 6 | | import sys
+ 7 | | from collections.abc import Generator
+ 8 | | from collections.abc import Sequence
+ 9 | | from typing import NamedTuple
+10 | |
+11 | | from pre_commit_hooks.util import cmd_output
+12 | | from pre_commit_hooks.util import zsplit
+   | |________________________________________^
+13 |
+14 |   EXECUTABLE_VALUES = frozenset(('1', '3', '5', '7'))
+   |
+help: Organize imports
+   |
+6  | import sys
+   - from collections.abc import Generator
+   - from collections.abc import Sequence
+7  + from collections.abc import Generator, Sequence
+8  | from typing import NamedTuple
+9  |
+   - from pre_commit_hooks.util import cmd_output
+   - from pre_commit_hooks.util import zsplit
+10 + from pre_commit_hooks.util import cmd_output, zsplit
+11 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/pre_commit_hooks/check_merge_conflict.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import argparse
+4 | | import os.path
+5 | | from collections.abc import Sequence
+6 | |
+7 | | from pre_commit_hooks.util import cmd_output
+  | |____________________________________________^
+help: Organize imports
+  |
+8 |
+  -
+9 | CONFLICT_PATTERNS = [
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/pre_commit_hooks/check_shebang_scripts_are_executable.py:2:1
+   |
+ 1 |   """Check that text files with a shebang are executable."""
+ 2 | / from __future__ import annotations
+ 3 | |
+ 4 | | import argparse
+ 5 | | import shlex
+ 6 | | import sys
+ 7 | | from collections.abc import Sequence
+ 8 | |
+ 9 | | from pre_commit_hooks.check_executables_have_shebangs import EXECUTABLE_VALUES
+10 | | from pre_commit_hooks.check_executables_have_shebangs import git_ls_files
+11 | | from pre_commit_hooks.check_executables_have_shebangs import has_shebang
+   | |________________________________________________________________________^
+help: Organize imports
+   |
+8  |
+   - from pre_commit_hooks.check_executables_have_shebangs import EXECUTABLE_VALUES
+   - from pre_commit_hooks.check_executables_have_shebangs import git_ls_files
+   - from pre_commit_hooks.check_executables_have_shebangs import has_shebang
+9  + from pre_commit_hooks.check_executables_have_shebangs import EXECUTABLE_VALUES, git_ls_files, has_shebang
+10 |
+   |
+
+UP036 Version block is outdated for minimum Python version
+ --> .review-scratch/pre-commit/repo0ruzc9st/pre_commit_hooks/check_toml.py:7:4
+  |
+5 | from collections.abc import Sequence
+6 |
+7 | if sys.version_info >= (3, 11):  # pragma: >=3.11 cover
+  |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+8 |     import tomllib
+9 | else:  # pragma: <3.11 cover
+  |
+help: Remove outdated version block
+  |
+6 |
+  - if sys.version_info >= (3, 11):  # pragma: >=3.11 cover
+  -     import tomllib
+  - else:  # pragma: <3.11 cover
+  -     import tomli as tomllib
+7 + import tomllib
+8 |
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/pre_commit_hooks/check_yaml.py:1:1
+   |
+ 1 | / from __future__ import annotations
+ 2 | |
+ 3 | | import argparse
+ 4 | | from collections.abc import Generator
+ 5 | | from collections.abc import Sequence
+ 6 | | from typing import Any
+ 7 | | from typing import NamedTuple
+ 8 | |
+ 9 | | import ruamel.yaml
+   | |__________________^
+10 |
+11 |   yaml = ruamel.yaml.YAML(typ='safe')
+   |
+help: Organize imports
+  |
+3 | import argparse
+  - from collections.abc import Generator
+  - from collections.abc import Sequence
+  - from typing import Any
+  - from typing import NamedTuple
+4 + from collections.abc import Generator, Sequence
+5 + from typing import Any, NamedTuple
+6 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/pre_commit_hooks/debug_statement_hook.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import argparse
+4 | | import ast
+5 | | import traceback
+6 | | from collections.abc import Sequence
+7 | | from typing import NamedTuple
+  | |_____________________________^
+help: Organize imports
+  |
+8 |
+  -
+9 | DEBUG_STATEMENTS = {
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/pre_commit_hooks/destroyed_symlinks.py:1:1
+   |
+ 1 | / from __future__ import annotations
+ 2 | |
+ 3 | | import argparse
+ 4 | | import shlex
+ 5 | | import subprocess
+ 6 | | from collections.abc import Sequence
+ 7 | |
+ 8 | | from pre_commit_hooks.util import cmd_output
+ 9 | | from pre_commit_hooks.util import zsplit
+   | |________________________________________^
+10 |
+11 |   ORDINARY_CHANGED_ENTRIES_MARKER = '1'
+   |
+help: Organize imports
+  |
+7 |
+  - from pre_commit_hooks.util import cmd_output
+  - from pre_commit_hooks.util import zsplit
+8 + from pre_commit_hooks.util import cmd_output, zsplit
+9 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/pre_commit_hooks/file_contents_sorter.py:12:1
+   |
+10 |   conflicts and keep the file nicely ordered.
+11 |   """
+12 | / from __future__ import annotations
+13 | |
+14 | | import argparse
+15 | | from collections.abc import Iterable
+16 | | from collections.abc import Sequence
+17 | | from typing import Any
+18 | | from typing import Callable
+19 | | from typing import IO
+   | |_____________________^
+20 |
+21 |   PASS = 0
+   |
+help: Organize imports
+   |
+14 | import argparse
+   - from collections.abc import Iterable
+   - from collections.abc import Sequence
+   - from typing import Any
+   - from typing import Callable
+   - from typing import IO
+15 + from collections.abc import Iterable, Sequence
+16 + from typing import IO, Any, Callable
+17 |
+   |
+
+UP035 [*] Import from `collections.abc` instead: `Callable`
+  --> .review-scratch/pre-commit/repo0ruzc9st/pre_commit_hooks/file_contents_sorter.py:18:1
+   |
+16 | from collections.abc import Sequence
+17 | from typing import Any
+18 | from typing import Callable
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+19 | from typing import IO
+   |
+help: Import from `collections.abc`
+   |
+17 | from typing import Any
+   - from typing import Callable
+18 + from collections.abc import Callable
+19 | from typing import IO
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/pre_commit_hooks/mixed_line_ending.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import argparse
+4 | | import collections
+5 | | from collections.abc import Sequence
+  | |____________________________________^
+help: Organize imports
+  |
+6 |
+  -
+7 | CRLF = b'\r\n'
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/pre_commit_hooks/no_commit_to_branch.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import argparse
+4 | | import re
+5 | | from collections.abc import Sequence
+6 | | from typing import AbstractSet
+7 | |
+8 | | from pre_commit_hooks.util import CalledProcessError
+9 | | from pre_commit_hooks.util import cmd_output
+  | |____________________________________________^
+help: Organize imports
+  |
+7 |
+  - from pre_commit_hooks.util import CalledProcessError
+  - from pre_commit_hooks.util import cmd_output
+8 + from pre_commit_hooks.util import CalledProcessError, cmd_output
+9 |
+  |
+
+UP035 `typing.AbstractSet` is deprecated, use `collections.abc.Set` instead
+ --> .review-scratch/pre-commit/repo0ruzc9st/pre_commit_hooks/no_commit_to_branch.py:6:1
+  |
+4 | import re
+5 | from collections.abc import Sequence
+6 | from typing import AbstractSet
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+7 |
+8 | from pre_commit_hooks.util import CalledProcessError
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/pre_commit_hooks/pretty_format_json.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import argparse
+4 | | import json
+5 | | import sys
+6 | | from collections.abc import Mapping
+7 | | from collections.abc import Sequence
+8 | | from difflib import unified_diff
+  | |________________________________^
+help: Organize imports
+  |
+5 | import sys
+  - from collections.abc import Mapping
+  - from collections.abc import Sequence
+6 + from collections.abc import Mapping, Sequence
+7 | from difflib import unified_diff
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/pre_commit_hooks/requirements_txt_fixer.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import argparse
+4 | | import re
+5 | | from collections.abc import Sequence
+6 | | from typing import IO
+  | |_____________________^
+help: Organize imports
+  |
+7 |
+  -
+8 | PASS = 0
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/pre_commit_hooks/sort_simple_yaml.py:20:1
+   |
+18 |   complicated YAML files.
+19 |   """
+20 | / from __future__ import annotations
+21 | |
+22 | | import argparse
+23 | | from collections.abc import Sequence
+   | |____________________________________^
+help: Organize imports
+   |
+24 |
+   -
+25 | QUOTES = ["'", '"']
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/setup.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | from setuptools import setup
+  | |____________________________^
+4 |   setup()
+  |
+help: Organize imports
+  |
+3 | from setuptools import setup
+4 +
+5 | setup()
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/testing/util.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import os.path
+4 | | import subprocess
+  | |_________________^
+help: Organize imports
+  |
+5 |
+  -
+6 | TESTING_DIR = os.path.abspath(os.path.dirname(__file__))
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/tests/check_added_large_files_test.py:1:1
+   |
+ 1 | / from __future__ import annotations
+ 2 | |
+ 3 | | import shutil
+ 4 | |
+ 5 | | import pytest
+ 6 | |
+ 7 | | from pre_commit_hooks.check_added_large_files import find_large_added_files
+ 8 | | from pre_commit_hooks.check_added_large_files import main
+ 9 | | from pre_commit_hooks.util import cmd_output
+10 | | from testing.util import git_commit
+   | |___________________________________^
+help: Organize imports
+  |
+5 | import pytest
+  -
+  - from pre_commit_hooks.check_added_large_files import find_large_added_files
+  - from pre_commit_hooks.check_added_large_files import main
+6 + from pre_commit_hooks.check_added_large_files import find_large_added_files, main
+7 | from pre_commit_hooks.util import cmd_output
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/tests/check_builtin_literals_test.py:1:1
+   |
+ 1 | / from __future__ import annotations
+ 2 | |
+ 3 | | import ast
+ 4 | |
+ 5 | | import pytest
+ 6 | |
+ 7 | | from pre_commit_hooks.check_builtin_literals import Call
+ 8 | | from pre_commit_hooks.check_builtin_literals import main
+ 9 | | from pre_commit_hooks.check_builtin_literals import Visitor
+   | |___________________________________________________________^
+10 |
+11 |   BUILTIN_CONSTRUCTORS = '''\
+   |
+help: Organize imports
+  |
+5 | import pytest
+  -
+  - from pre_commit_hooks.check_builtin_literals import Call
+  - from pre_commit_hooks.check_builtin_literals import main
+  - from pre_commit_hooks.check_builtin_literals import Visitor
+6 + from pre_commit_hooks.check_builtin_literals import Call, Visitor, main
+7 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/tests/check_case_conflict_test.py:1:1
+   |
+ 1 | / from __future__ import annotations
+ 2 | |
+ 3 | | import sys
+ 4 | |
+ 5 | | import pytest
+ 6 | |
+ 7 | | from pre_commit_hooks.check_case_conflict import find_conflicting_filenames
+ 8 | | from pre_commit_hooks.check_case_conflict import main
+ 9 | | from pre_commit_hooks.check_case_conflict import parents
+10 | | from pre_commit_hooks.util import cmd_output
+11 | | from testing.util import git_commit
+   | |___________________________________^
+12 |
+13 |   skip_win32 = pytest.mark.skipif(
+   |
+help: Organize imports
+  |
+5 | import pytest
+  -
+  - from pre_commit_hooks.check_case_conflict import find_conflicting_filenames
+  - from pre_commit_hooks.check_case_conflict import main
+  - from pre_commit_hooks.check_case_conflict import parents
+6 + from pre_commit_hooks.check_case_conflict import find_conflicting_filenames, main, parents
+7 | from pre_commit_hooks.util import cmd_output
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/tests/check_docstring_first_test.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import pytest
+4 | |
+5 | | from pre_commit_hooks.check_docstring_first import check_docstring_first
+6 | | from pre_commit_hooks.check_docstring_first import main
+  | |_______________________________________________________^
+help: Organize imports
+  |
+3 | import pytest
+  -
+  - from pre_commit_hooks.check_docstring_first import check_docstring_first
+  - from pre_commit_hooks.check_docstring_first import main
+  -
+4 + from pre_commit_hooks.check_docstring_first import check_docstring_first, main
+5 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/tests/check_executables_have_shebangs_test.py:1:1
+   |
+ 1 | / from __future__ import annotations
+ 2 | |
+ 3 | | import os
+ 4 | | import sys
+ 5 | |
+ 6 | | import pytest
+ 7 | |
+ 8 | | from pre_commit_hooks import check_executables_have_shebangs
+ 9 | | from pre_commit_hooks.check_executables_have_shebangs import main
+10 | | from pre_commit_hooks.util import cmd_output
+   | |____________________________________________^
+11 |
+12 |   skip_win32 = pytest.mark.skipif(
+   |
+help: Organize imports
+  |
+6 | import pytest
+  -
+7 | from pre_commit_hooks import check_executables_have_shebangs
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/tests/check_illegal_windows_names_test.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import os.path
+4 | | import re
+5 | |
+6 | | import pytest
+7 | |
+8 | | from pre_commit_hooks.check_yaml import yaml
+  | |____________________________________________^
+help: Organize imports
+  |
+6 | import pytest
+  -
+7 | from pre_commit_hooks.check_yaml import yaml
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/tests/check_json_test.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import pytest
+4 | |
+5 | | from pre_commit_hooks.check_json import main
+6 | | from testing.util import get_resource_path
+  | |__________________________________________^
+help: Organize imports
+  |
+3 | import pytest
+  -
+4 | from pre_commit_hooks.check_json import main
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/tests/check_merge_conflict_test.py:1:1
+   |
+ 1 | / from __future__ import annotations
+ 2 | |
+ 3 | | import os
+ 4 | | import shutil
+ 5 | |
+ 6 | | import pytest
+ 7 | |
+ 8 | | from pre_commit_hooks.check_merge_conflict import main
+ 9 | | from pre_commit_hooks.util import cmd_output
+10 | | from testing.util import get_resource_path
+11 | | from testing.util import git_commit
+   | |___________________________________^
+help: Organize imports
+   |
+6  | import pytest
+   -
+7  | from pre_commit_hooks.check_merge_conflict import main
+8  | from pre_commit_hooks.util import cmd_output
+   - from testing.util import get_resource_path
+   - from testing.util import git_commit
+9  + from testing.util import get_resource_path, git_commit
+10 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/tests/check_shebang_scripts_are_executable_test.py:1:1
+   |
+ 1 | / from __future__ import annotations
+ 2 | |
+ 3 | | import os
+ 4 | |
+ 5 | | import pytest
+ 6 | |
+ 7 | | from pre_commit_hooks.check_shebang_scripts_are_executable import \
+ 8 | |     _check_git_filemode
+ 9 | | from pre_commit_hooks.check_shebang_scripts_are_executable import main
+10 | | from pre_commit_hooks.util import cmd_output
+   | |____________________________________________^
+help: Organize imports
+  |
+5 | import pytest
+  -
+  - from pre_commit_hooks.check_shebang_scripts_are_executable import \
+  -     _check_git_filemode
+  - from pre_commit_hooks.check_shebang_scripts_are_executable import main
+6 + from pre_commit_hooks.check_shebang_scripts_are_executable import _check_git_filemode, main
+7 | from pre_commit_hooks.util import cmd_output
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/tests/check_symlinks_test.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import os
+4 | |
+5 | | import pytest
+6 | |
+7 | | from pre_commit_hooks.check_symlinks import main
+  | |________________________________________________^
+help: Organize imports
+  |
+5 | import pytest
+  -
+6 | from pre_commit_hooks.check_symlinks import main
+  -
+7 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/tests/check_xml_test.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import pytest
+4 | |
+5 | | from pre_commit_hooks.check_xml import main
+6 | | from testing.util import get_resource_path
+  | |__________________________________________^
+help: Organize imports
+  |
+3 | import pytest
+  -
+4 | from pre_commit_hooks.check_xml import main
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/tests/check_yaml_test.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import pytest
+4 | |
+5 | | from pre_commit_hooks.check_yaml import main
+6 | | from testing.util import get_resource_path
+  | |__________________________________________^
+help: Organize imports
+  |
+3 | import pytest
+  -
+4 | from pre_commit_hooks.check_yaml import main
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/tests/conftest.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import pytest
+4 | |
+5 | | from pre_commit_hooks.util import cmd_output
+  | |____________________________________________^
+help: Organize imports
+  |
+3 | import pytest
+  -
+4 | from pre_commit_hooks.util import cmd_output
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/tests/debug_statement_hook_test.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import ast
+4 | |
+5 | | from pre_commit_hooks.debug_statement_hook import Debug
+6 | | from pre_commit_hooks.debug_statement_hook import DebugStatementParser
+7 | | from pre_commit_hooks.debug_statement_hook import main
+8 | | from testing.util import get_resource_path
+  | |__________________________________________^
+help: Organize imports
+  |
+4 |
+  - from pre_commit_hooks.debug_statement_hook import Debug
+  - from pre_commit_hooks.debug_statement_hook import DebugStatementParser
+  - from pre_commit_hooks.debug_statement_hook import main
+5 + from pre_commit_hooks.debug_statement_hook import Debug, DebugStatementParser, main
+6 | from testing.util import get_resource_path
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/tests/destroyed_symlinks_test.py:1:1
+   |
+ 1 | / from __future__ import annotations
+ 2 | |
+ 3 | | import os
+ 4 | | import subprocess
+ 5 | |
+ 6 | | import pytest
+ 7 | |
+ 8 | | from pre_commit_hooks.destroyed_symlinks import find_destroyed_symlinks
+ 9 | | from pre_commit_hooks.destroyed_symlinks import main
+10 | | from testing.util import git_commit
+   | |___________________________________^
+11 |
+12 |   TEST_SYMLINK = 'test_symlink'
+   |
+help: Organize imports
+  |
+6 | import pytest
+  -
+  - from pre_commit_hooks.destroyed_symlinks import find_destroyed_symlinks
+  - from pre_commit_hooks.destroyed_symlinks import main
+7 + from pre_commit_hooks.destroyed_symlinks import find_destroyed_symlinks, main
+8 | from testing.util import git_commit
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/tests/detect_aws_credentials_test.py:1:1
+   |
+ 1 | / from __future__ import annotations
+ 2 | |
+ 3 | | from unittest.mock import patch
+ 4 | |
+ 5 | | import pytest
+ 6 | |
+ 7 | | from pre_commit_hooks.detect_aws_credentials import get_aws_cred_files_from_env
+ 8 | | from pre_commit_hooks.detect_aws_credentials import get_aws_secrets_from_env
+ 9 | | from pre_commit_hooks.detect_aws_credentials import get_aws_secrets_from_file
+10 | | from pre_commit_hooks.detect_aws_credentials import main
+11 | | from testing.util import get_resource_path
+   | |__________________________________________^
+help: Organize imports
+   |
+5  | import pytest
+   -
+   - from pre_commit_hooks.detect_aws_credentials import get_aws_cred_files_from_env
+   - from pre_commit_hooks.detect_aws_credentials import get_aws_secrets_from_env
+   - from pre_commit_hooks.detect_aws_credentials import get_aws_secrets_from_file
+   - from pre_commit_hooks.detect_aws_credentials import main
+6  + from pre_commit_hooks.detect_aws_credentials import (
+7  +     get_aws_cred_files_from_env,
+8  +     get_aws_secrets_from_env,
+9  +     get_aws_secrets_from_file,
+10 +     main,
+11 + )
+12 | from testing.util import get_resource_path
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/tests/detect_private_key_test.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import pytest
+4 | |
+5 | | from pre_commit_hooks.detect_private_key import main
+  | |____________________________________________________^
+6 |
+7 |   # Input, expected return value
+  |
+help: Organize imports
+  |
+3 | import pytest
+  -
+4 | from pre_commit_hooks.detect_private_key import main
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/tests/end_of_file_fixer_test.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import io
+4 | |
+5 | | import pytest
+6 | |
+7 | | from pre_commit_hooks.end_of_file_fixer import fix_file
+8 | | from pre_commit_hooks.end_of_file_fixer import main
+  | |___________________________________________________^
+help: Organize imports
+  |
+5 | import pytest
+  -
+  - from pre_commit_hooks.end_of_file_fixer import fix_file
+  - from pre_commit_hooks.end_of_file_fixer import main
+  -
+6 + from pre_commit_hooks.end_of_file_fixer import fix_file, main
+7 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/tests/file_contents_sorter_test.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import pytest
+4 | |
+5 | | from pre_commit_hooks.file_contents_sorter import FAIL
+6 | | from pre_commit_hooks.file_contents_sorter import main
+7 | | from pre_commit_hooks.file_contents_sorter import PASS
+  | |______________________________________________________^
+help: Organize imports
+  |
+3 | import pytest
+  -
+  - from pre_commit_hooks.file_contents_sorter import FAIL
+  - from pre_commit_hooks.file_contents_sorter import main
+  - from pre_commit_hooks.file_contents_sorter import PASS
+4 + from pre_commit_hooks.file_contents_sorter import FAIL, PASS, main
+5 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/tests/forbid_new_submodules_test.py:1:1
+   |
+ 1 | / from __future__ import annotations
+ 2 | |
+ 3 | | import os
+ 4 | | import subprocess
+ 5 | | from unittest import mock
+ 6 | |
+ 7 | | import pytest
+ 8 | |
+ 9 | | from pre_commit_hooks.forbid_new_submodules import main
+10 | | from testing.util import git_commit
+   | |___________________________________^
+help: Organize imports
+  |
+7 | import pytest
+  -
+8 | from pre_commit_hooks.forbid_new_submodules import main
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/tests/mixed_line_ending_test.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import pytest
+4 | |
+5 | | from pre_commit_hooks.mixed_line_ending import main
+  | |___________________________________________________^
+help: Organize imports
+  |
+3 | import pytest
+  -
+4 | from pre_commit_hooks.mixed_line_ending import main
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/tests/no_commit_to_branch_test.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import pytest
+4 | |
+5 | | from pre_commit_hooks.no_commit_to_branch import is_on_branch
+6 | | from pre_commit_hooks.no_commit_to_branch import main
+7 | | from pre_commit_hooks.util import cmd_output
+8 | | from testing.util import git_commit
+  | |___________________________________^
+help: Organize imports
+  |
+3 | import pytest
+  -
+  - from pre_commit_hooks.no_commit_to_branch import is_on_branch
+  - from pre_commit_hooks.no_commit_to_branch import main
+4 + from pre_commit_hooks.no_commit_to_branch import is_on_branch, main
+5 | from pre_commit_hooks.util import cmd_output
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/tests/pretty_format_json_test.py:1:1
+   |
+ 1 | / from __future__ import annotations
+ 2 | |
+ 3 | | import os
+ 4 | | import shutil
+ 5 | |
+ 6 | | import pytest
+ 7 | |
+ 8 | | from pre_commit_hooks.pretty_format_json import main
+ 9 | | from pre_commit_hooks.pretty_format_json import parse_num_to_int
+10 | | from testing.util import get_resource_path
+   | |__________________________________________^
+help: Organize imports
+  |
+6 | import pytest
+  -
+  - from pre_commit_hooks.pretty_format_json import main
+  - from pre_commit_hooks.pretty_format_json import parse_num_to_int
+7 + from pre_commit_hooks.pretty_format_json import main, parse_num_to_int
+8 | from testing.util import get_resource_path
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/tests/removed_test.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import pytest
+4 | |
+5 | | from pre_commit_hooks.removed import main
+  | |_________________________________________^
+help: Organize imports
+  |
+3 | import pytest
+  -
+4 | from pre_commit_hooks.removed import main
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/tests/requirements_txt_fixer_test.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import pytest
+4 | |
+5 | | from pre_commit_hooks.requirements_txt_fixer import FAIL
+6 | | from pre_commit_hooks.requirements_txt_fixer import main
+7 | | from pre_commit_hooks.requirements_txt_fixer import PASS
+8 | | from pre_commit_hooks.requirements_txt_fixer import Requirement
+  | |_______________________________________________________________^
+help: Organize imports
+  |
+3 | import pytest
+  -
+  - from pre_commit_hooks.requirements_txt_fixer import FAIL
+  - from pre_commit_hooks.requirements_txt_fixer import main
+  - from pre_commit_hooks.requirements_txt_fixer import PASS
+  - from pre_commit_hooks.requirements_txt_fixer import Requirement
+4 + from pre_commit_hooks.requirements_txt_fixer import FAIL, PASS, Requirement, main
+5 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .review-scratch/pre-commit/repo0ruzc9st/tests/sort_simple_yaml_test.py:1:1
+   |
+ 1 | / from __future__ import annotations
+ 2 | |
+ 3 | | import os
+ 4 | |
+ 5 | | import pytest
+ 6 | |
+ 7 | | from pre_commit_hooks.sort_simple_yaml import first_key
+ 8 | | from pre_commit_hooks.sort_simple_yaml import main
+ 9 | | from pre_commit_hooks.sort_simple_yaml import parse_block
+10 | | from pre_commit_hooks.sort_simple_yaml import parse_blocks
+11 | | from pre_commit_hooks.sort_simple_yaml import sort
+   | |__________________________________________________^
+12 |
+13 |   RETVAL_GOOD = 0
+   |
+help: Organize imports
+  |
+5 | import pytest
+  -
+  - from pre_commit_hooks.sort_simple_yaml import first_key
+  - from pre_commit_hooks.sort_simple_yaml import main
+  - from pre_commit_hooks.sort_simple_yaml import parse_block
+  - from pre_commit_hooks.sort_simple_yaml import parse_blocks
+  - from pre_commit_hooks.sort_simple_yaml import sort
+6 + from pre_commit_hooks.sort_simple_yaml import first_key, main, parse_block, parse_blocks, sort
+7 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/tests/string_fixer_test.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import textwrap
+4 | |
+5 | | import pytest
+6 | |
+7 | | from pre_commit_hooks.string_fixer import main
+  | |______________________________________________^
+8 |
+9 |   TESTS = (
+  |
+help: Organize imports
+  |
+5 | import pytest
+  -
+6 | from pre_commit_hooks.string_fixer import main
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/tests/trailing_whitespace_fixer_test.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import pytest
+4 | |
+5 | | from pre_commit_hooks.trailing_whitespace_fixer import main
+  | |___________________________________________________________^
+help: Organize imports
+  |
+3 | import pytest
+  -
+4 | from pre_commit_hooks.trailing_whitespace_fixer import main
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> .review-scratch/pre-commit/repo0ruzc9st/tests/util_test.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | import pytest
+4 | |
+5 | | from pre_commit_hooks.util import CalledProcessError
+6 | | from pre_commit_hooks.util import cmd_output
+7 | | from pre_commit_hooks.util import zsplit
+  | |________________________________________^
+help: Organize imports
+  |
+3 | import pytest
+  -
+  - from pre_commit_hooks.util import CalledProcessError
+  - from pre_commit_hooks.util import cmd_output
+  - from pre_commit_hooks.util import zsplit
+4 + from pre_commit_hooks.util import CalledProcessError, cmd_output, zsplit
+5 |
+  |
+
+Found 67 errors.
+[*] 63 fixable with `--fix` (2 unsafe fixes available with `--fix --unsafe-fixes`).
+exit=1

@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-025",
+  "verdict": "FAIL",
+  "reviewed_head": "b3064cb26d60ba63804ccc36f9b3345074d4c62f",
+  "base": "b82bd429c1eebae579878bd194be30f5c806a9a3",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "e630ced4-b9b1-4228-8572-4af5569b56ce"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-19T21:56:56.086848+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at b3064cb26d60ba63804ccc36f9b3345074d4c62f. Two new MAJOR findings concern multi-account moderation lock order and serial media removal. Four new MINOR findings. F-T-025-101 through 104 remain MINOR. No new toggle or personal data exposure identified. The shared contract supports the decided mapping. All three required CI checks passed. Reproductions are design test sketches, not executed integration tests.",
+    "findings": [
+      {
+        "id": "F-T-025-201",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 152,
+        "title": "Concurrent moderation can deadlock across three calls",
+        "evidence": "Phase 1 item 3 requires consistent lock order. Section 1.1 step 1 takes multiple call locks without ORDER BY. A second moderator can hold a shared call without holding the first target account. The pair index (001_core.sql:78-79) limits each pair separately. A7b(2) tests only two targets and one shared edge. A cycle aborts a status update and can leave its unrelated calls live. Require the same immutable call ID order for all multi-call moderation locks.",
+        "test": "ship/reports/review-artifacts/T-025/astra-r1-201.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-025-202",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 229,
+        "title": "Serial moderation cleanup misses the stated removal bound",
+        "evidence": "Phase 1 items 2 and 6 require a bounded finish path for suspension and ban. Lines 213-217 serialize cleanup per friend, as delivery.ts:214-215 awaits each required action. The five-second bound starts at commit for every call. Successful, individually prompt RPCs accumulate before later rooms get any removal. B2 exercises one room and A3b only checks after the response. Define the supported concurrency and bound, then test the last room as well as the first.",
+        "test": "ship/reports/review-artifacts/T-025/astra-r1-202.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-025-203",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 184,
+        "title": "Moderation cannot deliver the end event to the deactivated account",
+        "evidence": "Lines 184 and 228 require both sessions to receive the end. The account trigger closes B and delivery.ts:264-265,291-300 reauthenticates after commit against active accounts only (auth/routes.ts:27-32). A3 correctly expects socket closure. Scope delivery assertions to the remaining authorized sessions.",
+        "test": "ship/reports/review-artifacts/T-025/astra-r1-203.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-025-204",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 154,
+        "title": "Ring expiry worker is missing from the lock analysis and race tests",
+        "evidence": "calls/routes.ts:107-119 locks calls directly with SKIP LOCKED. It is another exception to the stated lock rule. A2b advances the clock but never races the worker. The live-state predicate and worker skip appear sufficient.",
+        "test": "ship/reports/review-artifacts/T-025/astra-r1-204.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-025-205",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 316,
+        "title": "The open questions still describe answered decisions as pending",
+        "evidence": "The ledger answers D-054(a) and D-055(a). The mapping matches. The shared comment update is decided, and the separate pre-beta unfriend task must remove both consents with the friendship and end the call atomically. No shared schema change is needed.",
+        "test": "ship/reports/review-artifacts/T-025/astra-r1-205.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-025-206",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 308,
+        "title": "Existing token tests need new terminal expectations and a fresh block fixture",
+        "evidence": "backend.test.ts:674-680 and 733-734 expect relationship errors for calls that will be terminal. Re-enabling consent does not resurrect the withdrawn call, so merely updating those assertions would lose the live block scenario. Preserve accepted-state relationship checks at backend.test.ts:1927-1960.",
+        "test": "ship/reports/review-artifacts/T-025/astra-r1-206.md",
+        "decision": null
+      }
+    ]
+  }
+}

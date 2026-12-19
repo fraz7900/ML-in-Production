@@ -1,0 +1,5 @@
+bash -n exit=0
+shellcheck unavailable
+usage: bash scripts/two-phone-run.sh [--check-only|--clear] SERIAL_A SERIAL_B (two different serials; see 'adb devices')
+duplicate exit=2
+diff check exit=0

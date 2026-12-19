@@ -680,3 +680,10 @@ WSL (as your normal user):
   agents only). Launched: T-011 PR #44 round-2 delta (85c4654) and T-020 PR #51 round 1 (1207cfa). Next on that seat:
   T-022 PR #58 after its Opus second review, T-023 PR #59 after its Checker and Opus review. No Sol agent on
   codex-academic meanwhile.
+- 2026-12-19 17:30 EST T-025.3 fresh Astra design review (codex-personal, D-058) of PR #52 at b3064cb: FAIL. MAJOR
+  F-T-025-201 (three concurrent suspensions can deadlock: calls locked in no fixed order) and 202 (serial room cleanup
+  can miss the 5 s removal bound for the last room); MINOR 203-206; 101-104 stay MINOR; no privacy leak, no shared
+  change. Protocol 5: Astra stands over the T-025.2 Opus PASS; after round 2 this goes to the human as D-060 (PENDING).
+  Checker on T-023 slice 2 PR #59 (cdf81b2): PASS (typecheck, lint, check.sh, test:m1 shared 214, backend 111, mobile
+  272 + 10 todo; A5d-f, A6a-d, F-T-010-6/7, F-T-023-154 and the nine consultant tests present and passing; no test
+  weakened; privacy clean). Fresh Opus review of PR #59 launched (claude5, D-019); Astra on codex-academic follows (D-059).
