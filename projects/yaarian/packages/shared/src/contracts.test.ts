@@ -139,7 +139,7 @@ const valid: Array<[string, z.ZodType, Record<string, unknown>]> = [
       canPublishAudio: true,
       canPublishVideo: false,
       canPublishData: false,
-      ttlSeconds: 600,
+      ttlSeconds: 60,
     },
   ],
   ["Block", Block, { accountId: bob }],
@@ -611,6 +611,17 @@ describe("call eligibility", () => {
     const claims = valid.find(([n]) => n === "RoomParticipantClaims")![2];
     expect(RoomParticipantClaims.safeParse({ ...claims, identity: alice }).success).toBe(false);
     expect(RoomParticipantClaims.safeParse({ ...claims, canPublishVideo: true }).success).toBe(false);
+  });
+
+  it("room tokens live at most 60 s (PROJECT.md room-token exception, F-T-011-6)", () => {
+    const claims = valid.find(([n]) => n === "RoomParticipantClaims")![2];
+    expect(shared.ROOM_TOKEN_TTL_SECONDS).toBe(60);
+    for (const ttlSeconds of [1, 60]) {
+      expect(RoomParticipantClaims.safeParse({ ...claims, ttlSeconds }).success).toBe(true);
+    }
+    for (const ttlSeconds of [0, 61, 600]) {
+      expect(RoomParticipantClaims.safeParse({ ...claims, ttlSeconds }).success).toBe(false);
+    }
   });
 });
 
