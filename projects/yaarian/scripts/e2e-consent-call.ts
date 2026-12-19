@@ -57,9 +57,9 @@ interface Peer {
 
 function allowEvents(...peers: Peer[]) {
   const starts = peers.map(({ events }) => events.frames.length);
-  return (matches: (event: ServerEvent, peer: Peer) => boolean) => {
+  return (matches: (event: ServerEvent, peer: Peer, offset: number) => boolean) => {
     for (const [index, peer] of peers.entries()) {
-      peer.allowedEvents.push((event, offset) => offset >= starts[index]! && matches(event, peer));
+      peer.allowedEvents.push((event, offset) => offset >= starts[index]! && matches(event, peer, offset));
     }
   };
 }
@@ -115,9 +115,6 @@ async function befriend(sender: Peer, recipient: Peer): Promise<FriendshipId> {
         return sameRequest(event.request) && event.request.status === "accepted";
       case "consent.updated":
         return event.state.friendshipId === friendshipId;
-      case "chat.message":
-        return event.message.friendshipId === friendshipId &&
-          (event.message.from === request.from || event.message.from === request.to);
       default:
         return false;
     }
@@ -140,10 +137,15 @@ function message(peer: Peer, friendshipId: FriendshipId, text: string) {
 }
 
 async function warmUp(a: Peer, b: Peer, friendshipId: FriendshipId): Promise<void> {
+  const sentBy = new Map<ChatMessage["id"], ChatMessage["from"]>();
+  allowEvents(a, b)((event, peer, offset) => event.type === "chat.message" &&
+    event.message.friendshipId === friendshipId && offset < (peer.chatEnds.get(friendshipId) ?? Infinity) &&
+    sentBy.get(event.message.id) === event.message.from);
   async function send(from: Peer, to: Peer, text: string) {
     const sent = success(await message(from, friendshipId, text), "send a warm-up message");
     assert(sent.from === from.account.accountId && sent.friendshipId === friendshipId && sent.text === text,
       "chat response changed the sender, friendship or text");
+    sentBy.set(sent.id, sent.from);
     await to.events.wait("chat.message", ({ message }) =>
       message.id === sent.id && message.from === sent.from && message.friendshipId === friendshipId && message.text === text);
   }
@@ -214,6 +216,7 @@ async function blockDuringCall(caller: Peer, callee: Peer, blocker: Peer, id: Ca
   friendshipId: FriendshipId, direction: string) {
   const other = blocker === caller ? callee : caller;
   allowEvents(blocker)((event) => event.type === "block.applied" && event.accountId === other.account.accountId);
+  // The block can remove the friendship before the HTTP response arrives.
   for (const peer of [caller, callee]) peer.chatEnds.set(friendshipId, peer.events.frames.length);
   const result = await blocker.http.request({
     method: "POST", path: "/v1/blocks", body: Block.parse({ accountId: other.account.accountId }),
@@ -348,16 +351,14 @@ async function exercise(base: URL): Promise<void> {
     for (const stream of streams) stream.assertHealthy();
     assert(carol.events.frames.length === 0, "Carol received a private WebSocket event");
     passed("Carol receives no call.ringing, chat.message or other private events");
-    for (const { chatEnds, events } of peers) {
-      for (const [friendshipId, end] of chatEnds) {
-        assert(!events.frames.slice(end).some((event) =>
-          event.type === "chat.message" && event.message.friendshipId === friendshipId),
-        "F-T-011-301: chat frame received after friendship removal");
-      }
-    }
     for (const peer of peers) {
       assert(peer.events.frames.every((event, index) => peer.allowedEvents.some((allows) => allows(event, index))),
         "unexpected WebSocket event in a peer stream");
+      for (const [friendshipId, end] of peer.chatEnds) {
+        assert(!peer.events.frames.slice(end).some((event) =>
+          event.type === "chat.message" && event.message.friendshipId === friendshipId),
+          "F-T-011-301: chat frame received after friendship removal");
+      }
     }
     passed("all WebSocket events match each peer's expected friendships, participants and calls");
     passed("API responses and WebSocket frames pass strict schema and privacy checks");
