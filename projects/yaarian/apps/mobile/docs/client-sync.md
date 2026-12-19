@@ -2,7 +2,7 @@
 
 Status: design for review, no implementation. Base: `agent/T-010-yaarian-screens` at 42ce539; the D-011 pass (3e5d4bf)
 is taken into account. Sources: tasks/T-018.md, reviews T-010.4 (M2-M4), T-010.5 (1-6), T-010.6, T-018.1 (fix pass 1),
-PROJECT.md "Accepted limitation: M1 delivery model". Acceptance tests: `__tests__/clientSync.acceptance.test.ts`.
+T-018.2 (fix pass 2, D-034), PROJECT.md "Accepted limitation: M1 delivery model". Acceptance tests: `__tests__/clientSync.acceptance.test.ts`.
 
 ## 1. One owner: the session scope
 
@@ -23,6 +23,8 @@ Each change produces a new immutable snapshot:
 | `desired` | pending intents PER FIELD: `field -> { value, gen }`; a key that is present holds its value even when it is `null` (quiet hours off) |
 | `inFlight` | the one mutation sent: `{ fields: field -> gen, key, generation }`, or `null` |
 | `epoch` | increases when a mutation starts and when it settles (the client-side revision) |
+| `seq`, `appliedSeq` | every GET and PUT of the resource takes the next `seq` when it is SENT; `appliedSeq` is the `seq` of the request that produced `confirmed` (the read watermark) |
+| `hint` | the latest unverified event value, held until a reply or read settles it (rule 4); never shown as a value, never used to retire an entry |
 | `uncertain` | a write reply was lost or ambiguous; `confirmed` may be wrong until a read is accepted (section 4) |
 | `notice` | the last refusal or failure as friendly text |
 
@@ -35,16 +37,28 @@ Rules:
 2. **Settle retires by generation.** A success or a refusal retires only the entries whose `gen` equals the one sent;
    a newer entry for the same field, or any other field, stays and is sent next. A refusal (a known 4xx code such as
    `not_warmed_up`) is certain: `confirmed` is unchanged and the notice is shown.
-3. **A read never crosses a write.** A read records `epoch` and whether a mutation was in flight when it STARTS. It is
-   accepted only if nothing was in flight at its start and `epoch` is unchanged at its end. Otherwise it is discarded
-   and one fresh read is queued for after the write settles. (F-T-018-2 / A3h: GET starts during the PUT, the PUT
-   confirms ON, the GET returns OFF: ON is kept.)
-4. **Events are hints.** Without a server revision (section 8), a live event is never written into `confirmed`. An
-   event that differs from `confirmed`, or arrives while a mutation is in flight, queues a coalesced read that obeys
-   rule 3. (F-T-018-3 / A8: a delayed `consent.updated` ON after a confirmed disable triggers a read, not ON.) Once
-   contract need 2 lands, an event with a revision greater than the confirmed revision may be applied directly.
-5. **View** per field: the desired entry if present, else `confirmed`; a pending marker while any entry exists and a
-   "checking" marker while `uncertain`. When not uncertain, an entry equal to `confirmed` is retired without a request.
+3. **Replies are ordered by sequence; a read never crosses a write.** A reply (read or write) is applied only if its
+   `seq` is greater than `appliedSeq`; an older reply is discarded whatever order the replies arrive in (F-T-018-12:
+   the initial load's GET that finishes after a socket-open refresh's GET is discarded). A read is also accepted only
+   if nothing was in flight at its start and `epoch` is unchanged at its end; otherwise it is discarded and one fresh
+   read is queued for after the write settles (F-T-018-2 / A3h: GET starts during the PUT, the PUT confirms ON, the GET
+   returns OFF: ON is kept).
+4. **Events are hints.** Without a server revision (section 8), a live event is never written into `confirmed`.
+   - Idle: an event equal to `confirmed` is dropped; a differing one is held as `hint` and queues one coalesced read.
+   - During a write: the event is held. When the write settles, a reply equal to the hint confirms it with no extra
+     read (the reply confirms; the event only agreed); a differing reply is applied (rule 3) and a read is queued.
+   - A read already in flight when a differing hint arrives may predate the change: it is accepted only if it equals
+     the hint, otherwise discarded, and the queued read (sent after the hint) decides.
+   - The hint is cleared by the next accepted read or a matching reply. (F-T-018-3 / A8: a delayed ON event after a
+     confirmed disable leaves OFF and triggers a read.) Once contract need 2 lands, an event with a revision greater
+     than the confirmed revision may be applied directly.
+5. **Retire equal values only at idle dispatch (F-T-018-13).** A desired entry is compared with `confirmed` only when
+   the resource is about to dispatch with nothing in flight and not uncertain, so `confirmed` already holds the last
+   reply. While a write is queued or in flight no entry is compared with `confirmed`: a queued reversal is never
+   dropped (confirmed OFF, send ON, intend OFF: the disable is sent after the ON reply; quiet hours `null`, send Q1,
+   back to `null`: the `null` is sent).
+6. **View** per field: the desired entry if present, else `confirmed`; a pending marker while any entry exists and a
+   "checking" marker while `uncertain` or a `hint` is held.
 
 Resources in M1:
 
@@ -84,7 +98,8 @@ Until contract need 1 lands the key stays in memory (ordering and tests only).
 - **What:** friendships; requests (both directions, even when the Requests tab is not mounted); messages of the open
   chat (merged by id; the draft is untouched); consent for every friendship with a view, a pending entry or
   `uncertain`; call settings, followed by one quiet-hours resync (`QuietHoursSync.resync`).
-- **Coalescing:** one refresh at a time; triggers during a run queue exactly one follow-up. Refresh reads obey rule 3.
+- **Coalescing:** one refresh at a time; triggers during a run queue exactly one follow-up. Refresh reads obey rule 3:
+  the initial load and every refresh read take a `seq`, so their replies may arrive in any order (F-T-018-12).
 
 ## 6. Session generation, sign-out drain and storage lifecycle
 
@@ -140,6 +155,35 @@ specified here and written as a real test in that slice. Plain `it` = already ho
 | A6e | quiet save confirmed after sign-out writes nothing | T-010.4 M3 | todo | 4 |
 | A7a | ambiguous chat send: draft kept; unresolved whether or not a same-text message appears | section 3, F-T-018-11 | todo | 5 |
 | A8 | delayed consent ON event after a confirmed disable: OFF kept, a read is queued | F-T-018-3 | stillBroken | 1 |
+| F12 | initial GET (mutual false) finishes after a refresh GET (mutual true): true stays | F-T-018-12 | holds (ConsentSync) | 1 keeps it |
+| F13a | confirmed OFF, send ON, intend OFF before the reply: the disable is still sent | F-T-018-13 | holds (ConsentSync) | 1 keeps it |
+| F13b | quiet hours `null`, send Q1, set back to `null` before the reply: the `null` is still sent | F-T-018-13 | todo | 4 |
+| F14a-b | the M4 sequences below under hint-only events | F-T-018-14 | todo, after OQ-1/OQ-2 | 1 |
+| R2 | the reviewer's six design traces (`r2-design.test.cjs`) adapted to rules 3-5 | F-T-018-12..14 | green | kept |
+
+**M4 under hint-only events (F-T-018-14).** For `consentSync.test.ts:107-119` (OFF loaded, enable sent, event ON +
+mutual, then the older reply ON, not mutual):
+
+1. Before the verifying GET answers, `confirmed` is the reply (ON, not mutual): the toggle shows ON with "checking"
+   (a hint is held); the event's `mutual` is not shown. After the GET answers (ON, mutual), `confirmed` is the GET
+   value, the note reads "you can both call" and "checking" clears.
+2. A matching event during a write (lines 121-129) skips the extra GET without confirming from the event: the reply
+   confirms (rule 4). That test holds unchanged, as do lines 144-153 (the event equals `confirmed`) and
+   `behaviour.test.ts:221-234` (its GET answers at once, so the note appears after the verifying read).
+3. Stale replies stay rejected by the watermark and the write-overlap check (rule 3: A3h, F12) and by the hint check
+   (rule 4: A8, and a reconcile read that predates a differing event).
+
+Open questions for the orchestrator. The M4 tests are NOT edited here and need a recorded disposition before slice 1
+ports them:
+
+- **OQ-1** `consentSync.test.ts:114` `expect(t.sync.getSnapshot().server).toEqual(state(true, true))` cannot hold:
+  nothing has confirmed `mutual` before the GET at line 116. Proposed replacement:
+  `expect(t.sync.getSnapshot().server).toEqual(state(true, false)); // the reply confirms; the event only queued the read`.
+  Lines 115-118 stay as they are.
+- **OQ-2** `consentSync.test.ts:141` (same assertion after an older reconcile read, with no read after the event)
+  cannot hold. Proposed replacement for line 141: `expect(t.api.getCallConsent).toHaveBeenCalledTimes(3);`
+  `expect(t.sync.getSnapshot().server).toEqual(state(false));` `t.gets[2]!.answer.resolve(state(true, true));`
+  `await tick();` `expect(t.sync.getSnapshot().server).toEqual(state(true, true));`
 
 Keep green, unchanged in meaning (they may be re-pointed, never weakened): T-010.4 M2 `quietHoursSync.test.ts`,
 `behaviour.test.ts` "foreground resync"; M3 `sessionStore.test.ts`, `behaviour.test.ts` "storage across session
@@ -154,20 +198,20 @@ strengthened `signOutPersistence.test.ts` (F-T-018-7).
    `Idempotency-Key: <uuid>`, deduplicated per account for at least 24 h, replay returns the first result; plus a
    client correlation id echoed on messages, so section 3 can resolve an ambiguous send.
 2. **Resource revision** on `CallConsentState` and `CallSettings` replies and on `consent.updated` events: a
-   per-resource monotonic integer. Lets events apply directly (rule 4) and orders replies against reads.
+   per-resource monotonic integer. Lets events apply directly (rule 4) and orders replies by server time.
 3. **Conditional or field-level CallSettings writes** (`If-Match: <revision>` or PATCH): already T-014.
 4. **A settings event** (`call_settings.updated`) so another device's change reaches an open Settings screen.
 
 ## 9. Phase 2 slices (each about 400 changed lines or less, excluding tests; in order)
 
 1. `sync/resource.ts`: the per-field resource state machine (sections 2 and 4); port `ConsentSync` onto it. Flips
-   A1, A2, A8; adds A2b, A4c; keeps A3h and M4.
+   A1, A2, A8; adds A2b, A4c, F14a-b; keeps A3h, F12, F13a and M4 (as disposed for OQ-1/OQ-2).
 2. `sync/sessionScope.ts`: scope ownership in `AppRoot`, generation guard, draining state, sign-out drain beside
    `clear`, registration save status. Adds A5d, A6a-d (and A5e-f if D-024 defers). Needs PR #9 merged first.
 3. Refresh scheduler: socket `open` and `AppState` triggers, coalescing, friendships, requests, open-chat messages,
    consent, and the call-settings trigger. Flips A3a, A3b; adds A3c-e, A3f (trigger), A3g.
 4. Call settings as a resource; quiet-window memory as a side effect; re-enable the consent toggle and Settings UI
-   and update the parked list. Flips A4; adds A3f (resource), A4b, A6e.
+   and update the parked list. Flips A4; adds A3f (resource), A4b, A6e, F13b.
 5. Chat send status ("may not have been sent", no replay). Adds A7a. POST retries wait for contract need 1.
 
 Not in T-018: cross-device CallSettings conflicts (T-014); durable outbox and cursor replay (T-017); calls (T-015).

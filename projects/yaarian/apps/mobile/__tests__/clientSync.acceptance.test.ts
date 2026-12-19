@@ -7,6 +7,8 @@
  * - plain `it`: an invariant that already holds and must stay green.
  */
 import type { CallConsentState, CallSettings } from "@yaarian/shared";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import * as React from "react";
 import { AppState } from "react-native";
 
@@ -250,6 +252,109 @@ describe("A5-A6 session generation and the sign-out drain (T-010.5 #5, #6; T-010
   it.todo("A6c the sign-out drain is bounded: a hung request is abandoned after SIGN_OUT_DRAIN_MS and cleanup still runs");
   it.todo("A6d a 401 outside sign-out, or during the drain, ends the session: pending entries are dropped, nothing more is sent");
   it.todo("A6e a quiet-window save confirmed after sign-out writes nothing to secure storage");
+});
+
+describe("F-T-018-12, -13, -14: read order, idle-only retire, hint-only events (T-018.2, design section 2)", () => {
+  it("F12 (F-T-018-12 trace) an initial GET that finishes after a refresh GET never overwrites the newer confirmation", async () => {
+    const t = await consentHarness(consent(false));
+    const initial = t.sync.load(); // the initial load's GET captures mutual=false
+    const refresh = t.sync.load(); // the friend enables; the socket-open refresh's GET sees mutual=true
+    expect(t.gets).toHaveLength(3);
+    t.gets[2]!.resolve(consent(false, true));
+    await refresh;
+    t.gets[1]!.resolve(consent(false, false)); // the older GET finishes last
+    await initial;
+    expect(t.sync.getSnapshot().server?.mutual).toBe(true);
+  });
+
+  it("F13a (F-T-018-13 trace A1) confirmed OFF, send ON, intend OFF before the reply: the disable is still sent", async () => {
+    const t = await consentHarness(consent(false));
+    t.sync.flip(true);
+    await later();
+    t.sync.flip(false); // equal to the OLD confirmation, but a write is in flight: it must not be retired
+    t.puts[0]!.answer.resolve(consent(true));
+    await settle();
+    expect(t.puts.map((put) => put.enabled)).toEqual([true, false]);
+  });
+
+  it.todo("F13b (F-T-018-13 trace A4b variant) quiet hours null, save Q1 in flight, user sets quiet hours back to null before the reply: after Q1 confirms, a write with quietHours null is still sent");
+  it.todo("F14a (F-T-018-14, after OQ-1) OFF loaded, enable in flight, event ON+mutual, then reply ON not mutual: before the GET the snapshot is the reply with 'checking'; after the GET answers ON+mutual it shows 'you can both call'");
+  it.todo("F14b (F-T-018-14, after OQ-2) ambiguous enable, reconcile GET in flight, event ON+mutual, then that GET answers OFF: OFF is discarded, a third GET is sent and its ON+mutual is applied");
+});
+
+describe("R2 reviewer design traces (r2-design.test.cjs), adapted to section 2 rules 3-5 (F-T-018-12, -13, -14)", () => {
+  const doc = readFileSync(join(__dirname, "../docs/client-sync.md"), "utf8").replace(/\s+/g, " ");
+  const rule = (quote: string) => expect(doc).toContain(quote);
+
+  /** Two GETs at the same epoch with no write; the refresh (seq 2) answers before the initial load (seq 1). */
+  function readCase(watermark: boolean): boolean | null {
+    let confirmed: boolean | null = null;
+    let appliedSeq = 0;
+    for (const read of [{ seq: 2, value: true }, { seq: 1, value: false }]) {
+      if (watermark && read.seq <= appliedSeq) continue;
+      [confirmed, appliedSeq] = [read.value, read.seq];
+    }
+    return confirmed;
+  }
+
+  /** The reviewer's pump: intend(first) is sent, intend(last) arrives before its reply. `idleOnly` = rule 5. */
+  function flipCase<T>(initial: T, first: T, last: T, idleOnly: boolean): T[] {
+    type Entry = { value: T; gen: number };
+    const r = { confirmed: initial, inFlight: null as Entry | null, desired: null as Entry | null, gen: 0, sent: [] as T[] };
+    const dispatch = () => {
+      if (r.desired !== null && r.desired.value === r.confirmed && (!idleOnly || r.inFlight === null)) r.desired = null;
+      if (r.inFlight !== null || r.desired === null) return;
+      r.inFlight = r.desired;
+      r.sent.push(r.desired.value);
+    };
+    const intend = (value: T) => {
+      r.desired = { value, gen: (r.gen += 1) };
+      dispatch();
+    };
+    intend(first);
+    intend(last);
+    const settled = r.inFlight!; // the first reply confirms the value sent
+    r.confirmed = settled.value;
+    if (r.desired?.gen === settled.gen) r.desired = null; // retire by generation (rule 2)
+    r.inFlight = null;
+    dispatch();
+    return r.sent;
+  }
+
+  it("case 1, control (1dc3f57 stamps): a sequence check keeps the refresh's newer value", () => {
+    rule("A reply (read or write) is applied only if its `seq` is greater than `appliedSeq`");
+    expect(readCase(true)).toBe(true);
+  });
+
+  it("case 2, F12: under rule 3 as written the initial GET finishing last is discarded", () => {
+    rule("nothing was in flight at its start and `epoch` is unchanged at its end");
+    rule("the initial load and every refresh read take a `seq`");
+    expect(readCase(true)).toBe(true);
+    expect(readCase(false)).toBe(false); // the ef70df6 epoch-only wording admitted the older GET
+  });
+
+  it("case 3, F13 A1: confirmed OFF, send ON, intend OFF: the disable is sent after the ON reply", () => {
+    rule("A desired entry is compared with `confirmed` only when the resource is about to dispatch with nothing in flight");
+    expect(flipCase(false, true, false, true)).toEqual([true, false]);
+    expect(flipCase(false, true, false, false)).toEqual([true]); // the ef70df6 wording lost the reversal
+  });
+
+  it("case 4, F13 A4b variant: quiet hours null, send Q1, back to null: the null is sent", () => {
+    rule("only the entries whose `gen` equals the one sent");
+    expect(flipCase<string | null>(null, "Q1", null, true)).toEqual(["Q1", null]);
+  });
+
+  it("case 5, control: equal values are retired only at idle dispatch, against the new confirmation", () => {
+    expect(flipCase(false, true, true, true)).toEqual([true]);
+  });
+
+  it("case 6, F14: M4 is reconciled in the design and its tests are left unchanged for disposition", () => {
+    rule("a live event is never written into `confirmed`");
+    rule("OQ-1** `consentSync.test.ts:114`");
+    rule("OQ-2** `consentSync.test.ts:141`");
+    const m4 = readFileSync(join(__dirname, "consentSync.test.ts"), "utf8");
+    expect(m4).toContain("expect(t.sync.getSnapshot().server).toEqual(state(true, true)); // not replaced by the reply");
+  });
 });
 
 describe("A7 no automatic replay of non-idempotent POSTs (design section 3)", () => {
