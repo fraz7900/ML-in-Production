@@ -507,3 +507,9 @@ WSL (as your normal user):
 - 2026-12-19 18:20 T-025 spec merged (tasks-only PR #50, b82bd42; Planner). T-025 started: Phase 1 design by the
   design consultant (Opus, claude5) on agent/T-025-yaarian-finish-design (docs only; no code until T-023 merges);
   review: fresh Opus second review first, then Astra within the D-049 budget.
+- 2026-12-19 18:35 T-020 phase 2 prep: checklist (140 lines) and adb-reverse helper (77 lines) pushed by the Copilot
+  worker; privacy scan clean (only a JDK version string matched). Open items it lists for the orchestrator: O-1 the
+  compose LiveKit needs `--node-ip 127.0.0.1` (or rtc.node_ip) or phones get no audio; O-2 the app has no consent
+  toggle, call or in-call UI yet (T-023 slice 4 and T-015), so steps 6-12 of the two-phone run cannot be done from
+  the current screens; O-3 ICE UDP-then-TCP fallback timing; O-4 placeholder Android package name; O-5 keep the
+  default LiveKit ports for the run. The human's two-phone run is therefore blocked until O-1 and O-2 are resolved.
