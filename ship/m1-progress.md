@@ -314,3 +314,6 @@ WSL (as your normal user):
   session-loss/held-request tests with a killed child-process sender; README operator recovery now stops the backend
   and confirms it is down before the unchanged release SQL; no production code change; backend 111/111; CI green).
   Checker re-running; fresh Astra delta review 8672b407 launched on codex-personal (D-038 ended).
+- 2026-12-19 08:25 Checker on T-016 fix pass 3 at 7356d07: PASS (typecheck, lint, test:m1 shared 213 + backend 111/111
+  with DB and LiveKit, check.sh 65 passed 100%, scope exactly README + backend.test.ts + test-sender-child.ts, no change
+  under src/rooms, src/calls or packages, CI 3/3). Astra delta review 8672b407 still running.
