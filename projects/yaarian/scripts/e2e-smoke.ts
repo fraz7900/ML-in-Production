@@ -44,6 +44,11 @@ function inspectFixture(payload: object) {
 assert.equal(inspectFixture(claims).identity, identity);
 assert.throws(() => inspectFixture({ ...claims, metadata: "unexpected" }), /strict schema/);
 
+test("F-T-011-207: underscores delimit phone-like values inside a participant identity", () => {
+  assert.equal(inspectFixture(claims).identity, identity);
+  assert.throws(() => inspectFixture({ ...claims, sub: `cp_2025550100_${"p".repeat(22)}` }), /phone-like value/);
+});
+
 const origin = "http://127.0.0.1:4000";
 const session = `yr1_${"s".repeat(43)}`;
 
