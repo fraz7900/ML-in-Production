@@ -1,7 +1,7 @@
 // Proves a pnpm-lock.yaml resolves exactly what an npm package-lock.json resolved (T-022, D-026).
 // Usage: node scripts/lockfile-diff.mjs --npm <package-lock.json> --pnpm <pnpm-lock.yaml>
 // Exit 1 if any name@version, integrity, direct dependency or workspace link differs. No dependencies.
-// pnpm's own entries (pnpm, @pnpm/*) come from `packageManager` and are listed separately, not compared.
+// pnpm's own packages (the closure of `packageManagerDependencies`) are listed separately, not compared.
 import { readFileSync } from "node:fs";
 import { posix } from "node:path";
 import { parseArgs } from "node:util";
@@ -13,7 +13,6 @@ if (!values.npm || !values.pnpm) {
 }
 const DEP_SECTIONS = ["dependencies", "devDependencies", "optionalDependencies"];
 const unquote = (text) => text.replace(/^['"]|['"]$/g, "");
-const isPnpmSelf = (id) => id.startsWith("pnpm@") || id.startsWith("@pnpm/");
 
 function readNpm(file) {
   const { packages } = JSON.parse(readFileSync(file, "utf8"));
@@ -42,7 +41,9 @@ function readNpm(file) {
 function readPnpm(file) {
   const resolved = new Map();
   const direct = new Map();
-  let top = "", importer = "", section = "", dep = "";
+  const selfRoots = [];
+  const edges = new Map();
+  let top = "", importer = "", section = "", dep = "", snapshot = "";
   for (const line of readFileSync(file, "utf8").split("\n")) {
     if (/^\S/.test(line)) { top = line.replace(/:.*$/, ""); continue; }
     const indent = line.length - line.trimStart().length;
@@ -51,17 +52,26 @@ function readPnpm(file) {
     if (top === "packages" && indent === 4 && text.startsWith("resolution:")) {
       resolved.set(dep, /integrity: (sha512-[^,}\s]+)/.exec(text)?.[1]);
     }
+    if (top === "snapshots") {
+      if (indent === 2) { snapshot = unquote(text.slice(0, -1)).replace(/\(.*$/, ""); edges.set(snapshot, []); }
+      else if (indent === 6) edges.get(snapshot)?.push(`${unquote(text.split(":")[0])}@${unquote(text.slice(text.indexOf(":") + 1).trim()).replace(/\(.*$/, "")}`);
+      continue;
+    }
     if (top !== "importers") continue;
     if (indent === 2) { importer = unquote(text.slice(0, -1)); direct.set(importer, new Map()); }
-    else if (indent === 4) section = DEP_SECTIONS.includes(text.slice(0, -1)) ? text.slice(0, -1) : "";
-    else if (indent === 6 && section) dep = unquote(text.slice(0, -1));
-    else if (indent === 8 && section && text.startsWith("version:")) {
+    else if (indent === 4) section = text.slice(0, -1);
+    else if (indent === 6 && section === "packageManagerDependencies") dep = unquote(text.slice(0, -1));
+    else if (indent === 8 && section === "packageManagerDependencies" && text.startsWith("version:")) selfRoots.push(`${dep}@${text.slice(8).trim()}`);
+    else if (indent === 6 && DEP_SECTIONS.includes(section)) dep = unquote(text.slice(0, -1));
+    else if (indent === 8 && DEP_SECTIONS.includes(section) && text.startsWith("version:")) {
       const version = unquote(text.slice(8).trim()).replace(/\(.*$/, "");
       const aliased = version.includes("@") && !version.startsWith("link:");
       direct.get(importer).set(dep, aliased ? version : version.startsWith("link:") ? version : `${dep}@${version}`);
     }
   }
-  return { resolved, direct };
+  const self = new Set(selfRoots);
+  for (const id of self) for (const child of edges.get(id) ?? []) self.add(child);
+  return { resolved, direct, self };
 }
 
 const npm = readNpm(values.npm);
@@ -71,8 +81,8 @@ for (const [id, integrity] of npm.resolved) {
   if (!pnpm.resolved.has(id)) diff["only-in-npm"].push(id);
   else if (pnpm.resolved.get(id) !== integrity) diff["integrity-mismatch"].push(id);
 }
-const pnpmSelf = [...pnpm.resolved.keys()].filter(isPnpmSelf);
-for (const id of pnpm.resolved.keys()) if (!npm.resolved.has(id) && !isPnpmSelf(id)) diff["only-in-pnpm"].push(id);
+const pnpmSelf = [...pnpm.resolved.keys()].filter((id) => pnpm.self.has(id) && !npm.resolved.has(id));
+for (const id of pnpm.resolved.keys()) if (!npm.resolved.has(id) && !pnpm.self.has(id)) diff["only-in-pnpm"].push(id);
 
 const pnpmLinks = new Set();
 for (const importer of new Set([...npm.direct.keys(), ...pnpm.direct.keys()])) {
@@ -88,7 +98,7 @@ for (const importer of new Set([...npm.direct.keys(), ...pnpm.direct.keys()])) {
 for (const link of npm.links) if (!pnpmLinks.has(link)) diff["link-mismatch"].push(`npm-only ${link}`);
 for (const link of pnpmLinks) if (!npm.links.has(link)) diff["link-mismatch"].push(`pnpm-only ${link}`);
 
-console.log(`npm: ${npm.resolved.size} name@version; pnpm: ${pnpm.resolved.size - pnpmSelf.length} (+${pnpmSelf.length} pnpm itself: ${pnpmSelf.join(", ")})`);
+console.log(`npm: ${npm.resolved.size} name@version; pnpm: ${pnpm.resolved.size - pnpmSelf.length} (+${pnpmSelf.length} only for pnpm itself, e.g. ${pnpmSelf.slice(0, 3).join(", ")})`);
 let failed = false;
 for (const [kind, items] of Object.entries(diff)) {
   console.log(`${kind}: ${items.length}`);
