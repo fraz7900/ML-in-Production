@@ -1,4 +1,6 @@
+import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { createServer } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
@@ -8,6 +10,15 @@ import { HttpClient } from "./e2e-client.js";
 
 const host = "127.0.0.1";
 const startupTimeoutMs = 10_000;
+
+export function isolatedStorage(namespace: string) {
+  assert(/^yaarian_e2e_[0-9a-f]{24}$/.test(namespace), "invalid e2e storage namespace");
+  return {
+    DATABASE_URL: `postgresql://yaarian:yaarian_dev_only@${host}:5432/${namespace}`, // pragma: allowlist secret
+    REDIS_URL: `redis://${host}:6379`,
+    REDIS_PREFIX: namespace,
+  };
+}
 
 async function availablePort(): Promise<number> {
   const server = createServer();
@@ -42,20 +53,20 @@ export async function withBackend(run: (base: URL) => Promise<void>): Promise<vo
   let spawnFailed = false;
   try {
     if (external !== undefined) {
+      // The caller provisions isolated storage and test settings for an existing backend.
       base = new URL(external);
-      if (!["http:", "https:"].includes(base.protocol) || base.href !== `${base.origin}/`) {
-        throw new Error("expected a bare HTTP origin");
-      }
     } else {
       const port = await availablePort().catch(() => {
         throw new Error("backend not available: could not allocate a local HTTP port");
       });
       base = new URL(`http://${host}:${port}`);
-      child = spawn(process.execPath, ["--import", "tsx", "src/index.ts"], {
-        cwd: fileURLToPath(new URL("../services/backend/", import.meta.url)),
+      const launcher = fileURLToPath(new URL("./e2e-server.ts", import.meta.url));
+      child = spawn(process.execPath, ["--import", "tsx", launcher], {
+        cwd: fileURLToPath(new URL("../", import.meta.url)),
         env: {
-          ...process.env,
+          ...isolatedStorage(`yaarian_e2e_${randomBytes(12).toString("hex")}`),
           NODE_ENV: "test",
+          DEPLOY_ENV: "test",
           PORT: String(port),
           LIVEKIT_URL: "ws://localhost:7880",
           WARMUP_MIN_MESSAGES_EACH: "2",

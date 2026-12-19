@@ -7,6 +7,7 @@ import { z } from "zod";
 import { assertPrivate } from "./e2e-privacy.js";
 
 const timeoutMs = 5_000;
+const signalingProtocol = "yaarian.v1";
 const errorBody = z.strictObject({ error: z.string().regex(/^[a-z][a-z_]{0,63}$/) });
 const healthBody = z.strictObject({ ok: z.literal(true) });
 
@@ -28,16 +29,22 @@ export function parsePrivate<T>(schema: z.ZodType<T>, value: unknown, label: str
 }
 
 export class HttpClient {
-  constructor(
-    private readonly base: URL,
-    private readonly session?: SessionToken,
-  ) {}
+  private readonly origin: string;
+
+  constructor(base: URL, private readonly session?: SessionToken) {
+    const loopback = ["127.0.0.1", "localhost", "[::1]"].includes(base.hostname);
+    assert(loopback && /^https?:$/.test(base.protocol) && base.href === `${base.origin}/`,
+      "expected a bare loopback HTTP origin");
+    this.origin = base.origin;
+  }
 
   async request<T>(request: Request, schema: z.ZodType<T>): Promise<HttpResult<T>> {
+    const url = new URL(request.path, this.origin);
+    assert(url.origin === this.origin && !url.username && !url.password, "request is outside the backend origin");
     const headers = new Headers();
     if (this.session) headers.set("Authorization", `Bearer ${this.session}`);
     if (request.body !== undefined) headers.set("Content-Type", "application/json");
-    const response = await fetch(new URL(request.path, this.base), {
+    const response = await fetch(url, {
       method: request.method,
       headers,
       body: request.body === undefined ? null : JSON.stringify(request.body),
@@ -65,9 +72,9 @@ export class HttpClient {
 
   events(): EventStream {
     assert(this.session, "WebSocket requires a registered session");
-    const url = new URL("/v1/events", this.base);
+    const url = new URL("/v1/events", this.origin);
     url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
-    return new EventStream(new WebSocket(url, this.session), this.session);
+    return new EventStream(new WebSocket(url, [signalingProtocol, this.session]));
   }
 }
 
@@ -89,7 +96,7 @@ export class EventStream {
   readonly frames: ServerEvent[] = [];
   private failed: Error | undefined;
 
-  constructor(private readonly socket: WebSocket, private readonly session: SessionToken) {
+  constructor(private readonly socket: WebSocket) {
     socket.addEventListener("error", () => { this.failed ??= new Error("signaling WebSocket error"); });
     socket.addEventListener("close", () => { this.failed ??= new Error("signaling WebSocket closed"); });
     socket.addEventListener("message", (event) => {
@@ -105,7 +112,7 @@ export class EventStream {
   assertHealthy(): void {
     if (this.failed) throw this.failed;
     assert(this.socket.readyState === WebSocket.OPEN, "signaling WebSocket is not open");
-    assert(this.socket.protocol === this.session, "unexpected signaling subprotocol");
+    assert(this.socket.protocol === signalingProtocol, "unexpected signaling subprotocol");
   }
 
   async ready(): Promise<void> {

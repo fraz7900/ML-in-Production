@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
 import {
-  CallId, CallParticipantIdentity, DisplayHandle, ROOM_TOKEN_TTL_SECONDS, RoomParticipantClaims,
+  CallId, CallParticipantIdentity, DisplayHandle, RoomParticipantClaims,
   utcMillis, type RoomTokenResponse,
 } from "@yaarian/shared";
 import { z } from "zod";
@@ -9,6 +9,8 @@ import { z } from "zod";
 import { parsePrivate } from "./e2e-client.js";
 import type { MediaPeer } from "./e2e-media.js";
 
+// PROJECT.md limits LiveKit room JWTs to 60 seconds independently of the shared schema.
+const maxRoomTokenTtlSeconds = 60;
 const protectedHeader = z.strictObject({ alg: z.literal("HS256"), typ: z.literal("JWT").optional() });
 const payload = z.strictObject({
   iss: z.string().min(1),
@@ -53,7 +55,7 @@ export function inspectToken(
   assert(claims.name === handle, "LiveKit participant name differs from the expected handle");
   assert(claims.exp * 1_000 === utcMillis(access.expiresAt), "LiveKit JWT expiry differs from the API response");
   const ttlSeconds = claims.exp - claims.nbf;
-  assert(ttlSeconds > 0 && ttlSeconds <= ROOM_TOKEN_TTL_SECONDS, "invalid LiveKit JWT lifetime");
+  assert(ttlSeconds > 0 && ttlSeconds <= maxRoomTokenTtlSeconds, "invalid LiveKit JWT lifetime");
   const participant = RoomParticipantClaims.parse({
     room: claims.video.room,
     identity: claims.sub,
