@@ -941,7 +941,7 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
   review.
 - Briefs are drafted by the Planner helper (D-036) and registered by the orchestrator.
 
-## D-037 (PENDING, asked 2026-12-19 03:05): T-016 (PRs #10 and #23) after the D-025 pass (review protocol 4.4 and 5)
+## D-037 (ANSWERED, see the answer entries below; asked 2026-12-19 03:05): T-016 (PRs #10 and #23) after the D-025 pass (review protocol 4.4 and 5)
 
 - Asked by: the orchestrator. Need by: 2026-12-19 (PRs #7, #10, #23 and the T-019 implementation wait on this).
 - Question: the D-025 pass (PR #23 at 1e514a6) fixed F-T-016-12 (both reviewers agree) and added a Postgres advisory
@@ -981,7 +981,7 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
   profile review-astra-codex-academic (D-038). The T-003 (71c045f1) and T-018 (9b97cfe6) reviews stopped by the
   codex-personal limit count as not run and are relaunched fresh on codex-academic. No PROJECT.md or config change.
 
-## D-039 (PENDING, asked 2026-12-19 03:26): T-018 Phase 1 design (PR #25) after the D-034 pass (review protocol 4.4)
+## D-039 (ANSWERED, see the answer entries below; asked 2026-12-19 03:26): T-018 Phase 1 design (PR #25) after the D-034 pass (review protocol 4.4)
 
 - Asked by: the orchestrator. Need by: 2026-12-19 (T-018 Phase 2 and the call UI build on this design).
 - Question: the D-034 design pass (PR #25 at c1a02a2) fixed the three targeted MAJORs F-T-018-12, 13 and 14; the
@@ -1002,7 +1002,7 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
     change on a critical path, with both reviews), then redo the ordering rules on top of it.
 - Answer: pending.
 
-## D-040 (PENDING, asked 2026-12-19 03:26): may two mandatory T-010.4 M4 test assertions change? (T-018 OQ-1, OQ-2)
+## D-040 (ANSWERED, see the answer entries below; asked 2026-12-19 03:26): may two mandatory T-010.4 M4 test assertions change? (T-018 OQ-1, OQ-2)
 
 - Asked by: the orchestrator. Need by: with D-039.
 - Question: the T-018 design rule "events are hints only; only a server read or write reply confirms" conflicts with
@@ -1018,3 +1018,29 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
   - (b) Keep M4 unchanged and let a matching event confirm immediately (drop the hint-only rule for that case).
   - (c) Something else.
 - Answer: pending.
+
+## Answers to D-037, D-039, D-040 and D-041 (2026-12-19 ~07:3x, recorded by the orchestrator 07:30)
+
+Channel: asked by the orchestrator with AskUserQuestion (nothing else could proceed); answered by the human, relayed
+by the operator ("(human, 2026-12-19 07:3x, relayed by operator)" on each answer). Options were shown as in D-037,
+D-039 and D-040 above; the fourth question (D-041) is quoted below.
+
+- D-037: "(a) Doc+test pass (Recommended)". One narrow T-016 pass (brief tasks/T-016.fix3.md): the README operator
+  release first stops the backend and confirms it is down (independent proof that no sender is alive; M1 runs a single
+  instance); Astra's race (F-T-016-13, T-016.5) becomes a test of that procedure; the Opus probe for F-T-016-201 is
+  committed. T-019 gets a mandatory acceptance test that its sweep deletes a LiveKit room with no live call or record.
+  Then one fresh Astra delta review of that pass only.
+- D-039: "(a) Accept, test in code (Recommended)". The T-018 Phase 1 design (PR #25 at c1a02a2) is accepted.
+  F-T-018-303 and F-T-018-304 (and the D-040 assertions) become mandatory executable acceptance tests of the first
+  T-018 Phase 2 code slice, fixed and reviewed there (deferred with decision D-039). Follow-up recorded for T-014:
+  add a per-resource revision to settings and consent replies and events.
+- D-040: "(a) Replace 114 and 141 (Recommended)". consentSync.test.ts lines 114 and 141 are replaced with the
+  reviewer's stronger assertions (F-T-018-301, 302) in the first T-018 Phase 2 code slice, together with the code that
+  makes them pass, reviewed there. No other M4 test changes.
+- D-041 (new): question shown: "Ledger: findings deferred or closed by a human decision (e.g. F-T-010-6/7/8 deferred by
+  D-024) appear in no review record, so shipctl still lists F-T-010-6 as an open gating MAJOR. shipctl has no
+  disposition command. How should these be recorded?" Options: "Disposition records (Recommended)": the orchestrator
+  writes a shipctl review record per decision (profile 'orchestrator-disposition', verdict = existing gate) with each
+  finding set to status 'deferred' and the D-NNN, citing the decision; no reviewer findings change. "Leave as is".
+  "Add shipctl command". Answer: "Disposition records (Recommended)".
+- D-038 ended: codex-personal reset at about 07:06; new Astra reviews go back to codex-personal.

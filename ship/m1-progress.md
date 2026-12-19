@@ -284,3 +284,10 @@ WSL (as your normal user):
   303 (regression: delayed matching echo suppresses verification of a conflicting disable; events carry no revision)
   and 304 (adapted F14 case checks wording only); MINOR 301/302 (OQ-1/OQ-2 claims right, replacements need stronger
   assertions), 305, 306. D-039 (what next for T-018) and D-040 (M4 assertions 114 and 141) asked.
+- 2026-12-19 07:32 Human answered D-037 (a), D-039 (a), D-040 (a), D-041 (disposition records); D-038 ended
+  (codex-personal reset ~07:06). Disposition records written: T-010.10 (F-T-010-6/7/8 deferred, D-024) and T-018.4
+  (F-T-018-303/304 deferred D-039, 301/302 D-040); both now show no gating finding (gate PASS; verdict field = prior
+  gate FAIL per D-041, flagged gate_disagrees). T-018 ACCEPTED at c1a02a2: PR #25 READY TO MERGE (human), after PR #9
+  (stacked). T-016 fix pass 3 (D-037) brief requested from the Planner. T-019 implementation must include the D-037
+  sweep acceptance test (a LiveKit room with no live call or record is deleted). T-010 stays "blocked" in shipctl
+  although accepted under D-024 (state predates the accept flow).
