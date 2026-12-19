@@ -228,3 +228,8 @@ WSL (as your normal user):
   T-016 fix pass 2 (D-025) pushed: PR #23 at 1e514a6 (+63/-15 non-test; reproductions first e762fa6; advisory lock for
   release vs sender; alert for accepted-but-uncertain records; migration 009); Checker verifying; delta reviews
   launched.
+- 2026-12-19 02:48 (system clock; the 04:05-05:00 times in the entries above were estimates and run ahead of it)
+  Checker (D-036) re-ran T-016 at 1e514a6: PASS (npm ci, typecheck, lint, test:m1 shared 213/213 + backend 106/106,
+  check.sh 65 passed 100% coverage, scope 5 files all in services/backend, CI 3/3 green; scratch cleaned). D-028..D-034
+  answered (all (a)): T-003.fix2 (F-T-003-2, F-T-003-4; F-T-003-1 closed by human exception) and T-018.fix2 design pass
+  (F-T-018-12/13/14) briefs go to the Planner; T-022 stays blocked until provenance works under pnpm.

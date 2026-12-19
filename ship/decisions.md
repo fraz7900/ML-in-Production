@@ -763,29 +763,29 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
   - (b) Leave them; the operator cleans up worktrees periodically.
 - Answer: pending.
 
-## D-028..D-032 (PENDING, asked 2026-12-19 ~04:05): T-022 pnpm migration open questions (from the design note)
+## D-028..D-032 (ANSWERED, see the answer entries below; asked 2026-12-19 ~04:05): T-022 pnpm migration open questions (from the design note)
 
 Asked by: the orchestrator, from the T-022 design consult (design note `projects/yaarian/docs/pnpm-migration-design.md`
 on branch agent/T-022-pnpm-design, 2311a52; spec `tasks/T-022.md`, PR #35). Need by: before T-022 Step 2 starts
 (after the current M1 review round has merged). Also needed then, per D-026: approval of `corepack enable pnpm`, of
 creating the store directory `~/.local/share/pnpm/store` (mode 700), and of the paseo_policy.py patch.
 
-- **D-028 (PENDING): Codex seats and the shared pnpm store.** Codex sandboxes can only write their worktree and
+- **D-028 (ANSWERED): Codex seats and the shared pnpm store.** Codex sandboxes can only write their worktree and
   ship/reports, so they cannot write the shared store without an escalated command.
   - (a) Recommended: the orchestrator may approve an escalated `pnpm install --frozen-lockfile` (no other pnpm
     command) that writes the shared store.
   - (b) Codex seats use their own per-worktree store (no disk saving for them).
-- **D-029 (PENDING): removing the old npm `node_modules` (about 24 GB in 29 worktrees).** The saving appears only after
+- **D-029 (ANSWERED): removing the old npm `node_modules` (about 24 GB in 29 worktrees).** The saving appears only after
   this deletion.
   - (a) Recommended: one batch deletion by the human or operator after the T-022 PR merges.
   - (b) One by one, as each worktree is next used.
-- **D-030 (PENDING): if the npm provenance (attestation) step cannot be made to work under pnpm.**
+- **D-030 (ANSWERED): if the npm provenance (attestation) step cannot be made to work under pnpm.**
   - (a) Recommended: keep the migration blocked until it works.
   - (b) Accept `pnpm audit signatures` plus `trustPolicy: no-downgrade` instead.
-- **D-031 (PENDING): if `trustPolicy: no-downgrade` flags locked packages.**
+- **D-031 (ANSWERED): if `trustPolicy: no-downgrade` flags locked packages.**
   - (a) Recommended: leave it off and record the flagged list in DEPENDENCIES.md.
   - (b) Turn it on with per-package exclusions.
-- **D-032 (PENDING): compacting the WSL disk image.** Deleting files inside WSL may not free space on C: until the
+- **D-032 (ANSWERED): compacting the WSL disk image.** Deleting files inside WSL may not free space on C: until the
   virtual disk is compacted or set to sparse (not confirmed in Microsoft's documentation).
   - (a) Recommended: add a human-run compaction step (or enable sparse mode) after D-029's deletion, and measure C:
     before and after.
@@ -828,7 +828,7 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
   D-023, D-024, D-025 and D-027 were changed from "PENDING" to "ANSWERED, see the answer entries below"; the entries'
   bodies are unchanged.
 
-## D-033 (PENDING, asked 2026-12-19 ~04:20): T-003 (PR #32) after round 2 (review protocol 4.4)
+## D-033 (ANSWERED, see the answer entries below; asked 2026-12-19 ~04:20): T-003 (PR #32) after round 2 (review protocol 4.4)
 
 - Asked by: the orchestrator. Need by: 2026-12-19 (T-003 closes when PR #32 merges, D-018).
 - Question: T-003's fix pass fixed F-T-003-3 (peak memory). The round-2 Astra delta review (ship/reviews/T-003.2.json)
@@ -845,7 +845,7 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
   - (c) Something else.
 - Answer: pending.
 
-## D-034 (PENDING, asked 2026-12-19 ~04:20): T-018 Phase 1 design (PR #25) after round 2 (review protocol 4.4)
+## D-034 (ANSWERED, see the answer entries below; asked 2026-12-19 ~04:20): T-018 Phase 1 design (PR #25) after round 2 (review protocol 4.4)
 
 - Asked by: the orchestrator. Need by: 2026-12-19 (T-018 Phase 2 and the call UI build on this design).
 - Question: T-018's fix pass fixed 9 of 11 round-1 findings, including all four MAJORs. The round-2 Astra delta review
@@ -898,3 +898,45 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
   worktree, take one task at a time from the orchestrator. The orchestrator keeps every decision, the ledger, launches,
   acceptance, merges and all human contact. Merging main into task branches by the Checker still needs the human's
   approval when it deletes tracked files (as in D-010).
+
+## Answers to D-028 to D-034 (2026-12-19, operator message ~03:15; recorded by the orchestrator 02:48 system time)
+
+Channel: relayed by the operator in Paseo (human decisions). The operator's message, quoted:
+
+> Operator message (human decisions, 2026-12-19 ~03:15): the human chose (a) for every open question. Record them in
+> ship/decisions.md.
+> - D-028 (a): the orchestrator may approve an escalated `pnpm install --frozen-lockfile` (that exact command, no other
+>   pnpm command) that writes the shared store, for Codex seats. Approve nothing else under this rule.
+> - D-029 (a): one batch deletion of the old npm node_modules by the human/operator after the T-022 PR merges.
+> - D-030 (a): T-022 stays blocked until the npm provenance (attestation) step works under pnpm.
+> - D-031 (a): if trustPolicy no-downgrade flags locked packages, leave it off and record the flagged list in
+>   DEPENDENCIES.md.
+> - D-032 (a): add a human-run compaction/sparse step after D-029's deletion and measure C: before and after (the
+>   operator is already planning sparse mode + moving the WSL disk to D:).
+> - D-033 (a): record the human exception for the nvidia-nvjitlink maintainer count ("organisation-owned on PyPI; no
+>   individual maintainer roles; publisher NVIDIA"); one narrowly scoped pass for F-T-003-2 (assert the 30 s budget in
+>   the device test too) and F-T-003-4; then one fresh delta review.
+> - D-034 (a): one more narrowly scoped design pass for F-T-018-12, 13 and 14 only (per-resource read sequence; never
+>   compare against the old confirmation while a write is queued; reconcile M4 with the hint-only rule), each reviewer
+>   trace as a test or precise todo; then one fresh delta review.
+>
+> Use the Planner helper for the two fix-pass briefs. Reply in one line when recorded.
+
+- D-028: "(a)". For Codex seats in T-022 the orchestrator may approve exactly `pnpm install --frozen-lockfile` as an
+  escalated command writing the shared store; no other pnpm command and nothing else under this rule.
+- D-029: "(a)". One batch deletion of the old npm `node_modules`, done by the human or operator after the T-022 PR merges.
+  Agents do not delete them.
+- D-030: "(a)". T-022 stays blocked until the npm provenance (attestation) check works under pnpm.
+- D-031: "(a)". If `trustPolicy: no-downgrade` flags locked packages, it stays off and the flagged list is recorded in
+  `projects/yaarian/DEPENDENCIES.md`.
+- D-032: "(a)". A human-run WSL disk compaction or sparse step follows D-029's deletion; C: free space is measured before
+  and after.
+- D-033: "(a)". Human exception recorded for F-T-003-1: the `nvidia-nvjitlink` Dependency-report maintainer count is
+  "organisation-owned on PyPI; no individual maintainer roles; publisher NVIDIA". F-T-003-1 is closed by this decision.
+  One narrowly scoped pass (brief `tasks/T-003.fix2.md`) for F-T-003-2 (assert the 30 s budget in the device test too)
+  and F-T-003-4 only; then one fresh Astra delta review.
+- D-034: "(a)". One narrowly scoped T-018 Phase 1 design pass (brief `tasks/T-018.fix2.md`) for F-T-018-12, 13 and 14
+  only: a per-resource read sequence, never comparing against the old confirmation while a write is queued, and M4
+  reconciled with the hint-only rule; each reviewer trace becomes a test or a precise todo. Then one fresh Astra delta
+  review.
+- Briefs are drafted by the Planner helper (D-036) and registered by the orchestrator.
