@@ -17,9 +17,12 @@ Verdicts: A = Astra reviewer, O = Opus second reviewer, with the round number.
 | M1-A2.2 | - | 350 | - | - | - | - | - | - | split decided by the worker |
 | M1-A3 (T-019) | - | 2 x <= 400 | - | - | - | - | 0.2 (D-004) | - | spec merged (#16); starts after the T-016 fix pass |
 | M1-B (T-010) | #9 | 335 (narrowed) | +5885/-36 (narrowed delta 335) | 6 | 1 (narrowed pass) | (pre-plan) | 0.8 (D-003) | A6 FAIL (c9c652f: 1 MAJOR, 2 MINOR) | fix pass started 21:17, BLOCKED 21:20 by a permission deny (D-007); WIP 3e6acdb |
-| M1-B.fix | #9 delta | 150 | - | - | - | - | from 21:20 (D-007) | - | blocked on D-007 |
-| M1-P.1 / M1-P.2 | - | 400 / 50 | - | - | - | - | - | - | waiting on D-008 (toolchain install) |
-| M1-C.1 (T-011) | - | 400 | branch 0a39d5a: +699/-1 (to be split) | - | - | - | - | - | blocked on M1-A merge |
+| M1-B.fix | #9 delta | 150 | - | - | - | - | 0.1 (D-007, 21:20-21:27) | - | running on the Claude implementer (claude-default seat, D-009) from WIP 3e6acdb since 21:27 |
+| M1-G.1/G.2 (T-018 phase 1) | - | 200 + tests | - | - | - | - | - | - | running: Opus design consultant (claude4 seat, D-009), stacked on PR #9 branch |
+| M1-A3 design (T-019 phase 1) | - | 300 (doc) | - | - | - | - | - | - | running: Astra designer, doc only (D-009) |
+| M1-P.1a (T-020 build check) | - | 50 (doc) | - | - | - | - | - | - | running: Claude implementer (claude4 seat), no phones (D-009); toolchain installed by the human (D-008 done) |
+| M1-P.1b / M1-P.2 | - | 400 / 50 | - | - | - | - | - | - | after phones are attached |
+| M1-C.1 (T-011 skeleton) | - | 400 | source branch 0a39d5a: +699/-1 (split) | - | - | - | - | - | running: Sol implementer (codex-work seat), new branch agent/T-011-e2e-skeleton from main (D-009) |
 | M1-C.2 | - | 300 | - | - | - | - | - | - | not started |
 | M1-D.fix (T-012) | - | 40 | - | - | - | - | - | - | not started (PR #13 merged) |
 | M1-G.1..6 (T-018) | - | 200/350/300/400/250/350 | - | - | - | - | - | - | not started (after M1-B accepted) |
@@ -87,3 +90,8 @@ WSL (as your normal user):
 - 2026-12-18 21:22 PR #16 (fix briefs, T-019 spec) and PR #18 (D-005 seat-name scrub) merged after required checks;
   PR #17 (PROJECT.md D-004 limitation) merged by the human.
 - 2026-12-18 21:25 D-007 and D-008 added as pending; ledger published.
+- 2026-12-18 21:27 D-009 recorded: items 1-5 in parallel on idle seats. T-010 fix pass moved to the claude-default seat
+  (claude3 agent stood down); T-011 skeleton resumed on codex-work; T-018 phase 1 (claude4 Opus), T-019 phase 1
+  (Astra designer) and T-020 build check (claude4 Sonnet) launched in new worktrees.
+- 2026-12-18 21:35 PR #19 (T-020 spec, T-019 design brief) merged after required checks. D-008 effectively done: the
+  human installed the JDK and SDK user-local (paths in D-009).
