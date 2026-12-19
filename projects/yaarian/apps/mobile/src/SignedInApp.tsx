@@ -107,14 +107,17 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
 
   if (chatWith !== null) {
     return (
-      <ChatScreen
-        api={api}
-        me={session.accountId}
-        friendship={chatWith}
-        bus={bus}
-        onBack={leaveChat}
-        onBlocked={leaveChat}
-      />
+      <View style={styles.root}>
+        <ChatScreen
+          api={api}
+          me={session.accountId}
+          friendship={chatWith}
+          bus={bus}
+          onBack={leaveChat}
+          onBlocked={leaveChat}
+        />
+        {banner}
+      </View>
     );
   }
 

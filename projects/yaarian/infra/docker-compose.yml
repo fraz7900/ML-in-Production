@@ -3,14 +3,18 @@ name: yaarian
 services:
   postgres:
     image: postgres:16.16-alpine
-    container_name: yaarian-postgres
     environment:
       POSTGRES_USER: yaarian
       POSTGRES_DB: yaarian
       # DEVELOPMENT ONLY: local throwaway password; never use outside local dev.
       POSTGRES_PASSWORD: yaarian_dev_only # pragma: allowlist secret
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 512M
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${YAARIAN_PG_PORT:-5432}:5432"
     volumes:
       - yaarian_postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -21,9 +25,13 @@ services:
 
   redis:
     image: redis:7.4.12-alpine
-    container_name: yaarian-redis
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 512M
     ports:
-      - "127.0.0.1:6379:6379"
+      - "127.0.0.1:${YAARIAN_REDIS_PORT:-6379}:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -32,13 +40,18 @@ services:
 
   livekit:
     image: livekit/livekit-server:v1.14.1
-    container_name: yaarian-livekit
     # DEVELOPMENT ONLY: well-known LiveKit dev key; never use outside local dev.
     command: ["--dev", "--bind", "0.0.0.0", "--keys", "devkey: secret"] # pragma: allowlist secret
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 1G
+    profiles: [media]
     ports:
-      - "127.0.0.1:7880:7880"
-      - "127.0.0.1:7881:7881"
-      - "127.0.0.1:7882:7882/udp"
+      - "127.0.0.1:${YAARIAN_LK_PORT:-7880}:7880"
+      - "127.0.0.1:${YAARIAN_LK_TCP:-7881}:7881"
+      - "127.0.0.1:${YAARIAN_LK_UDP:-7882}:7882/udp"
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:7880 || exit 1"]
       interval: 10s

@@ -11,6 +11,8 @@ export type AuthState =
   /** The secure store could not be read: recoverable with a retry or by starting over. */
   | { kind: "storageError" }
   | { kind: "signedOut" }
+  /** Sign-out is erasing the stored session; registration is shown only once that settles (`failed`: it did not). */
+  | { kind: "signingOut"; failed: boolean }
   | { kind: "signedIn"; session: StoredSession };
 
 export interface AuthView {
@@ -38,6 +40,8 @@ type Listener = () => void;
 export class AuthController {
   private view: AuthView = { state: { kind: "loading" }, busy: false, error: null, notice: null };
   private readonly listeners = new Set<Listener>();
+  /** The session whose stored copy a pending sign-out is erasing (null: whatever is stored). */
+  private ending: StoredSession | null = null;
   /** The latest persistence or cleanup this controller started (see `settled`). */
   private pending: Promise<unknown> = Promise.resolve();
 
@@ -78,6 +82,7 @@ export class AuthController {
   }
 
   async register(form: RegisterForm): Promise<void> {
+    if (this.view.state.kind === "signingOut") return; // never start a session while the old one is being erased
     this.update({ busy: true, error: null });
     try {
       const request = buildRegisterRequest(form, await this.store.getOrCreateInstallId());
@@ -99,14 +104,28 @@ export class AuthController {
     }
   }
 
-  /** Always ends the session in memory; a failure to erase the stored copy is reported, not hidden. */
+  /**
+   * Invalidates the token at once, then erases the stored session (queued behind any save still in flight).
+   * Registration is shown only after that settles; if it fails the user sees a warning and `retrySignOut`.
+   */
   async signOut(): Promise<void> {
-    const ending = this.currentSession();
-    this.update({ state: { kind: "signedOut" }, error: null, notice: null });
+    if (this.view.state.kind === "signingOut") return;
+    this.ending = this.currentSession();
+    await this.eraseStoredSession();
+  }
+
+  async retrySignOut(): Promise<void> {
+    const { state } = this.view;
+    if (state.kind === "signingOut" && state.failed) await this.eraseStoredSession();
+  }
+
+  private async eraseStoredSession(): Promise<void> {
+    this.update({ state: { kind: "signingOut", failed: false }, error: null, notice: null });
     try {
-      await this.track(this.store.clear(ending));
+      await this.track(this.store.clear(this.ending));
+      this.update({ state: { kind: "signedOut" } });
     } catch {
-      this.update({ error: STORAGE_CLEAR_TEXT });
+      this.update({ state: { kind: "signingOut", failed: true }, error: STORAGE_CLEAR_TEXT });
     }
   }
 
