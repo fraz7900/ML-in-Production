@@ -567,3 +567,6 @@ WSL (as your normal user):
   no deadlock found. Design fix pass 1 next (one doc). OQ-1 and OQ-2 asked as D-054 and D-055; OQ-3 (moderation
   route) goes to the pre-beta backlog with T-025.3 shipping an operator entry point; OQ-4 (comment-only shared
   change) the orchestrator will do with T-025 Phase 2.
+- 2026-12-19 21:15 T-025 design fix-pass-1 brief merged (tasks-only PR #53, e30faaf; Planner). T-025 rejected (round 1)
+  and restarted; fix pass sent to the design author a0d40cbe (claude5): operator entry point for suspension/ban,
+  separate scan loop with an honest bound, doc-level MINORs; OQ-1/OQ-2 stay open (D-054, D-055).
