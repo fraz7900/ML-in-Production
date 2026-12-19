@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "task": "T-011",
+  "verdict": "FAIL",
+  "reviewed_head": "85c465416c8eef308752b1ee3afc8e6fc303f48c",
+  "base": "892562d48cf1c7e2b3e726887cc09fd46bd32646",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "a0232ef2-4d6a-43f7-8c43-17ecb54d2836"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-19T22:08:18.767133+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 85c4654, delta from 892562d. All original reproductions are fixed. Two new MAJOR false negatives in the added checks require the round-2 human decision. The production backend was unchanged. See prefixed logs in this directory. Locked npm ci, typecheck, lint and the unchanged e2e passed (7 smoke, 23 scenario checks). M1 initially failed one loaderStore test. The full three-CPU retry passed (213 shared, 111 backend, 216 mobile, 20 todo). All three remote checks passed. Repo Python gate verified via CI only. No e2e databases remained. Replay killed 11/11 plus silence and wrong tone. Dan and Carol scratch faults use non-null assertions to reach runtime. No existing test weakened or removed. Only 201 and 207 landed separately in 80645c6. The live assertions for 202–206 landed with their fixes in 85c4654. Full PR size is 573 changed lines. Successful output, additions and saved evidence passed the local privacy scan. Uncaught failures expose a home path and username on both revisions (privacy.log). This predates the delta. Catch at the scenario boundary and emit fixed codes. No raw failure streams saved.",
+    "findings": [
+      {
+        "id": "F-T-011-8",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/e2e-backend.ts",
+        "line": 118,
+        "title": "Run-owned database cleanup remains correct",
+        "evidence": "The original lifecycle observer verified child exit before DROP and absence afterward on success and intentional failure. See replay.log and db.log. Run the replay with lifecycle.",
+        "test": "ship/reports/review-artifacts/T-011/r2-c2-astra-replay.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-011-201",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/e2e-consent-call.ts",
+        "line": 35,
+        "title": "Native SDK output isolated",
+        "evidence": "The new whole-stream check failed at 892562d and passed here. The original detector found zero records with the device hostname. See extra.log, hostname.log and replay.log. Run the replay with hostname.",
+        "test": "ship/reports/review-artifacts/T-011/r2-c2-astra-replay.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-011-202",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/e2e-media.ts",
+        "line": 65,
+        "title": "Both received tones are required",
+        "evidence": "The two individual sender omissions and both-silent control passed at 892562d. Each now fails the audio assertion after 11 scenario checks, as does a wrong frequency. See extra.log and replay.log. Run the replay with audio0 audio1 silent wrongTone.",
+        "test": "ship/reports/review-artifacts/T-011/r2-c2-astra-replay.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-011-203",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/e2e-consent-call.ts",
+        "line": 348,
+        "title": "Unrelated chat to the fourth stream detected",
+        "evidence": "The original dan mutation passed at 892562d. At HEAD the observer counted eight unrelated frames and the stream assertion failed. The Carol control still fails independently. See observe.log and replay.log. See 301 for a separate lifetime defect. Run the replay with dan carol.",
+        "test": "ship/reports/review-artifacts/T-011/r2-c2-astra-replay.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-011-204",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/e2e-consent-call.ts",
+        "line": 237,
+        "title": "Literal installation identifiers rejected",
+        "evidence": "The original install mutation passed at 892562d and now fails the stable-value assertion before joining. Observed identities must equal inspected claims. See 302 for the compact representation. Run the replay with install.",
+        "test": "ship/reports/review-artifacts/T-011/r2-c2-astra-replay.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-011-205",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/e2e-consent-call.ts",
+        "line": 158,
+        "title": "Early warm-up detected",
+        "evidence": "The early mutation passed at 892562d. The observer verified true at one message each and the pre-final state assertion now fails. Both waits use fresh offsets. See observe.log. Run the replay with early.",
+        "test": "ship/reports/review-artifacts/T-011/r2-c2-astra-replay.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-011-206",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/e2e-consent-call.ts",
+        "line": 332,
+        "title": "Direct call pairing paths probed",
+        "evidence": "The route mutation passed at 892562d. The observer confirmed POST returned 200 and the new probe rejected the response. All six words have POST and PUT probes plus the original GET. See observe.log. Run the replay with route.",
+        "test": "ship/reports/review-artifacts/T-011/r2-c2-astra-replay.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-011-207",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/e2e-privacy.ts",
+        "line": 12,
+        "title": "Underscores delimit phone-like values",
+        "evidence": "The added fixture failed with a missing expected exception on 892562d. The valid fixture passes at HEAD and the live phone mutation fails JWT inspection. See extra.log and replay.log. Run the replay with phone.",
+        "test": "ship/reports/review-artifacts/T-011/r2-c2-astra-replay.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-011-301",
+        "severity": "MAJOR",
+        "status": "open",
+        "file": "projects/yaarian/scripts/e2e-consent-call.ts",
+        "line": 61,
+        "title": "Stream permissions survive the block that removes a friendship",
+        "evidence": "T-011 forbids events pairing non-friends. allowEvents checks only a starting offset. The chat rule at lines 117–119 remains valid for the rest of the run. Run the saved extra.py with postblock from projects/yaarian after the locked build. The scratch backend creates a fresh chat after removing each friendship. The observer confirms receipt of two new messages, yet all 23 scenario checks pass and npm exits 0. See extra.log and extra-errors.log. End the allowed interval on removal and correlate chats with the actual sent message IDs. Retain the expected terminal call and block events.",
+        "test": "ship/reports/review-artifacts/T-011/r2-c2-astra-extra.py",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-011-302",
+        "severity": "MAJOR",
+        "status": "open",
+        "file": "projects/yaarian/scripts/e2e-token.ts",
+        "line": 54,
+        "title": "Compact installation UUIDs pass the stable identity check",
+        "evidence": "T-011 step 6 and shared calls.ts:181 require fresh opaque identities without installation IDs. The new comparison lowercases but retains UUID punctuation. Run the saved extra.py with compact from projects/yaarian after the locked build. The scratch backend puts all 32 hex digits of the stored UUID before a random suffix. JWT inspection, real media and cross-call checks all pass, exit 0. See extra.log and extra-errors.log. Check both canonical and compact UUID spellings case-insensitively, with positive and negative fixtures.",
+        "test": "ship/reports/review-artifacts/T-011/r2-c2-astra-extra.py",
+        "decision": null,
+        "class": "new"
+      }
+    ]
+  }
+}

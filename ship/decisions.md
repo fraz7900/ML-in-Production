@@ -1564,3 +1564,26 @@ six are the recommended options"). The operator's message, quoted:
 - What it changes: T-027 acceptance U6 and U7 use the (a) defaults as written; DQ-3 (b) is not adopted, so slice 1
   adds no new event schema (contract comment only plus the route constant). The orchestrator writes slice 1 now; slice
   2 waits for T-025's endIneligibleCalls on main; no implementer seat goes on T-027 before that.
+
+## D-062 (PENDING, asked 2026-12-19 ~18:25 EST): T-011 M1-C.2 e2e (PR #44) after round 2: two new MAJOR test gaps
+
+- Asked by: the orchestrator (review protocol 4.4: after round 2, anything still open goes to the human as one
+  numbered question).
+- Facts: PR #44 (head 85c4654) adds end-to-end test scripts only; the backend is unchanged. Round 1 (T-011.3, FAIL)
+  had one BLOCKER and five MAJOR findings; after one fix pass the fresh Astra round-2 delta (T-011.4, codex-academic,
+  D-059) found ALL of them fixed (all 11 saved faults plus the silent-audio and wrong-tone controls now fail). It found
+  two NEW MAJOR gaps in the new checks, each with a saved script that injects the fault into a scratch copy of the
+  backend and shows the e2e run still passing:
+  - F-T-011-301: after a block removes a friendship, the stream check still allows chat events for that pair for the
+    rest of the run, so a backend that kept delivering chat after a block would pass.
+  - F-T-011-302: the participant-identity check catches the installation id only in its usual hyphenated form; a
+    backend that put the same id without hyphens into the LiveKit identity would pass.
+  These are gaps in what the test can catch, not bugs in the product. Separately (pre-existing, to the backlog): Node
+  stack traces in failing runs print the local username and home path; saved artifacts were sanitized.
+- Question 1. How should T-011 M1-C.2 proceed?
+  (a) One narrow fix pass for F-T-011-301 and 302 only (test scripts, the saved fault scripts committed first as
+      failing checks), verified by the Checker re-running those two saved faults, plus a short fresh Opus check of just
+      that diff (as D-050 did for T-019). No third Astra review. Then accept. RECOMMENDED.
+  (b) Accept PR #44 now and put F-T-011-301 and 302 in the backlog as a follow-up test task.
+  (c) One narrow fix pass as in (a), then a fresh Astra delta (needs a new codex-academic approval or codex-personal
+      budget).

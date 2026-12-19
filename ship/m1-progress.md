@@ -706,3 +706,8 @@ WSL (as your normal user):
   run; relaunched fresh after 21:20 EST. Its brief then also asks it to check whether the planned .npmrc parser
   cross-check is implemented (the stopped run was testing that on a scratch copy). T-022's codex-academic Astra
   supply-chain review (D-059) waits for it.
+- 2026-12-19 18:25 EST T-011.4 Astra round-2 delta (codex-academic, D-059) of PR #44 at 85c4654: FAIL. All round-1
+  findings fixed (201-207; 11/11 faults plus silence and wrong-tone controls now fail); typecheck, lint, e2e (7 smoke,
+  23 checks), test:m1 (rerun) and CI pass; no test weakened. New MAJOR F-T-011-301 (chat events allowed after a block
+  removes the friendship) and 302 (hyphen-less installation id passes the identity check). Pre-existing: stack traces
+  print username and home path (backlog). Asked as D-062 (PENDING).
