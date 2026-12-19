@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "task": "T-016",
+  "verdict": "FAIL",
+  "reviewed_head": "7df1c84fdc52bf759ab9a47ea98f019646fd1e22",
+  "base": "ffeb50ed4cdf8097e04b744f2ebe5d835882479f",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "b376bdba-fafe-4642-8596-968e40715064"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts",
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-19T01:36:06.288592+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 7df1c84 (T-016 PR #10, base ffeb50e; cross-family second review). npm ci (lockfile only), typecheck, lint, test:m1 (213 + 82), check.sh pass; all 12 new tests fail on ffeb50e; ~365 non-test lines. RESOLVED: Astra MAJOR 1 (pushes outside locks), Astra MAJOR 2 (stalled VoIP no longer delays unrelated rings), Opus m3 (queue ordering, 4 workers, timeouts, fixed-code drop warnings, fail-closed DB errors), Opus m1 liveness (connection refused recovers), Opus m4 (DEPLOY_ENV required), Opus m5 (legacy nonces documented); changed block-retry 204 assertion matches spec; all T-009 fix pass 2/3 scenarios pass. Measured LiveKit v1.14.1 JWT leeway ~60 s: admitted at 3/10/30/45/55/59 s past expiry, 401 at 60.5 s (/tmp/t016opus/leeway.txt). Evidence in /tmp/t016opus/.",
+    "findings": [
+      {
+        "id": "F-T-016-1",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 122,
+        "title": "Stuck-create settle at latest expiry + 5 s releases the fence inside LiveKit's ~60 s JWT leeway",
+        "evidence": "P5b: block during an ambiguous CreateRoom, settle at expiry + 5 s, then a late single forward re-creates the room with no cleanup row; the blocked user's token was admitted 5.3 s past expiry and maintenance left the room. Base keeps the cleanup row and deletes the room. Fix: settle after expiry + named leeway (60 s) + margin; legacy fallback creation + 125 s.",
+        "test": "P5b as an assertion: late forward, then join with the old token at expiry + 10 s must be refused",
+        "decision": null
+      },
+      {
+        "id": "F-T-016-2",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 47,
+        "title": "README and PROJECT.md accepted limitation state a few-second verifier tolerance; measured ~60 s",
+        "evidence": "leeway.txt: admitted up to 59 s past expiry, 401 at 60.5 s. Every accepted window (outage, duplicate forward) is up to TTL + 60 s (~120 s after mint), not <= 60 s. The human accepted on that premise: escalate; correct the README.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-016-3",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/delivery.ts",
+        "line": 123,
+        "title": "After any provider timeout the next push to the same recipient is dropped",
+        "evidence": "U1: all 4 provider styles (including abort-honouring) drop the next push; a stalled chat push drops the next incoming-call VoIP push.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-016-4",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/delivery.ts",
+        "line": 123,
+        "title": "A provider that ignores the abort signal permanently stops that push kind after 4 hung calls",
+        "evidence": "P2: sixth ring's VoIP push dropped with 6 warnings. README does not require providers to honour the signal; add a conformance test.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-016-5",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/delivery.ts",
+        "line": 101,
+        "title": "friend.request.received/accepted and call.missed pushes skip the eligibility recheck",
+        "evidence": "Default eligible = async () => true at friends.ts:145, friends.ts:187, calls/routes.ts:78; block or suspension not rechecked before push. Out of scope.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-016-6",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/config.ts",
+        "line": 17,
+        "title": "NODE_ENV=test without DEPLOY_ENV silently selects test config",
+        "evidence": "Brings dev defaults (secret 'secret', ws:// allowed); a mis-set NODE_ENV in a deployment falls open.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-016-7",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/delivery.ts",
+        "line": 186,
+        "title": "Deliveries are dropped silently if registerEvents was never called for the pool",
+        "evidence": "Not reachable through buildApp today.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
