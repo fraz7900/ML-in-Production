@@ -1,0 +1,248 @@
+PR #32
+7fcf2f65e3b67f14744a9d6d8b7102cceb1aa227 [{'__typename': 'CheckRun', 'completedAt': '2026-12-19T07:25:09Z', 'conclusion': 'SUCCESS', 'detailsUrl': 'https://github.com/fraz7900/ML-in-Production/actions/runs/50459563553/job/155695832309', 'name': 'check (3.11)', 'startedAt': '2026-12-19T07:24:39Z', 'status': 'COMPLETED', 'workflowName': 'check'}, {'__typename': 'CheckRun', 'completedAt': '2026-12-19T07:25:40Z', 'conclusion': 'SUCCESS', 'detailsUrl': 'https://github.com/fraz7900/ML-in-Production/actions/runs/50459563528/job/155695782667', 'name': 'yaarian', 'startedAt': '2026-12-19T07:24:24Z', 'status': 'COMPLETED', 'workflowName': 'yaarian'}, {'__typename': 'CheckRun', 'completedAt': '2026-12-19T07:25:01Z', 'conclusion': 'SUCCESS', 'detailsUrl': 'https://github.com/fraz7900/ML-in-Production/actions/runs/50459563553/job/155695832087', 'name': 'check (3.12)', 'startedAt': '2026-12-19T07:24:34Z', 'status': 'COMPLETED', 'workflowName': 'check'}]
+Independent PyPI package_roles XML-RPC counts (individual roles): torch 4, cuda-bindings 5, cuda-pathfinder 4, nvidia-nvjitlink 0 []
+original script exit 0
+cuda-bindings==13.5.0 10 5 (4 Owners: cryos, leofang, rwgk, shwina; 1 Maintainer: m3vaz)
+cuda-pathfinder==1.9.1 10 4 (all Owners: cryos, leofang, rwgk, shwina)
+nvidia-nvjitlink==13.2.86 10 Count not obtainable: PyPI `package_roles("nvidia-nvjitlink")` lists 0 individual roles, which is not a maintainer count
+torch==2.15.0 10 4 (all Owners: atalman, malfet, seemethere, soumith)
+Traceback (most recent call last):
+  File "/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-003/round2-report-check.py", line 22, in <module>
+    assert not errors, f"Missing maintainer count, check for recorded human exception: {errors}"
+           ^^^^^^^^^^
+AssertionError: Missing maintainer count, check for recorded human exception: ['nvidia-nvjitlink==13.2.86']
+semantic check exit 1
+torch absent before
+==> uv lock --check
+Resolved 71 packages in 1ms
+==> uv sync --locked --all-groups --no-group gpu
+Resolved 71 packages in 0.78ms
+Checked 41 packages in 10ms
+==> uv run ruff check .
+All checks passed!
+==> uv run ruff format --check .
+49 files already formatted
+==> uv run pre-commit run --all-files
+ruff check...............................................................Passed
+ruff format --check......................................................Passed
+detect-secrets...........................................................Passed
+nbstripout...........................................(no files to check)Skipped
+check for added large files..............................................Passed
+fix end of files.........................................................Passed
+check for merge conflicts................................................Passed
+==> uv run mypy
+Success: no issues found in 5 source files
+==> uv run python scripts/check_ship.py
+==> uv run pytest -m "not gpu and not slow" --cov --cov-report=term-missing
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-003-review-astra/data/review-scratch-r2/head
+configfile: pyproject.toml
+testpaths: .
+plugins: cov-7.1.0, hypothesis-6.177.0, typeguard-4.7.0, platformdirs-4.15.1
+collected 70 items / 1 skipped
+
+test_primes.py ...                                                       [  4%]
+test_splits.py ...........................                               [ 42%]
+tests/test_gpu_smoke_budgets.py .....                                    [ 50%]
+tests/test_leakage.py .........................                          [ 85%]
+tests/test_schemas.py ..........                                         [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.14-final-0 _______________
+
+Name                  Stmts   Miss  Cover   Missing
+---------------------------------------------------
+leakage.py               20      0   100%
+primes.py                13      0   100%
+schemas/__init__.py       2      0   100%
+schemas/splits.py        16      0   100%
+splits.py                37      0   100%
+---------------------------------------------------
+TOTAL                    88      0   100%
+Required test coverage of 80.0% reached. Total coverage: 100.00%
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_gpu_smoke.py:21: optional 'gpu' dependency group not installed
+======================== 70 passed, 1 skipped in 5.35s =========================
+torch absent after
+base/tests exit 1 F.FF.                                                                    [100%]
+=========================== short test summary info ============================
+FAILED test_gpu_smoke_budgets.py::test_time_budget_includes_the_first_cuda_call
+FAILED test_gpu_smoke_budgets.py::test_peak_memory_budget_covers_the_whole_test[earlier-allocation-over-1GB]
+FAILED test_gpu_smoke_budgets.py::test_peak_memory_budget_covers_the_whole_test[training-peak-over-1GB]
+3 failed, 2 passed in 0.45s 
+head/tests exit 0 .....                                                                    [100%]
+5 passed in 0.10s 
+no-time exit 1 F....                                                                    [100%]
+=========================== short test summary info ============================
+FAILED test_gpu_smoke_budgets.py::test_time_budget_includes_the_first_cuda_call
+1 failed, 4 passed in 0.09s 
+always-time exit 1 .F..F                                                                    [100%]
+=========================== short test summary info ============================
+FAILED test_gpu_smoke_budgets.py::test_time_budget_passes_when_everything_is_fast
+FAILED test_gpu_smoke_budgets.py::test_peak_memory_budget_passes_below_the_limit
+2 failed, 3 passed in 0.09s 
+no-peak exit 1 ..FF.                                                                    [100%]
+=========================== short test summary info ============================
+FAILED test_gpu_smoke_budgets.py::test_peak_memory_budget_covers_the_whole_test[earlier-allocation-over-1GB]
+FAILED test_gpu_smoke_budgets.py::test_peak_memory_budget_covers_the_whole_test[training-peak-over-1GB]
+2 failed, 3 passed in 0.10s 
+always-peak exit 1 ....F                                                                    [100%]
+=========================== short test summary info ============================
+FAILED test_gpu_smoke_budgets.py::test_peak_memory_budget_passes_below_the_limit
+1 failed, 4 passed in 0.09s 
+GiB exit 1 ...F.                                                                    [100%]
+=========================== short test summary info ============================
+FAILED test_gpu_smoke_budgets.py::test_peak_memory_budget_covers_the_whole_test[training-peak-over-1GB]
+1 failed, 4 passed in 0.12s 
+late-reset exit 1 ..F..                                                                    [100%]
+=========================== short test summary info ============================
+FAILED test_gpu_smoke_budgets.py::test_peak_memory_budget_covers_the_whole_test[earlier-allocation-over-1GB]
+1 failed, 4 passed in 0.09s 
+function-reset exit 0 .....                                                                    [100%]
+5 passed in 0.09s 
+allow-equal exit 0 .....                                                                    [100%]
+5 passed in 0.10s 
+no-matmul-peak exit 0 .....                                                                    [100%]
+5 passed in 0.09s 
+no-workload-timers exit 0 .....                                                                    [100%]
+5 passed in 0.10s 
+late-import-clock exit 0 .....                                                                    [100%]
+5 passed in 0.08s 
+
+matmul 1024x1024 float32: max abs error vs CPU = 0.000e+00
+
+peak GPU memory since the start of the module: 953.7 MiB
+
+elapsed since import and first CUDA call: 0.00 s
+.
+train: loss 1.0000 -> 0.9000 (GPU), 1.0000 -> 0.9000 (CPU); final-loss gap 0.00e+00
+
+peak GPU memory since the start of the module: 953.7 MiB
+
+elapsed since import and first CUDA call: 0.00 s
+.
+elapsed since import and first CUDA call: 0.00 s
+.
+device: synthetic; capability: (12, 0); torch fake; cuda fake
+.
+4 passed in 0.20s
+normal ['probe', 'reset', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999', 'device@0.0'] elapsed 0.0 pytest exit 0
+review check exit 0
+
+device: synthetic; capability: (12, 0); torch fake; cuda fake
+.
+elapsed since import and first CUDA call: 0.00 s
+.
+train: loss 1.0000 -> 0.9000 (GPU), 1.0000 -> 0.9000 (CPU); final-loss gap 0.00e+00
+
+peak GPU memory since the start of the module: 953.7 MiB
+
+elapsed since import and first CUDA call: 0.00 s
+.
+matmul 1024x1024 float32: max abs error vs CPU = 0.000e+00
+
+peak GPU memory since the start of the module: 953.7 MiB
+
+elapsed since import and first CUDA call: 0.00 s
+.
+4 passed in 0.09s
+reversed ['probe', 'reset', 'device@0.0', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999'] elapsed 0.0 pytest exit 0
+review check exit 0
+ssss
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_gpu_smoke.py:68: no CUDA device visible
+SKIPPED [1] tests/test_gpu_smoke.py:93: no CUDA device visible
+SKIPPED [1] tests/test_gpu_smoke.py:115: no CUDA device visible
+SKIPPED [1] tests/test_gpu_smoke.py:61: no CUDA device visible
+4 skipped in 0.13s
+no-cuda ['probe'] elapsed 0.0 pytest exit 0
+review check exit 0
+
+matmul 1024x1024 float32: max abs error vs CPU = 0.000e+00
+
+peak GPU memory since the start of the module: 953.7 MiB
+F
+train: loss 1.0000 -> 0.9000 (GPU), 1.0000 -> 0.9000 (CPU); final-loss gap 0.00e+00
+
+peak GPU memory since the start of the module: 953.7 MiB
+F
+elapsed since import and first CUDA call: 0.00 s
+.
+device: synthetic; capability: (12, 0); torch fake; cuda fake
+.
+=================================== FAILURES ===================================
+___________________________ test_matmul_matches_cpu ____________________________
+tests/test_gpu_smoke.py:77: in test_matmul_matches_cpu
+    _assert_memory_budget()
+tests/test_gpu_smoke.py:58: in _assert_memory_budget
+    assert peak_bytes < PEAK_MEMORY_LIMIT_BYTES
+E   assert 1000000000 < 1000000000
+_____________ test_tiny_train_step_matches_cpu_and_fits_in_memory ______________
+tests/test_gpu_smoke.py:111: in test_tiny_train_step_matches_cpu_and_fits_in_memory
+    _assert_memory_budget()
+tests/test_gpu_smoke.py:58: in _assert_memory_budget
+    assert peak_bytes < PEAK_MEMORY_LIMIT_BYTES
+E   assert 1000000000 < 1000000000
+=========================== short test summary info ============================
+FAILED tests/test_gpu_smoke.py::test_matmul_matches_cpu - assert 1000000000 <...
+FAILED tests/test_gpu_smoke.py::test_tiny_train_step_matches_cpu_and_fits_in_memory
+2 failed, 2 passed in 0.14s
+exact-limit ['probe', 'reset', 'tensor', 'tensor', 'read 1000000000', 'tensor', 'tensor', 'read 1000000000', 'device@0.0'] elapsed 0.0 pytest exit 1
+review check exit 0
+
+matmul 1024x1024 float32: max abs error vs CPU = 0.000e+00
+
+peak GPU memory since the start of the module: 953.7 MiB
+
+elapsed since import and first CUDA call: 0.00 s
+.
+train: loss 1.0000 -> 0.9000 (GPU), 1.0000 -> 0.9000 (CPU); final-loss gap 0.00e+00
+
+peak GPU memory since the start of the module: 953.7 MiB
+
+elapsed since import and first CUDA call: 0.00 s
+.
+elapsed since import and first CUDA call: 0.00 s
+.
+device: synthetic; capability: (12, 0); torch fake; cuda fake
+.
+4 passed in 0.14s
+slow-device ['probe', 'reset', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999', 'device@31.0'] elapsed 31.0 pytest exit 0
+Traceback (most recent call last):
+  File "/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-003/round2-smoke.py", line 71, in <module>
+    assert result == (1 if mode in ("slow-device", "exact-limit") else 0), mode
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: slow-device
+review check exit 1
+Scratch-only candidate: call _assert_time_budget() after capability assertion
+
+matmul 1024x1024 float32: max abs error vs CPU = 0.000e+00
+
+peak GPU memory since the start of the module: 953.7 MiB
+
+elapsed since import and first CUDA call: 0.00 s
+.
+train: loss 1.0000 -> 0.9000 (GPU), 1.0000 -> 0.9000 (CPU); final-loss gap 0.00e+00
+
+peak GPU memory since the start of the module: 953.7 MiB
+
+elapsed since import and first CUDA call: 0.00 s
+.
+elapsed since import and first CUDA call: 0.00 s
+.
+device: synthetic; capability: (12, 0); torch fake; cuda fake
+
+elapsed since import and first CUDA call: 31.00 s
+F
+=================================== FAILURES ===================================
+__________________________ test_device_and_capability __________________________
+tests/test_gpu_smoke.py:66: in test_device_and_capability
+    _assert_time_budget()
+tests/test_gpu_smoke.py:52: in _assert_time_budget
+    assert elapsed < TOTAL_TIME_LIMIT_SECONDS
+E   assert 31.0 < 30.0
+=========================== short test summary info ============================
+FAILED tests/test_gpu_smoke.py::test_device_and_capability - assert 31.0 < 30.0
+1 failed, 3 passed in 0.18s
+slow-device ['probe', 'reset', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999', 'device@31.0'] elapsed 31.0 pytest exit 1

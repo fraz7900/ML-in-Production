@@ -210,3 +210,9 @@ WSL (as your normal user):
   Round-2 Astra delta reviews launched for both. Workers' own scratch deletion refused by dcg: D-027 asked.
 - 2026-12-19 04:05 T-022 design consult done (Opus, fresh, claude5): note 2311a52 on agent/T-022-pnpm-design; spec
   PR #35; open questions D-028..D-032. Step 2 waits for the M1 review round and the approvals.
+- 2026-12-19 04:20 D-021/023/024/025/027 answered (all (a)); PENDING headers corrected. PR #9 accepted for its screens
+  (D-024; F-T-010-6/7/8 deferred to T-018 Phase 2): READY TO MERGE (human). Fix-pass-2 briefs merged (PR #36); T-019
+  fix pass 2 (Opus, claude5) and T-016 fix pass 2 (Claude, claude3) running.
+- 2026-12-19 04:20 T-003.2 round-2: FAIL (F-T-003-1 needs a human exception for the nvidia-nvjitlink maintainer count;
+  F-T-003-2 device test not budgeted); D-033 asked. T-018.2 round-2: FAIL (9/11 fixed; new MAJOR F-T-018-12/13/14);
+  D-034 asked.

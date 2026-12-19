@@ -827,3 +827,37 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
 - Header correction (operator request): the headers of D-002..D-008, D-010, D-011, D-013, D-014, D-018, D-020, D-021,
   D-023, D-024, D-025 and D-027 were changed from "PENDING" to "ANSWERED, see the answer entries below"; the entries'
   bodies are unchanged.
+
+## D-033 (PENDING, asked 2026-12-19 ~04:20): T-003 (PR #32) after round 2 (review protocol 4.4)
+
+- Asked by: the orchestrator. Need by: 2026-12-19 (T-003 closes when PR #32 merges, D-018).
+- Question: T-003's fix pass fixed F-T-003-3 (peak memory). The round-2 Astra delta review (ship/reviews/T-003.2.json)
+  still FAILS on two items: F-T-003-1 (BLOCKER, Dependencies policy): the Dependency report has no maintainer count for
+  `nvidia-nvjitlink`; PyPI lists no individual maintainer roles for NVIDIA's packages (organisation-owned), so the
+  count cannot be filled in without a recorded human exception. F-T-003-2 (MAJOR): the 30 s time budget is asserted in
+  the matmul and training tests and the final test, but not in the device test, so if pytest runs the device test last
+  the suite passes after 31 s (reproduced). Plus F-T-003-4 (MINOR, the budget regression tests miss a fixture-scope
+  mutation). The supply chain itself passed (28 versions). What should happen?
+  - (a) Recommended: record a human exception for the `nvidia-nvjitlink` maintainer count ("organisation-owned on PyPI;
+    no individual roles; publisher NVIDIA") and allow one narrowly scoped pass for F-T-003-2 (assert the budget in the
+    device test too) and F-T-003-4; then one fresh delta review of that pass.
+  - (b) Record the exception and accept F-T-003-2 as a documented limitation of a smoke test (merge as is).
+  - (c) Something else.
+- Answer: pending.
+
+## D-034 (PENDING, asked 2026-12-19 ~04:20): T-018 Phase 1 design (PR #25) after round 2 (review protocol 4.4)
+
+- Asked by: the orchestrator. Need by: 2026-12-19 (T-018 Phase 2 and the call UI build on this design).
+- Question: T-018's fix pass fixed 9 of 11 round-1 findings, including all four MAJORs. The round-2 Astra delta review
+  (ship/reviews/T-018.2.json) found three new MAJORs in the revised ordering rules: F-T-018-12 (regression: the new
+  mutation epoch drops the ordering between two reads, so an older GET can overwrite a newer confirmation), F-T-018-13
+  (equality with the previous confirmation can discard a queued reversal, e.g. a disable, during a write), F-T-018-14
+  (the "events are hints only" rule contradicts the mandatory T-010.4 M4 assertions). Plus MINORs 9, 10 (not fully
+  fixed), 15, 16. The protocol allows no third full fix pass. What should happen?
+  - (a) Recommended: one more narrowly scoped design pass for F-T-018-12, 13 and 14 only (fix the ordering rules: a
+    per-resource read sequence, never comparing against the old confirmation while a write is queued, and reconcile
+    M4 with the hint-only rule), with each reviewer trace as a test or precise todo; then one fresh delta review.
+  - (b) Accept the Phase 1 design and make F-T-018-12/13/14 mandatory acceptance tests of the first Phase 2 slice
+    (fixed in code, reviewed there).
+  - (c) Stop and redesign the sync layer.
+- Answer: pending.

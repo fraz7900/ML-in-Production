@@ -1,0 +1,53 @@
+{
+  "summary": "FAIL. PR #32, section 4.3 delta only, dcccc70 to 7fcf2f65e3b67f14744a9d6d8b7102cceb1aa227 and the PR body. Supply-chain approval withheld for F-T-003-1. F-T-003-2 remains order-dependent. F-T-003-3 fixed. F-T-003-4 is non-gating. Route the two open gating issues to the human under section 4.4. Reproductions committed first at 30eeb32, unchanged at head. The five budget tests produced 3 failures and 2 passing controls on dcccc70, then 5 passes at head. Removing or forcing the time or memory assertions, restoring GiB or inserting the late training reset all caused failures. Frozen default CPython 3.12.14 environment with UV_NO_BUILD=1, env -u UV_EXCLUDE_NEWER bash scripts/check.sh passed with torch absent before and after, 70 passed and 1 skipped. GitHub reported SUCCESS at this SHA for check (3.11) and check (3.12) in run 50459563553 and yaarian in run 50459563528. No GPU device exposed here, so the optional hardware run was not repeated. Synthetic CUDA only, no Colab. See round2-runs.txt in the same artifact directory.",
+  "findings": [
+    {
+      "id": "F-T-003-1",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "pyproject.toml",
+      "line": 21,
+      "title": "The NVIDIA pin still lacks a maintainer count or recorded human exception",
+      "evidence": "PR body lines 10–21 contain four matching direct pins and ten columns each, with aggregate lock counts including transitives. Dates and licence disclosures match round1-pypi.json. Independent PyPI package_roles queries confirmed torch 4, cuda-bindings 5 and cuda-pathfinder 4. For nvidia-nvjitlink 13.2.86 the response was []. Line 19 explicitly says the count is unobtainable. The original check passes because its digit search matches the 0 in '0 individual roles'. This measures exposed roles only. It establishes neither the organisation's membership nor a maintainer count. PROJECT.md Dependencies lines 62–68 and T-003.fix1 require that count. No exception in origin/ship-ledger:ship/decisions.md at 11c970f. Supply a count from a published maintainer list or obtain a recorded human exception and cite its D-number in the PR.",
+      "test": "ship/reports/review-artifacts/T-003/round2-report-check.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-003-2",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "tests/test_gpu_smoke.py",
+      "line": 65,
+      "title": "The device test can finish after 30 seconds with all four tests green",
+      "evidence": "Lines 19, 21 and 25 now start timing before torch import and the first CUDA probe. The original slow-probe test passes. Only lines 78, 112 and 116 enforce elapsed time. Run round2-smoke.py slow-device at head. Pytest runs matmul, training, total-time, then device. Advancing the clock by 31 seconds inside get_device_name produced 4 passes and pytest exit 0, violating T-003 Part A.2 and the PR's any-order claim. A scratch-only call to _assert_time_budget() after line 65 correctly failed the same run with 31.0 < 30.0 false. Add that call and a device-last regression test.",
+      "test": "ship/reports/review-artifacts/T-003/round2-smoke.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-003-3",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "tests/test_gpu_smoke.py",
+      "line": 43,
+      "title": "Peak memory now covers both workloads with a strict decimal GB limit",
+      "evidence": "Lines 43–46 reset once after availability detection and before the first workload. Lines 33, 55–58, 77 and 111 enforce peak < 1,000,000,000 bytes after matmul and training. Real pytest fixture dispatch with synthetic CUDA in normal and reversed workload order recorded one reset and two reads. 999,999,999 passed, exact-limit failed both workloads, and no-cuda skipped all four without resetting. The original early-peak and training-peak reproductions fail at dcccc70 and pass at head.",
+      "test": "ship/reports/review-artifacts/T-003/round2-smoke.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-003-4",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "tests/test_gpu_smoke_budgets.py",
+      "line": 96,
+      "title": "Direct smoke-test calls bypass pytest fixture scope and leave some budget regressions undetected",
+      "evidence": "The new tests detect both original budget defects and their positive controls reject unconditional failures. However, calling training directly bypasses the autouse fixture and omits matmul. All five tests still passed for each separate mutation changing reset scope to function, accepting equality at 1 GB, dropping the matmul memory assertion, dropping both workload time assertions or moving the start after torch import. Add a fake-CUDA pytest run that checks reset order and count, exercises both workloads at equality and times each test independently, including import cost.",
+      "test": "ship/reports/review-artifacts/T-003/round2-mutations.py",
+      "decision": null
+    }
+  ]
+}
