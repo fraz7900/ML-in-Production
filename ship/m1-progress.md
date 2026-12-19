@@ -204,3 +204,7 @@ WSL (as your normal user):
   maintainer count; MAJOR F-T-003-2 timer misses the first CUDA call, F-T-003-3 peak memory check loses earlier
   allocations). Supply chain itself passed (28 versions). Fix-pass briefs for T-018 and T-003 merged (PR #34); T-003 fix
   pass sent to its Claude implementer (claude3).
+- 2026-12-19 03:50 T-018 fix pass 1 pushed (ef70df6; delta 1dc3f57..ef70df6 +231/-200 in the 2 allowed files; PR 449
+  lines, over target, under split threshold; CI green; acceptance file 7 passed, 17 todo). T-003 fix pass 1 pushed
+  (7fcf2f6; reproductions first 30eeb32; local GPU 4 passed, 8.8 s, peak 44 MiB; check.sh 70 passed; CI green).
+  Round-2 Astra delta reviews launched for both. Workers' own scratch deletion refused by dcg: D-027 asked.

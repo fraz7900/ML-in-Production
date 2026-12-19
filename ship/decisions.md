@@ -745,3 +745,20 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
 - What it changes: new task T-022 (spec after the design consult). Step 1 (design consult on a fresh Opus agent on
   claude5) starts now; Step 2 waits until the current M1 review round has merged; the deletion of package-lock.json in
   Step 2 is approved by this decision.
+
+## D-027 (PENDING, asked 2026-12-19 ~03:50): dcg blocks agents deleting their own scratch folders (D-022 rule 3)
+
+- Asked by: the orchestrator. Need by: no deadline (the folders are on the main disk, not /tmp).
+- Question: D-022 asks every agent to delete its own temporary copies and caches as its last step. Two workers tried
+  and dcg refused, so they stopped as required (no workaround, no allow-once):
+  - T-003 worker: `rm -r` of `/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-003-gpu-smoke/data/.scratch-t003`
+    (5.2 GB: uv cache with torch, tmp, a helper script), dcg code 833030.
+  - T-018 worker: `rm -rf` of `/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-018-yaarian-sync/data/t018-scratch`
+    (268 MB npm cache and logs), plus six small files it wrote to /tmp before D-022: `/tmp/t018-{ci,tc,lint,test,check}.log`
+    and `/tmp/t018-pr-body.md`. Also `/tmp/t003-colab/` (T-003 Part B job script and logs; may already be gone).
+  What should happen?
+  - (a) Recommended: the human or operator removes these paths (or runs `dcg allow-once 833030` for the T-003 one),
+    and adds a narrow dcg allowance for agents deleting their own gitignored `data/` or `.review-scratch` folders
+    inside their own worktree, so D-022 rule 3 works without manual cleanup.
+  - (b) Leave them; the operator cleans up worktrees periodically.
+- Answer: pending.

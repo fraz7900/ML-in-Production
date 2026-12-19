@@ -8,7 +8,7 @@
     "agent_id": "31bd534d-14ec-4638-9064-c6596ac1b20e"
   },
   "branch": "agent/T-018-yaarian-sync",
-  "head_commit": "1dc3f571ea70ba68eec7810f8e099a2cbba4040f",
+  "head_commit": "ef70df6dd98ce24cd1ef1e72d59e444e999961c3",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-018-yaarian-sync",
   "files_changed": [
     "projects/yaarian/apps/mobile/docs/client-sync.md",
@@ -21,17 +21,19 @@
     "npm run test:m1",
     "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
   ],
-  "test_output_tail": "shared 213 passed; backend 8 passed; mobile 26 suites, 204 passed, 12 todo; check.sh pass (65 passed, 100% coverage)",
+  "test_output_tail": "shared 213 passed; backend 8 passed; mobile 205 passed, 17 todo; check.sh pass (65 passed, 100% coverage). Wrapper verified: unwrapped A1/A2/A3a/A3b/A4/A8 fail at their invariant; a TypeError inside stillBroken fails the test.",
   "metrics_files": [
     "pr=25",
-    "head=1dc3f571ea70ba68eec7810f8e099a2cbba4040f",
-    "changed_lines=418",
-    "it_failing=5",
-    "it_todo=12"
+    "head=ef70df6dd98ce24cd1ef1e72d59e444e999961c3",
+    "fix_pass=1",
+    "pr_added_lines=449",
+    "still_broken=6",
+    "it_todo=17",
+    "findings_fixed=11"
   ],
   "assumptions": [
-    "Phase 1 resumed after a host restart from pushed 477a1b3; one doc-only fill commit 1dc3f57 maps T-010.5 #5/#6 and T-010.6 to existing green tests (A5a-c) and states save-status ownership. Contract needs 1-4 in client-sync.md section 9 await the orchestrator; Phase 2 waits for the orchestrator's acknowledgement."
+    "Fix pass 1 for T-018.1: all 4 MAJOR and 7 MINOR addressed in the design and tests. F-T-018-2 already holds in ConsentSync, so A3h is a green keep-test. F-T-018-1 and -4 cannot run on current code, so they are precise todos (A2b, A4b, A4c). it.failing was replaced by a stillBroken wrapper per F-T-018-10. The PR is 449 added lines, over the ~400 target. dcg blocked two log redirects (a dynamic path, then overwriting an existing file); reran writing to new literal log files in the scratch folder, with no allow-once. F-T-010-6/-7 are listed as conditional A5e-f pending D-024."
   ],
   "open_questions": [],
-  "written_at": "2026-12-19T03:45:39.920996+00:00"
+  "written_at": "2026-12-19T07:26:17.712919+00:00"
 }
