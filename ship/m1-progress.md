@@ -369,3 +369,6 @@ WSL (as your normal user):
   occupied parse, timeouts; a misleading comment). Migration, SID, redirects, grants, timeouts, logging verified.
   The reviewer re-ran two dcg-blocked commands using dcg's own suggested safe forms (literal paths, dcg create-new);
   no allow-once. Fix pass 1 brief (401, 402, 451 + MINORs) requested from the Planner.
+- 2026-12-19 11:35 T-019.1a fix-pass-1 brief merged (tasks-only PR #43, 59277e2; Planner). shipctl: T-019 rejected
+  (slice 1a round 1) and restarted. Fix pass 1 sent to the slice 1a implementer c889262a (claude3): MUST 401/458, 402,
+  451; cheap MINORs 452-457 (403 only if tiny). Then fresh Astra and Opus delta reviews.
