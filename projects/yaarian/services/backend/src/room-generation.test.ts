@@ -155,9 +155,11 @@ describe.skipIf(skipDbTests)("F-T-019-452 migration 010 on a database that alrea
     // F-T-019-501/552: an ended call's uncertain CreateRoom attempt is the record an operator reconciles from.
     await pool.query("INSERT INTO room_provisioning (call_id, nonce, kind, state) VALUES ($1, 'room_abc', 'accept', 'ambiguous')", [ended]);
     const calls = async () => (await pool.query(
-      "SELECT id, state, room_ready_at, room_provisioned_once FROM calls ORDER BY id")).rows as object[];
+      `SELECT id, friendship_id, caller, callee, state, created_at, ring_expires_at, accepted_at, room_ready_at,
+        room_retry_at, room_provisioned_once, latest_token_exp_at FROM calls ORDER BY id`)).rows as object[];
     const attempts = async () => (await pool.query(
-      "SELECT call_id, nonce, kind, state, attempts, alerted, started_at, updated_at FROM room_provisioning ORDER BY call_id")).rows;
+      `SELECT call_id, nonce, kind, state, attempts, alerted, started_at, updated_at, released_at
+        FROM room_provisioning ORDER BY call_id`)).rows;
     const view = async () => (await pool.query(`SELECT call_id, call_state, provisioning_state, kind, nonce, started_at,
       updated_at, attempts, cleanup_since, alerted, status FROM room_reconciliation ORDER BY call_id`)).rows;
     const generation = async () => (await pool.query("SELECT id, room_nonce, room_sid FROM calls ORDER BY id")).rows;
