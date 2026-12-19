@@ -1,0 +1,43 @@
+
+> test:m1
+> npm run build:shared && npm run test --workspaces --if-present
+
+
+> build:shared
+> npm run build -w @yaarian/shared
+
+
+> @yaarian/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @yaarian/shared@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /tmp/tmp.poeL0PlVwS/e607d31/projects/yaarian/packages/shared
+
+
+ Test Files  1 passed (1)
+      Tests  213 passed (213)
+   Start at  02:08:25
+   Duration  240ms (import 44%, tests 37%, transform 18%, worker 1%)
+
+
+> test
+> vitest run
+
+
+ RUN  v5.1.2 /tmp/tmp.poeL0PlVwS/e607d31/projects/yaarian/services/backend
+
+
+ Test Files  5 passed (5)
+      Tests  103 passed (103)
+   Start at  02:08:26
+   Duration  41.18s (tests 98%, import 1%)
+
+
+> test
+> jest --passWithNoTests
+
+No tests found, exiting with code 0

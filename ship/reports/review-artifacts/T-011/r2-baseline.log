@@ -1,0 +1,123 @@
+✖ F-T-011-1: room token lifetime is 1–60 seconds (2.22701ms)
+✖ F-T-011-2: offer the ordered protocols and reject credential echo (15.135251ms)
+✖ F-T-011-3: IPv6 beside punctuation in a valid chat frame is still private (1.626732ms)
+✖ F-T-011-4: spawned runs isolate Postgres and Redis from parent settings (3.919861ms)
+✖ F-T-011-5: foreign origins are refused before HTTP can send credentials (0.967523ms)
+✖ F-T-011-7: identifying field names are refused without a schema (0.190481ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33.525777
+
+✖ failing tests:
+
+test at scripts/r2-smoke.ts:1:2014
+✖ F-T-011-1: room token lifetime is 1–60 seconds (2.22701ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-review-astra/.astra-011-b9OjGQ7J/1c90249/projects/yaarian/scripts/r2-smoke.ts:52:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /invalid LiveKit JWT lifetime/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at scripts/r2-smoke.ts:1:2301
+✖ F-T-011-2: offer the ordered protocols and reject credential echo (15.135251ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(Array.isArray(offered) && offered.length === 2 && offered[0] === "yaarian.v1" && offered[1] === session)
+  
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-review-astra/.astra-011-b9OjGQ7J/1c90249/projects/yaarian/scripts/r2-smoke.ts:73:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/r2-smoke.ts:1:2982
+✖ F-T-011-3: IPv6 beside punctuation in a valid chat frame is still private (1.626732ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-review-astra/.astra-011-b9OjGQ7J/1c90249/projects/yaarian/scripts/r2-smoke.ts:89:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /IP literal/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at scripts/r2-smoke.ts:1:3574
+✖ F-T-011-4: spawned runs isolate Postgres and Redis from parent settings (3.919861ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^yaarian_e2e_[a-f0-9]{24}$/. Input:
+  
+  'shared'
+  
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-review-astra/.astra-011-b9OjGQ7J/1c90249/projects/yaarian/scripts/r2-smoke.ts:126:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'shared',
+    expected: /^yaarian_e2e_[a-f0-9]{24}$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/r2-smoke.ts:1:4973
+✖ F-T-011-5: foreign origins are refused before HTTP can send credentials (0.967523ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /backend origin/. Input:
+  
+  'AssertionError [ERR_ASSERTION]: GET response (200): response failed strict schema validation'
+  
+      at async TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-review-astra/.astra-011-b9OjGQ7J/1c90249/projects/yaarian/scripts/r2-smoke.ts:145:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [AssertionError],
+    expected: /backend origin/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at scripts/r2-smoke.ts:1:5783
+✖ F-T-011-7: identifying field names are refused without a schema (0.190481ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-review-astra/.astra-011-b9OjGQ7J/1c90249/projects/yaarian/scripts/r2-smoke.ts:157:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /private field/,
+    operator: 'throws',
+    diff: 'simple'
+  }

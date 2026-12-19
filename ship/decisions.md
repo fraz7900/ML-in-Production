@@ -630,3 +630,18 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
   - (b) The human enlarges /tmp (WSL tmpfs size) or moves TMPDIR to the main disk for agents.
   - (c) Something else.
 - Answer: pending.
+
+## D-022 (2026-12-19 ~02:10): operator incident rule: /tmp is a shared 11 GB RAM disk (answers D-021)
+
+- Asked by: the operator (incident response), in Paseo. The operator deleted only idle leftovers:
+  `/tmp/uv-cache-t003` (5.6 GB, T-003 done) and `/tmp/t010-base.dEsRQi` (815 MB); reviews in flight were not touched.
+- Rule (operator's message, quoted): "From now on, in every brief you write (workers and reviewers): 1. No package
+  caches in /tmp: UV_CACHE_DIR, npm cache and similar go inside the agent's own worktree under a gitignored folder (for
+  example <worktree>/.cache/), never /tmp. This includes the PR #32 Astra review if it installs torch (about 3 GB).
+  2. Review copies (git archive / checkout of base and head with node_modules, about 1-1.6 GB each) also go inside the
+  reviewer's worktree, not /tmp; if /tmp is the only option, keep at most one per reviewer. 3. Every agent deletes its
+  own temporary copies and caches as its last step, and says so in its report. 4. Before launching more than two
+  reviews or builds at once, check `df -h /tmp` and keep at least 3 GB free."
+- What it changes: every new brief carries rules 1-3 (rule 3 is an operator-set exception to "never approve
+  deletes", limited to an agent's own temporary copies and caches it created in this task); the orchestrator checks
+  `df -h /tmp` (>= 3 GB free) before launching more than two reviews or builds. D-021 is closed by this.

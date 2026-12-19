@@ -1,0 +1,74 @@
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-review-astra/.astra-011-b9OjGQ7J/1c90249/projects/yaarian
+PASS F-T-011-1 SDK signed lifetime 60 accepted true
+FAIL F-T-011-1 SDK signed lifetime 61 accepted true
+FAIL F-T-011-1 SDK signed lifetime 600 accepted true
+FAIL F-T-011-2 offers fixed protocol then credential
+FAIL F-T-011-2 accepts fixed protocol selection
+PASS F-T-011-3 strict frame rejects email
+PASS F-T-011-3 strict frame rejects phone
+PASS F-T-011-3 strict frame rejects v4
+PASS F-T-011-3 strict frame rejects v6
+PASS F-T-011-3 strict frame rejects mapped
+PASS F-T-011-3 strict frame rejects compact
+PASS F-T-011-3 strict frame rejects brackets
+PASS F-T-011-3 strict frame rejects unspecified
+PASS F-T-011-3 strict frame rejects scope
+FAIL F-T-011-3 strict frame rejects prefixed
+FAIL F-T-011-3 strict frame rejects suffix
+FAIL F-T-011-3 strict frame rejects sentence
+FAIL F-T-011-3 strict frame rejects keyValue
+FAIL F-T-011-4 dedicated child database
+FAIL F-T-011-4 child does not inherit shared Redis namespace
+FAIL F-T-011-5 external non-loopback origin rejected before fetch
+FAIL F-T-011-5 no cross-origin request or bearer for //other.invalid/test
+FAIL F-T-011-5 no cross-origin request or bearer for https://other.invalid/test
+mock fetch //other.invalid/test foreign origin true bearer present true
+mock fetch https://other.invalid/test foreign origin true bearer present true
+FAIL F-T-011-7 standalone assertion rejects realName
+FAIL F-T-011-7 standalone assertion rejects real_name
+FAIL F-T-011-7 standalone assertion rejects deviceModel
+FAIL F-T-011-7 standalone assertion rejects timeZone
+PASS F-T-011-7 standalone assertion rejects ip
+PASS F-T-011-7 standalone assertion rejects email
+PASS F-T-011-7 standalone assertion rejects location
+PASS F-T-011-7 standalone assertion rejects userAgent
+PASS F-T-011-7 standalone assertion rejects deviceId
+PASS F-T-011-7 standalone assertion rejects lat
+PASS F-T-011-7 standalone assertion rejects lon
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-review-astra/.astra-011-b9OjGQ7J/4305ce5/projects/yaarian
+PASS F-T-011-1 SDK signed lifetime 60 accepted true
+PASS F-T-011-1 SDK signed lifetime 61 accepted false
+PASS F-T-011-1 SDK signed lifetime 600 accepted false
+PASS F-T-011-2 offers fixed protocol then credential
+PASS F-T-011-2 accepts fixed protocol selection
+PASS F-T-011-3 strict frame rejects email
+PASS F-T-011-3 strict frame rejects phone
+PASS F-T-011-3 strict frame rejects v4
+PASS F-T-011-3 strict frame rejects v6
+PASS F-T-011-3 strict frame rejects mapped
+PASS F-T-011-3 strict frame rejects compact
+PASS F-T-011-3 strict frame rejects brackets
+PASS F-T-011-3 strict frame rejects unspecified
+PASS F-T-011-3 strict frame rejects scope
+PASS F-T-011-3 strict frame rejects prefixed
+PASS F-T-011-3 strict frame rejects suffix
+PASS F-T-011-3 strict frame rejects sentence
+PASS F-T-011-3 strict frame rejects keyValue
+PASS F-T-011-4 dedicated child database
+PASS F-T-011-4 child does not inherit shared Redis namespace
+PASS F-T-011-5 external non-loopback origin rejected before fetch
+PASS F-T-011-5 no cross-origin request or bearer for //other.invalid/test
+PASS F-T-011-5 no cross-origin request or bearer for https://other.invalid/test
+mock fetch //other.invalid/test foreign origin false bearer present false
+mock fetch https://other.invalid/test foreign origin false bearer present false
+PASS F-T-011-7 standalone assertion rejects realName
+PASS F-T-011-7 standalone assertion rejects real_name
+PASS F-T-011-7 standalone assertion rejects deviceModel
+PASS F-T-011-7 standalone assertion rejects timeZone
+PASS F-T-011-7 standalone assertion rejects ip
+PASS F-T-011-7 standalone assertion rejects email
+PASS F-T-011-7 standalone assertion rejects location
+PASS F-T-011-7 standalone assertion rejects userAgent
+PASS F-T-011-7 standalone assertion rejects deviceId
+PASS F-T-011-7 standalone assertion rejects lat
+PASS F-T-011-7 standalone assertion rejects lon
