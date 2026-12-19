@@ -1,0 +1,251 @@
+import { newOpaqueId } from "@yaarian/shared";
+import { RoomServiceClient, ServerError } from "livekit-server-sdk";
+import type { PoolClient } from "pg";
+import { z } from "zod";
+
+import type { Config } from "../config.js";
+import { one, transact } from "../db.js";
+import type { Deliver } from "../delivery.js";
+import { HttpError } from "../http.js";
+import type { Services } from "../services.js";
+
+export class RoomCreateNotSent extends Error {}
+// The first connection to LiveKit failed before any request could have been sent.
+class FirstHopFailure extends Error {}
+
+const RPC_TIMEOUT_MS = 2_000;
+const TWIRP_ROOM_SERVICE = "/twirp/livekit.RoomService/";
+const roomReply = z.object({ name: z.string(), metadata: z.string().default("") });
+const roomsReply = z.object({ rooms: z.array(roomReply).default([]) });
+const participantsReply = z.object({ participants: z.array(z.unknown()).default([]) });
+const errorReply = z.object({ code: z.string().optional() });
+
+function failedBeforeSend(error: unknown): boolean {
+  if (error instanceof AggregateError) {
+    return error.errors.length > 0 && error.errors.every(failedBeforeSend);
+  }
+  if (!(error instanceof Error) || error instanceof ServerError) return false;
+  if ("code" in error && ["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN"].includes(String(error.code))) return true;
+  return failedBeforeSend(error.cause);
+}
+
+export interface Media {
+  probe(callId: string): Promise<{ nonce: string } | null>;
+  open(callId: string, nonce: string): Promise<void>;
+  occupied(callId: string): Promise<boolean>;
+  close(callId: string, identities: string[]): Promise<void>;
+}
+
+// Provisioning and cleanup requests go through this one transport. It never follows a redirect (a redirect is
+// an uncertain outcome, not a second chance) and only a failed first connection counts as "not sent".
+export function liveKitMedia(config: Config): Media {
+  const signer = new RoomServiceClient(config.LIVEKIT_URL, config.LIVEKIT_API_KEY, config.LIVEKIT_API_SECRET);
+  const origin = config.LIVEKIT_URL.replace(/^ws/, "http");
+
+  async function rpc(method: string, grant: Parameters<typeof signer.authHeader>[0], body: object): Promise<unknown> {
+    let response: Response;
+    try {
+      response = await globalThis.fetch(`${origin}${TWIRP_ROOM_SERVICE}${method}`, {
+        method: "POST", redirect: "manual", body: JSON.stringify(body), signal: AbortSignal.timeout(RPC_TIMEOUT_MS),
+        headers: { "Content-Type": "application/json", ...await signer.authHeader(grant) },
+      });
+    } catch (error) {
+      throw failedBeforeSend(error) ? new FirstHopFailure() : error;
+    }
+    if (!response.ok) {
+      const code = errorReply.safeParse(await response.json().catch(() => undefined));
+      await response.body?.cancel().catch(() => undefined);
+      throw new ServerError(method, `LiveKit ${method} failed`, response.status, code.success ? code.data.code : undefined);
+    }
+    return response.json();
+  }
+
+  async function probe(callId: string) {
+    const { rooms } = roomsReply.parse(await rpc("ListRooms", { roomList: true }, { names: [callId] }));
+    const room = rooms.find((candidate) => candidate.name === callId);
+    return room ? { nonce: room.metadata } : null;
+  }
+  async function confirmedAbsent(callId: string, error: unknown): Promise<boolean> {
+    if (!(error instanceof ServerError) || error.status !== 404 || error.code !== "not_found") return false;
+    try {
+      return await probe(callId) === null;
+    } catch {
+      return false;
+    }
+  }
+  return {
+    probe,
+    async open(callId, nonce) {
+      let room: z.infer<typeof roomReply>;
+      try {
+        room = roomReply.parse(await rpc("CreateRoom", { roomCreate: true },
+          { name: callId, maxParticipants: 2, emptyTimeout: 60, metadata: nonce }));
+      } catch (error) {
+        throw error instanceof FirstHopFailure ? new RoomCreateNotSent() : error;
+      }
+      if (room.name !== callId || room.metadata !== nonce) throw new HttpError(503, "internal");
+    },
+    async occupied(callId) {
+      try {
+        return participantsReply.parse(await rpc("ListParticipants", { roomAdmin: true, room: callId },
+          { room: callId })).participants.length > 0;
+      } catch (error) {
+        if (await confirmedAbsent(callId, error)) return false;
+        throw new HttpError(503, "internal");
+      }
+    },
+    async close(callId, identities) {
+      await Promise.allSettled(identities.map((identity) =>
+        rpc("RemoveParticipant", { roomAdmin: true, room: callId }, { room: callId, identity })));
+      try {
+        await rpc("DeleteRoom", { roomCreate: true }, { room: callId });
+      } catch (error) {
+        if (!await confirmedAbsent(callId, error)) throw error;
+      }
+      if (await probe(callId)) throw new HttpError(503, "internal");
+    },
+  };
+}
+
+export interface Provisioning {
+  nonce: string;
+  kind: "accept" | "repair";
+  state: "sending" | "ambiguous" | "released";
+}
+
+// Provisioning changes serialize on the call row. Only the request that commits
+// the reservation may send CreateRoom, once. The row is the fence: it leaves only when the room's
+// nonce is seen (the create arrived), when the create is known not to have been sent, or when an
+// operator releases it. No clock ever removes it (README "Provisioning records").
+export function pendingProvisioning(db: PoolClient, callId: string) {
+  return one<Provisioning>(db, "SELECT nonce, kind, state FROM room_provisioning WHERE call_id = $1", [callId]);
+}
+
+export async function reserveProvisioning(db: PoolClient, callId: string, kind: Provisioning["kind"]) {
+  const nonce = newOpaqueId("room");
+  await db.query("INSERT INTO room_provisioning (call_id, nonce, kind, state) VALUES ($1,$2,$3,'sending')",
+    [callId, nonce, kind]);
+  await db.query("UPDATE calls SET room_ready_at = NULL, room_retry_at = clock_timestamp() + interval '2 seconds' WHERE id = $1",
+    [callId]);
+  return { nonce, kind, state: "sending" as const };
+}
+
+// After an uncertain send outcome. Readers treat 'sending' and 'ambiguous' alike, so a failed write here is
+// harmless; the label only tells an operator whether the sending process died mid-send.
+export async function markProvisioningAmbiguous(services: Pick<Services, "pool">, callId: string, nonce: string) {
+  await services.pool.query(`UPDATE room_provisioning SET state = 'ambiguous', updated_at = clock_timestamp()
+    WHERE call_id = $1 AND nonce = $2 AND state = 'sending'`, [callId, nonce]).catch(() => undefined);
+}
+
+// An accepted call's record that is still uncertain after a pass: count the pass and report whether the
+// fixed-code alert is due. Same thresholds as cleanup records, raised once per record.
+export async function noteUncertainProvisioning(db: PoolClient, { config }: Pick<Services, "config">, callId: string) {
+  const row = await one<{ warn: boolean }>(db, `
+    UPDATE room_provisioning SET attempts = attempts + 1 WHERE call_id = $1
+    RETURNING NOT alerted AND (attempts >= $2 OR
+      started_at <= clock_timestamp() - $3 * interval '1 second') AS warn
+  `, [callId, config.ROOM_CLEANUP_ALERT_ATTEMPTS, config.ROOM_CLEANUP_ALERT_AGE_SECONDS]);
+  if (row?.warn) await db.query("UPDATE room_provisioning SET alerted = true WHERE call_id = $1", [callId]);
+  return row?.warn === true;
+}
+
+// The send fence. A session-level advisory lock, keyed by call, is held on one connection for as long as a
+// CreateRoom for the call can still go out: it is taken before the record is re-read and released only after
+// the request has finished. The operator release (README "Operator recovery") takes the same lock with
+// pg_try_advisory_xact_lock, so it changes nothing while a sender holds it, and a sender that starts after a
+// release finds the record gone from 'sending' and sends nothing. A sender that dies drops its connection, and
+// the lock with it.
+const SEND_LOCK = "hashtextextended('room_send:' || $1::text, 0)";
+
+export async function sendFenced(services: Pick<Services, "pool" | "media">, callId: string, nonce: string):
+  Promise<"refused" | { error?: unknown }> {
+  const client = await services.pool.connect();
+  let unlockError: Error | undefined;
+  try {
+    await client.query(`SELECT pg_advisory_lock(${SEND_LOCK})`, [callId]);
+    const live = await one(client, "SELECT 1 FROM room_provisioning WHERE call_id = $1 AND nonce = $2 AND state = 'sending'",
+      [callId, nonce]);
+    if (!live) return "refused";
+    try {
+      await services.media.open(callId, nonce);
+      return {};
+    } catch (error) {
+      return { error };
+    }
+  } finally {
+    // A connection that could not unlock is destroyed, which drops the lock.
+    await client.query(`SELECT pg_advisory_unlock(${SEND_LOCK})`, [callId])
+      .catch((error: unknown) => { unlockError = error instanceof Error ? error : new Error("unlock failed"); });
+    client.release(unlockError);
+  }
+}
+
+type CleanupServices = Pick<Services, "pool" | "media" | "config" | "warnRoomCleanup">;
+
+async function postponeCleanup(db: PoolClient, { config }: CleanupServices, callId: string): Promise<boolean> {
+  const row = await one<{ warn: boolean }>(db, `
+    UPDATE room_cleanup SET attempts = attempts + 1,
+      retry_at = clock_timestamp() + least(attempts + 1, 30) * interval '1 second'
+    WHERE call_id = $1
+    RETURNING NOT alerted AND (attempts >= $2 OR
+      created_at <= clock_timestamp() - $3 * interval '1 second') AS warn
+  `, [callId, config.ROOM_CLEANUP_ALERT_ATTEMPTS, config.ROOM_CLEANUP_ALERT_AGE_SECONDS]);
+  if (row?.warn) await db.query("UPDATE room_cleanup SET alerted = true WHERE call_id = $1", [callId]);
+  return row?.warn === true;
+}
+
+async function lockCleanup(db: PoolClient, callId: string) {
+  await db.query("SELECT id FROM calls WHERE id = $1 FOR UPDATE", [callId]);
+  return one(db, "SELECT 1 FROM room_cleanup WHERE call_id = $1 AND retry_at <= clock_timestamp() FOR UPDATE", [callId]);
+}
+
+// One reconciliation pass for a terminated call, in a single transaction that holds the call and cleanup locks:
+//  1. A provisioning record is deleted only when a probe shows its nonce (the create arrived) or an operator
+//     released it. A probe error postpones the pass.
+//  2. The room is closed (participants removed, room deleted, absence confirmed by a probe).
+//  3. The cleanup record is deleted only when step 2 confirmed absence AND no provisioning record remains.
+// An ambiguous record whose room is absent therefore stays, backs off, and raises the fixed-code alert.
+async function cleanRoom(services: CleanupServices, callId: string): Promise<void> {
+  const { pool, media } = services;
+  const warn = await transact(pool, async (db) => {
+    if (!await lockCleanup(db, callId)) return false;
+    const pending = await pendingProvisioning(db, callId);
+    if (pending) {
+      const room = await media.probe(callId).catch(() => undefined);
+      if (room === undefined) return postponeCleanup(db, services, callId);
+      if (room?.nonce === pending.nonce || pending.state === "released") {
+        // Persist the proof of arrival (or the release) before any destructive request.
+        await db.query("DELETE FROM room_provisioning WHERE call_id = $1", [callId]);
+      }
+    }
+    const { rows } = await db.query<{ identity: string }>("SELECT identity FROM call_participants WHERE call_id = $1", [callId]);
+    try {
+      await media.close(callId, rows.map((row) => row.identity));
+    } catch {
+      return postponeCleanup(db, services, callId);
+    }
+    if (await pendingProvisioning(db, callId)) return postponeCleanup(db, services, callId);
+    await db.query("DELETE FROM room_cleanup WHERE call_id = $1", [callId]);
+    return false;
+  });
+  if (warn) services.warnRoomCleanup();
+}
+
+export async function queueRoomCleanup(db: PoolClient, deliver: Deliver, services: Services, callId: string): Promise<boolean> {
+  await db.query("INSERT INTO room_cleanup (call_id) VALUES ($1) ON CONFLICT DO NOTHING", [callId]);
+  deliver.required(() => cleanRoom(services, callId));
+  return Boolean(await pendingProvisioning(db, callId));
+}
+
+export async function retryRoomCleanup(services: CleanupServices): Promise<void> {
+  const { rows } = await services.pool.query<{ call_id: string }>(`
+    SELECT call_id FROM room_cleanup WHERE retry_at <= clock_timestamp() ORDER BY retry_at LIMIT 10
+  `);
+  for (const { call_id } of rows) await cleanRoom(services, call_id);
+}
+
+export async function confirmRoomCleanup(services: Services, callId: string): Promise<void> {
+  if (await one(services.pool, "SELECT 1 FROM room_cleanup WHERE call_id = $1", [callId])) {
+    throw new HttpError(503, "internal");
+  }
+}

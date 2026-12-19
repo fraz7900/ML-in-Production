@@ -1,0 +1,34 @@
+import type { CallIneligibleReason } from "@yaarian/shared";
+import type { FastifyRequest } from "fastify";
+import { z } from "zod";
+
+export const ERROR_CODES = [
+  "bad_request", "invalid_request", "unauthorized", "not_found", "conflict", "rate_limited",
+  "internal", "startup_failed", "runtime_failed",
+] as const;
+export const LIST_LIMIT = 200;
+
+export function listResponse<S extends z.ZodType>(item: S, items: unknown) {
+  return z.strictObject({ items: z.array(item).max(LIST_LIMIT) }).parse({ items });
+}
+
+export class HttpError extends Error {
+  constructor(readonly status: number, readonly code: (typeof ERROR_CODES)[number] | CallIneligibleReason,
+    readonly commit = false) {
+    super(code);
+  }
+}
+
+export function parse<S extends z.ZodType>(schema: S, data: unknown): z.output<S> {
+  const result = schema.safeParse(data);
+  if (!result.success) throw new HttpError(400, "invalid_request");
+  return result.data;
+}
+
+export function param(request: FastifyRequest, name: string, schema: z.ZodType<string>): string {
+  return parse(schema, (request.params as Record<string, unknown>)[name]);
+}
+
+export function requireSame(actual: string, expected: string): void {
+  if (actual !== expected) throw new HttpError(400, "invalid_request");
+}

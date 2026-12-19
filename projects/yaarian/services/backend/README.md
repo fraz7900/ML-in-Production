@@ -1,0 +1,122 @@
+# Yaarian Milestone 1 backend
+
+From `projects/yaarian`:
+
+```sh
+docker compose -f infra/docker-compose.yml up -d --wait
+npm run build:shared
+DEPLOY_ENV=development npm run seed:m1
+DEPLOY_ENV=development npm run dev -w @yaarian/backend
+npm run typecheck && npm run lint && npm run test:m1
+```
+
+The server applies the SQL migrations on startup. The seed command adds 32 pseudonymous, discovery-only accounts and can be run again. Set `DEPLOY_ENV` to `development`, `test`, `staging`, or `production`. The executable never infers a deployment: omitting `DEPLOY_ENV` stops startup with `deploy_env_required`, whatever `NODE_ENV` says. Staging and production require explicit service configuration and a `wss://` LiveKit origin with a DNS hostname. Development and test also allow loopback `ws://`, including the Compose default `ws://localhost:7880`. Tests use their own schemas inside `yaarian_t009_test` and separate Redis key prefixes. Set `YAARIAN_DB_TESTS=0` to skip suites that require the Compose services.
+
+## HTTP and signaling
+
+REST uses the authorization bearer header. Send the complete shared request object, including any ID also present in the URL. Registration issues one 30-day session per successful install registration. The database stores the session digest. Accounts appear in profile reads and discovery after setting their interests and languages. Discovery accepts repeated `interests` and `languages` query keys and a server-issued cursor. The cursor authenticates the position, viewer, and sorted, deduplicated filters. Production requires a dedicated `DISCOVERY_CURSOR_SECRET`.
+
+| Method | Path | Response |
+| --- | --- | --- |
+| GET | `/health`, `/healthz` | Health status |
+| POST | `/v1/accounts` | Registration and session |
+| GET | `/v1/catalog` | Public interest and language lists |
+| GET, PUT | `/v1/me/profile` | Own profile, with only interests and languages accepted on PUT |
+| GET | `/v1/profiles/:accountId` | Visible profile |
+| GET | `/v1/discovery` | Filtered profile page |
+| GET, POST | `/v1/friend-requests` | Up to 200 requests in `items`, or the created request |
+| POST | `/v1/friend-requests/:id/actions` | Updated request |
+| GET | `/v1/friendships` | Up to 200 active friendships in `items` |
+| GET, POST | `/v1/friendships/:id/messages` | Latest 200 messages in `items`, oldest first, or the created message |
+| GET, PUT | `/v1/friendships/:id/call-consent` | Viewer consent projection |
+| GET, PUT | `/v1/me/call-settings` | Own call settings |
+| POST | `/v1/calls` | Ringing call |
+| GET | `/v1/calls/:callId` | Current call state |
+| POST | `/v1/calls/:callId/actions` | Updated call |
+| POST | `/v1/calls/:callId/token` | LiveKit token and origin. Send an empty request. |
+| POST | `/v1/reports`, `/v1/blocks` | Empty 204 response |
+
+Connect to `GET /v1/events` with `["yaarian.v1", sessionToken]`. The handshake selects `yaarian.v1`. The server checks the session and the event's delivery conditions in a short transaction before each shared `ServerEvent` frame. It checks deadlines after lock waits. An expiry timer and PostgreSQL revocation notifications also close idle sockets. Push dispatch is injectable. The default server delivers WebSocket events to its local sessions and has no external device push provider configured. M1 runs a single backend instance. WebSocket events and pushes are best-effort hints. Each channel queues up to 256 actions including active work, with four workers and FIFO dispatch per recipient. HTTP replies can complete while delivery is pending. Push eligibility for chat, mutual consent and rings is checked against current database state immediately before dispatch. The adapter receives an abort signal for the 1.5-second timeout and MUST honour it: stop work and settle promptly after the abort. Standard and VoIP calls share one budget of four outstanding provider calls, and a call keeps its slot until its promise settles, so an adapter that ignores the signal loses a slot for as long as it hangs, and four such calls make every later push a `delivery_dropped` warning. The conformance test in `src/delivery.test.ts` shows the contract: an abort-honouring adapter that times out never stops later pushes, to the same or another recipient. A standard push adapter that waits before submitting must call the supplied eligibility check at its send boundary. Socket authorization transactions run at most four at a time and one recipient's sockets are served in turn, so one locked session cannot exhaust the database pool. Once a provider accepts a notification, the backend cannot recall it. Drops and timeouts emit only the fixed code `delivery_dropped`. Pending hints can be lost on restart. Clients must resync over REST on reconnect and foreground. T-017 tracks a durable outbox with cursor replay.
+
+Postgres serializes pair state transitions and token issuance with ordered account row locks. Redis applies a shared 120-attempt registration budget and a five-attempt per-install budget each minute, after schema and handle validation. The global budget also limits legitimate registrations during a burst. An install ID is client-generated and can be rotated. No IP is used for registration throttling.
+
+The Compose LiveKit service sets `room.auto_create: false` through `LIVEKIT_CONFIG`. Apply the same admission setting in deployed LiveKit. The backend provisions a two-participant room after acceptance commits. Before minting, it checks the room and repairs it if LiveKit evicted it. The JWT expiry is at most the call deadline and the configured `LIVEKIT_TOKEN_TTL_SECONDS` (1–60, default 60). `CALL_MAX_DURATION_MINUTES` defaults to 120. The backend retires over-age accepted calls and replaces an empty accepted call when either friend rings again. The integration suite verifies that LiveKit refuses a valid room-scoped JWT when the room is absent.
+
+End, block, and expiry enqueue cleanup in the same transaction as the call state change. Cleanup attempts both participant removals, deletes the room, and confirms absence. An already-issued JWT may still be admitted while cleanup is unconfirmed, for example during a LiveKit control-plane outage, until a cleanup retry succeeds. Token expiry is not a guarantee (see "What token expiry does not guarantee"). The backend commits the application state, returns 503 for teardown this request queued when it remains unconfirmed, and retries with backoff. An idempotent block retry can return 204 while the earlier request's cleanup remains queued. It emits one fixed-code `room_cleanup_stuck` warning per cleanup when either `ROOM_CLEANUP_ALERT_ATTEMPTS` (default 5) or `ROOM_CLEANUP_ALERT_AGE_SECONDS` (default 60) is reached.
+
+Each CreateRoom carries the opaque nonce of a committed provisioning attempt. A successful response or a room probe matching that nonce proves the request arrived. The backend sends each attempt once. Configure intermediaries to forward each CreateRoom at most once. A duplicate forward after cleanup can recreate the room and admit an already-issued JWT; this duplicate-forward window is an accepted limitation.
+
+### What token expiry does not guarantee
+
+Measured on LiveKit v1.14.1, a room JWT was admitted up to about 59 seconds past its signed expiry and refused at 60.5 seconds, so first admission can follow the signed expiry by about 60 seconds (about 120 seconds after minting at the 60-second default). Expiry also does not end media for a client that is already connected on self-hosted LiveKit. The earlier "bounded by the token TTL" and "a few seconds of verifier tolerance" statements were wrong. The media-termination guarantee is pending human decision D-004 and is implemented separately in T-019. Nothing in this backend settles a record because a token expired.
+
+### Provisioning records (no timer settles them)
+
+All LiveKit requests for provisioning and cleanup refuse redirects. Only a failed first connection (connection refused, DNS failure) with no response counts as "not sent" and allows a fresh attempt. A redirect, any HTTP error, a timeout, a reset or a mismatched reply leaves the outcome uncertain and the record fenced.
+
+`room_provisioning` holds at most one record per call, with a state:
+
+| State | Meaning |
+| --- | --- |
+| `sending` | CreateRoom is reserved or in flight. A restart leaves it here. |
+| `ambiguous` | The outcome is unknown. |
+| `released` | An operator asserted that no CreateRoom for this nonce can still arrive. |
+
+| Transition | Trigger | Done by |
+| --- | --- | --- |
+| none to `sending` | Reservation commits before the request | Request path |
+| `sending` to deleted | Not sent (first-connection failure), or the create succeeded | Sender |
+| `sending` to `ambiguous` | Any uncertain outcome | Sender |
+| `sending` or `ambiguous` to deleted | A probe shows the room carries the record's nonce (it arrived) | Cleanup pass, mint, accept |
+| `sending` or `ambiguous` to `released` | Operator release | Operator only |
+| `released` to deleted | Next pass | Cleanup pass (terminated call) or accept/repair (accepted call, which then reserves a fresh attempt) |
+
+There is no other exit and no clock in any transition. `room_cleanup` holds the terminated calls whose room is still to be removed. A cleanup pass probes, deletes a record only on the transitions above, closes the room, and deletes the cleanup row only when the room is confirmed absent in that pass and no provisioning record remains. Every step is idempotent, and a restart simply repeats the pass. A record that stays uncertain backs off (at most 30 seconds between passes) and emits the fixed-code `room_cleanup_stuck` warning once. The same warning is raised once per record for an accepted call whose provisioning record stays uncertain, on the same `ROOM_CLEANUP_ALERT_ATTEMPTS` and `ROOM_CLEANUP_ALERT_AGE_SECONDS` thresholds (passes are counted in `room_provisioning.attempts`, age from `started_at`). While a record is fenced for a call, that call's end and block answer 503 for the request that queued it, and a repeated block answers 204 without touching the rows. Only that call stays fenced; the pair can ring again.
+
+### Operator recovery
+
+When `room_cleanup_stuck` appears, list the stuck records:
+
+```sql
+SELECT * FROM room_reconciliation WHERE provisioning_state IN ('sending', 'ambiguous') ORDER BY started_at;
+```
+
+If LiveKit lists a room named `call_id`, do nothing: the next pass sees the nonce and removes it. Otherwise release the record only in this order:
+
+1. List the records (query above) and note the `call_id` and `nonce` to release.
+2. **Stop the backend and confirm it is down**: the process or service is stopped, and the health endpoint (`/health`) no longer answers. M1 runs a single instance, so this is the independent proof that no sender is alive. A free advisory lock is not that proof: Postgres can end the sender's session (for example an idle-session timeout, which the sender notices late), which frees the lock while the sender is still running and can still send. A release taken then clears the records, and the resumed sender creates a LiveKit room that has no record and no cleanup. Never release while the backend runs.
+3. **Confirm every intermediary between the backend and LiveKit is drained or restarted**, or that there is none: nothing it still holds may be forwarded to LiveKit later. A hop that looked empty while the backend was still running proves nothing. Check it after the backend is down.
+4. Run the release below.
+5. Check that it took effect (see below), then restart the backend.
+
+The record's age proves nothing about the sender: a reserved CreateRoom can start late. So the sender and the release also share one lock, as a second line of defence. A sender holds a session-level advisory lock for the call (`room_send:<call_id>`) from before it re-reads its record until its request has finished, and it sends only while the record is still `sending`. The release below takes the same lock with `pg_try_advisory_xact_lock`. While any sender for the call holds it the release changes nothing, so run it again later. A sender that starts after a release finds the record `released` and sends nothing. The lock does not replace step 2, and a held lock after step 2 is not a sign of danger by itself: a sender whose process has died drops its connection and the lock once Postgres notices, which is prompt for a process that exited, but after host loss or a network partition Postgres keeps the session until TCP keepalive fires. Releases are refused meanwhile, which is fail-safe. To see a held `room_send` lock:
+
+```sql
+SELECT pid, granted FROM pg_locks
+WHERE locktype = 'advisory' AND (classid::bigint << 32 | objid::bigint) = hashtextextended('room_send:' || $1::text, 0);
+```
+
+Running the release twice is harmless:
+
+```sql
+WITH released AS (
+  UPDATE room_provisioning SET state = 'released', released_at = clock_timestamp(), updated_at = clock_timestamp()
+  WHERE call_id = $1 AND nonce = $2 AND state IN ('sending', 'ambiguous')
+    AND pg_try_advisory_xact_lock(hashtextextended('room_send:' || call_id, 0)) RETURNING call_id
+), cleanup AS (
+  UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id IN (SELECT call_id FROM released) RETURNING call_id
+)
+UPDATE calls SET room_retry_at = clock_timestamp() WHERE id IN (SELECT call_id FROM released) AND state = 'accepted';
+```
+
+Check the outcome with `SELECT provisioning_state FROM room_reconciliation WHERE call_id = $1`. A row still `sending` or `ambiguous` means the release did nothing (a sender still holds the lock, or the nonce did not match): look for `room_send` holders with the `pg_locks` query above, and run the release again once step 2 holds. `released`, a NULL `provisioning_state` (the record is gone, cleanup still pending) or no row means it took effect. The next pass deletes the released record, closes the room and deletes the cleanup row; for an accepted call the retry loop reserves a fresh attempt. If the release was wrong and the old create arrives later, a terminated call's room is closed by any later cleanup, and an accepted call's room fails the nonce check and is fenced again.
+
+Migration 006's carried-forward `legacy:` nonces cannot match a live room marker, and migration 008 marks every existing record `ambiguous`, so each needs the operator release above once the room is confirmed absent and nothing can still arrive. No production data exists yet.
+
+## Safety and privacy
+
+Profile and intro catalog values come from checked-in lists. The small handle moderation list catches selected obvious names and places. It misses variations and other personal information. Reports accept the shared length-bounded text for moderator review, including names and places. Accepted friends can share contact details in chat.
+
+An internal preservation operation sets the retention floor to 365 days from preservation. The cleanup job deletes expired ordinary reports. It never deletes preserved rows, even when their retain-until timestamp has passed. A database trigger also rejects direct deletion of preserved rows. There is no recording path.
+
+Application output contains only a method, registered path pattern or `unknown`, status, duration, and fixed error codes. Startup failure exits with code 1 and emits the fixed `startup_failed` line on stderr.
