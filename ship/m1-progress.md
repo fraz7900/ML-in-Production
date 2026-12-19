@@ -513,3 +513,7 @@ WSL (as your normal user):
   toggle, call or in-call UI yet (T-023 slice 4 and T-015), so steps 6-12 of the two-phone run cannot be done from
   the current screens; O-3 ICE UDP-then-TCP fallback timing; O-4 placeholder Android package name; O-5 keep the
   default LiveKit ports for the run. The human's two-phone run is therefore blocked until O-1 and O-2 are resolved.
+- 2026-12-19 18:45 MERGED by the operator (human request): PR #49 T-024 -> 32302e6 (reviewed head f6e90f6). F-T-011-6
+  fixed on main; D-047 closed; F-T-024-1/51/52 stay as follow-ups. Main checkout pulled to 32302e6; main CI on
+  32302e6 running. D-048 answered (a): T-022 resumes with a one-off uncommitted 169-entry exclude and the documented
+  react 19.3.0 deviation (conditional on the full acceptance suite and the reviewers confirming react-dom's peer range).

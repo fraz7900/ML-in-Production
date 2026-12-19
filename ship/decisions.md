@@ -1209,7 +1209,7 @@ AskUserQuestion was interrupted by the restart, so here they are"). The operator
   of other passes. Reviews: the requested fresh Astra review AND, because `packages/shared/**` is a critical path, a
   fresh Opus second review (PROJECT.md "Interface lock"). F-T-011-6 gets decision D-047 when closed.
 
-## D-048 (PENDING, asked 2026-12-19 16:45): T-022 conversion under D-045 (a) does not reproduce main's lockfile exactly
+## D-048 (ANSWERED, see the answer entries below; asked 2026-12-19 16:45): T-022 conversion under D-045 (a) does not reproduce main's lockfile exactly
 
 - Asked by: the T-022 Step 2 worker, routed by the orchestrator. Need by: before T-022 continues (everything after the
   conversion waits; the worker's other parts are pushed).
@@ -1264,3 +1264,25 @@ AskUserQuestion was interrupted by the restart, so here they are"). The operator
   3. New task T-025 (pre-beta, design-first, Phase 1 design only) for F-T-019-103.
   4. T-020 phase 2 preparation (M1-P.1b/M1-P.2 docs and run script) on copilot-overflow; no device run.
   Astra budget today: about 3 new reviews beyond those already running.
+
+## Answer to D-048, and D-047 closed (2026-12-19 ~14:30 EST, recorded by the orchestrator)
+
+Channel: relayed by the operator in Paseo ("Human answers (relayed by the operator, 2026-12-19 ~14:30 EST)"). Quoted:
+
+> - D-048 (a): widen the one-off, uncommitted exclude to the 169 listed versions (D-045's rule otherwise unchanged),
+>   and accept react 19.3.1 -> 19.3.0 for the root-hoisted peer as a documented deviation, provided the full
+>   acceptance suite (typecheck, lint, test:m1, e2e, Metro bundle within 1 %, Android build) passes and the reviewers
+>   confirm react-dom's peer range allows 19.3.0. Committed pnpm-workspace.yaml stays strict. Please record it and
+>   resume the T-022 worker.
+> - PR #49 (T-024, F-T-011-6) merged by the operator at the human's request: squash, pinned to the reviewed head
+>   f6e90f67 (T-024.1 Astra PASS, T-024.2 Opus PASS), merge commit 32302e6c. Please record T-024 / D-047 closed, keep
+>   the 3 MINOR findings (F-T-024-1, 51, 52) as follow-ups, and check main CI on 32302e6c.
+
+- D-048: "(a)". T-022 resumes: the conversion run uses a one-off, uncommitted exclude of exactly the 169 listed
+  name@version entries (ship/reports/review-artifacts/T-022/12-experiment-extra-68-young-versions.txt plus the 101 of
+  D-045); react 19.3.1 -> 19.3.0 for the root-hoisted peer is a documented deviation, conditional on the full
+  acceptance suite passing and the reviewers confirming react-dom's peer range allows 19.3.0. The committed
+  pnpm-workspace.yaml stays strict (minimumReleaseAge 20160).
+- D-047 closed: T-024 merged as 32302e6 (squash of the reviewed head f6e90f6). F-T-011-6 is fixed on main. MINOR
+  follow-ups kept open in the backlog: F-T-024-1, F-T-024-51 (the shared test does not probe non-integer or string
+  TTLs), F-T-024-52 (the e2e smoke run is mocked).

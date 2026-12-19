@@ -1,0 +1,132 @@
+red exit 1
+× src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 mixed envelope: an error envelope next to the empty list > ListRooms is an error 10ms
+× src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 mixed envelope: an error envelope next to the empty list > ListParticipants is an error 3ms
+× src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 mixed envelope: an error envelope next to the empty list > occupied refuses to answer (503) 2ms
+× src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 mixed envelope: both lists > ListRooms is an error 1ms
+× src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 mixed envelope: both lists > ListParticipants is an error 1ms
+× src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 mixed envelope: both lists > occupied refuses to answer (503) 3ms
+✓ src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > still reads LiveKit v1.14.1's real empty replies as empty lists (raw-empty.out) 2ms
+FAIL  src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 mixed envelope: an error envelope next to the empty list > ListRooms is an error
+FAIL  src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 mixed envelope: both lists > ListRooms is an error
+AssertionError: promise resolved "[]" instead of rejecting
+❯ src/media.test.ts:205:55
+FAIL  src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 mixed envelope: an error envelope next to the empty list > ListParticipants is an error
+FAIL  src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 mixed envelope: both lists > ListParticipants is an error
+AssertionError: promise resolved "[]" instead of rejecting
+❯ src/media.test.ts:209:60
+FAIL  src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 mixed envelope: an error envelope next to the empty list > occupied refuses to answer (503)
+FAIL  src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 mixed envelope: both lists > occupied refuses to answer (503)
+AssertionError: promise resolved "false" instead of rejecting
+❯ src/media.test.ts:213:56
+Tests  6 failed | 1 passed | 27 skipped (34)
+clean exit 0
+✓ src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 mixed envelope: an error envelope next to the empty list > ListRooms is an error 1ms
+✓ src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 mixed envelope: an error envelope next to the empty list > ListParticipants is an error 1ms
+✓ src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 mixed envelope: an error envelope next to the empty list > occupied refuses to answer (503) 1ms
+✓ src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 mixed envelope: both lists > ListRooms is an error 1ms
+✓ src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 mixed envelope: both lists > ListParticipants is an error 1ms
+✓ src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 mixed envelope: both lists > occupied refuses to answer (503) 1ms
+✓ src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > still reads LiveKit v1.14.1's real empty replies as empty lists (raw-empty.out) 1ms
+✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > against the real LiveKit: CreateRoom, the probe and ListRooms agree on one SID 123ms
+✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-457 against the real LiveKit, participants() of a never-created room is an empty list 7ms
+✓ src/room-generation.test.ts > F-T-019-452 migration 010 on a database that already has calls and cleanup rows > keeps existing calls, cleanup rows and ambiguous attempts, adds only null generation columns, and a second migrate() is a no-op 352ms
+✓ src/media.test.ts > LiveKit media transport > F-T-019-502 all five methods give up on a stalled body after about 2 s, not sooner and not later 2005ms
+Tests  41 passed (41)
+original-red exit 1
+× src/delta.review.test.ts > 401 rejects ListRooms mixed envelope {"code":"unavailable","msg":"upstream unavailable"} 8ms
+× src/delta.review.test.ts > 401 rejects ListParticipants mixed envelope {"code":"unavailable","msg":"upstream unavailable"} 2ms
+× src/delta.review.test.ts > 401 occupied refuses mixed envelope {"code":"unavailable","msg":"upstream unavailable"} 1ms
+× src/delta.review.test.ts > 401 rejects ListRooms mixed envelope {"rooms":[],"participants":[]} 1ms
+× src/delta.review.test.ts > 401 rejects ListParticipants mixed envelope {"rooms":[],"participants":[]} 1ms
+× src/delta.review.test.ts > 401 occupied refuses mixed envelope {"rooms":[],"participants":[]} 0ms
+FAIL  src/delta.review.test.ts > 401 rejects ListRooms mixed envelope {"code":"unavailable","msg":"upstream unavailable"}
+FAIL  src/delta.review.test.ts > 401 rejects ListRooms mixed envelope {"rooms":[],"participants":[]}
+AssertionError: promise resolved "[]" instead of rejecting
+❯ src/delta.review.test.ts:15:42
+13|   it("401 rejects ListRooms mixed envelope " + JSON.stringify(extra), …
+17|   it("401 rejects ListParticipants mixed envelope " + JSON.stringify(e…
+FAIL  src/delta.review.test.ts > 401 rejects ListParticipants mixed envelope {"code":"unavailable","msg":"upstream unavailable"}
+FAIL  src/delta.review.test.ts > 401 rejects ListParticipants mixed envelope {"rooms":[],"participants":[]}
+AssertionError: promise resolved "[]" instead of rejecting
+❯ src/delta.review.test.ts:19:47
+17|   it("401 rejects ListParticipants mixed envelope " + JSON.stringify(e…
+21|   it("401 occupied refuses mixed envelope " + JSON.stringify(extra), a…
+FAIL  src/delta.review.test.ts > 401 occupied refuses mixed envelope {"code":"unavailable","msg":"upstream unavailable"}
+FAIL  src/delta.review.test.ts > 401 occupied refuses mixed envelope {"rooms":[],"participants":[]}
+AssertionError: promise resolved "false" instead of rejecting
+❯ src/delta.review.test.ts:23:43
+21|   it("401 occupied refuses mixed envelope " + JSON.stringify(extra), a…
+Tests  6 failed | 1 skipped (7)
+original-clean exit 0
+✓ src/delta.review.test.ts > 401 rejects ListRooms mixed envelope {"code":"unavailable","msg":"upstream unavailable"} 5ms
+✓ src/delta.review.test.ts > 401 rejects ListParticipants mixed envelope {"code":"unavailable","msg":"upstream unavailable"} 1ms
+✓ src/delta.review.test.ts > 401 occupied refuses mixed envelope {"code":"unavailable","msg":"upstream unavailable"} 1ms
+✓ src/delta.review.test.ts > 401 rejects ListRooms mixed envelope {"rooms":[],"participants":[]} 0ms
+✓ src/delta.review.test.ts > 401 rejects ListParticipants mixed envelope {"rooms":[],"participants":[]} 0ms
+✓ src/delta.review.test.ts > 401 occupied refuses mixed envelope {"rooms":[],"participants":[]} 0ms
+Tests  6 passed | 1 skipped (7)
+nonce exit 1
+✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > against the real LiveKit: CreateRoom, the probe and ListRooms agree on one SID 77ms
+✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-457 against the real LiveKit, participants() of a never-created room is an empty list 2ms
+× src/room-generation.test.ts > F-T-019-452 migration 010 on a database that already has calls and cleanup rows > keeps existing calls, cleanup rows and ambiguous attempts, adds only null generation columns, and a second migrate() is a no-op 225ms
+FAIL  src/room-generation.test.ts > F-T-019-452 migration 010 on a database that already has calls and cleanup rows > keeps existing calls, cleanup rows and ambiguous attempts, adds only null generation columns, and a second migrate() is a no-op
+AssertionError: expected [ { …(8) } ] to deeply equal [ { …(8) } ]
+-     "nonce": "room_abc",
++     "nonce": "changed",
+❯ src/room-generation.test.ts:172:30
+Tests  1 failed | 5 passed (6)
+delete exit 1
+✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > against the real LiveKit: CreateRoom, the probe and ListRooms agree on one SID 33ms
+✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-457 against the real LiveKit, participants() of a never-created room is an empty list 1ms
+× src/room-generation.test.ts > F-T-019-452 migration 010 on a database that already has calls and cleanup rows > keeps existing calls, cleanup rows and ambiguous attempts, adds only null generation columns, and a second migrate() is a no-op 249ms
+FAIL  src/room-generation.test.ts > F-T-019-452 migration 010 on a database that already has calls and cleanup rows > keeps existing calls, cleanup rows and ambiguous attempts, adds only null generation columns, and a second migrate() is a no-op
+AssertionError: expected [] to deeply equal [ { …(8) } ]
+-   {
+-     "alerted": false,
+-     "attempts": 0,
+-     "kind": "accept",
+-     "nonce": "room_abc",
+-     "started_at": 2026-12-19T19:21:24.331Z,
+-     "state": "ambiguous",
+-     "updated_at": 2026-12-19T19:21:24.331Z,
+-   },
+❯ src/room-generation.test.ts:172:30
+Tests  1 failed | 5 passed (6)
+accepted-base exit 1
+✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > against the real LiveKit: CreateRoom, the probe and ListRooms agree on one SID 45ms
+✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-457 against the real LiveKit, participants() of a never-created room is an empty list 1ms
+× src/room-generation.test.ts > F-T-019-452 migration 010 on a database that already has calls and cleanup rows > keeps existing calls and cleanup rows, adds only null generation columns, and a second migrate() is a no-op 351ms
+FAIL  src/room-generation.test.ts > F-T-019-452 migration 010 on a database that already has calls and cleanup rows > keeps existing calls and cleanup rows, adds only null generation columns, and a second migrate() is a no-op
+AssertionError: expected [ { …(14) }, { …(14) } ] to deeply equal [ { …(14) }, { …(14) } ]
+-     "accepted_at": 2026-12-19T19:21:25.820Z,
++     "accepted_at": null,
+❯ src/room-generation.test.ts:159:27
+Tests  1 failed | 5 passed (6)
+accepted-head exit 0
+✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > against the real LiveKit: CreateRoom, the probe and ListRooms agree on one SID 35ms
+✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-457 against the real LiveKit, participants() of a never-created room is an empty list 1ms
+✓ src/room-generation.test.ts > F-T-019-452 migration 010 on a database that already has calls and cleanup rows > keeps existing calls, cleanup rows and ambiguous attempts, adds only null generation columns, and a second migrate() is a no-op 233ms
+Tests  6 passed (6)
+release-head exit 0
+✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > against the real LiveKit: CreateRoom, the probe and ListRooms agree on one SID 35ms
+✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-457 against the real LiveKit, participants() of a never-created room is an empty list 1ms
+✓ src/room-generation.test.ts > F-T-019-452 migration 010 on a database that already has calls and cleanup rows > keeps existing calls, cleanup rows and ambiguous attempts, adds only null generation columns, and a second migrate() is a no-op 264ms
+Tests  6 passed (6)
+release-control exit 1
+FAIL  src/t019-1a-r2-opus.review.test.ts > migration 010 keeps every reconciliation record (round-2 Opus) > F-T-019-551/552 an ambiguous provisioning record and the operator view survive 010 unchanged
+AssertionError: expected [ { call_id: 'old', …(8) } ] to deeply equal [ { call_id: 'old', …(8) } ]
+-     "released_at": null,
++     "released_at": 2026-12-19T19:21:29.268Z,
+❯ src/t019-1a-r2-opus.review.test.ts:61:34
+Tests  1 failed (1)
+noop011 exit 0
+✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > against the real LiveKit: CreateRoom, the probe and ListRooms agree on one SID 35ms
+✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-457 against the real LiveKit, participants() of a never-created room is an empty list 1ms
+✓ src/room-generation.test.ts > F-T-019-452 migration 010 on a database that already has calls and cleanup rows > keeps existing calls, cleanup rows and ambiguous attempts, adds only null generation columns, and a second migrate() is a no-op 284ms
+Tests  6 passed (6)
+fast exit 1
+× src/media.test.ts > LiveKit media transport > F-T-019-502 all five methods give up on a stalled body after about 2 s, not sooner and not later 211ms
+FAIL  src/media.test.ts > LiveKit media transport > F-T-019-502 all five methods give up on a stalled body after about 2 s, not sooner and not later
+AssertionError: expected 203 to be greater than or equal to 1850
+❯ src/media.test.ts:272:21
+Tests  1 failed | 2 passed | 32 skipped (35)

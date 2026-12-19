@@ -1,0 +1,26 @@
+added 1353 packages, and audited 1357 packages in 27s
+23 moderate severity vulnerabilities
+> typecheck
+> npm run build:shared && npm run typecheck --workspaces --if-present
+> build:shared
+> npm run build -w @yaarian/shared
+> @yaarian/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+> @yaarian/shared@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+> typecheck
+> tsc --noEmit -p tsconfig.json
+> typecheck
+> tsc --noEmit -p tsconfig.json
+> lint
+> eslint .
+ Test Files  1 passed (1)
+      Tests  213 passed (213)
+ Test Files  6 passed (6)
+      Tests  146 passed (146)
+Test Suites: 26 passed, 26 total
+Tests:       201 passed, 201 total
+ ✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-457 against the real LiveKit, participants() of a never-created room is an empty list 7ms
+ ✓ src/media.test.ts > LiveKit media transport > F-T-019-456 rooms, participants and remove give up on a server that never answers 2003ms
+ ✓ src/media.test.ts > LiveKit media transport > F-T-019-502 all five methods give up on a stalled body after about 2 s, not sooner and not later 2005ms
+ ✓ src/media.test.ts > LiveKit media transport > F-T-019-456 rooms gives up on a reply whose body stalls after the headers 2002ms
