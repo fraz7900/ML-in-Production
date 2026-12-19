@@ -709,3 +709,39 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
     check close the effect of 13; the alert goes into T-019.1), as release blockers.
   - (c) Stop and re-plan T-016.
 - Answer: pending.
+
+## D-026 (2026-12-19 ~02:40): human: new task "Yaarian npm -> pnpm migration" (T-022)
+
+- Asked by: the human, relayed by the operator in Paseo (a request, no options shown).
+- Answer (operator's message, quoted in full): "new task \"Yaarian npm -> pnpm migration\". Record it in ship/decisions.md
+  as a human decision (next D number). Why: 43 worktrees each hold a full node_modules; /tmp (11 GB RAM disk) filled
+  tonight and C: is 76% full. Goal: one shared pnpm store on the WSL ext4 disk, same safety rules, same app behaviour,
+  measured disk saving. STEP 1 (start now): launch a FRESH Opus 5.5 high design consult on claude5 (claude4 fallback, per
+  D-019; not an agent that worked on other Yaarian tasks). It writes a design note and you turn it into a task spec
+  T-0NN with acceptance tests (tasks-only PR, you self-merge as usual). The consult must answer, with sources (pnpm and
+  Expo docs): 1. Layout: pnpm default linked node_modules vs `node-linker=hoisted` for Expo 58.1.4 / React Native
+  0.88.2 / Metro and the Android Gradle native build (apps/mobile); workspaces packages/*, services/*, apps/*; Node
+  24.21 (corepack 0.36 is available). 2. Guardrails: exact pins (save-exact), 14-day age floor (pnpm
+  `minimumReleaseAge`, minutes, pnpm >= 10.16; pick an exact pnpm version that itself is >= 14 days old), no install
+  scripts (pnpm blocks dependency scripts by default; `onlyBuiltDependencies` stays empty unless the human approves an
+  entry), registry only. Map each current .npmrc line and each Paseo NPM_CONFIG_* env (ops/paseo_policy.py in
+  ~/projects/paseo-ml-ship) to its pnpm equivalent. 3. CI gap: yaarian.yml runs `npm audit signatures` (registry
+  signature/provenance check). pnpm has no direct equivalent: propose a replacement or a way to keep an npm-based
+  signature check. The migration PR is blocked until this is solved. 4. Store: one store on ext4 on the same
+  filesystem as ~/.paseo-trial/worktrees (hard links), never /tmp and never /mnt/d; how agents in worktrees share it
+  safely (concurrent installs) and how Codex sandboxes (writable roots) reach it, or whether Codex seats keep a
+  per-worktree store. 5. Conversion: `pnpm import` from package-lock.json must give identical resolved versions; define
+  the version-diff check. 6. What changes in CI (setup, cache, install), PROJECT.md (Dependencies section, the standing
+  \"orchestrator may approve npm ci\" rule), DEPENDENCIES.md, and the Paseo deny rules written for npm commands. STEP 2
+  (do NOT start until the current M1 review round has merged; tell me when you think it can start): Sonnet worker, one
+  PR: packageManager pnpm@<exact>, pnpm import, pnpm-workspace.yaml, .npmrc, delete package-lock.json, CI, PROJECT.md,
+  DEPENDENCIES.md, Paseo policy changes (tested). Must pass typecheck, lint, test:m1, e2e, compose stack, Android native
+  build, Metro bundle; version diff identical; disk use of 3 worktrees before/after. No new or upgraded packages, no
+  ML-repo changes, no app behaviour changes. STEP 3: fresh Astra review incl. supply-chain check of the conversion,
+  Opus second review on claude5, then the human merges. Human approvals needed once: `corepack enable pnpm` (tool
+  install) and the paseo_policy config change. Fallback if Expo/Metro/Gradle break with the linked layout: hoisted
+  layout (still one shared store). Reply in one line when the consult is launched; report its design note summary when
+  it is done."
+- What it changes: new task T-022 (spec after the design consult). Step 1 (design consult on a fresh Opus agent on
+  claude5) starts now; Step 2 waits until the current M1 review round has merged; the deletion of package-lock.json in
+  Step 2 is approved by this decision.

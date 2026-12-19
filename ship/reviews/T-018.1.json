@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "task": "T-018",
+  "verdict": "FAIL",
+  "reviewed_head": "1dc3f571ea70ba68eec7810f8e099a2cbba4040f",
+  "base": "42ce539613a3c3c3587dcb3099c90545a4469791",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "85d76cf4-53ff-4d96-a391-5e959d51886e"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-19T07:17:06.629694+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. PR #25 round 1, 42ce539..1dc3f57, also checked against 3e5d4bf. Four new MAJOR design gaps and seven MINOR findings. Session ownership, REST triggers and resource coverage, generation checks, and deferring server idempotency and revisions are sound in principle. Five proposed slices target about 400 lines each, actual size unverified. Assign A3f across slices 3 and 4 explicitly. No production changes. Guarded locked npm ci succeeded after network retry. Head typecheck, lint and test:m1 passed (213 shared, 8 backend, 204 mobile, 12 todo) after loopback retry. Current T-010 plus PR tests passed 81 focused tests with 12 todo. T-010.4 M2–M4 and T-010.5 #5–6 have passing coverage, as do T-010.6 and .8 on current T-010. For #1–4 all five inverted tests failed as ordinary tests at lines 88, 100, 131, 144, 186 on both baselines. All five passed with controlled harness changes and failed inverted. Evidence under ship/reports/review-artifacts/T-018/ including astra-cases.txt. From archived apps/mobile run node /path/to/astra-design.test.cjs for written-rule counterexamples (astra-traces.log), not Phase 2 implementation tests. Copy astra-boundaries.test.ts into archived __tests__ for Jest. Run python3 /path/to/astra-mutants.py then Jest --runInBand on generated suites, selecting -t A3 for missed and -t \"A2 an ambiguous\" for missingGet and noRead variants.",
+    "findings": [
+      {
+        "id": "F-T-018-1",
+        "severity": "MAJOR",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 98,
+        "title": "A successful PUT can clear uncertainty without a successful server read",
+        "evidence": "T-018 Phase 1 item 1 requires a read. Section 5 lines 98–101 explicitly permits the opposite. Lose the enable reply, fail its verification GET, then acknowledge the newer disable. The label clears even though no read succeeded. A2 lines 100–104 observe only a PUT and local OFF. See astra-traces.log case 1 and astra-noRead.log versus astra-noReadCheck.log. Send the disable, keep checking, and retry verification until a fresh non-overlapping read succeeds. Require this transition in A2, including failed and stale reads.",
+        "test": "ship/reports/review-artifacts/T-018/astra-design.test.cjs",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-018-2",
+        "severity": "MAJOR",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 53,
+        "title": "A refresh started during a write can replace its newer confirmation",
+        "evidence": "T-018 ordered confirmations and A3h. PUT starts at stamp 1. GET at stamp 2 captures OFF before commit. PUT confirms ON and clears inFlight. GET returns OFF. Rule 2 accepts 2 > 1, rule 3 sees no active mutation and no settled mutation with stamp > 2. See astra-traces.log case 2. Defer the read or reject every read overlapping a write, including at read start, and queue a fresh read. Exercise this schedule explicitly.",
+        "test": "ship/reports/review-artifacts/T-018/astra-design.test.cjs",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-018-3",
+        "severity": "MAJOR",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 55,
+        "title": "A delayed consent event can undo a newer confirmed disable",
+        "evidence": "T-018 ordered confirmations and PROJECT.md M1 delivery. Lines 37, 45 and 55 stamp unversioned events on arrival. Confirm enable, confirm disable, then deliver only the delayed enable event. No in-flight reply remains to trigger verification. astra-boundaries.log case 3 reproduces ON against server OFF on 3e5d4bf. The new rule retains this failure. shared/src/signaling.ts provides eventId but no revision. Use conflicting events as hints and re-read before replacing the confirmation, including events after the last reply. Add the delayed event case alongside M4.",
+        "test": "ship/reports/review-artifacts/T-018/astra-boundaries.test.ts",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-018-4",
+        "severity": "MAJOR",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 49,
+        "title": "Replacing one desired settings patch loses independent user choices",
+        "evidence": "T-018 requires the latest pending intent to complete across unmount. Lines 65 and 71 make settings one resource with field patches. While quiet save Q1 is in flight, turn receiveCalls OFF, then edit quiet hours to Q2 and leave. Replacing desired with Q2 loses OFF. Fresh GET plus Q2 leaves calls ON, on one device. See astra-traces.log case 3. Merge pending patches per field, preserve explicit null, and retire only the matching field generations on success or refusal. Line 103 must not drop newer work when an older request is refused.",
+        "test": "ship/reports/review-artifacts/T-018/astra-design.test.cjs",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-018-5",
+        "severity": "MINOR",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/clientSync.acceptance.test.ts",
+        "line": 192,
+        "title": "A6b imposes an erase order incompatible with the parallel drain",
+        "evidence": "Section 7 starts cleanup immediately. If enable completes at 100 ms and cleanup at 1 ms, a serialized disable cannot precede erasure. See astra-traces.log case 4. Require both to finish before registration subject to the timeout. Define a draining state that can advance the pinned queue without publishing results. Distinguish A6a after closure from a completion during drain, avoid duplicate sends and specify what happens on a drain-time 401.",
+        "test": "ship/reports/review-artifacts/T-018/astra-design.test.cjs",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-018-6",
+        "severity": "MINOR",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 127,
+        "title": "The restart guarantee starts only once the cleanup marker is durable",
+        "evidence": "astra-boundaries.log case 2 gates set yaarian.cleanup on 3e5d4bf. Restart restores the previous account while signingOut is pending. SessionStore.clear queues behind saves and writes the marker best effort. Narrow the new guarantee and split A5c into separate success, failed delete with retry, and restart after durable intent. Preserve D-011 ownerToken equality on replay. clear(null) attempts a best-effort identity read and deletes even if that fails.",
+        "test": "ship/reports/review-artifacts/T-018/astra-boundaries.test.ts",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-018-7",
+        "severity": "MINOR",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 169,
+        "title": "The keep-green list omits the D-011 and import-walk protections",
+        "evidence": "astra-cases.txt confirms T-010.8 F-T-010-4 and -5 pass in cleanupOwnership.test.ts and the strengthened signOutPersistence.test.ts at 3e5d4bf. The design is based on 42ce539 and does not map those ownership and completion cases. Explicitly retain both and T-010.6 F-T-010-3 in parkedModules.test.ts when slice 4 changes the parked list.",
+        "test": "ship/reports/review-artifacts/T-018/astra-cases.txt",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-018-8",
+        "severity": "MINOR",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 137,
+        "title": "No slice or acceptance case handles a pending registration save",
+        "evidence": "Section 7 states the correct notice invariant but A5b covers rejection only. astra-boundaries.log case 1 gates the save on 3e5d4bf and observes signedIn, no stored token and no notice. The existing controller reports only rejection. Assign pending, saved and failed status to slice 2 and test a suspended write, success and failure on the current generation.",
+        "test": "ship/reports/review-artifacts/T-018/astra-boundaries.test.ts",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-018-9",
+        "severity": "MINOR",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/clientSync.acceptance.test.ts",
+        "line": 131,
+        "title": "A3a and A3b count reloads unrelated to their triggers",
+        "evidence": "astra-missed.log passes both as ordinary tests with reloads only at mount and close. Compare against a baseline immediately before each open and active transition, check the change listener, and wait for scheduled work. Exercise the coalesced follow-up separately.",
+        "test": "ship/reports/review-artifacts/T-018/astra-mutants.py",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-018-10",
+        "severity": "MINOR",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/clientSync.acceptance.test.ts",
+        "line": 98,
+        "title": "An unrelated exception also satisfies the expected-failure wrapper",
+        "evidence": "All five fail for the intended reason today. Removing the verification GET record turns A2 into a TypeError at line 98 yet Jest reports success with it.failing (astra-missingGet.log and astra-missingGetRed.log). Keep setup and prerequisite checks outside the inverted assertion or use passing characterization tests with explicit observed values. Also require the A4 save gate to be reached.",
+        "test": "ship/reports/review-artifacts/T-018/astra-mutants.py",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-018-11",
+        "severity": "MINOR",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 89,
+        "title": "A7a cannot identify a particular send by text and author",
+        "evidence": "astra-traces.log case 5 shows indistinguishable histories when a second session sends the same text. The latest 200 messages can also omit a send. Until request correlation exists, merge observed messages by ID, preserve the draft and leave delivery ambiguous. Specify both matching and absent results in A7a. Reports also have no listed read endpoint to verify their delivery.",
+        "test": "ship/reports/review-artifacts/T-018/astra-design.test.cjs",
+        "decision": null,
+        "class": "new"
+      }
+    ]
+  }
+}
