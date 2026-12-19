@@ -835,3 +835,24 @@ WSL (as your normal user):
   MINOR: F-T-020-301 (jest treats an unreadable age setting as NaN), 302 (setup writes without --no-rebind, so a rule
   added between check and write is overwritten), and --clear without setup removes an exact matching foreign rule.
   O-1, O-2, O-6 stay open for the human's device run. PR #51 is READY TO MERGE (human).
+- 2026-12-19 18:45 EST T-022 (PR #58, eed6bcb) is FAIL, not PASS (operator correction acknowledged; the orchestrator never
+  accepted it). Gate = T-022.2 Astra supply-chain FAIL, which stands over the T-022.1 Opus PASS under protocol 5 (saved
+  reproductions plus named PROJECT.md "Dependencies" rules). T-022 rejected (reported -> rejected) and restarted for
+  fix pass 1. This is ROUND 1, so protocol 4.4 does not apply yet and no human decision is needed for the pass itself;
+  the human still merges (CI and package.json changes). Round 2 needs an Astra delta: its seat will be a human
+  question (all D-059 codex-academic reviews are used).
+  Severity view (orchestrator, for the record; the gate is FAIL either way, since MAJOR also fails it):
+  - 401 (scoped registry override passes the guard) and 403 (any lockfile version can be added as an age exception):
+    real and gating. PROJECT.md Dependencies requires registry-only installs, unchanged index settings and the 14-day
+    floor with human-approved exceptions (D-045, D-048). The guard is the mechanism meant to enforce those rules, and
+    the reproductions show it lets violations through. No violation is in the diff today, so BLOCKER vs MAJOR is
+    arguable; I keep Astra's BLOCKER (section 5). Opus's MINOR (its 302-304) understates them.
+  - 402 (custom pnpmfile passes the no-hook check), 404 (CI ignores the committed sha512), 405 (dropping the esbuild
+    build decision leaves the gates green): real MAJOR. Each breaks a T-022 acceptance item or D-031/D-051 guard with a
+    reproduction.
+  - 406 (parity gate counts deduplicated provenance instead of the required baseline counts) and 407 (the signature
+    check covers 951 of 1039 versions): MAJOR as written, because the spec's acceptance asks for full parity and
+    coverage. The fix may be to restore the required counts and document the npm parity step as the coverage path,
+    not new tooling.
+  - 408, 409 (documentation): MINOR, agreed with Opus.
+  Merge order: PR #44 (accepted) first; PR #58 then rebases on main for the shared test:e2e line in package.json.
