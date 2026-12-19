@@ -1,0 +1,17 @@
+{
+  "summary": "PASS. Round 1, PR #49, 113d480 to f6e90f6. D-047 and F-T-011-6 verified. The base accepted 61 and 600. Across 729 probes per revision the head accepted exactly integer seconds 1 through 60, including both endpoints. The valid fixture still exercises round-trip, privacy and strict-key checks at the maximum, with 600 now explicitly rejected. The new test caught max 61, max 59, min 0 and min 2 independently of the exported constant. Backend configuration already limits TTL to 1 through 60. The token route caps expiration by that setting and the call deadline, refuses less than one second and validates the claims. The E2E inspector independently bounds exp minus nbf. No mobile consumer or other caller relies on longer lifetimes. Only the shared constant, comment, contract tests and task spec changed. No file or test deletions and no dependency changes. Locked npm ci, typecheck, lint and database-enabled M1 passed (214 shared, 111 backend, 216 mobile with 20 todo). All six media-profile E2E smoke checks passed using fixtures and mocked startup. All three required CI checks passed, including both versions of the repository check script. No open gating findings.",
+  "findings": [
+    {
+      "id": "F-T-024-1",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/contracts.test.ts",
+      "line": 622,
+      "title": "The shared suite misses fractional and coerced TTLs",
+      "evidence": "The actual schema correctly rejects 1.5, NaN and numeric strings. Replacing z.int() with z.number() or z.coerce.number().int() while keeping both bounds passed all 213 base and 214 head tests. Adding 1.5, '60' and NaN to the negative cases passed on the control and failed on each mutant. From a fresh scratch projects/yaarian after npm ci, extract the 113d480 shared src directory as baseline/src. Run node on astra/mutants.mjs, then node --import tsx on astra/types.mjs. Results are in astra/mutants.txt and astra/types.txt.",
+      "test": "ship/reports/review-artifacts/T-024/astra/types.mjs",
+      "decision": null
+    }
+  ]
+}

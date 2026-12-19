@@ -12,9 +12,10 @@ const cases = {
   max59: 'z.int().min(1).max(59)',
   min2: 'z.int().min(2).max(ROOM_TOKEN_TTL_SECONDS)',
   fractional: 'z.number().min(1).max(ROOM_TOKEN_TTL_SECONDS)',
+  strings: 'z.coerce.number().int().min(1).max(ROOM_TOKEN_TTL_SECONDS)',
 };
 for (const [label,replacement] of Object.entries(cases)) {
-  const cwd = 'mutant-'+label;
+  const cwd = 'probe-'+label;
   mkdirSync(cwd);
   cpSync('packages/shared/src',cwd+'/src',{recursive:true});
   const file = cwd+'/src/calls.ts';
@@ -29,5 +30,5 @@ for (const [label,replacement] of Object.entries(cases)) {
   const detected = failures.some(t=>t.fullName.includes('room tokens live at most 60 s'));
   console.log(label,report.numPassedTests,'passed,', failures.length,'failed, TTL test detected change:',detected);
   if (label==='control') assert.equal(res.status,0);
-  else if(label!=='fractional') assert(detected);
+  else if(!['fractional','strings'].includes(label)) assert(detected);
 }

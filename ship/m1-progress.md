@@ -490,3 +490,7 @@ WSL (as your normal user):
   reconciled to accepted (orchestrator report: merged as #28, switch-over done 14:10). T-019.1a fix pass 2 pushed at
   7079e58 (401 strict schemas, 501/552, 502, 551; one Python heredoc used; dcg 330620 blocked a variable-path
   redirect, redone with Edit/Write); Checker and fresh Astra delta review launched (Astra budget today: T-024, T-019).
+- 2026-12-19 17:45 T-024.1 Astra round 1 (f6e90f6): PASS (729 TTL probes, all callers compatible, 4 boundary mutants
+  caught; test:m1 541 passed; e2e smoke 6/6; CI 3/3). One MINOR pre-existing F-T-024-1 (the shared suite lacks
+  fractional and string-coercion mutants; the schema rejects both) to backlog. F-T-011-6 resolved pending the Opus
+  second review. T-025 spec PR #50 (tasks-only) waiting on CI.

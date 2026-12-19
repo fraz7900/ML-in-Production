@@ -1,0 +1,15 @@
+{
+  "head": "f6e90f6",
+  "suite": "packages/shared vitest (contracts.test.ts)",
+  "tool": "mutants.mjs",
+  "results": [
+    { "mutant": "M1 ROOM_TOKEN_TTL_SECONDS = 600", "killed": true, "by": "room tokens live at most 60 s" },
+    { "mutant": "M2 ROOM_TOKEN_TTL_SECONDS = 61", "killed": true, "by": "room tokens live at most 60 s" },
+    { "mutant": "M3 ROOM_TOKEN_TTL_SECONDS = 59", "killed": true, "by": "RoomParticipantClaims round-trips; room tokens live at most 60 s" },
+    { "mutant": "M4 .min(0)", "killed": true, "by": "room tokens live at most 60 s" },
+    { "mutant": "M5 .max(600) decoupled from the constant", "killed": true, "by": "room tokens live at most 60 s" },
+    { "mutant": "M6 z.int() -> z.number() (fractional TTL accepted)", "killed": false, "by": null },
+    { "mutant": "M7 .lt(ROOM_TOKEN_TTL_SECONDS) (exclusive max)", "killed": true, "by": "RoomParticipantClaims round-trips; room tokens live at most 60 s" },
+    { "mutant": "M8 no upper bound", "killed": true, "by": "room tokens live at most 60 s" }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "constant": 600,
+  "results": [
+    {
+      "ttl": "1",
+      "expected": "accept",
+      "got": "accept"
+    },
+    {
+      "ttl": "2",
+      "expected": "accept",
+      "got": "accept"
+    },
+    {
+      "ttl": "30",
+      "expected": "accept",
+      "got": "accept"
+    },
+    {
+      "ttl": "59",
+      "expected": "accept",
+      "got": "accept"
+    },
+    {
+      "ttl": "60",
+      "expected": "accept",
+      "got": "accept"
+    },
+    {
+      "ttl": "0",
+      "expected": "reject",
+      "got": "reject"
+    },
+    {
+      "ttl": "0",
+      "expected": "reject",
+      "got": "reject"
+    },
+    {
+      "ttl": "-1",
+      "expected": "reject",
+      "got": "reject"
+    },
+    {
+      "ttl": "61",
+      "expected": "reject",
+      "got": "accept"
+    },
+    {
+      "ttl": "60.0001",
+      "expected": "reject",
+      "got": "reject"
+    },
+    {
+      "ttl": "120",
+      "expected": "reject",
+      "got": "accept"
+    },
+    {
+      "ttl": "600",
+      "expected": "reject",
+      "got": "accept"
+    },
+    {
+      "ttl": "601",
+      "expected": "reject",
+      "got": "reject"
+    },
+    {
+      "ttl": "2147483648",
+      "expected": "reject",
+      "got": "reject"
+    },
+    {
+      "ttl": "9007199254740991",
+      "expected": "reject",
+      "got": "reject"
+    },
+    {
+      "ttl": "Infinity",
+      "expected": "reject",
+      "got": "reject"
+    },
+    {
+      "ttl": "-Infinity",
+      "expected": "reject",
+      "got": "reject"
+    },
+    {
+      "ttl": "NaN",
+      "expected": "reject",
+      "got": "reject"
+    },
+    {
+      "ttl": "0.5",
+      "expected": "reject",
+      "got": "reject"
+    },
+    {
+      "ttl": "59.5",
+      "expected": "reject",
+      "got": "reject"
+    },
+    {
+      "ttl": "60",
+      "expected": "reject",
+      "got": "reject"
+    },
+    {
+      "ttl": "null",
+      "expected": "reject",
+      "got": "reject"
+    },
+    {
+      "ttl": "undefined",
+      "expected": "reject",
+      "got": "reject"
+    },
+    {
+      "ttl": "true",
+      "expected": "reject",
+      "got": "reject"
+    },
+    {
+      "ttl": "<missing key>",
+      "expected": "reject",
+      "got": "reject"
+    }
+  ],
+  "wrong": [
+    {
+      "ttl": "61",
+      "expected": "reject",
+      "got": "accept"
+    },
+    {
+      "ttl": "120",
+      "expected": "reject",
+      "got": "accept"
+    },
+    {
+      "ttl": "600",
+      "expected": "reject",
+      "got": "accept"
+    }
+  ]
+}
