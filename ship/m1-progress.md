@@ -715,3 +715,28 @@ WSL (as your normal user):
   735c6f0 (PR #57; revision-design.md +248/-168; ends with H1 and H2) but before its `shipctl report`. Worktree clean,
   nothing unpushed. After 21:20 EST a fresh Opus agent checks 735c6f0 against tasks/T-026.fix1.md, finishes anything
   missing and files the report; then a fresh Opus delta review.
+- 2026-12-19 18:40 EST D-063 (human, temporary): the T-020 PR #51 round-2 delta runs on codex-academic (D-059 terms),
+  not Opus. T-020 rejected (T-020.2) and restarted; findings routed to the copilot-overflow author (cfccc8c6): MUST
+  101-104 and 108, SHOULD the MINORs, tests first; the Planner's tasks/T-020.p2.fix1.md follows and governs.
+  T-025.3 findings: NOT yet delivered. Two blockers: (1) D-060 is pending, and review protocol 4.4 allows no further
+  fix pass after round 2 without the human's answer; (2) the design author's seat (claude5) is at its 5-hour limit
+  until 21:20 EST and the original author agent is closed. At 21:20 a fresh Opus design agent gets the T-025.3
+  findings (ship/reviews/T-025.3.json, astra-r1-*) as a fix pass if D-060 is (a) or (c), or as a read-only hand-over
+  if D-060 is still open.
+- 2026-12-19 18:40 EST Process answer (human question: why are finished review findings not routed automatically?).
+  What triggers routing: nothing automatic. No hook acts on a `shipctl review record` event. My loop only reacts to
+  Paseo notifications (an agent finished, errored or needs permission). On a reviewer's "finished" notification I read
+  its findings, record the verdict, and then pick the next step by hand. Routing to the author was a later step, gated
+  on a fix brief (protocol: each fix pass gets its own tasks/T-NNN.fixN.md).
+  Why it did not fire:
+  - T-025.3 (recorded ~21:56Z): I deliberately held it. It came after round 2, so protocol 4.4 sends it to the human
+    first (D-060), not to the author. The author agent was also closed and its seat later hit its limit.
+  - T-020.2 (recorded ~22:03Z): I sent it to the Planner to write the fix brief, and meant to tell the author only once
+    the brief was merged. So the author heard nothing in between. That gap was mine.
+  Change from now on (orchestrator practice, no rule change): in the same turn as every FAIL `review record`, I send
+  the author (or a fresh replacement if it is closed) the findings path and record. Each send carries one of three
+  instructions:
+  - round 1: "start tests-first now; the brief follows and governs";
+  - after round 2: "read only, human question D-NNN pending";
+  - author's seat at its limit: a progress-log note with the delivery time.
+  In parallel I ask the Planner for the brief.

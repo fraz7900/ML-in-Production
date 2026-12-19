@@ -1587,3 +1587,14 @@ six are the recommended options"). The operator's message, quoted:
   (b) Accept PR #44 now and put F-T-011-301 and 302 in the backlog as a follow-up test task.
   (c) One narrow fix pass as in (a), then a fresh Astra delta (needs a new codex-academic approval or codex-personal
       budget).
+
+## D-063 (2026-12-19 ~18:10 EST, TEMPORARY): human: extend D-059 to the T-020 phase 2 round-2 delta
+
+- Asked by: the orchestrator (question 1 of the 17:50 EST update: may T-020's round-2 delta run on codex-academic?);
+  answered by the human, relayed by the operator in Paseo. Answer verbatim: "extend D-059 for T-020 only. The round-2
+  delta Astra review of the fixed T-020 phase 2 (PR #51, after the fix pass for F-T-020-101..111) runs on
+  codex-academic, fresh Astra reviewer, same rules as D-059 (reviewer prompt from review-astra-codex-personal, record
+  via profile review-astra-codex-academic, no Sol agent on that seat while it runs, stop and report on a usage limit).
+  Not Opus for that round."
+- What it changes: one more codex-academic Astra review (the T-020 PR #51 round-2 delta, after its fix pass), on the
+  D-059 terms. The T-027 PR #61 Astra question is not covered and stays open.
