@@ -427,3 +427,8 @@ WSL (as your normal user):
   -v): containers recreated under T-021 naming (yaarian-*-1), volumes kept, all healthy, LiveKit
   LIVEKIT_CONFIG={"room":{"auto_create":false}}. This also completes the T-021 switch-over (F-T-021-101). Checker
   re-running T-011 DB and e2e tests; the Astra reviewer told to re-run its environment-dependent tests.
+- 2026-12-19 14:25 Checker on T-011 M1-C.2 at 892562d with the stack restored: PASS (test:m1 213 + backend 111/111 +
+  mobile 27 suites, nothing skipped; test:e2e exit 0: smoke 6/6 and consent-call 21/21 PASS lines, covering warm-up
+  refusals, non-friend 404s, opaque identities, two-way audio, ring expiry, both block directions, 54 pairing-route
+  probes 404, strict schema and privacy checks; earlier: scope, typecheck, lint, check.sh, CI pass). Astra review
+  still running (negative replay of 11 deliberate faults).
