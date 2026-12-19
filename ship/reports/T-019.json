@@ -4,29 +4,35 @@
   "status": "done",
   "agent": {
     "role": "worker",
-    "provider": "codex-personal/gpt-6.3-astra",
-    "agent_id": "4fe41196-b864-490c-9dde-a9c3011016db"
+    "provider": "claude5/claude-opus-5-5",
+    "agent_id": "28b07e5f-be80-468a-826a-408d9f67c056"
   },
   "branch": "agent/T-019-design",
-  "head_commit": "0dc2f5f4e78c906f9405eb54b77c64b3269ffd86",
+  "head_commit": "6f4df5e28ece67899d5a0f1aadc1291301ed7608",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-design",
   "files_changed": [
     "projects/yaarian/services/backend/docs/join-check.md"
   ],
   "commands_run": [
-    "npm ci --no-audit --no-fund",
-    "npm run typecheck",
-    "npm run lint",
-    "npm run test:m1",
-    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh",
-    "git diff --check origin/main...HEAD",
-    "gh pr checks 22 --watch --interval 10"
+    "uv run pre-commit run detect-secrets --files projects/yaarian/services/backend/docs/join-check.md (Passed)",
+    "gh pr checks 22 (check 3.11 pass, check 3.12 pass, yaarian pass)"
   ],
-  "test_output_tail": "Phase 1 design only. PR #22 https://github.com/fraz7900/ML-in-Production/pull/22 head 0dc2f5f4e78c906f9405eb54b77c64b3269ffd86. Green check (3.11), check (3.12), yaarian. Local gate 65 passed, M1 189 shared and 8 backend passed with loopback, typecheck and lint passed. One file, 246 lines. Review rounds: 1 pending.",
-  "metrics_files": [],
+  "test_output_tail": "Design only (D-009): no code, infra or dependency changes. PR #22 CI green at 6f4df5e. First push 775d216 failed detect-secrets on an inline dev-key JSON literal (false positive); rephrased in 6f4df5e, no pragma added.",
+  "metrics_files": [
+    "head=6f4df5e28ece67899d5a0f1aadc1291301ed7608",
+    "doc_lines=324",
+    "fix_pass=1",
+    "findings_fixed=F-T-019-1,2,3,4,5,101,102,104,105,106,107,108,109,111,112",
+    "findings_risk_listed=F-T-019-103,110",
+    "covered=F-T-016-104",
+    "ignored=F-T-019-113"
+  ],
   "assumptions": [
-    "D-004/D-009 design only. T-016 snapshot d770d04 still has superseded timer, so design relies on D-001 fix brief. Reconnect emission, loopback bindings and timing remain for T-019.2. Propose stacking T-019.1 for size."
+    "F-T-019-112: the spec's slices T-019.1/T-019.2 are kept and delivered as a stack of 8 PRs (§7); the orchestrator must confirm the stack in the implementation brief.",
+    "F-T-019-103: ending the call on suspension/ban, consent withdrawal and unfriending is outside T-019's areas; bounded by the sweep and risk-listed as a recommended pre-beta follow-up."
   ],
-  "open_questions": [],
-  "written_at": "2026-12-19T02:40:06.649361+00:00"
+  "open_questions": [
+    "Confirm the T-019.1a-e / T-019.2a-c PR stack in doc §7 for the implementation brief, and whether a follow-up task should end calls on suspension, consent withdrawal and unfriending (F-T-019-103)."
+  ],
+  "written_at": "2026-12-19T04:14:59.526197+00:00"
 }

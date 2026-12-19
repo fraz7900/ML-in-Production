@@ -514,3 +514,24 @@ Channel: relayed by the operator in Paseo (human answered on mobile). The operat
 - Answer (verbatim): "(a). Done by the operator" (full text above).
 - Changes: build-tools 36.0.0 installed by the operator; the native build is re-checked without the init-script
   override and `apps/mobile/docs/native-build.md` is updated.
+
+---
+
+## D-016 (2026-12-19): human: run T-003 "GPU wiring smoke test", both parts
+
+- Asked by: the human, relayed by the operator in Paseo (on mobile; an instruction, no options shown).
+- Answer (operator's message, summarised; key constraints verbatim): "run T-003 'GPU wiring smoke test' (gate G2),
+  BOTH parts. This is ML-repo work, outside the Yaarian brief; the human explicitly asked for it. [...] Part A, local
+  GPU check (free, WSL, no Colab) [...] Prove: a GPU framework build that supports compute capability 12.0 (PyTorch
+  with CUDA >= 12.8) imports, sees the device, runs a small matmul and a tiny train step (<1 GB GPU memory, seconds),
+  and results match CPU within a tolerance. Mark the test `gpu` and run it via `shipctl gpu` as PROJECT.md requires.
+  [...] if the policy does not allow it, STOP and ask the human one numbered question instead of bending the rule.
+  Prefer an optional dependency group (e.g. `gpu`) [...] Part B, short Colab test [...] Hard cap: at most 2 compute
+  units for the whole part (balance was 149.17), runtime at most 10 minutes, smallest GPU type that works. [...] A
+  smoke test must be planned as SHORT (no approval needed). If the plan still classifies it above SHORT, stop and ask
+  the human; do not approve a VERY LONG run as an agent. [...] Stop after two failed runs and report (PROJECT.md).
+  Do not: touch Yaarian work, use Drive-based paths for this (the rclone Drive login is expired [...]), or exceed the
+  unit cap. Humans merge."
+- What it changes: T-003 spec written (`tasks/T-003.md`, PR #30). One Claude implementer (network for wheels and
+  Colab; `shipctl gpu` writes `ship/gpu/`, which Codex seats cannot) runs both parts. Fresh Astra review incl.
+  supply chain (after the Astra reset).
