@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-023",
+  "verdict": "FAIL",
+  "reviewed_head": "08d4877431101fdfa2639a660d85f2d12cd6e9b8",
+  "base": "3839443dbab6a11bcfbde21350952899dd6cf873",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "ff2a3bb4-f8a9-4542-bf12-e87f0ec44f2c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-19T19:11:15.864594+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. PR #46 round 1, 3839443..08d4877. The shared origin/main advanced to 15503ee by a tasks-only change. The merge base remains 3839443. Only mobile files changed. git diff --numstat shows 326 non-test additions and 96 deletions, 422 changed lines, slightly over the approximate 400 target. The 130 in the ConsentSync stat includes 35 additions. No direct exposure of a friend's raw toggle was found. Finding 3 reproduces stale mutual eligibility. Keeping all distinct hints fixes both D-039 traces. Canceling backoff on write settlement is consistent with A2b and preserves the delay progression. Read priority and detach need fixes.\n\nTests-only 1de704e failed 11 cases on base production code (red.log). The head versions also fail A1, A2 and A8 there (headonbase.log). All four changed suites pass at head (head.log). A4c genuinely exercises refusal by generation and retains settings for slice 4. F12 corrects an impossible mutual=true, mine=false fixture under shared consent.ts and adds both valid orders. Case 6 detects r3-mutant.py, and executable F14a/b reject ignored disagreements. M4 reversals and all other original assertions outside 114/141 remain intact. D-040 coverage is incomplete (7). F-T-018-306 is guarded and tested in production, though the old illustrative flipCase still compares first. Removing it.failing in scratch exposed all three A5e failures at restored state and A5f at the legacy result (deferred.log, D-024). The warning.diff mutation failed both amended 401 tests at the notice check (mutants.log).\n\nAfter sandbox DNS and loopback failures, approved retries of locked npm ci --ignore-scripts and test:m1 passed. Typecheck and lint passed. M1 passed 213 shared, 111 backend and 234 mobile with 15 todos. gh pr checks 46 passed check (3.11), check (3.12) and yaarian. See s1-astra/checks.log. In a disposable copy of apps/mobile after building shared, copy both saved test files into __tests__, run jest --runInBand astra.test.ts stronger.test.ts, then python3 mutants.py for the scratch mutations. probes.log contains the nine failing head probes. controls.log covers probes 2, 3 and 4 on 3839443. No tracked changes or pushes.",
+    "findings": [
+      {
+        "id": "F-T-023-1",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/sync/resource.ts",
+        "line": 280,
+        "title": "Detached verification retries immediately and starves a queued disable",
+        "evidence": "Probe 1 combines A1 and A2. Queue ON then OFF, dispose, lose the ON reply and reject four GETs. Only ON was sent. Each rejection starts another GET immediately because backOff exits while detached and drain sees uncertainty with no timer. This breaks sections 1 and 4, including the 1 s minimum delay. Let pending writes advance on failure, maintain bounded retries while needed and suspend idle detached work.",
+        "test": "ship/reports/review-artifacts/T-023/s1-astra/astra.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-023-2",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/sync/resource.ts",
+        "line": 187,
+        "title": "Coalesced flips leave the public snapshot permanently pending",
+        "evidence": "Probe 2 passes on base. OFF → ON → OFF → ON sends only one PUT, which confirms ON. retireSatisfied removes the last entry after emit and dispatchWrite returns without publishing the empty map. ConsentSync.desired stays true indefinitely, violating the section 2 pending marker and its null-when-idle API. Publish the retirement before returning.",
+        "test": "ship/reports/review-artifacts/T-023/s1-astra/astra.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-023-3",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/sync/resource.ts",
+        "line": 125,
+        "title": "A delivered disable can be overwritten by an older refresh showing mutual consent",
+        "evidence": "Probe 3 passes on base. With OFF cached, a refresh captures mutual ON after a missed enable event. Another session disables. Its OFF event equals the cache and is dropped even though a read is outstanding. The old GET then shows both-call text and canCall=true with no verification. This extends F-T-018-303 to explicit reads. Section 2 rule 4 permits dropping equal hints at idle. Track outstanding reads and invalidate pre-event results that disagree, then verify.",
+        "test": "ship/reports/review-artifacts/T-023/s1-astra/astra.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-023-4",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/sync/resource.ts",
+        "line": 184,
+        "title": "A failed hint read lets the stale cache erase a newer disable",
+        "evidence": "Probe 4 passes on base. Start OFF, receive a mutual ON hint and flip ON then OFF while verifying. The GET fails. During backoff retireSatisfied compares against cached OFF even though checking is true. No PUT is sent and a subsequent refresh restores mutual ON. T-018 Phase 1 item 1 forbids dropping newer intent against an unverified snapshot. Disable equal-value retirement while hints remain unresolved and send the absolute intent.",
+        "test": "ship/reports/review-artifacts/T-023/s1-astra/astra.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-023-5",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/sync/resource.ts",
+        "line": 161,
+        "title": "A hung verification blocks newer writes even after successful refresh",
+        "evidence": "Probes 5 and 5b exercise section 2 rules 1–2 and section 4. Lose an enable reply with OFF queued. A newer explicit GET confirms mutual ON and clears checking, yet the superseded verifier still blocks OFF. Without refresh, even 60 seconds of fake time sends only ON. The API has no timeout. Bound the wait, release superseded reads and reject late completions by epoch and sequence.",
+        "test": "ship/reports/review-artifacts/T-023/s1-astra/astra.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-023-6",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/sync/resource.ts",
+        "line": 157,
+        "title": "Repeated hints create one parallel GET per event",
+        "evidence": "Probe 6 sends ten identical ON hints while OFF is cached and no read has replied. Eleven GETs including initial load are outstanding or completed. Each duplicate moves hintCut past the current verifier and drain immediately launches another. Section 2 rule 4 calls for one coalesced read. Bound concurrency and queue a single follow-up covering intervening hints.",
+        "test": "ship/reports/review-artifacts/T-023/s1-astra/astra.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-023-7",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/consentSync.test.ts",
+        "line": 142,
+        "title": "D-040 tests miss transient mutual state and ignored contrary GETs",
+        "evidence": "T-023 slice 1 item 3 requires immediate observations in both schedules and fresh GET authority on disagreement. The ambiguous-write case resolves the stale read before observing the event. The contrary GET at line 182 repeats the PUT value. In mutants.log the transient and ignore-contrary mutants each pass all 57 active tests in five relevant suites. Probe 7 in stronger.test.ts passes on head and catches both. Check server, checking, note and action immediately on the reconcile path and use fresh values distinct from both hint and previous confirmation.",
+        "test": "ship/reports/review-artifacts/T-023/s1-astra/mutants.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-023-8",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/sync/resource.ts",
+        "line": 269,
+        "title": "Recovered verification leaves an obsolete backoff timer active",
+        "evidence": "Probe 8 fails a verification then accepts a successful manual refresh. A new OFF hint does not trigger a fourth GET until the old timer expires. applyRead resets retryDelay but leaves cancelRetry set, delaying unrelated work by up to 30 seconds. Clear the obsolete timer on accepted reads.",
+        "test": "ship/reports/review-artifacts/T-023/s1-astra/astra.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-023-9",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSync.ts",
+        "line": 86,
+        "title": "Reattachment leaves the consent view on its pre-detach snapshot",
+        "evidence": "Probe 9 resolves a PUT while detached and reattaches. ConsentSync still reports server OFF and desired ON despite the completed mutual ON reply. Resource.emit suppressed the adapter update and attach does not resnapshot. Republish current state on reattach before waiting for another load.",
+        "test": "ship/reports/review-artifacts/T-023/s1-astra/astra.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

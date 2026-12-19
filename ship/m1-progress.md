@@ -462,3 +462,9 @@ WSL (as your normal user):
   resource.test.ts arrived with the code, not tests-first; fresh trees need build:shared before mobile jest.
   T-019.1a fix-pass-2 brief merged (tasks-only PR #47, 113d480); T-019 rejected (round 2 gate FAIL) and restarted;
   fresh Sonnet implementer launched on claude3 (the previous one was closed by the restart).
+- 2026-12-19 16:10 T-023.1 Astra round 1 of slice 1 (08d4877): FAIL. MAJOR F-T-023-1 (detached retries starve a queued
+  disable), 2 (coalesced flips leave the snapshot pending), 3 (older refresh overwrites a delivered disable), 4 (failed
+  hint read lets the stale cache erase a newer disable), 5 (hung verification blocks writes), 6 (one parallel GET per
+  repeated hint), 7 (D-040 tests miss two mutants); MINOR 8, 9. Non-test diff 422 lines. Three MAJORs match the design
+  consult (1, 3, 5). Fix-pass-1 brief (findings + consult corrections + client-sync.md sentences) requested from the
+  Planner.
