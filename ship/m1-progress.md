@@ -415,3 +415,10 @@ WSL (as your normal user):
   test assumes 010 is last and breaks in 1c; 552 = Astra 501). Disagreement on 401 with T-019.9 (Astra FAIL, six
   failing assertions: error fields next to an empty array still parse as empty). Protocol 5: Astra's finding stands;
   slice 1a gate FAIL after round 2. D-046 asked.
+- 2026-12-19 13:55 Restart recovery (host restart; /tmp wiped). Closed by the restart: Checker, Planner, T-022 worker
+  (WIP pushed 6b35693; paused on D-045), T-011 worker (892562d pushed, PR #44 open, CI green; its last report is the
+  earlier "blocked" one), T-019.1a implementer idle (4362354 pushed; waiting on D-046). No pending permissions; all
+  task worktrees match their pushed heads (T-022 has only its untracked partial pnpm-lock.yaml). The AskUserQuestion
+  for D-045/D-046 was interrupted: both still PENDING. Relaunched: Checker e4784723 (claude-default, D-036) on T-011
+  PR #44; fresh Astra review 202dd380 of PR #44; T-023 started (shipctl) with a fresh Sonnet implementer e0860ea4 on
+  claude4, slice 1, branch agent/T-023-yaarian-sync-impl from 3839443. Planner to be relaunched when a brief is needed.
