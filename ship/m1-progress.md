@@ -260,3 +260,6 @@ WSL (as your normal user):
   relaunched fresh from the pushed heads (T-003 9acc6f6, T-018 c1a02a2) after the reset. Their scratch stays in their own
   worktrees (t-003-review-astra/data/astra-r3 1.3 GiB, t-018-review-astra/data/r3-astra-c1a02a2 40 KiB); the fresh
   reviewers remove it with agent-scratch-clean.
+- 2026-12-19 03:01 Checker on T-018 at c1a02a2: PASS (npm ci, typecheck, lint, test:m1 shared 213 + backend 8 +
+  mobile 213 passed/20 todo; check.sh 65 passed 100%; scope 2 allowed files +164/-15; src and consentSync.test.ts
+  untouched; CI green). Astra delta review waits for the codex-personal reset.
