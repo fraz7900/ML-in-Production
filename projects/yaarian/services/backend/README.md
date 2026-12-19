@@ -81,7 +81,22 @@ When `room_cleanup_stuck` appears, list the stuck records:
 SELECT * FROM room_reconciliation WHERE provisioning_state IN ('sending', 'ambiguous') ORDER BY started_at;
 ```
 
-If LiveKit lists a room named `call_id`, do nothing: the next pass sees the nonce and removes it. Otherwise release the record only after you have confirmed that every intermediary between the backend and LiveKit is drained or restarted, or that there is none. The record's age proves nothing about the sender: a reserved CreateRoom can start late. So the sender and the release share one lock. A sender holds a session-level advisory lock for the call (`room_send:<call_id>`) from before it re-reads its record until its request has finished, and it sends only while the record is still `sending`. The release below takes the same lock with `pg_try_advisory_xact_lock`. While any sender for the call holds it the release changes nothing, so run it again later. A sender that starts after a release finds the record `released` and sends nothing. A sender whose process has died has dropped its connection and the lock. Running the release twice is harmless:
+If LiveKit lists a room named `call_id`, do nothing: the next pass sees the nonce and removes it. Otherwise release the record only in this order:
+
+1. List the records (query above) and note the `call_id` and `nonce` to release.
+2. **Stop the backend and confirm it is down**: the process or service is stopped, and the health endpoint (`/health`) no longer answers. M1 runs a single instance, so this is the independent proof that no sender is alive. A free advisory lock is not that proof: Postgres can end the sender's session (for example an idle-session timeout, which the sender notices late), which frees the lock while the sender is still running and can still send. A release taken then clears the records, and the resumed sender creates a LiveKit room that has no record and no cleanup. Never release while the backend runs.
+3. **Confirm every intermediary between the backend and LiveKit is drained or restarted**, or that there is none: nothing it still holds may be forwarded to LiveKit later. A hop that looked empty while the backend was still running proves nothing. Check it after the backend is down.
+4. Run the release below.
+5. Check that it took effect (see below), then restart the backend.
+
+The record's age proves nothing about the sender: a reserved CreateRoom can start late. So the sender and the release also share one lock, as a second line of defence. A sender holds a session-level advisory lock for the call (`room_send:<call_id>`) from before it re-reads its record until its request has finished, and it sends only while the record is still `sending`. The release below takes the same lock with `pg_try_advisory_xact_lock`. While any sender for the call holds it the release changes nothing, so run it again later. A sender that starts after a release finds the record `released` and sends nothing. The lock does not replace step 2, and a held lock after step 2 is not a sign of danger by itself: a sender whose process has died drops its connection and the lock once Postgres notices, which is prompt for a process that exited, but after host loss or a network partition Postgres keeps the session until TCP keepalive fires. Releases are refused meanwhile, which is fail-safe. To see a held `room_send` lock:
+
+```sql
+SELECT pid, granted FROM pg_locks
+WHERE locktype = 'advisory' AND (classid::bigint << 32 | objid::bigint) = hashtextextended('room_send:' || $1::text, 0);
+```
+
+Running the release twice is harmless:
 
 ```sql
 WITH released AS (
@@ -94,7 +109,7 @@ WITH released AS (
 UPDATE calls SET room_retry_at = clock_timestamp() WHERE id IN (SELECT call_id FROM released) AND state = 'accepted';
 ```
 
-The next pass deletes the released record, closes the room and deletes the cleanup row; for an accepted call the retry loop reserves a fresh attempt. If the release was wrong and the old create arrives later, a terminated call's room is closed by any later cleanup, and an accepted call's room fails the nonce check and is fenced again.
+Check the outcome with `SELECT provisioning_state FROM room_reconciliation WHERE call_id = $1`. A row still `sending` or `ambiguous` means the release did nothing (a sender still holds the lock, or the nonce did not match): look for `room_send` holders with the `pg_locks` query above, and run the release again once step 2 holds. `released`, a NULL `provisioning_state` (the record is gone, cleanup still pending) or no row means it took effect. The next pass deletes the released record, closes the room and deletes the cleanup row; for an accepted call the retry loop reserves a fresh attempt. If the release was wrong and the old create arrives later, a terminated call's room is closed by any later cleanup, and an accepted call's room fails the nonce check and is fenced again.
 
 Migration 006's carried-forward `legacy:` nonces cannot match a live room marker, and migration 008 marks every existing record `ambiguous`, so each needs the operator release above once the room is confirmed absent and nothing can still arrive. No production data exists yet.
 
