@@ -1044,3 +1044,16 @@ D-039 and D-040 above; the fourth question (D-041) is quoted below.
   finding set to status 'deferred' and the D-NNN, citing the decision; no reviewer findings change. "Leave as is".
   "Add shipctl command". Answer: "Disposition records (Recommended)".
 - D-038 ended: codex-personal reset at about 07:06; new Astra reviews go back to codex-personal.
+
+## D-042 (PENDING, asked 2026-12-19 07:50): T-022 pnpm one-time approvals, and the stale PR #6
+
+- Asked by: the orchestrator. Need by: before T-022 Step 2 (its start condition, tasks/T-022.md: the M1 review round
+  merged, including PRs #7, #10, #23, #25 and #27, and these approvals).
+- Question 1: may the human (or the operator) run `corepack enable pnpm` once (a tool install, D-026) and create the
+  shared pnpm store directory `/home/fraz79/.local/share/pnpm/store` with mode 700, ahead of T-022 Step 2?
+  - (a) Recommended: yes, the operator does both before Step 2 starts and tells the orchestrator.
+  - (b) Not yet; ask again when the rest of the start condition is met.
+- Question 2: PR #6 (the original T-010 mobile PR, superseded by PR #9, merged as 847da44) is still open. Close it?
+  - (a) Recommended: the human closes PR #6 without merging (its branch stays).
+  - (b) Leave it open.
+- Answer: pending.

@@ -295,3 +295,14 @@ WSL (as your normal user):
   rejected (fix pass 2 gate FAIL, D-037) and started again (attempt 1 archived). T-016 fix pass 3 (D-037) launched:
   fresh Sonnet implementer 7a19a413 on claude3 from 1e514a6 (README stop-the-backend release step; Astra race and
   Opus R3-P1 as tests). Then one fresh Astra delta review on codex-personal.
+- 2026-12-19 07:45 MERGED by the human (squash, reviewed heads, checks green): #37 PROJECT.md storage rules (D-022,
+  D-035) -> 88982d2; #22 T-019 phase 1 join-check design -> 6861949; #32 T-003 part A GPU smoke test -> 7477512 (T-003
+  done; D-018: no large run); #28 T-021 one stack per worktree -> a4a85bb; #9 T-010 M1-B screens (D-024) -> 847da44;
+  #20 T-011 M1-C.1 e2e skeleton -> 10b86e3. Main checkout pulled to 83bae35.
+  Follow-ups: PRs #25 (T-018 design, accepted) and #27 (T-020 build check, T-020.1 PASS) still target the merged T-010
+  branch: Checker retargets both to main (merge origin/main, own files unchanged). T-019 implementation (slices 1a-g)
+  still needs the backend in main (PRs #7, #10, #23; T-016 fix pass 3 running). T-022 Step 2 start condition
+  (tasks/T-022.md) not yet met: #7, #10, #23, #25, #27 open and changing package-lock.json; corepack and store-dir
+  approvals pending (D-042 asked). T-021 follow-up (F-T-021-101): recreate the shared stack once at a quiet time.
+  T-020 MINOR F-T-020-1 (redact a local account path and non-loopback addresses in the public doc) is worth fixing
+  before #27 merges.
