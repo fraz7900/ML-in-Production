@@ -179,9 +179,10 @@ for resolved targets and a clean sweep.
   `infra/docker-compose.webhook.yml`, applied only by that project and by the CI job that runs these tests. Never
   restart or reconfigure the shared stack (operator only, via the orchestrator).
 - **One merged LiveKit config.** The override replaces `LIVEKIT_CONFIG` with a single JSON document that keeps the
-  existing admission rule (no `--config-body`, no second source):
-  `{"room":{"auto_create":false},"webhook":{"api_key":"devkey","urls":["http://127.0.0.1:${YAARIAN_WEBHOOK_PORT}/internal/livekit"]}}`.
-  The receiver uses the same development-only key pair. Dev credentials never leave dev/test.
+  existing admission rule (no `--config-body`, no second source): `room.auto_create` stays `false`, and
+  `webhook.urls` is `["http://127.0.0.1:${YAARIAN_WEBHOOK_PORT}/internal/livekit"]` with `webhook` signed by the
+  existing development-only key name from `--keys`. The receiver uses the same dev key pair. Dev credentials never
+  leave dev/test.
 - **Reachability.** v1.14.1 runs bridged with `--bind 0.0.0.0` and loopback-published ports, and its 127.0.0.1 is
   container-local. Proposal for Linux dev/CI: in the override only, host networking for that project's LiveKit,
   `--bind 127.0.0.1`, ports and RTC range from the project's T-021 variables in the same JSON, backend listener on
