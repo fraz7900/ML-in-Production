@@ -1,0 +1,43 @@
+T-023 slice 1 round 2, Opus second review (D-049 item 1). Head 2392255, base 3839443, round-1 head 08d4877.
+Scratch: git archive 2392255 projects/yaarian into <worktree>/data/r2/tree; npm cache and TMPDIR inside data/r2.
+
+From projects/yaarian:
+  npm ci --ignore-scripts      exit 0
+  npm run build:shared         exit 0
+  npm run typecheck            exit 0
+  npm run lint                 exit 0
+  npm run test:m1              exit 0
+    shared   Test Files 1 passed, Tests 213 passed
+    backend  Test Files 5 passed, Tests 111 passed
+    mobile   Test Suites 30 passed, Tests 246 passed, 15 todo (261)
+
+Fix-pass acceptance 1 (probes fail at 08d4877, pass at head): src/sync/resource.ts from 08d4877 copied over the scratch
+copy (git archive, then cp), the three suites run one by one, then the head file restored (cmp equal to the worktree):
+  consentSyncRound1.test.ts        08d4877: 9 failed / 9      head: 9 passed
+  resource.test.ts                 08d4877: 2 failed / 5      head: 5 passed  (backoff-keeps-detached and the 5 s test)
+  consentSyncD040Stronger.test.ts  08d4877: 2 passed / 2      head: 2 passed  (probe 7 passes on 08d4877, as the brief says)
+
+A5e / A5f: a scratch copy of clientSync.acceptance.test.ts with it.failing -> it (zzA5flip.test.ts, -t "A5e|A5f"):
+  4 failed, each on its intended assertion (restored "signedOut" expected, rejected account A received; A5f
+  { restored: B, oldQuiet: false } expected). They are genuine expected failures.
+
+D-040: across 3839443..2392255 the only deleted line of consentSync.test.ts is the original line 114 assertion; the
+original line 141 assertion is kept textually, now after the fresh GET. No other M4 line changed.
+Deleted test lines elsewhere: clientSync.acceptance.test.ts stillBroken/todo conversions, the F12 fixture correction
+and case 6 text (reviewed in round 1); resource.test.ts "detach cancels the timer" (new in this PR; consult choice 4).
+
+Mutation run (mutants.py over resource.test, consentSync.test, consentSyncRound1, consentSyncD040Stronger,
+clientSync.acceptance, consent.test): see mutants.log. 18 of 24 killed. Survivors M11, M12, M17 are documented
+behaviours; opusR2.test.ts R2-7 and R2-9 kill all three (mutants-kill.log). M18, M21, M24 are equivalent in the app
+(explained in the findings JSON).
+
+opusR2.test.ts at head: 10 passed, 4 failed (R2-3, R2-4, R2-5, R2-6 = F-T-023-152..155), see opusR2-at-2392255.log.
+To rerun: copy opusR2.test.ts into apps/mobile/__tests__ of a scratch tree after npm ci and build:shared, then
+npx jest --runInBand __tests__/opusR2.test.ts; python3 -I mutants.py <apps/mobile dir> [ids] [extra suites].
+
+Size: non-test changed lines 3839443..2392255 in apps/mobile/src = 462 (plus client-sync.md 25); disclosed in the
+PR #46 body and flagged there for the orchestrator.
+
+dcg: one block during this review, code 404655, rule core.filesystem:redirect-truncate-dynamic-path, on a shell
+redirect "git show 08d4877:<resource.ts> > $S/src/sync/resource.ts" (S a scratch path variable). Not approved and not retried;
+replaced by git archive into data/r2/old plus cp, with no redirect.

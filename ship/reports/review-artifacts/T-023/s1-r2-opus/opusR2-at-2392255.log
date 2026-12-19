@@ -1,0 +1,81 @@
+FAIL __tests__/opusR2.test.ts
+  ● R2-3 liveness of 'checking' when the verification read hangs › a new differing event after a hung verification read eventually starts a fresh read (bounded wait)
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 2
+    Received:   2
+
+      170 |     await jest.advanceTimersByTimeAsync(60_000);
+      171 |     // Without a request timeout the toggle stays "checking" for ever and no read is ever retried.
+    > 172 |     expect(t.gets.length).toBeGreaterThan(2);
+          |                           ^
+      173 |   });
+      174 | });
+      175 |
+
+
+  ● R2-4 a disable event held as a hint while an older write reply arrives › the stale mutual ON reply is shown with call action while a contradicting disable hint is held (design rule 4)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      184 |     expect(snap.checking).toBe(true);
+      185 |     // Conservative expectation: while a disagreeing disable hint is held, no call action is offered.
+    > 186 |     expect(snap.view.canCall).toBe(false);
+          |                               ^
+      187 |   });
+      188 | });
+      189 |
+
+
+  ● R2-5 an orphaned (detached) instance never sends an older intent after a newer one from the next mount › unmount with ON queued, remount, user disables: the orphan's older ON must not land last
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        false,
+        false,
+    +   true,
+      ]
+
+      204 |     await tick();
+      205 |     // The orphan now sends its queued ON after the newer OFF.
+    > 206 |     expect(fake.puts.map((put) => put.enabled)).toEqual([false, false]);
+          |                                                 ^
+      207 |   });
+      208 | });
+      209 |
+
+
+  ● R2-6 a hung write blocks a queued disable without bound (pre-existing: one mutation in flight, no timeout) › enable PUT never answers; the disable is never sent
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        true,
+    -   false,
+      ]
+
+      215 |     t.sync.flip(false);
+      216 |     await jest.advanceTimersByTimeAsync(600_000);
+    > 217 |     expect(t.puts.map((put) => put.enabled)).toEqual([true, false]);
+          |                                              ^
+      218 |   });
+      219 | });
+      220 |
+
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 10 passed, 14 total
+Snapshots:   0 total
+Time:        1.304 s
+Ran all test suites matching __tests__/opusR2.test.ts.

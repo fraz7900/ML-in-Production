@@ -1,0 +1,25 @@
+baseline PASS
+M01 idle ignores outstanding reads (F-T-023-3 revert): killed
+M02 no VERIFY_WAIT_MS bound on holding writes: killed
+M03 retire equal values while hints are held (F-T-023-4 revert): killed
+M04 accept a read that crossed a write: killed
+M05 accept a read that predates a disagreeing hint: killed
+M06 a reply matching ANY hint clears them (F-T-018-303 revert): killed
+M07 no coalescing: currentVerify always false: killed
+M08 accepted read keeps the obsolete backoff timer (F-T-023-8 revert): killed
+M09 attach does not republish (F-T-023-9 revert): killed
+M10 retirement at dispatch not published (F-T-023-2 revert): killed
+M11 drop every event while detached (consult item 4 revert): SURVIVED
+M12 a settled write does not cancel the backoff timer: SURVIVED
+M13 detached idle resource still sends reads: killed
+M14 no backoff while detached (F-T-023-1 revert): killed
+M15 checking ignores hints: killed
+M16 ambiguous failure not uncertain: killed
+M17 accepted read does not reset backoff delay: SURVIVED
+M18 an event equal to the cache is dropped even with hints held: SURVIVED
+M19 settle does not retire sent entries (consult choice 3 hazard): killed
+M20 hintCut not advanced by a duplicate hint: killed
+M21 a reply not matching hints does not re-cut: SURVIVED
+M22 optimistic view keeps friend's mutual on enable: killed
+M23 events for other friendships accepted: killed
+M24 intend accepted while detached: SURVIVED

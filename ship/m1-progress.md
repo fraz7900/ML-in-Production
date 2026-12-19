@@ -556,3 +556,7 @@ WSL (as your normal user):
   consent-call 23/23 incl. new POST/PUT pairing probes and per-peer event checks; privacy scan: no hostname, no
   username in output; tests-first holds at 80645c6; F-T-016-6 passed 5/5 on rerun, so the earlier failure was a
   one-off). Astra delta review waits for the Astra budget.
+- 2026-12-19 20:40 T-023.3 Opus round-2 second review (claude5): PASS (all nine round-1 findings closed; 18/24 mutants
+  killed; new MINOR 151-156). Disagreement with T-023.2 (Astra FAIL: 3, 5, 101 with failing probes); protocol 5: Astra
+  stands; slice 1 gate FAIL. D-053 asked. The Opus reviewer hit dcg 404655 (redirect to a variable path) and used git
+  archive plus cp instead (no allow-once).

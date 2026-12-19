@@ -1340,3 +1340,23 @@ Channel: relayed by the operator in Paseo ("Human answers (relayed by the operat
     process (a version bump, age floor applies).
   - (c) Something else.
 - Answer: pending.
+
+## D-053 (PENDING, asked 2026-12-19 20:40): T-023 slice 1 (PR #46) after round 2 (review protocol 4.4 and 5)
+
+- Asked by: the orchestrator. Need by: before T-023 slice 2.
+- Facts: fix pass 1 (PR #46 at 2392255) closed six of nine round-1 findings for both reviewers. The fresh Opus second
+  review (T-023.3) PASSES it (all nine closed; six new MINORs). The fresh Astra delta (T-023.2) FAILS it with saved
+  failing probes: F-T-023-3 (MAJOR: while the screen is detached, a delivered consent change can still be discarded and
+  a disable erased), F-T-023-5 (MAJOR: a follow-up verification restarts the 5 s wait, so repeated events can starve a
+  disable), F-T-023-101 (MAJOR, new: an idle detached resource still issues requests). By protocol section 5 the Astra
+  findings stand: slice 1 fails the gate. Context: the consent toggle is not reachable in the app until slice 4
+  re-enables it, so no user is exposed today; every review round of this sync layer (three design, two code) has found
+  new ordering cases, whose root cause (D-039) is that events and replies carry no per-resource revision.
+- Question: what next for T-023?
+  - (a) One more narrow pass for F-T-023-3, 5, 101 (plus MINOR 8, 102, 151), then one fresh Astra delta review.
+  - (b) Recommended: accept slice 1 as an unreachable foundation; make F-T-023-3, 5 and 101 mandatory failing-first
+    tests that must pass before slice 4 re-enables the toggle; and start the per-resource revision now (the D-039
+    follow-up: a small shared-contract and backend change, orchestrator-owned contract, CRITICAL reviews) so slices 2-4
+    build on revision ordering instead of more hint rules.
+  - (c) Pause T-023 until the per-resource revision exists, then redo slice 1 on top of it.
+- Answer: pending.
