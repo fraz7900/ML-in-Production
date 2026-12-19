@@ -1,0 +1,82 @@
+dcccc70, CPython 3.12.14, uv 0.12.13, UV_NO_BUILD=1
+uv sync --locked --all-groups --no-group gpu (torch absent before and after gate)
+env -u UV_EXCLUDE_NEWER bash scripts/check.sh
+==> uv lock --check
+Resolved 71 packages in 1ms
+==> uv sync --locked --all-groups --no-group gpu
+Resolved 71 packages in 1ms
+Checked 41 packages in 0.45ms
+==> uv run ruff check .
+All checks passed!
+==> uv run ruff format --check .
+48 files already formatted
+==> uv run pre-commit run --all-files
+ruff check...............................................................Passed
+ruff format --check......................................................Passed
+detect-secrets...........................................................Passed
+nbstripout...........................................(no files to check)Skipped
+check for added large files..............................................Passed
+fix end of files.........................................................Passed
+check for merge conflicts................................................Passed
+==> uv run mypy
+Success: no issues found in 5 source files
+==> uv run python scripts/check_ship.py
+==> uv run pytest -m "not gpu and not slow" --cov --cov-report=term-missing
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0
+rootdir: $SCRATCH/head
+configfile: pyproject.toml
+testpaths: .
+plugins: cov-7.1.0, hypothesis-6.177.0, typeguard-4.7.0, platformdirs-4.15.1
+collected 65 items / 1 skipped
+
+test_primes.py ...                                                       [  4%]
+test_splits.py ...........................                               [ 46%]
+tests/test_leakage.py .........................                          [ 84%]
+tests/test_schemas.py ..........                                         [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.14-final-0 _______________
+
+Name                  Stmts   Miss  Cover   Missing
+---------------------------------------------------
+leakage.py               20      0   100%
+primes.py                13      0   100%
+schemas/__init__.py       2      0   100%
+schemas/splits.py        16      0   100%
+splits.py                37      0   100%
+---------------------------------------------------
+TOTAL                    88      0   100%
+Required test coverage of 80.0% reached. Total coverage: 100.00%
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_gpu_smoke.py:18: optional 'gpu' dependency group not installed
+======================== 65 passed, 1 skipped in 3.50s =========================
+
+UV_FROZEN=1 uv run --group gpu python3 -m pytest -m gpu tests/test_gpu_smoke.py -rP --no-cov
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0
+rootdir: $SCRATCH/head
+configfile: pyproject.toml
+plugins: cov-7.1.0, hypothesis-6.177.0, typeguard-4.7.0, platformdirs-4.15.1
+collected 4 items
+
+tests/test_gpu_smoke.py ....                                             [100%]
+
+==================================== PASSES ====================================
+__________________________ test_device_and_capability __________________________
+----------------------------- Captured stdout call -----------------------------
+
+device: NVIDIA GeForce RTX 5070 Laptop GPU; capability: (12, 0); torch 2.15.0+cu132; cuda 13.2
+___________________________ test_matmul_matches_cpu ____________________________
+----------------------------- Captured stdout call -----------------------------
+
+matmul 1024x1024 float32: max abs error vs CPU = 8.774e-05
+_____________ test_tiny_train_step_matches_cpu_and_fits_in_memory ______________
+----------------------------- Captured stdout call -----------------------------
+
+train: loss 0.9610 -> 0.9326 (GPU), 0.9610 -> 0.9326 (CPU); final-loss gap 0.00e+00; peak GPU memory 32.1 MiB
+_________________________ test_total_time_under_limit __________________________
+----------------------------- Captured stdout call -----------------------------
+
+total GPU smoke time: 5.04 s
+============================== 4 passed in 10.06s ==============================

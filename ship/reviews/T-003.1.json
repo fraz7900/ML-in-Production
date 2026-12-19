@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-003",
+  "verdict": "FAIL",
+  "reviewed_head": "dcccc70db3d2ef1d6a9fcccef2ec880d29499788",
+  "base": "f08241aadb7aafbeb3e21d4d7628b8fd189ade57",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "03a74940-4e84-406d-975c-7fc7813bcb4b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-19T07:19:53.327063+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL for PR #32 dcccc70db3d2ef1d6a9fcccef2ec880d29499788 against main 860745a. Supply-chain approval withheld for F-T-003-1. The older exact CUDA pins correctly enforce the age floor across the resolved installation. They are now direct manifest entries. No exception to PROJECT.md reporting was recorded.\n\nAudit evidence in round1-pypi.json. Compared with the merge base, 27 new names, 28 versions (networkx 3.6.1 on 3.11, 3.7 on 3.12), no removed or upgraded external packages. All use only https://pypi.org/simple. All 232 listed artifacts matched exact-version PyPI JSON URLs, sizes and SHA-256 digests and were unyanked. Linux x86_64 CPython 3.11 and 3.12 have matching wheels (~2.995 GB each aggregate). All uploads predate 2026-12-05, including torch 2026-10-28, cuda-bindings 11-05, cuda-pathfinder 11-19 and nvidia-nvjitlink 07-16. No active PyPI advisories returned. Names, upstream projects and dependency edges match PyTorch, NVIDIA, Triton and expected Python libraries. Permissive licences and NVIDIA runtime/SDK terms appear consistent with local NVIDIA testing without redistribution (https://docs.nvidia.com/cuda/eula/index.html). No install lifecycle hooks or source builds required. CPython 3.12 frozen wheel install with UV_NO_BUILD=1 succeeded. Console entry points and setuptools distutils-precedence.pth are runtime mechanisms. 3.11 wheel availability checked via metadata. uv lock --check passed and the lock stayed unchanged, consistent with uv generation but not proof of edit history.\n\nReruns in round1-runs.txt. uv sync --locked --all-groups --no-group gpu and env -u UV_EXCLUDE_NEWER bash scripts/check.sh passed with torch absent before and after (65 passed, 1 skipped). GitHub Actions run 50443857348 succeeded on 3.11 and 3.12. Local D-020 RTX 5070 Laptop cc 12.0 torch 2.15.0+cu132 passed all four tests in 10.06 s, reported timer 5.04 s, 32.1 MiB training peak, 1024-square float32 max error 8.774e-05, ten seeded SGD losses 0.9610 to 0.9326, final CPU gap zero. Both matmul tolerances and loss threshold are 1e-3. CUDA hidden produced four explicit skips. The budget failures below are synthetic boundary tests, not overruns on this hardware.\n\nPart B comment 7860990558 and shipctl gpu status/ledger agree. Two older sessions queries, then two T4 pilots tagged with the stale VERY LONG tier before replanning, then two SHORT attempts (one failure followed by success), no approval recorded. Four job intervals sum to 356.24 s, 148.61 to 148.53 = 0.08 units. The 0.56 difference from the spec predates these jobs. Zero sessions and assignments and T4 results are reported in the comment, not independently logged in the ledger. No Colab action taken. D-018 excludes a large run.",
+    "findings": [
+      {
+        "id": "F-T-003-1",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "open",
+        "file": "pyproject.toml",
+        "line": 19,
+        "title": "Dependency report omits three directly pinned packages and the torch maintainer count",
+        "evidence": "PROJECT.md Dependencies lines 62–68 requires a row per package. PR #32 at dcccc70 has one table row for four direct gpu pins. The saved check against the PR body failed for cuda-bindings 13.5.0, cuda-pathfinder 1.9.1 and nvidia-nvjitlink 13.2.86. Prose gives dates but omits required per-package fields including licences and maintainer counts. Torch says count unavailable. Keep the older pins and complete the four rows with verified counts, licences, audit results and other required fields. Seek a recorded exception for any unobtainable count.",
+        "test": "ship/reports/review-artifacts/T-003/F-T-003-1.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-003-2",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "tests/test_gpu_smoke.py",
+        "line": 43,
+        "title": "The 30-second timer excludes the first CUDA call",
+        "evidence": "T-003 Part A.2 requires total test time below 30 seconds. Line 22 calls cuda.is_available at collection before the module fixture starts. A fake clock advancing 31 seconds inside that call and one second afterwards produced a passing 1.00 s assertion after 32 seconds. Start timing before probing CUDA and enforce elapsed time after all work, independently of test ordering. Preserve the no-device skip.",
+        "test": "ship/reports/review-artifacts/T-003/F-T-003-2.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-003-3",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "tests/test_gpu_smoke.py",
+        "line": 84,
+        "title": "The peak check loses earlier allocations and permits more than 1 GB",
+        "evidence": "T-003 Part A.2 requires peak GPU memory below 1 GB. Resetting after matmul and model transfer discarded a simulated 1,200,000,000-byte peak and accepted 32,000,000 bytes. Even within training, 1,010,000,000 bytes passed because line 30 uses 1 GiB. Reset once before the first GPU workload, retain the maximum over both operations and enforce < 1,000,000,000 bytes for the written GB limit.",
+        "test": "ship/reports/review-artifacts/T-003/F-T-003-3.py",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -200,3 +200,7 @@ WSL (as your normal user):
   confirmation, 3 delayed consent event undoes disable, 4 settings patch replacement loses choices; 7 MINOR). Fix pass
   brief PR #34; fix pass 1 sent to the T-018 Opus design author (claude4). D-026 recorded: T-022 npm -> pnpm migration;
   Step 1 design consult launched on a fresh Opus agent (claude5).
+- 2026-12-19 03:35 T-003.1 Astra round-1 (incl. supply chain): FAIL (BLOCKER F-T-003-1 dependency report rows and
+  maintainer count; MAJOR F-T-003-2 timer misses the first CUDA call, F-T-003-3 peak memory check loses earlier
+  allocations). Supply chain itself passed (28 versions). Fix-pass briefs for T-018 and T-003 merged (PR #34); T-003 fix
+  pass sent to its Claude implementer (claude3).
