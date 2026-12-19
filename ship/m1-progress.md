@@ -130,12 +130,12 @@ WSL (as your normal user):
 - 2026-12-18 22:50 codex-personal (all Astra work) hit its usage limit until 00:38: T-016 round-2 Astra delta review
   (partial, counts as not run), T-019 design fix pass and T-018 round-1 review stopped; relaunch after 00:38. The
   T-016 Opus round-2 delta review continues on its own seat.
-- 2026-12-18 ~23:05 T-011 fix pass 1 pushed to PR #20 at 4305ce5 (reproductions first at 3980277; delta +211/-22,
+- 2026-12-18 22:55 T-011 fix pass 1 pushed to PR #20 at 4305ce5 (reproductions first at 3980277; delta +211/-22,
   scripts/** only; whole PR 586 lines, above the ~400 target, under the 600 split threshold). Orchestrator verified:
   npm ci --ignore-scripts, typecheck, lint, test:m1 (189 + 8), test:e2e offline smoke: PASS; yaarian CI green. The
   worker's "blocked" report was only the PR-body edit (Projects-classic gh error; an opaque GitHub MCP update was
   denied); the orchestrator updated the body via gh api. Round-2 delta review after the Astra reset (00:38).
-- 2026-12-18 ~23:00 PR #28 (T-021 one stack per worktree, +61/-8, head 756623f) opened; two -p stacks up, test:m1
+- 2026-12-18 22:52 PR #28 (T-021 one stack per worktree, +61/-8, head 756623f) opened; two -p stacks up, test:m1
   on non-default ports (weak on main: no backend yet), both torn down with down -v (own projects only, D-012); shared
   yaarian-* containers untouched (checked). Reviews (Astra + Opus, .github critical) start with the Astra reset. Note
   for the switch-over: the compose project name stays `yaarian`, so after merge a default `up` creates
