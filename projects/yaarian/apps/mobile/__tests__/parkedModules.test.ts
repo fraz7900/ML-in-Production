@@ -1,33 +1,13 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { diskHost, reachableFiles, type SourceHost } from "../test-support/importGraph";
 
 /** Consent, call settings and quiet hours moved to T-018: they stay as files but nothing in the app may import them. */
 const PARKED = ["viewmodel/consentSync", "session/quietHoursSync", "session/callSettingsWriter", "session/quietResync", "screens/ConsentToggle", "screens/SettingsScreen"];
 const ROOT = join(__dirname, "..");
 
-function resolveImport(from: string, spec: string): string | null {
-  const base = resolve(from, "..", spec);
-  for (const candidate of [`${base}.ts`, `${base}.tsx`, join(base, "index.ts"), join(base, "index.tsx")]) {
-    if (existsSync(candidate)) return candidate;
-  }
-  return null;
-}
-
-/** Every source file reachable from App.tsx through relative imports. */
-function reachableFromApp(): Set<string> {
-  const seen = new Set<string>();
-  const queue = [join(ROOT, "App.tsx")];
-  while (queue.length > 0) {
-    const file = queue.pop()!;
-    if (seen.has(file)) continue;
-    seen.add(file);
-    for (const match of readFileSync(file, "utf8").matchAll(/from\s+"(\.[^"]+)"/g)) {
-      const target = resolveImport(file, match[1]!);
-      if (target !== null) queue.push(target);
-    }
-  }
-  return seen;
-}
+const reachableFromApp = () => reachableFiles(join(ROOT, "App.tsx"), diskHost);
 
 describe("parked modules (T-018)", () => {
   it("none of them is reachable from App.tsx", () => {
@@ -39,5 +19,32 @@ describe("parked modules (T-018)", () => {
   it("the app offers no consent toggle, receive-calls switch or quiet-hours control", () => {
     const text = [...reachableFromApp()].map((file) => readFileSync(file, "utf8")).join("\n");
     expect(text).not.toMatch(/Calls with this friend|Receive calls|Quiet hours|Save quiet hours/);
+  });
+});
+
+describe("the import walk catches every import form (F-T-010-3)", () => {
+  const FILES: Record<string, string> = {
+    "/p/entry.ts": [
+      "import a from './single';",
+      'import "./side";',
+      'export * from "./reexport";',
+      "export { x } from './named';",
+      'import type { T } from "./typeOnly";',
+      'import eq = require("./eq");',
+      'const t: import("./imptype").T = 1;',
+      'async function f() { await import("./dyn"); require(\'./req\'); }',
+      'import "./dir";',
+      '// import "./commented"; and: from "./inString"',
+      'const s = "import \'./inString\'";',
+    ].join("\n"),
+    ...Object.fromEntries(["single", "side", "reexport", "named", "typeOnly", "eq", "imptype", "dyn", "req", "commented", "inString"].map((n) => [`/p/${n}.ts`, "export {};"])),
+    "/p/dir/index.tsx": "export {};",
+  };
+  const host: SourceHost = { fileExists: (path) => path in FILES, readFile: (path) => FILES[path] };
+
+  it("follows single-quoted, side-effect, dynamic, require, re-export, type and index imports, and ignores comments and strings", () => {
+    const reached = [...reachableFiles("/p/entry.ts", host)].sort();
+    const expected = ["entry", "single", "side", "reexport", "named", "typeOnly", "eq", "imptype", "dyn", "req"].map((n) => `/p/${n}.ts`);
+    expect(reached).toEqual([...expected, "/p/dir/index.tsx"].sort());
   });
 });
