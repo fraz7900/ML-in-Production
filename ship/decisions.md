@@ -1103,7 +1103,7 @@ options)"). The operator's message, quoted in substance:
   checks green. chk/merge-T-018 stays.
 - T-022 Step 2 remaining start condition: PRs #7, #10, #23, #25 and #27 merged.
 
-## D-044 (PENDING, asked 2026-12-19 09:05): how to merge the stacked backend PRs #7, #10 and #23
+## D-044 (ANSWERED, see the answer entries below; asked 2026-12-19 09:05): how to merge the stacked backend PRs #7, #10 and #23
 
 - Asked by: the orchestrator. Need by: now (T-019 implementation and T-022 Step 2 wait on these merges).
 - Context: T-016 is accepted (T-016.7 Astra PASS of the D-037 pass, Checker PASS; the D-001/D-004 hold is satisfied by
@@ -1119,3 +1119,12 @@ options)"). The operator's message, quoted in substance:
   - (b) Merge #7, then #10, then #23 with "Create a merge commit" (no squash), retargeting #23 to main after #10.
   - (c) Squash #7, #10, #23 in order; after each, the Checker merges main into the next branch and re-runs the checks.
 - Answer: pending.
+
+## Answer to D-044 (2026-12-19 ~09:4x, recorded by the orchestrator)
+
+- Channel: asked by the orchestrator with AskUserQuestion; answered by the human, relayed by the operator: "(a) Squash
+  #23 only (Recommended) (human, 2026-12-19 09:4x, relayed by operator; the operator squash-merges #23 once it targets
+  main)".
+- What it changes: PR #23 retargeted to main (head bd82a2c, MERGEABLE/CLEAN, checks green) and retitled to describe its
+  full content (T-009 + T-016). The operator squash-merges #23; PRs #7 and #10 are then closed as included (branches
+  and review records kept).

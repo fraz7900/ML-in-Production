@@ -332,3 +332,6 @@ WSL (as your normal user):
   62cf608, #23 -> bd82a2c; only the expected compose (LIVEKIT_CONFIG) and package.json (seed:m1) unions differ from
   main; #23 head: typecheck, lint, test:m1 (213 + 111), check.sh pass; CI green on all three. D-044 asked (merge method
   for the stack).
+- 2026-12-19 09:45 D-044 (a): PR #23 retargeted to main and retitled (T-009 + T-016, CRITICAL); checks green at bd82a2c.
+  READY FOR SQUASH MERGE (operator); then close #7 and #10 as included. After the merge: T-019 implementation (with the
+  D-037 sweep test) and the T-022 start check; recreate the shared stack once from main's compose (F-T-021-101).
