@@ -575,3 +575,11 @@ WSL (as your normal user):
   separate scan loop with a stated bound, token-route order as its own slice T-025.4, stale-SID re-check moved to
   T-019.1e). Fresh Opus round-2 delta design review launched (claude5); it is also asked whether the new admin route
   belongs in docs/threat-model.md.
+- 2026-12-19 21:55 T-025.2 Opus round-2 delta design review (b3064cb): PASS (all 13 round-1 findings fixed; new MINOR
+  F-T-025-101 scan bound incomplete under lock and pool contention, 102 slice-plan inconsistencies (A9 fixtures, the
+  Tier B finish tag needs rooms/ code, A6 responses), 103 admin-route protection under-specified (TLS outside dev,
+  startup refusal, audit record, token rotation, no token in shell history, threat-model entry), 104 new log codes
+  must be added to the logger allowlist). Carry-over for the T-019.1e brief: the stale-SID re-check of an ended call
+  must run at once, not wait for the sweep (T-025 design section on F-6). Next: one fresh Astra design review within
+  the Astra budget (tomorrow) before T-025 Phase 1 can be accepted; MINORs 101-104 to be folded into the Phase 2
+  slice briefs (103 must land with T-025.3b, including the threat-model entry).
