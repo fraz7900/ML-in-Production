@@ -41,6 +41,17 @@ describe("buildApp", () => {
     expect(result.status).toBe(1);
   });
 
+  it("F-T-016-6: fails startup with a fixed code when NODE_ENV=test but DEPLOY_ENV is missing", () => {
+    const env = { ...process.env, NODE_ENV: "test", PORT: "invalid", LIVEKIT_URL: "ws://localhost:7880" };
+    Reflect.deleteProperty(env, "DEPLOY_ENV");
+    const result = spawnSync(process.execPath, entryArgs, {
+      cwd: backendDir, env, encoding: "utf8", timeout: 2_500,
+    });
+    expect(result.stderr).toBe("deploy_env_required\n");
+    expect(result.stdout).toBe("");
+    expect(result.status).toBe(1);
+  });
+
   it("serves /healthz", async () => {
     const app = buildApp();
     const response = await app.inject("/healthz");

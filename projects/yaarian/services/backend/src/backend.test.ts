@@ -1172,6 +1172,29 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     }
   });
 
+  it("F-T-016-9: one locked session with many sockets cannot exhaust the DB pool for unrelated chat", async () => {
+    const [a, b, c, d] = await Promise.all([deliveryUser(), deliveryUser(), deliveryUser(), deliveryUser()]);
+    const [first, second] = await Promise.all([friends(a, b), friends(c, d)]);
+    const lockedSockets = await Promise.all(Array.from({ length: 10 }, () => watch(b)));
+    const right = await watch(d);
+    const lock = await lockAndWait("SELECT 1 FROM sessions WHERE account_id = $1 FOR UPDATE", [b.accountId]);
+    try {
+      expect((await chat(a, first, "to the locked session")).statusCode).toBe(201);
+      await lock.blocked();
+      const started = Date.now();
+      const response = await chat(c, second, "unrelated");
+      expect(response.statusCode).toBe(201);
+      expect(Date.now() - started).toBeLessThan(1_500);
+      const unrelated = ChatMessage.parse(response.json());
+      await expect.poll(() => right.events.flatMap((event) =>
+        event.type === "chat.message" ? [event.message.id] : []), { timeout: 900 }).toEqual([unrelated.id]);
+    } finally {
+      await lock.release();
+      for (const { socket } of lockedSockets) socket.close();
+      right.socket.close();
+    }
+  }, 20_000);
+
   it.each(["chat.message", "consent.mutual"] as const)(
     "blocks promptly and drops stale %s pushes while the provider stalls", async (kind) => {
       const [a, b] = await Promise.all([deliveryUser(), deliveryUser()]);
