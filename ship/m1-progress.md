@@ -382,3 +382,8 @@ WSL (as your normal user):
   Orchestrator interpretation for T-022 (flagged to the operator): the worker's pnpm import/install writes to the
   D-042 shared store are the purpose of D-026 Step 2 and will be approved; nothing else outside its worktree
   (COREPACK_HOME and all test copies inside its worktree).
+- 2026-12-19 12:05 T-011 M1-C.2 question answered by the orchestrator (spec clarification, no spec change): the backend
+  refuses POST /v1/calls with not_warmed_up before any call exists, so the e2e asserts that refusal over public routes
+  only (no DB seeding) and cites the backend integration test that covers the token endpoint's not_warmed_up. The
+  worker could not verify the shared LiveKit's room.auto_create (no Docker socket access, correctly not attempted
+  further); asked the operator to confirm it after recreating the shared stack from main's compose.

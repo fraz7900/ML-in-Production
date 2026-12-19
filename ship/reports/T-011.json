@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "task": "T-011",
+  "status": "blocked",
+  "agent": {
+    "role": "worker",
+    "provider": "codex-work/gpt-6.2-sol",
+    "agent_id": "75642abc-3d55-4ac7-bd19-41d6c406fe36"
+  },
+  "branch": "agent/T-011-yaarian-e2e-2",
+  "head_commit": "3839443dbab6a11bcfbde21350952899dd6cf873",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-e2e-2",
+  "files_changed": [],
+  "commands_run": [
+    "git show origin/ship-ledger:ship/reviews/T-011.2.json",
+    "COMPOSE_PROFILES=media curl --noproxy '*' --connect-timeout 2 --max-time 3 --silent --show-error --fail http://127.0.0.1:7880/"
+  ],
+  "test_output_tail": "HEAD 3839443dbab6a11bcfbde21350952899dd6cf873. LiveKit HTTP health returned OK. Docker status read hit Unix socket permission denial (exit 1), and room.auto_create is unverified. Acceptance runs pending, no code changes.",
+  "metrics_files": [],
+  "assumptions": [],
+  "open_questions": [
+    "1. The required pre-warm-up token denial is unreachable via public setup routes because POST /v1/calls refuses an unwarmed friendship before a call ID exists. May the harness seed this case in the run-owned test database, following the merged backend integration test, and assert HTTP 403 not_warmed_up on the real token route (recommended), or should the e2e assert HTTP 409 not_warmed_up on call creation and leave mint-time coverage in the backend suite?"
+  ],
+  "written_at": "2026-12-19T16:29:26.463049+00:00"
+}
