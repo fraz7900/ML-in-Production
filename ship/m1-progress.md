@@ -527,3 +527,10 @@ WSL (as your normal user):
   lockfile-diff passes (react deviation and root declarations reported by name; added @types/node and @types/pg as
   root declarations, to be confirmed), but every frozen install re-checks the age floor and rejects the 169 entries;
   and react-dom's peer `react ^19.3.1` is unmet by 19.3.0. D-051 and D-052 asked. Worker scratch kept for the disk tests.
+- 2026-12-19 19:40 T-020 phase 2 prep done: PR #51 (1207cfa; docs/two-phone-run.md 14-step checklist with pass/fail
+  and results template, scripts/two-phone-run.sh adb-reverse helper; CI green). Open items O-1 (compose LiveKit
+  --node-ip 127.0.0.1) and O-2 (no consent/call/audio UI until T-023 slice 4 and T-015) block the human's device run.
+  Review: one Astra review owed (D-049), waiting for tomorrow's Astra budget. Checker on T-023 fix pass 1 at 2392255:
+  PASS (tests-first 11 failing at a8e4086, none beyond the 4 declared it.failing at head; only the new-in-PR
+  detach/backoff test changed, deliberately; non-test +384/-103 incl. docs). T-023 Astra and Opus round-2 reviews
+  still running.
