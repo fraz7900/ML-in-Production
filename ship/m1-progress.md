@@ -479,3 +479,6 @@ WSL (as your normal user):
   young ones, regjsgen knock-on, react 19.3.1 -> 19.3.0 peer); 169 entries leave only react. lockfile-diff false
   positive fixed (9ff2133). D-048 asked. dcg 055265 blocked a redirect to a variable path (not allowed; output saved
   with the Write tool instead).
+- 2026-12-19 17:05 T-023 fix-pass-1 brief merged (tasks-only PR #48, 272058f; Planner). shipctl: T-023 rejected (slice
+  1 round 1) and restarted. Fix pass 1 sent to the slice 1 implementer e0860ea4 (claude4): F-T-023-1..9 plus the design
+  consultant's corrections and client-sync.md sentences; split into 1b only with the orchestrator's decision.
