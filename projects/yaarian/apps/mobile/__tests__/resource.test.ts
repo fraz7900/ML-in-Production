@@ -8,6 +8,7 @@ interface Settings {
   q: string | null;
 }
 const NETWORK = new Error("network");
+const VERIFY_WAIT_MS = 5000; // design section 2 rule 3 (SIGN_OUT_DRAIN_MS)
 const settle = async () => {
   for (let i = 0; i < 5; i += 1) await new Promise((resolve) => setImmediate(resolve));
 };
@@ -72,11 +73,11 @@ describe("Resource", () => {
     expect(t.resource.getSnapshot().desired).toEqual({});
   });
 
-  it("retries a failed verification read after 1 s, doubling to 30 s, while pending writes go on; detach cancels the timer", async () => {
+  it("retries a failed verification read after 1 s, doubling to 30 s, while pending writes go on; detaching keeps the backoff (F-T-023-1)", async () => {
     const delays: number[] = [];
     let fire: () => void = () => undefined;
     const cancel = jest.fn();
-    const t = harness({ a: 0, b: 0, q: null }, { schedule: (run, delay) => (delays.push(delay), (fire = run), cancel) });
+    const t = harness({ a: 0, b: 0, q: null }, { schedule: (run, delay) => (delays.push(delay), delay !== VERIFY_WAIT_MS && (fire = run), cancel) });
     await t.ready();
     t.resource.intend("a", 1);
     t.writes[0]!.answer.reject(NETWORK); // ambiguous: uncertain until a read is accepted
@@ -88,10 +89,40 @@ describe("Resource", () => {
       fire();
       await settle();
     }
-    t.reads[8]!.reject(NETWORK); // one more failure: a timer is pending, and detaching cancels it
+    t.reads[8]!.reject(NETWORK); // one more failure: a timer is pending
     await settle();
-    expect(delays).toEqual([1000, 2000, 4000, 8000, 16000, 30000, 30000, 30000]);
-    t.resource.detach();
-    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(delays.filter((delay) => delay !== VERIFY_WAIT_MS)).toEqual([1000, 2000, 4000, 8000, 16000, 30000, 30000, 30000]);
+    t.resource.detach(); // detaching does not cancel the timer, and an idle detached resource starts nothing when it fires
+    fire();
+    await settle();
+    expect(t.reads).toHaveLength(9);
+    t.resource.attach(); // attached again: the owed verification goes out
+    await settle();
+    expect(t.reads).toHaveLength(10);
+  });
+
+  it("a verification read that never answers holds a pending write for 5 s only; the late answer is discarded and one fresh read follows (consult choice 2)", async () => {
+    const timers: { run: () => void; delay: number }[] = [];
+    const t = harness({ a: 0, b: 0, q: null }, { schedule: (run, delay) => (timers.push({ run, delay }), () => undefined) });
+    await t.ready();
+    t.resource.intend("a", 1);
+    t.resource.intend("a", 2); // newer than the request in flight
+    t.writes[0]!.answer.reject(NETWORK);
+    await settle();
+    expect(t.reads).toHaveLength(2); // the verification read is sent first and never answers
+    expect(t.writes).toHaveLength(1);
+    timers.find((timer) => timer.delay === VERIFY_WAIT_MS)!.run();
+    await settle();
+    expect(t.writes.map((write) => write.values)).toEqual([{ a: 1 }, { a: 2 }]);
+    t.reads[1]!.resolve({ a: 0, b: 0, q: null }); // the late answer: it crossed a write
+    await settle();
+    expect(t.resource.getSnapshot().confirmed).toEqual({ a: 0, b: 0, q: null });
+    t.writes[1]!.answer.resolve({ a: 2, b: 0, q: null });
+    await settle();
+    expect(t.reads).toHaveLength(3); // exactly one fresh read follows the write
+    t.reads[2]!.resolve({ a: 2, b: 0, q: null });
+    await settle();
+    expect(t.resource.getSnapshot()).toMatchObject({ confirmed: { a: 2, b: 0, q: null }, checking: false });
+    expect(t.reads).toHaveLength(3);
   });
 });
