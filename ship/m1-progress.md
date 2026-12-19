@@ -615,3 +615,8 @@ WSL (as your normal user):
   fail only the migration test, two of them pass with the old queries; new MINOR pre-existing F-T-019-651: the second
   migrate() does not re-check calls/generation columns, backlog). dcg 115661 blocked one scratch redirect; the
   reviewer used the Edit tool instead (no allow-once). Waiting for the Checker before accepting slice 1a (D-050).
+- 2026-12-19 18:00 Checker on T-019.1a fix pass 3 at 0a9eca8: PASS (scope only room-generation.test.ts, no expect
+  removed; four reviewer mutants fail the committed test; clean and no-op-011 runs 6/6; typecheck, lint, test:m1,
+  check.sh, CI). Caveat: the first test:m1 run had 2 unnamed backend failures, two reruns green; likely load on the
+  shared stack from concurrent DB test runs; watch for flakiness. T-019 slice 1a ACCEPTED (D-050); PR #42 READY TO
+  MERGE (human). Slice 1b next once merged (shipctl state left at reported: the task continues with slices 1b-2c).
