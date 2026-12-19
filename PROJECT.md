@@ -15,7 +15,11 @@ The exact Paseo profile for each role, and the seat assignments, are in `PROJECT
 - Workers run in their own worktree on branch `agent/T-NNN-<slug>` and may launch subagents for specialised sub-tasks.
 - Workers end every task with `shipctl report T-NNN --status done|blocked ...` as their last step. That writes `ship/reports/T-NNN.json`.
 - Workers never edit `ship/status.json`, never write `.ai-handoff.md` or mem0, and never merge their own branch.
-- Only the orchestrator runs `shipctl task`, `sync`, `accept`, `reject`, `block` and `handoff`, and only it merges.
+- Only the orchestrator runs `shipctl task`, `sync`, `accept`, `reject`, `block` and `handoff`.
+- Protected main (human, 2026-12-18; enforced by a GitHub ruleset): nobody pushes to `main` directly, force-pushes or deletes it. Every change lands through a PR whose required checks (`check (3.11)`, `check (3.12)`, `yaarian`) pass.
+  1. The ship ledger (everything in `ship/` except `critical_paths.txt`) is no longer committed to `main`. It stays in the main checkout's `ship/` as the working copy that `shipctl` and agents use. After any ledger change the orchestrator publishes it with `bash scripts/ship_publish.sh "<message>"`, which commits it to the `ship-ledger` branch (worktree `~/projects/paseo-trial-ledger`). Point agents at published ledger files with `git show origin/ship-ledger:ship/<path>`, not `origin/main`.
+  2. Task specs: the orchestrator opens a PR and may merge it itself once the required checks pass, ONLY if the PR changes nothing outside `tasks/**`.
+  3. Everything else (code, `PROJECT.md`, `AGENTS.md`, `CLAUDE.md`, `.github/**`, `scripts/**`, `ship/critical_paths.txt`): the human merges. Put human decisions for `PROJECT.md` in a PR and tell the human it is waiting.
 - The orchestrator never trusts a report: it re-runs the acceptance tests and gets a `review-astra` review before `accept`.
 - Cross-family second review: when a Sol implementer wrote a change that touches a critical area (data loading, splits, leakage checks, metrics or evaluation code, anything that produces a reported number, `ship/` tooling), a `review-astra` PASS is not enough. Also launch a fresh Opus second reviewer, giving it only the spec, the diff and the test commands. Accept only if both pass; a disagreement goes to the human.
 - Restart recovery (operator, 2026-12-17): if the host restarts or an agent is closed mid-task:

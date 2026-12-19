@@ -1,10 +1,10 @@
 name: yaarian
 
+# No path filter: `yaarian` is a required check on main, and a required check that never runs blocks a PR.
 "on":
   pull_request:
-    paths: ["projects/yaarian/**", ".github/workflows/yaarian.yml"]
   push:
-    paths: ["projects/yaarian/**", ".github/workflows/yaarian.yml"]
+    branches: [main]
 
 permissions:
   contents: read
