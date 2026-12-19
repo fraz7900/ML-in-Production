@@ -233,7 +233,7 @@ WSL (as your normal user):
   check.sh 65 passed 100% coverage, scope 5 files all in services/backend, CI 3/3 green; scratch cleaned). D-028..D-034
   answered (all (a)): T-003.fix2 (F-T-003-2, F-T-003-4; F-T-003-1 closed by human exception) and T-018.fix2 design pass
   (F-T-018-12/13/14) briefs go to the Planner; T-022 stays blocked until provenance works under pnpm.
-- 2026-12-19 02:58 Fix-pass-2 briefs merged (tasks-only PR #38, 9774e61; drafted by the Planner). T-003 fix pass 2
+- 2026-12-19 02:51 Fix-pass-2 briefs merged (tasks-only PR #38, 9774e61; drafted by the Planner). T-003 fix pass 2
   (D-033) sent to the T-003 worker (claude3) from 7fcf2f6; T-018 design fix pass 2 (D-034) sent to the T-018 Opus
   design author (claude4) from ef70df6. T-016 Astra delta review reports a possible remaining release race (session
   expiry with a delayed disconnect notice); verdict pending.
