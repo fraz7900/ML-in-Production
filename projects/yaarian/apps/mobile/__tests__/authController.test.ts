@@ -87,13 +87,13 @@ describe("secure-storage failures (M10)", () => {
     expect(controller.getView().state).toMatchObject({ kind: "signedIn" });
   });
 
-  it("signs out in memory even when the stored session cannot be erased, and says so", async () => {
+  it("ends the session in memory even when the stored session cannot be erased, and says so (warning with retry, D-003)", async () => {
     const storage = memoryStorage({ "yaarian.session": JSON.stringify(SESSION) });
     const { controller } = controllerWith(storage);
     await controller.load();
     storage.failOn.add("delete");
     await controller.signOut();
-    expect(controller.getView()).toMatchObject({ state: { kind: "signedOut" }, error: STORAGE_CLEAR_TEXT });
+    expect(controller.getView()).toMatchObject({ state: { kind: "signingOut", failed: true }, error: STORAGE_CLEAR_TEXT });
     expect(controller.token()).toBeNull();
   });
 });

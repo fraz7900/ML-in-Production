@@ -94,3 +94,25 @@ describe("a failed registration save is visible while the profile is being set u
     expect(banner(render(loaderOf(null), loaderOf({ interests: [], languages: [] })))).toBe(true);
   });
 });
+
+describe("opening a chat keeps the storage warning visible (F-T-010-2)", () => {
+  const NOTICE = "You're signed in, but this phone couldn't save it, so you may need to sign in again next time.";
+  const find = (node: unknown, match: (props: Record<string, unknown>) => boolean): React.ReactElement | null => {
+    if (Array.isArray(node)) return node.map((child) => find(child, match)).find((found) => found !== null) ?? null;
+    if (!React.isValidElement(node)) return null;
+    const props = node.props as Record<string, unknown>;
+    return match(props) ? node : find(props.children, match);
+  };
+
+  it("shows the notice on the chat screen too", () => {
+    setLoaders([loaderOf({ items: [] }), loaderOf({ interests: [], languages: [] }), loaderOf({ interests: [], languages: [] })]);
+    const api = { forSession: () => api };
+    const props = { api, session: A, wsOrigin: "wss://api.yaarian.example", onSignOut: jest.fn(), notice: NOTICE };
+    const app = mountShimmed(SignedInApp, props as unknown as Parameters<typeof SignedInApp>[0]);
+    const friends = find(app.render(), (p) => typeof p.onOpen === "function")!.props as { onOpen: (friendship: unknown) => void };
+    friends.onOpen({ id: "fshp_CCCCCCCCCCCCCCCCCCCCCC", friend: "acct_BBBBBBBBBBBBBBBBBBBBBB", friendHandle: "chai_lover" });
+    const chatTree = app.render();
+    expect(find(chatTree, (p) => typeof p.onBlocked === "function")).not.toBeNull(); // the chat screen is showing
+    expect(find(chatTree, (p) => p.text === NOTICE)).not.toBeNull();
+  });
+});
