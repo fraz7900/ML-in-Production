@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
 
 import {
@@ -9,6 +10,8 @@ import { AccessToken, RoomServiceClient } from "livekit-server-sdk";
 import { createServer as createHttpServer, request as httpRequest } from "node:http";
 import { createServer } from "node:net";
 import type { Duplex } from "node:stream";
+import { fileURLToPath } from "node:url";
+import type { PoolClient } from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp, startServer } from "./app.js";
@@ -996,7 +999,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
 
   // A real HTTP hop in front of CreateRoom only. It records the request, answers with an error (or a redirect
   // to a refusing port) and lets a test forward the original request once, later, as a late intermediary would.
-  async function intermediary(mode: "redirect" | "unavailable") {
+  async function hop(mode: "redirect" | "unavailable") {
     const refusing = createServer();
     await new Promise<void>((resolve) => refusing.listen(0, "127.0.0.1", resolve));
     const refusedPort = (refusing.address() as { port: number }).port;
@@ -1017,19 +1020,25 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       });
     });
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-    const direct = media.open;
-    media.open = liveKitMedia({ ...db.config, LIVEKIT_URL: `ws://127.0.0.1:${(server.address() as { port: number }).port}` }).open;
     return {
       held,
-      restore() {
-        media.open = direct;
+      url: `ws://127.0.0.1:${(server.address() as { port: number }).port}`,
+      close() {
         server.closeAllConnections();
         server.close();
       },
     };
   }
 
-  async function forwardHeld(proxy: Awaited<ReturnType<typeof intermediary>>) {
+  // The same hop, wired in front of this process's CreateRoom.
+  async function intermediary(mode: "redirect" | "unavailable") {
+    const proxy = await hop(mode);
+    const direct = media.open;
+    media.open = liveKitMedia({ ...db.config, LIVEKIT_URL: proxy.url }).open;
+    return { held: proxy.held, restore() { media.open = direct; proxy.close(); } };
+  }
+
+  async function forwardHeld(proxy: { held: Array<() => Promise<Response>> }) {
     expect(proxy.held).toHaveLength(1);
     const forwarded = await proxy.held[0]!();
     await forwarded.body?.cancel();
@@ -1088,6 +1097,186 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       await media.close(call.id, []);
     }
   }, 12000);
+
+  // ---- F-T-016-13: the operator procedure (README "Operator recovery"). The lock-taking release alone is not
+  // proof that no sender is alive: Postgres can end the sender's session while the sender keeps running, which
+  // frees the lock. The procedure therefore stops the backend, confirms it is down, and confirms that any
+  // intermediary is drained, before the unchanged release SQL. Adapted from the Astra D-025 reproductions.
+  async function sendLockHolders(callId: string) {
+    return (await db.pool.query<{ pid: number }>(`SELECT pid FROM pg_locks
+      WHERE locktype = 'advisory' AND granted AND database = (SELECT oid FROM pg_database WHERE datname = current_database())
+      AND (classid::bigint << 32 | objid::bigint) = hashtextextended('room_send:' || $1::text, 0)`, [callId])).rows;
+  }
+
+  async function reservedNonce(callId: string) {
+    return (await db.pool.query<{ nonce: string }>(
+      "SELECT nonce FROM room_reconciliation WHERE call_id = $1 AND provisioning_state IN ('sending', 'ambiguous')", [callId])).rows[0]?.nonce;
+  }
+
+  async function rooms(callId: string) {
+    return (await liveKit.listRooms([callId])).length;
+  }
+
+  // A backend instance in its own process, stopped like an operator stops a service: kill it, wait for the exit,
+  // then confirm the health endpoint no longer answers.
+  async function backendProcess(env: Record<string, string>) {
+    const backendDir = fileURLToPath(new URL("..", import.meta.url));
+    const child = spawn(process.execPath, ["--import", "tsx", "src/test-sender-child.ts"], {
+      cwd: backendDir, stdio: ["ignore", "pipe", "inherit"],
+      env: { ...process.env, NODE_ENV: "test", CHILD_CONFIG: JSON.stringify(db.config), CHILD_REDIS_PREFIX: db.redisPrefix, ...env },
+    });
+    const lines: string[] = [];
+    const exited = new Promise<void>((resolve) => child.once("exit", () => resolve()));
+    child.stdout.on("data", (chunk: Buffer) => lines.push(...String(chunk).split("\n").filter(Boolean)));
+    const line = (prefix: string) => expect.poll(() => lines.find((entry) => entry.startsWith(prefix)), { timeout: 20_000 }).toBeDefined();
+    await line("LISTENING");
+    const port = Number(lines.find((entry) => entry.startsWith("LISTENING"))!.split(" ")[1]);
+    return {
+      line,
+      request: (path: string, user: User) => fetch(`http://127.0.0.1:${port}${path}`, {
+        method: "POST", headers: { authorization: `Bearer ${user.sessionToken}` },
+      }),
+      async stopAndConfirmDown() {
+        child.kill("SIGKILL");
+        await exited;
+        await expect(fetch(`http://127.0.0.1:${port}/health`)).rejects.toThrow();
+      },
+      cleanup() { child.kill("SIGKILL"); },
+    };
+  }
+
+  // Sender alive, its Postgres session lost: the real lock disappears while the sender is still running and
+  // will still send. This is the case the README forbids ("release while the backend runs"); the test pins the
+  // unsafe outcome so the stop step has a stated reason.
+  it("F-T-016-13: a lock-only release is unsafe while the sender is alive but its session was lost (the README forbids it)", async () => {
+    const { a, b, call } = await acceptedCallWithToken(60);
+    const original = media.open, paused = latch(), resume = latch();
+    media.open = async (id, nonce) => { paused.resolve(); await resume.promise; return original(id, nonce); };
+    const request = Promise.resolve(token(a, call.id));
+    type Sender = PoolClient & { processID: number; connection: { stream: Duplex } };
+    let sender: Sender | undefined;
+    try {
+      await paused.promise;
+      expect((await block(a, b)).statusCode).toBe(503);
+      await retryCleanupNow(call.id);
+      const nonce = await reservedNonce(call.id);
+      expect(nonce).toBeDefined();
+      const holders = await sendLockHolders(call.id);
+      expect(holders).toHaveLength(1);
+      sender = (db.pool as unknown as { _clients: Sender[] })._clients.find((client) => client.processID === holders[0]!.pid);
+      // Only this test's sender connection: Postgres ends the idle session, the client learns of it late.
+      await sender!.query("SET idle_session_timeout = '250ms'");
+      sender!.connection.stream.pause();
+      await expect.poll(() => sendLockHolders(call.id), { timeout: 3000 }).toHaveLength(0);
+      expect(await media.probe(call.id)).toBeNull();
+      await db.pool.query(OPERATOR_RELEASE, [call.id, nonce]);
+      await retryCleanupNow(call.id);
+      expect([await cleanupRows(call.id), await provisioningStates(call.id)]).toEqual([0, []]);
+      resume.resolve();
+      await expect.poll(() => rooms(call.id), { timeout: 5000 }).toBe(1);
+      sender!.on("error", () => undefined);
+      sender!.connection.stream.resume();
+      await request;
+      await retryCleanupNow(call.id);
+      // The orphan: a LiveKit room with no record and no cleanup left to close it.
+      expect([await cleanupRows(call.id), await provisioningStates(call.id), await rooms(call.id)]).toEqual([0, [], 1]);
+    } finally {
+      sender?.on("error", () => undefined);
+      sender?.connection.stream.resume();
+      resume.resolve();
+      await request;
+      media.open = original;
+      await media.close(call.id, []);
+    }
+  }, 15_000);
+
+  // Same, for a request that reaches an intermediary after a point-in-time drained check: the sender is alive.
+  it("F-T-016-13: a lock-only release is unsafe while the backend runs and an intermediary is only drained at one moment (the README forbids it)", async () => {
+    const { a, b, call } = await acceptedCallWithToken(60);
+    const proxy = await intermediary("unavailable");
+    const original = media.open, paused = latch(), resume = latch();
+    media.open = async (id, nonce) => { paused.resolve(); await resume.promise; return original(id, nonce); };
+    const request = Promise.resolve(token(a, call.id));
+    try {
+      await paused.promise;
+      expect((await block(a, b)).statusCode).toBe(503);
+      await retryCleanupNow(call.id);
+      const nonce = await reservedNonce(call.id);
+      expect(nonce).toBeDefined();
+      expect(proxy.held).toHaveLength(0); // the operator's check: the hop is drained now
+      resume.resolve();
+      await request; // the live sender reaches the hop and gets a 503; the hop now holds one request
+      expect(proxy.held).toHaveLength(1);
+      await db.pool.query(OPERATOR_RELEASE, [call.id, nonce]);
+      await retryCleanupNow(call.id);
+      expect([await cleanupRows(call.id), await provisioningStates(call.id)]).toEqual([0, []]);
+      await forwardHeld(proxy);
+      await retryCleanupNow(call.id);
+      expect([await cleanupRows(call.id), await provisioningStates(call.id), await rooms(call.id)]).toEqual([0, [], 1]);
+    } finally {
+      resume.resolve();
+      await request;
+      proxy.restore();
+      await media.close(call.id, []);
+    }
+  }, 15_000);
+
+  // The procedure: stop the backend, confirm it is down, confirm the intermediary is drained, then release.
+  it("F-T-016-13: with the backend stopped and confirmed down and the hop drained, the release leaves no room and no records", async () => {
+    const { a, b, call } = await acceptedCallWithToken(60);
+    const proxy = await hop("unavailable");
+    const server = await backendProcess({ PAUSE_BEFORE_OPEN: "1", HOP_URL: proxy.url });
+    try {
+      const request = server.request(`/v1/calls/${call.id}/token`, a).catch(() => undefined);
+      await server.line("OPENING");
+      expect(await sendLockHolders(call.id)).toHaveLength(1);
+      expect((await block(a, b)).statusCode).toBe(503);
+      await retryCleanupNow(call.id);
+      const nonce = await reservedNonce(call.id);
+      expect(nonce).toBeDefined();
+      await server.stopAndConfirmDown();
+      await request;
+      expect(proxy.held).toHaveLength(0); // the hop is drained: nothing ever reached it
+      await expect.poll(() => sendLockHolders(call.id), { timeout: 5000 }).toHaveLength(0);
+      await db.pool.query(OPERATOR_RELEASE, [call.id, nonce]);
+      await retryCleanupNow(call.id);
+      expect([await cleanupRows(call.id), await provisioningStates(call.id)]).toEqual([0, []]);
+      // Nothing is left that could send: no room appears afterwards.
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await retryCleanupNow(call.id);
+      expect([await cleanupRows(call.id), await provisioningStates(call.id), await rooms(call.id), proxy.held.length]).toEqual([0, [], 0, 0]);
+    } finally {
+      server.cleanup();
+      proxy.close();
+      await media.close(call.id, []);
+    }
+  }, 40_000);
+
+  // Held-request variant: the backend sent CreateRoom through the hop before it was stopped, and the hop still
+  // holds that request. Drained means the held request is delivered (or dropped) before the release.
+  it("F-T-016-13: with the backend stopped and the hop's held request drained, the release leaves no room and no records", async () => {
+    const { a, b, call } = await acceptedCallWithToken(60);
+    const proxy = await hop("unavailable");
+    const server = await backendProcess({ HOP_URL: proxy.url });
+    try {
+      expect((await server.request(`/v1/calls/${call.id}/token`, a)).status).toBe(503);
+      expect(proxy.held).toHaveLength(1);
+      expect((await block(a, b)).statusCode).toBe(503);
+      await retryCleanupNow(call.id);
+      expect([await cleanupRows(call.id), await provisioningStates(call.id)]).toEqual([1, [{ state: "ambiguous" }]]);
+      const nonce = await reservedNonce(call.id);
+      await server.stopAndConfirmDown();
+      await forwardHeld(proxy); // drain: the hop delivers what it holds, before the release
+      await expect.poll(() => sendLockHolders(call.id), { timeout: 5000 }).toHaveLength(0);
+      await db.pool.query(OPERATOR_RELEASE, [call.id, nonce]);
+      await retryCleanupNow(call.id);
+      expect([await cleanupRows(call.id), await provisioningStates(call.id), await rooms(call.id)]).toEqual([0, [], 0]);
+    } finally {
+      server.cleanup();
+      proxy.close();
+      await media.close(call.id, []);
+    }
+  }, 40_000);
 
   it("F-T-016-12: an accepted call whose provisioning stays uncertain raises room_cleanup_stuck once", async () => {
     const {a,call}=await acceptedCallWithToken(60);
