@@ -806,3 +806,8 @@ WSL (as your normal user):
   installs pnpm by version (F-301, F-305). Guard gaps: scoped .npmrc registry, pnpmfile key, a 170th exclusion pass the
   guard (F-302..304). PR 738 lines (> 600). PR #44 and #58 both edit test:e2e in package.json: the second to merge
   needs a rebase. T-022 Astra supply-chain review launched on codex-academic (09dd3a11, D-059).
+- 2026-12-19 ~19:15 EST Checker on T-023 slice 2 fix pass 1 (PR #59, 5579246): PASS. The four Astra reproduction files
+  were copied byte-identical at d56710c; at cdf81b2 9 of 13 fail (incl. MUST 301, 304, 305, 306), at 5579246 13/13
+  pass; typecheck, lint, test:m1 (shared 214, backend 111, mobile 291 + 10 todo), check.sh, CI green; scope
+  apps/mobile/** only (+453/-20), no package; nothing weakened; privacy clean. Note: backend F-T-016-201 (R3-P1) failed
+  once and passed on rerun (shared-DB flake, backend untouched). Waiting: the Opus round-2 delta (1caedfa4) and D-068.
