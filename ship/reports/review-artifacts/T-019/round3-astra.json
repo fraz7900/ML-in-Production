@@ -1,0 +1,89 @@
+{
+  "summary": "PASS. D-023 design delta only, PR #22, 6f4df5e..54c0e86. Both MAJOR findings and MINOR 112 and 202 fixed. MINOR 108 remains partially unresolved. New MINORs 12 and 13 cover startup tests and local routing. §8 lines 322–329 lists all eight open risks F-T-019-7 through 11 and 203 through 205. No change to their dispositions. Verified one file +55/-26, 353 lines, clean git diff --check, ten slice estimates. A literal-rule model accepted only the two fully enabled exclusive cases across 768 combinations. The late-delete model failed as recorded in 108. No implementation or live service tests in this design delta.",
+  "findings": [
+    {
+      "id": "F-T-019-201",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 19,
+      "title": "Staging and production require both enforcement paths and exclusive scope",
+      "evidence": "§1 lines 16–26 restores a dedicated LiveKit and database per environment, rejects missing settings, and requires both named flags equal true and scope equal exclusive outside development and test. §4.5 lines 170–175 mandates startup and periodic inventory. §5 lines 189–194 repeats exclusive scope. The old production example with exclusive scope alone now fails. §1 prohibits nonlocal rollout until 1g.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-019-6",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 21,
+      "title": "The design gates call and token routes on successful startup",
+      "evidence": "§1 lines 19–26 and §7 line 294 require completed listener bind and sweep scheduling before route registration. A failed bind aborts. T-016 1e514a6 src/index.ts lines 26–34 requires DEPLOY_ENV even with NODE_ENV=test. src/config.ts lines 15–19 uses an exact four-value enum. Missing, blank, mixed-case or alias-only deployment settings cannot select the local exception in the executable. Under the literal rule no blank, mixed-case or substitute flag satisfies a missing required value. In src/app.ts lines 96–106 and 130–133 registration currently precedes onReady and public listen. Slice 1g must move registration behind awaited startup for protected environments. Just starting a bind in onReady would not implement that order. The design specifies the order, the runtime is future work.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-019-108",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 108,
+      "title": "A delayed name-addressed delete can still remove the repaired room",
+      "evidence": "§2 lines 63–66, 80–85 and §4.3 lines 148–151 fix the old snapshot and backlogged event cases. §4.2 lines 131–141 checks both SIDs for targeted removal. §3 lines 104–115 checks only the room SID before closing by mapped identities and name. The locks fence new reservations while the row exists. They cannot withdraw a timed-out request. T-016 1e514a6 src/rooms/media.ts lines 45–53, 97–105 and 221–229 allow a timeout, retry and confirmed absence while the first delete is still in transit. After reuse that delete can drop both eligible participants. This is an availability failure even with a successful absence probe. Keep the name fenced until outstanding destructive sends are resolved or use a distinct physical name per generation. Cover late removal and deletion in addition to §8 line 327.",
+      "test": "Design model only. Hold the first DeleteRoom past the 2 s timeout, let a retry delete S1 and confirm absence, settle S2 with the same name, then release the first request. Each request is forwarded once. This Python model fails its final assertion.\nroom = {\"R\": \"S1\"}\nstale_sid = \"S1\"\nassert room.get(\"R\") == stale_sid\npending = [\"R\"]  # first DeleteRoom held past RPC timeout\nassert room.get(\"R\") == stale_sid\nroom.pop(\"R\")  # successful retry\nassert \"R\" not in room  # section 3 step 3 releases provisioning fence\nroom[\"R\"] = \"S2\"  # new settled repair with eligible participants\nroom.pop(pending.pop(), None)  # initial forward finally arrives by name\nassert room.get(\"R\") == \"S2\", \"late DeleteRoom removed S2\"",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-112",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 283,
+      "title": "Every planned slice fits the review budget",
+      "evidence": "§7 lines 282–302 lists ten PRs with estimates including tests and upper bounds of 200–400 lines. The harness, reconnect and remaining measurements are separated. Each row names at most one critical directory against ship/critical_paths.txt. These are estimates, actual diffs remain to be checked.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-019-202",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 289,
+      "title": "The settlement slice can stay in calls alone",
+      "evidence": "§3 lines 93–96 and §7 lines 288–294, 301–302 put migration, SID returns and reservation clearing in rooms 1a, settlement and accept/prepareRoom fencing in calls 1b, and token repair in rooms 1e. This maps to T-016 1e514a6 src/rooms/media.ts lines 63–87, 124–130, 160–171 and src/calls/routes.ts lines 121–176. Optional SID preserves the existing rooms/routes.ts line 61 caller across 1b. Carry the SID through sendFenced in 1a and pass the probe SID from the token route in 1e.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-019-12",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 24,
+      "title": "The startup test plan misses malformed settings and readiness timing",
+      "evidence": "§1 lines 24–26 covers the two environments, absent/false/true flag pairs, default refusal and an occupied port. It does not enumerate missing or invalid scope, blank or mixed-case values, aliases, or demonstrate that a delayed bind or sweep scheduling failure leaves no serving window. An eventual process exit alone cannot establish ordering. These are coverage gaps in a fail-closed design.",
+      "test": "Use otherwise valid fixtures from T-016 src/config.test.ts lines 29–59. Add the three valid settings for positive URL controls. Vary each setting independently with absent, empty, wrong case, whitespace, alias-only and own_calls scope. Run the executable with missing or malformed DEPLOY_ENV even with NODE_ENV=test. Hold bind pending, then hold scheduling pending and assert neither route is registered or serves. Reject each startup step separately and verify abort. Release both for a positive control.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-13",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 21,
+      "title": "Local defaults need an explicit route-registration exception",
+      "evidence": "§1 lines 21–23 states the registration prerequisite without qualification while both features default off locally. Applied literally it disables call and token routes on the shared no-webhook stack (§5 lines 195–198), conflicting with §7 lines 299–300 and T-016 src/backend.test.ts lines 163–164. Explicitly scope the prerequisite to required or enabled features, keeping staging and production unconditional.",
+      "test": "Build with DEPLOY_ENV=test and neither flag, then run the existing call action and token controls. Both routes must remain registered. Repeat with the listener enabled and its port occupied to verify failure.",
+      "decision": null
+    }
+  ]
+}
