@@ -23,6 +23,8 @@ try {
   const { DeployEnvRequired, readConfig } = await import("./config.js");
   let config;
   try {
+    // The executable never infers a deployment: NODE_ENV=test must not select the test configuration.
+    if (process.env.DEPLOY_ENV === undefined) throw new DeployEnvRequired();
     config = readConfig();
   } catch (error) {
     configMissing = error instanceof DeployEnvRequired;

@@ -176,7 +176,7 @@ describe.skipIf(skipDbTests)("entry point (requires local Postgres and Redis; YA
     try {
       const result = spawnSync(process.execPath, entryArgs, {
         cwd: backendDir,
-        env: { ...process.env, DATABASE_URL: db.config.DATABASE_URL, PORT: String(portOf(blocker)) },
+        env: { ...process.env, DEPLOY_ENV: "test", DATABASE_URL: db.config.DATABASE_URL, PORT: String(portOf(blocker)) },
         encoding: "utf8",
         timeout: 15000,
       });
@@ -203,7 +203,7 @@ describe.skipIf(skipDbTests)("entry point (requires local Postgres and Redis; YA
     `;
     const child = spawn(process.execPath, ["--import", "tsx", "--input-type=module", "-e", harness], {
       cwd: backendDir,
-      env: { ...process.env, DATABASE_URL: db.config.DATABASE_URL, PORT: String(port) },
+      env: { ...process.env, DEPLOY_ENV: "test", DATABASE_URL: db.config.DATABASE_URL, PORT: String(port) },
     });
     let stdout = "";
     let stderr = "";

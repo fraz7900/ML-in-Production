@@ -33,6 +33,28 @@ export const EVENT_PROTOCOL = "yaarian.v1";
 const WORKERS = 4;
 const MAX_PENDING_DELIVERIES = 256;
 const PUSH_TIMEOUT_MS = 1_500;
+// After aborting, wait briefly for an abort-honouring provider to settle so its budget slot is free for the next push.
+const PUSH_ABORT_GRACE_MS = 50;
+
+// A counting semaphore. Slots are handed over directly so the limit holds even when new callers arrive meanwhile.
+export class Gate {
+  private active = 0;
+  private readonly waiting: Array<() => void> = [];
+
+  constructor(private readonly limit: number) {}
+
+  async run<T>(task: () => Promise<T>): Promise<T> {
+    if (this.active >= this.limit) await new Promise<void>((resolve) => { this.waiting.push(resolve); });
+    else this.active++;
+    try {
+      return await task();
+    } finally {
+      const next = this.waiting.shift();
+      if (next) next();
+      else this.active--;
+    }
+  }
+}
 
 class DeliveryQueue {
   private readonly pending: Job[] = [];
@@ -72,8 +94,9 @@ class DeliveryQueue {
 export class Delivery {
   private readonly listeners = new Map<string, Set<Send>>();
   private readonly pushes: DeliveryQueue;
-  private readonly activePushes = new Set<string>();
-  private readonly inFlight = { standard: 0, voip: 0 };
+  // Recipients with a provider call that has not settled yet. One shared budget of WORKERS across push kinds,
+  // held until the provider's promise really settles, even after a timeout has released the queue worker.
+  private readonly outstanding = new Set<string>();
 
   constructor(private readonly push: Push | undefined, readonly warnDropped: () => void = () => undefined) {
     this.pushes = new DeliveryQueue(warnDropped);
@@ -94,12 +117,16 @@ export class Delivery {
       ...body, v: SIGNALING_PROTOCOL_VERSION, eventId: newOpaqueId("evt"),
     }));
     const ring = body.type === "call.ringing" ? body.call : undefined;
-    await Promise.all(accounts.flatMap((account) =>
-      [...(this.listeners.get(account) ?? [])].map((send) => send(frame, authorize, ring))));
+    // Sequential on purpose. Every production event() runs as one queued job per recipient (at most WORKERS at
+    // once), so at most WORKERS socket-authorization transactions hold DB connections, however many sockets one
+    // locked session has. Do not call event() outside the delivery queue without adding a bound.
+    for (const account of accounts) {
+      for (const send of [...(this.listeners.get(account) ?? [])]) await send(frame, authorize, ring);
+    }
   }
 
   standard(account: string, payload: StandardPushPayload, eligible: CanSend = async () => true): void {
-    this.enqueuePush(account, "standard", async (push, signal) => {
+    this.enqueuePush(account, async (push, signal) => {
       const canSend = async () => !signal.aborted && await eligible().catch(() => {
         this.warnDropped();
         return false;
@@ -109,43 +136,44 @@ export class Delivery {
   }
 
   voip(account: string, eligiblePayload: () => Promise<VoipPushPayload | undefined>): void {
-    this.enqueuePush(account, "voip", async (push, signal) => {
+    this.enqueuePush(account, async (push, signal) => {
       const payload = await eligiblePayload();
       if (payload && !signal.aborted) await push.voip(account, VoipPushPayload.parse(payload), signal);
     });
   }
 
-  private enqueuePush(account: string, kind: keyof Push,
-    send: (push: Push, signal: AbortSignal) => Promise<void>): void {
+  private enqueuePush(account: string, send: (push: Push, signal: AbortSignal) => Promise<void>): void {
     const push = this.push;
     if (!push) return;
     this.pushes.enqueue({ account, run: async () => {
-      if (this.activePushes.has(account) || this.inFlight[kind] >= WORKERS) {
+      if (this.outstanding.has(account) || this.outstanding.size >= WORKERS) {
         this.warnDropped();
         return;
       }
-      this.activePushes.add(account);
-      this.inFlight[kind]++;
+      this.outstanding.add(account);
       const controller = new AbortController();
+      const pending = send(push, controller.signal).catch(() => {
+        if (!controller.signal.aborted) this.warnDropped();
+      }).finally(() => { this.outstanding.delete(account); });
       let timer: NodeJS.Timeout | undefined;
-      const timeout = new Promise<void>((resolve) => {
+      let grace: NodeJS.Timeout | undefined;
+      const timedOut = new Promise<boolean>((resolve) => {
         timer = setTimeout(() => {
           controller.abort();
           this.warnDropped();
-          resolve();
+          resolve(true);
         }, PUSH_TIMEOUT_MS);
         timer.unref();
       });
-      const pending = send(push, controller.signal).catch(() => {
-        if (!controller.signal.aborted) this.warnDropped();
-      }).finally(() => {
-        this.activePushes.delete(account);
-        this.inFlight[kind]--;
-      });
       try {
-        await Promise.race([pending, timeout]);
+        if (!await Promise.race([pending.then(() => false), timedOut])) return;
+        await Promise.race([pending, new Promise<void>((resolve) => {
+          grace = setTimeout(resolve, PUSH_ABORT_GRACE_MS);
+          grace.unref();
+        })]);
       } finally {
         clearTimeout(timer);
+        clearTimeout(grace);
       }
     } });
   }
@@ -201,6 +229,8 @@ export async function change<T>(
 export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Delivery, rate: RateLimiter): void {
   if (!deliveryQueues.has(pool)) deliveryQueues.set(pool, new DeliveryQueue(delivery.warnDropped));
   const revocations = new Revocations(pool);
+  // Structural bound: socket-authorization transactions never hold more than WORKERS pool connections.
+  const authorizations = new Gate(WORKERS);
   app.addHook("preClose", async () => revocations.close());
   const sessions = new WeakMap<FastifyRequest, { session: Session; token: string }>();
   void app.register(websocket, {
@@ -243,7 +273,7 @@ export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Deliv
         expiryTimer.unref();
       };
       const send: Send = (data, authorize, ring) => {
-        sequence = sequence.then(() => transact(pool, async (client) => {
+        sequence = sequence.then(() => authorizations.run(() => transact(pool, async (client) => {
           if (socket.readyState !== socket.OPEN) return;
           await client.query("SET LOCAL lock_timeout = '3s'");
           if (!await one(client, "SELECT 1 FROM sessions WHERE token_hash = $1 FOR SHARE", [session.tokenHash])) {
@@ -263,7 +293,7 @@ export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Deliv
           if (socket.readyState !== socket.OPEN) return;
           if (socket.bufferedAmount < 256_000) socket.send(data);
           else delivery.warnDropped();
-        })).catch((error: unknown) => {
+        }))).catch((error: unknown) => {
           if (!(error instanceof HttpError && error.status < 500)) delivery.warnDropped();
           close();
         });

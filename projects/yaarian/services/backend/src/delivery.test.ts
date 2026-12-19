@@ -1,7 +1,7 @@
 import { newOpaqueId, type StandardPushPayload, type VoipPushPayload } from "@yaarian/shared";
 import { describe, expect, it, vi } from "vitest";
 
-import { Delivery, type Push } from "./delivery.js";
+import { Delivery, Gate, type Push } from "./delivery.js";
 
 // Unit tests for the provider-call bookkeeping in `Delivery` (no database).
 // T-016 fix pass 1: F-T-016-3, F-T-016-4 and F-T-016-10.
@@ -125,4 +125,28 @@ describe("provider call budget (T-016 fix pass 1)", () => {
       // One warning per timeout; nothing was dropped for lack of budget.
       expect(dropped).toHaveBeenCalledTimes(rounds);
     }, 15_000);
+});
+
+describe("socket authorization gate (T-016 fix pass 1, F-T-016-9)", () => {
+  it("never runs more than its limit at once and still completes every task", async () => {
+    const gate = new Gate(4);
+    let active = 0;
+    let peak = 0;
+    const done: number[] = [];
+    await Promise.all(Array.from({ length: 12 }, (_, index) => gate.run(async () => {
+      active++;
+      peak = Math.max(peak, active);
+      await sleep(10);
+      active--;
+      done.push(index);
+    })));
+    expect(peak).toBe(4);
+    expect(done).toHaveLength(12);
+  });
+
+  it("releases a slot when a task throws", async () => {
+    const gate = new Gate(1);
+    await expect(gate.run(async () => { throw new Error("boom"); })).rejects.toThrow("boom");
+    await expect(gate.run(async () => "next")).resolves.toBe("next");
+  });
 });
