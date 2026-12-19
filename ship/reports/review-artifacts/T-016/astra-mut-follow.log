@@ -1,0 +1,73 @@
+
+ RUN  v5.1.2 /tmp/tmp0jgvinef/backend
+
+10:46:48 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp0jgvinef/backend/src/media.test.ts
+10:46:48 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp0jgvinef/backend/src/config.ts
+10:46:48 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp0jgvinef/backend/src/rooms/media.ts
+10:46:48 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp0jgvinef/backend/src/db.ts
+10:46:48 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp0jgvinef/backend/src/http.ts
+ × src/media.test.ts > LiveKit media transport > F-T-016-8: never follows a redirect on any request 81ms
+   → promise resolved "null" instead of rejecting
+ × src/media.test.ts > LiveKit media transport > F-T-016-8: a redirect to a refusing destination is not 'not sent' 23ms
+   → expected Error to not be an instance of RoomCreateNotSent
+ ↓ src/media.test.ts > LiveKit media transport > maps only a refused first connection to 'not sent' (regression guard)
+ ↓ src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 502 uncertain (regression guard)
+ ↓ src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 503 uncertain (regression guard)
+ ↓ src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 504 uncertain (regression guard)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > F-T-016-8: never follows a redirect on any request
+AssertionError: promise resolved "null" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+null
+
+ ❯ src/media.test.ts:53:47
+     51|     const media = mediaFor(origin.port);
+     52|     await expect(media.open("call_redirect", "nonce")).rejects.not.toB…
+     53|     await expect(media.probe("call_redirect")).rejects.toThrow();
+       |                                               ^
+     54|     await expect(media.occupied("call_redirect")).rejects.toThrow();
+     55|     await expect(media.close("call_redirect", ["identity"])).rejects.t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > F-T-016-8: a redirect to a refusing destination is not 'not sent'
+AssertionError: expected Error to not be an instance of RoomCreateNotSent
+ ❯ src/media.test.ts:66:25
+     64|     const failure: unknown = await mediaFor(origin.port).open("call_re…
+     65|     expect(failure).toBeInstanceOf(Error);
+     66|     expect(failure).not.toBeInstanceOf(RoomCreateNotSent);
+       |                         ^
+     67|     expect(origin.hits).toBe(1);
+     68|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 skipped (6)
+   Start at  22:46:47
+   Duration  1.09s (transform 45%, import 41%, tests 12%, worker 1%)
+

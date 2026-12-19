@@ -1,0 +1,55 @@
+
+ RUN  v5.1.2 /tmp/tmp780ob0_1/backend
+
+10:46:50 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp780ob0_1/backend/src/media.test.ts
+10:46:50 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp780ob0_1/backend/src/config.ts
+10:46:50 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp780ob0_1/backend/src/rooms/media.ts
+10:46:50 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp780ob0_1/backend/src/db.ts
+10:46:50 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp780ob0_1/backend/src/http.ts
+ ↓ src/media.test.ts > LiveKit media transport > F-T-016-8: never follows a redirect on any request
+ ↓ src/media.test.ts > LiveKit media transport > F-T-016-8: a redirect to a refusing destination is not 'not sent'
+ ↓ src/media.test.ts > LiveKit media transport > maps only a refused first connection to 'not sent' (regression guard)
+ × src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 502 uncertain (regression guard) 158ms
+   → expected Error to not be an instance of RoomCreateNotSent
+ × src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 503 uncertain (regression guard) 19ms
+   → expected Error to not be an instance of RoomCreateNotSent
+ × src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 504 uncertain (regression guard) 10ms
+   → expected Error to not be an instance of RoomCreateNotSent
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 502 uncertain (regression guard)
+ FAIL  src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 503 uncertain (regression guard)
+ FAIL  src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 504 uncertain (regression guard)
+AssertionError: expected Error to not be an instance of RoomCreateNotSent
+ ❯ src/media.test.ts:78:25
+     76|     const failure: unknown = await mediaFor(origin.port).open("call_st…
+     77|     expect(failure).toBeInstanceOf(Error);
+     78|     expect(failure).not.toBeInstanceOf(RoomCreateNotSent);
+       |                         ^
+     79|   });
+     80| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 3 skipped (6)
+   Start at  22:46:50
+   Duration  687ms (tests 36%, transform 34%, import 30%, worker 1%)
+

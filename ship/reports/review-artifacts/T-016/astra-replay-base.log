@@ -1,0 +1,243 @@
+
+ RUN  v5.1.2 /tmp/tmp.YuiVeqmWAc/projects/yaarian/services/backend
+
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > registers an adult pseudonymous account, hashes the session, and authenticates via headers
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > negotiates a fixed WebSocket protocol and suppresses delivery to a deleted session
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > closes idle WebSocket sessions when a session is revoked or the account is banned
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > checks session expiry after a lock wait before sending private chat
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > releases the sender's account locks while waiting to authorize chat delivery
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > closes a naturally expired idle socket without a frame
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > accepts the mobile two-protocol offer, selects the fixed protocol, and delivers a version-one frame
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > seeds 32 profiles and filters stable discovery pages by catalog, blockers and self
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > authenticates discovery cursors against the viewer, filters and position
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > validates fixed intros and transitions requests with participant roles, expiry and pair uniqueness
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rejects shared write objects whose body IDs differ from the path
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > returns capped list envelopes and the latest 200 messages oldest first
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > warms exactly once, keeps individual toggles private and allows friend chat with contact details
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > enforces global call settings and only rings the eligible callee with a live window
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > mints audio-only LiveKit JWTs solely for accepted participants and refuses blocks symmetrically
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > expires rings on request even with maintenance disabled, and never expires accepted calls
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > serializes concurrent rings and rejects every mint after a concurrent block commits
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > refuses tokens for old accepted calls and allows the pair to ring again
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > persists an accepted call while provisioning is unavailable and withholds tokens until retry succeeds
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > recovers accept, re-ring and end after CreateRoom gets connection refused
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > replaces an empty accepted call before ringing the pair again
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > disconnects both LiveKit participants and rejects old tokens after block
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > disconnects both LiveKit participants and rejects old tokens after end
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > persists failed media cleanup and retries it after the block commits
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > retains ambiguous HTTP 404 cleanup and refuses LiveKit replay after block
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > retains ambiguous HTTP 404 cleanup and refuses LiveKit replay after end
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > retries cleanup after a control-plane outage returning 404
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > retries cleanup after a control-plane outage returning 502
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > treats an unrelated LiveKit occupancy 404 as unavailable
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > keeps an intermediary 503 that never forwarded CreateRoom fenced past the old settle time until an operator releases it
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-1: keeps the records and removes the room again when a held CreateRoom is forwarded after the old settle time
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-8: a redirected CreateRoom stays fenced and its single late forward is cleaned up
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-1: a restart in the middle keeps the records and reconciles the late arrival
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > returns 204 for a block with only historical pending cleanup
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > fences a held mint-time CreateRoom through block and confirms absence
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > fences a held mint-time CreateRoom through end and confirms absence
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > fences a held mint-time CreateRoom through expiry and confirms absence
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > fences a held accept CreateRoom and sends it only once
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > does not create a room again when mint finds it ready
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > emits one fixed-code warning when room cleanup passes the configured attempt threshold
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > releases account locks before invoking a slow VoIP provider
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rings an unrelated pair before its deadline while a VoIP provider stalls
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > preserves chat order per recipient while a locked session cannot stall unrelated chat
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-9: one locked session with many sockets cannot exhaust the DB pool for unrelated chat
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > blocks promptly and drops stale chat.message pushes while the provider stalls
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > blocks promptly and drops stale consent.mutual pushes while the provider stalls
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > warns with a fixed code and aborts a hung push provider
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > warns on delivery overflow and keeps one active dispatch per recipient
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > limits concurrent pushes for distinct recipients to four workers
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > clamps the JWT expiry to the accepted-call deadline (regression guard)
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > suppresses ring and VoIP delivery if the ring deadline passes before commit
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > suppresses ringing when the recipient session lock outlasts the deadline
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > ends the call when a participant-mapping lock wait crosses the mint deadline
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > recreates an evicted LiveKit room before issuing a usable token
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > LiveKit refuses a valid room-scoped JWT when the room does not exist
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > declines the blocked sender’s pending request and hides the block
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > returns the same 404 for removed, suspended and unknown friendships
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > returns the same token 404 for real and fake calls without locking their account rows
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rechecks warm-up, consent, suspension and declared adulthood from storage at mint time
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > validates reports and retains preserved rows both before and after their retention date
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rate-limits repeated registration attempts through Redis
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > charges the shared registration budget only for schema-valid and moderated handles
+stdout | src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra one forward unavailable
+unavailable {
+  repair: 503,
+  first: 503,
+  second: 204,
+  retryRows: [ 1, 1 ],
+  before: [ 0, 0 ],
+  after: [ 0, 0 ],
+  rooms: 1,
+  admitted: true,
+  msPastExp: 10123
+}
+
+ × src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra one forward unavailable 11923ms
+   → expected [ 503, 503, 204, [ 1, 1 ], …(4) ] to deeply equal [ 503, 503, 204, [ 1, 1 ], …(4) ]
+stdout | src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra one forward redirect
+redirect {
+  repair: 503,
+  first: 204,
+  second: 204,
+  retryRows: [ 0, 0 ],
+  before: [ 0, 0 ],
+  after: [ 0, 0 ],
+  rooms: 1,
+  admitted: true,
+  msPastExp: -59241
+}
+
+ × src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra one forward redirect 606ms
+   → expected [ 503, 204, 204, [ +0, +0 ], …(4) ] to deeply equal [ 503, 503, 204, [ 1, 1 ], …(4) ]
+stdout | src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra ten sockets with independent lock observer
+{ waiting: 9, status: 500, ms: 2507 }
+
+ × src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra ten sockets with independent lock observer 2941ms
+   → expected 500 to be 201 // Object.is equality
+stdout | src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra mixed budget and recovery in the same Delivery
+{ during: 8, peak: 8, total: 9, warnings: 4 }
+
+ × src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra mixed budget and recovery in the same Delivery 2156ms
+   → expected [ 8, 8, 9, 4 ] to deeply equal [ 4, 4, 5, 8 ]
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra abort acknowledged immediately and settled after 90 ms
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra accepted ambiguous repair alerts after thresholds
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra README release with paused sender and no intermediary
+ ↓ src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra cleanup only alert is in the operator list
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra one forward unavailable
+AssertionError: expected [ 503, 503, 204, [ 1, 1 ], …(4) ] to deeply equal [ 503, 503, 204, [ 1, 1 ], …(4) ]
+
+- Expected
++ Received
+
+@@ -5,15 +5,15 @@
+    [
+      1,
+      1,
+    ],
+    [
+-     1,
+-     1,
++     0,
++     0,
+    ],
+    [
+      0,
+      0,
+    ],
+-   0,
+-   false,
++   1,
++   true,
+  ]
+
+ ❯ src/astra.test.ts:1764:75
+    1762|       const replay=await join(jwt); replay?.destroy();
+    1763|       console.log(mode,{repair,first,second,retryRows,before,after,roo…
+    1764|       expect([repair,first,second,retryRows,before,after,rooms,!!repla…
+       |                                                                           ^
+    1765|     } finally {proxy.restore(); await media.close(call.id,[])}
+    1766|   },25000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra one forward redirect
+AssertionError: expected [ 503, 204, 204, [ +0, +0 ], …(4) ] to deeply equal [ 503, 503, 204, [ 1, 1 ], …(4) ]
+
+- Expected
++ Received
+
+  [
+    503,
+-   503,
+    204,
++   204,
+    [
+-     1,
+-     1,
++     0,
++     0,
+    ],
+    [
+-     1,
+-     1,
++     0,
++     0,
+    ],
+    [
+      0,
+      0,
+    ],
+-   0,
+-   false,
++   1,
++   true,
+  ]
+
+ ❯ src/astra.test.ts:1764:75
+    1762|       const replay=await join(jwt); replay?.destroy();
+    1763|       console.log(mode,{repair,first,second,retryRows,before,after,roo…
+    1764|       expect([repair,first,second,retryRows,before,after,rooms,!!repla…
+       |                                                                           ^
+    1765|     } finally {proxy.restore(); await media.close(call.id,[])}
+    1766|   },25000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra ten sockets with independent lock observer
+AssertionError: expected 500 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 500
+
+ ❯ src/astra.test.ts:1781:58
+    1779|       const start=Date.now(), status=(await chat(c,g)).statusCode, ms=…
+    1780|       console.log({waiting,status,ms});
+    1781|       expect(waiting).toBeGreaterThan(0); expect(status).toBe(201); ex…
+       |                                                          ^
+    1782|     } finally {await control.query("rollback"); await control.end(); w…
+    1783|   },12000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/astra.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra mixed budget and recovery in the same Delivery
+AssertionError: expected [ 8, 8, 9, 4 ] to deeply equal [ 4, 4, 5, 8 ]
+
+- Expected
++ Received
+
+  [
+-   4,
+-   4,
+-   5,
++   8,
+    8,
++   9,
++   4,
+  ]
+
+ ❯ src/astra.test.ts:1794:85
+    1792|     await pause(150); const during=active;
+    1793|     held.resolve(); await pause(100); delivery.voip("s0",ring); await …
+    1794|     console.log({during,peak,total,warnings}); expect([during,peak,tot…
+       |                                                                                     ^
+    1795|   });
+    1796|   it("Astra abort acknowledged immediately and settled after 90 ms",as…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 66 skipped (70)
+   Start at  22:46:30
+   Duration  20.34s (tests 94%, import 4%, transform 2%)
+

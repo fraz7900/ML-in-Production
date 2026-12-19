@@ -1,0 +1,74 @@
+
+ RUN  v5.1.2 /tmp/tmpo08hikp0/backend
+
+10:47:10 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmpo08hikp0/backend/src/delivery.test.ts
+10:47:10 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmpo08hikp0/backend/src/delivery.ts
+10:47:10 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmpo08hikp0/backend/src/auth/revocations.ts
+10:47:10 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmpo08hikp0/backend/src/auth/routes.ts
+10:47:10 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmpo08hikp0/backend/src/catalog.ts
+10:47:10 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmpo08hikp0/backend/src/config.ts
+10:47:10 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmpo08hikp0/backend/src/db.ts
+10:47:10 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmpo08hikp0/backend/src/http.ts
+ × src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-10: shares one outstanding-provider budget across standard and VoIP pushes until promises settle 2318ms
+   → expected 8 to be 4 // Object.is equality
+ ↓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-3: an abort-honouring provider that rejects on timeout does not drop the next push to the same recipient
+ ↓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-3: an abort-honouring provider that resolves on timeout does not drop the next push to the same recipient
+ ↓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-3: an abort-honouring provider that rejects-late on timeout does not drop the next push to the same recipient
+ ↓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-3: an abort-honouring provider that resolves-late on timeout does not drop the next push to the same recipient
+ ↓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-3: a stalled chat push does not drop the next incoming-call VoIP push for that recipient
+ ↓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-4: conformance, repeated standard timeouts from an abort-honouring provider never stop later pushes
+ ↓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-4: conformance, repeated voip timeouts from an abort-honouring provider never stop later pushes
+ ↓ src/delivery.test.ts > socket authorization gate (T-016 fix pass 1, F-T-016-9) > never runs more than its limit at once and still completes every task
+ ↓ src/delivery.test.ts > socket authorization gate (T-016 fix pass 1, F-T-016-9) > releases a slot when a task throws
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-10: shares one outstanding-provider budget across standard and VoIP pushes until promises settle
+AssertionError: expected 8 to be 4 // Object.is equality
+
+- Expected
++ Received
+
+- 4
++ 8
+
+ ❯ src/delivery.test.ts:55:20
+     53|     await sleep(SETTLE_MS);
+     54|     try {
+     55|       expect(peak).toBe(4);
+       |                    ^
+     56|       expect(outstanding).toBe(4);
+     57|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 skipped (10)
+   Start at  22:47:10
+   Duration  3.02s (tests 83%, transform 10%, import 7%)
+

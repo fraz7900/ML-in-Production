@@ -1,0 +1,51 @@
+
+ RUN  v5.1.2 /tmp/tmpopitnxmn/backend
+
+10:46:49 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmpopitnxmn/backend/src/media.test.ts
+10:46:49 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmpopitnxmn/backend/src/config.ts
+10:46:49 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmpopitnxmn/backend/src/rooms/media.ts
+10:46:50 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmpopitnxmn/backend/src/db.ts
+10:46:50 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmpopitnxmn/backend/src/http.ts
+ ↓ src/media.test.ts > LiveKit media transport > F-T-016-8: never follows a redirect on any request
+ ↓ src/media.test.ts > LiveKit media transport > F-T-016-8: a redirect to a refusing destination is not 'not sent'
+ × src/media.test.ts > LiveKit media transport > maps only a refused first connection to 'not sent' (regression guard) 19ms
+   → expected TypeError: fetch failed to be an instance of RoomCreateNotSent
+ ↓ src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 502 uncertain (regression guard)
+ ↓ src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 503 uncertain (regression guard)
+ ↓ src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 504 uncertain (regression guard)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > maps only a refused first connection to 'not sent' (regression guard)
+AssertionError: expected TypeError: fetch failed to be an instance of RoomCreateNotSent
+ ❯ src/media.test.ts:71:78
+     69|
+     70|   it("maps only a refused first connection to 'not sent' (regression g…
+     71|     await expect(mediaFor(await refusedPort()).open("call_refused", "n…
+       |                                                                              ^
+     72|   });
+     73|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  22:46:49
+   Duration  616ms (transform 57%, import 37%, tests 4%, worker 1%)
+

@@ -1,0 +1,77 @@
+
+ RUN  v5.1.2 /tmp/tmpwewdakmn/backend
+
+10:47:18 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmpwewdakmn/backend/src/delivery.test.ts
+10:47:18 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmpwewdakmn/backend/src/delivery.ts
+10:47:18 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmpwewdakmn/backend/src/auth/revocations.ts
+10:47:18 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmpwewdakmn/backend/src/auth/routes.ts
+10:47:18 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmpwewdakmn/backend/src/catalog.ts
+10:47:18 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmpwewdakmn/backend/src/config.ts
+10:47:18 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmpwewdakmn/backend/src/db.ts
+10:47:18 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmpwewdakmn/backend/src/http.ts
+ ↓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-10: shares one outstanding-provider budget across standard and VoIP pushes until promises settle
+ ↓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-3: an abort-honouring provider that rejects on timeout does not drop the next push to the same recipient
+ ↓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-3: an abort-honouring provider that resolves on timeout does not drop the next push to the same recipient
+ ↓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-3: an abort-honouring provider that rejects-late on timeout does not drop the next push to the same recipient
+ ↓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-3: an abort-honouring provider that resolves-late on timeout does not drop the next push to the same recipient
+ ↓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-3: a stalled chat push does not drop the next incoming-call VoIP push for that recipient
+ × src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-4: conformance, repeated standard timeouts from an abort-honouring provider never stop later pushes 2582ms
+   → expected false to be true // Object.is equality
+ ↓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-4: conformance, repeated voip timeouts from an abort-honouring provider never stop later pushes
+ ↓ src/delivery.test.ts > socket authorization gate (T-016 fix pass 1, F-T-016-9) > never runs more than its limit at once and still completes every task
+ ↓ src/delivery.test.ts > socket authorization gate (T-016 fix pass 1, F-T-016-9) > releases a slot when a task throws
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-4: conformance, repeated standard timeouts from an abort-honouring provider never stop later pushes
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/delivery.test.ts:123:80
+    121|       await expect.poll(() => dropped.mock.calls.length, { timeout: 2 …
+    122|       push("healthy");
+    123|       await expect.poll(() => reached.includes("healthy"), { timeout: …
+       |                                                                                ^
+    124|       expect(reached.slice(0, rounds)).toEqual(Array.from({ length: ro…
+    125|       // One warning per timeout; nothing was dropped for lack of budg…
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/delivery.test.ts:123:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 skipped (10)
+   Start at  22:47:17
+   Duration  3.29s (tests 83%, transform 10%, import 6%)
+

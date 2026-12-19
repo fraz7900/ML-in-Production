@@ -364,3 +364,44 @@ orchestrator's options and recommendations. The operator's message, quoted:
   - (c) Split: revert the cleanup-record part of the fix from PR #9 and move all sign-out persistence work to T-018.
   - (d) Stop T-010 and decide its fate separately.
 - Answer: pending.
+
+---
+
+## D-012 (2026-12-18): human-approved infra task: one Yaarian stack per worktree (T-021)
+
+- Asked by: the operator, after a read-only WSL and workspace audit; approved by the human (relayed by the operator in
+  Paseo; a request, no options shown).
+- Answer (operator's message, quoted in full): "Operator message (human approved, 2026-12-18): new small infra task for
+  Yaarian. Please give it the next free task number, write a short spec in tasks/, and run it through the normal flow:
+  one implementer, the usual review, PR to main, and a human merges it. Keep the PR small (aim for under 150 lines).
+  Use role names only, no seat names. Why: a read-only WSL and workspace audit found that two worktrees cannot run the
+  Yaarian stack at the same time. projects/yaarian/infra/docker-compose.yml sets fixed container_name values and fixed
+  host ports (5432, 6379, 7880-7882). One agent already worked around this by hand with a container called
+  yaarian-livekit-t016fix1, outside compose; it has exited with code 255. The compose file also has no memory or CPU
+  limits, and .gitignore has no patterns for audio or media test dumps, which the T-020 native two-device audio work is
+  likely to produce. Scope (only these files): 1. projects/yaarian/infra/docker-compose.yml: Remove every
+  container_name. Make the host ports configurable and keep today's values as defaults, e.g.
+  "127.0.0.1:${YAARIAN_PG_PORT:-5432}:5432", plus YAARIAN_REDIS_PORT (6379) and YAARIAN_LK_PORT / YAARIAN_LK_TCP /
+  YAARIAN_LK_UDP (7880 / 7881 / 7882 udp). Add deploy.resources.limits to every service. Start from Postgres 1 CPU /
+  512M, Redis 1 CPU / 512M and LiveKit 2 CPU / 1G; raise a limit if tests show it is too tight, and say so in the PR.
+  Put LiveKit in profile "media"; Postgres and Redis stay without a profile. Keep the named volume and the dev-only
+  comments and pragmas as they are. 2. .github/workflows/yaarian.yml: Set COMPOSE_PROFILES=media wherever compose
+  runs, so CI still starts LiveKit. Upload $RUNNER_TEMP/compose.log with actions/upload-artifact, pinned to a commit SHA
+  like the other actions, and only on failure (or always; implementer's choice). 3. projects/yaarian/.gitignore: add
+  *.wav, *.webm, *.ogg, *.m4a, *.pcm, recordings/, coverage/, *.log, *.apk, *.aab. 4. A short note in the Yaarian
+  README or docs on running one stack per worktree: docker compose -p yaarian-<task> with its own ports, plus the
+  matching DATABASE_URL, REDIS_URL and LIVEKIT_URL (the backend already reads these from the environment, config.ts
+  lines 26-28), and COMPOSE_PROFILES=media when LiveKit is needed. Acceptance: docker compose config passes, with and
+  without COMPOSE_PROFILES=media. Two stacks with different -p names and ports come up together with `up -d --wait`,
+  and both are torn down with `down -v` afterwards. Leave no containers or volumes behind. test:m1 passes against a
+  stack on non-default ports. yaarian CI is green on the PR. Watch out: The open branches carry a newer compose file
+  than main (T-016 adds LIVEKIT_CONFIG room auto_create=false). Base this on main, but tell the T-016 owner, because one
+  of the two will need a rebase. agent/infra-ci-hardening also edits yaarian.yml; sequence the two so they do not
+  conflict. Do not stop or remove the yaarian-* containers that are running now (other agents use them). Use separate
+  -p project names for testing. Out of scope, and left with the operator: worktree pruning, docker container prune, WSL
+  sparseVhd, sysctl changes, and installing pre-commit hooks. Reply with the task number and the planned seat when it
+  is assigned."
+- What it changes: new task T-021 (spec `tasks/T-021.md`). The `down -v` of the task's OWN test projects (separate
+  `-p` names it created) is approved by this decision; nothing else may be stopped or removed. `.github/**` is a
+  critical path, so the PR gets an Astra reviewer and an Opus second reviewer; the human merges.
+  `agent/infra-ci-hardening` (PR #13) is already merged, so there is no sequencing conflict on yaarian.yml.

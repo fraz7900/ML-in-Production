@@ -1,0 +1,129 @@
+
+ RUN  v5.1.2 /tmp/tmp7oyukfd9/backend
+
+10:46:51 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp7oyukfd9/backend/src/app.test.ts
+10:46:51 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp7oyukfd9/backend/src/app.ts
+10:46:51 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp7oyukfd9/backend/src/auth/routes.ts
+10:46:52 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp7oyukfd9/backend/src/catalog.ts
+10:46:52 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp7oyukfd9/backend/src/config.ts
+10:46:52 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp7oyukfd9/backend/src/db.ts
+10:46:52 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp7oyukfd9/backend/src/http.ts
+10:46:52 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp7oyukfd9/backend/src/calls/routes.ts
+10:46:52 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp7oyukfd9/backend/src/consent/routes.ts
+10:46:52 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp7oyukfd9/backend/src/delivery.ts
+10:46:52 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp7oyukfd9/backend/src/auth/revocations.ts
+10:46:52 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp7oyukfd9/backend/src/friends.ts
+10:46:52 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp7oyukfd9/backend/src/rooms/media.ts
+10:46:52 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp7oyukfd9/backend/src/chat.ts
+10:46:52 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp7oyukfd9/backend/src/limits.ts
+10:46:52 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp7oyukfd9/backend/src/logging.ts
+10:46:52 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp7oyukfd9/backend/src/profiles.ts
+10:46:52 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp7oyukfd9/backend/src/discovery-cursor.ts
+10:46:52 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp7oyukfd9/backend/src/rooms/routes.ts
+10:46:52 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp7oyukfd9/backend/src/safety/routes.ts
+10:46:52 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp7oyukfd9/backend/src/test-db.ts
+ ↓ src/app.test.ts > buildApp > fails startup with a fixed code when DEPLOY_ENV is missing outside tests
+ × src/app.test.ts > buildApp > F-T-016-6: fails startup with a fixed code when NODE_ENV=test but DEPLOY_ENV is missing 2086ms
+   → expected 'startup_failed\n' to be 'deploy_env_required\n' // Object.is equality
+ ↓ src/app.test.ts > buildApp > serves /healthz
+ ↓ src/app.test.ts > buildApp > answers a malformed URL with a generic 400
+ ↓ src/app.test.ts > buildApp > answers an unknown route with a generic 404
+ ↓ src/app.test.ts > buildApp > answers a thrown error with a generic 500
+ ↓ src/app.test.ts > buildApp > answers hostile thrown values with a generic 500
+ ↓ src/app.test.ts > buildApp > answers a thrown 4xx error with a generic 400
+ ↓ src/app.test.ts > buildApp > filters child bindings, request paths and errors thrown after reply
+ ↓ src/app.test.ts > buildApp > registers health and no random pairing route
+ ↓ src/app.test.ts > entry point (requires local Postgres and Redis; YAARIAN_DB_TESTS=0 skips) > prints only startup_failed when the port is taken
+ ↓ src/app.test.ts > entry point (requires local Postgres and Redis; YAARIAN_DB_TESTS=0 skips) > filters stdout, stderr and process warnings through startup, requests and shutdown
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app.test.ts > buildApp > F-T-016-6: fails startup with a fixed code when NODE_ENV=test but DEPLOY_ENV is missing
+AssertionError: expected 'startup_failed\n' to be 'deploy_env_required\n' // Object.is equality
+
+- Expected
++ Received
+
+- deploy_env_required
++ startup_failed
+
+
+ ❯ src/app.test.ts:50:27
+     48|       cwd: backendDir, env, encoding: "utf8", timeout: 2_500,
+     49|     });
+     50|     expect(result.stderr).toBe("deploy_env_required\n");
+       |                           ^
+     51|     expect(result.stdout).toBe("");
+     52|     expect(result.status).toBe(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+   Start at  22:46:51
+   Duration  3.63s (tests 60%, import 21%, transform 19%)
+
