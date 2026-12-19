@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude3/claude-sonnet-5-5",
+    "agent_id": "c889262a-4f57-4cc4-875f-b91c6425b936"
+  },
+  "branch": "agent/T-019-yaarian-join-check",
+  "head_commit": "d27f1c5bde0d3c2fdf2fecb6d2995306324966f4",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-join-check",
+  "files_changed": [
+    "projects/yaarian/services/backend/migrations/010_room_generation.sql",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/media.test.ts",
+    "projects/yaarian/services/backend/src/room-generation.test.ts",
+    "projects/yaarian/services/backend/src/backend.test.ts"
+  ],
+  "commands_run": [
+    "npm ci --ignore-scripts",
+    "npm run typecheck",
+    "npm run lint",
+    "YAARIAN_DB_TESTS=1 npm run test:m1",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
+  ],
+  "test_output_tail": "test:m1: shared 213 passed; backend 124 passed (6 files). check.sh: 83 passed, 1 skipped. CI check 3.11, 3.12, yaarian green on PR #42",
+  "metrics_files": [
+    "slice=1a",
+    "head_sha=d27f1c5bde0d3c2fdf2fecb6d2995306324966f4",
+    "pr=42",
+    "changed_lines_added=228",
+    "changed_lines_deleted=10"
+  ],
+  "assumptions": [
+    "Slice 1a only (T-019.1a). SID required non-empty in CreateRoom/ListRooms/ListParticipants replies; real LiveKit v1.14.1 returned it in the test. No CHECK constraint added on room_sid vs room_nonce (left to design)."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-19T16:06:11.952888+00:00"
+}

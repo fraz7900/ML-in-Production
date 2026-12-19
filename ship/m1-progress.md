@@ -351,3 +351,7 @@ WSL (as your normal user):
   windows.filesystem:windows-filesystem-semantic-unverified; triggered by ${...} inside heredocs). Not allowed or worked
   around; orchestrator instruction: write files with the Write/Edit tools, no shell heredocs for file writes; plain
   separate commands only. Reported to the operator (FYI; no allow-once requested).
+- 2026-12-19 10:40 T-019.1a pushed: PR #42 at d27f1c5 (tests first 8eaabaa, 13 of 19 new tests failing on the start;
+  migration 010 room_nonce/room_sid/stale_sid; media.ts probe/open return SID, missing SID = uncertain; rooms,
+  participants, remove on the no-redirect transport; +228/-10, about 100 non-test; CI green). Checker re-running;
+  fresh Astra review 93228e1e (codex-personal) and fresh Opus second review 29650c26 (claude5, D-019) launched.
