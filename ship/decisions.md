@@ -1192,3 +1192,19 @@ AskUserQuestion was interrupted by the restart, so here they are"). The operator
 - D-046: "(a)". T-019 slice 1a fix pass 2 (brief tasks/T-019.1a.fix2.md): strict outer reply schemas for F-T-019-401
   with Astra's six assertions (T-019.9) as tests, plus MINOR 501/552, 502 and 551 from the reviewers' reproductions;
   then one fresh Astra delta review of that pass only.
+
+## D-047 (2026-12-19 ~16:15): human: give F-T-011-6 (shared room-token TTL allows 600 s) an owner now
+
+- Asked by: the human, relayed by the operator in Paseo (a request, no options shown). Quoted in substance: "F-T-011-6
+  has no owner. Please give it one now. [...] The shared calls contract still allows room tokens up to 600 s:
+  origin/main projects/yaarian/packages/shared/src/calls.ts:23 `ROOM_TOKEN_TTL_SECONDS = 600`, used at :197 [...]. The
+  project rule is at most 60 s; the backend config already rejects 0, 61 and 600 (T-009 item 2), but the shared
+  contract does not. [...] one small fix pass with its own review. Lower the shared limit to 60 s, add tests that the
+  contract rejects 61 and 600 and accepts 1 and 60, check every caller and test of ROOM_TOKEN_TTL_SECONDS (backend,
+  mobile, e2e scripts including e2e-token.ts) still passes, and get one fresh review (Astra) of the pass. Your call
+  whether it is a new task or a slice of T-011/T-019, as long as it does not wait on another pass to land. Record the
+  assignment in the ledger and tell me the task id and PR when they exist."
+- What it changes: new task T-024 (M1-A4), owned by the orchestrator because `packages/shared/**` is the interface
+  lock (PROJECT.md: shared contracts change only through the orchestrator). One small PR from origin/main, independent
+  of other passes. Reviews: the requested fresh Astra review AND, because `packages/shared/**` is a critical path, a
+  fresh Opus second review (PROJECT.md "Interface lock"). F-T-011-6 gets decision D-047 when closed.

@@ -468,3 +468,10 @@ WSL (as your normal user):
   repeated hint), 7 (D-040 tests miss two mutants); MINOR 8, 9. Non-test diff 422 lines. Three MAJORs match the design
   consult (1, 3, 5). Fix-pass-1 brief (findings + consult corrections + client-sync.md sentences) requested from the
   Planner.
+- 2026-12-19 16:30 D-047 (human): F-T-011-6 owned by new task T-024 (M1-A4, orchestrator-owned: interface lock). The
+  orchestrator wrote the contract change on agent/T-024-shared-token-ttl (f6e90f6: ROOM_TOKEN_TTL_SECONDS 600 -> 60;
+  contract tests reject 0, 61, 600 and accept 1, 60; spec tasks/T-024.md in the same PR). PR #49 opened (CRITICAL;
+  human merge). Checker, fresh Astra review 67880481 and fresh Opus second review 63dc3e72 (claude5, D-019) launched.
+  T-023 fix-pass-1 brief PR #48 (tasks-only) waiting on CI. T-019.1a fix pass 2: denied one command that mutated a
+  tracked migration in place and ended in rm; told to run mutants in scratch copies. T-011 fix pass: baseline
+  confirmed (hostname leak and 7 of 11 faults plus both-silent accepted before the fix); reproductions committed.
