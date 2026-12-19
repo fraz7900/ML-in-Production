@@ -372,3 +372,13 @@ WSL (as your normal user):
 - 2026-12-19 11:35 T-019.1a fix-pass-1 brief merged (tasks-only PR #43, 59277e2; Planner). shipctl: T-019 rejected
   (slice 1a round 1) and restarted. Fix pass 1 sent to the slice 1a implementer c889262a (claude3): MUST 401/458, 402,
   451; cheap MINORs 452-457 (403 only if tiny). Then fresh Astra and Opus delta reviews.
+- 2026-12-19 11:55 MERGED by the human (~11:05): #25 T-018 phase 1 design -> b7c173a (own files byte-identical to
+  c1a02a2); #27 T-020 phase 1 (native Android build check) -> 3839443. Main CI green. Main checkout pulled to 3839443.
+  Ledger states reconciled: T-009 and T-010 accepted via orchestrator reconciliation reports (role orchestrator, citing
+  #23/a32ddd5 under D-044 and #9/847da44 under D-024); T-018 accepted earlier; T-020 continues (device prototype).
+  T-011 M1-C.2 started: fresh Sol implementer 75642abc (codex-work) on agent/T-011-yaarian-e2e-2 from main (final
+  e2e run against the merged backend; F-T-011-8). T-022 Step 2 start condition met (all M1 PRs merged; no open PR
+  touches package files; D-042 done): started, Sonnet implementer ce65cf12 (claude4) on agent/T-022-pnpm.
+  Orchestrator interpretation for T-022 (flagged to the operator): the worker's pnpm import/install writes to the
+  D-042 shared store are the purpose of D-026 Step 2 and will be approved; nothing else outside its worktree
+  (COREPACK_HOME and all test copies inside its worktree).

@@ -3,31 +3,20 @@
   "task": "T-010",
   "status": "done",
   "agent": {
-    "role": "worker",
-    "provider": "claude-default/claude-sonnet-5-5",
-    "agent_id": "162a6f39-1dce-4567-8f94-193d7056494c"
+    "role": "orchestrator",
+    "provider": "claude2/claude-opus-5-5",
+    "agent_id": "fbb14b54-5fcf-4f6f-a27b-624edc5382c8"
   },
-  "branch": "agent/T-010-yaarian-screens",
-  "head_commit": "3e5d4bf4516750c0df63fbc4744b83e2f895bccf",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-010-yaarian-screens",
-  "files_changed": [
-    "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
-    "projects/yaarian/apps/mobile/__tests__/cleanupOwnership.test.ts",
-    "projects/yaarian/apps/mobile/__tests__/signOutPersistence.test.ts"
-  ],
-  "commands_run": [
-    "npm ci --ignore-scripts",
-    "npm run typecheck",
-    "npm run lint",
-    "npm run test:m1",
-    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh",
-    "gh pr checks 9"
-  ],
-  "test_output_tail": "mobile jest: 26 suites, 201 tests passed; backend vitest 8 passed; check.sh 65 passed; gh pr checks 9: yaarian and check (3.11, 3.12) pass; both F-T-010-4 cases fail at 42ce539 and pass at head",
+  "branch": "main",
+  "head_commit": "3839443dbab6a11bcfbde21350952899dd6cf873",
+  "worktree": "/home/fraz79/projects/paseo-trial-repo",
+  "files_changed": [],
+  "commands_run": [],
+  "test_output_tail": "",
   "metrics_files": [],
   "assumptions": [
-    "Head 3e5d4bf (pushed, matches origin). D-011 pass reviewed, no gaps found, no code changes by me. About 99 changed lines (91 added, 8 removed), apps/mobile only. The F-T-010-5 assertions pass at 42ce539 too (they assert behaviour that was already correct); only the two F-T-010-4 cases fail there. At 42ce539 the new tests need npm run build:shared first. PR #9 body has a D-011 fix pass section: round 3 (delta of this pass only) pending; fix passes: 2."
+    "Ledger reconciliation by the orchestrator, not a worker report: T-010 (M1-B screens) accepted under D-024 (a) at 3e5d4bf and squash-merged as PR #9 (847da44); F-T-010-6/7/8 deferred to T-023 (disposition record T-010.10)."
   ],
   "open_questions": [],
-  "written_at": "2026-12-19T04:32:31.860411+00:00"
+  "written_at": "2026-12-19T16:27:10.245118+00:00"
 }
