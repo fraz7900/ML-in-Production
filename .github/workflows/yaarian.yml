@@ -33,6 +33,7 @@ jobs:
           node-version-file: projects/yaarian/.nvmrc
           cache: pnpm
           cache-dependency-path: projects/yaarian/pnpm-lock.yaml
+      - run: node --test scripts/pnpm-guard-exclude.test.mjs
       - run: node scripts/check-pnpm-guards.mjs
       - run: pnpm install --frozen-lockfile
       # Registry signatures, checked against the lockfile integrity.

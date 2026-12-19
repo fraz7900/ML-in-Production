@@ -4,6 +4,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { checkExcludeList } from "./pnpm-guard-exclude.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const MIN_AGE_MINUTES = 20160; // 14 days
@@ -60,8 +61,11 @@ for (const line of lockText.split("\n")) {
 for (const section of ["overrides", "patchedDependencies", "registries", "namedRegistries", "pnpmfileChecksum"]) {
   if (new RegExp(`^${section}:`, "m").test(lockText)) fail(`pnpm-lock.yaml has a ${section} section`);
 }
-for (const entry of pnpmConfig("minimumReleaseAgeExclude") ?? []) {
-  if (!lockEntries.has(entry)) fail(`minimumReleaseAgeExclude entry ${entry} is not an exact locked name@version`);
+const today = new Date().toISOString().slice(0, 10);
+for (const problem of checkExcludeList(pnpmConfig("minimumReleaseAgeExclude") ?? [], lockEntries, today)) fail(problem);
+const peerRules = pnpmConfig("peerDependencyRules")?.allowedVersions ?? {};
+if (JSON.stringify(peerRules) !== JSON.stringify({ "react-dom>react": "19.3.0" })) {
+  fail(`peerDependencyRules.allowedVersions must be exactly {"react-dom>react": "19.3.0"} (D-052), found ${JSON.stringify(peerRules)}`);
 }
 
 if (problems.length > 0) {
