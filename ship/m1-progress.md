@@ -551,3 +551,8 @@ WSL (as your normal user):
   the friend (recommend hangup/cancelled/declined for consent and unfriend, ended for suspension/ban), OQ-2 unfriend
   route scope, OQ-3 moderation task id, OQ-4 optional comment-only shared change (orchestrator). Phase 2: five slices
   (.4 and .5 depend on T-019.1d-2a). Fresh Opus design review launched (claude5); Astra review later within budget.
+- 2026-12-19 20:25 Checker on T-011 C.2 fix pass 1 at 85c4654: PASS (typecheck, lint, test:m1 with DB, check.sh, CI;
+  scope scripts/** + projects/yaarian/package.json, no deletions; e2e smoke 7/7 incl. new F-T-011-207 check and
+  consent-call 23/23 incl. new POST/PUT pairing probes and per-peer event checks; privacy scan: no hostname, no
+  username in output; tests-first holds at 80645c6; F-T-016-6 passed 5/5 on rerun, so the earlier failure was a
+  one-off). Astra delta review waits for the Astra budget.
