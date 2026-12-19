@@ -280,3 +280,7 @@ WSL (as your normal user):
   operator whether to add disposition records.
 - 2026-12-19 03:22 T-003 ACCEPTED at 9acc6f6 (shipctl accept; reviews T-003.1-3; Checker PASS). PR #32 READY TO MERGE
   (human). T-018 report re-filed (state reported); its delta review is still running.
+- 2026-12-19 03:26 T-018.3 Astra delta (codex-academic, D-038) of the D-034 pass: FAIL. F-T-018-12/13/14 fixed; new MAJOR
+  303 (regression: delayed matching echo suppresses verification of a conflicting disable; events carry no revision)
+  and 304 (adapted F14 case checks wording only); MINOR 301/302 (OQ-1/OQ-2 claims right, replacements need stronger
+  assertions), 305, 306. D-039 (what next for T-018) and D-040 (M4 assertions 114 and 141) asked.

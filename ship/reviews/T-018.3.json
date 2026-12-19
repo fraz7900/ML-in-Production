@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-018",
+  "verdict": "FAIL",
+  "reviewed_head": "c1a02a27f9c10565604e4b8f4ca0acbe66ca4a6d",
+  "base": "ef70df6dd98ce24cd1ef1e72d59e444e999961c3",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "0ddd89a9-da16-46f8-8f98-4f7eb0a708b0"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-19T08:21:29.523489+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL on PR #25, ef70df6..c1a02a2 only, under D-034. The three original design traces are resolved, with OQ-1 and OQ-2 awaiting disposition. Conflicting hints can suppress revalidation and the adapted F14 test loses the executable check. The delta adds 105 test lines with no deletions and changes only the acceptance file and design. M4 is unchanged. The round-2 base rerun reproduced four failures and two passing controls. Locked npm ci --ignore-scripts succeeded after DNS retry. Typecheck and lint passed. The first test:m1 run had loopback EPERM, timeouts and Expo JSON failure. The approved retry passed 213 shared, 8 backend and 213 mobile with 20 todos (r3-m1-retry.log). gh pr checks 25 passed check (3.11), check (3.12) and both yaarian jobs. Run node on r3-design.test.cjs from archived c1a02a2 apps/mobile for the design model, copy r3-current.test.ts into scratch __tests__ for the Jest probes, and run python3 on r3-mutant.py there for the document mutation. No production edits or branch changes. Both scratch paths were cleaned. Escalate open MAJOR findings under protocol section 4.4.",
+    "findings": [
+      {
+        "id": "F-T-018-12",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 40,
+        "title": "Per-resource sequence orders competing reads",
+        "evidence": "Sections 2 and 5 assign seq at send and advance appliedSeq only on acceptance. The original epoch-only schedule fails on ef70df6 (r3-base.log). All six permutations of three GETs keep the highest accepted sequence on c1a02a2, an independent resource still accepts its first read, and pre-write and overlapping GETs cannot replace the PUT (r3-design.log). This establishes client request order only. See 305 for the fixture.",
+        "test": "ship/reports/review-artifacts/T-018/r3-design.test.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-018-13",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 55,
+        "title": "Retirement waits for idle dispatch after settlement",
+        "evidence": "Rules 1, 2 and 5 keep the newest generation, including an explicit null. The independent model sends OFF after ON and null after Q1, handles repeated and triple flips and suppresses a redundant write only against the settled value. F13a exercises ConsentSync. F13b names the deferred resource case and the current writer alone passes the null control. Adapted cases 3 and 4 cover the old idle controls, while case 5 checks a repeated value. See 306 for the comparison order in the test model.",
+        "test": "ship/reports/review-artifacts/T-018/r3-design.test.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-018-14",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 164,
+        "title": "The original single-event M4 contradiction is explicitly resolved for design review",
+        "evidence": "Rules 3, 4 and 6 and section 7 specify ON without mutual plus checking until verification, then the accepted GET value. A matching reply alone confirms without a GET. The independent traces cover agreement, contrary verification, queued disable and stale reconcile rejection. Lines 114 and 141 are expressly pending disposition before porting, as allowed by D-034. The mandatory M4 files are unchanged. This finding addresses the original design contradiction only. See 301–304 for the proposals, additional schedules and test coverage.",
+        "test": "ship/reports/review-artifacts/T-018/r3-design.test.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-018-301",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 179,
+        "title": "OQ-1 is correct but the replacement checks too late to exclude an event-only confirmation",
+        "evidence": "At consentSync.test.ts:114 neither the initial OFF nor the successful ON reply confirmed mutual. The proposed ON/nonmutual assertion plus lines 115–118 preserves the settled values and verification, but would pass if the event briefly published mutual before the PUT overwrote it. Assert unchanged server immediately after onEvent, no mutual note or call action and checking until verification, then GET authority even on disagreement. Keep the queued reversal tests at lines 40–78. The proposed replacement alone does not exercise a reversal. The transient probe fails on current code (r3-current.log).",
+        "test": "ship/reports/review-artifacts/T-018/r3-current.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-018-302",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 183,
+        "title": "OQ-2 is correct but OFF cannot distinguish rejection from applying the stale GET",
+        "evidence": "At consentSync.test.ts:141 the enable failed ambiguously and neither GET returned mutual. The third GET and final assertion are appropriate. The proposed intermediate OFF equals both the initial state and the stale GET. A client that accepts that GET and clears uncertainty while also issuing GET 3 passes. Check immediately after the event, require checking through the discarded response, and add a stale ON/nonmutual variant against initial OFF. Require the fresh GET to decide even if it differs from the hint. Keep reversal coverage separately. See the OQ mutant and distinguishable stale-read controls in r3-design.log.",
+        "test": "ship/reports/review-artifacts/T-018/r3-design.test.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-018-303",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 48,
+        "title": "A delayed matching echo can suppress verification of a conflicting disable",
+        "evidence": "Rule 4 at ef70df6 coalesced a read for any event during a mutation. Lines 27 and 48–52 now keep only the latest hint. Start OFF, enable with a mutual reply delayed, then another session disables. Deliver its OFF event followed by the delayed mutual enable echo, then the matching mutual PUT reply. The new shortcut skips the GET and leaves both-call eligibility displayed despite the delivered disable. Events carry no revision or guaranteed commit order. A second trace needs no reordering. An ON hint starts a GET, then OFF equals cached OFF and can be dropped even though the GET captured ON. The old GET now wins without a follow-up. Both schedules fail in r3-design.log. Preserve a conflict flag through settlement, skip verification only if all observed hints match, and invalidate pre-event reads even when the event equals the cache. Coalesce one post-conflict GET.",
+        "test": "ship/reports/review-artifacts/T-018/r3-design.test.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-018-304",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/clientSync.acceptance.test.ts",
+        "line": 281,
+        "title": "The adapted F14 case no longer tests the M4 transition and runnable assertions are deferred",
+        "evidence": "T-018.fix2 requires an executable trace where it compiles. F14a and F14b are named todos. Case 6 at lines 351–357 checks phrases, OQ headings and the old assertion text only. It drops the reviewer’s check of the allowed confirmation sources. Replacing the disagreement rules and section 7 sequence with instructions to ignore disagreements and never verify leaves all six adapted cases green (r3-mutant-replay.log). Both proposed snapshot/GET traces compile (r3-probe-tsc.log) and fail at the intended assertions (r3-current.test.ts and r3-current.log). Add executable expected failures beside untouched M4, keep only unavailable UI checks deferred, and exercise the before/after states in case 6. No edit to the original tests is needed.",
+        "test": "ship/reports/review-artifacts/T-018/r3-mutant.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-018-305",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/clientSync.acceptance.test.ts",
+        "line": 263,
+        "title": "F12 uses an impossible refresh response and starts after a completed load",
+        "evidence": "consentHarness already completed GET 1. GET 3 returns mine=false and mutual=true, rejected by CallConsentState at packages/shared/src/consent.ts:35. Start a fresh sync and use mine=true for both reads, changing only mutual. r3-current.log shows the schema rejection and a valid older-first schedule where the existing first-reply-wins implementation ignores the newer refresh. Newest-first passes. Add both orders with the latter gap marked as an expected failure until slice 1. The current implementation is outside this delta.",
+        "test": "ship/reports/review-artifacts/T-018/r3-current.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-018-306",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/clientSync.acceptance.test.ts",
+        "line": 305,
+        "title": "The idle-only model still compares against the old value before checking the guard",
+        "evidence": "JavaScript evaluates desired.value === confirmed before (!idleOnly || inFlight === null). The guard prevents retirement but the comparison still runs during the in-flight reversal, contrary to rule 5. Check the idle guard first and count or trap comparisons during the write. The independent pump in r3-design.test.cjs returns before the comparison.",
+        "test": "ship/reports/review-artifacts/T-018/r3-design.test.cjs",
+        "decision": null
+      }
+    ]
+  }
+}

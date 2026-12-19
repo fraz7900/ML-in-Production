@@ -980,3 +980,41 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
   aside "Codex seats never mix models" and "ALL Astra work runs on codex-personal" for review agents only. Records use
   profile review-astra-codex-academic (D-038). The T-003 (71c045f1) and T-018 (9b97cfe6) reviews stopped by the
   codex-personal limit count as not run and are relaunched fresh on codex-academic. No PROJECT.md or config change.
+
+## D-039 (PENDING, asked 2026-12-19 03:26): T-018 Phase 1 design (PR #25) after the D-034 pass (review protocol 4.4)
+
+- Asked by: the orchestrator. Need by: 2026-12-19 (T-018 Phase 2 and the call UI build on this design).
+- Question: the D-034 design pass (PR #25 at c1a02a2) fixed the three targeted MAJORs F-T-018-12, 13 and 14; the
+  Checker passed all checks. The fresh Astra delta review (ship/reviews/T-018.3.json, FAIL) found two new MAJORs:
+  F-T-018-303 (regression: because server events carry no revision or guaranteed order, a delayed matching echo of
+  one's own enable, arriving after another session's disable, lets the new "matching event skips the GET" shortcut
+  show both-call eligibility although the disable was delivered; reproduced in r3-design.log) and F-T-018-304 (the
+  adapted F14 acceptance case checks wording only, so a design that never verifies still passes; both traces compile
+  and should be executable expected failures). Plus MINORs 301, 302 (see D-040), 305, 306. Each design round has found
+  new ordering cases; their root cause is that events and replies carry no per-resource revision. What should happen?
+  - (a) Recommended: accept the Phase 1 design as the starting point and make F-T-018-303 and 304 (and the D-040
+    assertions) mandatory executable acceptance tests of the first Phase 2 code slice, fixed and reviewed there; and
+    record a follow-up for T-014 (conditional writes) to add a per-resource revision to settings and consent replies
+    and events, which removes this class of ordering bugs.
+  - (b) One more narrow design pass for F-T-018-303 and 304 only (keep a conflict flag through settlement, skip the
+    verifying GET only when every observed hint matches, make the F14 traces executable), then one fresh delta review.
+  - (c) Pause T-018 and first add the per-resource revision to the shared contract and backend (an interface-lock
+    change on a critical path, with both reviews), then redo the ordering rules on top of it.
+- Answer: pending.
+
+## D-040 (PENDING, asked 2026-12-19 03:26): may two mandatory T-010.4 M4 test assertions change? (T-018 OQ-1, OQ-2)
+
+- Asked by: the orchestrator. Need by: with D-039.
+- Question: the T-018 design rule "events are hints only; only a server read or write reply confirms" conflicts with
+  two assertions in the mandatory M4 tests of the accepted T-010 consent screens
+  (projects/yaarian/apps/mobile/__tests__/consentSync.test.ts lines 114 and 141), which expect the client to show the
+  event's value before the verifying read answers. The author proposed replacements; the fresh Astra reviewer
+  (F-T-018-301, 302) agrees both claims are right but wants stronger replacements: assert the server value is
+  unchanged right after the event (no mutual state, no call action, "checking" shown) until verification; let the fresh
+  GET decide even when it differs from the event; add a stale-read variant; keep the reversal tests at lines 40-78
+  as they are. What should happen?
+  - (a) Recommended: approve replacing lines 114 and 141 with the reviewer's stronger assertions, done in the first
+    T-018 Phase 2 code slice (with the code change that makes them pass), reviewed there; no other M4 test changes.
+  - (b) Keep M4 unchanged and let a matching event confirm immediately (drop the hint-only rule for that case).
+  - (c) Something else.
+- Answer: pending.
