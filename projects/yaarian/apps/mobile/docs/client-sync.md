@@ -11,7 +11,9 @@ A `SessionScope` opens when a session becomes signed in and closes when it ends.
 session-pinned `ApiClient` (`rootApi.forSession(token)`), the `EventBus` and socket, one `Resource` per synced object
 (created lazily, kept until the scope closes), the `generation` and the refresh scheduler. Screens read with
 `useSyncExternalStore(resource.subscribe, resource.getSnapshot)` and call `resource.intend(field, value)`. Unmounting
-only unsubscribes; nothing a screen does cancels a mutation.
+only unsubscribes; nothing a screen does cancels a mutation. Detaching a view stops notifications only: pending
+entries, in-flight requests and owed reads still complete, and failed reads keep their backoff. A detached resource with
+no pending entry and nothing in flight starts no new request until it is attached again or its scope closes.
 
 ## 2. Resource state and ordering
 
@@ -24,7 +26,7 @@ Each change produces a new immutable snapshot:
 | `inFlight` | the one mutation sent: `{ fields: field -> gen, key, generation }`, or `null` |
 | `epoch` | increases when a mutation starts and when it settles (the client-side revision) |
 | `seq`, `appliedSeq` | every GET and PUT of the resource takes the next `seq` when it is SENT; `appliedSeq` is the `seq` of the request that produced `confirmed` (the read watermark) |
-| `hint` | the latest unverified event value, held until a reply or read settles it (rule 4); never shown as a value, never used to retire an entry |
+| `hints` | the distinct unverified event values since the last accepted read (a set, rule 4); never shown as a value, never used to retire an entry |
 | `uncertain` | a write reply was lost or ambiguous; `confirmed` may be wrong until a read is accepted (section 4) |
 | `notice` | the last refusal or failure as friendly text |
 
@@ -42,9 +44,15 @@ Rules:
    the initial load's GET that finishes after a socket-open refresh's GET is discarded). A read is also accepted only
    if nothing was in flight at its start and `epoch` is unchanged at its end; otherwise it is discarded and one fresh
    read is queued for after the write settles (F-T-018-2 / A3h: GET starts during the PUT, the PUT confirms ON, the GET
-   returns OFF: ON is kept).
+   returns OFF: ON is kept). A read the resource owes (verification after an ambiguous write, or a held hint) is sent
+   before any pending write. The write waits for it at most `VERIFY_WAIT_MS` (5 s); after that, or when the read fails,
+   the pending entries are sent, the late read is discarded by this rule, and one fresh read follows the write.
 4. **Events are hints.** Without a server revision (section 8), a live event is never written into `confirmed`.
-   - Idle: an event equal to `confirmed` is dropped; a differing one is held as `hint` and queues one coalesced read.
+   - Idle: an event equal to `confirmed` is dropped; a differing one is held as a hint and queues one coalesced read.
+   - Hints are a set: every distinct event since the last accepted read is held. A reply stands in for a read only if it
+     equals every held hint; otherwise one read is queued. An event equal to `confirmed` is dropped only when nothing is
+     in flight, no read is outstanding, the resource is not uncertain and no hint is held; otherwise it is held too, and
+     a read sent before the newest event is accepted only if it equals every held hint (F-T-018-303).
    - During a write: the event is held. When the write settles, a reply equal to the hint confirms it with no extra
      read (the reply confirms; the event only agreed); a differing reply is applied (rule 3) and a read is queued.
    - A read already in flight when a differing hint arrives may predate the change: it is accepted only if it equals
@@ -53,8 +61,8 @@ Rules:
      confirmed disable leaves OFF and triggers a read.) Once contract need 2 lands, an event with a revision greater
      than the confirmed revision may be applied directly.
 5. **Retire equal values only at idle dispatch (F-T-018-13).** A desired entry is compared with `confirmed` only when
-   the resource is about to dispatch with nothing in flight and not uncertain, so `confirmed` already holds the last
-   reply. While a write is queued or in flight no entry is compared with `confirmed`: a queued reversal is never
+   the resource is about to dispatch with nothing in flight, not uncertain and no hint held, so `confirmed` already
+   holds the last reply and is not in doubt (an unverified cache never retires a newer intent: send the absolute value). While a write is queued or in flight no entry is compared with `confirmed`: a queued reversal is never
    dropped (confirmed OFF, send ON, intend OFF: the disable is sent after the ON reply; quiet hours `null`, send Q1,
    back to `null`: the `null` is sent).
 6. **View** per field: the desired entry if present, else `confirmed`; a pending marker while any entry exists and a
@@ -90,7 +98,10 @@ Until contract need 1 lands the key stays in memory (ordering and tests only).
 - **Resolves ONLY by an accepted read** (rule 3) that started after the ambiguous write started (F-T-018-1). A
   successful reply to a newer write updates `confirmed` and retires its entries, but `uncertain` and "checking" stay.
 - **A verification read fails or is discarded:** stay uncertain; send pending entries if any (absolute-set); retry the
-  read with backoff (1 s doubling to 30 s) and on every refresh trigger.
+  read with backoff (1 s doubling to 30 s) and on every refresh trigger. A settled write cancels the backoff timer and
+  the verification read is sent at once. Only an accepted read resets the backoff delay. Every settle (success, refusal
+  or ambiguous failure) retires the entries it sent, so without a new intent the write-and-read cycle never repeats
+  faster than the backoff.
 
 ## 5. Refresh on reconnect and foreground
 

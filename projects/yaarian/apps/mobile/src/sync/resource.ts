@@ -50,6 +50,8 @@ interface Ticket {
 
 const RETRY_FIRST_MS = 1_000;
 const RETRY_MAX_MS = 30_000;
+/** How long a pending write waits for a read the resource owes (as SIGN_OUT_DRAIN_MS); the API has no request timeout. */
+export const VERIFY_WAIT_MS = 5_000;
 
 const defaultSchedule = (run: () => void, delayMs: number): (() => void) => {
   const timer = setTimeout(run, delayMs);
@@ -69,8 +71,9 @@ export class Resource<S, F extends object> {
   private hintCut = 0; // reads with a seq up to this one started before the newest hint
   private uncertain = false;
   private readOwed = false;
-  private verifying = 0; // reads sent by the resource itself that have not answered
-  private verifySeq = 0; // the newest of them
+  private reading = 0; // reads of any kind that have not answered
+  private verifies = new Map<number, { epoch: number; cancel: () => void }>(); // owed reads that have not answered
+  private releasedSeq = 0; // owed reads up to this seq no longer hold back writes (VERIFY_WAIT_MS passed)
   private retryDelay = 0;
   private cancelRetry: (() => void) | null = null;
   private notice: string | null = null;
@@ -90,17 +93,19 @@ export class Resource<S, F extends object> {
     return () => this.listeners.delete(listener);
   };
 
-  /** Notifies again and picks up work that was waiting on a retry timer. */
+  /** Republishes the current state (changes while detached were not announced) and resumes any waiting work. */
   attach(): void {
     this.detached = false;
+    this.emit();
     this.drain();
   }
 
-  /** Stops notifications and events; pending intents and reads still complete (a screen unmounting). */
+  /**
+   * Stops notifications (a screen unmounting). Pending entries, requests in flight, owed reads and the backoff go on;
+   * with no pending entry and nothing in flight a detached resource starts no new request until it is attached again.
+   */
   detach(): void {
     this.detached = true;
-    this.cancelRetry?.();
-    this.cancelRetry = null;
   }
 
   /** An explicit read (first load, refresh). Resolves when that read has answered. */
@@ -120,9 +125,10 @@ export class Resource<S, F extends object> {
 
   /** A live event: a hint, never written into `confirmed`. */
   receive(event: S): void {
-    if (this.detached) return;
+    if (this.detached && this.inFlight === null) return; // a write in flight still needs every hint (F-T-018-303)
     const known = this.confirmed !== null && this.spec.same(event, this.confirmed);
-    if (this.inFlight === null && !this.uncertain && this.hints.length === 0 && known) return; // idle and nothing new
+    const idle = this.inFlight === null && this.reading === 0 && !this.uncertain && this.hints.length === 0;
+    if (idle && known) return; // nothing is in flight that this event could contradict
     if (!this.hints.some((hint) => this.spec.same(hint, event))) this.hints = [...this.hints, event];
     this.hintCut = this.seq;
     this.emit();
@@ -150,22 +156,35 @@ export class Resource<S, F extends object> {
     return this.readOwed || this.uncertain || this.hints.length > 0;
   }
 
-  /** Decides the next request. A read the resource owes goes before any write, so a write never crosses it. */
+  /** An owed read that started after the latest write: it is still the one in flight (at most one at a time). */
+  private currentVerify(): boolean {
+    return [...this.verifies].some(([seq, read]) => seq > this.appliedSeq && read.epoch === this.epoch);
+  }
+
+  /** An owed read still holds back writes until it answers, is superseded by a newer accepted read, or times out. */
+  private holdsWrites(): boolean {
+    return [...this.verifies.keys()].some((seq) => seq > this.appliedSeq && seq > this.releasedSeq);
+  }
+
+  /** Decides the next request. A read the resource owes goes before any write, for at most VERIFY_WAIT_MS. */
   private drain(): void {
     if (this.inFlight !== null) return;
-    if (this.readIsOwed() && this.cancelRetry === null) {
-      const freshEnough = this.verifying > 0 && this.verifySeq > this.hintCut;
-      if (!freshEnough) void this.read(true);
+    if (this.detached && this.desired.size === 0) return;
+    if (this.readIsOwed() && this.cancelRetry === null && !this.currentVerify()) {
+      void this.read(true);
       return;
     }
-    if (this.verifying > 0) return;
+    if (this.holdsWrites()) return;
     this.dispatchWrite();
   }
 
   private dispatchWrite(): void {
     if (this.inFlight !== null) return; // the guard comes before any comparison (F-T-018-306)
-    this.retireSatisfied();
-    if (this.desired.size === 0) return;
+    const retired = this.retireSatisfied();
+    if (this.desired.size === 0) {
+      if (retired) this.emit();
+      return;
+    }
     const values: Partial<F> = {};
     const sent = new Map<keyof F, number>();
     for (const [field, entry] of this.desired) {
@@ -180,11 +199,13 @@ export class Resource<S, F extends object> {
   }
 
   /** Rule 5: an entry equal to `confirmed` is dropped only here, with nothing in flight and no doubt about `confirmed`. */
-  private retireSatisfied(): void {
-    if (this.uncertain || this.confirmed === null) return;
+  private retireSatisfied(): boolean {
+    if (this.uncertain || this.hints.length > 0 || this.confirmed === null) return false; // unverified: send the intent
     const confirmed = this.confirmed;
     const kept = [...this.desired].filter(([field, entry]) => entry.value !== this.spec.fields[field](confirmed));
-    if (kept.length !== this.desired.size) this.desired = new Map(kept);
+    const changed = kept.length !== this.desired.size;
+    if (changed) this.desired = new Map(kept);
+    return changed;
   }
 
   private retire(sent: ReadonlyMap<keyof F, number>): void {
@@ -232,11 +253,8 @@ export class Resource<S, F extends object> {
   private async read(verifying: boolean): Promise<void> {
     this.seq += 1;
     const ticket: Ticket = { seq: this.seq, epoch: this.epoch, busy: this.inFlight !== null };
-    if (verifying) {
-      this.readOwed = false;
-      this.verifying += 1;
-      this.verifySeq = ticket.seq;
-    }
+    this.reading += 1;
+    if (verifying) this.startVerify(ticket);
     let fresh: S | null = null;
     let failure: unknown = null;
     let failed = false;
@@ -246,11 +264,30 @@ export class Resource<S, F extends object> {
       failed = true;
       failure = error;
     }
-    if (verifying) this.verifying -= 1;
+    this.reading -= 1;
+    if (verifying) this.endVerify(ticket.seq);
     if (!failed) this.applyRead(ticket, fresh as S);
     else this.readFailed(failure, verifying);
     this.emit();
     this.drain();
+  }
+
+  private startVerify(ticket: Ticket): void {
+    this.readOwed = false;
+    const release = () => {
+      this.releasedSeq = Math.max(this.releasedSeq, ticket.seq);
+      this.drain();
+    };
+    this.verifies.set(ticket.seq, { epoch: ticket.epoch, cancel: this.later(release, VERIFY_WAIT_MS) });
+  }
+
+  private endVerify(seq: number): void {
+    this.verifies.get(seq)?.cancel();
+    this.verifies.delete(seq);
+  }
+
+  private later(run: () => void, delayMs: number): () => void {
+    return (this.spec.schedule ?? defaultSchedule)(run, delayMs);
   }
 
   private applyRead(ticket: Ticket, fresh: S): void {
@@ -265,8 +302,11 @@ export class Resource<S, F extends object> {
     this.appliedSeq = ticket.seq;
     this.hints = [];
     this.uncertain = false;
+    this.readOwed = false;
     this.loadError = null;
     this.retryDelay = 0;
+    this.cancelRetry?.(); // the doubt the timer was waiting out is gone
+    this.cancelRetry = null;
   }
 
   private readFailed(failure: unknown, verifying: boolean): void {
@@ -277,9 +317,9 @@ export class Resource<S, F extends object> {
 
   /** A failed verification is retried after 1 s, doubling to 30 s; pending writes go on meanwhile. */
   private backOff(): void {
-    if (this.detached || this.cancelRetry !== null) return;
+    if (this.cancelRetry !== null) return;
     this.retryDelay = this.retryDelay === 0 ? RETRY_FIRST_MS : Math.min(this.retryDelay * 2, RETRY_MAX_MS);
-    this.cancelRetry = (this.spec.schedule ?? defaultSchedule)(() => {
+    this.cancelRetry = this.later(() => {
       this.cancelRetry = null;
       this.drain();
     }, this.retryDelay);
