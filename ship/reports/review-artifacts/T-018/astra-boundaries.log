@@ -1,0 +1,62 @@
+FAIL __tests__/astra-boundaries.test.ts
+  ● section 7: while save hangs signed-in requires a visible notice
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      26 |   gate.resolve();
+      27 |   await auth.settled();
+    > 28 |   expect(before.state.kind !== "signedIn" || !!before.notice).toBe(true);
+         |                                                               ^
+      29 | });
+      30 | it("section 7 'at any point': restart before the intent becomes durable", async () => {
+      31 |   const store = memoryStorage({[key]:JSON.stringify(A)});
+
+      at Object.toBe (__tests__/astra-boundaries.test.ts:28:63)
+      at asyncGeneratorStep (../../../../../review/projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../review/projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● section 7 'at any point': restart before the intent becomes durable
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "signedOut"
+    Received: "signedIn"
+
+      42 |   gate.resolve();
+      43 |   await pending;
+    > 44 |   expect(restarted.getView().state.kind).toBe("signedOut");
+         |                                          ^
+      45 | });
+      46 | it("a delayed enable event must not undo a later confirmed disable", async () => {
+      47 |   const state = (mine:boolean) => ({friendshipId: FRIENDSHIP, warmedUp:true, mine, mutual:false}) as CallConsentState;
+
+      at Object.toBe (__tests__/astra-boundaries.test.ts:44:42)
+      at asyncGeneratorStep (../../../../../review/projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../review/projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a delayed enable event must not undo a later confirmed disable
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      62 |   sync.onEvent(delayed); // disable event lost under M1
+      63 |   await tick();
+    > 64 |   expect(sync.getSnapshot().server?.mine).toBe(server.mine);
+         |                                           ^
+      65 | });
+      66 |
+
+      at Object.toBe (__tests__/astra-boundaries.test.ts:64:43)
+      at asyncGeneratorStep (../../../../../review/projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../review/projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 3 total
+Snapshots:   0 total
+Time:        1.113 s
+Ran all test suites matching astra-boundaries.

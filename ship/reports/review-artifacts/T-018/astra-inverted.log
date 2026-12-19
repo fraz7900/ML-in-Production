@@ -1,0 +1,81 @@
+FAIL __tests__/astra-inverted.test.ts
+  ● A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) › A1 leaving chat while an enable reply is pending still sends the queued disable
+
+    Failing test passed even though it was supposed to fail. Remove `.failing` to remove error.
+
+      78 |
+      79 | describe("A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2)", () => {
+    > 80 |   it.failing("A1 leaving chat while an enable reply is pending still sends the queued disable", async () => {
+         |      ^
+      81 |     const t = await consentHarness(consent(false));
+      82 |     t.sync.flip(true);
+      83 |     await later();
+
+      at failing (__tests__/astra-inverted.test.ts:80:6)
+      at Object.describe (__tests__/astra-inverted.test.ts:79:1)
+
+  ● A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) › A2 an ambiguous enable plus a failed verification read never discards the newer disable
+
+    Failing test passed even though it was supposed to fail. Remove `.failing` to remove error.
+
+      89 |   });
+      90 |
+    > 91 |   it.failing("A2 an ambiguous enable plus a failed verification read never discards the newer disable", async () => {
+         |      ^
+      92 |     const t = await consentHarness(consent(false));
+      93 |     t.sync.flip(true);
+      94 |     await later();
+
+      at failing (__tests__/astra-inverted.test.ts:91:6)
+      at Object.describe (__tests__/astra-inverted.test.ts:79:1)
+
+  ● A3 REST refresh on WebSocket (re)connect and app foreground (T-010.5 #3) › A3a every socket open, first and after a reconnect, re-reads friendships
+
+    Failing test passed even though it was supposed to fail. Remove `.failing` to remove error.
+
+      127 |   });
+      128 |
+    > 129 |   it.failing("A3a every socket open, first and after a reconnect, re-reads friendships", () => {
+          |      ^
+      130 |     const { friends } = mountApp();
+      131 |     mockSockets[0]!.onStatus("open");
+      132 |     const afterFirstOpen = friends.reload.mock.calls.length;
+
+      at failing (__tests__/astra-inverted.test.ts:129:6)
+      at Object.describe (__tests__/astra-inverted.test.ts:108:1)
+
+  ● A3 REST refresh on WebSocket (re)connect and app foreground (T-010.5 #3) › A3b returning to the foreground re-reads friendships
+
+    Failing test passed even though it was supposed to fail. Remove `.failing` to remove error.
+
+      137 |   });
+      138 |
+    > 139 |   it.failing("A3b returning to the foreground re-reads friendships", () => {
+          |      ^
+      140 |     const listeners: ((status: string) => void)[] = [];
+      141 |     const spy = jest.spyOn(AppState, "addEventListener").mockImplementation((_type, listener) => {
+      142 |       listeners.push(listener as (status: string) => void);
+
+      at failing (__tests__/astra-inverted.test.ts:139:6)
+      at Object.describe (__tests__/astra-inverted.test.ts:108:1)
+
+  ● A4 an older settings snapshot never replaces a newer confirmation (T-010.5 #4) › A4 a delayed quiet-window save does not revert a newer receive-calls confirmation
+
+    Failing test passed even though it was supposed to fail. Remove `.failing` to remove error.
+
+      161 |
+      162 | describe("A4 an older settings snapshot never replaces a newer confirmation (T-010.5 #4)", () => {
+    > 163 |   it.failing("A4 a delayed quiet-window save does not revert a newer receive-calls confirmation", async () => {
+          |      ^
+      164 |     const server = statefulServer({ receiveCalls: false, quietHours: null });
+      165 |     const shown = box({ receiveCalls: false, quietHours: null } satisfies CallSettings);
+      166 |     setLoaders([shown]);
+
+      at failing (__tests__/astra-inverted.test.ts:163:6)
+      at Object.describe (__tests__/astra-inverted.test.ts:162:1)
+
+Test Suites: 1 failed, 1 total
+Tests:       5 failed, 12 todo, 1 passed, 18 total
+Snapshots:   0 total
+Time:        0.649 s
+Ran all test suites matching astra-inverted.test.ts.

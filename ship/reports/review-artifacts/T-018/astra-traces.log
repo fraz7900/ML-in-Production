@@ -1,0 +1,120 @@
+✖ A2 still needs a successful read after the disable PUT (2.868148ms)
+✖ A3h GET starts during PUT and returns after confirmation (0.573856ms)
+✖ independent pending settings fields survive one busy writer (1.626368ms)
+✖ two serialized writes and parallel cleanup cannot promise A6b ordering (0.269605ms)
+✖ same-text message from another session cannot prove delivery (0.305797ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16.72587
+
+✖ failing tests:
+
+test at ../../../../../../../../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/astra-design.test.cjs:8:1
+✖ A2 still needs a successful read after the disable PUT (2.868148ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/astra-design.test.cjs:12:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../../../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/astra-design.test.cjs:14:1
+✖ A3h GET starts during PUT and returns after confirmation (0.573856ms)
+  AssertionError [ERR_ASSERTION]: GET replaced newer confirmation
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/astra-design.test.cjs:23:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../../../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/astra-design.test.cjs:25:1
+✖ independent pending settings fields survive one busy writer (1.626368ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      quietHours: 'Q2',
+  +   receiveCalls: true
+  -   receiveCalls: false
+    }
+  
+      at TestContext.<anonymous> (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/astra-design.test.cjs:32:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Object],
+    expected: [Object],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../../../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/astra-design.test.cjs:34:1
+✖ two serialized writes and parallel cleanup cannot promise A6b ordering (0.269605ms)
+  AssertionError [ERR_ASSERTION]: A6b test requires disable before erase
+      at TestContext.<anonymous> (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/astra-design.test.cjs:39:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../../../../../../../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/astra-design.test.cjs:41:1
+✖ same-text message from another session cannot prove delivery (0.305797ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/astra-design.test.cjs:47:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

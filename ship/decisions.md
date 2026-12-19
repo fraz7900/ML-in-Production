@@ -687,3 +687,25 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
   - (c) Split: revert the cleanup-record mechanism from PR #9 (back to the D-003 state, which had F-T-010-4) and move
     all sign-out persistence to T-018.
 - Answer: pending.
+
+## D-025 (PENDING, asked 2026-12-19 ~03:10): T-016 after round 2 (review protocol 4.4 and 5)
+
+- Asked by: the orchestrator. Need by: 2026-12-19 (PR #7 and PR #10 merge only after T-016 and T-019 pass).
+- Question: T-016's fix pass (PR #10 + PR #23, head e607d31) fixed every round-1 BLOCKER and MAJOR, and `yaarian` CI is
+  green on both heads. The two independent round-2 reviews disagree: the Opus second review PASSED with 7 MINORs
+  (ship/reviews/T-016.3.json); the Astra review FAILED (T-016.4.json) on two new MAJORs inside the fix, each with a
+  saved reproduction (ship/reports/review-artifacts/T-016/poel0plvws/REPRO.md):
+  F-T-016-12: an accepted call whose room provisioning stays uncertain never raises the `room_cleanup_stuck` alert the
+  brief and README require (operators would not see it);
+  F-T-016-13: the README's operator release procedure (an age check) can release both records while a reserved
+  CreateRoom sender has not started yet; when it resumes, the room is recreated with no cleanup scheduled, so a
+  blocked user's old token can join until the next unrelated pass.
+  Plus MINORs F-T-016-3 and 7 (not fixed) and 14. The protocol allows no third full fix pass; a severity disagreement
+  goes to the human. What should happen?
+  - (a) Recommended: one narrowly scoped pass for F-T-016-12 and F-T-016-13 only (alert for accepted-but-uncertain
+    records; an operator release that cannot race a reserved sender, with the reviewer's reproductions committed
+    first as failing tests), then one fresh delta review of that pass (Astra and Opus).
+  - (b) Accept T-016 as is and move F-T-016-12/13 into T-019 as required items (T-019's room_started handling and join
+    check close the effect of 13; the alert goes into T-019.1), as release blockers.
+  - (c) Stop and re-plan T-016.
+- Answer: pending.

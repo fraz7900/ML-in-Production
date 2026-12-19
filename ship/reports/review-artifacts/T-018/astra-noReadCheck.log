@@ -1,0 +1,25 @@
+FAIL __tests__/astra-noReadCheck.test.ts
+  ● A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) › A2 an ambiguous enable plus a failed verification read never discards the newer disable
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 2
+    Received:   2
+
+      102 |     t.puts[1]!.answer.resolve(consent(false));
+      103 |     await settle();
+    > 104 |     expect(t.gets.length).toBeGreaterThan(2);
+          |                           ^
+      105 |     expect(t.sync.getSnapshot().view.checked).toBe(false);
+      106 |     expect(t.sync.getSnapshot().server?.mine).toBe(false);
+      107 |   });
+
+      at Object.toBeGreaterThan (__tests__/astra-noReadCheck.test.ts:104:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 17 skipped, 18 total
+Snapshots:   0 total
+Time:        0.532 s
+Ran all test suites matching astra-noReadCheck.test.ts with tests matching "A2 an ambiguous".

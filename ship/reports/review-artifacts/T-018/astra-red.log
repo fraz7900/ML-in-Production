@@ -1,0 +1,112 @@
+FAIL __tests__/astra-red.test.ts
+  ● A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) › A1 leaving chat while an enable reply is pending still sends the queued disable
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        true,
+    -   false,
+      ]
+
+      86 |     t.puts[0]!.answer.resolve(consent(true));
+      87 |     await settle();
+    > 88 |     expect(t.puts.map((put) => put.enabled)).toEqual([true, false]);
+         |                                              ^
+      89 |   });
+      90 |
+      91 |   it("A2 an ambiguous enable plus a failed verification read never discards the newer disable", async () => {
+
+      at Object.toEqual (__tests__/astra-red.test.ts:88:46)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) › A2 an ambiguous enable plus a failed verification read never discards the newer disable
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        true,
+    -   false,
+      ]
+
+       98 |     t.gets[1]!.reject(new Error("offline")); // the verification read fails too: still uncertain
+       99 |     await settle();
+    > 100 |     expect(t.puts.map((put) => put.enabled)).toEqual([true, false]);
+          |                                              ^
+      101 |     t.puts[1]!.answer.resolve(consent(false));
+      102 |     await settle();
+      103 |     expect(t.sync.getSnapshot().view.checked).toBe(false);
+
+      at Object.toEqual (__tests__/astra-red.test.ts:100:46)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A3 REST refresh on WebSocket (re)connect and app foreground (T-010.5 #3) › A3a every socket open, first and after a reconnect, re-reads friendships
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 1
+    Received:    0
+
+      129 |     mockSockets[0]!.onStatus("closed");
+      130 |     mockSockets[0]!.onStatus("open");
+    > 131 |     expect(afterFirstOpen).toBeGreaterThanOrEqual(1);
+          |                            ^
+      132 |     expect(friends.reload.mock.calls.length).toBeGreaterThan(afterFirstOpen);
+      133 |   });
+      134 |
+
+      at Object.toBeGreaterThanOrEqual (__tests__/astra-red.test.ts:131:28)
+
+  ● A3 REST refresh on WebSocket (re)connect and app foreground (T-010.5 #3) › A3b returning to the foreground re-reads friendships
+
+    expect(jest.fn()).toHaveBeenCalled()
+
+    Expected number of calls: >= 1
+    Received number of calls:    0
+
+      142 |       const { friends } = mountApp();
+      143 |       for (const listener of listeners) listener("active");
+    > 144 |       expect(friends.reload).toHaveBeenCalled();
+          |                              ^
+      145 |     } finally {
+      146 |       spy.mockRestore();
+      147 |     }
+
+      at Object.toHaveBeenCalled (__tests__/astra-red.test.ts:144:30)
+
+  ● A4 an older settings snapshot never replaces a newer confirmation (T-010.5 #4) › A4 a delayed quiet-window save does not revert a newer receive-calls confirmation
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "receiveCalls": true,
+    +   "receiveCalls": false,
+      }
+
+      184 |     saveGate.resolve();
+      185 |     await settle();
+    > 186 |     expect(shown.data).toMatchObject({ receiveCalls: true });
+          |                        ^
+      187 |   });
+      188 | });
+      189 |
+
+      at Object.toMatchObject (__tests__/astra-red.test.ts:186:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       5 failed, 12 todo, 1 passed, 18 total
+Snapshots:   0 total
+Time:        3.149 s
+Ran all test suites matching astra-red.test.ts.

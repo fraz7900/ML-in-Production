@@ -1,0 +1,65 @@
+{
+  "summary": "PASS for Phase 1 at 045947f. Five new MINOR documentation findings. Only native-build.md changed. Both Gradle commands include the D-013 flag and the workaround is historical only. Installed packages match the lockfile and listed versions. The Expo plugin log confirms Kotlin 2.2.10 despite the React Native catalog's 2.2.0. SDK, JDK, wrapper, prebuild defaults, worker app.json changes, placeholder package and camera removal checked. No credentials or device IDs found. I independently measured the existing APK at 227,222,262 bytes with SHA-256 d16199b9a8896b4a63be4dc1408e320ca82b4176b2697f91ae618d80c38be5c7 and verified the WebRTC library in all four ABIs. Gradle daemon logs confirm 2m55s initially and 1m54s on rerun. I could not independently verify the first APK hash or the prebuild duration. No native build or phone test performed. I used the existing worker installation read-only and created no scratch copies or caches.",
+  "findings": [
+    {
+      "id": "F-T-020-1",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/native-build.md",
+      "line": 89,
+      "title": "Redact the local account path and network addresses",
+      "evidence": "Lines 89, 143–144 and 152 expose a home-directory username, wildcard bind literal and Docker bridge IP. Use $ANDROID_HOME/cmake/3.22.1, describe the container bind in words and substitute <bridge-address> in both examples. This is a documentation hygiene issue outside client payloads and runtime logs.",
+      "test": "python3 -B ship/reports/review-artifacts/T-020/astra-check.py 045947f (F-T-020-1)",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-2",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/native-build.md",
+      "line": 123,
+      "title": "Report the Bluetooth manifest override and correct the Kotlin warning summary",
+      "evidence": "T-020 asks for every native plugin warning. See astra-evidence.txt lines keyed to Gradle log 137–161, 186 and 210–216. Expo removed BLUETOOTH maxSdkVersion=30 after conflicting declarations from AudioSwitch and the app/LiveKit. The packaged manifest confirms the cap is absent. Also include ignored LiveKit/WebRTC manifest package attributes and redundant merge directives. Of 59 Kotlin warnings, 53 mention deprecation. The others cover annotation targeting, three unsupported suppressions, missing reflection API on the compile classpath and an unchecked cast. These did not prevent the debug build.",
+      "test": "python3 -B ship/reports/review-artifacts/T-020/astra-check.py 045947f (F-T-020-2)",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-3",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/native-build.md",
+      "line": 148,
+      "title": "Point readers to the room-token response for LiveKit signaling",
+      "evidence": "apps/mobile/src/config.ts resolves the backend HTTP and event socket origins using the shared validator. packages/shared/src/calls.ts:169–172 defines serverUrl on the room-token response. Distinguish these endpoints so the backend port is not mistaken for 7880. PROJECT.md and allowsLoopback permit loopback ws:// in development and tests only. Staging and production require wss:// with DNS.",
+      "test": "python3 -B ship/reports/review-artifacts/T-020/astra-check.py 045947f (F-T-020-3)",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-4",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/native-build.md",
+      "line": 163,
+      "title": "Make ICE selection and timing explicitly conditional",
+      "evidence": "Lines 150–164 flag phone testing as pending but still predict automatic TCP selection after UDP timeouts. The adb TCP mappings for 7880 and 7881 are appropriate. LiveKit v1.14.1 maps --node-ip into RTC.NodeIP (https://github.com/livekit/livekit/blob/v1.14.1/pkg/config/config.go#L1243-L1244). Its pinned transport rewrites explicit addresses and supports force_tcp (https://github.com/livekit/mediatransportutil/blob/6af81419a977/pkg/rtcconfig/webrtc_config.go#L83-L179). An auto-detected nodeIP alone does not establish the candidate list. Treat Android loopback acceptance, selected pair, order and time under the 15 s client timeout as assumptions. Verify the actual candidates and selected pair on both phones in Phase 2.",
+      "test": "python3 -B ship/reports/review-artifacts/T-020/astra-check.py 045947f (F-T-020-4)",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-5",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/native-build.md",
+      "line": 66,
+      "title": "Qualify what was cold in the timed build",
+      "evidence": "The statement that every task ran contradicts line 62 and the daemon log at astra-evidence.txt entry 240. Of 578 actionable tasks, 546 executed and 32 were up-to-date. Keep the regenerated android/ and warm Gradle cache description and remove the claim that all tasks executed.",
+      "test": "python3 -B ship/reports/review-artifacts/T-020/astra-check.py 045947f (F-T-020-5)",
+      "decision": null
+    }
+  ]
+}

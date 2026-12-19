@@ -1,0 +1,47 @@
+Gradle 9.4.1 daemon-8184.out.log, selected lines with paths omitted
+Kotlin warnings 59 including 53 mentioning deprecation
+65 [ExpoRootProject] The Kotlin Gradle plugin used by this build is 2.2.10, but the version catalog declares 2.2.0. Using the plugin version.
+66 [ExpoRootProject] Using the following versions:
+67   - buildTools:  37.0.0
+68   - minSdk:      24
+69   - compileSdk:  37
+70   - targetSdk:   36
+71   - ndk:         27.1.12297006
+72   - kotlin:      2.2.10
+73   - ksp:         2.2.10-2.0.2
+137 Setting the namespace via the package attribute in the source AndroidManifest.xml is no longer supported, and the value is ignored.
+138 Recommendation: remove package="com.livekit.reactnative" from the source AndroidManifest.xml: AndroidManifest.xml.
+139 package="io.livekit.reactnative.webrtc" found in source AndroidManifest.xml: AndroidManifest.xml.
+140 Setting the namespace via the package attribute in the source AndroidManifest.xml is no longer supported, and the value is ignored.
+141 Recommendation: remove package="io.livekit.reactnative.webrtc" from the source AndroidManifest.xml: AndroidManifest.xml.
+142 AndroidManifest.xml:8:9-11:45 Warning:
+143 	meta-data#com.facebook.soloader.enabled@android:value was tagged at AndroidManifest.xml:8 to replace other declarations but no other declaration present
+144 package="com.th3rdwave.safeareacontext" found in source AndroidManifest.xml: AndroidManifest.xml.
+145 Setting the namespace via the package attribute in the source AndroidManifest.xml is no longer supported, and the value is ignored.
+146 Recommendation: remove package="com.th3rdwave.safeareacontext" from the source AndroidManifest.xml: AndroidManifest.xml.
+147 Note: Some input files use or override a deprecated API.
+148 Note: Recompile with -Xlint:deprecation for details.
+149 Note: StringUtils.java uses unchecked or unsafe operations.
+150 Note: Recompile with -Xlint:unchecked for details.
+151 AndroidManifest.xml:6:5-162 Warning:
+152 	application@android:usesCleartextTraffic was tagged at AndroidManifest.xml:6 to replace other declarations but no other declaration present
+153 AndroidManifest.xml Warning:
+154 	provider#expo.modules.filesystem.FileSystemFileProvider@android:authorities was tagged at AndroidManifest.xml:0 to replace other declarations but no other declaration present
+155 ---------- Expo Max Sdk Override Plugin ----------
+156 >>> WARNING: Found 1 permission(s) with conflicting 'android:maxSdkVersion' declarations.
+157     - android.permission.BLUETOOTH
+158       > Defined WITH `android:maxSdkVersion` in: AndroidManifest.xml
+159       > Defined WITHOUT `android:maxSdkVersion` in: AndroidManifest.xml, AndroidManifest.xml
+160 >>> Removing 'android:maxSdkVersion' from these permissions in the final manifest to prevent runtime issues.
+161 >>> Removed 'android:maxSdkVersion' from 1 instance(s) in the final manifest.
+186 w: ColorCompat.kt:115:5 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+210 w: DevMenuSettingsBase.kt:51:13 This code uses error suppression for 'NOTHING_TO_OVERRIDE'. While it might compile and work, the compiler behavior is UNSPECIFIED and WILL NOT BE PRESERVED. Please report your use case to the Kotlin issue tracker instead: https://kotl.in/issue
+211 w: DevMenuSettingsBase.kt:58:13 This code uses error suppression for 'NOTHING_TO_OVERRIDE'. While it might compile and work, the compiler behavior is UNSPECIFIED and WILL NOT BE PRESERVED. Please report your use case to the Kotlin issue tracker instead: https://kotl.in/issue
+212 w: DevLauncherController.kt:521:12 Call uses reflection API which is not found in compilation classpath. Make sure you have kotlin-reflect.jar in the classpath.
+213 w: DevLauncherRecentlyOpenedAppsRegistry.kt:33:47 Unchecked cast of 'MutableMap<Any?, Any?>' to 'MutableMap<String, Any>'.
+216 w: DevLauncherBridgelessDevSupportManager.kt:48:38 This code uses error suppression for 'NOTHING_TO_OVERRIDE'. While it might compile and work, the compiler behavior is UNSPECIFIED and WILL NOT BE PRESERVED. Please report your use case to the Kotlin issue tracker instead: https://kotl.in/issue
+239 BUILD SUCCESSFUL in 1m 54s
+240 578 actionable tasks: 546 executed, 32 up-to-date
+merged_manifest/debug/processDebugMainManifest/AndroidManifest.xml BLUETOOTH maxSdkVersion=30, CAMERA absent
+merged_manifest/debug/expoDebugOverrideMaxSdkConflicts/AndroidManifest.xml BLUETOOTH maxSdkVersion=absent, CAMERA absent
+packaged_manifests/debug/processDebugManifestForPackage/AndroidManifest.xml BLUETOOTH maxSdkVersion=absent, CAMERA absent

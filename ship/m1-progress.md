@@ -188,3 +188,7 @@ WSL (as your normal user):
 - 2026-12-19 ~02:10 /tmp (11 GB tmpfs) filled up; the operator cleared idle leftovers; D-022 storage rule in all
   briefs. Wave 2 launched as space allowed: T-021 (#28) and T-018 (#25) Astra round 1, T-020 (#27) Astra round 1,
   then T-003 (#32) Astra round 1 with supply chain.
+- 2026-12-19 03:10 T-016.4 Astra round-2: FAIL (round-1 BLOCKER/MAJOR all fixed; new MAJOR F-T-016-12 no alert for
+  accepted-but-uncertain provisioning, F-T-016-13 operator release can race a reserved sender), disagreeing with the
+  Opus round-2 PASS (T-016.3): D-025 asked. T-020.1 Astra round-1: PASS (5 MINOR, incl. F-T-020-1 redact a local
+  account path and non-loopback addresses in the public doc).

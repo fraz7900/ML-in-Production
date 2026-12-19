@@ -1,0 +1,22 @@
+FAIL __tests__/astra-missingGetRed.test.ts
+  ● A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) › A2 an ambiguous enable plus a failed verification read never discards the newer disable
+
+    TypeError: Cannot read properties of undefined (reading 'reject')
+
+       96 |     t.puts[0]!.answer.reject(new Error("connection reset")); // the server may have applied the enable
+       97 |     await settle();
+    >  98 |     t.gets.length = 1; t.gets[1]!.reject(new Error("offline")); // the verification read fails too: still uncertain
+          |                                   ^
+       99 |     await settle();
+      100 |     expect(t.puts.map((put) => put.enabled)).toEqual([true, false]);
+      101 |     t.puts[1]!.answer.resolve(consent(false));
+
+      at Object.reject (__tests__/astra-missingGetRed.test.ts:98:35)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 17 skipped, 18 total
+Snapshots:   0 total
+Time:        0.652 s
+Ran all test suites matching astra-missingGetRed.test.ts with tests matching "A2 an ambiguous".
