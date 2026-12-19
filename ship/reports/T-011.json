@@ -1,39 +1,38 @@
 {
   "schema": 1,
   "task": "T-011",
-  "status": "done",
+  "status": "blocked",
   "agent": {
     "role": "worker",
     "provider": "codex-work/gpt-6.2-sol",
     "agent_id": "6d887f92-3f02-4f05-aff7-7ff9f17ad69c"
   },
   "branch": "agent/T-011-e2e-skeleton",
-  "head_commit": "1c90249618bd83e6b2fc8bd9207c95173c0c2227",
+  "head_commit": "4305ce5c64ba6282e9d5fbdfbff1ba76c592cb13",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-yaarian-e2e",
   "files_changed": [
-    "projects/yaarian/package.json",
     "projects/yaarian/scripts/e2e-backend.ts",
     "projects/yaarian/scripts/e2e-client.ts",
-    "projects/yaarian/scripts/e2e-media.ts",
     "projects/yaarian/scripts/e2e-privacy.ts",
+    "projects/yaarian/scripts/e2e-server.ts",
     "projects/yaarian/scripts/e2e-smoke.ts",
-    "projects/yaarian/scripts/e2e-token.ts",
-    "projects/yaarian/scripts/tsconfig.json"
+    "projects/yaarian/scripts/e2e-token.ts"
   ],
   "commands_run": [
-    "npm ci",
+    "npm ci --ignore-scripts",
     "npm run typecheck && npm run lint && npm run test:m1 && npm run test:e2e",
-    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh",
-    "git push -u origin agent/T-011-e2e-skeleton",
-    "gh pr create --base main --head agent/T-011-e2e-skeleton",
+    "env -u UV_EXCLUDE_NEWER UV_OFFLINE=1 bash scripts/check.sh (isolated caches)",
+    "git push origin HEAD:refs/heads/agent/T-011-e2e-skeleton",
     "gh pr checks 20 --watch --interval 10",
-    "gh run view 50431959538 --job 155607416919 --log"
+    "gh pr edit 20 --body-file (Fix pass 1)"
   ],
-  "test_output_tail": "M1-C.1 PR #20 to main, head 1c90249618bd83e6b2fc8bd9207c95173c0c2227, 397 additions and 0 deletions across 8 files. npm ci with committed ignore-scripts, typecheck, lint, test:m1 (189 shared and 8 backend tests), offline test:e2e, and repo gate (65 tests) all passed. GitHub check (3.11), check (3.12), and yaarian all passed. The yaarian job log confirms the offline smoke success marker. Review rounds: 1 pending; fix passes: 0.",
+  "test_output_tail": "PR #20 head 4305ce5c64ba6282e9d5fbdfbff1ba76c592cb13 was pushed. Whole PR 586 additions, above the 400-line target. Fix-pass delta 233 changed lines. All six smoke cases failed at reproduction commit 3980277 and passed at fix head. Typecheck, lint, test:m1 (189 shared, 8 baseline backend), test:e2e (6 named checks), and offline repo gate (65 tests) passed. F-T-011-1: valid 1 and 60 second JWTs, rejected -1, 0, 61, 600, 601. F-T-011-2: correct ordered offer, credential-free URL, fixed selection, token echo rejected. F-T-011-3: punctuated IPv6 in valid chat frames rejected. F-T-011-4: mocked spawn proves unique DB/prefix and rejects inherited shared settings. F-T-011-5: mocked requests prove loopback pin, no cross-origin dispatch and redirect mode error. F-T-011-7: standalone scanner rejects normalized identifying fields. F-T-011-6 left to orchestrator.",
   "metrics_files": [],
   "assumptions": [
-    "D-009 authorizes the skeleton slice. Thin offline fixtures exercise shared-contract parsing, privacy checks, and JWT claim inspection with no running backend or LiveKit. The consent ladder flow, media leg, and live run after the backend merge are deferred to M1-C.2. The old branch remains at 0a39d5a."
+    "Astra design consult: child entry point validates and provisions a fresh Compose database, then supplies the matching Redis prefix directly to T-009 buildApp. Uses fixed loopback Compose endpoints with explicit child environment and no database cleanup. Caller manages isolation for a supplied loopback origin. The real launcher and media run remain deferred to M1-C.2."
   ],
-  "open_questions": [],
-  "written_at": "2026-12-19T02:32:07.395777+00:00"
+  "open_questions": [
+    "PR body update remains pending. gh pr edit hit the CLI Projects Classic GraphQL incompatibility; the GitHub connector update was rejected by the user, so I stopped without retrying. The prepared Fix pass 1 body is /tmp/t011-fix1-pr.VvlRE2. The yaarian check was pending at the last observed status and was not confirmed after the rejection."
+  ],
+  "written_at": "2026-12-19T03:55:21.381553+00:00"
 }
