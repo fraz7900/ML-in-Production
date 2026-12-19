@@ -1,0 +1,43 @@
+FAIL __tests__/delta.test.ts
+  ● A's failed 401 cleanup must not erase a successful B save on restart (one failed delete of yaarian.session)
+
+    expect(received).toBeNull()
+
+    Received: "You're signed in, but this phone couldn't save it, so you may need to sign in again next time."
+
+      32 |   await c.settled();
+      33 |   expect(c.token() === B.sessionToken).toBe(true);
+    > 34 |   expect(c.getView().notice).toBeNull();
+         |                              ^
+      35 |   expect(s.data.get(key) === JSON.stringify(B) || JSON.parse(s.data.get(key)!).sessionToken === B.sessionToken).toBe(true);
+      36 |   const fresh = memoryStorage(Object.fromEntries(s.data)), restarted = app(fresh);
+      37 |   await restarted.load();
+
+      at toBeNull (__tests__/delta.test.ts:34:30)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A's failed 401 cleanup must not erase a successful B save on restart (one failed delete of yaarian.quietWindow.acct_AAAAAAAAAAAAAAAAAAAAAA)
+
+    expect(received).toBeNull()
+
+    Received: "You're signed in, but this phone couldn't save it, so you may need to sign in again next time."
+
+      32 |   await c.settled();
+      33 |   expect(c.token() === B.sessionToken).toBe(true);
+    > 34 |   expect(c.getView().notice).toBeNull();
+         |                              ^
+      35 |   expect(s.data.get(key) === JSON.stringify(B) || JSON.parse(s.data.get(key)!).sessionToken === B.sessionToken).toBe(true);
+      36 |   const fresh = memoryStorage(Object.fromEntries(s.data)), restarted = app(fresh);
+      37 |   await restarted.load();
+
+      at toBeNull (__tests__/delta.test.ts:34:30)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       2 failed, 4 skipped, 2 passed, 8 total
+Snapshots:   0 total
+Time:        1.1 s
+Ran all test suites matching cleanupOwnership.test.ts|delta.test.ts with tests matching "failed 401 cleanup".

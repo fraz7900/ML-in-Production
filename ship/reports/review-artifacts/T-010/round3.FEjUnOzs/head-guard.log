@@ -1,0 +1,60 @@
+FAIL __tests__/cleanupOwnership.test.ts
+  ● a cleanup never removes a newer session (F-T-010-4) › A's failed 401 cleanup (one failed delete of yaarian.session) does not erase B's saved session on restart
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 4
+    + Received  + 1
+
+      Object {
+    -   "kind": "signedIn",
+    -   "session": Object {
+    -     "sessionToken": "yr1_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    -   },
+    +   "kind": "signedOut",
+      }
+
+      44 |     const restarted = appOver(memoryStorage(Object.fromEntries(storage.data)));
+      45 |     await restarted.load();
+    > 46 |     expect(restarted.getView().state).toMatchObject({ kind: "signedIn", session: { sessionToken: B.sessionToken } });
+         |                                       ^
+      47 |   });
+      48 | });
+      49 |
+
+      at toMatchObject (__tests__/cleanupOwnership.test.ts:46:39)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a cleanup never removes a newer session (F-T-010-4) › A's failed 401 cleanup (one failed delete of yaarian.quietWindow.acct_AAAAAAAAAAAAAAAAAAAAAA) does not erase B's saved session on restart
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 4
+    + Received  + 1
+
+      Object {
+    -   "kind": "signedIn",
+    -   "session": Object {
+    -     "sessionToken": "yr1_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    -   },
+    +   "kind": "signedOut",
+      }
+
+      44 |     const restarted = appOver(memoryStorage(Object.fromEntries(storage.data)));
+      45 |     await restarted.load();
+    > 46 |     expect(restarted.getView().state).toMatchObject({ kind: "signedIn", session: { sessionToken: B.sessionToken } });
+         |                                       ^
+      47 |   });
+      48 | });
+      49 |
+
+      at toMatchObject (__tests__/cleanupOwnership.test.ts:46:39)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       2 failed, 12 passed, 14 total
+Snapshots:   0 total
+Time:        2.083 s
+Ran all test suites matching signOutPersistence.test.ts|cleanupOwnership.test.ts|completion.test.ts.

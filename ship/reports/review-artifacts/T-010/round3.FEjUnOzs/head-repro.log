@@ -1,0 +1,41 @@
+
+> test
+> jest --passWithNoTests --runInBand --verbose delta.test.ts completion.test.ts -t failed 401 cleanup|reaches the final cleanup deletion
+
+  console.log
+    {
+      target: 'yaarian.session',
+      markerBeforeRestart: true,
+      restartOperations: [
+        'get yaarian.cleanup',
+        'get yaarian.session',
+        'delete yaarian.quietWindow.acct_AAAAAAAAAAAAAAAAAAAAAA',
+        'delete yaarian.cleanup',
+        'get yaarian.session'
+      ],
+      savedSessionSurvived: true
+    }
+
+      at log (__tests__/delta.test.ts:38:11)
+
+  console.log
+    {
+      target: 'yaarian.quietWindow.acct_AAAAAAAAAAAAAAAAAAAAAA',
+      markerBeforeRestart: true,
+      restartOperations: [
+        'get yaarian.cleanup',
+        'get yaarian.session',
+        'delete yaarian.quietWindow.acct_AAAAAAAAAAAAAAAAAAAAAA',
+        'delete yaarian.cleanup',
+        'get yaarian.session'
+      ],
+      savedSessionSurvived: true
+    }
+
+      at log (__tests__/delta.test.ts:38:11)
+
+Test Suites: 2 passed, 2 total
+Tests:       3 skipped, 3 passed, 6 total
+Snapshots:   0 total
+Time:        1.497 s
+Ran all test suites matching delta.test.ts|completion.test.ts with tests matching "failed 401 cleanup|reaches the final cleanup deletion".

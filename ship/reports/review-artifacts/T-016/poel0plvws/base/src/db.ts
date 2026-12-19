@@ -1,0 +1,71 @@
+import { readdir, readFile } from "node:fs/promises";
+import type { Pool, PoolClient, QueryResultRow } from "pg";
+
+import { HttpError } from "./http.js";
+
+export type Db = Pool | PoolClient;
+
+export async function one<T extends QueryResultRow>(db: Db, sql: string, args: unknown[] = []): Promise<T | undefined> {
+  return (await db.query<T>(sql, args)).rows[0];
+}
+
+export async function transact<T>(pool: Pool, operation: (client: PoolClient) => Promise<T>): Promise<T> {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    let result;
+    try {
+      result = await operation(client);
+    } catch (error) {
+      await client.query(error instanceof HttpError && error.commit ? "COMMIT" : "ROLLBACK");
+      throw error;
+    }
+    await client.query("COMMIT");
+    return result;
+  } finally {
+    client.release();
+  }
+}
+
+export async function migrate(pool: Pool): Promise<void> {
+  const directory = new URL("../migrations/", import.meta.url);
+  const files = (await readdir(directory)).filter((name) => /^\d{3}_[a-z_]+\.sql$/.test(name)).sort();
+  await transact(pool, async (db) => {
+    await db.query("SELECT pg_advisory_xact_lock(786195022)");
+    await db.query("CREATE TABLE IF NOT EXISTS schema_migrations (filename text PRIMARY KEY)");
+    for (const file of files) {
+      if (await one(db, "SELECT 1 FROM schema_migrations WHERE filename = $1", [file])) continue;
+      await db.query(await readFile(new URL(file, directory), "utf8"));
+      await db.query("INSERT INTO schema_migrations VALUES ($1)", [file]);
+    }
+  });
+}
+
+export interface Account {
+  id: string;
+  handle: string;
+  declared_adult: boolean;
+  status: "active" | "suspended" | "banned";
+  interests: string[];
+  languages: string[];
+  profile_set: boolean;
+  receive_calls: boolean;
+  quiet_hours: import("@yaarian/shared").QuietHours | null;
+}
+
+export async function lockAccounts(db: PoolClient, ...ids: string[]): Promise<Map<string, Account>> {
+  const result = await db.query<Account>(
+    'SELECT * FROM accounts WHERE id = ANY($1) ORDER BY id COLLATE "C" FOR UPDATE', [ids],
+  );
+  return new Map(result.rows.map((row) => [row.id, row]));
+}
+
+export async function dbNow(db: Db): Promise<Date> {
+  const row = await one<{ now: Date }>(db, "SELECT clock_timestamp() AS now");
+  return row!.now;
+}
+
+export async function blocked(db: Db, a: string, b: string): Promise<boolean> {
+  return Boolean(await one(db, `SELECT 1 FROM blocks WHERE (blocker = $1 AND target = $2)
+    OR (blocker = $2 AND target = $1)`, [a, b]));
+}

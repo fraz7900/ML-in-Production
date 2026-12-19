@@ -1,0 +1,108 @@
+import {
+  CallId, RoomParticipantClaims, newOpaqueId,
+  roomTokenEligibility, roomTokenResponseSchema,
+} from "@yaarian/shared";
+import type { FastifyInstance } from "fastify";
+import { AccessToken, TrackSource } from "livekit-server-sdk";
+
+import { viewer } from "../auth/routes.js";
+import {
+  callDeadline, expireCall, lockCall, relationship, sendRoomProvisioning, settleRoomProvisioning,
+} from "../calls/routes.js";
+import { warmUp } from "../consent/routes.js";
+import { dbNow, one } from "../db.js";
+import { change } from "../delivery.js";
+import { HttpError, param } from "../http.js";
+import type { Services } from "../services.js";
+import { pendingProvisioning, reserveProvisioning } from "./media.js";
+
+export function registerRooms(app: FastifyInstance, services: Services): void {
+  const { pool, config, rate } = services;
+  const response = roomTokenResponseSchema({ allowLocalDev: config.allowLocalDev });
+
+  app.post("/v1/calls/:callId/token", async (request, reply) => {
+    const me = await viewer(pool, request);
+    const id = param(request, "callId", CallId);
+    if (request.body !== undefined) throw new HttpError(400, "invalid_request");
+    await rate.check("tokens", me);
+    const mint = (repair: boolean) => change(pool, async (db, deliver) => {
+      const { call, accounts, friendship, now } = await lockCall(db, id, me);
+      const fresh = await expireCall(db, services, deliver, call, now);
+      if (fresh.cleanupPending) throw new HttpError(503, "internal", true);
+      const warmed = await warmUp(db, friendship, now, deliver, services);
+      const eligibility = roomTokenEligibility({
+        ...await relationship(db, friendship, accounts, call.caller, call.callee, warmed),
+        requesterIsParticipant: true,
+        callState: fresh.state,
+      });
+      if (!eligibility.eligible) throw new HttpError(403, eligibility.reason, true);
+      if (!fresh.room_provisioned_once) throw new HttpError(503, "internal");
+      const deadline = callDeadline(fresh, config);
+      const requireTime = async () => {
+        const checked = await dbNow(db);
+        if (checked.getTime() >= deadline) {
+          const ended = await expireCall(db, services, deliver, fresh, checked);
+          if (ended.cleanupPending) throw new HttpError(503, "internal", true);
+          throw new HttpError(403, "not_accepted", true);
+        }
+        return checked.getTime();
+      };
+      const mapping = await one<{ identity: string }>(db, `
+        INSERT INTO call_participants VALUES ($1, $2, $3)
+        ON CONFLICT (call_id, account_id) DO UPDATE SET identity = call_participants.identity RETURNING identity
+      `, [id, me, newOpaqueId("cp")]);
+      await requireTime();
+      const room = await services.media.probe(id).catch(() => undefined);
+      await requireTime();
+      if (room === undefined) throw new HttpError(503, "internal");
+      const pending = await pendingProvisioning(db, id);
+      if (pending) {
+        if (room?.nonce !== pending.nonce) throw new HttpError(503, "internal");
+        const settled = await settleRoomProvisioning(db, deliver, services, fresh, pending, true);
+        if (settled.state !== "accepted") throw new HttpError(403, "not_accepted", true);
+      } else if (!room) {
+        if (!repair) throw new HttpError(503, "internal");
+        return { call: fresh, attempt: await reserveProvisioning(db, id, "repair") };
+      }
+      const checked = await requireTime();
+      const nowSeconds = Math.floor(checked / 1000);
+      const start = Math.min(nowSeconds, Math.floor(Date.now() / 1000));
+      const expiration = Math.min(start + config.LIVEKIT_TOKEN_TTL_SECONDS, Math.floor(deadline / 1000));
+      const ttl = expiration - nowSeconds;
+      if (ttl < 1) throw new HttpError(403, "not_accepted", true);
+      const claims = RoomParticipantClaims.parse({
+        room: id, identity: mapping!.identity, name: accounts.get(me)!.handle,
+        canPublishAudio: true, canPublishVideo: false, canPublishData: false, ttlSeconds: ttl,
+      });
+
+      const token = new AccessToken(config.LIVEKIT_API_KEY, config.LIVEKIT_API_SECRET, {
+        identity: claims.identity, name: claims.name, ttl: claims.ttlSeconds,
+      });
+      // The SDK accepts an absolute epoch on the token instance.
+      token.ttl = expiration;
+      token.addGrant({
+        room: claims.room, roomJoin: true, canSubscribe: true, canPublish: claims.canPublishAudio,
+        canPublishSources: [TrackSource.MICROPHONE], canPublishData: claims.canPublishData,
+        canUpdateOwnMetadata: false,
+      });
+      const jwt = await token.toJwt();
+      // Read the SDK's actual expiration to keep the response and signed token aligned.
+      const { exp } = JSON.parse(Buffer.from(jwt.split(".")[1]!, "base64url").toString("utf8")) as { exp: number };
+      const signedAt = await requireTime();
+      const expiresAt = exp * 1000;
+      if (expiresAt <= signedAt || expiresAt > deadline) throw new HttpError(403, "not_accepted", true);
+      await db.query("UPDATE calls SET latest_token_exp_at = GREATEST(latest_token_exp_at, to_timestamp($2)) WHERE id = $1",
+        [id, exp]);
+      return { credentials: response.parse({
+        token: jwt, serverUrl: config.LIVEKIT_URL, expiresAt: new Date(expiresAt).toISOString(),
+      }) };
+    });
+    const result = await mint(true);
+    if (result.attempt) {
+      await sendRoomProvisioning(services, result.call, result.attempt);
+      const retried = await mint(false);
+      return reply.header("cache-control", "no-store").send(retried.credentials);
+    }
+    return reply.header("cache-control", "no-store").send(result.credentials);
+  });
+}

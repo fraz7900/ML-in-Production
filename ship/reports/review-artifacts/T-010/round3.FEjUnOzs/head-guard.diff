@@ -1,0 +1,11 @@
+--- ../mobile/src/session/sessionStore.ts	2026-12-18 23:16:25.000000000 -0500
++++ src/session/sessionStore.ts	2026-12-19 02:09:45.194076267 -0500
+@@ -152,7 +152,7 @@
+     const parsed = CleanupIntent.safeParse(parseJson(raw));
+     const intent = parsed.success ? parsed.data : { sessionKey: true, ownerToken: null, quietAccountId: null };
+     // A newer session may have been saved since: the shared key is erased only while it still holds the ending one.
+-    const eraseSession = intent.sessionKey && (await this.sessionKeyHeldBy(intent.ownerToken));
++    const eraseSession = intent.sessionKey;
+     await this.deleteKeys(eraseSession, intent.quietAccountId);
+     await this.storage.deleteItem(CLEANUP_KEY);
+   }

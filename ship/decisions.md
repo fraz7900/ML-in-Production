@@ -645,3 +645,24 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
 - What it changes: every new brief carries rules 1-3 (rule 3 is an operator-set exception to "never approve
   deletes", limited to an agent's own temporary copies and caches it created in this task); the orchestrator checks
   `df -h /tmp` (>= 3 GB free) before launching more than two reviews or builds. D-021 is closed by this.
+
+## D-023 (PENDING, asked 2026-12-19 ~02:40): T-019 design after round 2 (review protocol 4.4)
+
+- Asked by: the orchestrator. Need by: 2026-12-19 (PR #7 and PR #10 stay on merge hold until T-019 passes review).
+- Question: The T-019 Phase 1 design (PR #22, `services/backend/docs/join-check.md`, the server-side join check the
+  human chose in D-004) went through round 1 and one fix pass. Both independent round-2 reviews FAILED on the same
+  MAJOR gap: the fix pass added a `LIVEKIT_WEBHOOK_ENABLED` setting that defaults to off, and staging and production
+  config validation does not require it, so a production backend with default settings would check no joins at all,
+  which breaks the D-004 guarantee (Opus F-T-019-201, Astra F-T-019-6; ship/reviews/T-019.3.json and T-019.4.json).
+  The fix is small: validation rejects staging and production unless the join listener and the periodic sweep are
+  enabled, and section 1 gets back its "dedicated LiveKit per environment" sentence. Open MINORs: 108 and 112 (not
+  fully fixed: removal bound to room generation; slice plan sizes), 202 (one slice spans two critical areas), 203-205
+  and 7-11 (repair races, assumption labels, trial wording). The protocol allows no third full fix pass. What should
+  happen?
+  - (a) Recommended: one more narrowly scoped pass for F-T-019-201/6 only, plus the cheap MINORs that touch the same
+    sections (108, 112, 202); the other MINORs are listed as open risks in the doc; then one fresh delta review of that
+    pass only (Astra and Opus).
+  - (b) Accept the design as is, with F-T-019-201/6 recorded as a mandatory requirement of the first implementation
+    slice (T-019.1a must enforce it, with a test), and move on to implementation.
+  - (c) Stop and redesign T-019 (a new design task).
+- Answer: pending.

@@ -1,0 +1,10 @@
+--- ../mobile/src/session/sessionStore.ts	2026-12-18 23:16:25.000000000 -0500
++++ src/session/sessionStore.ts	2026-12-19 02:10:49.463403441 -0500
+@@ -122,6 +122,7 @@
+       // a token on disk after the user signed out.
+       if (this.live?.sessionToken !== valid.sessionToken) return;
+       await this.storage.setItem(SESSION_KEY, JSON.stringify(valid));
++      throw new Error("simulated warning after write");
+     });
+   }
+ 

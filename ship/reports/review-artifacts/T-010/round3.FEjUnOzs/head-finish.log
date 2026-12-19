@@ -1,0 +1,122 @@
+FAIL __tests__/signOutPersistence.test.ts
+  ● a restart during sign-out never restores the previous account (F-T-010-1b) › restart before the session key is deleted (cleanup intent recorded)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      86 |     gate.resolve();
+      87 |     await signingOut;
+    > 88 |     expect(storage.data.has("yaarian.cleanup")).toBe(false); // a successful cleanup leaves no intent
+         |                                                 ^
+      89 |
+      90 |     const restarted = await restartOver(gateOn === null ? Object.fromEntries(storage.data) : crashed);
+      91 |     expect(restarted.controller.getView().state.kind).toBe("signedOut");
+
+      at toBe (__tests__/signOutPersistence.test.ts:88:49)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a restart during sign-out never restores the previous account (F-T-010-1b) › restart during clear: session key gone, quiet window not yet deleted
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      86 |     gate.resolve();
+      87 |     await signingOut;
+    > 88 |     expect(storage.data.has("yaarian.cleanup")).toBe(false); // a successful cleanup leaves no intent
+         |                                                 ^
+      89 |
+      90 |     const restarted = await restartOver(gateOn === null ? Object.fromEntries(storage.data) : crashed);
+      91 |     expect(restarted.controller.getView().state.kind).toBe("signedOut");
+
+      at toBe (__tests__/signOutPersistence.test.ts:88:49)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a restart during sign-out never restores the previous account (F-T-010-1b) › restart during clear: everything deleted, cleanup intent not yet removed
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "delete yaarian.cleanup"
+    Received: "delete yaarian.quietWindow.acct_AAAAAAAAAAAAAAAAAAAAAA"
+
+      82 |     const signingOut = controller.signOut();
+      83 |     if (gateOn !== null) await later();
+    > 84 |     if (gateOn !== null) expect(storage.log.at(-1)).toBe(gateOn); // the boundary was really reached
+         |                                                     ^
+      85 |     const crashed = Object.fromEntries(storage.data); // the process dies here
+      86 |     gate.resolve();
+      87 |     await signingOut;
+
+      at toBe (__tests__/signOutPersistence.test.ts:84:53)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a restart during sign-out never restores the previous account (F-T-010-1b) › restart after clear has finished
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      86 |     gate.resolve();
+      87 |     await signingOut;
+    > 88 |     expect(storage.data.has("yaarian.cleanup")).toBe(false); // a successful cleanup leaves no intent
+         |                                                 ^
+      89 |
+      90 |     const restarted = await restartOver(gateOn === null ? Object.fromEntries(storage.data) : crashed);
+      91 |     expect(restarted.controller.getView().state.kind).toBe("signedOut");
+
+      at toBe (__tests__/signOutPersistence.test.ts:88:49)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/cleanupOwnership.test.ts
+  ● a successful cleanup is completed and leaves no intent (F-T-010-5) › reaches the final intent deletion before registration is shown
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "delete yaarian.cleanup"
+    Received: "delete yaarian.quietWindow.acct_AAAAAAAAAAAAAAAAAAAAAA"
+
+      57 |     const signingOut = controller.signOut();
+      58 |     await later();
+    > 59 |     expect(storage.log.at(-1)).toBe(`delete ${INTENT_KEY}`); // the operation was reached
+         |                                ^
+      60 |     expect(controller.getView().state.kind).toBe("signingOut");
+      61 |     expect(storage.data.has(INTENT_KEY)).toBe(true);
+      62 |     gate.resolve();
+
+      at Object.toBe (__tests__/cleanupOwnership.test.ts:59:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/completion.test.ts
+  ● reaches the final cleanup deletion and retires the intent before registration
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "delete yaarian.cleanup"
+    Received: "delete yaarian.quietWindow.acct_AAAAAAAAAAAAAAAAAAAAAA"
+
+      24 |   gate.resolve();
+      25 |   await pending;
+    > 26 |   expect(last).toBe("delete " + marker);
+         |                ^
+      27 |   expect(state).toBe("signingOut");
+      28 |   expect(marked).toBe(true);
+      29 |   expect(s.data.has(marker)).toBe(false);
+
+      at Object.toBe (__tests__/completion.test.ts:26:16)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 3 failed, 3 total
+Tests:       6 failed, 8 passed, 14 total
+Snapshots:   0 total
+Time:        1.927 s
+Ran all test suites matching signOutPersistence.test.ts|cleanupOwnership.test.ts|completion.test.ts.

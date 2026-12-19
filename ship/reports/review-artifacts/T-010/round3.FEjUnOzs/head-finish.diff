@@ -1,0 +1,11 @@
+--- ../mobile/src/session/sessionStore.ts	2026-12-18 23:16:25.000000000 -0500
++++ src/session/sessionStore.ts	2026-12-19 02:09:42.908357485 -0500
+@@ -141,7 +141,7 @@
+       // restart at any later point finishes this cleanup instead of restoring the session.
+       await this.storage.setItem(CLEANUP_KEY, JSON.stringify(intent)).catch(() => undefined);
+       await this.deleteKeys(intent.sessionKey, intent.quietAccountId);
+-      await this.storage.deleteItem(CLEANUP_KEY); // a failure leaves the intent for the retry or the next start
++      // a failure leaves the intent for the retry or the next start
+     });
+   }
+ 

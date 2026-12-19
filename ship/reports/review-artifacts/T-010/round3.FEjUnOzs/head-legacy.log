@@ -1,0 +1,42 @@
+  console.log
+    [
+      'get yaarian.cleanup',
+      'get yaarian.session',
+      'delete yaarian.session',
+      'delete yaarian.cleanup',
+      'get yaarian.session'
+    ]
+
+      at Object.log (__tests__/legacy.test.ts:13:11)
+
+FAIL __tests__/legacy.test.ts
+  ● honors an old quiet-only A intent that explicitly excludes the shared session
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "oldQuiet": false,
+    -   "restored": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +   "oldQuiet": true,
+    +   "restored": undefined,
+      }
+
+      13 |   console.log(storage.log);
+      14 |   expect({restored:restored?.accountId,oldQuiet:storage.data.has(quiet)})
+    > 15 |     .toEqual({restored:B.accountId,oldQuiet:false});
+         |      ^
+      16 | });
+      17 |
+
+      at Object.toEqual (__tests__/legacy.test.ts:15:6)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 total
+Snapshots:   0 total
+Time:        0.466 s
+Ran all test suites matching legacy.test.ts.

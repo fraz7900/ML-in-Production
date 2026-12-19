@@ -1,0 +1,228 @@
+  console.log
+    {
+      restored: 'signedOut',
+      ops: [
+        'get yaarian.cleanup',
+        'get yaarian.session',
+        'delete yaarian.session',
+        'delete yaarian.quietWindow.acct_AAAAAAAAAAAAAAAAAAAAAA',
+        'delete yaarian.cleanup',
+        'get yaarian.session'
+      ]
+    }
+
+      at log (__tests__/variants.test.ts:21:11)
+
+  console.log
+    {
+      restored: 'signedOut',
+      ops: [
+        'get yaarian.cleanup',
+        'get yaarian.session',
+        'delete yaarian.session',
+        'delete yaarian.cleanup',
+        'get yaarian.session'
+      ]
+    }
+
+      at log (__tests__/variants.test.ts:21:11)
+
+  console.log
+    {
+      restored: 'signedOut',
+      ops: [
+        'get yaarian.cleanup',
+        'get yaarian.session',
+        'delete yaarian.session',
+        'delete yaarian.quietWindow.acct_AAAAAAAAAAAAAAAAAAAAAA',
+        'delete yaarian.cleanup',
+        'get yaarian.session'
+      ]
+    }
+
+      at log (__tests__/variants.test.ts:21:11)
+
+  console.log
+    {
+      restored: 'signedOut',
+      ops: [ 'get yaarian.cleanup', 'get yaarian.session' ]
+    }
+
+      at log (__tests__/variants.test.ts:21:11)
+
+  console.log
+    {
+      restored: 'signedOut',
+      ops: [
+        'get yaarian.cleanup',
+        'get yaarian.session',
+        'delete yaarian.session',
+        'delete yaarian.quietWindow.acct_BBBBBBBBBBBBBBBBBBBBBB',
+        'delete yaarian.cleanup',
+        'get yaarian.session'
+      ]
+    }
+
+      at log (__tests__/variants.test.ts:21:11)
+
+  console.log
+    {
+      restored: 'acct_AAAAAAAAAAAAAAAAAAAAAA',
+      ops: [
+        'get yaarian.cleanup',
+        'get yaarian.session',
+        'delete yaarian.quietWindow.acct_BBBBBBBBBBBBBBBBBBBBBB',
+        'delete yaarian.cleanup',
+        'get yaarian.session'
+      ]
+    }
+
+      at log (__tests__/variants.test.ts:21:11)
+
+  console.log
+    {
+      restored: 'acct_AAAAAAAAAAAAAAAAAAAAAA',
+      ops: [
+        'get yaarian.cleanup',
+        'get yaarian.session',
+        'delete yaarian.quietWindow.acct_BBBBBBBBBBBBBBBBBBBBBB',
+        'delete yaarian.cleanup',
+        'get yaarian.session'
+      ]
+    }
+
+      at log (__tests__/variants.test.ts:21:11)
+
+  console.log
+    {
+      restored: 'acct_AAAAAAAAAAAAAAAAAAAAAA',
+      ops: [
+        'get yaarian.cleanup',
+        'get yaarian.session',
+        'delete yaarian.quietWindow.acct_BBBBBBBBBBBBBBBBBBBBBB',
+        'delete yaarian.cleanup',
+        'get yaarian.session'
+      ]
+    }
+
+      at log (__tests__/variants.test.ts:21:11)
+
+FAIL __tests__/variants.test.ts
+  ● preserves distinct account B with a reused token (synthetic collision)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "acct_BBBBBBBBBBBBBBBBBBBBBB"
+    Received: "signedOut"
+
+      37 |   await rejectA(s,c); await c.register(form); await c.settled();
+      38 |   expect(JSON.parse(s.data.get(key)!).accountId).toBe(B.accountId);
+    > 39 |   expect(await restart(s)).toBe(B.accountId);
+         |                            ^
+      40 | });
+      41 | it("preserves B under legacy A intent",async()=>{
+      42 |   const s=seed();
+
+      at Object.toBe (__tests__/variants.test.ts:39:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● preserves B under legacy A intent
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "acct_BBBBBBBBBBBBBBBBBBBBBB"
+    Received: "signedOut"
+
+      43 |   s.data.set(intent,JSON.stringify({sessionKey:true,quietAccountId:A.accountId}));
+      44 |   s.data.set(key,JSON.stringify(B));
+    > 45 |   expect(await restart(s)).toBe(B.accountId);
+         |                            ^
+      46 | });
+      47 | it("replays a legacy A intent including its quiet key",async()=>{
+      48 |   const s=seed(); s.data.set(quiet,"{}");
+
+      at Object.toBe (__tests__/variants.test.ts:45:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● replays a legacy A intent including its quiet key
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      50 |   const c=app(s); await c.load();
+      51 |   expect(c.getView().state.kind).toBe("signedOut");
+    > 52 |   expect(s.data.has(quiet)).toBe(false);
+         |                             ^
+      53 | });
+      54 | it("restart after durable A intent before A delete",async()=>{
+      55 |   const s=seed(), c=app(s), gate=deferred(); await c.load();
+
+      at Object.toBe (__tests__/variants.test.ts:52:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● B signOut while A delete is pending and B save is queued must not revive rejected A
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "signedOut"
+    Received: "acct_AAAAAAAAAAAAAAAAAAAAAA"
+
+      89 |   expect(JSON.parse(s.data.get(key)!).accountId).toBe(A.accountId);
+      90 |   const restored=await restart(s); second.resolve(); await ending;
+    > 91 |   expect(restored).toBe("signedOut");
+         |                    ^
+      92 | });
+      93 | it("A delete and B save fail, then restart during B sign-out must not revive rejected A",async()=>{
+      94 |   const s=seed(), c=app(s), gate=deferred(); await rejectA(s,c);
+
+      at toBe (__tests__/variants.test.ts:91:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● B 401 while A delete is pending and B save is queued must not revive rejected A
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "signedOut"
+    Received: "acct_AAAAAAAAAAAAAAAAAAAAAA"
+
+      89 |   expect(JSON.parse(s.data.get(key)!).accountId).toBe(A.accountId);
+      90 |   const restored=await restart(s); second.resolve(); await ending;
+    > 91 |   expect(restored).toBe("signedOut");
+         |                    ^
+      92 | });
+      93 | it("A delete and B save fail, then restart during B sign-out must not revive rejected A",async()=>{
+      94 |   const s=seed(), c=app(s), gate=deferred(); await rejectA(s,c);
+
+      at toBe (__tests__/variants.test.ts:91:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A delete and B save fail, then restart during B sign-out must not revive rejected A
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "signedOut"
+    Received: "acct_AAAAAAAAAAAAAAAAAAAAAA"
+
+      102 |   expect(JSON.parse(s.data.get(intent)!).quietAccountId).toBe(B.accountId);
+      103 |   const restored=await restart(s); gate.resolve(); await pending;
+    > 104 |   expect(restored).toBe("signedOut");
+          |                    ^
+      105 | });
+      106 |
+
+      at Object.toBe (__tests__/variants.test.ts:104:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       6 failed, 3 passed, 9 total
+Snapshots:   0 total
+Time:        1.151 s
+Ran all test suites matching variants.test.ts.

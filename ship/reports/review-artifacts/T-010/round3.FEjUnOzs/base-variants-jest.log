@@ -1,0 +1,150 @@
+  console.log
+    {
+      restored: 'signedOut',
+      ops: [
+        'get yaarian.cleanup',
+        'delete yaarian.session',
+        'delete yaarian.quietWindow.acct_AAAAAAAAAAAAAAAAAAAAAA',
+        'delete yaarian.cleanup',
+        'get yaarian.session'
+      ]
+    }
+
+      at log (__tests__/variants.test.ts:21:11)
+
+  console.log
+    {
+      restored: 'signedOut',
+      ops: [
+        'get yaarian.cleanup',
+        'delete yaarian.session',
+        'delete yaarian.quietWindow.acct_AAAAAAAAAAAAAAAAAAAAAA',
+        'delete yaarian.cleanup',
+        'get yaarian.session'
+      ]
+    }
+
+      at log (__tests__/variants.test.ts:21:11)
+
+  console.log
+    {
+      restored: 'signedOut',
+      ops: [
+        'get yaarian.cleanup',
+        'delete yaarian.session',
+        'delete yaarian.quietWindow.acct_AAAAAAAAAAAAAAAAAAAAAA',
+        'delete yaarian.cleanup',
+        'get yaarian.session'
+      ]
+    }
+
+      at log (__tests__/variants.test.ts:21:11)
+
+  console.log
+    {
+      restored: 'signedOut',
+      ops: [ 'get yaarian.cleanup', 'get yaarian.session' ]
+    }
+
+      at log (__tests__/variants.test.ts:21:11)
+
+  console.log
+    {
+      restored: 'signedOut',
+      ops: [
+        'get yaarian.cleanup',
+        'delete yaarian.session',
+        'delete yaarian.quietWindow.acct_BBBBBBBBBBBBBBBBBBBBBB',
+        'delete yaarian.cleanup',
+        'get yaarian.session'
+      ]
+    }
+
+      at log (__tests__/variants.test.ts:21:11)
+
+  console.log
+    {
+      restored: 'signedOut',
+      ops: [
+        'get yaarian.cleanup',
+        'delete yaarian.session',
+        'delete yaarian.quietWindow.acct_BBBBBBBBBBBBBBBBBBBBBB',
+        'delete yaarian.cleanup',
+        'get yaarian.session'
+      ]
+    }
+
+      at log (__tests__/variants.test.ts:21:11)
+
+  console.log
+    {
+      restored: 'signedOut',
+      ops: [
+        'get yaarian.cleanup',
+        'delete yaarian.session',
+        'delete yaarian.quietWindow.acct_BBBBBBBBBBBBBBBBBBBBBB',
+        'delete yaarian.cleanup',
+        'get yaarian.session'
+      ]
+    }
+
+      at log (__tests__/variants.test.ts:21:11)
+
+  console.log
+    {
+      restored: 'signedOut',
+      ops: [
+        'get yaarian.cleanup',
+        'delete yaarian.session',
+        'delete yaarian.quietWindow.acct_BBBBBBBBBBBBBBBBBBBBBB',
+        'delete yaarian.cleanup',
+        'get yaarian.session'
+      ]
+    }
+
+      at log (__tests__/variants.test.ts:21:11)
+
+FAIL __tests__/variants.test.ts
+  ● preserves distinct account B with a reused token (synthetic collision)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "acct_BBBBBBBBBBBBBBBBBBBBBB"
+    Received: "signedOut"
+
+      37 |   await rejectA(s,c); await c.register(form); await c.settled();
+      38 |   expect(JSON.parse(s.data.get(key)!).accountId).toBe(B.accountId);
+    > 39 |   expect(await restart(s)).toBe(B.accountId);
+         |                            ^
+      40 | });
+      41 | it("preserves B under legacy A intent",async()=>{
+      42 |   const s=seed();
+
+      at Object.toBe (__tests__/variants.test.ts:39:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● preserves B under legacy A intent
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "acct_BBBBBBBBBBBBBBBBBBBBBB"
+    Received: "signedOut"
+
+      43 |   s.data.set(intent,JSON.stringify({sessionKey:true,quietAccountId:A.accountId}));
+      44 |   s.data.set(key,JSON.stringify(B));
+    > 45 |   expect(await restart(s)).toBe(B.accountId);
+         |                            ^
+      46 | });
+      47 | it("replays a legacy A intent including its quiet key",async()=>{
+      48 |   const s=seed(); s.data.set(quiet,"{}");
+
+      at Object.toBe (__tests__/variants.test.ts:45:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 7 passed, 9 total
+Snapshots:   0 total
+Time:        1.29 s
+Ran all test suites matching variants.test.ts.
