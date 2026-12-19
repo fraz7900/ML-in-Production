@@ -18,9 +18,11 @@ const TWIRP_ROOM_SERVICE = "/twirp/livekit.RoomService/";
 // LiveKit v1.14.1 always sends the list field, even when empty ({"rooms":[]}); a reply without it (an error
 // envelope answered with 200, the other method's reply, {}) is malformed and must not read as "none".
 const roomReply = z.object({ name: z.string().min(1), sid: z.string().min(1), metadata: z.string().default("") });
-const roomsReply = z.object({ rooms: z.array(roomReply) });
+// The outer envelopes are strict: z.object would strip an error code or the other method's list next to an empty
+// array and read it as "none". Entries still project only the fields we use (LiveKit adds many).
+const roomsReply = z.strictObject({ rooms: z.array(roomReply) });
 const participantReply = z.object({ identity: z.string().min(1), sid: z.string().min(1) });
-const participantsReply = z.object({ participants: z.array(participantReply) });
+const participantsReply = z.strictObject({ participants: z.array(participantReply) });
 const errorReply = z.object({ code: z.string().optional() });
 
 function failedBeforeSend(error: unknown): boolean {
