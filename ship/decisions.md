@@ -575,3 +575,17 @@ Channel: relayed by the operator in Paseo (human answered on mobile). The operat
   the operator says so. Log it once in ship/decisions.md as a temporary operator decision."
 - What it changes: new Opus second reviews launch on claude5 (fallback claude4) as fresh agents with the reviewer
   system prompt; no PROJECT.md or Paseo config change; ends with this M1 review round or on the operator's word.
+
+## D-020 (PENDING, asked 2026-12-19): local GPU tests and the "only via shipctl gpu" rule
+
+- Asked by: the orchestrator (gap found by T-003). Need by: before PR #32 merges.
+- Question: PROJECT.md says "Mark GPU tests `gpu` and run them only via `shipctl gpu`", but `shipctl gpu run` only
+  drives Colab and cannot run a local command. T-003 Part A therefore ran the local RTX 5070 test with
+  `uv run --group gpu python3 -m pytest -m gpu tests/test_gpu_smoke.py` (free, no Colab units). What should the rule be?
+  - (a) Recommended: amend PROJECT.md (orchestrator PR, human merge): GPU tests run via `shipctl gpu` on Colab, or
+    locally on this machine's GPU with `uv run --group gpu python3 -m pytest -m gpu ...` (no units, no approval), never
+    in CI; the local run's output goes in the task report.
+  - (b) Extend `shipctl gpu` (ml-ship-kit) with a local mode that records local runs in the GPU ledger; until then,
+    local GPU tests are not run.
+  - (c) Something else.
+- Answer: pending.

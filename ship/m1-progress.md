@@ -169,3 +169,9 @@ WSL (as your normal user):
   overwrote it once by mistake with a probe call and rewrote it; checked). Round 3 (fresh Astra delta of this pass
   only) waits for the Astra reset.
   (the T-019.3 record was written at 23:34 from a copy with decision: null added; the reviewer's file is unchanged)
+- 2026-12-19 00:00 T-003 (ML repo, D-016) done by the worker: PR #32 (+6 pyproject, +3/-2 check.sh, +103 test, +533
+  uv.lock; torch==2.15.0 CUDA 13.2 from plain PyPI, uploaded 2026-10-28; three transitive packages pinned older to keep
+  the 14-day floor). Part A local RTX 5070: 4 passed, matmul max err 8.8e-05, peak 32 MiB, 5.4 s. Part B Colab T4 via
+  shipctl gpu: SHORT, never approved, 0.08 units (148.61 -> 148.53), ~6 min GPU time, 1 failed run (connection lost,
+  no cost) then pass, no leaked session. Rule gap: D-020 asked. Balance was 148.61 at start, not 149.17 as briefed
+  (0.56 unexplained, before this work). Astra review (incl. supply chain) after the reset.

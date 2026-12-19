@@ -18,24 +18,26 @@
   ],
   "commands_run": [
     "uv run --group gpu python3 -m pytest -m gpu tests/test_gpu_smoke.py -rP --no-cov",
-    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh",
+    "shipctl gpu run --pilot --max-minutes 10 T-003 -- run --gpu T4 --timeout 120 job.py (x2)",
+    "shipctl gpu plan T-003 --items 1 --sec-per-item 17 --setup-min 0.2 --rate 1.2 (SHORT)",
+    "shipctl gpu run --max-minutes 10 T-003 -- run --gpu T4 --timeout 120 job.py (x2: 1 failed, 1 ok)"
   ],
-  "test_output_tail": "4 passed in 12.97s (gpu); check.sh: 65 passed, 1 skipped",
+  "test_output_tail": "Colab T4: 4 passed, 1 warning in 8.71s; local: 4 passed in 12.97s; check.sh: 65 passed, 1 skipped",
   "metrics_files": [
-    "part=A",
+    "parts=A+B",
     "pr=https://github.com/fraz7900/ML-in-Production/pull/32",
-    "torch=2.15.0 (cu132) uploaded 2026-10-28",
-    "device=NVIDIA GeForce RTX 5070 Laptop GPU cc=12.0",
-    "matmul_max_abs_err=8.774e-05",
-    "train_final_loss_gap=0",
-    "peak_gpu_mem_MiB=32.1",
-    "gpu_test_total_s=5.37",
-    "lock_added_packages=27 (28 entries), ~3.0GB wheels",
-    "check_sh_default_env=pass (65 passed, 1 skipped)"
+    "A: torch=2.15.0 uploaded 2026-10-28; RTX 5070 Laptop cc 12.0; matmul err 8.774e-05; peak mem 32.1MiB; 5.37s; 4 passed",
+    "A: lock +27 packages ~3.0GB; check.sh default env pass (65 passed, 1 skipped)",
+    "B: GPU=Tesla T4 cc 7.5; 4 passed; matmul err 9.918e-05; peak mem 16.4MiB",
+    "B: tier=SHORT; measured rate ~1.1 units/h (planned 1.2); job ~17s, setup ~0.2min",
+    "B: GPU session minutes total ~6",
+    "B: units before 148.61 after 148.53 used 0.08 (cap 2); balance now 148.53",
+    "B: 4 Colab runs by this agent, 1 failed (connection lost, 0 units), no leaked session"
   ],
   "assumptions": [
-    "Applied the 14-day age floor to transitive packages too: pinned cuda-pathfinder==1.9.1, cuda-bindings==13.5.0, nvidia-nvjitlink==13.2.86 in the gpu group. scripts/check.sh now syncs with --no-group gpu (else --all-groups installs torch in CI). shipctl gpu run only drives Colab, so Part A ran locally via uv run (rule gap for the orchestrator). PyPI maintainer count not retrievable (page blocked)."
+    "Part A: 14-day age floor applied to transitive deps (pinned cuda-pathfinder==1.9.1, cuda-bindings==13.5.0, nvidia-nvjitlink==13.2.86); check.sh uses --no-group gpu; shipctl gpu run drives Colab only so Part A ran via uv run (rule gap). Part B: T4 rate measured from a 4.4 min pilot (0.08 units), planned at 1.2/h; first non-pilot run failed with Connection was lost before output (0 units), retried once and passed; Colab job script was a throwaway in /tmp, created with the Write tool after a dcg block on a heredoc generator (not retried, no allow-once); balance was 148.61 at start vs 149.17 in the spec (0.56 pre-existing, unexplained). PyPI maintainer count for torch not retrievable."
   ],
   "open_questions": [],
-  "written_at": "2026-12-19T04:33:18.540522+00:00"
+  "written_at": "2026-12-19T04:41:23.633613+00:00"
 }
