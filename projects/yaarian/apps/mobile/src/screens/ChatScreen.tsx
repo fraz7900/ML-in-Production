@@ -8,7 +8,7 @@ import { messageFor, useLoader } from "../hooks/useLoader";
 import { Button, Field, Notice, Row, Screen } from "../ui/kit";
 import { SafetyPanel } from "../ui/ReportPanel";
 import { applyChatEvent, isMine, mergeMessages, validDraft } from "../viewmodel/chat";
-import { ConsentToggle } from "./ConsentToggle";
+import { FRIEND_CALLS_NOT_YET_TEXT } from "./NotYet";
 
 export interface ChatScreenProps {
   api: ApiClient;
@@ -40,10 +40,12 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked }: Chat
   const text = validDraft(draft);
   const send = async () => {
     if (text === null) return;
+    const draftAtSend = draft;
     try {
       const sent = await api.sendMessage({ friendshipId: friendship.id, text });
       set((current) => mergeMessages(current ?? [], [sent]));
-      setDraft("");
+      // Clear the box only if the user has not typed something newer while the message was sending.
+      setDraft((current) => (current === draftAtSend ? "" : current));
       setNotice(null);
     } catch (failure) {
       setNotice(messageFor(failure));
@@ -52,7 +54,7 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked }: Chat
 
   return (
     <Screen title={friendship.friendHandle} onBack={onBack}>
-      <ConsentToggle api={api} friendship={friendship} bus={bus} />
+      <Notice text={FRIEND_CALLS_NOT_YET_TEXT} />
       <Notice text={history.error ?? notice} tone="error" />
       {(history.data ?? []).map((message) => (
         <View key={message.id} style={{ alignSelf: isMine(message, me) ? "flex-end" : "flex-start", maxWidth: "85%", gap: 2 }}>

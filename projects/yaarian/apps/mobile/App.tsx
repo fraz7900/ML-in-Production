@@ -57,7 +57,7 @@ export function AppRoot({ origins, store, fetchImpl }: AppRootProps) {
     return <RegisterScreen busy={view.busy} error={view.error} onSubmit={(form) => void auth.register(form)} />;
   }
   return (
-    <SignedInApp api={api} store={store} session={state.session} wsOrigin={origins.ws} notice={view.notice} onSignOut={() => void auth.signOut()} />
+    <SignedInApp api={api} session={state.session} wsOrigin={origins.ws} notice={view.notice} onSignOut={() => void auth.signOut()} />
   );
 }
 

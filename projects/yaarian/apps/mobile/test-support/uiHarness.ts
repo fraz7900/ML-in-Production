@@ -22,3 +22,21 @@ export function useLoaderData(initial: unknown): void {
   };
   ref.current = box;
 }
+
+const sequence: { loaders: LoaderBox[]; next: number } = { loaders: [], next: 0 };
+
+/** For a screen that calls `useLoader` several times per render: the n-th call gets the n-th loader (cycling). */
+export function setLoaders(loaders: LoaderBox[]): void {
+  sequence.loaders = loaders;
+  sequence.next = 0;
+}
+
+export function nextLoader(): LoaderBox {
+  const loader = sequence.loaders[sequence.next % sequence.loaders.length]!;
+  sequence.next += 1;
+  return loader;
+}
+
+export function loaderOf(data: unknown, errorCode: string | null = null): LoaderBox & { errorCode: string | null } {
+  return { data, error: null, errorCode, set: () => undefined, reload: () => undefined };
+}

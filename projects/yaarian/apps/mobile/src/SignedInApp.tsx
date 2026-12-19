@@ -1,6 +1,6 @@
 import type { Friendship } from "@yaarian/shared";
 import { useEffect, useMemo, useState } from "react";
-import { AppState, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import type { ApiClient } from "./api/client";
 import { PATHS } from "./api/endpoints";
@@ -13,11 +13,9 @@ import { DiscoveryScreen } from "./screens/DiscoveryScreen";
 import { FriendsScreen } from "./screens/FriendsScreen";
 import { ProfileSetupScreen } from "./screens/ProfileSetupScreen";
 import { RequestsScreen } from "./screens/RequestsScreen";
-import { SettingsScreen } from "./screens/SettingsScreen";
-import type { SessionStore, StoredSession } from "./session/sessionStore";
+import { SettingsHome } from "./screens/NotYet";
+import type { StoredSession } from "./session/sessionStore";
 import { Button, Notice, Row, Screen } from "./ui/kit";
-import { CallSettingsWriter } from "./session/callSettingsWriter";
-import { QuietHoursSync } from "./session/quietHoursSync";
 
 type Tab = "friends" | "discover" | "requests" | "settings";
 const TABS: readonly { key: Tab; label: string }[] = [
@@ -29,7 +27,6 @@ const TABS: readonly { key: Tab; label: string }[] = [
 
 export interface SignedInAppProps {
   api: ApiClient;
-  store: SessionStore;
   session: StoredSession;
   /** The validated `ws(s)://` backend origin (derived from the validated https origin in production). */
   wsOrigin: string;
@@ -49,15 +46,10 @@ function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Lo
 }
 
 /** Simple state-based navigation (the pinned dependencies have no navigation library). */
-export function SignedInApp({ api: rootApi, store, session, wsOrigin, onSignOut, notice = null }: SignedInAppProps) {
+export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice = null }: SignedInAppProps) {
   // Everything this session starts is pinned to ITS token: work still running after a sign-out and a new
   // registration can only ever reach the old (now invalid) account, never the new one.
   const api = useMemo(() => rootApi.forSession(session.sessionToken), [rootApi, session.sessionToken]);
-  const settingsWriter = useMemo(() => new CallSettingsWriter(api), [api]);
-  const quietSync = useMemo(
-    () => new QuietHoursSync({ session, store, writer: settingsWriter, offsetMinutes: () => new Date().getTimezoneOffset() }),
-    [session, store, settingsWriter],
-  );
   const [tab, setTab] = useState<Tab>("friends");
   const [chatWith, setChatWith] = useState<Friendship | null>(null);
   const [socketStatus, setSocketStatus] = useState<SocketStatus>("connecting");
@@ -83,42 +75,35 @@ export function SignedInApp({ api: rootApi, store, session, wsOrigin, onSignOut,
     [bus, session.sessionToken, wsOrigin, reloadFriends],
   );
 
-  useEffect(() => {
-    // Time zone or DST changes move the UTC quiet-hours window: repair it when the app is foregrounded.
-    // Triggers are coalesced and run in one queue with the user's own quiet-hours saves.
-    quietSync.attach();
-    const resync = async () => {
-      try {
-        await quietSync.resync();
-      } catch {
-        // Best effort: the next foreground retries. Nothing is logged.
-      }
-    };
-    void resync();
-    const subscription = AppState.addEventListener("change", (state) => {
-      if (state === "active") void resync();
-    });
-    return () => {
-      // A session change must not cause any later write.
-      quietSync.detach();
-      subscription.remove();
-    };
-  }, [quietSync]);
-
   const leaveChat = () => {
     setChatWith(null);
     reloadFriends();
   };
 
+  // A storage problem (e.g. the new session could not be saved) must be visible on every screen, not only the tabs.
+  const banner = <Notice text={notice} tone="error" />;
+
   // A missing profile (404 not_found, always the case right after registration) needs the setup screen.
   if (profile.errorCode === "not_found") {
-    return catalog.data === null ? (
-      <WaitScreen title="Set up your profile" state={catalog} onSignOut={onSignOut} />
-    ) : (
-      <ProfileSetupScreen api={api} catalog={catalog.data} onSaved={(saved) => profile.set(saved)} onSignOut={onSignOut} />
+    return (
+      <View style={styles.root}>
+        {catalog.data === null ? (
+          <WaitScreen title="Set up your profile" state={catalog} onSignOut={onSignOut} />
+        ) : (
+          <ProfileSetupScreen api={api} catalog={catalog.data} onSaved={(saved) => profile.set(saved)} onSignOut={onSignOut} />
+        )}
+        {banner}
+      </View>
     );
   }
-  if (profile.data === null) return <WaitScreen title="Yaarian" state={profile} onSignOut={onSignOut} />;
+  if (profile.data === null) {
+    return (
+      <View style={styles.root}>
+        <WaitScreen title="Yaarian" state={profile} onSignOut={onSignOut} />
+        {banner}
+      </View>
+    );
+  }
 
   if (chatWith !== null) {
     return (
@@ -145,9 +130,9 @@ export function SignedInApp({ api: rootApi, store, session, wsOrigin, onSignOut,
           )
         ) : null}
         {tab === "requests" ? <RequestsScreen api={api} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} /> : null}
-        {tab === "settings" ? <SettingsScreen api={api} writer={settingsWriter} quietSync={quietSync} onSignOut={onSignOut} /> : null}
+        {tab === "settings" ? <SettingsHome onSignOut={onSignOut} /> : null}
       </View>
-      <Notice text={notice} tone="error" />
+      {banner}
       {socketStatus === "update_required" ? <Notice text="Please update Yaarian to keep receiving live updates." tone="error" /> : null}
       <Row>
         {TABS.map((item) => (

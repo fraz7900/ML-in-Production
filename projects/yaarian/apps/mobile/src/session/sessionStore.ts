@@ -110,7 +110,12 @@ export class SessionStore {
   save(session: StoredSession): Promise<void> {
     const valid = StoredSession.parse(session);
     this.live = valid;
-    return this.queue.run(() => this.storage.setItem(SESSION_KEY, JSON.stringify(valid)));
+    return this.queue.run(async () => {
+      // A save that has not started when its session ends (sign-out, rejection) is dropped: it must never put
+      // a token on disk after the user signed out.
+      if (this.live?.sessionToken !== valid.sessionToken) return;
+      await this.storage.setItem(SESSION_KEY, JSON.stringify(valid));
+    });
   }
 
   /**
@@ -123,9 +128,18 @@ export class SessionStore {
     if (owns) this.live = null;
     const survivorAccount = owns || live === null ? null : live.accountId;
     return this.queue.run(async () => {
-      const accountId = session === null ? accountIdOf(parseJson(await this.storage.getItem(SESSION_KEY))) : session.accountId;
+      const accountId = session === null ? await this.storedAccountId() : session.accountId;
       await this.deleteKeys(owns, accountId === survivorAccount ? null : accountId);
     });
+  }
+
+  /** Best effort: "start over" must still delete the session key when the store cannot be READ. */
+  private async storedAccountId(): Promise<string | null> {
+    try {
+      return accountIdOf(parseJson(await this.storage.getItem(SESSION_KEY)));
+    } catch {
+      return null;
+    }
   }
 
   /** Deletes what was asked for; every delete is attempted, and the first failure is reported. */
