@@ -168,3 +168,4 @@ WSL (as your normal user):
   lint, test:m1 (213 shared + 8 backend + 201 mobile) PASS; CI green; report T-010.json done at 3e5d4bf (the worker
   overwrote it once by mistake with a probe call and rewrote it; checked). Round 3 (fresh Astra delta of this pass
   only) waits for the Astra reset.
+  (the T-019.3 record was written at 23:34 from a copy with decision: null added; the reviewer's file is unchanged)
