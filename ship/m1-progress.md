@@ -216,3 +216,8 @@ WSL (as your normal user):
 - 2026-12-19 04:20 T-003.2 round-2: FAIL (F-T-003-1 needs a human exception for the nvidia-nvjitlink maintainer count;
   F-T-003-2 device test not budgeted); D-033 asked. T-018.2 round-2: FAIL (9/11 fixed; new MAJOR F-T-018-12/13/14);
   D-034 asked.
+- 2026-12-19 04:40 T-019 fix pass 2 (D-023) pushed: PR #22 at 54c0e86 (+55/-26 in join-check.md, now 353 lines; CI
+  green): staging/production refuse to start without the webhook, sweep and exclusive scope; removal bound to room
+  generation; 7 slices T-019.1a-g. Fresh delta reviews launched: Astra (codex-personal) and Opus (claude5, D-019).
+  Leftover scratch outside the allowed locations (made before D-035): t-019-design/.scratch/pr22-body.md (dcg 817686
+  refused rm; agent-scratch-clean refused): operator to remove.

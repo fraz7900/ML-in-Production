@@ -8,31 +8,24 @@
     "agent_id": "28b07e5f-be80-468a-826a-408d9f67c056"
   },
   "branch": "agent/T-019-design",
-  "head_commit": "6f4df5e28ece67899d5a0f1aadc1291301ed7608",
+  "head_commit": "54c0e86951f77d9638f1257ac6dc675f38a34b9a",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-design",
   "files_changed": [
     "projects/yaarian/services/backend/docs/join-check.md"
   ],
   "commands_run": [
-    "uv run pre-commit run detect-secrets --files projects/yaarian/services/backend/docs/join-check.md (Passed)",
-    "gh pr checks 22 (check 3.11 pass, check 3.12 pass, yaarian pass)"
+    "uv run pre-commit run --files projects/yaarian/services/backend/docs/join-check.md (Passed)",
+    "git diff --check (clean)",
+    "gh pr checks 22 (check 3.11 pass, check 3.12 pass, yaarian pass)",
+    "agent-scratch-clean --dry-run .scratch (exit 1: refused, outside allowed scratch locations)"
   ],
-  "test_output_tail": "Design only (D-009): no code, infra or dependency changes. PR #22 CI green at 6f4df5e. First push 775d216 failed detect-secrets on an inline dev-key JSON literal (false positive); rephrased in 6f4df5e, no pragma added.",
-  "metrics_files": [
-    "head=6f4df5e28ece67899d5a0f1aadc1291301ed7608",
-    "doc_lines=324",
-    "fix_pass=1",
-    "findings_fixed=F-T-019-1,2,3,4,5,101,102,104,105,106,107,108,109,111,112",
-    "findings_risk_listed=F-T-019-103,110",
-    "covered=F-T-016-104",
-    "ignored=F-T-019-113"
-  ],
+  "test_output_tail": "Fix pass 2 (D-023). Design only: no code, infra or dependency changes. Head 54c0e86951f77d9638f1257ac6dc675f38a34b9a, join-check.md 353 lines. PR #22 CI green. Fixed F-T-019-201/F-T-019-6 (startup rule + test, dedicated LiveKit per environment restored), F-T-019-108 (generation snapshot, stale-SID-bound repair), F-T-019-112/202 (slices T-019.1a-g, 1b calls-only). Risk-listed in section 8: F-T-019-7..11, 203..205. Fix pass 2 table added to the PR #22 body. Scratch NOT removed: worktree .scratch/ (one file, pr22-body.md, untracked, not committed). 'rm -r .scratch' was blocked by dcg (rule core.filesystem:rm-recursive-general, code 817686, not used) and 'agent-scratch-clean .scratch' refused with exit 1 (outside allowed scratch locations; created before D-035 named data/). No workaround attempted.",
+  "metrics_files": [],
   "assumptions": [
-    "F-T-019-112: the spec's slices T-019.1/T-019.2 are kept and delivered as a stack of 8 PRs (§7); the orchestrator must confirm the stack in the implementation brief.",
-    "F-T-019-103: ending the call on suspension/ban, consent withdrawal and unfriending is outside T-019's areas; bounded by the sweep and risk-listed as a recommended pre-beta follow-up."
+    "Until T-019.1g lands, no T-019 code is deployed outside development and test (stated in the doc's section 1)."
   ],
   "open_questions": [
-    "Confirm the T-019.1a-e / T-019.2a-c PR stack in doc §7 for the implementation brief, and whether a follow-up task should end calls on suspension, consent withdrawal and unfriending (F-T-019-103)."
+    "Scratch left in place: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-design/.scratch/ (pr22-body.md). It was refused by both dcg rm -r (code 817686) and agent-scratch-clean (outside allowed scratch locations). Please remove it or say how."
   ],
-  "written_at": "2026-12-19T04:14:59.526197+00:00"
+  "written_at": "2026-12-19T07:37:19.129509+00:00"
 }
