@@ -798,3 +798,11 @@ WSL (as your normal user):
   202, 205, 206 added; 203, 204, 207, 208, 310 listed with reasons; test:m1 291 passed, 10 todo; CI green). Round 2:
   Checker (666c56d2) and fresh Opus delta on claude3 (1caedfa4) launched; the Astra delta's seat asked as D-068
   (PENDING; recommended codex-academic).
+- 2026-12-19 ~19:05 EST T-022.1 fresh Opus second review of PR #58 (eed6bcb, claude-default): PASS (gate PASS), 11 MINOR
+  F-T-022-301..311: lockfile parity 1039/1039 identical integrity (only react 19.3.0 per D-048 and pnpm's own 17); pins,
+  169 exclusions = D-045 + D-048 exactly; ignoreScripts and strictDepBuilds on; D-052 holds. Q1: the "no script ran"
+  check is sound but one-off, not in CI, and the acceptance-test change has no D-entry (F-306). Q2: outside
+  projects/yaarian corepack's shared cache runs pnpm 12.30.1; corepack checks the sha512 only on first download and CI
+  installs pnpm by version (F-301, F-305). Guard gaps: scoped .npmrc registry, pnpmfile key, a 170th exclusion pass the
+  guard (F-302..304). PR 738 lines (> 600). PR #44 and #58 both edit test:e2e in package.json: the second to merge
+  needs a rebase. T-022 Astra supply-chain review launched on codex-academic (09dd3a11, D-059).

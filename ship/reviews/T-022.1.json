@@ -1,0 +1,154 @@
+{
+  "schema": 1,
+  "task": "T-022",
+  "verdict": "PASS",
+  "reviewed_head": "eed6bcb4664b2eaf7fe138980ae1b4756134c360",
+  "base": "3839443dbab6a11bcfbde21350952899dd6cf873",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "fd29292d-ef6c-4ada-9c06-10852ad84ab5"
+  },
+  "critical_files": [
+    ".github/workflows/yaarian.yml"
+  ],
+  "written_at": "2026-12-19T23:20:37.537937+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "T-022 round-1 Opus second review (fresh, r1c) of PR #58 at head eed6bcb (verified = PR head; branch not behind on any manifest, lockfile or CI file; mergeable CLEAN). Verdict: PASS (gate: no open BLOCKER or MAJOR of class new/regression). Re-run by the reviewer with pnpm 11.29.0 fetched by corepack into a worktree-local COREPACK_HOME: pnpm install --frozen-lockfile from the committed lockfile (lockfile untouched), lockfile-diff.mjs exit 0, an independent parser over both YAML documents of pnpm-lock.yaml plus the installed tree (1039 installed, all in main's npm lockfile, 0 integrity mismatches, only react@19.3.1 -> 19.3.0 per D-048, 17 extra entries = pnpm's own packageManagerDependencies), guard script and exclude unit test pass, pnpm audit signatures exit 0, npm attestation parity reproduced (305 unique attested, sha256 9d2d83fe..., differs from the main baseline only by react@19.3.1), typecheck, lint, test:m1 (213/111/219+20 todo), test:e2e (6/6) and check.sh exit 0, GitHub checks green on eed6bcb. Supply chain: packageManager pins pnpm@11.29.0 with a sha512 equal to the registry integrity (published 2026-11-22, no lifecycle scripts); all 50 dependency specs are exact or workspace:*; every lockfile resolution is integrity-only; the 169 minimumReleaseAgeExclude entries equal exactly the D-045 list (101, 02-pnpm-import.txt) plus the D-048 list (68, 12-experiment-extra-68-young-versions.txt), all pinned by main's npm lockfile, and pnpm 11.29.0 matches name@version entries as exact versions only; ignoreScripts true, strictDepBuilds true, allowBuilds has only false entries; peerDependencyRules is exactly the D-052 entry; .npmrc changes are the allowed registry line and engine-strict. D-052 conditions independently verified: my own Metro export (747 sources) bundles 0 react-dom and 0 @livekit/components-react modules, only react@19.3.0. Not re-run (host load): Android prebuild/assembleDebug and the 3-worktree concurrency and disk measurements (implementer logs read only). Q1 (no-dependency-script-ran check instead of the allowBuilds negative test): sound as evidence for the property that matters, but not a substitute in CI and the acceptance change is unrecorded (F-T-022-306). Q2 (corepack and COREPACK_HOME): confirmed that the PR sets no COREPACK_HOME; inside projects/yaarian corepack runs the pinned 11.29.0, elsewhere it runs a 2-day-old pnpm 12.30.1 (install scripts) from the shared default cache, which refuses to operate on the project (ERR_PNPM_BAD_PM_VERSION); corepack never re-checks the sha512 of a cached version, and CI ignores the sha512 entirely (F-T-022-301, F-T-022-305). Guard gaps found (all MINOR, none gating): a scoped registry in .npmrc, a `pnpmfile:` key in pnpm-workspace.yaml, and additions to the D-051 exclude list all pass the guard (F-T-022-302..304). 11 findings, all MINOR.",
+    "findings": [
+      {
+        "id": "F-T-022-301",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": ".github/workflows/yaarian.yml",
+        "line": 27,
+        "title": "CI does not enforce the packageManager sha512: pnpm/action-setup strips it and self-updates pnpm by version",
+        "evidence": "The workflow comment says the pnpm version comes from packageManager 'with its sha512'. pnpm/action-setup v6.1.1 (pinned SHA 73e4699) reads packageManager, does `.split('+')[0]` ('Strip the integrity hash for self-update'), installs its own bootstrap pnpm 11.28.10 with npm ci, then runs `pnpm self-update 11.29.0` in the action's directory (no project lockfile). The CI job log for eed6bcb shows 'Switching pnpm from v11.28.10 to v11.29.0'. So CI trusts the registry for the pnpm tarball; the sha512 pin (which matches the registry integrity today) is never compared in CI, and check-pnpm-guards.mjs checks only the manifest string, not the running pnpm. No acceptance criterion requires CI hash enforcement, hence MINOR. Fix: correct the comment, or add a guard check that the running pnpm's package integrity equals the pin (e.g. compare `npm view pnpm@11.29.0 dist.integrity` in hex with the pin and assert `pnpm --version`).",
+        "test": "ship/reports/review-artifacts/T-022/r1c-opus-q2-pnpm-pinning.sh (section 4) and r1c-opus-q2-pnpm-pinning-output.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-302",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/check-pnpm-guards.mjs",
+        "line": 41,
+        "title": "Guard only rejects a root .pnpmfile.* file; a `pnpmfile:` key in pnpm-workspace.yaml passes and pnpm runs that code on every call",
+        "evidence": "Design note section 2 promises 'no .pnpmfile.*'. The guard checks only root file names starting with '.pnpmfile' and a top-level pnpmfileChecksum in the lockfile; it never reads the resolved `pnpmfile` / `globalPnpmfile` settings. In a scratch copy with only `pnpmfile: tools/hooks.cjs` added, the guard exits 0 while the benign hook is executed 15 times by the guard's own `pnpm config get` calls; `pnpm install --frozen-lockfile --offline` executes it again and only then aborts with ERR_PNPM_LOCKFILE_CONFIG_MISMATCH (pnpmfileChecksum). A hook can require() any file, including dependency code, so it is an install-time code path that ignoreScripts does not cover. CI should still fail (frozen mismatch, or the guard's pnpmfileChecksum check on a regenerated lockfile), hence MINOR. Fix: assert `pnpm config get pnpmfile` and `globalPnpmfile` are empty (and configDependencies empty) before any other pnpm call.",
+        "test": "ship/reports/review-artifacts/T-022/r1c-opus-guard-variants.sh (variant pnpmfile-key), outputs r1c-opus-guard-variants.txt and r1c-opus-pnpmfile-frozen-install.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-303",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/check-pnpm-guards.mjs",
+        "line": 23,
+        "title": "Registry guard checks only the default `registry`; a scoped registry line in .npmrc passes and pnpm uses it",
+        "evidence": "pnpm 11 reads registry settings, including `@scope:registry`, from .npmrc. In a scratch copy with `@babel:registry=https://registry.example.invalid/` appended to .npmrc, `pnpm config get @babel:registry` returns that URL and the guard exits 0 (it compares only `pnpm config get registry`; the lockfile check passes because resolutions carry no tarball URL). pnpm's auditSignatures uses pickRegistryForPackage(registriesByScope), so `pnpm audit signatures` would verify that scope against keys served by the alternate registry. Frozen installs stay integrity-checked against the lockfile, so the exposure is on add/update, and PROJECT.md already forbids .npmrc changes (reviewer-enforced), hence MINOR. No guard in the spec or design promises scoped-registry coverage, and no .npmrc parser cross-check exists. Fix: fail when any `@*:registry` or alternate registry key resolves (or when .npmrc contains any `registry` line other than the default).",
+        "test": "ship/reports/review-artifacts/T-022/r1c-opus-guard-variants.sh (variant scoped-npmrc), output r1c-opus-guard-variants.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-304",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/pnpm-guard-exclude.mjs",
+        "line": 15,
+        "title": "minimumReleaseAgeExclude is not pinned to the approved 169: any extra locked entry passes the guard until 2026-12-31",
+        "evidence": "D-051 approved 'exactly the 169 name@version entries' and states 'the floor still applies to every add or bump'. The guard implements D-051's two literal checks (each entry exact and present in the lockfile; fail after 2026-12-31) but not the 'exactly' part. A scratch copy with a 170th entry (zod@4.6.7, locked but never approved) passes the guard (exit 0, pnpm resolves 170 entries). A future PR that adds a young version to the lockfile and to this list (pnpm's interactive 'approve these picks' writes the list itself) would pass CI until 2026-12-31. Reviewers would still see the pnpm-workspace.yaml change (PROJECT.md forbids guard-setting changes), hence MINOR. Fix: commit the sorted list's sha256 (or the list) in the guard and fail on any difference other than removals.",
+        "test": "ship/reports/review-artifacts/T-022/r1c-opus-guard-variants.sh (variant extra-exclude), output r1c-opus-guard-variants.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-305",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/package.json",
+        "line": 5,
+        "title": "Q2: no COREPACK_HOME/default policy; outside projects/yaarian corepack runs a 2-day-old pnpm 12.30.1, and cached versions are never re-hashed",
+        "evidence": "Verified: the PR (code, docs and Paseo patch) sets no COREPACK_HOME and no COREPACK_DEFAULT_TO_LATEST=0. The shared default corepack home holds 11.29.0 and 12.30.1 (fetched 2026-12-19), with lastKnownGood = pnpm 12.30.1 (published 2026-12-17, below the 14-day floor; preinstall/postinstall `node install.js`; the 12.x line the design rejected). `pnpm --version` at the worktree root runs 12.30.1; in projects/yaarian corepack runs the pinned 11.29.0; `pnpm -C projects/yaarian ls` from the root fails with ERR_PNPM_BAD_PM_VERSION, so 12.30.1 cannot operate on the project and the PR's setup does pin the pnpm that runs there. But corepack's installVersion reuses a cached `<home>/v1/pnpm/<version>` folder without comparing its hash to the pin (only the first download is verified); today the shared 11.29.0 folder is byte-identical to my fresh, hash-verified download. Fix: set COREPACK_DEFAULT_TO_LATEST=0 (and optionally a per-worktree or read-only COREPACK_HOME) in the Paseo env patch, and document that the sha512 is checked only on first download.",
+        "test": "ship/reports/review-artifacts/T-022/r1c-opus-q2-pnpm-pinning.sh, output r1c-opus-q2-pnpm-pinning-output.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-306",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/DEPENDENCIES.md",
+        "line": 168,
+        "title": "Q1: the 'no dependency script ran' check is sound evidence but replaces spec acceptance test 6 only by provisional acceptance, is not in CI, and gives a likely wrong cause",
+        "evidence": "Spec acceptance 6 ('removing an allowed build fails') is not met: implementer log 15-neg-4 shows exit 0. Judgement: the replacement is sound for the property that matters. On linux the only installed packages declaring lifecycle scripts are esbuild@0.28.2 (postinstall) and @parcel/watcher@2.6.0 (install, binding.gyp); fsevents is skipped. In my install esbuild's bin/esbuild is still the 9,350-byte JS stub, @parcel/watcher has no build/, and .modules.yaml lists both under pendingBuilds. The guard's ignoreScripts/allowBuilds/dangerouslyAllowAllBuilds assertions are falsifiable (allowBuilds esbuild:true and dangerouslyAllowAllBuilds:true variants make it exit 1). Limits: (1) the check is a one-off manual observation, not a CI step; (2) strictDepBuilds/allowBuilds as a second line of defence stay untested, because ignoreScripts: true short-circuits build handling; DEPENDENCIES.md attributes the inertness to the lockfile having no requiresBuild markers, but lockfile v9 never records requiresBuild, so that explanation is probably wrong; (3) the spec may not change after start, and the change has no D-number or fix brief. Fix: add a post-install CI assertion (esbuild stub size, no @parcel/watcher build/, pendingBuilds non-empty) and record the acceptance change as a decision.",
+        "test": "ship/reports/review-artifacts/T-022/r1c-opus-acceptance-reruns.txt (Q1 section) and r1c-opus-guard-variants.txt (controls)",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-307",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/pnpm-migration-design.md",
+        "line": 333,
+        "title": "Design note claims `npm install` exits with EBADENGINE here; in the real tree npm fails for other reasons",
+        "evidence": "Implementation decision 1 says 'tested: npm install exits 1 with EBADENGINE'. The implementer's own logs show `npm ci` fails with EUSAGE (no package-lock.json) and `npm install` with EUNSUPPORTEDPROTOCOL (workspace:*); EBADENGINE appears only in a separate minimal probe (15-neg-2, 15-neg-2b, 15-neg-2c). The .npmrc comment (line 8) repeats the claim. npm is still refused, so no gap today; the text overstates which control does it. Fix: correct the note and the .npmrc comment.",
+        "test": "ship/reports/review-artifacts/T-022/15-neg-2-npm-ci.txt, 15-neg-2b-npm-install.txt, 15-neg-2c-npm-engines-probe.txt (implementer logs, read-only)",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-308",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/npm-signature-parity.sh",
+        "line": 22,
+        "title": "Parity script deletes its scratch with `rm -rf`, against the agent scratch rule when run locally as documented",
+        "evidence": "The script's usage line tells agents to run it from projects/yaarian; by default it creates its scratch under <worktree>/projects/yaarian/data and removes it with `trap 'rm -rf \"$scratch\"' EXIT`. PROJECT.md 'Temporary storage' (D-022, D-035) requires agents to delete scratch only with agent-scratch-clean, never `rm -r`. Harmless in CI ($RUNNER_TEMP). Fix: in local runs, leave the scratch for agent-scratch-clean, or delete only when CI=true.",
+        "test": "Read-only: scripts/npm-signature-parity.sh lines 14-15 and 22 at eed6bcb",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-309",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/lockfile-diff.mjs",
+        "line": 1,
+        "title": "Design step 5.6 parser-miss cross-check (`pnpm list` over the lockfile) is not implemented",
+        "evidence": "Design note section 5 step 6 requires a cross-check that every name@version from `pnpm list -r --depth Infinity --json --lockfile-only` is in the parsed set, to catch parser misses in the hand-written line parser (relevant because pnpm-lock.yaml is a two-document YAML: pnpm's own packages, then the project). lockfile-diff.mjs has no such step. My independent parser over both documents plus the installed node_modules/.pnpm package.json files found the same result (1153 lock entries, 1136 + 17 pnpm-self, 0 integrity mismatches, only react@19.3.1), so no miss today. Fix: add the cross-check or note its removal in the design note's deviations.",
+        "test": "ship/reports/review-artifacts/T-022/r1c-opus-acceptance-reruns.txt (independent check section)",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-310",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": ".github/workflows/yaarian.yml",
+        "line": 40,
+        "title": "`pnpm audit signatures` checks 951 of 1039 installed packages; full coverage depends on the npm parity step",
+        "evidence": "pnpm audit signatures reports 'audited 951 packages' (CI and local; --prod 568, --dev 628, --no-optional 830), while 1039 distinct name@version are installed on linux. The npm parity step covers the rest: npm audit signatures over the hoisted copy audits 1120 copies of all 1039 name@version, with 0 invalid and 0 missing. So CI coverage is complete only while both steps stay. DEPENDENCIES.md and the design note describe the pnpm step as verifying the installed registry packages. Fix: document that registry-signature coverage needs both steps (or assert the audited count).",
+        "test": "ship/reports/review-artifacts/T-022/r1c-opus-acceptance-reruns.txt (pnpm audit signatures and parity sections)",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-311",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/pnpm-workspace.yaml",
+        "line": 1,
+        "title": "PR size is 738 changed lines excluding lockfiles, the design note and the patch, above the protocol's split threshold",
+        "evidence": "`git diff --numstat origin/main...HEAD` without pnpm-lock.yaml, package-lock.json, the design note and the policy patch gives 738 changed lines (the PR body says about 650; about 185 are the D-051 list). docs/review-protocol.md section 1 says a PR past about 600 lines is split before review. Process note only; the data list is reviewable mechanically.",
+        "test": "git diff --numstat origin/main...HEAD | grep -vE 'pnpm-lock.yaml|package-lock.json|pnpm-migration-design.md|paseo_policy.patch'",
+        "decision": null
+      }
+    ]
+  }
+}
