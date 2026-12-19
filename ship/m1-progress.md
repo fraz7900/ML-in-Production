@@ -422,3 +422,8 @@ WSL (as your normal user):
   for D-045/D-046 was interrupted: both still PENDING. Relaunched: Checker e4784723 (claude-default, D-036) on T-011
   PR #44; fresh Astra review 202dd380 of PR #44; T-023 started (shipctl) with a fresh Sonnet implementer e0860ea4 on
   claude4, slice 1, branch agent/T-023-yaarian-sync-impl from 3839443. Planner to be relaunched when a brief is needed.
+- 2026-12-19 14:10 Shared local stack was down after the host restart (containers exited). The orchestrator brought it
+  up once from main's compose (`COMPOSE_PROFILES=media docker compose -f infra/docker-compose.yml up -d --wait`, no
+  -v): containers recreated under T-021 naming (yaarian-*-1), volumes kept, all healthy, LiveKit
+  LIVEKIT_CONFIG={"room":{"auto_create":false}}. This also completes the T-021 switch-over (F-T-021-101). Checker
+  re-running T-011 DB and e2e tests; the Astra reviewer told to re-run its environment-dependent tests.
