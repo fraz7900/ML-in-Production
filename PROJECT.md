@@ -67,6 +67,17 @@ An agent may add or bump a registry package in its own task worktree, without as
 - **Still human-approved:** deletes, system packages (`apt`, `sudo`), global or tool installs (`uv tool install`, `cargo install`, `conda`), `pip install`, `npm rebuild`, and any package the checks above flag.
 - Violations (a package added without a report, or with an overridden guard) are a BLOCKER in review.
 
+## Temporary storage (operator decisions D-022 and D-035, 2026-12-19)
+- `/tmp` is a shared 11 GB RAM disk. Never put package caches (`UV_CACHE_DIR`, npm/pnpm caches), review copies
+  (`git archive` / checkouts with dependencies) or large `TMPDIR` contents there. Keep them in a git-ignored folder inside
+  your own worktree: `<worktree>/data/<name>` or `<worktree>/.review-scratch`. If `/tmp` is truly the only option, keep at
+  most one copy per agent.
+- As the last step of every task or review, delete your own scratch with `agent-scratch-clean [--dry-run] PATH...`, run
+  from your own worktree (never `rm -r`). It only deletes git-ignored, untracked paths under `data/<name>` or
+  `.review-scratch` in that worktree. Exit 1 means something was refused: report the path, never work around it.
+- Before launching more than two reviews or builds at once, the orchestrator checks `df -h /tmp` and keeps at least
+  3 GB free.
+
 ## Large files (Google Drive; account in PROJECT.local.md)
 - Never commit data, checkpoints or large results; `data/` is gitignored.
 - Push with `shipctl store push PATH`, fetch with `shipctl store pull PATH`; check with `shipctl store verify`.
