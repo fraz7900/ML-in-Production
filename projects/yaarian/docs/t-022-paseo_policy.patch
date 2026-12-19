@@ -1,0 +1,97 @@
+--- a/ops/paseo_policy.py
++++ b/ops/paseo_policy.py
+@@ -14,10 +14,13 @@
+     "Bash(git worktree remove:*)", "Bash(git branch -d:*)", "Bash(git branch -D:*)",
+ ]
+ # Installs that stay human-approved: system/global/tool installs and anything that is not a project dependency
+-# resolved through a lockfile. `npm install`/`npm add` and `uv add`/`uv sync` are autonomous (see PROJECT.md,
+-# "Dependencies") and are therefore NOT listed here.
++# resolved through a lockfile. `pnpm add`/`pnpm install` and `uv add`/`uv sync` are autonomous (see PROJECT.md,
++# "Dependencies", T-022) and are therefore NOT listed here.
+ ELEVATED_INSTALL_BASH = [
+-    "Bash(pnpm add:*)", "Bash(pnpm install:*)", "Bash(npm rebuild:*)",
++    "Bash(npm rebuild:*)", "Bash(pnpm rebuild:*)", "Bash(pnpm approve-builds:*)", "Bash(pnpm dlx:*)",
++    "Bash(pnpx:*)", "Bash(pnpm patch:*)", "Bash(pnpm patch-commit:*)", "Bash(pnpm import:*)",
++    "Bash(pnpm store prune:*)", "Bash(pnpm self-update:*)", "Bash(pnpm setup:*)", "Bash(pnpm env:*)",
++    "Bash(pnpm runtime:*)", "Bash(pnpm link:*)", "Bash(corepack:*)",
+     "Bash(pip install:*)", "Bash(pip3 install:*)", "Bash(python3 -m pip install:*)",
+     "Bash(uv pip install:*)", "Bash(uv tool install:*)",
+     "Bash(conda install:*)", "Bash(micromamba install:*)", "Bash(mamba install:*)",
+@@ -31,9 +34,26 @@
+     "--no-binary", "--trusted-host", "--min-release-age", "--exclude-newer",
+ )
+ _INSTALL_TOOLS = ("npm", "pnpm", "yarn", "uv", "pip", "pip3", "python3 -m pip")
++# pnpm 11 guards live in pnpm-workspace.yaml (T-022); these flags or sources would bypass them.
++_PNPM_BYPASS_FRAGMENTS = (
++    "--config.", "--minimum-release-age", "--dangerously-allow-all-builds", "--allow-build", "--trust-lockfile",
++    "--store-dir", "--node-linker", "--shamefully-hoist", "--package-import-method", "--no-verify-store-integrity",
++    "gh:", "jsr:", "runtime:", "link:", "file:",
++)
++# `npm install`/`npm ci` would recreate package-lock.json and an unshared node_modules in projects/yaarian.
++_NPM_PROJECT_INSTALLS = ("install", "i ", "ci", "add", "update", "dedupe", "uninstall")
+ DENY_RISKY_INSTALL_BASH = [
+     f"Bash({tool} *{fragment}*)" for tool in _INSTALL_TOOLS for fragment in _RISKY_INSTALL_FRAGMENTS
+-] + ["Bash(*IGNORE_SCRIPTS=false*)", "Bash(*ignore_scripts=false*)", "Bash(npm config set*)"]
++] + [
++    # `**` after a scheme colon: `Bash(x *y:*)` would be read as a literal prefix that never matches.
++    f"Bash(pnpm *{fragment}{'*' if fragment.endswith(':') else ''}*)" for fragment in _PNPM_BYPASS_FRAGMENTS
++] + [
++    f"Bash(npm {verb}*)" for verb in _NPM_PROJECT_INSTALLS
++] + [
++    "Bash(npm i)",
++    "Bash(*IGNORE_SCRIPTS=false*)", "Bash(*ignore_scripts=false*)", "Bash(npm config set*)",
++    "Bash(pnpm config set*)", "Bash(pnpm config delete*)", "Bash(*pnpm_config_*)", "Bash(*PNPM_CONFIG_*)",
++]
+ # String permission rules are a guardrail, not a sandbox.
+ DENY_ISOLATION_BASH = [
+     "Bash(paseo:*)", "Bash(npx paseo:*)",
+@@ -68,6 +88,8 @@
+     "~/.config/gh/**", "~/projects/paseo-ml-ship/**", "~/projects/ml-ship-kit/**",
+     "~/.local/bin/**", "~/.gitconfig", "~/.bashrc", "~/.profile",
+     "**/.git/hooks/**", "**/.git/config", "**/.git/info/**",
++    # node_modules files are hard links into the shared pnpm store: one edit changes every worktree (T-022).
++    "**/node_modules/**", "~/.local/share/pnpm/**",
+ ]
+ DENY_ISOLATION_FILES = [
+     f"{tool}({path})" for path in DENY_ISOLATION_PATHS for tool in ("Edit", "Write")
+--- a/ops/test_install_policy.py
++++ b/ops/test_install_policy.py
+@@ -68,3 +68,38 @@
+     providers = account_providers(GIT_DIR)
+     for pid in ("codex-work", "codex-academic", "codex-personal"):
+         assert providers[pid]["options"]["sandbox_workspace_write"]["network_access"] is False
++
++
++def test_pnpm_project_installs_are_autonomous_but_builds_and_tools_prompt() -> None:
++    """T-022: pnpm add/install replace npm install/ci as the autonomous tools; the rest still asks."""
++    ask = _permissions()["ask"]
++    for rule in ("Bash(pnpm add:*)", "Bash(pnpm install:*)"):
++        assert rule not in ask
++    for rule in ("Bash(pnpm rebuild:*)", "Bash(pnpm approve-builds:*)", "Bash(pnpm dlx:*)", "Bash(pnpx:*)",
++                 "Bash(pnpm import:*)", "Bash(pnpm store prune:*)", "Bash(pnpm self-update:*)", "Bash(corepack:*)"):
++        assert rule in ask
++
++
++def test_npm_project_installs_are_denied_in_favour_of_pnpm() -> None:
++    deny = _permissions()["deny"]
++    for rule in ("Bash(npm install*)", "Bash(npm i *)", "Bash(npm i)", "Bash(npm ci*)", "Bash(npm add*)",
++                 "Bash(npm update*)", "Bash(npm dedupe*)", "Bash(npm uninstall*)"):
++        assert rule in deny
++
++
++def test_pnpm_guard_bypasses_are_denied() -> None:
++    deny = _permissions()["deny"]
++    for rule in ("Bash(pnpm *--config.*)", "Bash(pnpm *--minimum-release-age*)", "Bash(pnpm *--allow-build*)",
++                 "Bash(pnpm *--dangerously-allow-all-builds*)", "Bash(pnpm *--store-dir*)",
++                 "Bash(pnpm *--node-linker*)", "Bash(pnpm *link:**)", "Bash(pnpm *git+*)",
++                 "Bash(pnpm config set*)", "Bash(pnpm config delete*)", "Bash(*pnpm_config_*)",
++                 "Bash(*PNPM_CONFIG_*)"):
++        assert rule in deny
++
++
++def test_node_modules_and_the_pnpm_store_are_not_editable() -> None:
++    """node_modules files are hard links into the shared store, so one edit would change every worktree."""
++    deny = _permissions()["deny"]
++    for tool in ("Edit", "Write"):
++        for path in ("**/node_modules/**", "~/.local/share/pnpm/**"):
++            assert f"{tool}({path})" in deny

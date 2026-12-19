@@ -42,9 +42,9 @@ From `projects/yaarian/` unless stated.
 export JAVA_HOME=~/.local/jdk/jdk-17.0.21.1+2
 export ANDROID_HOME=~/Android/Sdk
 
-npm ci --ignore-scripts                     # lockfile only (see "Notes on this run")
+pnpm install --frozen-lockfile              # lockfile only; since T-022 (the 2026-12-18 run used `npm ci --ignore-scripts`)
 cd apps/mobile
-npx expo prebuild --platform android --no-install
+pnpm exec expo prebuild --platform android --no-install
 cd android
 ./gradlew assembleDebug -Pandroid.builder.sdkDownload=false --console=plain
 ```

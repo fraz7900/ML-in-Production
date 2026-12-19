@@ -25,7 +25,7 @@ updated in the same PR.
 - **TB5 Privacy**: no item from asset 5 in any client-visible payload, token, participant identity, display name,
   metadata or log line; strict contracts reject unknown keys.
 - **TB6 No stranger pairing**: no endpoint, event or feature pairs non-friends, randomly or on demand.
-- **TB7 Supply chain**: dependencies follow the "Dependencies" rules in `PROJECT.md`.
+- **TB7 Supply chain**: dependencies follow the "Dependencies" rules in `PROJECT.md`. Yaarian's `node_modules` files are hard links into one shared pnpm store, so modifying a file under `node_modules` changes it in every worktree (never do it).
 
 ## Accepted limitations (not BLOCKERs)
 

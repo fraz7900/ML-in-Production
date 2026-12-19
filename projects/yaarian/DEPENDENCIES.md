@@ -9,7 +9,8 @@ Resolved on 2026-12-16 with read-only `npm view <pkg> version|peerDependencies|e
 Expo SDK 58 `bundledNativeModules.json` (expo@58.1.4) plus the `expo-template-blank-typescript@sdk-58`
 template. Nothing was installed.
 
-Runtime: Node 24 LTS (`.nvmrc`; we have v24.21.0 locally), npm 11. Expo 58 requires Node
+Runtime: Node 24 LTS (`.nvmrc`; we have v24.21.0 locally), pnpm 11.29.0 (pinned with its sha512 in the root
+`packageManager`; published 2026-11-22; T-022, D-026). Expo 58 requires Node
 `^22.13 || ^24.3 || >=26`; vitest 5 requires `^22.12 || ^24 || >=26`.
 
 ## Version notes
@@ -47,7 +48,7 @@ Runtime: Node 24 LTS (`.nvmrc`; we have v24.21.0 locally), npm 11. Expo 58 requi
   CallKit (e.g. `react-native-voip-push-notification` + `react-native-callkeep` with their Expo
   config plugins). The shared contracts already lock down the payload shapes (`notifications.ts`).
 
-## root (`projects/yaarian/package.json`, devDependencies, hoisted)
+## root (`projects/yaarian/package.json`, devDependencies; visible to the root ESLint config and `scripts/` only)
 
 | package | version |
 |---|---|
@@ -78,7 +79,7 @@ Runtime: Node 24 LTS (`.nvmrc`; we have v24.21.0 locally), npm 11. Expo 58 requi
 | livekit-server-sdk | 2.20.2 | dependency |
 | zod | 4.6.7 | dependency |
 | pino | 10.4.0 | dependency |
-| @yaarian/shared | * (workspace) | dependency |
+| @yaarian/shared | workspace:* | dependency |
 | typescript | 6.0.3 | dev |
 | tsx | 4.23.16 | dev |
 | vitest | 5.1.2 | dev |
@@ -86,7 +87,7 @@ Runtime: Node 24 LTS (`.nvmrc`; we have v24.21.0 locally), npm 11. Expo 58 requi
 | @types/node | 24.19.5 | dev |
 | @types/pg | 8.23.1 | dev |
 
-`eslint` is used through the root devDependencies (hoisted), so it is not repeated in each workspace.
+`eslint` is used through the root devDependencies, so it is not repeated in each workspace.
 
 ## apps/mobile (`@yaarian/mobile`)
 
@@ -105,7 +106,7 @@ Runtime: Node 24 LTS (`.nvmrc`; we have v24.21.0 locally), npm 11. Expo 58 requi
 | expo-secure-store | 58.0.4 | dependency |
 | expo-crypto | 58.0.9 | dependency |
 | zod | 4.6.7 | dependency |
-| @yaarian/shared | * (workspace) | dependency |
+| @yaarian/shared | workspace:* | dependency |
 | typescript | 6.0.3 | dev |
 | @types/react | 19.3.4 | dev |
 | jest | 30.5.2 | dev |
@@ -126,15 +127,34 @@ The tags were checked against the Docker Hub API on 2026-12-16. We could not rea
 
 ## Install
 
-For the first install, one command, run from `projects/yaarian/`:
+CI and agents run, from `projects/yaarian/`:
 
 ```
-npm install
+pnpm install --frozen-lockfile
 ```
 
-This writes `package-lock.json`, which is committed. The pre-commit secret and large-file hooks
-exclude it. After that, CI and agents use `npm ci`.
+`pnpm-lock.yaml` is committed (the pre-commit secret and large-file hooks exclude it); it replaced
+`package-lock.json` in T-022 and resolves the same name@version and integrity set (`scripts/lockfile-diff.mjs`).
+All workspaces share one content-addressable store (`pnpm store path`, normally
+`~/.local/share/pnpm/store`); `node_modules` files are hard links into it, so **never modify files under
+`node_modules`**. Adding a package: `pnpm add --save-exact --filter <workspace> <pkg>@<exact version>`, under the
+PROJECT.md "Dependencies" rules.
 
 Size: the direct packages above total about 93 MB unpacked (sum of `npm view <pkg>
-dist.unpackedSize`). The full transitive tree (React Native, Expo, Jest, Vite) is an estimate, not a
-measurement: about 0.6-1 GB of `node_modules`.
+dist.unpackedSize`). The full transitive tree (React Native, Expo, Jest, Vite) measures about 0.86 GB of npm
+`node_modules` per worktree (T-022); with pnpm the store holds one copy.
+
+## Install guards (pnpm 11, `pnpm-workspace.yaml`)
+
+pnpm 11 reads only auth and registry settings from `.npmrc` and only `pnpm_config_*` from the environment, so the old
+`.npmrc` guard lines and the `NPM_CONFIG_*` agent environment no longer guard pnpm. The committed
+`pnpm-workspace.yaml` does, and `node scripts/check-pnpm-guards.mjs` (a CI step) asserts the values pnpm resolves:
+
+- `minimumReleaseAge: 20160` (14 days) with `minimumReleaseAgeStrict`; `saveExact`; registry only
+  (`blockExoticSubdeps`, no `.pnpmfile`, no `overrides`, every lockfile `resolution` is an integrity hash).
+- `ignoreScripts` and `strictDepBuilds`; `allowBuilds` lists `esbuild`, `@parcel/watcher` and `fsevents` as `false`
+  (reviewed, never run). An entry set to `true` needs the human.
+- `pmOnFail: error` (pnpm never downloads another pnpm), `verifyDepsBeforeRun: error`, `verifyStoreIntegrity`.
+- `trustPolicy: no-downgrade` is left off (D-031 recommendation a); the flagged packages are recorded below.
+- CI also runs `pnpm audit signatures` and `scripts/npm-signature-parity.sh` (npm's attestation check over a hoisted
+  copy of the same lockfile; the counts must equal the npm baseline 1350 / 1350 / 370).

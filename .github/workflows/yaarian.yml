@@ -24,23 +24,31 @@ jobs:
         working-directory: projects/yaarian
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # pnpm version comes from `packageManager` (with its sha512). No corepack in CI.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: projects/yaarian/package.json
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: projects/yaarian/.nvmrc
-          cache: npm
-          cache-dependency-path: projects/yaarian/package-lock.json
-      - run: npm ci --ignore-scripts
-      - run: npm audit signatures
+          cache: pnpm
+          cache-dependency-path: projects/yaarian/pnpm-lock.yaml
+      - run: node scripts/check-pnpm-guards.mjs
+      - run: pnpm install --frozen-lockfile
+      # Registry signatures, checked against the lockfile integrity.
+      - run: pnpm audit signatures
+      # Provenance attestations (pnpm has no check): npm audit over a hoisted copy of the same lockfile.
+      - run: bash scripts/npm-signature-parity.sh
       - run: docker compose -f infra/docker-compose.yml up -d --wait
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm run test:m1
+      - run: pnpm run typecheck
+      - run: pnpm run lint
+      - run: pnpm run test:m1
       # Non-blocking ONLY until T-009 (backend) merges; the orchestrator then removes continue-on-error.
-      - name: npm run test:e2e
+      - name: pnpm run test:e2e
         continue-on-error: true
         run: |
           if node -e 'process.exit(require("./package.json").scripts?.["test:e2e"] ? 0 : 1)'; then
-            npm run test:e2e
+            pnpm run test:e2e
           else
             echo "No test:e2e script in package.json yet; skipping."
           fi

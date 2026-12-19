@@ -2,21 +2,18 @@
   "name": "yaarian",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@11.29.0+sha512.d913f9b37cd5fe6780052e809774edabb7bdcf69a6e6d9b8fd3b38bc052fa8a7d891b6c201a38fb504a07ffce2e5e8c262ef54fb8f57db62f22d353a30bc8a96",
   "engines": {
-    "node": ">=24 <25"
+    "node": ">=24 <25",
+    "npm": "please-use-pnpm"
   },
-  "workspaces": [
-    "packages/*",
-    "services/*",
-    "apps/*"
-  ],
   "scripts": {
-    "build:shared": "npm run build -w @yaarian/shared",
-    "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present",
+    "build:shared": "pnpm --filter @yaarian/shared run build",
+    "typecheck": "pnpm run build:shared && pnpm -r --if-present run typecheck",
     "lint": "eslint .",
-    "test:e2e": "npm run build:shared && tsc -p scripts/tsconfig.json && tsx scripts/e2e-smoke.ts && tsx scripts/e2e-consent-call.ts",
-    "test:m1": "npm run build:shared && npm run test --workspaces --if-present",
-    "seed:m1": "npm run seed -w @yaarian/backend"
+    "test:e2e": "pnpm run build:shared && tsc -p scripts/tsconfig.json && tsx scripts/e2e-smoke.ts && tsx scripts/e2e-consent-call.ts",
+    "test:m1": "pnpm run build:shared && pnpm -r --if-present run test",
+    "seed:m1": "pnpm --filter @yaarian/backend run seed"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

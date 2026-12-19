@@ -1,0 +1,24 @@
+# Workspace layout and the supply-chain guards (T-022, D-026). pnpm 11 reads only auth and registry
+# settings from .npmrc and only `pnpm_config_*` from the environment, so every guard lives here.
+# `node scripts/check-pnpm-guards.mjs` asserts the values pnpm actually resolves. See
+# docs/pnpm-migration-design.md section 2.
+packages:
+  - packages/*
+  - services/*
+  - apps/*
+
+nodeLinker: isolated            # fallback: hoisted (design note section 1)
+saveExact: true
+minimumReleaseAge: 20160        # 14 days, in minutes
+minimumReleaseAgeStrict: true   # fail instead of falling back to a younger version
+ignoreScripts: true             # parity with npm ignore-scripts=true
+strictDepBuilds: true           # unreviewed build scripts fail the install
+allowBuilds:                    # reviewed, never run; a `true` entry needs the human
+  esbuild: false
+  "@parcel/watcher": false
+  fsevents: false
+blockExoticSubdeps: true        # no git/tarball sources below direct dependencies
+ignoreCompatibilityDb: true     # no silent packageExtensions: keeps the resolved set identical to npm's
+verifyStoreIntegrity: true
+verifyDepsBeforeRun: error      # `pnpm run` must never start a hidden install
+pmOnFail: error                 # the default `download` would fetch another pnpm by itself

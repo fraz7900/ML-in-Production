@@ -4,10 +4,11 @@ From `projects/yaarian`:
 
 ```sh
 docker compose -f infra/docker-compose.yml up -d --wait
-npm run build:shared
-DEPLOY_ENV=development npm run seed:m1
-DEPLOY_ENV=development npm run dev -w @yaarian/backend
-npm run typecheck && npm run lint && npm run test:m1
+pnpm install --frozen-lockfile
+pnpm run build:shared
+DEPLOY_ENV=development pnpm run seed:m1
+DEPLOY_ENV=development pnpm --filter @yaarian/backend run dev
+pnpm run typecheck && pnpm run lint && pnpm run test:m1
 ```
 
 The server applies the SQL migrations on startup. The seed command adds 32 pseudonymous, discovery-only accounts and can be run again. Set `DEPLOY_ENV` to `development`, `test`, `staging`, or `production`. The executable never infers a deployment: omitting `DEPLOY_ENV` stops startup with `deploy_env_required`, whatever `NODE_ENV` says. Staging and production require explicit service configuration and a `wss://` LiveKit origin with a DNS hostname. Development and test also allow loopback `ws://`, including the Compose default `ws://localhost:7880`. Tests use their own schemas inside `yaarian_t009_test` and separate Redis key prefixes. Set `YAARIAN_DB_TESTS=0` to skip suites that require the Compose services.
