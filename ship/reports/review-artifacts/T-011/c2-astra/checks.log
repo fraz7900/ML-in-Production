@@ -1,0 +1,38 @@
+added 1353 packages, and audited 1357 packages in 17s
+23 moderate severity vulnerabilities
+ Test Files  1 passed (1)
+      Tests  213 passed (213)
+ Test Files  5 passed (5)
+      Tests  111 passed (111)
+Test Suites: 27 passed, 27 total
+Tests:       20 todo, 216 passed, 236 total
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56.763613
+PASS declared-adult registration and filtered discovery in both directions
+PASS fixed-prompt request accepted and friendship visible to both sides
+PASS pre-warm-up call creation returns 409 not_warmed_up
+PASS pre-warm-up consent returns 409 not_warmed_up
+PASS chat delivery and consent.updated warmedUp=true for both friends
+PASS mutual consent, call.ringing, acceptance and call.accepted
+PASS non-friend Carol's token request returns 404 not_found
+PASS a friend outside the call gets 404 not_found requesting a token
+PASS non-friend call attempt returns 404 not_found
+PASS non-friend chat attempt returns 404 not_found
+PASS both JWTs carry only expected claims and opaque participant identities
+PASS LiveKit peers see only expected handles and identities, subscribe and receive audio both ways
+PASS unilateral consent gives 403 no_mutual_consent on an accepted call
+PASS expired two-second ring gives 403 ring_expired
+PASS both peers receive fresh cp_ identities on the next call
+PASS Callee-to-caller block ends the call and both token requests return 403 not_friends
+PASS Caller-to-callee block ends the call and both token requests return 403 not_friends
+PASS 54 random-pairing route probes return 404 not_found
+PASS call lookup rejects pairing words with 400 invalid_request
+PASS Carol receives no call.ringing, chat.message or other private events
+PASS API responses and WebSocket frames pass strict schema and privacy checks
+Error: backend not available: /health never became ready

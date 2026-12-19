@@ -432,3 +432,10 @@ WSL (as your normal user):
   refusals, non-friend 404s, opaque identities, two-way audio, ring expiry, both block directions, 54 pairing-route
   probes 404, strict schema and privacy checks; earlier: scope, typecheck, lint, check.sh, CI pass). Astra review
   still running (negative replay of 11 deliberate faults).
+- 2026-12-19 14:50 T-011.3 Astra round 1 of M1-C.2 (892562d): FAIL. F-T-011-8 fixed. New BLOCKER 201 (the LiveKit SDK
+  logs the device hostname twice during test:e2e; privacy rule / threat-model TB5; artifacts redacted, verified no
+  hostname in saved files), MAJOR 202 (two-way audio check passes with no samples sent), 203 (unrelated private chat
+  frames reaching Dan are not detected), 204 (an install id inside a cp_ identity is not detected); MINOR 205
+  (warm-up wait accepts a too-early event), 206 (direct POST/PUT pairing paths under /v1/calls not probed);
+  pre-existing MAJOR 207 (underscores hide phone-like values in identities; backlog unless the fix pass touches it).
+  The 11-fault replay is the evidence. Fix pass 1 brief next (Planner relaunched).

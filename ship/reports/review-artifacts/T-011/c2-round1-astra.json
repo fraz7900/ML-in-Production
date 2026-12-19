@@ -1,0 +1,101 @@
+{
+  "summary": "FAIL. PR #44 round 1, 3839443..892562d. F-T-011-8 fixed. New gating findings 201–204. The unchanged run exposed the device hostname. Other open findings describe missed regressions demonstrated on isolated copies. Only scripts and the test:e2e command changed. No dependency or lockfile changes. PR head verified and body free of private paths and addresses. All three gh checks passed. After a registry retry, stack recovery and shortening scratch TMPDIR, npm ci --ignore-scripts, typecheck, lint, YAARIAN_DB_TESTS=1 test:m1 and COMPOSE_PROFILES=media test:e2e passed. See checks.log for 213 shared, 111 backend, 216 mobile passes and 20 mobile todos, six smoke tests and 21 scenario messages. A closed loopback backend failed with exit 1. The clarified public pre-warm-up call and consent checks assert 409 not_warmed_up. Verified backend.test.ts:1927–1943 checks 403 not_warmed_up on the seeded token route. Both block directions check the end event, ended state and both token denials. Removing call.ended, delivering a chat to Carol, adding a field to a 404 or adding JWT metadata each failed the scenario. See replay.log. Repo-wide Python checks verified through CI only.",
+  "findings": [
+    {
+      "id": "F-T-011-8",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/scripts/e2e-backend.ts",
+      "line": 116,
+      "title": "Run-owned database removed after child exit",
+      "evidence": "The observer verified absence before CREATE, existence when ready, child exit before DROP and absence on return for success and a thrown scenario error. See lifecycle.log.",
+      "test": "ship/reports/review-artifacts/T-011/c2-astra/lifecycle.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-011-201",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/e2e-media.ts",
+      "line": 63,
+      "title": "LiveKit logs the device hostname on both connections",
+      "evidence": "PROJECT.md Yaarian Privacy and threat-model TB5 forbid device data in logs. On the unmodified successful test:e2e run two lk-rtc debug records contained the actual system hostname. hostname.py compared locally without printing the value. See hostname.log. Isolate SDK output and forward only safe diagnostics, with a regression check on both output streams.",
+      "test": "ship/reports/review-artifacts/T-011/c2-astra/hostname.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-011-202",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/e2e-media.ts",
+      "line": 45,
+      "title": "The two-way audio assertion passes with neither peer sending samples",
+      "evidence": "T-011 step 5 requires audio delivery in both directions. replay.py audio0 and audio1 each removed one captureFrame path and each passed all 21 checks. Removing both calls still passed. Both accepted frames peaked at 1, also observed with normal senders. A control waiting for peaks above 1000 observed 6040 and 8820. See replay.log, audio.py and audio.log. Verify sustained energy at a distinct expected tone per sender and require the single-sender and silent controls to fail.",
+      "test": "ship/reports/review-artifacts/T-011/c2-astra/replay.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-011-203",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/e2e-consent-call.ts",
+      "line": 262,
+      "title": "Unrelated private chat events can reach Dan without failing the scenario",
+      "evidence": "T-011 forbids events pairing non-friends. Only Carol is checked for unexpected frames. replay.py dan also delivered warm-up messages to the fourth connection before Dan had any friendship. The unchanged scenario exited 0. observe.py counted eight Alice/Bob chat frames at Dan in the instrumented rerun. The Carol control failed. Check each stream against its expected friendships, participants and calls, including Dan before his request. See replay.log and observe.log.",
+      "test": "ship/reports/review-artifacts/T-011/c2-astra/replay.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-011-204",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/e2e-consent-call.ts",
+      "line": 37,
+      "title": "A stable installation identifier can leak through fresh participant identities",
+      "evidence": "T-011 step 6 requires opaque per-call identities. The shared CallParticipantIdentity contract excludes install IDs. Registration discards the generated installId and the token checks only compare known account IDs and full identity uniqueness. replay.py install put each participant's own stored installation UUID between cp_ and a fresh random suffix. All four identities differed, real LiveKit joined and all 21 checks passed. Retain synthetic install IDs privately and reject their appearance in decoded claims and observed identities. See replay.log.",
+      "test": "ship/reports/review-artifacts/T-011/c2-astra/replay.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-011-205",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/e2e-consent-call.ts",
+      "line": 97,
+      "title": "A warm-up event after one message each satisfies the later wait",
+      "evidence": "The zero-message refusals are real, but the waits search from the start of the stream. replay.py early reduced the effective threshold to one each. The harness passed and observe.py verified warmedUp=true at 1+1 for both friendships. Assert the state is still cold immediately before the last required message and wait only for subsequent updates. See observe.log.",
+      "test": "ship/reports/review-artifacts/T-011/c2-astra/replay.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-011-206",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/e2e-consent-call.ts",
+      "line": 249,
+      "title": "Direct POST pairing paths under calls are absent from the probe list",
+      "evidence": "The requested list is exercised, but /v1/calls/<word> is tried only with GET because of the call lookup. replay.py route added POST /v1/calls/random. All 54 probes passed and observe.py independently got 200 there. Include direct POST and PUT for these words with 404 expected. Keep the existing GET 400 check. See observe.log.",
+      "test": "ship/reports/review-artifacts/T-011/c2-astra/replay.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-011-207",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/scripts/e2e-privacy.ts",
+      "line": 12,
+      "title": "Underscores hide phone-like values in participant identities",
+      "evidence": "T-011 step 6 excludes phone-like values. Both word-boundary checks treat underscore as a word character. replay.py phone put a synthetic ten-digit phone number between cp_ and an underscore plus a random suffix. The decoded JWT, peer identity checks and full scenario passed. Treat underscores as delimiters for this check and cover a valid cp_ fixture. Detector and token inspection are unchanged from base. See replay.log.",
+      "test": "ship/reports/review-artifacts/T-011/c2-astra/replay.py",
+      "decision": null
+    }
+  ]
+}

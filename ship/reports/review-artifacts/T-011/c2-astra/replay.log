@@ -1,0 +1,11 @@
+phone exit 0 21 PASS lines
+install exit 0 21 PASS lines
+early exit 0 21 PASS lines
+route exit 0 21 PASS lines
+dan exit 0 21 PASS lines
+carol exit 1 19 PASS lines AssertionError [ERR_ASSERTION]: Carol received a private WebSocket event
+audio0 exit 0 21 PASS lines
+audio1 exit 0 21 PASS lines
+extra exit 1 17 PASS lines AssertionError [ERR_ASSERTION]: GET response (404): response failed strict schema validation
+metadata exit 1 10 PASS lines AssertionError [ERR_ASSERTION]: LiveKit JWT payload: response failed strict schema validation
+noend exit 1 15 PASS lines Error: timed out waiting for call.ended
