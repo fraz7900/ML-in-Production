@@ -5,37 +5,30 @@
   "agent": {
     "role": "worker",
     "provider": "claude3/claude-sonnet-5-5",
-    "agent_id": "4d7f47b2-a620-4149-8a93-68469edf7fda"
+    "agent_id": "e37645f1-5b84-4905-ba0e-21288244da3a"
   },
   "branch": "agent/T-016-yaarian-delivery-2",
-  "head_commit": "0be9a1ba2348fc814a08ca409b16b53ac1b532d7",
+  "head_commit": "1e514a677d150c7e245578e073d635ed0f931aca",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-fix1-claude",
   "files_changed": [
-    "projects/yaarian/services/backend/src/delivery.ts",
-    "projects/yaarian/services/backend/src/index.ts",
     "projects/yaarian/services/backend/src/rooms/media.ts",
     "projects/yaarian/services/backend/src/calls/routes.ts",
-    "projects/yaarian/services/backend/migrations/008_room_reconciliation.sql",
+    "projects/yaarian/services/backend/migrations/009_provisioning_alert.sql",
     "projects/yaarian/services/backend/README.md",
-    "projects/yaarian/services/backend/src/delivery.test.ts",
-    "projects/yaarian/services/backend/src/media.test.ts",
-    "projects/yaarian/services/backend/src/backend.test.ts",
-    "projects/yaarian/services/backend/src/app.test.ts"
+    "projects/yaarian/services/backend/src/backend.test.ts"
   ],
   "commands_run": [
-    "npm ci --ignore-scripts",
     "npm run typecheck",
     "npm run lint",
-    "LIVEKIT_URL=ws://127.0.0.1:7890 npm run test:m1 (213 shared + 102/103 backend; the 1 failure is the hard-coded ws://localhost:7880 string in the mint test, caused only by my private LiveKit port)",
-    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh (65 passed)"
+    "npm run test:m1 (106 backend tests, DB+LiveKit)",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh",
+    "gh pr checks 23 (yaarian pass)"
   ],
-  "test_output_tail": "backend: 103 tests, 102 pass; 1 fails only on serverUrl string (private LiveKit port 7890). shared: 213 pass. check.sh: 65 passed, coverage 100%.",
+  "test_output_tail": "backend 106 passed; F-T-016-12/13 reproductions fail at e607d31 (e762fa6), pass at 1e514a6",
   "metrics_files": [],
   "assumptions": [
-    "SHAs: PR #10 head 0f675fb (delivery: d770d04 code, 4435a1d failing tests, 0f675fb README); stacked PR #23 head 0be9a1b on agent/T-016-yaarian-delivery-2 (failing tests 2a55961, fix e98906d, merge of PR #10). Split done (delivery 244 lines/74 non-test; provisioning 391/213 non-test). Evidence at 7df1c84 (failing tests committed first): F-9 backend.test 'F-T-016-9' got 500 not 201; F-10 delivery.test peak 8 not 4; F-3 delivery.test x4 'expected [] to equal [recipient]' (sync-abort variants pass at base, kept as guards); F-4 delivery.test conformance x2 fail (budget leaked, 5th/6th push never reached); F-6 app.test 'startup_failed' not 'deploy_env_required'; F-8 media.test redirect hits target / RoomCreateNotSent, backend.test redirect case block 204 not 503; F-1 backend.test P5b + restart tests cleanup settled to 0 rows not 1 (state col missing at base also fails); F-11 rows asserted after repeated-block retry; F-2 README. F-7 not changed (unreachable via buildApp), F-5 backlog. DESIGN DECISIONS (design-opus-claude5 consult): row state model sending/ambiguous/released (migration 008 + room_reconciliation view), removal only on nonce proof / not-sent / operator release, no timer, native fetch Twirp transport with redirect manual + SDK authHeader, operator release is README SQL (no script); consultant also advised a semaphore for socket auth (added: Gate, 4 slots) and shared budget gate on outstanding size (done). Extra: 50 ms abort grace before returning a queue worker (Astra designer input). Existing tests changed: rewrote the timer-settlement test (now 'fenced past the old settle time until an operator releases it'); two entry-point tests in app.test.ts pass DEPLOY_ENV=test. None deleted/weakened. latest_token_exp_at (migration 007) is still written but no longer read; left to keep the diff small. ENV: shared yaarian-livekit container was started from another worktree's compose without room.auto_create=false (11 existing tests fail against it); I did NOT touch it and ran a separate container yaarian-livekit-t016fix1 on 127.0.0.1:7890 (stopped, not removed, at the end is left running for the orchestrator to stop; no deletions)."
+    "Head 1e514a677d150c7e245578e073d635ed0f931aca (PR #23). F-12: room_provisioning.attempts/alerted (migration 009), alert once per record in prepareRoom. F-13: session advisory lock room_send:<call_id> held by sender across the CreateRoom; release SQL uses pg_try_advisory_xact_lock; sender re-reads record under lock and refuses if not 'sending'. Reviewer's reservation-age test intermediate assertion changed to assert release refused (old line asserted the bug). Release of a record whose sender died mid-send still relies on operator intermediary check. Design chosen by me (no Opus consult); flag for review. No timers."
   ],
-  "open_questions": [
-    "CI BLOCKER for orchestrator: PR #10 (and PR #7) are CONFLICTING with main, so no yaarian check runs. Only conflict: projects/yaarian/services/backend/package.json (main: test script 'vitest run'; T-009 branch added 'seed' next to it). I did not merge main per instructions. Needs an orchestrator decision (e.g. one-line resolution on PR #7). Also decide whether to stop container yaarian-livekit-t016fix1."
-  ],
-  "written_at": "2026-12-19T03:26:37.626456+00:00"
+  "open_questions": [],
+  "written_at": "2026-12-19T07:40:56.783265+00:00"
 }

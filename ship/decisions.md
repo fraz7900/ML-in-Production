@@ -876,3 +876,25 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
 - What it changes: every brief tells agents to keep scratch under `<worktree>/data/<name>` or `.review-scratch` and to
   delete it only with `agent-scratch-clean` (never `rm -r`); exit 1 is reported, never worked around. PROJECT.md gets the
   D-022 storage rule and this command in a rules PR (human merge).
+
+## D-036 (2026-12-19 ~03:00): human: share the orchestrator's load with two standing helpers
+
+- Asked by: the human, relayed by the operator in Paseo (an instruction, no options shown).
+- Answer (operator's message, quoted): "share the orchestrator's load with idle seats. [...] You stay the ONLY
+  orchestrator: you alone update ship/status.json and the ledger (shipctl), launch and stop agents, accept or reject
+  work, decide what merges, and talk to the human. Hand these jobs to two standing helpers instead of doing them
+  yourself: 1. Planner, Opus 5.5 high on claude4 (fresh agent; if claude4 hits a limit, ask me): writes task specs and
+  fix-pass briefs from your one-paragraph instructions (for example T-022 pnpm from the design note, and the D-023/D-025
+  narrow fix-pass briefs). It writes the file in its own worktree or a tasks-only branch and reports back; you review
+  it and register it with shipctl. It never launches agents, never edits ship/, never merges. 2. Checker and chores,
+  Sonnet 5.5 high on claude-default (fresh agent): (a) after each worker report, re-runs the task's checks on the
+  reported head (typecheck, lint, tests, check.sh, CI status) and returns pass or fail with the command output; you use
+  that instead of re-running yourself; (b) chores you assign: merge main into branches (D-010 style), rebase PRs,
+  follow up on CI, update ship/m1-progress.md rows as a proposed diff that you apply. It never accepts, rejects or
+  merges, and never edits ship/status.json. Both: one task at a time from you, no network installs beyond the existing
+  Dependencies rules, use agent-scratch-clean for their own scratch, and keep reports short. If a helper is idle, leave
+  it idle (idle agents cost nothing)."
+- What it changes: a standing Planner (Opus, claude4) and a standing Checker (Sonnet, claude-default), each in its own
+  worktree, take one task at a time from the orchestrator. The orchestrator keeps every decision, the ledger, launches,
+  acceptance, merges and all human contact. Merging main into task branches by the Checker still needs the human's
+  approval when it deletes tracked files (as in D-010).
