@@ -317,3 +317,10 @@ WSL (as your normal user):
 - 2026-12-19 08:25 Checker on T-016 fix pass 3 at 7356d07: PASS (typecheck, lint, test:m1 shared 213 + backend 111/111
   with DB and LiveKit, check.sh 65 passed 100%, scope exactly README + backend.test.ts + test-sender-child.ts, no change
   under src/rooms, src/calls or packages, CI 3/3). Astra delta review 8672b407 still running.
+- 2026-12-19 08:50 T-016.7 Astra delta of fix pass 3 (7356d07): PASS (F-T-016-13 fixed under D-037; 201 and 203
+  fixed; new MINOR 401: held-request test passes without the release SQL; 402: a split startup message can strand the
+  child process). Checker PASS. T-016 ACCEPTED. PRs #7, #10, #23 conflict with main in two files (compose: T-021 vs
+  T-009 LIVEKIT_CONFIG; root package.json scripts): Checker queued to merge main through the chain (mechanical unions).
+  D-043 done by the Checker: #25 -> 90b74d1 and #27 -> 2563ee4, both retargeted to main, own files byte-identical, all
+  checks green. PR #25 READY TO MERGE (human). PR #27: F-T-020-1 redaction (a local account path is in the public doc)
+  sent to a fresh Sonnet on claude4 first.

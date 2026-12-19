@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-016",
+  "verdict": "PASS",
+  "reviewed_head": "7356d073d6f3ff923084005b822070ae25dda4b3",
+  "base": "1e514a677d150c7e245578e073d635ed0f931aca",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "8672b407-bd99-4a0a-a817-04186dd71ece"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-19T12:50:20.773517+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for PR #23, 1e514a6..7356d07 under D-037(a). The three scoped remedies are fixed, with two new MINOR test findings. Only the README, test harness and unreferenced-by-production child fixture changed. The hop split preserves request capture, forwarding, restore and close behavior. No existing assertion was weakened or deleted. Node 24 locked install, typecheck, lint, 213 shared tests and 111 backend tests passed with DB and LiveKit enabled. Mobile had no tests. All three PR checks passed. Both uncached mutations failed as expected. All three dedicated databases were dropped and agent-scratch-clean removed both scratch paths. Reproductions are in ship/reports/review-artifacts/T-016/astra-d037-7356d07/REPRO.md.",
+    "findings": [
+      {
+        "id": "F-T-016-13",
+        "severity": "MAJOR",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 87,
+        "title": "Stopping the single backend before draining intermediaries closes both reviewed races under D-037",
+        "evidence": "The procedure requires a stopped service or process and unanswered /health, then a verified drain or no intermediary, the unchanged SQL, a reconciliation check and restart. Both unsafe tests clear the two records before late delivery and assert one actual LiveKit room after another cleanup. Both stopped tests kill the sender child, await exit and require health failure before SQL. Independent traces confirmed healthy children, SIGKILL exits, failed health and released rows before cleanup. Even with the child session expired before stop, no room remained. Forwarding the held request after cleanup instead of before release failed with [0, [], 1]. This is an operational guarantee conditional on following the procedure. See focused.log, trace.log, expiry.log and late.log.",
+        "test": "ship/reports/review-artifacts/T-016/astra-d037-7356d07/trace.py",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-016-201",
+        "severity": "MINOR",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/backend.test.ts",
+        "line": 1067,
+        "title": "Committed R3-P1 catches both re-read mutations",
+        "evidence": "The holder releases the row on its own session while the sender waits, verifies released, then unlocks. The unmodified test passes. With the Vitest filesystem cache disabled, removing only the sending predicate or only the refused return independently produced opened=1 instead of 0 at line 1091. See control-fresh.log, M2-fresh.log and M3-fresh.log.",
+        "test": "ship/reports/review-artifacts/T-016/astra-d037-7356d07/mutation.mjs",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-016-203",
+        "severity": "MINOR",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 112,
+        "title": "Operator recovery now explains release verification and delayed lock retirement",
+        "evidence": "Within D-037 wording scope, lines 92–97 explain pg_locks, session persistence through a partition or host failure and refused releases. Line 112 distinguishes a remaining sending or ambiguous row from released, NULL or absence via room_reconciliation. Release SQL matches base and test. The separate view-counter issue remains outside this pass.",
+        "test": "ship/reports/review-artifacts/T-016/astra-d037-7356d07/delta.log",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-016-401",
+        "severity": "MINOR",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/backend.test.ts",
+        "line": 1271,
+        "title": "Held-request test can pass when the release is omitted",
+        "evidence": "In skipSQL.log the held variant passed with the row still ambiguous immediately before cleanup. Delivery had already created a matching room, so cleanRoom could remove both records by nonce. The committed release did work in trace.log and late.log confirms the test detects a late forward. Assert provisioning_state = released immediately after the SQL and before retryCleanupNow to pin the README check.",
+        "test": "ship/reports/review-artifacts/T-016/astra-d037-7356d07/trace.py",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-016-402",
+        "severity": "MINOR",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/backend.test.ts",
+        "line": 1130,
+        "title": "A split startup line can strand the child and HTTP hop",
+        "evidence": "The stdout listener treats each chunk as complete lines. Splitting LISTENING across writes caused startup to time out with the child still alive in startup-fresh.log. The reviewer test reaped it. Both callers await backendProcess before entering their finally blocks, so failed startup also bypasses hop closure. Buffer through newline, kill and await the child on startup failure, and protect the hop from the moment it opens.",
+        "test": "ship/reports/review-artifacts/T-016/astra-d037-7356d07/startup.py",
+        "decision": null,
+        "class": "new"
+      }
+    ]
+  }
+}

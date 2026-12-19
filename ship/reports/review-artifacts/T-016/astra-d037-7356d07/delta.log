@@ -1,0 +1,11 @@
+Release SQL identical in README at both refs and matches dedented test SQL with terminator.
+Existing it() declarations preserved. Added declarations:
+  it("F-T-016-201 (R3-P1): a sender delayed before the fence finds the record released and sends nothing", async () => {
+  it("F-T-016-13: a lock-only release is unsafe while the sender is alive but its session was lost (the README forbids it)", async () => {
+  it("F-T-016-13: a lock-only release is unsafe while the backend runs and an intermediary is only drained at one moment (the README forbids it)", async () => {
+  it("F-T-016-13: with the backend stopped and confirmed down and the hop drained, the release leaves no room and no records", async () => {
+  it("F-T-016-13: with the backend stopped and the hop's held request drained, the release leaves no room and no records", async () => {
+ projects/yaarian/services/backend/README.md        |  19 +-
+ .../yaarian/services/backend/src/backend.test.ts   | 241 ++++++++++++++++++++-
+ .../services/backend/src/test-sender-child.ts      |  27 +++
+ 3 files changed, 279 insertions(+), 8 deletions(-)
