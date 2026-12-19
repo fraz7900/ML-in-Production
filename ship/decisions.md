@@ -861,3 +861,18 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
     (fixed in code, reviewed there).
   - (c) Stop and redesign the sync layer.
 - Answer: pending.
+
+## D-035 (2026-12-19 ~02:40): operator: D-027 done; new `agent-scratch-clean` command for D-022 rule 3
+
+- Asked by: the operator (follow-up to D-027), relayed in Paseo. Quoted: "1. Done: removed
+  t-003-gpu-smoke/data/.scratch-t003 (5.1 GiB), t-018-yaarian-sync/data/t018-scratch (257 MiB) and /tmp/t003-colab;
+  the /tmp/t018-* files were already gone. D-027 is answered. 2. New command for D-022 rule 3:
+  `agent-scratch-clean [--dry-run] PATH...` (on PATH via ~/.local/bin). Agents use it INSTEAD of recursive rm to delete
+  their own scratch. It only deletes a path inside the agent's own worktree (run it from that worktree), under
+  data/<something> or .review-scratch, git-ignored, untracked, with no symlinks and no other filesystem; it refuses
+  everything else and logs each decision. Exit 1 means something was refused: report it, never work around it.
+  3. Add this to the worker and reviewer brief template and to PROJECT.md (D-022 rule 3) in your next rules PR; until
+  then mention it in each new brief."
+- What it changes: every brief tells agents to keep scratch under `<worktree>/data/<name>` or `.review-scratch` and to
+  delete it only with `agent-scratch-clean` (never `rm -r`); exit 1 is reported, never worked around. PROJECT.md gets the
+  D-022 storage rule and this command in a rules PR (human merge).
