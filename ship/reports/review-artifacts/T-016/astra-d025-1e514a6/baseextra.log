@@ -1,0 +1,59 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-r2-review-astra/data/astra316/base/projects/yaarian/services/backend
+
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > delta falsey rejection remains ambiguous 307ms
+ × src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > R2 accepted ambiguity signals the operator 4178ms
+   → expected [] to have a length of 1 but got +0
+ × src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > R2 reservation age alone cannot establish that the sender has drained 2364ms
+   → expected [ +0, [], 1 ] to deeply equal [ +0, [], +0 ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > R2 accepted ambiguity signals the operator
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/backend.test.ts:1075:70
+    1073|       expect((await db.pool.query("SELECT call_state,provisioning_stat…
+    1074|         .toEqual([{call_state:"accepted",provisioning_state:"ambiguous…
+    1075|       expect(logs.filter(line=>line.includes("room_cleanup_stuck"))).t…
+       |                                                                      ^
+    1076|     } finally { fault.restore(); await restarted.close(); }
+    1077|   },12000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > R2 reservation age alone cannot establish that the sender has drained
+AssertionError: expected [ +0, [], 1 ] to deeply equal [ +0, [], +0 ]
+
+- Expected
++ Received
+
+  [
+    0,
+    [],
+-   0,
++   1,
+  ]
+
+ ❯ src/backend.test.ts:1098:122
+    1096|       await request;
+    1097|       await retryCleanupNow(call.id);
+    1098|       expect([await cleanupRows(call.id),await provisioningStates(call…
+       |                                                                                                                          ^
+    1099|     } finally { resume.resolve(); await request; media.open=original; …
+    1100|   },12000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 65 skipped (68)
+   Start at  02:52:13
+   Duration  8.18s (tests 94%, transform 4%, import 2%)
+

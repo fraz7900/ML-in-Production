@@ -237,3 +237,9 @@ WSL (as your normal user):
   (D-033) sent to the T-003 worker (claude3) from 7fcf2f6; T-018 design fix pass 2 (D-034) sent to the T-018 Opus
   design author (claude4) from ef70df6. T-016 Astra delta review reports a possible remaining release race (session
   expiry with a delayed disconnect notice); verdict pending.
+- 2026-12-19 02:54 T-016.5 Astra delta of fix pass 2 (1e514a6): FAIL. F-T-016-12 fixed (alert latch, migration 009
+  verified); F-T-016-13 NOT fixed: a sender whose Postgres session is lost (idle timeout, late disconnect notice) loses
+  the advisory lock while still alive, so the README operator release can clear both rows and the resumed sender
+  recreates a LiveKit room with no cleanup record (reproduced 3x against real LiveKit); new MINOR F-T-016-15 (a falsy
+  media rejection is treated as success). Checks all pass; 8/8 guard mutations caught. Record shape normalised
+  (findings list) before publishing. Waiting for the Opus delta (claude5) before the D-025 follow-up question.

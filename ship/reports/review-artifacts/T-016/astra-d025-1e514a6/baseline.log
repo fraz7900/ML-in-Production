@@ -1,0 +1,63 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-r2-review-astra/data/astra316/base/projects/yaarian
+
+ × services/backend/src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-12: an accepted call whose provisioning stays uncertain raises room_cleanup_stuck once 4243ms
+   → expected [] to have a length of 1 but got +0
+ × services/backend/src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-13: reservation age alone cannot release a record whose sender has not drained 2493ms
+   → expected [ +0, [] ] to deeply equal [ 1, [ { state: 'sending' } ] ]
+ ✓ services/backend/src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-13: an operator release of a retired accepted record retries once after restart 1408ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  services/backend/src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-12: an accepted call whose provisioning stays uncertain raises room_cleanup_stuck once
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ services/backend/src/backend.test.ts:1066:70
+    1064|       expect((await db.pool.query("SELECT call_state,provisioning_stat…
+    1065|         .toEqual([{call_state:"accepted",provisioning_state:"ambiguous…
+    1066|       expect(logs.filter(line=>line.includes("room_cleanup_stuck"))).t…
+       |                                                                      ^
+    1067|     } finally { fault.restore(); await restarted.close(); }
+    1068|   },12000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  services/backend/src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-13: reservation age alone cannot release a record whose sender has not drained
+AssertionError: expected [ +0, [] ] to deeply equal [ 1, [ { state: 'sending' } ] ]
+
+- Expected
++ Received
+
+  [
+-   1,
+-   [
+-     {
+-       "state": "sending",
+-     },
+-   ],
++   0,
++   [],
+  ]
+
+ ❯ services/backend/src/backend.test.ts:1086:78
+    1084|       for(let i=0;i<2;i++) await db.pool.query(OPERATOR_RELEASE,[call.…
+    1085|       await retryCleanupNow(call.id);
+    1086|       expect([await cleanupRows(call.id),await provisioningStates(call…
+       |                                                                              ^
+    1087|       resume.resolve();
+    1088|       await request;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 62 skipped (65)
+   Start at  02:48:05
+   Duration  10.54s (tests 88%, import 7%, transform 5%)
+

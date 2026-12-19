@@ -1,0 +1,77 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-r2-review-astra/data/astra316/probe/projects/yaarian/services/backend
+
+stdout | src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > delta race session expiry
+session expiry before SQL [ { state: 'sending' } ]
+
+stdout | src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > delta race session expiry
+session expiry after cleanup 0 []
+
+stdout | src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > delta race drain before lock
+drain before lock before SQL [ { state: 'ambiguous' } ]
+
+stdout | src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > delta race drain before lock
+drain before lock after cleanup 0 []
+
+ × src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > delta race session expiry 581ms
+   → expected [ +0, [], 1 ] to deeply equal [ +0, [], +0 ]
+ × src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > delta race drain before lock 179ms
+   → expected [ +0, [], 1 ] to deeply equal [ +0, [], +0 ]
+ × src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > delta falsey rejection remains ambiguous 92ms
+   → expected [] to deeply equal [ { state: 'ambiguous' } ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > delta race session expiry
+ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > delta race drain before lock
+AssertionError: expected [ +0, [], 1 ] to deeply equal [ +0, [], +0 ]
+
+- Expected
++ Received
+
+  [
+    0,
+    [],
+-   0,
++   1,
+  ]
+
+ ❯ src/backend.test.ts:1105:124
+    1103|         }
+    1104|         await retryCleanupNow(call.id);
+    1105|         expect([await cleanupRows(call.id),await provisioningStates(ca…
+       |                                                                                                                            ^
+    1106|       } finally {
+    1107|         if(sender){sender.on("error",()=>{}); sender.connection.stream…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > delta falsey rejection remains ambiguous
+AssertionError: expected [] to deeply equal [ { state: 'ambiguous' } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "state": "ambiguous",
+-   },
+- ]
++ []
+
+ ❯ src/backend.test.ts:1118:49
+    1116|     try {
+    1117|       expect((await token(a,call.id)).statusCode).toBe(503);
+    1118|       expect(await provisioningStates(call.id)).toEqual([{state:"ambig…
+       |                                                 ^
+    1119|     } finally { media.open=original; await media.close(call.id,[]); }
+    1120|   },9000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 65 skipped (68)
+   Start at  02:52:22
+   Duration  1.68s (tests 81%, import 12%, transform 7%)
+

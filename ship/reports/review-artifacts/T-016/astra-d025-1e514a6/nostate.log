@@ -1,0 +1,61 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-r2-review-astra/data/astra316/probe/projects/yaarian/services/nostate
+
+2:51:11 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-r2-review-astra/data/astra316/probe/projects/yaarian/services/nostate/src/delta.test.ts
+2:51:11 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-r2-review-astra/data/astra316/probe/projects/yaarian/services/nostate/src/db.ts
+2:51:11 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-r2-review-astra/data/astra316/probe/projects/yaarian/services/nostate/src/http.ts
+2:51:11 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-r2-review-astra/data/astra316/probe/projects/yaarian/services/nostate/src/logging.ts
+2:51:11 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-r2-review-astra/data/astra316/probe/projects/yaarian/services/nostate/src/rooms/media.ts
+stdout | src/delta.test.ts > delta upgrade 008, age-only and count-only concurrent alerts
+[
+  { state: 'ambiguous', attempts: 2, alerted: true },
+  { state: 'released', attempts: 0, alerted: false },
+  { state: 'sending', attempts: 11, alerted: true }
+]
+
+ ✓ src/delta.test.ts > delta upgrade 008, age-only and count-only concurrent alerts 286ms
+ × src/delta.test.ts > delta state nonce and lock order 234ms
+   → expected {} to be 'refused' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/delta.test.ts > delta state nonce and lock order
+AssertionError: expected {} to be 'refused' // Object.is equality
+
+- Expected:
+"refused"
+
++ Received:
+{}
+
+ ❯ src/delta.test.ts:47:35
+     45|  const short=new Pool({connectionString:db.config.DATABASE_URL,stateme…
+     46|  try{
+     47|    expect(await send("released")).toBe("refused");
+       |                                   ^
+     48|    expect(await send("ambiguous")).toBe("refused");
+     49|    expect(await send("sending","old")).toBe("refused");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  02:51:11
+   Duration  902ms (tests 63%, transform 21%, import 15%)
+

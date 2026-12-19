@@ -1,0 +1,22 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-r2-review-astra/data/astra316/probe/projects/yaarian/services/backend
+
+2:51:10 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-r2-review-astra/data/astra316/probe/projects/yaarian/services/backend/src/delta.test.ts
+stdout | src/delta.test.ts > delta upgrade 008, age-only and count-only concurrent alerts
+[
+  { state: 'ambiguous', attempts: 2, alerted: true },
+  { state: 'released', attempts: 0, alerted: false },
+  { state: 'sending', attempts: 11, alerted: true }
+]
+
+ ✓ src/delta.test.ts > delta upgrade 008, age-only and count-only concurrent alerts 270ms
+ ✓ src/delta.test.ts > delta state nonce and lock order 531ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  02:51:10
+   Duration  1.08s (tests 80%, import 12%, transform 8%)
+

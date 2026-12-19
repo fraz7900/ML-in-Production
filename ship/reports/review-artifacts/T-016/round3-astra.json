@@ -1,0 +1,41 @@
+{
+  "summary": "FAIL under D-025 and protocol 4.3, e607d31..1e514a6 only. F-T-016-12 fixed, F-T-016-13 not-fixed. Both original failures reproduced on e607d31 (baseextra.log). e762fa6 changed tests only. The new midpoint is justified because zero cleanup rows asserted the bug. It now requires both records to survive and retains the final room absence check. Those tests and retired accepted retry pass on head (races.log). Node 24 npm ci --ignore-scripts, typecheck, lint and test:m1 passed with isolated databases and Redis prefixes on the existing local stack, 213 shared and 106 backend including LiveKit, no mobile tests. Eight scratch mutations detected. No timer settlement added. See ship/reports/review-artifacts/T-016/astra-d025-1e514a6/REPRO.md. Review covers local delta checks only. Protocol cap applies.",
+  "findings": [
+    {
+      "id": "F-T-016-12",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+      "line": 174,
+      "title": "Accepted uncertain provisioning now raises one fixed-code alert per record",
+      "evidence": "Baseline logged zero warnings. Head logs one after repeated maintenance probes. Migration 009 applied twice over populated 008 preserving nonce, state and timestamps for all three states and initializing attempts=0 and alerted=false. Independent age-only and count-only tests with concurrent transactions and repeat migration emitted exactly one JSON object containing only error=room_cleanup_stuck per record. Ambiguous and sending rows remained. Suppressing the warning produced zero, removing the latch produced 11 instead of two across two records (backend.log, noalert.log, nolatch.log).",
+      "test": "ship/reports/review-artifacts/T-016/astra-d025-1e514a6/delta.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-016-13",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 170,
+      "title": "A live sender can outlast its PostgreSQL session and recreate a room after operator release",
+      "evidence": "D-025 requires release to be impossible while a reservation can still send. The original pause now passes with a healthy session. README lines 84-94 and test SQL use the same hash and transaction lock as the sender's session lock on a dedicated checkout. Collisions serialize unrelated calls. State, nonce, reread order, timeout while waiting (57014), pool reuse and unlock passed focused probes. Mutating either lock, state, nonce, reread or order failed. But loss of the session releases the lock independently of the sender. Pause the repair at media.open, block, set idle_session_timeout only on that checkout and delay inbound disconnect notification. Observe the lock disappear, no intermediary, room absent, record sending. README SQL and cleanup remove both rows. Resume the sender and retry cleanup. Real LiveKit retains one room with zero records. A separate test checks a drained hop before release, lets the sender encounter a 503 in between, then forwards its single held request after release with the same result. Three runs each (races.log, repeat.log, headextra.log). No admission claim. Require independent proof of sender retirement for sending records, such as stopping and verifying all sender processes, then drain and keep downstream paths quiescent through release. A free lock alone cannot establish retirement.",
+      "test": "ship/reports/review-artifacts/T-016/astra-d025-1e514a6/races.inc",
+      "decision": null
+    },
+    {
+      "id": "F-T-016-15",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+      "line": 145,
+      "title": "A falsy media rejection is classified as successful provisioning",
+      "evidence": "sendFenced returns {error} on rejection. Lines 145 and 149 test the truthiness of the reason. With a Media.open test adapter returning Promise.reject(undefined), e607d31 preserves ambiguous and 1e514a6 deletes the record (baseextra.log and headextra.log). No such rejection observed with the built-in transport, so this is hardening. Use an explicit success discriminant or test property presence.",
+      "test": "ship/reports/review-artifacts/T-016/astra-d025-1e514a6/rejection.inc",
+      "decision": null
+    }
+  ]
+}

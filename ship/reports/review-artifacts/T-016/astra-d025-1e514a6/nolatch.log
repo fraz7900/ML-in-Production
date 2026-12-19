@@ -1,0 +1,76 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-r2-review-astra/data/astra316/probe/projects/yaarian/services/nolatch
+
+2:51:16 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-r2-review-astra/data/astra316/probe/projects/yaarian/services/nolatch/src/delta.test.ts
+2:51:16 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-r2-review-astra/data/astra316/probe/projects/yaarian/services/nolatch/src/db.ts
+2:51:16 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-r2-review-astra/data/astra316/probe/projects/yaarian/services/nolatch/src/http.ts
+2:51:16 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-r2-review-astra/data/astra316/probe/projects/yaarian/services/nolatch/src/logging.ts
+2:51:16 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-r2-review-astra/data/astra316/probe/projects/yaarian/services/nolatch/src/rooms/media.ts
+ × src/delta.test.ts > delta upgrade 008, age-only and count-only concurrent alerts 288ms
+   → expected [ …(11) ] to deeply equal [ …(2) ]
+ ✓ src/delta.test.ts > delta state nonce and lock order 546ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/delta.test.ts > delta upgrade 008, age-only and count-only concurrent alerts
+AssertionError: expected [ …(11) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+    "{\"error\":\"room_cleanup_stuck\"}
+  ",
+    "{\"error\":\"room_cleanup_stuck\"}
+  ",
++   "{\"error\":\"room_cleanup_stuck\"}
++ ",
++   "{\"error\":\"room_cleanup_stuck\"}
++ ",
++   "{\"error\":\"room_cleanup_stuck\"}
++ ",
++   "{\"error\":\"room_cleanup_stuck\"}
++ ",
++   "{\"error\":\"room_cleanup_stuck\"}
++ ",
++   "{\"error\":\"room_cleanup_stuck\"}
++ ",
++   "{\"error\":\"room_cleanup_stuck\"}
++ ",
++   "{\"error\":\"room_cleanup_stuck\"}
++ ",
++   "{\"error\":\"room_cleanup_stuck\"}
++ ",
+  ]
+
+ ❯ src/delta.test.ts:32:17
+     30|    await Promise.all(Array.from({length:8},()=>note("sending")));
+     31|    await migrate(db.pool);await note("sending");await note("ambiguous"…
+     32|    expect(logs).toEqual(Array(2).fill('{"error":"room_cleanup_stuck"}\…
+       |                 ^
+     33|    const rows=(await db.pool.query("SELECT state,attempts,alerted FROM…
+     34|    console.log(rows);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  02:51:16
+   Duration  1.18s (tests 76%, transform 12%, import 11%)
+
