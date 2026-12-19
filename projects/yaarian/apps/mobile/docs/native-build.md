@@ -86,7 +86,7 @@ deprecated in the build output), so the Expo template may change again before M1
 ### 2. CMake 3.22.1 (resolved by D-013)
 
 The first run let Gradle auto-install CMake 3.22.1 into the SDK (`Installing CMake 3.22.1 in
-/home/fraz79/Android/Sdk/cmake/3.22.1`, about 61 MB, 2026-12-18 22:44). The human approved that package (D-013), so it
+$ANDROID_HOME/cmake/3.22.1`, about 61 MB, 2026-12-18 22:44). The human approved that package (D-013), so it
 is a human-approved install.
 
 - CMake 3.22.1 is what AGP asks for when a module's `externalNativeBuild { cmake {} }` sets no version
@@ -140,8 +140,8 @@ that way, so audio must use ICE-TCP on `rtc.tcp_port` (7881).
 What is in the repo and the running stack today:
 
 - `infra/docker-compose.yml` publishes `127.0.0.1:7880` (signalling), `127.0.0.1:7881/tcp` (RTC TCP) and
-  `127.0.0.1:7882/udp`, and runs `livekit-server v1.14.1 --dev --bind 0.0.0.0 --keys ...`. No `--node-ip`, no config
-  file. The container log shows `rtc.portTCP: 7881`, `rtc.portUDP: {Start: 7882}` and **`nodeIP: 172.19.0.3`** (the
+  `127.0.0.1:7882/udp`, and runs `livekit-server v1.14.1 --dev --bind <wildcard address, all interfaces inside the container> --keys ...`. No `--node-ip`, no config
+  file. The container log shows `rtc.portTCP: 7881`, `rtc.portUDP: {Start: 7882}` and **`nodeIP: <bridge-address>`** (the
   Docker bridge address).
 - The mobile app sets no client ICE or transport options anywhere (`livekit-client` 2.26.3 `RoomConnectOptions` has
   `rtcConfig?: RTCConfiguration`, `peerConnectionTimeout` (15 s default), `websocketTimeout`, `maxRetries`; there is no
@@ -149,7 +149,7 @@ What is in the repo and the running stack today:
 
 What follows (to verify on the phones, not tested):
 
-1. **Candidate address.** LiveKit advertises its ICE candidates using the node IP. With `nodeIP` = `172.19.0.3`, a
+1. **Candidate address.** LiveKit advertises its ICE candidates using the node IP. With `nodeIP` = `<bridge-address>`, a
    phone behind `adb reverse` cannot reach the advertised TCP candidate (it is not `127.0.0.1`), so the call would
    connect over signalling and then fail at ICE. The server needs to advertise the loopback address: run it with
    `--node-ip 127.0.0.1` (`$NODE_IP`, exists in `--help`) or `rtc.node_ip: 127.0.0.1` in a config file. That is an
