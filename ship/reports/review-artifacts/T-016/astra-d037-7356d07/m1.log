@@ -1,0 +1,45 @@
+CREATE yaarian_d037_astra_3943c8ed913bafbc
+
+> test:m1
+> npm run build:shared && npm run test --workspaces --if-present
+
+
+> build:shared
+> npm run build -w @yaarian/shared
+
+
+> @yaarian/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @yaarian/shared@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-r2-review-astra/data/astra-d037-check-7356d07/retry/projects/yaarian/packages/shared
+
+
+ Test Files  1 passed (1)
+      Tests  213 passed (213)
+   Start at  07:45:25
+   Duration  290ms (transform 43%, import 29%, tests 27%, worker 1%)
+
+
+> test
+> vitest run
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-016-r2-review-astra/data/astra-d037-check-7356d07/retry/projects/yaarian/services/backend
+
+
+ Test Files  5 passed (5)
+      Tests  111 passed (111)
+   Start at  07:45:25
+   Duration  51.93s (tests 98%, transform 1%, import 1%)
+
+
+> test
+> jest --passWithNoTests
+
+No tests found, exiting with code 0
+DROP yaarian_d037_astra_3943c8ed913bafbc

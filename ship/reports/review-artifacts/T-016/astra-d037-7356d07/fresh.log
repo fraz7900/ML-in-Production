@@ -1,0 +1,42 @@
+CREATE yaarian_d037_astra_1fd15fb68d872848
+control-fresh 0
+ ↓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > validates reports and retains preserved rows both before and after their retention date
+ ↓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rate-limits repeated registration attempts through Redis
+ ↓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > charges the shared registration budget only for schema-valid and moderated handles
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 69 skipped (70)
+   Start at  07:48:27
+   Duration  1.17s (tests 60%, transform 20%, import 19%)
+
+M2-fresh 1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 69 skipped (70)
+   Start at  07:48:28
+   Duration  1.34s (tests 70%, import 15%, transform 15%)
+
+M3-fresh 1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 69 skipped (70)
+   Start at  07:48:30
+   Duration  1.37s (tests 68%, transform 17%, import 15%)
+
+startup-fresh 1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 70 skipped (71)
+   Start at  07:48:32
+   Duration  3.44s (tests 88%, transform 6%, import 6%)
+
+DROP yaarian_d037_astra_1fd15fb68d872848

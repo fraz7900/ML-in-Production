@@ -1,0 +1,72 @@
+CREATE yaarian_d037_astra_c2672e2baf2a5a19
+focused 0
+ ↓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > validates reports and retains preserved rows both before and after their retention date
+ ↓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rate-limits repeated registration attempts through Redis
+ ↓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > charges the shared registration budget only for schema-valid and moderated handles
+
+ Test Files  1 passed (1)
+      Tests  7 passed | 63 skipped (70)
+   Start at  07:46:43
+   Duration  8.48s (tests 96%, import 3%, transform 1%)
+
+M2 1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 69 skipped (70)
+   Start at  07:46:52
+   Duration  1.53s (tests 58%, transform 22%, import 20%)
+
+M3 1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 69 skipped (70)
+   Start at  07:46:54
+   Duration  1.20s (tests 66%, import 27%, transform 7%)
+
+trace 0
+ ↓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > validates reports and retains preserved rows both before and after their retention date
+ ↓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rate-limits repeated registration attempts through Redis
+ ↓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > charges the shared registration budget only for schema-valid and moderated handles
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 68 skipped (70)
+   Start at  07:46:55
+   Duration  4.59s (tests 91%, transform 5%, import 4%)
+
+expiry 0
+ ↓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > validates reports and retains preserved rows both before and after their retention date
+ ↓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rate-limits repeated registration attempts through Redis
+ ↓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > charges the shared registration budget only for schema-valid and moderated handles
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 69 skipped (70)
+   Start at  07:47:00
+   Duration  4.80s (tests 92%, import 6%, transform 2%)
+
+late 1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 69 skipped (70)
+   Start at  07:47:05
+   Duration  2.04s (tests 79%, import 17%, transform 4%)
+
+skipSQL 1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 68 skipped (70)
+   Start at  07:47:08
+   Duration  2.89s (tests 92%, import 6%, transform 2%)
+
+DROP yaarian_d037_astra_c2672e2baf2a5a19

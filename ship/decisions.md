@@ -1045,7 +1045,7 @@ D-039 and D-040 above; the fourth question (D-041) is quoted below.
   "Add shipctl command". Answer: "Disposition records (Recommended)".
 - D-038 ended: codex-personal reset at about 07:06; new Astra reviews go back to codex-personal.
 
-## D-042 (PENDING, asked 2026-12-19 07:50): T-022 pnpm one-time approvals, and the stale PR #6
+## D-042 (ANSWERED, see the answer entries below; asked 2026-12-19 07:50): T-022 pnpm one-time approvals, and the stale PR #6
 
 - Asked by: the orchestrator. Need by: before T-022 Step 2 (its start condition, tasks/T-022.md: the M1 review round
   merged, including PRs #7, #10, #23, #25 and #27, and these approvals).
@@ -1058,7 +1058,7 @@ D-039 and D-040 above; the fourth question (D-041) is quoted below.
   - (b) Leave it open.
 - Answer: pending.
 
-## D-043 (PENDING, asked 2026-12-19 07:58): merging main into PRs #25 and #27 deletes 59 old ledger files on those branches
+## D-043 (ANSWERED, see the answer entries below; asked 2026-12-19 07:58): merging main into PRs #25 and #27 deletes 59 old ledger files on those branches
 
 - Asked by: the orchestrator (from the Checker's retarget chore). Need by: before PRs #25 (T-018 design, accepted) and
   #27 (T-020 build check) can be retargeted from the merged T-010 branch to main.
@@ -1076,3 +1076,29 @@ D-039 and D-040 above; the fourth question (D-041) is quoted below.
 - Also: the Checker's throwaway local branch `chk/merge-T-018` (at c1a02a2, in its own worktree) could not be removed
   (dcg 467109 blocked `git branch -D`); it is harmless. The operator may delete it or leave it.
 - Answer: pending.
+
+## Answers to D-042 and D-043 (2026-12-19 ~07:50, recorded by the orchestrator 08:35)
+
+Channel: relayed by the operator in Paseo ("human answers, 2026-12-19 ~07:50 ("Go ahead" to the recommended
+options)"). The operator's message, quoted in substance:
+
+> D-042 Q1 (a): done by the operator. `corepack enable pnpm` was run once (corepack 0.36.0, node v24.21.0 via fnm).
+> The shims pnpm and pnpx are in /home/fraz79/.local/share/fnm/aliases/default/bin, which is on PATH. pnpm itself has
+> NOT been run yet, so corepack has downloaded no pnpm version. Step 2 must pin the version with "packageManager"
+> (pnpm@x.y.z plus its hash) before the first pnpm call. The store directory /home/fraz79/.local/share/pnpm/store was
+> created with mode 700, owned by fraz79, and is empty. Its parent ~/.local/share/pnpm is also 700.
+> D-042 Q2 (a): done. The human closed PR #6 without merging; it is superseded by #9, merged as 847da44e. Branch
+> agent/T-010-yaarian-mobile is kept.
+> D-043 (a): approved. As in D-010, the Checker may merge origin/main into the PR #25 and #27 branches, removing the
+> 59 old ledger files there and taking main's version of non-owned conflicting files; push both branches and retarget
+> them to main; verify that the PRs' own files are byte-identical to the reviewed heads and that all checks are green.
+> The throwaway branch chk/merge-T-018 may be left where it is.
+> T-022 Step 2 still waits for the rest of its start condition (PRs #7, #10, #23, #25 and #27 merged).
+
+- D-042 Q1: "(a)". corepack pnpm shims enabled; store directory created (700, empty). No pnpm version downloaded yet;
+  T-022 Step 2 pins "packageManager" (pnpm@x.y.z with its hash) before any pnpm call.
+- D-042 Q2: "(a)". PR #6 closed unmerged by the human; branch kept.
+- D-043: "(a)". The Checker merges origin/main into the PR #25 and #27 branches (59 ledger files removed there,
+  main's version of non-owned conflicting files), pushes, retargets both to main and verifies own files unchanged and
+  checks green. chk/merge-T-018 stays.
+- T-022 Step 2 remaining start condition: PRs #7, #10, #23, #25 and #27 merged.

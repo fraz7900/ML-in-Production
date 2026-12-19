@@ -1,0 +1,18 @@
+7356d073d6f3ff923084005b822070ae25dda4b3
+ (D-037)
+
+Narrow documentation-and-test pass (`tasks/T-016.fix3.md`): README "Operator recovery" and backend tests only. No change to the advisory-lock design, the release SQL, `packages/shared`, migrations or dependencies. No production code changed; the one new non-test file is the test fixture `src/test-sender-child.ts` (a real backend instance in a child process so a test can stop it and confirm it is down; it only calls existing `buildApp`, `startServer` and `liveKitMedia`). Test helper `intermediary` was split into `hop` (server only) plus a thin `intermediary`, behaviour unchanged.
+
+| Finding | Status | Commit | Tests / evidence |
+| --- | --- | --- | --- |
+| F-T-016-13 (procedure) | fixed | fa5fe1e (tests), 7356d07 (README) | `F-T-016-13: a lock-only release is unsafe while the sender is alive but its session was lost (the README forbids it)` asserts the orphan `[0, [], 1]` (cleanup rows, provisioning states, LiveKit rooms). `...unsafe while the backend runs and an intermediary is only drained at one moment...` asserts `[0, [], 1]` for the held-request variant. `...with the backend stopped and confirmed down and the hop drained, the release leaves no room and no records` (child process killed, exit awaited, `/health` refuses) asserts `[0, [], 0, 0]` and 0 hop requests after a wait. `...stopped and the hop's held request drained...` asserts `[0, [], 0]`. All four pass at the head; none can fail at 1e514a6 because the behaviour they pin is unchanged and the fix is the documented procedure. README order: list records, stop and confirm down, confirm intermediaries drained, release (SQL unchanged), check `room_reconciliation`, restart. |
+| F-T-016-201 | fixed (test) | 9fcc70b | `F-T-016-201 (R3-P1)` copied from the Opus probe. Passes at 1e514a6 (it pins existing code). Mutations on `src/rooms/media.ts` re-read: **M2** (drop `AND nonce = $2 AND state = 'sending'` state check) fails it (`opened: 1`, expected `0`); **M3** (drop `if (!live) return "refused"`) fails it (`opened: 1`). Files restored after each run. |
+| F-T-016-203 | fixed (wording only, inside "Operator recovery") | 7356d07 | README now ends with the `SELECT provisioning_state FROM room_reconciliation WHERE call_id = $1` check, mentions `pg_locks` for a held `room_send` lock, and corrects the "dead process drops the lock" sentence (host loss or a partition holds the session until TCP keepalive; releases are refused meanwhile, fail-safe). |
+| F-T-016-15, 202, 204 | open (backlog, out of scope) | | unchanged |
+
+Reviewer reproductions were copied from `ship/reports/review-artifacts/T-016/` (originals untouched); the race cases were adapted from `races.inc` (typed instead of `any`, shared helpers), the unsafe outcome made an explicit assertion.
+
+Checks at 7356d07: `npm ci --ignore-scripts`, `npm run typecheck`, `npm run lint`, `npm run test:m1` (backend 111/111 with DB and LiveKit tests) and `env -u UV_EXCLUDE_NEWER bash scripts/check.sh` pass locally; CI `check (3.11)`, `check (3.12)` and `yaarian` pass at this head. Scratch removed with `agent-scratch-clean`.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
