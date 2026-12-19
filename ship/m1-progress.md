@@ -306,3 +306,7 @@ WSL (as your normal user):
   approvals pending (D-042 asked). T-021 follow-up (F-T-021-101): recreate the shared stack once at a quiet time.
   T-020 MINOR F-T-020-1 (redact a local account path and non-loopback addresses in the public doc) is worth fixing
   before #27 merges.
+- 2026-12-19 08:05 T-023 (M1-G.2, T-018 Phase 2 implementation) registered (shipctl task new, G1) and its spec merged
+  as tasks-only PR #40 (drafted by the Planner); starts after PR #25 merges (which waits for D-043). Slice 1 carries
+  F-T-018-303/304, the D-040 M4 change and F-T-010-6/7/8 as tests first. Orchestrator note: one tiny git test repo
+  made in /tmp (/tmp/gt.LcV1, a few KB) while checking an untracked-file merge; left for the operator, not removed.
