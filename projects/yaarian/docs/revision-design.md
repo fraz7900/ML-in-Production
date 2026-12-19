@@ -1,187 +1,267 @@
 # Per-resource revision for call settings and consent (T-026 Step 0)
 
-Status: design note, no code. Base: `origin/main` b6f9903 (T-023 slice 1 merged). Sources: `tasks/T-026.md`, D-039,
-D-040, D-053, F-T-018-303 (`ship/reviews/T-018.3.json`), F-T-023-3/5/101 (`ship/reviews/T-023.2.json`, probes
-`ship/reports/review-artifacts/T-023/s1-r2-astra/delta.test.ts`), `apps/mobile/docs/client-sync.md`,
+Status: design note, no code; fix pass 1 (`tasks/T-026.fix1.md`). Branch base dd3e87c. Code is cited on `origin/main`
+dd24e8d (its code equals b6f9903, where T-023 slice 1 landed). Sources: `tasks/T-026.md`, D-039, D-040, D-053,
+F-T-018-303, F-T-023-3/5/101, F-T-026-1..7 (`ship/reviews/T-026.1.json`), `apps/mobile/docs/client-sync.md`,
 `services/backend/docs/finish-on-ineligibility.md` §3 (T-025 lock order).
 
-**The rule.** A server value of a resource carries `revision`, an integer >= 1. For one resource and one viewer,
-revisions only grow, and one revision names exactly one value. A client applies a value whose revision is higher than
-its confirmed one, and discards a value whose revision is equal or lower, whatever its source (GET reply, PUT reply,
-event). No hint, no verifying read.
+**The rule.** Every server value of a resource that is sent to a client carries `revision`, an integer >= 1. For one
+resource and one viewer, the revisions sent never decrease, and one revision names exactly one value. A client applies a
+value whose revision is higher than its confirmed one and discards one that is equal or lower, whatever its source (GET
+reply, PUT reply, event). There are no hints.
 
-## 1. Granularity: per viewer (recommended)
+## 1. Granularity and privacy
 
-- **Consent:** one revision per (friendship, viewer). It is bumped exactly when that viewer's projection
-  (`mine`, `mutual`, `warmedUp`) changes. A shared per-friendship counter is rejected: it would move when the friend
-  toggles while the viewer is off, so a viewer polling GET would see the friend's non-mutual toggle (PROJECT.md:
-  "never see the friend's toggle unless both are on").
-- **Call settings:** one revision per account (settings are visible only to the account itself).
-- **What a revision discloses:** how many times the viewer's own projection changed between two observations. Every
-  such change is one the viewer may observe (it could poll). It never moves on the friend's non-mutual toggles, and it
-  is per account, not per session or device. Residual: the friend enables and quickly disables while the viewer is on;
-  the friend's mutual event is dropped by its delivery check, but the viewer's next read shows the revision up by 2
-  with `mutual: false`, so it learns that a brief mutual period happened. The only alternative (not bumping the
-  viewer on the friend's revoke) breaks the rule (same revision, different value) and would leave "you can both call"
-  showing. See H2.
-- **Keys:** a new friendship has a new `friendshipId`, so after block or unfriend and re-friending the resource starts
-  again at 1. A client never compares revisions across resources.
+Call settings: one counter per account; only the account itself sees it. Consent: one revision per (friendship,
+viewer), never one shared per friendship (that would move on the friend's toggles while the viewer is off). Two
+per-viewer schemes were evaluated. V is the viewer and F the friend.
 
-## 2. Storage, bump and lock order
+**Scheme A (round 1): counter.** +1 whenever V's projection (`mine`, `mutual`, `warmedUp`) changes. The facts:
 
-- **Columns, not a table.** Migration (next free number on `main` when slice 2 starts; T-019 already holds
-  `010_room_generation.sql` on its branch, so renumber before merge if needed):
-  `friendships.consent_revision_a`, `friendships.consent_revision_b` (the revision of `account_a` and `account_b`) and
-  `accounts.call_settings_revision`, each `integer NOT NULL DEFAULT 1 CHECK (... >= 1)`. Existing and new rows start at 1
-  with no change to friendship creation. Not on `consents`: that row is deleted on disable, which would reset the
-  counter. `integer` keeps node-pg returning numbers (a `bigint` comes back as a string); the maximum is far beyond
-  reach, and a bump past it fails the write instead of wrapping.
-- **Bump in the same transaction as the write, only when the projection changes.** Consent: under the existing locks,
-  compute both sides' projections before and after the write; add 1 to each side whose projection changed, in one
-  `UPDATE friendships ... RETURNING` (one helper in `consent/`). Call settings: the existing single `UPDATE accounts`
-  adds `+ CASE WHEN (receive_calls, quiet_hours) IS DISTINCT FROM ($2, $3) THEN 1 ELSE 0 END` and returns the
-  revision. A repeated identical PUT does not bump.
-- **No read path bumps.** GET call-settings is one `SELECT` of the values and the revision. GET call-consent may run
-  `warmUp`, which is a write and bumps (section 5); otherwise it only reads.
-- **Lock order (T-025 §3, unchanged): accounts → friendship, consent and block rows → call row → cleanup rows.** Every
-  writer of a consent projection already holds both account locks before it touches the friendship row
-  (`lockFriendship`/`lockActiveFriendship` for consent GET/PUT and chat, `lockCall` or `lockAccounts` for calls, rooms
-  and `warmEligibleFriendships`). So the friendship row lock is never contended: the bump adds no wait and does not
-  change the T-019/T-025 lock budget. In `warmUp` the bump rides in the existing `UPDATE friendships SET warmed_up_at`
-  (no new lock). In the consent PUT it is placed before T-025.2's call-row lock. The settings PUT takes the same
-  account-row lock it takes today.
-- **Consistency:** the returned revision and value are read in the same transaction after the last write, under the
-  account locks (consent) or from the same `UPDATE ... RETURNING` / `SELECT` (settings).
+1. *Missed period:* V on and offline; F enables, then disables. F's event to V is dropped by `authorize` at delivery
+   (`consent/routes.ts:96-101`). V's next GET shows +2 with `mutual: false`, so V learns that a brief mutual period
+   happened.
+2. *Revealed silent revoke, no polling:* V on, F on, V holds `mutual: true` at r. F revokes (V goes to r+1 silently),
+   then re-enables (V goes to r+2, and the ordinary `consent.updated` of `consent/routes.ts:94-101` is delivered). V
+   receives the value it already shows, at r+2. Without revisions this event carries no information; with them it
+   reveals a silent revoke and re-enable.
+3. *Countable:* each hidden cycle adds 2; k cycles give +2k.
+4. *What V may know anyway:* while V's own toggle is on, `mutual` equals F's current toggle by design, so V learns F's
+   current toggle on every read. Scheme A adds F's toggle history between V's observations (which V could only get by
+   polling). While V's toggle is off, V's projection does not depend on F: no bump, nothing learned.
+
+Scheme A is simple (two columns, a bump in each write), but facts 1-3 break the spec constraint ("no revision reveals
+another account's activity") and the intent of "revoking is silent".
+
+**Scheme B (recommended): served watermark.** Per viewer store `served_rev` and `served_value`, the last pair marked
+as sent. The current revision is derived, never stored: `rev = served_rev` if the current value equals
+`served_value`, else `served_rev + 1`. Marking (`served := (rev, value)`) commits before the pair is sent:
+
+- GET and PUT replies and own-session events (the PUT's own event and the warm-up events to both sides) are marked
+  in the write's transaction. `change()` commits before the reply and dispatches events after commit
+  (`delivery.ts:220-225`).
+- A friend event (consent became mutual) is NOT marked at commit. Its queued job first runs its own transaction
+  (`lockActiveFriendship`, as `authorize` does): if consent is still mutual AND the current pair equals the event's
+  pair, mark and commit, then call `delivery.event` as today; otherwise drop it. Marking cannot happen inside
+  `authorize`: the per-socket send runs inside that transaction before it commits (`delivery.ts:276-294`).
+
+*Proof.* (i) `served_rev` never decreases. A pair is marked only when it is current, and the current revision is
+`served_rev` or `served_rev + 1`. (ii) Every pair that is sent was marked before it was sent, so sent revisions follow
+mark order. A delayed older pair has a lower revision and is discarded by the client. (iii) Uniqueness: once (k, X) is
+marked, `served_rev >= k` from then on. A later current pair has revision k only if `served_rev = k`, and then its value
+equals `served_value`, which is X. Re-marking at k therefore needs the value X. (iv) No information: apart from delayed
+older pairs, every sent revision is `top_rev` or `top_rev + 1` (where `top` is the highest pair V was sent earlier),
+depending only on whether the value differs. It is a function of V's own earlier pairs and the current value.
+
+Facts 1-3 vanish: hidden cycles roll back to the served pair, so V sees +0 with an unchanged value, exactly as without
+revisions. Both steps are necessary. In the model (below), sending a friend event without marking, or marking a stale
+pair, breaks uniqueness and leaves the client holding a wrong value.
+
+*Cost of B over A:* 4 columns instead of 2; a conditional `UPDATE` of the served columns on the first consent GET
+after a change; one extra short transaction (both account locks, no RPC) per friend mutual event. Every mark runs under
+both account locks, which consent GET/PUT already hold (`friends.ts:59-77`), so the friendship row is still locked only
+by their holders: no new lock order and a negligible T-019/T-025 lock budget addition. Delivery stays best effort: a
+friend event lost before its mark (queue drop, restart) stays hidden. One lost after its mark (socket closed, buffer
+full, restart, send-time `authorize` failing) is over-marked: safe for ordering, and the only case where fact 1
+reappears. Marks are per account, so one of V's sessions can see a jump for a pair another of its sessions was shown.
+Spec acceptance 2's "bumps exactly once per changed projection" becomes "one above the served revision" (O4).
+
+**Recommendation: B.** It meets the privacy constraint exactly (zero information, model check 6), the mobile side is
+identical to A, and the extra cost is bounded and lock-neutral. The human decides (H2).
+
+**Model** (scratch copies, results in the PR body). The reviewer's model run as is (it models A): checks 1-4 FAIL.
+The adapted copy for B: checks 1-3 PASS. Round-1 checks 2-3 asserted a jump of exactly 1; B gives 0, which is
+stronger, and the copy asserts 0. Check 4 (`puts` `[]`) PASSES as the correct outcome (H1). Random-schedule checks 5-7
+(monotonic, unique, zero information, client converges; 2000 seeds) PASS. Two mutants (send before mark; mark a stale
+pair) fail checks 5-7.
+
+## 2. Storage, migration, lock order
+
+- **Migration** (next free number when slice 2 starts; T-019's branch holds `010_room_generation.sql`):
+  `friendships.consent_served_revision_a/_b` (`integer NOT NULL DEFAULT 1 CHECK (>= 1)`),
+  `friendships.consent_served_value_a/_b` (`smallint NOT NULL DEFAULT 0`, bits mine=1, mutual=2, warmedUp=4; 0 is the
+  projection of a new friendship), and `accounts.call_settings_revision` (`integer NOT NULL DEFAULT 1 CHECK (>= 1)`).
+  The migration sets each existing served value to that side's current projection, so every existing resource starts
+  at revision 1. Not on `consents`: that row is deleted on disable. `integer` keeps node-pg returning numbers; past
+  the maximum the write fails, never wraps. Settings GET is one `SELECT`; consent GET only marks (a warm-up inside it is
+  a write).
+- **Lock order unchanged** (T-025 §3: accounts → friendship, consent and block rows → call → cleanup). Every consent
+  writer and marker holds both account locks first: `lockFriendship` (`friends.ts:59-66`), `lockCall`
+  (`calls/routes.ts:46`), `warmEligibleFriendships` (`consent/routes.ts:58`), block (`safety/routes.ts:35`). In the
+  consent PUT the mark comes before T-025.2's call-row lock. The settings PUT locks only its own account row (below).
 
 ## 3. Events: add `call_settings.updated` now (recommended)
 
-- `consent.updated` carries the recipient's own projection with the recipient's own revision.
-- Add `call_settings.updated { settings: CallSettings }` to the account's own sessions only, when a settings PUT bumped
-  the revision. Reasons: contract changes are the expensive step (orchestrator-owned, two CRITICAL reviews), and this
-  is one union member in the same PR; with revisions the event is applied directly, so T-023 slice 4's settings
-  resource gets the same rule as consent; no other account is involved, so there is no privacy cost. Delivery stays
-  best effort (M1 delivery model); refresh on reconnect and foreground still covers a dropped event.
+`consent.updated` carries the recipient's own pair (marked as in section 1). Add
+`call_settings.updated { settings: CallSettings }` for the account's own sessions, sent only when the settings revision
+went up. Contract changes are the costly step, so it goes in the same PR. With revisions it applies directly. It has no
+privacy cost. Delivery stays best effort; refresh on reconnect and on foreground still covers a drop.
 
-## 4. Conditional writes: not needed now (out of scope, later T-014)
+## 4. Conditional writes: not now (later T-014)
 
-Revisions fix ordering on the client; they do not need `If-Match`. Consent is one absolute boolean, so a conditional
-write adds nothing over last-writer-wins. Settings stay last-writer-wins across devices (accepted M1 limitation):
-`CallSettingsWriter` builds the body from a fresh GET, so a concurrent change between that GET and the PUT is
-overwritten as today. Request bodies do NOT carry `revision` (strict: a body with it is rejected), so T-014 can later
-add `If-Match: <revision>` (412 → re-read and re-merge) as a header without a body change.
+Revisions order replies; `If-Match` is not needed for that. Consent is one absolute boolean. Settings stay
+last-writer-wins across devices (accepted M1 limitation). Request bodies never carry `revision` (strict), so T-014 can
+add `If-Match: <revision>` (412 → re-read, re-merge) as a header only.
 
 ## 5. Backend rules (slice 2)
 
-| Write | Bumps (same transaction) | Reply | Events |
-|---|---|---|---|
-| Consent PUT | me if `mine` changed; the friend if `mutual` changed (friend on and my toggle changed) | my projection + my revision | `consent.updated` to my sessions on every PUT (unchanged; a no-op PUT sends the unchanged revision). To the friend only when it made consent mutual (unchanged `authorize`), with the friend's revision. A revoke bumps the friend silently, no event |
-| `warmUp` (from GET or PUT consent, chat, calls, rooms, the warm-up loop) | both sides, in the `warmed_up_at` UPDATE | a GET or PUT that warmed returns the bumped revision | each side gets its own projection and revision (unchanged rule) |
-| Settings PUT | the account, if the values changed | values + revision | `call_settings.updated` to own sessions if bumped |
-| Consent GET, settings GET | never (except a warm-up inside the consent GET) | stored value + revision | none |
-| Block, unfriend (T-027) | none: the friendship and its resource are gone | as today | as today |
+| Write or read | Reply | Events and marks |
+|---|---|---|
+| Consent PUT (`consent/routes.ts:78-107`) | my projection + derived revision, marked | own event on every PUT (`:93`, unchanged), same pair. Friend event only when it made consent mutual (`:94-101`), marked at delivery (section 1). A revoke changes nothing on F's side: F's derived revision moves only if F's value differs from F's served value |
+| `warmUp` (`:21-45`; called from consent GET/PUT, `chat.ts:19, 51`, `calls/routes.ts:248, 313`, `rooms/routes.ts:32`, `:57-60`) | a GET or PUT that warmed returns the new pair | each side its own projection, marked in the transaction |
+| Consent GET (`:67-76`) | value + derived revision | marks if the served pair differs |
+| Settings PUT (`:115-124`, today a bare autocommit `UPDATE`) | values + revision | moves into `change()`: `lockAccounts(db, me)` (401 if not active), compare, one `UPDATE ... SET ..., call_settings_revision = call_settings_revision + 1 ... RETURNING` only if the values differ; after commit `call_settings.updated` only when it went up |
+| Settings GET (`:109-113`) | values + revision | none |
+| Block, unfriend (T-027) | as today | none: the friendship and its resource are gone. A new friendship id restarts at 1 |
 
-Body parsing switches to `CallSettingsUpdate`. Any future path that inserts or deletes consent rows or sets
-`warmed_up_at` on a live friendship must use the bump helper. Suspension (T-025.3) changes no consent row; the
-resource answers 404 while the friend is inactive, so no bump. DB tests (spec acceptance 2) also pin the rule
-"one revision names one value": two reads with equal revisions return equal values.
+The body is parsed with `CallSettingsUpdate`. Any future path that changes consent rows or `warmed_up_at` on a live
+friendship goes through the same helper. Suspension (T-025.3) changes no consent row; the resource answers 404.
+DB tests port model checks 1-3, 5-7 and both mutants, plus spec acceptance 2.
 
 ## 6. Mobile ordering (slice 3, inside T-023 slice 2)
 
-`ResourceSpec` gains `revision(state: S): number`. One entry point `offer(state)` serves GET replies, PUT replies and
-events: apply if `confirmed` is null or the revision is higher, else discard.
+`ResourceSpec` gains `revision(state): number`. Rules (they replace client-sync.md section 2 rules 3 and 4; slice 3
+rewrites that text):
 
-- **Removed:** `seq`/`appliedSeq`, `hints`/`hintCut`, `verifies`/`releasedSeq`, `VERIFY_WAIT_MS` and the "a read
-  never crosses a write" check (client-sync.md section 2 rules 3 and 4). A read that started during a write and
-  returns the pre-write value has a lower revision than the write reply, so it is discarded anyway.
-- **Kept:** per-field intents with generations, one write in flight, retire by generation (a success whose reply is
-  discarded still retires its entries: another session's newer value won, last-writer-wins), retire-equal only at
-  idle dispatch and never while uncertain (rule 5), refusals, detach, backoff, notices.
-- **Uncertain** (section 4) is the only reason left for a verifying read. It resolves on a read sent after the
-  ambiguous failure whose revision is >= the confirmed one (equal confirms). Pending entries are still sent at once.
-  `checking` = uncertain only. A higher-revision event while uncertain is applied, but does not resolve it.
-- **Detached:** `receive` always offers the event (intake costs no request). Requests while detached only come from
-  pending entries, the write in flight and an owed uncertainty read; an explicit `refresh()` while detached and idle
-  is deferred to `attach()` (one read then).
-- A reply or event without `revision` is treated as malformed (`invalid_response`; an event is ignored) until the
-  tighten PR makes the shared schema reject it.
+- **R1 `offer`:** a GET reply, PUT reply or event is applied iff `confirmed` is null or its revision is higher.
+- **R2 events:** always offered, even while detached (`resource.ts:128` returns early today: F-T-023-3). They never
+  start a request.
+- **R3 write settle:** success offers the reply and retires the sent generations (also when the reply is discarded:
+  last-writer-wins). A refusal retires and sets a notice. An ambiguous failure sets `uncertain` and records the moment.
+- **R4 uncertainty:** cleared only by a read sent after the latest ambiguous failure whose revision is >= the
+  confirmed one (equal confirms). A lower-revision answer is re-read at once. A failed read backs off 1 s, doubling to
+  30 s. A write that settles sends the owed read at once. At most one verification read is in flight.
+- **R5 dispatch:** one write in flight. Pending entries go out as soon as nothing is in flight, never waiting for a
+  read (`VERIFY_WAIT_MS`, `resource.ts:54`, removed). Equal entries are retired only at idle dispatch and never while
+  uncertain.
+- **R6 detached:** no new request without a pending entry (as today). An explicit `refresh()` (`resource.ts:112`)
+  while detached and idle is deferred to `attach()` (F-T-023-101).
+- **Removed:** `seq`/`appliedSeq`, `hints`/`hintCut`, `verifies`/`releasedSeq`, and the read-crossing check.
+  `checking` now means `uncertain` only. A reply without `revision` is `invalid_response`; such an event is ignored.
 
-**Findings.** Probe states get revisions from a written server history (one comment per test, built by a small fake
-server that assigns revisions by the section 5 rules, so a test cannot pick convenient numbers).
+**Findings.** F-T-023-3: the event is applied while detached and the older GET is discarded. F-T-023-5: the wait is
+gone, so the OFF goes out at 0 ms. F-T-023-101: fixed by R6, not by revisions. F-T-018-303: the higher-revision OFF is
+applied, and the echo and reply at the lower revision are discarded.
 
-- **F-T-023-3** (detached reads discard delivered changes; OFF erased): history r1 OFF, r2 ON mutual, r3 OFF. The
-  event r3 is applied while detached, and the older GET (r2) is discarded, so attach shows OFF and "you can both call"
-  is never shown. Second trace: the queued OFF is sent right after the ambiguous ON (section 4), so `puts` ends
-  `[true, false]`.
-- **F-T-023-5** (verification restarts the 5 s disable deadline): there is no deadline and no hint verification, so
-  the disable is sent as soon as nothing is in flight (at 0 ms, not 5000 ms). Repeated events cannot starve it.
-- **F-T-023-101** (idle detached resource issues a GET): fixed by the detach rule above, not by revisions. The probe
-  passes verbatim.
-- **F-T-018-303:** r1 OFF, my enable r2 ON mutual (reply delayed), another session's disable r3 OFF. The event r3 is
-  applied, and the echo r2 and the reply r2 are discarded. Final OFF, no GET. The second trace (ON then OFF events
-  around a GET) ends at the highest revision whatever the GET returns.
+**Test changes.** Every fixture helper (`state`, `consent`, the resource `Settings`) gains a revision from a written
+server history (one comment per test; a small fake server assigns them as in section 5). That alone changes no
+assertion. Then exactly these change (`→` = replacement). r1 is the initial value; "event r3" is a higher revision
+than the reply.
 
-**Adapting existing tests (needs H1).** Assertions that encode "events are hints" (server unchanged after a
-higher-revision event, `checking` held for an event, a verifying GET after an event, a 5 s wait) are replaced with the
-revision outcome. Assertions about invariants stay verbatim: final state, PUTs sent and their order, no lost reversal,
-stale replies discarded, no request while detached and idle. A probe whose only request came from hint verification
-(e.g. "detaching retains live retry") is re-expressed with an ambiguous write as the source of the owed read and keeps
-its timing assertions. This affects the D-040 lines in `consentSync.test.ts` (the event between request and reply
-applies directly again, as the original T-010.4 M4 assertion said; the event during the reconcile read applies at
-once) and the F-T-018-303/F14 cases in `clientSync.acceptance.test.ts`. The reviewer artifacts in `ship/` are not
-edited; the adapted copies live in the mobile tests, each citing its probe.
+| File:line (`apps/mobile/__tests__/`) | Current → replacement | Why |
+|---|---|---|
+| `consentSync.test.ts:115-119` | server `(true,false)` → `(true,true)`; view note null/canCall false → "you can both call"/true; checking true → false; GETs 2 → 1; `:119-120` (answer to the verifying read) removed | event r3 applied (R1), reply r2 discarded; no read |
+| `consentSync.test.ts:146` | server `state(false)` → `state(true,true)` (`:145` 3 GETs, `:147` checking true kept) | event applied; r1 read discarded, re-read (R4) |
+| `consentSync.test.ts:164` | server `state(false)` → `state(true,true)` | same |
+| `consentSync.test.ts:172-186` | title → "a higher-revision event is applied directly"; `:177` → `(true,true)`; `:178` → mutual note, canCall true; `:179` → false; `:182` removed; `:184` → `(true,true)`; `:185` → mutual | R1; no verifying read |
+| `consentSyncD040Stronger.test.ts:48`, `:52` | server `state(false)`/`state(!ambiguous)` → `(true,true)`, view → mutual, checking → `ambiguous` | R1; the r1 read is discarded (R4). The ambiguous case still ends at `:56` unchanged; the other case has no read, so `:53-56` become "final `(true,true)`, checking false" |
+| `consentSyncRound1.test.ts:129` | GETs 4 → 3 (+ server OFF) | the event starts no read (R2) |
+| `clientSync.acceptance.test.ts:186-187` (A8) | `:186` kept (comment "lower revision"); `:187` GETs 2 → 1 | R1 |
+| same, `:451-458` (F14a) | `:451` → `consent(true,true)`; `:452` → false; `:455` → 1; `:456` → `(true,true)`, checking false; `:457` → mutual; `:458` removed | R1 |
+| same, `:475` (F14b) | server `consent(false)` → `consent(true,true)` | R1, R4 |
+| same, `:491-493` (303 trace 1) | GETs 2 → 1; checking → false; `:493` removed | R1 |
+| same, `:503-509` (303 trace 2) | `:503` GETs 2 → 1; `:505` removed; `:507` checking → false; `:508` 3 → 1; `:509` removed | R1, R2 |
+| same, `:555`, `:560-561`, `:582-591` (R2 cases 1, 2, 6) | quotes of client-sync.md rules 3-4 and the D-040 lines → quotes of the rewritten rules and the new `consentSync.test.ts` lines | the doc and the M4 text change |
+| `resource.test.ts:104-127` | title → "after an ambiguous write the pending write goes out at once; a read sent after the failure at >= revision clears it"; `:113` writes 1 → 2; `:114` timer removed; `:122`, `:126` reads 3 → 2; `:123` removed | R4, R5 (`VERIFY_WAIT_MS` removed) |
+| delta probe `:38-39` (F-T-023-3) | checking → false; GETs 3 → 2 | R1, R2 |
+| delta `:58` (F-T-023-5) | removed (no read exists); `:61` kept | R5 |
+| delta `:68-75` | GETs 2/3/3 → 1; `:69`, `:72` removed; `:75` server → the burst's last event (ON) | R2 |
+| delta `:88-89` | checking → false; GETs 2 → 1 | R1 |
+| delta `:94-95` | event + failed hint read → flip, ambiguous PUT, failed verification read (the owed-read source); `:100`, `:102` kept | R4 |
+| delta `:105-109` (F-T-023-101) | adapted with a revisioned initial state; `:109` GET count kept | R6 |
+| delta `:116-121` | `:116` `gets[2]` → `gets[1]`; `:118` removed; `:121` 4 → 2 (+ server OFF) | R2 |
+| delta `:129-135` (F-T-023-5) | `:129` puts `[false]` → `[]`; `:130`, `:132` removed; `:135` 3 → 1 | another session's OFF is applied; the equal OFF is retired at idle dispatch (R5) |
+| delta `:160`, `:164`, `:167` (F-T-023-5) | puts `[true]` → `[true,false]` at 4999 ms; GETs 3 → 2; server off → on (checking true kept) | R5; R4 (read sent before the second failure) |
+
+Unchanged and kept as they are (each still passes under R1-R6): `consentSync.test.ts:40-105, 124-133, 189-212`;
+`consentSyncRound1.test.ts` 1-6, 5b, 9; `consentSyncD040Stronger.test.ts:56` (ambiguous case); `clientSync.acceptance`
+A1, A2, A2b, A3h, A4c, F12 (both), F13a, F14b `:470-478` except `:475`, R2 cases 3-5; `resource.test.ts:38-102`;
+`behaviour.test.ts:221-234`; delta `:42-48`, `:138-150`.
+
+Invariants kept: final state equals the server's (F14b `:478`, `consentSync.test.ts:150, 168`, D040Stronger `:56`);
+no lost reversal (`consentSync.test.ts:40-66`, F13a, A1, A2, A4c, resource `:38-74`, R2 cases 3-5); stale replies
+discarded and an older revision never confirms (A3h, F12, A8 `:186`, 303 trace 1 `:495`); uncertain until an accepted
+read (A2b, `consentSync.test.ts:91-105`, resource `:76-102`). The PUT assertion at delta `:129` does change. The
+reviewer artifacts in `ship/` are not edited; the adapted copies live in the mobile tests and cite their probes.
 
 ## 7. Contract and rollout
 
-Strict schemas are parsed on both ends, and every PR head must be green, so a required field cannot land in one
-shared-only PR (backend replies would fail to parse and typecheck would break). Recommended: **expand, migrate,
-tighten**, four PRs, each with one critical area:
+Strict schemas are parsed on both ends and every PR head must be green, so `revision` lands as expand, migrate,
+tighten. That is four PRs, each with one critical area, merged in this order:
 
-1. **T-026 slice 1, expand** (orchestrator, `packages/shared` only). `consent.ts`:
-   `ResourceRevision = z.int().min(1)` (`z.int()` is a safe integer); `CallConsentState` gains
-   `revision: ResourceRevision.optional()` (both refines kept); `projectConsentState(..., warmedUp, revision?)` copies
-   it through; new `CallSettingsUpdate = z.strictObject({ receiveCalls, quietHours })` (the PUT body);
-   `CallSettings = CallSettingsUpdate.extend({ revision: ResourceRevision.optional() })`, still strict (reply and
-   event). `signaling.ts`: `z.strictObject({ ...envelope, type: z.literal("call_settings.updated"), settings: CallSettings })`,
-   added to `SERVER_EVENT_TYPES`, with its delivery rule. Doc comments state the rule above, per-viewer bumping, the
-   privacy constraint, and that block and unfriend remove the resource (no bump). Tests: 1 and 2^53 - 1 accepted; 0,
-   -1, 1.5, 2^53, `"1"`, `null`, `NaN` rejected; unknown keys rejected; `CallSettingsUpdate` rejects `revision`;
-   `projectConsentState` carries it; event strictness and exhaustiveness. Backend and mobile compile and pass unchanged.
-2. **T-026 slice 2, backend** (stacked on 1): section 5. Every reply and event carries `revision` (asserted in DB tests).
-3. **T-026 slice 3 = T-023 slice 2, mobile** (after 1; in parallel with 2, since CI uses fakes): section 6, plus
-   `setCallSettings` parses its body with `CallSettingsUpdate`, and every typed `CallSettings`/`CallConsentState`
-   literal in mobile tests gets a revision.
-4. **T-026 slice 1b, tighten** (orchestrator, shared only, after 2 and 3 are merged): drop `.optional()` on both
-   fields, make the `projectConsentState` parameter required, and add the "missing revision rejected" tests (moved here
-   from spec acceptance 1). Green at its head proves every producer and consumer sends the field. Small; the same two
-   CRITICAL reviews.
+1. **Slice 1, expand** (orchestrator, `packages/shared`). In `consent.ts`: `ResourceRevision = z.int().min(1)` (a
+   safe integer); `CallConsentState` gains `revision: ResourceRevision.optional()` (both refines kept);
+   `projectConsentState(..., warmedUp, revision?)` copies it through. New
+   `CallSettingsUpdate = z.strictObject({ receiveCalls, quietHours })` (the PUT body) and
+   `CallSettings = CallSettingsUpdate.extend({ revision: ResourceRevision.optional() })` (strict; reply and event). In
+   `signaling.ts`: a `call_settings.updated` member `{ settings: CallSettings }`, added to `SERVER_EVENT_TYPES` with its
+   delivery rule. Doc comments carry the rule, per-viewer scheme B ("carries no information beyond the value"), and
+   that block and unfriend remove the resource. Tests: 1 and 2^53 - 1 accepted; 0, -1, 1.5, 2^53, `"1"`, `null` and
+   `NaN` rejected; unknown keys rejected; `CallSettingsUpdate` rejects `revision`; event strictness and exhaustiveness.
+2. **Slice 2, backend:** section 5. It adds `services/backend/test-fixtures/revision-replies.json` (a consent GET
+   reply, a settings GET reply, and both events, all with `revision`), which its DB tests check against live replies.
+3. **Slice 3 = T-023 slice 2, mobile, after slice 2 is on `main`:** section 6. Plus `client.ts`'s `setCallSettings`
+   parses its body with `CallSettingsUpdate`, and a test parses slice 2's fixture through the mobile boundary. Guard:
+   on a head without slice 2 that file is missing and CI is red, so the order cannot be inverted with CI green. No
+   window remains: until slice 3 merges, the mobile app ignores `revision`.
+4. **Slice 1b, tighten** (orchestrator, after slices 2 and 3): the fields become required, the `projectConsentState`
+   parameter becomes required, and the "missing revision rejected" tests move here from spec acceptance 1. Its green
+   head proves that every producer and consumer sends the field.
 
-Rejected: required at once with stacked PRs merged together. Its first two heads are red, and the final PR to `main`
-spans three critical areas. In the window between 1 and 4 the toggle and Settings UI stay parked (D-053), so no user
-sees a partial state.
+Rejected: making the field required at once with stacked PRs merged together (red heads, and the final PR spans three
+critical areas). The toggle and Settings UI stay parked until T-023 slice 4 (D-053).
 
-**Known limits.** A database restore that lowers revisions would make live clients discard values until the session
-scope reopens (the client keeps revisions in memory only). An ambiguous write that commits after its verifying read is
-caught only by its event (best effort) or the next refresh, as today (closing this is contract need 1 or T-014).
+## 8. Known limits
 
-## 8. Open questions
+- **Lost reversal after an ambiguous write.** r1 OFF; the PUT ON times out on the client before it reaches the server.
+  The user flips OFF; the OFF is a no-op (reply r1, equal, discarded, entry retired). Then the ON commits (r2) and its
+  event applies. The server ends ON although the user's last intent was OFF, and the app shows ON. This loses the
+  reversal, not only freshness. It is not a regression: today an early verification read can retire the OFF the same
+  way. Closing it needs contract need 1 (an idempotency key, or per-key request ordering) or T-014.
+- A database restore that lowers served revisions makes live clients discard values until the session scope reopens
+  (revisions are kept in memory only).
 
-For the human (proposed `D-NNN (PENDING)` entries; numbered, each stands alone):
+## 9. Open questions for the orchestrator
 
-- **H1.** Revision ordering applies a newer event at once, which contradicts the hint-only assertions approved in
-  D-040 (`consentSync.test.ts`: "event between request and reply", "event during the reconcile read") and the
-  hint-specific expectations of F-T-018-303, F14 and the T-023 delta probes. (a, recommended) Replace only those
-  hint-specific assertions with the revision outcome, keeping every invariant assertion (section 6). (b) Keep them,
-  which keeps the hint rules and defeats D-053.
-- **H2.** Per-viewer revisions can show a viewer that a brief mutual period happened which it did not see (the friend
-  enabled and disabled while the viewer was on; the revision rose by 2 with `mutual: false`). The viewer was entitled
-  to see that period, and nothing about a non-mutual toggle is shown. (a, recommended) Accept and document in the
-  contract. (b) Pause T-026 for another design; no alternative found keeps ordering correct.
+O1 closed (the orchestrator keeps this path). O2: slice 1b and the moved "missing revision" test go into the slice
+briefs. O3: merge order 1 → 2 → 3 → 1b, enforced by slice 2's fixture. O4: under B, the slice 2 brief restates spec
+acceptance 2 as "a changed projection is one above the served revision".
 
-For the orchestrator:
+## Questions for the human
 
-- **O1.** Path: the spec names `services/backend/docs/resource-revision.md`; the Step 0 brief names this file. Keep
-  one; this note spans contract, backend and mobile.
-- **O2.** The rollout adds slice 1b (tighten) and moves "missing revision rejected" there. Record that in the slice
-  briefs (the spec allows "another order").
-- **O3.** Slice 3 lands in T-023 slice 2. The tighten waits for it, and for slice 2 updating `client.ts`'s settings
-  body parse.
+**H1. Which existing app tests may change when consent switches from "events are hints" to revision ordering?**
+Today a live consent event is only a hint: the app keeps the old value, shows "checking", and re-reads the server.
+D-040 approved tests that assert exactly that. With a revision on every reply and event, a newer event is applied at
+once and needs no read, so these assertions in `apps/mobile/__tests__/` must change:
+- `consentSync.test.ts` lines 115-119, 146, 164 and 172-186;
+- `consentSyncD040Stronger.test.ts` lines 48, 52 and 53-56 (non-ambiguous case);
+- `consentSyncRound1.test.ts` line 129;
+- `clientSync.acceptance.test.ts` lines 187, 451-458, 475, 491-493, 503-509, and the document-quote checks at 555,
+  560-561, 582-591;
+- `resource.test.ts` lines 104-127 (the 5-second wait it tests is removed);
+- in the reviewer's T-023 probes (re-committed as tests): lines 38-39, 58, 68-75, 88-89, 94-95, 116-121, 129-135, 160,
+  164 and 167. One of them is a sent-request assertion: in the probe at line 129, the app no longer sends a disable
+  that another session already applied (`[false]` becomes `[]`).
+
+Kept unchanged: the final state equals the server's; no reversal is lost; stale replies are discarded; an older
+revision never confirms; the app stays "checking" after a lost write until a read answers. Options:
+(a) replace exactly the listed assertions with the revision outcome and keep every other assertion (recommended);
+(b) keep them, which means no revision ordering for consent events (the hint rules and their review cycles stay).
+
+**H2. How private must the consent revision be?** Each person's consent view gets a revision number so the app can
+order updates. With a simple counter that goes up whenever your view changes:
+- (1) if your toggle is on and your friend turns theirs on and off while you are offline, your next read shows the
+  number up by 2 with nothing changed: you learn a brief "both on" period happened;
+- (2) if your friend silently turns theirs off and back on, the ordinary "both on again" update arrives with the
+  number up by 2: you learn of the silent turn-off without looking;
+- (3) repeated cycles can be counted (+2 each);
+- (4) while your toggle is on you already see the friend's current toggle by design; the counter adds the history
+  between your looks. While your toggle is off it adds nothing.
+
+A "served watermark" removes (1)-(3): the number goes up only relative to what you were last shown and rolls back
+when the value returns. It costs 4 columns instead of 2, a small write on the first read after a change, and one extra
+short database step per "both on" notification. (1) can reappear only when a notification is lost after being
+recorded. Options:
+(a) simple counter; accept (1)-(3) and document them in the contract;
+(b) served watermark (recommended);
+(c) no revision for consent at all, keeping today's hint rules for consent (settings still get one).
