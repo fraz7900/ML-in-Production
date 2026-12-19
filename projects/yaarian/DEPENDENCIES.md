@@ -57,6 +57,17 @@ Runtime: Node 24 LTS (`.nvmrc`; we have v24.21.0 locally), pnpm 11.29.0 (pinned 
 | @eslint/js | 10.0.1 |
 | typescript-eslint | 8.76.0 |
 | @livekit/rtc-node | 1.2.4 |
+| @yaarian/shared | workspace:* |
+| zod | 4.6.7 |
+| pg | 8.23.1 |
+| tsx | 4.23.16 |
+| @types/node | 24.19.5 |
+| @types/pg | 8.23.1 |
+
+The last six are root declarations added by T-022 (no new package: each is the version already locked). npm hoisted them
+to the root for `scripts/` (the e2e scripts import `@yaarian/shared`, `zod`, `pg`, `tsx`); pnpm's isolated layout does
+not, so the root must declare what `scripts/` uses. `@types/node` and `@types/pg` are needed: `tsc -p scripts/tsconfig.json`
+fails without them (TS2688 and TS7016, checked in a scratch copy).
 
 ## packages/shared (`@yaarian/shared`)
 
@@ -153,8 +164,33 @@ pnpm 11 reads only auth and registry settings from `.npmrc` and only `pnpm_confi
 - `minimumReleaseAge: 20160` (14 days) with `minimumReleaseAgeStrict`; `saveExact`; registry only
   (`blockExoticSubdeps`, no `.pnpmfile`, no `overrides`, every lockfile `resolution` is an integrity hash).
 - `ignoreScripts` and `strictDepBuilds`; `allowBuilds` lists `esbuild`, `@parcel/watcher` and `fsevents` as `false`
-  (reviewed, never run). An entry set to `true` needs the human.
+  (reviewed, never run). An entry set to `true` needs the human. Measured in T-022: the converted lockfile has no
+  `requiresBuild` markers, so `strictDepBuilds` and `allowBuilds` are inert today (removing an entry does not fail the
+  install). The real block is `ignoreScripts: true` (asserted by the guard script): after an install esbuild's
+  `postinstall` has not run (`bin/esbuild` is still the 9,350-byte JS stub) and `@parcel/watcher` has no `build/`.
 - `pmOnFail: error` (pnpm never downloads another pnpm), `verifyDepsBeforeRun: error`, `verifyStoreIntegrity`.
 - `trustPolicy: no-downgrade` is left off (D-031 recommendation a); the flagged packages are recorded below.
 - CI also runs `pnpm audit signatures` and `scripts/npm-signature-parity.sh` (npm's attestation check over a hoisted
-  copy of the same lockfile; the counts must equal the npm baseline 1350 / 1350 / 370).
+  copy of the same lockfile). It compares the SET of attested name@version, not instance counts (npm audits every
+  installed copy: baseline 1350 / 1350 / 370 copies; npm and pnpm place duplicates in different numbers of
+  directories): 306 unique attested in the npm baseline, 305 under pnpm, the difference being exactly `react@19.3.1`
+  (D-048, below).
+
+### `minimumReleaseAgeExclude` (D-051, expires 2026-12-31)
+
+pnpm 11 re-checks the age floor on every install, including `--frozen-lockfile`. The converted lockfile pins 169
+versions (the same ones main's `package-lock.json` already pinned and npm already installed) that were younger than 14
+days at migration time, so `pnpm-workspace.yaml` lists exactly those 169 `name@version` entries in
+`minimumReleaseAgeExclude`. No new exposure: all were already locked and installed. The floor still applies to every
+add or bump. `scripts/check-pnpm-guards.mjs` asserts every entry is an exact `name@version` present in the lockfile and
+FAILS once 2026-12-31 has passed while the list is non-empty (`scripts/pnpm-guard-exclude.test.mjs` proves both with a
+fake date). By then all entries are at least 14 days old: delete the list in a small PR.
+
+### react 19.3.0 and react-dom's unmet peer (D-048, D-052)
+
+npm hoisted `react@19.3.1` at the root for `react-dom`'s peer while `apps/mobile` pins `react` 19.3.0; pnpm keeps 19.3.0
+only (the one documented difference from main's resolved set, `scripts/lockfile-diff.mjs`). `react-dom@19.3.1` declares
+peer `react ^19.3.1`, which 19.3.0 does not satisfy, so `peerDependencyRules.allowedVersions` has exactly one entry,
+`"react-dom>react": "19.3.0"` (asserted by the guard script). `react-dom` is only a peer of `@livekit/components-react`
+and is not used by the native app: the Metro bundle (747 sources, 753 modules) contains no `react-dom` module and no
+`@livekit/components-react` module. Remove the entry when the app's `react` pin moves to 19.3.1.
