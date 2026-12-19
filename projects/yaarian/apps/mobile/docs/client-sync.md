@@ -134,6 +134,9 @@ Per the M1 delivery model, events are hints and the client resyncs over REST:
      warning with retry.
 - **A 401** (`sessionRejected`) closes the scope with no drain: the token is dead, queued intents are dropped.
 - **Start over with unreadable storage** keeps T-010's behaviour (`clear(null)` deletes the key without reading).
+- **Save status** stays owned by `AuthController` (T-010 finding 6): signed in without a persisted token is allowed
+  only while the storage notice is shown on every signed-in screen, including profile setup and chat. The scope
+  reads that status; it never writes the session key itself.
 - Known limit: an app kill during the drain loses the unsent intent (memory only). The server keeps the previous
   value; the next session's first read shows it.
 
@@ -153,6 +156,9 @@ as a real test in that slice.
 | A3g | refresh running / more triggers / exactly one follow-up | T-010.4 M2 pattern | todo | 3 |
 | A3h | write in flight / refresh read returns older state / confirmation kept | rule 3 | todo | 3 |
 | A4 | quiet save done on server, "remember" slow; receive-calls turned ON and confirmed / remember finishes / Settings still shows ON | T-010.5 #4 | failing | 4 |
+| A5a | storage reads always fail / start over / session key deleted | T-010.5 #5 | green: `sessionLifecycle.test.ts` | kept |
+| A5b | registration save fails / profile setup, loading or chat shown / storage notice visible | T-010.5 #6, T-010.6 minor 1 | green: `sessionLifecycle.test.ts` | kept |
+| A5c | registration save in flight / sign-out, restart during cleanup, cleanup fails / no token on disk, no account restored, warning with retry | T-010.5 #6, T-010.6 F-T-010-1 | green: `signOutPersistence.test.ts` | kept |
 | A6a | intent in flight / sign-out, then reply / not applied, no further request | section 7 | todo | 2 |
 | A6b | consent disable pending / sign-out / disable sent; session key still erased | section 7, TB2 | todo | 2 |
 | A6c | request hangs / sign-out / abandoned after `SIGN_OUT_DRAIN_MS`, cleanup done, registration shown | section 7 | todo | 2 |
@@ -164,7 +170,7 @@ Existing tests that already cover sync scenarios and must stay green, unchanged 
 at the new objects, never weakened): T-010.4 M2 `quietHoursSync.test.ts` and `behaviour.test.ts` "foreground resync";
 M3 `sessionStore.test.ts` and `behaviour.test.ts` "storage across session generations"; M4 `consentSync.test.ts`
 and `behaviour.test.ts` "consent switch"; T-010.5 #5 and #6 `sessionLifecycle.test.ts`; T-010.6 F-T-010-1
-`signOutPersistence.test.ts`.
+`signOutPersistence.test.ts`; T-010.5 minor (a send clears a newer draft) `chatDraft.test.ts`.
 
 ## 9. Contract needs (for the orchestrator; nothing here is assumed to exist)
 
