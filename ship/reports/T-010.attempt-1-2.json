@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "task": "T-010",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude3/claude-sonnet-5-5",
+    "agent_id": "5ad48344-129b-4951-b315-20cb12f28b23"
+  },
+  "branch": "agent/T-010-yaarian-mobile",
+  "head_commit": "f9c3a0842b46284beace824d6ad960caa3855d9d",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-010-yaarian-mobile",
+  "files_changed": [
+    "projects/yaarian/apps/mobile/App.tsx",
+    "projects/yaarian/apps/mobile/app.json",
+    "projects/yaarian/apps/mobile/package.json",
+    "projects/yaarian/apps/mobile/src",
+    "projects/yaarian/apps/mobile/test-support",
+    "projects/yaarian/apps/mobile/__tests__"
+  ],
+  "commands_run": [
+    "npm ci",
+    "npm run typecheck",
+    "npm run lint",
+    "npm run test:m1",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
+  ],
+  "test_output_tail": "test:m1: mobile 18 suites / 188 tests passed; typecheck exit 0; lint exit 0; scripts/check.sh exit 0 (UV_EXCLUDE_NEWER unset); head f9c3a08 pushed, origin/main (3c6f6dd, T-013) merged, npm ci run, no dependency changes",
+  "metrics_files": [],
+  "assumptions": [
+    "FIX PASS 2, item -> fix -> tests (all in apps/mobile/__tests__). Note: the new modules (callEngine, authController, quietResync, loaderStore, handleBook, block, latestOnly) do not exist at e5a1504, so those tests cannot run there; I proved each fails when the OLD behaviour is put back (mutation checks, run now): incoming accepted->active (4 tests fail in callEngine/callState), capture not stopped synchronously in teardown (callMedia fails), undefined/muted publication = connected (2 fail), resync re-enabling a server-disabled window (2 fail), socket offering only the token (2 fail). Tests the old e5a1504 behaviour fails by construction: callMedia.test (item 2, 6 cases), callState.test hang-up end vs cancel, misc.test expo-crypto/bound-function cases. ITEM 1 mic only after local accept: callState.ts AcceptIntent + answeredElsewhere, call.ringing with caller===me ignored; tests callEngine.test \"incoming calls...\" (9 cases: event, reconcile, in-flight accept, 409, ambiguous failure, accept after answered, own other session, leave during accept) and callState.test. ITEM 2 capture always stops: CallMedia.teardown stops local tracks synchronously, unpublish+stop fallback when disconnect rejects, late publication stopped, SafetyPanel onBlockStart (runBlock) runs before the REST block and the failed-block-keeps-call test is gone; tests callEngine.test \"block and teardown...\", callMedia.test \"capture always stops\", loaderStore.test runBlock order. ITEM 3 expo-crypto randomUUID, no [native code] check, fails closed: misc.test (3 cases); T-013 had already merged so I merged origin/main and ran npm ci. ITEM 4 local ring expiry terminal: machine tick + engine ring timer; callEngine.test expiry (4 cases), callState.test. ITEM 5 call/media generations, hang-up kind from server state: CallEngine mediaGen; tests callEngine.test \"async work is bound...\" (6 cases) and callState.test hang-up case. ITEM 6 connected only with a valid audio publication: CallMedia checks kind audio, unmuted, track present; join returns connected|stopped; fake returns realistic publication; callMedia.test (undefined, muted, rejected, late). ITEM 7 no react mapping, no react-dom: removed moduleNameMapper; app/screens/useCalls/smoke/dbg rendered tests replaced by pure tests; NO mock-rendered coverage remains (screen wiring such as button labels and the SettingsScreen/ChatScreen/Discovery JSX is therefore untested; their logic is covered via LoaderStore, HandleBook, latestOnly, runBlock, AuthController, runQuietResync). ITEM 8 iOS camera string: webrtc plugin cameraPermission option gives a neutral truthful string (no custom plugin); generatedConfig.test asserts it and the Android blocks; camera is never requested at runtime. ITEM 9 401 -> clear session, back to registration: ApiClient.onUnauthorized + AuthController.sessionRejected (once), WaitScreen now has sign out; authController.test (4 cases). ITEM 10 quiet hours: remembered window = {accountId, local window, confirmedUtc}; planQuietResync never re-enables a disabled window and forgets stale ones; quietResync.test (10 cases). ITEM 11 WebSocket offers [yaarian.v1, token] and requires yaarian.v1 selected: misc.test. ITEM 12 dbg.test.tsx renamed with git mv to registerGate.test.ts with a real pure test and the history comment dropped. Also renamed with git mv: useCalls.test.tsx->callEngine.test.ts, app.test.tsx->authController.test.ts, screens.test.tsx->loaderStore.test.ts, smoke.test.tsx->quietResync.test.ts. No code logs or persists the LiveKit access_token (grep for console. in src is empty).",
+    "DESIGN DECISIONS (design-opus-claude5, one consult for items 1,2,5,6): machine gets AcceptIntent none/inFlight/failedAmbiguous + serverAccepted, EndReason, bounded abandoned list, inputs acceptRequested/acceptResult/acceptFailed/tick/blockStarted, effect accept; an incoming call becomes active only through own accept answer; hang-up action derived from server-reported call.state (accepted->end, ringing caller->cancel, ringing callee->decline); a call left locally while we may still own it (outgoing, accept in flight, active) is remembered and hung up when a late answer shows it live, answered-elsewhere ids are never ended; CallEngine (no React) owns step() effects, one mediaGen per join/teardown checked by every async continuation, ring timer, StrictMode-safe connect(); CallMedia owns audio-session via a per-instance owner symbol and a serialized start/stop queue; useCalls is a thin useSyncExternalStore wrapper. OTHER: AuthController is framework-free (App.tsx uses useSyncExternalStore); LoaderStore backs useLoader; install id is validated with the shared InstallId schema after expo-crypto.",
+    "ENVIRONMENT: bash scripts/check.sh exits 0 only with UV_EXCLUDE_NEWER unset; this shell exports UV_EXCLUDE_NEWER=\"14 days\" which makes `uv lock --check` fail (needs update) on any branch, unrelated to this change; I ran it with env -u UV_EXCLUDE_NEWER. mobile suite is slow on this heavily loaded machine (load average >100) so test:m1 can take several minutes. Files that need deletion by the orchestrator (agents cannot delete; they are now inert stubs): apps/mobile/test-support/render.tsx, dom.ts, native.tsx, react-dom.d.ts, fakeApi.ts (unused), apps/mobile/plugins/withoutUnusedIosUsageStrings.js (no longer referenced by app.json). Acceptance grep for random/roulette/shuffle/next person/talk now only hits absence tests, the expo-crypto API name randomUUID, and comments; no product surface.",
+    "ITEM 3 final: merged origin/main at 3c6f6dd (no conflicts, only ship/ files changed), npm ci from the merged lockfile, install id = expo-crypto randomUUID() validated with the shared InstallId schema, no [native code] check, fails closed on throw/missing/invalid; misc.test adds a negative test that a bound JS getRandomValues shim (whose toString contains [native code]) is never trusted or called."
+  ],
+  "open_questions": [
+    "OPEN LIMITATION needing a contract decision (packages/shared is locked): a Call has no accepted-by-session marker or idempotency key. If our accept succeeds on the server but the reply is lost, the reconcile shows accepted and we treat it as answered elsewhere, so the caller is left in a room without us until the ring/room ends. Fixing it needs e.g. an acceptedBySession field or an idempotency key on accept; should that be added in a later task?",
+    "Please delete the files listed under ENVIRONMENT (stubs) in a small cleanup commit, or tell me to leave them."
+  ],
+  "written_at": "2026-12-17T05:49:32.608885+00:00"
+}

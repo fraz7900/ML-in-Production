@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "task": "T-008",
+  "verdict": "FAIL",
+  "reviewed_head": "1f46a17e6385eeb2b0cb9f7da4e21fb67bd4be0e",
+  "base": "292ac7ce386533e99b085521001898d4bf82ec28",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b4b8d345-0d48-4cc5-b9c1-3bc153f35204"
+  },
+  "critical_files": [
+    "ship/critical_paths.txt"
+  ],
+  "written_at": "2026-12-17T00:58:18.922798+00:00",
+  "findings": {
+    "summary": "FAIL at 1f46a17 (after human-authorized fix pass 2). Review-2 items verified fixed: ordinary 404/thrown-error logging, listed intro bypasses, LiveKit canonical origin/paths/encodings/credentials/IP literals, chat exception (PROJECT.md:57 + test), ring state, call.ringing state, PR counts. Gates pass: typecheck, lint, test:m1 (187+3), compose config, check.sh, CI 3.11/3.12; 768+256 eligibility combos and consent projections verified. New bypasses found beyond review-2.",
+    "blocker": [
+      "services/backend/src/app.ts: async handler that throws after reply.send is logged by Fastify log-controller regardless of disableRequestLogging (full URL/query/stack); errName logs arbitrary error.name; startup 'Server listening at http://127.0.0.1:PORT' line"
+    ],
+    "major": [
+      "shared/src/common.ts:99-103 intro filter misses IDN domains (例子.中国, пример.рф), ideographic dot (example。org), coordinates '31.5 N, 74.3 E', '+31.5,+74.3', '31.5 74.3'",
+      "shared/src/calls.ts:78,106-112 production LiveKit URL accepts wss://localhost., wss://voice.localhost, wss://., wss://a..b"
+    ],
+    "minor": [
+      "intro false positives: '1:23:45' (IPv6), '90s ... 80s ... 2000s' (global digit cap)",
+      "ringIsLive sub-millisecond createdAt precision loss",
+      "tests: token test checks eligibility only; identity freshness samples 2 ids; VoIP negatives omit call.missed"
+    ]
+  }
+}

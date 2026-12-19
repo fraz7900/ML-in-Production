@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "task": "T-010",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude3/claude-sonnet-5-5",
+    "agent_id": "6f987b2f-1273-43b1-a919-1961cdf0b116"
+  },
+  "branch": "agent/T-010-yaarian-screens",
+  "head_commit": "c9c652f94420060689cb869b077bcc57ea64e321",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-010-yaarian-screens",
+  "files_changed": [
+    "EDITED src: SignedInApp.tsx (parked modules unwired, banner on every signed-in screen, store prop dropped) screens/ChatScreen.tsx (not-yet line, draft fix) session/sessionStore.ts (findings 5 and 6b) App.tsx (store prop)",
+    "NEW src: screens/NotYet.tsx (SettingsHome with sign-out, not-yet texts)",
+    "NEW tests: __tests__/{chatDraft,sessionLifecycle,parkedModules}.test.ts; test-support/uiHarness.ts extended",
+    "PARKED, untouched, no longer imported by the app: viewmodel/consentSync.ts session/{quietHoursSync,callSettingsWriter,quietResync}.ts screens/{ConsentToggle,SettingsScreen}.tsx; their tests still pass"
+  ],
+  "commands_run": [
+    "npm ci",
+    "npm run typecheck",
+    "npm run lint",
+    "npm run test:m1",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh",
+    "git diff --shortstat 866c72b..HEAD -- projects/yaarian/apps/mobile",
+    "866c72b baseline in fresh mktemp dir /tmp/t010-narrow.DhD8mw: 8 of 11 new tests fail"
+  ],
+  "test_output_tail": "mobile 24 suites 186 tests pass; shared 213; backend 8; typecheck, lint, check.sh exit 0; pushed c9c652f. CHANGED LINES vs 866c72b (apps/mobile): 288 insertions + 47 deletions = 335 (9 files). UNWIRED: SignedInApp no longer builds CallSettingsWriter, QuietHoursSync or the AppState resync; the Settings tab is SettingsHome (not-yet line plus sign-out); the chat screen shows a not-yet line instead of the consent toggle; parkedModules.test.ts walks the import graph from App.tsx and asserts none of the six parked files is reachable and no consent/receive-calls/quiet-hours control text exists in reachable code (fails at 866c72b). CHAT FIX: ChatScreen.send clears the box only if the draft still equals the text that was sent; chatDraft.test.ts 'a successful send does not clear a newer draft typed while it was sending' FAILS at 866c72b, with guards for clear-on-success and keep-on-failure. FINDING 5 FIXED (small): SessionStore.clear(null) reads the stored account id best-effort and always deletes the session key; sessionLifecycle.test.ts 'clear(null) deletes the session key although every read fails' FAILS at 866c72b. FINDING 6 FIXED (small, two parts): (a) SignedInApp shows the storage notice on the profile-setup, catalog-loading and profile-loading screens, three tests FAIL at 866c72b; (b) a save still queued when its session ends is dropped instead of written then deleted, so no token reaches disk after sign-out, 'a save still waiting in the queue when its session ends is dropped' FAILS at 866c72b, plus a guard that the newer of two pending saves wins. Not fixed, out of scope and left for T-018: reviewer findings 1-4 (consent queue ownership, ambiguous-failure pending disable, REST resync on WebSocket reopen and foreground, quiet-window persistence ordering) and a save that is already in flight when the session ends can still land before the queued delete.",
+  "metrics_files": [],
+  "assumptions": [
+    "(1) Parked files were left byte-for-byte unchanged and the app uses a new NotYet.tsx instead, so the diff stays small and T-018 can rewire without restoring anything. 'Nothing in the app may import them' is enforced by parkedModules.test.ts on the import graph from App.tsx (the parked files still import each other). (2) The Settings tab and sign-out are kept (SettingsHome) because sign-out must stay reachable. (3) SignedInApp's store prop was removed (it only fed the quiet-hours sync). (4) The three guard tests that pass at 866c72b are regression guards, not failing-first tests."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-19T01:21:38.972987+00:00"
+}

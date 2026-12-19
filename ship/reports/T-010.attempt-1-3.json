@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "task": "T-010",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude3/claude-sonnet-5-5",
+    "agent_id": "6f987b2f-1273-43b1-a919-1961cdf0b116"
+  },
+  "branch": "agent/T-010-yaarian-screens",
+  "head_commit": "866c72bd76e0623094cc0c0b45e2297d83e777b7",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-010-yaarian-screens",
+  "files_changed": [
+    "NEW src: session/serialQueue.ts session/quietHoursSync.ts viewmodel/consentSync.ts",
+    "REWRITTEN src: session/sessionStore.ts (one queue for all storage, live-session ownership, per-account quiet-window key) session/quietResync.ts (whole-resync body, session-keyed store) session/authController.ts (clear(session), background save, settled()) session/callSettingsWriter.ts (SerialQueue, T-014 comment) screens/ConsentToggle.tsx (ConsentSync) screens/SettingsScreen.tsx (QuietHoursSync) SignedInApp.tsx",
+    "NEW tests: __tests__/{behaviour,sessionStore,quietHoursSync,consentSync}.test.ts test-support/{reactShim,uiHarness,storageFakes}.ts",
+    "EDITED tests: __tests__/{callSettingsWriter,quietResync,authController}.test.ts",
+    "apps/mobile only; no dependency, shared-contract or config change"
+  ],
+  "commands_run": [
+    "npm ci",
+    "npm run typecheck",
+    "npm run lint",
+    "npm run test:m1",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh",
+    "f9c3a08 baseline in fresh mktemp dir /tmp/t010-fix.NlYKZH (git archive + symlinked node_modules): behaviour.test.ts 7 failed 1 passed; sessionStore/quietHoursSync/consentSync fail (8 failed, modules absent)"
+  ],
+  "test_output_tail": "mobile 21 suites 175 tests pass; backend 8; shared 213; typecheck, lint, check.sh exit 0; pushed 866c72b. FINDING MAP. M2 (overlapping resync forgets remembered window): quietHoursSync.test.ts 'two triggers in a row leave the repaired window remembered', 'only one resync runs at a time', 'three triggers during a run cause exactly two runs', 'a later time-zone change is still repaired', 'the offset is re-read by the follow-up run', 'the user's own save during a resync is not forgotten'; behaviour.test.ts 'a second foreground resync that starts while the first is still saving does not forget the repaired window' (FAILS on f9c3a08). M3 (storage across sessions): sessionStore.test.ts 'a delayed delete from A does not erase B's saved session (auth flow, reviewer probe)', 'a stale clear(A) after B is live keeps B...', 'a delayed quiet-window save from A does not overwrite B's window', 'a quiet-window save for a session that is no longer live writes nothing', sign-out, expired-load no-deadlock, failing delete, unsafe key, cross-account key; behaviour.test.ts both M3 tests (FAIL on f9c3a08). M4 (consent): consentSync.test.ts 13 tests incl. replies in order, late enable reply, ambiguous failure re-read, event between request and reply, event during reconcile read, rollback after event; behaviour.test.ts 'enable then disable, with the older reply arriving last, ends OFF' and 'a consent.updated event between request and reply is not clobbered' (FAIL on f9c3a08). M5: behaviour.test.ts drives the real Settings receive-calls handler ('toggling receive-calls never restores quiet hours the server has disabled', 'two quick taps end on the LAST intention'; both FAIL on f9c3a08), the resync entry, the consent switch and the auth+storage flow through an adapter that runs on both revisions; one guard test ('a server-disabled window is not re-enabled by a resync') passes on both by design. Minor 1: callSettingsWriter.test.ts cancellation test waits for the mocked GET's started signal and asserts one GET before ending the session. Minor 2: quietResync.test.ts DST test uses a stateful server and asserts the final server value and the retained local window, then a later repair. M1: not fixed in the app by instruction; code comment in callSettingsWriter.ts references T-014.",
+  "metrics_files": [],
+  "assumptions": [
+    "Design came from design-opus-claude5 (agent 58383514, plan mode, read-only) and was applied as specified: (1) one SerialQueue inside SessionStore for ALL storage ops; live session token captured at call time is the generation; clear(A) with B live skips the shared session key and deletes only A's own window; saveQuietWindow(A) after A is no longer live returns false and writes nothing. Deviation: getOrCreateInstallId is single-flight outside the queue (it never conflicts with cleanup, and queuing it would block registration behind a stuck delete). (2) Namespaced quiet window key yaarian.quietWindow.<accountId>; the old global key was never shipped, no migration. (3) AuthController.register now signs in at once and persists in the background (saving is queued behind older cleanup and must not hold the UI); STORAGE_SAVE_TEXT appears via the notice if it fails, tests use controller.settled(). (4) QuietHoursSync (one queue per session) owns resync AND the user's quiet-hours save; resync() coalesces to at most one running plus one waiting. (5) ConsentSync: one request in flight per friendship, last intent wins, epoch counter so an event beats an older reply or read; a reply that crosses an event and differs from it, or an ambiguous failure (network, 5xx, malformed), triggers a GET. (6) M2 note: at f9c3a08 itself the second resync only misbehaves in the interleaving the new gated test builds (run 2 loads the remembered window before run 1 saves it); the head's earlier writer queue made it easier to hit. (7) The behaviour harness drives components with a small hook shim (no renderer is declared); the profile-setup sign-out test is still direct-call. design agent errored on my deny of its ExitPlanMode prompt, after delivering the plan."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-18T02:29:05.121181+00:00"
+}

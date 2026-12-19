@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "task": "T-007",
+  "status": "blocked",
+  "agent": {
+    "role": "worker",
+    "provider": "codex-academic/gpt-6.2-sol",
+    "agent_id": "f4794879-3ffe-43f4-918f-29339be97fdd"
+  },
+  "branch": "agent/T-007-review-gate",
+  "head_commit": "130cd76b999c2a1f03f281a93a6ee3ef4a319d88",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-007-review-gate",
+  "files_changed": [
+    ".github/workflows/review-gate.yml",
+    "PROJECT.md",
+    "scripts/check.sh",
+    "scripts/check_reviews.py",
+    "scripts/test_check_reviews.py",
+    "ship/critical_paths.txt"
+  ],
+  "commands_run": [
+    "bash scripts/check.sh",
+    "git push -u origin agent/T-007-review-gate"
+  ],
+  "test_output_tail": "splits.py                37      0   100%\n---------------------------------------------------\nTOTAL                    88      0   100%\nRequired test coverage of 80.0% reached. Total coverage: 100.00%\n============================== 65 passed in 2.47s ==============================",
+  "metrics_files": [],
+  "assumptions": [
+    "commit 130cd76b999c2a1f03f281a93a6ee3ef4a319d88 on agent/T-007-review-gate, pushed to origin",
+    "worktree /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-007-review-gate",
+    "new defensive tests: test_a1_scoped_diff_matches_literal_directory_descendants, test_a2_approval_must_follow_both_cutoffs, test_a2_missing_agent_id_is_read_as_null, test_a3_reviewer_model_variants_map_to_family, test_a4_invalid_review_offset_is_rejected, test_o1_required_patterns_classify_artifact_paths, test_o1_new_root_python_file_is_critical, test_o2_negative_descendant_revokes_approval; before fix (cbe6f2b checker): 18 failed / 1 passed, including failures from missing helpers; output /tmp/T-007-before.hdfgp3; after: 19 new cases pass, 101 review-gate cases pass",
+    "The merge-result comparison covers critical PR changes against both the original review base and the current base. A negative review of the same Git commit revokes its PASS under O2. Ancestry can only be evaluated when the reviewed commit is available locally."
+  ],
+  "open_questions": [
+    "The reviewer bypass reproductions and the requested baseline execution of those cases remain blocked. Can the defensive unit and classification tests serve as the Attempt 3 acceptance evidence?"
+  ],
+  "written_at": "2026-12-17T00:50:41.516246+00:00"
+}

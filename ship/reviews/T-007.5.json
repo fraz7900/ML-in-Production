@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-007",
+  "verdict": "FAIL",
+  "reviewed_head": "130cd76b999c2a1f03f281a93a6ee3ef4a319d88",
+  "base": "1a1a93ef90f1c664933ed65acb184cbf85fd04d8",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "17315511-430d-4013-b6e5-9d8bbb943ea5"
+  },
+  "critical_files": [
+    "scripts/check_reviews.py",
+    "ship/critical_paths.txt"
+  ],
+  "written_at": "2026-12-17T00:58:39.054470+00:00",
+  "findings": {
+    "summary": "Attempt 3: all 12 in-scope original reproductions now blocked and acceptance commands pass, but O2 and A3 remain bypassable and the committed suite lacks CLI regression tests. Evidence: /tmp/t007a3-astra.vQB6wF9Q/.",
+    "BLOCKER": [
+      "O2 fresh clone: a negative review whose reviewed_head is missing locally (force-pushed away) is ignored, so in a fresh non-shallow clone the revoked PASS qualifies again (exit 0; all FAIL/INCONCLUSIVE x single/dual combos). Fix: fail closed when a potentially revoking negative cannot be evaluated."
+    ],
+    "MAJOR": [
+      "Revoked approvals still satisfy family newest-verdict checks (family comparison uses passes before revocation filtering): Opus FAIL, Opus PASS, Opus FAIL on a later-diverged descendant, Astra PASS -> exit 0 on a Claude task.",
+      "A3: unrestricted provider-prefix stripping and Unicode casefold accept ambiguous/unsupported ids: 'astra/opus'->Opus, 'Opus/GPT-6.3-Astra'->Astra, 'gpt-6.3-astra/claude-opus-5-5[1m]'->Opus, 'opuſ','aſtra','aﬆra' accepted; satisfy dual review.",
+      "Reviewer reproductions not ported as CLI tests: a mutation removing exact-path->literal-pathspec, revocation and cutoff filtering in the CLI still passes all 101 committed tests; 4 baseline failures were AttributeError on missing helpers."
+    ],
+    "MINOR": [
+      "Timestamps with >6 fractional digits truncate to microseconds, creating ties (fails closed)."
+    ],
+    "excluded": "O3-O7 still reproduce but did not determine the verdict."
+  }
+}

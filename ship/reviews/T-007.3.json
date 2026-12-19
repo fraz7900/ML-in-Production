@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "task": "T-007",
+  "verdict": "FAIL",
+  "reviewed_head": "cbe6f2b1c821336e5ebedbe4642585d6c29e11de",
+  "base": "4b6690087198b03894757ebb3092f61d95a70f3f",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "7304041d-bd53-4151-b018-548923d319ee"
+  },
+  "critical_files": [
+    "scripts/check_reviews.py",
+    "ship/critical_paths.txt",
+    "ship/events.jsonl",
+    "ship/reports/T-007.json",
+    "ship/status.json"
+  ],
+  "written_at": "2026-12-17T00:28:09.904589+00:00",
+  "findings": {
+    "summary": "Attempt 2 fixes all attempt-1 items except timestamp strictness, but 4 new defects let protected changes pass. 82 supplied tests pass; 7 independent regression tests fail. Repro logs: /tmp/astra007.GFDdCSbL/.",
+    "BLOCKER": [
+      "A1: coverage check intersects exact filenames instead of `git diff reviewed_head head -- C`: a reviewed deletion of a gitlink `lib` (or of splits.py) followed by adding `lib/implementation.py` (or `splits.py/implementation.js`) passes with exit 0 (confirmed through simulated workflow). Fix: literal-pathspec git diff over C (descendant-aware), also for reviewed-vs-current merge comparison."
+    ],
+    "MAJOR": [
+      "A2: superseded approvals satisfy reviewer independence: Astra PASS(A), Opus PASS(B), Opus FAIL(B), Opus PASS(A) -> exit 0 (stale Opus PASS supplies the distinct id); also passes with a null final agent_id. Fix: choose the distinct pair only from approvals still valid after negative-verdict cutoffs.",
+      "A3: Opus model variants (`anthropic/claude-opus-5-5`, `claude-opus-5-5[1m]`) escape the Opus-specific negative-verdict rule: newer Opus FAIL with such a model, then newer Astra PASS -> exit 0. Fix: normalise supported model ids, reject ambiguous family-bearing ids.",
+      "A4: invalid timezone offsets (`+00:99`, `+00:60`, `+01:99`) are accepted and normalised, reordering verdicts (FAIL appears older than PASS -> exit 0). Fix: validate offset hours/minutes explicitly."
+    ],
+    "MINOR": [
+      "Merging main into the PR invalidates approvals via the merge-base rule (fail closed, undocumented).",
+      "Bootstrap: base has no checker, so the workflow exits 2 on PR #3 itself.",
+      "No end-to-end workflow simulation test in the suite.",
+      "Some SHA-like branch names may suppress pull_request_target events; absence of a run must not be read as approval."
+    ],
+    "attempt1": "B1,B2,B3,B4,workflow trust/E15,M1,M2,M3,M5,E1,E2,E3,E5,E7,E17 fixed; M4 partly (see A3); timestamp minor not fixed (A4)."
+  }
+}

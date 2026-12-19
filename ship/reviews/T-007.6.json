@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "task": "T-007",
+  "verdict": "FAIL",
+  "reviewed_head": "130cd76b999c2a1f03f281a93a6ee3ef4a319d88",
+  "base": "1a1a93ef90f1c664933ed65acb184cbf85fd04d8",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "9a0a5184-bb25-4c92-8847-072d6dc5507e"
+  },
+  "critical_files": [
+    "scripts/check_reviews.py",
+    "ship/critical_paths.txt"
+  ],
+  "written_at": "2026-12-17T01:05:08.417395+00:00",
+  "findings": {
+    "summary": "Attempt 3: A1, A3, A4, O1 fixes work and Astra's 7 attempt-2 repros are rejected, but O2 is a no-op in the deployed workflow and the A1/A2/O2 tests do not exercise the gate (6/8 mutants survive the 101-test suite). Evidence: /tmp/t007a3-opus/ (fix prototype in fixproto/).",
+    "BLOCKER": [],
+    "MAJOR": [
+      "O2 skipped in CI: negative records whose reviewed_head is missing in the clone are dropped (check_reviews.py:443-444); the workflow fetches only branches/tags/pull/N/head, so after a force-push the FAIL head is absent and the revoked PASS qualifies (simulated workflow clone exits 0). Fix: treat a missing-head negative as a fail-closed cutoff in negatives and lineage_negatives; skip missing heads in revoking_review.",
+      "A1/A2/O2 tests fail on cbe6f2b only by AttributeError and use helpers/Mocks; reviewer repros not ported; mutation run: 6 of 8 mutants (A1 exact-path revert, --literal-pathspecs removed, A2 cutoffs removed, O2 removed, O2 lineage-only) still pass 101 tests."
+    ],
+    "MINOR": [
+      "agent_id key presence check loosened beyond scope (missing key now = null).",
+      "Model ids: casefold maps U+017F lookalike to Opus; provider prefix not checked against family (anthropic/gpt-6.3-astra -> Astra).",
+      "Same-head FAIL permanently revokes a newer PASS on that head (per spec wording, undocumented).",
+      "Timestamps: T24:00:00 accepted on Python 3.14; >6 fraction digits truncated (ties fail closed).",
+      "One unsupported-model record anywhere fails every PR (fail closed).",
+      "Symlink indirection (pre-existing, out of scope): symlink splits_v2.py -> docs/notes.txt, editing the target after review passes."
+    ],
+    "excluded": "O3 still fails (out of scope)."
+  }
+}

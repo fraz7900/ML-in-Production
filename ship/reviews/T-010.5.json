@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "task": "T-010",
+  "verdict": "FAIL",
+  "reviewed_head": "866c72bd76e0623094cc0c0b45e2297d83e777b7",
+  "base": "35d25cbbcb233e9a1f9e4ed440936d832b32cd7f",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "6b5b639c-acbc-4100-8a2c-f3ca4ef0cbf4"
+  },
+  "critical_files": [
+    ".github/workflows/yaarian.yml",
+    "ship/events.jsonl",
+    "ship/reports/T-009.attempt-1-2.json",
+    "ship/reports/T-009.attempt-1.json",
+    "ship/reports/T-009.json",
+    "ship/reports/T-010.attempt-1-2.json",
+    "ship/reports/T-010.attempt-1.json",
+    "ship/reports/T-010.json",
+    "ship/reports/T-011.json",
+    "ship/reports/T-012.attempt-1.json",
+    "ship/reports/T-012.json",
+    "ship/reports/T-013.json",
+    "ship/reviews/T-009.1.json",
+    "ship/reviews/T-009.2.json",
+    "ship/reviews/T-009.3.json",
+    "ship/reviews/T-009.4.json",
+    "ship/reviews/T-009.5.json",
+    "ship/reviews/T-009.6.json",
+    "ship/reviews/T-009.7.json",
+    "ship/reviews/T-009.8.json",
+    "ship/reviews/T-009.9.json",
+    "ship/reviews/T-010.1.json",
+    "ship/reviews/T-010.2.json",
+    "ship/reviews/T-010.3.json",
+    "ship/reviews/T-010.4.json",
+    "ship/reviews/T-012.1.json",
+    "ship/reviews/T-012.2.json",
+    "ship/reviews/T-013.1.json",
+    "ship/status.json"
+  ],
+  "written_at": "2026-12-19T01:12:08.896437+00:00",
+  "findings": {
+    "summary": "FAIL at 866c72b (re-review after the single fix pass of the re-scoped non-call T-010, PR #9). npm ci (ignore-scripts), typecheck, lint, test:m1 (213+8+175), check.sh pass. Independent probes (/tmp/tmp.KJVq6ZVZef/): f9c3a08 7 pass / 11 fail; ef57d16 8/13; 866c72b 13 pass / 9 fail. RESOLVED: M2 overlapping resyncs, M3 storage across sessions, M5 behavioural coverage, both minors. M1 (cross-device PUT) deferred to T-014 by the human and excluded; fresh GET before PUT confirmed. All previously passing checks still PASS (non-call scope, stubs absent, token-bound 401, sign-out wiring, origins, expo-crypto install id, React 19.3.0, WS offer, permissions, privacy, product rules).",
+    "blocker": [],
+    "major": [
+      "ConsentToggle.tsx:19,31, consentSync.ts:111-129: leaving chat while an enable reply is pending discards the queued disable; server consent stays ON (both older revisions kept OFF). Own the per-friend queue at session scope.",
+      "consentSync.ts:118-143,151-166: after an ambiguous enable (reply lost) and a failed verification GET, a pending disable matching the stale cached OFF is discarded: server ON, displayed OFF.",
+      "SignedInApp.tsx:70-106 and Chat/Requests/ConsentToggle screens: no REST resync on WebSocket reopen or app foreground (zero reloads observed), contrary to the human-approved M1 delivery model.",
+      "SettingsScreen.tsx:49-66, quietHoursSync.ts:67-75: delayed quiet-window persistence lets an older Settings snapshot replace a newer receive-calls confirmation (UI OFF while server ON).",
+      "sessionStore.ts:120-127: start-over recovery after secure-storage read failures calls clear(null), which reads again before deleting, so a persistent read failure leaves the old token stored.",
+      "authController.ts:88-94, SignedInApp.tsx:113-121,150: a failed background registration save (signed in, no persisted token) is not surfaced during profile setup or loading; a delayed save can make the token readable after sign-out until queued cleanup completes."
+    ],
+    "minor": [
+      "ChatScreen.tsx:41-46: a successful send clears a newer draft typed meanwhile."
+    ]
+  }
+}
