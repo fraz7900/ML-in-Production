@@ -626,3 +626,9 @@ WSL (as your normal user):
   hook ordering and save status), nine required tests and client-sync.md sentences; saved as
   ship/reports/review-artifacts/T-023/s2-design-consult.md and sent to the slice 2 implementer. The consultant's
   "implement" step was rejected (consult only).
+- 2026-12-19 18:30 T-022: denied a scratch install with ignoreScripts: false (would let dependency install scripts
+  run; PROJECT.md forbids overriding the scripts block without the human). Tracked pnpm-workspace.yaml keeps
+  ignoreScripts: true, strictDepBuilds: true, allowBuilds with no true entries. Worker finding to resolve: with
+  ignoreScripts true and no requiresBuild markers in the converted lockfile, allowBuilds/strictDepBuilds are inert, so
+  the spec's negative test "removing an allowed build fails" cannot be shown as written; the worker reports it as an
+  open question and proves instead that no dependency script runs under the committed config.
