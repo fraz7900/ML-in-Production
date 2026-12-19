@@ -1517,7 +1517,7 @@ six are the recommended options"). The operator's message, quoted:
      codex-academic, launches stop; no fallback to codex-personal.
   4. Review records use profile review-astra-codex-academic.
 
-## D-060 (PENDING, asked 2026-12-19 ~17:30 EST): T-025 Phase 1 design after round 2: how to handle two new MAJOR findings
+## D-060 (ANSWERED, see D-064; asked 2026-12-19 ~17:30 EST): T-025 Phase 1 design after round 2: how to handle two new MAJOR findings
 
 - Asked by: the orchestrator (review protocol 4.4: after round 2, anything still open goes to the human as one
   numbered question).
@@ -1565,7 +1565,7 @@ six are the recommended options"). The operator's message, quoted:
   adds no new event schema (contract comment only plus the route constant). The orchestrator writes slice 1 now; slice
   2 waits for T-025's endIneligibleCalls on main; no implementer seat goes on T-027 before that.
 
-## D-062 (PENDING, asked 2026-12-19 ~18:25 EST): T-011 M1-C.2 e2e (PR #44) after round 2: two new MAJOR test gaps
+## D-062 (ANSWERED, see D-065; asked 2026-12-19 ~18:25 EST): T-011 M1-C.2 e2e (PR #44) after round 2: two new MAJOR test gaps
 
 - Asked by: the orchestrator (review protocol 4.4: after round 2, anything still open goes to the human as one
   numbered question).
@@ -1598,3 +1598,52 @@ six are the recommended options"). The operator's message, quoted:
   Not Opus for that round."
 - What it changes: one more codex-academic Astra review (the T-020 PR #51 round-2 delta, after its fix pass), on the
   D-059 terms. The T-027 PR #61 Astra question is not covered and stays open.
+
+## D-064 (2026-12-19 ~17:15 EST, relayed ~19:00): human: answer to D-060 (T-025 Phase 1 after round 2)
+
+- Answered by the human, relayed by the operator in Paseo. Verbatim: "D-060 (a): T-025 Phase 1 (PR #52): one narrow
+  doc-only fix pass on the design note for F-T-025-201 and 202 (plus the MINORs 203-206 and the carried 101-104 where
+  cheap), then one fresh Opus delta review of just those changes (no Astra), then accept Phase 1."
+- What it changes: T-025 design fix pass 2 (brief tasks/T-025.fix2.md), doc only, by an Opus design agent on claude5
+  (at its 5-hour limit until 21:20 EST); then one fresh Opus delta review; then accept Phase 1.
+
+## D-065 (2026-12-19 ~17:15 EST, relayed ~19:00): human: answer to D-062 (T-011 M1-C.2 after round 2)
+
+- Answered by the human, relayed by the operator in Paseo. Verbatim: "D-062 (a): T-011 M1-C.2 (PR #44): one narrow
+  fix pass for F-T-011-301 and 302 only (test scripts; the saved fault scripts committed first as failing checks),
+  verified by the Checker re-running those two saved faults, plus a short fresh Opus check of just that diff (as D-050
+  did for T-019). No third Astra review. Then accept. The pre-existing 'stack traces print the local username and home
+  path' item goes to the backlog."
+- What it changes: T-011 C.2 fix pass 2 (brief tasks/T-011.c2.fix2.md) on the Sol seat that wrote it; Checker re-run
+  of the two saved faults; short fresh Opus check; then accept. Backlog item: e2e failure stack traces print the local
+  username and home path.
+
+## D-066 (2026-12-19 ~17:15 EST, relayed ~19:00, TEMPORARY STANDING): human: round-2 failures limited to tests, docs or design notes
+
+- Decided by the human, relayed by the operator in Paseo. Verbatim: "STANDING RULE for round-2 failures (replaces
+  asking me each time, for the cases below). When a review round 2 still fails and ALL open findings are in tests, test
+  scripts, docs or design notes only (no production code, no packages/shared contract, no security-critical or
+  CRITICAL-path production change), you run the recommended narrow fix pass plus one fresh Opus check yourself (the
+  D-050/D-060/D-062 pattern: failing-first for test findings, Checker re-run of the saved reproductions, no further
+  Astra round) and then inform the human afterwards in your next summary, with the result. You still ask the human
+  (protocol 4.4, one numbered question) when: any finding needs a production-code or shared-contract change; a BLOCKER
+  is open; a second narrow pass would be needed; or the recommended option would cost Astra budget. The review
+  protocol's other rules (fresh reviewers, Astra findings stand under section 5, the human merges) are unchanged.
+  Record it as a temporary human standing decision; tell the human if you think this needs a PROJECT.md or
+  docs/review-protocol.md edit, do not edit them yourself."
+- What it changes: protocol 4.4 questions are skipped for round-2 failures that meet all the conditions above; the
+  orchestrator runs the narrow pass plus one fresh Opus check and reports afterwards. Temporary until made permanent in
+  docs/review-protocol.md by a human-merged PR or withdrawn.
+
+## D-067 (2026-12-19 ~17:15 EST, relayed ~19:00, TEMPORARY STANDING): human: Opus reviews when a Claude seat is capped
+
+- Decided by the human, relayed by the operator in Paseo. Verbatim: "STANDING RULE for capped seats. When claude5 (or
+  another Claude seat) has hit its 5-hour limit and an Opus second review or design review is waiting for its reset,
+  you may launch that fresh Opus review on claude3 or claude4 if that seat has no running agent and no fix pass is
+  imminent on it; do not use claude2 (it runs you). Fresh reviewer, same brief, same rules. Right now: claude5 is
+  capped until 21:20 EST, so relaunch the Opus reviews of T-023 PR #59 and T-022 PR #58 on claude3 / claude4 now if
+  those seats are free, and say which seat you used. A review killed mid-run still counts as not run."
+- What it changes: extends D-019 (Opus second reviews on claude5) with claude3 and claude4 as fallbacks for reviews
+  only (not design authoring). Applied at once: T-023 PR #59 Opus review on claude3 (8b0940b9), T-022 PR #58 Opus
+  second review on claude4 (53793f3e); both seats had no running agent and no imminent fix pass.
+- The "D-059 extension" in the same message was already recorded as D-063.

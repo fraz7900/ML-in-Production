@@ -743,3 +743,16 @@ WSL (as your normal user):
 - 2026-12-19 18:50 EST T-020 fix-pass-1 brief merged (tasks-only PR #62, 8c2cd2b; Planner) and sent to the
   copilot-overflow author, who was already working from the findings. Reproductions: p2-astra-runbook.py (101-103, 106,
   108, 109), p2-astra-helper.py (104, 105, 107, 110), 111 evidence only.
+- 2026-12-19 ~19:00-19:30 EST D-064 (D-060 (a)), D-065 (D-062 (a)), D-066 (standing: narrow pass + Opus for
+  test/doc-only round-2 failures), D-067 (standing: Opus reviews may move to a free claude3/claude4 when a seat is
+  capped) recorded. Briefs tasks/T-025.fix2.md and tasks/T-011.c2.fix2.md merged (tasks-only PR #63, 3d8f82b). T-011
+  and T-025 rejected and restarted.
+- 2026-12-19 ~19:25 EST Host overload (load average up to ~195): Docker stopped the shared stack (exit 255) and
+  three agents closed mid-run: the T-023 Opus review (claude3), the T-022 Opus review (claude4) and the T-011 fix-pass-2
+  Sol worker (codex-work). Nothing of theirs was pushed or saved; all count as not run. Stack brought back up from
+  main's compose (healthy). Relaunched fresh: T-022 Opus review on claude4 (a3fa2534), T-011 fix pass 2 on codex-work
+  (12832788), T-023 Opus review on claude3 in a NEW worktree t-023-s2-review-opus-2 (3dac0b0e), because the first
+  relaunch stopped on its cleanup step: `.review-scratch` is not git-ignored (only `data/` is), so agent-scratch-clean
+  refuses it. The leftover untracked .review-scratch/ in worktree t-023-s2-review-opus needs the human to delete it;
+  proposed fix: add `.review-scratch/` to .gitignore (human-merged PR). Until then briefs use data/<name> only.
+  T-025 fix pass 2 waits for claude5 (21:20 EST); the T-020 copilot worker survived and continues.
