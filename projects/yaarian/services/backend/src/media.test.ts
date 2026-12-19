@@ -257,6 +257,25 @@ describe("LiveKit media transport", () => {
     expect(Date.now() - started).toBeLessThan(4_000);
   }, 10_000);
 
+  // F-T-019-502 (Astra round 2): the shared 2 s timeout is bounded from both sides, so neither a shortened nor a
+  // removed timeout passes, and it covers a body that stalls after the headers for every method.
+  it("F-T-019-502 all five methods give up on a stalled body after about 2 s, not sooner and not later", async () => {
+    const stalled = await listen((_request, response) => {
+      response.writeHead(200, { "content-type": "application/json" });
+      response.write("{");
+    });
+    const media = mediaFor(stalled.port);
+    const started = Date.now();
+    const results = await Promise.allSettled([media.rooms([]), media.participants("call_a"),
+      media.remove("call_a", "cp_a"), media.open("call_a", "room_test"), media.occupied("call_a")]);
+    const elapsed = Date.now() - started;
+    expect(elapsed).toBeGreaterThanOrEqual(1_850);
+    expect(elapsed).toBeLessThan(3_000);
+    expect(results.map((result) => result.status)).toEqual(Array(5).fill("rejected"));
+    expect(results[4]).toMatchObject({ reason: { status: 503 } });
+    expect(stalled.hits).toBe(5);
+  }, 10_000);
+
   it("F-T-019-456 rooms gives up on a reply whose body stalls after the headers", async () => {
     const stalled = await listen((_request, response) => {
       response.writeHead(200, { "content-type": "application/json" });

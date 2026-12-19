@@ -138,10 +138,11 @@ describe.skipIf(skipDbTests)("F-T-019-452 migration 010 on a database that alrea
     await owner?.end();
   }, 15_000);
 
-  it("keeps existing calls and cleanup rows, adds only null generation columns, and a second migrate() is a no-op", async () => {
+  it("keeps existing calls, cleanup rows and ambiguous attempts, adds only null generation columns, and a second migrate() is a no-op", async () => {
     const directory = new URL("../migrations/", import.meta.url);
     const files = (await readdir(directory)).filter((name) => /^\d{3}_[a-z_]+\.sql$/.test(name)).sort();
-    expect(files.at(-1)).toBe("010_room_generation.sql");
+    // Not "the last file": a later migration must not break this test (F-T-019-551).
+    expect(files).toContain("010_room_generation.sql");
     await pool.query("CREATE TABLE schema_migrations (filename text PRIMARY KEY)");
     for (const file of files.filter((name) => name < "010")) {
       await pool.query(await readFile(new URL(file, directory), "utf8"));
@@ -151,14 +152,30 @@ describe.skipIf(skipDbTests)("F-T-019-452 migration 010 on a database that alrea
     await pool.query("UPDATE calls SET room_ready_at = clock_timestamp(), room_provisioned_once = true WHERE id = $1", [live]);
     const ended = await insertCall(pool, "ended");
     await pool.query("INSERT INTO room_cleanup (call_id, attempts, alerted) VALUES ($1, 9, true)", [ended]);
-    const calls = async () => (await pool.query("SELECT * FROM calls ORDER BY id")).rows as object[];
-    const before = await calls();
+    // F-T-019-501/552: an ended call's uncertain CreateRoom attempt is the record an operator reconciles from.
+    await pool.query("INSERT INTO room_provisioning (call_id, nonce, kind, state) VALUES ($1, 'room_abc', 'accept', 'ambiguous')", [ended]);
+    const calls = async () => (await pool.query(
+      "SELECT id, state, room_ready_at, room_provisioned_once FROM calls ORDER BY id")).rows as object[];
+    const attempts = async () => (await pool.query(
+      "SELECT call_id, nonce, kind, state, attempts, alerted, started_at, updated_at FROM room_provisioning ORDER BY call_id")).rows;
+    const view = async () => (await pool.query(`SELECT call_id, call_state, provisioning_state, kind, nonce, started_at,
+      updated_at, attempts, cleanup_since, alerted, status FROM room_reconciliation ORDER BY call_id`)).rows;
+    const generation = async () => (await pool.query("SELECT id, room_nonce, room_sid FROM calls ORDER BY id")).rows;
     const cleanup = async () => (await pool.query("SELECT call_id, attempts, alerted, stale_sid FROM room_cleanup")).rows;
+    const [callsBefore, attemptsBefore, viewBefore] = [await calls(), await attempts(), await view()];
+    expect(attemptsBefore).toMatchObject([{ call_id: ended, nonce: "room_abc", kind: "accept", state: "ambiguous" }]);
+    expect(viewBefore).toMatchObject([{ call_id: ended, nonce: "room_abc", provisioning_state: "ambiguous",
+      attempts: 9, alerted: true, status: "cleanup_awaiting_create" }]);
 
     await migrate(pool);
-    expect(await calls()).toEqual(before.map((row) => ({ ...row, room_nonce: null, room_sid: null })));
+    expect(await calls()).toEqual(callsBefore);
+    expect(await attempts()).toEqual(attemptsBefore);
+    expect(await view()).toEqual(viewBefore);
+    expect(await generation()).toEqual([live, ended].sort().map((id) => ({ id, room_nonce: null, room_sid: null })));
     expect(await cleanup()).toEqual([{ call_id: ended, attempts: 9, alerted: true, stale_sid: null }]);
     await migrate(pool);
+    expect(await attempts()).toEqual(attemptsBefore);
+    expect(await view()).toEqual(viewBefore);
     expect(await cleanup()).toEqual([{ call_id: ended, attempts: 9, alerted: true, stale_sid: null }]);
   });
 });
