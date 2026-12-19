@@ -494,3 +494,6 @@ WSL (as your normal user):
   caught; test:m1 541 passed; e2e smoke 6/6; CI 3/3). One MINOR pre-existing F-T-024-1 (the shared suite lacks
   fractional and string-coercion mutants; the schema rejects both) to backlog. F-T-011-6 resolved pending the Opus
   second review. T-025 spec PR #50 (tasks-only) waiting on CI.
+- 2026-12-19 17:55 T-024.2 Opus second review (claude5, D-019): PASS (25 boundary values; base accepts 61/120/600, head
+  only 1..60 integers; 7/8 mutants caught; MINOR F-T-024-51 integer rule untested, 52 e2e smoke mocked, out-of-diff).
+  T-024 ACCEPTED (orchestrator report, D-047). PR #49 READY TO MERGE (human). Closes F-T-011-6 once merged.

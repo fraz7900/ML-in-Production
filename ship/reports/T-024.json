@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "task": "T-024",
+  "status": "done",
+  "agent": {
+    "role": "orchestrator",
+    "provider": "claude2/claude-opus-5-5",
+    "agent_id": "fbb14b54-5fcf-4f6f-a27b-624edc5382c8"
+  },
+  "branch": "main",
+  "head_commit": "272058f6e57d489a02474196a4b9c3e490c58471",
+  "worktree": "/home/fraz79/projects/paseo-trial-repo",
+  "files_changed": [],
+  "commands_run": [],
+  "test_output_tail": "",
+  "metrics_files": [],
+  "assumptions": [
+    "Orchestrator-owned task (interface lock, D-047): change written by the orchestrator at f6e90f6, PR #49. Checker PASS; reviews T-024.1 (Astra PASS) and T-024.2 (Opus PASS); MINOR F-T-024-1, 51 (non-integer and string probes missing from the shared test), 52 (e2e smoke is mocked) to the backlog."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-19T19:19:40.950682+00:00"
+}

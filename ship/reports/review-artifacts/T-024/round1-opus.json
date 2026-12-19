@@ -1,0 +1,29 @@
+{
+  "summary": "T-024 round 1, fresh Opus second review (critical path packages/shared), PR #49, base 113d480, head f6e90f6. VERDICT: PASS. The diff touches exactly three files (calls.ts, contracts.test.ts, tasks/T-024.md); PR #49 lists the same three files and CI checks check (3.11), check (3.12) and yaarian are SUCCESS. RoomParticipantClaims.ttlSeconds is z.int().min(1).max(ROOM_TOKEN_TTL_SECONDS) with the constant now 60. Boundary probe (opus/ttl-boundary-probe.mjs) at head accepts exactly 1, 2, 30, 59, 60 and rejects 0, -0, -1, 61, 60.0001, 120, 600, 601, 2^31, MAX_SAFE_INTEGER, +/-Infinity, NaN, 0.5, 59.5, \"60\", null, undefined, true and a missing key (opus/probe-head-f6e90f6.json, exit 0); the same probe on the base build accepts 61, 120 and 600 (opus/probe-base-113d480.json, exit 1), so the fix and the test are real. Callers: the only runtime callers of RoomParticipantClaims are services/backend/src/rooms/routes.ts and scripts/e2e-token.ts. routes.ts computes ttl = min(start + LIVEKIT_TOKEN_TTL_SECONDS, deadline) - nowSeconds with start = min(nowSeconds, Date.now()) <= nowSeconds and config LIVEKIT_TOKEN_TTL_SECONDS = integer(1, 60), and throws 403 for ttl < 1 before parsing, so ttl is always 1..60 and the tighter contract cannot turn a mint into a 500. e2e-token.ts asserts 0 < ttl <= 60 before parsing. apps/mobile does not reference ROOM_TOKEN_TTL_SECONDS, ttlSeconds or RoomParticipantClaims. No doc or code anywhere in projects/yaarian still states a 600 s room-token TTL. Test-sample change 600 -> 60 is honest: 600 is now invalid, 60 is the documented maximum and default, and the round-trip test still runs on it. Mutants: 7 of 8 killed (opus/mutants-result-f6e90f6.json); the survivor (dropping z.int()) is a pre-existing test gap, not a TTL-bound violation. Re-run by this reviewer in a scratch tree under data/: npm ci --ignore-scripts OK; npm run typecheck exit 0; npm run lint exit 0; YAARIAN_DB_TESTS=1 npm run test:m1 exit 0 (shared 214 passed, backend 111 passed with the DB, mobile 216 passed + 20 todo); COMPOSE_PROFILES=media npm run test:e2e exit 0 (6 passed); env -u UV_EXCLUDE_NEWER bash scripts/check.sh exit 0 (83 passed, 1 gpu skip, coverage 100%). Two MINOR findings, neither blocks the gate. No dcg block was hit.",
+  "findings": [
+    {
+      "id": "F-T-024-51",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/contracts.test.ts",
+      "line": 616,
+      "title": "No test pins that ttlSeconds must be an integer; the z.int() -> z.number() mutant survives",
+      "evidence": "Mutant M6 (ttlSeconds: z.number().min(1).max(ROOM_TOKEN_TTL_SECONDS)) passes the whole shared suite (opus/mutants-result-f6e90f6.json). A fractional TTL such as 59.5 stays inside 1..60, so the PROJECT.md 60 s bound is not broken, but the contract's integer requirement (which the backend relies on when it hands ttlSeconds to AccessToken) is untested. z.int() predates this PR, hence pre-existing.",
+      "test": "In the new 'room tokens live at most 60 s' test, add fractional values to the rejected list: `for (const ttlSeconds of [0, 0.5, 59.5, 60.0001, 61, 600]) expect(RoomParticipantClaims.safeParse({ ...claims, ttlSeconds }).success).toBe(false);` (passes at head, kills M6).",
+      "decision": null
+    },
+    {
+      "id": "F-T-024-52",
+      "severity": "MINOR",
+      "class": "out-of-diff",
+      "status": "open",
+      "file": "projects/yaarian/scripts/e2e-smoke.ts",
+      "line": 60,
+      "title": "The acceptance command 'COMPOSE_PROFILES=media npm run test:e2e' does not exercise the media stack",
+      "evidence": "test:e2e is 'build:shared && tsc -p scripts/tsconfig.json && tsx scripts/e2e-smoke.ts'. The 6 tests mock globalThis.WebSocket (line 60) and child_process.spawn (line 107) and finish in under 0.1 s; COMPOSE_PROFILES has no effect. So the T-024 acceptance list's e2e step only proves the offline e2e-token.ts TTL check (F-T-011-1, which already rejects 61/600/601), not a live LiveKit mint with a 60 s token. Not caused by this PR and not needed to judge it; noted so nobody reads the e2e pass as live-stack evidence.",
+      "test": null,
+      "decision": null
+    }
+  ]
+}
