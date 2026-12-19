@@ -291,3 +291,7 @@ WSL (as your normal user):
   (stacked). T-016 fix pass 3 (D-037) brief requested from the Planner. T-019 implementation must include the D-037
   sweep acceptance test (a LiveKit room with no live call or record is deleted). T-010 stays "blocked" in shipctl
   although accepted under D-024 (state predates the accept flow).
+- 2026-12-19 07:40 T-016 fix-pass-3 brief merged (tasks-only PR #39, 83bae35; drafted by the Planner). shipctl: T-016
+  rejected (fix pass 2 gate FAIL, D-037) and started again (attempt 1 archived). T-016 fix pass 3 (D-037) launched:
+  fresh Sonnet implementer 7a19a413 on claude3 from 1e514a6 (README stop-the-backend release step; Astra race and
+  Opus R3-P1 as tests). Then one fresh Astra delta review on codex-personal.
