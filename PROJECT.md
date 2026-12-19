@@ -84,7 +84,7 @@ An agent may add or bump a registry package in its own task worktree, without as
 ## CI
 - Every agent PR must pass the `check` workflow.
 - Run `bash scripts/check.sh` locally before `shipctl report`. The orchestrator runs it again before `shipctl accept`.
-- Mark GPU tests `gpu` and run them only via `shipctl gpu`.
+- Mark GPU tests `gpu` and run them only via `shipctl gpu` (Colab) or, on this machine's local GPU, with `uv run --group gpu python3 -m pytest -m gpu ...` (human decision D-020, 2026-12-19): local runs use no units and need no approval, never run in CI, and their output goes in the task report.
 
 ## yaarian
 `projects/yaarian/` (brand: Yaarian) is a friends-first app with consent-gated 1-on-1 voice calls. It is NOT a random or anonymous chat app (Apple Guideline 1.2 since 6 Feb 2026; Google Child Safety Standards). It is a TypeScript npm-workspaces monorepo (Node 24, see `.nvmrc`):
