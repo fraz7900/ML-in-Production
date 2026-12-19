@@ -269,3 +269,56 @@ orchestrator's options and recommendations. The operator's message, quoted:
   checksums are in the orchestrator's message of 2026-12-18 to the operator and repeated in `ship/m1-progress.md`
   under "D-008 install steps". Answer "done" (with the output of the verify step) or "changed" with what differs.
 - Answer: pending.
+
+---
+
+## D-009 (2026-12-18): human: run items 1-5 in parallel on idle seats
+
+- Asked by: the human, relayed by the operator in Paseo (a request, no options shown).
+- Answer (verbatim, operator's message):
+
+  > Human request (2026-12-18, via operator): use the idle seats for these five items in parallel, under
+  > docs/review-protocol.md and the protected-main rules. Schedule them yourself (record as one D-NNN entry: "human: run
+  > items 1-5 in parallel on idle seats"), keep each PR small, and avoid file conflicts with the running T-016 fix pass
+  > (services/backend, rooms and delivery code).
+  >
+  > Seats free now (quota checked by the operator a few minutes ago): claude-default (~5% of 5h), claude4 (~4%),
+  > codex-work (17% of 5h but 39% weekly), codex-personal (Astra, 42%; keep it mainly for reviews). claude3 and claude5
+  > are busy with T-016. The operator is using codex-academic for its own infrastructure items, so do not assign
+  > codex-academic.
+  >
+  > 1. T-010 narrow fix pass (D-003): exactly the three findings plus a restart-during-sign-out test, then a round-2
+  > delta review. Suggested seat: a free Claude implementer (claude-default or claude4). Critical path.
+  > 2. T-018 client-sync, phase 1 design only: the design document (session-scoped mutation coordinator,
+  > confirmed/desired/revision/pending/uncertain state, idempotency keys, REST refresh on reconnect and foreground,
+  > sign-out generation and cleanup drain), with the reviewer scenarios from T-010.4/.5/.6 written as acceptance tests
+  > (committed failing tests or a precise test list). Suggested: claude4 as the Opus design consultant while claude5 is
+  > busy. No implementation yet.
+  > 3. T-019 media termination, phase 1 design only: participant-joined webhook check, room deletion for ended/blocked
+  > calls, and the measurement plan for first connection, reconnect and already-connected audio. No code in rooms/
+  > until T-016's fix pass merges. Suggested: Astra designer or an Opus seat.
+  > 4. M1-P.1 native build check: the JDK 17 and Android SDK are now installed user-local
+  > (JAVA_HOME=~/.local/jdk/jdk-17.0.21.1+2, ANDROID_HOME=~/Android/Sdk with platform android-37.0, build-tools 37.0.0,
+  > NDK 27.1.12297006; new terminals get them from ~/.bashrc; the new `android` CLI replaces sdkmanager, always pass
+  > --no-metrics). Do `expo prebuild` + a debug Android dev-client build on this machine, without phones (none attached
+  > yet). Needs network for Gradle, so a Claude seat. Sequence after item 1 if it touches the same mobile files
+  > (app.json, plugins). Report build time, APK size and any native plugin problems. Note for the prototype: phones will
+  > reach the backend through `adb reverse`, which carries TCP only, so LiveKit audio must use its TCP fallback port
+  > (7881) rather than UDP; plan for that.
+  > 5. T-011 e2e harness skeleton against the shared contracts (Sol on codex-work), as the original T-011 spec allowed;
+  > the live run waits for the backend merge.
+  >
+  > Report to the operator when each item's PR is up, and ask the human only with numbered questions.
+
+- What it changes (orchestrator's schedule):
+  1. T-010 fix pass moves to the Claude implementer on claude-default, continuing from WIP 3e6acdb in the same
+     worktree; the claude3 agent stands down. This routes around nothing: it is a seat change the human asked for.
+     D-007 stays open for the claude3 seat's deny on `apps/mobile/**` (it may matter for later mobile work there).
+  2. T-018 Phase 1 starts now (overriding the spec's "after T-010 is accepted" for the design and tests only), with
+     an Opus design consultant on claude4, stacked on `agent/T-010-yaarian-screens`.
+  3. T-019 Phase 1 design by the Astra designer on codex-personal: a design document only, outside `src/`.
+  4. M1-P.1 build check as new task T-020 on a Claude implementer on claude4, in a separate worktree; generated
+     native folders are not committed, so it does not conflict with item 1.
+  5. T-011 M1-C.1 harness skeleton on the Sol implementer on codex-work (existing T-011 worker).
+  Reviews: a fresh Astra reviewer per PR; T-019's design also gets a fresh Opus second reviewer (critical area).
+  codex-academic is not used.
