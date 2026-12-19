@@ -71,7 +71,7 @@ All LiveKit requests for provisioning and cleanup refuse redirects. Only a faile
 | `sending` or `ambiguous` to `released` | Operator release | Operator only |
 | `released` to deleted | Next pass | Cleanup pass (terminated call) or accept/repair (accepted call, which then reserves a fresh attempt) |
 
-There is no other exit and no clock in any transition. `room_cleanup` holds the terminated calls whose room is still to be removed. A cleanup pass probes, deletes a record only on the transitions above, closes the room, and deletes the cleanup row only when the room is confirmed absent in that pass and no provisioning record remains. Every step is idempotent, and a restart simply repeats the pass. A record that stays uncertain backs off (at most 30 seconds between passes) and emits the fixed-code `room_cleanup_stuck` warning once. While a record is fenced for a call, that call's end and block answer 503 for the request that queued it, and a repeated block answers 204 without touching the rows. Only that call stays fenced; the pair can ring again.
+There is no other exit and no clock in any transition. `room_cleanup` holds the terminated calls whose room is still to be removed. A cleanup pass probes, deletes a record only on the transitions above, closes the room, and deletes the cleanup row only when the room is confirmed absent in that pass and no provisioning record remains. Every step is idempotent, and a restart simply repeats the pass. A record that stays uncertain backs off (at most 30 seconds between passes) and emits the fixed-code `room_cleanup_stuck` warning once. The same warning is raised once per record for an accepted call whose provisioning record stays uncertain, on the same `ROOM_CLEANUP_ALERT_ATTEMPTS` and `ROOM_CLEANUP_ALERT_AGE_SECONDS` thresholds (passes are counted in `room_provisioning.attempts`, age from `started_at`). While a record is fenced for a call, that call's end and block answer 503 for the request that queued it, and a repeated block answers 204 without touching the rows. Only that call stays fenced; the pair can ring again.
 
 ### Operator recovery
 
@@ -81,12 +81,13 @@ When `room_cleanup_stuck` appears, list the stuck records:
 SELECT * FROM room_reconciliation WHERE provisioning_state IN ('sending', 'ambiguous') ORDER BY started_at;
 ```
 
-If LiveKit lists a room named `call_id`, do nothing: the next pass sees the nonce and removes it. Otherwise release the record only after you have confirmed that no CreateRoom for it can still reach LiveKit (the `updated_at` is older than the 2-second request timeout or the sending process is gone, and every intermediary between the backend and LiveKit is drained or restarted, or there is none). Running the release twice is harmless:
+If LiveKit lists a room named `call_id`, do nothing: the next pass sees the nonce and removes it. Otherwise release the record only after you have confirmed that every intermediary between the backend and LiveKit is drained or restarted, or that there is none. The record's age proves nothing about the sender: a reserved CreateRoom can start late. So the sender and the release share one lock. A sender holds a session-level advisory lock for the call (`room_send:<call_id>`) from before it re-reads its record until its request has finished, and it sends only while the record is still `sending`. The release below takes the same lock with `pg_try_advisory_xact_lock`. While any sender for the call holds it the release changes nothing, so run it again later. A sender that starts after a release finds the record `released` and sends nothing. A sender whose process has died has dropped its connection and the lock. Running the release twice is harmless:
 
 ```sql
 WITH released AS (
   UPDATE room_provisioning SET state = 'released', released_at = clock_timestamp(), updated_at = clock_timestamp()
-  WHERE call_id = $1 AND nonce = $2 AND state IN ('sending', 'ambiguous') RETURNING call_id
+  WHERE call_id = $1 AND nonce = $2 AND state IN ('sending', 'ambiguous')
+    AND pg_try_advisory_xact_lock(hashtextextended('room_send:' || call_id, 0)) RETURNING call_id
 ), cleanup AS (
   UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id IN (SELECT call_id FROM released) RETURNING call_id
 )

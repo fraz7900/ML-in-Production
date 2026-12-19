@@ -137,6 +137,49 @@ export async function markProvisioningAmbiguous(services: Pick<Services, "pool">
     WHERE call_id = $1 AND nonce = $2 AND state = 'sending'`, [callId, nonce]).catch(() => undefined);
 }
 
+// An accepted call's record that is still uncertain after a pass: count the pass and report whether the
+// fixed-code alert is due. Same thresholds as cleanup records, raised once per record.
+export async function noteUncertainProvisioning(db: PoolClient, { config }: Pick<Services, "config">, callId: string) {
+  const row = await one<{ warn: boolean }>(db, `
+    UPDATE room_provisioning SET attempts = attempts + 1 WHERE call_id = $1
+    RETURNING NOT alerted AND (attempts >= $2 OR
+      started_at <= clock_timestamp() - $3 * interval '1 second') AS warn
+  `, [callId, config.ROOM_CLEANUP_ALERT_ATTEMPTS, config.ROOM_CLEANUP_ALERT_AGE_SECONDS]);
+  if (row?.warn) await db.query("UPDATE room_provisioning SET alerted = true WHERE call_id = $1", [callId]);
+  return row?.warn === true;
+}
+
+// The send fence. A session-level advisory lock, keyed by call, is held on one connection for as long as a
+// CreateRoom for the call can still go out: it is taken before the record is re-read and released only after
+// the request has finished. The operator release (README "Operator recovery") takes the same lock with
+// pg_try_advisory_xact_lock, so it changes nothing while a sender holds it, and a sender that starts after a
+// release finds the record gone from 'sending' and sends nothing. A sender that dies drops its connection, and
+// the lock with it.
+const SEND_LOCK = "hashtextextended('room_send:' || $1::text, 0)";
+
+export async function sendFenced(services: Pick<Services, "pool" | "media">, callId: string, nonce: string):
+  Promise<"refused" | { error?: unknown }> {
+  const client = await services.pool.connect();
+  let unlockError: Error | undefined;
+  try {
+    await client.query(`SELECT pg_advisory_lock(${SEND_LOCK})`, [callId]);
+    const live = await one(client, "SELECT 1 FROM room_provisioning WHERE call_id = $1 AND nonce = $2 AND state = 'sending'",
+      [callId, nonce]);
+    if (!live) return "refused";
+    try {
+      await services.media.open(callId, nonce);
+      return {};
+    } catch (error) {
+      return { error };
+    }
+  } finally {
+    // A connection that could not unlock is destroyed, which drops the lock.
+    await client.query(`SELECT pg_advisory_unlock(${SEND_LOCK})`, [callId])
+      .catch((error: unknown) => { unlockError = error instanceof Error ? error : new Error("unlock failed"); });
+    client.release(unlockError);
+  }
+}
+
 type CleanupServices = Pick<Services, "pool" | "media" | "config" | "warnRoomCleanup">;
 
 async function postponeCleanup(db: PoolClient, { config }: CleanupServices, callId: string): Promise<boolean> {

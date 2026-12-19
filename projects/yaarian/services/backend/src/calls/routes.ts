@@ -12,8 +12,8 @@ import { change, type Deliver, type Delivery } from "../delivery.js";
 import { lockActiveFriendship, otherFriend, type FriendRow } from "../friends.js";
 import { HttpError, param, parse, requireSame } from "../http.js";
 import {
-  confirmRoomCleanup, markProvisioningAmbiguous, pendingProvisioning, queueRoomCleanup, reserveProvisioning,
-  RoomCreateNotSent, type Provisioning,
+  confirmRoomCleanup, markProvisioningAmbiguous, noteUncertainProvisioning, pendingProvisioning, queueRoomCleanup,
+  reserveProvisioning, RoomCreateNotSent, sendFenced, type Provisioning,
 } from "../rooms/media.js";
 import type { Services } from "../services.js";
 
@@ -139,16 +139,14 @@ export async function settleRoomProvisioning(db: PoolClient, deliver: Deliver, s
 }
 
 export async function sendRoomProvisioning(services: Services, call: CallRow, attempt: Provisioning): Promise<CallRow> {
-  let created = false;
-  try {
-    await services.media.open(call.id, attempt.nonce);
-    created = true;
-  } catch (error) {
-    if (!(error instanceof RoomCreateNotSent)) {
-      await markProvisioningAmbiguous(services, call.id, attempt.nonce);
-      return call;
-    }
+  // A released or settled record is never sent (see sendFenced).
+  const sent = await sendFenced(services, call.id, attempt.nonce);
+  if (sent === "refused") return call;
+  if (sent.error && !(sent.error instanceof RoomCreateNotSent)) {
+    await markProvisioningAmbiguous(services, call.id, attempt.nonce);
+    return call;
   }
+  const created = !sent.error;
   return change(services.pool, async (db, deliver) => {
     const { call: current } = await lockCall(db, call.id);
     return settleRoomProvisioning(db, deliver, services, current, attempt, created);
@@ -168,11 +166,12 @@ async function prepareRoom(services: Services, id: string): Promise<CallRow> {
         return { call: await settleRoomProvisioning(db, deliver, services, fresh, pending, true) };
       }
       // An operator released the record: nothing can still arrive, so a fresh attempt is safe.
-      if (pending.state !== "released") return { call: fresh };
+      if (pending.state !== "released") return { call: fresh, warn: await noteUncertainProvisioning(db, services, id) };
       await db.query("DELETE FROM room_provisioning WHERE call_id = $1", [id]);
     }
     return { call: fresh, attempt: await reserveProvisioning(db, id, fresh.room_provisioned_once ? "repair" : "accept") };
   });
+  if (reservation.warn) services.warnRoomCleanup();
   if (!reservation.attempt) return reservation.call;
   return sendRoomProvisioning(services, reservation.call, reservation.attempt);
 }

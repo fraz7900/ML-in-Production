@@ -29,7 +29,8 @@ function latch() {
 const OPERATOR_RELEASE = `
   WITH released AS (
     UPDATE room_provisioning SET state = 'released', released_at = clock_timestamp(), updated_at = clock_timestamp()
-    WHERE call_id = $1 AND nonce = $2 AND state IN ('sending', 'ambiguous') RETURNING call_id
+    WHERE call_id = $1 AND nonce = $2 AND state IN ('sending', 'ambiguous')
+      AND pg_try_advisory_xact_lock(hashtextextended('room_send:' || call_id, 0)) RETURNING call_id
   ), cleanup AS (
     UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id IN (SELECT call_id FROM released) RETURNING call_id
   )
