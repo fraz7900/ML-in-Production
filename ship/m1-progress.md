@@ -711,3 +711,7 @@ WSL (as your normal user):
   23 checks), test:m1 (rerun) and CI pass; no test weakened. New MAJOR F-T-011-301 (chat events allowed after a block
   removes the friendship) and 302 (hyphen-less installation id passes the identity check). Pre-existing: stack traces
   print username and home path (backlog). Asked as D-062 (PENDING).
+- 2026-12-19 18:30 EST The T-026 design author (claude5) stopped at the 5-hour limit after pushing fix pass 1 as
+  735c6f0 (PR #57; revision-design.md +248/-168; ends with H1 and H2) but before its `shipctl report`. Worktree clean,
+  nothing unpushed. After 21:20 EST a fresh Opus agent checks 735c6f0 against tasks/T-026.fix1.md, finishes anything
+  missing and files the report; then a fresh Opus delta review.
