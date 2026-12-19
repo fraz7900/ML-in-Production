@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "task": "T-025",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude5/claude-opus-5-5",
+    "agent_id": "a0d40cbe-aee2-4f77-8a84-e0de74f5b2c9"
+  },
+  "branch": "agent/T-025-yaarian-finish-design",
+  "head_commit": "d60c8bf602519767eaeceba23ea0ffc0c8271493",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-025-finish-design",
+  "files_changed": [
+    "projects/yaarian/services/backend/docs/finish-on-ineligibility.md"
+  ],
+  "commands_run": [
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh",
+    "gh pr checks 52"
+  ],
+  "test_output_tail": "83 passed, 1 skipped (scripts/check.sh); PR #52 CI all green",
+  "metrics_files": [
+    "head=d60c8bf602519767eaeceba23ea0ffc0c8271493",
+    "pr=52",
+    "doc_lines=265",
+    "ci=check(3.11) pass, check(3.12) pass, yaarian pass"
+  ],
+  "assumptions": [
+    "No @yaarian/shared schema change needed: CallEndReason already has hangup and ended",
+    "The end-supersedes-repair rule (queueRoomCleanup clears stale_sid) is a requirement on T-019.1e, or T-025.4 if 1e has merged"
+  ],
+  "open_questions": [
+    "OQ-1: end reason for consent withdrawal and unfriend: hangup for accepted, cancelled/declined by role for ringing (recommended), or ended everywhere?",
+    "OQ-2: unfriend route: in scope before beta? Which task adds it, and what does the ex-friend see (recommended: as block, no event)?",
+    "OQ-3: moderation route and review workflow need a task id (T-025.3 adds only setAccountStatus plus a README operator line)",
+    "OQ-4: optional comment-only @yaarian/shared change to the CallEndReason and signaling delivery-rule comments (orchestrator's call)"
+  ],
+  "written_at": "2026-12-19T19:30:39.774058+00:00"
+}

@@ -544,3 +544,10 @@ WSL (as your normal user):
   (scripts only; under the ~600 split threshold). Possible flaky backend test F-T-016-6 (app.test.ts failed once,
   passed on retry). Checker launched (including a 5x rerun of that test). The fresh Astra delta review waits for
   tomorrow's Astra budget (today's 3 used: T-024, T-019.1a, T-023) unless the human approves codex-academic.
+- 2026-12-19 20:15 T-025 Phase 1 design done: PR #52 (d60c8bf; finish-on-ineligibility.md, 265 lines; CI green). One
+  rule: consent withdrawal, unfriend, suspension and ban end the live call in the same transaction via a finishCall
+  helper, LiveKit removal after commit; direct SQL edits caught by the 1 s maintenance loop; sweep stays the backstop;
+  privacy fix in the token route (not_accepted before relationship reasons). Open questions: OQ-1 end reason shown to
+  the friend (recommend hangup/cancelled/declined for consent and unfriend, ended for suspension/ban), OQ-2 unfriend
+  route scope, OQ-3 moderation task id, OQ-4 optional comment-only shared change (orchestrator). Phase 2: five slices
+  (.4 and .5 depend on T-019.1d-2a). Fresh Opus design review launched (claude5); Astra review later within budget.
