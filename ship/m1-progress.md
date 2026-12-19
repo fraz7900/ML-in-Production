@@ -662,3 +662,7 @@ WSL (as your normal user):
   ambiguous write can lose a reversal, settings PUT inside change(), merge order of slices 2 and 3 must be fixed,
   path/length/base vs spec). Locks, write coverage, storage, contract and rollout otherwise confirmed. D-056/D-057
   withdrawn unasked (correction entry). Design fix-pass brief requested from the Planner.
+- 2026-12-19 19:45 T-023 slice 2 implemented on agent/T-023-yaarian-sync-impl-s2 (tests first 9b513cc, 2a store merge
+  d044473, 2b scope cdf81b2): A5e/A5f flipped (F-T-010-6/7), the consultant's nine tests, A5d, A6a-d, F-T-023-154;
+  test:m1 272 passed, 10 todo (later slices). Non-test 443 added / 525 changed: the orchestrator decided one PR (under
+  the ~600 split threshold, commits ordered for review). One heredoc used (rule slip, disclosed).
