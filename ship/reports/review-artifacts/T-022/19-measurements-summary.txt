@@ -1,0 +1,29 @@
+T-022 Step 2 measurements (2026-12-19, worker, branch agent/T-022-pnpm, pnpm 11.29.0, node v24.21.0)
+
+Acceptance 1-2: typecheck 0, lint 0 (after eslint globals for scripts/*.mjs), test:m1 with YAARIAN_DB_TESTS=1 0
+  (shared 213, backend 111, mobile 219 passed + 20 todo, jest-expo layout smoke inside), test:e2e 0 (6 passed).
+Acceptance 3: Metro `expo export --platform android`: pnpm 753 modules, 2,323,162 bytes; npm baseline (same lockfile
+  resolved by npm, base-1) 753 modules, 2,323,163 bytes (an earlier npm run: 2,323,167). Difference <0.001 %.
+  Sourcemap export: 747 sources, 27 distinct packages, react-dom 0 modules, @livekit/components-react 0 modules.
+Acceptance 4: gradlew assembleDebug -Pandroid.builder.sdkDownload=false BUILD SUCCESSFUL in 3m 2s (578 tasks);
+  APK 227,223,158 bytes (npm run 2026-12-18: 227,222,262); liblkjingle_peerconnection_so.so in arm64-v8a,
+  armeabi-v7a, x86, x86_64; same 15 library modules as native-build.md + livekit_react-native-webrtc + app;
+  no Installing/license lines; SDK build-tools 36.0.0 + 37.0.0 and cmake 3.22.1 unchanged.
+Acceptance 5: lockfile-diff exit 0 (only react@19.3.1 -> 19.3.0 D-048 and 6 named root declarations);
+  guard script exit 0; pnpm audit signatures exit 0 (951 audited, 951 verified); parity OK (305 attested
+  name@version = npm baseline 306 minus react@19.3.1; baseline instance counts 1350/1350/370 are layout-dependent).
+Acceptance 6: tampered integrity -> audit exit 1; npm ci exit 1 (no package-lock.json), npm install exit 1
+  (workspace: protocol), engines guard proven by a minimal probe (EBADENGINE); pnpm add -w -D pnpm@12.30.1 exit 1
+  (ERR_PNPM_NO_MATURE_MATCHING_VERSION); guard with minimumReleaseAge 1440 exit 1.
+  NOT MET: removing an allowBuilds entry does NOT fail the install (exit 0): the converted lockfile has no
+  requiresBuild markers and ignoreScripts is true, so strictDepBuilds/allowBuilds are inert. Property that matters
+  holds: after install esbuild's postinstall has not run (bin/esbuild 9,350-byte stub), @parcel/watcher has no build/.
+Acceptance 7: store path /home/fraz79/.local/share/pnpm/store/v11 (parent mode 700); 3 concurrent
+  `pnpm install --frozen-lockfile` in data/ copies, all exit 0; `pnpm store status` "untouched" in all 3 copies and
+  the worktree; link count of zod package.json = 6.
+Acceptance 8 (one du -sk -c call each):
+  BEFORE  du -sk -c base-1 base-2 base-3 (npm node_modules, 3 copies)                     2,657,720 KB
+  AFTER   du -sk -c conc-1 conc-2 conc-3 <pnpm store> (3 pnpm copies + the WHOLE store)     786,296 KB
+  Saving 1,871,424 KB (70.4 %). df -k / used delta for the three installs: 531,379,280 -> 531,506,940 = +127,660 KB.
+Acceptance 9: scripts/check.sh exit 0 (83 passed, 1 skipped gpu, coverage 100 %).
+pnpm audit --prod: 2 moderate (minimatch, GHSA-c859-jr93-m5j4), 0 high/critical; same versions main already pins.

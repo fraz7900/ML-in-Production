@@ -1,35 +1,57 @@
 {
   "schema": 1,
   "task": "T-022",
-  "status": "blocked",
+  "status": "done",
   "agent": {
     "role": "worker",
     "provider": "claude4/claude-sonnet-5-5",
-    "agent_id": "4380bb7d-ddc6-409e-8b80-4a90ec3f00dd"
+    "agent_id": "4b8dd0da-8d82-4ee6-9328-3223a006d7e4"
   },
   "branch": "agent/T-022-pnpm",
-  "head_commit": "9ff2133f09875423f63cf4a7a3721fb90d7eb55d",
+  "head_commit": "eed6bcb4664b2eaf7fe138980ae1b4756134c360",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-022-pnpm",
   "files_changed": [
-    "projects/yaarian/package.json",
-    "projects/yaarian/scripts/lockfile-diff.mjs",
-    "projects/yaarian/pnpm-lock.yaml"
+    "projects/yaarian/pnpm-workspace.yaml",
+    "projects/yaarian/pnpm-lock.yaml",
+    "projects/yaarian/scripts/check-pnpm-guards.mjs",
+    "projects/yaarian/scripts/pnpm-guard-exclude.mjs",
+    "projects/yaarian/scripts/npm-signature-parity.sh",
+    "projects/yaarian/DEPENDENCIES.md",
+    "projects/yaarian/eslint.config.mjs"
   ],
   "commands_run": [
-    "pnpm import (scratch XDG_CONFIG_HOME config.yaml, 169-entry minimumReleaseAgeExclude): exit 0",
-    "node scripts/lockfile-diff.mjs: exit 0 (1 documented deviation react@19.3.1->19.3.0, 6 root declarations)",
-    "pnpm install --frozen-lockfile (committed strict config): exit 1 ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION, 169 lockfile entries"
+    "pnpm run typecheck",
+    "pnpm run lint",
+    "YAARIAN_DB_TESTS=1 pnpm run test:m1",
+    "pnpm run test:e2e",
+    "expo export --platform android",
+    "gradlew assembleDebug -Pandroid.builder.sdkDownload=false",
+    "node scripts/lockfile-diff.mjs",
+    "node scripts/check-pnpm-guards.mjs",
+    "pnpm audit signatures",
+    "bash scripts/npm-signature-parity.sh",
+    "bash scripts/check.sh"
   ],
-  "test_output_tail": "",
+  "test_output_tail": "all acceptance 1-9 pass except negative 'removing an allowBuilds entry fails the install' (inert: lockfile has no requiresBuild markers, ignoreScripts true); PR #58 CI green",
   "metrics_files": [
-    "lockfile_entries_failing_age_floor_on_frozen_install=169",
-    "react_dom_peer_range=^19.3.1 (unmet by 19.3.0)"
+    "pr=58",
+    "ci=green",
+    "metro_modules=753_vs_753",
+    "metro_bytes=2323162_vs_2323163",
+    "react_dom_bundled_modules=0",
+    "apk_bytes=227223158",
+    "disk_npm_3copies_kb=2657720",
+    "disk_pnpm_3copies_plus_store_kb=786296",
+    "disk_saving_pct=70.4",
+    "df_delta_3_installs_kb=127660",
+    "store_link_count=6",
+    "parity_attested=305_vs_306_minus_react_19.3.1"
   ],
   "assumptions": [
-    "Acceptance 1-9 not run: no install is possible with the strict committed config. Branch head pushed, not mergeable."
+    "Signature parity compares the unique attested name@version set (baseline 306 minus react@19.3.1 = 305), not instance counts, because npm and pnpm place duplicates in different numbers of directories"
   ],
   "open_questions": [
-    "pnpm 11.29.0 re-checks minimumReleaseAge on every locked entry during install --frozen-lockfile (contradicts the D-045 premise), so the converted lockfile cannot be installed by anyone or CI until 2026-12-30. Options: (a) commit minimumReleaseAgeExclude with exactly the 169 name@version entries (D-045 b), remove after 2026-12-30, guard script asserts every entry is in the lockfile; (b) wait until 2026-12-30 and migrate unchanged; (c) allow the same uncommitted 169-entry override for my local acceptance runs only, then decide. Separately: react-dom@19.3.1 declares peer react ^19.3.1, which 19.3.0 does not satisfy (pnpm peers check: unmet), so the D-048 reviewer condition is not met on the declared range."
+    "Q1: accept the no-script-ran check (esbuild postinstall not run) in place of the unmeetable negative 'removing an allowBuilds entry fails the install'? Options: (a) accept, recommended; (b) ask for requiresBuild metadata via a non-frozen resolution run. Q2: side effect, running pnpm outside projects/yaarian without COREPACK_HOME made corepack download pnpm 12.30.1 into the default corepack home; tell me if you want it removed (human deletes)."
   ],
-  "written_at": "2026-12-19T19:26:32.417512+00:00"
+  "written_at": "2026-12-19T21:41:11.391611+00:00"
 }

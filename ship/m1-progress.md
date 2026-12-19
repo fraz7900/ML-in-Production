@@ -641,3 +641,13 @@ WSL (as your normal user):
   test objects with revisions) goes into the slice 3 brief. Human questions D-056 (M4 hint assertions) and D-057
   (revision jump reveals a past mutual period) recorded as PENDING; they will be asked after the fresh Opus review of
   the note (launched, claude5).
+- 2026-12-19 19:10 T-022 Step 2 done: PR #58 (eed6bcb; CI green; human merge: PROJECT.md and .github). D-051 exclude list
+  (169, guarded, expires 2026-12-31), D-052 peer rule (react-dom absent from the Metro bundle: 0 modules), root
+  declarations incl. @types/node and @types/pg (proven needed), Metro 753 modules / 2,323,162 B vs npm 2,323,163 B,
+  Android build OK, 3 concurrent installs OK, disk 2,657,720 KB (3 npm copies) -> 786,296 KB (3 pnpm copies + store),
+  -70.4 %. Deviations: signature parity compares unique attested name@version (305 = 306 minus react@19.3.1);
+  allowBuilds negative inert (Q1: orchestrator accepts a "no dependency script ran" check as the replacement, subject
+  to the reviews); npm guard proven in a minimal probe. Q2: the worker's first `pnpm --version` without COREPACK_HOME
+  made corepack download pnpm 12.30.1 into its default home (outside the worktree; flagged to the human; deletion is
+  theirs). PR about 650 lines (185 are the exclude list). Checker and fresh Opus second review launched; the Astra
+  supply-chain review waits for the Astra budget.

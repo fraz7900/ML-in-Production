@@ -1,0 +1,51 @@
+==> uv lock --check
+Resolved 71 packages in 2ms
+==> uv sync --locked --all-groups --no-group gpu
+Resolved 71 packages in 3ms
+Checked 41 packages in 23ms
+==> uv run ruff check .
+All checks passed!
+==> uv run ruff format --check .
+66 files already formatted
+==> uv run pre-commit run --all-files
+ruff check...............................................................Passed
+ruff format --check......................................................Passed
+detect-secrets...........................................................Passed
+nbstripout...........................................(no files to check)Skipped
+check for added large files..............................................Passed
+fix end of files.........................................................Passed
+check for merge conflicts................................................Passed
+==> uv run mypy
+Success: no issues found in 5 source files
+==> uv run python scripts/check_ship.py
+==> uv run pytest -m "not gpu and not slow" --cov --cov-report=term-missing
+============================= test session starts ==============================
+platform linux -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-022-pnpm
+configfile: pyproject.toml
+testpaths: .
+plugins: cov-7.1.0, hypothesis-6.177.0, typeguard-4.7.0, platformdirs-4.15.1
+collected 83 items / 1 skipped
+
+test_primes.py ...                                                       [  3%]
+test_splits.py ...........................                               [ 36%]
+tests/test_gpu_smoke_budgets.py ..................                       [ 57%]
+tests/test_leakage.py .........................                          [ 87%]
+tests/test_schemas.py ..........                                         [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.15-final-0 _______________
+
+Name                  Stmts   Miss  Cover   Missing
+---------------------------------------------------
+leakage.py               20      0   100%
+primes.py                13      0   100%
+schemas/__init__.py       2      0   100%
+schemas/splits.py        16      0   100%
+splits.py                37      0   100%
+---------------------------------------------------
+TOTAL                    88      0   100%
+Required test coverage of 80.0% reached. Total coverage: 100.00%
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_gpu_smoke.py:21: optional 'gpu' dependency group not installed
+======================== 83 passed, 1 skipped in 12.47s ========================
