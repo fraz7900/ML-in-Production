@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "task": "T-011",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "codex-work/gpt-6.2-sol",
+    "agent_id": "12832788-3cfb-450f-827f-0bf98096498c"
+  },
+  "branch": "agent/T-011-yaarian-e2e-2",
+  "head_commit": "53373fcda4a0a17770e57266b3ba52ff84322d9c",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-e2e-2",
+  "files_changed": [
+    "projects/yaarian/scripts/e2e-consent-call.ts",
+    "projects/yaarian/scripts/e2e-smoke.ts",
+    "projects/yaarian/scripts/e2e-token.ts"
+  ],
+  "commands_run": [
+    "npm ci --ignore-scripts",
+    "npm run typecheck",
+    "npm run lint",
+    "YAARIAN_DB_TESTS=1 npm run test:m1",
+    "COMPOSE_PROFILES=media npm run test:e2e",
+    "r2-c2-astra-extra.py postblock compact",
+    "r2-c2-astra-replay.py phone install early route dan carol audio0 audio1 extra metadata noend silent wrongTone",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh",
+    "gh api -X PATCH pulls/44"
+  ],
+  "test_output_tail": "M1-C.2 fix pass 2 at 53373fcda4a0a17770e57266b3ba52ff84322d9c. Regression-only commit 24356b2 pushed first. F-T-011-301: the removal assertion failed against postblock before the fix. At the fix head, the bounded WebSocket allowlist correlated sent IDs and rejected postblock after the observer saw both injected frames. F-T-011-302: the compact fixture failed before the fix. At the fix head, the offline canonical and compact case-insensitive checks passed, and the live JWT stable-value check rejected compact. Clean e2e passed all 8 smoke tests and 23 scenario checks. All 13 prior fault replays failed as expected. Locked install, typecheck, lint, DB-backed M1, repo gate, check (3.11), check (3.12), and yaarian passed. PR 44 Fix pass 2 table verified. Zero e2e databases remain. Scratch cleaned and working tree clean.",
+  "metrics_files": [],
+  "assumptions": [],
+  "open_questions": [],
+  "written_at": "2026-12-19T22:41:42.747551+00:00"
+}

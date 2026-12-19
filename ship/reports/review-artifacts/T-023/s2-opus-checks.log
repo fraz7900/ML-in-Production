@@ -1,0 +1,22 @@
+T-023 slice 2 (PR #59) Opus round-1 review: checks re-run by the reviewer at head cdf81b229feaa29e35e35c41aa687036014ca97e
+(PR head confirmed equal to worktree HEAD; base origin/main dd3e87c).
+
+projects/yaarian: npm ci --ignore-scripts (committed lockfile)          exit 0
+projects/yaarian: npm run typecheck                                      exit 0
+projects/yaarian: npm run lint                                           exit 0
+projects/yaarian: YAARIAN_DB_TESTS=1 npm run test:m1                     exit 0
+  shared  (vitest): 214 passed
+  backend (vitest, DB on): 111 passed (5 files)
+  mobile  (jest): 32 suites passed; 272 passed, 10 todo, 0 failing, 0 it.failing
+repo root: bash scripts/check.sh                                         exit 0 (pytest 83 passed, 1 skipped gpu; coverage 100%)
+
+Remaining it.todo in clientSync.acceptance.test.ts belong to slices 3-5 (A3c-g, A4b, A4c settings half, A6e, F13b, A7a).
+No test deleted, skipped or weakened vs origin/main (diff removes only it.todo/it.failing markers that now run, and
+re-points behaviour.test.ts:192 to a SessionScope with unchanged assertions).
+Tests-first commit 9b513cc: sessionScope.test.ts test 8 was changed in cdf81b2 (assertion moved from "checking while
+detached" to "hint kept, read follows on attach"); still killed by mutant consent-no-bus, so not weakened in effect.
+
+Mutation run (s2-opus-mutants.py, log s2-opus-mutants.log): 36 mutants, 20 killed, 16 survived.
+Reviewer reproductions (s2-opus-repro.test.ts, run with s2-opus-jest.repro.config.js placed at <worktree>/data/s2rev/):
+  at head: R1 pass, R2 pass, R3 FAIL (s2-opus-repro-head.log)
+  R1 fails under 401-no-close, R2 under load-no-open, R3 under replace-record too (s2-opus-repro-mutants.log)

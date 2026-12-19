@@ -1,0 +1,113 @@
+{
+ "summary": "Fresh Opus round-1 review of T-023 slice 2 (PR #59) at head cdf81b229feaa29e35e35c41aa687036014ca97e (PR head unchanged). Typecheck, lint, test:m1 with DB tests (shared 214, backend 111, mobile 272 + 10 todo) and scripts/check.sh all pass when re-run. A5d and A6a-d are executable, A5e and A5f flipped from it.failing and are killed by a replace-record mutant, so F-T-010-6, F-T-010-7 and F-T-023-154 are fixed. No test was deleted or weakened against main. No token or session key reaches a log or payload (no logging added; owner tokens are kept only in SecureStore). The code matches the design consult. Of the consult's nine tests, eight pin behaviour; test 5 (a 401 during the drain) passes even without the 'scope closes first' mechanism, because the pending disable is retired as already satisfied. A mutation run (36 mutants, 16 survived) found test gaps but no defect that breaks an acceptance criterion. One residual storage edge case (F-T-023-203) fails at head and at base: it needs four SecureStore failures and is covered by the documented 'record not yet durable' window. All findings are MINOR. Gate: PASS. Reviewer verdict: PASS. [Orchestrator normalisation: carried-over findings F-T-010-6 (MAJOR, fixed), F-T-010-7 (MINOR, fixed) are listed in the original file s2-opus-findings.json; shipctl accepts only F-T-023 ids here.]",
+ "findings": [
+  {
+   "id": "F-T-023-154",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "fixed",
+   "file": "projects/yaarian/apps/mobile/src/screens/ConsentToggle.tsx",
+   "line": 143,
+   "title": "An orphaned detached ConsentSync sends an older queued ON after the next mount's newer disable",
+   "evidence": "ConsentToggle no longer builds a ConsentSync per mount (useMemo). It gets the scope's single object through consentSyncFor(scope, friendshipId) -> scope.owned('consent:<id>'). sessionScope.test.ts test 9 (R2-5 port) checks that the remount gets the same object and that no PUT true is sent. Mutant owned-no-cache (a new object per call, the per-mount behaviour) fails test 9 and two other tests (s2-opus-mutants.log).",
+   "test": "projects/yaarian/apps/mobile/__tests__/sessionScope.test.ts test 9; s2-opus-mutants.log (owned-no-cache)",
+   "decision": null
+  },
+  {
+   "id": "F-T-023-201",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/apps/mobile/__tests__/sessionScope.test.ts",
+   "line": 145,
+   "title": "No test pins 'a 401 during the drain closes the scope before the next pending entry is sent'",
+   "evidence": "Mutant 401-no-close (openScope's onUnauthorized no longer calls scope.close()) passes the whole suite. During sign-out, controller.sessionRejected does nothing, so nothing closes the scope. The tests still pass because, after a refused enable, the pending disable equals the confirmed OFF and retireSatisfied drops it. Consult test 5 and the A6d case 'during the drain' therefore cannot fail. Head behaviour is correct, and reviewer test R1 pins it: a hint held while the enable is in flight keeps the disable from retiring. R1 passes at head and fails under the mutant (puts 2 vs 1). Fix: add R1 next to test 5.",
+   "test": "ship/reports/review-artifacts/T-023/s2-opus-repro.test.ts R1; s2-opus-repro-head.log; s2-opus-repro-mutants.log",
+   "decision": null
+  },
+  {
+   "id": "F-T-023-202",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+   "line": 101,
+   "title": "No test checks that a session restored by load() opens a scope (the common start path)",
+   "evidence": "Mutant load-no-open (load() skips hooks.opened) passes the whole suite. Every scope and drain test reaches signedIn through register(). In the mutant, a restored session would have no scope, ScopeOwner.ending would drain nothing, and pending consent writes would be lost at sign-out. Head behaviour is correct. Reviewer test R2 passes at head and fails under the mutant.",
+   "test": "ship/reports/review-artifacts/T-023/s2-opus-repro.test.ts R2; s2-opus-repro-mutants.log",
+   "decision": null
+  },
+  {
+   "id": "F-T-023-203",
+   "severity": "MINOR",
+   "class": "pre-existing",
+   "status": "open",
+   "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+   "line": 210,
+   "title": "A rejected account whose own record never landed is restored after the next account's durable cleanup",
+   "evidence": "A is rejected. Writing A's cleanup record fails and A's session delete fails, so A stays on disk with no record. B registers, B's save fails, and B signs out while the session delete still fails. B's merged record lists only B, because the stored A is kept only when the OLD record covered it, and there is no old record. A restart then restores A. This contradicts the design consult's claim that 'once the merged record is on disk ... every ended token that can still be on disk is in the owners', but it stays inside client-sync.md's documented known window (A's intent never became durable). It needs four SecureStore failures, and A's token is already dead on the server (the next call gets a 401). The base behaves the same (R3 also fails under replace-record). Suggested fix: when the cleanup owns the session and there is no survivor, keep the stored token whatever the old record says. That token is necessarily ended.",
+   "test": "ship/reports/review-artifacts/T-023/s2-opus-repro.test.ts R3 (fails at head: restored acct_A...; s2-opus-repro-head.log)",
+   "decision": null
+  },
+  {
+   "id": "F-T-023-204",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/apps/mobile/App.tsx",
+   "line": 85,
+   "title": "AppRoot wiring (notice tone from saveStatus, scope passed to SignedInApp) has no test",
+   "evidence": "Mutants tone-always-error (noticeTone fixed to 'error') and app-no-scope (the scope is not passed down, so SignedInApp pins its own client and bus) both pass the whole suite. The A5d banner test renders SignedInApp with a tone the test supplies by hand. No test mounts AppRoot. app-no-scope matters from slice 4 on: the socket would publish into a bus the owned ConsentSync does not listen to. Head behaviour is correct.",
+   "test": "ship/reports/review-artifacts/T-023/s2-opus-mutants.log (tone-always-error, app-no-scope)",
+   "decision": null
+  },
+  {
+   "id": "F-T-023-205",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/apps/mobile/src/sync/resource.ts",
+   "line": 161,
+   "title": "Resource.finish/close guards (no hints, no intents, no late reads) are untested",
+   "evidence": "Five mutants pass the whole suite: finish-takes-hints (line 161), finish-takes-intents (line 151), late-read-applied (line 317, a read reply after close is applied and emitted), close-keeps-desired, and consent-close-keeps-sub (close does not unsubscribe from the bus). The design consult (2a) specifies all of these, and A6a covers only a late write reply. Today they are unreachable in the app, because SignedInApp is unmounted while signing out.",
+   "test": "ship/reports/review-artifacts/T-023/s2-opus-mutants.log",
+   "decision": null
+  },
+  {
+   "id": "F-T-023-206",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+   "line": 212,
+   "title": "The non-owning merge branches (survivor exclusion, sessionKey OR, survivor quiet filter) are untested",
+   "evidence": "Mutants no-survivor-exclusion, sessionkey-owns-only and survivor-quiet-listed pass the whole suite. AuthController always calls clear() for the live session (or with live null), so these branches are reachable only through direct SessionStore calls. cleanupRecord test 1 uses such a call, but its old record never covers the survivor's token.",
+   "test": "ship/reports/review-artifacts/T-023/s2-opus-mutants.log",
+   "decision": null
+  },
+  {
+   "id": "F-T-023-207",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/apps/mobile/src/sync/sessionScope.ts",
+   "line": 59,
+   "title": "SessionScope.generation/guard has no production caller",
+   "evidence": "Late completions are stopped by Resource's own 'closed' flag; guard() is used only in sessionScope.test.ts. The spec's 'generation guard' is therefore a test-only API (YAGNI) until slices 3 and 4 use it.",
+   "test": "grep -rn 'guard(' projects/yaarian/apps/mobile/src (only the definition)",
+   "decision": null
+  },
+  {
+   "id": "F-T-023-208",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+   "line": 1,
+   "title": "Slice is over the size limits without a recorded split decision",
+   "evidence": "The diff has 525 changed non-test source lines (443 added and 82 deleted in src/ and App.tsx) plus docs, against T-023's 'about 400 changed non-test lines' and consult 3f ('split into 2a/2b and ask the orchestrator first'). The whole diff is 1203 changed lines, which is over review-protocol section 1's 600-line split threshold. This is process only: the slice still reviews coherently.",
+   "test": "git diff origin/main...HEAD --numstat",
+   "decision": null
+  }
+ ]
+}

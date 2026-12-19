@@ -1,0 +1,7 @@
+D-045 list: 101; D-048 extra list: 68; overlap: 0; union: 169
+committed exclude entries: 169; unique: 169
+in exclude but not approved: none
+approved but not in exclude: none
+exclude entries not in the main lockfile document: none
+other workspace keys: packages, nodeLinker, saveExact, minimumReleaseAge, minimumReleaseAgeStrict, ignoreScripts, strictDepBuilds, allowBuilds, blockExoticSubdeps, ignoreCompatibilityDb, verifyStoreIntegrity, verifyDepsBeforeRun, pmOnFail, peerDependencyRules, minimumReleaseAgeExclude
+packages: ["packages/*","services/*","apps/*"]; allowBuilds: {"esbuild":false,"@parcel/watcher":false,"fsevents":false}; peerDependencyRules: {"allowedVersions":{"react-dom>react":"19.3.0"}}

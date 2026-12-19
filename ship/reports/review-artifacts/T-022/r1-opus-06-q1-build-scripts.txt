@@ -1,0 +1,23 @@
+# Q1 evidence (pnpm 11.29.0, install at PR head eed6bcb)
+## node_modules/.modules.yaml build bookkeeping
+pendingBuilds: ["esbuild@0.28.2","@parcel/watcher@2.6.0"]
+ignoredBuilds: undefined
+## esbuild bin (stub if postinstall never ran)
+9350 node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/bin/esbuild
+#!/usr/bin/env node "use strict"; var __create = Object.create; var __defProp = Object.defineProperty; var __getOwnPropD
+## @parcel/watcher build dir
+LICENSE
+README.md
+binding.gyp
+index.d.ts
+index.js
+index.js.flow
+package.json
+scripts
+src
+wrapper.js
+## every installed package whose manifest declares preinstall/install/postinstall or ships binding.gyp
+@parcel/watcher@2.6.0: install="node scripts/build-from-source.js" binding.gyp
+esbuild@0.28.2: postinstall="node install.js"
+## pnpm 11.29.0 source (dist/pnpm.mjs, projectLifecycle.js reconcilePendingBuilds): with ignoreScripts, requiresBuild nodes go to pendingBuilds and are never built;
+## assertRecordedBuildsAreApproved(): 'if (opts3.ignoreScripts || opts3.lockfileOnly || !opts3.strictDepBuilds) return;' => strictDepBuilds/allowBuilds are inert BECAUSE ignoreScripts is true, not because the lockfile lacks requiresBuild (lockfile v9 never carries it).

@@ -1,0 +1,31 @@
+## node --test scripts/pnpm-guard-exclude.test.mjs
+✔ fails for an entry that is not an exact name@version (0.915934ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59.018953
+exit=0
+## node scripts/check-pnpm-guards.mjs
+pnpm guard check passed (minimumReleaseAge 20160, 1355 locked packages)
+exit=0
+## lockfile-diff vs origin/main package-lock.json (3d8f82b)
+npm: 1137 name@version; pnpm: 1136 (+17 only for pnpm itself, e.g. @pnpm/exe@11.29.0, @pnpm/linux-arm64@11.29.0, @pnpm/linux-x64@11.29.0)
+documented-deviation: 1
+  react@19.3.1 -> react@19.3.0 (D-048)
+root-declarations (same version npm hoisted): 6
+  @types/node @types/node@24.19.5
+  @types/pg @types/pg@8.23.1
+  @yaarian/shared link:packages/shared
+  pg pg@8.23.1
+  tsx tsx@4.23.16
+  zod zod@4.6.7
+only-in-npm: 0
+only-in-pnpm: 0
+integrity-mismatch: 0
+direct-mismatch: 0
+link-mismatch: 0
+exit=0

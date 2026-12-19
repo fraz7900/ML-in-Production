@@ -1,0 +1,21 @@
+FAIL ../../../../data/s2rev/repro/__tests__/s2-opus-repro.test.ts
+  ● T-023 s2 Opus review reproductions › R3 F-T-023-203 after B's durable cleanup a restart must not restore rejected A whose own record never landed
+
+    expect(received).toBeNull()
+
+    Received: "acct_AAAAAAAAAAAAAAAAAAAAAA"
+
+      110 |     const copy = memoryStorage(Object.fromEntries(storage.data));
+      111 |     const restored = await new SessionStore(copy, () => INSTALL_ID).load(NOW);
+    > 112 |     expect(restored?.accountId ?? null).toBeNull(); // A ended (rejected) and B's durable record should cover the stored A
+          |                                         ^
+      113 |   });
+      114 | });
+      115 |
+
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 2 passed, 3 total
+Snapshots:   0 total
+Time:        0.455 s, estimated 1 s
+Ran all test suites.

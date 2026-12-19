@@ -1,0 +1,39 @@
+### variant: baseline
+pnpm guard check passed (minimumReleaseAge 20160, 1355 locked packages)
+guard exit=0
+effective @livekit:registry: https://registry.example.invalid/
+### variant: npmrc-scoped-registry
+pnpm guard check passed (minimumReleaseAge 20160, 1355 locked packages)
+guard exit=0
+### variant: npmrc-default-registry
+pnpm guard check FAILED:
+- registry is "https://registry.example.invalid/", expected "https://registry.npmjs.org/"
+guard exit=1
+effective configDependencies: {
+  "some-config-pkg": "1.0.0+sha512-AAAA"
+}
+### variant: workspace-configDependencies
+pnpm guard check passed (minimumReleaseAge 20160, 1355 locked packages)
+guard exit=0
+effective packageExtensions: {
+  "zod": {
+    "dependencies": {
+      "left-pad": "1.3.0"
+    }
+  }
+}
+### variant: workspace-packageExtensions
+pnpm guard check passed (minimumReleaseAge 20160, 1355 locked packages)
+guard exit=0
+### variant: allowBuilds-true
+pnpm guard check FAILED:
+- allowBuilds approves builds without a human decision: esbuild
+guard exit=1
+### variant: dangerouslyAllowAllBuilds
+pnpm guard check FAILED:
+- dangerouslyAllowAllBuilds must not be true
+guard exit=1
+### variant: exclude-wildcard
+pnpm guard check FAILED:
+- minimumReleaseAgeExclude entry * is not an exact name@version
+guard exit=1

@@ -761,3 +761,15 @@ WSL (as your normal user):
   the host-overload recovery happened at about 17:28 EST. claude5 resets at 21:20 EST (T-025 fix pass 2 and the T-026
   report completion wait for it). Approved just now: T-011 fix-pass-2 tests-first push, the T-022 Opus reviewer's
   frozen pnpm install (COREPACK_HOME inside its worktree), the T-020 author's jest run against the old-version copy.
+- 2026-12-19 ~17:50 EST Operator: the 17:28 daemon restart closed the claude3/claude4 Opus reviews; relaunch T-022 on
+  claude-default and T-023 on claude3, not claude4 (86%). T-023: the claude3 relaunch (3dac0b0e) was already running,
+  no duplicate. T-022: the claude4 relaunch (a3fa2534) was stopped (it then hit claude4's limit) and relaunched fresh on
+  claude-default (fd29292d) in a new worktree, artifacts prefix r1c-opus-.
+  T-023.5 Opus round-1 review of PR #59 (cdf81b2, claude3): PASS (gate PASS). F-T-010-6/7 and F-T-023-154 fixed
+  (mutation-proven); MINOR 201 (consult test 5 cannot fail), 202, 204-206 (16/36 mutants survive: test gaps), 203
+  pre-existing (cleanup after 4 secure-storage failures), 207, 208 (size 1,203 lines vs the ~600 split threshold).
+  Recorded from a normalised copy (shipctl rejects F-T-010 ids in a T-023 record). The reviewer hit dcg 901696
+  (redirect-truncate-dynamic-path) on a scratch jest config and wrote the same file with its Write tool instead: flagged
+  to the human (possible work-around of a dcg block). Launched: T-023 Astra review on codex-academic (1d7311bf, D-059).
+  T-011 fix pass 2 done at 53373fc (tests-first 24356b2; postblock and compact faults fail; 13 prior faults still fail;
+  CI green). Per D-065: Checker re-run of the two faults (666c56d2) and a short fresh Opus check on claude3 (ba38601f).
