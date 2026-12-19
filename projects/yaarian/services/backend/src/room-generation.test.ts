@@ -1,14 +1,32 @@
 import { randomUUID } from "node:crypto";
+import { readdir, readFile } from "node:fs/promises";
 
 import { newOpaqueId } from "@yaarian/shared";
-import type { PoolClient } from "pg";
+import { Pool, type PoolClient } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { transact } from "./db.js";
-import { liveKitMedia, reserveProvisioning, type Media } from "./rooms/media.js";
+import { readConfig } from "./config.js";
+import { migrate, transact } from "./db.js";
+import { liveKitMedia, reserveProvisioning, sendFenced, type Media } from "./rooms/media.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 // T-019.1a (design 3 and 4.1): the room generation columns, and the transport against the real LiveKit.
+
+async function insertCall(client: Pool | PoolClient, state = "accepted"): Promise<string> {
+  const [a, b] = [newOpaqueId("acct"), newOpaqueId("acct")].sort((x, y) => (x < y ? -1 : 1)) as [string, string];
+  const friendship = newOpaqueId("fr");
+  const call = newOpaqueId("call");
+  for (const id of [a, b]) {
+    await client.query("INSERT INTO accounts (id, handle, terms_version, declared_adult) VALUES ($1,$2,'2026-12-16',true)",
+      [id, `gen_${randomUUID().slice(0, 12)}`]);
+  }
+  await client.query("INSERT INTO friendships (id, account_a, account_b, since) VALUES ($1,$2,$3,clock_timestamp())",
+    [friendship, a, b]);
+  await client.query(`INSERT INTO calls (id, friendship_id, caller, callee, state, created_at, ring_expires_at, accepted_at)
+    VALUES ($1,$2,$3,$4,$5,clock_timestamp(),clock_timestamp() + interval '60 seconds',clock_timestamp())`,
+  [call, friendship, a, b, state]);
+  return call;
+}
 
 describe.skipIf(skipDbTests)("room generation (requires compose; YAARIAN_DB_TESTS=0 skips)", () => {
   let db: Awaited<ReturnType<typeof isolatedDatabase>>;
@@ -28,21 +46,7 @@ describe.skipIf(skipDbTests)("room generation (requires compose; YAARIAN_DB_TEST
     }
   }, 15_000);
 
-  async function acceptedCall(): Promise<string> {
-    const [a, b] = [newOpaqueId("acct"), newOpaqueId("acct")].sort((x, y) => (x < y ? -1 : 1)) as [string, string];
-    const friendship = newOpaqueId("fr");
-    const call = newOpaqueId("call");
-    for (const id of [a, b]) {
-      await db.pool.query("INSERT INTO accounts (id, handle, terms_version, declared_adult) VALUES ($1,$2,'2026-12-16',true)",
-        [id, `gen_${randomUUID().slice(0, 12)}`]);
-    }
-    await db.pool.query("INSERT INTO friendships (id, account_a, account_b, since) VALUES ($1,$2,$3,clock_timestamp())",
-      [friendship, a, b]);
-    await db.pool.query(`INSERT INTO calls (id, friendship_id, caller, callee, state, created_at, ring_expires_at, accepted_at)
-      VALUES ($1,$2,$3,$4,'accepted',clock_timestamp(),clock_timestamp() + interval '60 seconds',clock_timestamp())`,
-    [call, friendship, a, b]);
-    return call;
-  }
+  const acceptedCall = () => insertCall(db.pool);
 
   it("adds nullable generation columns, empty for existing calls and cleanup rows", async () => {
     const { rows } = await db.pool.query<{ table_name: string; column_name: string; is_nullable: string; data_type: string }>(`
@@ -85,5 +89,76 @@ describe.skipIf(skipDbTests)("room generation (requires compose; YAARIAN_DB_TEST
     await media.close(name, []);
     expect(await media.probe(name)).toBeNull();
     expect(await media.rooms([name])).toEqual([]);
+  });
+
+  // LiveKit v1.14.1 answers an absent room with 200 and an empty list (raw-empty.out), so an empty participant list
+  // alone never proves a room is gone: a caller that needs absence must also list rooms.
+  it("F-T-019-457 against the real LiveKit, participants() of a never-created room is an empty list", async () => {
+    expect(await media.participants(`call_t019_1a_never_${newOpaqueId("r")}`)).toEqual([]);
+  });
+
+  it("F-T-019-451 sendFenced hands the CreateRoom SID back to its caller", async () => {
+    const id = await acceptedCall();
+    const attempt = await transact(db.pool, (client: PoolClient) => reserveProvisioning(client, id, "accept"));
+    const fake = { open: async () => "RM_created" } as unknown as Media;
+    expect(await sendFenced({ pool: db.pool, media: fake }, id, attempt.nonce)).toEqual({ sid: "RM_created" });
+    const failing = { open: async () => { throw new Error("uncertain"); } } as unknown as Media;
+    expect(await sendFenced({ pool: db.pool, media: failing }, id, attempt.nonce)).toMatchObject({ error: expect.any(Error) });
+  });
+});
+
+describe.skipIf(skipDbTests)("F-T-019-452 migration 010 on a database that already has calls and cleanup rows", () => {
+  const url = new URL(readConfig().DATABASE_URL);
+  const schema = `gen_mig_${newOpaqueId("s").slice(-10).toLowerCase().replaceAll("-", "_")}`;
+  let owner: Pool;
+  let pool: Pool;
+
+  beforeAll(async () => {
+    // The database the other suites use; they create it on first use, so do the same here.
+    url.searchParams.delete("options");
+    url.pathname = "/postgres";
+    const admin = new Pool({ connectionString: url.href });
+    try {
+      if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname = 'yaarian_t009_test'")).rowCount) {
+        await admin.query("CREATE DATABASE yaarian_t009_test").catch(() => undefined);
+      }
+    } finally {
+      await admin.end();
+    }
+    url.pathname = "/yaarian_t009_test";
+    owner = new Pool({ connectionString: url.href });
+    await owner.query(`CREATE SCHEMA ${schema}`);
+    url.searchParams.set("options", `-c search_path=${schema}`);
+    pool = new Pool({ connectionString: url.href });
+  }, 15_000);
+
+  afterAll(async () => {
+    await pool?.end();
+    await owner?.query(`DROP SCHEMA ${schema} CASCADE`);
+    await owner?.end();
+  }, 15_000);
+
+  it("keeps existing calls and cleanup rows, adds only null generation columns, and a second migrate() is a no-op", async () => {
+    const directory = new URL("../migrations/", import.meta.url);
+    const files = (await readdir(directory)).filter((name) => /^\d{3}_[a-z_]+\.sql$/.test(name)).sort();
+    expect(files.at(-1)).toBe("010_room_generation.sql");
+    await pool.query("CREATE TABLE schema_migrations (filename text PRIMARY KEY)");
+    for (const file of files.filter((name) => name < "010")) {
+      await pool.query(await readFile(new URL(file, directory), "utf8"));
+      await pool.query("INSERT INTO schema_migrations VALUES ($1)", [file]);
+    }
+    const live = await insertCall(pool);
+    await pool.query("UPDATE calls SET room_ready_at = clock_timestamp(), room_provisioned_once = true WHERE id = $1", [live]);
+    const ended = await insertCall(pool, "ended");
+    await pool.query("INSERT INTO room_cleanup (call_id, attempts, alerted) VALUES ($1, 9, true)", [ended]);
+    const calls = async () => (await pool.query("SELECT * FROM calls ORDER BY id")).rows as object[];
+    const before = await calls();
+    const cleanup = async () => (await pool.query("SELECT call_id, attempts, alerted, stale_sid FROM room_cleanup")).rows;
+
+    await migrate(pool);
+    expect(await calls()).toEqual(before.map((row) => ({ ...row, room_nonce: null, room_sid: null })));
+    expect(await cleanup()).toEqual([{ call_id: ended, attempts: 9, alerted: true, stale_sid: null }]);
+    await migrate(pool);
+    expect(await cleanup()).toEqual([{ call_id: ended, attempts: 9, alerted: true, stale_sid: null }]);
   });
 });

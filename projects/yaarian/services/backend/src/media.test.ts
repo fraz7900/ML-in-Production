@@ -2,7 +2,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from "node:net";
 
 import { TokenVerifier } from "livekit-server-sdk";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { readConfig } from "./config.js";
 import { liveKitMedia, RoomCreateNotSent } from "./rooms/media.js";
@@ -57,7 +57,12 @@ const mediaFor = (port: number) => liveKitMedia(readConfig({
   NODE_ENV: "test", DEPLOY_ENV: "test", LIVEKIT_URL: `ws://127.0.0.1:${port}`,
 }));
 
+// Answers every request with a 200 and `body`, without a server (the reply shape is what is under test).
+const stubReply = (body: unknown) => vi.stubGlobal("fetch", async () => Response.json(body));
+const defaultMedia = () => liveKitMedia(readConfig({ NODE_ENV: "test", DEPLOY_ENV: "test" }));
+
 afterEach(async () => {
+  vi.unstubAllGlobals();
   await Promise.all(open.splice(0).map((server) => new Promise<void>((resolve) => {
     server.closeAllConnections();
     server.close(() => resolve());
@@ -134,7 +139,7 @@ describe("LiveKit media transport", () => {
     const good = await recording({ participants: [{ identity: "cp_1", sid: "PA_1", state: 2 }, { identity: "cp_2", sid: "PA_2" }] });
     expect(await mediaFor(good.port).participants("call_a")).toEqual([
       { identity: "cp_1", sid: "PA_1" }, { identity: "cp_2", sid: "PA_2" }]);
-    expect(good.seen[0]).toMatchObject({
+    expect(good.seen[0]).toEqual({
       method: "ListParticipants", body: { room: "call_a" }, video: { roomAdmin: true, room: "call_a" },
     });
     const bad = await recording({ participants: [{ identity: "cp_1" }] });
@@ -144,7 +149,7 @@ describe("LiveKit media transport", () => {
   it("removes a participant by identity with a room-scoped admin grant and resolves on any success reply", async () => {
     const { port, seen } = await recording({});
     await mediaFor(port).remove("call_a", "cp_1");
-    expect(seen[0]).toMatchObject({
+    expect(seen[0]).toEqual({
       method: "RemoveParticipant", body: { room: "call_a", identity: "cp_1" }, video: { roomAdmin: true, room: "call_a" },
     });
   });
@@ -168,4 +173,77 @@ describe("LiveKit media transport", () => {
     await expect(media.remove("call_a", "cp_1")).rejects.toThrow();
     expect(target.hits).toBe(0);
   });
+
+  // T-019.1a fix pass 1 (round 1 reproductions: Astra T-019.7, Opus T-019.8).
+  describe("a 200 reply that is not the expected list is an error, never an empty list", () => {
+    it.each([
+      ["F-T-019-401 an error envelope", { code: "unavailable", msg: "upstream unavailable" }],
+      ["F-T-019-458 an empty object", {}],
+    ])("%s", async (_label, body) => {
+      stubReply(body);
+      const media = defaultMedia();
+      await expect(media.rooms(["call_a"])).rejects.toThrow();
+      await expect(media.participants("call_a")).rejects.toThrow();
+      await expect(media.occupied("call_a")).rejects.toMatchObject({ status: 503 });
+    });
+
+    it("F-T-019-401 the other method's reply type", async () => {
+      stubReply({ rooms: [{ name: "call_a", sid: "RM_one" }] });
+      await expect(defaultMedia().participants("call_a")).rejects.toThrow();
+      stubReply({ participants: [{ identity: "cp_1", sid: "PA_1" }] });
+      await expect(defaultMedia().rooms(["call_a"])).rejects.toThrow();
+    });
+
+    it("still reads LiveKit v1.14.1's real empty replies as empty lists (raw-empty.out)", async () => {
+      stubReply({ rooms: [] });
+      expect(await defaultMedia().rooms([])).toEqual([]);
+      stubReply({ participants: [] });
+      expect(await defaultMedia().participants("call_a")).toEqual([]);
+    });
+  });
+
+  describe("entries without a usable identity", () => {
+    it("F-T-019-402 rejects an empty room name, and an empty or missing participant identity or SID", async () => {
+      stubReply({ rooms: [{ name: "", sid: "RM_one" }] });
+      await expect(defaultMedia().rooms(["call_a"])).rejects.toThrow();
+      for (const entry of [{ identity: "", sid: "PA_1" }, { sid: "PA_1" }, { identity: "cp_1", sid: "" }, { identity: "cp_1" }]) {
+        stubReply({ participants: [entry] });
+        await expect(defaultMedia().participants("call_a")).rejects.toThrow();
+        await expect(defaultMedia().occupied("call_a")).rejects.toMatchObject({ status: 503 });
+      }
+    });
+
+    it.each(["", undefined, null, 1])("rejects SID %j for every room and participant reply", async (sid) => {
+      const room = { name: "call_a", sid, metadata: "nonce" };
+      stubReply(room);
+      await expect(defaultMedia().open("call_a", "nonce")).rejects.not.toBeInstanceOf(RoomCreateNotSent);
+      stubReply({ rooms: [room] });
+      await expect(defaultMedia().probe("call_a")).rejects.toThrow();
+      stubReply({ participants: [{ identity: "cp_a", sid }] });
+      await expect(defaultMedia().participants("call_a")).rejects.toThrow();
+    });
+  });
+
+  it("F-T-019-403 a probe cannot decide between two rooms with the same name", async () => {
+    stubReply({ rooms: [{ name: "call_a", sid: "RM_old", metadata: "old" }, { name: "call_a", sid: "RM_new", metadata: "new" }] });
+    await expect(defaultMedia().probe("call_a")).rejects.toThrow();
+  });
+
+  it("F-T-019-456 rooms, participants and remove give up on a server that never answers", async () => {
+    const media = mediaFor((await listen(() => undefined)).port);
+    const started = Date.now();
+    const results = await Promise.allSettled([media.rooms(["call_a"]), media.participants("call_a"), media.remove("call_a", "cp_1")]);
+    expect(results.map((result) => result.status)).toEqual(["rejected", "rejected", "rejected"]);
+    expect(Date.now() - started).toBeLessThan(4_000);
+  }, 10_000);
+
+  it("F-T-019-456 rooms gives up on a reply whose body stalls after the headers", async () => {
+    const stalled = await listen((_request, response) => {
+      response.writeHead(200, { "content-type": "application/json" });
+      response.write('{"rooms":[');
+    });
+    const started = Date.now();
+    await expect(mediaFor(stalled.port).rooms(["call_a"])).rejects.toThrow();
+    expect(Date.now() - started).toBeLessThan(4_000);
+  }, 10_000);
 });
