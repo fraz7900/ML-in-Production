@@ -6,7 +6,7 @@ import {
 } from "@yaarian/shared";
 import type { HTTPMethods } from "fastify";
 import { AccessToken, RoomServiceClient } from "livekit-server-sdk";
-import { request as httpRequest } from "node:http";
+import { createServer as createHttpServer, request as httpRequest } from "node:http";
 import { createServer } from "node:net";
 import type { Duplex } from "node:stream";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -24,6 +24,16 @@ function latch() {
   const promise = new Promise<void>((done) => { resolve = done; });
   return { promise, resolve };
 }
+
+// The operator release documented in README "Operator recovery": $1 call id, $2 nonce.
+const OPERATOR_RELEASE = `
+  WITH released AS (
+    UPDATE room_provisioning SET state = 'released', released_at = clock_timestamp(), updated_at = clock_timestamp()
+    WHERE call_id = $1 AND nonce = $2 AND state IN ('sending', 'ambiguous') RETURNING call_id
+  ), cleanup AS (
+    UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id IN (SELECT call_id FROM released) RETURNING call_id
+  )
+  UPDATE calls SET room_retry_at = clock_timestamp() WHERE id IN (SELECT call_id FROM released) AND state = 'accepted'`;
 
 type User = RegisterResponse;
 const terms = "2026-12-16";
@@ -939,7 +949,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     return (await db.pool.query("SELECT 1 FROM room_cleanup WHERE call_id = $1", [callId])).rowCount;
   }
 
-  it("settles an intermediary 503 that never forwarded CreateRoom after the latest token window", async () => {
+  it("keeps an intermediary 503 that never forwarded CreateRoom fenced past the old settle time until an operator releases it", async () => {
     const [a, b] = await Promise.all([deliveryUser(), deliveryUser()]);
     const friendship = await callEnabled(a, b);
     const call = await registeredCall(a, friendship);
@@ -961,14 +971,155 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       fault.mockRestore();
     }
     expect(await cleanupRows(call.id)).toBe(1);
+    // No timer settles it: the old settle time passes and the record stays.
     await waitPast(new Date(Date.parse(expiresAt) + 5000));
+    await retryCleanupNow(call.id);
+    expect(await cleanupRows(call.id)).toBe(1);
+    expect(await provisioningStates(call.id)).toEqual([{ state: "ambiguous" }]);
+    expect((await action(a, call.id, "end")).statusCode).toBe(503);
+    // The documented operator release (README "Operator recovery").
+    await db.pool.query(OPERATOR_RELEASE, [call.id, (await db.pool.query<{ nonce: string }>(
+      "SELECT nonce FROM room_provisioning WHERE call_id = $1", [call.id])).rows[0]!.nonce]);
     await retryCleanupNow(call.id);
     const replay = await join(jwt);
     replay?.destroy();
     expect(replay).toBeNull();
     expect(await cleanupRows(call.id)).toBe(0);
+    expect(await provisioningStates(call.id)).toEqual([]);
     expect((await action(a, call.id, "end")).statusCode).toBe(200);
   }, 12_000);
+
+  async function provisioningStates(callId: string) {
+    return (await db.pool.query<{ state: string }>("SELECT state FROM room_provisioning WHERE call_id = $1", [callId])).rows;
+  }
+
+  // A real HTTP hop in front of CreateRoom only. It records the request, answers with an error (or a redirect
+  // to a refusing port) and lets a test forward the original request once, later, as a late intermediary would.
+  async function intermediary(mode: "redirect" | "unavailable") {
+    const refusing = createServer();
+    await new Promise<void>((resolve) => refusing.listen(0, "127.0.0.1", resolve));
+    const refusedPort = (refusing.address() as { port: number }).port;
+    await new Promise<void>((resolve) => refusing.close(() => resolve()));
+    const held: Array<() => Promise<Response>> = [];
+    const upstream = db.config.LIVEKIT_URL.replace(/^ws/, "http");
+    const server = createHttpServer((incoming, outgoing) => {
+      const chunks: Buffer[] = [];
+      incoming.on("data", (chunk: Buffer) => chunks.push(chunk));
+      incoming.on("end", () => {
+        const body = Buffer.concat(chunks);
+        held.push(() => fetch(new URL(incoming.url ?? "/", upstream), { method: "POST", body, headers: {
+          authorization: String(incoming.headers.authorization), "content-type": String(incoming.headers["content-type"]),
+        } }));
+        if (mode === "redirect") outgoing.writeHead(307, { location: `http://127.0.0.1:${refusedPort}/unavailable` });
+        else outgoing.writeHead(503, { "content-type": "application/json" });
+        outgoing.end('{"msg":"intermediary"}');
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const direct = media.open;
+    media.open = liveKitMedia({ ...db.config, LIVEKIT_URL: `ws://127.0.0.1:${(server.address() as { port: number }).port}` }).open;
+    return {
+      held,
+      restore() {
+        media.open = direct;
+        server.closeAllConnections();
+        server.close();
+      },
+    };
+  }
+
+  async function forwardHeld(proxy: Awaited<ReturnType<typeof intermediary>>) {
+    expect(proxy.held).toHaveLength(1);
+    const forwarded = await proxy.held[0]!();
+    await forwarded.body?.cancel();
+    expect(forwarded.status).toBe(200);
+  }
+
+  async function acceptedCallWithToken(ttlSeconds: number) {
+    const [a, b] = await Promise.all([deliveryUser(), deliveryUser()]);
+    const call = await registeredCall(a, await callEnabled(a, b));
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    const regular = db.config.LIVEKIT_TOKEN_TTL_SECONDS;
+    db.config.LIVEKIT_TOKEN_TTL_SECONDS = ttlSeconds;
+    const minted = await token(b, call.id).finally(() => { db.config.LIVEKIT_TOKEN_TTL_SECONDS = regular; });
+    expect(minted.statusCode).toBe(200);
+    const { token: jwt, expiresAt } = minted.json<{ token: string; expiresAt: string }>();
+    await liveKit.deleteRoom(call.id);
+    return { a, b, call, jwt, expiresAt };
+  }
+
+  it("F-T-016-1: keeps the records and removes the room again when a held CreateRoom is forwarded after the old settle time", async () => {
+    const { a, b, call, jwt, expiresAt } = await acceptedCallWithToken(2);
+    const proxy = await intermediary("unavailable");
+    try {
+      expect((await token(a, call.id)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(503);
+      await waitPast(new Date(Date.parse(expiresAt) + 5_300));
+      await retryCleanupNow(call.id);
+      expect([await cleanupRows(call.id), await provisioningStates(call.id)]).toEqual([1, [{ state: "ambiguous" }]]);
+      await forwardHeld(proxy);
+      expect(await liveKit.listRooms([call.id])).toHaveLength(1);
+      await retryCleanupNow(call.id);
+      expect(await liveKit.listRooms([call.id])).toHaveLength(0);
+      expect([await cleanupRows(call.id), await provisioningStates(call.id)]).toEqual([0, []]);
+      const replay = await join(jwt);
+      replay?.destroy();
+      expect(replay).toBeNull();
+    } finally {
+      proxy.restore();
+      await media.close(call.id, []);
+    }
+  }, 20_000);
+
+  it("F-T-016-8: a redirected CreateRoom stays fenced and its single late forward is cleaned up", async () => {
+    const { a, b, call, jwt } = await acceptedCallWithToken(60);
+    const proxy = await intermediary("redirect");
+    try {
+      expect((await token(a, call.id)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
+      await retryCleanupNow(call.id);
+      expect([await cleanupRows(call.id), await provisioningStates(call.id)]).toEqual([1, [{ state: "ambiguous" }]]);
+      await forwardHeld(proxy);
+      await retryCleanupNow(call.id);
+      expect(await liveKit.listRooms([call.id])).toHaveLength(0);
+      expect([await cleanupRows(call.id), await provisioningStates(call.id)]).toEqual([0, []]);
+      const replay = await join(jwt);
+      replay?.destroy();
+      expect(replay).toBeNull();
+    } finally {
+      proxy.restore();
+      await media.close(call.id, []);
+    }
+  }, 20_000);
+
+  it("F-T-016-1: a restart in the middle keeps the records and reconciles the late arrival", async () => {
+    const { a, b, call } = await acceptedCallWithToken(2);
+    const proxy = await intermediary("unavailable");
+    try {
+      expect((await token(a, call.id)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(503);
+      // Everything a timer rule could look at is long past.
+      await db.pool.query("UPDATE room_cleanup SET created_at = created_at - interval '1 day', retry_at = clock_timestamp() WHERE call_id = $1", [call.id]);
+      await db.pool.query("UPDATE calls SET latest_token_exp_at = clock_timestamp() - interval '1 day' WHERE id = $1", [call.id]);
+      const restarted = buildApp({ ...db, media, maintenance: true, log: (line) => logLines.push(line) });
+      await restarted.ready();
+      try {
+        await new Promise((resolve) => setTimeout(resolve, 2_500));
+        expect([await cleanupRows(call.id), await provisioningStates(call.id)]).toEqual([1, [{ state: "ambiguous" }]]);
+        await forwardHeld(proxy);
+        await db.pool.query("UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id = $1", [call.id]);
+        await expect.poll(() => cleanupRows(call.id), { timeout: 4_000 }).toBe(0);
+        expect(await liveKit.listRooms([call.id])).toHaveLength(0);
+        expect(await provisioningStates(call.id)).toEqual([]);
+      } finally {
+        await restarted.close();
+      }
+    } finally {
+      proxy.restore();
+      await media.close(call.id, []);
+    }
+  }, 20_000);
 
   it("returns 204 for a block with only historical pending cleanup", async () => {
     const [a, b] = await Promise.all([deliveryUser(), deliveryUser()]);
@@ -1008,6 +1159,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       await retryCleanupNow(call.id);
       const pending = await cleanupRows(call.id);
       const retried = operation === "expiry" ? undefined : await terminate();
+      expect([await cleanupRows(call.id), await provisioningStates(call.id)]).toEqual([1, [{ state: "ambiguous" }]]);
       expect(fault.held).toHaveLength(1);
       // The intermediary forwards the original request after termination.
       const forwarded = await fault.held[0]!();
