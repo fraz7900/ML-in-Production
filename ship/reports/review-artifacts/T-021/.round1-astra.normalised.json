@@ -1,0 +1,29 @@
+{
+ "summary": "PR #28 at 756623fa7d537bfab042547e6305fc9667eaf06f against origin/main. No gating findings in completed checks. Compose v5.8.0 config passed with and without media. Both custom project renders used distinct ports and volumes. Empty values matched the base defaults, all accepted overrides retained loopback, and attempts to inject other bind addresses failed. Limits, protocols, profiles, volume, comments, pragmas and removal of fixed names matched D-012. All ten ignore patterns matched probes and git ls-files -ci --exclude-standard returned no paths. Job-level media covers up, logs and down. Permissions remain contents read. gh api verified v4.6.2 at ea165f8d65b6e75b540449e92b4886f43607fa02. All three head checks passed. Always-upload artifact 17290710103 from run 50440114070 contained only compose.log, with service startup data including a private LiveKit container IP and bind addresses. No user data or non-dev secrets observed. Raw log upload has no redaction guarantee for future service traffic. Keep the shared default project untouched during migration because up can reconcile existing same-project containers and down -v can remove shared data. Use unique -p names. Rebase the later of T-021 and T-009/T-016 preserving both media and LIVEKIT_CONFIG room.auto_create=false. The latter is correctly absent here. npm ci succeeded in scratch. Sandbox denied socket creation during optional port preflight (EPERM), so runtime checks stopped before stack startup. No local test:m1, two-stack run or repo gate rerun. No Docker resources created.",
+ "findings": [
+  {
+   "id": "F-T-021-1",
+   "severity": "MINOR",
+   "status": "open",
+   "file": "projects/yaarian/README.md",
+   "line": 11,
+   "title": "The example project placeholder is Bash redirection syntax",
+   "evidence": "Lines 11 and 17 use yaarian-<task> -f in a Bash block. A literal paste reads task and can truncate a file named -f if task exists. Use a concrete lowercase example with instructions to choose a unique name, or a quoted required variable. Keep down -v separate and label the volume deletion.",
+   "test": "bash ship/reports/review-artifacts/T-021/round1-astra-readme.sh commands",
+   "decision": null,
+   "class": "new"
+  },
+  {
+   "id": "F-T-021-2",
+   "severity": "MINOR",
+   "status": "open",
+   "file": "projects/yaarian/README.md",
+   "line": 20,
+   "title": "The URL configuration instructions describe the pending T-009 backend",
+   "evidence": "At 756623f services/backend/src/index.ts reads only PORT and app.ts serves healthz. No backend source reads any of the three URLs. The examples match the pending T-009 config.ts. Qualify the claim with that dependency so a green test:m1 here is not mistaken for a service connectivity test.",
+   "test": "bash ship/reports/review-artifacts/T-021/round1-astra-readme.sh urls",
+   "decision": null,
+   "class": "new"
+  }
+ ]
+}

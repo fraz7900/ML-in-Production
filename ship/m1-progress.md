@@ -192,3 +192,7 @@ WSL (as your normal user):
   accepted-but-uncertain provisioning, F-T-016-13 operator release can race a reserved sender), disagreeing with the
   Opus round-2 PASS (T-016.3): D-025 asked. T-020.1 Astra round-1: PASS (5 MINOR, incl. F-T-020-1 redact a local
   account path and non-loopback addresses in the public doc).
+- 2026-12-19 03:15 T-021.2 Astra round-1: PASS (2 MINOR: README `<task>` placeholder, URL handling documented before
+  T-009). With the Opus PASS (T-021.1) both reviews pass: PR #28 READY TO MERGE (human). After merge the orchestrator
+  recreates the shared stack once at a quiet time (F-T-021-101 switch-over) and coordinates the T-009/T-016 compose
+  rebase.
