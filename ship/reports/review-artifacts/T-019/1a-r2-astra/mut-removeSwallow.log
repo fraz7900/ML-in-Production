@@ -1,0 +1,140 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-astra/data/r2astra/mut/projects/yaarian/services/backend
+
+ ✓ src/media.test.ts > LiveKit media transport > F-T-016-8: never follows a redirect on any request 95ms
+ ✓ src/media.test.ts > LiveKit media transport > F-T-016-8: a redirect to a refusing destination is not 'not sent' 29ms
+ ✓ src/media.test.ts > LiveKit media transport > maps only a refused first connection to 'not sent' (regression guard) 7ms
+ ✓ src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 502 uncertain (regression guard) 9ms
+ ✓ src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 503 uncertain (regression guard) 9ms
+ ✓ src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 504 uncertain (regression guard) 9ms
+ ✓ src/media.test.ts > LiveKit media transport > returns the room SID from CreateRoom and from the probe 26ms
+ ✓ src/media.test.ts > LiveKit media transport > treats a CreateRoom reply with SID "" as uncertain, not as a created room 12ms
+ ✓ src/media.test.ts > LiveKit media transport > treats a CreateRoom reply with SID undefined as uncertain, not as a created room 10ms
+ ✓ src/media.test.ts > LiveKit media transport > lists rooms by name (or all rooms for an empty list) with SID and metadata, using only the list grant 13ms
+ ✓ src/media.test.ts > LiveKit media transport > lists participants as identity and SID with a room-scoped admin grant, and rejects a malformed entry 23ms
+ ✓ src/media.test.ts > LiveKit media transport > removes a participant by identity with a room-scoped admin grant and resolves on any success reply 10ms
+ × src/media.test.ts > LiveKit media transport > never turns a 404 reply into an empty list or a completed removal 24ms
+   → promise resolved "undefined" instead of rejecting
+ × src/media.test.ts > LiveKit media transport > never turns a 500 reply into an empty list or a completed removal 18ms
+   → promise resolved "undefined" instead of rejecting
+ × src/media.test.ts > LiveKit media transport > never turns a 503 reply into an empty list or a completed removal 11ms
+   → promise resolved "undefined" instead of rejecting
+ × src/media.test.ts > LiveKit media transport > never follows a redirect on the new requests 10ms
+   → promise resolved "undefined" instead of rejecting
+ ✓ src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 an error envelope 6ms
+ ✓ src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-458 an empty object 3ms
+ ✓ src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 the other method's reply type 5ms
+ ✓ src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > still reads LiveKit v1.14.1's real empty replies as empty lists (raw-empty.out) 6ms
+ ✓ src/media.test.ts > LiveKit media transport > entries without a usable identity > F-T-019-402 rejects an empty room name, and an empty or missing participant identity or SID 25ms
+ ✓ src/media.test.ts > LiveKit media transport > entries without a usable identity > rejects SID "" for every room and participant reply 8ms
+ ✓ src/media.test.ts > LiveKit media transport > entries without a usable identity > rejects SID undefined for every room and participant reply 8ms
+ ✓ src/media.test.ts > LiveKit media transport > entries without a usable identity > rejects SID null for every room and participant reply 8ms
+ ✓ src/media.test.ts > LiveKit media transport > entries without a usable identity > rejects SID 1 for every room and participant reply 19ms
+ ✓ src/media.test.ts > LiveKit media transport > F-T-019-403 a probe cannot decide between two rooms with the same name 2ms
+ ✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > adds nullable generation columns, empty for existing calls and cleanup rows 47ms
+ ✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > reserveProvisioning clears the retained generation together with room_ready_at 25ms
+ × src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > against the real LiveKit: CreateRoom, the probe and ListRooms agree on one SID 104ms
+   → promise resolved "undefined" instead of rejecting
+ ✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-457 against the real LiveKit, participants() of a never-created room is an empty list 6ms
+ ✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-451 sendFenced hands the CreateRoom SID back to its caller 25ms
+ ✓ src/room-generation.test.ts > F-T-019-452 migration 010 on a database that already has calls and cleanup rows > keeps existing calls and cleanup rows, adds only null generation columns, and a second migrate() is a no-op 581ms
+ × src/media.test.ts > LiveKit media transport > F-T-019-456 rooms, participants and remove give up on a server that never answers 2010ms
+   → expected [ 'rejected', 'rejected', 'fulfilled' ] to deeply equal [ 'rejected', 'rejected', 'rejected' ]
+ ✓ src/media.test.ts > LiveKit media transport > F-T-019-456 rooms gives up on a reply whose body stalls after the headers 2005ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > never turns a 404 reply into an empty list or a completed removal
+ FAIL  src/media.test.ts > LiveKit media transport > never turns a 500 reply into an empty list or a completed removal
+ FAIL  src/media.test.ts > LiveKit media transport > never turns a 503 reply into an empty list or a completed removal
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ src/media.test.ts:162:49
+    160|     await expect(media.rooms(["call_a"])).rejects.toThrow();
+    161|     await expect(media.participants("call_a")).rejects.toThrow();
+    162|     await expect(media.remove("call_a", "cp_1")).rejects.toThrow();
+       |                                                 ^
+    163|   });
+    164|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > never follows a redirect on the new requests
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ src/media.test.ts:173:49
+    171|     await expect(media.rooms(["call_a"])).rejects.toThrow();
+    172|     await expect(media.participants("call_a")).rejects.toThrow();
+    173|     await expect(media.remove("call_a", "cp_1")).rejects.toThrow();
+       |                                                 ^
+    174|     expect(target.hits).toBe(0);
+    175|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > F-T-019-456 rooms, participants and remove give up on a server that never answers
+AssertionError: expected [ 'rejected', 'rejected', 'fulfilled' ] to deeply equal [ 'rejected', 'rejected', 'rejected' ]
+
+- Expected
++ Received
+
+  [
+    "rejected",
+    "rejected",
+-   "rejected",
++   "fulfilled",
+  ]
+
+ ❯ src/media.test.ts:236:52
+    234|     const started = Date.now();
+    235|     const results = await Promise.allSettled([media.rooms(["call_a"]),…
+    236|     expect(results.map((result) => result.status)).toEqual(["rejected"…
+       |                                                    ^
+    237|     expect(Date.now() - started).toBeLessThan(4_000);
+    238|   }, 10_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > against the real LiveKit: CreateRoom, the probe and ListRooms agree on one SID
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ src/room-generation.test.ts:88:50
+     86|     expect(await media.participants(name)).toEqual([]);
+     87|     // Removing a participant who is not there is an inconclusive fail…
+     88|     await expect(media.remove(name, "cp_nobody")).rejects.toThrow();
+       |                                                  ^
+     89|     await media.close(name, []);
+     90|     expect(await media.probe(name)).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  6 failed | 28 passed (34)
+   Start at  11:37:03
+   Duration  5.02s (tests 87%, import 10%, transform 3%)
+

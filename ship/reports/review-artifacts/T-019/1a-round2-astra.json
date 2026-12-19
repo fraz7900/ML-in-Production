@@ -1,0 +1,161 @@
+{
+  "summary": "FAIL for PR #42 T-019.1a round 2, d27f1c5..4362354. Ten round-1 IDs fixed. F-T-019-401 remains MAJOR because the required strict envelopes still accept explicit errors alongside empty arrays. The original examples all pass. New MINOR 501 and 502 document lost reviewer coverage. No existing repository test was removed or weakened. fdedeef changed tests only and produced six failures in the two slice suites. Head passed 34/34, all 25 original transport and Opus cases, and the separate Astra upgrade check. The committed tests killed all 11 round-1 mutants plus six further reversions, including the MUST fixes. Real empty and populated LiveKit responses parsed correctly. Duplicate probes preserved T-016 pending records. The delta is +188/-30, full PR +391/-15 in one critical area. Locked npm ci, typecheck, lint, DB-enabled test:m1 (213 shared, 139 backend, 201 mobile) and all three GitHub checks passed. Reproductions and logs are under ship/reports/review-artifacts/T-019/1a-r2-astra/. Escalate 401 under review protocol §4.4.",
+  "findings": [
+    {
+      "id": "F-T-019-401",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 21,
+      "title": "Mixed error and list replies still establish absence",
+      "evidence": "The original array-less error and cross-method cases now reject. The MUST also calls for strict reply schemas. At lines 21 and 23 z.object strips conflicting top-level keys. HTTP 200 with code, msg and the expected empty array resolves to [] for both methods, as does a reply containing both arrays. occupied returns false in both cases. Six failures on both revisions in red-delta.log and head-delta.log. This violates the list contract at lines 48–51 and join-check §4.2, which forbids completing removal on ambiguous evidence. calls/routes.ts:258 also acts on false to end an accepted call. Use z.strictObject on both outer envelopes, keeping projection of provider fields on individual entries. Add mixed-envelope tests.",
+      "test": "ship/reports/review-artifacts/T-019/1a-r2-astra/delta.review.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-402",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 20,
+      "title": "Empty room names and participant identities fail closed",
+      "evidence": "Lines 20 and 22 require nonempty strings. All three original 402 probes now pass, including occupied returning 503. Removing either minimum independently fails the committed 402 test (mut-roomNameNoMin.log and mut-partIdentNoMin.log).",
+      "test": "ship/reports/review-artifacts/T-019/1a-r2-astra/head-original.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-403",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 87,
+      "title": "Duplicate matches postpone reconciliation",
+      "evidence": "probe rejects multiple matching names with 503. A real DB test gave each of two pending attempts a matching and conflicting generation. The accepted attempt remained ambiguous, cleanup backed off for the ended call and no destructive RPC ran. The token route maps probe failure to 503 at rooms/routes.ts:55–57. Removing the check fails 403 in mut-dupFirst.log.",
+      "test": "ship/reports/review-artifacts/T-019/1a-r2-astra/delta.review.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-451",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 202,
+      "title": "sendFenced returns the created SID",
+      "evidence": "The committed DB test receives exactly { sid: \"RM_created\" } and exercises the uncertain error branch. It fails on fdedeef and when the success result is discarded on the head. The pre-send refusal and advisory unlock remain intact. Persistence belongs to 1b.",
+      "test": "ship/reports/review-artifacts/T-019/1a-r2-astra/mut-sendFencedDiscard.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-452",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/room-generation.test.ts",
+      "line": 141,
+      "title": "The migration test now exercises existing calls and cleanup rows",
+      "evidence": "The test applies 001–009 before seeding a ready call, an ended call and a cleanup row. It compares calls and checks the cleanup fields after migration, then reruns migrate and checks cleanup again. Both this test and the original Opus case pass. The separate Astra reconciliation assertion is missing, tracked in 501.",
+      "test": "ship/reports/review-artifacts/T-019/1a-r2-astra/noop.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-453",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/media.test.ts",
+      "line": 209,
+      "title": "Missing identity and empty SID are tested",
+      "evidence": "The committed cases kill the optional-identity mutant and the empty-SID mutant independently (mut-partIdentOpt.log and mut-partSidNoMin.log). The two original Opus assertions pass.",
+      "test": "ship/reports/review-artifacts/T-019/1a-r2-astra/mut-partSidNoMin.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-454",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/media.test.ts",
+      "line": 142,
+      "title": "Both admin grants are compared exactly",
+      "evidence": "The recorded requests use toEqual at lines 142 and 152. Adding roomList to ListParticipants or roomCreate to RemoveParticipant fails the respective test. See mut-partsWideGrant.log and mut-removeWideGrant.log.",
+      "test": "ship/reports/review-artifacts/T-019/1a-r2-astra/mut-partsWideGrant.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-455",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/media.test.ts",
+      "line": 212,
+      "title": "Malformed participants force occupied to return 503",
+      "evidence": "The loop asserts 503 for missing or empty identity and SID. Replacing participant validation only in occupied with an array of unknown entries fails this assertion.",
+      "test": "ship/reports/review-artifacts/T-019/1a-r2-astra/mut-occupiedLoose.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-456",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/media.test.ts",
+      "line": 232,
+      "title": "Timeout removal is caught on silent and stalled responses",
+      "evidence": "The two new timing tests pass near two seconds in noop.log. Removing the abort signal fails both. The narrower coverage compared with the Astra control is tracked in 502.",
+      "test": "ship/reports/review-artifacts/T-019/1a-r2-astra/mut-noTimeout.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-457",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 50,
+      "title": "The absent-room comment matches LiveKit",
+      "evidence": "The comment distinguishes absent rooms from failed requests. A never-created room returned [] in the committed and original real-server tests. The populated-room check also passed (populated.log).",
+      "test": "ship/reports/review-artifacts/T-019/1a-r2-astra/head-original.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-458",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 23,
+      "title": "Both list arrays are required",
+      "evidence": "The original {} reproduction fails on fdedeef and passes at head. Reinstating either default independently fails three committed cases (mut-roomsDefault.log and mut-partsDefault.log). Real empty lists continue to parse.",
+      "test": "ship/reports/review-artifacts/T-019/1a-r2-astra/mut-partsDefault.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-501",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/room-generation.test.ts",
+      "line": 153,
+      "title": "Migration fold-in omits the ambiguous attempt and reconciliation view",
+      "evidence": "The PR describes upgrade.review.test.ts as folded in, but the fixture never seeds room_provisioning or compares room_reconciliation. The original test passed with the actual 010 (upgrade.log). A scratch migration changing the nonce of ambiguous attempts passed all six committed room-generation tests (mut-upgrade.log) and failed the original view comparison (mut-upgrade-original.log). Seed the ended call's ambiguous attempt and compare the view before and after both migrations.",
+      "test": "ship/reports/review-artifacts/T-019/1a-r2-astra/review.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-502",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/media.test.ts",
+      "line": 237,
+      "title": "The replacement timing tests lose the lower bound and stalled-body coverage",
+      "evidence": "The Astra control bounds the elapsed time to 1850–3000 ms and stalls bodies for all five methods. The new tests only bound elapsed time from above at 4000 ms and stall only ListRooms after headers. Changing the shared timeout to 200 ms passed the 34 committed tests but failed controls.review.test.ts (mut-fastTimeout.log and mut-fastTimeout-original.log). Retain the original parallel stalled-body assertions and lower bound alongside the silent-server test.",
+      "test": "ship/reports/review-artifacts/T-019/1a-r2-astra/review.py",
+      "decision": null
+    }
+  ]
+}

@@ -398,3 +398,9 @@ WSL (as your normal user):
   check.sh; scope services/backend only, no deletions; PR total 406 lines = 66 non-test + 340 test; reproductions: 6
   fail at fdedeef, 34/34 pass at head; no expect removed, two assertions tightened; CI green; first npm ci attempt
   exited 1 with silenced output, re-run passed). Astra and Opus delta reviews still running.
+- 2026-12-19 13:00 T-019.9 Astra round-2 delta of 1a fix pass 1 (4362354): FAIL. F-T-019-401 still not fixed (a 200
+  reply carrying error fields next to the expected empty array, or both arrays, still parses as an empty list,
+  because the outer schemas strip unknown keys; occupied then returns false and calls/routes.ts:258 ends an accepted
+  call on it). 402, 451, 403, 452-458 fixed; all 11 round-1 mutants killed. New MINOR 501 (migration fold-in drops
+  the ambiguous-attempt and reconciliation-view check), 502 (timeout tests lost the lower bound and stalled-body
+  coverage). Waiting for the Opus round-2 delta; then the human question per protocol 4.4.

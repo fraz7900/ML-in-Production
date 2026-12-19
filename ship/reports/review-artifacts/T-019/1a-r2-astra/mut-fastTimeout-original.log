@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-astra/data/r2astra/mut/projects/yaarian/services/backend
+
+ ✓ src/controls.review.test.ts > observes the real empty-list envelopes 94ms
+ × src/controls.review.test.ts > bounds stalled response bodies and grants exactly one capability per call 226ms
+   → expected 213 to be greater than or equal to 1850
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/controls.review.test.ts > bounds stalled response bodies and grants exactly one capability per call
+AssertionError: expected 213 to be greater than or equal to 1850
+ ❯ src/controls.review.test.ts:47:32
+     45|     const results = await Promise.allSettled([media.rooms([]), media.p…
+     46|       media.remove("call_a","cp_a"), media.open("call_a","room_test"),…
+     47|     expect(Date.now() - start).toBeGreaterThanOrEqual(1850);
+       |                                ^
+     48|     expect(Date.now() - start).toBeLessThan(3000);
+     49|     expect(results.map(r => r.status)).toEqual(Array(5).fill("rejected…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  11:37:22
+   Duration  951ms (import 45%, tests 43%, transform 11%, worker 1%)
+

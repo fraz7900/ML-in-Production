@@ -1,0 +1,9 @@
+@@ -1852,6 +1852,8 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
+     try {
+       expect(socket).not.toBeNull();
+       await expect.poll(async () => (await liveKit.listParticipants(call.id)).length).toBe(1);
++      expect(await media.participants(call.id)).toEqual([{identity:expect.stringMatching(/^cp_/), sid:expect.stringMatching(/^PA_/)}]);
++      expect(await media.occupied(call.id)).toBe(true);
+     } finally {
+       socket?.destroy();
+     }
