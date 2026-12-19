@@ -1,20 +1,55 @@
 // Asserts the supply-chain guards pnpm actually resolves (T-022, D-026). pnpm 11 ignores .npmrc guard lines
-// and NPM_CONFIG_*, and silently ignores misspelled workspace keys, so this reads `pnpm config get`.
+// and NPM_CONFIG_*, and silently ignores misspelled workspace keys, so this reads `pnpm config`.
 // Usage (from projects/yaarian): node scripts/check-pnpm-guards.mjs
+// Fix pass 1: static checks of the config files run BEFORE any pnpm command (pnpm would load a configured hook
+// on its first call); registry routes, hooks, age-floor exceptions and build decisions are checked as pnpm resolves them.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { checkExcludeList } from "./pnpm-guard-exclude.mjs";
+import { checkApprovedExcludes, checkExcludeList, loadApprovedExcludes } from "./pnpm-guard-exclude.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const MIN_AGE_MINUTES = 20160; // 14 days
 const REGISTRY = "https://registry.npmjs.org/";
+const BUILTIN_SCOPED_REGISTRIES = { "@jsr:registry": "https://npm.jsr.io/" }; // pnpm's own default; no locked package uses @jsr
+// Packages reviewed and denied a build (D-026). Every one must be an explicit `false` in allowBuilds; a package that
+// declares a lifecycle script and has no decision is found by scripts/verify-lock-signatures.mjs (before install)
+// and scripts/check-installed-builds.mjs (after install).
+const DENIED_BUILDS = ["@parcel/watcher", "esbuild", "fsevents"];
 const problems = [];
 const fail = (message) => problems.push(message);
 
-function pnpmConfig(key) {
-  const out = execFileSync("pnpm", ["config", "get", key, "--json"], { cwd: root, encoding: "utf8" }).trim();
+// 1. Static checks of the raw config files, before pnpm runs at all.
+const workspaceText = readFileSync(`${root}pnpm-workspace.yaml`, "utf8");
+const npmrcText = readFileSync(`${root}.npmrc`, "utf8");
+for (const key of ["pnpmfile", "globalPnpmfile", "configDependencies"]) {
+  if (new RegExp(`^${key}\\s*:`, "m").test(workspaceText)) fail(`pnpm-workspace.yaml sets ${key}: hooks and config dependencies run code on every pnpm call and are not allowed`);
+}
+if (/^\s*(global-)?pnpmfile\s*=/m.test(npmrcText)) fail(".npmrc sets a pnpmfile: hooks are not allowed");
+for (const key of ["registries", "namedRegistries"]) {
+  if (new RegExp(`^${key}\\s*:`, "m").test(workspaceText)) fail(`pnpm-workspace.yaml sets ${key}: a scoped registry route is not allowed (registry only, PROJECT.md Dependencies)`);
+}
+for (const line of npmrcText.split("\n")) {
+  const key = line.split("=")[0].trim();
+  if (/^@[^:\s]+:registry$/.test(key)) fail(`.npmrc sets a scoped registry (${key}): only ${REGISTRY} is allowed`);
+}
+if (readdirSync(root).some((name) => name.startsWith(".pnpmfile"))) fail(".pnpmfile.* hooks are not allowed");
+
+// 2. What pnpm resolves (project, workspace, user and global config together).
+function pnpmJson(args) {
+  const out = execFileSync("pnpm", args, { cwd: root, encoding: "utf8" }).trim();
   return out === "" ? undefined : JSON.parse(out);
+}
+const resolved = pnpmJson(["config", "list", "--json"]) ?? {};
+const pnpmConfig = (key) => (key in resolved ? resolved[key] : pnpmJson(["config", "get", key, "--json"]));
+
+for (const key of ["pnpmfile", "globalPnpmfile"]) {
+  if (pnpmConfig(key)) fail(`${key} is configured (${JSON.stringify(pnpmConfig(key))}): hooks are not allowed`);
+}
+const configDependencies = pnpmConfig("configDependencies");
+if (configDependencies && Object.keys(configDependencies).length > 0) fail("configDependencies is non-empty: config dependencies run code and are not allowed");
+for (const [key, value] of Object.entries(resolved)) {
+  if (/^@[^:]+:registry$/.test(key) && BUILTIN_SCOPED_REGISTRIES[key] !== value) fail(`scoped registry ${key} resolves to ${JSON.stringify(value)}: only ${REGISTRY} is allowed`);
 }
 
 const expected = {
@@ -29,16 +64,21 @@ for (const [key, want] of Object.entries(expected)) {
 const age = pnpmConfig("minimumReleaseAge");
 if (!(age >= MIN_AGE_MINUTES)) fail(`minimumReleaseAge is ${age}, expected >= ${MIN_AGE_MINUTES}`);
 if (pnpmConfig("dangerouslyAllowAllBuilds") === true) fail("dangerouslyAllowAllBuilds must not be true");
-const approvedBuilds = Object.entries(pnpmConfig("allowBuilds") ?? {}).filter(([, allowed]) => allowed !== false);
-if (approvedBuilds.length > 0) fail(`allowBuilds approves builds without a human decision: ${approvedBuilds.map(([n]) => n)}`);
+const allowBuilds = pnpmConfig("allowBuilds") ?? {};
+for (const name of DENIED_BUILDS) {
+  if (allowBuilds[name] !== false) fail(`allowBuilds must deny ${name} explicitly (${name}: false), found ${JSON.stringify(allowBuilds[name])}`);
+}
+for (const [name, allowed] of Object.entries(allowBuilds)) {
+  if (allowed !== false) fail(`allowBuilds approves ${name} without a human decision`);
+  else if (!DENIED_BUILDS.includes(name)) fail(`allowBuilds has an unreviewed entry ${name}: add it to DENIED_BUILDS in this script with the decision that reviewed it`);
+}
 
 const manifest = JSON.parse(readFileSync(`${root}package.json`, "utf8"));
 if (!/^pnpm@11\.29\.0\+sha512\.[0-9a-f]{128}$/.test(manifest.packageManager ?? "")) fail("packageManager must pin pnpm@11.29.0 with its sha512");
 if (manifest.devEngines) fail("devEngines.packageManager makes pnpm ignore the packageManager sha512 pin");
 if (manifest.engines?.npm !== "please-use-pnpm") fail('engines.npm must be "please-use-pnpm" (npm refuses to install here)');
-if (!/^engine-strict=true$/m.test(readFileSync(`${root}.npmrc`, "utf8"))) fail(".npmrc must set engine-strict=true");
+if (!/^engine-strict=true$/m.test(npmrcText)) fail(".npmrc must set engine-strict=true");
 if (existsSync(`${root}package-lock.json`)) fail("package-lock.json must not exist");
-if (readdirSync(root).some((name) => name.startsWith(".pnpmfile"))) fail(".pnpmfile.* hooks are not allowed");
 
 for (const dir of ["packages", "services", "apps"]) {
   for (const workspace of readdirSync(`${root}${dir}`)) {
@@ -61,8 +101,17 @@ for (const line of lockText.split("\n")) {
 for (const section of ["overrides", "patchedDependencies", "registries", "namedRegistries", "pnpmfileChecksum"]) {
   if (new RegExp(`^${section}:`, "m").test(lockText)) fail(`pnpm-lock.yaml has a ${section} section`);
 }
+// Effective registry of every scope that appears in the lockfile (the lockfile holds integrity only, no URLs).
+const lockScopes = new Set([...lockEntries].filter((entry) => entry.startsWith("@")).map((entry) => entry.split("/")[0]));
+for (const scope of lockScopes) {
+  const route = resolved[`${scope}:registry`] ?? BUILTIN_SCOPED_REGISTRIES[`${scope}:registry`] ?? REGISTRY;
+  if (route !== REGISTRY) fail(`locked scope ${scope} would be fetched from ${route}, not ${REGISTRY}`);
+}
+
+const excludes = pnpmConfig("minimumReleaseAgeExclude") ?? [];
 const today = new Date().toISOString().slice(0, 10);
-for (const problem of checkExcludeList(pnpmConfig("minimumReleaseAgeExclude") ?? [], lockEntries, today)) fail(problem);
+for (const problem of checkExcludeList(excludes, lockEntries, today)) fail(problem);
+for (const problem of checkApprovedExcludes(excludes, loadApprovedExcludes())) fail(problem);
 const peerRules = pnpmConfig("peerDependencyRules")?.allowedVersions ?? {};
 if (JSON.stringify(peerRules) !== JSON.stringify({ "react-dom>react": "19.3.0" })) {
   fail(`peerDependencyRules.allowedVersions must be exactly {"react-dom>react": "19.3.0"} (D-052), found ${JSON.stringify(peerRules)}`);

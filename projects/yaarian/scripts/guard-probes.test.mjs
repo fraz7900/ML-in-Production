@@ -45,8 +45,15 @@ const MUTATIONS = {
     },
   },
   global_hook: {
-    expect: /pnpmfile/i,
-    apply: (dir) => appendFileSync(join(dir, "pnpm-workspace.yaml"), "\nglobalPnpmfile: ./custom.cjs\n"),
+    expect: /globalPnpmfile/,
+    apply: (dir) => {
+      appendFileSync(join(dir, "pnpm-workspace.yaml"), "\nglobalPnpmfile: ./custom.cjs\n");
+      writeFileSync(join(dir, "custom.cjs"), "module.exports = { hooks: { readPackage: (pkg) => pkg } };\n");
+    },
+  },
+  config_dependencies: {
+    expect: /configDependencies/,
+    apply: (dir) => appendFileSync(join(dir, "pnpm-workspace.yaml"), "\nconfigDependencies:\n  left-pad: 1.3.0\n"),
   },
   default_hook: {
     expect: /\.pnpmfile/i,
