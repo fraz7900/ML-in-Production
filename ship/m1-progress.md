@@ -255,3 +255,8 @@ WSL (as your normal user):
   and passing; CI green). Author raises OQ-1 (consentSync.test.ts:114) and OQ-2 (:141): two M4 assertions cannot hold
   under the hint-only rule; replacements proposed, M4 tests unedited. Fresh Astra delta review 9b97cfe6 launched
   (also assesses OQ-1/OQ-2); Checker re-running T-018.
+- 2026-12-19 03:01 codex-personal (the only Astra seat) hit its usage limit; resets ~07:06 local. The T-003
+  (71c045f1) and T-018 (9b97cfe6) Astra delta reviews stopped early: both count as NOT RUN (restart rule 3) and are
+  relaunched fresh from the pushed heads (T-003 9acc6f6, T-018 c1a02a2) after the reset. Their scratch stays in their own
+  worktrees (t-003-review-astra/data/astra-r3 1.3 GiB, t-018-review-astra/data/r3-astra-c1a02a2 40 KiB); the fresh
+  reviewers remove it with agent-scratch-clean.
