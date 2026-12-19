@@ -104,7 +104,7 @@ describe("A1-A2 consent intents survive the screen and lost replies (T-010.5 #1,
     t.sync.dispose(); // what ConsentToggle's effect cleanup does when the user leaves the chat
     t.puts[0]!.answer.resolve(consent(true));
     await settle();
-    stillBroken(() => expect(t.puts.map((put) => put.enabled)).toEqual([true, false]));
+    expect(t.puts.map((put) => put.enabled)).toEqual([true, false]);
   });
 
   it("A2 an ambiguous enable plus a failed verification read never discards the newer disable", async () => {
@@ -117,7 +117,7 @@ describe("A1-A2 consent intents survive the screen and lost replies (T-010.5 #1,
     expect(t.gets).toHaveLength(2); // the verification read was sent
     t.gets[1]!.reject(new Error("offline")); // and fails too: still uncertain
     await settle();
-    stillBroken(() => expect(t.puts.map((put) => put.enabled)).toEqual([true, false]));
+    expect(t.puts.map((put) => put.enabled)).toEqual([true, false]);
   });
 
   it("A2b after A2 the disable PUT succeeds OFF: still 'checking' until an accepted GET, whose value is then shown (F-T-018-1)", async () => {
@@ -183,7 +183,8 @@ describe("A1-A2 consent intents survive the screen and lost replies (T-010.5 #1,
     expect(t.sync.getSnapshot().server?.mine).toBe(false);
     t.sync.onEvent(consent(true)); // the enable's event, delayed past the disable (its own event was lost)
     await settle();
-    stillBroken(() => expect(t.sync.getSnapshot().server?.mine).toBe(false));
+    expect(t.sync.getSnapshot().server?.mine).toBe(false); // the event is only a hint
+    expect(t.gets).toHaveLength(2); // and a read was queued to check it
   });
 
   it("A4c a refused older consent request retires only its own entry: a newer pending entry, even with the same value, is still sent", async () => {
