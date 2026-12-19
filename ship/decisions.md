@@ -1543,3 +1543,24 @@ six are the recommended options"). The operator's message, quoted:
       three-way concurrent-suspension test and a last-room removal bound), checked in the Phase 2 code reviews.
   (c) One narrow doc-only fix pass as in (a), but reviewed by a fresh Astra delta (uses codex-personal weekly budget,
       23% left, or needs a new codex-academic approval).
+
+## D-061 (2026-12-19 ~17:20 EST): human: T-027 unfriend design questions DQ-1 to DQ-3
+
+- Asked by: the orchestrator, in tasks/T-027.md "Design questions" (each with options and a recommendation); answered
+  by the human, relayed by the operator in Paseo. Answers verbatim: "All three are the recommended option (a).
+  - DQ-1 chat history: (a) keep the messages server-side, unreachable through the API for both sides (exactly what
+    block does today: friendship removed, chat answers 404), deleted later under the data-retention work. A later
+    re-friend creates a new friendship id with an empty history.
+  - DQ-2 re-request after unfriend: (a) accept it: unfriend is not a safety action, and the request-path 404 is also
+    given for an inactive or non-adult account, so it does not identify a block. Document it in the contract comment
+    and in the privacy test's scope (U5/U7).
+  - DQ-3 the unfriender's other sessions: (a) no event; other devices drop the friendship on their next REST resync
+    (M1 delivery model).
+  What this unblocks: you (orchestrator) may now write T-027 slice 1 (the DELETE /v1/friendships/:friendshipId
+  contract and its doc comment, orchestrator-owned interface lock) and keep slice 2 (backend route, Sonnet
+  implementer, probably claude3) ready to start when the T-025 helper (endIneligibleCalls) is merged to main. Do NOT
+  put a seat on T-027 earlier: claude3 and claude4 are reserved for the T-023 slice 2 and T-022 fix passes, and the
+  helper does not exist yet. No design-consultant step is needed for these three."
+- What it changes: T-027 acceptance U6 and U7 use the (a) defaults as written; DQ-3 (b) is not adopted, so slice 1
+  adds no new event schema (contract comment only plus the route constant). The orchestrator writes slice 1 now; slice
+  2 waits for T-025's endIneligibleCalls on main; no implementer seat goes on T-027 before that.

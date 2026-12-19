@@ -103,3 +103,7 @@ export const DisplayHandle = z
 89:  app.get("/healthz", async () => ({ ok: true }));
 131:  await app.listen({ host: "127.0.0.1", port });
 97:        token: jwt, serverUrl: config.LIVEKIT_URL, expiresAt: new Date(expiresAt).toISOString(),
+91:    const requireLoopbackHost = host === '127.0.0.1' && !_env.env.EXPO_PACKAGER_PROXY_URL && !_env.env.REACT_NATIVE_PACKAGER_HOSTNAME;
+93:        if (requireLoopbackHost && !isLoopbackHost(request.headers.host)) {
+159:        httpServer.listen(config.server.port, host, ()=>{
+175:                if (requireLoopbackHost && !isLoopbackHost(request.headers.host)) {

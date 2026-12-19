@@ -1,0 +1,32 @@
+baseline exit 0 PASS lines 23 stdout {'host': False, 'user': False, 'home': False, 'network': False} stderr {'host': False, 'user': False, 'home': False, 'network': False}
+ℹ pass 7
+ℹ fail 0
+PASS declared-adult registration and filtered discovery in both directions
+PASS fixed-prompt request accepted and friendship visible to both sides
+PASS pre-warm-up call creation returns 409 not_warmed_up
+PASS pre-warm-up consent returns 409 not_warmed_up
+PASS chat delivery and consent.updated warmedUp=true for both friends
+PASS mutual consent, call.ringing, acceptance and call.accepted
+PASS non-friend Carol's token request returns 404 not_found
+PASS a friend outside the call gets 404 not_found requesting a token
+PASS non-friend call attempt returns 404 not_found
+PASS non-friend chat attempt returns 404 not_found
+PASS both JWTs carry only expected claims and opaque participant identities
+PASS LiveKit peers see only expected handles and identities, subscribe and receive audio both ways
+PASS unilateral consent gives 403 no_mutual_consent on an accepted call
+PASS expired two-second ring gives 403 ring_expired
+PASS both peers receive fresh cp_ identities on the next call
+PASS Callee-to-caller block ends the call and both token requests return 403 not_friends
+PASS Caller-to-callee block ends the call and both token requests return 403 not_friends
+PASS 54 random-pairing route probes return 404 not_found
+PASS 12 direct POST and PUT call pairing probes return 404 not_found
+PASS call lookup rejects pairing words with 400 invalid_request
+PASS Carol receives no call.ringing, chat.message or other private events
+PASS all WebSocket events match each peer's expected friendships, participants and calls
+PASS API responses and WebSocket frames pass strict schema and privacy checks
+original-hostname exit 0 PASS lines 0 stdout {'host': False, 'user': False, 'home': False, 'network': False} stderr {'host': False, 'user': False, 'home': False, 'network': False}
+RTC log records containing a hostname: 0
+RTC records containing the actual device hostname: 0
+lifecycle exit 0 PASS lines 0 stdout {'host': False, 'user': False, 'home': False, 'network': False} stderr {'host': False, 'user': False, 'home': False, 'network': False}
+success CREATE -> spawn -> ready -> exit -> DROP absent afterward
+failure CREATE -> spawn -> ready -> exit -> DROP absent afterward

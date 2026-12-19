@@ -1,0 +1,51 @@
+
+> test:e2e
+> npm run build:shared && tsc -p scripts/tsconfig.json && tsx scripts/e2e-smoke.ts && tsx scripts/e2e-consent-call.ts
+
+
+> build:shared
+> npm run build -w @yaarian/shared
+
+
+> @yaarian/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+✔ F-T-011-207: underscores delimit phone-like values inside a participant identity (1.214238ms)
+✔ F-T-011-1: room token lifetime is 1–60 seconds (2.650377ms)
+✔ F-T-011-2: offer the ordered protocols and reject credential echo (14.076292ms)
+✔ F-T-011-3: IPv6 beside punctuation in a valid chat frame is still private (2.65673ms)
+✔ F-T-011-4: spawned runs isolate Postgres and Redis from parent settings (8.568443ms)
+✔ F-T-011-5: foreign origins are refused before HTTP can send credentials (0.75939ms)
+✔ F-T-011-7: identifying field names are refused without a schema (0.245332ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35.897918
+PASS declared-adult registration and filtered discovery in both directions
+PASS fixed-prompt request accepted and friendship visible to both sides
+PASS pre-warm-up call creation returns 409 not_warmed_up
+PASS pre-warm-up consent returns 409 not_warmed_up
+PASS chat delivery and consent.updated warmedUp=true for both friends
+PASS mutual consent, call.ringing, acceptance and call.accepted
+PASS non-friend Carol's token request returns 404 not_found
+PASS a friend outside the call gets 404 not_found requesting a token
+PASS non-friend call attempt returns 404 not_found
+PASS non-friend chat attempt returns 404 not_found
+PASS both JWTs carry only expected claims and opaque participant identities
+PASS LiveKit peers see only expected handles and identities, subscribe and receive audio both ways
+PASS unilateral consent gives 403 no_mutual_consent on an accepted call
+PASS expired two-second ring gives 403 ring_expired
+PASS both peers receive fresh cp_ identities on the next call
+PASS Callee-to-caller block ends the call and both token requests return 403 not_friends
+PASS Caller-to-callee block ends the call and both token requests return 403 not_friends
+PASS 54 random-pairing route probes return 404 not_found
+PASS 12 direct POST and PUT call pairing probes return 404 not_found
+PASS call lookup rejects pairing words with 400 invalid_request
+PASS Carol receives no call.ringing, chat.message or other private events
+PASS all WebSocket events match each peer's expected friendships, participants and calls
+PASS API responses and WebSocket frames pass strict schema and privacy checks
+

@@ -687,3 +687,6 @@ WSL (as your normal user):
   Checker on T-023 slice 2 PR #59 (cdf81b2): PASS (typecheck, lint, check.sh, test:m1 shared 214, backend 111, mobile
   272 + 10 todo; A5d-f, A6a-d, F-T-010-6/7, F-T-023-154 and the nine consultant tests present and passing; no test
   weakened; privacy clean). Fresh Opus review of PR #59 launched (claude5, D-019); Astra on codex-academic follows (D-059).
+- 2026-12-19 17:35 EST D-061 (human): T-027 DQ-1, DQ-2, DQ-3 all (a). The orchestrator writes T-027 slice 1 (shared
+  contract comment for DELETE /v1/friendships/:friendshipId); slice 2 waits for the T-025 helper on main; no seat on
+  T-027 before then (claude3 and claude4 reserved for the T-023 slice 2 and T-022 fix passes).

@@ -1,0 +1,33 @@
+    20	
+    21	- Two Android phones (developer options and USB debugging on, USB authorisation accepted), two USB cables.
+    22	- Toolchain per `native-build.md`: JDK 17 (`JAVA_HOME`), Android SDK (`ANDROID_HOME`) with build-tools 36.0.0 and 37.0.0, CMake 3.22.1, `adb` on `PATH`, Docker, Node 24.
+    23	- Nothing is installed or downloaded by these steps. If a component is missing, stop and report its name (D-013, D-014).
+    24	- Both phones and this computer need no shared Wi-Fi: all traffic goes over `adb reverse`.
+    30	```bash
+    31	npm ci
+    32	npm run build:shared
+    33	docker compose -f infra/docker-compose.yml --profile media up -d      # needs O-1 applied
+    34	DEPLOY_ENV=development LIVEKIT_URL=ws://127.0.0.1:7880 npm run dev -w @yaarian/backend
+    45	```bash
+    46	export JAVA_HOME=~/.local/jdk/jdk-17.0.21.1+2
+    47	export ANDROID_HOME=~/Android/Sdk
+    48	cd apps/mobile
+    49	npx expo prebuild --platform android --no-install
+    50	cd android
+    51	./gradlew assembleDebug -Pandroid.builder.sdkDownload=false -PreactNativeArchitectures=arm64-v8a --console=plain
+    52	```
+    53	
+    54	`-PreactNativeArchitectures=arm64-v8a` assumes arm64 phones (not measured in phase 1; drop it for the 4-ABI build if
+    55	install fails with an ABI error). `expo prebuild` rewrites `apps/mobile/app.json`; do not commit that change.
+171:- `npm ci --ignore-scripts` was not re-run: `node_modules/` and an unchanged `package-lock.json` already existed from
+172:  the earlier attempt, and `npm ci` deletes `node_modules/`, which this task forbids. The lockfile is unmodified in git.
+174:- `expo prebuild` itself clears and recreates the (gitignored) `android/` directory; that is Expo's behaviour.
+175:- Gradle logs were written to `/tmp` and are not committed. The 2026-12-18 re-run also left the `expo prebuild` rewrite
+projects/yaarian/apps/mobile/docs/two-phone-run.md
+projects/yaarian/apps/mobile/scripts/two-phone-run.sh
++++ b/projects/yaarian/apps/mobile/docs/native-build.md
++$ANDROID_HOME/cmake/3.22.1`, about 61 MB, 2026-12-18 22:44). The human approved that package (D-013), so it
++  `127.0.0.1:7882/udp`, and runs `livekit-server v1.14.1 --dev --bind <wildcard address, all interfaces inside the container> --keys ...`. No `--node-ip`, no config
++  file. The container log shows `rtc.portTCP: 7881`, `rtc.portUDP: {Start: 7882}` and **`nodeIP: <bridge-address>`** (the
++1. **Candidate address.** LiveKit advertises its ICE candidates using the node IP. With `nodeIP` = `<bridge-address>`, a
+native-build.md diff exit=0
