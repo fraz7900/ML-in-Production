@@ -1,0 +1,61 @@
+== mut-follow.log
+Tests  3 failed | 13 passed (16)
+× F-T-016-8: a redirect to a refusing destination is not 'not sent' 18ms
+× F-T-016-8: never follows a redirect on any request 46ms
+× never follows a redirect on the new requests 5ms
+== mut-k-noTimeout.log
+Tests  3 failed | 5 passed (8)
+× F-T-019-451: sendFenced hands the CreateRoom SID back to its caller 34ms
+× F-T-019-456: rooms gives up on a reply whose body stalls after the headers 10003ms
+× F-T-019-456: rooms, participants and remove give up on a server that never answers 10008ms
+== mut-k-occupiedLoose.log
+Tests  2 failed | 6 passed (8)
+× F-T-019-451: sendFenced hands the CreateRoom SID back to its caller 31ms
+× F-T-019-455: occupied fails closed on a malformed participant entry 32ms
+== mut-k-partIdentOpt.log
+Tests  2 failed | 6 passed (8)
+× F-T-019-451: sendFenced hands the CreateRoom SID back to its caller 41ms
+× F-T-019-453: rejects a participant entry with no identity 30ms
+== mut-k-partSidNoMin.log
+Tests  2 failed | 6 passed (8)
+× F-T-019-451: sendFenced hands the CreateRoom SID back to its caller 34ms
+× F-T-019-453: rejects a participant entry with an empty SID 79ms
+== mut-k-partsWideGrant.log
+Tests  2 failed | 6 passed (8)
+× F-T-019-451: sendFenced hands the CreateRoom SID back to its caller 32ms
+× F-T-019-454: ListParticipants and RemoveParticipant carry exactly the room-scoped admin grant 27ms
+== mut-k-removeWideGrant.log
+Tests  2 failed | 6 passed (8)
+× F-T-019-451: sendFenced hands the CreateRoom SID back to its caller 31ms
+× F-T-019-454: ListParticipants and RemoveParticipant carry exactly the room-scoped admin grant 27ms
+== mut-noTimeout.log
+Tests  16 passed (16)
+== mut-occupiedLoose.log
+Tests  86 passed (86)
+== mut-partIdentOpt.log
+Tests  16 passed (16)
+== mut-partSidNoMin.log
+Tests  16 passed (16)
+== mut-partsWideGrant.log
+Tests  16 passed (16)
+== mut-probeFirst.log
+Tests  1 failed | 15 passed (16)
+× returns the room SID from CreateRoom and from the probe 30ms
+== mut-removeSwallow.log
+Tests  4 failed | 12 passed (16)
+× never follows a redirect on the new requests 4ms
+× never turns a 404 reply into an empty list or a completed removal 17ms
+× never turns a 500 reply into an empty list or a completed removal 10ms
+× never turns a 503 reply into an empty list or a completed removal 10ms
+== mut-removeWideGrant.log
+Tests  16 passed (16)
+== mut-roomsSwallow.log
+Tests  5 failed | 11 passed (16)
+× F-T-016-8: never follows a redirect on any request 73ms
+× never follows a redirect on the new requests 6ms
+× never turns a 404 reply into an empty list or a completed removal 9ms
+× never turns a 500 reply into an empty list or a completed removal 13ms
+× never turns a 503 reply into an empty list or a completed removal 6ms
+== mut-sidNoMin.log
+Tests  1 failed | 15 passed (16)
+× treats a CreateRoom reply with SID "" as uncertain, not as a created room 16ms

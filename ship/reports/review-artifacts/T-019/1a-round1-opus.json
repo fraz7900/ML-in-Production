@@ -1,0 +1,101 @@
+{
+  "summary": "Fresh Opus second review (round 1) of T-019.1a, PR #42, base 0fe1bf4, tests-first 8eaabaa, head d27f1c5. Re-run in a scratch tree (data/r1a) with YAARIAN_DB_TESTS=1 against the shared 127.0.0.1 stack: npm ci --ignore-scripts, typecheck and lint clean; test:m1 green (shared 213, backend 124 in 6 files, mobile 201). Tests first: with 8eaabaa's tests on 0fe1bf4's media.ts and no migration 010, all 13 new tests fail and the T-016/T-009 regressions pass. Verified as correct: migration 010 (nullable text columns, no backfill, no rewrite; a reviewer test applying 001-009, inserting a ready call and a cleanup row, then migrate() shows existing rows unchanged plus null generation columns, and is idempotent); missing or empty CreateRoom SID is a non-RoomCreateNotSent error (uncertain); rooms/participants/remove reject 404, 500, 503 and a 307 without following it; ListRooms uses only roomList, ListParticipants and RemoveParticipant use exactly {roomAdmin, room}; the 2 s timeout also covers a body that stalls after the headers; no logging was added and errors carry only the method name; reserveProvisioning clears room_nonce and room_sid with room_ready_at; the stricter occupied() fails closed (ZodError is not a confirmed absence, so it throws 503); new columns do not reach callView; the backend.test.ts wrapper is pure pass-through. 11 mutants of media.ts: 5 killed by the slice's tests, 6 survived (participant identity/SID schema, widened admin grants, loosened occupied, removed timeout); all 6 are killed by the reviewer tests. One MAJOR: sendFenced discards the SID that open() now returns, so slice 1b (calls/ only, design section 7 and F-T-019-202) cannot store the SID of the room the send path creates without a rooms/ change, and with a null SID the section 3 rules would treat every freshly sent room as stale. Real LiveKit v1.14.1 observations (raw-empty.out): empty lists are always sent explicitly, and ListParticipants on a never-created room answers 200 with an empty list, contradicting the new interface comment. Reproductions: ship/reports/review-artifacts/T-019/1a-opus/ (t019-1a-opus-repro.test.ts: 2 tests fail at head, 8 pass; mutation-summary.txt; raw-empty.probe.ts and raw-empty.out).",
+  "findings": [
+    {
+      "id": "F-T-019-451",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 196,
+      "title": "sendFenced drops the CreateRoom SID, so slice 1b cannot store it without editing rooms/",
+      "evidence": "Design section 3 (1a): 'The CreateRoom reply and the probe return the SID'; section 3 (1b): settleRoomProvisioning stores the settled nonce and an optional SID, and 'a caller that passes no SID leaves room_sid null, which reads as stale and is repaired'; section 7 / F-T-019-202: 'T-019.1b touches only calls/; every rooms/ change is in 1a or 1c-1f'. media.open() now resolves with the SID, but its only production caller, sendFenced (rooms/media.ts:196), does `await services.media.open(callId, nonce); return {};`, so sendRoomProvisioning (calls/routes.ts:143-152) receives no SID. Slice 1b then has to either (a) edit rooms/media.ts, against F-T-019-202, (b) add a probe RPC under lockCall in sendRoomProvisioning, against the section 8 lock-budget assumption, or (c) settle with no SID, so by the section 3 rules every room created on the accept or repair send path reads as stale; 1e's repair would delete it (removing connected participants) and recreate it through the same SID-less path, repeating on each create (design reasoning, 1e not yet built). Reproduction: t019-1a-opus-repro.test.ts 'F-T-019-451: sendFenced hands the CreateRoom SID back to its caller' fails at d27f1c5 with 'expected {} to match object { sid: \"RM_created\" }' (repro-head.log). Proposed fix in 1a: make sendFenced return `{ sid }` on success (type `\"refused\" | { sid?: string; error?: unknown }`) so 1b can pass it to settle from calls/ only.",
+      "test": "ship/reports/review-artifacts/T-019/1a-opus/t019-1a-opus-repro.test.ts :: F-T-019-451 (FAILS at d27f1c5)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-458",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 19,
+      "title": "rooms() and participants() read a 200 reply without the array as an empty list",
+      "evidence": "roomsReply and participantsReply use `.default([])`, so a 200 `{}` resolves as [] (no rooms / no participants). The new Media comments say 'An error is never an empty list', and design section 4.2 completes a removal item on a successful list showing the room absent or the identity gone. Real LiveKit v1.14.1 always sends the field explicitly (raw-empty.out: `{\"rooms\":[]}`, `{\"participants\":[]}`), so the default only ever applies to a malformed reply. It needs a misbehaving server at the configured LiveKit origin (redirects are already refused), hence MINOR, but it is fail-open where the design requires fail-closed. Fix: drop `.default([])` on both arrays. Reproduction: t019-1a-opus-repro.test.ts 'F-T-019-458' fails at d27f1c5 ('promise resolved \"[]\" instead of rejecting').",
+      "test": "ship/reports/review-artifacts/T-019/1a-opus/t019-1a-opus-repro.test.ts :: F-T-019-458 (FAILS at d27f1c5)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-457",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 48,
+      "title": "Media.participants comment says an absent room is an error; real LiveKit returns an empty list",
+      "evidence": "Comment: 'ListParticipants. An error (including an absent room) is never an empty list.' Against the local LiveKit v1.14.1, ListParticipants for a never-created room and for a just-deleted room both answer `200 {\"participants\":[]}` (raw-empty.out; also pinned by repro test F-T-019-457, which passes at head). A later slice that trusts the comment and reads a successful participants() as proof that the room exists would be wrong. Design section 4.2 is safe because it lists rooms first and compares participant SIDs, but 1d/1f must not drop that rooms() step. The slice's real-LiveKit test does not cover participants() on an absent room. Fix: correct the comment, and keep the pinning test.",
+      "test": "ship/reports/review-artifacts/T-019/1a-opus/t019-1a-opus-repro.test.ts :: F-T-019-457 (passes at d27f1c5; pins real behaviour); raw-empty.probe.ts / raw-empty.out",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-453",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/media.test.ts",
+      "line": 108,
+      "title": "Participant-entry validation is only tested for a missing SID",
+      "evidence": "Mutants 'participant sid: z.string()' (empty SID accepted) and 'identity: z.string().optional()' both survive src/media.test.ts (mutation-summary.txt: partSidNoMin, partIdentOpt, 16/16 pass). Section 4.2 keys removal on the participant SID, so an empty SID must be rejected like the room SID is. The reviewer tests 'F-T-019-453' (empty SID, missing identity) pass at head and kill both mutants.",
+      "test": "ship/reports/review-artifacts/T-019/1a-opus/t019-1a-opus-repro.test.ts :: F-T-019-453 (pass at head; kill mutants)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-454",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/media.test.ts",
+      "line": 112,
+      "title": "Least-privilege grant for ListParticipants/RemoveParticipant is checked with a subset match",
+      "evidence": "The tests use toMatchObject({ video: { roomAdmin: true, room: 'call_a' } }), so adding roomCreate/roomList to either grant is not caught (mutants removeWideGrant and partsWideGrant survive, 16/16 pass). ListRooms uses toEqual and is fine. The implementation is correct today (exactly {roomAdmin, room}); the reviewer test 'F-T-019-454' asserts exact equality and kills both mutants.",
+      "test": "ship/reports/review-artifacts/T-019/1a-opus/t019-1a-opus-repro.test.ts :: F-T-019-454 (passes at head; kills mutants)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-455",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 113,
+      "title": "The stricter occupied() parse is untested",
+      "evidence": "occupied() now parses participants with the strict participantReply, so a malformed entry fails closed (503). Reverting it to z.array(z.unknown()) (mutant occupiedLoose) passes media.test.ts and backend.test.ts (86/86). The behaviour is correct at head; the reviewer test 'F-T-019-455' asserts the rejection and kills the mutant.",
+      "test": "ship/reports/review-artifacts/T-019/1a-opus/t019-1a-opus-repro.test.ts :: F-T-019-455 (passes at head; kills mutant)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-456",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/media.test.ts",
+      "line": 127,
+      "title": "No test that the new RPCs time out",
+      "evidence": "Removing `signal: AbortSignal.timeout(RPC_TIMEOUT_MS)` from rpc() passes all slice tests (mutant noTimeout, 16/16). The design (section 4.1, and the section 8 lock-budget assumption of one 2 s RPC) relies on the timeout. At head the timeout works for a silent server and for a body that stalls after the headers (about 2.0 s each); reviewer tests 'F-T-019-456' assert both and kill the mutant.",
+      "test": "ship/reports/review-artifacts/T-019/1a-opus/t019-1a-opus-repro.test.ts :: F-T-019-456 (pass at head; kill mutant)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-452",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/room-generation.test.ts",
+      "line": 199,
+      "title": "Test name claims 'empty for existing calls and cleanup rows' but inserts after migrating and never checks cleanup rows",
+      "evidence": "The test inserts its call after migrate() has applied 010 and never reads room_cleanup.stale_sid, so migration 010 on pre-existing data is not exercised. The migration itself is correct: the reviewer test applies 001-009, inserts a ready accepted call, an ended call and a room_cleanup row, runs migrate(), and gets the rows unchanged plus null room_nonce/room_sid/stale_sid; a second migrate() is a no-op (passes at head).",
+      "test": "ship/reports/review-artifacts/T-019/1a-opus/t019-1a-opus-repro.test.ts :: F-T-019-452 migration test (passes at head)",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+ListRooms 200 {"rooms":[]}
+ListParticipants 200 {"participants":[]}
+RemoveParticipant 404 {"code":"not_found","msg":"participant does not exist"}
+after delete: ListParticipants 200 {"participants":[]}
+never created: ListParticipants 200 {"participants":[]}
+never created: RemoveParticipant 404 {"code":"not_found","msg":"participant does not exist"}

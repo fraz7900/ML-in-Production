@@ -1,0 +1,66 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-opus/data/r1a/head/projects/yaarian/services/backend
+
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-453: rejects a participant entry with an empty SID 78ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-453: rejects a participant entry with no identity 23ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-454: ListParticipants and RemoveParticipant carry exactly the room-scoped admin grant 26ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-455: occupied fails closed on a malformed participant entry 16ms
+ × src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-458: a 200 reply missing the rooms or participants array is malformed, not an empty list 26ms
+   → promise resolved "[]" instead of rejecting
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-456: rooms, participants and remove give up on a server that never answers 2010ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-456: rooms gives up on a reply whose body stalls after the headers 2008ms
+ × src/t019-1a-opus-repro.test.ts > T-019.1a gaps against Postgres > F-T-019-451: sendFenced hands the CreateRoom SID back to its caller 36ms
+   → expected {} to match object { sid: 'RM_created' }
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a gaps against Postgres > F-T-019-457: against the real LiveKit, participants() of a never-created room is an empty list 7ms
+ ✓ src/t019-1a-opus-repro.test.ts > F-T-019-452: migration 010 on a database that already has calls and cleanup rows > applies 001-009, inserts live rows, then migrate() adds only null generation columns 466ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-458: a 200 reply missing the rooms or participants array is malformed, not an empty list
+AssertionError: promise resolved "[]" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+[]
+
+ ❯ src/t019-1a-opus-repro.test.ts:84:42
+     82|   it("F-T-019-458: a 200 reply missing the rooms or participants array…
+     83|     const { media } = await replying({});
+     84|     await expect(media.rooms(["call_a"])).rejects.toThrow();
+       |                                          ^
+     85|     await expect(media.participants("call_a")).rejects.toThrow();
+     86|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/t019-1a-opus-repro.test.ts > T-019.1a gaps against Postgres > F-T-019-451: sendFenced hands the CreateRoom SID back to its caller
+AssertionError: expected {} to match object { sid: 'RM_created' }
+
+- Expected
++ Received
+
+- {
+-   "sid": "RM_created",
+- }
++ {}
+
+ ❯ src/t019-1a-opus-repro.test.ts:139:18
+    137|     const fake = { open: async () => "RM_created" } as unknown as Medi…
+    138|     const sent = await sendFenced({ pool: db.pool, media: fake }, id, …
+    139|     expect(sent).toMatchObject({ sid: "RM_created" });
+       |                  ^
+    140|   });
+    141|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 8 passed (10)
+   Start at  11:17:06
+   Duration  6.40s (tests 90%, import 8%, transform 2%)
+

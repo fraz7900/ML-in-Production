@@ -363,3 +363,9 @@ WSL (as your normal user):
   200 error object or the wrong response type as an empty list) and 402 (empty room name or participant identity
   passes validation); MINOR 403 pre-existing (probe picks the first of two conflicting generations). Tests,
   migration, timeouts and grants otherwise verified. Waiting for the Opus second review before one fix-pass brief.
+- 2026-12-19 11:20 T-019.8 Opus second review of slice 1a (claude5, D-019): FAIL. MAJOR F-T-019-451 (sendFenced drops
+  the SID that open() now returns, so 1b cannot store it and 1e would repair such rooms in a loop); MINOR 452-458
+  (458: {} parses as an empty list, same family as Astra 401; test gaps for empty SID/identity, exact admin grant,
+  occupied parse, timeouts; a misleading comment). Migration, SID, redirects, grants, timeouts, logging verified.
+  The reviewer re-ran two dcg-blocked commands using dcg's own suggested safe forms (literal paths, dcg create-new);
+  no allow-once. Fix pass 1 brief (401, 402, 451 + MINORs) requested from the Planner.
