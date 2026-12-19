@@ -1681,3 +1681,21 @@ six are the recommended options"). The operator's message, quoted:
       D-059 terms. Then accept if it passes. RECOMMENDED.
   (b) As (a) but without the Astra delta: the Opus round-2 delta plus the short Opus check close the slice.
   (c) As (a) but the Astra delta waits for the codex-personal weekly reset (Tue 2026-12-22 after 22:50 EST).
+
+## D-070 (PENDING, asked 2026-12-19 ~19:00 EST): T-022: accept the "no dependency script ran" check in place of the allowBuilds negative test?
+
+- Asked by: the orchestrator (raised as "Q1" since T-022 step 2; never given a D number until now).
+- Facts: T-022's spec asks for an allowBuilds negative test (remove a build entry, the install must fail). Under the
+  pnpm settings in PR #58 (`ignoreScripts: true`, `strictDepBuilds: true`) that test cannot fail, because no script
+  runs either way. The orchestrator provisionally accepted a replacement check instead: after the frozen install, the
+  only packages with install scripts (esbuild, @parcel/watcher) show no sign of a script having run. Both fresh
+  reviews checked it: Opus (T-022.1) calls it sound for the property that matters, but one-off, not in CI, and without
+  a recorded decision (F-T-022-306); Astra (T-022.2) separately found that removing the esbuild build decision leaves
+  every gate green (F-T-022-405, MAJOR), which fix pass 1 turns into its own CI gate.
+- Question 1. What should T-022 use for the build-script rule?
+  (a) Accept the replacement: keep the "no dependency script ran" check, run it in CI on every install, and add the
+      F-T-022-405 gate (a removed or changed build decision fails CI). The spec's negative test is recorded as
+      replaced by this decision. RECOMMENDED.
+  (b) Keep the spec as written: T-022 must find a negative test that can fail (for example in a scratch copy with
+      ignoreScripts false, which PROJECT.md currently forbids, so this would also need a rule change).
+  (c) Drop the build-script check entirely and rely on ignoreScripts alone.
