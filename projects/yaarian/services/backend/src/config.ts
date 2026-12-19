@@ -5,14 +5,17 @@ import {
 import { z } from "zod";
 
 export const DAY_MS = 86_400_000;
+export class DeployEnvRequired extends Error {
+  constructor() { super("deploy_env_required"); }
+}
 
 const urlWithProtocol = (protocols: string[]) => z.url().refine((url) => protocols.includes(new URL(url).protocol));
 const integer = (min: number, max = Number.MAX_SAFE_INTEGER) => z.coerce.number().int().min(min).max(max);
 
 export function readConfig(env: NodeJS.ProcessEnv = process.env) {
   const deployments = z.enum(["development", "test", "staging", "production"]);
-  const runtime = deployments.safeParse(env.NODE_ENV);
-  const DEPLOY_ENV = deployments.parse(env.DEPLOY_ENV ?? (runtime.success ? runtime.data : "development"));
+  if (env.DEPLOY_ENV === undefined && env.NODE_ENV !== "test") throw new DeployEnvRequired();
+  const DEPLOY_ENV = deployments.parse(env.DEPLOY_ENV ?? "test");
   const allowLocalDev = DEPLOY_ENV === "development" || DEPLOY_ENV === "test";
   const database = urlWithProtocol(["postgres:", "postgresql:"]);
   const redis = urlWithProtocol(["redis:", "rediss:"]);

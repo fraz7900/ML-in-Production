@@ -14,13 +14,15 @@ import type { RateLimiter } from "./limits.js";
 
 type WithoutEnvelope<T> = T extends ServerEvent ? Omit<T, "v" | "eventId"> : never;
 export type EventBody = WithoutEnvelope<ServerEvent>;
+type CanSend = () => Promise<boolean>;
 export interface Push {
-  standard(account: string, payload: StandardPushPayload): void | Promise<void>;
-  voip(account: string, payload: VoipPushPayload): void | Promise<void>;
+  standard(account: string, payload: StandardPushPayload, signal: AbortSignal, canSend: CanSend): void | Promise<void>;
+  voip(account: string, payload: VoipPushPayload, signal: AbortSignal): void | Promise<void>;
 }
 type DeliveryAction = () => void | Promise<void>;
+type Job = { account: string; run: DeliveryAction };
 export type Deliver = {
-  (operation: DeliveryAction): void;
+  (accounts: string[], operation: (account: string) => void | Promise<void>): void;
   required(operation: DeliveryAction): void;
 };
 
@@ -28,11 +30,54 @@ export type AuthorizeDelivery = (db: PoolClient) => Promise<boolean>;
 type Send = (data: string, authorize?: AuthorizeDelivery, ring?: RingingCall) => Promise<void>;
 
 export const EVENT_PROTOCOL = "yaarian.v1";
+const WORKERS = 4;
+const MAX_PENDING_DELIVERIES = 256;
+const PUSH_TIMEOUT_MS = 1_500;
+
+class DeliveryQueue {
+  private readonly pending: Job[] = [];
+  private readonly active = new Set<string>();
+  private scheduled = false;
+
+  constructor(private readonly warnDropped: () => void) {}
+
+  enqueue(job: Job): void {
+    if (this.pending.length + this.active.size >= MAX_PENDING_DELIVERIES) {
+      this.warnDropped();
+      return;
+    }
+    this.pending.push(job);
+    if (this.scheduled) return;
+    this.scheduled = true;
+    setImmediate(() => {
+      this.scheduled = false;
+      this.drain();
+    });
+  }
+
+  private drain(): void {
+    while (this.active.size < WORKERS) {
+      const index = this.pending.findIndex(({ account }) => !this.active.has(account));
+      if (index < 0) return;
+      const { account, run } = this.pending.splice(index, 1)[0]!;
+      this.active.add(account);
+      void Promise.resolve().then(run).catch(this.warnDropped).finally(() => {
+        this.active.delete(account);
+        this.drain();
+      });
+    }
+  }
+}
 
 export class Delivery {
   private readonly listeners = new Map<string, Set<Send>>();
+  private readonly pushes: DeliveryQueue;
+  private readonly activePushes = new Set<string>();
+  private readonly inFlight = { standard: 0, voip: 0 };
 
-  constructor(private readonly push: Push | undefined) {}
+  constructor(private readonly push: Push | undefined, readonly warnDropped: () => void = () => undefined) {
+    this.pushes = new DeliveryQueue(warnDropped);
+  }
 
   subscribe(account: string, send: Send): () => void {
     const listeners = this.listeners.get(account) ?? new Set();
@@ -53,52 +98,92 @@ export class Delivery {
       [...(this.listeners.get(account) ?? [])].map((send) => send(frame, authorize, ring))));
   }
 
-  async standard(account: string, payload: StandardPushPayload): Promise<void> {
-    await this.push?.standard(account, StandardPushPayload.parse(payload));
+  standard(account: string, payload: StandardPushPayload, eligible: CanSend = async () => true): void {
+    this.enqueuePush(account, "standard", async (push, signal) => {
+      const canSend = async () => !signal.aborted && await eligible().catch(() => {
+        this.warnDropped();
+        return false;
+      }) && !signal.aborted;
+      if (await canSend()) await push.standard(account, StandardPushPayload.parse(payload), signal, canSend);
+    });
   }
 
-  async voip(account: string, payload: VoipPushPayload): Promise<void> {
-    await this.push?.voip(account, VoipPushPayload.parse(payload));
+  voip(account: string, eligiblePayload: () => Promise<VoipPushPayload | undefined>): void {
+    this.enqueuePush(account, "voip", async (push, signal) => {
+      const payload = await eligiblePayload();
+      if (payload && !signal.aborted) await push.voip(account, VoipPushPayload.parse(payload), signal);
+    });
+  }
+
+  private enqueuePush(account: string, kind: keyof Push,
+    send: (push: Push, signal: AbortSignal) => Promise<void>): void {
+    const push = this.push;
+    if (!push) return;
+    this.pushes.enqueue({ account, run: async () => {
+      if (this.activePushes.has(account) || this.inFlight[kind] >= WORKERS) {
+        this.warnDropped();
+        return;
+      }
+      this.activePushes.add(account);
+      this.inFlight[kind]++;
+      const controller = new AbortController();
+      let timer: NodeJS.Timeout | undefined;
+      const timeout = new Promise<void>((resolve) => {
+        timer = setTimeout(() => {
+          controller.abort();
+          this.warnDropped();
+          resolve();
+        }, PUSH_TIMEOUT_MS);
+        timer.unref();
+      });
+      const pending = send(push, controller.signal).catch(() => {
+        if (!controller.signal.aborted) this.warnDropped();
+      }).finally(() => {
+        this.activePushes.delete(account);
+        this.inFlight[kind]--;
+      });
+      try {
+        await Promise.race([pending, timeout]);
+      } finally {
+        clearTimeout(timer);
+      }
+    } });
   }
 }
 
-const deliveryQueues = new WeakMap<Pool, DeliveryAction[]>();
-const MAX_PENDING_DELIVERIES = 256;
+const deliveryQueues = new WeakMap<Pool, DeliveryQueue>();
 
-function enqueueDeliveries(pool: Pool, actions: DeliveryAction[]): void {
-  if (!actions.length) return;
-  const current = deliveryQueues.get(pool);
-  if (current) {
-    current.push(...actions.slice(0, MAX_PENDING_DELIVERIES - current.length));
-    return;
-  }
-  const queue = actions.slice(0, MAX_PENDING_DELIVERIES);
-  deliveryQueues.set(pool, queue);
-  setImmediate(async () => {
-    while (queue.length) {
-      try {
-        await queue[0]!();
-      } catch {
-        // A failed delivery does not prevent later deliveries.
-      }
-      queue.shift();
-    }
-    deliveryQueues.delete(pool);
-  });
+export async function friendshipPushEligible(pool: Pool, friendship: string, sender: string, recipient: string,
+  requireMutual: boolean): Promise<boolean> {
+  return Boolean(await one(pool, `
+    SELECT clock_timestamp()
+    FROM friendships f
+    JOIN accounts a ON a.id = $2 AND a.status = 'active'
+    JOIN accounts b ON b.id = $3 AND b.status = 'active'
+    WHERE f.id = $1 AND f.removed_at IS NULL
+      AND ((f.account_a = $2 AND f.account_b = $3) OR (f.account_a = $3 AND f.account_b = $2))
+      AND NOT EXISTS (SELECT 1 FROM blocks
+        WHERE (blocker = $2 AND target = $3) OR (blocker = $3 AND target = $2))
+      AND (NOT $4::boolean OR (f.warmed_up_at IS NOT NULL
+        AND EXISTS (SELECT 1 FROM consents WHERE friendship_id = f.id AND account_id = $2)
+        AND EXISTS (SELECT 1 FROM consents WHERE friendship_id = f.id AND account_id = $3)))
+  `, [friendship, sender, recipient, requireMutual]));
 }
 
 export async function change<T>(
   pool: Pool,
   operation: (db: PoolClient, deliver: Deliver) => Promise<T>,
 ): Promise<T> {
-  const actions: DeliveryAction[] = [];
+  const actions: Job[] = [];
   const required: DeliveryAction[] = [];
   const deliver: Deliver = Object.assign(
-    (action: DeliveryAction) => { actions.push(action); },
+    (accounts: string[], action: (account: string) => void | Promise<void>) => {
+      for (const account of accounts) actions.push({ account, run: () => action(account) });
+    },
     { required: (action: DeliveryAction) => { required.push(action); } },
   );
   async function dispatch() {
-    enqueueDeliveries(pool, actions);
+    for (const job of actions) deliveryQueues.get(pool)?.enqueue(job);
     for (const action of required) await action();
   }
 
@@ -114,6 +199,7 @@ export async function change<T>(
 }
 
 export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Delivery, rate: RateLimiter): void {
+  if (!deliveryQueues.has(pool)) deliveryQueues.set(pool, new DeliveryQueue(delivery.warnDropped));
   const revocations = new Revocations(pool);
   app.addHook("preClose", async () => revocations.close());
   const sessions = new WeakMap<FastifyRequest, { session: Session; token: string }>();
@@ -174,8 +260,13 @@ export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Deliv
           // Lock waits and the relationship checks above may have crossed a deadline.
           const checked = await current(client);
           if (ring && !ringIsLive(ring, checked.checkedAt)) return;
-          if (socket.readyState === socket.OPEN && socket.bufferedAmount < 256_000) socket.send(data);
-        })).catch(close);
+          if (socket.readyState !== socket.OPEN) return;
+          if (socket.bufferedAmount < 256_000) socket.send(data);
+          else delivery.warnDropped();
+        })).catch((error: unknown) => {
+          if (!(error instanceof HttpError && error.status < 500)) delivery.warnDropped();
+          close();
+        });
         return sequence;
       };
       const unsubscribeEvents = delivery.subscribe(session.accountId, send);

@@ -91,6 +91,8 @@ export function registerRooms(app: FastifyInstance, services: Services): void {
       const signedAt = await requireTime();
       const expiresAt = exp * 1000;
       if (expiresAt <= signedAt || expiresAt > deadline) throw new HttpError(403, "not_accepted", true);
+      await db.query("UPDATE calls SET latest_token_exp_at = GREATEST(latest_token_exp_at, to_timestamp($2)) WHERE id = $1",
+        [id, exp]);
       return { credentials: response.parse({
         token: jwt, serverUrl: config.LIVEKIT_URL, expiresAt: new Date(expiresAt).toISOString(),
       }) };

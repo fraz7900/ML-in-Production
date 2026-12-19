@@ -5,8 +5,8 @@ import type { FastifyInstance } from "fastify";
 import type { PoolClient } from "pg";
 
 import { viewer } from "../auth/routes.js";
-import { dbNow, lockAccounts, one, transact } from "../db.js";
-import { change, type AuthorizeDelivery, type Deliver } from "../delivery.js";
+import { dbNow, lockAccounts, one } from "../db.js";
+import { change, friendshipPushEligible, type AuthorizeDelivery, type Deliver } from "../delivery.js";
 import { activeFriendship, otherFriend, type FriendRow } from "../friends.js";
 import { HttpError, param, parse, requireSame } from "../http.js";
 import type { Services } from "../services.js";
@@ -38,7 +38,7 @@ export async function warmUp(db: PoolClient, friendship: FriendRow, now: Date, d
     const enabled = await consents(db, id);
     for (const account of [account_a, account_b]) {
       const state = projectConsentState(id, enabled.has(account), false, true);
-      deliver(() => delivery.event([account], { type: "consent.updated", state }));
+      deliver([account], (recipient) => delivery.event([recipient], { type: "consent.updated", state }));
     }
   }
   return true;
@@ -90,7 +90,7 @@ export function registerConsent(app: FastifyInstance, services: Services): void 
       if (body.enabled) await db.query("INSERT INTO consents VALUES ($1,$2) ON CONFLICT DO NOTHING", [id, me]);
       else await db.query("DELETE FROM consents WHERE friendship_id = $1 AND account_id = $2", [id, me]);
       const state = projectConsentState(id, body.enabled, enabled.has(friend), warmed);
-      deliver(() => delivery.event([me], { type: "consent.updated", state }));
+      deliver([me], (account) => delivery.event([account], { type: "consent.updated", state }));
       if (state.mutual && !wasEnabled) {
         const friendState = projectConsentState(id, true, true, warmed);
         const authorize: AuthorizeDelivery = async (fresh) => {
@@ -98,10 +98,9 @@ export function registerConsent(app: FastifyInstance, services: Services): void 
           const current = await consents(fresh, id);
           return current.has(me) && current.has(friend);
         };
-        deliver(() => delivery.event([friend], { type: "consent.updated", state: friendState }, authorize));
-        deliver(() => transact(pool, async (fresh) => {
-          if (await authorize(fresh)) await delivery.standard(friend, { kind: "consent.mutual", friendshipId: id });
-        }));
+        deliver([friend], (account) => delivery.event([account], { type: "consent.updated", state: friendState }, authorize));
+        deliver([friend], (account) => delivery.standard(account, { kind: "consent.mutual", friendshipId: id },
+          () => friendshipPushEligible(pool, id, me, friend, true)));
       }
       return state;
     });

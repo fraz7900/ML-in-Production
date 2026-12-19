@@ -17,10 +17,17 @@ function runtimeFailed(): never {
 process.on("uncaughtException", runtimeFailed);
 process.on("unhandledRejection", runtimeFailed);
 
+let configMissing = false;
 try {
   const { buildApp, startServer } = await import("./app.js");
-  const { readConfig } = await import("./config.js");
-  const config = readConfig();
+  const { DeployEnvRequired, readConfig } = await import("./config.js");
+  let config;
+  try {
+    config = readConfig();
+  } catch (error) {
+    configMissing = error instanceof DeployEnvRequired;
+    throw error;
+  }
   const app = buildApp({ config, log: stdout, maintenance: true });
   await startServer(app, config.PORT);
 
@@ -32,6 +39,6 @@ try {
   process.on("SIGINT", shutdown);
   process.on("SIGTERM", shutdown);
 } catch {
-  stderr("startup_failed\n");
+  stderr(configMissing ? "deploy_env_required\n" : "startup_failed\n");
   process.exit(1);
 }

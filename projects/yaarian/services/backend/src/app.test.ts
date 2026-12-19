@@ -29,6 +29,18 @@ function closeServer(server: net.Server): Promise<void> {
 }
 
 describe("buildApp", () => {
+  it("fails startup with a fixed code when DEPLOY_ENV is missing outside tests", () => {
+    const env = { ...process.env, NODE_ENV: "development", PORT: "invalid",
+      LIVEKIT_URL: "ws://localhost:7880" };
+    Reflect.deleteProperty(env, "DEPLOY_ENV");
+    const result = spawnSync(process.execPath, entryArgs, {
+      cwd: backendDir, env, encoding: "utf8", timeout: 2_500,
+    });
+    expect(result.stderr).toBe("deploy_env_required\n");
+    expect(result.stdout).toBe("");
+    expect(result.status).toBe(1);
+  });
+
   it("serves /healthz", async () => {
     const app = buildApp();
     const response = await app.inject("/healthz");

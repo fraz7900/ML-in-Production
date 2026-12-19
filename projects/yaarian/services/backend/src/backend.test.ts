@@ -7,16 +7,23 @@ import {
 import type { HTTPMethods } from "fastify";
 import { AccessToken, RoomServiceClient } from "livekit-server-sdk";
 import { request as httpRequest } from "node:http";
+import { createServer } from "node:net";
 import type { Duplex } from "node:stream";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp, startServer } from "./app.js";
 import { DAY_MS } from "./config.js";
-import { EVENT_PROTOCOL } from "./delivery.js";
+import { Delivery, EVENT_PROTOCOL } from "./delivery.js";
 import { liveKitMedia, retryRoomCleanup, RoomCreateNotSent, type Media } from "./rooms/media.js";
 import { deleteExpiredReports, preserveReport } from "./safety/routes.js";
 import { seedProfiles } from "./seed.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
+
+function latch() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((done) => { resolve = done; });
+  return { promise, resolve };
+}
 
 type User = RegisterResponse;
 const terms = "2026-12-16";
@@ -27,6 +34,7 @@ const requestBody = (handle: string) => ({
 describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_TESTS=0 skips)", () => {
   let db: Awaited<ReturnType<typeof isolatedDatabase>>;
   let app: ReturnType<typeof buildApp>;
+  let fixtureRegistration: ReturnType<typeof buildApp>;
   let origin: string;
   let counter = 0;
   const standard: Array<{ account: string; payload: StandardPushPayload }> = [];
@@ -38,6 +46,8 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
   let media: Media;
   let liveKit: RoomServiceClient;
   let onVoip: ((payload: VoipPushPayload) => Promise<void>) | undefined;
+  let onStandard: ((account: string, payload: StandardPushPayload, signal?: AbortSignal,
+    canSend?: () => Promise<boolean>) => Promise<void>) | undefined;
 
   const sockets = new Set<WebSocket>();
   const logLines: string[] = [];
@@ -63,15 +73,20 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       },
     };
     app = buildApp({ ...db, push: {
-      standard(account, payload) { standard.push({ account, payload }); },
+      standard(account, payload, signal, canSend) {
+        standard.push({ account, payload });
+        return onStandard?.(account, payload, signal, canSend);
+      },
       voip(account, payload) { voip.push({ account, payload }); return onVoip?.(payload); },
     }, media, log: (line) => logLines.push(line) });
+    fixtureRegistration = buildApp({ ...db, redisPrefix: `${db.redisPrefix}_delivery`, media });
     origin = `ws://127.0.0.1:${await startServer(app, 0)}`;
   }, 15_000);
 
   afterAll(async () => {
     for (const socket of sockets) socket.close();
     await app?.close();
+    await fixtureRegistration?.close();
     try {
       await Promise.all([...roomsOpened].map((id) => media.close(id, [])));
     } finally {
@@ -86,11 +101,15 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     });
   }
 
-  async function user(): Promise<User> {
-    const result = await send("POST", "/v1/accounts", undefined, requestBody(`mint_moth_${++counter}`));
+  async function user(registration = app): Promise<User> {
+    const result = await registration.inject({
+      method: "POST", url: "/v1/accounts", payload: requestBody(`mint_moth_${++counter}`),
+    });
     expect(result.statusCode).toBe(201);
     return RegisterResponse.parse(result.json());
   }
+
+  const deliveryUser = () => user(fixtureRegistration);
 
   async function watch(user: User) {
     const socket = new WebSocket(`${origin}/v1/events`, [EVENT_PROTOCOL, user.sessionToken]);
@@ -740,6 +759,28 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect((await token(a, call.id)).statusCode).toBe(200);
   });
 
+  it("recovers accept, re-ring and end after CreateRoom gets connection refused", async () => {
+    const server = createServer();
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const address = server.address() as { port: number };
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+    const [a, b] = await Promise.all([deliveryUser(), deliveryUser()]);
+    const id = await callEnabled(a, b);
+    const call = await registeredCall(a, id);
+    const upstream = globalThis.fetch;
+    const fault = vi.spyOn(globalThis, "fetch").mockImplementation((input, options) =>
+      upstream(String(input).endsWith("/CreateRoom") ? `http://127.0.0.1:${address.port}/CreateRoom` : input, options));
+    try {
+      expect((await action(b, call.id, "accept")).statusCode).toBe(503);
+    } finally {
+      fault.mockRestore();
+    }
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    const next = await registeredCall(a, id);
+    expect((await action(b, next.id, "accept")).statusCode).toBe(200);
+    expect((await action(b, next.id, "end")).statusCode).toBe(200);
+  });
+
   it("replaces an empty accepted call before ringing the pair again", async () => {
     const [a, b] = await Promise.all([user(), user()]);
     const id = await callEnabled(a, b);
@@ -898,6 +939,52 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     return (await db.pool.query("SELECT 1 FROM room_cleanup WHERE call_id = $1", [callId])).rowCount;
   }
 
+  it("settles an intermediary 503 that never forwarded CreateRoom after the latest token window", async () => {
+    const [a, b] = await Promise.all([deliveryUser(), deliveryUser()]);
+    const friendship = await callEnabled(a, b);
+    const call = await registeredCall(a, friendship);
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    const regularTtl = db.config.LIVEKIT_TOKEN_TTL_SECONDS;
+    db.config.LIVEKIT_TOKEN_TTL_SECONDS = 3;
+    const minted = await token(b, call.id).finally(() => { db.config.LIVEKIT_TOKEN_TTL_SECONDS = regularTtl; });
+    expect(minted.statusCode).toBe(200);
+    const { token: jwt, expiresAt } = minted.json<{ token: string; expiresAt: string }>();
+    await liveKit.deleteRoom(call.id);
+    const upstream = globalThis.fetch;
+    const fault = vi.spyOn(globalThis, "fetch").mockImplementation((input, options) =>
+      String(input).endsWith("/CreateRoom")
+        ? Promise.resolve(new Response('{"msg":"not forwarded"}', { status: 503 })) : upstream(input, options));
+    try {
+      expect((await token(a, call.id)).statusCode).toBe(503);
+      expect((await action(a, call.id, "end")).statusCode).toBe(503);
+    } finally {
+      fault.mockRestore();
+    }
+    expect(await cleanupRows(call.id)).toBe(1);
+    await waitPast(new Date(Date.parse(expiresAt) + 5000));
+    await retryCleanupNow(call.id);
+    const replay = await join(jwt);
+    replay?.destroy();
+    expect(replay).toBeNull();
+    expect(await cleanupRows(call.id)).toBe(0);
+    expect((await action(a, call.id, "end")).statusCode).toBe(200);
+  }, 12_000);
+
+  it("returns 204 for a block with only historical pending cleanup", async () => {
+    const [a, b] = await Promise.all([deliveryUser(), deliveryUser()]);
+    const call = await registeredCall(a, await callEnabled(a, b));
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    failRoomClose.add(call.id);
+    try {
+      expect((await action(a, call.id, "end")).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
+      expect(await cleanupRows(call.id)).toBe(1);
+    } finally {
+      failRoomClose.delete(call.id);
+      await retryCleanupNow(call.id);
+    }
+  });
+
   it.each(["block", "end", "expiry"] as const)("fences a held mint-time CreateRoom through %s and confirms absence", async (operation) => {
     const [a, b] = await Promise.all([user(), user()]);
     const call = await registeredCall(a, await callEnabled(a, b));
@@ -931,7 +1018,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       const replay = await join(jwt);
       replay?.destroy();
       expect(terminated.statusCode).toBe(503);
-      if (retried) expect(retried.statusCode).toBe(503);
+      if (retried) expect(retried.statusCode).toBe(operation === "block" ? 204 : 503);
       expect(pending).toBe(1);
       expect(await cleanupRows(call.id)).toBe(0);
       expect(await liveKit.listRooms([call.id])).toHaveLength(0);
@@ -1035,6 +1122,154 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       finish();
       onVoip = undefined;
       await pending;
+    }
+  });
+
+  it("rings an unrelated pair before its deadline while a VoIP provider stalls", async () => {
+    const [a, b, c, d] = await Promise.all([deliveryUser(), deliveryUser(), deliveryUser(), deliveryUser()]);
+    const [first, second] = await Promise.all([callEnabled(a, b), callEnabled(c, d)]);
+    const { socket, events } = await watch(d);
+    const started = latch();
+    const hold = latch();
+    onVoip = async (payload) => {
+      if (payload.friendshipId !== first) return;
+      started.resolve();
+      await hold.promise;
+    };
+    try {
+      await registeredCall(a, first);
+      await started.promise;
+      const next = await registeredCall(c, second);
+      await expect.poll(() => events.some((event) =>
+        event.type === "call.ringing" && event.call.id === next.id), { timeout: 900 }).toBe(true);
+    } finally {
+      hold.resolve();
+      onVoip = undefined;
+      socket.close();
+    }
+  });
+
+  it("preserves chat order per recipient while a locked session cannot stall unrelated chat", async () => {
+    const [a, b, c, d] = await Promise.all([deliveryUser(), deliveryUser(), deliveryUser(), deliveryUser()]);
+    const [first, second] = await Promise.all([friends(a, b), friends(c, d)]);
+    const [left, right] = await Promise.all([watch(b), watch(d)]);
+    const lock = await lockAndWait("SELECT 1 FROM sessions WHERE account_id = $1 FOR UPDATE", [b.accountId]);
+    const messages = (events: ServerEvent[]) => events.flatMap((event) =>
+      event.type === "chat.message" ? [event.message.id] : []);
+    try {
+      const one = ChatMessage.parse((await chat(a, first, "first")).json());
+      await lock.blocked();
+      const two = ChatMessage.parse((await chat(a, first, "second")).json());
+      const three = ChatMessage.parse((await chat(c, second, "unrelated")).json());
+      await expect.poll(() => messages(right.events), { timeout: 900 }).toEqual([three.id]);
+      expect(messages(left.events)).toEqual([]);
+      await lock.release();
+      await expect.poll(() => messages(left.events)).toEqual([one.id, two.id]);
+    } finally {
+      await lock.release();
+      left.socket.close();
+      right.socket.close();
+    }
+  });
+
+  it.each(["chat.message", "consent.mutual"] as const)(
+    "blocks promptly and drops stale %s pushes while the provider stalls", async (kind) => {
+      const [a, b] = await Promise.all([deliveryUser(), deliveryUser()]);
+      const id = await callEnabled(a, b);
+      const call = await registeredCall(a, id);
+      expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+      await expect.poll(() => standard).toContainEqual({
+        account: b.accountId, payload: { kind: "chat.message", friendshipId: id },
+      });
+      const sendPush = kind === "chat.message" ? () => chat(a, id) : async () => {
+        await toggle(a, id, false);
+        return toggle(a, id, true);
+      };
+      let started = false;
+      const hold = latch();
+      const sent: StandardPushPayload[] = [];
+      const delivered = latch();
+      onStandard = async (account, payload, signal, canSend) => {
+        if (account !== b.accountId || payload.kind !== kind || payload.friendshipId !== id) return;
+        started = true;
+        await hold.promise;
+        if (!signal?.aborted && (!canSend || await canSend())) sent.push(payload);
+        delivered.resolve();
+      };
+      let blocked: ReturnType<typeof block> | undefined;
+      let queued: ReturnType<typeof chat> | undefined;
+      try {
+        await sendPush();
+        await expect.poll(() => started, { timeout: 700 }).toBe(true);
+        if (kind === "chat.message") queued = chat(a, id, "queued");
+        blocked = block(a, b);
+        await expect.poll(async () => (await db.pool.query("SELECT state FROM calls WHERE id = $1", [call.id]))
+          .rows[0]?.state, { timeout: 700 }).toBe("ended");
+        expect((await blocked).statusCode).toBe(204);
+        hold.resolve();
+        await delivered.promise;
+        expect(sent).toEqual([]);
+      } finally {
+        hold.resolve();
+        onStandard = undefined;
+        await blocked;
+        await queued;
+      }
+    });
+
+  it("warns with a fixed code and aborts a hung push provider", async () => {
+    const [a, b] = await Promise.all([deliveryUser(), deliveryUser()]);
+    const id = await friends(a, b);
+    const hold = latch();
+    let signal: AbortSignal | undefined;
+    const before = logLines.length;
+    onStandard = async (_account, payload, receivedSignal) => {
+      if (payload.kind !== "chat.message" || payload.friendshipId !== id) return;
+      signal = receivedSignal;
+      await hold.promise;
+    };
+    try {
+      await chat(a, id);
+      await expect.poll(() => logLines.slice(before).filter((line) => line.includes("delivery_dropped")),
+        { timeout: 2_000 }).toEqual(['{"error":"delivery_dropped"}\n']);
+      expect(signal?.aborted).toBe(true);
+    } finally {
+      hold.resolve();
+      onStandard = undefined;
+    }
+  });
+
+  it("warns on delivery overflow and keeps one active dispatch per recipient", async () => {
+    const hold = latch();
+    let invoked = 0;
+    const dropped = vi.fn();
+    const delivery = new Delivery({
+      standard() { invoked++; return hold.promise; },
+      voip() {},
+    }, dropped);
+    try {
+      for (let i = 0; i < 257; i++) void delivery.standard("recipient", { kind: "friend.request.received" });
+      await expect.poll(() => [dropped.mock.calls.length, invoked], { timeout: 600 }).toEqual([1, 1]);
+    } finally {
+      hold.resolve();
+    }
+  });
+
+  it("limits concurrent pushes for distinct recipients to four workers", async () => {
+    const hold = latch();
+    const started: string[] = [];
+    const delivery = new Delivery({
+      async standard(account) { started.push(account); await hold.promise; },
+      voip() {},
+    });
+    const recipients = Array.from({ length: 8 }, (_, index) => `recipient-${index}`);
+    try {
+      for (const account of recipients) void delivery.standard(account, { kind: "friend.request.received" });
+      await expect.poll(() => started, { timeout: 600 }).toEqual(recipients.slice(0, 4));
+      hold.resolve();
+      await expect.poll(() => started).toEqual(recipients);
+    } finally {
+      hold.resolve();
     }
   });
 

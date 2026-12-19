@@ -3,8 +3,8 @@ import type { FastifyInstance } from "fastify";
 
 import { viewer } from "./auth/routes.js";
 import { warmUp } from "./consent/routes.js";
-import { dbNow, transact } from "./db.js";
-import { change, type AuthorizeDelivery } from "./delivery.js";
+import { dbNow } from "./db.js";
+import { change, friendshipPushEligible, type AuthorizeDelivery } from "./delivery.js";
 import { activeFriendship, otherFriend } from "./friends.js";
 import { LIST_LIMIT, listResponse, param, parse, requireSame } from "./http.js";
 import type { Services } from "./services.js";
@@ -45,11 +45,9 @@ export function registerChat(app: FastifyInstance, services: Services): void {
         await activeFriendship(fresh, id, me);
         return true;
       };
-      deliver(() => delivery.event([me, friend], { type: "chat.message", message }, authorize));
-      deliver(() => transact(pool, async (fresh) => {
-        await authorize(fresh);
-        await delivery.standard(friend, { kind: "chat.message", friendshipId: id });
-      }));
+      deliver([me, friend], (account) => delivery.event([account], { type: "chat.message", message }, authorize));
+      deliver([friend], (account) => delivery.standard(account, { kind: "chat.message", friendshipId: id },
+        () => friendshipPushEligible(pool, id, me, friend, false)));
       await warmUp(db, friendship, now, deliver, services);
       return message;
     });

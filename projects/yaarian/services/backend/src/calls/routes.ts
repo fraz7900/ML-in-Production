@@ -74,8 +74,8 @@ async function ringEligibility(db: PoolClient, friendship: FriendRow, accounts: 
 }
 
 function expired(delivery: Delivery, deliver: Deliver, row: CallRow): void {
-  deliver(() => delivery.event([row.caller, row.callee], { type: "call.expired", callId: row.id }));
-  deliver(() => delivery.standard(row.callee, { kind: "call.missed", friendshipId: row.friendship_id }));
+  deliver([row.caller, row.callee], (account) => delivery.event([account], { type: "call.expired", callId: row.id }));
+  deliver([row.callee], (account) => delivery.standard(account, { kind: "call.missed", friendshipId: row.friendship_id }));
 }
 
 export function callDeadline(call: CallRow, config: Config): number {
@@ -87,7 +87,7 @@ export async function finishCall(db: PoolClient, deliver: Deliver, services: Ser
   reason: "ended" | "hangup"): Promise<CallRow> {
   await db.query("UPDATE calls SET state = 'ended' WHERE id = $1", [call.id]);
   const cleanupPending = await queueRoomCleanup(db, deliver, services, call.id);
-  deliver(() => services.delivery.event([call.caller, call.callee], { type: "call.ended", callId: call.id, reason }));
+  deliver([call.caller, call.callee], (account) => services.delivery.event([account], { type: "call.ended", callId: call.id, reason }));
   return { ...call, state: "ended", cleanupPending };
 }
 
@@ -132,7 +132,7 @@ export async function settleRoomProvisioning(db: PoolClient, deliver: Deliver, s
     WHERE id = $1 RETURNING *`,
     [call.id]))!;
   if (attempt.kind === "accept") {
-    deliver(() => services.delivery.event([call.caller, call.callee], { type: "call.accepted", callId: call.id }));
+    deliver([call.caller, call.callee], (account) => services.delivery.event([account], { type: "call.accepted", callId: call.id }));
   }
   return ready;
 }
@@ -194,37 +194,39 @@ async function deliverRing(services: Services, callId: string) {
   const ring = await transact(pool, eligibleRing);
   if (!ring) return;
   await delivery.event([ring.callee], { type: "call.ringing", call: ring }, async (db) => !!await eligibleRing(db));
-  const latest = await one<CallRow & Omit<Parameters<typeof callRingEligibility>[0], "calleeInQuietHours"> & {
-    checkedAt: Date;
-    quietHours: Account["quiet_hours"];
-    callerHandle: string;
-  }>(pool, `
-    SELECT c.*, clock_timestamp() AS "checkedAt", a.handle AS "callerHandle", b.quiet_hours AS "quietHours",
-      f.removed_at IS NULL AS "areFriends", f.warmed_up_at IS NOT NULL AS "warmedUp",
-      a.declared_adult AS "callerDeclaredAdult", b.declared_adult AS "calleeDeclaredAdult",
-      (a.status <> 'active' OR b.status <> 'active') AS "eitherSuspended", b.receive_calls AS "calleeReceivesCalls",
-      EXISTS (SELECT 1 FROM consents WHERE friendship_id = f.id AND account_id = c.caller)
-        AND EXISTS (SELECT 1 FROM consents WHERE friendship_id = f.id AND account_id = c.callee) AS "mutualConsent",
-      EXISTS (SELECT 1 FROM blocks WHERE (blocker = c.caller AND target = c.callee)
-        OR (blocker = c.callee AND target = c.caller)) AS "blockedEitherWay"
-    FROM calls c
-    JOIN accounts a ON a.id = c.caller
-    JOIN accounts b ON b.id = c.callee
-    JOIN friendships f ON f.id = c.friendship_id
-      AND ((f.account_a = c.caller AND f.account_b = c.callee) OR (f.account_a = c.callee AND f.account_b = c.caller))
-    WHERE c.id = $1
-  `, [callId]);
-  if (!latest || !ringIsLive(callView(latest), latest.checkedAt)) return;
-  const minute = latest.checkedAt.getUTCHours() * 60 + latest.checkedAt.getUTCMinutes();
-  const { areFriends, warmedUp, callerDeclaredAdult, calleeDeclaredAdult, eitherSuspended,
-    calleeReceivesCalls, mutualConsent, blockedEitherWay } = latest;
-  if (!callRingEligibility({
-    areFriends, warmedUp, callerDeclaredAdult, calleeDeclaredAdult, eitherSuspended, calleeReceivesCalls,
-    mutualConsent, blockedEitherWay, calleeInQuietHours: isWithinQuietHours(latest.quietHours, minute),
-  }).eligible) return;
-  await delivery.voip(latest.callee, {
-    kind: "call.ringing", callId, friendshipId: latest.friendship_id, ringExpiresAt: latest.ring_expires_at.toISOString(),
-    callerHandle: latest.callerHandle,
+  delivery.voip(ring.callee, async () => {
+    const latest = await one<CallRow & Omit<Parameters<typeof callRingEligibility>[0], "calleeInQuietHours"> & {
+      checkedAt: Date;
+      quietHours: Account["quiet_hours"];
+      callerHandle: string;
+    }>(pool, `
+      SELECT c.*, clock_timestamp() AS "checkedAt", a.handle AS "callerHandle", b.quiet_hours AS "quietHours",
+        f.removed_at IS NULL AS "areFriends", f.warmed_up_at IS NOT NULL AS "warmedUp",
+        a.declared_adult AS "callerDeclaredAdult", b.declared_adult AS "calleeDeclaredAdult",
+        (a.status <> 'active' OR b.status <> 'active') AS "eitherSuspended", b.receive_calls AS "calleeReceivesCalls",
+        EXISTS (SELECT 1 FROM consents WHERE friendship_id = f.id AND account_id = c.caller)
+          AND EXISTS (SELECT 1 FROM consents WHERE friendship_id = f.id AND account_id = c.callee) AS "mutualConsent",
+        EXISTS (SELECT 1 FROM blocks WHERE (blocker = c.caller AND target = c.callee)
+          OR (blocker = c.callee AND target = c.caller)) AS "blockedEitherWay"
+      FROM calls c
+      JOIN accounts a ON a.id = c.caller
+      JOIN accounts b ON b.id = c.callee
+      JOIN friendships f ON f.id = c.friendship_id
+        AND ((f.account_a = c.caller AND f.account_b = c.callee) OR (f.account_a = c.callee AND f.account_b = c.caller))
+      WHERE c.id = $1
+    `, [callId]);
+    if (!latest || !ringIsLive(callView(latest), latest.checkedAt)) return;
+    const minute = latest.checkedAt.getUTCHours() * 60 + latest.checkedAt.getUTCMinutes();
+    const { areFriends, warmedUp, callerDeclaredAdult, calleeDeclaredAdult, eitherSuspended,
+      calleeReceivesCalls, mutualConsent, blockedEitherWay } = latest;
+    if (!callRingEligibility({
+      areFriends, warmedUp, callerDeclaredAdult, calleeDeclaredAdult, eitherSuspended, calleeReceivesCalls,
+      mutualConsent, blockedEitherWay, calleeInQuietHours: isWithinQuietHours(latest.quietHours, minute),
+    }).eligible) return;
+    return {
+      kind: "call.ringing", callId, friendshipId: latest.friendship_id, ringExpiresAt: latest.ring_expires_at.toISOString(),
+      callerHandle: latest.callerHandle,
+    };
   });
 }
 
@@ -260,12 +262,13 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
         VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING RETURNING *
       `, [newOpaqueId("call"), friendshipId, me, callee, ringStart, ringEnd]);
       if (!call) throw new HttpError(409, "conflict", true);
-      deliver(() => deliverRing(services, call.id));
       return call.id;
     });
     const current = await change(pool, async (db, deliver) => {
       const { call, now } = await lockCall(db, result, me);
-      return callView(await expireCall(db, services, deliver, call, now));
+      const fresh = await expireCall(db, services, deliver, call, now);
+      if (fresh.state === "ringing") deliver([fresh.callee], () => deliverRing(services, result));
+      return callView(fresh);
     });
     return reply.code(201).send(current);
   });
@@ -321,7 +324,7 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
       }
       if (next !== "accepted") {
         await queueRoomCleanup(db, deliver, services, id);
-        deliver(() => delivery.event([call.caller, call.callee], { type: `call.${next}`, callId }));
+        deliver([call.caller, call.callee], (account) => delivery.event([account], { type: `call.${next}`, callId }));
       }
       return changed;
     });

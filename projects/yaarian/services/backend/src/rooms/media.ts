@@ -10,6 +10,15 @@ import type { Services } from "../services.js";
 
 export class RoomCreateNotSent extends Error {}
 
+function failedBeforeSend(error: unknown): boolean {
+  if (error instanceof AggregateError) {
+    return error.errors.length > 0 && error.errors.every(failedBeforeSend);
+  }
+  if (!(error instanceof Error) || error instanceof ServerError) return false;
+  if ("code" in error && ["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN"].includes(String(error.code))) return true;
+  return failedBeforeSend(error.cause);
+}
+
 export interface Media {
   probe(callId: string): Promise<{ nonce: string } | null>;
   open(callId: string, nonce: string): Promise<void>;
@@ -35,7 +44,11 @@ export function liveKitMedia(config: Config): Media {
   return {
     probe,
     async open(callId, nonce) {
-      const room = await client.createRoom({ name: callId, maxParticipants: 2, emptyTimeout: 60, metadata: nonce });
+      const room = await client.createRoom({ name: callId, maxParticipants: 2, emptyTimeout: 60, metadata: nonce })
+        .catch((error: unknown) => {
+          if (failedBeforeSend(error)) throw new RoomCreateNotSent();
+          throw error;
+        });
       if (room.name !== callId || room.metadata !== nonce) throw new HttpError(503, "internal");
     },
     async occupied(callId) {
@@ -107,7 +120,18 @@ async function cleanRoom(services: CleanupServices, callId: string): Promise<voi
       if (room?.nonce === pending.nonce) {
         await db.query("DELETE FROM room_provisioning WHERE call_id = $1", [callId]);
       } else if (room === null) {
-        // A held CreateRoom could arrive between this probe and a blind delete.
+        // Keep the fence while a late CreateRoom could admit an issued token.
+        const expired = await one(db, `
+          SELECT 1 FROM calls c JOIN room_cleanup r ON r.call_id = c.id
+          WHERE c.id = $1 AND c.state NOT IN ('ringing', 'accepted')
+            AND clock_timestamp() >= COALESCE(c.latest_token_exp_at, r.created_at + interval '60 seconds')
+              + interval '5 seconds'
+        `, [callId]);
+        if (expired) {
+          await db.query("DELETE FROM room_provisioning WHERE call_id = $1", [callId]);
+          await db.query("DELETE FROM room_cleanup WHERE call_id = $1", [callId]);
+          return;
+        }
         return { remove: false, warn: await postponeCleanup(db, services, callId) };
       }
     }

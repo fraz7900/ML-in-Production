@@ -81,7 +81,7 @@ export function buildApp(options: Options = {}) {
   });
 
   const services = {
-    pool, config, delivery: new Delivery(options.push), rate: new RateLimiter(redis, options.redisPrefix),
+    pool, config, delivery: new Delivery(options.push, logging.warnDeliveryDropped), rate: new RateLimiter(redis, options.redisPrefix),
     media: options.media ?? liveKitMedia(config),
     warnRoomCleanup: logging.warnRoomCleanup,
   };

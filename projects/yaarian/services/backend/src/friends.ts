@@ -45,7 +45,7 @@ export function requestView(row: RequestRow): FriendRequest {
 
 export function requestUpdated(deliver: Deliver, delivery: Delivery, row: RequestRow): void {
   const request = requestView(row);
-  deliver(() => delivery.event([request.from, request.to], { type: "friend.request.updated", request }));
+  deliver([request.from, request.to], (account) => delivery.event([account], { type: "friend.request.updated", request }));
 }
 
 export function orderedPair(a: string, b: string): [string, string] {
@@ -141,8 +141,8 @@ export function registerFriends(app: FastifyInstance, { pool, delivery, rate }: 
       `, [newOpaqueId("freq"), me, body.to, body.introPromptId, body.introLanguage, body.introInterest, now, expiresAt]);
       if (!row) throw new HttpError(409, "conflict", true);
       const request = requestView(row);
-      deliver(() => delivery.event([body.to], { type: "friend.request.received", request }));
-      deliver(() => delivery.standard(body.to, { kind: "friend.request.received" }));
+      deliver([body.to], (account) => delivery.event([account], { type: "friend.request.received", request }));
+      deliver([body.to], (account) => delivery.standard(account, { kind: "friend.request.received" }));
       return request;
     });
     return reply.code(201).send(result);
@@ -184,7 +184,7 @@ export function registerFriends(app: FastifyInstance, { pool, delivery, rate }: 
         const friendshipId = newOpaqueId("fshp");
         await db.query("INSERT INTO friendships (id, account_a, account_b, since) VALUES ($1,$2,$3,$4)",
           [friendshipId, ...orderedPair(row.sender, row.recipient), now]);
-        deliver(() => delivery.standard(row.sender, { kind: "friend.request.accepted", friendshipId }));
+        deliver([row.sender], (account) => delivery.standard(account, { kind: "friend.request.accepted", friendshipId }));
       }
       const updated = { ...row, status };
       requestUpdated(deliver, delivery, updated);

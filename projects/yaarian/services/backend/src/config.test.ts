@@ -4,7 +4,7 @@ import { readConfig } from "./config.js";
 
 describe("server configuration", () => {
   it("defaults to the compose origins and milestone policies", () => {
-    const config = readConfig({});
+    const config = readConfig({ NODE_ENV: "test" });
     expect(config.LIVEKIT_URL).toBe("ws://localhost:7880");
     expect(config.CALL_RING_TIMEOUT_SECONDS).toBe(60);
     expect(config.CALL_MAX_DURATION_MINUTES).toBe(120);
@@ -14,11 +14,11 @@ describe("server configuration", () => {
   });
 
   it.each(["0", "121", "1.5", "invalid"])("rejects a ring timeout of %s", (timeout) => {
-    expect(() => readConfig({ CALL_RING_TIMEOUT_SECONDS: timeout })).toThrow();
+    expect(() => readConfig({ NODE_ENV: "test", CALL_RING_TIMEOUT_SECONDS: timeout })).toThrow();
   });
 
   it.each(["0", "61", "600"])("rejects a LiveKit token TTL of %s", (ttl) => {
-    expect(() => readConfig({ LIVEKIT_TOKEN_TTL_SECONDS: ttl })).toThrow();
+    expect(() => readConfig({ NODE_ENV: "test", LIVEKIT_TOKEN_TTL_SECONDS: ttl })).toThrow();
   });
 
   it.each(["development", "test"])("accepts loopback LiveKit signaling in %s", (DEPLOY_ENV) => {
@@ -29,7 +29,7 @@ describe("server configuration", () => {
   it("requires production configuration and a canonical secure LiveKit origin", () => {
     const fixtureSecret = "x".repeat(32);
     const env = {
-      NODE_ENV: "production",
+      DEPLOY_ENV: "production",
       DATABASE_URL: "postgresql://localhost/example",
       REDIS_URL: "redis://localhost",
       LIVEKIT_API_KEY: "example", // pragma: allowlist secret (synthetic test fixture)
@@ -39,7 +39,7 @@ describe("server configuration", () => {
     };
     expect(readConfig(env).LIVEKIT_URL).toBe("wss://voice.example.com");
     expect(() => readConfig({ ...env, LIVEKIT_URL: "ws://localhost:7880" })).toThrow();
-    expect(() => readConfig({ NODE_ENV: "production" })).toThrow();
+    expect(() => readConfig({ DEPLOY_ENV: "production" })).toThrow();
   });
 
   it.each(["staging", "production"])("requires secure DNS LiveKit signaling with DEPLOY_ENV=%s", (DEPLOY_ENV) => {
