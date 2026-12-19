@@ -271,3 +271,10 @@ WSL (as your normal user):
   databases yaarian_r3opus_* on the shared Postgres (not dropped; operator to decide).
 - 2026-12-19 03:05 D-038 (temporary): Astra delta reviews relaunched fresh on codex-academic: T-018 0ddd89a9
   (c1a02a2), T-003 3ccdfaf7 (9acc6f6). T-019's delta reviews are already done (PASS); nothing else queued.
+- 2026-12-19 03:20 T-003.3 Astra delta (codex-academic, D-038) of fix pass 2: PASS (2 and 4 fixed; F-T-003-1 fixed
+  under D-033 after the reviewer added its own check of the PR-body wording, merged into T-003.3 before publishing; new
+  MINOR 301: fix table says 3 failing reproductions, 2 observed). T-003 gate PASS. Ledger state fix: T-003 and T-018
+  were still "ready" (no task start before their passes), so shipctl could not accept them; ran "shipctl task start"
+  for both (their reports archived as attempt-1) and asked the authors to re-file unchanged. Known gap: deferrals by
+  decision (F-T-010-6/7/8, D-024) are in no review record, so shipctl still lists F-T-010-6 as gating; asked the
+  operator whether to add disposition records.

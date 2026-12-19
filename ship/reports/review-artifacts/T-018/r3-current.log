@@ -1,0 +1,140 @@
+
+> test
+> jest --passWithNoTests --runInBand --runTestsByPath __tests__/r3-current.test.ts __tests__/clientSync.acceptance.test.ts __tests__/consentSync.test.ts --verbose
+
+FAIL __tests__/r3-current.test.ts
+  ● F12 proposed fixture in PR must parse
+
+    ZodError: [
+      {
+        "code": "custom",
+        "path": [],
+        "message": "mutual consent requires my own consent"
+      }
+    ]
+
+       7 | import { CallSettingsWriter } from "../src/session/callSettingsWriter";
+       8 | import type { CallSettings } from "@yaarian/shared";
+    >  9 | const state = (mine:boolean, mutual=false) => CallConsentState.parse({friendshipId:FRIENDSHIP,warmedUp:true,mine,mutual});
+         |                                                                ^
+      10 | const tick = () => new Promise(resolve=>setImmediate(resolve));
+      11 | function start(){
+      12 |   const gets: ReturnType<typeof deferred<CallConsentState>>[]=[];
+
+      at parse (__tests__/r3-current.test.ts:9:64)
+      at Object.state (__tests__/r3-current.test.ts:18:49)
+
+  ● F12 valid first-ever GET and refresh, newest first false
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "friendshipId": "fshp_CCCCCCCCCCCCCCCCCCCCCC",
+        "mine": true,
+    -   "mutual": true,
+    +   "mutual": false,
+        "warmedUp": true,
+      }
+
+      22 |   for(const i of newestFirst?[1,0]:[0,1]){
+      23 |     gets[i]!.resolve(state(true,i===1)); await loads[i];
+    > 24 |     if(i===1)expect(sync.getSnapshot().server).toEqual(state(true,true));
+         |                                                ^
+      25 |   }
+      26 |   expect(sync.getSnapshot().server).toEqual(state(true,true));
+      27 | });
+
+      at toEqual (__tests__/r3-current.test.ts:24:48)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F14a OQ-1 proposal
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "friendshipId": "fshp_CCCCCCCCCCCCCCCCCCCCCC",
+        "mine": true,
+    -   "mutual": false,
+    +   "mutual": true,
+        "warmedUp": true,
+      }
+
+      35 |   sync.onEvent(state(true,true)); puts[0]!.resolve(state(true)); await tick();
+      36 |   expect(gets).toHaveLength(2);
+    > 37 |   expect(sync.getSnapshot().server).toEqual(state(true));
+         |                                     ^
+      38 |   gets[1]!.resolve(state(true,true)); await tick();
+      39 |   expect(sync.getSnapshot().view.note).toBe("you can both call");
+      40 | });
+
+      at Object.toEqual (__tests__/r3-current.test.ts:37:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F14b OQ-2 proposal
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 3
+    Received length: 2
+    Received array:  [{"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}]
+
+      43 |   puts[0]!.reject(new Error("offline")); await tick(); expect(gets).toHaveLength(2);
+      44 |   sync.onEvent(state(true,true)); gets[1]!.resolve(state(false)); await tick();
+    > 45 |   expect(gets).toHaveLength(3);
+         |                ^
+      46 |   expect(sync.getSnapshot().server).toEqual(state(false));
+      47 |   gets[2]!.resolve(state(true,true)); await tick();
+      48 |   expect(sync.getSnapshot().server).toEqual(state(true,true));
+
+      at Object.toHaveLength (__tests__/r3-current.test.ts:45:16)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F14 OQ-1/2 no transient event confirmation
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+        "friendshipId": "fshp_CCCCCCCCCCCCCCCCCCCCCC",
+    -   "mine": false,
+    -   "mutual": false,
+    +   "mine": true,
+    +   "mutual": true,
+        "warmedUp": true,
+      }
+
+      50 | it("F14 OQ-1/2 no transient event confirmation",async ()=>{
+      51 |   const {sync}=await writing(); sync.onEvent(state(true,true));
+    > 52 |   expect(sync.getSnapshot().server).toEqual(state(false));
+         |                                     ^
+      53 | });
+      54 | it("F13b queue null while Q1 pending on current writer",async()=>{
+      55 |   const q={startUtcMinute:120,endUtcMinute:180};
+
+      at Object.toEqual (__tests__/r3-current.test.ts:52:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       5 failed, 20 todo, 30 passed, 55 total
+Snapshots:   0 total
+Time:        3.421 s
+Ran all test suites within paths "__tests__/r3-current.test.ts", "__tests__/clientSync.acceptance.test.ts", "__tests__/consentSync.test.ts".
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-018-review-astra/data/r3-astra-fresh/projects/yaarian/apps/mobile
+npm error workspace @yaarian/mobile
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-018-review-astra/data/r3-astra-fresh/projects/yaarian/apps/mobile
+npm error command failed
+npm error command sh -c jest --passWithNoTests --runInBand --runTestsByPath __tests__/r3-current.test.ts __tests__/clientSync.acceptance.test.ts __tests__/consentSync.test.ts --verbose

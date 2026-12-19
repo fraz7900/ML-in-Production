@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-003",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude3/claude-sonnet-5-5",
+    "agent_id": "b62ab3b3-39db-415c-8246-c487522cd99f"
+  },
+  "branch": "agent/T-003-gpu-smoke",
+  "head_commit": "9acc6f621b9d37f09fa1263a878eca859a506707",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-003-gpu-smoke",
+  "files_changed": [
+    "tests/test_gpu_smoke.py",
+    "tests/test_gpu_smoke_budgets.py"
+  ],
+  "commands_run": [
+    "uv run --group gpu python3 -m pytest -m gpu tests/test_gpu_smoke.py -rP --no-cov",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh",
+    "round2-smoke.py normal|reversed|no-cuda|slow-device|exact-limit",
+    "round2-mutations.py copy (11 mutants)",
+    "agent-scratch-clean data/m2"
+  ],
+  "test_output_tail": "budgets: 18 passed; gpu: 4 passed; check.sh: 83 passed, 1 skipped",
+  "metrics_files": [
+    "fix_pass=2 (D-033)",
+    "head_sha=9acc6f621b9d37f09fa1263a878eca859a506707",
+    "pr=https://github.com/fraz7900/ML-in-Production/pull/32",
+    "repro_commit=55ce726 (slow-device cases failed; CI check failed as designed)",
+    "fix_commit=9acc6f6",
+    "budgets tests: 18 passed at head; 11/11 mutants fail at least one test",
+    "round2-smoke: slow-device and exact-limit exit 1; normal/reversed/no-cuda exit 0",
+    "gpu local: 4 passed in 8.19s, peak 44.0 MiB, elapsed 8.01s",
+    "check.sh default env: 83 passed, 1 skipped",
+    "CI at 9acc6f6: check 3.11/3.12 + yaarian success",
+    "F-T-003-1 closed by D-033: PR body cell updated",
+    "scratch data/m2 deleted (5.1 GiB) via agent-scratch-clean, exit 0"
+  ],
+  "assumptions": [
+    "F-T-003-4 is a test-gap finding: its fix is the new fake-CUDA pytest scenarios in 55ce726 (no smoke-code change), so on the repro commit only the F-T-003-2 slow-device cases fail on unmutated code; the F-T-003-4 tests are shown to fail via the 5 survivor mutants. The reviewer mutations script was run as a scratch copy with the base comparison removed. tasks/T-003.fix2.md was not in local refs (PR #38 not fetched), so I read it via gh api contents; no git fetch."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-19T07:58:16.281608+00:00"
+}

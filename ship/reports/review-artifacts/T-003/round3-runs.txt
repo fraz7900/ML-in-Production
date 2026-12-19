@@ -1,0 +1,1015 @@
+D-033, #32 at 9acc6f621b9d37f09fa1263a878eca859a506707, delta 7fcf2f6..9acc6f6
+GitHub PR body excerpts (line numbers)
+19 | PyPI | nvidia-nvjitlink | 13.2.86 | Direct pin (transitive of torch via `cuda-toolkit[nvjitlink]`): 13.5.79, uploaded 2026-12-07, was younger than the floor; 13.2.86 matches the CUDA 13.2 toolkit that torch 2.15.0 pins | 2026-07-16 (156 days old) | organisation-owned on PyPI; no individual maintainer roles; publisher NVIDIA (human exception, D-033) | PyPI declares no licence field or classifier; NVIDIA CUDA toolkit terms (https://docs.nvidia.com/cuda/eula/index.html), as the round-1 supply-chain review also found, consistent with local use without redistribution | PyPI JSON `vulnerabilities`: none; OSV 2026-12-19: no advisories | none (wheel only) | 10 lines; 41 MB wheel |
+57 | F-T-003-2 | fixed: `test_device_and_capability` now calls `_assert_time_budget()` after the device check, so 31 s in `get_device_name` fails the run in any order (device last, device alone, default). Reproduction first in 55ce726 (3 slow-device cases failed), fix in 9acc6f6 (all pass) | 55ce726, 9acc6f6 |
+60 Verification: with the reviewer's `round2-mutations.py` (a copy in my scratch folder with only the `base` comparison removed, because the budgets file changed), all 11 mutants fail at least one test at head and the unmutated head passes 18 of 18. Of the five survivors, `function-reset` fails 3, `allow-equal` 2, `no-matmul-peak` 1, `no-workload-timers` 4 and `late-import-clock` 2 tests. At the reproduction commit the same run showed 2 failures on the unmutated code (the slow-device cases) and every mutant failing more. `round2-smoke.py`: normal, reversed and no-cuda exit 0; `slow-device` and `exact-limit` make pytest exit 1. Local GPU run (D-020) at head: 4 passed in 8.19 s (RTX 5070 Laptop, 44.0 MiB peak, 8.01 s elapsed). `env -u UV_EXCLUDE_NEWER bash scripts/check.sh` without torch: 83 passed, 1 skipped. No dependency, lockfile, `pyproject.toml` or Colab changes.
+
+gh pr checks 32
+check (3.11) pass https://github.com/fraz7900/ML-in-Production/actions/runs/50462297567/job/155704422803
+check (3.12) pass https://github.com/fraz7900/ML-in-Production/actions/runs/50462297567/job/155704422514
+yaarian pass https://github.com/fraz7900/ML-in-Production/actions/runs/50462297553/job/155704448063
+
+head/ tree from git archive 9acc6f6, indexed in scratch for pre-commit, git write-tree and source tree
+6c1b9339c351a595fbd096aba8a3a5861e04eb4b
+6c1b9339c351a595fbd096aba8a3a5861e04eb4b
+9acc6f6 fix: T-003 device test asserts the 30 s budget too, so any test order fails at 31 s (F-T-003-2)
+ tests/test_gpu_smoke.py | 1 +
+ 1 file changed, 1 insertion(+)
+55ce726 test: T-003 F-T-003-2 device-last and F-T-003-4 fake-CUDA pytest reproductions (slow-device cases fail)
+ tests/test_gpu_smoke_budgets.py | 177 +++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 174 insertions(+), 3 deletions(-)
+uv sync --frozen, UV_NO_BUILD=1. env -u UV_EXCLUDE_NEWER bash scripts/check.sh
+3.12.14 (main, Sep  1 2026, 14:16:52) [Clang 22.1.3 ]
+torch absent before
+==> uv lock --check
+Resolved 71 packages in 2ms
+==> uv sync --locked --all-groups --no-group gpu
+Resolved 71 packages in 1ms
+Checked 41 packages in 12ms
+==> uv run ruff check .
+All checks passed!
+==> uv run ruff format --check .
+49 files already formatted
+==> uv run pre-commit run --all-files
+ruff check...............................................................Passed
+ruff format --check......................................................Passed
+detect-secrets...........................................................Passed
+nbstripout...........................................(no files to check)Skipped
+check for added large files..............................................Passed
+fix end of files.........................................................Passed
+check for merge conflicts................................................Passed
+==> uv run mypy
+Success: no issues found in 5 source files
+==> uv run python scripts/check_ship.py
+==> uv run pytest -m "not gpu and not slow" --cov --cov-report=term-missing
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-003-review-astra/data/astra-delta/head
+configfile: pyproject.toml
+testpaths: .
+plugins: cov-7.1.0, hypothesis-6.177.0, typeguard-4.7.0, platformdirs-4.15.1
+collected 83 items / 1 skipped
+
+test_primes.py ...                                                       [  3%]
+test_splits.py ...........................                               [ 36%]
+tests/test_gpu_smoke_budgets.py ..................                       [ 57%]
+tests/test_leakage.py .........................                          [ 87%]
+tests/test_schemas.py ..........                                         [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.14-final-0 _______________
+
+Name                  Stmts   Miss  Cover   Missing
+---------------------------------------------------
+leakage.py               20      0   100%
+primes.py                13      0   100%
+schemas/__init__.py       2      0   100%
+schemas/splits.py        16      0   100%
+splits.py                37      0   100%
+---------------------------------------------------
+TOTAL                    88      0   100%
+Required test coverage of 80.0% reached. Total coverage: 100.00%
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_gpu_smoke.py:21: optional 'gpu' dependency group not installed
+======================== 83 passed, 1 skipped in 9.75s =========================
+torch absent after
+round2-smoke.py from head/ using frozen default Python
+
+matmul 1024x1024 float32: max abs error vs CPU = 0.000e+00
+
+peak GPU memory since the start of the module: 953.7 MiB
+
+elapsed since import and first CUDA call: 0.00 s
+.
+train: loss 1.0000 -> 0.9000 (GPU), 1.0000 -> 0.9000 (CPU); final-loss gap 0.00e+00
+
+peak GPU memory since the start of the module: 953.7 MiB
+
+elapsed since import and first CUDA call: 0.00 s
+.
+elapsed since import and first CUDA call: 0.00 s
+.
+device: synthetic; capability: (12, 0); torch fake; cuda fake
+
+elapsed since import and first CUDA call: 0.00 s
+.
+4 passed in 0.16s
+normal ['probe', 'reset', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999', 'device@0.0'] elapsed 0.0 pytest exit 0
+
+device: synthetic; capability: (12, 0); torch fake; cuda fake
+
+elapsed since import and first CUDA call: 0.00 s
+.
+elapsed since import and first CUDA call: 0.00 s
+.
+train: loss 1.0000 -> 0.9000 (GPU), 1.0000 -> 0.9000 (CPU); final-loss gap 0.00e+00
+
+peak GPU memory since the start of the module: 953.7 MiB
+
+elapsed since import and first CUDA call: 0.00 s
+.
+matmul 1024x1024 float32: max abs error vs CPU = 0.000e+00
+
+peak GPU memory since the start of the module: 953.7 MiB
+
+elapsed since import and first CUDA call: 0.00 s
+.
+4 passed in 0.36s
+reversed ['probe', 'reset', 'device@0.0', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999'] elapsed 0.0 pytest exit 0
+
+matmul 1024x1024 float32: max abs error vs CPU = 0.000e+00
+
+peak GPU memory since the start of the module: 953.7 MiB
+
+elapsed since import and first CUDA call: 0.00 s
+.
+train: loss 1.0000 -> 0.9000 (GPU), 1.0000 -> 0.9000 (CPU); final-loss gap 0.00e+00
+
+peak GPU memory since the start of the module: 953.7 MiB
+
+elapsed since import and first CUDA call: 0.00 s
+.
+elapsed since import and first CUDA call: 0.00 s
+.
+device: synthetic; capability: (12, 0); torch fake; cuda fake
+
+elapsed since import and first CUDA call: 31.00 s
+F
+=================================== FAILURES ===================================
+__________________________ test_device_and_capability __________________________
+tests/test_gpu_smoke.py:66: in test_device_and_capability
+    _assert_time_budget()
+tests/test_gpu_smoke.py:52: in _assert_time_budget
+    assert elapsed < TOTAL_TIME_LIMIT_SECONDS
+E   assert 31.0 < 30.0
+=========================== short test summary info ============================
+FAILED tests/test_gpu_smoke.py::test_device_and_capability - assert 31.0 < 30.0
+1 failed, 3 passed in 0.76s
+slow-device ['probe', 'reset', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999', 'device@31.0'] elapsed 31.0 pytest exit 1
+
+matmul 1024x1024 float32: max abs error vs CPU = 0.000e+00
+
+peak GPU memory since the start of the module: 953.7 MiB
+F
+train: loss 1.0000 -> 0.9000 (GPU), 1.0000 -> 0.9000 (CPU); final-loss gap 0.00e+00
+
+peak GPU memory since the start of the module: 953.7 MiB
+F
+elapsed since import and first CUDA call: 0.00 s
+.
+device: synthetic; capability: (12, 0); torch fake; cuda fake
+
+elapsed since import and first CUDA call: 0.00 s
+.
+=================================== FAILURES ===================================
+___________________________ test_matmul_matches_cpu ____________________________
+tests/test_gpu_smoke.py:78: in test_matmul_matches_cpu
+    _assert_memory_budget()
+tests/test_gpu_smoke.py:58: in _assert_memory_budget
+    assert peak_bytes < PEAK_MEMORY_LIMIT_BYTES
+E   assert 1000000000 < 1000000000
+_____________ test_tiny_train_step_matches_cpu_and_fits_in_memory ______________
+tests/test_gpu_smoke.py:112: in test_tiny_train_step_matches_cpu_and_fits_in_memory
+    _assert_memory_budget()
+tests/test_gpu_smoke.py:58: in _assert_memory_budget
+    assert peak_bytes < PEAK_MEMORY_LIMIT_BYTES
+E   assert 1000000000 < 1000000000
+=========================== short test summary info ============================
+FAILED tests/test_gpu_smoke.py::test_matmul_matches_cpu - assert 1000000000 <...
+FAILED tests/test_gpu_smoke.py::test_tiny_train_step_matches_cpu_and_fits_in_memory
+2 failed, 2 passed in 0.29s
+exact-limit ['probe', 'reset', 'tensor', 'tensor', 'read 1000000000', 'tensor', 'tensor', 'read 1000000000', 'device@0.0'] elapsed 0.0 pytest exit 1
+ssss
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_gpu_smoke.py:69: no CUDA device visible
+SKIPPED [1] tests/test_gpu_smoke.py:94: no CUDA device visible
+SKIPPED [1] tests/test_gpu_smoke.py:116: no CUDA device visible
+SKIPPED [1] tests/test_gpu_smoke.py:61: no CUDA device visible
+4 skipped in 0.08s
+no-cuda ['probe'] elapsed 0.0 pytest exit 0
+round3-orders.py (0 device, 1 matmul, 2 train, 3 total). base is reproduction commit 55ce726.
+base 31.0 [0, 1, 2, 3] slow-device ['probe', 'reset', 'device@31.0', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999'] elapsed 31.0 pytest exit 1 ['test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit']
+base 31.0 [1, 2, 3, 0] slow-device ['probe', 'reset', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999', 'device@31.0'] elapsed 31.0 pytest exit 0 []
+base 31.0 [0] slow-device ['probe', 'reset', 'device@31.0'] elapsed 31.0 pytest exit 0 []
+head 31.0 [0, 1, 2, 3] slow-device ['probe', 'reset', 'device@31.0', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999'] elapsed 31.0 pytest exit 1 ['test_device_and_capability', 'test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit']
+head 31.0 [0, 1, 3, 2] slow-device ['probe', 'reset', 'device@31.0', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999'] elapsed 31.0 pytest exit 1 ['test_device_and_capability', 'test_matmul_matches_cpu', 'test_total_time_under_limit', 'test_tiny_train_step_matches_cpu_and_fits_in_memory']
+head 31.0 [0, 2, 1, 3] slow-device ['probe', 'reset', 'device@31.0', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999'] elapsed 31.0 pytest exit 1 ['test_device_and_capability', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_matmul_matches_cpu', 'test_total_time_under_limit']
+head 31.0 [0, 2, 3, 1] slow-device ['probe', 'reset', 'device@31.0', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999'] elapsed 31.0 pytest exit 1 ['test_device_and_capability', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit', 'test_matmul_matches_cpu']
+head 31.0 [0, 3, 1, 2] slow-device ['probe', 'reset', 'device@31.0', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999'] elapsed 31.0 pytest exit 1 ['test_device_and_capability', 'test_total_time_under_limit', 'test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory']
+head 31.0 [0, 3, 2, 1] slow-device ['probe', 'reset', 'device@31.0', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999'] elapsed 31.0 pytest exit 1 ['test_device_and_capability', 'test_total_time_under_limit', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_matmul_matches_cpu']
+head 31.0 [1, 0, 2, 3] slow-device ['probe', 'reset', 'tensor', 'tensor', 'read 999999999', 'device@31.0', 'tensor', 'tensor', 'read 999999999'] elapsed 31.0 pytest exit 1 ['test_device_and_capability', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit']
+head 31.0 [1, 0, 3, 2] slow-device ['probe', 'reset', 'tensor', 'tensor', 'read 999999999', 'device@31.0', 'tensor', 'tensor', 'read 999999999'] elapsed 31.0 pytest exit 1 ['test_device_and_capability', 'test_total_time_under_limit', 'test_tiny_train_step_matches_cpu_and_fits_in_memory']
+head 31.0 [1, 2, 0, 3] slow-device ['probe', 'reset', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999', 'device@31.0'] elapsed 31.0 pytest exit 1 ['test_device_and_capability', 'test_total_time_under_limit']
+head 31.0 [1, 2, 3, 0] slow-device ['probe', 'reset', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999', 'device@31.0'] elapsed 31.0 pytest exit 1 ['test_device_and_capability']
+head 31.0 [1, 3, 0, 2] slow-device ['probe', 'reset', 'tensor', 'tensor', 'read 999999999', 'device@31.0', 'tensor', 'tensor', 'read 999999999'] elapsed 31.0 pytest exit 1 ['test_device_and_capability', 'test_tiny_train_step_matches_cpu_and_fits_in_memory']
+head 31.0 [1, 3, 2, 0] slow-device ['probe', 'reset', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999', 'device@31.0'] elapsed 31.0 pytest exit 1 ['test_device_and_capability']
+head 31.0 [2, 0, 1, 3] slow-device ['probe', 'reset', 'tensor', 'tensor', 'read 999999999', 'device@31.0', 'tensor', 'tensor', 'read 999999999'] elapsed 31.0 pytest exit 1 ['test_device_and_capability', 'test_matmul_matches_cpu', 'test_total_time_under_limit']
+head 31.0 [2, 0, 3, 1] slow-device ['probe', 'reset', 'tensor', 'tensor', 'read 999999999', 'device@31.0', 'tensor', 'tensor', 'read 999999999'] elapsed 31.0 pytest exit 1 ['test_device_and_capability', 'test_total_time_under_limit', 'test_matmul_matches_cpu']
+head 31.0 [2, 1, 0, 3] slow-device ['probe', 'reset', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999', 'device@31.0'] elapsed 31.0 pytest exit 1 ['test_device_and_capability', 'test_total_time_under_limit']
+head 31.0 [2, 1, 3, 0] slow-device ['probe', 'reset', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999', 'device@31.0'] elapsed 31.0 pytest exit 1 ['test_device_and_capability']
+head 31.0 [2, 3, 0, 1] slow-device ['probe', 'reset', 'tensor', 'tensor', 'read 999999999', 'device@31.0', 'tensor', 'tensor', 'read 999999999'] elapsed 31.0 pytest exit 1 ['test_device_and_capability', 'test_matmul_matches_cpu']
+head 31.0 [2, 3, 1, 0] slow-device ['probe', 'reset', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999', 'device@31.0'] elapsed 31.0 pytest exit 1 ['test_device_and_capability']
+head 31.0 [3, 0, 1, 2] slow-device ['probe', 'reset', 'device@31.0', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999'] elapsed 31.0 pytest exit 1 ['test_device_and_capability', 'test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory']
+head 31.0 [3, 0, 2, 1] slow-device ['probe', 'reset', 'device@31.0', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999'] elapsed 31.0 pytest exit 1 ['test_device_and_capability', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_matmul_matches_cpu']
+head 31.0 [3, 1, 0, 2] slow-device ['probe', 'reset', 'tensor', 'tensor', 'read 999999999', 'device@31.0', 'tensor', 'tensor', 'read 999999999'] elapsed 31.0 pytest exit 1 ['test_device_and_capability', 'test_tiny_train_step_matches_cpu_and_fits_in_memory']
+head 31.0 [3, 1, 2, 0] slow-device ['probe', 'reset', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999', 'device@31.0'] elapsed 31.0 pytest exit 1 ['test_device_and_capability']
+head 31.0 [3, 2, 0, 1] slow-device ['probe', 'reset', 'tensor', 'tensor', 'read 999999999', 'device@31.0', 'tensor', 'tensor', 'read 999999999'] elapsed 31.0 pytest exit 1 ['test_device_and_capability', 'test_matmul_matches_cpu']
+head 31.0 [3, 2, 1, 0] slow-device ['probe', 'reset', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999', 'device@31.0'] elapsed 31.0 pytest exit 1 ['test_device_and_capability']
+head 29.999 [1, 2, 3, 0] slow-device ['probe', 'reset', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999', 'device@29.999'] elapsed 29.999 pytest exit 0 []
+head 30.0 [1, 2, 3, 0] slow-device ['probe', 'reset', 'tensor', 'tensor', 'read 999999999', 'tensor', 'tensor', 'read 999999999', 'device@30.0'] elapsed 30.0 pytest exit 1 ['test_device_and_capability']
+First attempt at round3-mutations.py coincided with a runtime interruption. Two head failures without tracebacks, cause undetermined.
+base/tests exit 1 ......FF..........                                                       [100%]
+=========================== short test summary info ============================
+FAILED test_gpu_smoke_budgets.py::test_slow_device_probe_fails_the_run_in_any_order[['test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit', 'test_device_and_capability']]
+FAILED test_gpu_smoke_budgets.py::test_slow_device_probe_fails_the_run_in_any_order[['test_device_and_capability']]
+2 failed, 16 passed in 4.53s 
+head/tests exit 1 .........FF.......                                                       [100%]
+=========================== short test summary info ============================
+FAILED test_gpu_smoke_budgets.py::test_fast_fake_cuda_passes_in_any_order[['test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit', 'test_device_and_capability']]
+FAILED test_gpu_smoke_budgets.py::test_without_cuda_everything_is_skipped_after_one_probe
+2 failed, 16 passed in 574.46s (0:09:34) 
+Traceback (most recent call last):
+  File "/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-003/round3-mutations.py", line 22, in <module>
+    run("head/tests")
+  File "/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-003/round3-mutations.py", line 16, in run
+    assert result.returncode==0 and "18 passed" in result.stdout
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Rerun with --tb=short. Original eleven mutations, archived 55ce726 and 9acc6f6, identical budget file, copied pyproject per mutant and asserted controls, failures and exit codes.
+base/tests exit 1 ......FF..........                                                       [100%]
+=================================== FAILURES ===================================
+_ test_slow_device_probe_fails_the_run_in_any_order[['test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit', 'test_device_and_capability']] _
+test_gpu_smoke_budgets.py:243: in test_slow_device_probe_fails_the_run_in_any_order
+    _expect(_run_fake_cuda(tests=tests, device_s=SLOW_STEP_SECONDS), 1)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'read', 'tensor', 'tensor', 'read', 'device'], clock 31.0
+E     ....                                                                     [100%]
+E     4 passed in 0.08s
+E     DRIVER_RESULT {"exit": 0, "events": ["import", "probe", "reset", "tensor", "tensor", "read", "tensor", "tensor", "read", "device"], "clock": 31.0}
+E     
+E   assert 0 == 1
+_ test_slow_device_probe_fails_the_run_in_any_order[['test_device_and_capability']] _
+test_gpu_smoke_budgets.py:243: in test_slow_device_probe_fails_the_run_in_any_order
+    _expect(_run_fake_cuda(tests=tests, device_s=SLOW_STEP_SECONDS), 1)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'device'], clock 31.0
+E     .                                                                        [100%]
+E     1 passed in 0.07s
+E     DRIVER_RESULT {"exit": 0, "events": ["import", "probe", "reset", "device"], "clock": 31.0}
+E     
+E   assert 0 == 1
+=========================== short test summary info ============================
+FAILED test_gpu_smoke_budgets.py::test_slow_device_probe_fails_the_run_in_any_order[['test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit', 'test_device_and_capability']]
+FAILED test_gpu_smoke_budgets.py::test_slow_device_probe_fails_the_run_in_any_order[['test_device_and_capability']]
+2 failed, 16 passed in 3.73s 
+head/tests exit 0 ..................                                                       [100%]
+18 passed in 3.98s 
+no-time exit 1 F....FFF......FFFF                                                       [100%]
+=================================== FAILURES ===================================
+________________ test_time_budget_includes_the_first_cuda_call _________________
+test_gpu_smoke_budgets.py:80: in test_time_budget_includes_the_first_cuda_call
+    assert _total_time_assertion_raises(FIRST_CUDA_CALL_SECONDS)
+E   assert False
+E    +  where False = _total_time_assertion_raises(31.0)
+----------------------------- Captured stdout call -----------------------------
+
+elapsed since import and first CUDA call: 32.00 s
+_ test_slow_device_probe_fails_the_run_in_any_order[['test_device_and_capability', 'test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit']] _
+test_gpu_smoke_budgets.py:243: in test_slow_device_probe_fails_the_run_in_any_order
+    _expect(_run_fake_cuda(tests=tests, device_s=SLOW_STEP_SECONDS), 1)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'device', 'tensor', 'tensor', 'read', 'tensor', 'tensor', 'read'], clock 31.0
+E     ....                                                                     [100%]
+E     4 passed in 0.09s
+E     DRIVER_RESULT {"exit": 0, "events": ["import", "probe", "reset", "device", "tensor", "tensor", "read", "tensor", "tensor", "read"], "clock": 31.0}
+E     
+E   assert 0 == 1
+_ test_slow_device_probe_fails_the_run_in_any_order[['test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit', 'test_device_and_capability']] _
+test_gpu_smoke_budgets.py:243: in test_slow_device_probe_fails_the_run_in_any_order
+    _expect(_run_fake_cuda(tests=tests, device_s=SLOW_STEP_SECONDS), 1)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'read', 'tensor', 'tensor', 'read', 'device'], clock 31.0
+E     ....                                                                     [100%]
+E     4 passed in 0.07s
+E     DRIVER_RESULT {"exit": 0, "events": ["import", "probe", "reset", "tensor", "tensor", "read", "tensor", "tensor", "read", "device"], "clock": 31.0}
+E     
+E   assert 0 == 1
+_ test_slow_device_probe_fails_the_run_in_any_order[['test_device_and_capability']] _
+test_gpu_smoke_budgets.py:243: in test_slow_device_probe_fails_the_run_in_any_order
+    _expect(_run_fake_cuda(tests=tests, device_s=SLOW_STEP_SECONDS), 1)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'device'], clock 31.0
+E     .                                                                        [100%]
+E     1 passed in 0.07s
+E     DRIVER_RESULT {"exit": 0, "events": ["import", "probe", "reset", "device"], "clock": 31.0}
+E     
+E   assert 0 == 1
+__ test_a_slow_workload_fails_on_its_own_time_check[test_matmul_matches_cpu] ___
+test_gpu_smoke_budgets.py:276: in test_a_slow_workload_fails_on_its_own_time_check
+    _expect(_run_fake_cuda(tests=[workload], work_s=SLOW_STEP_SECONDS), 1)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'read'], clock 62.0
+E     .                                                                        [100%]
+E     1 passed in 0.06s
+E     DRIVER_RESULT {"exit": 0, "events": ["import", "probe", "reset", "tensor", "tensor", "read"], "clock": 62.0}
+E     
+E   assert 0 == 1
+_ test_a_slow_workload_fails_on_its_own_time_check[test_tiny_train_step_matches_cpu_and_fits_in_memory] _
+test_gpu_smoke_budgets.py:276: in test_a_slow_workload_fails_on_its_own_time_check
+    _expect(_run_fake_cuda(tests=[workload], work_s=SLOW_STEP_SECONDS), 1)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'read'], clock 62.0
+E     .                                                                        [100%]
+E     1 passed in 0.06s
+E     DRIVER_RESULT {"exit": 0, "events": ["import", "probe", "reset", "tensor", "tensor", "read"], "clock": 62.0}
+E     
+E   assert 0 == 1
+___ test_import_cost_counts_towards_the_time_budget[test_matmul_matches_cpu] ___
+test_gpu_smoke_budgets.py:282: in test_import_cost_counts_towards_the_time_budget
+    _expect(_run_fake_cuda(tests=[workload], import_s=SLOW_STEP_SECONDS), 1)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'read'], clock 31.0
+E     .                                                                        [100%]
+E     1 passed in 0.07s
+E     DRIVER_RESULT {"exit": 0, "events": ["import", "probe", "reset", "tensor", "tensor", "read"], "clock": 31.0}
+E     
+E   assert 0 == 1
+_ test_import_cost_counts_towards_the_time_budget[test_tiny_train_step_matches_cpu_and_fits_in_memory] _
+test_gpu_smoke_budgets.py:282: in test_import_cost_counts_towards_the_time_budget
+    _expect(_run_fake_cuda(tests=[workload], import_s=SLOW_STEP_SECONDS), 1)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'read'], clock 31.0
+E     .                                                                        [100%]
+E     1 passed in 0.07s
+E     DRIVER_RESULT {"exit": 0, "events": ["import", "probe", "reset", "tensor", "tensor", "read"], "clock": 31.0}
+E     
+E   assert 0 == 1
+=========================== short test summary info ============================
+FAILED test_gpu_smoke_budgets.py::test_time_budget_includes_the_first_cuda_call
+FAILED test_gpu_smoke_budgets.py::test_slow_device_probe_fails_the_run_in_any_order[['test_device_and_capability', 'test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit']]
+FAILED test_gpu_smoke_budgets.py::test_slow_device_probe_fails_the_run_in_any_order[['test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit', 'test_device_and_capability']]
+FAILED test_gpu_smoke_budgets.py::test_slow_device_probe_fails_the_run_in_any_order[['test_device_and_capability']]
+FAILED test_gpu_smoke_budgets.py::test_a_slow_workload_fails_on_its_own_time_check[test_matmul_matches_cpu]
+FAILED test_gpu_smoke_budgets.py::test_a_slow_workload_fails_on_its_own_time_check[test_tiny_train_step_matches_cpu_and_fits_in_memory]
+FAILED test_gpu_smoke_budgets.py::test_import_cost_counts_towards_the_time_budget[test_matmul_matches_cpu]
+FAILED test_gpu_smoke_budgets.py::test_import_cost_counts_towards_the_time_budget[test_tiny_train_step_matches_cpu_and_fits_in_memory]
+8 failed, 10 passed in 3.81s 
+always-time exit 1 .F..F...FF..FF....                                                       [100%]
+=================================== FAILURES ===================================
+_______________ test_time_budget_passes_when_everything_is_fast ________________
+test_gpu_smoke_budgets.py:84: in test_time_budget_passes_when_everything_is_fast
+    assert not _total_time_assertion_raises(0.0)
+E   assert not True
+E    +  where True = _total_time_assertion_raises(0.0)
+----------------------------- Captured stdout call -----------------------------
+
+elapsed since import and first CUDA call: 1.00 s
+________________ test_peak_memory_budget_passes_below_the_limit ________________
+test_gpu_smoke_budgets.py:123: in test_peak_memory_budget_passes_below_the_limit
+    assert not _peak_memory_assertion_raises(500_000_000, GPU_PEAK_LIMIT_BYTES - 1)
+E   assert not True
+E    +  where True = _peak_memory_assertion_raises(500000000, (1000000000 - 1))
+----------------------------- Captured stdout call -----------------------------
+
+train: loss 1.0000 -> 0.9000 (GPU), 1.0000 -> 0.9000 (CPU); final-loss gap 0.00e+00
+
+peak GPU memory since the start of the module: 953.7 MiB
+
+elapsed since import and first CUDA call: 0.00 s
+_ test_fast_fake_cuda_passes_in_any_order[['test_device_and_capability', 'test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit']] _
+test_gpu_smoke_budgets.py:249: in test_fast_fake_cuda_passes_in_any_order
+    _expect(result, 0)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'device', 'tensor', 'tensor', 'read', 'tensor', 'tensor', 'read'], clock 0.0
+E     FFFF                                                                     [100%]
+E     =================================== FAILURES ===================================
+E     __________________________ test_device_and_capability __________________________
+E     test_gpu_smoke.py:66: in test_device_and_capability
+E         _assert_time_budget()
+E     test_gpu_smoke.py:52: in _assert_time_budget
+E         assert False
+E     E   assert False
+E     ----------------------------- Captured stdout call -----------------------------
+E     
+E     device: fake gpu; capability: (12, 0); torch fake; cuda fake
+E     
+E     elapsed since import and first CUDA call: 0.00 s
+E     ___________________________ test_matmul_matches_cpu ____________________________
+E     test_gpu_smoke.py:79: in test_matmul_matches_cpu
+E         _assert_time_budget()
+E     test_gpu_smoke.py:52: in _assert_time_budget
+E         assert False
+E     E   assert False
+E     ----------------------------- Captured stdout call -----------------------------
+E     
+E     matmul 1024x1024 float32: max abs error vs CPU = 0.000e+00
+E     
+E     peak GPU memory since the start of the module: 953.7 MiB
+E     
+E     elapsed since import and first CUDA call: 0.00 s
+E     _____________ test_tiny_train_step_matches_cpu_and_fits_in_memory ______________
+E     test_gpu_smoke.py:113: in test_tiny_train_step_matches_cpu_and_fits_in_memory
+E         _assert_time_budget()
+E     test_gpu_smoke.py:52: in _assert_time_budget
+E         assert False
+E     E   assert False
+E     ----------------------------- Captured stdout call -----------------------------
+E     
+E     train: loss 1.0000 -> 0.9000 (GPU), 1.0000 -> 0.9000 (CPU); final-loss gap 0.00e+00
+E     
+E     peak GPU memory since the start of the module: 953.7 MiB
+E     
+E     elapsed since import and first CUDA call: 0.00 s
+E     _________________________ test_total_time_under_limit __________________________
+E     test_gpu_smoke.py:117: in test_total_time_under_limit
+E         _assert_time_budget()
+E     test_gpu_smoke.py:52: in _assert_time_budget
+E         assert False
+E     E   assert False
+E     ----------------------------- Captured stdout call -----------------------------
+E     
+E     elapsed since import and first CUDA call: 0.00 s
+E     =========================== short test summary info ============================
+E     FAILED test_gpu_smoke.py::test_device_and_capability - assert False
+E     FAILED test_gpu_smoke.py::test_matmul_matches_cpu - assert False
+E     FAILED test_gpu_smoke.py::test_tiny_train_step_matches_cpu_and_fits_in_memory
+E     FAILED test_gpu_smoke.py::test_total_time_under_limit - assert False
+E     4 failed in 0.17s
+E     DRIVER_RESULT {"exit": 1, "events": ["import", "probe", "reset", "device", "tensor", "tensor", "read", "tensor", "tensor", "read"], "clock": 0.0}
+E     
+E   assert 1 == 0
+_ test_fast_fake_cuda_passes_in_any_order[['test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit', 'test_device_and_capability']] _
+test_gpu_smoke_budgets.py:249: in test_fast_fake_cuda_passes_in_any_order
+    _expect(result, 0)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'read', 'tensor', 'tensor', 'read', 'device'], clock 0.0
+E     FFFF                                                                     [100%]
+E     =================================== FAILURES ===================================
+E     ___________________________ test_matmul_matches_cpu ____________________________
+E     test_gpu_smoke.py:79: in test_matmul_matches_cpu
+E         _assert_time_budget()
+E     test_gpu_smoke.py:52: in _assert_time_budget
+E         assert False
+E     E   assert False
+E     ----------------------------- Captured stdout call -----------------------------
+E     
+E     matmul 1024x1024 float32: max abs error vs CPU = 0.000e+00
+E     
+E     peak GPU memory since the start of the module: 953.7 MiB
+E     
+E     elapsed since import and first CUDA call: 0.00 s
+E     _____________ test_tiny_train_step_matches_cpu_and_fits_in_memory ______________
+E     test_gpu_smoke.py:113: in test_tiny_train_step_matches_cpu_and_fits_in_memory
+E         _assert_time_budget()
+E     test_gpu_smoke.py:52: in _assert_time_budget
+E         assert False
+E     E   assert False
+E     ----------------------------- Captured stdout call -----------------------------
+E     
+E     train: loss 1.0000 -> 0.9000 (GPU), 1.0000 -> 0.9000 (CPU); final-loss gap 0.00e+00
+E     
+E     peak GPU memory since the start of the module: 953.7 MiB
+E     
+E     elapsed since import and first CUDA call: 0.00 s
+E     _________________________ test_total_time_under_limit __________________________
+E     test_gpu_smoke.py:117: in test_total_time_under_limit
+E         _assert_time_budget()
+E     test_gpu_smoke.py:52: in _assert_time_budget
+E         assert False
+E     E   assert False
+E     ----------------------------- Captured stdout call -----------------------------
+E     
+E     elapsed since import and first CUDA call: 0.00 s
+E     __________________________ test_device_and_capability __________________________
+E     test_gpu_smoke.py:66: in test_device_and_capability
+E         _assert_time_budget()
+E     test_gpu_smoke.py:52: in _assert_time_budget
+E         assert False
+E     E   assert False
+E     ----------------------------- Captured stdout call -----------------------------
+E     
+E     device: fake gpu; capability: (12, 0); torch fake; cuda fake
+E     
+E     elapsed since import and first CUDA call: 0.00 s
+E     =========================== short test summary info ============================
+E     FAILED test_gpu_smoke.py::test_matmul_matches_cpu - assert False
+E     FAILED test_gpu_smoke.py::test_tiny_train_step_matches_cpu_and_fits_in_memory
+E     FAILED test_gpu_smoke.py::test_total_time_under_limit - assert False
+E     FAILED test_gpu_smoke.py::test_device_and_capability - assert False
+E     4 failed in 0.14s
+E     DRIVER_RESULT {"exit": 1, "events": ["import", "probe", "reset", "tensor", "tensor", "read", "tensor", "tensor", "read", "device"], "clock": 0.0}
+E     
+E   assert 1 == 0
+___ test_a_peak_of_exactly_1gb_fails_each_workload[test_matmul_matches_cpu] ____
+test_gpu_smoke_budgets.py:270: in test_a_peak_of_exactly_1gb_fails_each_workload
+    _expect(_run_fake_cuda(tests=[workload], peak_bytes=LIMIT_BYTES - 1), 0)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'read'], clock 0.0
+E     F                                                                        [100%]
+E     =================================== FAILURES ===================================
+E     ___________________________ test_matmul_matches_cpu ____________________________
+E     test_gpu_smoke.py:79: in test_matmul_matches_cpu
+E         _assert_time_budget()
+E     test_gpu_smoke.py:52: in _assert_time_budget
+E         assert False
+E     E   assert False
+E     ----------------------------- Captured stdout call -----------------------------
+E     
+E     matmul 1024x1024 float32: max abs error vs CPU = 0.000e+00
+E     
+E     peak GPU memory since the start of the module: 953.7 MiB
+E     
+E     elapsed since import and first CUDA call: 0.00 s
+E     =========================== short test summary info ============================
+E     FAILED test_gpu_smoke.py::test_matmul_matches_cpu - assert False
+E     1 failed in 0.08s
+E     DRIVER_RESULT {"exit": 1, "events": ["import", "probe", "reset", "tensor", "tensor", "read"], "clock": 0.0}
+E     
+E   assert 1 == 0
+_ test_a_peak_of_exactly_1gb_fails_each_workload[test_tiny_train_step_matches_cpu_and_fits_in_memory] _
+test_gpu_smoke_budgets.py:270: in test_a_peak_of_exactly_1gb_fails_each_workload
+    _expect(_run_fake_cuda(tests=[workload], peak_bytes=LIMIT_BYTES - 1), 0)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'read'], clock 0.0
+E     F                                                                        [100%]
+E     =================================== FAILURES ===================================
+E     _____________ test_tiny_train_step_matches_cpu_and_fits_in_memory ______________
+E     test_gpu_smoke.py:113: in test_tiny_train_step_matches_cpu_and_fits_in_memory
+E         _assert_time_budget()
+E     test_gpu_smoke.py:52: in _assert_time_budget
+E         assert False
+E     E   assert False
+E     ----------------------------- Captured stdout call -----------------------------
+E     
+E     train: loss 1.0000 -> 0.9000 (GPU), 1.0000 -> 0.9000 (CPU); final-loss gap 0.00e+00
+E     
+E     peak GPU memory since the start of the module: 953.7 MiB
+E     
+E     elapsed since import and first CUDA call: 0.00 s
+E     =========================== short test summary info ============================
+E     FAILED test_gpu_smoke.py::test_tiny_train_step_matches_cpu_and_fits_in_memory
+E     1 failed in 0.07s
+E     DRIVER_RESULT {"exit": 1, "events": ["import", "probe", "reset", "tensor", "tensor", "read"], "clock": 0.0}
+E     
+E   assert 1 == 0
+=========================== short test summary info ============================
+FAILED test_gpu_smoke_budgets.py::test_time_budget_passes_when_everything_is_fast
+FAILED test_gpu_smoke_budgets.py::test_peak_memory_budget_passes_below_the_limit
+FAILED test_gpu_smoke_budgets.py::test_fast_fake_cuda_passes_in_any_order[['test_device_and_capability', 'test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit']]
+FAILED test_gpu_smoke_budgets.py::test_fast_fake_cuda_passes_in_any_order[['test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit', 'test_device_and_capability']]
+FAILED test_gpu_smoke_budgets.py::test_a_peak_of_exactly_1gb_fails_each_workload[test_matmul_matches_cpu]
+FAILED test_gpu_smoke_budgets.py::test_a_peak_of_exactly_1gb_fails_each_workload[test_tiny_train_step_matches_cpu_and_fits_in_memory]
+6 failed, 12 passed in 4.54s 
+no-peak exit 1 ..FF........FF....                                                       [100%]
+=================================== FAILURES ===================================
+__ test_peak_memory_budget_covers_the_whole_test[earlier-allocation-over-1GB] __
+test_gpu_smoke_budgets.py:119: in test_peak_memory_budget_covers_the_whole_test
+    assert _peak_memory_assertion_raises(earlier_peak, training_peak)
+E   assert False
+E    +  where False = _peak_memory_assertion_raises(1200000000, 32000000)
+----------------------------- Captured stdout call -----------------------------
+
+train: loss 1.0000 -> 0.9000 (GPU), 1.0000 -> 0.9000 (CPU); final-loss gap 0.00e+00
+
+peak GPU memory since the start of the module: 1144.4 MiB
+
+elapsed since import and first CUDA call: 0.00 s
+____ test_peak_memory_budget_covers_the_whole_test[training-peak-over-1GB] _____
+test_gpu_smoke_budgets.py:119: in test_peak_memory_budget_covers_the_whole_test
+    assert _peak_memory_assertion_raises(earlier_peak, training_peak)
+E   assert False
+E    +  where False = _peak_memory_assertion_raises(0, 1010000000)
+----------------------------- Captured stdout call -----------------------------
+
+train: loss 1.0000 -> 0.9000 (GPU), 1.0000 -> 0.9000 (CPU); final-loss gap 0.00e+00
+
+peak GPU memory since the start of the module: 963.2 MiB
+
+elapsed since import and first CUDA call: 0.00 s
+___ test_a_peak_of_exactly_1gb_fails_each_workload[test_matmul_matches_cpu] ____
+test_gpu_smoke_budgets.py:269: in test_a_peak_of_exactly_1gb_fails_each_workload
+    _expect(_run_fake_cuda(tests=[workload], peak_bytes=LIMIT_BYTES), 1)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'read'], clock 0.0
+E     .                                                                        [100%]
+E     1 passed in 0.07s
+E     DRIVER_RESULT {"exit": 0, "events": ["import", "probe", "reset", "tensor", "tensor", "read"], "clock": 0.0}
+E     
+E   assert 0 == 1
+_ test_a_peak_of_exactly_1gb_fails_each_workload[test_tiny_train_step_matches_cpu_and_fits_in_memory] _
+test_gpu_smoke_budgets.py:269: in test_a_peak_of_exactly_1gb_fails_each_workload
+    _expect(_run_fake_cuda(tests=[workload], peak_bytes=LIMIT_BYTES), 1)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'read'], clock 0.0
+E     .                                                                        [100%]
+E     1 passed in 0.06s
+E     DRIVER_RESULT {"exit": 0, "events": ["import", "probe", "reset", "tensor", "tensor", "read"], "clock": 0.0}
+E     
+E   assert 0 == 1
+=========================== short test summary info ============================
+FAILED test_gpu_smoke_budgets.py::test_peak_memory_budget_covers_the_whole_test[earlier-allocation-over-1GB]
+FAILED test_gpu_smoke_budgets.py::test_peak_memory_budget_covers_the_whole_test[training-peak-over-1GB]
+FAILED test_gpu_smoke_budgets.py::test_a_peak_of_exactly_1gb_fails_each_workload[test_matmul_matches_cpu]
+FAILED test_gpu_smoke_budgets.py::test_a_peak_of_exactly_1gb_fails_each_workload[test_tiny_train_step_matches_cpu_and_fits_in_memory]
+4 failed, 14 passed in 3.22s 
+always-peak exit 1 ....F...FF..FF....                                                       [100%]
+=================================== FAILURES ===================================
+________________ test_peak_memory_budget_passes_below_the_limit ________________
+test_gpu_smoke_budgets.py:123: in test_peak_memory_budget_passes_below_the_limit
+    assert not _peak_memory_assertion_raises(500_000_000, GPU_PEAK_LIMIT_BYTES - 1)
+E   assert not True
+E    +  where True = _peak_memory_assertion_raises(500000000, (1000000000 - 1))
+----------------------------- Captured stdout call -----------------------------
+
+train: loss 1.0000 -> 0.9000 (GPU), 1.0000 -> 0.9000 (CPU); final-loss gap 0.00e+00
+
+peak GPU memory since the start of the module: 953.7 MiB
+_ test_fast_fake_cuda_passes_in_any_order[['test_device_and_capability', 'test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit']] _
+test_gpu_smoke_budgets.py:249: in test_fast_fake_cuda_passes_in_any_order
+    _expect(result, 0)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'device', 'tensor', 'tensor', 'read', 'tensor', 'tensor', 'read'], clock 0.0
+E     .FF.                                                                     [100%]
+E     =================================== FAILURES ===================================
+E     ___________________________ test_matmul_matches_cpu ____________________________
+E     test_gpu_smoke.py:78: in test_matmul_matches_cpu
+E         _assert_memory_budget()
+E     test_gpu_smoke.py:58: in _assert_memory_budget
+E         assert False
+E     E   assert False
+E     ----------------------------- Captured stdout call -----------------------------
+E     
+E     matmul 1024x1024 float32: max abs error vs CPU = 0.000e+00
+E     
+E     peak GPU memory since the start of the module: 953.7 MiB
+E     _____________ test_tiny_train_step_matches_cpu_and_fits_in_memory ______________
+E     test_gpu_smoke.py:112: in test_tiny_train_step_matches_cpu_and_fits_in_memory
+E         _assert_memory_budget()
+E     test_gpu_smoke.py:58: in _assert_memory_budget
+E         assert False
+E     E   assert False
+E     ----------------------------- Captured stdout call -----------------------------
+E     
+E     train: loss 1.0000 -> 0.9000 (GPU), 1.0000 -> 0.9000 (CPU); final-loss gap 0.00e+00
+E     
+E     peak GPU memory since the start of the module: 953.7 MiB
+E     =========================== short test summary info ============================
+E     FAILED test_gpu_smoke.py::test_matmul_matches_cpu - assert False
+E     FAILED test_gpu_smoke.py::test_tiny_train_step_matches_cpu_and_fits_in_memory
+E     2 failed, 2 passed in 0.11s
+E     DRIVER_RESULT {"exit": 1, "events": ["import", "probe", "reset", "device", "tensor", "tensor", "read", "tensor", "tensor", "read"], "clock": 0.0}
+E     
+E   assert 1 == 0
+_ test_fast_fake_cuda_passes_in_any_order[['test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit', 'test_device_and_capability']] _
+test_gpu_smoke_budgets.py:249: in test_fast_fake_cuda_passes_in_any_order
+    _expect(result, 0)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'read', 'tensor', 'tensor', 'read', 'device'], clock 0.0
+E     FF..                                                                     [100%]
+E     =================================== FAILURES ===================================
+E     ___________________________ test_matmul_matches_cpu ____________________________
+E     test_gpu_smoke.py:78: in test_matmul_matches_cpu
+E         _assert_memory_budget()
+E     test_gpu_smoke.py:58: in _assert_memory_budget
+E         assert False
+E     E   assert False
+E     ----------------------------- Captured stdout call -----------------------------
+E     
+E     matmul 1024x1024 float32: max abs error vs CPU = 0.000e+00
+E     
+E     peak GPU memory since the start of the module: 953.7 MiB
+E     _____________ test_tiny_train_step_matches_cpu_and_fits_in_memory ______________
+E     test_gpu_smoke.py:112: in test_tiny_train_step_matches_cpu_and_fits_in_memory
+E         _assert_memory_budget()
+E     test_gpu_smoke.py:58: in _assert_memory_budget
+E         assert False
+E     E   assert False
+E     ----------------------------- Captured stdout call -----------------------------
+E     
+E     train: loss 1.0000 -> 0.9000 (GPU), 1.0000 -> 0.9000 (CPU); final-loss gap 0.00e+00
+E     
+E     peak GPU memory since the start of the module: 953.7 MiB
+E     =========================== short test summary info ============================
+E     FAILED test_gpu_smoke.py::test_matmul_matches_cpu - assert False
+E     FAILED test_gpu_smoke.py::test_tiny_train_step_matches_cpu_and_fits_in_memory
+E     2 failed, 2 passed in 0.14s
+E     DRIVER_RESULT {"exit": 1, "events": ["import", "probe", "reset", "tensor", "tensor", "read", "tensor", "tensor", "read", "device"], "clock": 0.0}
+E     
+E   assert 1 == 0
+___ test_a_peak_of_exactly_1gb_fails_each_workload[test_matmul_matches_cpu] ____
+test_gpu_smoke_budgets.py:270: in test_a_peak_of_exactly_1gb_fails_each_workload
+    _expect(_run_fake_cuda(tests=[workload], peak_bytes=LIMIT_BYTES - 1), 0)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'read'], clock 0.0
+E     F                                                                        [100%]
+E     =================================== FAILURES ===================================
+E     ___________________________ test_matmul_matches_cpu ____________________________
+E     test_gpu_smoke.py:78: in test_matmul_matches_cpu
+E         _assert_memory_budget()
+E     test_gpu_smoke.py:58: in _assert_memory_budget
+E         assert False
+E     E   assert False
+E     ----------------------------- Captured stdout call -----------------------------
+E     
+E     matmul 1024x1024 float32: max abs error vs CPU = 0.000e+00
+E     
+E     peak GPU memory since the start of the module: 953.7 MiB
+E     =========================== short test summary info ============================
+E     FAILED test_gpu_smoke.py::test_matmul_matches_cpu - assert False
+E     1 failed in 0.09s
+E     DRIVER_RESULT {"exit": 1, "events": ["import", "probe", "reset", "tensor", "tensor", "read"], "clock": 0.0}
+E     
+E   assert 1 == 0
+_ test_a_peak_of_exactly_1gb_fails_each_workload[test_tiny_train_step_matches_cpu_and_fits_in_memory] _
+test_gpu_smoke_budgets.py:270: in test_a_peak_of_exactly_1gb_fails_each_workload
+    _expect(_run_fake_cuda(tests=[workload], peak_bytes=LIMIT_BYTES - 1), 0)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'read'], clock 0.0
+E     F                                                                        [100%]
+E     =================================== FAILURES ===================================
+E     _____________ test_tiny_train_step_matches_cpu_and_fits_in_memory ______________
+E     test_gpu_smoke.py:112: in test_tiny_train_step_matches_cpu_and_fits_in_memory
+E         _assert_memory_budget()
+E     test_gpu_smoke.py:58: in _assert_memory_budget
+E         assert False
+E     E   assert False
+E     ----------------------------- Captured stdout call -----------------------------
+E     
+E     train: loss 1.0000 -> 0.9000 (GPU), 1.0000 -> 0.9000 (CPU); final-loss gap 0.00e+00
+E     
+E     peak GPU memory since the start of the module: 953.7 MiB
+E     =========================== short test summary info ============================
+E     FAILED test_gpu_smoke.py::test_tiny_train_step_matches_cpu_and_fits_in_memory
+E     1 failed in 0.09s
+E     DRIVER_RESULT {"exit": 1, "events": ["import", "probe", "reset", "tensor", "tensor", "read"], "clock": 0.0}
+E     
+E   assert 1 == 0
+=========================== short test summary info ============================
+FAILED test_gpu_smoke_budgets.py::test_peak_memory_budget_passes_below_the_limit
+FAILED test_gpu_smoke_budgets.py::test_fast_fake_cuda_passes_in_any_order[['test_device_and_capability', 'test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit']]
+FAILED test_gpu_smoke_budgets.py::test_fast_fake_cuda_passes_in_any_order[['test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit', 'test_device_and_capability']]
+FAILED test_gpu_smoke_budgets.py::test_a_peak_of_exactly_1gb_fails_each_workload[test_matmul_matches_cpu]
+FAILED test_gpu_smoke_budgets.py::test_a_peak_of_exactly_1gb_fails_each_workload[test_tiny_train_step_matches_cpu_and_fits_in_memory]
+5 failed, 13 passed in 4.42s 
+GiB exit 1 ...F........FF....                                                       [100%]
+=================================== FAILURES ===================================
+____ test_peak_memory_budget_covers_the_whole_test[training-peak-over-1GB] _____
+test_gpu_smoke_budgets.py:119: in test_peak_memory_budget_covers_the_whole_test
+    assert _peak_memory_assertion_raises(earlier_peak, training_peak)
+E   assert False
+E    +  where False = _peak_memory_assertion_raises(0, 1010000000)
+----------------------------- Captured stdout call -----------------------------
+
+train: loss 1.0000 -> 0.9000 (GPU), 1.0000 -> 0.9000 (CPU); final-loss gap 0.00e+00
+
+peak GPU memory since the start of the module: 963.2 MiB
+
+elapsed since import and first CUDA call: 0.00 s
+___ test_a_peak_of_exactly_1gb_fails_each_workload[test_matmul_matches_cpu] ____
+test_gpu_smoke_budgets.py:269: in test_a_peak_of_exactly_1gb_fails_each_workload
+    _expect(_run_fake_cuda(tests=[workload], peak_bytes=LIMIT_BYTES), 1)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'read'], clock 0.0
+E     .                                                                        [100%]
+E     1 passed in 0.10s
+E     DRIVER_RESULT {"exit": 0, "events": ["import", "probe", "reset", "tensor", "tensor", "read"], "clock": 0.0}
+E     
+E   assert 0 == 1
+_ test_a_peak_of_exactly_1gb_fails_each_workload[test_tiny_train_step_matches_cpu_and_fits_in_memory] _
+test_gpu_smoke_budgets.py:269: in test_a_peak_of_exactly_1gb_fails_each_workload
+    _expect(_run_fake_cuda(tests=[workload], peak_bytes=LIMIT_BYTES), 1)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'read'], clock 0.0
+E     .                                                                        [100%]
+E     1 passed in 0.08s
+E     DRIVER_RESULT {"exit": 0, "events": ["import", "probe", "reset", "tensor", "tensor", "read"], "clock": 0.0}
+E     
+E   assert 0 == 1
+=========================== short test summary info ============================
+FAILED test_gpu_smoke_budgets.py::test_peak_memory_budget_covers_the_whole_test[training-peak-over-1GB]
+FAILED test_gpu_smoke_budgets.py::test_a_peak_of_exactly_1gb_fails_each_workload[test_matmul_matches_cpu]
+FAILED test_gpu_smoke_budgets.py::test_a_peak_of_exactly_1gb_fails_each_workload[test_tiny_train_step_matches_cpu_and_fits_in_memory]
+3 failed, 15 passed in 4.20s 
+late-reset exit 1 ..F.....FF.F.F....                                                       [100%]
+=================================== FAILURES ===================================
+__ test_peak_memory_budget_covers_the_whole_test[earlier-allocation-over-1GB] __
+test_gpu_smoke_budgets.py:119: in test_peak_memory_budget_covers_the_whole_test
+    assert _peak_memory_assertion_raises(earlier_peak, training_peak)
+E   assert False
+E    +  where False = _peak_memory_assertion_raises(1200000000, 32000000)
+----------------------------- Captured stdout call -----------------------------
+
+train: loss 1.0000 -> 0.9000 (GPU), 1.0000 -> 0.9000 (CPU); final-loss gap 0.00e+00
+
+peak GPU memory since the start of the module: 30.5 MiB
+
+elapsed since import and first CUDA call: 0.00 s
+_ test_fast_fake_cuda_passes_in_any_order[['test_device_and_capability', 'test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit']] _
+test_gpu_smoke_budgets.py:250: in test_fast_fake_cuda_passes_in_any_order
+    assert result["events"].count("reset") == 1
+E   AssertionError: assert 2 == 1
+E    +  where 2 = <built-in method count of list object at 0x745329137640>('reset')
+E    +    where <built-in method count of list object at 0x745329137640> = ['import', 'probe', 'reset', 'device', 'tensor', 'tensor', ...].count
+_ test_fast_fake_cuda_passes_in_any_order[['test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit', 'test_device_and_capability']] _
+test_gpu_smoke_budgets.py:250: in test_fast_fake_cuda_passes_in_any_order
+    assert result["events"].count("reset") == 1
+E   AssertionError: assert 2 == 1
+E    +  where 2 = <built-in method count of list object at 0x7453291e41c0>('reset')
+E    +    where <built-in method count of list object at 0x7453291e41c0> = ['import', 'probe', 'reset', 'tensor', 'tensor', 'read', ...].count
+__________ test_peak_counter_is_reset_once_before_the_first_workload ___________
+test_gpu_smoke_budgets.py:262: in test_peak_counter_is_reset_once_before_the_first_workload
+    assert events.count("reset") == 1
+E   AssertionError: assert 2 == 1
+E    +  where 2 = <built-in method count of list object at 0x745328f9e680>('reset')
+E    +    where <built-in method count of list object at 0x745328f9e680> = ['import', 'probe', 'reset', 'device', 'tensor', 'tensor', ...].count
+_ test_a_peak_of_exactly_1gb_fails_each_workload[test_tiny_train_step_matches_cpu_and_fits_in_memory] _
+test_gpu_smoke_budgets.py:269: in test_a_peak_of_exactly_1gb_fails_each_workload
+    _expect(_run_fake_cuda(tests=[workload], peak_bytes=LIMIT_BYTES), 1)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'reset', 'read'], clock 0.0
+E     .                                                                        [100%]
+E     1 passed in 0.07s
+E     DRIVER_RESULT {"exit": 0, "events": ["import", "probe", "reset", "tensor", "tensor", "reset", "read"], "clock": 0.0}
+E     
+E   assert 0 == 1
+=========================== short test summary info ============================
+FAILED test_gpu_smoke_budgets.py::test_peak_memory_budget_covers_the_whole_test[earlier-allocation-over-1GB]
+FAILED test_gpu_smoke_budgets.py::test_fast_fake_cuda_passes_in_any_order[['test_device_and_capability', 'test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit']]
+FAILED test_gpu_smoke_budgets.py::test_fast_fake_cuda_passes_in_any_order[['test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit', 'test_device_and_capability']]
+FAILED test_gpu_smoke_budgets.py::test_peak_counter_is_reset_once_before_the_first_workload
+FAILED test_gpu_smoke_budgets.py::test_a_peak_of_exactly_1gb_fails_each_workload[test_tiny_train_step_matches_cpu_and_fits_in_memory]
+5 failed, 13 passed in 4.73s 
+function-reset exit 1 ........FF.F......                                                       [100%]
+=================================== FAILURES ===================================
+_ test_fast_fake_cuda_passes_in_any_order[['test_device_and_capability', 'test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit']] _
+test_gpu_smoke_budgets.py:250: in test_fast_fake_cuda_passes_in_any_order
+    assert result["events"].count("reset") == 1
+E   AssertionError: assert 4 == 1
+E    +  where 4 = <built-in method count of list object at 0x79e238973bc0>('reset')
+E    +    where <built-in method count of list object at 0x79e238973bc0> = ['import', 'probe', 'reset', 'device', 'reset', 'tensor', ...].count
+_ test_fast_fake_cuda_passes_in_any_order[['test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit', 'test_device_and_capability']] _
+test_gpu_smoke_budgets.py:250: in test_fast_fake_cuda_passes_in_any_order
+    assert result["events"].count("reset") == 1
+E   AssertionError: assert 4 == 1
+E    +  where 4 = <built-in method count of list object at 0x79e2389713c0>('reset')
+E    +    where <built-in method count of list object at 0x79e2389713c0> = ['import', 'probe', 'reset', 'tensor', 'tensor', 'read', ...].count
+__________ test_peak_counter_is_reset_once_before_the_first_workload ___________
+test_gpu_smoke_budgets.py:262: in test_peak_counter_is_reset_once_before_the_first_workload
+    assert events.count("reset") == 1
+E   AssertionError: assert 4 == 1
+E    +  where 4 = <built-in method count of list object at 0x79e23895c180>('reset')
+E    +    where <built-in method count of list object at 0x79e23895c180> = ['import', 'probe', 'reset', 'device', 'reset', 'tensor', ...].count
+=========================== short test summary info ============================
+FAILED test_gpu_smoke_budgets.py::test_fast_fake_cuda_passes_in_any_order[['test_device_and_capability', 'test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit']]
+FAILED test_gpu_smoke_budgets.py::test_fast_fake_cuda_passes_in_any_order[['test_matmul_matches_cpu', 'test_tiny_train_step_matches_cpu_and_fits_in_memory', 'test_total_time_under_limit', 'test_device_and_capability']]
+FAILED test_gpu_smoke_budgets.py::test_peak_counter_is_reset_once_before_the_first_workload
+3 failed, 15 passed in 4.12s 
+allow-equal exit 1 ............FF....                                                       [100%]
+=================================== FAILURES ===================================
+___ test_a_peak_of_exactly_1gb_fails_each_workload[test_matmul_matches_cpu] ____
+test_gpu_smoke_budgets.py:269: in test_a_peak_of_exactly_1gb_fails_each_workload
+    _expect(_run_fake_cuda(tests=[workload], peak_bytes=LIMIT_BYTES), 1)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'read'], clock 0.0
+E     .                                                                        [100%]
+E     1 passed in 0.07s
+E     DRIVER_RESULT {"exit": 0, "events": ["import", "probe", "reset", "tensor", "tensor", "read"], "clock": 0.0}
+E     
+E   assert 0 == 1
+_ test_a_peak_of_exactly_1gb_fails_each_workload[test_tiny_train_step_matches_cpu_and_fits_in_memory] _
+test_gpu_smoke_budgets.py:269: in test_a_peak_of_exactly_1gb_fails_each_workload
+    _expect(_run_fake_cuda(tests=[workload], peak_bytes=LIMIT_BYTES), 1)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'read'], clock 0.0
+E     .                                                                        [100%]
+E     1 passed in 0.07s
+E     DRIVER_RESULT {"exit": 0, "events": ["import", "probe", "reset", "tensor", "tensor", "read"], "clock": 0.0}
+E     
+E   assert 0 == 1
+=========================== short test summary info ============================
+FAILED test_gpu_smoke_budgets.py::test_a_peak_of_exactly_1gb_fails_each_workload[test_matmul_matches_cpu]
+FAILED test_gpu_smoke_budgets.py::test_a_peak_of_exactly_1gb_fails_each_workload[test_tiny_train_step_matches_cpu_and_fits_in_memory]
+2 failed, 16 passed in 3.31s 
+no-matmul-peak exit 1 ............F.....                                                       [100%]
+=================================== FAILURES ===================================
+___ test_a_peak_of_exactly_1gb_fails_each_workload[test_matmul_matches_cpu] ____
+test_gpu_smoke_budgets.py:269: in test_a_peak_of_exactly_1gb_fails_each_workload
+    _expect(_run_fake_cuda(tests=[workload], peak_bytes=LIMIT_BYTES), 1)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor'], clock 0.0
+E     .                                                                        [100%]
+E     1 passed in 0.06s
+E     DRIVER_RESULT {"exit": 0, "events": ["import", "probe", "reset", "tensor", "tensor"], "clock": 0.0}
+E     
+E   assert 0 == 1
+=========================== short test summary info ============================
+FAILED test_gpu_smoke_budgets.py::test_a_peak_of_exactly_1gb_fails_each_workload[test_matmul_matches_cpu]
+1 failed, 17 passed in 3.44s 
+no-workload-timers exit 1 ..............FFFF                                                       [100%]
+=================================== FAILURES ===================================
+__ test_a_slow_workload_fails_on_its_own_time_check[test_matmul_matches_cpu] ___
+test_gpu_smoke_budgets.py:276: in test_a_slow_workload_fails_on_its_own_time_check
+    _expect(_run_fake_cuda(tests=[workload], work_s=SLOW_STEP_SECONDS), 1)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'read'], clock 62.0
+E     .                                                                        [100%]
+E     1 passed in 0.08s
+E     DRIVER_RESULT {"exit": 0, "events": ["import", "probe", "reset", "tensor", "tensor", "read"], "clock": 62.0}
+E     
+E   assert 0 == 1
+_ test_a_slow_workload_fails_on_its_own_time_check[test_tiny_train_step_matches_cpu_and_fits_in_memory] _
+test_gpu_smoke_budgets.py:276: in test_a_slow_workload_fails_on_its_own_time_check
+    _expect(_run_fake_cuda(tests=[workload], work_s=SLOW_STEP_SECONDS), 1)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'read'], clock 62.0
+E     .                                                                        [100%]
+E     1 passed in 0.07s
+E     DRIVER_RESULT {"exit": 0, "events": ["import", "probe", "reset", "tensor", "tensor", "read"], "clock": 62.0}
+E     
+E   assert 0 == 1
+___ test_import_cost_counts_towards_the_time_budget[test_matmul_matches_cpu] ___
+test_gpu_smoke_budgets.py:282: in test_import_cost_counts_towards_the_time_budget
+    _expect(_run_fake_cuda(tests=[workload], import_s=SLOW_STEP_SECONDS), 1)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'read'], clock 31.0
+E     .                                                                        [100%]
+E     1 passed in 0.07s
+E     DRIVER_RESULT {"exit": 0, "events": ["import", "probe", "reset", "tensor", "tensor", "read"], "clock": 31.0}
+E     
+E   assert 0 == 1
+_ test_import_cost_counts_towards_the_time_budget[test_tiny_train_step_matches_cpu_and_fits_in_memory] _
+test_gpu_smoke_budgets.py:282: in test_import_cost_counts_towards_the_time_budget
+    _expect(_run_fake_cuda(tests=[workload], import_s=SLOW_STEP_SECONDS), 1)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'read'], clock 31.0
+E     .                                                                        [100%]
+E     1 passed in 0.08s
+E     DRIVER_RESULT {"exit": 0, "events": ["import", "probe", "reset", "tensor", "tensor", "read"], "clock": 31.0}
+E     
+E   assert 0 == 1
+=========================== short test summary info ============================
+FAILED test_gpu_smoke_budgets.py::test_a_slow_workload_fails_on_its_own_time_check[test_matmul_matches_cpu]
+FAILED test_gpu_smoke_budgets.py::test_a_slow_workload_fails_on_its_own_time_check[test_tiny_train_step_matches_cpu_and_fits_in_memory]
+FAILED test_gpu_smoke_budgets.py::test_import_cost_counts_towards_the_time_budget[test_matmul_matches_cpu]
+FAILED test_gpu_smoke_budgets.py::test_import_cost_counts_towards_the_time_budget[test_tiny_train_step_matches_cpu_and_fits_in_memory]
+4 failed, 14 passed in 4.14s 
+late-import-clock exit 1 ................FF                                                       [100%]
+=================================== FAILURES ===================================
+___ test_import_cost_counts_towards_the_time_budget[test_matmul_matches_cpu] ___
+test_gpu_smoke_budgets.py:282: in test_import_cost_counts_towards_the_time_budget
+    _expect(_run_fake_cuda(tests=[workload], import_s=SLOW_STEP_SECONDS), 1)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'read'], clock 31.0
+E     .                                                                        [100%]
+E     1 passed in 0.07s
+E     DRIVER_RESULT {"exit": 0, "events": ["import", "probe", "reset", "tensor", "tensor", "read"], "clock": 31.0}
+E     
+E   assert 0 == 1
+_ test_import_cost_counts_towards_the_time_budget[test_tiny_train_step_matches_cpu_and_fits_in_memory] _
+test_gpu_smoke_budgets.py:282: in test_import_cost_counts_towards_the_time_budget
+    _expect(_run_fake_cuda(tests=[workload], import_s=SLOW_STEP_SECONDS), 1)
+test_gpu_smoke_budgets.py:235: in _expect
+    assert result["exit"] == exit_code, (
+E   AssertionError: events ['import', 'probe', 'reset', 'tensor', 'tensor', 'read'], clock 31.0
+E     .                                                                        [100%]
+E     1 passed in 0.07s
+E     DRIVER_RESULT {"exit": 0, "events": ["import", "probe", "reset", "tensor", "tensor", "read"], "clock": 31.0}
+E     
+E   assert 0 == 1
+=========================== short test summary info ============================
+FAILED test_gpu_smoke_budgets.py::test_import_cost_counts_towards_the_time_budget[test_matmul_matches_cpu]
+FAILED test_gpu_smoke_budgets.py::test_import_cost_counts_towards_the_time_budget[test_tiny_train_step_matches_cpu_and_fits_in_memory]
+2 failed, 16 passed in 4.02s 
+Additional standalone head budget rerun
+..................                                                       [100%]
+18 passed in 4.28s

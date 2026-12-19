@@ -1,0 +1,53 @@
+✔ F12 initial, open and foreground: every reply permutation, independent resource, write overlap (1.132894ms)
+✔ F13 consent and explicit null plus repeated same intent and triple flips (0.876974ms)
+✔ F14a OQ1, matching event control, disagreeing verification, queued reversal (0.246577ms)
+✔ F14b OQ2 reject reconcile even with a distinguishable stale projection (0.169683ms)
+✔ OQ proposals admit transient event and stale-read mutants (0.175523ms)
+✖ F14 multiple events: delayed matching echo cannot cancel verification of a conflicting disable (0.582231ms)
+✖ F14 another session reverses while the hint GET is in flight (0.167648ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 5
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13.777926
+
+✖ failing tests:
+
+test at ../../../../../../../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/r3-design.test.cjs:83:1
+✖ F14 multiple events: delayed matching echo cannot cancel verification of a conflicting disable (0.582231ms)
+  AssertionError [ERR_ASSERTION]: latest hint matched the reply: no verification, confirmed BOTH while server OFF
+      at TestContext.<anonymous> (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/r3-design.test.cjs:87:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../../../../../../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/r3-design.test.cjs:89:1
+✖ F14 another session reverses while the hint GET is in flight (0.167648ms)
+  AssertionError [ERR_ASSERTION]: pre-disable GET won and no post-disable read remains
+      at TestContext.<anonymous> (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/r3-design.test.cjs:93:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

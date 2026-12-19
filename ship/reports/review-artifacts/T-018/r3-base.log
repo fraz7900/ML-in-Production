@@ -1,0 +1,108 @@
+✔ 1dc3f57 lines 44-54 control: confirmedStamp orders two GETs (0.997851ms)
+✖ F12 ef70df6: same schedule using only mutation epoch (0.83317ms)
+✖ F13 A1: rule 5 applied on intent loses OFF (1.477862ms)
+✖ F13 A4b variant: rule 5 loses explicit null while Q1 is in flight (0.446775ms)
+✔ control: retire equal values only at idle dispatch (0.302422ms)
+✖ F14 M4 requires event-only state before a GET can confirm it (0.314632ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 2
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11.736622
+
+✖ failing tests:
+
+test at ../../../../../../../../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/r2-design.test.cjs:28:1
+✖ F12 ef70df6: same schedule using only mutation epoch (0.83317ms)
+  AssertionError [ERR_ASSERTION]: initial GET overwrote a newer mutual confirmation
+  
+  false !== true
+  
+      at readCase (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/r2-design.test.cjs:25:10)
+      at TestContext.<anonymous> (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/r2-design.test.cjs:28:65)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../../../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/r2-design.test.cjs:53:1
+✖ F13 A1: rule 5 applied on intent loses OFF (1.477862ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      true,
+  -   false
+    ]
+  
+      at flip (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/r2-design.test.cjs:51:10)
+      at TestContext.<anonymous> (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/r2-design.test.cjs:53:55)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../../../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/r2-design.test.cjs:54:1
+✖ F13 A4b variant: rule 5 loses explicit null while Q1 is in flight (0.446775ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'Q1',
+  -   null
+    ]
+  
+      at flip (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/r2-design.test.cjs:51:10)
+      at TestContext.<anonymous> (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/r2-design.test.cjs:54:78)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../../../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/r2-design.test.cjs:59:1
+✖ F14 M4 requires event-only state before a GET can confirm it (0.314632ms)
+  AssertionError [ERR_ASSERTION]: M4 line 114 requires the unverified event
+      at TestContext.<anonymous> (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-018/r2-design.test.cjs:66:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

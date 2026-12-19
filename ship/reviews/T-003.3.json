@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-003",
+  "verdict": "PASS",
+  "reviewed_head": "9acc6f621b9d37f09fa1263a878eca859a506707",
+  "base": "7fcf2f65e3b67f14744a9d6d8b7102cceb1aa227",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "3ccdfaf7-4373-45da-a500-09424593f8ad"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-19T08:19:32.081462+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for PR #32 at 9acc6f621b9d37f09fa1263a878eca859a506707, D-033 delta from 7fcf2f6. Both scoped findings are fixed. One minor reporting discrepancy remains. The nvidia-nvjitlink cell matches the exception exactly and the four pins are unchanged. Only the two smoke test files changed, with no existing test or assertion weakened or deleted. The tests landed first in 55ce726. The frozen default Python 3.12.14 environment had no torch before or after env -u UV_EXCLUDE_NEWER bash scripts/check.sh (83 passed, 1 skipped). All three gh pr checks 32 passed. An interrupted session coincided with two head control failures of unknown cause. The full gate, repeated mutation control and separate budget rerun all passed at head. Synthetic CUDA only, no exposed GPU or Colab run. See round3-runs.txt.",
+    "findings": [
+      {
+        "id": "F-T-003-2",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "tests/test_gpu_smoke.py",
+        "line": 66,
+        "title": "The device check now enforces the shared time budget",
+        "evidence": "At 55ce726, a 31 s device call passed unnoticed when last or alone. At 9acc6f6, all 24 permutations failed on the device assertion with 31.0 < 30.0 false. Device last passed at 29.999 s and failed at 30.0 s. Unmodified round2-smoke.py returned the expected inner pytest codes for normal, reversed and no-cuda (0), slow-device and exact-limit (1).",
+        "test": "ship/reports/review-artifacts/T-003/round3-orders.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-003-4",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "tests/test_gpu_smoke_budgets.py",
+        "line": 197,
+        "title": "Real pytest dispatch exercises the module fixture and both workloads",
+        "evidence": "At 55ce726 the added fixture and workload controls already passed. Only the two device regressions failed. At head all 18 tests passed. The adapted script keeps all eleven replacements, compares identical budget files at 55ce726 and head, copies pytest configuration to each isolated mutant and requires pytest exit 1 with named test failures. Failure counts were function-reset 3, allow-equal 2, no-matmul-peak 1, no-workload-timers 4, late-import-clock 2, no-time 8, always-time 6, no-peak 4, always-peak 5, GiB 3 and late-reset 5. Each workload rejects exactly 1 GB and accepts one byte less.",
+        "test": "ship/reports/review-artifacts/T-003/round3-mutations.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-003-301",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "PR #32 body",
+        "line": 57,
+        "title": "The fix table overstates the number of failing regression cases",
+        "evidence": "The F-T-003-2 row says three slow-device cases failed at 55ce726. Two independent runs showed 2 failed and 16 passed, matching the verification paragraph on line 60. Device last and device alone exposed the defect. Default order already returned pytest exit 1 because three subsequent smoke tests saw the elapsed time, so its outer regression passed. Change the row to '2 slow-device cases failed (device last and device alone)'.",
+        "test": "ship/reports/review-artifacts/T-003/round3-mutations.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-003-1",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "fixed",
+        "file": "PR #32 body",
+        "line": null,
+        "title": "NVIDIA maintainer disclosure matches D-033",
+        "evidence": "I verified the nvidia-nvjitlink cell reads exactly \u201corganisation-owned on PyPI; no individual maintainer roles; publisher NVIDIA (human exception, D-033)\u201d. The four pins match, and 7fcf2f6..9acc6f6 changed only two test files. Dependencies, pyproject.toml and uv.lock are unchanged.",
+        "test": null,
+        "decision": "D-033"
+      }
+    ]
+  }
+}
