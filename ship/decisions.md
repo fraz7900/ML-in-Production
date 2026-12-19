@@ -1470,3 +1470,23 @@ six are the recommended options"). The operator's message, quoted:
   when the viewer's own toggle is on) and misses an alternative scheme (track the last revision shown to the viewer and
   roll back when the value returns) (F-T-026-1). D-056 and D-057 are therefore withdrawn unasked; corrected questions
   will be asked as new entries after the design note's fix pass states the complete facts and the alternative's cost.
+
+## D-058 (2026-12-19 ~16:55 EST): human: Astra budget timing corrected; spend one Astra review now on T-025 Phase 1
+
+- Asked by: the human, relayed by the operator in Paseo (an instruction, no options shown). Quoted in substance:
+  "correction to the Astra budget timing. codex-personal's WEEKLY limit does not reset tomorrow. As of the last Astra
+  session (14:29 EST): weekly 77% used (23% left), resets Tue 2026-12-22 22:50 EST; the 5-hour window was 49% used and
+  resets 18:50 today. [...] Human decision: spend ONE Astra review now: the fresh Astra design review of T-025 Phase 1
+  (PR #52, currently at b3064cb or later; Opus round-2 already PASSED [...]). Please launch it now with the usual
+  fresh-reviewer protocol (checkout the PR head, MINORs F-T-025-101..104 as known carry-over). Keep T-011 (PR #44) and
+  T-020 (PR #51) Astra reviews queued until the weekly reset on Tue Dec 22 after 22:50 EST; use Opus second reviews
+  where the protocol allows meanwhile. Please update the 'tomorrow' wording in the ledger and progress notes
+  accordingly."
+- What it changes:
+  1. Corrects D-049's budget reading: the Astra weekly budget does NOT renew daily or "tomorrow". Earlier ledger and
+     progress notes that say Astra reviews wait for "tomorrow's budget" should be read as "wait for the codex-personal
+     weekly reset, Tue 2026-12-22 after 22:50 EST", except where a later human decision spends one sooner.
+  2. One fresh Astra design review of T-025 Phase 1 (PR #52, head b3064cb) is launched now on codex-personal.
+  3. Still queued for after the weekly reset: T-011 PR #44 delta and T-020 PR #51. T-022 PR #58 (supply-chain review,
+     required by PROJECT.md Dependencies) and T-023 PR #59 also need Astra and are not covered by this decision; they
+     stay queued too and get Opus second reviews meanwhile where the protocol allows.

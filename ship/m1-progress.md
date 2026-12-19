@@ -669,3 +669,10 @@ WSL (as your normal user):
 - 2026-12-19 20:00 T-026 design fix pass 1 brief merged (PR #60, dd24e8d); T-026 rejected (T-026.1 FAIL) and restarted;
   the design author was sent tasks/T-026.fix1.md (MUST F-T-026-1/2, SHOULD 3-7, rewritten H1/H2 questions). Fresh Opus
   delta review follows. T-023 slice 2 PR #59 (cdf81b2, CI green) sent to the Checker; Opus then Astra review after.
+- 2026-12-19 16:55 EST D-058 (human): the codex-personal Astra WEEKLY limit (23% left) resets Tue 2026-12-22 22:50 EST,
+  not tomorrow. Every earlier "tomorrow's Astra budget" note in this log means "after that weekly reset". One Astra
+  review spent now: the T-025 Phase 1 design review (PR #52, b3064cb). Queued until the reset: T-011 PR #44, T-020
+  PR #51, T-022 PR #58 (supply chain), T-023 PR #59; Opus second reviews meanwhile where the protocol allows.
+- 2026-12-19 17:00 EST T-025 Phase 1 fresh Astra design review launched on codex-personal (D-058) at PR #52 head
+  b3064cb; MINOR F-T-025-101..104 given as known carry-over. Findings and reproductions to
+  ship/reports/review-artifacts/T-025/astra-r1-*.
