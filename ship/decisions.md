@@ -1459,3 +1459,14 @@ six are the recommended options"). The operator's message, quoted:
     occurred and ended, never the friend's current non-mutual toggle).
   - (b) Not acceptable: the design must find a scheme that hides it (the reviewer is asked whether one exists).
 - Answer: pending (asked after the design note's Opus review).
+
+## Correction to D-056 and D-057 (2026-12-19 19:35, orchestrator): not yet asked; facts corrected before asking
+
+- D-056 and D-057 were recorded PENDING but not yet put to the human. The fresh Opus review of the T-026 design note
+  (ship/reviews/T-026.1.json, FAIL) found both questions rest on incomplete facts: D-056 omits affected tests
+  (acceptance A8, consentSyncD040Stronger:48,52, consentSyncRound1:129, resource.test.ts:104-128) and wrongly promises
+  that PUT assertions stay unchanged (F-T-026-2); D-057 understates the leak (a silent revoke then re-enable shows up as
+  a revision jump of 2 inside a normal event, cycles can be counted, and "does not learn the friend's toggle" is false
+  when the viewer's own toggle is on) and misses an alternative scheme (track the last revision shown to the viewer and
+  roll back when the value returns) (F-T-026-1). D-056 and D-057 are therefore withdrawn unasked; corrected questions
+  will be asked as new entries after the design note's fix pass states the complete facts and the alternative's cost.

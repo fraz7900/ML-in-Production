@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "task": "T-026",
+  "verdict": "FAIL",
+  "reviewed_head": "5ce5f75936f75a27dba5f957ff0c579b6852ecd0",
+  "base": "dd3e87c3743b77dd6b0860ea4703af2ef29bb11a",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "31dbd0c8-00dc-4e06-b492-c99043dcc871"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-19T21:46:45.920997+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "Fresh Opus design review, round 1, of the T-026 design note (PR #57, head 5ce5f75, projects/yaarian/docs/revision-design.md). Every code claim was checked against origin/main b6f9903. CONFIRMED: (1) Lock order. Every consent-projection writer takes both account locks before it touches the friendship row: consent GET/PUT and chat through activeFriendship->lockActiveFriendship, POST /v1/calls through lockActiveFriendship, call actions and token mint through lockCall (accounts before the call row), warmEligibleFriendships and block through lockAccounts. So a bump in the friendship UPDATE adds no new wait and no deadlock edge. FK inserts take KEY SHARE, which does not conflict with a non-key UPDATE. (2) Write coverage. The only writers of consents and warmed_up_at are the consent PUT, warmUp (called from consent GET/PUT, chat, calls, rooms and the loop) and block. Block soft-removes the friendship, so the resource answers 404. Re-friending INSERTs a new id (friends.ts:185), so restarting at 1 is safe. (3) Storage. Revision columns on friendships, not consents (consent rows are deleted on disable), with int4 overflow failing the write. The settings CASE bump is sound: SET sees the old row, and jsonb equality is semantic. No read path bumps except warmUp. (4) Contract. zod 4.6.7 z.int() is safe-integer bounded. Adding a ServerEvent member breaks no exhaustive switch; only the contracts.test fixture list needs the new type. CallSettingsWriter builds explicit fields, so no revision leaks into PUT bodies. (5) Rollout. Expand -> backend -> mobile -> tighten keeps typecheck and CI green at every head, because old mobile parses optional revisions and old backend replies still parse. (6) Client traces. Under the section 6 rules, F-T-018-303 traces 1-2 and F-T-023-3 traces 1-2 reach the stated final states, and the original T-010.4 M4 outcome (consentSync.test.ts:114 and behaviour.test.ts:221-234) is restored.\n\nH1 (D-056): the description of the D-040 conflict is right in substance. Revision ordering applies a newer event at once, which contradicts the D-040 'unchanged until verification' replacements and brings back the original M4 assertion. Option (a) is the right recommendation. But the scope given to the human is incomplete, and the promise that 'PUTs sent' assertions stay verbatim is false (F-T-026-2). The question must be re-asked with the full list.\n\nH2 (D-057): accepting the disclosure for M1 is defensible. While the viewer's own toggle is on, `mutual` already exposes the friend's current toggle by product design, so the jump only adds history the viewer could have polled for. But the note and D-057 misstate what leaks. Both describe only the 'brief mutual period' direction. They omit the reverse case: a silent revoke followed by a re-enable is revealed by an ordinary delivered consent.updated event (revision +2, same value), with no polling. That is new information compared with today's revision-free event, and it conflicts with the spec constraint 'no revision reveals another account's activity'. Toggle cycles are countable (+2 per cycle). D-057's 'it does not learn the friend's toggle now' is wrong whenever the viewer is on. 'No alternative found' is also inaccurate. A served-watermark scheme exists: bump to served+1, roll back to the served revision when the value returns to the served value, and mark exposure in GET/PUT replies, own-session events and friend events at delivery. It hides unobserved cycles in both directions, at the cost of extra columns and a write on the read and delivery paths. Re-ask H2 with these facts; (a) remains a reasonable recommendation.\n\nReproductions: ship/reports/review-artifacts/T-026/design-round1-opus-repro.mjs. It models section 5 and section 6 literally and exits 1 with four FAILs: the note's H2 case, the reverse case, cycle counting, and delta probe '5 timeout' puts [] instead of [false]. No production code edited, no scratch used. VERDICT: FAIL (two open MAJORs of class new, both fixable in one documentation pass plus re-asked D-056/D-057).",
+    "findings": [
+      {
+        "id": "F-T-026-1",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/revision-design.md",
+        "line": 175,
+        "title": "H2 (and D-057) understate what a per-viewer revision jump reveals: a silent revoke plus re-enable is exposed by an ordinary event, and toggle cycles are countable",
+        "evidence": "Section 1 (lines 20-26) and H2 (lines 175-178) describe one residual: a missed brief mutual period seen as +2 with mutual:false. Section 5 bumps the viewer V whenever the friend F's toggle changes `mutual` (V on), and sends V an event only when consent becomes mutual (consent/routes.ts:94-103 authorize). Trace, no polling: V on, F on, V's app confirmed revision r with mutual:true. F revokes (V -> r+1, silent). F re-enables (V -> r+2, event delivered because authorize passes). V's app receives mutual:true at r+2 while holding mutual:true at r, so the gap of 2 with an unchanged value reveals that F silently revoked and re-enabled. Today that event equals what V shows and carries no information. k cycles give +2k. The spec constraint (tasks/T-026.md: 'no revision reveals another account's activity') is broken for these cases, and PROJECT.md says 'revoking is silent'. D-057 'Facts' also says V 'does not learn the friend's toggle now'. That is false whenever V's own toggle is on (mutual == F's toggle), so the human is asked on wrong facts. 'No alternative found' (line 178) is inaccurate: a served-watermark scheme (assign served+1, roll back to the served revision when the value returns to the served value, mark exposure on GET/PUT replies, on own-session events in the transaction, and on friend events when authorize passes at delivery) keeps every exposed (revision, value) pair monotonic and unique and hides unobserved cycles in both directions. Cost: extra columns plus a write on the read and delivery paths. Fix: rewrite section 1's residual and H2 to state both directions, cycle counting and the correct 'friend's current toggle' fact; list the alternative and its cost as option (b); re-ask D-057.",
+        "test": "ship/reports/review-artifacts/T-026/design-round1-opus-repro.mjs (checks 1-3 FAIL)",
+        "decision": null
+      },
+      {
+        "id": "F-T-026-2",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/revision-design.md",
+        "line": 123,
+        "title": "H1 (and D-056) list too few hint-dependent tests and wrongly promise that PUT assertions stay verbatim",
+        "evidence": "Section 6 (lines 123-131) and H1 (lines 170-174) name only the D-040 lines in consentSync.test.ts, the F-T-018-303/F14 cases and the T-023 delta probes, and promise 'Assertions about invariants stay verbatim: final state, PUTs sent and their order'. On b6f9903, under section 6's own rules (events applied by revision, VERIFY_WAIT_MS removed, rule 5 kept), these also fail and are not listed: clientSync.acceptance.test.ts:188 (A8, `gets` length 2: the delayed lower-revision event is discarded with no read); consentSyncD040Stronger.test.ts:48 and :52 (the actual committed D-040 reviewer assertions: server unchanged and checking:true after the event); consentSyncRound1.test.ts:129 (test 8, `gets` length 4 after an event); resource.test.ts:104-128 (the whole 'holds a pending write for 5 s only' test exercises the removed VERIFY_WAIT_MS). And delta.test.ts:129 ('5 timeout requires one fresh read even if reply matches the hint', an F-T-023-5 probe) asserts `puts` equals [false]. Under the note, the event from another session (OFF at a higher revision) is applied, and flip(false) is retired as equal at idle dispatch, so `puts` is [] (correct behaviour, but a PUT assertion changes). That contradicts H1(a)'s 'PUTs sent ... unchanged'. Spec acceptance 3 requires the F-T-023-5 probes to pass and existing tests to stay unweakened apart from the D-040 change, and PROJECT.md says implementers may not weaken or delete tests. As written, slice 3 would hit tests outside the human's approval. Fix: list every affected assertion (file:line and replacement) in section 6 and in a re-asked D-056, and drop or qualify the 'PUTs sent verbatim' promise for this probe.",
+        "test": "ship/reports/review-artifacts/T-026/design-round1-opus-repro.mjs (check 4 FAIL); file:line list in this finding",
+        "decision": null
+      },
+      {
+        "id": "F-T-026-3",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/revision-design.md",
+        "line": 117,
+        "title": "'The F-T-023-101 probe passes verbatim' contradicts the note's own malformed-without-revision rule",
+        "evidence": "Line 117 says the probe ('idle detached explicit load starts no request', delta.test.ts:105) passes verbatim. Its states carry no `revision`, and line 105 makes such a reply `invalid_response`. So the verbatim probe's initial load fails, and it tests a failed-load-with-backoff path instead of 'completed load, then detach'. Whether it passes then depends on whether a pending backoff counts as idle. Line 108 also says probe states get revisions from a server history, so the probe is not verbatim either way. The detach rule itself (defer explicit refresh to attach) is a sound fix for F-T-023-101. Fix: say the probe is adapted with a revisioned initial state, and keep its GET-count assertion.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-026-4",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/revision-design.md",
+        "line": 162,
+        "title": "Known limits understate the ambiguous-write case: it can lose a reversal, not just show stale state",
+        "evidence": "Section 6 sends pending entries at once while uncertain (line 100) and retires entries even when the reply is discarded (line 97). Trace: r1 OFF; PUT ON times out on the client but has not yet reached the server; the user flips OFF; the OFF is sent at once, is a no-op on the server (reply r1, equal, discarded, entry retired); the ON then commits as r2 and its event is applied. Final state ON, although the user's last intent was OFF. Line 163 calls this 'caught only by its event or the next refresh', which describes display staleness, not a lost user reversal. The same class exists today (an early verify read can also retire the OFF), so this is not a regression, but the human-facing limit should say it plainly and point to contract need 1 (per-key request ordering or an idempotency key) or T-014.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-026-5",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/revision-design.md",
+        "line": 42,
+        "title": "The settings PUT must move into change() to send call_settings.updated after commit; the note implies the bare UPDATE stays",
+        "evidence": "consent/routes.ts:115-124 runs the settings PUT as a single autocommit `one(pool, UPDATE ...)` with no change()/deliver. Section 2 (line 42, 'the existing single UPDATE') and line 52 ('takes the same account-row lock it takes today') suggest only the SQL changes. Section 3 and the section 5 table add an event 'when a settings PUT bumped'. Under the M1 delivery model, events are queued through change()'s deliver and sent after commit. Fix: in the slice 2 brief, state that the route runs in change() and delivers only when RETURNING shows a bump.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-026-6",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/revision-design.md",
+        "line": 150,
+        "title": "Rollout does not fix the merge order of slice 2 and slice 3",
+        "evidence": "Slice 3 is 'after 1; in parallel with 2, since CI uses fakes'. If slice 3 merges first, main's mobile treats every real-backend consent reply as invalid_response (line 105) until slice 2 lands. CI stays green, so nothing catches it. The parked toggle (D-053) keeps users out of that window, but the note should either require slice 2 to merge before slice 3 or state the accepted window explicitly.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-026-7",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/revision-design.md",
+        "line": 3,
+        "title": "Note path, length and base differ from the spec",
+        "evidence": "tasks/T-026.md Step 0 asks for services/backend/docs/resource-revision.md of about 60-120 lines. The note is projects/yaarian/docs/revision-design.md with 187 lines (raised as O1). Line 3 says 'Base: origin/main b6f9903', but the PR branch is cut from dd3e87c, and b6f9903 is not an ancestor of 5ce5f75 (`git merge-base --is-ancestor` returns 1). The change is docs-only, so there is no conflict, but the orchestrator should record the O1 choice.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}

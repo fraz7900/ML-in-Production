@@ -655,3 +655,10 @@ WSL (as your normal user):
   test:m1 213 + 111 + 28 suites, guard check (floor 20160, 1355 locked packages), lockfile-diff exit 0: only the D-048
   react deviation and 6 root declarations at hoisted versions, 0 integrity/direct/link mismatches; check.sh; CI 3/3;
   package-lock.json the only deletion). Opus second review running; Astra supply-chain review waits for budget.
+- 2026-12-19 19:35 T-026.1 Opus review of the design note (5ce5f75): FAIL. MAJOR F-T-026-1 (the revision-jump leak is
+  larger than stated: a silent revoke then re-enable is visible as a +2 jump in a normal event, cycles countable; an
+  alternative "roll back to the last shown revision" scheme exists) and F-T-026-2 (the D-040/M4 conflict list is
+  incomplete and the "PUT assertions unchanged" promise is false); MINOR 3-7 (F-T-023-101 probe needs a change, a late
+  ambiguous write can lose a reversal, settings PUT inside change(), merge order of slices 2 and 3 must be fixed,
+  path/length/base vs spec). Locks, write coverage, storage, contract and rollout otherwise confirmed. D-056/D-057
+  withdrawn unasked (correction entry). Design fix-pass brief requested from the Planner.
