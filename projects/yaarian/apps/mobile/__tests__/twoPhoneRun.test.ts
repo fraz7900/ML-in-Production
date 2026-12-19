@@ -172,7 +172,7 @@ describe("round 2 (F-T-020-104, 105, 107, 110, 202, 203, 204)", () => {
     const command = doc.split("\n").find((line) => line.startsWith("read -rs")) ?? "";
     const result = spawnSync("/bin/bash", ["-c", `${command}\n/bin/bash -c '[[ -z $A && -z $B ]]'`], {
       encoding: "utf8",
-      env: {},
+      env: {} as NodeJS.ProcessEnv,
       input: "fakeA\nfakeB\n",
     });
     expect(result.status).toBe(0);

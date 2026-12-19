@@ -12,7 +12,7 @@ Do not record device names, serial numbers, phone numbers, hostnames or IP addre
 | O-2 | The app has no consent toggle, call, ring or in-call audio UI yet (`NotYet.tsx` says calls arrive with T-018 and T-015). Steps 6 to 13 need a minimal dev-only flow. | Steps 6 to 13 cannot be run from the current screens; the run is BLOCKED there. |
 | O-3 | Expect ICE to try the advertised UDP candidate (`127.0.0.1:7882/udp`) first, which cannot work over `adb reverse`, then fall back to TCP 7881. If connection takes longer than the 15 s `peerConnectionTimeout`, a server setting that disables UDP (verify the name against LiveKit v1.14.1 docs) or a client `rtcConfig` change is needed. | Step 8 timing. The run measures it. |
 | O-4 | `android.package` is still Expo's placeholder (`com.anonymous.yaarian`); fine for local installs only. | Informational. |
-| O-5 | The compose LiveKit publishes host ports from `YAARIAN_LK_PORT` / `YAARIAN_LK_TCP`, but LiveKit always advertises container port 7881 for ICE-TCP. The helper maps phone `7881` to `YAARIAN_LK_TCP`, so non-default host ports work for TCP. The backend `LIVEKIT_URL` is used both by the backend and by the phone, so use one signalling port that works in both places (the default 7880 is simplest). | Avoid per-worktree port offsets for LiveKit signalling during this run. |
+| O-5 | The compose LiveKit publishes host ports from `YAARIAN_LK_PORT` / `YAARIAN_LK_TCP`, but LiveKit always advertises container port 7881 for ICE-TCP. The helper maps phone `7881` to `YAARIAN_LK_TCP`, so a non-default host TCP port works. The backend `LIVEKIT_URL` is used both by the backend and by the phone, so signalling stays on 7880 (the helper refuses another `YAARIAN_LK_PORT`, and the room probe uses 7880). | Avoid per-worktree port offsets for LiveKit signalling during this run. |
 | O-6 | Step 8 needs the transport and remote port of the selected media candidate pair on each phone. The dev-only flow of O-2 should print only those two values (from the peer connection `getStats()` selected candidate pair), never addresses. | Without it step 8 is BLOCKED, never PASS. |
 
 If O-1, O-2 or O-6 are unresolved, record the run as BLOCKED at the named step; do not improvise config.
@@ -27,10 +27,10 @@ If O-1, O-2 or O-6 are unresolved, record the run as BLOCKED at the named step; 
 
 Pass: `adb devices` lists exactly two phones as `device` (not `unauthorized`).
 
-In T3, set the phone ids privately (they stay in this shell only, never in notes or results):
+In T3, set the phone ids privately (shell variables only, not exported, never in notes or results; pass them as quoted `"$A"` and `"$B"`):
 
 ```bash
-read -rs -p "Phone A id: " A; echo; read -rs -p "Phone B id: " B; echo; export A B
+read -rs -p "Phone A id: " A; echo; read -rs -p "Phone B id: " B; echo
 ```
 
 ## B. Start the stack (T1, from `projects/yaarian/`)
@@ -45,7 +45,7 @@ DEPLOY_ENV=development LIVEKIT_URL=ws://127.0.0.1:7880 npm run dev -w @yaarian/b
 Use the default ports (backend 3000, LiveKit 7880/7881/7882, Metro 8081). To override one, keep the phone side fixed
 (3000, 7881, 8081) and set the matching host value: `PORT` for the backend with `YAARIAN_BACKEND_PORT` for the helper
 (and `EXPO_PUBLIC_API_URL` stays `http://127.0.0.1:3000` on the phone), the Metro `--port` with `YAARIAN_METRO_PORT`,
-and `YAARIAN_LK_TCP` for the host RTC TCP port. LiveKit signalling keeps one port on both sides (O-5). Set LiveKit
+and `YAARIAN_LK_TCP` for the host RTC TCP port. LiveKit signalling stays on 7880 everywhere (O-5). Set LiveKit
 API key and secret only if the backend README says they are not defaulted for development; never put real secrets in
 notes or results.
 
@@ -85,8 +85,8 @@ EXPO_PUBLIC_APP_ENV=development npx expo start --dev-client --localhost --port 8
 ```
 
 The helper reverses, per phone: backend 3000, LiveKit signalling 7880, LiveKit RTC TCP (phone 7881 to host
-`YAARIAN_LK_TCP`) and Metro 8081. It refuses a phone port that already maps elsewhere and keeps your other reverse
-rules. It does not reverse UDP 7882 on purpose, so audio must use the TCP fallback. Signalling stays
+`YAARIAN_LK_TCP`) and Metro 8081. It refuses a run when any of those four phone ports already has a reverse rule (run `--clear` first if it is from an
+earlier run), so every rule on them afterwards was created by this script and `--clear` removes only those. It does not reverse UDP 7882 on purpose, so audio must use the TCP fallback. Signalling stays
 `ws://127.0.0.1:7880` on the phone (loopback, development only). `--localhost` keeps Metro on loopback so nothing is
 served on the LAN. On each phone open the dev client, choose to enter a URL manually and type
 `http://127.0.0.1:8081`; it reaches Metro through the reverse rule.
