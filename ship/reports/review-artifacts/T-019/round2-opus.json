@@ -1,0 +1,218 @@
+{
+  "summary": "Round-2 DELTA Opus cross-family second review of PR #22 (T-019 Phase 1 design), 0dc2f5f..6f4df5e, docs/review-protocol.md \u00a74.3. Verdict: FAIL (computed gate: one open MAJOR of class new). Round-1: F-T-019-1..5 and 101..112 fixed (103, 104, 105, 107, 110, 111 addressed or risk-listed with reasons); 113 not applicable per the brief; F-T-016-104 covered (\u00a74.3, T2b, T5). Checked: T2b times the join check's removal apart from refusal (T2a) and from block-path cleanup (waits for confirmed cleanup, holds room_started/cleanup/sweep, path attribution); the \u00a73 repair keeps joins denied until a fresh generation exists and cannot re-admit an ineligible party or loop without new late forwards or old events; nothing settles on a timer; doc is 302 lines (<= 350). New: F-T-019-201 MAJOR (the new LIVEKIT_WEBHOOK_ENABLED flag defaults off and staging/production validation requires only exclusive scope, so a valid production config skips the D-004 join check; the dedicated-LiveKit sentence \u00a75 relies on was removed from \u00a71). Four MINOR: 203 (a stale pre-lock probe or backlogged room_started can repair away a freshly settled generation), 204 (T2b names no fault-injection mechanism; rtc-node 1.2.4 simulateScenario gives a deterministic full-reconnect variant), 202 (slice 1b touches calls and rooms), 205 (participant-SID uniqueness unlabelled; SDK always sets nbf). SDK claims checked in livekit-server-sdk 2.20.2, @livekit/rtc-node 1.2.4, @livekit/protocol 1.56.0 and T-016 head e607d31. The 201 fix is one validation rule plus one restored sentence. Read-only: no shared-stack access, no tracked edits. Traces: round2-opus-scenarios.md.",
+  "verdict": "FAIL",
+  "reviewed_head": "6f4df5e",
+  "base": "0dc2f5f",
+  "round": 2,
+  "round1_status": [
+    {
+      "id": "F-T-019-1",
+      "round": 1,
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 226,
+      "evidence": "\u00a76 T2 (lines 226-237): T2a refusal reported and never timed; T2b mandatory admitted rejoin after the block path's own confirmed cleanup (timed separately as path `cleanup`), with room_started, cleanup and sweep held, a staged late room, required readmission, path `join` and absence <= 5 s; removal paths tagged by the attribution recorder (lines 209-211). Structure requested by the finding is present; determinism of the mechanism is raised as new MINOR F-T-019-204."
+    },
+    {
+      "id": "F-T-019-2",
+      "round": 1,
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 181,
+      "evidence": "\u00a75 lines 181-185: one merged LIVEKIT_CONFIG, no --config-body, room.auto_create stays false; \u00a75 line 191 re-checks refusal of an absent-room join in T-019.1e."
+    },
+    {
+      "id": "F-T-019-3",
+      "round": 1,
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 129,
+      "evidence": "\u00a74.3 lines 129-131: queueRoomCleanup becomes insert-or-update retry_at = clock_timestamp() under the row lock, keeping attempts, created_at, alerted; T5 (line 248-249) tests a 30 s backed-off row."
+    },
+    {
+      "id": "F-T-019-4",
+      "round": 1,
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 116,
+      "evidence": "\u00a74.2 lines 116-125: completion only on a successful list showing the room/SID or participant SID gone; RemoveParticipant outcome ignored; positive control at line 219-220."
+    },
+    {
+      "id": "F-T-019-5",
+      "round": 1,
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 201,
+      "evidence": "\u00a76 lines 201-207: Connected never emitted (verified: rtc-node 1.2.4 src/room.ts:895-896 commented out); t_start origin, independent evidence (verified webhook or participants poll) required; no evidence = refused, never timed."
+    },
+    {
+      "id": "F-T-019-101",
+      "round": 1,
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 86,
+      "evidence": "\u00a73 lines 86-102: absent room -> token route repair with auto_create=false; stale room -> cleanup-row fence on provisioning, cleanRoom, clear generation, room_retry_at now; triggers listed. Joins stay denied until a fresh generation exists (no re-admission of an ineligible party: \u00a72 4b-4d still apply). Bounded: each repair needs a late forward or an old event. A race that can repair away a freshly settled generation is new MINOR F-T-019-203."
+    },
+    {
+      "id": "F-T-019-102",
+      "round": 1,
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 226,
+      "evidence": "Same evidence as F-T-019-1 (\u00a76 T2a/T2b/T2c, lines 226-237)."
+    },
+    {
+      "id": "F-T-019-103",
+      "round": 1,
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 158,
+      "evidence": "Addressed and risk-listed: \u00a74.5 lines 158-160 bound by one sweep cycle (<= 15 s + removal at M1 scale); T6 line 250-252 tests a DB suspension mid-call; \u00a78 lines 285-287 lists end-on-transition as a pre-beta follow-up with reason (outside T-019's areas)."
+    },
+    {
+      "id": "F-T-019-104",
+      "round": 1,
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 31,
+      "evidence": "\u00a71 lines 31-35: verified stale events are processed (count only), decision is a fresh check and removal is SID-bound."
+    },
+    {
+      "id": "F-T-019-105",
+      "round": 1,
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 153,
+      "evidence": "\u00a74.5 lines 153-160: interval 15 s (tests 2 s), 50 rooms per pass with a persisted cursor, synthetic joins keyed by SIDs; T6 bound one interval + 5 s."
+    },
+    {
+      "id": "F-T-019-106",
+      "round": 1,
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 171,
+      "evidence": "\u00a75 lines 171-180: LIVEKIT_ROOM_SCOPE own_calls in dev/test (foreign rooms ignored, orphan cleanup off), exclusive required in staging/production; shared stack keeps no webhook, T-019 tests use their own Compose project with an override. See new MAJOR F-T-019-201 for the production enable gap."
+    },
+    {
+      "id": "F-T-019-107",
+      "round": 1,
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 58,
+      "evidence": "\u00a72 step 3 lines 58-62: JOIN_CHECK_LOCK_WAIT_MS = 2 x RPC + 1 s; checked against T-016 head: lockCall holders (token route rooms/routes.ts, prepareRoom calls/routes.ts:158) hold account locks across one 2 s probe; cleanRoom locks only the call row (lockCleanup). Positive control line 217-218; residual risk \u00a78 lines 288-290."
+    },
+    {
+      "id": "F-T-019-108",
+      "round": 1,
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 117,
+      "evidence": "\u00a72 step 5 lines 72-74, \u00a74.2 lines 117-123: removal items carry (Rs, I, Ps); old-generation events complete without touching the current participant; positive control line 218-219."
+    },
+    {
+      "id": "F-T-019-109",
+      "round": 1,
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 109,
+      "evidence": "\u00a74.1 lines 109-113: all calls extend T-016 rpc() (redirect manual); RoomServiceClient signer only."
+    },
+    {
+      "id": "F-T-019-110",
+      "round": 1,
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 253,
+      "evidence": "Measured question: \u00a76 T7 lines 253-255 and \u00a78 lines 296-297 (revokeTokenTs exists: livekit-server-sdk 2.20.2 RoomServiceClient.ts:115, protocol livekit_room_pb.d.ts revoke_token_ts = 3)."
+    },
+    {
+      "id": "F-T-019-111",
+      "round": 1,
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 238,
+      "evidence": "\u00a76 T3 lines 238-242: both directions with distinct tones, blocker kept connected and publishing."
+    },
+    {
+      "id": "F-T-019-112",
+      "round": 1,
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 262,
+      "evidence": "\u00a77 lines 262-281: stack of 8 PRs, each estimated <= ~400 lines including tests, orchestrator confirms. One mislabelled area is new MINOR F-T-019-202."
+    },
+    {
+      "id": "F-T-019-113",
+      "round": 1,
+      "status": "not-applicable",
+      "file": "ship/decisions.md",
+      "line": null,
+      "evidence": "Decision-log finding, ignored per tasks/T-019.fix1.md; listed in \u00a79 line 323. Stays in the backlog as out-of-diff."
+    },
+    {
+      "id": "F-T-016-104",
+      "round": "T-016.3",
+      "status": "covered",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 135,
+      "evidence": "\u00a74.3 lines 135-139: late room_started makes cleanup due now and the blocked user's join is denied; measured separately in T2b (room_started held) and T5 (join path held); without webhooks the window is one sweep cycle, without the control plane unbounded (D-004)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-T-019-201",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 17,
+      "title": "LIVEKIT_WEBHOOK_ENABLED defaults off and nothing requires it in staging/production, so a valid production config runs with no join check",
+      "evidence": "New in the delta (absent at 0dc2f5f). \u00a71 lines 17-18 make the listener opt-in; \u00a75 lines 171-172 make config validation require only LIVEKIT_ROOM_SCOPE=exclusive in staging/production; \u00a74.5 does not say whether the sweep shares the flag. A production deploy with the default passes validation and checks no participant_joined, contrary to PROJECT.md D-004 'What the backend does: it checks every LiveKit join (participant-joined webhook) and removes ...'. All tests pass because tests enable the flag. Also, \u00a75 line 172 relies on 'a dedicated LiveKit (\u00a71)', but the delta removed that sentence from \u00a71 (round-1 line 18). Fix: config validation rejects staging/production unless the listener and sweep are enabled (once T-019.1e lands), and restore the dedicated-LiveKit-per-environment requirement in \u00a71.",
+      "reproduction": "ship/reports/review-artifacts/T-019/round2-opus-scenarios.md#s-201"
+    },
+    {
+      "id": "F-T-019-203",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 55,
+      "title": "A pre-lock probe or a backlogged room_started can trigger a stale-room repair that deletes a freshly settled generation by name",
+      "evidence": "\u00a72 step 2 probes before the lock (line 55); step 5 starts repair on 'present room mismatches the retained generation' (lines 71-72); room_started 'mismatch' (lines 132-134) does not say fresh probe vs event SID, and stale events are now processed (lines 31-35). cleanRoom deletes by name (T-016 rooms/media.ts:101). If the generation settles between the probe and the lock, the old probe reads as a mismatch and the repair destroys the new legitimate room and drops both parties. Fails closed and bounded, availability only. Fix: re-probe under the lock (or retry when the generation changed since the probe), use a fresh probe for room_started, and close only when the probed SID equals the stale SID.",
+      "reproduction": "ship/reports/review-artifacts/T-019/round2-opus-scenarios.md#s-203"
+    },
+    {
+      "id": "F-T-019-204",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 229,
+      "title": "T2b is called deterministic but names no fault-injection mechanism and depends on the native SDK's unverified reconnect horizon",
+      "evidence": "Lines 229-234 do not say how B's transport is cut or that it stays cut until the late room is staged; an early reconnect is refused (auto_create=false), and a late one may fall outside the Rust core's retry horizon (binary, not verifiable). The result would be inconclusive (line 259), not a false pass. Installed @livekit/rtc-node 1.2.4 offers Room.simulateScenario (src/room.ts:446-453) with SIMULATE_FULL_RECONNECT / SIMULATE_SIGNAL_RECONNECT (src/tests/e2e.test.ts:904,914), plus tokenRefreshed and room.token (room.ts:169,939-941). Fix: name the injector and restore point, and add a deterministic variant: block-path cleanup held, simulateScenario(SIMULATE_FULL_RECONNECT), removal attributable only to path `join`; use SIMULATE_SIGNAL_RECONNECT for T2c.",
+      "reproduction": "ship/reports/review-artifacts/T-019/round2-opus-scenarios.md#s-204"
+    },
+    {
+      "id": "F-T-019-202",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 271,
+      "title": "Slice T-019.1b touches calls/** and rooms/**",
+      "evidence": "\u00a77 line 271 labels 1b 'calls', but its content (reserve clears the new columns, CreateRoom reply and probe return SID; \u00a73 lines 83-85) lives in rooms/media.ts at the T-016 head (reserveProvisioning :124, open :78, probe :63), with settle and prepareRoom in calls/routes.ts:121,158. Review protocol \u00a71 allows one critical area per PR. Fix: move the rooms/media.ts parts to 1a or split 1b.",
+      "reproduction": "ship/reports/review-artifacts/T-019/round2-opus-scenarios.md#s-202"
+    },
+    {
+      "id": "F-T-019-205",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 122,
+      "title": "Two LiveKit/SDK claims are stated as fact without verification or an assumption label",
+      "evidence": "Line 122-124 'Participant SIDs are unique across rooms' is server behaviour that removal-item completion depends on, and it is missing from the \u00a78 unverified list (lines 298-300). T7 line 253-255 'with and without nbf': livekit-server-sdk 2.20.2 AccessToken.ts:209 always sets nbf = now, so minted tokens always carry nbf and the 'without' case needs a hand-built JWT. Fix: add the SID assumption to \u00a78 and verify in T-019.1e; reword T7.",
+      "reproduction": "ship/reports/review-artifacts/T-019/round2-opus-scenarios.md#s-205"
+    }
+  ]
+}
