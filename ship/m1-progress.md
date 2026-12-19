@@ -497,3 +497,10 @@ WSL (as your normal user):
 - 2026-12-19 17:55 T-024.2 Opus second review (claude5, D-019): PASS (25 boundary values; base accepts 61/120/600, head
   only 1..60 integers; 7/8 mutants caught; MINOR F-T-024-51 integer rule untested, 52 e2e smoke mocked, out-of-diff).
   T-024 ACCEPTED (orchestrator report, D-047). PR #49 READY TO MERGE (human). Closes F-T-011-6 once merged.
+- 2026-12-19 18:10 Checker on T-019.1a fix pass 2 at 7079e58: PASS (typecheck, lint, test:m1 backend 146, check.sh, CI;
+  scope 3 backend files +65/-7; production change only c730a60: strictObject outer schemas; 6 reproductions fail at
+  50c053e, pass at head). Two removed expects in room-generation.test.ts: the "010 is last" check became "contains
+  010" (F-T-019-551, deliberate) and the whole-row calls comparison became a projection of four columns plus new
+  provisioning/view checks (one narrowing; flagged to the Astra delta reviewer, who is testing exactly that). PR #42
+  total 464 changed lines (68 non-test, 396 test). T-011 fix pass: unchanged run passes with no hostname; first four
+  replay faults fail; completing the replay.
