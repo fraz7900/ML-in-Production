@@ -1,0 +1,9 @@
+resource.test consentSyncRound1 0
+Tests:       14 passed, 14 total
+delta.test -t detaching retains 1
+FAIL __tests__/delta.test.ts
+  ● detaching retains live retry across early reattach
+    Expected length: 2
+    Received length: 3
+    > 100 |   expect(gets).toHaveLength(2);
+Tests:       1 failed, 10 skipped, 11 total

@@ -1,0 +1,15 @@
+FAIL __tests__/resource.test.ts
+  ● Resource › retries a failed verification read after 1 s, doubling to 30 s, while pending writes go on; detaching keeps the backoff (F-T-023-1)
+  ● Resource › a verification read that never answers holds a pending write for 5 s only; the late answer is discarded and one fresh read follows (consult choice 2)
+FAIL __tests__/consentSyncRound1.test.ts
+  ● 1 detached ambiguous enable and failed GET still dispatch the pending disable without spinning
+  ● 2 quick flips that coalesce leave no pending intent
+  ● 3 an OFF hint while refreshing OFF invalidates a captured mutual result
+  ● 4 do not retire a newer disable against an unverified cache after a failed hint read
+  ● 5 a newer accepted verification frees the pending disable even if a superseded GET hangs
+  ● 6 one coalesced verification for repeated identical hints during an outstanding GET
+  ● 8 after recovery, old verification backoff cannot delay a new hint
+  ● 5b a hung verification cannot hold a newer disable indefinitely
+  ● 9 reattaching exposes the completed change before a second load answers
+Test Suites: 2 failed, 1 passed, 3 total
+Tests:       11 failed, 5 passed, 16 total

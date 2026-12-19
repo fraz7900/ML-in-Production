@@ -534,3 +534,8 @@ WSL (as your normal user):
   PASS (tests-first 11 failing at a8e4086, none beyond the 4 declared it.failing at head; only the new-in-PR
   detach/backoff test changed, deliberately; non-test +384/-103 incl. docs). T-023 Astra and Opus round-2 reviews
   still running.
+- 2026-12-19 19:55 T-023.2 Astra round-2 delta of slice 1 fix pass 1 (2392255): FAIL. Fixed F-T-023-1, 2, 4, 6, 7, 9;
+  all 5 original mutants killed. Still open: MAJOR 3 (detached reads still discard a delivered change and can erase
+  OFF: the early return bypasses the outstanding-GET check), MAJOR 5 (a follow-up verification restarts the 5 s
+  deadline, so a disable can be starved), MAJOR new 101 (an idle detached resource still issues explicit GETs),
+  MINOR 8, 102. Waiting for the Opus round-2 review, then the human question per protocol 4.4.

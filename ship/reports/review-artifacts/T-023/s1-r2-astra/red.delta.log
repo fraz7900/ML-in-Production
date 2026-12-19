@@ -1,0 +1,254 @@
+FAIL __tests__/delta.test.ts
+  ● 3 OFF delivered during detached refresh must invalidate old mutual ON on attach
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -1,7 +1,7 @@
+      Object {
+    -   "checking": true,
+    +   "checking": false,
+        "server": Object {
+          "friendshipId": "fshp_CCCCCCCCCCCCCCCCCCCCCC",
+          "mine": false,
+          "mutual": false,
+          "warmedUp": true,
+
+      36 |   await loading;
+      37 |   sync.attach();
+    > 38 |   expect(sync.getSnapshot()).toMatchObject({server:off,checking:true,view:{note:null,canCall:false}});
+         |                              ^
+      39 |   expect(gets).toHaveLength(3);
+      40 | });
+      41 |
+
+      at Object.toMatchObject (__tests__/delta.test.ts:38:30)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 4 OFF pending at timeout is sent even when it equals cache
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   false,
+    - ]
+    + Array []
+
+      46 |   sync.flip(false);
+      47 |   await jest.advanceTimersByTimeAsync(5000);
+    > 48 |   expect(puts).toEqual([false]);
+         |                ^
+      49 | });
+      50 |
+      51 | it("5 a discarded verification must not renew the 5 second disable deadline",async()=>{
+
+      at Object.toEqual (__tests__/delta.test.ts:48:16)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 5 a discarded verification must not renew the 5 second disable deadline
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   false,
+    - ]
+    + Array []
+
+      59 |   await tick();
+      60 |   await jest.advanceTimersByTimeAsync(100);
+    > 61 |   expect(puts).toEqual([false]);
+         |                ^
+      62 | });
+      63 |
+      64 | it("6 conflicting bursts coalesce into one follow-up",async()=>{
+
+      at Object.toEqual (__tests__/delta.test.ts:61:16)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 6 conflicting bursts coalesce into one follow-up
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 22
+    Received array:  [{"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, …]
+
+      66 |   sync.onEvent(on);
+      67 |   for(let i=0;i<20;i++) sync.onEvent(i%2?on:off);
+    > 68 |   expect(gets).toHaveLength(2);
+         |                ^
+      69 |   gets[1]!.resolve(on);
+      70 |   await tick();
+      71 |   expect(gets).toHaveLength(3);
+
+      at Object.toHaveLength (__tests__/delta.test.ts:68:16)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● detached write retains OFF despite matching ON echo
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      86 |   expect(gets).toHaveLength(1);
+      87 |   sync.attach();
+    > 88 |   expect(sync.getSnapshot().checking).toBe(true);
+         |                                       ^
+      89 |   expect(gets).toHaveLength(2);
+      90 | });
+      91 |
+
+      at Object.toBe (__tests__/delta.test.ts:88:39)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● detaching retains live retry across early reattach
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 3
+    Received array:  [{"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}]
+
+       98 |   await jest.advanceTimersByTimeAsync(999);
+       99 |   sync.attach();
+    > 100 |   expect(gets).toHaveLength(2);
+          |                ^
+      101 |   await jest.advanceTimersByTimeAsync(1);
+      102 |   expect(gets).toHaveLength(3);
+      103 | });
+
+      at Object.toHaveLength (__tests__/delta.test.ts:100:16)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● idle detached explicit load starts no request
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [{"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}]
+
+      107 |   sync.dispose();
+      108 |   void sync.load();
+    > 109 |   expect(gets).toHaveLength(1);
+          |                ^
+      110 | });
+      111 |
+      112 | it("8 stale rejected verification after accepted refresh cannot delay OFF",async()=>{
+
+      at Object.toHaveLength (__tests__/delta.test.ts:109:16)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 8 stale rejected verification after accepted refresh cannot delay OFF
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 4
+    Received length: 3
+    Received array:  [{"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}]
+
+      119 |   await tick();
+      120 |   sync.onEvent(off);
+    > 121 |   expect(gets).toHaveLength(4);
+          |                ^
+      122 | });
+      123 |
+      124 | it("5 timeout requires one fresh read even if reply matches the hint",async()=>{
+
+      at Object.toHaveLength (__tests__/delta.test.ts:121:16)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 5 timeout requires one fresh read even if reply matches the hint
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   false,
+    - ]
+    + Array []
+
+      127 |   sync.flip(false);
+      128 |   await jest.advanceTimersByTimeAsync(5000);
+    > 129 |   expect(puts).toEqual([false]);
+          |                ^
+      130 |   reply.resolve(off);
+      131 |   await tick();
+      132 |   gets[1]!.resolve(on);
+
+      at Object.toEqual (__tests__/delta.test.ts:129:16)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 3 ignored ON while detached can erase the queued OFF
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        true,
+    -   false,
+      ]
+
+      148 |   await tick();
+      149 |   await jest.advanceTimersByTimeAsync(5000);
+    > 150 |   expect(puts).toEqual([true,false]);
+          |                ^
+      151 | });
+      152 |
+      153 | it("5 a late answer distinct from cache is discarded, one fresh GET follows",async()=>{
+
+      at Object.toEqual (__tests__/delta.test.ts:150:16)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 5 a late answer distinct from cache is discarded, one fresh GET follows
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        true,
+    -   false,
+      ]
+
+      160 |   expect(puts).toEqual([true]);
+      161 |   await jest.advanceTimersByTimeAsync(1);
+    > 162 |   expect(puts).toEqual([true,false]);
+          |                ^
+      163 |   // Both PUTs fail ambiguously in this fake.
+      164 |   expect(gets).toHaveLength(3);
+      165 |   gets[1]!.resolve(on);
+
+      at Object.toEqual (__tests__/delta.test.ts:162:16)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       11 failed, 11 total
+Snapshots:   0 total
+Time:        0.732 s, estimated 3 s
+Ran all test suites matching delta.test.
