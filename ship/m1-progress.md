@@ -163,3 +163,8 @@ WSL (as your normal user):
 - 2026-12-18 23:40 D-014 done: T-020 rebuild without the init-script override, with -Pandroid.builder.sdkDownload=false:
   BUILD SUCCESSFUL in 1m54s (warm cache), APK 227,222,262 bytes (same sha256 as before); no installs during the build
   (SDK: build-tools 36.0.0 + 37.0.0, CMake 3.22.1). native-build.md updated with the D-013 rule (045947f, PR #27).
+- 2026-12-18 23:45 T-010 fix pass 2 (D-011) complete at 3e5d4bf: 3 mobile files, +91/-8 (d0bebef tests first,
+  3e5d4bf fix: cleanup intent carries the ending session's ownerToken). Orchestrator verified: npm ci, typecheck,
+  lint, test:m1 (213 shared + 8 backend + 201 mobile) PASS; CI green; report T-010.json done at 3e5d4bf (the worker
+  overwrote it once by mistake with a probe call and rewrote it; checked). Round 3 (fresh Astra delta of this pass
+  only) waits for the Astra reset.

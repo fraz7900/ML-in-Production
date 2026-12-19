@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "task": "T-003",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude3/claude-sonnet-5-5",
+    "agent_id": "b62ab3b3-39db-415c-8246-c487522cd99f"
+  },
+  "branch": "agent/T-003-gpu-smoke",
+  "head_commit": "dcccc70db3d2ef1d6a9fcccef2ec880d29499788",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-003-gpu-smoke",
+  "files_changed": [
+    "pyproject.toml",
+    "uv.lock",
+    "scripts/check.sh",
+    "tests/test_gpu_smoke.py"
+  ],
+  "commands_run": [
+    "uv run --group gpu python3 -m pytest -m gpu tests/test_gpu_smoke.py -rP --no-cov",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
+  ],
+  "test_output_tail": "4 passed in 12.97s (gpu); check.sh: 65 passed, 1 skipped",
+  "metrics_files": [
+    "part=A",
+    "pr=https://github.com/fraz7900/ML-in-Production/pull/32",
+    "torch=2.15.0 (cu132) uploaded 2026-10-28",
+    "device=NVIDIA GeForce RTX 5070 Laptop GPU cc=12.0",
+    "matmul_max_abs_err=8.774e-05",
+    "train_final_loss_gap=0",
+    "peak_gpu_mem_MiB=32.1",
+    "gpu_test_total_s=5.37",
+    "lock_added_packages=27 (28 entries), ~3.0GB wheels",
+    "check_sh_default_env=pass (65 passed, 1 skipped)"
+  ],
+  "assumptions": [
+    "Applied the 14-day age floor to transitive packages too: pinned cuda-pathfinder==1.9.1, cuda-bindings==13.5.0, nvidia-nvjitlink==13.2.86 in the gpu group. scripts/check.sh now syncs with --no-group gpu (else --all-groups installs torch in CI). shipctl gpu run only drives Colab, so Part A ran locally via uv run (rule gap for the orchestrator). PyPI maintainer count not retrievable (page blocked)."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-19T04:33:18.540522+00:00"
+}
