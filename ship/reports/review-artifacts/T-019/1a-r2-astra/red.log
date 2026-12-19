@@ -1,0 +1,194 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-astra/data/r2astra/red/projects/yaarian/services/backend
+
+11:35:10 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-astra/data/r2astra/red/projects/yaarian/services/backend/src/media.test.ts
+11:35:10 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-astra/data/r2astra/red/projects/yaarian/services/backend/src/room-generation.test.ts
+11:35:11 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-astra/data/r2astra/red/projects/yaarian/services/backend/src/config.ts
+11:35:11 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-astra/data/r2astra/red/projects/yaarian/services/backend/src/db.ts
+11:35:11 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-astra/data/r2astra/red/projects/yaarian/services/backend/src/http.ts
+11:35:11 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-astra/data/r2astra/red/projects/yaarian/services/backend/src/rooms/media.ts
+11:35:12 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-astra/data/r2astra/red/projects/yaarian/services/backend/src/test-db.ts
+ ✓ src/media.test.ts > LiveKit media transport > F-T-016-8: never follows a redirect on any request 526ms
+ ✓ src/media.test.ts > LiveKit media transport > F-T-016-8: a redirect to a refusing destination is not 'not sent' 217ms
+ ✓ src/media.test.ts > LiveKit media transport > maps only a refused first connection to 'not sent' (regression guard) 36ms
+ ✓ src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 502 uncertain (regression guard) 50ms
+ ✓ src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 503 uncertain (regression guard) 30ms
+ ✓ src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 504 uncertain (regression guard) 27ms
+ ✓ src/media.test.ts > LiveKit media transport > returns the room SID from CreateRoom and from the probe 109ms
+ ✓ src/media.test.ts > LiveKit media transport > treats a CreateRoom reply with SID "" as uncertain, not as a created room 45ms
+ ✓ src/media.test.ts > LiveKit media transport > treats a CreateRoom reply with SID undefined as uncertain, not as a created room 52ms
+ ✓ src/media.test.ts > LiveKit media transport > lists rooms by name (or all rooms for an empty list) with SID and metadata, using only the list grant 87ms
+ ✓ src/media.test.ts > LiveKit media transport > lists participants as identity and SID with a room-scoped admin grant, and rejects a malformed entry 168ms
+ ✓ src/media.test.ts > LiveKit media transport > removes a participant by identity with a room-scoped admin grant and resolves on any success reply 122ms
+ ✓ src/media.test.ts > LiveKit media transport > never turns a 404 reply into an empty list or a completed removal 243ms
+ ✓ src/media.test.ts > LiveKit media transport > never turns a 500 reply into an empty list or a completed removal 117ms
+ ✓ src/media.test.ts > LiveKit media transport > never turns a 503 reply into an empty list or a completed removal 18ms
+ ✓ src/media.test.ts > LiveKit media transport > never follows a redirect on the new requests 35ms
+ × src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 an error envelope 47ms
+   → promise resolved "[]" instead of rejecting
+ × src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-458 an empty object 10ms
+   → promise resolved "[]" instead of rejecting
+ × src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 the other method's reply type 37ms
+   → promise resolved "[]" instead of rejecting
+ ✓ src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > still reads LiveKit v1.14.1's real empty replies as empty lists (raw-empty.out) 48ms
+ ✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > adds nullable generation columns, empty for existing calls and cleanup rows 101ms
+ × src/media.test.ts > LiveKit media transport > entries without a usable identity > F-T-019-402 rejects an empty room name, and an empty or missing participant identity or SID 24ms
+   → promise resolved "[ { name: '', sid: 'RM_one', …(1) } ]" instead of rejecting
+ ✓ src/media.test.ts > LiveKit media transport > entries without a usable identity > rejects SID "" for every room and participant reply 53ms
+ ✓ src/media.test.ts > LiveKit media transport > entries without a usable identity > rejects SID undefined for every room and participant reply 32ms
+ ✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > reserveProvisioning clears the retained generation together with room_ready_at 43ms
+ ✓ src/media.test.ts > LiveKit media transport > entries without a usable identity > rejects SID null for every room and participant reply 60ms
+ ✓ src/media.test.ts > LiveKit media transport > entries without a usable identity > rejects SID 1 for every room and participant reply 93ms
+ × src/media.test.ts > LiveKit media transport > F-T-019-403 a probe cannot decide between two rooms with the same name 13ms
+   → promise resolved "{ nonce: 'old', sid: 'RM_old' }" instead of rejecting
+ ✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > against the real LiveKit: CreateRoom, the probe and ListRooms agree on one SID 475ms
+ ✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-457 against the real LiveKit, participants() of a never-created room is an empty list 12ms
+ × src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-451 sendFenced hands the CreateRoom SID back to its caller 49ms
+   → expected {} to deeply equal { sid: 'RM_created' }
+ ✓ src/room-generation.test.ts > F-T-019-452 migration 010 on a database that already has calls and cleanup rows > keeps existing calls and cleanup rows, adds only null generation columns, and a second migrate() is a no-op 839ms
+ ✓ src/media.test.ts > LiveKit media transport > F-T-019-456 rooms, participants and remove give up on a server that never answers 2045ms
+ ✓ src/media.test.ts > LiveKit media transport > F-T-019-456 rooms gives up on a reply whose body stalls after the headers 2018ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 an error envelope
+ FAIL  src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-458 an empty object
+AssertionError: promise resolved "[]" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+[]
+
+ ❯ src/media.test.ts:185:44
+    183|       stubReply(body);
+    184|       const media = defaultMedia();
+    185|       await expect(media.rooms(["call_a"])).rejects.toThrow();
+       |                                            ^
+    186|       await expect(media.participants("call_a")).rejects.toThrow();
+    187|       await expect(media.occupied("call_a")).rejects.toMatchObject({ s…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 the other method's reply type
+AssertionError: promise resolved "[]" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+[]
+
+ ❯ src/media.test.ts:192:58
+    190|     it("F-T-019-401 the other method's reply type", async () => {
+    191|       stubReply({ rooms: [{ name: "call_a", sid: "RM_one" }] });
+    192|       await expect(defaultMedia().participants("call_a")).rejects.toTh…
+       |                                                          ^
+    193|       stubReply({ participants: [{ identity: "cp_1", sid: "PA_1" }] });
+    194|       await expect(defaultMedia().rooms(["call_a"])).rejects.toThrow();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > entries without a usable identity > F-T-019-402 rejects an empty room name, and an empty or missing participant identity or SID
+AssertionError: promise resolved "[ { name: '', sid: 'RM_one', …(1) } ]" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+[
+  {
+    "metadata": "",
+    "name": "",
+    "sid": "RM_one",
+  },
+]
+
+ ❯ src/media.test.ts:208:53
+    206|     it("F-T-019-402 rejects an empty room name, and an empty or missin…
+    207|       stubReply({ rooms: [{ name: "", sid: "RM_one" }] });
+    208|       await expect(defaultMedia().rooms(["call_a"])).rejects.toThrow();
+       |                                                     ^
+    209|       for (const entry of [{ identity: "", sid: "PA_1" }, { sid: "PA_1…
+    210|         stubReply({ participants: [entry] });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > F-T-019-403 a probe cannot decide between two rooms with the same name
+AssertionError: promise resolved "{ nonce: 'old', sid: 'RM_old' }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "nonce": "old",
++   "sid": "RM_old",
+  }
+
+ ❯ src/media.test.ts:229:49
+    227|   it("F-T-019-403 a probe cannot decide between two rooms with the sam…
+    228|     stubReply({ rooms: [{ name: "call_a", sid: "RM_old", metadata: "ol…
+    229|     await expect(defaultMedia().probe("call_a")).rejects.toThrow();
+       |                                                 ^
+    230|   });
+    231|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-451 sendFenced hands the CreateRoom SID back to its caller
+AssertionError: expected {} to deeply equal { sid: 'RM_created' }
+
+- Expected
++ Received
+
+- {
+-   "sid": "RM_created",
+- }
++ {}
+
+ ❯ src/room-generation.test.ts:104:81
+    102|     const attempt = await transact(db.pool, (client: PoolClient) => re…
+    103|     const fake = { open: async () => "RM_created" } as unknown as Medi…
+    104|     expect(await sendFenced({ pool: db.pool, media: fake }, id, attemp…
+       |                                                                                 ^
+    105|     const failing = { open: async () => { throw new Error("uncertain")…
+    106|     expect(await sendFenced({ pool: db.pool, media: failing }, id, att…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  6 failed | 28 passed (34)
+   Start at  11:35:08
+   Duration  9.72s (tests 64%, import 22%, transform 13%, worker 1%)
+

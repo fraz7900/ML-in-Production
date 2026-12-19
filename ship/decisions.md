@@ -1128,3 +1128,28 @@ options)"). The operator's message, quoted in substance:
 - What it changes: PR #23 retargeted to main (head bd82a2c, MERGEABLE/CLEAN, checks green) and retitled to describe its
   full content (T-009 + T-016). The operator squash-merges #23; PRs #7 and #10 are then closed as included (branches
   and review records kept).
+
+## D-045 (PENDING, asked 2026-12-19 12:35): T-022 `pnpm import` fails the 14-day age floor on 101 already-locked versions
+
+- Asked by: the T-022 Step 2 worker (Sonnet), routed by the orchestrator. Need by: before the T-022 conversion; the
+  worker continues with everything that does not depend on it.
+- Facts: `pnpm import` from main's committed package-lock.json fails with ERR_PNPM_NO_MATURE_MATCHING_VERSION: 101
+  locked versions are younger than 14 days today (cutoff 2026-12-05), for example expo@58.1.4 and
+  expo-modules-core@58.2.3 (published 2026-12-16), @expo/cli@58.1.26, jest-expo@58.0.17, rolldown@1.5.1 and its binding
+  optionals, vite@8.4.4, tsx@4.23.16, typescript-eslint@8.76.0, react-native@0.88.2 (12-07), metro*@0.88.2 (12-09),
+  @livekit/rtc-ffi-bindings-*@0.18.0 (12-07). Full list: ship/reports/review-artifacts/T-022/02-pnpm-import.txt. They
+  were locked by the Phase 0 install (lockfile committed 2026-12-16), before the 14-day policy (human, 2026-12-17)
+  existed; `npm ci` from a lockfile does not re-check age, pnpm's import does. All 101 are older than 14 days by
+  2026-12-30. Nothing has been overridden; the committed pnpm-workspace.yaml keeps minimumReleaseAge 20160 (strict).
+- Question: how should the conversion handle them?
+  - (a) Recommended: a one-off, uncommitted override only for the conversion run (`pnpm import` with a temporary
+    minimumReleaseAgeExclude of exactly those 101 name@version, nothing else). The committed config stays strict;
+    `pnpm install --frozen-lockfile` does not re-resolve; lockfile-diff.mjs proves the result is identical to main's
+    merged lockfile (no new or upgraded package). Any later add or bump fails on the floor until they mature.
+  - (b) Commit `minimumReleaseAgeExclude` with the 101 exact name@version entries (the guard script asserts every
+    entry is in the lockfile; removed after 2026-12-30). Loosens the committed guard.
+  - (c) Wait until 2026-12-30, then migrate unchanged.
+- Answer: pending.
+- Orchestrator note (no decision needed): the worker drops `devEngines` because pnpm 11 ignores the sha512
+  `packageManager` pin when it is present, and makes npm refuse via `engines.npm` plus `engine-strict=true` (tested:
+  npm install exits 1). Accepted by the orchestrator as a design detail; it must be documented in the design note.

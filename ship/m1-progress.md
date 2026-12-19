@@ -391,3 +391,6 @@ WSL (as your normal user):
   first; strict list schemas, non-empty name/identity, occupied 503, sendFenced returns { sid }, probe 503 on duplicate
   names (403 fixed, tiny); 16/16 mutants killed; backend 139 tests; about 406 PR lines; CI green). Round 2 launched:
   Checker, fresh Astra delta fd571c49 (codex-personal), fresh Opus delta d251c86b (claude5, D-019).
+- 2026-12-19 12:35 T-022: `pnpm import` fails the 14-day age floor on 101 versions locked by the Phase 0 install
+  (2026-12-16, before the 2026-12-17 policy). D-045 asked (recommended: one-off uncommitted exclude for the conversion
+  run only, lockfile proven identical). The worker continues the parts that do not depend on it.
