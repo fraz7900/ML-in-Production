@@ -482,3 +482,11 @@ WSL (as your normal user):
 - 2026-12-19 17:05 T-023 fix-pass-1 brief merged (tasks-only PR #48, 272058f; Planner). shipctl: T-023 rejected (slice
   1 round 1) and restarted. Fix pass 1 sent to the slice 1 implementer e0860ea4 (claude4): F-T-023-1..9 plus the design
   consultant's corrections and client-sync.md sentences; split into 1b only with the orchestrator's decision.
+- 2026-12-19 17:25 D-049 (human plan for idle seats) recorded. (1) T-023 fix pass 1 already running; round 2 will add
+  an Opus second review. (2) F-T-011-6 is already T-024 (PR #49, orchestrator-owned under D-047; no e2e script change);
+  Checker PASS at f6e90f6; Astra (codex-personal) and Opus (claude5) reviews running. (3) T-025 registered (pre-beta,
+  design-first, F-T-019-103); spec requested from the Planner. (4) T-020 phase 2 prep started: Copilot worker
+  cfccc8c6 on agent/T-020-p2-prep (checklist, pass/fail criteria, adb-reverse helper; no device run). T-021
+  reconciled to accepted (orchestrator report: merged as #28, switch-over done 14:10). T-019.1a fix pass 2 pushed at
+  7079e58 (401 strict schemas, 501/552, 502, 551; one Python heredoc used; dcg 330620 blocked a variable-path
+  redirect, redone with Edit/Write); Checker and fresh Astra delta review launched (Astra budget today: T-024, T-019).

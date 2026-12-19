@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "task": "T-021",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "copilot-overflow/claude-sonnet-5.5",
+    "agent_id": "4f3cc50f-de2a-4662-81f8-ba8e6bbd77db"
+  },
+  "branch": "agent/T-021-stack-per-worktree",
+  "head_commit": "756623fa7d537bfab042547e6305fc9667eaf06f",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-021-stack-per-worktree",
+  "files_changed": [
+    ".github/workflows/yaarian.yml",
+    "projects/yaarian/.gitignore",
+    "projects/yaarian/README.md",
+    "projects/yaarian/infra/docker-compose.yml"
+  ],
+  "commands_run": [
+    "docker compose config (with/without media)",
+    "two -p stacks up --wait, test:m1 on stack a, down -v both",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
+  ],
+  "test_output_tail": "test:m1 8 passed; check.sh 65 passed; PR 28 CI green (yaarian, check 3.11/3.12)",
+  "metrics_files": [],
+  "assumptions": [
+    "PR #28; limits unchanged (1cpu/512M, 1cpu/512M, 2cpu/1G); upload-artifact v4.6.2 SHA ea165f8d verified via gh api; artifact uploaded if: always(); README.md created (did not exist)"
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-19T03:56:16.617197+00:00"
+}

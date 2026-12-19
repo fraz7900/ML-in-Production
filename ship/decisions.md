@@ -1231,3 +1231,36 @@ AskUserQuestion was interrupted by the restart, so here they are"). The operator
     deviation anyway.
   - (c) Something else.
 - Answer: pending.
+
+## D-049 (2026-12-19 ~14:20 EST): human: plan for idle seats (four items) and Astra budget
+
+- Asked by: the human, relayed by the operator in Paseo (an approved plan, no options shown). Quoted in substance:
+  "You keep sole control of launches, the ledger and accept/reject; record the approvals below [...] Budget:
+  codex-personal (the Astra seat) is at 73% of its weekly limit (27% left). Aim for at most about 3 new Astra reviews
+  today; use Opus second reviews on claude5 to stretch it. codex-academic is at 0% of its 5-hour window (85% weekly
+  left).
+  1. T-023 slice 1 fix pass (PR #46 [...]). Highest priority: F-T-023-3/4 [...]. Resume the implementer e0860ea [...];
+     its 'assumptions' [...] need the design consultant's confirmation. If claude4 (shared with the T-022 worker) runs
+     short, move the branch to claude5. Then one fresh Astra delta review plus one fresh Opus second review.
+  2. F-T-011-6 (shared ROOM_TOKEN_TTL_SECONDS 600 -> 60 [...]). Small pass by a Sonnet worker on claude-default (or
+     copilot-overflow). Start it only after T-011 fix pass 1 (439d6e9) has pushed [...]. Review: one fresh Astra
+     reviewer on codex-academic. The human approves running Astra on codex-academic for this review only, as with D-038
+     (no Sol agent may share that seat while it runs).
+  3. F-T-019-103 [...] Create a new pre-beta, design-first task. Phase 1 only: the Opus design consultant on claude5
+     writes the design (finishCall from consent/safety/moderation paths, ordering with the sweep, tests to prove it).
+     No code [...] implementation waits until T-023 merges. Normal design review afterwards, within the Astra budget
+     above (an Opus review may come first).
+  4. T-020 phase 2 preparation [...] A worker on copilot-overflow writes the run script, the step-by-step checklist for
+     the human and the pass/fail criteria, as a docs/scripts PR. No device run [...].
+  Not approved now: T-007 repro rebuild, LiveKit measurements [...], T-017, F-T-011-207 outside the T-011 pass."
+- What it changes:
+  1. T-023 fix pass 1 is already running on the slice 1 implementer (since 17:05; brief tasks/T-023.fix1.md); its four
+     assumptions were reviewed by the design consultant (s1-design-consult.md: two confirmed, two corrected, folded
+     into the brief). Round 2 adds a fresh Opus second review to the Astra delta.
+  2. Already in progress under D-047 (asked earlier the same day): T-024, PR #49, written by the orchestrator because
+     `packages/shared/**` is the interface lock; it changes no e2e script (scripts/e2e-token.ts already caps at 60 s),
+     so it does not conflict with the T-011 pass. Its Astra review was launched on codex-personal before this plan
+     arrived (counts against today's Astra budget) with an Opus second review on claude5. No second worker is started.
+  3. New task T-025 (pre-beta, design-first, Phase 1 design only) for F-T-019-103.
+  4. T-020 phase 2 preparation (M1-P.1b/M1-P.2 docs and run script) on copilot-overflow; no device run.
+  Astra budget today: about 3 new reviews beyond those already running.

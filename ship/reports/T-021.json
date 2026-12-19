@@ -3,29 +3,20 @@
   "task": "T-021",
   "status": "done",
   "agent": {
-    "role": "worker",
-    "provider": "copilot-overflow/claude-sonnet-5.5",
-    "agent_id": "4f3cc50f-de2a-4662-81f8-ba8e6bbd77db"
+    "role": "orchestrator",
+    "provider": "claude2/claude-opus-5-5",
+    "agent_id": "fbb14b54-5fcf-4f6f-a27b-624edc5382c8"
   },
-  "branch": "agent/T-021-stack-per-worktree",
-  "head_commit": "756623fa7d537bfab042547e6305fc9667eaf06f",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-021-stack-per-worktree",
-  "files_changed": [
-    ".github/workflows/yaarian.yml",
-    "projects/yaarian/.gitignore",
-    "projects/yaarian/README.md",
-    "projects/yaarian/infra/docker-compose.yml"
-  ],
-  "commands_run": [
-    "docker compose config (with/without media)",
-    "two -p stacks up --wait, test:m1 on stack a, down -v both",
-    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
-  ],
-  "test_output_tail": "test:m1 8 passed; check.sh 65 passed; PR 28 CI green (yaarian, check 3.11/3.12)",
+  "branch": "main",
+  "head_commit": "272058f6e57d489a02474196a4b9c3e490c58471",
+  "worktree": "/home/fraz79/projects/paseo-trial-repo",
+  "files_changed": [],
+  "commands_run": [],
+  "test_output_tail": "",
   "metrics_files": [],
   "assumptions": [
-    "PR #28; limits unchanged (1cpu/512M, 1cpu/512M, 2cpu/1G); upload-artifact v4.6.2 SHA ea165f8d verified via gh api; artifact uploaded if: always(); README.md created (did not exist)"
+    "Ledger reconciliation by the orchestrator, not a worker report: T-021 (one local stack per worktree, D-012) reviewed T-021.1 (Opus PASS) and T-021.2 (Astra PASS), squash-merged as PR #28 (a4a85bb) on 2026-12-19; the shared-stack switch-over to main's compose (F-T-021-101) was done by the orchestrator at 14:10 after the host restart."
   ],
   "open_questions": [],
-  "written_at": "2026-12-19T03:56:16.617197+00:00"
+  "written_at": "2026-12-19T19:16:39.261108+00:00"
 }
