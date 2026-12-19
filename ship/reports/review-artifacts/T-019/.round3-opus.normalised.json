@@ -14,7 +14,8 @@
    "line": 19,
    "evidence": "\u00a71 lines 17-26: config validation refuses every deployment environment other than development and test unless LIVEKIT_WEBHOOK_ENABLED=true, LIVEKIT_SWEEP_ENABLED=true and LIVEKIT_ROOM_SCOPE=exclusive. An absent value counts as disabled. Call and token routes are served only after the listener is bound and the sweep is scheduled, and a bind failure aborts startup. The T-019.1g test covers every flag combination, the default production config and an occupied port. \u00a74.5 line 170 ties the sweep to the rule, and the restored \u00a71 lines 17-18 ('own dedicated LiveKit deployment and database') back \u00a75 lines 189-190. Checked against T-016: DEPLOY_ENV is a strict enum, so mixed-case, empty and unknown values never start (config.ts readConfig), and index.ts refuses an absent DEPLOY_ENV even with NODE_ENV=test. Flags are fail-closed because only an exact true passes, and a lenient parser can only enable. buildApp/startServer let onReady binding block listen, and index.ts exits 1 on a startup rejection. Residuals: MINOR F-T-019-301 and F-T-019-304. Trace: ship/reports/review-artifacts/T-019/round3-opus-scenarios.md#s-201",
    "decision": null,
-   "test": null
+   "test": null,
+   "title": "F-T-019-201 (status update)"
   },
   {
    "id": "F-T-019-6",
@@ -25,7 +26,8 @@
    "line": 19,
    "evidence": "Same fix and evidence as F-T-019-201. Astra's counterexample (production, exclusive scope, LIVEKIT_WEBHOOK_ENABLED omitted) now fails validation (\u00a71 lines 19-26), and the test covers both environments with absent, false and true values. Trace: ship/reports/review-artifacts/T-019/round3-opus-scenarios.md#s-201",
    "decision": null,
-   "test": null
+   "test": null,
+   "title": "F-T-019-6 (status update)"
   },
   {
    "id": "F-T-019-108",
@@ -36,7 +38,8 @@
    "line": 63,
    "evidence": "\u00a72 step 2 (lines 63-66) snapshots the retained generation (room_nonce, room_sid, pending rows) before the probe, retries when it changed under the lock and runs no RPC under the lock. Step 5 (lines 81-84) binds the repair to the probed stale SID, and an old-generation join touches only its own room SID. \u00a73 step 1 records stale_sid from a probe that matches the current generation. Step 2 deletes only when the probed SID equals stale_sid, and otherwise deletes nothing and re-evaluates (lines 104-112). \u00a74.3 line 150-151 decides room_started mismatch on a fresh probe, never on the event SID. \u00a74.2 items stay (Rs, I, Ps). The repair cannot delete a newer room: the cleanup row fences provisioning, a nonce or SID ABA is impossible (random nonce, unique SID), and the null-generation ABA (operator-released create) is caught by the stale-SID comparison. New ambiguities: MINOR F-T-019-302 (gate not limited to live calls) and F-T-019-303 (token-route settle passes no SID).",
    "decision": null,
-   "test": null
+   "test": null,
+   "title": "F-T-019-108 (status update)"
   },
   {
    "id": "F-T-019-112",
@@ -47,7 +50,8 @@
    "line": 286,
    "evidence": "\u00a77 lines 286-302: ten PRs, every estimate at most 400 lines (maximum 350-400 for 1d, 1e, 2a, 2c), each with one area. Checked against T-016: migrations are in services/backend/migrations (not critical), and 1g (config, bootstrap, infra) touches no critical area.",
    "decision": null,
-   "test": null
+   "test": null,
+   "title": "F-T-019-112 (status update)"
   },
   {
    "id": "F-T-019-202",
@@ -58,7 +62,8 @@
    "line": 289,
    "evidence": "1b now touches only calls/routes.ts (settle :121, sendRoomProvisioning :141, prepareRoom :156, accept fence :336). reserveProvisioning (rooms/media.ts:124) and the probe/open SID returns (:63, :78) are in 1a. The optional settle parameter keeps the rooms/routes.ts:61 caller compiling unchanged. Line 301-302 states it.",
    "decision": null,
-   "test": null
+   "test": null,
+   "title": "F-T-019-202 (status update)"
   },
   {
    "id": "F-T-019-7",
@@ -69,7 +74,8 @@
    "line": 322,
    "evidence": "Listed as an open risk with one line in \u00a78 line 322 (sweep must get a fresh decision every pass), as D-023 and the brief require. It stays in the backlog.",
    "decision": null,
-   "test": null
+   "test": null,
+   "title": "F-T-019-7 (status update)"
   },
   {
    "id": "F-T-019-8",
@@ -80,7 +86,8 @@
    "line": 323,
    "evidence": "Listed as an open risk with one line in \u00a78 line 323 (repair after consent withdrawal), as D-023 and the brief require. It stays in the backlog.",
    "decision": null,
-   "test": null
+   "test": null,
+   "title": "F-T-019-8 (status update)"
   },
   {
    "id": "F-T-019-9",
@@ -91,7 +98,8 @@
    "line": 324,
    "evidence": "Listed as an open risk with one line in \u00a78 line 324 (participant SID uniqueness unverified), as D-023 and the brief require. It stays in the backlog. Note: \u00a76 line 224-225 ('No independent evidence means refused') and \u00a74.2 line 138 ('Participant SIDs are unique') still read as before, and the \u00a78 lines are what override them.",
    "decision": null,
-   "test": null
+   "test": null,
+   "title": "F-T-019-9 (status update)"
   },
   {
    "id": "F-T-019-10",
@@ -102,7 +110,8 @@
    "line": 325,
    "evidence": "Listed as an open risk with one line in \u00a78 line 325 (T5 pending-nonce staging), as D-023 and the brief require. It stays in the backlog.",
    "decision": null,
-   "test": null
+   "test": null,
+   "title": "F-T-019-10 (status update)"
   },
   {
    "id": "F-T-019-11",
@@ -113,7 +122,8 @@
    "line": 326,
    "evidence": "Listed as an open risk with one line in \u00a78 line 326 (no independent evidence means inconclusive), as D-023 and the brief require. It stays in the backlog. Note: \u00a76 line 224-225 ('No independent evidence means refused') and \u00a74.2 line 138 ('Participant SIDs are unique') still read as before, and the \u00a78 lines are what override them.",
    "decision": null,
-   "test": null
+   "test": null,
+   "title": "F-T-019-11 (status update)"
   },
   {
    "id": "F-T-019-203",
@@ -124,7 +134,8 @@
    "line": 327,
    "evidence": "Listed as an open risk with one line in \u00a78 line 327 (outdated probe; also mitigated by \u00a72 snapshot and \u00a73 stale SID, interleaving test still to add), as D-023 and the brief require. It stays in the backlog.",
    "decision": null,
-   "test": null
+   "test": null,
+   "title": "F-T-019-203 (status update)"
   },
   {
    "id": "F-T-019-204",
@@ -135,7 +146,8 @@
    "line": 328,
    "evidence": "Listed as an open risk with one line in \u00a78 line 328 (T2b/T2c injector simulateScenario), as D-023 and the brief require. It stays in the backlog.",
    "decision": null,
-   "test": null
+   "test": null,
+   "title": "F-T-019-204 (status update)"
   },
   {
    "id": "F-T-019-205",
@@ -146,7 +158,8 @@
    "line": 329,
    "evidence": "Listed as an open risk with one line in \u00a78 line 329 (nbf always set; SID uniqueness), as D-023 and the brief require. It stays in the backlog. Note: \u00a76 line 224-225 ('No independent evidence means refused') and \u00a74.2 line 138 ('Participant SIDs are unique') still read as before, and the \u00a78 lines are what override them.",
    "decision": null,
-   "test": null
+   "test": null,
+   "title": "F-T-019-205 (status update)"
   },
   {
    "id": "F-T-019-301",
