@@ -8,7 +8,15 @@ The exact Paseo profile for each role, and the seat assignments, are in `PROJECT
 2. Claude implementers (Sonnet), with a warm spare seat, and a design consultant (Opus). Implementers consult the design consultant on design or hard coding decisions instead of deciding them. When an implementer seat hits its usage cap, the orchestrator reassigns its open branch to the spare and hands it back afterwards.
 3. Codex seats never mix models. Sol implementers (GPT-6.2-Sol). ALL Astra work (GPT-6.3-Astra: review, adversarial review, debugging, important test and edge-case design, design and codebase evaluation) runs on the Astra reviewer and Astra designer seats.
 4. Copilot takes boilerplate (CI YAML, fixtures, PrivacyInfo.xcprivacy, migrations, config scaffolding) and overflow. It never designs or reviews.
-5. Reviews: every PR gets a fresh Astra reviewer adversarial review (always a fresh agent with no authoring context). CRITICAL PRs (anything touching `ship/critical_paths.txt` globs) also get a fresh Opus second reviewer review. The orchestrator records every verdict with `shipctl review record`.
+5. Reviews: every PR gets a fresh Astra reviewer adversarial review (always a fresh agent with no authoring context). CRITICAL PRs (anything touching `ship/critical_paths.txt` globs) also get a fresh Opus second reviewer review. Reviews follow `docs/review-protocol.md` (see "Reviews" below). The orchestrator records every verdict with `shipctl review record`.
+
+## Reviews (human decision 2026-12-18; full text in `docs/review-protocol.md`)
+- PRs are small: one slice, about 400 changed lines at most (lockfiles and generated files excluded), at most one critical area; larger work is a stack of PRs.
+- One severity rubric: BLOCKER needs a named `PROJECT.md` rule or `docs/threat-model.md` trust boundary AND a saved reproduction; MAJOR needs a broken acceptance criterion or documented behaviour AND a reproduction; everything else is MINOR.
+- Every finding has a stable ID `F-<task>-<n>` and a class (new, regression, pre-existing, out-of-diff). Only open BLOCKER/MAJOR findings of class new or regression fail the gate; pre-existing and out-of-diff findings go to the backlog.
+- Reviewers save each reproduction under `ship/reports/review-artifacts/<task>/`, never only in `/tmp`. In a fix pass the implementer first commits those reproductions as failing tests, and may not weaken or delete existing tests.
+- Round 1 is a full review; round 2 is a delta review of the fix commits against the round-1 IDs. After round 2, anything still open or disputed goes to the human as one numbered question. No third full fix pass.
+- Task specs are short, list planned slices and acceptance tests, and do not change after the task starts; each fix pass gets its own brief `tasks/T-NNN.fixN.md`.
 
 ## Handoff protocol
 - Every task has a spec in `tasks/T-NNN.md`, created by the orchestrator with `shipctl task new`.
@@ -21,7 +29,7 @@ The exact Paseo profile for each role, and the seat assignments, are in `PROJECT
   2. Task specs: the orchestrator opens a PR and may merge it itself once the required checks pass, ONLY if the PR changes nothing outside `tasks/**`.
   3. Everything else (code, `PROJECT.md`, `AGENTS.md`, `CLAUDE.md`, `.github/**`, `scripts/**`, `ship/critical_paths.txt`): the human merges. Put human decisions for `PROJECT.md` in a PR and tell the human it is waiting.
 - The orchestrator never trusts a report: it re-runs the acceptance tests and gets a `review-astra` review before `accept`.
-- Cross-family second review: when a Sol implementer wrote a change that touches a critical area (data loading, splits, leakage checks, metrics or evaluation code, anything that produces a reported number, `ship/` tooling), a `review-astra` PASS is not enough. Also launch a fresh Opus second reviewer, giving it only the spec, the diff and the test commands. Accept only if both pass; a disagreement goes to the human.
+- Cross-family second review: when a Sol implementer wrote a change that touches a critical area (data loading, splits, leakage checks, metrics or evaluation code, anything that produces a reported number, `ship/` tooling), a `review-astra` PASS is not enough. Also launch a fresh Opus second reviewer, giving it only the spec, the diff and the test commands. Accept only if both pass; a disagreement is settled as in `docs/review-protocol.md` section 5, never by extra review rounds.
 - Restart recovery (operator, 2026-12-17): if the host restarts or an agent is closed mid-task:
   1. The orchestrator first checks `paseo ls` and every task worktree (`git status`, `git log` vs origin) before relaunching anything.
   2. A killed worker or reviewer is relaunched fresh from the last PUSHED commit, with its original brief plus a note of what was lost (uncommitted edits, `/tmp` artifacts). Never trust unpushed worktree state.
@@ -31,6 +39,14 @@ The exact Paseo profile for each role, and the seat assignments, are in `PROJECT
 ## Approvals
 - Agents may approve each other's harmless requests (reading, editing, running tests, committing on a task branch, Paseo tools).
 - Never approve a request to delete files: escalate it to the human.
+- Never approve a request (including a Codex sandbox escalation) that writes outside the requesting agent's own worktree and `/tmp`, except `ship/reports/` in the main checkout: in particular `.git/hooks`, `.git/config`, `.git/info`, `ship/` ledger files, `~/.paseo-trial`, `~/.claude*`, `~/.codex*`, `~/.config` or `~/.local/bin`. Escalate it to the human. A worktree commit request is allowed only when the command is exactly a `git add` / `git commit` in that worktree.
+- Agents never run `dcg allow-once <code>` (listing pending codes is fine) and never look for a way around a dcg block. They report the code and the exact command to the orchestrator, which asks the human.
+
+## Human decisions (human decision 2026-12-18)
+- Decision log: `ship/decisions.md` (published to `ship-ledger` with the rest of the ledger). Every human decision gets an entry `D-NNN` with the date, who asked, the exact question and options as shown, the human's answer verbatim, the channel (direct answer in Paseo, or relayed by the operator with the operator's message quoted), and what it changes (tasks, findings, `PROJECT.md`). Only the orchestrator writes it; nothing is ever edited or removed, corrections are new entries.
+- A decision that is not in the log does not exist. Specs, PRs, review records and `PROJECT.md` cite `D-NNN`; reviewers treat an uncited "human-approved" claim as unapproved.
+- Questions to the human are numbered, stand on their own (no reference to earlier chat), offer options with a recommendation, and never bundle several decisions into one yes/no. Batch questions instead of interrupting; the human answers with numbers.
+- Never block silently. When work needs the human, add the question to `ship/decisions.md` as `D-NNN (PENDING)`, publish the ledger, tell the operator, and continue with any work that does not depend on the answer. Ask with `AskUserQuestion` only when nothing else can proceed.
 - Project dependency installs follow "Dependencies" below (autonomous, with guardrails, reported afterwards). System, global, tool, `cargo`, `conda`, `apt`, `sudo` and `pip install` requests are still escalated to the human.
 
 ## Dependencies (autonomous installs; human policy 2026-12-17)
