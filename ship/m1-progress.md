@@ -651,3 +651,7 @@ WSL (as your normal user):
   made corepack download pnpm 12.30.1 into its default home (outside the worktree; flagged to the human; deletion is
   theirs). PR about 650 lines (185 are the exclude list). Checker and fresh Opus second review launched; the Astra
   supply-chain review waits for the Astra budget.
+- 2026-12-19 19:25 Checker on T-022 PR #58 at eed6bcb: PASS (frozen install with pnpm 11.29.0, typecheck, lint,
+  test:m1 213 + 111 + 28 suites, guard check (floor 20160, 1355 locked packages), lockfile-diff exit 0: only the D-048
+  react deviation and 6 root declarations at hoisted versions, 0 integrity/direct/link mismatches; check.sh; CI 3/3;
+  package-lock.json the only deletion). Opus second review running; Astra supply-chain review waits for budget.
