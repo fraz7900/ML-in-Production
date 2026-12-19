@@ -15,10 +15,12 @@ class FirstHopFailure extends Error {}
 
 const RPC_TIMEOUT_MS = 2_000;
 const TWIRP_ROOM_SERVICE = "/twirp/livekit.RoomService/";
-const roomReply = z.object({ name: z.string(), sid: z.string().min(1), metadata: z.string().default("") });
-const roomsReply = z.object({ rooms: z.array(roomReply).default([]) });
-const participantReply = z.object({ identity: z.string(), sid: z.string().min(1) });
-const participantsReply = z.object({ participants: z.array(participantReply).default([]) });
+// LiveKit v1.14.1 always sends the list field, even when empty ({"rooms":[]}); a reply without it (an error
+// envelope answered with 200, the other method's reply, {}) is malformed and must not read as "none".
+const roomReply = z.object({ name: z.string().min(1), sid: z.string().min(1), metadata: z.string().default("") });
+const roomsReply = z.object({ rooms: z.array(roomReply) });
+const participantReply = z.object({ identity: z.string().min(1), sid: z.string().min(1) });
+const participantsReply = z.object({ participants: z.array(participantReply) });
 const errorReply = z.object({ code: z.string().optional() });
 
 function failedBeforeSend(error: unknown): boolean {
@@ -45,7 +47,8 @@ export interface Media {
   close(callId: string, identities: string[]): Promise<void>;
   // ListRooms: the named rooms that exist, or every room for an empty list. An error is never an empty list.
   rooms(names: string[]): Promise<RoomInfo[]>;
-  // ListParticipants. An error (including an absent room) is never an empty list.
+  // ListParticipants. An error or a malformed reply is never an empty list. An absent room answers 200 with an
+  // empty list (LiveKit v1.14.1), so an empty list does not prove the room is gone: list rooms for that.
   participants(room: string): Promise<Array<{ identity: string; sid: string }>>;
   // RemoveParticipant by identity. Resolving only means LiveKit answered; callers re-list to learn the outcome.
   remove(room: string, identity: string): Promise<void>;
@@ -79,7 +82,10 @@ export function liveKitMedia(config: Config): Media {
     return roomsReply.parse(await rpc("ListRooms", { roomList: true }, { names })).rooms;
   }
   async function probe(callId: string) {
-    const room = (await rooms([callId])).find((candidate) => candidate.name === callId);
+    const named = (await rooms([callId])).filter((candidate) => candidate.name === callId);
+    // Two rooms with one name cannot be told apart by name: treat it as an uncertain probe.
+    if (named.length > 1) throw new HttpError(503, "internal");
+    const room = named[0];
     return room ? { nonce: room.metadata, sid: room.sid } : null;
   }
   async function confirmedAbsent(callId: string, error: unknown): Promise<boolean> {
@@ -184,7 +190,7 @@ export async function noteUncertainProvisioning(db: PoolClient, { config }: Pick
 const SEND_LOCK = "hashtextextended('room_send:' || $1::text, 0)";
 
 export async function sendFenced(services: Pick<Services, "pool" | "media">, callId: string, nonce: string):
-  Promise<"refused" | { error?: unknown }> {
+  Promise<"refused" | { sid: string; error?: undefined } | { sid?: undefined; error: unknown }> {
   const client = await services.pool.connect();
   let unlockError: Error | undefined;
   try {
@@ -193,8 +199,7 @@ export async function sendFenced(services: Pick<Services, "pool" | "media">, cal
       [callId, nonce]);
     if (!live) return "refused";
     try {
-      await services.media.open(callId, nonce);
-      return {};
+      return { sid: await services.media.open(callId, nonce) };
     } catch (error) {
       return { error };
     }
