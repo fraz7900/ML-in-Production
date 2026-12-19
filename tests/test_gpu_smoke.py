@@ -63,6 +63,7 @@ def test_device_and_capability() -> None:
     name = torch.cuda.get_device_name(0)
     print(f"\ndevice: {name}; capability: {capability}; torch {torch.__version__}; cuda {torch.version.cuda}")
     assert capability >= _min_capability()
+    _assert_time_budget()
 
 
 def test_matmul_matches_cpu() -> None:
