@@ -560,3 +560,10 @@ WSL (as your normal user):
   killed; new MINOR 151-156). Disagreement with T-023.2 (Astra FAIL: 3, 5, 101 with failing probes); protocol 5: Astra
   stands; slice 1 gate FAIL. D-053 asked. The Opus reviewer hit dcg 404655 (redirect to a variable path) and used git
   archive plus cp instead (no allow-once).
+- 2026-12-19 21:00 T-025.1 Opus design review of PR #52 (d60c8bf): FAIL. MAJOR F-T-025-1 (suspension/ban have no
+  operator entry point, so in practice they fall back to the scan; T-025.3 must ship an operator command or admin
+  route) and F-T-025-2 (the scan's 1 s bound fails inside the serial maintenance cycle, worst during a LiveKit outage;
+  needs its own loop and an honest bound); 11 MINOR. Line references, lock order, races and privacy otherwise hold;
+  no deadlock found. Design fix pass 1 next (one doc). OQ-1 and OQ-2 asked as D-054 and D-055; OQ-3 (moderation
+  route) goes to the pre-beta backlog with T-025.3 shipping an operator entry point; OQ-4 (comment-only shared
+  change) the orchestrator will do with T-025 Phase 2.

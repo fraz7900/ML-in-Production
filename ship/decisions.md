@@ -1360,3 +1360,32 @@ Channel: relayed by the operator in Paseo ("Human answers (relayed by the operat
     build on revision ordering instead of more hint rules.
   - (c) Pause T-023 until the per-resource revision exists, then redo slice 1 on top of it.
 - Answer: pending.
+
+## D-054 (PENDING, asked 2026-12-19 21:00): T-025: what end reason does the friend see when a call ends because of ineligibility?
+
+- Asked by: the orchestrator (T-025 design open question OQ-1; the design consultant and the Opus design reviewer agree).
+- Facts: PROJECT.md says consent is private and revoking is silent. When a call ends because one side withdrew consent
+  or unfriended, the friend's app receives a `call.ended` event with a `CallEndReason` (`hangup | connection_lost |
+  ended`; for ringing calls the call becomes `cancelled` or `declined`). Note from the reviewer: the end event can hide a
+  withdrawal, but the consent screen (`mutual: false`) and a later re-ring (`no_mutual_consent`) already reveal it by
+  product design.
+- Question: which end reason should the friend see?
+  - (a) Recommended: consent withdrawal or unfriend during an accepted call -> `hangup`; on a ringing call ->
+    `cancelled` or `declined` depending on who withdrew (both look like a normal action by that person); suspension,
+    ban and the backstop scan -> `ended`, as block does today. A comment-only update in `@yaarian/shared` documents the
+    mapping (no schema change).
+  - (b) `ended` for every ineligibility end (simpler, but a mid-call `ended` hints that something other than a hang-up
+    happened).
+- Answer: pending.
+
+## D-055 (PENDING, asked 2026-12-19 21:00): T-025: is "unfriend" in scope before beta, and what does the ex-friend see?
+
+- Asked by: the orchestrator (T-025 design open question OQ-2).
+- Facts: there is no unfriend route today; only block removes a friendship. T-025's rule (end any live call in the same
+  transaction) applies to whatever unfriend path is added, but T-025 does not add the route.
+- Question: should an unfriend route be built before beta, and how?
+  - (a) Recommended: yes, as a new pre-beta task (spec by the orchestrator): unfriend deletes the friendship and both
+    consents and ends any live call through the T-025 helper in the same transaction; the ex-friend gets no event (as
+    with block) and simply no longer sees the friendship after their next refresh.
+  - (b) Not before beta: block stays the only way to end a friendship.
+- Answer: pending.

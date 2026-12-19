@@ -1,0 +1,161 @@
+{
+  "summary": "Fresh Opus design review, round 1, of T-025 Phase 1 (PR #52, head d60c8bf, base b82bd42). There is one file: projects/yaarian/services/backend/docs/finish-on-ineligibility.md. I checked every code claim against main at b82bd42 (calls/routes.ts, consent/routes.ts, safety/routes.ts, rooms/routes.ts, rooms/media.ts, friends.ts, db.ts, delivery.ts, app.ts, migrations 001 and 005, shared/calls.ts, shared/signaling.ts) and against join-check.md. All cited file and line references are correct. The repo gate `env -u UV_EXCLUDE_NEWER bash scripts/check.sh` passes at d60c8bf (83 passed, 1 skipped, exit 0). What holds: (a) ending the call through finishCall plus queueRoomCleanup in the transition's own transaction, with removal from the post-commit deliver.required cleanRoom, is sound. No RPC is added under any lock. (b) The lock order is deadlock-free. I tried to build a cycle with setAccountStatus, which locks only the target account and then that account's call rows. Every other holder of a call-row lock either took both account locks first (lockCall, block, POST /v1/calls, the actions route, the token route, prepareRoom, settle) or never asks for an account lock afterwards (cleanRoom; expireRingingCalls uses SKIP LOCKED). Two setAccountStatus runs share at most one live call (the active_call_pair unique index), so they cannot form a cycle. (c) I found no lost end: creating or accepting a call needs both account locks, so no call can appear under a held transition, and the state-based re-check is idempotent. (d) The races with the join check, late room_started, the sweep and token mints resolve as the doc says, given join-check sections 2 to 4. (e) I found no new privacy leak. Withdrawal sends no consent.updated to the friend, and the end reasons only reuse existing values. The T-025.4 token-reason reordering also removes an existing leak: after a block, the friend's token request returns not_friends. Open problems: two MAJOR findings and eleven MINOR ones. F-T-025-1: in Phase 2 no operator can reach the same-commit suspension and ban path. setAccountStatus is a TypeScript function with no route or command, and operators use SQL (README operator recovery), so in practice suspension and ban go through the scan. F-T-025-2: the scan's '<= 1 s' bound does not hold. The scan runs serially in the 1 s maintenance chain, after retryRoomCleanup, and that chain's RPCs (2 s timeouts) can stretch one pass to tens of seconds during exactly the LiveKit outage in which a cooperating client's call.ended matters most. My views on the open questions. OQ-1: agree with the recommendation (hangup, or cancelled/declined by role, for participant-initiated transitions; ended for moderation and the scan). The doc should state that hiding a withdrawal only works for the end event. GET /v1/friendships/:id/call-consent showing mutual:false, and the 409 no_mutual_consent on a re-ring, already reveal non-mutual state by product design ('silent' means no notification). So hangup buys plausible deniability, not secrecy. OQ-2: unfriend needs its own pre-beta task id (human). It must delete the friendship's consents as block does, call the section 1.1 helper in its own transaction, and reuse A1/A2/A6/B1. Recommend no event to the ex-friend. OQ-3: whatever the human decides about a moderation route, T-025.3 must ship an operator surface for setAccountStatus (see F-T-025-1). The review workflow can stay in the pre-beta moderation backlog, but it needs a task id. OQ-4: recommend the comment-only change to @yaarian/shared (CallEndReason and the signaling delivery rules), plus a note on the token reason order. It is cheap and stops future drift. It is the orchestrator's PR, with the usual critical-area reviews. Verdict: FAIL, because two open MAJOR findings of class new remain. Both can be fixed in the doc alone, by an operator surface in T-025.3 and an independent scan loop with an honest bound. A round-2 delta review is enough.",
+  "findings": [
+    {
+      "id": "F-T-025-1",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+      "line": 27,
+      "title": "The same-commit suspension and ban path (setAccountStatus) has no operator entry point in Phase 2, so suspension and ban in practice fall back to the scan",
+      "evidence": "The Principle (lines 10-13), the section 1 table (line 27) and section 4 (line 143) say suspension and ban end the call in the same transaction through `setAccountStatus`. T-025.3 (line 236) adds it as a function in `safety/moderation.ts` with a 'README operator line'. OQ-3 (lines 252-253) leaves the moderation route in the backlog. On main no route or script writes `accounts.status`. A grep of src for status writers finds only friend_requests, and the backend README's operator procedures are SQL run in a restricted DB session. An operator cannot call a TypeScript function. Trace: an operator suspends B with `UPDATE accounts SET status='suspended'`, as the doc itself says operators do today (line 27). The call A-B is not ended in that commit; only the section 1.2 scan ends it, by path `finish`, one maintenance pass later. A3 (line 191) calls `setAccountStatus` directly, so a Phase 2 with no operator surface passes every acceptance test, while the claimed bound-0 behaviour for suspension and ban is unreachable in production until an unscheduled moderation task lands.",
+      "test": "Add A3b to T-025.3: run the shipped operator entry point (for example a backend script `moderation:set-status <accountId> suspended|banned|active` that calls setAccountStatus over the app's pool) against the test DB while A and B are in an accepted call and C is ringing B, with maintenance off. Assert that both calls are ended when the command exits, with no scan pass, and that close() ran from the command's post-commit cleanup. This fails today because no entry point exists. Fix: T-025.3 ships the command (or an admin-only route), the README tells operators never to change accounts.status by SQL, and the scan stays a backstop only.",
+      "decision": null
+    },
+    {
+      "id": "F-T-025-2",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+      "line": 64,
+      "title": "The scan bound '<= 1 s' does not hold: the scan runs inside the serial maintenance chain behind RPC-bound steps, which are slowest during a LiveKit outage",
+      "evidence": "Section 1.2 (lines 59-64) and section 9 (line 258) bound every SQL-only transition to 'one tick (<= 1 s)'. In app.ts:106-116 the tick is skipped while the previous pass runs (`if (maintenance) return`), and a pass runs retryRoomCleanup, expireRingingCalls, reconcileAcceptedCalls, expireRequests, warm-up and the report purge in sequence. The doc places the scan after expireRingingCalls, so it is behind retryRoomCleanup (up to 10 rows, media.ts:240-245). Each row's cleanRoom holds the call lock across a probe when provisioning is pending, then close(): parallel RemoveParticipant, DeleteRoom, and a confirmedAbsent or final probe, each with RPC_TIMEOUT_MS = 2 s (media.ts:16, roughly lines 125-136). The scan also waits for the rest of the previous pass, including reconcileAcceptedCalls: up to 10 prepareRoom calls, each with a 2 s probe under lockCall (calls/routes.ts:164). Trace: LiveKit admin is black-holed (the T-019 T4 condition). Several cleanup rows are due, which an outage itself creates, so one pass takes about 6 s per due row plus about 2 s per pending reconcile. An operator suspends B by SQL (the de facto path, F-T-025-1). The scan runs only after those passes, so B's call stays 'accepted' and A gets no call.ended for many seconds. During an outage call.ended is the only thing that stops a cooperating friend's media (section 5, lines 173-175). Any exception in an earlier step also aborts the whole pass (single .catch on the chain), so the scan is skipped that tick. A4 calls the pass directly with maintenance off, so it never sees this.",
+      "test": "A4b (T-025.1): with maintenance on, make the recording Media's close() and probe() sleep 2 s per call and seed 5 due room_cleanup rows. Then run `UPDATE accounts SET status='suspended'` on a participant of an accepted call and assert the call is 'ended' within 1.5 s. This fails with the scan placed in the existing chain. Fix: run the scan on its own interval or worker, independent of RPC-bound maintenance steps. Isolate per-call errors so one bad call cannot block the others. State the bound as 'one scan interval plus DB work' and say what holds when the scan is down.",
+      "decision": null
+    },
+    {
+      "id": "F-T-025-3",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+      "line": 186,
+      "title": "No acceptance test proves the headline 'same commit' (bound 0); a two-transaction implementation passes A1 and A3",
+      "evidence": "Section 6 (line 179) defines 'at once' as the call ending in the same commit as the transition. A1 says 'in the PUT's transaction the call is ended' and A3 says 'both calls end in the same commit', but both only observe state after the response. An implementation that commits the consent delete or status change first and then ends the call in a second change() (for example inside deliver.required) gives the same post-response state, events and close() tag. A crash between the two commits would leave an ineligible live call that only the scan fixes. That is exactly what section 2 (lines 84-85) says cannot happen.",
+      "test": "A1c/A3c: with a test hook, make the helper throw a non-commit error after the call row is updated (or after the room_cleanup insert). Assert that the consent row is still present (or the status is still 'active') and the call is still 'accepted'. Both writes must roll back together. A second check: a pg trigger or a probe transaction must never observe 'consent row gone and call live' at any committed point.",
+      "decision": null
+    },
+    {
+      "id": "F-T-025-4",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+      "line": 52,
+      "title": "The ringing branch copies the action route, which throws 409 ring_expired (commit=true) at the ring deadline. Inside a consent PUT that returns a wrong response, or rolls the withdrawal back",
+      "evidence": "Section 1.1 step 4 (lines 52-53) says 'the same update and events as the action route (calls/routes.ts:318-333)'. That route's UPDATE is guarded by `ring_expires_at > clock_timestamp()`. When it matches no row, the route calls expireCall and throws `HttpError(409, 'ring_expired', true)` (calls/routes.ts:320-329). transact commits on commit=true errors (db.ts:20). Trace: callee X withdraws consent at ring_expires_at minus a few ms. Step 2's expireCall (fresh dbNow) still sees the ring live, the guarded UPDATE runs a moment later with clock_timestamp past the deadline and matches nothing, and a faithful copy throws. The consent delete commits, but the PUT returns 409 ring_expired instead of the 'normal 200' promised in A1 and section 4. A copy that throws without commit=true would roll the withdrawal back. The doc does not say the helper must never throw on call-state edge cases.",
+      "test": "A2b: pin the ring deadline so the withdrawal's UPDATE lands after ring_expires_at but expireCall ran before it (test hook between steps 2 and 4). Assert the PUT returns the normal 200 consent state, the consent row is gone, and the call is 'expired' with the normal call.expired and missed-call events. Fix text: 'no row → expireCall and continue; the helper never throws for call state'.",
+      "decision": null
+    },
+    {
+      "id": "F-T-025-5",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+      "line": 215,
+      "title": "B4(b) describes a join check that holds lockCall while its probe is delayed, but join-check.md section 2 step 2 forbids any RPC under the lock",
+      "evidence": "B4(b) says 'a join check holding lockCall with the probe delayed 1.9 s while A withdraws'. join-check.md section 2 step 2 (line 63-66) probes before taking locks, and 'no RPC runs under the lock (F-T-019-108)'. A correct T-019 implementation cannot reach this state, so B4(b) either cannot be built or pushes the implementer toward an RPC under the lock. The race that matters is the reverse: the join check probes before locking, A's withdrawal commits and its cleanRoom deletes R, then the join check locks. It must deny on 'ended' and must not start a stale repair or create a room from the outdated snapshot.",
+      "test": "Restate B4(b): delay the join check after its pre-lock probe (not under the lock), commit A's withdrawal and let the finish cleanup delete R, then release. Assert the decision is deny (call ended), its removal item completes on absence, no room_cleanup row is reopened as a stale repair, and no CreateRoom is sent.",
+      "decision": null
+    },
+    {
+      "id": "F-T-025-6",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+      "line": 264,
+      "title": "The stated consequence of missing the stale-SID rule contradicts join-check.md section 3 step 2",
+      "evidence": "Section 9 (lines 264-265) and section 2 (lines 99-102) say that without clearing stale_sid, 'an ended call during repair keeps its row until the sweep re-evaluates the room'. join-check.md section 3 step 2 (lines 108-112) says that if R has another SID, cleanRoom 'deletes nothing, drops the row and re-evaluates that room as a fresh room_started'. Under section 4.3 (line 148) that makes cleanup due now for a call that is no longer accepted. So under the accepted T-019 design the row is dropped and re-queued at once, not kept until the sweep. Either the T-025 requirement is a simplification, or T-019.1e may defer the re-evaluation to the sweep. The doc should say which, so that the requirement on T-019.1e (and B6) tests the right failure mode.",
+      "test": "B6b: with T-019.1e as merged and the T-025 stale_sid rule disabled, end a call during a repair whose stale SID differs from the present room. Record whether the present room is closed by the immediate re-evaluation (path cleanup or room_started) or only by the sweep. The doc's section 9 must match the observed path.",
+      "decision": null
+    },
+    {
+      "id": "F-T-025-7",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+      "line": 124,
+      "title": "The lock budget calls cleanRoom 'the one long holder' but leaves out the token route and prepareRoom, which hold both account locks across a 2 s probe and now delay transitions",
+      "evidence": "The token route holds lockCall (both accounts plus the call) across `services.media.probe` (rooms/routes.ts:29, :55). prepareRoom does the same (calls/routes.ts:158, :164). POST /v1/calls holds both account locks across `occupied()` (calls/routes.ts:245, :258). join-check.md section 2 step 3 (lines 69-71) lists the first two. T-025 adds new waiters behind them. Consent withdrawal now needs the call lock as well, and setAccountStatus holds the target's account lock while it waits for every one of the target's call locks. Trace: B is in calls with A and with C. B mints a token on the A-B call (a 2 s probe under lockCall) while an operator suspends B. setAccountStatus holds B's lock and waits up to 2 s on call A-B. Meanwhile every join check, mint, ring or accept involving B or any friend of B waits behind B's account lock. That is safe (fail closed, and denials are correct for B), but the 5 s join-check budget analysis in section 3 and section 9 understates the wait.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-025-8",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+      "line": 173,
+      "title": "Outage section overclaims: 'the friend stops hearing the suspended account even during the outage' rests on a best-effort event",
+      "evidence": "Lines 173-175 say the friend's app leaves on call.ended, 'so in the moderation case the friend stops hearing the suspended account even during the outage'. Under the M1 delivery model (PROJECT.md), WebSocket events and pushes are best-effort hints that can be dropped (delivery_dropped) or lost on restart. Clients resync over REST only on (re)connect and foreground. If call.ended is dropped during an outage, a cooperating friend's app keeps sending and receiving media with the suspended account until LiveKit is back. D-004 accepts the outage gap, but the doc presents the cooperating-client closure as certain.",
+      "test": "Client-side (T-015): with the event dropped (delivery fault injection) and admin RPCs cut, the friend's app must still leave within N s. This needs either an in-call periodic `GET /v1/calls/:id` check or a resync on every socket reconnect. Otherwise reword section 5 as best-effort.",
+      "decision": null
+    },
+    {
+      "id": "F-T-025-9",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+      "line": 184,
+      "title": "Tier A assumes a 'recording fake Media' and a `finish` close() tag that do not exist; the tag plumbing is scheduled in T-025.5 but needed by A1 and A4 in T-025.1 and T-025.2",
+      "evidence": "The suite's Media (backend.test.ts:72-88) wraps real LiveKit (`liveKitMedia(db.config)`), records only deleted room ids, and has no caller tag. `Media.close(callId, identities)` and `cleanRoom(services, callId)` (media.ts:208) take no path argument, so tagging 'finish' versus retry needs a production change: a path parameter or a recorder hook through deliver.required and retryRoomCleanup. Section 7 puts 'the finish recorder tag' only in T-025.5 (line 238), yet A1 (T-025.2) and A4 (T-025.1) assert the tag. Also, T-025.3 lists A7 (rounds that include withdraw) but depends only on T-025.1, and withdraw arrives in T-025.2. With maintenance off in Tier A, 'tagged finish before any retry' is trivially true. What A1 can really show is 'close() ran inside the request's post-commit'.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-025-10",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+      "line": 196,
+      "title": "A6 'the second request returns its normal response' is ambiguous for hang-up and invites a flaky or weakened test",
+      "evidence": "When a withdrawal wins and a concurrent hang-up then finds the call 'ended', the action route returns the ended row and calls confirmRoomCleanup (calls/routes.ts:307-308, :341). That throws 503 while the room_cleanup row still exists. The winner's post-commit cleanRoom is still running inside the other request (delivery.ts:215), so the hang-up's 'normal response' is 503 or 200 depending on timing. The test must state which (for example: 200, or 503 retryable followed by 200 once the cleanup completes) and must not loosen the assertion to 'any 2xx/5xx'.",
+      "test": "A6 hang-up case: pause the withdrawal after commit and before its cleanRoom, run the hang-up and assert 503 internal (retryable). Release, retry the hang-up and assert 200 'ended'. Exactly one call.ended per session.",
+      "decision": null
+    },
+    {
+      "id": "F-T-025-11",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+      "line": 199,
+      "title": "A7's 50 random concurrent rounds are a weak test of deadlock freedom; the one partial-order holder needs deterministic interleavings",
+      "evidence": "The only new lock pattern outside the global order is setAccountStatus: the target's account lock only, then several call rows. Random rounds on one pair plus one third account seldom hit the windows that matter: setAccountStatus paused after taking its first call lock while lockCall on the second call holds the peer and waits for the target, and two concurrent setAccountStatus runs on A and B with a shared call A-B plus one other call each. I found no cycle, but a future change (for example taking the peer's account lock in step 3 'to be safe') would deadlock and could still pass 50 random rounds.",
+      "test": "A7b (T-025.3): deterministic hooks. (1) Pause setAccountStatus(B) after it locks call B-C. Start lockCall on A-B and the token mint for A-B, release, and assert no 40P01. (2) Pause setAccountStatus(A) and setAccountStatus(B) after their account locks, release both, and assert both complete with A-B ended once. (3) Pause cleanRoom holding call A-B, start setAccountStatus(B), release, and assert completion.",
+      "decision": null
+    },
+    {
+      "id": "F-T-025-12",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+      "line": 204,
+      "title": "A9 and T-025.4 scope: ringing outcomes and ring_expired are not pinned, and the token-order leak fix is needlessly gated on T-019.1e",
+      "evidence": "Section 4 (lines 152-155) says the token route answers 403 not_accepted before any relationship reason, but an 'expired' call must keep answering ring_expired (shared/calls.ts:221 order). A9 says 'after each path' without naming the ringing outcomes (declined or cancelled from withdrawal, ended from moderation of a ringing call) or the scan path. An implementation that checks only state === 'ended' first would pass A9 as written. T-025.4 bundles this route-only privacy fix with the stale_sid rule and depends on T-019.1e (line 237), so the leak fix waits for T-019. The fix also stops an existing leak: after a block, the friend's token request returns not_friends.",
+      "test": "A9: for each terminal state (ended from withdrawal, unfriend fixture, setAccountStatus, scan, block; declined; cancelled), the friend's token request returns 403 not_accepted. For an expired ring it returns 403 ring_expired, never a relationship reason. Split the token-order fix into its own slice that depends only on main.",
+      "decision": null
+    },
+    {
+      "id": "F-T-025-13",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+      "line": 171,
+      "title": "Outage response latency and post-commit errors are not specified: cleanRoom is awaited inside the transition's HTTP request",
+      "evidence": "change() awaits every deliver.required action after commit (delivery.ts:213-226), so the consent PUT and the setAccountStatus caller wait for cleanRoom. During a black-hole outage that is about 6 s per call (RPC_TIMEOUT_MS 2 s across RemoveParticipant, DeleteRoom and the probe), run serially per ended call. A mobile client may time out and retry. The retry is idempotent, but the UI shows an error for a committed withdrawal. A DB error inside post-commit cleanRoom propagates and returns 500 after the commit. Section 5 says only 'the HTTP response does not become 503'.",
+      "test": "A8b: with close() hanging 2 s per RPC, assert the consent PUT returns its normal 200 within a stated bound (or document the expected latency). Inject a DB error in the post-commit cleanRoom and assert the committed withdrawal still answers 200, with the row left for retry.",
+      "decision": null
+    }
+  ]
+}
