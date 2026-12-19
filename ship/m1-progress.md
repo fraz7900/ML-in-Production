@@ -347,3 +347,7 @@ WSL (as your normal user):
   started. Slice 1a launched: fresh Sonnet implementer c889262a on claude3, worktree t-019-join-check, branch
   agent/T-019-yaarian-join-check from origin/main. Each slice: Checker, fresh Astra and fresh Opus second review
   (claude5, D-019).
+- 2026-12-19 10:15 T-019.1a: dcg blocked the implementer's heredoc file-write command (code 542148, rule
+  windows.filesystem:windows-filesystem-semantic-unverified; triggered by ${...} inside heredocs). Not allowed or worked
+  around; orchestrator instruction: write files with the Write/Edit tools, no shell heredocs for file writes; plain
+  separate commands only. Reported to the operator (FYI; no allow-once requested).
