@@ -1428,3 +1428,34 @@ six are the recommended options"). The operator's message, quoted:
 - D-054: "(a)". The end-reason mapping as stated; T-025 Phase 2 implements it; the orchestrator makes the comment-only
   `@yaarian/shared` update.
 - D-055: "(a)". New pre-beta task: unfriend (spec by the orchestrator), using the T-025 helper.
+
+## D-056 (PENDING, asked 2026-12-19 18:50): T-026: revision ordering conflicts with the D-040 M4 test assertions
+
+- Asked by: the T-026 design consultant, routed by the orchestrator (design note PR #57, H1). Need by: before T-026
+  slice 3 (the mobile ordering work).
+- Facts: with per-resource revisions, the client applies a newer event at once. That contradicts the hint-specific
+  assertions in consentSync.test.ts (the D-040 lines) and in the F-T-018-303, F14 and T-023 delta probes, which
+  expect "checking" and a verifying GET. The T-026 spec says every existing M4 test must keep passing; those
+  hint-specific assertions cannot.
+- Question: may the hint-specific assertions change?
+  - (a) Recommended: replace only the hint-specific assertions with the revision outcome (the newer value applies at
+    once, no verifying GET) and keep every invariant assertion unchanged: final state, PUTs sent, no lost reversal,
+    stale replies discarded, no confirmation from an older revision. Each replaced assertion is listed in the PR with
+    its replacement.
+  - (b) Keep all M4 assertions; drop revision ordering for consent events (hint rules stay).
+- Answer: pending (asked after the design note's Opus review).
+
+## D-057 (PENDING, asked 2026-12-19 18:50): T-026: a revision jump can reveal that a brief mutual period happened
+
+- Asked by: the T-026 design consultant, routed by the orchestrator (design note PR #57, H2). Need by: before T-026
+  slice 1 (the contract).
+- Facts: with a per-viewer revision that moves only when the viewer's own projected state changes, if the friend turns
+  their toggle on and then off while the viewer's toggle is on, the viewer's state goes mutual then not mutual. A
+  viewer who missed both events sees its revision up by 2 with `mutual: false` and can infer that a brief mutual
+  period happened (it does not learn the friend's toggle now, which stays private). Not bumping on the friend's revoke
+  would break ordering and could leave "you can both call" showing.
+- Question: accept this?
+  - (a) Recommended: accept it and document it in the contract comment (the viewer can learn that a mutual period
+    occurred and ended, never the friend's current non-mutual toggle).
+  - (b) Not acceptable: the design must find a scheme that hides it (the reviewer is asked whether one exists).
+- Answer: pending (asked after the design note's Opus review).

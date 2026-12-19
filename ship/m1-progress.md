@@ -632,3 +632,12 @@ WSL (as your normal user):
   ignoreScripts true and no requiresBuild markers in the converted lockfile, allowBuilds/strictDepBuilds are inert, so
   the spec's negative test "removing an allowed build fails" cannot be shown as written; the worker reports it as an
   open question and proves instead that no dependency script runs under the committed config.
+- 2026-12-19 18:50 T-026 design note PR #57 (5ce5f75; projects/yaarian/docs/revision-design.md): per-viewer consent
+  revision per friendship and per-account settings revision; same-transaction bumps on real changes only; new
+  call_settings.updated event to the account's own sessions; no conditional writes; rollout in four PRs (1 contract
+  optional revision, 2 backend, 3 mobile in T-023, 1b contract required). Orchestrator calls: O1 keep the note at
+  projects/yaarian/docs/revision-design.md (cross-cutting; the spec's path is superseded, noted here); O2 slice 1b is a
+  fourth PR, recorded for the slice briefs; O3 the mobile prerequisite (settings PUT body as CallSettingsUpdate, typed
+  test objects with revisions) goes into the slice 3 brief. Human questions D-056 (M4 hint assertions) and D-057
+  (revision jump reveals a past mutual period) recorded as PENDING; they will be asked after the fresh Opus review of
+  the note (launched, claude5).

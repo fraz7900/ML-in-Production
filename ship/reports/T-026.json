@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "task": "T-026",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude5/claude-opus-5-5",
+    "agent_id": "6340d362-efb4-447a-b221-835c7489bf29"
+  },
+  "branch": "agent/T-026-revision-design",
+  "head_commit": "5ce5f75936f75a27dba5f957ff0c579b6852ecd0",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-026-revision-design",
+  "files_changed": [
+    "projects/yaarian/docs/revision-design.md"
+  ],
+  "commands_run": [
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh",
+    "gh pr checks 57"
+  ],
+  "test_output_tail": "check.sh: 83 passed, 1 skipped, coverage 100%; PR #57 CI all pass",
+  "metrics_files": [
+    "step=0-design-note",
+    "head=5ce5f75936f75a27dba5f957ff0c579b6852ecd0",
+    "pr=57",
+    "ci=green(check 3.11, check 3.12, yaarian)"
+  ],
+  "assumptions": [
+    "Wrote the note at projects/yaarian/docs/revision-design.md per the Step 0 brief; the spec names services/backend/docs/resource-revision.md (O1)",
+    "Designed against origin/main b6f9903 (T-023 slice 1 merged); the branch is at dd3e87c, and the PR is docs-only"
+  ],
+  "open_questions": [
+    "H1 (human): revision ordering contradicts the D-040 hint-only assertions and the hint-specific expectations of F-T-018-303/F14/T-023 delta probes; recommend (a) replace only those hint assertions with revision outcomes, keep every invariant assertion",
+    "H2 (human): per-viewer revisions can show that a brief mutual period happened which the viewer missed (revision +2, mutual false); recommend (a) accept and document in the contract",
+    "O2 (orchestrator): rollout adds slice 1b (tighten optional->required) after slices 2 and 3; 'missing revision rejected' moves there",
+    "O3 (orchestrator): T-026 slice 3 inside T-023 slice 2 must also switch client.ts setCallSettings body parse to CallSettingsUpdate before the tighten"
+  ],
+  "written_at": "2026-12-19T21:35:27.429678+00:00"
+}
