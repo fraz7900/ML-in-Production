@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "task": "T-016",
+  "verdict": "FAIL",
+  "reviewed_head": "7df1c84fdc52bf759ab9a47ea98f019646fd1e22",
+  "base": "ffeb50ed4cdf8097e04b744f2ebe5d835882479f",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "9e396b91-0496-4824-a622-42c17a5f0e18"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts",
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-19T01:28:01.363883+00:00",
+  "findings": {
+    "summary": "FAIL at 7df1c84 (T-016 PR #10, base ffeb50e). npm ci (ignore-scripts), typecheck, lint, test:m1 (213 shared + 82 backend), check.sh (65) pass; scope is backend-only, 365 non-test lines; the worker's 11 failing-first tests fail on the ffeb50e archive as reported. RESOLVED: delivery isolation from stalled providers, per-recipient FIFO, provider timeouts and overflow warnings, standard pushes outside locks, direct connection refusal recovery, never-forwarded intermediary 503, request-local block status, required deploy env, README/m5, T-009 fix pass 2. NOT RESOLVED: concurrency bound and locked-session isolation; safe classification and settlement of ambiguous provisioning (T-009 fix pass 3 cleanup guarantee broken). Test note: backend.test.ts:1007-1027 repeated-block 204 should assert cleanup and provisioning rows right after the retry.",
+    "blocker": [
+      "rooms/media.ts:13-19,46-51: a nested ECONNREFUSED after a redirect is classified as never-sent and clears provisioning; an intermediary that received the repair request, redirected to a refusing destination and then forwarded the original once let the old JWT join after a block (block 204, cleanup dropped, room re-created, participant listed, ~59.4 s left on JWT). Baseline kept the fence. Outside the accepted duplicate-forward limitation (single forward). Fix: no redirect following for provisioning, keep ambiguous outcomes fenced, add a redirect-refusal regression test.",
+      "rooms/media.ts:122-133, README.md:47-49: settlement at signed expiry + 5 s releases the fence while real LiveKit still admits the old JWT; with one delayed forward via a 503 intermediary, a participant joined 10,571 ms past signed expiry; a default-TTL control saw admission 55,032 ms past signed expiry (~115 s after mint). Baseline kept the fence and removed the room. Exceeds the human-accepted few-second verifier tolerance (observed ~2.8 s): needs an established verifier bound, keep ambiguous provisioning fenced until then, update README, escalate to the human."
+    ],
+    "major": [
+      "delivery.ts:92-98,245-249, app.ts:44: Promise.all starts every subscribed socket's authorization transaction at once; one locked session with 10 sockets (allowed by the event rate limit) exhausts the DB pool so an unrelated chat POST returns 500 after 2.7 s (1 socket: 201). Also on baseline; unresolved under the delivery-hardening goal. Bound socket-auth concurrency, reserve DB capacity for HTTP, add a multi-socket test.",
+      "delivery.ts:75-76,122-146: per-kind in-flight counters let four non-cooperative timed-out standard pushes plus four VoIP calls run at once (8 outstanding) against a documented bound of four push workers. Use a shared outstanding-provider budget held until promises settle; add mixed-kind timeout coverage."
+    ],
+    "minor": [],
+    "evidence": "/tmp/tmp.hiYLCx1eOh/ (throwaway probes against real local LiveKit, both archived revisions)"
+  }
+}
