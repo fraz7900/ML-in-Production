@@ -31,7 +31,8 @@ adb() {
       if [[ $4 == --list ]]; then
         echo "Usb tcp:9191 tcp:9191"
         if [[ $LISTMODE == conflict ]]; then echo "Usb tcp:3000 tcp:3999"; fi
-        if [[ $LISTMODE != other && $LISTMODE != conflict ]]; then
+        if [[ $LISTMODE == metro ]]; then echo "Usb tcp:8081 tcp:8081"; fi
+        if [[ $LISTMODE != other && $LISTMODE != conflict && $LISTMODE != metro ]]; then
           for port in 3000 7880 7881 8081; do echo "Usb tcp:$port tcp:$port"; done
         fi
       fi ;;
@@ -53,7 +54,7 @@ beforeAll(() => {
 });
 afterAll(() => rmSync(javaHome, { recursive: true, force: true }));
 
-function invoke(args: string[], fault = "", env: Record<string, string> = {}) {
+function invoke(args: string[], fault = "", env: Record<string, string> = {}, extra = "") {
   const childEnv: Record<string, string> = {
     PATH: "/usr/bin:/bin",
     JAVA_HOME: javaHome,
@@ -61,14 +62,15 @@ function invoke(args: string[], fault = "", env: Record<string, string> = {}) {
     FAULT: fault,
     ...env,
   };
-  const result = spawnSync("/bin/bash", ["-c", STUBS, SCRIPT, ...args, "fakeA", "fakeB"], {
+  const stubs = STUBS.replace('source "$0"', `${extra}\nsource "$0"`);
+  const result = spawnSync("/bin/bash", ["-c", stubs, SCRIPT, ...args, "fakeA", "fakeB"], {
     encoding: "utf8",
     timeout: 10000,
     env: childEnv as NodeJS.ProcessEnv,
   });
   const log = `${result.stdout}${result.stderr}`;
   const trace = log.split("\n").filter((line) => line.startsWith("TRACE") && line.includes(" reverse "));
-  return { status: result.status, trace, writes: trace.filter((line) => !line.includes("--list")) };
+  return { status: result.status, log, trace, writes: trace.filter((line) => !line.includes("--list")) };
 }
 
 describe("two-phone helper (F-T-020-104, 105, 107, 110)", () => {
@@ -124,6 +126,66 @@ describe("two-phone helper (F-T-020-104, 105, 107, 110)", () => {
   });
 });
 
+describe("round 2 (F-T-020-104, 105, 107, 110, 202, 203, 204)", () => {
+  it("104: a pre-existing identical rule on a needed port is refused, never adopted and later removed", () => {
+    const setup = invoke([], "", { LISTMODE: "metro" });
+    expect(setup.status).not.toBe(0);
+    expect(setup.writes).toEqual([]);
+  });
+
+  it("105: cleanup removes all four mappings on phone A with services offline, and fails only for phone B gone", () => {
+    for (const fault of ["offline", "gone"]) {
+      const { status, trace } = invoke(["--clear"], fault);
+      expect(status).toBe(fault === "gone" ? 1 : 0);
+      expect(trace.filter((line) => line.includes("fakeA reverse --remove")).length).toBe(4);
+    }
+  });
+
+  it("107: a missing node (no function, no PATH entry) fails the prerequisites with a node message", () => {
+    const tools = ["sort", "wc", "awk", "grep"].map((t) => `${t}() { /usr/bin/${t} "$@"; }`).join("\n");
+    const env = { PATH: "/nonexistent" };
+    expect(invoke(["--check-only"], "", env, tools).status).toBe(0);
+    const missing = invoke(["--check-only"], "", env, `${tools}\nunset -f node`);
+    expect(missing.status).toBe(1);
+    expect(missing.log).toContain("FAIL  node 24");
+  });
+
+  it("110: non-canonical or oversized ports and regex-like ports are rejected before any adb call, even for --clear", () => {
+    for (const port of ["07881", "9999999999999999999999999"]) {
+      const result = invoke([], "", { YAARIAN_LK_PORT: port, YAARIAN_LK_TCP: "17881" });
+      expect(result.status).not.toBe(0);
+      expect(result.log).not.toContain("TRACE");
+    }
+    const clear = invoke(["--clear"], "", { LISTMODE: "conflict", YAARIAN_BACKEND_PORT: "3.*" });
+    expect(clear.status).not.toBe(0);
+    expect(clear.log).not.toContain("TRACE");
+  });
+
+  it("202: a parser failure stops setup with no writes and makes cleanup fail", () => {
+    const setup = invoke([], "", { LISTMODE: "conflict" }, "awk() { return 2; }");
+    expect(setup.status).not.toBe(0);
+    expect(setup.writes).toEqual([]);
+    expect(invoke(["--clear"], "", {}, "grep() { return 2; }").status).not.toBe(0);
+  });
+
+  it("203: the documented read command does not export the phone ids", () => {
+    const command = doc.split("\n").find((line) => line.startsWith("read -rs")) ?? "";
+    const result = spawnSync("/bin/bash", ["-c", `${command}\n/bin/bash -c '[[ -z $A && -z $B ]]'`], {
+      encoding: "utf8",
+      env: {},
+      input: "fakeA\nfakeB\n",
+    });
+    expect(result.status).toBe(0);
+  });
+
+  it("204: signalling stays on 7880 (helper refuses another port) and the room probe targets 7880", () => {
+    const result = invoke([], "", { YAARIAN_LK_PORT: "17880", LISTMODE: "other" });
+    expect(result.status).not.toBe(0);
+    expect(result.writes).toEqual([]);
+    expect(doc).toContain("RoomServiceClient('http://127.0.0.1:7880'");
+  });
+});
+
 describe("two-phone checklist (F-T-020-101, 102, 103, 106, 108, 109, 111)", () => {
   it("101: PASS needs selected ICE/TCP 7881 evidence on both phones", () => {
     for (const requirement of [/TCP/i, /7881/, /both|each|A and B/i]) {
@@ -135,6 +197,10 @@ describe("two-phone checklist (F-T-020-101, 102, 103, 106, 108, 109, 111)", () =
   it("102: steps 12 and 13 probe room absence and require an immediate local stop", () => {
     const config = readFileSync(join(root, "services/backend/src/config.ts"), "utf8");
     expect(Number(/ROOM_CLEANUP_ALERT_ATTEMPTS: .*?default\((\d+)\)/.exec(config)?.[1])).toBeGreaterThan(1);
+    // F-T-020-201: the reviewer's exact assertion, attempts and age together (a warning at 1 attempt or 3 s).
+    const threshold = (key: string) => Number(new RegExp(`${key}: .*?default\\((\\d+)\\)`).exec(config)?.[1]);
+    const warn = 1 >= threshold("ROOM_CLEANUP_ALERT_ATTEMPTS") || 3 >= threshold("ROOM_CLEANUP_ALERT_AGE_SECONDS");
+    expect(warn).toBe(false);
     for (const n of [12, 13]) {
       expect(row(n)).toMatch(/ListRooms|room_cleanup\b|room probe|verify.*absence|confirm.*absen|room list/i);
       expect(row(n)).toMatch(/immediat|at once/i);

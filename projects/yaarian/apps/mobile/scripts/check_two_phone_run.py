@@ -125,6 +125,11 @@ class Runbook(unittest.TestCase):
             return int(re.search(key + r": .*?default\((\d+)\)", config)[1])
 
         self.assertGreater(threshold("ROOM_CLEANUP_ALERT_ATTEMPTS"), 1)
+        # F-T-020-201: the reviewer's exact assertion, attempts and age together.
+        warn = 1 >= threshold("ROOM_CLEANUP_ALERT_ATTEMPTS") or 3 >= threshold(
+            "ROOM_CLEANUP_ALERT_AGE_SECONDS"
+        )
+        self.assertFalse(warn)
         for n in (12, 13):
             with self.subTest(step=n):
                 self.assertRegex(
