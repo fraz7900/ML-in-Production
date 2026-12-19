@@ -1305,3 +1305,38 @@ Channel: relayed by the operator in Paseo ("Human answers (relayed by the operat
   - (b) The same micro-pass with one more fresh Astra delta review (uses Astra budget).
   - (c) Accept slice 1a now and make 601/602 the first commit of slice 1b.
 - Answer: pending.
+
+## D-051 (PENDING, asked 2026-12-19 19:30): T-022: pnpm re-checks the age floor on every frozen install
+
+- Asked by: the T-022 Step 2 worker, routed by the orchestrator. Need by: before T-022 can run its acceptance tests.
+- Facts: the D-048 conversion worked (pnpm import with the uncommitted 169-entry exclude; lockfile-diff.mjs exits 0
+  with only the documented react deviation and the root declarations). But `pnpm install --frozen-lockfile` with the
+  committed strict config fails with ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION on exactly those 169 locked entries: pnpm
+  11 re-checks the age floor on every install, so nobody (including CI) could install the converted lockfile until
+  about 2026-12-30. D-045 and D-048 assumed a frozen install does not re-check. Evidence:
+  ship/reports/review-artifacts/T-022/22-frozen-install-fails-age-floor.txt. Work is pushed (85807e0), no PR yet.
+- Question: how should installs work until the 169 versions mature?
+  - (a) Recommended: commit `minimumReleaseAgeExclude` with exactly the 169 name@version entries (all already locked
+    and already installed by npm on main today, so no new exposure), with the guard script asserting every entry is in
+    the lockfile and failing CI once 2026-12-31 has passed while the list is non-empty, so it must be removed; the
+    floor still applies to every add or bump.
+  - (b) Wait until about 2026-12-30 and migrate then with no exclusions.
+  - (c) Allow the uncommitted 169-entry override for the worker's local acceptance runs only, then decide between (a)
+    and (b) with the results.
+- Answer: pending.
+
+## D-052 (PENDING, asked 2026-12-19 19:30): T-022: the react 19.3.0 deviation leaves react-dom's peer unmet
+
+- Asked by: the T-022 Step 2 worker, routed by the orchestrator. Need by: with D-051.
+- Facts: D-048 accepted react 19.3.1 -> 19.3.0 for the root-hoisted peer only if the reviewers confirm react-dom's peer
+  range allows 19.3.0. It does not: react-dom@19.3.1 declares peer `react ^19.3.1`; `pnpm peers check` reports it
+  unmet for apps/mobile. react-dom comes in only as a peer of @livekit/components-react, and nothing in the native app
+  imports it (to be confirmed by the Metro bundle module list in the acceptance tests).
+- Question: is the unmet react-dom peer acceptable?
+  - (a) Recommended: accept it with a narrowly scoped `peerDependencyRules.allowedVersions` entry for react-dom's react
+    peer, documented in DEPENDENCIES.md, on condition that the Metro bundle shows react-dom is not bundled and the
+    full acceptance suite passes; reviewers verify both.
+  - (b) Not acceptable: keep T-022 blocked until the app's react pin can move to 19.3.1 through the normal Dependencies
+    process (a version bump, age floor applies).
+  - (c) Something else.
+- Answer: pending.

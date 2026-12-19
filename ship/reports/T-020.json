@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "task": "T-020",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "copilot-overflow/claude-sonnet-5.5",
+    "agent_id": "cfccc8c6-c8fa-4cb9-b7f6-5f588d0e3999"
+  },
+  "branch": "agent/T-020-p2-prep",
+  "head_commit": "1207cfaeaac27a9bd6bc102a9c2777d1ae2a54fb",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-020-p2-prep",
+  "files_changed": [
+    "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+    "projects/yaarian/apps/mobile/scripts/two-phone-run.sh"
+  ],
+  "commands_run": [
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
+  ],
+  "test_output_tail": "check.sh pass; CI check 3.11/3.12/yaarian green",
+  "metrics_files": [
+    "pr=51",
+    "head_sha=1207cfaeaac27a9bd6bc102a9c2777d1ae2a54fb"
+  ],
+  "assumptions": [
+    "Open items O-1 (LiveKit --node-ip 127.0.0.1) and O-2 (no consent/call/audio UI yet) need orchestrator action before the run; see doc top"
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-19T19:26:48.644626+00:00"
+}

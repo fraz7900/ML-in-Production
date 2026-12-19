@@ -1,0 +1,34 @@
+Scope: all 4 workspace projects
+? Verifying lockfile against supply-chain policies (1136 entries)...
+Lockfile is up to date, resolution step is skipped
+Packages: +1039
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: /home/fraz79/.local/share/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+✗ Lockfile failed supply-chain policy check (1136 entries in 9.1s)
+[ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION] 169 lockfile entries failed verification:
+  @babel/code-frame@7.29.20 was published at 2026-12-15T15:11:34.822Z, within the minimumReleaseAge cutoff (2026-12-05T19:26:07.223Z)
+  @babel/core@7.29.20 was published at 2026-12-15T15:11:16.076Z, within the minimumReleaseAge cutoff (2026-12-05T19:26:07.223Z)
+  @babel/generator@7.29.20 was published at 2026-12-15T15:11:21.383Z, within the minimumReleaseAge cutoff (2026-12-05T19:26:07.223Z)
+  @babel/helper-create-class-features-plugin@7.29.20 was published at 2026-12-15T15:11:18.272Z, within the minimumReleaseAge cutoff (2026-12-05T19:26:07.223Z)
+  @babel/helper-create-regexp-features-plugin@7.29.20 was published at 2026-12-15T15:11:51.370Z, within the minimumReleaseAge cutoff (2026-12-05T19:26:07.223Z)
+  @babel/helper-member-expression-to-functions@7.29.18 was published at 2026-12-08T19:17:13.819Z, within the minimumReleaseAge cutoff (2026-12-05T19:26:07.223Z)
+  @babel/helper-module-transforms@7.29.20 was published at 2026-12-15T15:11:19.350Z, within the minimumReleaseAge cutoff (2026-12-05T19:26:07.223Z)
+  @babel/helper-string-parser@7.29.20 was published at 2026-12-15T15:11:52.053Z, within the minimumReleaseAge cutoff (2026-12-05T19:26:07.223Z)
+  @babel/helper-validator-identifier@7.29.20 was published at 2026-12-15T15:11:51.495Z, within the minimumReleaseAge cutoff (2026-12-05T19:26:07.223Z)
+  @babel/helper-wrap-function@7.29.18 was published at 2026-12-08T19:17:12.229Z, within the minimumReleaseAge cutoff (2026-12-05T19:26:07.223Z)
+  @babel/helpers@7.29.20 was published at 2026-12-15T15:27:55.885Z, within the minimumReleaseAge cutoff (2026-12-05T19:26:07.223Z)
+  @babel/parser@7.29.20 was published at 2026-12-15T15:11:33.116Z, within the minimumReleaseAge cutoff (2026-12-05T19:26:07.223Z)
+  @babel/plugin-transform-async-generator-functions@7.29.18 was published at 2026-12-08T19:17:11.926Z, within the minimumReleaseAge cutoff (2026-12-05T19:26:07.223Z)
+  @babel/plugin-transform-block-scoping@7.29.20 was published at 2026-12-15T15:11:43.897Z, within the minimumReleaseAge cutoff (2026-12-05T19:26:07.223Z)
+  @babel/plugin-transform-classes@7.29.20 was published at 2026-12-15T15:11:19.876Z, within the minimumReleaseAge cutoff (2026-12-05T19:26:07.223Z)
+  @babel/plugin-transform-parameters@7.29.20 was published at 2026-12-15T15:11:45.110Z, within the minimumReleaseAge cutoff (2026-12-05T19:26:07.223Z)
+  @babel/plugin-transform-runtime@7.29.20 was published at 2026-12-15T15:11:45.666Z, within the minimumReleaseAge cutoff (2026-12-05T19:26:07.223Z)
+  @babel/plugin-transform-typescript@7.29.20 was published at 2026-12-15T15:11:15.961Z, within the minimumReleaseAge cutoff (2026-12-05T19:26:07.223Z)
+  @babel/runtime@7.29.20 was published at 2026-12-15T15:11:40.233Z, within the minimumReleaseAge cutoff (2026-12-05T19:26:07.223Z)
+  @babel/traverse@7.29.20 was published at 2026-12-15T15:11:21.230Z, within the minimumReleaseAge cutoff (2026-12-05T19:26:07.223Z)
+  …and 149 more
+
+The lockfile contains entries that the active policies reject. This can mean the lockfile is stale, or that someone committed a lockfile that bypassed the policy locally — inspect recent changes to pnpm-lock.yaml before trusting it. If the changes look expected, run "pnpm clean --lockfile" and then "pnpm install" to rebuild from a fresh resolution. If the fresh resolution still fails and you trust the affected packages, relax the policy that flagged them.
+exit=1

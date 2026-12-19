@@ -523,3 +523,7 @@ WSL (as your normal user):
   T-023 fix pass 1 pushed at 2392255 (462 non-test lines; orchestrator decided no split: under the ~600 split
   threshold, all MUST items in); round 2: Checker, fresh Astra delta 311efcbc (today's 3rd Astra review), fresh Opus
   second review 705a5cb7 (claude5). T-011 fix pass commits pushed (80645c6 tests, 85c4654 fixes).
+- 2026-12-19 19:30 T-022 blocked again (85807e0 pushed, no PR): conversion with the 169-entry exclude works and
+  lockfile-diff passes (react deviation and root declarations reported by name; added @types/node and @types/pg as
+  root declarations, to be confirmed), but every frozen install re-checks the age floor and rejects the 169 entries;
+  and react-dom's peer `react ^19.3.1` is unmet by 19.3.0. D-051 and D-052 asked. Worker scratch kept for the disk tests.

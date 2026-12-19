@@ -11,22 +11,25 @@
   "head_commit": "9ff2133f09875423f63cf4a7a3721fb90d7eb55d",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-022-pnpm",
   "files_changed": [
-    "projects/yaarian/scripts/lockfile-diff.mjs"
+    "projects/yaarian/package.json",
+    "projects/yaarian/scripts/lockfile-diff.mjs",
+    "projects/yaarian/pnpm-lock.yaml"
   ],
   "commands_run": [
-    "pnpm import with scratch XDG_CONFIG_HOME config.yaml: minimumReleaseAgeExclude = the 101 entries (exit 0)",
-    "node scripts/lockfile-diff.mjs --npm main package-lock.json --pnpm pnpm-lock.yaml (exit 1: 70 only-in-npm, 70 only-in-pnpm, integrity 0, direct 0, links 0)"
+    "pnpm import (scratch XDG_CONFIG_HOME config.yaml, 169-entry minimumReleaseAgeExclude): exit 0",
+    "node scripts/lockfile-diff.mjs: exit 0 (1 documented deviation react@19.3.1->19.3.0, 6 root declarations)",
+    "pnpm install --frozen-lockfile (committed strict config): exit 1 ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION, 169 lockfile entries"
   ],
   "test_output_tail": "",
   "metrics_files": [
-    "lockfile_diff_only_in_npm=70",
-    "scratch_experiment_169_excludes_diff=1 (react@19.3.1)"
+    "lockfile_entries_failing_age_floor_on_frozen_install=169",
+    "react_dom_peer_range=^19.3.1 (unmet by 19.3.0)"
   ],
   "assumptions": [
-    "pnpm-lock.yaml left untracked and uncommitted; artifacts 10-12 in review-artifacts/T-022"
+    "Acceptance 1-9 not run: no install is possible with the strict committed config. Branch head pushed, not mergeable."
   ],
   "open_questions": [
-    "D-045(a) with exactly 101 entries gives a lockfile that is not identical to main's (68 more young locked versions silently swapped for older mature ones, 2 cascade/peer diffs). How should the conversion proceed? (a) extend the one-off uncommitted exclude by the 68 listed versions (12-experiment-extra-68-*.txt) and accept react@19.3.1 -> 19.3.0 as a documented peer-resolution difference, (b) wait until 2026-12-30 (all mature) and migrate then, (c) other."
+    "pnpm 11.29.0 re-checks minimumReleaseAge on every locked entry during install --frozen-lockfile (contradicts the D-045 premise), so the converted lockfile cannot be installed by anyone or CI until 2026-12-30. Options: (a) commit minimumReleaseAgeExclude with exactly the 169 name@version entries (D-045 b), remove after 2026-12-30, guard script asserts every entry is in the lockfile; (b) wait until 2026-12-30 and migrate unchanged; (c) allow the same uncommitted 169-entry override for my local acceptance runs only, then decide. Separately: react-dom@19.3.1 declares peer react ^19.3.1, which 19.3.0 does not satisfy (pnpm peers check: unmet), so the D-048 reviewer condition is not met on the declared range."
   ],
-  "written_at": "2026-12-19T19:13:56.458816+00:00"
+  "written_at": "2026-12-19T19:26:32.417512+00:00"
 }
