@@ -1102,3 +1102,20 @@ options)"). The operator's message, quoted in substance:
   main's version of non-owned conflicting files), pushes, retargets both to main and verifies own files unchanged and
   checks green. chk/merge-T-018 stays.
 - T-022 Step 2 remaining start condition: PRs #7, #10, #23, #25 and #27 merged.
+
+## D-044 (PENDING, asked 2026-12-19 09:05): how to merge the stacked backend PRs #7, #10 and #23
+
+- Asked by: the orchestrator. Need by: now (T-019 implementation and T-022 Step 2 wait on these merges).
+- Context: T-016 is accepted (T-016.7 Astra PASS of the D-037 pass, Checker PASS; the D-001/D-004 hold is satisfied by
+  the merged T-019 design). The Checker merged main into the chain (D-010 style; only the compose LIVEKIT_CONFIG lines
+  and the seed:m1 script differ from main's versions): #7 agent/T-009-yaarian-backend 05b2c7b (base main), #10
+  agent/T-016-yaarian-delivery 62cf608 (base main, contains #7), #23 agent/T-016-yaarian-delivery-2 bd82a2c (base #10's
+  branch, contains #7 and #10). All checks green on all three. Squash-merging them one by one makes each next PR
+  conflict (add/add on files the earlier PR added and the later one changed).
+- Question: how should they be merged?
+  - (a) Recommended: the orchestrator retargets #23 to main; the human squash-merges only #23 (it contains #7, #10
+    and #23 exactly as reviewed, plus the main merges) and closes #7 and #10 as included in #23's merge (branches
+    kept; their review records stay).
+  - (b) Merge #7, then #10, then #23 with "Create a merge commit" (no squash), retargeting #23 to main after #10.
+  - (c) Squash #7, #10, #23 in order; after each, the Checker merges main into the next branch and re-runs the checks.
+- Answer: pending.

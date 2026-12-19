@@ -328,3 +328,7 @@ WSL (as your normal user):
   orchestrator; CI green). PR #27 (T-020 slice M1-P.1a) READY TO MERGE (human); T-020 itself continues (device
   prototype). Leftover: an uncommitted app.json change in the t-020-native-build worktree from the earlier native build
   (not in the PR; left as is).
+- 2026-12-19 09:05 Checker merged main through the backend chain (D-010 style, no deletions): #7 -> 05b2c7b, #10 ->
+  62cf608, #23 -> bd82a2c; only the expected compose (LIVEKIT_CONFIG) and package.json (seed:m1) unions differ from
+  main; #23 head: typecheck, lint, test:m1 (213 + 111), check.sh pass; CI green on all three. D-044 asked (merge method
+  for the stack).
