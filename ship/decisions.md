@@ -1490,3 +1490,29 @@ six are the recommended options"). The operator's message, quoted:
   3. Still queued for after the weekly reset: T-011 PR #44 delta and T-020 PR #51. T-022 PR #58 (supply-chain review,
      required by PROJECT.md Dependencies) and T-023 PR #59 also need Astra and are not covered by this decision; they
      stay queued too and get Opus second reviews meanwhile where the protocol allows.
+
+## D-059 (2026-12-19 ~17:05 EST, TEMPORARY): human: run four queued Astra reviews on codex-academic now
+
+- Asked by: the human, relayed by the operator in Paseo (an instruction in the same form as D-038, no options shown).
+  Quoted in substance: "run the queued Astra reviews NOW on codex-academic instead of waiting for the codex-personal
+  weekly reset (Tue 2026-12-22 22:50 EST). [...] codex-academic is 15% used for the week (resets Fri Dec 25 00:24),
+  15% in its 5-hour window, and has a credit balance of about 1,963; it has been idle since 03:21. [...] Approved for
+  these four reviews ONLY (a one-off exception to 'all Astra work runs on codex-personal' and 'Codex seats never mix
+  models', for review agents only; no PROJECT.md or config change; log it as a temporary human decision [...]):
+  1. T-011 PR #44 (M1-C.2 e2e) 2. T-020 PR #51 (phase 2 checklist and helper) 3. T-022 PR #58 (pnpm supply-chain
+  review; after the Checker and the Opus second review are in, as the protocol orders) 4. T-023 PR #59 (slice 2; after
+  the Checker and the Opus review, as the protocol orders). How: provider codex-academic, model gpt-6.3-astra, thinking
+  high, a fresh agent with no authoring context, the reviewer system prompt from profile review-astra-codex-personal
+  pasted at the top of the brief, review records via shipctl with profile review-astra-codex-academic (D-038). [...]
+  Seat rules: no Sol agent may share codex-academic while an Astra review runs there [...]. If codex-academic reports a
+  usage limit, stop launching and wait; do not fall back to codex-personal beyond the one T-025 review already
+  approved (D-058). Keep the weekly codex-personal budget (23% left) for the T-025 review and for anything that must
+  be Astra on that seat. Handle once; this replaces the 'queued until the reset' wording for these four items."
+- What it changes (temporary; expires when these four reviews are done; no PROJECT.md or config change):
+  1. Replaces D-058 item 3 for these four PRs: they no longer wait for the codex-personal weekly reset.
+  2. T-011 PR #44 (round-2 delta against T-011.3) and T-020 PR #51 (round 1) launch now on codex-academic. T-022 PR #58
+     follows once its Opus second review is in (Checker already PASS); T-023 PR #59 once its Checker and Opus review
+     are in.
+  3. No Sol agent is launched on codex-academic while any of these reviews runs there. On a usage-limit report from
+     codex-academic, launches stop; no fallback to codex-personal.
+  4. Review records use profile review-astra-codex-academic.

@@ -676,3 +676,7 @@ WSL (as your normal user):
 - 2026-12-19 17:00 EST T-025 Phase 1 fresh Astra design review launched on codex-personal (D-058) at PR #52 head
   b3064cb; MINOR F-T-025-101..104 given as known carry-over. Findings and reproductions to
   ship/reports/review-artifacts/T-025/astra-r1-*.
+- 2026-12-19 17:05 EST D-059 (human, temporary): the four queued Astra reviews run on codex-academic now (review
+  agents only). Launched: T-011 PR #44 round-2 delta (85c4654) and T-020 PR #51 round 1 (1207cfa). Next on that seat:
+  T-022 PR #58 after its Opus second review, T-023 PR #59 after its Checker and Opus review. No Sol agent on
+  codex-academic meanwhile.
