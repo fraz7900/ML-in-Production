@@ -1,0 +1,51 @@
+audited 951 packages
+
+951 packages have verified registry signatures
+┌─────────────────────┬────────────────────────────────────────────────────────┐
+│ moderate            │ minimatch has potential denial of service via          │
+│                     │ globparts amplification                                │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Package             │ minimatch                                              │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Vulnerable versions │ >=7.0.0 <11.0.1                                        │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Patched versions    │ >=11.0.1                                               │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Paths               │ apps__mobile>@config-plugins/react-native-             │
+│                     │ webrtc>expo>@expo/fingerprint>minimatch                │
+│                     │                                                        │
+│                     │ apps__mobile>@livekit/react-native-expo-               │
+│                     │ plugin>expo>@expo/fingerprint>minimatch                │
+│                     │                                                        │
+│                     │ apps__mobile>expo>@expo/fingerprint>minimatch          │
+│                     │                                                        │
+│                     │ ... Found 15 paths, run `pnpm why minimatch` for more  │
+│                     │ information                                            │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ More info           │ GHSA-g3hv-75wg-m249      │
+└─────────────────────┴────────────────────────────────────────────────────────┘
+┌─────────────────────┬────────────────────────────────────────────────────────┐
+│ moderate            │ minimatch: minimatch.escape() output matches more or   │
+│                     │ less than the literal input                            │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Package             │ minimatch                                              │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Vulnerable versions │ >=7.4.0 <=11.0.7                                       │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Patched versions    │ >=11.0.8                                               │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Paths               │ apps__mobile>@config-plugins/react-native-             │
+│                     │ webrtc>expo>@expo/fingerprint>minimatch                │
+│                     │                                                        │
+│                     │ apps__mobile>@livekit/react-native-expo-               │
+│                     │ plugin>expo>@expo/fingerprint>minimatch                │
+│                     │                                                        │
+│                     │ apps__mobile>expo>@expo/fingerprint>minimatch          │
+│                     │                                                        │
+│                     │ ... Found 15 paths, run `pnpm why minimatch` for more  │
+│                     │ information                                            │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ More info           │ GHSA-c859-jr93-m5j4      │
+└─────────────────────┴────────────────────────────────────────────────────────┘
+2 vulnerabilities found
+Severity: 2 moderate

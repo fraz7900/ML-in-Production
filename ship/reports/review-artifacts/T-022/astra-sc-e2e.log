@@ -1,0 +1,17 @@
+$ pnpm run build:shared && tsc -p scripts/tsconfig.json && tsx scripts/e2e-smoke.ts
+$ pnpm --filter @yaarian/shared run build
+$ tsc -p tsconfig.build.json
+✔ F-T-011-1: room token lifetime is 1–60 seconds (2.808276ms)
+✔ F-T-011-2: offer the ordered protocols and reject credential echo (10.789129ms)
+✔ F-T-011-3: IPv6 beside punctuation in a valid chat frame is still private (1.625566ms)
+✔ F-T-011-4: spawned runs isolate Postgres and Redis from parent settings (3.792884ms)
+✔ F-T-011-5: foreign origins are refused before HTTP can send credentials (1.166017ms)
+✔ F-T-011-7: identifying field names are refused without a schema (0.262452ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30.594925

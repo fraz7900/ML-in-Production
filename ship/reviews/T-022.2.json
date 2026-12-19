@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "task": "T-022",
+  "verdict": "FAIL",
+  "reviewed_head": "eed6bcb4664b2eaf7fe138980ae1b4756134c360",
+  "base": "3839443dbab6a11bcfbde21350952899dd6cf873",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "09dd3a11-9012-4107-8de6-8f5813d388cf"
+  },
+  "critical_files": [
+    ".github/workflows/yaarian.yml"
+  ],
+  "written_at": "2026-12-19T23:31:26.777324+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at eed6bcb4664b2eaf7fe138980ae1b4756134c360. Round 1 supply chain. 2 BLOCKER, 5 MAJOR, 2 MINOR. Current registry metadata (local cache), 50 direct declarations, 1136 app versions, 18 tool records, SHA-512 and 169 approved exclusions matched. Frozen install, guard on HEAD, typecheck, lint, DB-backed M1, e2e smoke, Metro and check.sh passed. No bundled react-dom. Production audit found two moderate advisories. Store status passed against a private snapshot because sandbox SQLite access failed on the shared store. Compared existing npm evidence directly without reinstalling npm or running the destructive parity cleanup. D-052 full acceptance remains unmet.",
+    "findings": [
+      {
+        "id": "F-T-022-401",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/check-pnpm-guards.mjs",
+        "line": 23,
+        "title": "The registry check accepts a scoped registry override",
+        "evidence": "PROJECT.md Dependencies, Registry only, and TB7. In the scoped scratch case pnpm resolves a different @babel registry but the guard checks only the default and exits 0 (astra-sc-guards.log). The committed registry is clean. No fetch or install used this probe. Reject scoped overrides in project config and validate all effective routes for dependency scopes before installation.",
+        "test": "ship/reports/review-artifacts/T-022/astra-sc-guards.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-402",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/check-pnpm-guards.mjs",
+        "line": 41,
+        "title": "A custom pnpmfile passes the no-hook check",
+        "evidence": "DEPENDENCIES.md lines 162–165 and design section 2. Default .pnpmfile.cjs fails, but pnpm resolves pnpmfile pointing at custom.cjs and the guard exits 0 (hook case in astra-sc-guards.log). The check scans filenames and a previous lock checksum. Reject configured local and global hook paths before invoking pnpm. Only config was tested.",
+        "test": "ship/reports/review-artifacts/T-022/astra-sc-guards.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-403",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/pnpm-guard-exclude.mjs",
+        "line": 27,
+        "title": "Lock membership allows unapproved age exceptions",
+        "evidence": "PROJECT.md Dependencies, No install scripts, no young packages, and TB7. D-051 authorizes exactly 169 exceptions. The extra case adds zod@4.6.7 as entry 170 and passes, while an unlocked entry fails (astra-sc-guards.log). Any newly locked version can satisfy this same check before expiry. The shipped 169 are correct. Compare against the independently approved set or digest, reject duplicates, retain expiry and permit removal.",
+        "test": "ship/reports/review-artifacts/T-022/astra-sc-guards.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-404",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": ".github/workflows/yaarian.yml",
+        "line": 28,
+        "title": "CI selects the pnpm version without enforcing the committed SHA-512",
+        "evidence": "T-022 tool pin and workflow line 27. The pinned action reads packageManager, splits at +, and on Node 24 bootstraps 11.28.10 from its own lock before self-update to 11.29.0. The project digest never reaches that selector (astra-sc-ci.log). The guard checks only its format. Corepack locally recorded the correct registry digest (astra-sc-measurements.log). Verify the selected tool archive against the committed digest before running it in CI.",
+        "test": "ship/reports/review-artifacts/T-022/astra-sc-ci.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-405",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/pnpm-workspace.yaml",
+        "line": 15,
+        "title": "Removing the esbuild build decision leaves both gates green",
+        "evidence": "T-022 acceptance 6. Removing only esbuild: false gave guard exit 0 and frozen install exit 0 with an unchanged lock and ignoreScripts true (astra-sc-guards.log, astra-sc-negative.log). No script execution observed. Require complete denied-build coverage before install, retain ignoreScripts and seek a recorded decision if replacing the literal install-failure criterion.",
+        "test": "ship/reports/review-artifacts/T-022/astra-sc-build.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-406",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/npm-signature-parity.sh",
+        "line": 17,
+        "title": "The parity gate replaces required baseline counts with deduplicated provenance",
+        "evidence": "T-022 acceptance 5 and design section 3 require equal counts. Evidence 13 and 14 have 370 vs 323 provenance copies. Unique sets are 306 vs 305, differing only by react@19.3.1 (astra-sc-verify.log). This explains the set change but the check does not compare total audited or verified copies at all. D-030 requires working provenance. Meet the baseline or obtain a decision approving an equivalent check that covers all distinct installed versions and the attested set.",
+        "test": "ship/reports/review-artifacts/T-022/astra-sc-verify.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-407",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": ".github/workflows/yaarian.yml",
+        "line": 40,
+        "title": "The native signature check covers fewer versions than the installed tree",
+        "evidence": "Design section 3 relies on step A for lockfile integrity binding because npm verifies registry metadata. A fresh frozen install has 1039 distinct registry name/version pairs after excluding symlinks. pnpm audit signatures exits 0 with only 951 verified (astra-sc-coverage.log and astra-sc-audit.log). At least 88 installed pairs lack demonstrated coverage by that step. Compare the verified identities against the installed set and require lock-integrity verification for every missing pair.",
+        "test": "ship/reports/review-artifacts/T-022/astra-sc-coverage.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-408",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/DEPENDENCIES.md",
+        "line": 172,
+        "title": "The promised trust-policy result is absent",
+        "evidence": "D-031 requires listing any flags. The document says they are below, but the rest of the file contains no list or explicit clean result (astra-sc-docs.log). Record the actual probe result, including an empty list if appropriate.",
+        "test": "ship/reports/review-artifacts/T-022/astra-sc-docs.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-409",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "PR body",
+        "line": 16,
+        "title": "The PR report names only one of two moderate advisories",
+        "evidence": "The Dependency report for pnpm 11.29.0 gives the correct total but only cites GHSA-c859-jr93-m5j4. The fresh production audit also identifies GHSA-g3hv-75wg-m249 in minimatch. Both are moderate and the affected versions already occur on main. Include both IDs in the PR report.",
+        "test": "ship/reports/review-artifacts/T-022/astra-sc-audit.log",
+        "decision": null
+      }
+    ]
+  }
+}

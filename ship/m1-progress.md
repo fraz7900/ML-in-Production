@@ -817,3 +817,12 @@ WSL (as your normal user):
   fixed; known limit accepted as MINOR backlog. A dcg block (860011, python heredoc running jest) left two extra
   mutation checks unrun; the reviewer did not work around it. App-code MAJOR, so D-066 does not apply: asked as D-069
   (PENDING; supersedes D-068). The finding was sent to the implementer as read-only until D-069 is answered.
+- 2026-12-19 18:31 EST (real clock) T-022.2 fresh Astra supply-chain review of PR #58 (eed6bcb, codex-academic, D-059):
+  FAIL. BLOCKER F-T-022-401 (guard accepts a scoped registry override) and 403 (lock membership allows unapproved age
+  exceptions); MAJOR 402 (custom pnpmfile passes), 404 (CI ignores the committed sha512), 405 (removing the esbuild
+  build decision leaves both gates green), 406 (parity gate uses deduplicated provenance instead of the required
+  baseline counts), 407 (signature check covers fewer versions than installed); MINOR 408, 409. Lockfile integrity,
+  the 169 exclusions, frozen install, typecheck, lint, M1, e2e, Metro and check.sh pass. Protocol 5: Astra stands over
+  the T-022.1 Opus PASS (which had 302-305 as MINOR). Round 1, so a normal fix pass: the author (claude4) and the
+  Planner (claude4) are capped until 18:50 EST; at 18:50 the findings go to the author (tests first) and the Planner
+  writes tasks/T-022.fix1.md. All four D-059 codex-academic reviews are now used.

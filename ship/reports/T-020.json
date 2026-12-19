@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "task": "T-020",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "copilot-overflow/claude-sonnet-5.5",
+    "agent_id": "cfccc8c6-c8fa-4cb9-b7f6-5f588d0e3999"
+  },
+  "branch": "agent/T-020-p2-prep",
+  "head_commit": "57caad0a93ea45b9df579dfa4ef54155fc1f1b9a",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-020-p2-prep",
+  "files_changed": [
+    "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+    "projects/yaarian/apps/mobile/scripts/two-phone-run.sh",
+    "projects/yaarian/apps/mobile/__tests__/twoPhoneRun.test.ts",
+    "projects/yaarian/apps/mobile/scripts/check_two_phone_run.py"
+  ],
+  "commands_run": [
+    "npm run typecheck",
+    "npm run lint",
+    "npm run test:m1",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
+  ],
+  "test_output_tail": "fix pass 2: 201 age assertion restored (jest+python); 104 refuse occupied ports, clear own only; 202 grep rc handling, parse failure stops; 110 canonical ports; 203 no export; 204 LK port fixed 7880. jest authoritative, python parity. Delta.test_probe unsatisfiable by construction (took require-default option). CI green",
+  "metrics_files": [
+    "pr=51",
+    "head_sha=57caad0a93ea45b9df579dfa4ef54155fc1f1b9a",
+    "tests_first=a6319d6"
+  ],
+  "assumptions": [],
+  "open_questions": [],
+  "written_at": "2026-12-19T23:30:31.432597+00:00"
+}
