@@ -335,3 +335,10 @@ WSL (as your normal user):
 - 2026-12-19 09:45 D-044 (a): PR #23 retargeted to main and retitled (T-009 + T-016, CRITICAL); checks green at bd82a2c.
   READY FOR SQUASH MERGE (operator); then close #7 and #10 as included. After the merge: T-019 implementation (with the
   D-037 sweep test) and the T-022 start check; recreate the shared stack once from main's compose (F-T-021-101).
+- 2026-12-19 09:50 D-044 (a) carried out by the operator: PR #23 squash-merged at bd82a2c as a32ddd5 (main CI green);
+  PRs #7 and #10 closed as included (heads are ancestors of bd82a2c; branches and reviews kept). MERGED: T-009 (M1-A
+  backend) and T-016 (M1-A2 delivery hardening and room reconciliation). Main checkout pulled to a32ddd5.
+  Unblocked: T-019 implementation (slices 1a-1g per services/backend/docs/join-check.md section 7, now based on
+  origin/main; Astra + Opus second review per slice, CRITICAL; D-037 sweep test in 1f) - brief requested from the
+  Planner. T-022 Step 2: still waits for PRs #25 and #27 (both CLEAN). Shared stack: ask the operator to recreate it
+  once from main's compose (F-T-021-101) while no agent uses it.
