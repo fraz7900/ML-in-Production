@@ -146,3 +146,17 @@ WSL (as your normal user):
   ~30 s until the next pass, sequential socket auth delays unrelated WS events ~15 s, README recovery claims). Backend
   suite 103/103 in 8 runs under load. Still needed for T-016: the Astra round-2 delta (after the 00:38 reset) and
   `yaarian` CI on the head (blocked by the main conflict, D-010).
+- 2026-12-18 23:20 D-010 carried out: main merged into agent/T-009-yaarian-backend (c17359c; resolution: main's
+  "test": "vitest run" plus T-009's "seed"), then into agent/T-016-yaarian-delivery (62bd16f) and
+  agent/T-016-yaarian-delivery-2 (e607d31). Local check on the merged T-009 tree: npm ci, typecheck, lint pass;
+  test:m1 70/71 backend + 213 shared (the 1 failure, "releases account locks before invoking a slow VoIP provider",
+  passes alone twice: timing under shared-stack load). GitHub: PR #7, #10, #23 mergeable; `yaarian` CI PASS on all
+  three heads (first yaarian run on the T-016 code). PR #7 and #10 stay on merge hold (D-001/D-004).
+- 2026-12-18 23:20 D-011: brief PR #29 merged; T-010 fix pass 2 pushed (d0bebef failing tests first, 3e5d4bf fix).
+- 2026-12-18 23:25 D-013/D-014: PROJECT.md rule PR #31 (human merge); T-020 rebuild without the init script relaunched.
+- 2026-12-18 23:25 T-019 design fix pass done by the Opus design consultant (D-015): PR #22 at 6f4df5e, 324 lines, CI
+  green. T-021.1 Opus round-1 PASS (6 MINOR) recorded. T-003 spec PR #30 merged (D-016); D-017/D-018 recorded.
+- 2026-12-18 ~23:27 Paseo agents closed and Docker containers exited (255); /tmp wiped (host uptime unchanged).
+  Branches all pushed. Stack restarted at 23:28 from the T-016 compose (auto_create=false). Relaunched fresh: T-010
+  fix-pass-2 finisher (claude-default), T-020 rebuild (claude4), T-019 Opus round-2 delta (counts as new; the killed
+  one did not run), T-003 worker (claude3).
