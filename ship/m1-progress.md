@@ -504,3 +504,6 @@ WSL (as your normal user):
   provisioning/view checks (one narrowing; flagged to the Astra delta reviewer, who is testing exactly that). PR #42
   total 464 changed lines (68 non-test, 396 test). T-011 fix pass: unchanged run passes with no hostname; first four
   replay faults fail; completing the replay.
+- 2026-12-19 18:20 T-025 spec merged (tasks-only PR #50, b82bd42; Planner). T-025 started: Phase 1 design by the
+  design consultant (Opus, claude5) on agent/T-025-yaarian-finish-design (docs only; no code until T-023 merges);
+  review: fresh Opus second review first, then Astra within the D-049 budget.
