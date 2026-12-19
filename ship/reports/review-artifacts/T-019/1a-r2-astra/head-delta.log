@@ -1,0 +1,91 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-astra/data/r2astra/head/projects/yaarian/services/backend
+
+ × src/delta.review.test.ts > 401 rejects ListRooms mixed envelope {"code":"unavailable","msg":"upstream unavailable"} 45ms
+   → promise resolved "[]" instead of rejecting
+ × src/delta.review.test.ts > 401 rejects ListParticipants mixed envelope {"code":"unavailable","msg":"upstream unavailable"} 11ms
+   → promise resolved "[]" instead of rejecting
+ × src/delta.review.test.ts > 401 occupied refuses mixed envelope {"code":"unavailable","msg":"upstream unavailable"} 6ms
+   → promise resolved "false" instead of rejecting
+ × src/delta.review.test.ts > 401 rejects ListRooms mixed envelope {"rooms":[],"participants":[]} 2ms
+   → promise resolved "[]" instead of rejecting
+ × src/delta.review.test.ts > 401 rejects ListParticipants mixed envelope {"rooms":[],"participants":[]} 2ms
+   → promise resolved "[]" instead of rejecting
+ × src/delta.review.test.ts > 401 occupied refuses mixed envelope {"rooms":[],"participants":[]} 1ms
+   → promise resolved "false" instead of rejecting
+ ✓ src/delta.review.test.ts > 403 duplicate matching generations preserve T-016 pending attempts and postpone cleanup 795ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/delta.review.test.ts > 401 rejects ListRooms mixed envelope {"code":"unavailable","msg":"upstream unavailable"}
+ FAIL  src/delta.review.test.ts > 401 rejects ListRooms mixed envelope {"rooms":[],"participants":[]}
+AssertionError: promise resolved "[]" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+[]
+
+ ❯ src/delta.review.test.ts:15:42
+     13|   it("401 rejects ListRooms mixed envelope " + JSON.stringify(extra), …
+     14|     reply({ rooms: [], ...extra });
+     15|     await expect(media.rooms(["call_a"])).rejects.toThrow();
+       |                                          ^
+     16|   });
+     17|   it("401 rejects ListParticipants mixed envelope " + JSON.stringify(e…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/delta.review.test.ts > 401 rejects ListParticipants mixed envelope {"code":"unavailable","msg":"upstream unavailable"}
+ FAIL  src/delta.review.test.ts > 401 rejects ListParticipants mixed envelope {"rooms":[],"participants":[]}
+AssertionError: promise resolved "[]" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+[]
+
+ ❯ src/delta.review.test.ts:19:47
+     17|   it("401 rejects ListParticipants mixed envelope " + JSON.stringify(e…
+     18|     reply({ participants: [], ...extra });
+     19|     await expect(media.participants("call_a")).rejects.toThrow();
+       |                                               ^
+     20|   });
+     21|   it("401 occupied refuses mixed envelope " + JSON.stringify(extra), a…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/delta.review.test.ts > 401 occupied refuses mixed envelope {"code":"unavailable","msg":"upstream unavailable"}
+ FAIL  src/delta.review.test.ts > 401 occupied refuses mixed envelope {"rooms":[],"participants":[]}
+AssertionError: promise resolved "false" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+false
+
+ ❯ src/delta.review.test.ts:23:43
+     21|   it("401 occupied refuses mixed envelope " + JSON.stringify(extra), a…
+     22|     reply({ participants: [], ...extra });
+     23|     await expect(media.occupied("call_a")).rejects.toMatchObject({ sta…
+       |                                           ^
+     24|   });
+     25| }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 1 passed (7)
+   Start at  11:36:40
+   Duration  1.73s (tests 57%, import 30%, transform 13%, worker 1%)
+

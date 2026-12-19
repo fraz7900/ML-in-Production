@@ -1,0 +1,44 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-astra/data/r2astra/pre/projects/yaarian/services/backend
+
+ × src/upgrade.review.test.ts > preserves an existing room, cleanup and ambiguous attempt through migration 010 369ms
+   → expected [ { call_id: 'old', …(10) } ] to deeply equal [ { call_id: 'old', …(10) } ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/upgrade.review.test.ts > preserves an existing room, cleanup and ambiguous attempt through migration 010
+AssertionError: expected [ { call_id: 'old', …(10) } ] to deeply equal [ { call_id: 'old', …(10) } ]
+
+- Expected
++ Received
+
+@@ -4,11 +4,11 @@
+      "attempts": 9,
+      "call_id": "old",
+      "call_state": "ended",
+      "cleanup_since": 2026-12-19T16:35:53.343Z,
+      "kind": "accept",
+-     "nonce": "abc",
++     "nonce": "changed",
+      "provisioning_state": "ambiguous",
+      "started_at": 2026-12-19T16:35:53.344Z,
+      "status": "cleanup_awaiting_create",
+      "updated_at": 2026-12-19T16:35:53.344Z,
+    },
+
+ ❯ src/upgrade.review.test.ts:24:26
+     22|     expect(before).toMatchObject([{ call_id: "old", attempts: 9, alert…
+     23|     await query(await readFile(process.env.MIGRATION!, "utf8"));
+     24|     expect(await rows()).toEqual(before);
+       |                          ^
+     25|     expect((await query("SELECT id, room_ready_at IS NOT NULL AS ready…
+     26|       .toEqual([{ id: "live", ready: true, room_nonce: null, room_sid:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  11:35:52
+   Duration  629ms (tests 73%, import 18%, transform 8%, worker 1%)
+

@@ -1,0 +1,73 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-astra/data/r2astra/mut/projects/yaarian/services/backend
+
+ ✓ src/media.test.ts > LiveKit media transport > F-T-016-8: never follows a redirect on any request 162ms
+ ✓ src/media.test.ts > LiveKit media transport > F-T-016-8: a redirect to a refusing destination is not 'not sent' 50ms
+ ✓ src/media.test.ts > LiveKit media transport > maps only a refused first connection to 'not sent' (regression guard) 8ms
+ ✓ src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 502 uncertain (regression guard) 7ms
+ ✓ src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 503 uncertain (regression guard) 9ms
+ ✓ src/media.test.ts > LiveKit media transport > keeps a CreateRoom answered with 504 uncertain (regression guard) 8ms
+ ✓ src/media.test.ts > LiveKit media transport > returns the room SID from CreateRoom and from the probe 19ms
+ ✓ src/media.test.ts > LiveKit media transport > treats a CreateRoom reply with SID "" as uncertain, not as a created room 8ms
+ ✓ src/media.test.ts > LiveKit media transport > treats a CreateRoom reply with SID undefined as uncertain, not as a created room 6ms
+ ✓ src/media.test.ts > LiveKit media transport > lists rooms by name (or all rooms for an empty list) with SID and metadata, using only the list grant 11ms
+ × src/media.test.ts > LiveKit media transport > lists participants as identity and SID with a room-scoped admin grant, and rejects a malformed entry 21ms
+   → expected { method: 'ListParticipants', …(2) } to deeply equal { method: 'ListParticipants', …(2) }
+ ✓ src/media.test.ts > LiveKit media transport > removes a participant by identity with a room-scoped admin grant and resolves on any success reply 7ms
+ ✓ src/media.test.ts > LiveKit media transport > never turns a 404 reply into an empty list or a completed removal 12ms
+ ✓ src/media.test.ts > LiveKit media transport > never turns a 500 reply into an empty list or a completed removal 17ms
+ ✓ src/media.test.ts > LiveKit media transport > never turns a 503 reply into an empty list or a completed removal 13ms
+ ✓ src/media.test.ts > LiveKit media transport > never follows a redirect on the new requests 9ms
+ ✓ src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 an error envelope 5ms
+ ✓ src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-458 an empty object 4ms
+ ✓ src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 the other method's reply type 5ms
+ ✓ src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > still reads LiveKit v1.14.1's real empty replies as empty lists (raw-empty.out) 5ms
+ ✓ src/media.test.ts > LiveKit media transport > entries without a usable identity > F-T-019-402 rejects an empty room name, and an empty or missing participant identity or SID 15ms
+ ✓ src/media.test.ts > LiveKit media transport > entries without a usable identity > rejects SID "" for every room and participant reply 7ms
+ ✓ src/media.test.ts > LiveKit media transport > entries without a usable identity > rejects SID undefined for every room and participant reply 7ms
+ ✓ src/media.test.ts > LiveKit media transport > entries without a usable identity > rejects SID null for every room and participant reply 7ms
+ ✓ src/media.test.ts > LiveKit media transport > entries without a usable identity > rejects SID 1 for every room and participant reply 4ms
+ ✓ src/media.test.ts > LiveKit media transport > F-T-019-403 a probe cannot decide between two rooms with the same name 6ms
+ ✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > adds nullable generation columns, empty for existing calls and cleanup rows 40ms
+ ✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > reserveProvisioning clears the retained generation together with room_ready_at 20ms
+ ✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > against the real LiveKit: CreateRoom, the probe and ListRooms agree on one SID 86ms
+ ✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-457 against the real LiveKit, participants() of a never-created room is an empty list 4ms
+ ✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-451 sendFenced hands the CreateRoom SID back to its caller 25ms
+ ✓ src/room-generation.test.ts > F-T-019-452 migration 010 on a database that already has calls and cleanup rows > keeps existing calls and cleanup rows, adds only null generation columns, and a second migrate() is a no-op 884ms
+ ✓ src/media.test.ts > LiveKit media transport > F-T-019-456 rooms, participants and remove give up on a server that never answers 2003ms
+ ✓ src/media.test.ts > LiveKit media transport > F-T-019-456 rooms gives up on a reply whose body stalls after the headers 2005ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > lists participants as identity and SID with a room-scoped admin grant, and rejects a malformed entry
+AssertionError: expected { method: 'ListParticipants', …(2) } to deeply equal { method: 'ListParticipants', …(2) }
+
+- Expected
++ Received
+
+@@ -4,7 +4,8 @@
+    },
+    "method": "ListParticipants",
+    "video": {
+      "room": "call_a",
+      "roomAdmin": true,
++     "roomList": true,
+    },
+  }
+
+ ❯ src/media.test.ts:142:26
+    140|     expect(await mediaFor(good.port).participants("call_a")).toEqual([
+    141|       { identity: "cp_1", sid: "PA_1" }, { identity: "cp_2", sid: "PA_…
+    142|     expect(good.seen[0]).toEqual({
+       |                          ^
+    143|       method: "ListParticipants", body: { room: "call_a" }, video: { r…
+    144|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 33 passed (34)
+   Start at  11:36:40
+   Duration  5.63s (tests 76%, import 17%, transform 7%)
+

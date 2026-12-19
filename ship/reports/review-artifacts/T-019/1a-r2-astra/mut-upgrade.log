@@ -1,0 +1,15 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-astra/data/r2astra/mut/projects/yaarian/services/backend
+
+ ✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > adds nullable generation columns, empty for existing calls and cleanup rows 41ms
+ ✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > reserveProvisioning clears the retained generation together with room_ready_at 35ms
+ ✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > against the real LiveKit: CreateRoom, the probe and ListRooms agree on one SID 170ms
+ ✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-457 against the real LiveKit, participants() of a never-created room is an empty list 8ms
+ ✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-451 sendFenced hands the CreateRoom SID back to its caller 30ms
+ ✓ src/room-generation.test.ts > F-T-019-452 migration 010 on a database that already has calls and cleanup rows > keeps existing calls and cleanup rows, adds only null generation columns, and a second migrate() is a no-op 448ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  11:35:50
+   Duration  1.90s (tests 86%, import 11%, transform 3%)
+

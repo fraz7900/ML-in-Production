@@ -1,0 +1,304 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-astra/data/r2astra/red/projects/yaarian/services/backend
+
+11:35:23 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-astra/data/r2astra/red/projects/yaarian/services/backend/src/t019-1a-opus-repro.test.ts
+11:35:24 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-astra/data/r2astra/red/projects/yaarian/services/backend/src/controls.review.test.ts
+11:35:24 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-astra/data/r2astra/red/projects/yaarian/services/backend/src/transport.review.test.ts
+ × src/transport.review.test.ts > F-T-019-401 ListParticipants error envelope cannot confirm absence 48ms
+   → promise resolved "[]" instead of rejecting
+ × src/transport.review.test.ts > F-T-019-401 ListRooms envelope cannot prove no participants 7ms
+   → promise resolved "[]" instead of rejecting
+ × src/transport.review.test.ts > F-T-019-401 ListParticipants envelope cannot prove no rooms 4ms
+   → promise resolved "[]" instead of rejecting
+ × src/transport.review.test.ts > F-T-019-401 ListRooms error envelope cannot confirm absence 2ms
+   → promise resolved "[]" instead of rejecting
+ × src/transport.review.test.ts > F-T-019-401 occupied fails closed on ambiguous success 3ms
+   → promise resolved "false" instead of rejecting
+ × src/transport.review.test.ts > F-T-019-402 no empty participant identity 9ms
+   → promise resolved "[ { identity: '', sid: 'PA_1' } ]" instead of rejecting
+ × src/transport.review.test.ts > F-T-019-402 occupied must reject unusable entries 1ms
+   → promise resolved "true" instead of rejecting
+ × src/transport.review.test.ts > F-T-019-402 no empty room name 2ms
+   → promise resolved "[ { name: '', sid: 'RM_one', …(1) } ]" instead of rejecting
+ × src/transport.review.test.ts > F-T-019-403 a probe cannot decide between two SIDs for the same name 22ms
+   → promise resolved "{ nonce: 'old', sid: 'RM_old' }" instead of rejecting
+ ✓ src/transport.review.test.ts > reject SID "" for every generation 39ms
+ ✓ src/transport.review.test.ts > reject SID undefined for every generation 22ms
+ ✓ src/transport.review.test.ts > reject SID null for every generation 7ms
+ ✓ src/transport.review.test.ts > reject SID 1 for every generation 2ms
+ ✓ src/controls.review.test.ts > observes the real empty-list envelopes 442ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-453: rejects a participant entry with an empty SID 166ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-453: rejects a participant entry with no identity 30ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-454: ListParticipants and RemoveParticipant carry exactly the room-scoped admin grant 27ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-455: occupied fails closed on a malformed participant entry 23ms
+ × src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-458: a 200 reply missing the rooms or participants array is malformed, not an empty list 39ms
+   → promise resolved "[]" instead of rejecting
+ ✓ src/controls.review.test.ts > bounds stalled response bodies and grants exactly one capability per call 2027ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-456: rooms, participants and remove give up on a server that never answers 2020ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-456: rooms gives up on a reply whose body stalls after the headers 2004ms
+ × src/t019-1a-opus-repro.test.ts > T-019.1a gaps against Postgres > F-T-019-451: sendFenced hands the CreateRoom SID back to its caller 36ms
+   → expected {} to match object { sid: 'RM_created' }
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a gaps against Postgres > F-T-019-457: against the real LiveKit, participants() of a never-created room is an empty list 10ms
+ ✓ src/t019-1a-opus-repro.test.ts > F-T-019-452: migration 010 on a database that already has calls and cleanup rows > applies 001-009, inserts live rows, then migrate() adds only null generation columns 383ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-458: a 200 reply missing the rooms or participants array is malformed, not an empty list
+AssertionError: promise resolved "[]" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+[]
+
+ ❯ src/t019-1a-opus-repro.test.ts:84:42
+     82|   it("F-T-019-458: a 200 reply missing the rooms or participants array…
+     83|     const { media } = await replying({});
+     84|     await expect(media.rooms(["call_a"])).rejects.toThrow();
+       |                                          ^
+     85|     await expect(media.participants("call_a")).rejects.toThrow();
+     86|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  src/t019-1a-opus-repro.test.ts > T-019.1a gaps against Postgres > F-T-019-451: sendFenced hands the CreateRoom SID back to its caller
+AssertionError: expected {} to match object { sid: 'RM_created' }
+
+- Expected
++ Received
+
+- {
+-   "sid": "RM_created",
+- }
++ {}
+
+ ❯ src/t019-1a-opus-repro.test.ts:139:18
+    137|     const fake = { open: async () => "RM_created" } as unknown as Medi…
+    138|     const sent = await sendFenced({ pool: db.pool, media: fake }, id, …
+    139|     expect(sent).toMatchObject({ sid: "RM_created" });
+       |                  ^
+    140|   });
+    141|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  src/transport.review.test.ts > F-T-019-401 ListParticipants error envelope cannot confirm absence
+AssertionError: promise resolved "[]" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+[]
+
+ ❯ src/transport.review.test.ts:14:45
+     12| it("F-T-019-401 ListParticipants error envelope cannot confirm absence…
+     13|   reply({ code: "unavailable", msg: "upstream unavailable" });
+     14|   await expect(media.participants("call_a")).rejects.toThrow();
+       |                                             ^
+     15| });
+     16| it("F-T-019-401 ListRooms envelope cannot prove no participants", asyn…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  src/transport.review.test.ts > F-T-019-401 ListRooms envelope cannot prove no participants
+AssertionError: promise resolved "[]" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+[]
+
+ ❯ src/transport.review.test.ts:18:45
+     16| it("F-T-019-401 ListRooms envelope cannot prove no participants", asyn…
+     17|   reply({ rooms: [{ name: "call_a", sid: "RM_one" }] });
+     18|   await expect(media.participants("call_a")).rejects.toThrow();
+       |                                             ^
+     19| });
+     20| it("F-T-019-401 ListParticipants envelope cannot prove no rooms", asyn…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  src/transport.review.test.ts > F-T-019-401 ListParticipants envelope cannot prove no rooms
+AssertionError: promise resolved "[]" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+[]
+
+ ❯ src/transport.review.test.ts:22:40
+     20| it("F-T-019-401 ListParticipants envelope cannot prove no rooms", asyn…
+     21|   reply({ participants: [{ identity: "cp_1", sid: "PA_1" }] });
+     22|   await expect(media.rooms(["call_a"])).rejects.toThrow();
+       |                                        ^
+     23| });
+     24| it("F-T-019-401 ListRooms error envelope cannot confirm absence", asyn…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  src/transport.review.test.ts > F-T-019-401 ListRooms error envelope cannot confirm absence
+AssertionError: promise resolved "[]" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+[]
+
+ ❯ src/transport.review.test.ts:26:40
+     24| it("F-T-019-401 ListRooms error envelope cannot confirm absence", asyn…
+     25|   reply({ code: "unavailable", msg: "upstream unavailable" });
+     26|   await expect(media.rooms(["call_a"])).rejects.toThrow();
+       |                                        ^
+     27| });
+     28| it("F-T-019-401 occupied fails closed on ambiguous success", async () …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  src/transport.review.test.ts > F-T-019-401 occupied fails closed on ambiguous success
+AssertionError: promise resolved "false" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+false
+
+ ❯ src/transport.review.test.ts:30:41
+     28| it("F-T-019-401 occupied fails closed on ambiguous success", async () …
+     29|   reply({ code: "internal", msg: "not a participant list" });
+     30|   await expect(media.occupied("call_a")).rejects.toMatchObject({ statu…
+       |                                         ^
+     31| });
+     32| it("F-T-019-402 no empty participant identity", async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  src/transport.review.test.ts > F-T-019-402 no empty participant identity
+AssertionError: promise resolved "[ { identity: '', sid: 'PA_1' } ]" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+[
+  {
+    "identity": "",
+    "sid": "PA_1",
+  },
+]
+
+ ❯ src/transport.review.test.ts:34:45
+     32| it("F-T-019-402 no empty participant identity", async () => {
+     33|   reply({ participants: [{ identity: "", sid: "PA_1" }] });
+     34|   await expect(media.participants("call_a")).rejects.toThrow();
+       |                                             ^
+     35| });
+     36| it("F-T-019-402 occupied must reject unusable entries", async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  src/transport.review.test.ts > F-T-019-402 occupied must reject unusable entries
+AssertionError: promise resolved "true" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+true
+
+ ❯ src/transport.review.test.ts:38:41
+     36| it("F-T-019-402 occupied must reject unusable entries", async () => {
+     37|   reply({ participants: [{ identity: "", sid: "PA_1" }] });
+     38|   await expect(media.occupied("call_a")).rejects.toMatchObject({ statu…
+       |                                         ^
+     39| });
+     40| it("F-T-019-402 no empty room name", async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  src/transport.review.test.ts > F-T-019-402 no empty room name
+AssertionError: promise resolved "[ { name: '', sid: 'RM_one', …(1) } ]" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+[
+  {
+    "metadata": "",
+    "name": "",
+    "sid": "RM_one",
+  },
+]
+
+ ❯ src/transport.review.test.ts:42:40
+     40| it("F-T-019-402 no empty room name", async () => {
+     41|   reply({ rooms: [{ name: "", sid: "RM_one" }] });
+     42|   await expect(media.rooms(["call_a"])).rejects.toThrow();
+       |                                        ^
+     43| });
+     44| it("F-T-019-403 a probe cannot decide between two SIDs for the same na…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  src/transport.review.test.ts > F-T-019-403 a probe cannot decide between two SIDs for the same name
+AssertionError: promise resolved "{ nonce: 'old', sid: 'RM_old' }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "nonce": "old",
++   "sid": "RM_old",
+  }
+
+ ❯ src/transport.review.test.ts:46:38
+     44| it("F-T-019-403 a probe cannot decide between two SIDs for the same na…
+     45|   reply({ rooms: [{ name: "call_a", sid: "RM_old", metadata: "old" }, …
+     46|   await expect(media.probe("call_a")).rejects.toThrow();
+       |                                      ^
+     47| });
+     48| it.each(["", undefined, null, 1])("reject SID %j for every generation"…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  11 failed | 14 passed (25)
+   Start at  11:35:22
+   Duration  10.66s (import 49%, tests 41%, transform 9%)
+

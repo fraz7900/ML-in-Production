@@ -37,12 +37,12 @@ it("403 duplicate matching generations preserve T-016 pending attempts and postp
                ('old','fr','a','b','ended',now(),now(),now(),now());
       INSERT INTO room_cleanup (call_id) VALUES ('old');
       INSERT INTO room_provisioning (call_id,nonce,kind,state)
-        VALUES ('old','abc','accept','ambiguous'),('live','abc','accept','ambiguous');
+        VALUES ('old','old','accept','ambiguous'),('live','live','accept','ambiguous');
     `);
     const fetch = vi.fn(async (url, req) => {
       expect(String(url)).toMatch(/ListRooms$/);
       const [name] = JSON.parse(req.body).names;
-      return Response.json({ rooms: [{ name, sid:"RM_1", metadata:"abc" }, { name, sid:"RM_2", metadata:"other" }] });
+      return Response.json({ rooms: [{ name, sid:"RM_1", metadata:name }, { name, sid:"RM_2", metadata:"other" }] });
     });
     vi.stubGlobal("fetch", fetch);
     await expect(media.probe("live")).rejects.toMatchObject({ status: 503 });

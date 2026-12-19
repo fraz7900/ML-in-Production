@@ -1,0 +1,46 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-astra/data/r2astra/mut/projects/yaarian/services/backend
+
+11:35:41 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-astra/data/r2astra/mut/projects/yaarian/services/backend/src/t019-1a-opus-repro.test.ts
+11:35:41 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-astra/data/r2astra/mut/projects/yaarian/services/backend/src/transport.review.test.ts
+11:35:41 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-astra/data/r2astra/mut/projects/yaarian/services/backend/src/controls.review.test.ts
+ ✓ src/transport.review.test.ts > F-T-019-401 ListParticipants error envelope cannot confirm absence 14ms
+ ✓ src/transport.review.test.ts > F-T-019-401 ListRooms envelope cannot prove no participants 2ms
+ ✓ src/transport.review.test.ts > F-T-019-401 ListParticipants envelope cannot prove no rooms 2ms
+ ✓ src/transport.review.test.ts > F-T-019-401 ListRooms error envelope cannot confirm absence 2ms
+ ✓ src/transport.review.test.ts > F-T-019-401 occupied fails closed on ambiguous success 2ms
+ ✓ src/transport.review.test.ts > F-T-019-402 no empty participant identity 2ms
+ ✓ src/transport.review.test.ts > F-T-019-402 occupied must reject unusable entries 1ms
+ ✓ src/transport.review.test.ts > F-T-019-402 no empty room name 1ms
+ ✓ src/transport.review.test.ts > F-T-019-403 a probe cannot decide between two SIDs for the same name 1ms
+ ✓ src/transport.review.test.ts > reject SID "" for every generation 4ms
+ ✓ src/transport.review.test.ts > reject SID undefined for every generation 2ms
+ ✓ src/transport.review.test.ts > reject SID null for every generation 2ms
+ ✓ src/transport.review.test.ts > reject SID 1 for every generation 2ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-453: rejects a participant entry with an empty SID 69ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-453: rejects a participant entry with no identity 18ms
+ ✓ src/controls.review.test.ts > observes the real empty-list envelopes 132ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-454: ListParticipants and RemoveParticipant carry exactly the room-scoped admin grant 14ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-455: occupied fails closed on a malformed participant entry 11ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-458: a 200 reply missing the rooms or participants array is malformed, not an empty list 12ms
+ ✓ src/controls.review.test.ts > bounds stalled response bodies and grants exactly one capability per call 2015ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-456: rooms, participants and remove give up on a server that never answers 2006ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-456: rooms gives up on a reply whose body stalls after the headers 2002ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a gaps against Postgres > F-T-019-451: sendFenced hands the CreateRoom SID back to its caller 58ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a gaps against Postgres > F-T-019-457: against the real LiveKit, participants() of a never-created room is an empty list 10ms
+ ✓ src/t019-1a-opus-repro.test.ts > F-T-019-452: migration 010 on a database that already has calls and cleanup rows > applies 001-009, inserts live rows, then migrate() adds only null generation columns 611ms
+
+ Test Files  3 passed (3)
+      Tests  25 passed (25)
+   Start at  11:35:41
+   Duration  6.26s (tests 84%, import 11%, transform 4%)
+

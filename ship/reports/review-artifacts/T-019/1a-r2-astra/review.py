@@ -12,6 +12,7 @@ def copy(tag, rev):
     root.mkdir()
     subprocess.run(["tar","-x","-C",root],input=subprocess.check_output(["git","archive",rev,str(b)]),check=True)
     (root/y/"node_modules").symlink_to(S/"head"/y/"node_modules", target_is_directory=True)
+    shutil.copy(S/"head"/y/"tsconfig.base.json",root/y)
     return root/b
 def run(d, tag, *args):
     result = subprocess.run(["../../node_modules/.bin/vitest","run","--reporter=verbose",*args],cwd=d,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
