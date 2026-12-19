@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "task": "T-023",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude4/claude-sonnet-5-5",
+    "agent_id": "e0860ea4-1756-4bd5-b9f7-cdb52f30d455"
+  },
+  "branch": "agent/T-023-yaarian-sync-impl",
+  "head_commit": "08d4877431101fdfa2639a660d85f2d12cd6e9b8",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-023-sync-impl",
+  "files_changed": [
+    "projects/yaarian/apps/mobile/src/sync/resource.ts",
+    "projects/yaarian/apps/mobile/src/viewmodel/consentSync.ts",
+    "projects/yaarian/apps/mobile/src/screens/ConsentToggle.tsx",
+    "projects/yaarian/apps/mobile/__tests__/clientSync.acceptance.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/consentSync.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/cleanupOwnership.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/resource.test.ts"
+  ],
+  "commands_run": [
+    "npm ci --ignore-scripts",
+    "npm run typecheck",
+    "npm run lint",
+    "npm run test:m1",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
+  ],
+  "test_output_tail": "mobile: 28 suites, 234 passed, 15 todo; PR #46 CI green (check 3.11, 3.12, yaarian) at 08d4877",
+  "metrics_files": [],
+  "assumptions": [
+    "Slice 1 only, head 08d4877 (tests-first 1de704e). A5e/A5f are it.failing until slice 2. Interpretation to confirm with the design consultant: hints kept as a set; internal verification reads gate writes; a settled write cancels the read backoff timer."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-19T19:03:50.146904+00:00"
+}

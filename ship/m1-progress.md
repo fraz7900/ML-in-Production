@@ -442,3 +442,8 @@ WSL (as your normal user):
 - 2026-12-19 15:05 T-011 C.2 fix-pass-1 brief merged (tasks-only PR #45, 15503ee; file tasks/T-011.c2.fix1.md because
   tasks/T-011.fix1.md is the C.1 brief). shipctl: T-011 rejected (C.2 round 1) and restarted. Fresh Sol implementer
   launched on codex-work for the fix pass (acceptance: all 11 replay faults fail the e2e, no hostname in any output).
+- 2026-12-19 15:20 T-023 slice 1 pushed: PR #46 at 08d4877 (tests first 1de704e: 11 failing on purpose; sync/resource.ts
+  plus ConsentSync on it; A1, A2, A8 flipped; A5e/A5f stay it.failing until slice 2; +326/-130 non-test; CI green).
+  Implementer edited existing acceptance tests (A4c, F12 fixture, case 6) and made four undocumented design choices.
+  Launched: Checker, fresh Astra review ff2a3bb4, and a fresh design-consultant consult a7a0ce22 (claude5) on the four
+  choices (hint set, owed read before writes, backoff reset, detach-only dispose).
