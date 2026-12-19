@@ -111,7 +111,10 @@ describe("consent changes are serialized per friendship (M4)", () => {
     t.sync.onEvent(state(true, true)); // newer than the request
     t.puts[0]!.answer.resolve(state(true, false)); // an older view of the same change
     await tick();
-    expect(t.sync.getSnapshot().server).toEqual(state(true, true)); // not replaced by the reply
+    // D-040 (F-T-018-301): the reply confirms; the event only queued the read. Nothing shows "mutual" until the read.
+    expect(t.sync.getSnapshot().server).toEqual(state(true, false));
+    expect(t.sync.getSnapshot().view).toMatchObject({ checked: true, note: null, canCall: false });
+    expect(t.sync.getSnapshot().checking).toBe(true);
     expect(t.api.getCallConsent).toHaveBeenCalledTimes(2); // the disagreement is settled by the server
     t.gets[1]!.answer.resolve(state(true, true));
     await tick();
@@ -138,7 +141,49 @@ describe("consent changes are serialized per friendship (M4)", () => {
     t.sync.onEvent(state(true, true));
     t.gets[1]!.answer.resolve(state(false)); // an older read
     await tick();
+    // D-040 (F-T-018-302): the older read is discarded, not applied; the event only queued a read that started after it.
+    expect(t.api.getCallConsent).toHaveBeenCalledTimes(3);
+    expect(t.sync.getSnapshot().server).toEqual(state(false));
+    expect(t.sync.getSnapshot().checking).toBe(true);
+    t.gets[2]!.answer.resolve(state(true, true));
+    await tick();
     expect(t.sync.getSnapshot().server).toEqual(state(true, true));
+    expect(t.sync.getSnapshot().checking).toBe(false);
+  });
+
+  it("a stale ON read that disagrees with the event is discarded as well: only the fresh read decides (F-T-018-302)", async () => {
+    const t = await loaded(state(false));
+    t.sync.flip(true);
+    await tick();
+    t.puts[0]!.answer.reject(new ApiError("network", 0));
+    await tick();
+    t.sync.onEvent(state(true, true));
+    t.gets[1]!.answer.resolve(state(true, false)); // stale ON, not mutual: differs from the initial OFF and from the event
+    await tick();
+    expect(t.api.getCallConsent).toHaveBeenCalledTimes(3);
+    expect(t.sync.getSnapshot().server).toEqual(state(false));
+    expect(t.sync.getSnapshot().checking).toBe(true);
+    t.gets[2]!.answer.resolve(state(true, true));
+    await tick();
+    expect(t.sync.getSnapshot().server).toEqual(state(true, true));
+    expect(t.sync.getSnapshot().checking).toBe(false);
+  });
+
+  it("an event alone confirms nothing: the server value, the note and the call action wait for a read (F-T-018-301)", async () => {
+    const t = await loaded(state(false));
+    t.sync.flip(true);
+    await tick();
+    t.sync.onEvent(state(true, true));
+    expect(t.sync.getSnapshot().server).toEqual(state(false));
+    expect(t.sync.getSnapshot().view).toMatchObject({ note: null, canCall: false });
+    expect(t.sync.getSnapshot().checking).toBe(true);
+    t.puts[0]!.answer.resolve(state(true, false));
+    await tick();
+    t.gets[1]!.answer.resolve(state(true, false)); // the fresh read decides even though it differs from the event
+    await tick();
+    expect(t.sync.getSnapshot().server).toEqual(state(true, false));
+    expect(t.sync.getSnapshot().view).toMatchObject({ note: null, canCall: false });
+    expect(t.sync.getSnapshot().checking).toBe(false);
   });
 
   it("a refusal after an event rolls back to the event's state, not to the stale pre-flip snapshot", async () => {

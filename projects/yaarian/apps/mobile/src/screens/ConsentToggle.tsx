@@ -9,6 +9,8 @@ import { ConsentSync } from "../viewmodel/consentSync";
 
 /** Calling itself ships later (T-015); only the private per-friend setting exists in this build. */
 export const VOICE_CALLS_SOON_TEXT = "Voice calls are coming soon";
+/** Shown while the last answer from the server is unverified (a lost reply, or a live event not yet checked). */
+export const CHECKING_TEXT = "Checking with the server…";
 
 /**
  * "Calls with this friend". Shows only MY toggle; disabled until the friendship is warmed up; says
@@ -17,7 +19,7 @@ export const VOICE_CALLS_SOON_TEXT = "Voice calls are coming soon";
  */
 export function ConsentToggle({ api, friendship, bus }: { api: ApiClient; friendship: Friendship; bus: EventBus }) {
   const sync = useMemo(() => new ConsentSync(api, friendship.id), [api, friendship.id]);
-  const { view, notice, loadError } = useSyncExternalStore(sync.subscribe, sync.getSnapshot);
+  const { view, notice, loadError, checking } = useSyncExternalStore(sync.subscribe, sync.getSnapshot);
 
   useEffect(() => {
     sync.attach();
@@ -39,6 +41,7 @@ export function ConsentToggle({ api, friendship, bus }: { api: ApiClient; friend
         <Text>Calls with {friendship.friendHandle}</Text>
       </View>
       <Notice text={view.note} />
+      <Notice text={checking ? CHECKING_TEXT : null} />
       <Notice text={notice ?? loadError} tone="error" />
       <Notice text={VOICE_CALLS_SOON_TEXT} />
     </View>

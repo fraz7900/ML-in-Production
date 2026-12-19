@@ -4,6 +4,7 @@
  *   Setup and prerequisites are ordinary assertions; Phase 2 removes the wrapper in the slice that fixes it. The
  *   given/when/then and the invariants may not be weakened; only the way the test reaches the objects may change.
  * - `it.todo`: an acceptance test for behaviour that has no code yet (it is specified in the design).
+ * - `it.failing`: an executable reproduction of a deferred finding (A5e-f, D-024); it flips to `it` in the slice named.
  * - plain `it`: an invariant that already holds and must stay green.
  */
 import type { CallConsentState, CallSettings } from "@yaarian/shared";
@@ -12,15 +13,19 @@ import { join } from "node:path";
 import * as React from "react";
 import { AppState } from "react-native";
 
+import { ApiError } from "../src/api/errors";
 import { SignedInApp } from "../src/SignedInApp";
 import { SettingsScreen } from "../src/screens/SettingsScreen";
+import { AuthController } from "../src/session/authController";
 import { CallSettingsWriter } from "../src/session/callSettingsWriter";
 import { QuietHoursSync } from "../src/session/quietHoursSync";
+import { SessionStore } from "../src/session/sessionStore";
 import { ConsentSync } from "../src/viewmodel/consentSync";
-import { FRIENDSHIP, ME } from "../test-support/fixtures";
+import { EMPTY_REGISTER_FORM } from "../src/viewmodel/register";
+import { FRIENDSHIP, INSTALL_ID, ME } from "../test-support/fixtures";
 import { mountShimmed } from "../test-support/reactShim";
 import { setLoaders, type LoaderBox } from "../test-support/uiHarness";
-import { deferred, sessionOf, statefulServer } from "../test-support/storageFakes";
+import { deferred, memoryStorage, sessionOf, statefulServer, type MemoryStorage } from "../test-support/storageFakes";
 
 jest.mock("react", () =>
   (jest.requireActual("../test-support/reactShim") as typeof import("../test-support/reactShim")).shimmedReact(jest.requireActual("react")),
@@ -99,7 +104,7 @@ describe("A1-A2 consent intents survive the screen and lost replies (T-010.5 #1,
     t.sync.dispose(); // what ConsentToggle's effect cleanup does when the user leaves the chat
     t.puts[0]!.answer.resolve(consent(true));
     await settle();
-    stillBroken(() => expect(t.puts.map((put) => put.enabled)).toEqual([true, false]));
+    expect(t.puts.map((put) => put.enabled)).toEqual([true, false]);
   });
 
   it("A2 an ambiguous enable plus a failed verification read never discards the newer disable", async () => {
@@ -112,10 +117,43 @@ describe("A1-A2 consent intents survive the screen and lost replies (T-010.5 #1,
     expect(t.gets).toHaveLength(2); // the verification read was sent
     t.gets[1]!.reject(new Error("offline")); // and fails too: still uncertain
     await settle();
-    stillBroken(() => expect(t.puts.map((put) => put.enabled)).toEqual([true, false]));
+    expect(t.puts.map((put) => put.enabled)).toEqual([true, false]);
   });
 
-  it.todo("A2b after A2 the disable PUT succeeds OFF: the view shows OFF with 'checking' and a verification GET is sent; a failed GET or one that started during a write keeps 'checking'; only an accepted GET clears it and its value is shown");
+  it("A2b after A2 the disable PUT succeeds OFF: still 'checking' until an accepted GET, whose value is then shown (F-T-018-1)", async () => {
+    const t = await consentHarness(consent(false));
+    t.sync.flip(true);
+    await later();
+    t.sync.flip(false);
+    t.puts[0]!.answer.reject(new Error("connection reset"));
+    await settle();
+    t.gets[1]!.reject(new Error("offline")); // the first verification read fails: still uncertain
+    await settle();
+    expect(t.puts.map((put) => put.enabled)).toEqual([true, false]);
+    t.puts[1]!.answer.resolve(consent(false));
+    await settle();
+    expect(t.sync.getSnapshot().view.checked).toBe(false);
+    expect(t.sync.getSnapshot().checking).toBe(true); // a write reply alone never clears the doubt
+    expect(t.gets).toHaveLength(3); // and a verification read is sent
+    t.gets[2]!.reject(new Error("offline")); // a failed read keeps "checking"
+    await settle();
+    expect(t.sync.getSnapshot().checking).toBe(true);
+
+    t.sync.flip(true); // a read that STARTS during a write is discarded and keeps "checking" too
+    await later();
+    const duringWrite = t.sync.load();
+    t.puts[2]!.answer.resolve(consent(true));
+    await settle();
+    t.gets[3]!.resolve(consent(false));
+    await duringWrite;
+    await settle();
+    expect(t.sync.getSnapshot()).toMatchObject({ checking: true, server: consent(true) });
+
+    t.gets.at(-1)!.resolve(consent(true, true)); // the read sent after the write: accepted, its value is shown
+    await settle();
+    expect(t.sync.getSnapshot().checking).toBe(false);
+    expect(t.sync.getSnapshot().view.note).toBe("you can both call");
+  });
 
   it("A3h a GET that starts during a PUT and returns after its confirmation never replaces it (F-T-018-2)", async () => {
     const t = await consentHarness(consent(false));
@@ -145,10 +183,25 @@ describe("A1-A2 consent intents survive the screen and lost replies (T-010.5 #1,
     expect(t.sync.getSnapshot().server?.mine).toBe(false);
     t.sync.onEvent(consent(true)); // the enable's event, delayed past the disable (its own event was lost)
     await settle();
-    stillBroken(() => expect(t.sync.getSnapshot().server?.mine).toBe(false));
+    expect(t.sync.getSnapshot().server?.mine).toBe(false); // the event is only a hint
+    expect(t.gets).toHaveLength(2); // and a read was queued to check it
   });
 
-  it.todo("A4c a refused older consent or settings request retires only its own entries: a newer pending entry is still sent");
+  it("A4c a refused older consent request retires only its own entry: a newer pending entry, even with the same value, is still sent", async () => {
+    const t = await consentHarness(consent(false));
+    t.sync.flip(true); // generation 1, sent
+    await later();
+    t.sync.flip(false);
+    t.sync.flip(true); // generation 3: the same value as the request in flight
+    t.puts[0]!.answer.reject(new ApiError("not_warmed_up", 409)); // the older request is refused (certain)
+    await settle();
+    expect(t.puts.map((put) => put.enabled)).toEqual([true, true]); // retired by generation, not by value
+    expect(t.gets).toHaveLength(1); // a refusal is certain: no verification read
+    t.puts[1]!.answer.resolve(consent(true));
+    await settle();
+    expect(t.sync.getSnapshot()).toMatchObject({ checking: false, server: consent(true) });
+  });
+  it.todo("A4c (call settings half, slice 4) a refused older settings request retires only its own entries: a newer pending entry is still sent");
 });
 
 describe("A3 REST refresh on WebSocket (re)connect and app foreground (T-010.5 #3)", () => {
@@ -245,8 +298,104 @@ describe("A4 an older settings snapshot never replaces a newer confirmation (T-0
 
 describe("A5-A6 session generation and the sign-out drain (T-010.5 #5, #6; T-010.6 F-T-010-1)", () => {
   it.todo("A5d while the registration save is pending, signed in shows the storage notice; saved clears it, failed keeps it");
-  it.todo("A5e (if D-024 defers F-T-010-6) a replaced cleanup record never revives a rejected account after restart");
-  it.todo("A5f (if D-024 defers F-T-010-7) a legacy quiet-only cleanup record never erases the shared session");
+  describe("A5e-A5f D-024 deferrals: expected failures until slice 2 (the session-storage lifecycle) makes them pass", () => {
+    const A = sessionOf("A");
+    const B = sessionOf("B");
+    const SESSION_KEY = "yaarian.session";
+    const INTENT_KEY = "yaarian.cleanup";
+    const FORM = { ...EMPTY_REGISTER_FORM, handle: "chai_lover", declaredAdult: true, acceptedTerms: true };
+    const appOver = (storage: MemoryStorage) =>
+      new AuthController(new SessionStore(storage, () => INSTALL_ID), async () => ({ ...B, ageAssurance: "declared" }) as never);
+    const seeded = () => memoryStorage({ "yaarian.installId": INSTALL_ID, [SESSION_KEY]: JSON.stringify(A) });
+
+    /** A restart: a new process over exactly what the store held; resolves to the restored account or the state kind. */
+    async function restartOver(storage: MemoryStorage): Promise<string> {
+      const copy = memoryStorage(Object.fromEntries(storage.data));
+      const app = appOver(copy);
+      await app.load();
+      expect(copy.data.has(INTENT_KEY)).toBe(false);
+      const state = app.getView().state;
+      return state.kind === "signedIn" ? state.session.accountId : state.kind;
+    }
+
+    /** A is rejected (401) while its session delete fails once: the cleanup intent stays and A stays on disk. */
+    async function rejectAWithFailedDelete(storage: MemoryStorage, app: AuthController): Promise<void> {
+      await app.load();
+      const realDelete = storage.deleteItem;
+      storage.deleteItem = async (key) => {
+        if (key === SESSION_KEY) throw new Error("transient");
+        return realDelete(key);
+      };
+      await app.sessionRejected(A.sessionToken);
+      storage.deleteItem = realDelete;
+      expect(storage.data.has(INTENT_KEY)).toBe(true);
+      expect(JSON.parse(storage.data.get(SESSION_KEY)!).accountId).toBe(A.accountId);
+    }
+
+    // Reviewer reproductions: round3.FEjUnOzs/variants.test.ts -t 'revive rejected' and legacy.test.ts (F-T-010-6, -7).
+    it.failing.each(["signOut", "401"])("A5e F-T-010-6 B %s while A's delete is pending and B's save is queued must not revive rejected A", async (action) => {
+      const storage = seeded();
+      const app = appOver(storage);
+      const first = deferred();
+      const second = deferred();
+      await app.load();
+      storage.gates.set(`delete ${SESSION_KEY}`, first.promise);
+      const rejected = app.sessionRejected(A.sessionToken);
+      await later();
+      expect(storage.log.at(-1)).toBe(`delete ${SESSION_KEY}`);
+      expect(storage.data.has(INTENT_KEY)).toBe(true);
+      expect(app.getView().state.kind).toBe("signedOut");
+      await app.register(FORM);
+      expect(app.getView().state.kind).toBe("signedIn");
+      storage.gates.set(`delete ${SESSION_KEY}`, second.promise);
+      const ending = action === "401" ? app.sessionRejected(B.sessionToken) : app.signOut();
+      first.reject(new Error("one transient A delete failure"));
+      await rejected;
+      await later();
+      expect(storage.log.filter((op) => op === `delete ${SESSION_KEY}`)).toHaveLength(2);
+      expect(storage.log).not.toContain(`set ${SESSION_KEY}`);
+      expect(JSON.parse(storage.data.get(INTENT_KEY)!).quietAccountId).toBe(B.accountId);
+      expect(JSON.parse(storage.data.get(SESSION_KEY)!).accountId).toBe(A.accountId);
+      const restored = await restartOver(storage); // the restart happens at the second session delete
+      second.resolve();
+      await ending;
+      expect(restored).toBe("signedOut");
+    });
+
+    it.failing("A5e F-T-010-6 A's delete and B's save fail, then a restart during B's sign-out must not revive rejected A", async () => {
+      const storage = seeded();
+      const app = appOver(storage);
+      const gate = deferred();
+      await rejectAWithFailedDelete(storage, app);
+      const realSet = storage.setItem;
+      storage.setItem = async (key, value) => {
+        if (key === SESSION_KEY) throw new Error("save");
+        return realSet(key, value);
+      };
+      await app.register(FORM);
+      await app.settled();
+      storage.gates.set(`delete ${SESSION_KEY}`, gate.promise);
+      const pending = app.signOut();
+      await later();
+      expect(storage.log.at(-1)).toBe(`delete ${SESSION_KEY}`);
+      expect(JSON.parse(storage.data.get(INTENT_KEY)!).quietAccountId).toBe(B.accountId);
+      const restored = await restartOver(storage);
+      gate.resolve();
+      await pending;
+      expect(restored).toBe("signedOut");
+    });
+
+    it.failing("A5f F-T-010-7 a legacy quiet-only cleanup record never erases the shared session", async () => {
+      const quietKey = `yaarian.quietWindow.${A.accountId}`;
+      const storage = memoryStorage({
+        [INTENT_KEY]: JSON.stringify({ sessionKey: false, quietAccountId: A.accountId }),
+        [SESSION_KEY]: JSON.stringify(B),
+        [quietKey]: "{}",
+      });
+      const restored = await new SessionStore(storage).load(new Date("2026-12-19"));
+      expect({ restored: restored?.accountId, oldQuiet: storage.data.has(quietKey) }).toEqual({ restored: B.accountId, oldQuiet: false });
+    });
+  });
   it.todo("A6a a mutation reply that arrives after the scope closed is not applied and starts no further request");
   it.todo("A6b enable in flight and disable pending at sign-out: the disable is sent once, after the enable settles, within SIGN_OUT_DRAIN_MS, even if local cleanup already finished; registration waits for both");
   it.todo("A6c the sign-out drain is bounded: a hung request is abandoned after SIGN_OUT_DRAIN_MS and cleanup still runs");
@@ -260,11 +409,27 @@ describe("F-T-018-12, -13, -14: read order, idle-only retire, hint-only events (
     const initial = t.sync.load(); // the initial load's GET captures mutual=false
     const refresh = t.sync.load(); // the friend enables; the socket-open refresh's GET sees mutual=true
     expect(t.gets).toHaveLength(3);
-    t.gets[2]!.resolve(consent(false, true));
+    t.gets[2]!.resolve(consent(true, true)); // a valid state (F-T-018-305: mutual needs mine)
     await refresh;
-    t.gets[1]!.resolve(consent(false, false)); // the older GET finishes last
+    t.gets[1]!.resolve(consent(true, false)); // the older GET finishes last
     await initial;
     expect(t.sync.getSnapshot().server?.mutual).toBe(true);
+  });
+
+  it.each([true, false])("F12 (F-T-018-305) a fresh sync with two reads, newest answering first = %s: the newest read wins", async (newestFirst) => {
+    const gets: ReturnType<typeof deferred<CallConsentState>>[] = [];
+    const api = {
+      getCallConsent: jest.fn(() => (gets.push(deferred<CallConsentState>()), gets.at(-1)!.promise)),
+      setCallConsent: jest.fn(),
+    };
+    const sync = new ConsentSync(api as never, FRIENDSHIP);
+    const loads = [sync.load(), sync.load()]; // the initial load and a refresh, both with mine=true
+    for (const index of newestFirst ? [1, 0] : [0, 1]) {
+      gets[index]!.resolve(consent(true, index === 1));
+      await loads[index];
+      if (index === 1) expect(sync.getSnapshot().server).toEqual(consent(true, true));
+    }
+    expect(sync.getSnapshot().server).toEqual(consent(true, true));
   });
 
   it("F13a (F-T-018-13 trace A1) confirmed OFF, send ON, intend OFF before the reply: the disable is still sent", async () => {
@@ -278,8 +443,73 @@ describe("F-T-018-12, -13, -14: read order, idle-only retire, hint-only events (
   });
 
   it.todo("F13b (F-T-018-13 trace A4b variant) quiet hours null, save Q1 in flight, user sets quiet hours back to null before the reply: after Q1 confirms, a write with quietHours null is still sent");
-  it.todo("F14a (F-T-018-14, after OQ-1) OFF loaded, enable in flight, event ON+mutual, then reply ON not mutual: before the GET the snapshot is the reply with 'checking'; after the GET answers ON+mutual it shows 'you can both call'");
-  it.todo("F14b (F-T-018-14, after OQ-2) ambiguous enable, reconcile GET in flight, event ON+mutual, then that GET answers OFF: OFF is discarded, a third GET is sent and its ON+mutual is applied");
+  it("F14a (F-T-018-14, D-040) OFF loaded, enable in flight, event ON+mutual, then reply ON not mutual: the event confirms nothing, the reply shows with 'checking', the GET decides", async () => {
+    const t = await consentHarness(consent(false));
+    t.sync.flip(true);
+    await later();
+    t.sync.onEvent(consent(true, true));
+    expect(t.sync.getSnapshot().server).toEqual(consent(false)); // the event is a hint: nothing confirmed, nothing sent
+    expect(t.sync.getSnapshot().checking).toBe(true);
+    t.puts[0]!.answer.resolve(consent(true));
+    await settle();
+    expect(t.gets).toHaveLength(2);
+    expect(t.sync.getSnapshot()).toMatchObject({ server: consent(true), checking: true });
+    expect(t.sync.getSnapshot().view).toMatchObject({ checked: true, note: null, canCall: false });
+    t.gets[1]!.resolve(consent(true, true));
+    await settle();
+    expect(t.sync.getSnapshot()).toMatchObject({ server: consent(true, true), checking: false });
+    expect(t.sync.getSnapshot().view.note).toBe("you can both call");
+  });
+
+  it("F14b (F-T-018-14, D-040) ambiguous enable, reconcile GET in flight, event ON+mutual, then that GET answers OFF: OFF is discarded, a third GET decides", async () => {
+    const t = await consentHarness(consent(false));
+    t.sync.flip(true);
+    await later();
+    t.puts[0]!.answer.reject(new Error("offline"));
+    await settle();
+    expect(t.gets).toHaveLength(2);
+    t.sync.onEvent(consent(true, true));
+    t.gets[1]!.resolve(consent(false));
+    await settle();
+    expect(t.gets).toHaveLength(3);
+    expect(t.sync.getSnapshot()).toMatchObject({ server: consent(false), checking: true });
+    t.gets[2]!.resolve(consent(true, true));
+    await settle();
+    expect(t.sync.getSnapshot()).toMatchObject({ server: consent(true, true), checking: false });
+  });
+});
+
+describe("F-T-018-303 events without a revision: conflicting hints keep the verification read (D-039)", () => {
+  it("trace 1: a delayed matching echo of my own enable, after another session's disable, does not skip verification", async () => {
+    const t = await consentHarness(consent(false));
+    t.sync.flip(true);
+    await later();
+    t.sync.onEvent(consent(false)); // another session's disable, delivered first
+    t.sync.onEvent(consent(true, true)); // the delayed echo of my own enable (it was mutual at the time)
+    t.puts[0]!.answer.resolve(consent(true, true)); // the reply matches the LAST hint only
+    await settle();
+    expect(t.gets).toHaveLength(2); // the hints disagree with each other: the server must be read
+    expect(t.sync.getSnapshot().checking).toBe(true);
+    t.gets[1]!.resolve(consent(false)); // the disable was delivered
+    await settle();
+    expect(t.sync.getSnapshot()).toMatchObject({ server: consent(false), checking: false });
+    expect(t.sync.getSnapshot().view).toMatchObject({ checked: false, note: null, canCall: false });
+  });
+
+  it("trace 2: an ON hint starts a read; an OFF event equal to the cached OFF still invalidates that read", async () => {
+    const t = await consentHarness(consent(false));
+    t.sync.onEvent(consent(true)); // idle, differs from the cached OFF: held as a hint and a read is sent
+    await settle();
+    expect(t.gets).toHaveLength(2);
+    t.sync.onEvent(consent(false)); // another session reverses; equals the cached OFF but not the pending hint
+    t.gets[1]!.resolve(consent(true)); // the read captured ON before the reversal
+    await settle();
+    expect(t.sync.getSnapshot()).toMatchObject({ server: consent(false), checking: true }); // not applied
+    expect(t.gets).toHaveLength(3); // one read that started after the reversal remains
+    t.gets[2]!.resolve(consent(false));
+    await settle();
+    expect(t.sync.getSnapshot()).toMatchObject({ server: consent(false), checking: false });
+  });
 });
 
 describe("R2 reviewer design traces (r2-design.test.cjs), adapted to section 2 rules 3-5 (F-T-018-12, -13, -14)", () => {
@@ -348,12 +578,17 @@ describe("R2 reviewer design traces (r2-design.test.cjs), adapted to section 2 r
     expect(flipCase(false, true, true, true)).toEqual([true]);
   });
 
-  it("case 6, F14: M4 is reconciled in the design and its tests are left unchanged for disposition", () => {
+  it("case 6, F14 (D-040, F-T-018-304): M4 is reconciled in the design; the two replaced assertions and F14a-b exercise the before and after states", () => {
     rule("a live event is never written into `confirmed`");
+    rule("a reply equal to the hint confirms it with no extra read"); // rules the design mutant (r3-mutant.py) removes
+    rule("Before the verifying GET answers, `confirmed` is the reply");
     rule("OQ-1** `consentSync.test.ts:114`");
     rule("OQ-2** `consentSync.test.ts:141`");
     const m4 = readFileSync(join(__dirname, "consentSync.test.ts"), "utf8");
-    expect(m4).toContain("expect(t.sync.getSnapshot().server).toEqual(state(true, true)); // not replaced by the reply");
+    expect(m4).not.toContain("toEqual(state(true, true)); // not replaced by the reply"); // the old event-confirms-it assertion
+    expect(m4).toContain("D-040 (F-T-018-301)");
+    expect(m4).toContain("D-040 (F-T-018-302)");
+    expect(m4).toContain("toEqual(state(true, false));"); // the reply, not the event, before the verifying read
   });
 });
 

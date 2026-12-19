@@ -35,15 +35,19 @@ describe("a cleanup never removes a newer session (F-T-010-4)", () => {
     };
     await controller.sessionRejected(A.sessionToken);
     expect(failedOnce).toBe(true);
+    expect(controller.getView().state.kind).toBe("signedOut"); // F-T-010-8: the reviewer's saved reproduction also checks this
     expect(controller.getView().error).toContain(STORAGE_CLEAR_TEXT);
 
     await controller.register(FORM); // B
     await controller.settled();
+    expect(controller.token()).toBe(B.sessionToken); // F-T-010-8: B is live in memory
+    expect(controller.getView().notice).toBeNull(); // F-T-010-8: and no save warning is shown (warning.diff makes this fail)
     expect(JSON.parse(storage.data.get(SESSION_KEY)!).sessionToken).toBe(B.sessionToken);
 
     const restarted = appOver(memoryStorage(Object.fromEntries(storage.data)));
     await restarted.load();
     expect(restarted.getView().state).toMatchObject({ kind: "signedIn", session: { sessionToken: B.sessionToken } });
+    expect(restarted.token()).toBe(B.sessionToken);
   });
 });
 
