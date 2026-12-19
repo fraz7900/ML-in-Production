@@ -593,3 +593,10 @@ WSL (as your normal user):
   implementer on claude3 (test-only: F-T-019-601/602). T-026 spec PR #55 opened (tasks-only; Planner; per-viewer
   revision privacy rule; slice 1 contract by the orchestrator). T-027 spec in progress (Planner). T-022 worker
   resumed (D-051/D-052) and running the frozen install with the committed config.
+- 2026-12-19 17:00 T-027 spec PR #56 opened (tasks-only; Planner): DELETE /v1/friendships/:id, one transaction (remove
+  friendship, delete both consents, end calls via the T-025 helper with the D-054 mapping); ex-friend sees the same as
+  after a block; idempotent 204; slices contract (orchestrator) / backend safety/unfriend.ts / LiveKit test; starts
+  after T-025.1. Design questions for the design consultant then the human: DQ-1 chat history (rec. keep, unreachable,
+  as block), DQ-2 re-friend after unfriend succeeds but after block returns 404, so an ex-friend can tell them apart
+  (rec. accept and document; alternatives: cool-down or treat as block for requests), DQ-3 the unfriender's other
+  devices (rec. no event, refresh). These will be asked as numbered questions before T-027 slice 2.
