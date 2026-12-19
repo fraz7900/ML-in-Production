@@ -666,3 +666,24 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
     slice (T-019.1a must enforce it, with a test), and move on to implementation.
   - (c) Stop and redesign T-019 (a new design task).
 - Answer: pending.
+
+## D-024 (PENDING, asked 2026-12-19 ~02:50): T-010 after the D-011 pass (review protocol 4.4)
+
+- Asked by: the orchestrator. Need by: 2026-12-19 (T-018 Phase 2 and the call UI build on PR #9).
+- Question: The D-011 pass on PR #9 (3e5d4bf) fixed F-T-010-4 (an unowned cleanup record erased a newer session) and
+  F-T-010-5, confirmed by a fresh Astra delta review (ship/reviews/T-010.9.json). That review found a new regression
+  in the same cleanup-record mechanism: F-T-010-6 (MAJOR): if account A's sign-out cleanup fails after a 401 and
+  account B then registers and signs out before B's save runs, B's cleanup record replaces A's, and a restart brings
+  back the rejected account A as signed in (reproduced: passes at 42ce539, fails at 3e5d4bf). Plus F-T-010-7 (MINOR,
+  a legacy quiet-only cleanup record can erase the shared session) and F-T-010-8 (MINOR, adapted tests omit some
+  reviewer checks). Each narrow pass on this mechanism has produced a new edge case, and T-018's client-sync design
+  (PR #25) already owns the sign-out generation and cleanup drain. What should happen?
+  - (a) Recommended: accept PR #9 at 3e5d4bf for its screens, and defer F-T-010-6, 7 and 8 to T-018 Phase 2 (the
+    session storage lifecycle slice) as release blockers: T-018's acceptance tests must include the reviewer's
+    reproductions (`variants.test.ts -t 'revive rejected'` and the legacy case), and M1 does not exit while they are
+    open. No real users exist in M1.
+  - (b) One more narrowly scoped pass on PR #9 for F-T-010-6/7/8 only, then one fresh delta review (beyond the
+    protocol's limit; needs your explicit approval).
+  - (c) Split: revert the cleanup-record mechanism from PR #9 (back to the D-003 state, which had F-T-010-4) and move
+    all sign-out persistence to T-018.
+- Answer: pending.

@@ -1,0 +1,65 @@
+{
+ "summary": "FAIL. PR #9 round 3 under D-011, only 42ce539..3e5d4bf. Tests first in d0bebef, then the store fix. Three mobile files, +91/-8. F-T-010-4 and F-T-010-5 fixed. F-T-010-6 gates under section 3 and requires human disposition under section 4.4. No further pass authorized. F-T-010-7 and F-T-010-8 are non-gating. Evidence in ship/reports/review-artifacts/T-010/round3.FEjUnOzs/ Initial /tmp installs hit ENOSPC and were discarded as evidence. Fresh guarded npm ci --ignore-scripts succeeded for both archives. Head typecheck and lint passed and test:m1 passed on the approved loopback rerun (213 shared, 8 backend, 201 mobile, m1-retry.log). Used workspace-backed temporary storage for these checks and fresh /tmp archives for the focused runs. The saved completion test passes on unmodified baseline and head. The baseline gap is demonstrated by mutation. A synthetic same-token replacement was erased on both revisions. The shared contract specifies at least 256 random bits per session, so this is not a demonstrated production regression.",
+ "findings": [
+  {
+   "id": "F-T-010-4",
+   "severity": "MAJOR",
+   "class": "regression",
+   "status": "fixed",
+   "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+   "line": 155,
+   "title": "A failed 401 cleanup for A deletes B\u2019s successfully saved session on restart",
+   "evidence": "Both saved failed-401 cases lose B at 42ce539 and restore B at 3e5d4bf (base-repro.log, head-repro.log). The committed tests fail on baseline production code (tests-first.log). Replacing the replay ownership check with intent.sessionKey alone breaks both committed cases (head-guard.diff and head-guard.log). A restart just after A\u2019s intent and a 401 after B was saved, with or without a failed B delete, also behave correctly (head-variants-jest.log). F-T-010-6 covers a different ordering where B never reached disk.",
+   "test": "ship/reports/review-artifacts/T-010/round3.FEjUnOzs/mutations.sh",
+   "decision": null
+  },
+  {
+   "id": "F-T-010-5",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "fixed",
+   "file": "projects/yaarian/apps/mobile/__tests__/signOutPersistence.test.ts",
+   "line": 84,
+   "title": "Restart tests could pass without reaching the final cleanup deletion",
+   "evidence": "The saved completion assertion already passed on 42ce539 (base-repro.log). Omitting only the final deletion in clear leaves all ten baseline signOutPersistence tests green while the saved test fails (base-finish.log). The same mutation at head fails all four restart cases, the new completion case and the saved test (head-finish.log). The committed tests now verify the gated operation and absence of the intent on both stores.",
+   "test": "ship/reports/review-artifacts/T-010/round3.FEjUnOzs/mutations.sh",
+   "decision": null
+  },
+  {
+   "id": "F-T-010-6",
+   "severity": "MAJOR",
+   "class": "regression",
+   "status": "open",
+   "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+   "line": 139,
+   "title": "B\u2019s cleanup overwrites A\u2019s pending intent and restart restores rejected A",
+   "evidence": "Hold the first session delete after A\u2019s 401. Register B and sign B out or reject B before its queued save runs. Fail only A\u2019s delete. B\u2019s save is dropped and its cleanup records B as owner while A remains on disk. Restart at the second session delete. Lines 155 and 176 skip A as a token mismatch, retire the intent and return A as signed in. A failed B save after A\u2019s failed delete has the same result. Run variants.test.ts with -t 'revive rejected'. All three pass at 42ce539 and fail at 3e5d4bf (base-revive.log, head-revive.log). This violates tasks/T-010.fix1.md\u2019s restart guarantee after durable intent and T-010.md\u2019s 401 invalidation requirement. Preserve pending ownership until the prior cleanup drains, or track both outstanding owners. Verify that a genuinely newer saved session still survives.",
+   "test": "ship/reports/review-artifacts/T-010/round3.FEjUnOzs/variants.test.ts",
+   "decision": null
+  },
+  {
+   "id": "F-T-010-7",
+   "severity": "MINOR",
+   "class": "regression",
+   "status": "open",
+   "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+   "line": 153,
+   "title": "Replay treats legacy quiet-only cleanup as permission to erase the shared session",
+   "evidence": "A 42ce539 record with sessionKey=false and quietAccountId=A has no ownerToken. The new schema rejects it and the fallback changes false to true and drops A\u2019s quiet key. Baseline keeps B and clears the window. Head deletes B and retains the window (base-legacy.log, head-legacy.log). A legacy sessionKey=true record also loses B on both revisions (variants.test.ts). No released upgrade path from this intermediate PR commit was established, so this is a compatibility risk. Parse known legacy fields separately and honor the explicit exclusion.",
+   "test": "ship/reports/review-artifacts/T-010/round3.FEjUnOzs/legacy.test.ts",
+   "decision": null
+  },
+  {
+   "id": "F-T-010-8",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/apps/mobile/__tests__/cleanupOwnership.test.ts",
+   "line": 42,
+   "title": "Adapted 401 tests omit checks from the saved reproduction",
+   "evidence": "Compared with astra.RKClxCc0/delta.test.ts, the adaptation omits the signedOut check, the live B token check and the absence of a save warning. Applying warning.diff to a disposable head copy simulates a save error after the write. Run cleanupOwnership.test.ts and the saved delta.test.ts with -t 'failed 401 cleanup'. Both committed cases pass while both original cases fail at the notice assertion (warning.log). Restore the omitted assertions to preserve reviewer coverage under section 4.2.",
+   "test": "ship/reports/review-artifacts/T-010/round3.FEjUnOzs/warning.diff",
+   "decision": null
+  }
+ ]
+}
