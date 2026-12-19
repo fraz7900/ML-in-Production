@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "task": "T-023",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude4/claude-sonnet-5-5",
+    "agent_id": "e0860ea4-1756-4bd5-b9f7-cdb52f30d455"
+  },
+  "branch": "agent/T-023-yaarian-sync-impl",
+  "head_commit": "2392255b1048f255a323fa753cdf69ef00d3dc03",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-023-sync-impl",
+  "files_changed": [
+    "projects/yaarian/apps/mobile/src/sync/resource.ts",
+    "projects/yaarian/apps/mobile/docs/client-sync.md",
+    "projects/yaarian/apps/mobile/__tests__/consentSyncRound1.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/consentSyncD040Stronger.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/resource.test.ts"
+  ],
+  "commands_run": [
+    "npm run typecheck",
+    "npm run lint",
+    "npm run test:m1",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
+  ],
+  "test_output_tail": "Slice 1 fix pass 1 at 2392255b1048f255a323fa753cdf69ef00d3dc03 (tests-first a8e4086). mobile 30 suites, 246 passed, 15 todo; PR #46 CI green. Non-test lines vs origin/main: 462 code (added+removed; 367 added) plus docs 18/7; over the ~400 guide, flagged for orchestrator.",
+  "metrics_files": [],
+  "assumptions": [
+    "F-T-023-1..9 fixed, consult 1, 2, 4 applied, consult 3 unchanged; all five mutants.py mutants killed. Not split: orchestrator to decide on slice 1b."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-19T19:23:20.594496+00:00"
+}

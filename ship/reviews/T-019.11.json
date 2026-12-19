@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "FAIL",
+  "reviewed_head": "7079e58248eda402ace6cc0c50fc0a73071cd637",
+  "base": "4362354b861639377a704e609e6680f4524bb01d",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "a2c21c52-af36-4690-9e58-75140c5d1995"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/media.ts"
+  ],
+  "written_at": "2026-12-19T19:24:03.265809+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL for PR #42, T-019 slice 1a, D-046 (a), 4362354..7079e58. All five prior IDs across four scoped items passed their targeted reproductions. The migration test rewrite weakened an existing assertion (601) and omitted a field from the new attempt comparison (602). No production regression found. Locked npm ci, typecheck, lint, DB-enabled M1 (213 shared, 146 backend, 201 mobile) and all three GitHub checks passed. The lockfile is unchanged. The PR table lists all five IDs. See ship/reports/review-artifacts/T-019/1a-r3-astra/ for checks.log, results.log, verify.log and reproductions.",
+    "findings": [
+      {
+        "id": "F-T-019-401",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 23,
+        "title": "Mixed list replies fail closed",
+        "evidence": "Only the two outer schemas changed to z.strictObject at lines 23 and 25. Entry projection, required fields and error parsing are unchanged. Both the six committed cases at 50c053e and the six original cases failed with the 4362354 parser, returning [] or false. Both sets pass at 7079e58, including occupied 503. Stubbed empty replies and real LiveKit empty and populated room checks passed.",
+        "test": "ship/reports/review-artifacts/T-019/1a-r3-astra/results.log",
+        "decision": "D-046"
+      },
+      {
+        "id": "F-T-019-501",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/room-generation.test.ts",
+        "line": 156,
+        "title": "The migration test now exercises an ambiguous attempt and the reconciliation view",
+        "evidence": "The ended call has an ambiguous attempt. The test checks the pre-migration status and compares the attempt projection and all view columns after each migrate(). Changing the nonce failed at line 172. See 602 for one omitted attempt column.",
+        "test": "ship/reports/review-artifacts/T-019/1a-r3-astra/results.log",
+        "decision": "D-046"
+      },
+      {
+        "id": "F-T-019-552",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/room-generation.test.ts",
+        "line": 172,
+        "title": "Deleting the ambiguous attempt now fails the migration test",
+        "evidence": "The delete mutant alone failed the committed test at line 172 with an empty attempt list. The unmodified migration passed. The view comparison runs at lines 173 and 178.",
+        "test": "ship/reports/review-artifacts/T-019/1a-r3-astra/results.log",
+        "decision": "D-046"
+      },
+      {
+        "id": "F-T-019-502",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/media.test.ts",
+        "line": 262,
+        "title": "Five stalled bodies exercise the shared timeout",
+        "evidence": "Both earlier timing tests remain. The new parallel test checks five hits and rejections, occupied 503 and a combined duration of at least 1850 and under 3000 ms, matching the original timing control. The clean test took 2005 ms. A shared 200 ms timeout failed at line 272 with 203 ms elapsed.",
+        "test": "ship/reports/review-artifacts/T-019/1a-r3-astra/results.log",
+        "decision": "D-046"
+      },
+      {
+        "id": "F-T-019-551",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/room-generation.test.ts",
+        "line": 145,
+        "title": "A later migration no longer breaks the 010 test",
+        "evidence": "The test requires membership and checks named columns, including null generation fields. All six room-generation tests passed with 011_inbox_probe.sql containing SELECT 1. The narrower calls projection caused a separate regression tracked as 601.",
+        "test": "ship/reports/review-artifacts/T-019/1a-r3-astra/results.log",
+        "decision": "D-046"
+      },
+      {
+        "id": "F-T-019-601",
+        "severity": "BLOCKER",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/room-generation.test.ts",
+        "line": 158,
+        "title": "The rewrite loses protection for seeded call data",
+        "evidence": "PROJECT.md Reviews line 17 prohibits weakening existing tests. The fix2 brief lines 32–34 and 43–45 requires preserving seeded values with named columns. insertCall seeds accepted_at at lines 25–26. Appending UPDATE calls SET accepted_at = NULL WHERE state = 'accepted' to 010 fails the 4362354 comparison at line 159 but passes 6/6 at 7079e58. The new query compares only four of twelve existing columns. Explicitly list all twelve pre-010 columns as in verify.py. This catches the mutation and passes clean and with 011. The actual migration is unchanged.",
+        "test": "ship/reports/review-artifacts/T-019/1a-r3-astra/review.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-602",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/room-generation.test.ts",
+        "line": 160,
+        "title": "The attempt comparison omits released_at",
+        "evidence": "The new snapshot selects eight of nine provisioning columns. Appending UPDATE room_provisioning SET released_at = now() WHERE state = 'ambiguous' passes 6/6 at head but fails the saved Opus control at line 61. The view does not expose released_at. Adding it to the projection catches the change in verify.log. This is additional coverage beyond the two specified mutants.",
+        "test": "ship/reports/review-artifacts/T-019/1a-r3-astra/review.py",
+        "decision": null
+      }
+    ]
+  }
+}

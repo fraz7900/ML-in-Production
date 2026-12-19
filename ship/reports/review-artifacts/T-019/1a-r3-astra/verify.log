@@ -1,0 +1,18 @@
+accepted-head expanded projection exit 1
+❯ src/room-generation.test.ts (6 tests | 1 failed) 859ms
+AssertionError: expected [ { …(12) }, { …(12) } ] to deeply equal [ { …(12) }, { …(12) } ]
+-     "accepted_at": 2026-12-19T19:22:40.270Z,
++     "accepted_at": null,
+❯ src/room-generation.test.ts:171:27
+Tests  1 failed | 5 passed (6)
+release-head expanded projection exit 1
+❯ src/room-generation.test.ts (6 tests | 1 failed) 687ms
+AssertionError: expected [ { …(9) } ] to deeply equal [ { …(9) } ]
+-     "released_at": null,
++     "released_at": 2026-12-19T19:22:41.594Z,
+❯ src/room-generation.test.ts:172:30
+Tests  1 failed | 5 passed (6)
+noop011 expanded projection exit 0
+Tests  6 passed (6)
+clean expanded projection exit 0
+Tests  6 passed (6)

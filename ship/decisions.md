@@ -1286,3 +1286,22 @@ Channel: relayed by the operator in Paseo ("Human answers (relayed by the operat
 - D-047 closed: T-024 merged as 32302e6 (squash of the reviewed head f6e90f6). F-T-011-6 is fixed on main. MINOR
   follow-ups kept open in the backlog: F-T-024-1, F-T-024-51 (the shared test does not probe non-integer or string
   TTLs), F-T-024-52 (the e2e smoke run is mocked).
+
+## D-050 (PENDING, asked 2026-12-19 19:05): T-019 slice 1a (PR #42) after the D-046 pass: a weakened migration test
+
+- Asked by: the orchestrator. Need by: before T-019 slice 1b starts.
+- Facts: the D-046 fix pass (PR #42 at 7079e58) fixed everything it was asked to: F-T-019-401 (MAJOR, strict
+  reply schemas), 501/552, 502, 551; production change only the two outer schemas; all 560 M1 tests and CI pass. The
+  fresh Astra delta review (T-019.11, FAIL) found that the rewrite of the migration test compares only 4 of the 12
+  pre-existing `calls` columns, so a migration that cleared `accepted_at` now passes the tests while the old test
+  caught it: F-T-019-601 (BLOCKER, regression; PROJECT.md forbids weakening existing tests). Also F-T-019-602 (MINOR:
+  the provisioning snapshot omits `released_at`). Migration 010 itself is unchanged and correct. The reviewer saved
+  and ran a test-only fix (all 12 columns named, plus `released_at`) that catches both mutants and still passes with a
+  later migration 011 (ship/reports/review-artifacts/T-019/1a-r3-astra/verify.py, verify.log). D-046 allowed one pass
+  and one delta review. What next?
+  - (a) Recommended: one test-only micro-pass applying exactly the reviewer's verified projection (601, 602), no
+    production change; verified by the Checker (re-running the reviewer's mutants and verify.py) and a short fresh Opus
+    check on claude5, no further Astra review (budget); then slice 1a is accepted.
+  - (b) The same micro-pass with one more fresh Astra delta review (uses Astra budget).
+  - (c) Accept slice 1a now and make 601/602 the first commit of slice 1b.
+- Answer: pending.

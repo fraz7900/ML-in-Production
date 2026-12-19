@@ -517,3 +517,9 @@ WSL (as your normal user):
   fixed on main; D-047 closed; F-T-024-1/51/52 stay as follow-ups. Main checkout pulled to 32302e6; main CI on
   32302e6 running. D-048 answered (a): T-022 resumes with a one-off uncommitted 169-entry exclude and the documented
   react 19.3.0 deviation (conditional on the full acceptance suite and the reviewers confirming react-dom's peer range).
+- 2026-12-19 19:05 T-019.11 Astra delta of 1a fix pass 2 (7079e58): FAIL. 401, 501/552, 502, 551 fixed; new BLOCKER
+  F-T-019-601 (regression: the migration-test rewrite compares 4 of 12 calls columns, so clearing accepted_at slips
+  through) and MINOR 602 (released_at not compared); the reviewer's test-only fix is saved and verified. D-050 asked.
+  T-023 fix pass 1 pushed at 2392255 (462 non-test lines; orchestrator decided no split: under the ~600 split
+  threshold, all MUST items in); round 2: Checker, fresh Astra delta 311efcbc (today's 3rd Astra review), fresh Opus
+  second review 705a5cb7 (claude5). T-011 fix pass commits pushed (80645c6 tests, 85c4654 fixes).

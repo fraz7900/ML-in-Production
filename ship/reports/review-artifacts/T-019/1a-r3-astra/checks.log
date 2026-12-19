@@ -24,3 +24,8 @@ Tests:       201 passed, 201 total
  ✓ src/media.test.ts > LiveKit media transport > F-T-019-456 rooms, participants and remove give up on a server that never answers 2003ms
  ✓ src/media.test.ts > LiveKit media transport > F-T-019-502 all five methods give up on a stalled body after about 2 s, not sooner and not later 2005ms
  ✓ src/media.test.ts > LiveKit media transport > F-T-019-456 rooms gives up on a reply whose body stalls after the headers 2002ms
+npm ci --ignore-scripts, typecheck, lint, DB-enabled test:m1 each exited 0.
+gh pr checks 42
+check (3.11) pass 33s run 50528373289 job 155909057337
+check (3.12) pass 34s run 50528373289 job 155909057161
+yaarian pass 2m27s run 50528373281 job 155909056868
