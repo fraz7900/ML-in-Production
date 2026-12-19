@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "FAIL",
+  "reviewed_head": "0dc2f5f4e78c906f9405eb54b77c64b3269ffd86",
+  "base": "e238103c08a8298d9810681caca0699b5e84a873",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "c7a1c657-20a7-453e-9cb6-469e4809869f"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-19T03:26:50.270666+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. PR #22 at 0dc2f5f, design only. One MAJOR and four MINOR findings. The T-016 stack can refuse every post-block rejoin without producing the separate timed reconnect required by D-004. Reviewed T-016 at 0f675fb. Shared tests 189 passed, SDK receiver tests 4 passed. Backend scaffold tests 6 passed, 2 blocked by sandbox listen EPERM on loopback. Stopped testing there. No live timing results claimed.",
+    "findings": [
+      {
+        "id": "F-T-019-1",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 199,
+        "title": "The reconnect trial can end without an admitted rejoin to time",
+        "evidence": "D-004 and T-019.2 require a separate reconnect removal measurement. At T-016 0f675fb, infra/docker-compose.yml sets room.auto_create=false and backend.test.ts:1416–1435 expects refusal until the room exists. Follow lines 199–207 with a successful block. safety/routes.ts:47–64 and rooms/media.ts:62–70 end the call and delete the room before B reconnects. B can then only demonstrate prevention. Lines 196–198 handle this for first connection only, and line 226 correctly disallows passing with a missing measurement. Keep the prevention trial and add a mandatory full rejoin with B's existing credentials after committed block, staging a late room and holding competing room-start cleanup and inventory until the join check acts. Require observed readmission, correlated removal and absence within 5 s. Report signal resume separately.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 161,
+        "title": "Keep the existing room admission setting in the proposed Compose configuration",
+        "evidence": "The implementation base at 0f675fb already supplies LIVEKIT_CONFIG with room.auto_create=false. The example supplies a separate candidate config body with only webhook settings. It leaves config precedence unresolved and risks losing the absent-room refusal tested at backend.test.ts:1416. Specify one merged config retaining auto_create=false and verify refusal alongside signed delivery.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-019-3",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 116,
+        "title": "A fresh room start can inherit a prior cleanup delay",
+        "evidence": "At 0f675fb rooms/media.ts:107–109,164–167, queueRoomCleanup uses ON CONFLICT DO NOTHING and cleanRoom skips a future retry_at. A delayed create arriving just after an unsuccessful probe can therefore wait up to the existing 30 s backoff despite a verified room_started. Specify making the pending row due now on new evidence under lock, retaining attempts and alert state. Test a late start with a future retry_at against the merged T-016 fix.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-019-4",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 108,
+        "title": "Define completion after a lost removal response in a surviving room",
+        "evidence": "Lines 106–114 require successful removal plus absence, or room absence. If removal takes effect but its reply is lost, the other party can keep the room alive. A retry returning participant-not-found would leave the inbox stuck even when a fresh successful list proves the target gone. Specify how authoritative absence resolves the old SID, including an eligible replacement, and test response loss without relying on any particular retry status.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-019-5",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 195,
+        "title": "Specify a usable admission timestamp for the pinned RTC client",
+        "evidence": "In @livekit/rtc-node 1.2.4 src/room.ts:895–896 the RoomEvent.Connected emission is commented out. connect() updates ConnectionStateChanged and resolves after its FFI callback (lines 311–413). Define the observed signal explicitly, use connect start as a conservative timing origin when needed, and require independent evidence of admission even when disconnect wins. This avoids waiting on an unsupported event or timing a refusal.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}

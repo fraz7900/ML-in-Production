@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "task": "T-010",
+  "verdict": "INCONCLUSIVE",
+  "reviewed_head": "42ce539613a3c3c3587dcb3099c90545a4469791",
+  "base": "c9c652f94420060689cb869b077bcc57ea64e321",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "128346ed-8363-4c39-995a-135e4cc5a21f"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-19T03:28:00.944124+00:00",
+  "gate": "INCONCLUSIVE",
+  "findings": {
+    "summary": "INCONCLUSIVE at 42ce539. Review stopped on EPERM during npm ci (esbuild install.js, spawnSync esbuild --version). The expected NPM_CONFIG_IGNORE_SCRIPTS and NPM_CONFIG_MIN_RELEASE_AGE were absent. I ran npm ci without verifying those settings first. See /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-010/checks.log. No retry or workaround. Typecheck, lint, test:m1, baseline, mutation and limitation reproductions did not run. F-T-010-1, F-T-010-2 and F-T-010-3 remain unverified. The empty findings array is not a PASS and must not be used to close any IDs or compute the gate.",
+    "findings": []
+  }
+}

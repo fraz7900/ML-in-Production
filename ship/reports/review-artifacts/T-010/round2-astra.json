@@ -1,0 +1,4 @@
+{
+  "summary": "INCONCLUSIVE at 42ce539. Review stopped on EPERM during npm ci (esbuild install.js, spawnSync esbuild --version). The expected NPM_CONFIG_IGNORE_SCRIPTS and NPM_CONFIG_MIN_RELEASE_AGE were absent. I ran npm ci without verifying those settings first. See /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-010/checks.log. No retry or workaround. Typecheck, lint, test:m1, baseline, mutation and limitation reproductions did not run. F-T-010-1, F-T-010-2 and F-T-010-3 remain unverified. The empty findings array is not a PASS and must not be used to close any IDs or compute the gate.",
+  "findings": []
+}

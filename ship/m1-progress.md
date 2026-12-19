@@ -102,3 +102,9 @@ WSL (as your normal user):
 - 2026-12-18 PR #9 D-003 fix pass pushed: c9c652f..42ce539 (+318/-42 in 9 mobile files, tests first in ac92d82).
   Orchestrator re-ran npm ci, typecheck, lint, test:m1 (213 + 8 + 198 mobile): PASS; CI green. Round-2 delta Astra
   review launched.
+- 2026-12-18 T-019 PR #22 round-1 Astra review: FAIL (T-019.1; F-T-019-1 MAJOR reconnect trial can end without a timed
+  readmission; F-T-019-2..5 MINOR). Waiting for the Opus second review before the single fix pass.
+- 2026-12-18 T-010 PR #9 round-2 delta review stopped at install: the Codex reviewer session lacked the npm guard env
+  (NPM_CONFIG_IGNORE_SCRIPTS etc.) and PR #9's branch predates main's committed .npmrc; esbuild's install script was
+  refused by the sandbox. Recorded INCONCLUSIVE (T-010.7, counts as not run). Relaunched fresh with
+  `npm ci --ignore-scripts` (main's CI method). Guard gap reported to the operator.

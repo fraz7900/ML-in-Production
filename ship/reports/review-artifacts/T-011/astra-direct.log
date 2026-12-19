@@ -1,0 +1,242 @@
+✖ F-T-011-1 offer the fixed protocol followed by the session (19.181118ms)
+✖ F-T-011-1 accept the documented protocol (0.645703ms)
+✖ F-T-011-1 reject credential echo (0.481142ms)
+✔ control valid lifetime and sanitized JWT failures (14.937588ms)
+✖ F-T-011-2 reject 61 second JWT (0.603798ms)
+✖ F-T-011-2 reject 600 second JWT (0.693461ms)
+✔ control strict fields and typical private values (3.500352ms)
+✖ F-T-011-3 reject ip:2001:db8::1 (2.010988ms)
+✖ F-T-011-3 reject ip:::1 (0.346534ms)
+✖ F-T-011-3 reject ip:fe80::a (0.219329ms)
+✖ F-T-011-4 isolate child from shared storage without starting any services (4.550321ms)
+✖ F-T-011-5 reject non-loopback base before fetch (1.108324ms)
+✖ F-T-011-5 reject a path changing origin before sending credentials (1.493259ms)
+✖ F-T-011-6 standalone scanner detects explicit real-name field (0.186138ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 2
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56.003599
+
+✖ failing tests:
+
+test at ../../../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-review.mjs:36:1
+✖ F-T-011-1 offer the fixed protocol followed by the session (19.181118ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(socket(t, "yaarian.v1").offerOK)
+  
+      at TestContext.<anonymous> (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-review.mjs:37:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-review.mjs:39:1
+✖ F-T-011-1 accept the documented protocol (0.645703ms)
+  AssertionError [ERR_ASSERTION]: unexpected signaling subprotocol
+      at EventStream.assertHealthy (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-review-astra/projects/yaarian/scripts/e2e-client.ts:108:5)
+      at EventStream.ready (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-review-astra/projects/yaarian/scripts/e2e-client.ts:116:10)
+      at TestContext.<anonymous> (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-review.mjs:40:40)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-review.mjs:42:1
+✖ F-T-011-1 reject credential echo (0.481142ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-review.mjs:43:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at ../../../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-review.mjs:68:29
+✖ F-T-011-2 reject 61 second JWT (0.603798ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-review.mjs:69:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at ../../../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-review.mjs:68:29
+✖ F-T-011-2 reject 600 second JWT (0.693461ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-review.mjs:69:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at ../../../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-review.mjs:82:63
+✖ F-T-011-3 reject ip:2001:db8::1 (2.010988ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-review.mjs:83:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at ../../../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-review.mjs:82:63
+✖ F-T-011-3 reject ip:::1 (0.346534ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-review.mjs:83:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at ../../../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-review.mjs:82:63
+✖ F-T-011-3 reject ip:fe80::a (0.219329ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-review.mjs:83:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at ../../../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-review.mjs:85:1
+✖ F-T-011-4 isolate child from shared storage without starting any services (4.550321ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   separateDB: false,
+  +   separatePrefix: false
+  -   separateDB: true,
+  -   separatePrefix: true
+    }
+  
+      at TestContext.<anonymous> (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-review.mjs:106:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Object],
+    expected: [Object],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-review.mjs:108:1
+✖ F-T-011-5 reject non-loopback base before fetch (1.108324ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(!contacted)
+  
+      at TestContext.<anonymous> (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-review.mjs:115:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-review.mjs:117:1
+✖ F-T-011-5 reject a path changing origin before sending credentials (1.493259ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(!forwarded)
+  
+      at TestContext.<anonymous> (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-review.mjs:126:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-review.mjs:128:1
+✖ F-T-011-6 standalone scanner detects explicit real-name field (0.186138ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-011/astra-review.mjs:129:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
