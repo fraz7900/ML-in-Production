@@ -557,3 +557,21 @@ Channel: relayed by the operator in Paseo (human answered on mobile). The operat
     login is expired), the expected duration, and the success metric; the orchestrator then writes a task spec, runs
     a timing run and brings the `shipctl gpu plan` back for approval.
 - Answer: pending.
+
+---
+
+## D-019 (2026-12-18 ~23:45, TEMPORARY): new Opus second reviews run on claude5 (claude4 as fallback)
+
+- Asked by: the human, relayed by the operator in Paseo (temporary operator decision, this M1 review round only).
+- Answer (operator's message, quoted): "To save the claude2 seat's usage limit, launch every NEW Opus second review on
+  claude5 instead of claude2, starting now. Provider claude5, model claude-opus-5-5, thinking high, fresh agent with no
+  authoring context. There is no second-review profile for claude5, so put the reviewer system prompt from profile
+  second-review-opus-claude2 at the top of the review brief (adversarial reviewer, re-run tests yourself, never trust
+  another agent's report). If claude5 reports a usage limit, use claude4 with the same settings. Keep the rule that a
+  second reviewer must not have worked on the PR under review: do not reuse claude5/claude4 agents that consulted on or
+  implemented the same task (for example 28b07e5 on T-019) as its reviewer; start a fresh agent. Reviews already
+  running on claude2 (ee43de8) finish where they are. Do not relaunch them. This is not a permanent seat-policy
+  change: do not edit PROJECT.md or the Paseo config for it. It ends when this M1 round of reviews is done or when
+  the operator says so. Log it once in ship/decisions.md as a temporary operator decision."
+- What it changes: new Opus second reviews launch on claude5 (fallback claude4) as fresh agents with the reviewer
+  system prompt; no PROJECT.md or Paseo config change; ends with this M1 review round or on the operator's word.
