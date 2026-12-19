@@ -530,7 +530,7 @@ WSL (as your normal user):
 - 2026-12-19 19:40 T-020 phase 2 prep done: PR #51 (1207cfa; docs/two-phone-run.md 14-step checklist with pass/fail
   and results template, scripts/two-phone-run.sh adb-reverse helper; CI green). Open items O-1 (compose LiveKit
   --node-ip 127.0.0.1) and O-2 (no consent/call/audio UI until T-023 slice 4 and T-015) block the human's device run.
-  Review: one Astra review owed (D-049), waiting for tomorrow's Astra budget. Checker on T-023 fix pass 1 at 2392255:
+  Review: one Astra review owed (D-049), waiting for the Astra weekly reset (Tue 12-22, D-058). Checker on T-023 fix pass 1 at 2392255:
   PASS (tests-first 11 failing at a8e4086, none beyond the 4 declared it.failing at head; only the new-in-PR
   detach/backoff test changed, deliberately; non-test +384/-103 incl. docs). T-023 Astra and Opus round-2 reviews
   still running.
@@ -543,7 +543,7 @@ WSL (as your normal user):
   both-silent control fail at their checks; no hostname in output; F-T-011-201..207 addressed; PR now 573 lines
   (scripts only; under the ~600 split threshold). Possible flaky backend test F-T-016-6 (app.test.ts failed once,
   passed on retry). Checker launched (including a 5x rerun of that test). The fresh Astra delta review waits for
-  tomorrow's Astra budget (today's 3 used: T-024, T-019.1a, T-023) unless the human approves codex-academic.
+  the Astra weekly reset (Tue 12-22, D-058; today's 3 used: T-024, T-019.1a, T-023) unless the human approves codex-academic.
 - 2026-12-19 20:15 T-025 Phase 1 design done: PR #52 (d60c8bf; finish-on-ineligibility.md, 265 lines; CI green). One
   rule: consent withdrawal, unfriend, suspension and ban end the live call in the same transaction via a finishCall
   helper, LiveKit removal after commit; direct SQL edits caught by the 1 s maintenance loop; sweep stays the backstop;
@@ -581,7 +581,7 @@ WSL (as your normal user):
   startup refusal, audit record, token rotation, no token in shell history, threat-model entry), 104 new log codes
   must be added to the logger allowlist). Carry-over for the T-019.1e brief: the stale-SID re-check of an ended call
   must run at once, not wait for the sweep (T-025 design section on F-6). Next: one fresh Astra design review within
-  the Astra budget (tomorrow) before T-025 Phase 1 can be accepted; MINORs 101-104 to be folded into the Phase 2
+  the Astra budget (spent now under D-058) before T-025 Phase 1 can be accepted; MINORs 101-104 to be folded into the Phase 2
   slice briefs (103 must land with T-025.3b, including the threat-model entry).
 - 2026-12-19 16:20 (system clock; resumed after the orchestrator was closed) Human answered D-050..D-055, all the
   recommended options; recorded. Restart check: all task worktrees match their pushed heads; no pending permissions;
