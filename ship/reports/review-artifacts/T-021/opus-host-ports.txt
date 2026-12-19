@@ -1,0 +1,22 @@
+## --profile '*' services
+livekit
+postgres
+redis
+## up C (non-default ports)
+ Container yaarian-t021rev-c-redis-1 Healthy 
+ Container yaarian-t021rev-c-livekit-1 Healthy 
+ Container yaarian-t021rev-c-postgres-1 Healthy 
+## redis PING via host port
++PONG
+
+## livekit http via host port
+OK
+## postgres via host port (DATABASE_URL from README pattern)
+[{"db":"yaarian","port":5432}]
+## down C (with --profile '*', no env)
+ Volume yaarian-t021rev-c_yaarian_postgres_data Removing 
+ Network yaarian-t021rev-c_default Removing 
+ Volume yaarian-t021rev-c_yaarian_postgres_data Removed 
+ Network yaarian-t021rev-c_default Removed 
+## leftovers
+(none above = clean)

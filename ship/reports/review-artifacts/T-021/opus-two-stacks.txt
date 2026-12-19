@@ -1,0 +1,68 @@
+## up A
+ Network yaarian-t021rev-a_default Creating 
+ Volume yaarian-t021rev-a_yaarian_postgres_data Creating 
+ Volume yaarian-t021rev-a_yaarian_postgres_data Created 
+ Network yaarian-t021rev-a_default Created 
+ Container yaarian-t021rev-a-redis-1 Creating 
+ Container yaarian-t021rev-a-postgres-1 Creating 
+ Container yaarian-t021rev-a-livekit-1 Creating 
+ Container yaarian-t021rev-a-livekit-1 Created 
+ Container yaarian-t021rev-a-postgres-1 Created 
+ Container yaarian-t021rev-a-redis-1 Created 
+ Container yaarian-t021rev-a-redis-1 Starting 
+ Container yaarian-t021rev-a-livekit-1 Starting 
+ Container yaarian-t021rev-a-postgres-1 Starting 
+ Container yaarian-t021rev-a-redis-1 Started 
+ Container yaarian-t021rev-a-livekit-1 Started 
+ Container yaarian-t021rev-a-postgres-1 Started 
+ Container yaarian-t021rev-a-redis-1 Waiting 
+ Container yaarian-t021rev-a-livekit-1 Waiting 
+ Container yaarian-t021rev-a-postgres-1 Waiting 
+ Container yaarian-t021rev-a-redis-1 Healthy 
+ Container yaarian-t021rev-a-livekit-1 Healthy 
+ Container yaarian-t021rev-a-postgres-1 Healthy 
+rc=0
+## up B
+ Network yaarian-t021rev-b_default Creating 
+ Volume yaarian-t021rev-b_yaarian_postgres_data Creating 
+ Volume yaarian-t021rev-b_yaarian_postgres_data Created 
+ Network yaarian-t021rev-b_default Created 
+ Container yaarian-t021rev-b-redis-1 Creating 
+ Container yaarian-t021rev-b-postgres-1 Creating 
+ Container yaarian-t021rev-b-livekit-1 Creating 
+ Container yaarian-t021rev-b-livekit-1 Created 
+ Container yaarian-t021rev-b-postgres-1 Created 
+ Container yaarian-t021rev-b-redis-1 Created 
+ Container yaarian-t021rev-b-livekit-1 Starting 
+ Container yaarian-t021rev-b-redis-1 Starting 
+ Container yaarian-t021rev-b-postgres-1 Starting 
+ Container yaarian-t021rev-b-livekit-1 Started 
+ Container yaarian-t021rev-b-redis-1 Started 
+ Container yaarian-t021rev-b-postgres-1 Started 
+ Container yaarian-t021rev-b-postgres-1 Waiting 
+ Container yaarian-t021rev-b-redis-1 Waiting 
+ Container yaarian-t021rev-b-livekit-1 Waiting 
+ Container yaarian-t021rev-b-livekit-1 Healthy 
+ Container yaarian-t021rev-b-redis-1 Healthy 
+ Container yaarian-t021rev-b-postgres-1 Healthy 
+rc=0
+## ps
+yaarian-t021rev-b-postgres-1	Up 10 seconds (healthy)	127.0.0.1:35432->5432/tcp
+yaarian-t021rev-b-redis-1	Up 10 seconds (healthy)	127.0.0.1:36379->6379/tcp
+yaarian-t021rev-b-livekit-1	Up 10 seconds (healthy)	127.0.0.1:37880->7880/tcp, 127.0.0.1:37881->7881/tcp, 127.0.0.1:37882->7882/udp
+yaarian-t021rev-a-postgres-1	Up 22 seconds (healthy)	127.0.0.1:25432->5432/tcp
+yaarian-t021rev-a-redis-1	Up 22 seconds (healthy)	127.0.0.1:26379->6379/tcp
+yaarian-t021rev-a-livekit-1	Up 22 seconds (healthy)	127.0.0.1:27880->7880/tcp, 127.0.0.1:27881->7881/tcp, 127.0.0.1:27882->7882/udp
+yaarian-livekit	Up 18 minutes (healthy)	127.0.0.1:7880-7881->7880-7881/tcp, 127.0.0.1:7882->7882/udp
+yaarian-redis	Up 22 minutes (healthy)	127.0.0.1:6379->6379/tcp
+yaarian-postgres	Up 22 minutes (healthy)	127.0.0.1:5432->5432/tcp
+## limits
+/yaarian-t021rev-a-postgres-1 NanoCpus=1000000000 Memory=536870912
+/yaarian-t021rev-a-redis-1 NanoCpus=1000000000 Memory=536870912
+/yaarian-t021rev-a-livekit-1 NanoCpus=2000000000 Memory=1073741824
+## mem usage
+yaarian-t021rev-a-postgres-1	60.29MiB / 512MiB	0.04%
+yaarian-t021rev-a-redis-1	17.88MiB / 512MiB	0.48%
+yaarian-t021rev-a-livekit-1	40.96MiB / 1GiB	0.04%
+## livekit A log
+livekit-1  | 2026-12-19T03:59:00.126Z	INFO	livekit	service/server.go:315	starting LiveKit server	{"portHttp": 7880, "nodeID": "ND_HPCovqoko2JL", "nodeIP": "172.20.0.3", "version": "1.14.1", "bindAddresses": ["0.0.0.0"], "rtc.portTCP": 7881, "rtc.portUDP": {"Start":7882,"End":0}}

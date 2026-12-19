@@ -1,0 +1,45 @@
+## test:m1 against stack A (non-default ports)
+
+> test:m1
+> npm run build:shared && npm run test --workspaces --if-present
+
+
+> build:shared
+> npm run build -w @yaarian/shared
+
+
+> @yaarian/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @yaarian/shared@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-021-review-opus/projects/yaarian/packages/shared
+
+
+ Test Files  1 passed (1)
+      Tests  189 passed (189)
+   Start at  22:59:37
+   Duration  632ms (transform 40%, import 36%, tests 22%, worker 1%)
+
+
+> test
+> vitest run
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-021-review-opus/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  22:59:38
+   Duration  1.18s (tests 90%, import 8%, transform 2%)
+
+
+> test
+> jest --passWithNoTests
+
+No tests found, exiting with code 0
+rc=0

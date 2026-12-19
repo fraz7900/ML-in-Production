@@ -1,0 +1,177 @@
+## config (no profile)
+name: yaarian
+services:
+  postgres:
+    deploy:
+      resources:
+        limits:
+          cpus: 1
+          memory: "536870912"
+    environment:
+      POSTGRES_DB: yaarian
+      POSTGRES_PASSWORD: yaarian_dev_only
+      POSTGRES_USER: yaarian
+    image: postgres:16.16-alpine
+    networks:
+      default: null
+    volumes:
+      - type: volume
+        source: yaarian_postgres_data
+        target: /var/lib/postgresql/data
+        volume: {}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U yaarian -d yaarian
+      timeout: 5s
+      interval: 10s
+      retries: 5
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 5432
+        published: "5432"
+        protocol: tcp
+  redis:
+    deploy:
+      resources:
+        limits:
+          cpus: 1
+          memory: "536870912"
+    image: redis:7.4.12-alpine
+    networks:
+      default: null
+    healthcheck:
+      test:
+        - CMD
+        - redis-cli
+        - ping
+      timeout: 5s
+      interval: 10s
+      retries: 5
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 6379
+        published: "6379"
+        protocol: tcp
+networks:
+  default:
+    name: yaarian_default
+volumes:
+  yaarian_postgres_data:
+    name: yaarian_yaarian_postgres_data
+rc=0
+## services (no profile)
+redis
+postgres
+## services (media)
+livekit
+postgres
+redis
+## config (media)
+name: yaarian
+services:
+  livekit:
+    profiles:
+      - media
+    deploy:
+      resources:
+        limits:
+          cpus: 2
+          memory: "1073741824"
+    command:
+      - --dev
+      - --bind
+      - 0.0.0.0
+      - --keys
+      - 'devkey: secret'
+    image: livekit/livekit-server:v1.14.1
+    networks:
+      default: null
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -q -O- http://127.0.0.1:7880 || exit 1
+      timeout: 5s
+      interval: 10s
+      retries: 5
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 7880
+        published: "7880"
+        protocol: tcp
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 7881
+        published: "7881"
+        protocol: tcp
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 7882
+        published: "7882"
+        protocol: udp
+  postgres:
+    deploy:
+      resources:
+        limits:
+          cpus: 1
+          memory: "536870912"
+    environment:
+      POSTGRES_DB: yaarian
+      POSTGRES_PASSWORD: yaarian_dev_only
+      POSTGRES_USER: yaarian
+    image: postgres:16.16-alpine
+    networks:
+      default: null
+    volumes:
+      - type: volume
+        source: yaarian_postgres_data
+        target: /var/lib/postgresql/data
+        volume: {}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U yaarian -d yaarian
+      timeout: 5s
+      interval: 10s
+      retries: 5
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 5432
+        published: "5432"
+        protocol: tcp
+  redis:
+    deploy:
+      resources:
+        limits:
+          cpus: 1
+          memory: "536870912"
+    image: redis:7.4.12-alpine
+    networks:
+      default: null
+    healthcheck:
+      test:
+        - CMD
+        - redis-cli
+        - ping
+      timeout: 5s
+      interval: 10s
+      retries: 5
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 6379
+        published: "6379"
+        protocol: tcp
+networks:
+  default:
+    name: yaarian_default
+volumes:
+  yaarian_postgres_data:
+    name: yaarian_yaarian_postgres_data
+rc=0
+## -p overrides name
+name: yaarian-x

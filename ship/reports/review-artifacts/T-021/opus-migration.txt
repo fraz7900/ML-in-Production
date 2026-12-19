@@ -1,0 +1,62 @@
+## 1. old-style stack (main compose, container_name) under -p yaarian-t021rev-mig
+ Network yaarian-t021rev-mig_default Creating 
+ Volume yaarian-t021rev-mig_yaarian_postgres_data Creating 
+ Volume yaarian-t021rev-mig_yaarian_postgres_data Created 
+ Network yaarian-t021rev-mig_default Created 
+ Container yaarian-t021rev-old-redis Creating 
+ Container yaarian-t021rev-old-postgres Creating 
+ Container yaarian-t021rev-old-livekit Creating 
+ Container yaarian-t021rev-old-livekit Created 
+ Container yaarian-t021rev-old-postgres Created 
+ Container yaarian-t021rev-old-redis Created 
+ Container yaarian-t021rev-old-livekit Starting 
+ Container yaarian-t021rev-old-postgres Starting 
+ Container yaarian-t021rev-old-redis Starting 
+ Container yaarian-t021rev-old-postgres Started 
+ Container yaarian-t021rev-old-livekit Started 
+ Container yaarian-t021rev-old-redis Started 
+ Container yaarian-t021rev-old-livekit Waiting 
+ Container yaarian-t021rev-old-postgres Waiting 
+ Container yaarian-t021rev-old-redis Waiting 
+ Container yaarian-t021rev-old-postgres Healthy 
+ Container yaarian-t021rev-old-livekit Healthy 
+ Container yaarian-t021rev-old-redis Healthy 
+rc=0
+CREATE TABLE
+INSERT 0 1
+## 2. PR compose, same project, same ports, NO profile
+ Container yaarian-t021rev-old-postgres Recreate 
+ Container yaarian-t021rev-old-redis Recreate 
+ Container yaarian-t021rev-old-redis Recreated 
+ Container yaarian-t021rev-old-postgres Recreated 
+ Container yaarian-t021rev-mig-postgres-1 Starting 
+ Container yaarian-t021rev-mig-redis-1 Starting 
+ Container yaarian-t021rev-mig-postgres-1 Started 
+ Container yaarian-t021rev-mig-redis-1 Started 
+ Container yaarian-t021rev-mig-postgres-1 Waiting 
+ Container yaarian-t021rev-mig-redis-1 Waiting 
+ Container yaarian-t021rev-mig-postgres-1 Healthy 
+ Container yaarian-t021rev-mig-redis-1 Healthy 
+rc=0
+yaarian-t021rev-mig-postgres-1	Up 10 seconds (healthy)	127.0.0.1:45432->5432/tcp
+yaarian-t021rev-mig-redis-1	Up 10 seconds (healthy)	127.0.0.1:46379->6379/tcp
+yaarian-t021rev-old-livekit	Up 23 seconds (healthy)	127.0.0.1:47880->7880/tcp, 127.0.0.1:47881->7881/tcp, 127.0.0.1:47882->7882/udp
+## 3. PR compose with media
+ Container yaarian-t021rev-mig-postgres-1 Running 
+ Container yaarian-t021rev-mig-redis-1 Running 
+ Container yaarian-t021rev-old-livekit Recreate 
+ Container yaarian-t021rev-old-livekit Recreated 
+ Container yaarian-t021rev-mig-livekit-1 Starting 
+ Container yaarian-t021rev-mig-livekit-1 Started 
+ Container yaarian-t021rev-mig-livekit-1 Waiting 
+ Container yaarian-t021rev-mig-postgres-1 Waiting 
+ Container yaarian-t021rev-mig-redis-1 Waiting 
+ Container yaarian-t021rev-mig-postgres-1 Healthy 
+ Container yaarian-t021rev-mig-redis-1 Healthy 
+ Container yaarian-t021rev-mig-livekit-1 Healthy 
+rc=0
+yaarian-t021rev-mig-livekit-1	Up 10 seconds (healthy)	127.0.0.1:47880->7880/tcp, 127.0.0.1:47881->7881/tcp, 127.0.0.1:47882->7882/udp
+yaarian-t021rev-mig-postgres-1	Up 22 seconds (healthy)	127.0.0.1:45432->5432/tcp
+yaarian-t021rev-mig-redis-1	Up 22 seconds (healthy)	127.0.0.1:46379->6379/tcp
+## data survived?
+42

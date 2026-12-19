@@ -1,0 +1,90 @@
+{
+  "task": "T-021",
+  "pr": 28,
+  "head": "756623fa7d537bfab042547e6305fc9667eaf06f",
+  "base": "origin/main",
+  "round": 1,
+  "reviewer": "Opus second reviewer (cross-family, fresh, no authoring context)",
+  "verdict": "PASS",
+  "summary": "PR #28 meets the T-021 spec and D-012 scope as written. No BLOCKER or MAJOR. Verified by re-running everything myself: (1) Every host port stays bound to 127.0.0.1 for any env value. Eleven injection probes (0.0.0.0:..., [::]:..., embedded quotes, commas, newline plus extra list item, ${HOME}, /udp suffix, leading space) are all rejected by compose ('invalid IP address: 127.0.0.1:...' or 'invalid hostPort'). An empty value falls back to the default. A range value (15432-15433) is accepted but still on 127.0.0.1 (opus-injection.txt). The defaults equal today's ports. No container_name is left. `docker inspect` shows the limits applied (NanoCpus/Memory: pg 1e9/512M, redis 1e9/512M, livekit 2e9/1G). LiveKit runs only under profile media. The named volume, the DEVELOPMENT ONLY comments and the pragmas are byte-identical. `docker compose config` returns rc=0 with and without COMPOSE_PROFILES=media, and `-p` overrides `name: yaarian` (opus-config.txt). (2) CI: COMPOSE_PROFILES=media is set at job level and is visible in every step, including up, logs/down and upload. The CI run log shows yaarian-livekit-1 Created/Healthy, and logs for livekit, postgres and redis were collected. upload-artifact ea165f8d65b6e75b540449e92b4886f43607fa02 equals refs/tags/v4.6.2, a lightweight tag pointing straight at a commit (gh api). permissions stay contents: read. I downloaded the CI artifact (opus-ci-compose.log, 5.8 KB): it has no secrets at all, not even the dev key; LiveKit prints only ports and nodeIP. yaarian CI and check (3.11/3.12) are green on 756623f. (3) .gitignore: no tracked file on main or on any remote branch under projects/yaarian matches the new patterns. (4) Two throwaway stacks (-p yaarian-t021rev-a / -b, ports 25432/26379/27880-2 and 35432/36379/37880-2) came up together healthy with `up -d --wait`. A third stack was reached from the host on non-default ports with the README URL pattern: pg via node-pg connects (db=yaarian), redis PONG, LiveKit HTTP OK. All stacks were torn down with `down -v`, leaving no containers, volumes or networks; the shared yaarian-* containers were never touched (uptime continuous) (opus-two-stacks.txt, opus-host-ports.txt, opus-teardown.txt). (5) `env -u UV_EXCLUDE_NEWER bash scripts/check.sh` rc=0, 65 passed, coverage 100% (opus-check.txt). Findings are all MINOR: the main ones are the undocumented one-time recreation of the shared default stack after merge (F-T-021-101), a silent LiveKit leftover when `down -v` runs without the profile (F-T-021-102), and a test:m1 acceptance step that is literally met but does not exercise the stack at all (F-T-021-103). Rebase versus T-009/T-016 (LIVEKIT_CONFIG): a single trivial hunk next to the removed container_name, nothing incompatible (git merge-tree). Reproductions: opus-repro.sh f101|f102|f103|f104 (each FAILs on 756623f).",
+  "findings": [
+    {
+      "id": "F-T-021-101",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/README.md",
+      "line": 3,
+      "title": "Switch-over of the shared default stack is undocumented: the first default `up` after merge silently recreates yaarian-postgres/redis (and later livekit)",
+      "evidence": "The compose project name stays `yaarian` and compose matches containers by project/service labels, not by name. Simulation on a private project (opus-main-compose-renamed.yml = main's compose with container_name and ports renamed; opus-migration.txt): after `up` with main's file, `up` with the PR file under the same -p printed 'Container ...-old-postgres Recreate' / '...-old-redis Recreate', and the containers came back as <project>-postgres-1 / -redis-1. The data survived (named volume; probe row 42 read back). The old LiveKit container kept running and holding 7880-7882 until a later `up` with COMPOSE_PROFILES=media recreated it too. On this host, after merge, the first agent in any worktree who runs a plain `docker compose -f infra/docker-compose.yml up -d` (e.g. the T-009 backend README, line 6) will stop and replace the shared containers other agents are using. That is exactly the disruption the T-021 cautions forbid, and it happens without warning. No acceptance criterion is broken, so MINOR.",
+      "test": "bash ship/reports/review-artifacts/T-021/opus-repro.sh f101 (from projects/yaarian; FAILs: no switch-over note in README)",
+      "decision": null,
+      "suggested_fix": "Add two lines to the README: (a) the first default-project `up` after this change recreates the shared containers once under new names; the data is kept in the named volume; the operator does it at a quiet time with COMPOSE_PROFILES=media. (b) Agents should always pass `-p yaarian-<task>` (or export COMPOSE_PROJECT_NAME) so they never act on the shared `yaarian` project. Orchestrator: schedule that one-time recreate after merge."
+    },
+    {
+      "id": "F-T-021-102",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/README.md",
+      "line": 17,
+      "title": "`down -v` without the media profile exits 0 but leaves LiveKit running (ports bound) and the network behind",
+      "evidence": "opus-down-noprofile.txt: on a project started with COMPOSE_PROFILES=media, `env -u COMPOSE_PROFILES docker compose -p yaarian-t021rev-mig -f pr-compose.yml down -v` removed postgres, redis and the volume, then printed 'Network ..._default Resource is still in use' and exited rc=0. yaarian-t021rev-mig-livekit-1 stayed Up (healthy) and kept its host ports. The README teardown line relies on COMPOSE_PROFILES still being exported in the same shell. Running it from a new terminal, or from a script, silently breaks the 'leave no containers behind' expectation and keeps the worktree's LiveKit ports occupied. `docker compose --profile '*' ... down -v` removed everything cleanly (opus-host-ports.txt).",
+      "test": "bash ship/reports/review-artifacts/T-021/opus-repro.sh f102 (FAILs: rc=0 with a container left)",
+      "decision": null,
+      "suggested_fix": "README teardown: `docker compose -p yaarian-<task> -f infra/docker-compose.yml --profile '*' down -v` (or prefix COMPOSE_PROFILES=media). CI is unaffected: the env is set at job level."
+    },
+    {
+      "id": "F-T-021-103",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "tasks/T-021.md",
+      "line": 41,
+      "title": "Acceptance 'test:m1 passes against a stack on non-default ports' is met literally but proves nothing about the stack",
+      "evidence": "On main, test:m1 runs the shared contract tests (189), backend app.test.ts (8) and mobile jest (no tests). Nothing reads DATABASE_URL, REDIS_URL or LIVEKIT_URL. With every URL pointed at closed port 1 and no stack, test:m1 still passes rc=0 (opus-test-m1-nostack.txt), the same as against stack A (opus-test-m1.txt). The PR body's '8 tests passed' undercounts (197 ran). The real evidence that non-default ports work comes from this review's host probes (pg connect, redis PONG, LiveKit HTTP OK on 25433/26380/27890; opus-host-ports.txt), not from test:m1. Not a defect in the change; this is an evidence gap for the orchestrator to note when accepting.",
+      "test": "bash ship/reports/review-artifacts/T-021/opus-repro.sh f103 (FAILs: test:m1 passes with no reachable stack)",
+      "decision": null,
+      "suggested_fix": "Orchestrator: accept on the host-port probes, and re-check per-worktree stacks for real once T-009 merges (its tests use real Postgres and Redis)."
+    },
+    {
+      "id": "F-T-021-104",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/README.md",
+      "line": 20,
+      "title": "README states the backend reads DATABASE_URL/REDIS_URL/LIVEKIT_URL, which is not true on main; example ports are fixed for every worktree",
+      "evidence": "On main, services/backend/src reads only process.env.PORT (index.ts:4). config.ts, which reads the three URLs, exists only on the T-009/T-016 branches (config.ts:23-25 / 26-28). The statement becomes true when T-009 merges. Separately, the README shows a single fixed port set (15432/16379/17880-17882). Two worktrees that copy it literally collide on the second `up`; the README should say to pick a distinct offset per worktree. The URL schemes themselves are correct: T-009 config accepts postgres: and postgresql:, and ws://127.0.0.1 is allowed for local dev under the loopback rule.",
+      "test": "bash ship/reports/review-artifacts/T-021/opus-repro.sh f104 (FAILs on main: no backend source reads those env vars)",
+      "decision": null,
+      "suggested_fix": "Reword to 'The backend (from T-009) reads ...' and add 'choose a different port block per worktree, e.g. offset by 100'."
+    },
+    {
+      "id": "F-T-021-105",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/docker-compose.yml",
+      "line": 53,
+      "title": "YAARIAN_LK_TCP/UDP remap only the host side; LiveKit still advertises container IP plus 7881/7882 in ICE, so remapped media ports are not usable by off-host clients",
+      "evidence": "The LiveKit startup log in each throwaway stack and in CI shows 'nodeIP': '172.x.0.3', 'rtc.portTCP': 7881, 'rtc.portUDP': {'Start':7882} regardless of YAARIAN_LK_TCP/UDP (opus-two-stacks.txt, opus-ci-compose.log). LiveKit's ICE candidates therefore point at the container's bridge address and container ports, not at 127.0.0.1:<host port>. Host-side clients on native Linux Docker reach the bridge IP directly, so things work locally and nothing regresses versus main. But the remapped TCP/UDP host ports are effectively unused for media. A two-device or emulator setup (T-020) cannot rely on them for a non-default stack. The spec mandated these variables, so this is a note for T-020/T-019 rather than a defect.",
+      "test": "docker compose -p <own project> -f infra/docker-compose.yml logs livekit | grep 'starting LiveKit server' (ports stay 7881/7882)",
+      "decision": null,
+      "suggested_fix": "Optional, later (a T-019/T-020 decision): map container port = host port and pass the same value to LiveKit (rtc.tcp_port / rtc.udp_port through LIVEKIT_CONFIG once T-009 adds it), or document that media from devices needs the default stack."
+    },
+    {
+      "id": "F-T-021-106",
+      "severity": "MINOR",
+      "class": "out-of-diff",
+      "status": "open",
+      "file": "projects/yaarian/scripts/e2e-backend.ts",
+      "line": 60,
+      "title": "In-flight branches assume LiveKit starts by default and on localhost:7880: the T-011 e2e harness hardcodes LIVEKIT_URL; the T-009 backend README and specs use a profile-less `up`",
+      "evidence": "origin/agent/T-011-yaarian-e2e scripts/e2e-backend.ts:60 overrides the env with LIVEKIT_URL 'ws://localhost:7880', and e2e-consent-call.ts:221 asserts that exact origin. A per-worktree stack on another LiveKit port can therefore not be used for e2e. origin/agent/T-009-yaarian-backend services/backend/README.md:6 and tasks T-009/T-012 use `docker compose -f infra/docker-compose.yml up -d --wait` without COMPOSE_PROFILES. After this PR, LiveKit no longer starts locally from those instructions. T-009 tests do not need LiveKit; T-011 and T-019 local runs do. CI is unaffected because of the job-level env. Rebase: `git merge-tree` of 756623f with T-009 and with T-016-delivery-2 gives one compose conflict hunk (drop container_name, keep the environment/LIVEKIT_CONFIG block); the backend/package.json conflict already exists against main.",
+      "test": "git show origin/agent/T-011-yaarian-e2e:projects/yaarian/scripts/e2e-backend.ts | sed -n 55,65p",
+      "decision": null,
+      "suggested_fix": "Backlog: T-011 reads LIVEKIT_URL from env with the localhost default; T-009 backend README adds COMPOSE_PROFILES=media and the -p pattern when it is rebased."
+    }
+  ]
+}

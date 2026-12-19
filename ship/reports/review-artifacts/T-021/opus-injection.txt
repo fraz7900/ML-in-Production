@@ -1,0 +1,24 @@
+### YAARIAN_PG_PORT='0.0.0.0:5432'
+ERR: invalid IP address: 127.0.0.1:0.0.0.0
+### YAARIAN_PG_PORT='5432:5432"'
+ERR: invalid IP address: 127.0.0.1:5432
+### YAARIAN_PG_PORT='[::]:15432'
+ERR: invalid IP address: 127.0.0.1:[::]
+### YAARIAN_PG_PORT='15432-15433'
+[{"mode": "ingress", "host_ip": "127.0.0.1", "target": 5432, "published": "15432-15433", "protocol": "tcp"}]
+### YAARIAN_PG_PORT=''
+[{"mode": "ingress", "host_ip": "127.0.0.1", "target": 5432, "published": "5432", "protocol": "tcp"}]
+### YAARIAN_PG_PORT=' 15432'
+ERR: invalid hostPort:  15432
+### YAARIAN_PG_PORT='15432:5432,0.0.0.0:15433'
+ERR: invalid IP address: 127.0.0.1:15432:5432,0.0.0.0
+### YAARIAN_PG_PORT='15432
+      - "0.0.0.0:15433:5432'
+ERR: invalid IP address: 127.0.0.1:15432
+      - "0.0.0.0:15433
+### YAARIAN_PG_PORT='${HOME}'
+ERR: invalid hostPort: ${HOME}
+### YAARIAN_PG_PORT='15432/udp'
+ERR: invalid hostPort: 15432/udp
+### YAARIAN_PG_PORT='abc'
+ERR: invalid hostPort: abc

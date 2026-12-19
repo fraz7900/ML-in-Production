@@ -431,3 +431,31 @@ orchestrator's options and recommendations. The operator's message, quoted:
   - (a) Recommended: yes, the human runs the `android` CLI (with `--no-metrics`) to install `build-tools;36.0.0`.
   - (b) No; builds keep the init-script override, documented in `apps/mobile/docs/native-build.md`.
 - Answer: pending.
+
+---
+
+## D-015 (2026-12-18 ~23:10): human: use the idle seats within the existing rules
+
+- Asked by: the human, relayed by the operator in Paseo (an instruction, no options shown).
+- Answer (operator's message, quoted): "Operator message (human approved, 2026-12-18 ~23:10): use the idle seats.
+  [...] Please put idle seats to work on whatever is ready, within the existing rules (PROJECT.md,
+  docs/review-protocol.md, docs/threat-model.md): 1. PR #20 (T-011 e2e harness): its round-2 delta review was waiting
+  for the Astra seat to reset. If review-protocol.md allows a different qualified reviewer for a delta review, use an
+  idle seat now (codex-academic first). If it does NOT allow it, do not bend the rule: either wait for Astra or ask me
+  one numbered question. 2. Any task whose dependencies are met and that has no worker: launch it on an idle seat.
+  Prefer codex-academic and the idle Claude seats over seats that are already busy. 3. Reviews that are queued behind
+  a seat: move them to an idle seat only where the protocol permits. Do not: start work that depends on an open human
+  decision (PRs #7 / #10 media-termination hold stays), change critical-path rules, or exceed the usual PR-size target.
+  Keep installs under the Dependencies policy. Humans still merge."
+- What it changes (orchestrator's reading):
+  1. Reviews stay on the Astra seat: PROJECT.md requires a fresh Astra reviewer for every PR and runs ALL Astra work
+     on the Astra seats; codex-academic and codex-work are Sol-only (Codex seats never mix models). PR #20's delta
+     review, the T-016 Astra delta, and the T-018, T-020 and T-021 Astra reviews wait for the codex-personal reset
+     (about 00:38). No question needed: the wait is short.
+  2. The T-019 phase-1 design fix pass (author: the Astra designer, now capped) moves to the Opus design consultant
+     on the claude5 seat, like a capped implementer's branch moves to the spare. Its round-2 delta is still reviewed
+     by a fresh Astra reviewer and a fresh Opus second reviewer.
+  3. Held, dependency or decision not met: M1-C.2 (needs the backend code from the held PRs #7/#10 in its tree), T-010
+     F-T-010-4 (D-011), T-018 phase 2 (needs the phase-1 review and acknowledgement), T-020 phase 2 (phones, D-013),
+     T-015 (needs T-018 and the two-phone run), the shared-contract TTL fix F-T-011-6 (applies cleanly only after T-009
+     merges), T-014 and T-017 (not M1).
