@@ -613,3 +613,20 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
 - Answer (verbatim): "(a)." (full text above).
 - Changes: PROJECT.md amendment PR (human merge): local GPU tests may run with
   `uv run --group gpu python3 -m pytest -m gpu ...`, no units, no approval, never in CI, output in the task report.
+
+## D-021 (PENDING, asked 2026-12-19 ~02:20): /tmp is full (11 GB tmpfs at 100%); reviews are stalling
+
+- Asked by: the orchestrator. Need by: now (all four running Astra reviews need /tmp; the Codex sandbox itself fails to
+  start with "no space left on device").
+- Question: `/tmp` is now an 11 GB tmpfs and is 100% full (inodes 70%). Largest items: `/tmp/uv-cache-t003` 5.6 GB
+  (the PyTorch download cache from the finished T-003 work; not needed by any running agent), the running reviewers'
+  own archives (`/tmp/astra-011.*` 1.6 GB, `/tmp/tmp.poeL0PlVwS` 1.6 GB, `/tmp/t010-base.*` 0.8 GB,
+  `/tmp/round3-head.*` 0.4 GB) and the orchestrator's scratch checkouts in `/tmp/claude-1000` (0.8 GB, done). The main
+  disk has 464 GB free. Deleting files needs the human. What should happen?
+  - (a) Recommended: the human deletes `/tmp/uv-cache-t003` (5.6 GB) and the orchestrator's finished scratch
+    directories under `/tmp/claude-1000/orch-*` (registered as git worktrees: remove them with `git worktree remove`
+    from the main checkout, or delete and then `git worktree prune`). From now on agents put large scratch trees in a
+    gitignored folder inside their own worktree on the main disk, and uv caches outside /tmp only if the human allows.
+  - (b) The human enlarges /tmp (WSL tmpfs size) or moves TMPDIR to the main disk for agents.
+  - (c) Something else.
+- Answer: pending.
