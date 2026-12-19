@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "0a9eca83e41221e7bef74500a170e07057dd9ad4",
+  "base": "7079e58248eda402ace6cc0c50fc0a73071cd637",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "9903e420-1675-47b1-b4e6-a51985cec63d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-19T21:24:53.210749+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Short fresh Opus check (D-050 (a)) of T-019 slice 1a fix pass 3, PR #42, 7079e58..0a9eca8 (one commit). The diff touches only projects/yaarian/services/backend/src/room-generation.test.ts (+4/-2): the calls and room_provisioning query strings. No expect line, other test, production file, migration or packages/shared changed; the lockfile is unchanged. The calls query names exactly the 12 calls columns created by migrations 001-009 (001: id, friendship_id, caller, callee, state, created_at, ring_expires_at; 004: accepted_at, room_ready_at, room_retry_at; 006: room_provisioned_once; 007: latest_token_exp_at), byte-for-byte the projection verify.py applies. The provisioning query names all 9 pre-010 room_provisioning columns (006: call_id, nonce, kind, started_at; 008: state, updated_at, released_at; 009: attempts, alerted), so released_at is included. In a scratch copy of 0a9eca8 (npm ci --ignore-scripts from the committed lockfile, YAARIAN_DB_TESTS=1 against the shared local stack, not restarted): clean head 6/6 pass; five 010 mutants each fail exactly the migration test (1 failed, 5 passed): room_retry_at + 1 s, caller/callee swap, latest_token_exp_at set on accepted calls, accepted_at cleared on accepted calls (calls comparison, line 173), and released_at set on the ambiguous attempt (attempts comparison, line 174). Control: with the 7079e58 projection restored in the scratch test, the caller/callee swap and the released_at mutants both pass 6/6, so the new columns are what kill them. One pre-existing MINOR noted for the backlog (651). A dcg block (code 115661, a shell redirect into the scratch copy) was not allowed; the step was redone with the Edit tool. Scratch removed with agent-scratch-clean.",
+    "findings": [
+      {
+        "id": "F-T-019-601",
+        "severity": "BLOCKER",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/room-generation.test.ts",
+        "line": 158,
+        "title": "The calls snapshot again covers all twelve pre-010 columns",
+        "evidence": "Lines 157-159 at 0a9eca8 select id, friendship_id, caller, callee, state, created_at, ring_expires_at, accepted_at, room_ready_at, room_retry_at, room_provisioned_once, latest_token_exp_at, which is exactly the set of calls columns added by migrations 001, 004, 006 and 007 (002, 003, 005, 008 and 009 add none) and identical to verify.py. Mutants appended to 010 in a scratch copy: accepted_at = NULL on accepted calls, room_retry_at + 1 s, caller/callee swap and latest_token_exp_at set all fail at line 173 (expect(await calls()).toEqual(callsBefore)); clean head passes 6/6. Control: the caller/callee swap passes 6/6 with the 7079e58 four-column query.",
+        "test": "projects/yaarian/services/backend/src/room-generation.test.ts",
+        "decision": "D-050"
+      },
+      {
+        "id": "F-T-019-602",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/room-generation.test.ts",
+        "line": 161,
+        "title": "The attempt snapshot now includes released_at",
+        "evidence": "Lines 160-162 at 0a9eca8 select call_id, nonce, kind, state, attempts, alerted, started_at, updated_at, released_at: all nine room_provisioning columns from migrations 006, 008 and 009. Appending UPDATE room_provisioning SET released_at = clock_timestamp() WHERE state = 'ambiguous' to 010 fails at line 174 (expect(await attempts()).toEqual(attemptsBefore)). Control: the same mutant passes 6/6 with the 7079e58 eight-column query.",
+        "test": "projects/yaarian/services/backend/src/room-generation.test.ts",
+        "decision": "D-050"
+      },
+      {
+        "id": "F-T-019-651",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/room-generation.test.ts",
+        "line": 178,
+        "title": "The second migrate() is not followed by a calls or generation comparison",
+        "evidence": "After the second migrate() (line 178) the test re-checks attempts, view and cleanup but not calls() or generation(). Today the second run is a no-op because schema_migrations records 010, so nothing is lost, but a regression in migrate()'s skip logic that re-ran a data-changing migration would only be caught for the three re-checked tables. Unchanged by this diff (present at 7079e58); backlog only. Suggested test-only fix: add expect(await calls()).toEqual(callsBefore) and the generation() expectation after line 178.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}

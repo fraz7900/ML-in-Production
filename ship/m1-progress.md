@@ -611,3 +611,7 @@ WSL (as your normal user):
   accepted under D-053). Main CI: green on 32302e6, e30faaf, edc6000; b6f9903 running. Unblocked: T-023 slice 2
   (session scope, F-T-010-6/7 flip, F-T-023-154) launched on a fresh Sonnet (claude3) from main; revision ordering
   (T-026 slice 3) will be its own stacked PR after T-026 slices 1-2 (design note running).
+- 2026-12-19 17:50 T-019.12 short Opus check of 1a fix pass 3 (0a9eca8): PASS (601 and 602 fixed; five mutants each
+  fail only the migration test, two of them pass with the old queries; new MINOR pre-existing F-T-019-651: the second
+  migrate() does not re-check calls/generation columns, backlog). dcg 115661 blocked one scratch redirect; the
+  reviewer used the Edit tool instead (no allow-once). Waiting for the Checker before accepting slice 1a (D-050).
