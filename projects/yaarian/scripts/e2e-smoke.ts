@@ -6,6 +6,7 @@ import net from "node:net";
 import { test } from "node:test";
 
 import { ServerEvent, roomTokenResponseSchema } from "@yaarian/shared";
+import { Client } from "pg";
 
 import { withBackend } from "./e2e-backend.js";
 import { HttpClient, parsePrivate } from "./e2e-client.js";
@@ -92,6 +93,10 @@ test("F-T-011-3: IPv6 beside punctuation in a valid chat frame is still private"
 
 test("F-T-011-4: spawned runs isolate Postgres and Redis from parent settings", async (t) => {
   const children: Array<{ args: string[]; env: NodeJS.ProcessEnv }> = [];
+  const lifecycle: string[] = [];
+  t.mock.method(Client.prototype, "connect", async () => {});
+  t.mock.method(Client.prototype, "end", async () => {});
+  t.mock.method(Client.prototype, "query", async (sql: string) => { lifecycle.push(sql); });
   t.mock.property(process, "env", {
     DATABASE_URL: "postgresql://127.0.0.1:5432/shared", REDIS_URL: "redis://127.0.0.1:6379/5",
     REDIS_PREFIX: "shared", PGDATABASE: "shared", DEPLOY_ENV: "development",
@@ -108,13 +113,13 @@ test("F-T-011-4: spawned runs isolate Postgres and Redis from parent settings", 
     children.push({ args, env: options.env });
     const child = new EventEmitter();
     return Object.assign(child, {
-      pid: 1, exitCode: null, signalCode: null, kill() { child.emit("exit"); },
+      pid: 1, exitCode: null, signalCode: null, kill() { lifecycle.push("stop"); child.emit("exit"); },
     });
   });
   t.mock.method(globalThis, "fetch", async () => Response.json({ ok: true }));
   syncBuiltinESMExports();
   try {
-    await withBackend(async () => {});
+    await assert.rejects(withBackend(async () => { throw new Error("scenario failed"); }), /scenario failed/);
     await withBackend(async () => {});
   } finally {
     t.mock.restoreAll();
@@ -131,6 +136,9 @@ test("F-T-011-4: spawned runs isolate Postgres and Redis from parent settings", 
     assert(args.some((arg) => arg.endsWith("/e2e-server.ts")));
   }
   assert.notEqual(children[0]!.env.DATABASE_URL, children[1]!.env.DATABASE_URL);
+  assert.deepEqual(lifecycle, children.flatMap(({ env }) => [
+    `CREATE DATABASE "${env.REDIS_PREFIX}"`, "stop", `DROP DATABASE "${env.REDIS_PREFIX}"`,
+  ]));
 });
 
 test("F-T-011-5: foreign origins are refused before HTTP can send credentials", async (t) => {

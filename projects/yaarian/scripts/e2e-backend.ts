@@ -6,6 +6,8 @@ import { createServer } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
+import { Client } from "pg";
+
 import { HttpClient } from "./e2e-client.js";
 
 const host = "127.0.0.1";
@@ -50,6 +52,8 @@ export async function withBackend(run: (base: URL) => Promise<void>): Promise<vo
   const external = process.env.YAARIAN_E2E_BASE_URL;
   let base: URL;
   let child: ChildProcess | undefined;
+  let admin: Client | undefined;
+  let database: string | undefined;
   let spawnFailed = false;
   try {
     if (external !== undefined) {
@@ -60,11 +64,25 @@ export async function withBackend(run: (base: URL) => Promise<void>): Promise<vo
         throw new Error("backend not available: could not allocate a local HTTP port");
       });
       base = new URL(`http://${host}:${port}`);
+      const namespace = `yaarian_e2e_${randomBytes(12).toString("hex")}`;
+      const storage = isolatedStorage(namespace);
+      admin = new Client({
+        connectionString: new URL("/postgres", storage.DATABASE_URL).href,
+        connectionTimeoutMillis: 2_500,
+      });
+      try {
+        await admin.connect();
+        await admin.query(`CREATE DATABASE "${namespace}"`);
+        database = namespace;
+      } catch {
+        throw new Error("backend not available: could not create isolated test database");
+      }
       const launcher = fileURLToPath(new URL("./e2e-server.ts", import.meta.url));
       child = spawn(process.execPath, ["--import", "tsx", launcher], {
         cwd: fileURLToPath(new URL("../", import.meta.url)),
         env: {
-          ...isolatedStorage(`yaarian_e2e_${randomBytes(12).toString("hex")}`),
+          ...storage,
+          TMPDIR: process.env.TMPDIR,
           NODE_ENV: "test",
           DEPLOY_ENV: "test",
           PORT: String(port),
@@ -73,7 +91,7 @@ export async function withBackend(run: (base: URL) => Promise<void>): Promise<vo
           WARMUP_MIN_AGE_HOURS: "24",
           CALL_RING_TIMEOUT_SECONDS: "2",
         },
-        stdio: "ignore",
+        stdio: ["ignore", "ignore", "inherit"],
       });
       child.on("error", () => { spawnFailed = true; });
     }
@@ -94,6 +112,15 @@ export async function withBackend(run: (base: URL) => Promise<void>): Promise<vo
     } while (performance.now() < deadline);
     throw new Error("backend not available: /health never became ready");
   } finally {
-    if (child) await stop(child);
+    try {
+      if (child) await stop(child);
+      if (database) {
+        await admin!.query(`DROP DATABASE "${database}"`).catch(() => {
+          throw new Error(`could not drop run-owned test database ${database}`);
+        });
+      }
+    } finally {
+      await admin?.end();
+    }
   }
 }
