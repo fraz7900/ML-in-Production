@@ -8,18 +8,29 @@
     "agent_id": "75642abc-3d55-4ac7-bd19-41d6c406fe36"
   },
   "branch": "agent/T-011-yaarian-e2e-2",
-  "head_commit": "3839443dbab6a11bcfbde21350952899dd6cf873",
+  "head_commit": "892562d48cf1c7e2b3e726887cc09fd46bd32646",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-011-e2e-2",
-  "files_changed": [],
-  "commands_run": [
-    "git show origin/ship-ledger:ship/reviews/T-011.2.json",
-    "COMPOSE_PROFILES=media curl --noproxy '*' --connect-timeout 2 --max-time 3 --silent --show-error --fail http://127.0.0.1:7880/"
+  "files_changed": [
+    "projects/yaarian/package.json",
+    "projects/yaarian/scripts/e2e-backend.ts",
+    "projects/yaarian/scripts/e2e-consent-call.ts",
+    "projects/yaarian/scripts/e2e-media.ts",
+    "projects/yaarian/scripts/e2e-server.ts",
+    "projects/yaarian/scripts/e2e-smoke.ts"
   ],
-  "test_output_tail": "HEAD 3839443dbab6a11bcfbde21350952899dd6cf873. LiveKit HTTP health returned OK. Docker status read hit Unix socket permission denial (exit 1), and room.auto_create is unverified. Acceptance runs pending, no code changes.",
+  "commands_run": [
+    "npm ci --ignore-scripts",
+    "npm run typecheck",
+    "npm run lint",
+    "npm run test:m1",
+    "npm run test:e2e",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh",
+    "git push -u origin agent/T-011-yaarian-e2e-2",
+    "agent-scratch-clean data/t-011-e2e"
+  ],
+  "test_output_tail": "HEAD 892562d48cf1c7e2b3e726887cc09fd46bd32646. All local acceptance commands exited 0. Repo checks: 83 Python tests passed, one optional GPU test skipped. Scratch cleanup exited 0. Publishing command `git push -u origin agent/T-011-yaarian-e2e-2` exited 128: Could not resolve host: github.com. PR creation and CI are pending.\n\nProposed PR body and LiveKit case output:\n## Summary\n\n- Exercise the consent ladder through the merged backend's public routes and verify synthetic audio in both directions on local LiveKit.\n- Verify the denial codes, strict response and event schemas, call-scoped participant identities, and the absence of private events for Carol.\n- Address F-T-011-8 by dropping the run-owned database after the backend child exits, including when a scenario fails.\n\nThe orchestrator clarified that the pre-warm-up scenario should assert the public call-creation refusal. The seeded token-endpoint case is covered by `rechecks warm-up, consent, suspension and declared adulthood from storage at mint time` in `projects/yaarian/services/backend/src/backend.test.ts`.\n\n## Local verification\n\n`npm ci --ignore-scripts`, `npm run typecheck`, `npm run lint`, `npm run test:m1`, `npm run test:e2e`, and `env -u UV_EXCLUDE_NEWER bash scripts/check.sh` all exited 0. Live tests used the existing shared Postgres, Redis, and LiveKit services with `COMPOSE_PROFILES=media`.\n\n### End-to-end output\n\n```text\n✔ F-T-011-1: room token lifetime is 1–60 seconds (10.018496ms)\n✔ F-T-011-2: offer the ordered protocols and reject credential echo (21.935918ms)\n✔ F-T-011-3: IPv6 beside punctuation in a valid chat frame is still private (5.734777ms)\n✔ F-T-011-4: spawned runs isolate Postgres and Redis from parent settings (13.586168ms)\n✔ F-T-011-5: foreign origins are refused before HTTP can send credentials (1.565686ms)\n✔ F-T-011-7: identifying field names are refused without a schema (0.428377ms)\nPASS declared-adult registration and filtered discovery in both directions\nPASS fixed-prompt request accepted and friendship visible to both sides\nPASS pre-warm-up call creation returns 409 not_warmed_up\nPASS pre-warm-up consent returns 409 not_warmed_up\nPASS chat delivery and consent.updated warmedUp=true for both friends\nPASS mutual consent, call.ringing, acceptance and call.accepted\nPASS non-friend Carol's token request returns 404 not_found\nPASS a friend outside the call gets 404 not_found requesting a token\nPASS non-friend call attempt returns 404 not_found\nPASS non-friend chat attempt returns 404 not_found\nPASS both JWTs carry only expected claims and opaque participant identities\nPASS LiveKit peers see only expected handles and identities, subscribe and receive audio both ways\nPASS unilateral consent gives 403 no_mutual_consent on an accepted call\nPASS expired two-second ring gives 403 ring_expired\nPASS both peers receive fresh cp_ identities on the next call\nPASS Callee-to-caller block ends the call and both token requests return 403 not_friends\nPASS Caller-to-callee block ends the call and both token requests return 403 not_friends\nPASS 54 random-pairing route probes return 404 not_found\nPASS call lookup rejects pairing words with 400 invalid_request\nPASS Carol receives no call.ringing, chat.message or other private events\nPASS API responses and WebSocket frames pass strict schema and privacy checks\n```",
   "metrics_files": [],
   "assumptions": [],
-  "open_questions": [
-    "1. The required pre-warm-up token denial is unreachable via public setup routes because POST /v1/calls refuses an unwarmed friendship before a call ID exists. May the harness seed this case in the run-owned test database, following the merged backend integration test, and assert HTTP 403 not_warmed_up on the real token route (recommended), or should the e2e assert HTTP 409 not_warmed_up on call creation and leave mint-time coverage in the backend suite?"
-  ],
-  "written_at": "2026-12-19T16:29:26.463049+00:00"
+  "open_questions": [],
+  "written_at": "2026-12-19T16:39:47.473029+00:00"
 }

@@ -404,3 +404,10 @@ WSL (as your normal user):
   call on it). 402, 451, 403, 452-458 fixed; all 11 round-1 mutants killed. New MINOR 501 (migration fold-in drops
   the ambiguous-attempt and reconciliation-view check), 502 (timeout tests lost the lower bound and stalled-body
   coverage). Waiting for the Opus round-2 delta; then the human question per protocol 4.4.
+- 2026-12-19 13:20 T-022 Step 2 paused on D-045 (WIP pushed to agent/T-022-pnpm, a3289ff+, no lockfile): packageManager
+  pin with sha512, pnpm-workspace.yaml guards, .npmrc, workspace:* for @yaarian/shared, guard/lockfile-diff/parity
+  scripts, layout smoke test, CI, pre-commit, DEPENDENCIES.md, PROJECT.md, threat-model line, design-note decisions,
+  Paseo policy patch (16 policy tests pass on copies). Baselines: 3 npm copies 2,651,012 KB; npm audit signatures
+  1350/1350 verified, 370 attestations; Metro 753 modules, hbc 2,323,167 B; 1,137 unique name@version. Open: root
+  scripts use zod, pg, @yaarian/shared and tsx without root declarations (will declare the already-locked versions;
+  reviewers to confirm no new or upgraded package); trustPolicy test per D-031 (a).
