@@ -140,7 +140,9 @@ Until contract need 1 lands the key stays in memory (ordering and tests only).
   with one routine: the shared session key is erased when the ending session is live, and otherwise only while it holds a
   listed token or cannot be parsed; every listed quiet window is deleted before the record is. A record without owner
   fields (from an earlier build) keeps its meaning: `sessionKey: false` never touches the session key; `sessionKey: true`
-  erases whatever is stored.
+  erases whatever is stored. An ending session whose token is unknown (start over with an unreadable store) leaves no
+  owner. A record that cannot be read is retried once; if it still cannot be, the new record erases whatever is stored (the
+  older quiet windows it listed are then unknown), and while another session is live the cleanup fails and is retried.
 - **Start over with unreadable storage:** `clear(null)` attempts a best-effort identity read and deletes the key even
   if that read fails (T-010.5 #5).
 - **Save status (F-T-018-8):** `AuthController` tracks the registration save as pending, saved or failed per generation.
