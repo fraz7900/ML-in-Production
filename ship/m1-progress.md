@@ -411,3 +411,7 @@ WSL (as your normal user):
   1350/1350 verified, 370 attestations; Metro 753 modules, hbc 2,323,167 B; 1,137 unique name@version. Open: root
   scripts use zod, pg, @yaarian/shared and tsx without root declarations (will declare the already-locked versions;
   reviewers to confirm no new or upgraded package); trustPolicy test per D-031 (a).
+- 2026-12-19 13:35 T-019.10 Opus round-2 delta of 1a fix pass 1: PASS (all round-1 IDs fixed; new MINOR 551: migration
+  test assumes 010 is last and breaks in 1c; 552 = Astra 501). Disagreement on 401 with T-019.9 (Astra FAIL, six
+  failing assertions: error fields next to an empty array still parse as empty). Protocol 5: Astra's finding stands;
+  slice 1a gate FAIL after round 2. D-046 asked.

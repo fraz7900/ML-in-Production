@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-opus/data/r2a/head/projects/yaarian/services/backend
+
+ ❯ src/room-generation.test.ts (6 tests | 1 failed | 5 skipped) 88ms
+   ❯ F-T-019-452 migration 010 on a database that already has calls and cleanup rows (1)
+     × keeps existing calls and cleanup rows, adds only null generation columns, and a second migrate() is a no-op 16ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/room-generation.test.ts > F-T-019-452 migration 010 on a database that already has calls and cleanup rows > keeps existing calls and cleanup rows, adds only null generation columns, and a second migrate() is a no-op
+AssertionError: expected '011_inbox_probe.sql' to be '010_room_generation.sql' // Object.is equality
+
+Expected: "010_room_generation.sql"
+Received: "011_inbox_probe.sql"
+
+ ❯ src/room-generation.test.ts:144:26
+    142|     const directory = new URL("../migrations/", import.meta.url);
+    143|     const files = (await readdir(directory)).filter((name) => /^\d{3}_…
+    144|     expect(files.at(-1)).toBe("010_room_generation.sql");
+       |                          ^
+    145|     await pool.query("CREATE TABLE schema_migrations (filename text PR…
+    146|     for (const file of files.filter((name) => name < "010")) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  11:41:52
+   Duration  770ms (import 68%, tests 16%, transform 15%, worker 1%)
+

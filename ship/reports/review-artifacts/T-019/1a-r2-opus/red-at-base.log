@@ -1,0 +1,138 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-opus/data/r2a/head/projects/yaarian/services/backend
+
+ ❯ src/room-generation.test.ts (6 tests | 1 failed) 1636ms
+   ❯ room generation (requires compose; YAARIAN_DB_TESTS=0 skips) (5)
+     × F-T-019-451 sendFenced hands the CreateRoom SID back to its caller 43ms
+ ❯ src/media.test.ts (28 tests | 5 failed) 4412ms
+   ❯ LiveKit media transport (28)
+     ❯ a 200 reply that is not the expected list is an error, never an empty list (4)
+       × F-T-019-401 an error envelope 14ms
+       × F-T-019-458 an empty object 4ms
+       × F-T-019-401 the other method's reply type 3ms
+     ❯ entries without a usable identity (5)
+       × F-T-019-402 rejects an empty room name, and an empty or missing participant identity or SID 5ms
+     × F-T-019-403 a probe cannot decide between two rooms with the same name 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 an error envelope
+ FAIL  src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-458 an empty object
+AssertionError: promise resolved "[]" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+[]
+
+ ❯ src/media.test.ts:185:44
+    183|       stubReply(body);
+    184|       const media = defaultMedia();
+    185|       await expect(media.rooms(["call_a"])).rejects.toThrow();
+       |                                            ^
+    186|       await expect(media.participants("call_a")).rejects.toThrow();
+    187|       await expect(media.occupied("call_a")).rejects.toMatchObject({ s…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > a 200 reply that is not the expected list is an error, never an empty list > F-T-019-401 the other method's reply type
+AssertionError: promise resolved "[]" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+[]
+
+ ❯ src/media.test.ts:192:58
+    190|     it("F-T-019-401 the other method's reply type", async () => {
+    191|       stubReply({ rooms: [{ name: "call_a", sid: "RM_one" }] });
+    192|       await expect(defaultMedia().participants("call_a")).rejects.toTh…
+       |                                                          ^
+    193|       stubReply({ participants: [{ identity: "cp_1", sid: "PA_1" }] });
+    194|       await expect(defaultMedia().rooms(["call_a"])).rejects.toThrow();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > entries without a usable identity > F-T-019-402 rejects an empty room name, and an empty or missing participant identity or SID
+AssertionError: promise resolved "[ { name: '', sid: 'RM_one', …(1) } ]" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+[
+  {
+    "metadata": "",
+    "name": "",
+    "sid": "RM_one",
+  },
+]
+
+ ❯ src/media.test.ts:208:53
+    206|     it("F-T-019-402 rejects an empty room name, and an empty or missin…
+    207|       stubReply({ rooms: [{ name: "", sid: "RM_one" }] });
+    208|       await expect(defaultMedia().rooms(["call_a"])).rejects.toThrow();
+       |                                                     ^
+    209|       for (const entry of [{ identity: "", sid: "PA_1" }, { sid: "PA_1…
+    210|         stubReply({ participants: [entry] });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/media.test.ts > LiveKit media transport > F-T-019-403 a probe cannot decide between two rooms with the same name
+AssertionError: promise resolved "{ nonce: 'old', sid: 'RM_old' }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "nonce": "old",
++   "sid": "RM_old",
+  }
+
+ ❯ src/media.test.ts:229:49
+    227|   it("F-T-019-403 a probe cannot decide between two rooms with the sam…
+    228|     stubReply({ rooms: [{ name: "call_a", sid: "RM_old", metadata: "ol…
+    229|     await expect(defaultMedia().probe("call_a")).rejects.toThrow();
+       |                                                 ^
+    230|   });
+    231|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-451 sendFenced hands the CreateRoom SID back to its caller
+AssertionError: expected {} to deeply equal { sid: 'RM_created' }
+
+- Expected
++ Received
+
+- {
+-   "sid": "RM_created",
+- }
++ {}
+
+ ❯ src/room-generation.test.ts:104:81
+    102|     const attempt = await transact(db.pool, (client: PoolClient) => re…
+    103|     const fake = { open: async () => "RM_created" } as unknown as Medi…
+    104|     expect(await sendFenced({ pool: db.pool, media: fake }, id, attemp…
+       |                                                                                 ^
+    105|     const failing = { open: async () => { throw new Error("uncertain")…
+    106|     expect(await sendFenced({ pool: db.pool, media: failing }, id, att…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  6 failed | 28 passed (34)
+   Start at  11:36:52
+   Duration  5.04s (tests 87%, import 10%, transform 2%)
+

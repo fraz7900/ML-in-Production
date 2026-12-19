@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "4362354b861639377a704e609e6680f4524bb01d",
+  "base": "d27f1c5bde0d3c2fdf2fecb6d2995306324966f4",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "d251c86b-c074-48f4-a42e-985ea0cefd8a"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/media.ts"
+  ],
+  "written_at": "2026-12-19T16:44:11.731116+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Fresh Opus round-2 delta second review of T-019 slice 1a fix pass 1, PR #42, base d27f1c5, reproductions fdedeef, head 4362354 (gh confirms PR head 4362354; CI check (3.11), check (3.12) and yaarian pass). Re-run in a scratch tree (data/r2a, TMPDIR and npm cache inside it) with YAARIAN_DB_TESTS=1 on the shared 127.0.0.1 stack: npm ci --ignore-scripts, typecheck and lint exit 0; test:m1 exit 0 (shared 213, backend 139 in 6 files with 0 skipped, so the real-LiveKit and DB tests ran, mobile 201) (m1-full.log). Tests first: the head's tests on d27f1c5's media.ts fail exactly 401 (x2), 402, 403, 451 and 458, and the raw-empty.out shapes test passes (red-at-base.log). Production delta (rooms/media.ts, +14/-9): rooms and participants schemas drop .default([]) and require non-empty name and identity; probe throws 503 on two rooms with one name; sendFenced returns { sid } from media.open(); the participants() comment is corrected. Checked against real LiveKit v1.14.1: the empty replies {\"rooms\":[]} / {\"participants\":[]} still parse as empty lists (stub test plus the real-LiveKit tests in room-generation.test.ts, including participants() of a never-created room). probe's new 503 on duplicates is safe for every T-016 caller: prepareRoom (calls/routes.ts:164), the join route (rooms/routes.ts:55) and cleanRoom (rooms/media.ts:245) all map a probe rejection to undefined = uncertain (retry, 503 or postpone), confirmedAbsent catches it as 'not absent', and close() lets it postpone cleanup; nothing turns it into absence. sendFenced's only caller, sendRoomProvisioning (calls/routes.ts:143-152), reads only sent.error, so the new { sid } shape changes no behaviour and typechecks. No existing test was weakened or deleted: toMatchObject became toEqual on the grants (stronger), acceptedCall was moved unchanged into insertCall(state), everything else is additive. PR #42 is 5 files, +391/-15 against 0fe1bf4 (about 400, tests are 334 of those lines). All 25 round-1 reproductions (Opus t019-1a-opus-repro.test.ts, Astra transport and controls review tests) pass at head (r1-repros-at-head.log). Mutation (mut2.mjs, committed slice tests only): all 11 round-1 mutants and 10 new fix-reverting mutants (default([]) restored on either list, empty name/identity accepted, loose occupied identity, duplicate check removed or turned into null, sendFenced returning no or empty SID) are killed (mut2-summary.txt; the contrived control partsStrip survives as expected and is not a defect). Two new MINOR test-quality findings in the folded-in migration test (551, 552); neither gates. Every round-1 ID is fixed.",
+    "findings": [
+      {
+        "id": "F-T-019-401",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 21,
+        "title": "List methods no longer read an error envelope or the other method's reply as an empty list",
+        "evidence": "roomsReply/participantsReply now require the array (no .default([])). At head a 200 {code,msg} and the other method's reply make rooms() and participants() reject and occupied() answer 503; tests 'F-T-019-401 an error envelope' and 'F-T-019-401 the other method's reply type' fail at d27f1c5 and pass at head; Astra's five F-T-019-401 reproductions pass at head; mutants roomsDefault and partsDefault are killed.",
+        "test": "src/media.test.ts :: F-T-019-401 an error envelope; F-T-019-401 the other method's reply type",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-402",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 20,
+        "title": "Room name and participant identity must be non-empty; occupied fails closed on them",
+        "evidence": "roomReply.name and participantReply.identity are z.string().min(1); occupied() uses the same participantsReply, so an empty identity is a ZodError, not a confirmed absence, and becomes 503. The committed F-T-019-402 test fails at d27f1c5 and passes at head, and kills roomNameNoMin, identNoMin, occupiedIdentLoose, partIdentOpt and occupiedLoose.",
+        "test": "src/media.test.ts :: F-T-019-402 rejects an empty room name, and an empty or missing participant identity or SID",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-403",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 87,
+        "title": "probe rejects two rooms with one name instead of picking the first",
+        "evidence": "probe throws HttpError 503 when more than one room has the call's name. Every caller maps a probe rejection to 'uncertain' (calls/routes.ts:164, rooms/routes.ts:55, rooms/media.ts:94 and 245, close() at 136), so this cannot settle, delete or confirm absence on a timer. Test fails at d27f1c5, passes at head; mutants dupFirst and dupNull killed.",
+        "test": "src/media.test.ts :: F-T-019-403 a probe cannot decide between two rooms with the same name",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-451",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 202,
+        "title": "sendFenced returns the CreateRoom SID",
+        "evidence": "sendFenced returns { sid: await media.open(...) }; the return type is the discriminated '\"refused\" | { sid: string } | { error: unknown }'. Its only caller (calls/routes.ts:143-152) still branches on sent.error only, unchanged behaviour, typecheck clean, T-016 regression tests pass. Test fails at d27f1c5 and passes at head; mutants sendNoSid and sendEmptySid are killed.",
+        "test": "src/room-generation.test.ts :: F-T-019-451 sendFenced hands the CreateRoom SID back to its caller",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-452",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/room-generation.test.ts",
+        "line": 239,
+        "title": "Migration 010 is tested on a database with existing calls and cleanup rows",
+        "evidence": "The new test applies 001-009 in a dedicated schema, inserts a ready accepted call, an ended call and a room_cleanup row, runs migrate(), checks the calls (whole rows) and cleanup rows, and checks a second migrate() is a no-op. Passes at head. Gaps in this fold-in are filed as F-T-019-551 and F-T-019-552.",
+        "test": "src/room-generation.test.ts :: F-T-019-452 ... keeps existing calls and cleanup rows ...",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-453",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/media.test.ts",
+        "line": 79,
+        "title": "Empty participant SID and missing identity are tested",
+        "evidence": "Covered by the F-T-019-402 loop and the 'rejects SID %j' table; round-1 mutants partSidNoMin and partIdentOpt are killed by the committed tests.",
+        "test": "src/media.test.ts :: F-T-019-402 ...; rejects SID \"\" for every room and participant reply",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-454",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/media.test.ts",
+        "line": 142,
+        "title": "ListParticipants and RemoveParticipant grants are asserted exactly",
+        "evidence": "toMatchObject became toEqual; mutants partsWideGrant and removeWideGrant are killed.",
+        "test": "src/media.test.ts :: lists participants ...; removes a participant ...",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-455",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/media.test.ts",
+        "line": 85,
+        "title": "occupied() rejection of a malformed participant entry is tested",
+        "evidence": "The F-T-019-402 loop asserts occupied() rejects with status 503 for each malformed entry; mutant occupiedLoose is killed.",
+        "test": "src/media.test.ts :: F-T-019-402 ...",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-456",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/media.test.ts",
+        "line": 105,
+        "title": "The new RPCs' 2 s timeout is tested",
+        "evidence": "Two tests (silent server for rooms/participants/remove; body stalling after headers) pass at head under 4 s; mutant noTimeout is killed by both.",
+        "test": "src/media.test.ts :: F-T-019-456 (two tests)",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-457",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 50,
+        "title": "participants() comment matches real LiveKit behaviour for an absent room",
+        "evidence": "Comment now says an absent room answers 200 with an empty list and that absence needs rooms(); a real-LiveKit test pins it and passed in this run (0 skipped).",
+        "test": "src/room-generation.test.ts :: F-T-019-457 against the real LiveKit ...",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-458",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 23,
+        "title": "A 200 {} is no longer an empty list",
+        "evidence": "Same schema change as 401; 'F-T-019-458 an empty object' fails at d27f1c5 and passes at head; the raw-empty.out shapes still parse as []; mutants roomsDefault and partsDefault killed.",
+        "test": "src/media.test.ts :: F-T-019-458 an empty object",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-551",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/room-generation.test.ts",
+        "line": 242,
+        "title": "The F-T-019-452 migration test breaks as soon as slice 1c adds its planned migration",
+        "evidence": "The test asserts expect(files.at(-1)).toBe('010_room_generation.sql') and compares whole calls rows after migrate(), which applies every later file too. The join-check.md slice table (line 290) and T-019.impl.md line 21 plan an inbox migration in slice 1c. With a no-op 011 file in the scratch tree, the test fails ('expected 011_inbox_probe.sql to be 010_room_generation.sql', mig-011.log), so 1c must edit an existing test, which sits awkwardly with the no-weakening rule. Fix: assert expect(files).toContain('010_room_generation.sql') and check named columns (room_nonce, room_sid, stale_sid plus the seeded values) instead of whole rows; the round-2 reproduction does this and passes with 011 present (r2-repro-at-head-with-011.log).",
+        "test": "ship/reports/review-artifacts/T-019/1a-r2-opus/t019-1a-r2-opus.review.test.ts (passes at head with a later migration present)",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-552",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/room-generation.test.ts",
+        "line": 239,
+        "title": "The fold-in of Astra's upgrade.review.test.ts dropped the ambiguous provisioning record and the operator view",
+        "evidence": "Astra's upgrade.review.test.ts seeded an 'ambiguous' room_provisioning row and asserted room_reconciliation unchanged across 010; the committed F-T-019-452 test seeds neither. Migration mutant: 010 plus 'DELETE FROM room_provisioning WHERE state = 'ambiguous';' (which would silently settle uncertain records, against D-001) passes every committed test (room-generation.test.ts 6/6) while Astra's test fails (mig-mutant.log). Migration 010 itself is correct, so this is coverage only. Fix: seed an ambiguous room_provisioning row in the F-T-019-452 test and assert room_provisioning and room_reconciliation are unchanged after migrate(); the round-2 reproduction does this, passes at head and fails under the mutant (r2-repro-mig-mutant.log; the committed 452 failure in that log comes from the 011 probe file of F-T-019-551, not from the mutant).",
+        "test": "ship/reports/review-artifacts/T-019/1a-r2-opus/t019-1a-r2-opus.review.test.ts (passes at head, fails with the mutant)",
+        "decision": null
+      }
+    ]
+  }
+}

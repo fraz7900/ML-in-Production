@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-opus/data/r2a/head/projects/yaarian/services/backend
+
+ × src/upgrade.review.test.ts > preserves an existing room, cleanup and ambiguous attempt through migration 010 669ms
+   → column "room_nonce" of relation "calls" already exists
+ ✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > adds nullable generation columns, empty for existing calls and cleanup rows 47ms
+ ✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > reserveProvisioning clears the retained generation together with room_ready_at 21ms
+ ✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > against the real LiveKit: CreateRoom, the probe and ListRooms agree on one SID 103ms
+ ✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-457 against the real LiveKit, participants() of a never-created room is an empty list 3ms
+ ✓ src/room-generation.test.ts > room generation (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-451 sendFenced hands the CreateRoom SID back to its caller 24ms
+ ✓ src/room-generation.test.ts > F-T-019-452 migration 010 on a database that already has calls and cleanup rows > keeps existing calls and cleanup rows, adds only null generation columns, and a second migrate() is a no-op 490ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/upgrade.review.test.ts > preserves an existing room, cleanup and ambiguous attempt through migration 010
+error: column "room_nonce" of relation "calls" already exists
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ src/upgrade.review.test.ts:23:5
+     21|     const before = await rows();
+     22|     expect(before).toMatchObject([{ call_id: "old", attempts: 9, alert…
+     23|     await query(await readFile(process.env.MIGRATION!, "utf8"));
+       |     ^
+     24|     expect(await rows()).toEqual(before);
+     25|     expect((await query("SELECT id, room_ready_at IS NOT NULL AS ready…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 134, severity: 'ERROR', code: '42701', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'tablecmds.c', routine: 'check_for_column_name_collision' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 6 passed (7)
+   Start at  11:41:35
+   Duration  2.36s (tests 78%, import 16%, transform 5%, worker 1%)
+

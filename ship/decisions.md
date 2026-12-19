@@ -1153,3 +1153,21 @@ options)"). The operator's message, quoted in substance:
 - Orchestrator note (no decision needed): the worker drops `devEngines` because pnpm 11 ignores the sha512
   `packageManager` pin when it is present, and makes npm refuse via `engines.npm` plus `engine-strict=true` (tested:
   npm install exits 1). Accepted by the orchestrator as a design detail; it must be documented in the design note.
+
+## D-046 (PENDING, asked 2026-12-19 13:35): T-019 slice 1a (PR #42) after round 2 (review protocol 4.4 and 5)
+
+- Asked by: the orchestrator. Need by: before slice 1b (T-019 implementation waits on 1a).
+- Question: fix pass 1 (PR #42 at 4362354) fixed F-T-019-402, 451, 403 and 452-458 (both reviewers agree). The two
+  fresh round-2 delta reviews disagree on F-T-019-401: Opus (T-019.10) says fixed (PASS, all mutants killed, new MINOR
+  551, 552); Astra (T-019.9, FAIL) keeps it open with six failing assertions: a 200 reply carrying error fields
+  (`code`, `msg`) next to the expected empty array, or a reply with both arrays, still parses as an empty list because
+  the outer reply schemas strip unknown keys; `occupied` then returns false, and calls/routes.ts:258 ends an accepted
+  call on that. By protocol section 5 Astra's finding (saved failing test, design section 4.2 contract) stands, so the
+  slice fails. Open MINORs: 501, 502 (Astra: migration fold-in and timeout tests lost reviewer coverage), 551 (the
+  migration test assumes 010 is the last migration and will break in slice 1c), 552 (same as 501). What next?
+  - (a) Recommended: one narrow pass: strict outer reply schemas (`z.strictObject`) for 401 with Astra's six
+    assertions as tests, plus the four MINOR test fixes (501/552, 502, 551) using the reviewers' reproductions; then
+    one fresh Astra delta review of that pass only.
+  - (b) Accept slice 1a now and make 401 (and the MINORs) mandatory tests of slice 1b.
+  - (c) Something else.
+- Answer: pending.

@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1a-review-opus/data/r2a/head/projects/yaarian/services/backend
+
+ ✓ src/transport.review.test.ts > F-T-019-401 ListParticipants error envelope cannot confirm absence 12ms
+ ✓ src/transport.review.test.ts > F-T-019-401 ListRooms envelope cannot prove no participants 1ms
+ ✓ src/transport.review.test.ts > F-T-019-401 ListParticipants envelope cannot prove no rooms 1ms
+ ✓ src/transport.review.test.ts > F-T-019-401 ListRooms error envelope cannot confirm absence 1ms
+ ✓ src/transport.review.test.ts > F-T-019-401 occupied fails closed on ambiguous success 3ms
+ ✓ src/transport.review.test.ts > F-T-019-402 no empty participant identity 2ms
+ ✓ src/transport.review.test.ts > F-T-019-402 occupied must reject unusable entries 7ms
+ ✓ src/transport.review.test.ts > F-T-019-402 no empty room name 2ms
+ ✓ src/transport.review.test.ts > F-T-019-403 a probe cannot decide between two SIDs for the same name 2ms
+ ✓ src/transport.review.test.ts > reject SID "" for every generation 4ms
+ ✓ src/transport.review.test.ts > reject SID undefined for every generation 2ms
+ ✓ src/transport.review.test.ts > reject SID null for every generation 2ms
+ ✓ src/transport.review.test.ts > reject SID 1 for every generation 3ms
+ ✓ src/controls.review.test.ts > observes the real empty-list envelopes 94ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-453: rejects a participant entry with an empty SID 46ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-453: rejects a participant entry with no identity 13ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-454: ListParticipants and RemoveParticipant carry exactly the room-scoped admin grant 14ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-455: occupied fails closed on a malformed participant entry 9ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-458: a 200 reply missing the rooms or participants array is malformed, not an empty list 12ms
+ ✓ src/controls.review.test.ts > bounds stalled response bodies and grants exactly one capability per call 2032ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-456: rooms, participants and remove give up on a server that never answers 2007ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a transport gaps (no DB) > F-T-019-456: rooms gives up on a reply whose body stalls after the headers 2008ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a gaps against Postgres > F-T-019-451: sendFenced hands the CreateRoom SID back to its caller 31ms
+ ✓ src/t019-1a-opus-repro.test.ts > T-019.1a gaps against Postgres > F-T-019-457: against the real LiveKit, participants() of a never-created room is an empty list 7ms
+ ✓ src/t019-1a-opus-repro.test.ts > F-T-019-452: migration 010 on a database that already has calls and cleanup rows > applies 001-009, inserts live rows, then migrate() adds only null generation columns 448ms
+
+ Test Files  3 passed (3)
+      Tests  25 passed (25)
+   Start at  11:41:06
+   Duration  5.96s (tests 86%, import 10%, transform 4%)
+

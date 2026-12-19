@@ -1,0 +1,60 @@
+[follow] Tests  3 failed | 31 passed (34) KILLED
+    × F-T-016-8: never follows a redirect on any request
+    × F-T-016-8: a redirect to a refusing destination is not 'not sent'
+    × never follows a redirect on the new requests
+[noTimeout] Tests  2 failed | 32 passed (34) KILLED
+    × F-T-019-456 rooms, participants and remove give up on a server that never answers
+    × F-T-019-456 rooms gives up on a reply whose body stalls after the headers
+[occupiedLoose] Tests  1 failed | 33 passed (34) KILLED
+    × F-T-019-402 rejects an empty room name, and an empty or missing participant identity or SID
+[partIdentOpt] Tests  1 failed | 33 passed (34) KILLED
+    × F-T-019-402 rejects an empty room name, and an empty or missing participant identity or SID
+[partSidNoMin] Tests  2 failed | 32 passed (34) KILLED
+    × F-T-019-402 rejects an empty room name, and an empty or missing participant identity or SID
+    × rejects SID "" for every room and participant reply
+[partsWideGrant] Tests  1 failed | 33 passed (34) KILLED
+    × lists participants as identity and SID with a room-scoped admin grant, and rejects a malformed entry
+[removeWideGrant] Tests  1 failed | 33 passed (34) KILLED
+    × removes a participant by identity with a room-scoped admin grant and resolves on any success reply
+[probeFirst] Tests  1 failed | 33 passed (34) KILLED
+    × returns the room SID from CreateRoom and from the probe
+[removeSwallow] Tests  6 failed | 28 passed (34) KILLED
+    × against the real LiveKit: CreateRoom, the probe and ListRooms agree on one SID
+    × never turns a 404 reply into an empty list or a completed removal
+    × never turns a 500 reply into an empty list or a completed removal
+    × never turns a 503 reply into an empty list or a completed removal
+    × never follows a redirect on the new requests
+    × F-T-019-456 rooms, participants and remove give up on a server that never answers
+[roomsSwallow] Tests  15 failed | 19 passed (34) KILLED
+    × F-T-016-8: never follows a redirect on any request
+    × never turns a 404 reply into an empty list or a completed removal
+    × never turns a 500 reply into an empty list or a completed removal
+    × never turns a 503 reply into an empty list or a completed removal
+    × never follows a redirect on the new requests
+    × F-T-019-401 an error envelope
+[sidNoMin] Tests  2 failed | 32 passed (34) KILLED
+    × treats a CreateRoom reply with SID "" as uncertain, not as a created room
+    × rejects SID "" for every room and participant reply
+[roomsDefault] Tests  3 failed | 31 passed (34) KILLED
+    × F-T-019-401 an error envelope
+    × F-T-019-458 an empty object
+    × F-T-019-401 the other method's reply type
+[partsDefault] Tests  3 failed | 31 passed (34) KILLED
+    × F-T-019-401 an error envelope
+    × F-T-019-458 an empty object
+    × F-T-019-401 the other method's reply type
+[roomNameNoMin] Tests  1 failed | 33 passed (34) KILLED
+    × F-T-019-402 rejects an empty room name, and an empty or missing participant identity or SID
+[identNoMin] Tests  1 failed | 33 passed (34) KILLED
+    × F-T-019-402 rejects an empty room name, and an empty or missing participant identity or SID
+[occupiedIdentLoose] Tests  1 failed | 33 passed (34) KILLED
+    × F-T-019-402 rejects an empty room name, and an empty or missing participant identity or SID
+[dupFirst] Tests  1 failed | 33 passed (34) KILLED
+    × F-T-019-403 a probe cannot decide between two rooms with the same name
+[dupNull] Tests  1 failed | 33 passed (34) KILLED
+    × F-T-019-403 a probe cannot decide between two rooms with the same name
+[sendNoSid] Tests  1 failed | 33 passed (34) KILLED
+    × F-T-019-451 sendFenced hands the CreateRoom SID back to its caller
+[sendEmptySid] Tests  1 failed | 33 passed (34) KILLED
+    × F-T-019-451 sendFenced hands the CreateRoom SID back to its caller
+[partsStrip] Tests  34 passed (34) SURVIVED
