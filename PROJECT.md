@@ -2,13 +2,13 @@
 
 This is an ML product repo. These rules override any global instruction about `.ai-handoff.md` or mem0.
 
-## Roles and seats (Paseo agent profiles; all at high thinking)
-Seat policy set by the human on 2026-12-16. Pick profiles with the Paseo `list_profiles` tool before launching agents.
-1. Orchestrator: `design-opus-claude2` (Opus 5.5). It writes ONLY architecture specs, shared-interface locks (e.g. the `@yaarian/shared` Zod contracts), dependency manifests, PROJECT.md rules and final shipctl checks. It never writes screens, endpoints or boilerplate. It also handles delegation and acceptance.
-2. Active Claude implementers: `impl-sonnet-claude-default`, `impl-sonnet-claude3`, `impl-sonnet-claude4` (Sonnet 5.5). claude5 is the warm spare (`impl-sonnet-claude5`) and the design consultant (`design-opus-claude5`, Opus 5.5). Implementers consult `design-opus-claude5` on design or hard coding decisions instead of deciding them. When an active account hits its 5-hour cap (check `paseo usage` or the ML Ship dashboard), the orchestrator reassigns its open branch to the spare and hands it back afterwards.
-3. Codex seats never mix models. Sol implementation (GPT-6.2-Sol) runs on `impl-sol-codex-work` and `impl-sol-codex-academic`. ALL Astra work (GPT-6.3-Astra: review, adversarial review, debugging, important test and edge-case design, design and codebase evaluation) runs on codex-personal: `review-astra-codex-personal` and `design-astra-codex-personal`.
-4. Copilot (`impl-sonnet-copilot`) takes boilerplate (CI YAML, fixtures, PrivacyInfo.xcprivacy, migrations, config scaffolding) and overflow. It never designs or reviews.
-5. Reviews: every PR gets a fresh `review-astra-codex-personal` adversarial review (always a fresh agent with no authoring context). CRITICAL PRs (anything touching `ship/critical_paths.txt` globs) also get a fresh `second-review-opus-claude2` review. The orchestrator records every verdict with `shipctl review record`.
+## Roles (all at high thinking)
+The exact Paseo profile for each role, and the seat assignments, are in `PROJECT.local.md` in the main checkout (local only, not in git). The orchestrator reads it before launching agents.
+1. Orchestrator (Opus): writes ONLY architecture specs, shared-interface locks (e.g. the `@yaarian/shared` Zod contracts), dependency manifests, PROJECT.md rules and final shipctl checks. It never writes screens, endpoints or boilerplate. It also handles delegation and acceptance.
+2. Claude implementers (Sonnet), with a warm spare seat, and a design consultant (Opus). Implementers consult the design consultant on design or hard coding decisions instead of deciding them. When an implementer seat hits its usage cap, the orchestrator reassigns its open branch to the spare and hands it back afterwards.
+3. Codex seats never mix models. Sol implementers (GPT-6.2-Sol). ALL Astra work (GPT-6.3-Astra: review, adversarial review, debugging, important test and edge-case design, design and codebase evaluation) runs on the Astra reviewer and Astra designer seats.
+4. Copilot takes boilerplate (CI YAML, fixtures, PrivacyInfo.xcprivacy, migrations, config scaffolding) and overflow. It never designs or reviews.
+5. Reviews: every PR gets a fresh Astra reviewer adversarial review (always a fresh agent with no authoring context). CRITICAL PRs (anything touching `ship/critical_paths.txt` globs) also get a fresh Opus second reviewer review. The orchestrator records every verdict with `shipctl review record`.
 
 ## Handoff protocol
 - Every task has a spec in `tasks/T-NNN.md`, created by the orchestrator with `shipctl task new`.
@@ -17,7 +17,7 @@ Seat policy set by the human on 2026-12-16. Pick profiles with the Paseo `list_p
 - Workers never edit `ship/status.json`, never write `.ai-handoff.md` or mem0, and never merge their own branch.
 - Only the orchestrator runs `shipctl task`, `sync`, `accept`, `reject`, `block` and `handoff`, and only it merges.
 - The orchestrator never trusts a report: it re-runs the acceptance tests and gets a `review-astra` review before `accept`.
-- Cross-family second review: when GPT-6.2-Sol (`impl-sol-*`) wrote a change that touches a critical area (data loading, splits, leakage checks, metrics or evaluation code, anything that produces a reported number, `ship/` tooling), a `review-astra` PASS is not enough. Also launch a fresh Opus reviewer (`second-review-opus-claude2`), giving it only the spec, the diff and the test commands. Accept only if both pass; a disagreement goes to the human.
+- Cross-family second review: when a Sol implementer wrote a change that touches a critical area (data loading, splits, leakage checks, metrics or evaluation code, anything that produces a reported number, `ship/` tooling), a `review-astra` PASS is not enough. Also launch a fresh Opus second reviewer, giving it only the spec, the diff and the test commands. Accept only if both pass; a disagreement goes to the human.
 - Restart recovery (operator, 2026-12-17): if the host restarts or an agent is closed mid-task:
   1. The orchestrator first checks `paseo ls` and every task worktree (`git status`, `git log` vs origin) before relaunching anything.
   2. A killed worker or reviewer is relaunched fresh from the last PUSHED commit, with its original brief plus a note of what was lost (uncommitted edits, `/tmp` artifacts). Never trust unpushed worktree state.
@@ -43,17 +43,17 @@ An agent may add or bump a registry package in its own task worktree, without as
   1. Add a `## Dependency report` section to the PR body with one row per package: ecosystem, name, exact version, why it is needed, publish date, maintainer count, licence, audit result, whether it declares install scripts, and the lockfile diff size (packages added/removed/changed, including transitive ones).
   2. Update `projects/yaarian/DEPENDENCIES.md` (npm) or `pyproject.toml` (Python) to match.
   3. The orchestrator lists every added or bumped package in its next message to the human.
-- **Review and merge:** a PR that adds or bumps a package needs a `review-astra-codex-personal` supply-chain review (PASS) before it can be accepted. The human still merges.
+- **Review and merge:** a PR that adds or bumps a package needs an Astra reviewer supply-chain review (PASS) before it can be accepted. The human still merges.
 - **Still human-approved:** deletes, system packages (`apt`, `sudo`), global or tool installs (`uv tool install`, `cargo install`, `conda`), `pip install`, `npm rebuild`, and any package the checks above flag.
 - Violations (a package added without a report, or with an overridden guard) are a BLOCKER in review.
 
-## Large files (5 TB Google Drive, frazahmed79@gmail.com)
+## Large files (Google Drive; account in PROJECT.local.md)
 - Never commit data, checkpoints or large results; `data/` is gitignored.
 - Push with `shipctl store push PATH`, fetch with `shipctl store pull PATH`; check with `shipctl store verify`.
 - Cite the `ship/storage.json` entry (path and sha256) in reports for any result that depends on a stored file.
 - Keep anything agents must read (specs, rules, design notes, results ledger) in this repo, not on Drive.
 
-## GPUs (Colab Pro, frazahme@andrew.cmu.edu)
+## GPUs (Colab Pro; account in PROJECT.local.md)
 - Use only `shipctl gpu` for Colab work, and follow the colab-long-runs skill: timing run first, then `shipctl gpu plan`.
 - SHORT runs need no approval; MEDIUM and LONG need the orchestrator's `shipctl gpu approve`; VERY LONG needs the human.
 - Never approve a VERY LONG run as an agent. Stop after two failed runs and report.
@@ -94,7 +94,7 @@ Rules:
 - Accepted limitation: media access during a LiveKit outage (human, 2026-12-17): LiveKit room JWTs cannot be revoked once issued. If the LiveKit control plane is unreachable when a call is blocked or ended, the room cannot be deleted immediately, and an already-issued room JWT may still be admitted until the token expires (TTL <= 60 s) or a cleanup retry succeeds, whichever comes first. The backend keeps the cleanup record, answers 503, retries with backoff, and emits a fixed-code alert (`room_cleanup_stuck`) for cleanups that stay pending. Widened by the human on 2026-12-17 (T-009 option A) to also cover: (a) duplicate forwarding of a LiveKit `CreateRoom` request by an intermediary (the backend assumes each CreateRoom is forwarded at most once; a duplicate forward after cleanup can re-create the room, and an already-issued JWT may join until it expires); (b) LiveKit's own clock tolerance when verifying JWTs, which can admit a token a few seconds past its signed expiry (observed up to about 2.8 s). Both stay bounded by the token TTL, which remains clamped to 1-60 s. Nothing else is relaxed. The backend README documents this window.
 - Accepted limitation: M1 delivery model (human, 2026-12-18): Milestone 1 runs a SINGLE backend instance. WebSocket events and pushes are best-effort hints, not a durable log: a delivery can be dropped (with a fixed-code `delivery_dropped` warning) or lost on restart, and clients must resync state over REST on (re)connect and on foreground. A durable transactional outbox with cursor replay is deferred to a pre-beta task (T-017). Cross-device CallSettings writes are last-writer-wins until T-014 adds field-level or conditional writes.
 - iOS camera purpose string (human, 2026-12-17): keep a truthful neutral `NSCameraUsageDescription` (the calling library references camera APIs; Yaarian never uses the camera) and never request camera access at runtime. An audio-only native build is a later option.
-- Interface lock: `packages/shared/**` changes only through the orchestrator, plus a `review-astra-codex-personal` review (and `second-review-opus-claude2`, since the area is critical). Implementers who need a contract change stop and ask; they do not edit it.
+- Interface lock: `packages/shared/**` changes only through the orchestrator, plus an Astra reviewer review (and an Opus second reviewer review, since the area is critical). Implementers who need a contract change stop and ask; they do not edit it.
 - Privacy: no email, phone, real name, IP, device or location data in any client-visible payload, token, participant identity, display name, metadata or log line. All contract objects are strict, so unknown keys are rejected. The backend logger must not record the request IP.
 - Critical paths (in `ship/critical_paths.txt`): `packages/shared/**`, plus `services/backend/src/{auth,rooms,calls,consent,safety}/**`.
 - Checks, run from `projects/yaarian/` after `npm ci`: `npm run typecheck`, `npm run lint`, `npm run test:m1`. Bring the stack up with `docker compose -f infra/docker-compose.yml up -d`. The repo-wide gate `bash scripts/check.sh` must still pass; it skips `projects/` for pytest, coverage and mypy, and skips `node_modules/` and `package-lock.json` for ruff and pre-commit.
