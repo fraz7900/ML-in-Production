@@ -1,0 +1,355 @@
+=== plain expected exit 1
+FAIL __tests__/r2-plain.test.ts
+  ● A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) › A1 leaving chat while an enable reply is pending still sends the queued disable
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        true,
+    -   false,
+      ]
+
+       99 |     t.puts[0]!.answer.resolve(consent(true));
+      100 |     await settle();
+    > 101 |     stillBroken(() => expect(t.puts.map((put) => put.enabled)).toEqual([true, false]));
+          |                                                                ^
+      102 |   });
+      103 |
+      104 |   it("A2 an ambiguous enable plus a failed verification read never discards the newer disable", async () => {
+
+      at toEqual (__tests__/r2-plain.test.ts:101:64)
+      at check (__tests__/r2-plain.test.ts:43:10)
+      at Object.stillBroken (__tests__/r2-plain.test.ts:101:5)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) › A2 an ambiguous enable plus a failed verification read never discards the newer disable
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        true,
+    -   false,
+      ]
+
+      112 |     t.gets[1]!.reject(new Error("offline")); // and fails too: still uncertain
+      113 |     await settle();
+    > 114 |     stillBroken(() => expect(t.puts.map((put) => put.enabled)).toEqual([true, false]));
+          |                                                                ^
+      115 |   });
+      116 |
+      117 |   it.todo("A2b after A2 the disable PUT succeeds OFF: the view shows OFF with 'checking' and a verification GET is sent; a failed GET or one that started during a write keeps 'checking'; only an accepted GET clears it and its value is shown");
+
+      at toEqual (__tests__/r2-plain.test.ts:114:64)
+      at check (__tests__/r2-plain.test.ts:43:10)
+      at Object.stillBroken (__tests__/r2-plain.test.ts:114:5)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) › A8 a delayed consent ON event never undoes a newer confirmed disable (F-T-018-3)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      145 |     t.sync.onEvent(consent(true)); // the enable's event, delayed past the disable (its own event was lost)
+      146 |     await settle();
+    > 147 |     stillBroken(() => expect(t.sync.getSnapshot().server?.mine).toBe(false));
+          |                                                                 ^
+      148 |   });
+      149 |
+      150 |   it.todo("A4c a refused older consent or settings request retires only its own entries: a newer pending entry is still sent");
+
+      at toBe (__tests__/r2-plain.test.ts:147:65)
+      at check (__tests__/r2-plain.test.ts:43:10)
+      at Object.stillBroken (__tests__/r2-plain.test.ts:147:5)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A3 REST refresh on WebSocket (re)connect and app foreground (T-010.5 #3) › A3a every socket open, first and after a reconnect, re-reads friendships
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      176 |     await settle();
+      177 |     stillBroken(() => {
+    > 178 |       expect(afterOpen).toBeGreaterThan(beforeOpen);
+          |                         ^
+      179 |       expect(reloads()).toBeGreaterThan(beforeReopen);
+      180 |     });
+      181 |   });
+
+      at toBeGreaterThan (__tests__/r2-plain.test.ts:178:25)
+      at check (__tests__/r2-plain.test.ts:43:10)
+      at Object.stillBroken (__tests__/r2-plain.test.ts:177:5)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A3 REST refresh on WebSocket (re)connect and app foreground (T-010.5 #3) › A3b returning to the foreground re-reads friendships
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: "change", Any<Function>
+
+    Number of calls: 0
+
+      193 |       await settle();
+      194 |       stillBroken(() => {
+    > 195 |         expect(spy).toHaveBeenCalledWith("change", expect.any(Function)); // today: no AppState listener at all
+          |                     ^
+      196 |         expect(friends.reload.mock.calls.length).toBeGreaterThan(beforeActive);
+      197 |       });
+      198 |     } finally {
+
+      at toHaveBeenCalledWith (__tests__/r2-plain.test.ts:195:21)
+      at check (__tests__/r2-plain.test.ts:43:10)
+      at Object.stillBroken (__tests__/r2-plain.test.ts:194:7)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A4 an older settings snapshot never replaces a newer confirmation (T-010.5 #4) › A4 a delayed quiet-window save does not revert a newer receive-calls confirmation
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "receiveCalls": true,
+    +   "receiveCalls": false,
+      }
+
+      237 |     saveGate.resolve();
+      238 |     await settle();
+    > 239 |     stillBroken(() => expect(shown.data).toMatchObject({ receiveCalls: true }));
+          |                                          ^
+      240 |   });
+      241 |
+      242 |   it.todo("A4b with quiet save Q1 in flight the user turns receive-calls OFF, then sets quiet hours Q2 and leaves: the server ends with receiveCalls false and Q2 (explicit null quiet hours is kept as a value)");
+
+      at toMatchObject (__tests__/r2-plain.test.ts:239:42)
+      at check (__tests__/r2-plain.test.ts:43:10)
+      at Object.stillBroken (__tests__/r2-plain.test.ts:239:5)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       6 failed, 17 todo, 1 passed, 24 total
+Snapshots:   0 total
+Time:        2.668 s
+Ran all test suites within paths "__tests__/r2-plain.test.ts".
+exit 1
+=== error expected exit 1
+FAIL __tests__/r2-error.test.ts
+  ● A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) › A8 a delayed consent ON event never undoes a newer confirmed disable (F-T-018-3)
+
+    expect(received).toHaveProperty(path)
+
+    Expected path: "matcherResult"
+    Received path: []
+
+    Received value: [TypeError: unrelated]
+
+      47 |     failure = error;
+      48 |   }
+    > 49 |   expect(failure).toHaveProperty("matcherResult");
+         |                   ^
+      50 | }
+      51 | const consent = (mine: boolean, mutual = false): CallConsentState => ({ friendshipId: FRIENDSHIP, warmedUp: true, mine, mutual }) as CallConsentState;
+      52 |
+
+      at toHaveProperty (__tests__/r2-error.test.ts:49:19)
+      at Object.stillBroken (__tests__/r2-error.test.ts:146:5)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 23 skipped, 24 total
+Snapshots:   0 total
+Time:        0.619 s
+Ran all test suites within paths "__tests__/r2-error.test.ts".
+exit 1
+=== pass expected exit 1
+FAIL __tests__/r2-pass.test.ts
+  ● A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) › A8 a delayed consent ON event never undoes a newer confirmed disable (F-T-018-3)
+
+    expect(received).toHaveProperty(path)
+
+    Matcher error: received value must not be null nor undefined
+
+    Received has value: null
+
+      47 |     failure = error;
+      48 |   }
+    > 49 |   expect(failure).toHaveProperty("matcherResult");
+         |                   ^
+      50 | }
+      51 | const consent = (mine: boolean, mutual = false): CallConsentState => ({ friendshipId: FRIENDSHIP, warmedUp: true, mine, mutual }) as CallConsentState;
+      52 |
+
+      at toHaveProperty (__tests__/r2-pass.test.ts:49:19)
+      at Object.stillBroken (__tests__/r2-pass.test.ts:146:5)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 23 skipped, 24 total
+Snapshots:   0 total
+Time:        0.593 s
+Ran all test suites within paths "__tests__/r2-pass.test.ts".
+exit 1
+=== fail expected exit 0
+Test Suites: 1 passed, 1 total
+Tests:       23 skipped, 1 passed, 24 total
+Snapshots:   0 total
+Time:        0.584 s
+Ran all test suites within paths "__tests__/r2-fail.test.ts".
+exit 0
+=== missingGet expected exit 1
+FAIL __tests__/r2-missingGet.test.ts
+  ● A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) › A2 an ambiguous enable plus a failed verification read never discards the newer disable
+
+    TypeError: Cannot read properties of undefined (reading 'reject')
+
+      109 |     await settle();
+      110 |     expect(t.gets).toHaveLength(2); // the verification read was sent
+    > 111 |     t.gets.length = 1; t.gets[1]!.reject(new Error("offline")); // and fails too: still uncertain
+          |                                   ^
+      112 |     await settle();
+      113 |     stillBroken(() => expect(t.puts.map((put) => put.enabled)).toEqual([true, false]));
+      114 |   });
+
+      at Object.reject (__tests__/r2-missingGet.test.ts:111:35)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 23 skipped, 24 total
+Snapshots:   0 total
+Time:        0.584 s
+Ran all test suites within paths "__tests__/r2-missingGet.test.ts".
+exit 1
+=== mountClose expected exit 1
+FAIL __tests__/r2-mountClose.test.ts
+  ● A3 REST refresh on WebSocket (re)connect and app foreground (T-010.5 #3) › A3a every socket open, first and after a reconnect, re-reads friendships
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 1
+    Received:   1
+
+      176 |     await settle();
+      177 |     stillBroken(() => {
+    > 178 |       expect(afterOpen).toBeGreaterThan(beforeOpen);
+          |                         ^
+      179 |       expect(reloads()).toBeGreaterThan(beforeReopen);
+      180 |     });
+      181 |   });
+
+      at toBeGreaterThan (__tests__/r2-mountClose.test.ts:178:25)
+      at check (__tests__/r2-mountClose.test.ts:43:10)
+      at Object.stillBroken (__tests__/r2-mountClose.test.ts:177:5)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A3 REST refresh on WebSocket (re)connect and app foreground (T-010.5 #3) › A3b returning to the foreground re-reads friendships
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: "change", Any<Function>
+
+    Number of calls: 0
+
+      193 |       await settle();
+      194 |       stillBroken(() => {
+    > 195 |         expect(spy).toHaveBeenCalledWith("change", expect.any(Function)); // today: no AppState listener at all
+          |                     ^
+      196 |         expect(friends.reload.mock.calls.length).toBeGreaterThan(beforeActive);
+      197 |       });
+      198 |     } finally {
+
+      at toHaveBeenCalledWith (__tests__/r2-mountClose.test.ts:195:21)
+      at check (__tests__/r2-mountClose.test.ts:43:10)
+      at Object.stillBroken (__tests__/r2-mountClose.test.ts:194:7)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 22 skipped, 24 total
+Snapshots:   0 total
+Time:        1.421 s
+Ran all test suites within paths "__tests__/r2-mountClose.test.ts".
+exit 1
+=== listenerOnly expected exit 1
+FAIL __tests__/r2-listenerOnly.test.ts
+  ● A3 REST refresh on WebSocket (re)connect and app foreground (T-010.5 #3) › A3b returning to the foreground re-reads friendships
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      194 |       stillBroken(() => {
+      195 |         expect(spy).toHaveBeenCalledWith("change", expect.any(Function)); // today: no AppState listener at all
+    > 196 |         expect(friends.reload.mock.calls.length).toBeGreaterThan(beforeActive);
+          |                                                  ^
+      197 |       });
+      198 |     } finally {
+      199 |       spy.mockRestore();
+
+      at toBeGreaterThan (__tests__/r2-listenerOnly.test.ts:196:50)
+      at check (__tests__/r2-listenerOnly.test.ts:43:10)
+      at Object.stillBroken (__tests__/r2-listenerOnly.test.ts:194:7)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 23 skipped, 24 total
+Snapshots:   0 total
+Time:        0.564 s
+Ran all test suites within paths "__tests__/r2-listenerOnly.test.ts".
+exit 1
+=== realActive expected exit 0
+Test Suites: 1 passed, 1 total
+Tests:       23 skipped, 1 passed, 24 total
+Snapshots:   0 total
+Time:        0.587 s
+Ran all test suites within paths "__tests__/r2-realActive.test.ts".
+exit 0
+=== wrongEvent expected exit 0
+Test Suites: 1 passed, 1 total
+Tests:       23 skipped, 1 passed, 24 total
+Snapshots:   0 total
+Time:        0.576 s
+Ran all test suites within paths "__tests__/r2-wrongEvent.test.ts".
+exit 0
+=== asyncMount expected exit 0
+Test Suites: 1 passed, 1 total
+Tests:       23 skipped, 1 passed, 24 total
+Snapshots:   0 total
+Time:        0.67 s
+Ran all test suites within paths "__tests__/r2-asyncMount.test.ts".
+exit 0
+=== realOpen expected exit 0
+Test Suites: 1 passed, 1 total
+Tests:       23 skipped, 1 passed, 24 total
+Snapshots:   0 total
+Time:        0.623 s
+Ran all test suites within paths "__tests__/r2-realOpen.test.ts".
+exit 0
+=== ignoreEvent expected exit 0
+Test Suites: 1 passed, 1 total
+Tests:       23 skipped, 1 passed, 24 total
+Snapshots:   0 total
+Time:        0.589 s
+Ran all test suites within paths "__tests__/r2-ignoreEvent.test.ts".
+exit 0

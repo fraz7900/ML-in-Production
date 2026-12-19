@@ -64,7 +64,7 @@ verbatim in `PROJECT.md` and in the task specs; they predate this log.
 
 ---
 
-## D-002 (PENDING, asked 2026-12-18 20:46): seat for the T-016 fix pass after a provider stop
+## D-002 (ANSWERED, see the answer entries below; asked 2026-12-18 20:46): seat for the T-016 fix pass after a provider stop
 
 - Asked by: the orchestrator. Need by: 2026-12-19 morning.
 - Question: The Sol implementer's T-016 fix pass 1 was stopped by its provider with "This content was flagged for
@@ -78,7 +78,7 @@ verbatim in `PROJECT.md` and in the task specs; they predate this log.
   - (d) Something else.
 - Answer: pending.
 
-## D-003 (PENDING, asked 2026-12-18 20:27): one more narrow T-010 fix pass after review 6
+## D-003 (ANSWERED, see the answer entries below; asked 2026-12-18 20:27): one more narrow T-010 fix pass after review 6
 
 - Asked by: the orchestrator. Need by: 2026-12-19 morning (critical path).
 - Question: The narrowed T-010 PR #9 failed its Astra review at c9c652f (ship/reviews/T-010.6.json): 1 MAJOR
@@ -93,7 +93,7 @@ verbatim in `PROJECT.md` and in the task specs; they predate this log.
   - (c) Something else.
 - Answer: pending.
 
-## D-004 (PENDING, asked 2026-12-18): media-termination guarantee for Yaarian calls
+## D-004 (ANSWERED, see the answer entries below; asked 2026-12-18): media-termination guarantee for Yaarian calls
 
 - Asked by: the orchestrator, per D-001 instruction 1. Need by: 2026-12-20 (PR #7 and PR #10 stay on hold until then).
 - Question: see the full text below. Options (a) to (d).
@@ -154,7 +154,7 @@ Which guarantee should Yaarian have for M1?
   - First connection, reconnect and audio already connected: no server guarantee in M1 beyond best-effort room
     deletion.
 
-## D-005 (PENDING, asked 2026-12-18): remove seat and account names from older task specs
+## D-005 (ANSWERED, see the answer entries below; asked 2026-12-18): remove seat and account names from older task specs
 
 - Asked by: the orchestrator. Need by: 2026-12-20.
 - Question: The repository is public. `tasks/T-009.md` to `tasks/T-018.md` name Paseo seat profiles. Should the
@@ -163,7 +163,7 @@ Which guarantee should Yaarian have for M1?
   - (b) No, leave them.
 - Answer: pending.
 
-## D-006 (PENDING, asked 2026-12-18): build route, devices and network path for the native audio prototype (M1-P)
+## D-006 (ANSWERED, see the answer entries below; asked 2026-12-18): build route, devices and network path for the native audio prototype (M1-P)
 
 - Asked by: the orchestrator, per D-001 instruction 4. Need by: 2026-12-19.
 - Question: M1 now includes a native two-device audio prototype (dev-client build on two physical phones:
@@ -243,7 +243,7 @@ orchestrator's options and recommendations. The operator's message, quoted:
 
 ---
 
-## D-007 (PENDING, asked 2026-12-18): permission denial blocks the T-010 fix pass
+## D-007 (ANSWERED, see the answer entries below; asked 2026-12-18): permission denial blocks the T-010 fix pass
 
 - Asked by: the orchestrator. Need by: 2026-12-19 morning (critical path).
 - Question: The Claude implementer running the D-003 fix pass on PR #9 (worktree `t-010-yaarian-screens`) is refused by
@@ -259,7 +259,7 @@ orchestrator's options and recommendations. The operator's message, quoted:
   - (c) Something else (for example another seat whose settings allow `apps/mobile/**`).
 - Answer: pending.
 
-## D-008 (PENDING, asked 2026-12-18): install the Android build toolchain for the M1-P prototype (D-006)
+## D-008 (ANSWERED, see the answer entries below; asked 2026-12-18): install the Android build toolchain for the M1-P prototype (D-006)
 
 - Asked by: the orchestrator, per D-006. Need by: 2026-12-20 (the prototype build needs it; the device session is
   planned for 2026-12-21).
@@ -325,7 +325,7 @@ orchestrator's options and recommendations. The operator's message, quoted:
 
 ---
 
-## D-010 (PENDING, asked 2026-12-18): merge main into the backend branches so their CI can run
+## D-010 (ANSWERED, see the answer entries below; asked 2026-12-18): merge main into the backend branches so their CI can run
 
 - Asked by: the orchestrator. Need by: 2026-12-19 (T-016 cannot be accepted until the `yaarian` check passes on its
   head, D-001).
@@ -346,7 +346,7 @@ orchestrator's options and recommendations. The operator's message, quoted:
   - (c) Something else.
 - Answer: pending.
 
-## D-011 (PENDING, asked 2026-12-18): T-010 after round 2 (review protocol 4.4)
+## D-011 (ANSWERED, see the answer entries below; asked 2026-12-18): T-010 after round 2 (review protocol 4.4)
 
 - Asked by: the orchestrator. Need by: 2026-12-19 morning (critical path: T-018 and the call UI build on T-010).
 - Question: The narrow T-010 fix pass (D-003) on PR #9 fixed all three round-1 findings (F-T-010-1 sign-out
@@ -408,7 +408,7 @@ orchestrator's options and recommendations. The operator's message, quoted:
 
 ---
 
-## D-013 (PENDING, asked 2026-12-18): CMake 3.22.1 was auto-installed into the Android SDK during the T-020 build
+## D-013 (ANSWERED, see the answer entries below; asked 2026-12-18): CMake 3.22.1 was auto-installed into the Android SDK during the T-020 build
 
 - Asked by: the orchestrator. Need by: 2026-12-20 (before the next native build).
 - Question: During the T-020 native build check (PR #27), Gradle's Android plugin downloaded CMake 3.22.1 into
@@ -422,7 +422,7 @@ orchestrator's options and recommendations. The operator's message, quoted:
   - (c) Something else.
 - Answer: pending.
 
-## D-014 (PENDING, asked 2026-12-18): optional install of Android build-tools 36.0.0
+## D-014 (ANSWERED, see the answer entries below; asked 2026-12-18): optional install of Android build-tools 36.0.0
 
 - Asked by: the orchestrator. Need by: no deadline (convenience only).
 - Question: AGP 9.2.1 defaults 15 library modules to build-tools 36.0.0; only 37.0.0 is installed, so the T-020 build
@@ -546,7 +546,7 @@ Channel: relayed by the operator in Paseo (human answered on mobile). The operat
   failed runs; no Drive paths; Dependencies policy for torch; humans merge.
 - What it changes: no large run is planned until D-018 is answered and Parts A and B pass. Not a blanket approval.
 
-## D-018 (PENDING, asked 2026-12-19): what should a large T-003 GPU run be?
+## D-018 (ANSWERED, see the answer entries below; asked 2026-12-19): what should a large T-003 GPU run be?
 
 - Asked by: the orchestrator, per D-017. Need by: no deadline (after T-003 Parts A and B pass).
 - Question: The repo has no GPU workload today (T-003 only proves the wiring; no other task defines model training or
@@ -576,7 +576,7 @@ Channel: relayed by the operator in Paseo (human answered on mobile). The operat
 - What it changes: new Opus second reviews launch on claude5 (fallback claude4) as fresh agents with the reviewer
   system prompt; no PROJECT.md or Paseo config change; ends with this M1 review round or on the operator's word.
 
-## D-020 (PENDING, asked 2026-12-19): local GPU tests and the "only via shipctl gpu" rule
+## D-020 (ANSWERED, see the answer entries below; asked 2026-12-19): local GPU tests and the "only via shipctl gpu" rule
 
 - Asked by: the orchestrator (gap found by T-003). Need by: before PR #32 merges.
 - Question: PROJECT.md says "Mark GPU tests `gpu` and run them only via `shipctl gpu`", but `shipctl gpu run` only
@@ -614,7 +614,7 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
 - Changes: PROJECT.md amendment PR (human merge): local GPU tests may run with
   `uv run --group gpu python3 -m pytest -m gpu ...`, no units, no approval, never in CI, output in the task report.
 
-## D-021 (PENDING, asked 2026-12-19 ~02:20): /tmp is full (11 GB tmpfs at 100%); reviews are stalling
+## D-021 (ANSWERED, see the answer entries below; asked 2026-12-19 ~02:20): /tmp is full (11 GB tmpfs at 100%); reviews are stalling
 
 - Asked by: the orchestrator. Need by: now (all four running Astra reviews need /tmp; the Codex sandbox itself fails to
   start with "no space left on device").
@@ -646,7 +646,7 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
   deletes", limited to an agent's own temporary copies and caches it created in this task); the orchestrator checks
   `df -h /tmp` (>= 3 GB free) before launching more than two reviews or builds. D-021 is closed by this.
 
-## D-023 (PENDING, asked 2026-12-19 ~02:40): T-019 design after round 2 (review protocol 4.4)
+## D-023 (ANSWERED, see the answer entries below; asked 2026-12-19 ~02:40): T-019 design after round 2 (review protocol 4.4)
 
 - Asked by: the orchestrator. Need by: 2026-12-19 (PR #7 and PR #10 stay on merge hold until T-019 passes review).
 - Question: The T-019 Phase 1 design (PR #22, `services/backend/docs/join-check.md`, the server-side join check the
@@ -667,7 +667,7 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
   - (c) Stop and redesign T-019 (a new design task).
 - Answer: pending.
 
-## D-024 (PENDING, asked 2026-12-19 ~02:50): T-010 after the D-011 pass (review protocol 4.4)
+## D-024 (ANSWERED, see the answer entries below; asked 2026-12-19 ~02:50): T-010 after the D-011 pass (review protocol 4.4)
 
 - Asked by: the orchestrator. Need by: 2026-12-19 (T-018 Phase 2 and the call UI build on PR #9).
 - Question: The D-011 pass on PR #9 (3e5d4bf) fixed F-T-010-4 (an unowned cleanup record erased a newer session) and
@@ -688,7 +688,7 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
     all sign-out persistence to T-018.
 - Answer: pending.
 
-## D-025 (PENDING, asked 2026-12-19 ~03:10): T-016 after round 2 (review protocol 4.4 and 5)
+## D-025 (ANSWERED, see the answer entries below; asked 2026-12-19 ~03:10): T-016 after round 2 (review protocol 4.4 and 5)
 
 - Asked by: the orchestrator. Need by: 2026-12-19 (PR #7 and PR #10 merge only after T-016 and T-019 pass).
 - Question: T-016's fix pass (PR #10 + PR #23, head e607d31) fixed every round-1 BLOCKER and MAJOR, and `yaarian` CI is
@@ -746,7 +746,7 @@ Channel: relayed by the operator in Paseo (human decisions). The operator's mess
   claude5) starts now; Step 2 waits until the current M1 review round has merged; the deletion of package-lock.json in
   Step 2 is approved by this decision.
 
-## D-027 (PENDING, asked 2026-12-19 ~03:50): dcg blocks agents deleting their own scratch folders (D-022 rule 3)
+## D-027 (ANSWERED, see the answer entries below; asked 2026-12-19 ~03:50): dcg blocks agents deleting their own scratch folders (D-022 rule 3)
 
 - Asked by: the orchestrator. Need by: no deadline (the folders are on the main disk, not /tmp).
 - Question: D-022 asks every agent to delete its own temporary copies and caches as its last step. Two workers tried
@@ -790,3 +790,40 @@ creating the store directory `~/.local/share/pnpm/store` (mode 700), and of the 
   - (a) Recommended: add a human-run compaction step (or enable sparse mode) after D-029's deletion, and measure C:
     before and after.
   - (b) Not part of this plan.
+
+---
+
+## Answers to D-021, D-023, D-024, D-025, D-027 (2026-12-19 ~02:35, recorded by the orchestrator ~04:10)
+
+Channel: relayed by the operator in Paseo (human decisions). The operator's message, quoted:
+
+> Operator message (human decisions, 2026-12-19 ~02:35): the human chose (a) for all four. Record them in
+> ship/decisions.md.
+> - D-023 (T-019 design, PR #22): (a) one more narrowly scoped pass for F-T-019-201/6 only, plus the cheap MINORs that
+>   touch the same sections. Then a fresh delta review; new Opus second reviews on claude5 per D-019.
+> - D-024 (T-010, PR #9): (a) accept PR #9 at 3e5d4bf for its screens; defer F-T-010-6, 7 and 8 to T-018 Phase 2. Bring
+>   PR #9 to the human for merge when ready.
+> - D-025 (T-016, PR #10 + #23): (a) one narrowly scoped pass for F-T-016-12 and F-T-016-13 only, then a fresh delta
+>   review.
+> - D-027 (dcg blocks scratch cleanup): (a). The operator is removing the listed paths now (T-003 .scratch-t003, T-018
+>   t018-scratch, /tmp/t018-* files, /tmp/t003-colab) and will report back; the operator is also looking at the narrow
+>   dcg allowance for gitignored data/ and .review-scratch folders inside an agent's own worktree. Until I confirm that
+>   allowance, workers keep stopping and listing their scratch paths in the report (no workaround, no allow-once).
+> - D-021 (/tmp full): already resolved by the operator earlier (/tmp/uv-cache-t003 and /tmp/t010-base.dEsRQi removed;
+>   /tmp now ~23%). Mark it answered.
+>
+> Also: several older entries (D-002..D-014, D-018, D-020) still have "PENDING" in their headers although answered
+> below; please fix those headers when you next publish the ledger.
+
+- D-021: answered (resolved by the operator; see D-022).
+- D-023: "(a)". T-019 phase-1 design fix pass 2 (brief `tasks/T-019.fix2.md`) for F-T-019-201/6 plus the cheap MINORs in
+  the same sections (108, 112, 202); then a fresh Astra and a fresh Opus delta review (Opus on claude5, D-019).
+- D-024: "(a)". PR #9 accepted at 3e5d4bf for its screens; F-T-010-6, F-T-010-7 and F-T-010-8 are deferred to T-018
+  Phase 2 (decision D-024 on each); PR #9 goes to the human for merge.
+- D-025: "(a)". T-016 fix pass 2 (brief `tasks/T-016.fix2.md`) for F-T-016-12 and F-T-016-13 only; then a fresh Astra
+  and a fresh Opus delta review.
+- D-027: "(a)". The operator removes the listed paths and is evaluating a narrow dcg allowance; until confirmed,
+  workers stop and list their scratch paths in the report.
+- Header correction (operator request): the headers of D-002..D-008, D-010, D-011, D-013, D-014, D-018, D-020, D-021,
+  D-023, D-024, D-025 and D-027 were changed from "PENDING" to "ANSWERED, see the answer entries below"; the entries'
+  bodies are unchanged.

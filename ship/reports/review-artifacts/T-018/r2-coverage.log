@@ -1,0 +1,71 @@
+=== twoSockets expected exit 0
+Test Suites: 1 passed, 1 total
+Tests:       23 skipped, 1 passed, 24 total
+Snapshots:   0 total
+Time:        0.327 s, estimated 1 s
+Ran all test suites within paths "__tests__/r2-twoSockets.test.ts".
+exit 0
+=== twoSocketsChecked expected exit 1
+FAIL __tests__/r2-twoSocketsChecked.test.ts
+  ● A3 REST refresh on WebSocket (re)connect and app foreground (T-010.5 #3) › A3a every socket open, first and after a reconnect, re-reads friendships
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [{"onEvent": [Function onEvent], "onStatus": [Function anonymous], "token": "yr1_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "url": "ws://127.0.0.1:3000/v1/events"}, {"onStatus": [Function onStatus]}]
+
+      169 |     const { friends } = mountApp();
+      170 |     const reloads = () => friends.reload.mock.calls.length;
+    > 171 |     expect(mockSockets).toHaveLength(1); const beforeOpen = reloads();
+          |                         ^
+      172 |     mockSockets[0]!.onStatus("open");
+      173 |     await settle();
+      174 |     const afterOpen = reloads();
+
+      at Object.toHaveLength (__tests__/r2-twoSocketsChecked.test.ts:171:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 23 skipped, 24 total
+Snapshots:   0 total
+Time:        0.348 s, estimated 1 s
+Ran all test suites within paths "__tests__/r2-twoSocketsChecked.test.ts".
+exit 1
+=== unsettled expected exit 0
+Test Suites: 1 passed, 1 total
+Tests:       23 skipped, 1 passed, 24 total
+Snapshots:   0 total
+Time:        0.634 s, estimated 1 s
+Ran all test suites within paths "__tests__/r2-unsettled.test.ts".
+exit 0
+=== unsettledChecked expected exit 1
+FAIL __tests__/r2-unsettledChecked.test.ts
+  ● A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) › A2 an ambiguous enable plus a failed verification read never discards the newer disable
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      117 |     t.puts[1]!.answer.resolve(consent(false));
+      118 |     await settle();
+    > 119 |     expect(t.sync.getSnapshot().view.checked).toBe(false);
+          |                                               ^
+      120 |     expect(t.sync.getSnapshot().server?.mine).toBe(false);
+      121 |   });
+      122 |
+
+      at Object.toBe (__tests__/r2-unsettledChecked.test.ts:119:47)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 23 skipped, 24 total
+Snapshots:   0 total
+Time:        0.645 s, estimated 1 s
+Ran all test suites within paths "__tests__/r2-unsettledChecked.test.ts".
+exit 1

@@ -1,0 +1,90 @@
+behaviour.test.ts passed Settings receive-calls control (quiet-hours finding) toggling receive-calls never restores quiet hours the server has disabled
+behaviour.test.ts passed Settings receive-calls control (quiet-hours finding) two quick taps end on the LAST intention (writes are serialized)
+behaviour.test.ts passed foreground resync entry point (quiet-hours finding) a second foreground resync that starts while the first is still saving does not forget the repaired window
+behaviour.test.ts passed foreground resync entry point (quiet-hours finding) a server-disabled window is not re-enabled by a resync
+behaviour.test.ts passed consent switch (M4) enable then disable, with the older reply arriving last, ends OFF
+behaviour.test.ts passed consent switch (M4) a consent.updated event between request and reply is not clobbered by the older reply
+behaviour.test.ts passed storage across session generations (M3) a delayed delete from A does not erase B's saved session
+behaviour.test.ts passed storage across session generations (M3) a delayed quiet-window save from A does not overwrite B's window
+clientSync.acceptance.test.ts passed A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) A1 leaving chat while an enable reply is pending still sends the queued disable
+clientSync.acceptance.test.ts passed A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) A2 an ambiguous enable plus a failed verification read never discards the newer disable
+clientSync.acceptance.test.ts todo A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) A2b after A2 the disable PUT succeeds OFF: the view shows OFF with 'checking' and a verification GET is sent; a failed GET or one that started during a write keeps 'checking'; only an accepted GET clears it and its value is shown
+clientSync.acceptance.test.ts passed A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) A3h a GET that starts during a PUT and returns after its confirmation never replaces it (F-T-018-2)
+clientSync.acceptance.test.ts passed A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) A8 a delayed consent ON event never undoes a newer confirmed disable (F-T-018-3)
+clientSync.acceptance.test.ts todo A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2) A4c a refused older consent or settings request retires only its own entries: a newer pending entry is still sent
+clientSync.acceptance.test.ts passed A3 REST refresh on WebSocket (re)connect and app foreground (T-010.5 #3) A3a every socket open, first and after a reconnect, re-reads friendships
+clientSync.acceptance.test.ts passed A3 REST refresh on WebSocket (re)connect and app foreground (T-010.5 #3) A3b returning to the foreground re-reads friendships
+clientSync.acceptance.test.ts todo A3 REST refresh on WebSocket (re)connect and app foreground (T-010.5 #3) A3c a refresh re-reads incoming and outgoing requests even when the Requests tab is not mounted
+clientSync.acceptance.test.ts todo A3 REST refresh on WebSocket (re)connect and app foreground (T-010.5 #3) A3d a refresh re-reads the messages of the open chat and merges them by id without losing the draft
+clientSync.acceptance.test.ts todo A3 REST refresh on WebSocket (re)connect and app foreground (T-010.5 #3) A3e a refresh re-reads consent for every friendship with a view, a pending intent or an uncertain state
+clientSync.acceptance.test.ts todo A3 REST refresh on WebSocket (re)connect and app foreground (T-010.5 #3) A3f a refresh re-reads call settings and then runs one quiet-hours resync
+clientSync.acceptance.test.ts todo A3 REST refresh on WebSocket (re)connect and app foreground (T-010.5 #3) A3g triggers during a refresh coalesce into exactly one follow-up refresh
+clientSync.acceptance.test.ts passed A4 an older settings snapshot never replaces a newer confirmation (T-010.5 #4) A4 a delayed quiet-window save does not revert a newer receive-calls confirmation
+clientSync.acceptance.test.ts todo A4 an older settings snapshot never replaces a newer confirmation (T-010.5 #4) A4b with quiet save Q1 in flight the user turns receive-calls OFF, then sets quiet hours Q2 and leaves: the server ends with receiveCalls false and Q2 (explicit null quiet hours is kept as a value)
+clientSync.acceptance.test.ts todo A5-A6 session generation and the sign-out drain (T-010.5 #5, #6; T-010.6 F-T-010-1) A5d while the registration save is pending, signed in shows the storage notice; saved clears it, failed keeps it
+clientSync.acceptance.test.ts todo A5-A6 session generation and the sign-out drain (T-010.5 #5, #6; T-010.6 F-T-010-1) A5e (if D-024 defers F-T-010-6) a replaced cleanup record never revives a rejected account after restart
+clientSync.acceptance.test.ts todo A5-A6 session generation and the sign-out drain (T-010.5 #5, #6; T-010.6 F-T-010-1) A5f (if D-024 defers F-T-010-7) a legacy quiet-only cleanup record never erases the shared session
+clientSync.acceptance.test.ts todo A5-A6 session generation and the sign-out drain (T-010.5 #5, #6; T-010.6 F-T-010-1) A6a a mutation reply that arrives after the scope closed is not applied and starts no further request
+clientSync.acceptance.test.ts todo A5-A6 session generation and the sign-out drain (T-010.5 #5, #6; T-010.6 F-T-010-1) A6b enable in flight and disable pending at sign-out: the disable is sent once, after the enable settles, within SIGN_OUT_DRAIN_MS, even if local cleanup already finished; registration waits for both
+clientSync.acceptance.test.ts todo A5-A6 session generation and the sign-out drain (T-010.5 #5, #6; T-010.6 F-T-010-1) A6c the sign-out drain is bounded: a hung request is abandoned after SIGN_OUT_DRAIN_MS and cleanup still runs
+clientSync.acceptance.test.ts todo A5-A6 session generation and the sign-out drain (T-010.5 #5, #6; T-010.6 F-T-010-1) A6d a 401 outside sign-out, or during the drain, ends the session: pending entries are dropped, nothing more is sent
+clientSync.acceptance.test.ts todo A5-A6 session generation and the sign-out drain (T-010.5 #5, #6; T-010.6 F-T-010-1) A6e a quiet-window save confirmed after sign-out writes nothing to secure storage
+clientSync.acceptance.test.ts todo A7 no automatic replay of non-idempotent POSTs (design section 3) A7a an ambiguous chat send keeps the draft and stays 'may not have been sent' after the next read, whether or not a message with the same text from me appears
+parkedModules.test.ts passed parked modules (T-018) none of them is reachable from App.tsx
+parkedModules.test.ts passed parked modules (T-018) the app offers no consent toggle, receive-calls switch or quiet-hours control
+parkedModules.test.ts passed the import walk catches every import form (F-T-010-3) follows single-quoted, side-effect, dynamic, require, re-export, type and index imports, and ignores comments and strings
+cleanupOwnership.test.ts passed a cleanup never removes a newer session (F-T-010-4) A's failed 401 cleanup (one failed delete of yaarian.session) does not erase B's saved session on restart
+cleanupOwnership.test.ts passed a cleanup never removes a newer session (F-T-010-4) A's failed 401 cleanup (one failed delete of yaarian.quietWindow.acct_AAAAAAAAAAAAAAAAAAAAAA) does not erase B's saved session on restart
+cleanupOwnership.test.ts passed a successful cleanup is completed and leaves no intent (F-T-010-5) reaches the final intent deletion before registration is shown
+sessionStore.test.ts passed storage across session generations (M3) a delayed delete from A does not erase B's saved session (auth flow, reviewer probe)
+sessionStore.test.ts passed storage across session generations (M3) a stale clear(A) after B is live keeps B's session and window and removes only A's window
+sessionStore.test.ts passed storage across session generations (M3) a delayed quiet-window save from A does not overwrite B's window
+sessionStore.test.ts passed storage across session generations (M3) a quiet-window save for a session that is no longer live writes nothing and says so
+sessionStore.test.ts passed storage across session generations (M3) sign-out of A erases its session and its own window
+sessionStore.test.ts passed storage across session generations (M3) clear(null) (start over) erases whatever session is stored, with its window
+sessionStore.test.ts passed storage across session generations (M3) an expired session is deleted by load without deadlocking the queue
+sessionStore.test.ts passed storage across session generations (M3) a failing delete does not block the next save, and the failure is reported
+sessionStore.test.ts passed storage across session generations (M3) refuses a key built from an unsafe account id
+sessionStore.test.ts passed storage across session generations (M3) a window stored under one account's key is never returned for another account
+consentSync.test.ts passed consent changes are serialized per friendship (M4) replies in the order of the requests: enable then disable ends off (reviewer probe)
+consentSync.test.ts passed consent changes are serialized per friendship (M4) the enable reply arriving last can no longer leave the toggle on
+consentSync.test.ts passed consent changes are serialized per friendship (M4) quick flips collapse into the newest intent
+consentSync.test.ts passed consent changes are serialized per friendship (M4) a refusal rolls back with a message and does not re-read
+consentSync.test.ts passed consent changes are serialized per friendship (M4) a network failure is ambiguous: the server state is re-read and wins
+consentSync.test.ts passed consent changes are serialized per friendship (M4) a 5xx is ambiguous: the server state is re-read and wins
+consentSync.test.ts passed consent changes are serialized per friendship (M4) a malformed answer is ambiguous: the server state is re-read and wins
+consentSync.test.ts passed consent changes are serialized per friendship (M4) a consent.updated event between request and reply is not clobbered by that older reply
+consentSync.test.ts passed consent changes are serialized per friendship (M4) an event identical to the reply needs no extra read
+consentSync.test.ts passed consent changes are serialized per friendship (M4) an event that arrives during the reconcile read wins over that read
+consentSync.test.ts passed consent changes are serialized per friendship (M4) a refusal after an event rolls back to the event's state, not to the stale pre-flip snapshot
+consentSync.test.ts passed consent changes are serialized per friendship (M4) events for another friendship are ignored, and a disposed sync ignores late replies
+consentSync.test.ts passed consent changes are serialized per friendship (M4) stays locked and does not send before warm-up or before the first load
+signOutPersistence.test.ts passed sign-out while a registration save is in flight (F-T-010-1a) never leaves a token on disk after cleanup, and shows registration only after cleanup settles
+signOutPersistence.test.ts passed sign-out while a registration save is in flight (F-T-010-1a) stays on the pending state while the delete is slow, and ignores a registration attempt meanwhile
+signOutPersistence.test.ts passed a restart during sign-out never restores the previous account (F-T-010-1b) restart before the session key is deleted (cleanup intent recorded)
+signOutPersistence.test.ts passed a restart during sign-out never restores the previous account (F-T-010-1b) restart during clear: session key gone, quiet window not yet deleted
+signOutPersistence.test.ts passed a restart during sign-out never restores the previous account (F-T-010-1b) restart during clear: everything deleted, cleanup intent not yet removed
+signOutPersistence.test.ts passed a restart during sign-out never restores the previous account (F-T-010-1b) restart after clear has finished
+signOutPersistence.test.ts passed a cleanup that fails is reported and can be retried (F-T-010-1c) shows the warning, not registration, and keeps the token invalid
+signOutPersistence.test.ts passed a cleanup that fails is reported and can be retried (F-T-010-1c) retry completes the cleanup and then shows registration
+signOutPersistence.test.ts passed a cleanup that fails is reported and can be retried (F-T-010-1c) a restart after the failure completes the pending cleanup before restoring anything
+signOutPersistence.test.ts passed a cleanup that fails is reported and can be retried (F-T-010-1c) a restart whose startup cleanup also fails restores nothing: it reports a storage error
+sessionLifecycle.test.ts passed start-over deletes the stored session even when secure storage cannot be read (finding 5) clear(null) deletes the session key although every read fails
+sessionLifecycle.test.ts passed no token reaches disk after sign-out (finding 6) a save still waiting in the queue when its session ends is dropped, not written and then deleted
+sessionLifecycle.test.ts passed no token reaches disk after sign-out (finding 6) a save that is newer than another pending save wins and the older one is skipped
+sessionLifecycle.test.ts passed a failed registration save is visible while the profile is being set up (finding 6) shows the notice on the profile-setup screen
+sessionLifecycle.test.ts passed a failed registration save is visible while the profile is being set up (finding 6) shows the notice while the catalog for profile setup is still loading
+sessionLifecycle.test.ts passed a failed registration save is visible while the profile is being set up (finding 6) shows the notice while the profile itself is loading
+sessionLifecycle.test.ts passed opening a chat keeps the storage warning visible (F-T-010-2) shows the notice on the chat screen too
+quietHoursSync.test.ts passed overlapping foreground resyncs (M2) two triggers in a row leave the repaired window remembered (reviewer probe)
+quietHoursSync.test.ts passed overlapping foreground resyncs (M2) only one resync runs at a time
+quietHoursSync.test.ts passed overlapping foreground resyncs (M2) three triggers during a run cause exactly two runs in total
+quietHoursSync.test.ts passed overlapping foreground resyncs (M2) a later time-zone change is still repaired after an earlier repair
+quietHoursSync.test.ts passed overlapping foreground resyncs (M2) the offset is re-read by the follow-up run
+quietHoursSync.test.ts passed overlapping foreground resyncs (M2) the user's own save during a resync is not forgotten by it
+quietHoursSync.test.ts passed overlapping foreground resyncs (M2) turning quiet hours off forgets the window
+quietHoursSync.test.ts passed overlapping foreground resyncs (M2) detach cancels queued and running work: no server write and no storage write
+quietHoursSync.test.ts passed overlapping foreground resyncs (M2) attach serves again after a detach (a development remount)
+chatDraft.test.ts passed chat draft a successful send does not clear a newer draft typed while it was sending
+chatDraft.test.ts passed chat draft a successful send clears the box when nothing newer was typed
+chatDraft.test.ts passed chat draft a failed send keeps the draft

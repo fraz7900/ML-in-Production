@@ -29,3 +29,4 @@ for label,setup,pattern,expected in [
  ('realOpen','mockSockets[0]!.onStatus = s => { if(s==="open") friends.reload() };','A3a ',0)]:
     run(label,once(plain,mount,setup+' '+mount),pattern,expected)
 run('ignoreEvent',once(plain,'t.sync.onEvent(consent(true));','void 0;'),'A8 ',0)
+run('property',once(src,a8,'{ throw Object.assign(new Error("unrelated"), {matcherResult: undefined}); });'),'A8 ',0)
