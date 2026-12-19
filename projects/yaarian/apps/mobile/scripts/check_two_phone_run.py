@@ -20,11 +20,13 @@ overall = next(line for line in doc.splitlines() if line.startswith("Overall"))
 
 STUBS = r"""
 exec 3>&1
+LISTMODE=$LISTMODE
 adb() {
   echo "TRACE $*" >&3
   case "$3" in
     get-state) if [[ $FAULT == gone && $2 == fakeB ]]; then return 1; fi; echo device ;;
     reverse)
+      if [[ $FAULT == gone && $2 == fakeB ]]; then return 1; fi
       if [[ $FAULT == reverse && $2 == fakeB && $4 == tcp:7881 ]]; then return 1; fi
       if [[ $4 == --list ]]; then
         echo "Usb tcp:9191 tcp:9191"
@@ -45,7 +47,7 @@ source "$0"
 def invoke(*args, fault="", **env):
     result = subprocess.run(
         ["/bin/bash", "-c", STUBS, SCRIPT, *args, "fakeA", "fakeB"],
-        env=dict(PATH="/nonexistent", JAVA_HOME="/usr", ANDROID_HOME="/usr", FAULT=fault, **env),
+        env=dict(PATH="/usr/bin:/bin", JAVA_HOME="/usr", ANDROID_HOME="/usr", FAULT=fault, **env),
         capture_output=True,
         text=True,
         timeout=10,

@@ -3,12 +3,14 @@
 # Usage: bash scripts/two-phone-run.sh [--check-only|--clear] SERIAL_A SERIAL_B
 # It never installs packages, never downloads SDK components, and never writes files.
 # Serials are only used as adb arguments; output refers to "phone A" / "phone B".
+# Setup refuses to touch a phone port that already maps somewhere else; --clear removes only the
+# four mappings this script creates (never --remove-all), so unrelated reverse rules survive.
 set -u
 
-BACKEND_PORT="${YAARIAN_BACKEND_PORT:-3000}"   # app default backend origin is http://127.0.0.1:3000
-LK_PORT="${YAARIAN_LK_PORT:-7880}"             # LiveKit signalling (host port from infra/docker-compose.yml)
-LK_TCP="${YAARIAN_LK_TCP:-7881}"               # LiveKit RTC TCP fallback (host port)
-METRO_PORT="${YAARIAN_METRO_PORT:-8081}"
+BACKEND_PORT="${YAARIAN_BACKEND_PORT:-3000}"   # host backend port; the phone always uses 3000 (app default origin)
+LK_PORT="${YAARIAN_LK_PORT:-7880}"             # LiveKit signalling: same port on host and phone (LIVEKIT_URL)
+LK_TCP="${YAARIAN_LK_TCP:-7881}"               # host RTC TCP port; the phone always uses 7881 (advertised ICE-TCP port)
+METRO_PORT="${YAARIAN_METRO_PORT:-8081}"       # host Metro port; the phone always uses 8081
 
 mode=run
 case "${1:-}" in
@@ -27,11 +29,46 @@ fail=0
 ok() { echo "  OK    $1"; }
 bad() { echo "  FAIL  $1"; fail=1; }
 
-echo "== Prerequisites =="
-if command -v adb >/dev/null 2>&1; then ok "adb found"; else bad "adb not found (install is the human's job; see docs/native-build.md)"; fi
-if [ -n "${JAVA_HOME:-}" ] && [ -x "${JAVA_HOME}/bin/java" ]; then ok "JAVA_HOME set (JDK present)"; else bad "JAVA_HOME not set to a JDK 17"; fi
+# Phone listener port : host target port, one pair per mapping this script owns.
+phone_ports=(3000 "$LK_PORT" 7881 8081)
+host_ports=("$BACKEND_PORT" "$LK_PORT" "$LK_TCP" "$METRO_PORT")
+
+if ! command -v adb >/dev/null 2>&1; then
+  echo "  FAIL  adb not found (install is the human's job; see docs/native-build.md)" >&2
+  exit 1
+fi
+
+if [ "$mode" = clear ]; then
+  echo "== adb reverse cleanup (only this script's mappings) =="
+  for i in 0 1; do
+    s="${serials[$i]}"
+    listing="$(adb -s "$s" reverse --list 2>/dev/null)" || { bad "${labels[$i]}: not reachable, nothing removed"; continue; }
+    removed=0
+    for k in 0 1 2 3; do
+      if printf '%s\n' "$listing" | grep -Eq "(^|[[:space:]])tcp:${phone_ports[$k]}[[:space:]]+tcp:${host_ports[$k]}\$"; then
+        adb -s "$s" reverse --remove "tcp:${phone_ports[$k]}" >/dev/null 2>&1 && removed=$((removed + 1)) || bad "${labels[$i]}: could not remove tcp:${phone_ports[$k]}"
+      fi
+    done
+    ok "${labels[$i]}: removed ${removed} of this run's mappings; other rules untouched"
+  done
+  exit "$fail"
+fi
+
+for p in "$BACKEND_PORT" "$LK_PORT" "$LK_TCP" "$METRO_PORT"; do
+  if ! [[ "$p" =~ ^[0-9]+$ ]] || [ "$p" -lt 1 ] || [ "$p" -gt 65535 ]; then
+    echo "  FAIL  invalid port '$p' (must be 1-65535)" >&2
+    exit 1
+  fi
+done
+if [ "$(printf '%s\n' "${phone_ports[@]}" | sort -u | wc -l)" -ne 4 ]; then
+  echo "  FAIL  phone listener ports overlap (3000, YAARIAN_LK_PORT, 7881, 8081 must be distinct); nothing was changed" >&2
+  exit 1
+fi
+
+echo "== Prerequisites (presence checks, except Node major version) =="
+if [ -n "${JAVA_HOME:-}" ] && [ -x "${JAVA_HOME}/bin/java" ]; then ok "JAVA_HOME set (java present; native-build.md expects JDK 17)"; else bad "JAVA_HOME not set to a JDK 17"; fi
 if [ -n "${ANDROID_HOME:-}" ] && [ -d "${ANDROID_HOME}" ]; then ok "ANDROID_HOME set"; else bad "ANDROID_HOME not set to the Android SDK"; fi
-if command -v node >/dev/null 2>&1; then ok "node $(node --version)"; else bad "node not found"; fi
+if node_version="$(node --version 2>/dev/null)" && [[ "$node_version" =~ ^v24\. ]]; then ok "node ${node_version}"; else bad "node 24 required (got '${node_version:-none}')"; fi
 if command -v docker >/dev/null 2>&1; then ok "docker found"; else bad "docker not found"; fi
 if command -v curl >/dev/null 2>&1; then
   if curl -fsS -m 3 -o /dev/null "http://127.0.0.1:${BACKEND_PORT}/health"; then ok "backend answers on loopback :${BACKEND_PORT}/health"; else bad "backend does not answer on 127.0.0.1:${BACKEND_PORT}/health"; fi
@@ -40,33 +77,40 @@ else
   bad "curl not found"
 fi
 
-if command -v adb >/dev/null 2>&1; then
-  for i in 0 1; do
-    state="$(adb -s "${serials[$i]}" get-state 2>/dev/null || true)"
-    if [ "$state" = "device" ]; then ok "${labels[$i]} attached and authorised"; else bad "${labels[$i]} not attached/authorised (state: ${state:-none})"; fi
-  done
-fi
+for i in 0 1; do
+  state="$(adb -s "${serials[$i]}" get-state 2>/dev/null || true)"
+  if [ "$state" = "device" ]; then ok "${labels[$i]} attached and authorised"; else bad "${labels[$i]} not attached/authorised (state: ${state:-none})"; fi
+done
 
 if [ "$fail" -ne 0 ]; then
   echo "Prerequisites failed; nothing was changed." >&2
   exit 1
 fi
-[ "$mode" = check ] && { echo "All prerequisites pass."; exit 0; }
+if [ "$mode" = check ]; then echo "All prerequisites pass."; exit 0; fi
+
+echo "== Checking existing adb reverse rules =="
+for i in 0 1; do
+  listing="$(adb -s "${serials[$i]}" reverse --list 2>/dev/null)" || { bad "${labels[$i]}: cannot list reverse rules"; continue; }
+  for k in 0 1 2 3; do
+    existing="$(printf '%s\n' "$listing" | awk -v p="tcp:${phone_ports[$k]}" '$2 == p {print $3}')"
+    if [ -n "$existing" ] && [ "$existing" != "tcp:${host_ports[$k]}" ]; then
+      bad "${labels[$i]}: tcp:${phone_ports[$k]} already maps to another target; remove it yourself first"
+    fi
+  done
+done
+if [ "$fail" -ne 0 ]; then
+  echo "Conflicting reverse rules; nothing was changed." >&2
+  exit 1
+fi
 
 echo "== adb reverse (TCP only) =="
 for i in 0 1; do
   s="${serials[$i]}"
-  if [ "$mode" = clear ]; then
-    if adb -s "$s" reverse --remove-all >/dev/null 2>&1; then ok "${labels[$i]}: reverse rules removed"; else bad "${labels[$i]}: could not remove reverse rules"; fi
-    continue
-  fi
-  # Phone-side ports are fixed: the app uses 127.0.0.1:3000 and LiveKit advertises 127.0.0.1:7881.
   r1=0
-  adb -s "$s" reverse "tcp:${BACKEND_PORT}" "tcp:${BACKEND_PORT}" >/dev/null 2>&1 || r1=1
-  adb -s "$s" reverse "tcp:${LK_PORT}" "tcp:${LK_PORT}" >/dev/null 2>&1 || r1=1
-  adb -s "$s" reverse "tcp:7881" "tcp:${LK_TCP}" >/dev/null 2>&1 || r1=1
-  adb -s "$s" reverse "tcp:${METRO_PORT}" "tcp:${METRO_PORT}" >/dev/null 2>&1 || r1=1
-  if [ "$r1" -eq 0 ]; then ok "${labels[$i]}: reversed ${BACKEND_PORT}, ${LK_PORT}, 7881->${LK_TCP}, ${METRO_PORT}"; else bad "${labels[$i]}: an adb reverse failed"; fi
+  for k in 0 1 2 3; do
+    adb -s "$s" reverse "tcp:${phone_ports[$k]}" "tcp:${host_ports[$k]}" >/dev/null 2>&1 || r1=1
+  done
+  if [ "$r1" -eq 0 ]; then ok "${labels[$i]}: reversed phone 3000->${BACKEND_PORT}, ${LK_PORT}, 7881->${LK_TCP}, 8081->${METRO_PORT}"; else bad "${labels[$i]}: an adb reverse failed"; fi
 done
 [ "$fail" -ne 0 ] && exit 1
 

@@ -20,11 +20,13 @@ const overall = doc.split("\n").find((line) => line.startsWith("Overall")) ?? ""
 
 const STUBS = String.raw`
 exec 3>&1
+LISTMODE=$LISTMODE
 adb() {
   echo "TRACE $*" >&3
   case "$3" in
     get-state) if [[ $FAULT == gone && $2 == fakeB ]]; then return 1; fi; echo device ;;
     reverse)
+      if [[ $FAULT == gone && $2 == fakeB ]]; then return 1; fi
       if [[ $FAULT == reverse && $2 == fakeB && $4 == tcp:7881 ]]; then return 1; fi
       if [[ $4 == --list ]]; then
         echo "Usb tcp:9191 tcp:9191"
@@ -52,10 +54,17 @@ beforeAll(() => {
 afterAll(() => rmSync(javaHome, { recursive: true, force: true }));
 
 function invoke(args: string[], fault = "", env: Record<string, string> = {}) {
+  const childEnv: Record<string, string> = {
+    PATH: "/usr/bin:/bin",
+    JAVA_HOME: javaHome,
+    ANDROID_HOME: "/usr",
+    FAULT: fault,
+    ...env,
+  };
   const result = spawnSync("/bin/bash", ["-c", STUBS, SCRIPT, ...args, "fakeA", "fakeB"], {
     encoding: "utf8",
     timeout: 10000,
-    env: { PATH: "/usr/bin:/bin", JAVA_HOME: javaHome, ANDROID_HOME: "/usr", FAULT: fault, ...env },
+    env: childEnv as NodeJS.ProcessEnv,
   });
   const log = `${result.stdout}${result.stderr}`;
   const trace = log.split("\n").filter((line) => line.startsWith("TRACE") && line.includes(" reverse "));
