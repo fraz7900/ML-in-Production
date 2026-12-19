@@ -603,3 +603,7 @@ WSL (as your normal user):
 - 2026-12-19 17:15 T-019.1a fix pass 3 (D-050) pushed at 0a9eca8: only room-generation.test.ts (12 calls columns named,
   released_at in the snapshot); four mutants fail it; CI green. Checker relaunched fresh (claude-default) and a short
   fresh Opus check (claude5) launched; no Astra review (D-050).
+- 2026-12-19 17:30 Spec PRs merged (tasks-only): #55 T-026 and #56 T-027 (dd3e87c). T-026 started: Step 0 design note
+  by the design consultant (Opus, claude5) on agent/T-026-revision-design (granularity vs privacy, storage, settings
+  event, conditional writes, rollout with CI green; the exact slice 1 contract the orchestrator will write). T-027
+  waits for T-025.1. Checker relaunched fresh (666c56d2) for T-019.1a fix pass 3 at 0a9eca8.
