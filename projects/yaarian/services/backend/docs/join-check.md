@@ -1,246 +1,323 @@
 # T-019 Phase 1 · Checking LiveKit joins
 
-Design only (D-009, 2026-12-18). D-004 and PROJECT.md govern media termination
-(TB2–TB5). D-001 and T-016 fix 1 supersede the expiry-based cleanup still visible
-in the T-016 snapshot reviewed here (`d770d04`). Implement against the merged fix.
+Design only (D-009, 2026-12-18). Fix pass 1 (D-015: moved from the Astra designer to the Opus design consultant).
+D-004 and PROJECT.md govern media termination (TB2–TB5). D-001 governs records: nothing is settled on a timer.
+Written against the T-016 fix head `origin/agent/T-016-yaarian-delivery-2` (0be9a1b); implement against the merged fix.
+The index of round-1 findings is in §9.
 
-This is a **post-join** check. Some media can flow before removal. On self-hosted
-LiveKit, expiry gates initial admission only (v1.14.1 admitted a join about 59 s
-past signed expiry). Connected clients receive refreshed credentials and removal
-does not revoke them. Keep issuance at 1–60 s. During webhook or control-plane
-outages there is **no hard bound** on joins, rejoins or continuing audio. The
-ending or blocking app always stops its own mic and leaves immediately.
+This is a **post-join** check: some media can flow before removal. On self-hosted LiveKit, expiry gates first
+admission only (v1.14.1 admitted a join about 59 s past signed expiry), connected clients receive refreshed
+credentials, and removal does not revoke them. Keep issuance at 1–60 s. During webhook or control-plane outages
+there is **no hard bound** on joins, rejoins or continuing audio. The ending or blocking app always stops its own mic
+and leaves at once.
 
-## 1. Internal webhook intake
+## 1. Internal webhook intake (`rooms/webhook.ts`)
 
-- Dedicated Fastify listener, `POST /internal/livekit`, accessible only from the
-  LiveKit service on private ingress with TLS outside local tests/dev. Exclude
-  from public routing, user session middleware and shared contracts. Use a
-  dedicated LiveKit deployment per backend environment and database.
-- Accept only `application/webhook+json` with UTF-8, no content encoding.
-  Cap at 64 KiB including chunked bodies (413, unsupported format 415).
-  Use a scoped buffer parser, reject invalid UTF-8 and require byte-for-byte
-  round trip to the string. No prior JSON parsing, trimming or reserialization.
-- Require one nonempty Authorization header and pass the exact token to
-  `new WebhookReceiver(LIVEKIT_API_KEY, LIVEKIT_API_SECRET).receive(raw, auth, false, 5)`.
-  In `livekit-server-sdk` 2.20.2, `src/WebhookReceiver.ts` and `AccessToken.ts`
-  verify JWT signature, issuer and required expiry (here 5 s clock tolerance),
-  compare the signed SHA-256 digest to the body and only then decode the event.
-  Never use skipAuth. Reject missing/failed verification with 401 and no effects.
-  Verify actual header and MIME on v1.14.1 in §5 (the SDK exports an unused
-  `Authorize` spelling while receive documents `Authorization`).
-- The protobuf decoder ignores unknown fields. Project only the fields needed
-  below. Require a bounded nonempty event id (≤128 bytes), event type and
-  `createdAt` (int64 epoch seconds). Reject malformed input with 400 and events
-  outside [now − 300 s, now + 5 s] with 401. Alert on stale delivery and run
-  recovery inventory (§3) independently of rejected payloads. For handled types
-  require a concrete room name and for joins a concrete identity. Missing
-  targets cannot safely address an RPC. Return 400 and flag for inventory.
-  Acknowledge other verified types with 204.
-- Use a Postgres inbox keyed by event id. Insert on conflict do nothing,
-  serialize processing by row lock and commit the decision with any required
-  work. Store only opaque targets, SIDs, work kind and retry state alongside
-  the id and timestamps. Drop target fields at completion. Return 204 only
-  after that commit or a durable handoff. Duplicates resume pending work or
-  acknowledge completed work without repeating the decision. Distinct event
-  ids always get separate checks, even for the same identity. Keep completed
-  ids through the entire replay window plus skew. Never age out pending work.
-  A crash before commit leaves the intake pending if already persisted.
-- Bound DB acquisition, locks and statements. On **any** check error, including
-  unavailable DB or uncertain commit, immediately attempt targeted removal
-  using verified room and identity through an independent LiveKit client.
-  Persist removal if possible. Return 503 on uncertain durability and alert.
-  For room starts without DB access return 503 and reconcile on recovery.
-  Never infer call termination from a DB error. If both systems fail, no local
-  durable write can be promised. Do not depend on webhook redelivery.
-- Empty responses, fixed error codes and aggregate counts only. Disable request
-  and exception dumps throughout (including proxy, test and SDK logs). Never
-  log IP, URL/query, headers, tokens including access_token, body, metadata,
-  identities, names, event ids, relationship state or raw provider errors.
+- Dedicated Fastify listener, `POST /internal/livekit`, reachable only from the LiveKit service (private ingress, TLS
+  outside dev/test). Not in public routing, session middleware or `@yaarian/shared`. Disabled unless
+  `LIVEKIT_WEBHOOK_ENABLED` is set; it is enabled only after the §2–§4 enforcement and §5 scoping tests pass.
+- Accept only `application/webhook+json`, UTF-8, no content encoding. Cap 64 KiB including chunked bodies (413;
+  unsupported format 415). Scoped buffer parser; reject invalid UTF-8; the string must round-trip byte for byte. No
+  prior JSON parsing, trimming or reserialization.
+- Require exactly one nonempty Authorization header and pass the exact token to
+  `new WebhookReceiver(LIVEKIT_API_KEY, LIVEKIT_API_SECRET).receive(raw, auth, false, 5)`. In
+  `livekit-server-sdk` 2.20.2 this verifies the JWT signature, issuer and required expiry (5 s tolerance), compares
+  the signed SHA-256 to the body, then decodes. Never `skipAuth`. Failure: 401, no effects. Verify the header name
+  and MIME on v1.14.1 in T-019.1e (the SDK exports an unused `Authorize` spelling).
+- Project only needed fields. Require a nonempty event id (≤128 bytes), event type and `createdAt` (int64 s). For
+  `participant_joined` require room name, room SID, participant identity and participant SID; for `room_started`
+  room name and SID. Malformed or missing targets: 400 and a fixed-code count; the inventory sweep (§4.5) is the
+  backstop. Other verified types: 204.
+- **Stale verified events are processed, not dropped** (F-T-019-104). The signed JWT expiry already bounds replay of
+  the signature. A `createdAt` outside [now − 300 s, now + 5 s] only raises the fixed-code `livekit_event_stale`
+  count. The decision is always a fresh check at processing time and every removal is bound to the event's room and
+  participant SIDs (§4.2), so an old event can remove only a participant that is still in that exact generation and
+  still fails the check.
+- Postgres inbox keyed by event id: insert on conflict do nothing, process under a row lock, commit the decision
+  with its work items. Store only opaque targets (room name, room SID, identity, participant SID), work kind and retry
+  state. Drop targets at completion. 204 only after that commit. Duplicates resume pending work or acknowledge
+  completed work. Distinct ids get separate checks. Completed ids are kept 1 h (a replay after that is harmless, as
+  above); pending work never ages out.
+- Bound DB acquisition and statements. On **any** check error (DB unavailable, uncertain commit, lock budget
+  exhausted, probe failure) immediately run the LiveKit-only removal procedure of §4.2 for the verified targets in
+  memory, persist the item if possible, return 503 and alert. A DB error never implies termination. Webhook
+  redelivery is not relied on.
+- Empty responses, fixed error codes, aggregate counts only. No request or exception dumps anywhere (proxy, test,
+  SDK). Never log IP, URL/query, headers, tokens including `access_token`, body, metadata, identities, names, SIDs,
+  event ids, relationship state or raw provider errors.
 
-## 2. Decision for participant_joined
+## 2. Decision for `participant_joined`
 
-1. Treat `event.room.name` as the exact `CallId` (`calls.id`). Map
-   `event.participant.identity` by **both** call_id and identity in
-   `call_participants`. This is the stable opaque cp identity minted by
-   `rooms/routes.ts`. Never identify by handle, SID or metadata. Missing or
-   foreign mapping, invalid id or account outside caller/callee means remove.
-   Still check room disposition independently (§3).
-2. In the same transaction use `lockCall` (ordered account locks then call row),
-   `expireCall` with fresh DB time and a final `dbNow < callDeadline` check.
-   Expire and queue cleanup if the deadline crossed. Require accepted state,
-   room_provisioned_once, room_ready_at set, no pending provisioning or cleanup
-   and positive evidence of the current room generation.
-3. Specifically, retain the successful provisioning nonce on the call when
-   settling accept/repair and clear it on reservation. Today the pending nonce
-   disappears on settlement. A historical ready flag plus room name cannot
-   distinguish an auto-created replacement. Extend the existing probe
-   (`listRooms([id])`, exact name) to return SID too. Require current metadata
-   equal to the retained nonce and current SID equal to the event room SID.
-   Obtain the bounded probe before locks and compare under lock. Reject absent,
-   ambiguous or stale evidence. Drain or reprovision legacy calls lacking proof
-   before rollout. Never adopt a nonce from an event. Test SID availability.
-4. As for minting, use `warmUp` and `relationship` on that friendship and both
-   accounts. Require `roomTokenEligibility({ ...relationshipFacts,
-   requesterIsParticipant: isMappedParty, callState: fresh.state }).eligible`.
-   Both active (neither suspended nor banned), both declared adult, current
-   friendship between these two, warmed up, both consents, neither direction
-   blocked. Quiet hours and receive-calls settings apply at ring time.
-5. Only a complete pass permits staying. Every failure queues removal (§3).
-   A bad participant alone must not destroy a legitimate call. On block or
-   end also queue room cleanup even when mapping fails. Serialize with block
-   and end so a later transition still commits its own cleanup. Expose no
-   consent or rejection reason to peers.
+Event E names room R (the exact `CallId`), room SID Rs, identity I, participant SID Ps.
 
-The SDK event union includes participant_joined, participant_left and
-participant_connection_aborted, with no dedicated reconnect event. It does
-not specify server emission. **Hypotheses for §5** — a full rejoin produces
-another participant_joined, a signal resume or ICE restart may produce none.
-Check every delivered join. Never wait for one to act on block/end.
+1. **Scope** (§5): if R is not a call in this database, `own_calls` mode ignores E (204, count); `exclusive` mode
+   treats R as an orphan room (§4.4) and removes the participant.
+2. **Probe before locks**: `rooms([R])` (§4.1) returns the current room's SID and metadata, absence, or an error.
+   An error is a check error (§1).
+3. **Lock** with `lockCall` (ordered account locks, then call row), `expireCall` with fresh DB time, final
+   `dbNow < callDeadline`. Expire and queue cleanup if the deadline passed. Lock wait budget (F-T-019-107):
+   `JOIN_CHECK_LOCK_WAIT_MS`, default `2 × RPC_TIMEOUT_MS + 1000` (5 s). On the T-016 head the only live-call lock
+   holders that make an RPC (token route and `prepareRoom`) hold the lock across one 2 s probe; `cleanRoom` holds it
+   longer, but only for calls whose joins are denied anyway. A lock timeout retries the check within the budget;
+   only an exhausted budget is a check error.
+4. **Allow** only if all hold: (a) `call_participants` maps (R, I) to the caller or callee (opaque cp identity from
+   `rooms/routes.ts`; never handle, SID or metadata); (b) the call has a **current generation** (§3): accepted, room
+   ready, no `room_provisioning` row, no `room_cleanup` row, and the probed room's SID and metadata equal the call's
+   retained `room_sid` and `room_nonce`; (c) **Rs equals that SID**; (d) as for minting, `warmUp` and
+   `relationship` on that friendship, then `roomTokenEligibility({ ...facts, requesterIsParticipant: true,
+   callState: fresh.state }).eligible` (both active, both declared adult, friends, warmed up, mutual consent, neither
+   direction blocked). Quiet hours and the receive-calls switch apply at ring time only.
+5. **Otherwise deny** and commit a removal item (Rs, I, Ps) (§4.2). Additionally, in the same transaction: an ended,
+   expired, declined or blocked call queues room cleanup **due now** (§4.3); a live accepted call whose present room
+   mismatches the retained generation with nothing pending starts the stale-room repair (§3); a join whose Rs is an
+   old generation while the current room matches affects only Rs (§4.2), never the current participant
+   (F-T-019-108). A bad participant alone never destroys a legitimate call. Serialize with block and end so a later
+   transition still commits its own cleanup. No reason is exposed to peers.
 
-## 3. Removal, deletion and reconciliation
+The SDK event union has `participant_joined`, `participant_left` and `participant_connection_aborted` and no
+reconnect event. **Hypotheses for §6**: a full rejoin emits another `participant_joined`; a signal resume or ICE
+restart may emit none. Every delivered join is checked; block and end never wait for one.
 
-Use `RoomServiceClient` (`src/RoomServiceClient.ts`) with T-016 bounded RPCs,
-failover disabled and redirects refused. Keep destructive RPCs out of account
-transactions. Run work promptly after commit and drain pending rows on startup
-and maintenance. A lost response may repeat an RPC.
+## 3. Room generation and live-call repair (F-T-019-101, F-T-019-108)
 
-- For a denied join persist the target in the inbox until
-  `removeParticipant(room, identity)` succeeds and a fresh participant list
-  confirms absence, or the room is confirmed absent. Attempt immediately even
-  for identities missing from call_participants. On retry compare participant
-  SID with the original if available. If replaced, check the replacement
-  afresh before acting. The SDK addresses by identity, so a replacement can
-  still race removal. Err toward disconnect and require fresh authorization.
-- For ended/blocked calls use `finishCall` for a still-active blocked call,
-  otherwise requeue `queueRoomCleanup` even after earlier confirmed absence.
-  The existing end/block path must do this without webhooks. On `room_started`
-  lock and expire as above. Leave a live accepted call alone, including a
-  CreateRoom still settling. For every other room queue deletion. Treat a
-  ringing call specially — fence acceptance/provisioning while its unexpected
-  room cleanup is pending, recheck state under the call lock before deletion.
-- For a known call use T-016's unique `room_cleanup(call_id)` and
-  `retryRoomCleanup`. Preserve any `room_provisioning` evidence. Commit proof
-  of arrival (matching nonce) before destroying it. Only proven first-hop
-  pre-send failure or positive reconciliation resolves an uncertain create.
-  Close removes mapped parties, deletes by room name and probes for absence.
-  A 404 alone, timeout, redirect, mismatched nonce or empty probe with a
-  possible in-flight create cannot settle the pair of records. Finish cleanup
-  only with confirmed absence **and** no possible outstanding backend create.
-  Late duplicate starts or joins reopen cleanup.
-- A genuinely missing call cannot satisfy migration 004's cleanup foreign key.
-  Use a pending inbox row as an orphan cleanup record with the same close,
-  probe, backoff and alert rules. Recheck no call before delete, transfer to
-  normal handling if one appears. Never fabricate a call. This requires sole
-  ownership of the LiveKit instance. Never run against another suite's rooms.
-- Retry uncertain work with T-016's increasing delay capped at 30 s. Raise
-  fixed `room_cleanup_stuck` at the configured attempts or age threshold
-  (defaults 5 attempts or 60 s), preserving attempts and alert state across
-  restart. Delays schedule work only. No timer, token expiry or alert clears it.
-- At startup and after outages, also reconcile LiveKit inventory against DB
-  state. Use bounded batches of listed rooms and participants as fresh checks
-  under the same rules to catch missed events. Repeat via maintenance to catch
-  silent loss. Failed enumeration is unknown, never evidence of absence.
-- Operator runbook for the backend README — list pending cleanup, provisioning
-  and inbox rows in a restricted DB session, inspect attempts and latest probe,
-  restore callback/key, DB and admin connectivity, then re-drive reconciliation.
-  Compare current room metadata with reservations privately. For legacy or
-  ambiguous creates, isolate and drain senders and intermediary queues, obtain
-  positive proof no forward remains, then use T-016 operator reconciliation,
-  delete and confirm absence. Without proof retain and escalate. Verify no
-  pending rows for resolved targets and a clean inventory before closing.
+- **Generation.** New columns `calls.room_nonce` and `calls.room_sid`. `settleRoomProvisioning` stores the settled
+  attempt's nonce and the room SID from the `CreateRoom` reply or the settling probe (both extended to return SID);
+  `reserveProvisioning` clears both together with `room_ready_at`. A generation is never adopted from an event.
+- **Room absent while the call is live** (LiveKit closed it after `emptyTimeout: 60`): `room.auto_create=false` stays
+  (§5), so a rejoin is refused rather than auto-creating an impostor room. The client then asks the token route,
+  which already repairs an absent room (reserve `repair`, CreateRoom, new generation). Nothing is denied for lack of
+  a room.
+- **Stale room while the call is live**: a room named R is present but its metadata or SID differs from the retained
+  generation, with no provisioning pending. Sources: a late duplicate CreateRoom forward recreating R after an empty
+  close, or a legacy call settled before the generation columns. Repair, in order:
+  1. Insert (or make due now) the call's `room_cleanup` row. Its presence **fences provisioning**: the token route
+     and `prepareRoom` return 503 retryable and never reserve while it exists, so a repair CreateRoom cannot race the
+     DeleteRoom by name.
+  2. `cleanRoom` closes the stale room as for an ended call (remove mapped identities, DeleteRoom, probe absence).
+  3. When absence is confirmed and the call is still accepted, the same transaction deletes the row, clears
+     `room_ready_at`, `room_nonce`, `room_sid` and sets `room_retry_at` to now. The next token request (or
+     `prepareRoom`) reserves a `repair` and creates a fresh generation.
+  Triggers: the token route's probe (it now compares SID and metadata, not only presence), a `room_started` for R, a
+  denied join into R, and the inventory sweep. Every path ends in a matching generation or an ended call; a live call
+  cannot lock itself out. Legacy calls need no drain: they take this path on first use.
+- **Ringing call with a room** (no backend path creates one; an operator or foreign creator could): queue cleanup;
+  accept is fenced by the row (503 retryable) until absence is confirmed.
 
-## 4. Local Compose proposal
+## 4. Removal, deletion and reconciliation
 
-Today v1.14.1 runs bridged under --dev with loopback port publishing. Its
-127.0.0.1 is container-local. A host gateway cannot reach a host listener bound
-only to loopback. For Linux dev/CI propose host networking for LiveKit only,
-omit its ports mapping, replace the wildcard bind with 127.0.0.1 and restrict
-RTC to loopback too. Keep Postgres and Redis unchanged. Run the separate
-backend listener on 127.0.0.1:3001. Supply inline Compose config to LiveKit
-(candidate --config-body YAML alongside the existing dev key mapping) —
+### 4.1 Transport (F-T-019-109)
+All room-service calls extend T-016's `rpc()` in `rooms/media.ts` (`redirect: "manual"`, 2 s timeout, first-hop
+classification). New `Media` methods: `rooms(names)` → `{ name, sid, metadata }[]` (ListRooms); `participants(room)`
+→ `{ identity, sid }[]` (ListParticipants); `remove(room, identity)` (RemoveParticipant). `RoomServiceClient`
+remains a signer only; none of its RPC methods are used. The fail-closed path (§1) uses the same transport with no DB
+dependency. Destructive RPCs never run inside account transactions, except T-016's existing `cleanRoom`.
 
-```yaml
-webhook:
-  api_key: devkey
-  urls:
-    - http://127.0.0.1:3001/internal/livekit
-```
+### 4.2 Removing a denied participant (F-T-019-108, F-T-019-4)
+A removal item (Rs, I, Ps) runs immediately after commit, then on the cleanup backoff:
+1. `rooms([R])`: room absent, or its SID ≠ Rs → **complete** (generation Rs is gone, so Ps is gone).
+2. `participants(R)`: no entry with identity I, or its SID ≠ Ps → **complete**. If I is present with another SID
+   (a replacement), commit a fresh check for that participant (same §2 decision, keyed by its SID).
+3. Otherwise `remove(R, I)`, ignore the response (success, 404 and a lost reply are all inconclusive), and repeat
+   from 1.
+Only a successful list completes an item; a failed or ambiguous list never does. Participant SIDs are unique across
+rooms, so a room replaced between steps 1 and 2 fails the SID test and the item completes without touching the new
+participant. Residual race: RemoveParticipant addresses by identity, so a replacement that joins between step 2 and
+step 3 can be removed. That is an availability cost only: the replacement rejoins and is checked afresh.
 
-Use the same existing development-only key/secret pair in the receiver.
-Keep local signaling on ws://127.0.0.1:7880. Never use dev credentials outside
-dev/test. Flag support, YAML shape, loopback ICE and binding of **all** TCP/UDP
-sockets are assumptions. Before enabling, verify in isolation with socket
-inspection, a non-loopback negative connectivity check, real signed delivery
-and two-way media. Reject wildcard listeners. If host mode cannot constrain
-RTC, keep bridging and run the receiver inside LiveKit's network namespace
-with a private connection to the backend. No public callback port.
-Coordinate any shared restart with the operator via the orchestrator.
+### 4.3 Ended, blocked and late rooms (F-T-019-3, F-T-016-104)
+- The end and block paths keep T-016's `finishCall` → `queueRoomCleanup` without webhooks.
+- **New evidence makes cleanup due now.** `queueRoomCleanup` becomes insert, or update `retry_at = clock_timestamp()`
+  under the row lock, keeping `attempts`, `created_at` and `alerted`. Evidence: a verified `room_started` or denied
+  join for a non-accepted call, a stale-room repair, an inventory sighting.
+- `room_started` for R: not accepted → cleanup due now; accepted with provisioning pending → leave the room and set
+  `room_retry_at` to now so `prepareRoom` settles it promptly; accepted with a current, matching generation → leave;
+  accepted, nothing pending, mismatch → stale-room repair (§3); ringing → §3.
+- **F-T-016-104** (a single late CreateRoom forward while fenced re-admits a blocked user's still-valid token until
+  the next cleanup pass, up to the 30 s backoff cap): closed on two independent paths while webhooks flow: the late
+  `room_started` makes cleanup due now, and the blocked user's `participant_joined` is denied and removed (§2). §6
+  T2b and T5 measure each path with the other held. Without webhooks the window is the inventory cycle (§4.5);
+  without the control plane it is unbounded (D-004).
+- Everything else follows T-016: `room_cleanup(call_id)`, `retryRoomCleanup`, proof of arrival committed before any
+  destructive request, completion only with confirmed absence **and** no possible outstanding backend create. A 404
+  alone, timeout, redirect, mismatched nonce or empty probe with a create in flight settles nothing.
 
-## 5. Measurement and acceptance (T-019.2, no results yet)
+### 4.4 Orphan rooms (`exclusive` scope only)
+A room whose name is no call in this database cannot satisfy migration 004's foreign key. A pending inbox row is its
+cleanup record, with the same close, probe, backoff and alert rules. Recheck under lock that no call appeared before
+delete; never fabricate a call. In `own_calls` scope orphans are ignored (§5).
 
-Write failing tests first with locked @livekit/rtc-node 1.2.4, two synthetic
-accounts A and B, a fresh accepted call per trial, dedicated DB, Redis prefix
-and isolated LiveKit. Verify a positive eligible join stays and inventory
-does not mask a missing webhook. Observe the verified handler and distinguish
-which path removed each participant. Use one harness monotonic clock for
-request send, admission, webhook receipt, decision, RPC, disconnect, confirmed
-absence and received frame times. Use wall time only to check JWT validity.
-Poll independently every 100 ms. Record deltas and counts only.
+### 4.5 Retry, alert and inventory sweep (F-T-019-105, F-T-019-103)
+- Retry uncertain work with T-016's increasing delay capped at 30 s. Raise fixed `room_cleanup_stuck` at the
+  configured attempts or age (defaults 5 or 60 s), preserved across restart. Delays only schedule; no timer, token
+  expiry or alert clears a record.
+- Sweep every `LIVEKIT_INVENTORY_INTERVAL_SECONDS` (default 15; tests use 2) and at startup. One pass: one
+  `rooms([])` listing, then at most `LIVEKIT_INVENTORY_ROOMS_PER_PASS` (default 50) in-scope rooms in name order from
+  a persisted cursor. Each room goes through the `room_started` rules; each listed participant goes through the §2
+  decision as a synthetic join keyed by (room SID, participant SID), so repeated passes add no duplicate items. A
+  full cycle is ⌈in-scope rooms / 50⌉ passes. A failed listing is unknown, never absence.
+- Bound: a connected participant whose join event was lost, stale, malformed or oversized, or who became ineligible
+  without an end or block (suspension or ban, consent withdrawn, unfriended), is removed within one full cycle plus
+  removal time. At M1 scale (single instance, under 50 live rooms) that is one interval: ≤ 15 s + removal.
 
-1. **First connection.** Mint before end and separately before block. Wait
-   for committed termination and completed initial cleanup. Connect B for the
-   first time with the still-unexpired token. Require actual admission and
-   join delivery, then disconnect and confirmed absence within 5 s of admission.
-   Use connect start as a conservative origin if removal beats the connected
-   callback. If auto-creation is refused, report refusal separately and stage
-   a late room creation so an admitted join is exercised. Also isolate the
-   participant path with room-start cleanup held in a controlled test.
-2. **Reconnect.** Establish B, interrupt transport, block from A, then let B
-   rejoin using existing credentials. Repeat for explicit full rejoin and
-   transient signal resume with media intact where possible. Correlate SDK
-   reconnect events, SID continuity and new verified joins in memory. Require
-   removal and absence within 5 s of readmission (or reconnect attempt if
-   earlier evidence is unavailable). Test resume first without block to
-   identify emission. If cleanup prevents resume, report prevention separately.
-   Report every path missing participant_joined to the orchestrator, including
-   how cleanup performed. Never count a refused attempt as timed removal.
-3. **Connected audio.** B publishes continuous synthetic tone frames, A
-   consumes decoded frames in memory. Verify sustained non-silent reception
-   before A sends block at t0. Keep both test clients connected deliberately
-   and the source running. Require last non-silent frame at A by t0 + 5 s,
-   then at least 2 s of observed silence or disconnection and confirmed room
-   absence. Include buffered playback in the observation. No recording.
-4. **Control plane unreachable.** Cut only backend admin RPCs with a test
-   transport fault. Preserve webhook, signaling and media. Block during tone
-   flow and attempt a denied join in a separate trial. Confirm committed
-   safety state even on 503, continued presence, retained work across backend
-   restart and room_cleanup_stuck at a low test attempt threshold. Restore
-   RPCs, require removal, silence and reconciled records within one scheduled
-   retry plus 5 s on the isolated stack. Report recovery latency separately.
-   Also suppress webhooks alone and verify inventory recovery.
+### 4.6 Operator runbook (backend README)
+List pending cleanup, provisioning and inbox rows in a restricted DB session (`room_reconciliation` view plus inbox
+counts); inspect attempts and latest probe; restore callback, key, DB and admin connectivity; re-drive the sweep.
+Ambiguous or legacy creates follow T-016's procedure: isolate and drain senders, obtain positive proof that no
+forward remains, release, delete, confirm absence; without proof retain and escalate. Close only with no pending rows
+for resolved targets and a clean sweep.
 
-Run at least three trials per path. Gate each healthy trial, report maxima
-in ms, sample counts, versions, start/end definitions, missing events and
-outage observations in services/backend/README.md and the T-019 worker report.
-A missing observation is inconclusive and cannot pass a timing assertion.
-These local targets are proposed test thresholds, never production bounds.
+## 5. Scoping and local Compose (F-T-019-106, F-T-019-2)
 
-## 6. Open risks and implementation slices
+- **Scope rule in the backend.** `LIVEKIT_ROOM_SCOPE` is `own_calls` or `exclusive`. Config validation requires
+  `exclusive` in staging and production, where each environment has a dedicated LiveKit (§1); dev and test default
+  to `own_calls`. In `own_calls` the backend acts only on rooms whose name is a call id in its own database: other
+  rooms are ignored by the webhook (204, count) and skipped by the sweep, and orphan cleanup is off. Call ids are
+  random opaque ids, so two databases never share one. No backend can remove another suite's participants or delete
+  its rooms.
+- **One LiveKit per test project.** The shared default stack keeps **no** webhook. T-019's tests run in their own
+  Compose project (T-021, PR #28: env-driven host ports, LiveKit behind the `media` profile) with an override file,
+  `infra/docker-compose.webhook.yml`, applied only by that project and by the CI job that runs these tests. Never
+  restart or reconfigure the shared stack (operator only, via the orchestrator).
+- **One merged LiveKit config.** The override replaces `LIVEKIT_CONFIG` with a single JSON document that keeps the
+  existing admission rule (no `--config-body`, no second source):
+  `{"room":{"auto_create":false},"webhook":{"api_key":"devkey","urls":["http://127.0.0.1:${YAARIAN_WEBHOOK_PORT}/internal/livekit"]}}`.
+  The receiver uses the same development-only key pair. Dev credentials never leave dev/test.
+- **Reachability.** v1.14.1 runs bridged with `--bind 0.0.0.0` and loopback-published ports, and its 127.0.0.1 is
+  container-local. Proposal for Linux dev/CI: in the override only, host networking for that project's LiveKit,
+  `--bind 127.0.0.1`, ports and RTC range from the project's T-021 variables in the same JSON, backend listener on
+  127.0.0.1 at `YAARIAN_WEBHOOK_PORT`; Postgres and Redis unchanged; signaling stays `ws://127.0.0.1`. Assumptions,
+  checked in T-019.1e before enabling: every TCP and UDP socket binds loopback (socket inspection plus a non-loopback
+  negative check); a join to an absent room is still refused; a real signed event arrives; two-way media works. If
+  host mode cannot keep RTC on loopback, keep bridging and run the receiver in LiveKit's network namespace with a
+  private connection to the backend. No public callback port.
 
-- Confirm §4 configuration and §5 event delivery, ordering, retry horizon,
-  SID/metadata availability, auto-creation and resume behavior on the pinned
-  server. Exercise delayed, duplicated and lost events, DB failure, simultaneous
-  repair/end and restart. Measure inventory load and false disconnects.
-  Escalate uncovered reconnect paths. Revisit self-hosting versus LiveKit
-  Cloud revocation before beta with the measured numbers (D-004).
-- **T-019.1** after T-016 fix merge. Estimate 350–400 changed lines for
-  intake, durable decisions, removal and tests, plus 250–350 for generation
-  proof, reconciliation, Compose and regression tests. Plan a stack within
-  this slice, separating call provisioning from rooms work for review.
-  Keep the listener disabled until enforcement and isolation tests pass.
-- **T-019.2** about 350–400 lines including the real-media harness, assertions
-  and README. Split if needed to stay near 400 per PR including tests.
-  Retain T-009/T-016 regressions and run typecheck, lint, test:m1 with real
-  services, repo gate and required CI. Fresh Astra and Opus reviews. No new
-  dependencies, shared changes or shared-stack resets.
+## 6. Measurement and acceptance (T-019.2, no results yet)
+
+Tests first, locked `@livekit/rtc-node` 1.2.4, synthetic accounts A and B, a fresh accepted call per trial, dedicated
+DB, Redis prefix and the project's own LiveKit (§5). One harness monotonic clock; wall time only for JWT validity.
+Record deltas and counts only; no audio is recorded.
+
+**Admission evidence** (F-T-019-5). rtc-node 1.2.4 never emits `RoomEvent.Connected` (commented out in
+`src/room.ts`). Record `t_start` before `connect()`; admission time is the earliest of: `connect()` resolving or
+`ConnectionStateChanged` to Connected, the test hook's receipt of a verified `participant_joined` for that SID, and
+the first sighting of that SID in a 100 ms `participants(R)` poll on the harness's own transport. Admission needs at
+least one of the last two (independent of the client), so a removal that beats `connect()` still counts. If only
+`t_start` can serve as origin it is used as a conservative origin. No independent evidence means **refused**: it is
+reported, never timed.
+
+**Attribution.** Test-only controls (rejected by config validation outside `test`) can hold, per call, the
+`room_started` handler, the cleanup retry loop and the sweep, and can drop webhooks at the receiver. Every removal
+RPC is tagged in an in-memory recorder with its path (`join`, `room_started`, `cleanup`, `sweep`, `fail_closed`).
+
+**Late room staging.** With `auto_create=false` a join into an absent room is refused, so admitted trials recreate
+the room through the backend's own transport with name R and metadata equal to the call's last nonce: exactly a late
+duplicate CreateRoom forward (F-T-016-104).
+
+Positive controls: an eligible join stays; a join while the peer's token mint holds `lockCall` with the probe delayed
+to 1.9 s stays (F-T-019-107); a stale room on a live call is repaired and both parties rejoin (F-T-019-101); a
+delayed old-generation join event does not remove the current participant (F-T-019-108); a lost RemoveParticipant
+reply completes on the next list (F-T-019-4).
+
+1. **T1 First connection** (after end, and separately after block). Mint before termination; wait for the commit and
+   confirmed initial cleanup. *T1-refused*: B's first connect with the unexpired token is refused; report it. *T1*:
+   hold `room_started`, cleanup and sweep; stage the late room; B connects for the first time. Require admission,
+   path `join`, confirmed absence ≤ 5 s after admission.
+2. **T2 Reconnect** (F-T-019-1, F-T-019-102), timed separately from refusal and from block-path cleanup:
+   - *T2a refused*: B connected; cut B's transport; A blocks; cleanup runs normally; B's SDK rejoins and is refused.
+     Report prevention (attempt count and times); never counted as a timed removal.
+   - *T2b admitted rejoin, mandatory and deterministic*: B connected; cut B's transport; A blocks. Wait for the
+     committed block and the block path's own confirmed cleanup (its removal is recorded as path `cleanup` and timed
+     on its own). Hold `room_started`, cleanup and sweep; stage the late room; B does a full rejoin with the
+     credentials its SDK holds (recording whether original or LiveKit-refreshed), inside their validity: the trial
+     runs within 20 s of mint at `LIVEKIT_TOKEN_TTL_SECONDS=60`. Require observed readmission, path `join`, absence
+     ≤ 5 s after readmission.
+   - *T2c resume*: signal resume or ICE restart into the still-present room with block-path cleanup held. If
+     `participant_joined` is delivered, time path `join` as in T2b. If not, document the path as having no join
+     event, report it to the orchestrator, then release cleanup and time path `cleanup` separately.
+3. **T3 Connected audio, both directions** (F-T-019-111). A and B each publish a continuous tone of a distinct
+   frequency and decode the other's frames in memory. After sustained reception, A sends block at t0 and is kept
+   deliberately connected and publishing (a non-cooperating blocker device). Require, separately per direction, the
+   last non-silent frame by t0 + 5 s, then ≥ 2 s of silence or disconnection, and confirmed room absence. Buffered
+   playback is included.
+4. **T4 Control plane unreachable.** Cut only backend admin RPCs with a transport fault; webhook, signaling and
+   media stay up. Block during tone flow, and in a separate trial attempt a denied join. Confirm the committed safety
+   state (even on 503), continued presence, work retained across a backend restart, and `room_cleanup_stuck` at a
+   low test threshold. Restore RPCs: removal, silence and reconciled records within one scheduled retry + 5 s.
+   Report recovery latency separately.
+5. **T5 Late room for an ended call** (F-T-019-3, F-T-016-104): cleanup row backed off to the 30 s cap, join path
+   held, stage the late room; absence ≤ 5 s after the `room_started` receipt.
+6. **T6 Sweep backstops** (F-T-019-105, F-T-019-103): drop webhooks and admit B into a staged room after block;
+   separately suspend B in the DB mid-call with no end or block. Each removal by path `sweep` within one test interval
+   (2 s) + 5 s.
+7. **T7 `revokeTokenTs` probe** (F-T-019-110): on the project's LiveKit, RemoveParticipant with
+   `revokeTokenTs = now` through the same transport, then rejoin with the same token, with and without `nbf` on the
+   token. Record admitted or refused. Measurement only: the design does not depend on it.
+
+At least three admitted trials per timed path. Report maxima in ms, sample counts, versions, start and end
+definitions, refusals, missing events and outage observations in `services/backend/README.md` and the T-019 worker
+report. A missing observation is inconclusive and cannot pass a timing assertion. The 5 s figures are local test
+thresholds, never production bounds.
+
+## 7. Implementation slices (F-T-019-112)
+
+The spec's planned slices T-019.1 and T-019.2 stay; each is delivered as a stack of PRs (review protocol: larger
+work is a stack). Each PR is at most about 400 changed lines including tests and touches at most one critical area.
+The orchestrator confirms this stack in the implementation brief.
+
+| PR | Area | Content | Est. lines |
+|---|---|---|---|
+| T-019.1a | rooms | §4.1 transport methods; §1 intake, inbox migration, listener disabled | 350–400 |
+| T-019.1b | calls | §3 generation columns and settle/reserve; provisioning fence on `room_cleanup` (accept, `prepareRoom`) | 200–250 |
+| T-019.1c | rooms | §2 decision, §4.2 removal items, fail-closed path, lock budget, positive controls | 350–400 |
+| T-019.1d | rooms | §4.3 due-now cleanup and `room_started`; §3 stale-room repair and fence in `cleanRoom` and token route; §4.5 sweep | 350–400 |
+| T-019.1e | infra, config | §5 override, scope and listener config validation, reachability checks | 150–200 |
+| T-019.2a | tests | harness, admission evidence, attribution controls, T1, T3 | 350–400 |
+| T-019.2b | tests | T2a–c, T5 | 300–350 |
+| T-019.2c | tests, README | T4, T6, T7, measured numbers, runbook | 350–400 |
+
+Every PR keeps the T-009 and T-016 regressions and runs typecheck, lint, `test:m1` with real services, the repo
+gate and required CI, with fresh Astra and Opus reviews. No new dependencies, no `packages/shared` change, no
+shared-stack resets. Test-only controls in 1c and 1d are counted in their lines.
+
+## 8. Open risks
+
+- **Ineligibility without end or block** (F-T-019-103): bounded by the sweep (§4.5), not immediate. Ending the call
+  through `finishCall` on suspension, ban, consent withdrawal and unfriending touches `consent/**`, `safety/**` and
+  moderation, outside T-019's areas. Recommended pre-beta follow-up task.
+- **Lock budget** (F-T-019-107): the 5 s budget assumes no live-call lock holder makes more than one 2 s RPC under
+  `lockCall`. A later change that adds RPCs under the lock must raise the budget or move them out; T-019.1c's
+  concurrent-mint control catches a regression.
+- **Identity-addressed removal** (§4.2): a replacement joining between list and remove can be disconnected
+  (availability only).
+- **Double-late create**: a late duplicate of an older generation landing between a repair's reservation and its
+  CreateRoom leaves the repair ambiguous (T-016 `open()` rejects the foreign metadata). It fails closed (no join is
+  allowed) until operator reconciliation (§4.6) or the call deadline.
+- **`revokeTokenTs`** (F-T-019-110): unknown on self-hosted v1.14.1; T7 measures it and the result feeds the
+  pre-beta D-004 revisit.
+- **Unverified LiveKit behaviour**, checked in T-019.1e and T-019.2: header and MIME, SID in CreateRoom and
+  ListRooms replies, event delivery, ordering and retry horizon, empty-room closing, resume behaviour, host-mode
+  socket binding.
+- Revisit self-hosting versus LiveKit Cloud revocation before beta with the measured numbers (D-004).
+
+## 9. Round-1 finding index (fix pass 1)
+
+| Finding | Disposition | Where |
+|---|---|---|
+| F-T-019-1 MAJOR, F-T-019-102 | fixed: mandatory admitted rejoin T2b, refusal and block-path cleanup timed apart | §6 T2 |
+| F-T-019-2 | fixed: one merged `LIVEKIT_CONFIG` keeping `auto_create=false` | §5 |
+| F-T-019-3 | fixed: new evidence makes cleanup due now | §4.3, §6 T5 |
+| F-T-019-4 | fixed: completion only by a successful list | §4.2 |
+| F-T-019-5 | fixed: admission evidence for rtc-node 1.2.4 | §6 |
+| F-T-019-101 | fixed: stale-room repair, fenced provisioning | §3 |
+| F-T-019-103 | addressed by sweep cadence; end-on-transition risk-listed | §4.5, §6 T6, §8 |
+| F-T-019-104 | fixed: verified stale events get a fresh SID-bound check | §1 |
+| F-T-019-105 | fixed: interval, pass bound, test bound | §4.5, §6 T6 |
+| F-T-019-106 | fixed: scope rule plus one LiveKit per test project | §5 |
+| F-T-019-107 | fixed: lock budget and concurrent-mint control; residual risk-listed | §2, §6, §8 |
+| F-T-019-108 | fixed: removal bound to room and participant SID | §2, §3, §4.2 |
+| F-T-019-109 | fixed: T-016 `rpc()` transport only | §4.1 |
+| F-T-019-110 | measured question | §6 T7, §8 |
+| F-T-019-111 | fixed: both directions | §6 T3 |
+| F-T-019-112 | fixed: stack of PRs, each ≤ ~400 lines, one critical area | §7 |
+| F-T-019-113 | not a design finding (decision log), ignored per brief | — |
+| F-T-016-104 | closed by `room_started` due-now plus join check; measured | §4.3, §6 T2b, T5 |
