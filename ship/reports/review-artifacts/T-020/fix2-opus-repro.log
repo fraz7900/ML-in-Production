@@ -1,0 +1,31 @@
+== A. reviewer round-2 reproductions at 57caad0 (test_probe is expected to fail by design, see 204) ==
+test_104_identical (__main__.Delta.test_104_identical) ... () {'LISTMODE': 'metro'} adb_original=1 1 == Prerequisites (presence checks, except Node major version) ==
+test_105_reachable (__main__.Delta.test_105_reachable) ... ('--clear',) {'LISTMODE': 'all', 'FAULT': 'offline'}  0 == adb reverse cleanup (only this script's mappings) ==
+test_107_node_fault (__main__.Delta.test_107_node_fault) ... ('--check-only',) {'FAULT': 'node'}  1 == Prerequisites (presence checks, except Node major version) ==
+test_107_node_missing (__main__.Delta.test_107_node_missing) ... ('--check-only',) {'PATH': '/nonexistent'} sort(){ /usr/bin/sort "$@"; }
+test_110_clear (__main__.Delta.test_110_clear) ... ('--clear',) {'LISTMODE': 'conflict', 'YAARIAN_BACKEND_PORT': '3.*'}  1    FAIL  invalid port '3.*' (must be a plain decimal 1-65535)
+test_110_numeric (__main__.Delta.test_110_numeric) ... () {'YAARIAN_LK_PORT': '07881', 'YAARIAN_LK_TCP': '17881'}  1    FAIL  invalid port '07881' (must be a plain decimal 1-65535)
+test_parser_clear (__main__.Delta.test_parser_clear) ... ('--clear',) {'LISTMODE': 'all'} grep(){ return 2; } 1 == adb reverse cleanup (only this script's mappings) ==
+test_parser_setup (__main__.Delta.test_parser_setup) ... () {'LISTMODE': 'conflict'} awk(){ return 2; } 1 == Prerequisites (presence checks, except Node major version) ==
+test_private (__main__.Delta.test_private) ... 
+test_probe (__main__.Delta.test_probe) ... () {'YAARIAN_LK_PORT': '17880'}  1    FAIL  YAARIAN_LK_PORT must be 7880 for this run (LIVEKIT_URL, the phone and the room probe share it)
+AssertionError: 'LIVEKIT_URL=ws://127.0.0.1:17880' not found in ''
+Ran 10 tests in 0.048s
+FAILED (failures=1)
+== B1. 102 mutant: age default 60 -> 3 (all three must fail) ==
+    ROOM_CLEANUP_ALERT_ATTEMPTS: integer(1).default(5),
+    ROOM_CLEANUP_ALERT_AGE_SECONDS: integer(1).default(3),
+  reviewer test_102 exit=1
+  python port test_102 exit=1
+  jest 102 exit=1
+== B2. 102 mutant: age threshold no longer readable (key renamed); reviewer and Python fail, jest passes on NaN ==
+    ROOM_CLEANUP_ALERT_ATTEMPTS: integer(1).default(5),
+    ROOM_CLEANUP_ALERT_AGE_SECS: integer(1).default(60),
+  reviewer test_102 exit=1
+  python port test_102 exit=1
+  jest 102 exit=0
+== C. a rule added between the --list check and the write is silently overwritten (no --no-rebind) ==
+  setup exit=0; phone A rules after setup:
+    fakeA tcp:8081 tcp:8081
+  other tool's rule (8081 -> 19000) was overwritten
+  write: 135:    adb -s "$s" reverse "tcp:${phone_ports[$k]}" "tcp:${host_ports[$k]}" >/dev/null 2>&1 || r1=1

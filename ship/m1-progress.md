@@ -826,3 +826,12 @@ WSL (as your normal user):
   the T-022.1 Opus PASS (which had 302-305 as MINOR). Round 1, so a normal fix pass: the author (claude4) and the
   Planner (claude4) are capped until 18:50 EST; at 18:50 the findings go to the author (tests first) and the Planner
   writes tasks/T-022.fix1.md. All four D-059 codex-academic reviews are now used.
+- 2026-12-19 ~18:45 EST T-020 phase 2 prep ACCEPTED under D-066 (informing the human). Narrow fix pass 2 at 57caad0
+  (tests-first a6319d6). Checker: reviewer delta 9/10 at 57caad0 (8/10 failing at d6c1acc), the 102 age mutant killed by
+  the reviewer, Python and jest checks, the reviewer's 102 assertion restored exactly, nothing weakened, jest 20/20,
+  Python 13/13, typecheck, lint, bash -n, check.sh, CI green. T-020.4 short fresh Opus check (claude3): PASS, all six
+  round-2 findings fixed. Orchestrator judgement: the remaining reviewer case Delta.test_probe tests the second remedy
+  F-T-020-204 offered; the author took the first (require 7880), which both checks confirm meets the finding. Backlog
+  MINOR: F-T-020-301 (jest treats an unreadable age setting as NaN), 302 (setup writes without --no-rebind, so a rule
+  added between check and write is overwritten), and --clear without setup removes an exact matching foreign rule.
+  O-1, O-2, O-6 stay open for the human's device run. PR #51 is READY TO MERGE (human).
