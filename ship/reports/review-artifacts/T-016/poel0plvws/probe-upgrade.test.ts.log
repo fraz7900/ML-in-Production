@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 /tmp/tmp.poeL0PlVwS/probe
+
+2:12:46 AM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /tmp/tmp.poeL0PlVwS/probe/src/upgrade.test.ts
+stdout | src/upgrade.test.ts > R2 migrates 007 provisioning, legacy and cleanup-only records and reconciles after restart
+[
+  {
+    call_id: 'legacy',
+    nonce: 'legacy:legacy',
+    provisioning_state: 'ambiguous',
+    status: 'cleanup_awaiting_create'
+  },
+  {
+    call_id: 'normal',
+    nonce: 'marker',
+    provisioning_state: 'ambiguous',
+    status: 'cleanup_awaiting_create'
+  },
+  {
+    call_id: 'only',
+    nonce: null,
+    provisioning_state: null,
+    status: 'cleanup_pending'
+  }
+]
+
+ ✓ src/upgrade.test.ts > R2 migrates 007 provisioning, legacy and cleanup-only records and reconciles after restart 1902ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  02:12:46
+   Duration  2.31s (tests 86%, import 8%, transform 6%)
+

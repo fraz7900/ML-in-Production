@@ -1,0 +1,111 @@
+
+> test:m1
+> npm run build:shared && npm run test --workspaces --if-present
+
+
+> build:shared
+> npm run build -w @yaarian/shared
+
+
+> @yaarian/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @yaarian/shared@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-018-review-astra/data/astra-t018-round1/review/projects/yaarian/packages/shared
+
+
+ Test Files  1 passed (1)
+      Tests  213 passed (213)
+   Start at  02:12:59
+   Duration  340ms (transform 46%, import 31%, tests 21%, worker 1%)
+
+
+> test
+> vitest run --passWithNoTests
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-018-review-astra/data/astra-t018-round1/review/projects/yaarian/services/backend
+
+ ❯ src/app.test.ts (8 tests | 2 failed) 143ms
+   ❯ entry point (2)
+     × prints only startup_failed when the port is taken 5ms
+     × starts silently on a free port 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app.test.ts > entry point > prints only startup_failed when the port is taken
+ FAIL  src/app.test.ts > entry point > starts silently on a free port
+Error: listen EPERM: operation not permitted 127.0.0.1
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 passed (8)
+   Start at  02:12:59
+   Duration  309ms (tests 61%, import 27%, transform 11%, worker 1%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-018-review-astra/data/astra-t018-round1/review/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-018-review-astra/data/astra-t018-round1/review/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --passWithNoTests
+
+
+> test
+> jest --passWithNoTests
+
+FAIL __tests__/generatedConfig.test.ts
+  ● Test suite failed to run
+
+    SyntaxError: Unexpected end of JSON input
+        at JSON.parse (<anonymous>)
+
+      15 |   });
+      16 |   if (result.status !== 0) throw new Error("expo config --type introspect failed");
+    > 17 |   return JSON.parse(result.stdout) as Introspected;
+         |               ^
+      18 | }
+      19 |
+      20 | const config = generatedConfig();
+
+      at parse (__tests__/generatedConfig.test.ts:17:15)
+      at Object.generatedConfig (__tests__/generatedConfig.test.ts:20:16)
+
+
+Summary of all failing tests
+FAIL __tests__/generatedConfig.test.ts
+  ● Test suite failed to run
+
+    SyntaxError: Unexpected end of JSON input
+        at JSON.parse (<anonymous>)
+
+      15 |   });
+      16 |   if (result.status !== 0) throw new Error("expo config --type introspect failed");
+    > 17 |   return JSON.parse(result.stdout) as Introspected;
+         |               ^
+      18 | }
+      19 |
+      20 | const config = generatedConfig();
+
+      at parse (__tests__/generatedConfig.test.ts:17:15)
+      at Object.generatedConfig (__tests__/generatedConfig.test.ts:20:16)
+
+
+Test Suites: 1 failed, 25 passed, 26 total
+Tests:       12 todo, 202 passed, 214 total
+Snapshots:   0 total
+Time:        7.863 s
+Ran all test suites.
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-018-review-astra/data/astra-t018-round1/review/projects/yaarian/apps/mobile
+npm error workspace @yaarian/mobile
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-018-review-astra/data/astra-t018-round1/review/projects/yaarian/apps/mobile
+npm error command failed
+npm error command sh -c jest --passWithNoTests

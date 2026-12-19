@@ -180,3 +180,11 @@ WSL (as your normal user):
   (T-021 #28, T-018 #25, T-020 #27, T-003 #32 with supply chain) starts as wave 1 finishes, to stay under the 5-hour
   cap that stopped four parallel reviews last time. D-018 (no large run) and D-020 (local GPU tests; PROJECT.md PR)
   answered.
+- 2026-12-19 02:55 T-011.2 Astra round-2 delta: PASS (F-T-011-1..5, 7 fixed; 16/16 mutations caught; live DB/Redis
+  isolation verified against T-009 c17359c; new MINOR F-T-011-8: the launcher leaves its database behind). PR #20
+  READY TO MERGE (human). Reviewer cleaned up its own scratch (D-022).
+- 2026-12-19 02:45 T-019.4 Astra round-2: FAIL (F-T-019-6 = Opus F-T-019-201, webhook can be off in staging/prod);
+  D-023 asked. T-010.9 round-3 delta: FAIL (F-T-010-4/5 fixed; new F-T-010-6 MAJOR regression); D-024 asked.
+- 2026-12-19 ~02:10 /tmp (11 GB tmpfs) filled up; the operator cleared idle leftovers; D-022 storage rule in all
+  briefs. Wave 2 launched as space allowed: T-021 (#28) and T-018 (#25) Astra round 1, T-020 (#27) Astra round 1,
+  then T-003 (#32) Astra round 1 with supply chain.

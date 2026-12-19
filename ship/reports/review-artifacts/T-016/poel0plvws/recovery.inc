@@ -39,3 +39,19 @@
       expect([await cleanupRows(call.id),await provisioningStates(call.id),(await liveKit.listRooms([call.id])).length]).toEqual([0,[],0]);
     } finally { resume.resolve(); await request; media.open=original; await media.close(call.id,[]); }
   },12000);
+
+  it("R2 accepted release retries once after restart",async()=>{
+    const {a,call}=await acceptedCallWithToken(60);
+    const fault=holdCreateRoom();
+    try{expect((await token(a,call.id)).statusCode).toBe(503)}finally{fault.restore()}
+    const nonce=(await db.pool.query("SELECT nonce FROM room_provisioning WHERE call_id=$1",[call.id])).rows[0].nonce;
+    for(let i=0;i<2;i++)await db.pool.query(OPERATOR_RELEASE,[call.id,nonce]);
+    const restarted=buildApp({...db,media,maintenance:true});
+    const opened=vi.spyOn(media,"open");
+    try{
+      await restarted.ready();
+      await expect.poll(()=>provisioningStates(call.id),{timeout:4500}).toEqual([]);
+      expect((await token(a,call.id)).statusCode).toBe(200);
+      expect(opened.mock.calls.filter(([id])=>id===call.id)).toHaveLength(1);
+    }finally{opened.mockRestore();await restarted.close();await media.close(call.id,[])}
+  },9000);

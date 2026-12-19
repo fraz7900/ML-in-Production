@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "task": "T-011",
+  "verdict": "PASS",
+  "reviewed_head": "4305ce5c64ba6282e9d5fbdfbff1ba76c592cb13",
+  "base": "1c90249618bd83e6b2fc8bd9207c95173c0c2227",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "58c7a8f1-81a5-49b2-ac53-87f983266e95"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-19T07:13:39.239210+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. PR #20 round 2 under section 4.3, 1c90249..4305ce5, scripts only. Six in-scope fixes verified. F-T-011-6 excluded. One new non-gating MINOR. 586 added lines total, above target and below split threshold. Tests-only 3980277 smoke matched head and failed all six checks on the baseline. All six passed on the head. Each of 16 independent mutations failed its intended check alone. Node 24.21.0, npm 11.19.0, offline npm ci --ignore-scripts using committed lockfile. After /tmp filled, checks ran on worktree scratch copies of the git archives. Head typecheck, lint, test:m1 (189 shared, 8 backend, no mobile tests found) and test:e2e exited 0. See r2-typecheck.log, r2-lint.log, r2-test:m1.log, r2-test:e2e.log, r2-baseline.log, r2-replay.log, r2-mutations.py and r2-mutations.log. For live isolation only, used byte-identical 4305ce5 scripts with T-009 c17359c backend and matching built shared package, same lockfile. The PR alone has a stub backend without config.ts. Local registration and WebSocket probe passed. No full consent or media run under D-009. No stack restart. Probe dropped only its verified new DB. See r2-live.mjs and r2-live.log.",
+    "findings": [
+      {
+        "id": "F-T-011-1",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/e2e-token.ts",
+        "line": 58,
+        "title": "Enforce the 60-second room-token limit",
+        "evidence": "The independent local cap rejects 61 and 600 seconds and accepts 60 with SDK-signed fixtures. The smoke also covers -1, 0, 1 and 601. Raising the cap to 600 or allowing zero each failed smoke #1.",
+        "test": "ship/reports/review-artifacts/T-011/astra-sdk.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-011-2",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/e2e-client.ts",
+        "line": 77,
+        "title": "Use the documented signaling offer and reject credential echo",
+        "evidence": "Replay observed the ordered offer and accepted yaarian.v1. The head smoke checked the clean URL and rejected an echoed session. Reversing the offer or allowing any nonempty selection each failed smoke #2. The real T-009 handshake also succeeded.",
+        "test": "ship/reports/review-artifacts/T-011/astra-round1.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-011-3",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/e2e-privacy.ts",
+        "line": 15,
+        "title": "Detect IPv6 next to punctuation",
+        "evidence": "Strict chat frames with prefixed, suffixed, Host: and ip:::1 literals evaded the baseline and were rejected at head. Scoped, mapped and bracketed controls passed. Disabling the substring start and end searches independently failed smoke #3.",
+        "test": "ship/reports/review-artifacts/T-011/astra-round1.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-011-4",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/e2e-backend.ts",
+        "line": 67,
+        "title": "Isolate spawned backend storage",
+        "evidence": "Mocked runs generated distinct matching DB names and prefixes. Independent shared database, shared prefix, parent inheritance and constant namespace mutations each failed only smoke #4. The live probe observed the real spawn with parent shared settings and forwarded it with scratch/cache variables and diagnostic stderr. The new namespace yaarian_e2e_18a2931c5187a28a4d5b4e42 was absent before launch. The DB had six migrations and zero accounts. A 201 registration produced a matching account row there and expiring Redis register and registerGlobal counts of one under the same prefix. The install-specific keys under default and inherited prefixes stayed absent. Duplicate DB, missing or shared prefix, missing or shared DB URL, missing or wrong Redis URL each caused isolated startup failure and exit 1. External pre-provisioned YAARIAN_E2E_BASE_URL is caller-managed, outside spawned isolation.",
+        "test": "ship/reports/review-artifacts/T-011/r2-live.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-011-5",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/e2e-client.ts",
+        "line": 43,
+        "title": "Pin requests to the loopback origin",
+        "evidence": "The foreign base, scheme-relative and absolute foreign requests were rejected with zero calls to mocked fetch. Smoke also checked a different port, base mutation and redirect error mode. Removing the loopback or resolved-origin check or switching redirects to follow each failed smoke #5.",
+        "test": "ship/reports/review-artifacts/T-011/astra-round1.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-011-7",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/e2e-privacy.ts",
+        "line": 9,
+        "title": "Reject identifying keys without schema parsing",
+        "evidence": "Standalone replay rejected realName, real_name, deviceModel and timeZone at head. All four escaped at baseline. Removing realname, devicemodel and timezone individually failed smoke #7.",
+        "test": "ship/reports/review-artifacts/T-011/astra-round1.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-011-8",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/e2e-server.ts",
+        "line": 22,
+        "title": "Each successful launch leaves a test database after shutdown",
+        "evidence": "After withBackend returned and stopped the child, the live probe could still resolve the original database OID. A second launcher with identical settings failed on the existing DB. The reviewer probe removed that database separately. Repeated live runs will accumulate databases. The skeleton brief does not require teardown and forbids deletions. Document an operator cleanup procedure scoped to verified run-owned databases for the live slice.",
+        "test": "ship/reports/review-artifacts/T-011/r2-live.mjs",
+        "decision": null
+      }
+    ]
+  }
+}
