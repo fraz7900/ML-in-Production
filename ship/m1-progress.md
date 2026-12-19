@@ -620,3 +620,9 @@ WSL (as your normal user):
   check.sh, CI). Caveat: the first test:m1 run had 2 unnamed backend failures, two reruns green; likely load on the
   shared stack from concurrent DB test runs; watch for flakiness. T-019 slice 1a ACCEPTED (D-050); PR #42 READY TO
   MERGE (human). Slice 1b next once merged (shipctl state left at reported: the task continues with slices 1b-2c).
+- 2026-12-19 18:20 T-023 slice 2 design consult (claude5, read-only): all three of the implementer's proposals
+  confirmed with changes (cleanup-record merge rules incl. owner pruning and legacy parsing; ScopeOwned finish/close,
+  owned() null after close, owned resource subscribes to the scope bus, 401 closes the scope first; AuthController
+  hook ordering and save status), nine required tests and client-sync.md sentences; saved as
+  ship/reports/review-artifacts/T-023/s2-design-consult.md and sent to the slice 2 implementer. The consultant's
+  "implement" step was rejected (consult only).
