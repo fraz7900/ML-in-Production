@@ -9,3 +9,10 @@ node_modules/
 # run directories: keep only each run summary in git (shipctl run)
 runs/*/*
 !runs/*/summary.json
+
+# Local seat assignments and account details (never commit)
+PROJECT.local.md
+
+# ship ledger: published to the ship-ledger branch by scripts/ship_publish.sh, never committed to main
+ship/*
+!ship/critical_paths.txt
