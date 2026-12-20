@@ -20,7 +20,11 @@ const PATTERNS: Array<[LockKind, RegExp]> = [
 const MEMBERSHIP = ["POST /V1/FRIEND-REQUESTS", "POST /V1/FRIEND-REQUESTS/:ID/ACTIONS", "POST /V1/BLOCKS"];
 const ACCOUNT_FU = /\bFROM accounts\b[^`;]*FOR (?:NO KEY )?UPDATE/;
 const A_SHARED = /pg_advisory_xact_lock_shared\s*\(\s*0\s*,/;
-const PAIR_KEY = /pg_advisory_xact_lock(?:_shared)?\s*\(\s*\$1/;
+// The pair key P in each mode: the key function must hold both (shared for pair paths, exclusive for membership).
+const P_SHARED = /pg_advisory_xact_lock_shared\s*\(\s*\$1/;
+const P_EXCLUSIVE = /pg_advisory_xact_lock\s*\(\s*\$1/;
+// A transaction key inside a `pool.query(...)` statement, which may span lines (a statement ends at its `;`).
+const POOL_KEY = /\bpool\s*\.\s*query\b[^;]*?pg_(?:try_)?advisory_xact_lock/g;
 const BOUNDARY = /^(?:export )?(?:async )?function (\w+)|^(?:export )?const (\w+) = (?:async )?\(|^\s+app\.(get|post|put)\("([^"]+)"/;
 
 export function scanSource(file: string, source: string): LockSite[] {
@@ -64,8 +68,9 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   // S0-1: shared account keys come before any account FOR UPDATE, and A comes before P inside the key function.
   const keyFn = all.find((segment) => A_SHARED.test(segment.text));
   if (!keyFn) out.push(violation("S0-1 no function takes the shared account key A(x) = (0, lock_seq)", undefined, "missing"));
-  else if (PAIR_KEY.exec(keyFn.text) === null || keyFn.text.search(A_SHARED) > keyFn.text.search(PAIR_KEY)) {
-    out.push(violation("S0-1 the key function must take A shared, then the pair key P", keyFn, keyFn.name));
+  else if (!P_SHARED.test(keyFn.text) || !P_EXCLUSIVE.test(keyFn.text)
+    || keyFn.text.search(A_SHARED) > Math.min(keyFn.text.search(P_SHARED), keyFn.text.search(P_EXCLUSIVE))) {
+    out.push(violation("S0-1 the key function must take A shared, then the pair key P in both modes", keyFn, keyFn.name));
   }
   for (const segment of all.filter((candidate) => ACCOUNT_FU.test(candidate.text))) {
     const before = segment.text.slice(0, segment.text.search(ACCOUNT_FU));
@@ -79,7 +84,8 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     if (reaches(segment, (s) => ACCOUNT_FU.test(s.text) || callees(s).some((name) => forbidden.has(name)))) {
       out.push(violation("S0-2 membership route reaches an account FOR UPDATE or the old helper", segment, segment.name));
     }
-    if (!reaches(segment, (s) => /pg_advisory_xact_lock\s*\(/.test(s.text) || /\(\s*[^)]*"exclusive"\s*\)/.test(s.text))) {
+    // The mode is judged at the call site: the key function's own exclusive branch does not count for its callers.
+    if (!reaches(segment, (s) => s !== keyFn && (/pg_advisory_xact_lock\s*\(/.test(s.text) || /\(\s*[^)]*"exclusive"\s*\)/.test(s.text)))) {
       out.push(violation("S0-2 membership route takes no exclusive pair key", segment, segment.name));
     }
   }
@@ -94,8 +100,12 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       out.push({ rule: "S0-5 session-level advisory lock beyond the one media send fence", ...site });
     }
   }
-  for (const site of sites.filter((candidate) => candidate.kind === "advisory-xact" && /\bpool\.query\(/.test(candidate.text))) {
-    out.push({ rule: "S0-5 transaction key taken on the pool, not the transaction's own client", ...site });
+  for (const [file, source] of sources) {
+    const code = source.split("\n").map((text) => (/^\s*(?:\/\/|\*)/.test(text) ? "" : text)).join("\n");
+    for (const found of code.matchAll(POOL_KEY)) {
+      const line = code.slice(0, found.index).split("\n").length;
+      out.push({ rule: "S0-5 transaction key taken on the pool, not the transaction's own client", file, line, text: found[0].replace(/\s+/g, " ").slice(0, 100) });
+    }
   }
   return out;
 }

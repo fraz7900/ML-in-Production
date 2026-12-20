@@ -20,11 +20,18 @@ function productionSources(): Map<string, string> {
 // A fence that satisfies every S0 rule, and the mutations the round-1 reviews showed the old scan accepted.
 const route = (path: string, body: string) => `  app.post("${path}", async () => {\n${body}\n  });`;
 const keys = 'await lockPairKeys(db, [a, b], "exclusive");';
+const SHARED_P = '"SELECT pg_advisory_xact_lock_shared($1, $2)"';
+const EXCLUSIVE_P = '"SELECT pg_advisory_xact_lock($1, $2)"';
 const fenced = (overrides: Record<string, string> = {}) => new Map(Object.entries({
+  // The key function has the shape of the real S0b helper (91eed5e db.ts): A per account, then P in the caller's mode.
   "db.ts": [
-    "export async function lockPairKeys(db, ids, mode) {",
-    '  await db.query("SELECT pg_advisory_xact_lock_shared(0, $1)", [1]);',
-    '  await db.query("SELECT pg_advisory_xact_lock_shared($1, $2)", [1, 2]);',
+    "export async function lockPairKeys(db: PoolClient, ids: string[], pair: PairKeyMode): Promise<void> {",
+    "  const seqs = (await db.query<{ lock_seq: number }>(",
+    '    "SELECT lock_seq FROM accounts WHERE id = ANY($1) ORDER BY lock_seq", [[...new Set(ids)]],',
+    "  )).rows.map((row) => row.lock_seq);",
+    '  for (const seq of seqs) await db.query("SELECT pg_advisory_xact_lock_shared(0, $1)", [seq]);',
+    "  if (seqs.length !== 2) return;",
+    `  await db.query(pair === "shared" ? ${SHARED_P} : ${EXCLUSIVE_P}, seqs);`,
     "}",
     "export async function lockAccounts(db, ...ids) {",
     '  await lockPairKeys(db, ids, "shared");',
@@ -60,9 +67,18 @@ describe("T-029 S0a static lock-site scan (P-static)", () => {
     expect(s0Violations(fenced())).toEqual([]);
   });
 
+  it("[S0 rules] accept a multi-line key on the transaction's own client and a plain pool read", () => {
+    const own = 'await client.query(\n  "SELECT pg_advisory_xact_lock_shared(0, $1)", [1]);\nawait pool.query("SELECT 1");\n// pool.query(pg_advisory_xact_lock in a comment)';
+    expect(s0Violations(fenced({ "calls/routes.ts": own }))).toEqual([]);
+  });
+
   it.each<[string, Map<string, string>, string]>([
     ["no shared account key", swap("db.ts", "pg_advisory_xact_lock_shared(0, $1)", "pg_advisory_xact_lock_shared(7, $1)"), "S0-1"],
-    ["pair key skipped (Opus 323 mutation i)", swap("db.ts", '  await db.query("SELECT pg_advisory_xact_lock_shared($1, $2)", [1, 2]);\n', ""), "S0-1"],
+    ["pair key skipped (Opus 323 mutation i)", swap("db.ts", `  await db.query(pair === "shared" ? ${SHARED_P} : ${EXCLUSIVE_P}, seqs);\n`, ""), "S0-1"],
+    ["shared P removed from the pair helper (Astra 303, 323)", swap("db.ts", `pair === "shared" ? ${SHARED_P} : `, ""), "S0-1"],
+    ["exclusive P removed from the pair helper", swap("db.ts", `pair === "shared" ? ${SHARED_P} : ${EXCLUSIVE_P}`, SHARED_P), "S0-1"],
+    ["a transaction key on the pool across lines (Astra 303)", fenced({ "calls/routes.ts": 'await pool.query(\n  "SELECT pg_advisory_xact_lock_shared(0, $1)", [1]);' }), "S0-5"],
+    ["a transaction key on the pool in a template literal", fenced({ "calls/routes.ts": "await services.pool.query(`\n  SELECT pg_advisory_xact_lock($1, $2)\n`, ids);" }), "S0-5"],
     ["P taken before A", fenced({ "db.ts": [
       "export async function lockPairKeys(db) {",
       '  await db.query("SELECT pg_advisory_xact_lock_shared($1, $2)");',
