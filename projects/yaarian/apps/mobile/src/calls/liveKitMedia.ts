@@ -173,7 +173,18 @@ class RoomSession implements LiveKitJoin {
   private async applyMute(muted: boolean): Promise<void> {
     const publication = this.publication;
     if (this.released || publication === null || publication.track !== this.track) return;
-    await publication.setMuted(muted);
+    try {
+      await publication.setMuted(muted);
+    } finally {
+      if (this.released) await this.stopLate(publication); // a late (un)mute result after teardown must leave nothing running
+    }
+  }
+
+  /** Native work that settled after release: stop the owned track again and unpublish the owned publication by identity. */
+  private async stopLate(publication: RoomPublication): Promise<void> {
+    this.track?.stop();
+    await this.room.unpublish(publication).catch(noop);
+    this.track?.stop();
   }
 
   private async runCapture(): Promise<void> {
