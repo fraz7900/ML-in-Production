@@ -586,3 +586,30 @@ Stack order: iii, h, iv, iv-b, v. Content is not moved between 1d-iii and 1d-iv;
 
 Out of scope: F-T-019-1307 and F-T-019-1325 (T-016 `cleanRoom` warns after COMMIT, so a crash there loses the
 alert) go to the backlog as out-of-diff (D-128).
+
+## Implementation notes (1d stack)
+
+What the 1d stack settled where the design page (section 10 above: phases, deadlines, R1 to R13) left room. Section 10
+above is the design; these notes are the decisions it refers to.
+
+- **R10 timer owner (D-138).** The app instance owns the R10 retry timers, as R10 states; the close alert with the
+  discarded count also fires in test mode, after the `drainDetached()` drain (F-T-019-1831).
+- **Where `livekit_removal_unpersisted` is raised (D-138).** Slice 1d-iv raises it for all three triggers: admission of
+  an entry, refusal because the set is full, and app close. Slice 1d-iv-b added R13 (per-query client expiry, pool and
+  session settings, expired clients destroyed) and the R10 alert clock carried when an entry is saved (`received_at`
+  least, `attempts` greatest, `alerted` or).
+  Section 10.5 already carries this split.
+- **Database caps (D-141).** The app-wide default statement cap is 12 s and the client expiry 12.5 s (cap plus 500 ms), so
+  it exceeds the longest legitimate row-lock hold (T-016 `cleanRoom`: five 2 s LiveKit calls under the call lock). The
+  join path keeps its own explicit caps (decision, commit and record writes of section 10). Pool exhaustion is bounded
+  by one 12.5 s expiry.
+  Section 10's R13 already states 12 s and 12.5 s per D-141.
+- **Runbook: `livekit_removal_unpersisted` (F-T-019-1394).** It carries only an aggregate `count`, never identifiers. It
+  means a verified `participant_joined` could be neither removed from LiveKit nor recorded in the database: an entry was
+  admitted to the process-local set (the upsert failed, or the participant was removed but a replacement with the same
+  identity could not be queued for its own fresh check, F-T-019-1581; then the person at risk is the unchecked
+  replacement, not the original participant), a target was refused because the set holds 256, or the app closed with
+  entries still held. The set is not durable, so a restart loses the entries. Recovery: restore database and LiveKit
+  connectivity, then confirm that the §4.5 sweep has run a full cycle; it re-decides every connected participant and
+  removes the ineligible ones. No timer or alert settles an entry. A later `room_cleanup_stuck` for the same target is
+  the same incident, not a second one.

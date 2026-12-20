@@ -2,7 +2,7 @@ import type { AddressInfo } from "node:net";
 
 import type { FastifyInstance } from "fastify";
 import { Pool } from "pg";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "./app.js";
 import { Delivery } from "./delivery.js";
@@ -159,6 +159,87 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
       await sql("DROP TRIGGER hold_decision_commit ON livekit_inbox");
     }
   });
+
+  // The one-shot trigger of (c): the decision COMMIT of an ended call is held past Dc while it still holds the row.
+  // As its last step it records the row and the cleanup row that the COMMIT is about to publish (R6, state AT COMMIT):
+  // the writers queued behind the row (U, postpone, complete) can only run after it, so they cannot have repaired it.
+  async function holdNextDecisionCommit() {
+    await sql("DROP TABLE IF EXISTS commit_latch");
+    await sql("DROP TABLE IF EXISTS commit_probe");
+    await sql("CREATE TABLE commit_latch AS SELECT true");
+    await sql("CREATE TABLE commit_probe (state text, work text, cleanup int, due int)");
+    await sql(`CREATE OR REPLACE FUNCTION hold_decision_commit() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN
+        DELETE FROM commit_latch;
+        IF FOUND THEN
+          PERFORM pg_sleep(2.4);
+          INSERT INTO commit_probe SELECT i.state, i.work, count(c.call_id)::int,
+              (count(c.call_id) FILTER (WHERE c.retry_at <= clock_timestamp()))::int
+            FROM livekit_inbox i LEFT JOIN room_cleanup c ON c.call_id = i.room_name
+            WHERE i.event_id = NEW.event_id GROUP BY i.state, i.work;
+        END IF;
+        RETURN NEW;
+      END $$`);
+    await sql("DROP TRIGGER IF EXISTS hold_decision_commit ON livekit_inbox");
+    await sql(`CREATE CONSTRAINT TRIGGER hold_decision_commit AFTER UPDATE ON livekit_inbox
+      DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (OLD.state = 'pending' AND OLD.work = 'check')
+      EXECUTE FUNCTION hold_decision_commit()`);
+  }
+
+  it.each([
+    ["a: rooms() fails and P5 waits behind a call-lock holder", false],
+    ["b: an absent room", true],
+  ])("AT-late-commit (%s): the late denial stands and the fail-closed chain waits for its row", async (_name, absent) => {
+    const w = await createWorld(db.pool, "ended");
+    const event = joinedEvent(w, "PA_late");
+    roomList = [{ name: w.id, sid: w.sid, metadata: w.nonce }];
+    members = [{ room: w.id, identity: w.identity.callee, sid: "PA_late" }];
+    // The decision's probe sees the room; the removal list afterwards fails (a) or finds it gone (b).
+    let probed = false;
+    const rooms: Media["rooms"] = async (names) => {
+      if (probed && !absent) throw new Error("LiveKit unreachable");
+      const found = probed ? [] : roomList.filter((room) => names.includes(room.name));
+      probed = true;
+      return found;
+    };
+    await holdNextDecisionCommit();
+    const holder = await db.pool.connect();
+    const unpersisted = vi.fn();
+    const listener = buildWebhookApp({ pool: db.pool, config: db.config,
+      ...joinChecker(services({ media: { ...media(), rooms }, warnUnpersistedRemoval: unpersisted }), controls) });
+    const cleanupRows = async () => (await sql("SELECT 1 FROM room_cleanup WHERE call_id = $1", [w.id])).rowCount;
+    try {
+      await listener.listen({ host: "127.0.0.1", port: 0 });
+      const reply = postSigned((listener.server.address() as AddressInfo).port, event).then((r) => r.status);
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      await holder.query("BEGIN");
+      // Queued behind the decision transaction, so the post-commit cleanup (P5) queues behind it too.
+      const held = holder.query("SELECT id FROM calls WHERE id = $1 FOR UPDATE", [w.id]);
+      expect(await reply).toBe(503);
+      await held;
+      // R6 at commit, before U, postpone or complete could run: pending/remove with its cleanup row due, also for (b).
+      expect((await sql("SELECT * FROM commit_probe")).rows).toEqual([{ state: "pending", work: "remove", cleanup: 1, due: 1 }]);
+      expect(await row(event.id)).toMatchObject(absent ? { state: "done" } : { state: "pending", work: "remove" });
+      expect(await cleanupRows()).toBe(1);
+      await holder.query("ROLLBACK");
+      await drainDetached(db);
+      expect(await row(event.id)).toMatchObject(absent ? { state: "done" } : { state: "pending", work: "remove" });
+      expect(await cleanupRows()).toBe(1);
+      if (!absent) {
+        // The fail-closed chain waited for its row (E1, in cap): U was a no-op and postpone counted one attempt. The
+        // target was not retained (R10), so no admission alert and no retry entry.
+        expect(await row(event.id)).toMatchObject({ attempts: 1, alerted: false });
+        expect(unpersisted).not.toHaveBeenCalled();
+      }
+    } finally {
+      await holder.query("ROLLBACK").catch(() => undefined);
+      holder.release();
+      await listener.close();
+      await sql("DROP TRIGGER hold_decision_commit ON livekit_inbox");
+      await sql("DROP TABLE IF EXISTS commit_latch");
+      await sql("DROP TABLE IF EXISTS commit_probe");
+    }
+  }, 20_000);
 
   it("removes a denied participant right after the decision commits and completes the item, tagged path join", async () => {
     const { w, id } = await denied();
