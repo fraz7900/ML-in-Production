@@ -9,7 +9,7 @@ import type { Pool, PoolClient } from "pg";
 import { Revocations } from "./auth/revocations.js";
 import { authenticate, type Session } from "./auth/routes.js";
 import { SOCKET_AUTHORIZE_BUDGET_MS, transactWithin } from "./budget.js";
-import { lockPairKeys, one, transact, type CommitHooks, type Db } from "./db.js";
+import { lockPairKeys, one, transact, type AppPools, type CommitHooks, type Db } from "./db.js";
 import { HttpError } from "./http.js";
 import type { RateLimiter } from "./limits.js";
 
@@ -210,10 +210,11 @@ export class Delivery {
 }
 
 const deliveryQueues = new WeakMap<Pool, DeliveryQueue>();
+const pushPools = new WeakMap<Pool, Pool>();
 
 export async function friendshipPushEligible(pool: Pool, friendship: string, sender: string, recipient: string,
   requireMutual: boolean): Promise<boolean> {
-  return Boolean(await one(pool, `
+  return Boolean(await one(pushPools.get(pool) ?? pool, `
     SELECT clock_timestamp()
     FROM friendships f
     JOIN accounts a ON a.id = $2 AND a.status = 'active'
@@ -277,9 +278,13 @@ export async function change<T>(
   return result;
 }
 
-export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Delivery, rate: RateLimiter): void {
-  if (!deliveryQueues.has(pool)) deliveryQueues.set(pool, new DeliveryQueue(delivery.warnDropped));
-  const revocations = new Revocations(pool);
+export function registerEvents(app: FastifyInstance, pools: AppPools, delivery: Delivery, rate: RateLimiter): void {
+  const queue = deliveryQueues.get(pools.foreground) ?? new DeliveryQueue(delivery.warnDropped);
+  for (const writer of [pools.foreground, pools.maintenance]) {
+    deliveryQueues.set(writer, queue);
+    pushPools.set(writer, pools.delivery);
+  }
+  const revocations = new Revocations(pools.preAuth);
   // Structural bound: socket-authorization transactions never hold more than WORKERS pool connections.
   const authorizations = new Gate(WORKERS);
   app.addHook("preClose", async () => revocations.close());
@@ -299,7 +304,7 @@ export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Deliv
         if (protocols?.length !== 2 || !protocol || !credential.success ||
           Object.keys(request.query as object).length) throw new HttpError(401, "unauthorized");
         const token = credential.data;
-        const session = await authenticate(pool, token);
+        const session = await authenticate(pools.preAuth, token);
         await rate.check("events", session.accountId);
         await revocations.listen();
         sessions.set(request, { session, token, protocol });
@@ -322,11 +327,11 @@ export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Deliv
         clearTimeout(expiryTimer);
         if (socket.readyState !== socket.OPEN) return;
         const delay = Math.min(2_147_483_647, Math.max(1, expiresAt.getTime() - checkedAt.getTime()));
-        expiryTimer = setTimeout(() => { void current(pool).then(scheduleExpiry).catch(close); }, delay);
+        expiryTimer = setTimeout(() => { void current(pools.preAuth).then(scheduleExpiry).catch(close); }, delay);
         expiryTimer.unref();
       };
       const send: Send = (serialize, authorize, ring) => {
-        sequence = sequence.then(() => authorizations.run(() => transactWithin(pool, SOCKET_AUTHORIZE_BUDGET_MS, async (client) => {
+        sequence = sequence.then(() => authorizations.run(() => transactWithin(pools.foreground, SOCKET_AUTHORIZE_BUDGET_MS, async (client) => {
           if (socket.readyState !== socket.OPEN) return;
           // Keys before the session row (design section 3). The budget bounds every wait of this transaction.
           if (authorize?.pair) await lockPairKeys(client, [...authorize.pair], "shared");
@@ -364,7 +369,7 @@ export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Deliv
         clearTimeout(expiryTimer);
       };
       // A revocation may have committed between the HTTP check and subscription.
-      sequence = current(pool).then(scheduleExpiry).catch(close);
+      sequence = current(pools.preAuth).then(scheduleExpiry).catch(close);
       socket.on("message", close);
       socket.on("error", () => socket.terminate());
       socket.once("close", unsubscribe);

@@ -8,7 +8,7 @@ import { expireRingingCalls, reconcileAcceptedCalls, registerCalls } from "./cal
 import { registerChat } from "./chat.js";
 import { readConfig, type Config } from "./config.js";
 import { registerConsent, warmEligibleFriendships } from "./consent/routes.js";
-import { CLIENT_EXPIRY_MARGIN_MS, DEFAULT_STATEMENT_TIMEOUT_MS, migrate } from "./db.js";
+import { CLIENT_EXPIRY_MARGIN_MS, DEFAULT_STATEMENT_TIMEOUT_MS, migrate, type AppPools } from "./db.js";
 import { change, Delivery, registerEvents, type Push } from "./delivery.js";
 import { expireRequests, registerFriends } from "./friends.js";
 import { HttpError } from "./http.js";
@@ -25,6 +25,7 @@ import type { Services } from "./services.js";
 interface Options {
   config?: Config;
   pool?: Pool;
+  pools?: AppPools;
   redisPrefix?: string;
   push?: Push;
   media?: Services["media"];
@@ -42,9 +43,11 @@ function safeStatusCode(error: unknown): number {
   }
 }
 
-export function createAppPool(connectionString: string): Pool {
+export function createAppPool(connectionString: string, max?: number, applicationName?: string): Pool {
   return new Pool({
     connectionString,
+    max,
+    application_name: applicationName,
     connectionTimeoutMillis: 2_500,
     statement_timeout: DEFAULT_STATEMENT_TIMEOUT_MS,
     query_timeout: DEFAULT_STATEMENT_TIMEOUT_MS + CLIENT_EXPIRY_MARGIN_MS,
@@ -54,9 +57,24 @@ export function createAppPool(connectionString: string): Pool {
   });
 }
 
+function createAppPools(config: Config): AppPools {
+  const { DATABASE_URL: url } = config;
+  return {
+    foreground: createAppPool(url, config.DB_FOREGROUND_POOL_SIZE, "yaarian_foreground"),
+    maintenance: createAppPool(url, config.DB_MAINTENANCE_POOL_SIZE, "yaarian_maintenance"),
+    delivery: createAppPool(url, config.DB_DELIVERY_POOL_SIZE, "yaarian_delivery"),
+    preAuth: createAppPool(url, config.DB_PRE_AUTH_POOL_SIZE, "yaarian_pre_auth"),
+  };
+}
+
 export function buildApp(options: Options = {}) {
   const config = options.config ?? readConfig();
-  const pool = options.pool ?? createAppPool(config.DATABASE_URL);
+  const shared = options.pool;
+  const pools = options.pools ?? (shared
+    ? { foreground: shared, maintenance: shared, delivery: shared, preAuth: shared }
+    : createAppPools(config));
+  const { foreground: pool, maintenance: maintenancePool } = pools;
+  const distinctPools = [...new Set(Object.values(pools))];
   const redis = new Redis(config.REDIS_URL, {
     lazyConnect: true, connectTimeout: 1500, commandTimeout: 1500, maxRetriesPerRequest: 1,
     retryStrategy: () => 1000,
@@ -73,7 +91,7 @@ export function buildApp(options: Options = {}) {
       void reply.code(400).send({ error: "bad_request" });
     },
   });
-  pool.on("error", () => logging.logger.error("database"));
+  for (const partition of distinctPools) partition.on("error", () => logging.logger.error("database"));
   redis.on("error", () => logging.logger.error("cache"));
 
   app.addHook("onRoute", (route) => { logging.routes.add(route.url); });
@@ -104,7 +122,7 @@ export function buildApp(options: Options = {}) {
   };
   app.get("/health", async () => ({ ok: true }));
   app.get("/healthz", async () => ({ ok: true }));
-  registerEvents(app, pool, services.delivery, services.rate);
+  registerEvents(app, pools, services.delivery, services.rate);
   registerAuth(app, pool, services.rate);
   registerProfiles(app, services);
   registerFriends(app, services);
@@ -114,29 +132,30 @@ export function buildApp(options: Options = {}) {
   registerRooms(app, services);
   registerSafety(app, services);
 
-  const removals = joinChecker(services).createRemovalRetries(logging.warnUnpersistedRemoval);
+  const maintenanceServices = { ...services, pool: maintenancePool };
+  const removals = joinChecker(maintenanceServices).createRemovalRetries(logging.warnUnpersistedRemoval);
   let timer: NodeJS.Timeout | undefined;
   let maintenance: Promise<void> | undefined;
   let sweep: ReturnType<typeof startSweep> | undefined;
   if (options.maintenance) {
     app.addHook("onReady", async () => {
-      await migrate(pool);
+      await migrate(maintenancePool);
       await redis.ping();
       timer = setInterval(() => {
         if (maintenance) return;
         maintenance = (async () => {
-          await retryRoomCleanup(services);
+          await retryRoomCleanup(maintenanceServices);
           await removals.retryInbox();
-          await expireRingingCalls(services);
-          await reconcileAcceptedCalls(services);
-          await change(pool, (db, deliver) => expireRequests(db, deliver, services.delivery));
-          await warmEligibleFriendships(services);
-          await deleteExpiredReports(pool);
+          await expireRingingCalls(maintenanceServices);
+          await reconcileAcceptedCalls(maintenanceServices);
+          await change(maintenancePool, (db, deliver) => expireRequests(db, deliver, services.delivery));
+          await warmEligibleFriendships(maintenanceServices);
+          await deleteExpiredReports(maintenancePool);
         })().catch(() => logging.logger.error("maintenance")).finally(() => { maintenance = undefined; });
       }, 1000);
       timer.unref();
       if (config.LIVEKIT_SWEEP_ENABLED) {
-        sweep = startSweep(services, { retain: removals.retain }, () => logging.logger.error("sweep"));
+        sweep = startSweep(maintenanceServices, { retain: removals.retain }, () => logging.logger.error("sweep"));
       }
     });
   }
@@ -146,7 +165,7 @@ export function buildApp(options: Options = {}) {
     await sweep?.close();
     await removals.close();
     redis.disconnect();
-    if (!options.pool) await pool.end();
+    if (!options.pool && !options.pools) await Promise.all(distinctPools.map((partition) => partition.end()));
   });
 
   return app;
