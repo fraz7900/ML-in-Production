@@ -35,3 +35,16 @@
      × F-T-019-903: an ended call, and a call that passed its deadline, is never settled with a generation
       Tests  1 failed | 9 passed | 70 skipped (80)
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+=== R9-no-first-state-guard
+      Tests  10 passed | 70 skipped (80)
+=== M9-fence-no-backoff
+     × T-019.1b: a due room_cleanup row fences prepareRoom: an accepted call without a room reserves nothing until it is gone
+     × T-019.1b: a backed-off room_cleanup row fences prepareRoom: an accepted call without a room reserves nothing until it is gone
+      Tests  2 failed | 8 passed | 70 skipped (80)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+=== M10-fence-only-due
+     × T-019.1b: a backed-off room_cleanup row fences accept, and the call is accepted once it is gone
+     × T-019.1b: a backed-off room_cleanup row fences prepareRoom: an accepted call without a room reserves nothing until it is gone
+      Tests  2 failed | 8 passed | 70 skipped (80)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+routes.ts restored

@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "01434f113fe82d46ab299d721338e8b8911ca2d6",
+  "base": "e6ea6d38804a0112fa8b1483794f1ee19e79d7a6",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "2d92b4c1-2c09-4bbb-90db-ff04fa44a1dd"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts"
+  ],
+  "written_at": "2026-12-20T07:00:30.244611+00:00",
+  "gate": "PASS",
+  "findings": {
+    "verdict": "PASS",
+    "reviewed_head": "01434f113fe82d46ab299d721338e8b8911ca2d6",
+    "delta_base": "e6ea6d38804a0112fa8b1483794f1ee19e79d7a6",
+    "summary": "T-019 slice 1b (PR #87) round-2 Opus delta review of e6ea6d3..01434f1 (tests 46afb3a touch only backend.test.ts +52/-4; fix 01434f1 touches only calls/routes.ts +4/-2). Verdict PASS: no open BLOCKER/MAJOR of class new or regression. F-T-019-901 fixed: sendRoomProvisioning now tests error presence with Object.hasOwn(sent, \"error\"); sendFenced is the only CreateRoom sender (both calls/routes.ts prepareRoom and rooms/routes.ts:102 go through sendRoomProvisioning), so the inherited F-T-016-15 is fixed for every caller. The new fault-injection test (fetch rejects CreateRoom with undefined) fails with e6ea6d3 routes.ts and passes at head, asserting 503, no LiveKit room, room_nonce/room_sid null, not ready, record state 'ambiguous'. 903, 801 and 802 fixed with tests that kill the corresponding mutants; 803 fixed in the PR body (text matches the requirement stated in round 1). 902, 904 and 905 stay as noted (pre-existing, acceptable, out-of-diff; listed in the PR notes for 1e). No test deleted or weakened: the only removed test lines are the two fence tests' it() headers and their INSERTs, replaced by it.each over a due row (same default retry_at = clock_timestamp()) and a backed-off row, keeping every original assertion and adding the backoff assertion. Checks here (from projects/yaarian): npm ci --ignore-scripts, typecheck, lint clean; YAARIAN_DB_TESTS=1 npm run test:m1: shared 229, backend 156, mobile 319 passed + 10 todo. CI on 01434f1: check (3.11), check (3.12), yaarian pass. Mutations (s1b-r2-opus-mutants.log, s1b-r2-opus-mutate.py), T-019 tests only: e6ea6d3 routes.ts fails the 901 test; killed: truthy error check, error !== undefined, no ambiguous mark, every failure treated as not-sent, no deadline guard, both state guards removed, second state guard removed, round-1 M9 (no backoff) and M10 (due-only fence). Survivors: \"error\" in sent (equivalent) and first state guard alone removed (masked for settle by expireCall plus the second guard; its only distinct effect, re-queueing cleanup when a non-accepted call's attempt settles, predates this delta). No new findings in the delta.",
+    "findings": [
+      {
+        "id": "F-T-019-901",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 154,
+        "title": "A rejected CreateRoom can publish a nonce for a nonexistent room",
+        "evidence": "Object.hasOwn(sent, \"error\") replaces the truthiness check, so a CreateRoom that rejects with undefined counts as a failure. Test F-T-019-901 (backend.test.ts:2133) fails with the e6ea6d3 routes.ts and with mutants Boolean(sent.error), sent.error !== undefined, no markProvisioningAmbiguous, and every failure treated as not-sent; it passes at head (503, rooms 0, nonce/SID null, not ready, pending [{state:'ambiguous'}]). Single sender: rooms/routes.ts:102 also calls sendRoomProvisioning, so inherited F-T-016-15 is fixed for both callers.",
+        "test": "ship/reports/review-artifacts/T-019/s1b-r2-opus-mutants.log (BASE, R1, R2, R4, R5)",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-902",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 188,
+        "title": "Cleanup can start after reservation and before CreateRoom",
+        "evidence": "No code change (none required for a pre-existing MINOR); the PR body lists it under notes for 1e. Backlog.",
+        "test": "ship/reports/review-artifacts/T-019/s1b-astra-probes.inc",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-903",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/backend.test.ts",
+        "line": 2151,
+        "title": "The six tests miss settlement of an ended call",
+        "evidence": "New test settles an accepted call past its deadline and an ended call with created=true and a SID; both stay ended with no nonce, SID or ready. Kills: both state guards removed (R7), second guard removed (R8), deadline guard removed (R6). The first guard alone (R9) survives because the second guard masks it for settle; not part of the round-1 ask.",
+        "test": "ship/reports/review-artifacts/T-019/s1b-r2-opus-mutants.log (R6, R7, R8, R9)",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-904",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/backend.test.ts",
+        "line": 2014,
+        "title": "Integration tests fall outside the literal calls/ scope",
+        "evidence": "Accepted as noted in the PR body: production changes stay in calls/routes.ts; the delta again touches only backend.test.ts and calls/routes.ts. Non-gating.",
+        "test": "git diff --stat e6ea6d3 01434f1",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-905",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/routes.ts",
+        "line": 65,
+        "title": "Token repair still bypasses cleanup and stale SID checks",
+        "evidence": "Out-of-diff, owned by slice 1e; listed in the PR notes for 1e. Backlog.",
+        "test": "ship/reports/review-artifacts/T-019/s1b-astra-probes.inc",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-801",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/backend.test.ts",
+        "line": 2094,
+        "title": "Fence tests only use a due room_cleanup row; a fence that ignores backed-off rows passes",
+        "evidence": "Both fence tests now run via it.each for a due row and a backed-off row (retry_at + 1 hour). Round-1 mutant M10 (due-only fence) now fails both backed-off cases.",
+        "test": "ship/reports/review-artifacts/T-019/s1b-r2-opus-mutants.log (M10-fence-only-due)",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-802",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/backend.test.ts",
+        "line": 2117,
+        "title": "prepareRoom fence backoff (room_retry_at + 2 s) is untested",
+        "evidence": "The prepareRoom fence test asserts room_retry_at > clock_timestamp() after the 503. Round-1 mutant M9 (fence without backoff) now fails both cases.",
+        "test": "ship/reports/review-artifacts/T-019/s1b-r2-opus-mutants.log (M9-fence-no-backoff)",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-803",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "PR #87 body, Notes for later slices",
+        "line": 0,
+        "title": "The T-025 note for 1e misstates T-025's requirement",
+        "evidence": "The PR body note now states the F-T-025-6 requirement (docs/finish-on-ineligibility.md:184-189, :492-493): on a present room with a SID other than stale_sid, cleanRoom drops the row and re-evaluates it as a fresh room_started immediately; if 1e defers, the bound is one inventory cycle and T-025 section 9 must say so.",
+        "test": "gh pr view 87 --json body",
+        "decision": null
+      }
+    ]
+  }
+}
