@@ -1,0 +1,63 @@
+=== BASE origin/main routes.ts (tests at head)
+     × T-019.1b: accepting a call stores the created room's nonce and SID as the generation
+     × T-019.1b: a token-route repair settles a new generation that replaces the old one
+     × T-019.1b: a create that arrives late is settled from the probe with the probed SID
+     × T-019.1b: settle stores the nonce with an optional SID and only for the live attempt that created the room
+     × T-019.1b: a room_cleanup row fences accept, and the call is accepted once it is gone
+     × T-019.1b: a room_cleanup row fences prepareRoom: an accepted call without a room reserves nothing until it is gone
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  6 failed | 70 skipped (76)
+=== HEAD (no mutation)
+      Tests  6 passed | 70 skipped (76)
+=== M1-no-nonce
+     × T-019.1b: accepting a call stores the created room's nonce and SID as the generation
+     × T-019.1b: a token-route repair settles a new generation that replaces the old one
+     × T-019.1b: a create that arrives late is settled from the probe with the probed SID
+     × T-019.1b: settle stores the nonce with an optional SID and only for the live attempt that created the room
+     × T-019.1b: a room_cleanup row fences accept, and the call is accepted once it is gone
+     × T-019.1b: a room_cleanup row fences prepareRoom: an accepted call without a room reserves nothing until it is gone
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  6 failed | 70 skipped (76)
+=== M2-no-sid
+     × T-019.1b: accepting a call stores the created room's nonce and SID as the generation
+     × T-019.1b: a token-route repair settles a new generation that replaces the old one
+     × T-019.1b: a create that arrives late is settled from the probe with the probed SID
+     × T-019.1b: settle stores the nonce with an optional SID and only for the live attempt that created the room
+     × T-019.1b: a room_cleanup row fences accept, and the call is accepted once it is gone
+     × T-019.1b: a room_cleanup row fences prepareRoom: an accepted call without a room reserves nothing until it is gone
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  6 failed | 70 skipped (76)
+=== M3-send-no-sid
+     × T-019.1b: accepting a call stores the created room's nonce and SID as the generation
+     × T-019.1b: a token-route repair settles a new generation that replaces the old one
+     × T-019.1b: a room_cleanup row fences accept, and the call is accepted once it is gone
+     × T-019.1b: a room_cleanup row fences prepareRoom: an accepted call without a room reserves nothing until it is gone
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  4 failed | 2 passed | 70 skipped (76)
+=== M4-probe-no-sid
+     × T-019.1b: a create that arrives late is settled from the probe with the probed SID
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed | 70 skipped (76)
+=== M5-no-accept-fence
+     × T-019.1b: a room_cleanup row fences accept, and the call is accepted once it is gone
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed | 70 skipped (76)
+=== M6-no-prepare-fence
+     × T-019.1b: a room_cleanup row fences prepareRoom: an accepted call without a room reserves nothing until it is gone
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed | 70 skipped (76)
+=== M7-nonce-before-created
+     × T-019.1b: settle stores the nonce with an optional SID and only for the live attempt that created the room
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed | 70 skipped (76)
+=== M8-settle-without-record
+     × T-019.1b: settle stores the nonce with an optional SID and only for the live attempt that created the room
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed | 70 skipped (76)
+=== M9-fence-no-backoff
+      Tests  6 passed | 70 skipped (76)
+=== M10-fence-only-due
+      Tests  6 passed | 70 skipped (76)
+=== M11-prepare-fence-before-pending
+      Tests  6 passed | 70 skipped (76)
+routes.ts restored

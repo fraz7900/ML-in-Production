@@ -1,0 +1,41 @@
+{
+  "summary": "T-019 slice 1b (PR #87), fresh Opus second review, round 1, reviewed head e6ea6d3 (tests-first b92b7be), base origin/main 23483c2. Verdict PASS (computed gate PASS: no open BLOCKER/MAJOR of class new or regression). Scope: calls/routes.ts (+25/-7) and backend.test.ts (+113/-1, only an import line changed; no test deleted or weakened); no rooms/ change, no migration, no dependency, no packages/shared change; 139 changed lines, within the design's 150-200 estimate. Settle stores room_nonce and room_sid in the same UPDATE that sets room_ready_at, only after the attempt's own provisioning row is deleted, only for a still-accepted call and only when created; a missing SID stores null (design 3: reads as stale). Fence: every writer of room_cleanup (queueRoomCleanup insert, cleanRoom delete) holds the call row lock, and both fence checks (accept, prepareRoom) run under lockCall in the same transaction as the state change or reservation, so there is no race with concurrent accept, prepareRoom or cleanup; accept's 503 commits before any write and leaves the call ringing. No timer settles anything (the fence only pushes room_retry_at, a schedule). Checks run here: npm ci --ignore-scripts, typecheck, lint clean; YAARIAN_DB_TESTS=1 npm run test:m1: shared 229, backend 152, mobile 319 + 10 todo, all pass (every T-009/T-016 regression included). CI on e6ea6d3: check (3.11), check (3.12), yaarian all pass. Tests-first: the six new tests fail 6/6 with origin/main's routes.ts and pass 6/6 at head. Mutations (s1b-opus-mutants.log): 8 of 11 killed (no nonce, no SID, sender without SID, probe settle without SID, no accept fence, no prepareRoom fence, nonce written when not created, settle without the attempt's record). Survivors: M9 (fence without the 2 s backoff) and M10 (fence only for due rows), both MINOR test gaps below; M11 (prepareRoom fence moved before the pending-settle branch) is an equivalent-for-1b design choice, not a finding: design 3 fences reserve and CreateRoom, not settling an already-sent create, and design 2 step 4(b) denies joins while any room_cleanup row exists. Notes for later slices: 1e (a) and (b) for the token route are correct (rooms/routes.ts:61 settles with no SID; rooms/routes.ts:65 reserves with no fence); the T-025 note is inaccurate (F-T-019-803).",
+  "findings": [
+    {
+      "id": "F-T-019-801",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/backend.test.ts",
+      "line": 97,
+      "title": "Fence tests only use a due room_cleanup row; a fence that ignores backed-off rows passes",
+      "evidence": "Both fence tests insert room_cleanup with the default retry_at = clock_timestamp(). Mutant M10 (roomCleanupPending adds 'AND retry_at <= clock_timestamp()') passes all six T-019.1b tests (ship/reports/review-artifacts/T-019/s1b-opus-mutants.log). A backed-off row (retry_at in the future after a failed cleanRoom, e.g. during a LiveKit outage) is the usual state when a cleanup is stuck, which is exactly when design 3 needs the fence so a repair CreateRoom cannot race the DeleteRoom by name. The production code is correct today; only the test does not pin it.",
+      "test": "In both fence tests insert the row as \"INSERT INTO room_cleanup (call_id, retry_at) VALUES ($1, clock_timestamp() + interval '1 hour')\" (or add one case each); M10 must then fail. Reproduce: from services/backend, YAARIAN_DB_TESTS=1 bash s1b-opus-run-mutants.sh M10-fence-only-due.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-802",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+      "line": 181,
+      "title": "prepareRoom fence backoff (room_retry_at + 2 s) is untested",
+      "evidence": "Mutant M9 (fence returns without updating room_retry_at) passes all six T-019.1b tests and the suite does not cover it (s1b-opus-mutants.log). Without the backoff, a fenced accepted call keeps its old room_retry_at, so reconcileAcceptedCalls (ORDER BY room_retry_at LIMIT 10, calls/routes.ts:191-198) picks it first on every tick; ten or more fenced calls would starve other accepted calls' room repair. Scheduling only, no settle (D-001 holds either way); at 1b a cleanup row on an accepted call arises only from an operator or the later 1e stale repair.",
+      "test": "In the prepareRoom fence test, after the 503 assert that room_retry_at > clock_timestamp() (or that reconcileAcceptedCalls does not call media.open for the fenced call within the backoff); M9 must then fail.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-803",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "PR #87 body, Notes for later slices",
+      "line": 0,
+      "title": "The T-025 note for 1e misstates T-025's requirement",
+      "evidence": "The PR says 1e must 're-check the T-025 stale-session requirement: a stale SID after a session ends must never authorise a token or block cleanup'. T-025's actual requirement on T-019.1e (projects/yaarian/services/backend/docs/finish-on-ineligibility.md:184-189 and :492-493, F-T-025-6) is: when cleanRoom finds R present with a SID other than the row's stale_sid, it drops the row and re-evaluates R as a fresh room_started immediately (for a call no longer accepted, cleanup due now), not deferred to the sweep; if 1e defers, the bound becomes one inventory cycle and T-025 section 9 must say so (B6b records the path). The 1e token-route notes (a) pass the probed SID at rooms/routes.ts:61 and (b) 503 and never reserve while a room_cleanup row exists, before rooms/routes.ts:65) are correct.",
+      "test": "None (documentation). The orchestrator should carry the corrected requirement into the 1e brief.",
+      "decision": null
+    }
+  ]
+}

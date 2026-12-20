@@ -1,0 +1,95 @@
+PR 87 reviewed head e6ea6d38804a0112fa8b1483794f1ee19e79d7a6
+Base 23483c2c8698b3089bede946e19197940bdc1e04
+Tests b92b7be. Implementation e6ea6d3.
+Locked install, typecheck, lint and DB-enabled test:m1 all exited 0 on clean rerun.
+Test Files  2 passed (2)
+Tests  229 passed (229)
+Test Files  6 passed (6)
+Tests  152 passed (152)
+Test Suites: 40 passed, 40 total
+Tests:       10 todo, 319 passed, 329 total
+
+Replay in a fresh review worktree at the reviewed head after npm ci --ignore-scripts and npm run typecheck in projects/yaarian. Use the running test stack. From the repository root, set ARTIFACTS to the directory containing the two s1b-astra replay files, then run
+
+export TMPDIR="$PWD/data/t019-1b-a"
+mkdir -p "$TMPDIR"
+export npm_config_cache="$TMPDIR/npm" UV_CACHE_DIR="$TMPDIR/uv" PRE_COMMIT_HOME="$TMPDIR/pre"
+python3 "$ARTIFACTS/s1b-astra-replay.py"
+agent-scratch-clean data/t019-1b-a
+
+Each row gives the variant, exit code, and Vitest results. Code 1 is expected for detected mutations, baseline failures and failing reviewer assertions. Only the calls route varies between base and head in the backend with b92b7be tests. The script edits only the scratch copy.
+
+Scope check with git diff --name-only origin/main...HEAD
+projects/yaarian/services/backend/src/backend.test.ts
+projects/yaarian/services/backend/src/calls/routes.ts
+
+base 1
+  T-019.1b: accepting a call stores the created room's nonce and SID as the generation
+  T-019.1b: a token-route repair settles a new generation that replaces the old one
+  T-019.1b: a create that arrives late is settled from the probe with the probed SID
+  T-019.1b: settle stores the nonce with an optional SID and only for the live attempt that created the room
+  T-019.1b: a room_cleanup row fences accept, and the call is accepted once it is gone
+  T-019.1b: a room_cleanup row fences prepareRoom: an accepted call without a room reserves nothing until it is gone
+  Tests  6 failed | 70 skipped (76)
+head 0
+  Tests  6 passed | 70 skipped (76)
+noSendSID 1
+  T-019.1b: accepting a call stores the created room's nonce and SID as the generation
+  T-019.1b: a token-route repair settles a new generation that replaces the old one
+  T-019.1b: a room_cleanup row fences accept, and the call is accepted once it is gone
+  T-019.1b: a room_cleanup row fences prepareRoom: an accepted call without a room reserves nothing until it is gone
+  Tests  4 failed | 2 passed | 70 skipped (76)
+noRepairSID 1
+  T-019.1b: a room_cleanup row fences prepareRoom: an accepted call without a room reserves nothing until it is gone
+  Tests  1 failed | 5 passed | 70 skipped (76)
+noProbeSID 1
+  T-019.1b: a create that arrives late is settled from the probe with the probed SID
+  Tests  1 failed | 5 passed | 70 skipped (76)
+noRepairNonce 1
+  T-019.1b: a token-route repair settles a new generation that replaces the old one
+  T-019.1b: settle stores the nonce with an optional SID and only for the live attempt that created the room
+  T-019.1b: a room_cleanup row fences prepareRoom: an accepted call without a room reserves nothing until it is gone
+  Tests  3 failed | 3 passed | 70 skipped (76)
+mismatch 1
+  T-019.1b: settle stores the nonce with an optional SID and only for the live attempt that created the room
+  Tests  1 failed | 5 passed | 70 skipped (76)
+notCreated 1
+  T-019.1b: settle stores the nonce with an optional SID and only for the live attempt that created the room
+  Tests  1 failed | 5 passed | 70 skipped (76)
+accept 1
+  T-019.1b: a room_cleanup row fences accept, and the call is accepted once it is gone
+  Tests  1 failed | 5 passed | 70 skipped (76)
+prepare 1
+  T-019.1b: a room_cleanup row fences prepareRoom: an accepted call without a room reserves nothing until it is gone
+  Tests  1 failed | 5 passed | 70 skipped (76)
+nonAccepted 0
+  Tests  6 passed | 70 skipped (76)
+ended-control 0
+  Tests  1 passed | 82 skipped (83)
+ended-mutant 1
+  Astra: direct settle cannot publish an ended generation
+  Tests  1 failed | 82 skipped (83)
+review-head 1
+  after-end {"liveDuringCleanup":true,"opens":1,"cleanup":0,"live":0,"provisioning":0,"generation":{"room_nonce":null,"room_sid":null}}
+  rejected {"status":200,"ready":true,"nonce":true,"sid":false,"rooms":0,"pending":[]}
+  token-repair {"status":200,"opens":1,"cleanup":1,"rooms":1}
+  stale {"status":200,"nullSID":true}
+  Astra: end between accept reservation and send
+  Astra: falsy rejected CreateRoom must not settle
+  Astra: token reserve during cleanup (1e)
+  Astra: token route treats null SID as stale (1e)
+  Tests  4 failed | 3 passed | 76 skipped (83)
+review-base 1
+  after-end {"liveDuringCleanup":true,"opens":1,"cleanup":0,"live":0,"provisioning":0,"generation":{"room_nonce":null,"room_sid":null}}
+  rejected {"status":200,"ready":true,"nonce":false,"sid":false,"rooms":0,"pending":[]}
+  token-repair {"status":200,"opens":1,"cleanup":1,"rooms":1}
+  stale {"status":200,"nullSID":true}
+  Astra: end between accept reservation and send
+  Astra: falsy rejected CreateRoom must not settle
+  Astra: token reserve during cleanup (1e)
+  Astra: token route treats null SID as stale (1e)
+  Tests  4 failed | 79 skipped (83)
+review-fix 0
+  Tests  1 passed | 82 skipped (83)
+
+The two concurrent cleanup inserts and direct ended settle passed on head. The end-before-send probe shows a room while cleanup is pending, then zero rooms and no published generation. The token and null SID probes target slice 1e. The falsy rejection probe injects a rejected fetch at the CreateRoom boundary. No natural transport failure with this reason was observed. The review-fix variant checks property presence on the sender result.

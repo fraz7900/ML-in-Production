@@ -1,0 +1,65 @@
+{
+  "summary": "FAIL for PR #87 at e6ea6d38804a0112fa8b1483794f1ee19e79d7a6. One new MAJOR. Locked install, typecheck, lint and DB-enabled M1 passed (229 shared, 152 backend including T-009 and T-016, 319 mobile, 10 mobile todos). All six tests failed on main and passed at head. Eight of nine mutants caught. Concurrent cleanup inserts blocked ringing accept and accepted-call preparation. Ready and generation share one UPDATE. No timer settlement or weakened tests.",
+  "findings": [
+    {
+      "id": "F-T-019-901",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+      "line": 141,
+      "title": "A rejected CreateRoom can publish a nonce for a nonexistent room",
+      "evidence": "With CreateRoom fetch rejecting with undefined, accept returned 200, marked ready and deleted the attempt despite zero live rooms. Main left the nonce null. Head stored it. The inherited truthiness check at lines 153 and 157 is F-T-016-15. The new write violates section 3 and the brief requires fixing that issue when touching this sender. A scratch check for error property presence passed. This required fault injection.",
+      "test": "ship/reports/review-artifacts/T-019/s1b-astra-probes.inc (falsy rejected CreateRoom)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-902",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+      "line": 188,
+      "title": "Cleanup can start after reservation and before CreateRoom",
+      "evidence": "Holding the send advisory lock, accepting, ending after reservation, then releasing the lock produced one real room while cleanup was pending on both revisions. Cleanup then removed it and no generation was written. The fence prevents fresh reservations only.",
+      "test": "ship/reports/review-artifacts/T-019/s1b-astra-probes.inc (end between accept reservation and send)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-903",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/backend.test.ts",
+      "line": 2066,
+      "title": "The six tests miss settlement of an ended call",
+      "evidence": "Removing both accepted-state guards survived all six tests. The reviewer’s direct ended-call test passed on head and failed on that mutant.",
+      "test": "ship/reports/review-artifacts/T-019/s1b-astra-replay.py (nonAccepted and ended-mutant)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-904",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/backend.test.ts",
+      "line": 2014,
+      "title": "Integration tests fall outside the literal calls/ scope",
+      "evidence": "The name-only diff includes the shared backend test harness. Production changes stay in calls/ and no existing assertion changed.",
+      "test": "ship/reports/review-artifacts/T-019/s1b-astra-results.txt (scope check)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-905",
+      "severity": "MINOR",
+      "class": "out-of-diff",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/routes.ts",
+      "line": 65,
+      "title": "Token repair still bypasses cleanup and stale SID checks",
+      "evidence": "On both revisions the token route created a room with cleanup pending and issued a token with a null retained SID in a separate probe. Section 7 schedules these checks for 1e.",
+      "test": "ship/reports/review-artifacts/T-019/s1b-astra-probes.inc (token route probes)",
+      "decision": null
+    }
+  ]
+}
