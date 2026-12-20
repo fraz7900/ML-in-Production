@@ -1,0 +1,173 @@
+{
+  "summary": "PASS at b78929d. All 14 carried findings fixed in the design. No open BLOCKER or MAJOR. Round 2 traces checked against the text, SDK guard and mutation reproduced, original probes matched saved results. D-117 keeps both Start and Accept off pending native evidence and backend A.",
+  "findings": [
+    {
+      "id": "F-T-015-101",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+      "line": 63,
+      "title": "PR #79 — Matching accept does not identify the winner",
+      "evidence": "Only the original local intent plus matching positive session proof permits callee media. Legacy replies fail closed.",
+      "test": "ship/reports/review-artifacts/T-015/p1-r2-astra-matrix.md #101-102",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-102",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+      "line": 113,
+      "title": "PR #79 — Unproved compensation can terminate the winner",
+      "evidence": "Only a proven abandoned accept can send one compensating end while its session remains open.",
+      "test": "ship/reports/review-artifacts/T-015/p1-r2-astra-matrix.md #101-102",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-103",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+      "line": 201,
+      "title": "PR #79 — First token 503 defeats dropped-event recovery",
+      "evidence": "An accepted caller poll followed by provisioning 503 permits bounded retries at 1, 3 and 7 seconds for immediate failures.",
+      "test": "ship/reports/review-artifacts/T-015/p1-r2-astra-matrix.md #103",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-104",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+      "line": 240,
+      "title": "PR #79 — Native capture cancellation remains unproved",
+      "evidence": "Capture stays disabled until native cancellation is demonstrated on both platforms. Late permission cannot start acquisition.",
+      "test": "ship/reports/review-artifacts/T-015/p1-r2-astra-matrix.md #104-105",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-105",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+      "line": 264,
+      "title": "PR #79 — Android audio queue lacks native completion",
+      "evidence": "B waits for native acknowledgment of applied stop A, even if the stock promise resolves early.",
+      "test": "ship/reports/review-artifacts/T-015/p1-r2-astra-matrix.md #104-105",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-106",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+      "line": 275,
+      "title": "PR #79 — Failed upgrade sends room JWT outside WSS exception",
+      "evidence": "D-113 requires WSS-only credential transport and blocks validation and region lookup. The pinned SDK model made one WSS attempt per run. Only removing the guard exposed the token to underlying fetch.",
+      "test": "ship/reports/review-artifacts/T-015/p1-r2-astra-probes.cjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-107",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+      "line": 302,
+      "title": "PR #79 — Final assertions can pass without required guards",
+      "evidence": "Tests isolate expiry before Close, second stop counts and room connectivity with independent mutations.",
+      "test": "ship/reports/review-artifacts/T-015/p1-r2-astra-matrix.md #107",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-108",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+      "line": 177,
+      "title": "PR #79 — Specify post-failure reads and abort wiring",
+      "evidence": "A pre-failure read cannot satisfy the fresh read obligation. Timeout invalidates the sequence even if abort is ignored.",
+      "test": "ship/reports/review-artifacts/T-015/p1-r2-astra-matrix.md #108",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-109",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+      "line": 141,
+      "title": "PR #79 — Define start deadline and early-event precedence",
+      "evidence": "Equality at 10 seconds expires before binding. Earlier terminal evidence takes precedence and overflow requires a GET.",
+      "test": "ship/reports/review-artifacts/T-015/p1-r2-astra-matrix.md #109",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-110",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+      "line": 123,
+      "title": "PR #79 — Specify safety surfaces and closed-session cleanup",
+      "evidence": "Same-peer Block tears down before REST on all surfaces. Scope closure forbids further dispatch including compensation.",
+      "test": "ship/reports/review-artifacts/T-015/p1-r2-astra-matrix.md #110",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-201",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+      "line": 175,
+      "title": "PR #79 — Losing Accept conflict bypasses answeredElsewhere reconciliation",
+      "evidence": "A 409 before the first poll triggers immediate GET with intent and deadline intact. False proof gives answeredElsewhere, cancelled or ended retains its reason. No replay, media or end in these cases. See line 314.",
+      "test": "ship/reports/review-artifacts/T-015/p1-r2-astra-matrix.md #F-T-015-201",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-202",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+      "line": 186,
+      "title": "PR #79 — Distinguish consumed acceptance from abandoned acceptance",
+      "evidence": "Positive GET consumes intent before joining. Delayed POST cannot join again or end the live call. Close before either proof permits one proven cleanup.",
+      "test": "ship/reports/review-artifacts/T-015/p1-r2-astra-matrix.md #F-T-015-202",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-203",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+      "line": 18,
+      "title": "PR #79 — Contract sequence omits agreed predecessors",
+      "evidence": "The sequence includes #70, #76 and #80 before Contract A and backend A.",
+      "test": "ship/reports/review-artifacts/T-015/p1-r2-astra-matrix.md #F-T-015-203",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-204",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+      "line": 69,
+      "title": "PR #79 — Specify marked REST view negotiation during migration",
+      "evidence": "Both accept POST and recovery GET require Call-View: 2 during coexistence. Line 316 tests each missing header independently.",
+      "test": "ship/reports/review-artifacts/T-015/p1-r2-astra-matrix.md #F-T-015-204",
+      "decision": null
+    }
+  ]
+}
