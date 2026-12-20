@@ -163,7 +163,8 @@ pnpm 11 reads only auth and registry settings from `.npmrc` and only `pnpm_confi
 
 - `minimumReleaseAge: 20160` (14 days) with `minimumReleaseAgeStrict`; `saveExact`; registry only: no `.pnpmfile.*`, no
   `pnpmfile`, `globalPnpmfile` or `configDependencies` setting (checked in the raw files before pnpm runs and as pnpm
-  resolves them), no `overrides`, no scoped (`@scope:registry`, `registries`, `namedRegistries`) route in project,
+  resolves them; the raw-file rejection stops the guard BEFORE any pnpm call, so a rejected hook is never loaded, and the
+  messages name the setting, not a path), no `overrides`, no scoped (`@scope:registry`, `registries`, `namedRegistries`) route in project,
   workspace or user config (pnpm's built-in `@jsr` route is allowed and no locked package uses it), every locked scope
   resolves to `https://registry.npmjs.org/`, every lockfile `resolution` is an integrity hash. Scripts and CI use pnpm
   as resolved here, so a hook or a registry route cannot be added unnoticed (F-T-022-401, F-T-022-402).
@@ -186,12 +187,27 @@ pnpm 11 reads only auth and registry settings from `.npmrc` and only `pnpm_confi
   `npm audit signatures` over a hoisted copy of the same lockfile audits every installed copy (1120, 0 invalid, 0
   missing) and checks provenance attestations (305 attested name@version, set equal to the npm baseline's 306 minus
   `react@19.3.1`, D-048; sha256 pinned in the script).
-- **Open (F-T-022-406, BLOCKED for a human decision).** The T-022 acceptance 5 baseline counts (1350 audited / 1350 signed /
+- **Parity counts (F-T-022-406, closed by D-081).** The T-022 acceptance 5 baseline counts (1350 audited / 1350 signed /
   370 attested) are copies in npm's layout. The same 1039 name@version installed by pnpm's hoisted layout are 1120 / 1120 /
   323 copies (npm layout measured the same way: 1349 copies, 64 versions with more than one copy; pnpm hoisted: 1120
-  copies, 39 versions with more than one copy), so equal copy counts cannot hold from this lockfile. The parity script
-  keeps the set comparison and also pins the pnpm-layout counts as a regression guard; it does not claim the npm
-  baseline counts. Evidence: `ship/reports/review-artifacts/T-022/23-406-layout-evidence.txt`.
+  copies, 39 versions with more than one copy), so equal copy counts cannot hold from this lockfile. The human approved
+  the version-level check instead (D-081): the SET of attested name@version equals the npm baseline minus `react@19.3.1`,
+  every installed copy is audited, and the copy counts are pinned for this layout as a regression guard. Evidence:
+  `ship/reports/review-artifacts/T-022/23-406-layout-evidence.txt`.
+- **Updating the recorded parity numbers (F-T-022-502).** `EXPECTED` in `scripts/npm-signature-parity.mjs` describes THIS
+  lockfile, so any add, bump or removal of a package fails the parity step until it is updated in the same PR. After the
+  first update "equal to the npm baseline minus react@19.3.1" no longer holds; the check means "equals what was recorded
+  from the lockfile at review", and the review of that PR is what ties the new numbers to the new dependencies. Procedure:
+  (1) change dependencies with `pnpm add --save-exact` as usual; (2) run `node scripts/check-pnpm-guards.mjs` and
+  `node scripts/verify-lock-signatures.mjs`, which must pass first; (3) run
+  `PARITY_SCRATCH_PARENT=<worktree>/data/parity node scripts/npm-signature-parity.mjs` and read the `observed (hoisted
+  pnpm layout)` line it prints (it fails with that line and a pointer here while the numbers are stale); (4) accept the
+  new values ONLY if `invalid` and `missing` are 0 and every new attested name@version is a package you added or
+  bumped, then copy `auditedCopies`, `signatureCopies`, `attestedCopies`, `attestedUniqueCount`, `attestedSha256` and
+  `installedDistinct` into `EXPECTED`, and update the numbers quoted above; (5) list the delta (copies, distinct,
+  attested added and removed) in the PR's Dependency report. The script also checks the SET of installed name@version:
+  each one must be a project entry of `pnpm-lock.yaml`, so an install can never add a package that the lockfile lacks.
+  Clean up with `agent-scratch-clean data/parity`.
 - **pnpm itself.** `package.json` `packageManager` pins `pnpm@11.29.0+sha512.<hex>`. CI does not use `pnpm/action-setup`
   (it strips the digest and self-updates by version): `scripts/install-pinned-pnpm.mjs` downloads the registry archive,
   compares its sha512 with the committed pin and installs THAT archive (F-T-022-404). Locally, either do the same

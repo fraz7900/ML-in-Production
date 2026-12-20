@@ -343,7 +343,8 @@ of the single merge commit restores `package-lock.json`, the npm CI and the docs
 ## Fix pass 1 decisions (PR #58 round 1; findings F-T-022-401..409, 301..311)
 
 4. **Guards read what pnpm resolves, and the raw files first** (401, 402): scoped registries, `registries`,
-   `pnpmfile`, `globalPnpmfile` and `configDependencies` are rejected before the first pnpm call and again as resolved.
+   `pnpmfile`, `globalPnpmfile` and `configDependencies` are rejected from the raw files, and the guard exits there BEFORE any pnpm call (fix pass 2, 402), then
+   again as resolved for hooks set outside the repository.
 5. **Age exceptions are an approved set, not lockfile membership** (403): `scripts/approved-release-age-exclude.txt`
    (sorted, 169 = D-045's 101 plus D-048's 68), digest pinned in `scripts/pnpm-guard-exclude.mjs`.
 6. **CI runs the pnpm archive whose sha512 is committed** (404): `scripts/install-pinned-pnpm.mjs` replaces
@@ -357,14 +358,26 @@ of the single merge commit restores `package-lock.json`, the npm CI and the docs
 8. **Build decisions** (405, 306, D-072): the replacement for acceptance 6's "removing an allowed build fails the
    install" is `scripts/check-installed-builds.mjs` (no installed script-declaring package lacks a `false` decision or
    has run) in CI on every install, plus the pre-install check above and the guard's fixed list of denied builds.
-9. **Parity counts** (406, BLOCKED for a human decision): the baseline counts are copies in npm's layout (1349 copies,
+9. **Parity counts** (406, closed by D-081, the version-level check approved): the baseline counts are copies in npm's layout (1349 copies,
    64 versions with several copies); pnpm's hoisted layout of the same 1039 name@version is 1120 copies (39 versions
    with several copies). The parity script keeps the attested-set comparison and pins the pnpm-layout counts as a
-   regression guard; it does not claim the npm counts.
+   regression guard; it does not claim the npm counts. How to update the recorded numbers after a dependency change
+   is in DEPENDENCIES.md (502).
 10. **Section 5 step 6 cross-check not implemented** (309): `pnpm list -r --depth Infinity --json --lockfile-only`
     against the parsed set is dropped. Three independent parsers now agree on the 1136 project entries: `lockfile-diff.mjs`,
     `verify-lock-signatures.mjs` (1154 including pnpm's own closure) and the reviewers' YAML-based verification
     (`astra-sc-verify.py`, `r1c`), and the installed tree (1039) is a subset of that set (`astra-sc-coverage.py`).
+
+## Fix pass 2 decisions (PR #58 round 2, D-084; findings F-T-022-402 residual, 501, 502)
+
+11. **The guard stops after its file checks when they found a problem** (402): a configured hook runs on the first pnpm
+    call, so `check-pnpm-guards.mjs` exits there; it never loads a hook it rejects (the reviewer's test
+    `scripts/r2-opus-402-hook-not-loaded.test.mjs`, 3 of 3 failing at 83d2bc0). The static key check now also matches
+    quoted, indented and flow-mapping spellings. The pnpmfile message no longer prints a path.
+12. **No pnpm call before the guard in CI** (501): `setup-node`'s `cache: pnpm` ran `pnpm store path` in the project
+    before the guard, so it is removed (no new action; the cost is a cold pnpm store in CI). A static test keeps it out.
+13. **Parity expectations are documented and set-checked** (502): DEPENDENCIES.md has the update procedure, and the
+    parity step also fails if an installed name@version is not a project entry of the lockfile.
 
 ## Sources
 

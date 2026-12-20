@@ -3,7 +3,7 @@
 // node --test scripts/npm-signature-parity.test.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { EXPECTED, NPM_BASELINE, evaluateParity } from "./npm-signature-parity.mjs";
+import { EXPECTED, NPM_BASELINE, evaluateParity, installedNotLocked } from "./npm-signature-parity.mjs";
 
 const GOOD = {
   auditedCopies: EXPECTED.auditedCopies,
@@ -49,4 +49,10 @@ test("the npm baseline and the pnpm expectations differ only as documented", () 
   assert.equal(EXPECTED.attestedUniqueCount, NPM_BASELINE.attestedUniqueCount - 1);
   // copy counts depend on the layout (npm nests duplicates, pnpm's hoisted tree places fewer copies).
   assert.ok(EXPECTED.auditedCopies < NPM_BASELINE.auditedCopies);
+});
+
+test("an installed name@version that the project lock does not list is reported (the set, not the count; F-T-022-502)", () => {
+  const entries = [{ name: "a", version: "1.0.0" }, { name: "@s/b", version: "2.0.0" }];
+  assert.deepEqual(installedNotLocked(["a@1.0.0", "a@1.0.0", "@s/b@2.0.0"], entries), []);
+  assert.deepEqual(installedNotLocked(["a@1.0.0", "evil@9.9.9", "a@1.0.1"], entries), ["a@1.0.1", "evil@9.9.9"]);
 });

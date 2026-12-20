@@ -20,20 +20,31 @@ const problems = [];
 const fail = (message) => problems.push(message);
 
 // 1. Static checks of the raw config files, before pnpm runs at all.
-const workspaceText = readFileSync(`${root}pnpm-workspace.yaml`, "utf8");
+const workspaceText = readFileSync(`${root}pnpm-workspace.yaml`, "utf8").replace(/^\s*#.*$/gm, ""); // comments dropped
+// A workspace key in any YAML spelling: plain, quoted, indented or inside a flow mapping.
+const setsWorkspaceKey = (key) => new RegExp(`(^|[\\s{,])["']?${key}["']?\\s*:`, "m").test(workspaceText);
 const npmrcText = readFileSync(`${root}.npmrc`, "utf8");
 for (const key of ["pnpmfile", "globalPnpmfile", "configDependencies"]) {
-  if (new RegExp(`^${key}\\s*:`, "m").test(workspaceText)) fail(`pnpm-workspace.yaml sets ${key}: hooks and config dependencies run code on every pnpm call and are not allowed`);
+  if (setsWorkspaceKey(key)) fail(`pnpm-workspace.yaml sets ${key}: hooks and config dependencies run code on every pnpm call and are not allowed`);
 }
 if (/^\s*(global-)?pnpmfile\s*=/m.test(npmrcText)) fail(".npmrc sets a pnpmfile: hooks are not allowed");
 for (const key of ["registries", "namedRegistries"]) {
-  if (new RegExp(`^${key}\\s*:`, "m").test(workspaceText)) fail(`pnpm-workspace.yaml sets ${key}: a scoped registry route is not allowed (registry only, PROJECT.md Dependencies)`);
+  if (setsWorkspaceKey(key)) fail(`pnpm-workspace.yaml sets ${key}: a scoped registry route is not allowed (registry only, PROJECT.md Dependencies)`);
 }
 for (const line of npmrcText.split("\n")) {
   const key = line.split("=")[0].trim();
   if (/^@[^:\s]+:registry$/.test(key)) fail(`.npmrc sets a scoped registry (${key}): only ${REGISTRY} is allowed`);
 }
 if (readdirSync(root).some((name) => name.startsWith(".pnpmfile"))) fail(".pnpmfile.* hooks are not allowed");
+
+// A configured hook or config dependency runs code on the first pnpm call, so stop here before any pnpm command
+// (F-T-022-402): the rejected hook must never be loaded by the guard itself.
+function finish() {
+  if (problems.length === 0) return;
+  console.error(`pnpm guard check FAILED:\n- ${problems.join("\n- ")}`);
+  process.exit(1);
+}
+finish();
 
 // 2. What pnpm resolves (project, workspace, user and global config together).
 function pnpmJson(args) {
@@ -43,8 +54,10 @@ function pnpmJson(args) {
 const resolved = pnpmJson(["config", "list", "--json"]) ?? {};
 const pnpmConfig = (key) => (key in resolved ? resolved[key] : pnpmJson(["config", "get", key, "--json"]));
 
+// Hooks set outside the repository (user or global config) can only be seen as pnpm resolves them; the message does not
+// print the path, which would be an absolute location on the runner or a developer machine.
 for (const key of ["pnpmfile", "globalPnpmfile"]) {
-  if (pnpmConfig(key)) fail(`${key} is configured (${JSON.stringify(pnpmConfig(key))}): hooks are not allowed`);
+  if (pnpmConfig(key)) fail(`${key} is configured by the user or global pnpm config: hooks are not allowed`);
 }
 const configDependencies = pnpmConfig("configDependencies");
 if (configDependencies && Object.keys(configDependencies).length > 0) fail("configDependencies is non-empty: config dependencies run code and are not allowed");
@@ -117,8 +130,5 @@ if (JSON.stringify(peerRules) !== JSON.stringify({ "react-dom>react": "19.3.0" }
   fail(`peerDependencyRules.allowedVersions must be exactly {"react-dom>react": "19.3.0"} (D-052), found ${JSON.stringify(peerRules)}`);
 }
 
-if (problems.length > 0) {
-  console.error(`pnpm guard check FAILED:\n- ${problems.join("\n- ")}`);
-  process.exit(1);
-}
+finish();
 console.log(`pnpm guard check passed (minimumReleaseAge ${age}, ${lockEntries.size} locked packages)`);

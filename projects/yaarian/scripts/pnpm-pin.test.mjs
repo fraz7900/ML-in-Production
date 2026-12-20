@@ -51,3 +51,12 @@ test("the workflow installs the pinned pnpm itself, before anything runs pnpm, a
     assert.ok(workflow.indexOf(later) > install, `${later} must come after install-pinned-pnpm`);
   }
 });
+
+test("no workflow step runs pnpm in the project before the guard (F-T-022-501: no setup-node pnpm cache)", () => {
+  const workflow = read("../../../.github/workflows/yaarian.yml");
+  const code = workflow.replace(/^\s*#.*$/gm, "");
+  assert.doesNotMatch(code, /cache:\s*pnpm/, "setup-node `cache: pnpm` runs `pnpm store path` before the guard");
+  const guard = code.indexOf("node scripts/check-pnpm-guards.mjs");
+  assert.ok(guard > 0, "workflow has no guard step");
+  assert.doesNotMatch(code.slice(0, guard), /\bpnpm (?!--version)(?!store path)\w/, "a pnpm command runs before the guard");
+});

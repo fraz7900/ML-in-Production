@@ -30,8 +30,9 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: projects/yaarian/.nvmrc
-          cache: pnpm
-          cache-dependency-path: projects/yaarian/pnpm-lock.yaml
+          # No `cache: pnpm` (F-T-022-501): that makes setup-node run `pnpm store path` in projects/yaarian, which would
+          # load a configured pnpmfile before check-pnpm-guards.mjs has rejected it. The first pnpm call in the job
+          # that reads this repo's config is inside the guard, after its static checks.
       # Unit tests and mutation probes of the supply-chain guards (T-022 fix pass 1); probes use RUNNER_TEMP.
       - run: node --test scripts/*.test.mjs
         env:

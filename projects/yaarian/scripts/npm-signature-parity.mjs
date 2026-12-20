@@ -4,7 +4,10 @@
 // (npm-shaped) copy and runs `npm audit signatures` there. Pass =
 //   - no invalid or missing signature, and `npm audit` audited exactly the copies found in that tree;
 //   - the SET of attested name@version equals the npm baseline on main minus react@19.3.1 (D-048);
-//   - the copy counts equal the values recorded for this lockfile in this layout (EXPECTED), so a coverage drop fails.
+//   - the copy counts equal the values recorded for this lockfile in this layout (EXPECTED), so a coverage drop fails;
+//   - every installed name@version is a project entry of the lockfile (the SET, not only a count: F-T-022-502).
+// After ANY dependency change the recorded numbers change with the lockfile: see "Updating the recorded parity numbers"
+// in DEPENDENCIES.md (the failure output below prints the observed values to copy into EXPECTED).
 // NOT claimed (F-T-022-406): the npm baseline counts 1350 / 1350 / 370 are copies in npm's layout. npm and pnpm place
 // duplicate versions in a different number of directories, so those numbers cannot be reproduced from this lockfile
 // (this script prints both layouts' evidence; see DEPENDENCIES.md). The decision on that is the human's.
@@ -16,6 +19,7 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, lstatSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { lockEntriesByDocument } from "./verify-lock-signatures.mjs";
 
 // `npm ci --ignore-scripts && npm audit signatures [--json --include-attestations]` on main, 2026-12-19, npm layout.
 export const NPM_BASELINE = { auditedCopies: 1350, signatureCopies: 1350, attestedCopies: 370, attestedUniqueCount: 306 };
@@ -39,6 +43,12 @@ export function evaluateParity(observed) {
   }
   if (observed.attestedSha256 !== EXPECTED.attestedSha256) problems.push(`the attested set differs from the baseline minus react@19.3.1 (sha256 ${observed.attestedSha256}, expected ${EXPECTED.attestedSha256})`);
   return problems;
+}
+
+/** Installed name@version that the project lockfile document does not list (an install must never add a package). */
+export function installedNotLocked(copies, projectEntries) {
+  const locked = new Set(projectEntries.map(({ name, version }) => `${name}@${version}`));
+  return [...new Set(copies)].filter((copy) => !locked.has(copy)).sort();
 }
 
 const SKIPPED = new Set(["node_modules", "data", "dist", "android", "ios", ".expo"]);
@@ -100,10 +110,14 @@ function main() {
   console.log(`npm baseline (npm layout, main): ${JSON.stringify(NPM_BASELINE)}`);
   const problems = evaluateParity(observed);
   if (observed.auditedCopies !== copies.length) problems.push(`npm audited ${observed.auditedCopies} copies but the tree has ${copies.length}`);
+  const documents = lockEntriesByDocument(readFileSync(join(source, "pnpm-lock.yaml"), "utf8"));
+  const notLocked = installedNotLocked(copies, documents[documents.length - 1]);
+  if (notLocked.length > 0) problems.push(`installed but not a project entry of pnpm-lock.yaml: ${notLocked.join(", ")}`);
   if (process.env.CI === "true") rmSync(scratch, { recursive: true, force: true });
   else console.log(`scratch left in place for agent-scratch-clean: ${scratch}`);
   if (problems.length > 0) {
     console.error(`parity FAILED:\n- ${problems.join("\n- ")}`);
+    console.error("If the lockfile changed on purpose, re-derive EXPECTED from these observed values (DEPENDENCIES.md, \"Updating the recorded parity numbers\").");
     process.exit(1);
   }
   console.log(`parity OK: no invalid or missing signature, ${observed.auditedCopies} copies audited, ${observed.attestedUniqueCount} attested name@version equal to the npm baseline minus react@19.3.1`);
