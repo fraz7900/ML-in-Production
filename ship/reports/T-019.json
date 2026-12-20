@@ -3,30 +3,31 @@
   "task": "T-019",
   "status": "done",
   "agent": {
-    "role": "worker",
-    "provider": "claude3/claude-sonnet-5-5",
-    "agent_id": "1514daa0-6651-4b7c-9de7-1d9232f2e94f"
+    "role": "implementer",
+    "provider": "claude4/claude-sonnet-5-5",
+    "agent_id": "de0e07d4-a561-4f80-af98-91769a391be8"
   },
-  "branch": "agent/T-019-1d-iv-b",
-  "head_commit": "e7a5a185b2c2d7be6cc705e95be5d67584c15b61",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-iv-b",
+  "branch": "agent/T-019-1d-v",
+  "head_commit": "161e1091990e84c71bc78aa239196c856cdd9211",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-v",
   "files_changed": [
     "projects/yaarian/services/backend/src/rooms/join-check.ts",
-    "projects/yaarian/services/backend/src/join-schedule.test.ts"
+    "projects/yaarian/services/backend/src/join-schedule.test.ts",
+    "projects/yaarian/services/backend/src/join-retention.test.ts",
+    "projects/yaarian/services/backend/src/join-removal.test.ts",
+    "projects/yaarian/services/backend/docs/join-check.md"
   ],
   "commands_run": [
-    "git merge origin/agent/T-019-1d-iv",
-    "npm ci --ignore-scripts",
     "npm run typecheck",
     "npm run lint",
-    "npm run test:m1",
-    "gh pr checks 111"
+    "npx vitest run (backend)",
+    "bash scripts/check.sh"
   ],
-  "test_output_tail": "test:m1: shared 229, backend 398 (16 files), mobile 40 suites passed; PR #111 checks pass (3.11, 3.12, yaarian)",
+  "test_output_tail": "backend 416 passed (16 files); join-schedule+join-retention 140 passed x3; check.sh 83 passed",
   "metrics_files": [],
   "assumptions": [
-    "Merge-only chore on #111: head e7a5a18 (was e91193b); 2 mechanical conflicts; diff vs #110 equals b4dc73b..e91193b (11 files, 605+/38-)"
+    "Slice 1d-v PR #112 (draft, base agent/T-019-1d-iv-b), head 161e109; base already contained ddea96a (origin/agent/T-019-1d-iv-b e7a5a18), merge was a no-op. Fixed 1581/1591, 1491, 1592; added family E and AT-late-commit (a)(b); doc section 'Implementation notes (1d stack)'. Section 10 was not on this branch so the doc edit is a new section."
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T13:39:05.081882+00:00"
+  "written_at": "2026-12-20T13:45:37.514626+00:00"
 }

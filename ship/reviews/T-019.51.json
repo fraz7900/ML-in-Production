@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "e7a5a185b2c2d7be6cc705e95be5d67584c15b61",
+  "base": "ddea96a3b6e64b5e0620322994fcdefe34d5bb92",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "03713d39-dea1-4edb-ac98-641591409d3e"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  ],
+  "written_at": "2026-12-20T13:43:16.853968+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus second reviewer, merge-only check of PR #111 (T-019 slice 1d-iv-b) at e7a5a18 = merge of ddea96a (#110 round-2 PASS head) into e91193b (#111 round-2 PASS head); merge base b4dc73b. PASS, no findings. (1) Diff identity: `git diff ddea96a e7a5a18` and `git diff b4dc73b e91193b` have identical diffstats (11 files, +605/-38). Their hunk bodies differ only in context lines of join-schedule.test.ts and join-check.ts. Symmetrically, `git diff e91193b e7a5a18` equals #110's `git diff b4dc73b ddea96a` except for the single resolved line `upsertRemoval(services, entry.item, entry)` and test-file context. No other content entered or left. (2) rooms/join-check.ts resolution: removalRetries.retry keeps #110's noteAttempt helper, the `!entries.has` early return and the F-T-019-1501 `else if (result.replacement)` branch (recordStep(finishRemoval) -> queueFreshCheck + completeRow; on failure noteAttempt and keep the entry, which `finally` reschedules). The `!result.done` branch calls noteAttempt once, then #111's upsertRemoval(services, entry.item, entry), so the persisted attempts include the current attempt and the persisted alerted reflects an alert just raised. The two branches are mutually exclusive, so there is one attempt increment per retry and no double count. noteAttempt sets entry.alerted before warnRoomCleanup, so the in-memory path raises at most one room_cleanup_stuck. The carried flag (alerted = row.alerted OR EXCLUDED.alerted) stops the DB postpone claim at line ~289 from raising a second one, and a failed upsert keeps the entry with alerted=true, so no alert is dropped or repeated. The upsert merge keeps least(received_at), greatest(attempts) and alerted OR alerted, as reviewed at e91193b. failClosed still passes `retain` (required) and the joinChecker/retryInbox default alertUnpersisted (F-T-019-1523) is intact. R13 per-query caps (setStatementTimeout in limitWaits, statementTimeoutMs on both attempt transactions and recordStep) and the D-141 default (DEFAULT_STATEMENT_TIMEOUT_MS = 12_000, pool query_timeout = 12_000 + CLIENT_EXPIRY_MARGIN_MS in app.ts) are present unchanged. (3) Tests: every test file each PR touched is byte-identical at e7a5a18 to its own PR head (join-retention, pr105-astra-schedules, pr110-opus-r10-probe from #110; backend, join-db-expiry, pr111-opus-cleanroom-lock-wait, r13-caps from #111). The one exception is join-schedule.test.ts, which is base (599 lines) + #110's appended F-T-019-1502 test (+30) + #111's changes (+116) = 745 lines, with all three top-level tests present. (4) From projects/yaarian on e7a5a18 with the local stack on 127.0.0.1: `npm ci --ignore-scripts` OK; `npm run typecheck` clean; `npm run lint` clean; `npm run test:m1` exit 0: shared 2 files / 229 tests, backend 16 files / 398 tests, no skips (DB tests enabled). `gh pr checks 111` at head e7a5a18: check (3.11), check (3.12) and yaarian all pass; mergeable. bash scripts/check.sh was not run (CI's check jobs cover it).",
+    "findings": []
+  }
+}

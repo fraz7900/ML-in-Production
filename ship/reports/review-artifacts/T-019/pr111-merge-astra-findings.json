@@ -1,0 +1,4 @@
+{
+  "summary": "PASS for #111 at e7a5a18. Verified parents e91193b and ddea96a and reconstructed the merge byte for byte with only the two stated resolutions. Both #111 diffs have identical per-file stats (11 files, +605/-38). Both sets of reviewer tests are unchanged. A failed replacement write through finishRemoval counts once and reschedules. A failed removal counts once before saving the earliest first-seen time, maximum attempts and either alert flag. The retained entry warns once and the save preserves that claim. Lockfile install, typecheck, lint, all 398 backend tests in 16 files with default loopback configuration, and all three PR checks passed. Initial install interference and an explicit URL override explained earlier local test failures.",
+  "findings": []
+}
