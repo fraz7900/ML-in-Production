@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-014",
+  "verdict": "FAIL",
+  "reviewed_head": "36d17bf427c23b33c211960b17512e4115293fa5",
+  "base": "c42c6d32d5401b759b096674bdc5471a563f750a",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "5d8ccd38-e19e-4f6c-91ab-127da093c35f"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T04:00:19.058370+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 36d17bf. Two new MAJOR findings concern dropped acceptance events and automatic quiet-hours repair after a conflicting edit. Two MINOR findings concern ambiguous HTTP 500 responses and contract sequencing. No privacy violation identified in the proposed projection or digest.",
+    "findings": [
+      {
+        "id": "F-T-014-101",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/accept-marker-design.md",
+        "line": 113,
+        "title": "A dropped acceptance event can leave the originating caller ringing until local expiry",
+        "evidence": "Lines 113-119 promise equivalent outcomes with a dropped event but specify no independent reconciliation trigger for a continuously foregrounded, connected outgoing caller. The delivery queue drops a job at capacity without disconnecting the socket (delivery.ts:67-70); the reproduction drops call.accepted and observes zero GETs before local expiry. Fix: Specify bounded REST polling or another independent reconciliation trigger while outgoingRinging, with generation checks and cancellation on teardown; coordinate with T-015's caller mic invariant; test a dropped event without reconnect or foreground changes.",
+        "test": "ship/reports/review-artifacts/T-014/s0-r1-astra-drop.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-014-102",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/accept-marker-design.md",
+        "line": 181,
+        "title": "Automatic quiet-hours repair can silently overwrite a newly chosen window after 412",
+        "evidence": "planQuietResync compares remembered UTC values only (quietHours.ts:65-77). A remembers X at r7; B disables at r8 and sets X again at r9; A's PUT gets 412, replans against r9 and uploads its shifted window at r10 without confirmation (20:00-06:00 becomes 21:00-07:00). Violates acceptance B. Fix: Bind automatic repair authority to a confirmed revision as well as the UTC baseline; on an intervening revision suppress automatic repair and require confirmation or forget the baseline; cover disable-and-recreate with missed events and legacy stored windows.",
+        "test": "ship/reports/review-artifacts/T-014/s0-r1-astra-quiet.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-014-103",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/accept-marker-design.md",
+        "line": 100,
+        "title": "The acceptance recovery list omits an ambiguous HTTP 500 after commit",
+        "evidence": "The accept transaction commits before prepareRoom (calls/routes.ts:298-338); a failure starting the second transaction returns 500 (app.ts:76-80) although the row is accepted. The design keeps intent on timeout, transport loss and 503 only. Fix: Classify ambiguous server failures including 500 as requiring reconciliation while local intent is live; still require positive ownership proof before joining; add a post-commit room-preparation fault test with the event dropped.",
+        "test": "ship/reports/review-artifacts/T-014/s0-r1-astra-accept.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-014-104",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/accept-marker-design.md",
+        "line": 206,
+        "title": "Contract rollout does not incorporate the published D-106 sequencing decision",
+        "evidence": "The delivery plan gates A expansion on #61 and #70 only; D-106 adds T-028 contract slice 1c after #70 and #76 and requires a written collision-free sequence. Line 147 cites the superseded D-104 question. Fix: Record the order of T-014 shared expansion, tightening and conditional-header work relative to T-028 slice 1c; cite D-106; keep receipt-confirmed consent outside T-014.",
+        "test": "Compare lines 142-147 and 206-236 with published D-103 and D-106.",
+        "decision": null
+      }
+    ]
+  }
+}
