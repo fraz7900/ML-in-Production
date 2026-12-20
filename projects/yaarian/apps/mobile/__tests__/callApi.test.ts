@@ -162,12 +162,12 @@ describe("call REST adapter: Retry-After only on the token request", () => {
       headers: { "Content-Type": "application/json", ...(retryAfter === null ? {} : { "Retry-After": retryAfter }) },
     });
 
-  it.each([["3", 3], ["0", 0], ["120", 120]])("exposes a delay of %s seconds", async (header, seconds) => {
+  it.each([["3", 3], ["0", 0], ["120", 120], ["3600", 3600]])("exposes a delay of %s seconds", async (header, seconds) => {
     const { api } = harness(limited(header));
     await expect(api.fetchRoomToken(CALL_ID)).rejects.toMatchObject({ kind: "http", status: 429, retryAfterSeconds: seconds });
   });
 
-  it.each([["absent", null], ["text", "soon"], ["negative", "-1"], ["fractional", "1.5"], ["a date", "Wed, 21 Oct 2026 07:28:00 GMT"], ["huge", "99999999"], ["empty", ""]])(
+  it.each([["absent", null], ["text", "soon"], ["negative", "-1"], ["fractional", "1.5"], ["a date", "Wed, 21 Oct 2026 07:28:00 GMT"], ["over the cap", "3601"], ["huge", "99999999"], ["empty", ""]])(
     "treats an %s hint as no usable hint",
     async (_name, header) => {
       const { api } = harness(limited(header));
@@ -179,7 +179,7 @@ describe("call REST adapter: Retry-After only on the token request", () => {
     const { api } = harness(limited("3"));
     const error = await api.getCall(CALL_ID).catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(ApiError);
-    expect(error).not.toHaveProperty("retryAfter");
+    expect((error as ApiError).retryAfter).toBeNull();
     expect(error).not.toHaveProperty("retryAfterSeconds");
   });
 
