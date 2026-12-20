@@ -1,6 +1,6 @@
 import { ApiClient } from "../src/api/client";
 import { ApiError } from "../src/api/errors";
-import { CALL_VIEW_HEADER, CALL_VIEW_VERSION, RoomTokenError, createCallApi } from "../src/calls/callApi";
+import { RoomTokenError, createCallApi } from "../src/calls/callApi";
 import { CALL_ID, FRIENDSHIP, TOKEN, jsonResponse, makeCall } from "../test-support/fixtures";
 
 const BASE = "https://api.example.test";
@@ -37,21 +37,21 @@ describe("call REST adapter: Call-View on every request (F-T-015-302, F-T-015-20
     const { seen, api } = harness(() => jsonResponse(call));
     await run(api);
     expect(seen).toHaveLength(1);
-    expect(headerOf(seen[0]!.init, CALL_VIEW_HEADER)).toBe(CALL_VIEW_VERSION);
+    expect(headerOf(seen[0]!.init, "Call-View")).toBe("2");
     expect(headerOf(seen[0]!.init, "Authorization")).toBe(`Bearer ${TOKEN}`);
   });
 
   it("sends Call-View: 2 on the room-token request too", async () => {
     const { seen, api } = harness(() => jsonResponse({}));
     await api.fetchRoomToken(CALL_ID).catch(() => undefined);
-    expect(headerOf(seen[0]!.init, CALL_VIEW_HEADER)).toBe(CALL_VIEW_VERSION);
+    expect(headerOf(seen[0]!.init, "Call-View")).toBe("2");
   });
 
   it("does not add the header to requests that are not call requests", async () => {
     const seen: Seen[] = [];
     const fetchImpl = (async (url: string, init: RequestInit) => (seen.push({ url, init }), jsonResponse({ items: [] }))) as unknown as typeof fetch;
     await new ApiClient({ baseUrl: BASE, getToken: () => TOKEN, fetchImpl }).listFriends();
-    expect(headerOf(seen[0]!.init, CALL_VIEW_HEADER)).toBeUndefined();
+    expect(headerOf(seen[0]!.init, "Call-View")).toBeUndefined();
   });
 });
 
@@ -179,7 +179,7 @@ describe("call REST adapter: Retry-After only on the token request", () => {
     const { api } = harness(limited("3"));
     const error = await api.getCall(CALL_ID).catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(ApiError);
-    expect((error as ApiError).retryAfter).toBeNull();
+    expect(error).not.toHaveProperty("retryAfter");
     expect(error).not.toHaveProperty("retryAfterSeconds");
   });
 
