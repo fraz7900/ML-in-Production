@@ -151,13 +151,16 @@ describe.skipIf(skipDbTests)("T-014 accepting-session marker (requires compose; 
       expect(rows).toEqual([{ column_name: "accept_session_digest", data_type: "text", is_nullable: "YES", column_default: null }]);
       const { callId } = await ringing();
       expect(await digestOf(callId)).toBeNull();
-      for (const invalid of ["abc", "G".repeat(64), "A".repeat(64)]) {
-        await expect(db.pool.query("UPDATE calls SET accept_session_digest = $2 WHERE id = $1", [callId, invalid]))
-          .rejects.toMatchObject({ code: "23514" });
-      }
       // Only an accepted call may carry a digest, even through an alternate writer.
       await expect(db.pool.query("UPDATE calls SET accept_session_digest = $2 WHERE id = $1", [callId, "a".repeat(64)]))
         .rejects.toMatchObject({ code: "23514" });
+      // On an accepted call the value must still be a lowercase 64-hex digest.
+      const accepted = await ringing();
+      expect((await accept(accepted.s1, accepted.callId)).status).toBe(200);
+      for (const invalid of ["abc", "G".repeat(64), "A".repeat(64), "a".repeat(63), "a".repeat(65), ""]) {
+        await expect(db.pool.query("UPDATE calls SET accept_session_digest = $2 WHERE id = $1", [accepted.callId, invalid]))
+          .rejects.toMatchObject({ code: "23514" });
+      }
     });
 
     it("stores a call-scoped digest, not the token, the token hash or a reusable session hash, set by the accepting UPDATE", async () => {
@@ -172,6 +175,12 @@ describe.skipIf(skipDbTests)("T-014 accepting-session marker (requires compose; 
       expect(a).not.toBe(b);
       const { rows } = await db.pool.query("SELECT accepted_at FROM calls WHERE id = $1", [first.callId]);
       expect(rows[0].accepted_at).not.toBeNull();
+      // The same session accepting a later call gets a different digest: it is scoped to the call.
+      await request("POST", `/v1/calls/${first.callId}/actions`, first.caller, { callId: first.callId, action: "end" });
+      const again = (await request("POST", "/v1/calls", first.caller, { friendshipId: first.friendshipId })).body as { id: string };
+      expect((await accept(first.s1, again.id)).status).toBe(200);
+      expect(await digestOf(again.id)).toMatch(DIGEST_PATTERN);
+      expect(await digestOf(again.id)).not.toBe(a);
     });
 
     it("clears the digest on every exit from accepted, also for alternate writers", async () => {
