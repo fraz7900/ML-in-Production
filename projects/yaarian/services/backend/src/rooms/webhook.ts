@@ -86,7 +86,9 @@ function project(event: WebhookEvent): InboxItem | null | undefined {
 
 
 // `check` decides a stored event and `failClosed` removes its participant when no decision could be made (T-019.1d);
-// without them the intake only stores. `controls` are test-only hooks passed in by code, never read from config.
+// without them the intake only stores. Production wiring passes `createRemovalRetries`, whose retention set (R10) owns
+// failed upserts. `joinChecker().failClosed` alone raises the alert instead (F-T-019-1523); a hand-written `failClosed`
+// owns that duty itself. `controls` are test-only hooks passed in by code, never read from config.
 export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (line: string) => void;
   check?: (eventId: string, deadline: number) => Promise<JoinOutcome>; failClosed?: (item: FailClosedItem) => Promise<void>;
   createRemovalRetries?: ReturnType<typeof joinChecker>["createRemovalRetries"];

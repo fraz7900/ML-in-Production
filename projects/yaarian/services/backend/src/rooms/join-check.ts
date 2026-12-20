@@ -328,12 +328,16 @@ function upsertRemoval(services: Services, item: FailClosedItem): Promise<void> 
   });
 }
 
-async function failClosed(services: Services, item: FailClosedItem, controls?: JoinControls,
-  retain?: (item: FailClosedItem) => void): Promise<void> {
+// What a failed upsert falls back to without a retention set: the R10 overflow outcome. The alert is raised and the
+// sweep backstop (design 4.5) re-decides the participant; the item is never dropped silently (F-T-019-1523).
+const alertUnpersisted = (services: Services) => (): void => services.warnUnpersistedRemoval?.(1);
+
+async function failClosed(services: Services, item: FailClosedItem, controls: JoinControls | undefined,
+  retain: (item: FailClosedItem) => void): Promise<void> {
   const result = await removeParticipant(services, item, "fail_closed", controls);
   await recordWrite(services, async () => {
     if (!result.done) {
-      try { await upsertRemoval(services, item); } catch { retain?.(item); return; }
+      try { await upsertRemoval(services, item); } catch { retain(item); return; }
     }
     await recordStep(services, (db) => finishRemoval(db, services, item.id, item, result));
   });
@@ -423,14 +427,14 @@ export function joinChecker(services: Services, controls?: JoinControls) {
   requireTestControls(services.config, controls);
   return {
     check: (eventId: string, deadline?: number) => processInboxEvent(services, eventId, controls, deadline),
-    failClosed: (item: FailClosedItem) => failClosed(services, item, controls),
+    failClosed: (item: FailClosedItem) => failClosed(services, item, controls, alertUnpersisted(services)),
     createRemovalRetries: (warn: (count: number) => void) => removalRetries(services, controls, warn),
   };
 }
 
 // Maintenance pass: prune completed rows after 1 h (pending rows never age out), then retry due pending joins.
 export async function retryInbox(services: Services, controls?: JoinControls,
-  retain?: (item: FailClosedItem) => void): Promise<void> {
+  retain: (item: FailClosedItem) => void = alertUnpersisted(services)): Promise<void> {
   requireTestControls(services.config, controls);
   const { pool } = services;
   await pool.query(`DELETE FROM livekit_inbox WHERE state = 'done' AND completed_at < clock_timestamp() - interval '${COMPLETED_RETENTION}'`);
