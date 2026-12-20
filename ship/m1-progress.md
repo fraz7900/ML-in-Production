@@ -1141,3 +1141,9 @@ WSL (as your normal user):
   BACKLOG (not started): "retry pnpm migration with a library-based lockfile parser" (see F-T-022-901, 902, 1001 and
   the probe matrices fix3-opus-* (37 spellings), r2-astra-matrix.py (45 cases), fix4-opus-*, fix5-opus-*).
   Open PRs checked: none assumes pnpm (#61, #70, #71 use npm from main).
+- 2026-12-19 22:45 EST D-102 (human, relayed): T-014 next. Spec written (tasks/T-014.md, tasks-only PR #73): Step 0
+  Astra design note (accept marker: idempotency key vs per-viewer projection; privacy is the hard constraint) and part
+  B (conditional settings write): T-028 adds a revision but leaves conditional writes to T-014, so part B stays open
+  (OQ-B) until the design note; contract slice cut only after PR #61 merges and sequenced after PR #70 (D-099 pending).
+  The Astra designer runs on codex-personal (design-astra-codex-personal) once the running T-028 slice 2 Astra review
+  there finishes (one Astra per seat). T-015, T-017 not started.

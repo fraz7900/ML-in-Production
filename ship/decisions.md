@@ -2183,3 +2183,16 @@ six are the recommended options"). The operator's message, quoted:
   evidence (ship/reviews/T-022.1-8.json, ship/reports/review-artifacts/T-022/) are kept. F-T-022-1003 is dropped.
   Backlog (not started): retry the pnpm migration with a library-based lockfile parser (see F-T-022-901, 902, 1001 and
   the 37-spelling and 45-case hook probe matrices: fix3-opus-*, r2-astra-matrix.py, fix4-opus-*, fix5-opus-*).
+
+## D-102 (2026-12-19 ~22:35 EST): human: start T-014 next (instruction)
+
+- Relayed by the operator in Paseo. The human picked the next task: "T-014 first" (of T-014, T-015, T-017). Relayed
+  instructions: write the T-014 spec now with a design-first step (accept idempotency key vs a per-viewer
+  acceptedByThisSession projection, or a justified combination; the privacy rule is the hard constraint; CRITICAL:
+  fresh Astra and fresh Opus reviews); check T-014's second item (CallSettings conditional or field-level writes)
+  against T-026/T-028 and do not duplicate it or decide it silently; cut the implementation branch only after PR #61
+  merges and sequence against PR #70; prefer Sol or Astra seats for design and drafting where the profile allows, Opus
+  for reviews; T-015 and T-017 stay not started.
+- What it changes: T-014 starts with Step 0 (an Astra design note). Spec in tasks-only PR #73: T-028 does not cover
+  the lost settings update (its design left conditional writes to T-014), so part B is kept as an open question for
+  the design step and, if needed, the human.
