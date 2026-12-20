@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "23da64fe1ab659aa14ac419ee0c8d27e6c073368",
+  "base": "f3e1dda22e366e4e305f90e6538aeac173e58c37",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-5",
+    "agent_id": "77e36aa6-72eb-4235-b926-c742c1952dc1"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T22:44:52.036709+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-029-641",
+      "severity": "MINOR",
+      "class": "out-of-diff",
+      "title": "No CI run exists for 23da64f (or 262492e). PR #122 still targets the merged agent/T-029-s0b-fence branch and is CONFLICTING",
+      "detail": "`gh api repos/{owner}/{repo}/actions/runs?head_sha=<sha>` returns total_count 0 for 23da64f, 3a9507f and 262492e. `gh pr view 122 --json baseRefName,mergeable` returns [\"agent/T-029-s0b-fence\",\"CONFLICTING\"]. The latest PR runs (yaarian 50672875951, check 50672876056) are at fe9f73d, before the round-2 fix and the restack. This is process state, not a code defect, but the required checks have not run on the reviewed head.",
+      "action": "Orchestrator: retarget #122 to main. If no run starts, trigger one (close/reopen or a new push). Confirm check (3.11), check (3.12) and yaarian are green at 23da64f before logging merge-ready.",
+      "evidence": "",
+      "decision": null,
+      "status": "open",
+      "file": "",
+      "line": 0,
+      "test": ""
+    },
+    {
+      "id": "F-T-029-642",
+      "severity": "MINOR",
+      "class": "new",
+      "title": "change() cannot combine a budget with commit hooks or detach (forward note for S2)",
+      "detail": "With a numeric third argument, change() calls transactWithin, which takes no CommitHooks, so beforeCommit, afterCommit, statementTimeoutMs and detach are unavailable. The type makes this explicit, and no current caller needs both. S2 is to give the foreground routes their budget back (chat.ts comment, D-157). If S2 or a later slice moves a hooks or detach caller (e.g. rooms/join-check.ts) under the budget, transactWithin will need hooks support and change() an object form. Otherwise that caller cannot be expressed. No action is needed for #122.",
+      "action": "None for #122. Note for the S2 spec.",
+      "evidence": "",
+      "decision": null,
+      "status": "open",
+      "file": "",
+      "line": 0,
+      "test": ""
+    }
+  ]
+}
