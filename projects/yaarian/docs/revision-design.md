@@ -233,6 +233,11 @@ tighten. That is four PRs, each with one critical area, merged in this order:
    `client.ts`'s `setCallSettings` parses its body with `CallSettingsUpdate`, and a test parses slice 2's fixture
    through the mobile boundary. Guard: on a head without slice 2 that file is missing and CI is red, so the order
    cannot be inverted with CI green. No window remains: until slice 3 merges, the mobile app ignores `revision`.
+   **Rename (T-028 fix pass, D-103, F-T-028-502):** to keep the settings PUT strict before slices 2 and 3,
+   `CallSettings` stays the revision-free PUT shape (same as `CallSettingsUpdate`) and the reply and event shape with
+   `revision` is named `CallSettingsState`. A small mobile PR moves the app's settings reply parsing to
+   `CallSettingsState` (and its PUT body to `CallSettingsUpdate`) after slice 1 and before slice 2; slices 2, 3 and
+   1b use these names.
 4. **Slice 1b, tighten** (orchestrator, after slices 2 and 3): the fields become required, the `projectConsentState`
    parameter becomes required, and the "missing revision rejected" tests move here from spec acceptance 1. Its green
    head proves that every producer and consumer sends the field.
