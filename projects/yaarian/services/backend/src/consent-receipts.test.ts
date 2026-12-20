@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import net from "node:net";
+import { setTimeout as delay } from "node:timers/promises";
 
 import {
   CallConsentConfirmed, CallConsentOffer, CallConsentState, CallSettingsState, Friendship, FriendRequest,
@@ -509,6 +510,69 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
     expect(await confirm(viewer, await get(viewer, id))).toBe(5);
     expect(logs.join("")).not.toContain("cr1_");
   });
+
+  it("1401 rejects a different viewer on the same friendship at equal generations", async () => {
+    const [viewer, friend] = await Promise.all([user(), user()]);
+    const id = await friendship(viewer, friend, false);
+    const issued = await get(viewer, id);
+    const unconfirmed = { revision: null, value: null, generation: "0" };
+    expect(await stored(viewer, id)).toEqual(unconfirmed);
+    expect(await stored(friend, id)).toEqual(unconfirmed);
+
+    const result = await post(friend, id, issued.receipt);
+    expect(result.statusCode).toBe(409);
+    expect(result.json()).toEqual({ error: "conflict" });
+    expect(await stored(viewer, id)).toEqual(unconfirmed);
+    expect(await stored(friend, id)).toEqual(unconfirmed);
+    expect(await confirm(viewer, issued)).toBe(1);
+  });
+
+  it("1401 rejects a different friendship for the same viewer at equal generations", async () => {
+    const [viewer, first, second] = await Promise.all([user(), user(), user()]);
+    const source = await friendship(viewer, first, false);
+    const target = await friendship(viewer, second, false);
+    const issued = await get(viewer, source);
+    const unconfirmed = { revision: null, value: null, generation: "0" };
+    expect(await stored(viewer, source)).toEqual(unconfirmed);
+    expect(await stored(viewer, target)).toEqual(unconfirmed);
+
+    const result = await post(viewer, target, issued.receipt);
+    expect(result.statusCode).toBe(409);
+    expect(result.json()).toEqual({ error: "conflict" });
+    expect(await stored(viewer, source)).toEqual(unconfirmed);
+    expect(await stored(viewer, target)).toEqual(unconfirmed);
+    expect(await confirm(viewer, issued)).toBe(1);
+  });
+
+  it("1402 returns 500 on a held account lock and preserves the receipt for retry", async () => {
+    const { viewer, friend, id } = await setup();
+    const issued = await put(viewer, id, false);
+    const before = await stored(viewer, id);
+    const blocker = await db.pool.connect();
+    const watchdog = new AbortController();
+    let pending: ReturnType<typeof post> | undefined;
+    try {
+      await blocker.query("BEGIN");
+      await blocker.query("SELECT id FROM accounts WHERE id = $1 FOR UPDATE", [friend.accountId]);
+      pending = post(viewer, id, issued.receipt);
+      // Hold the lock until the endpoint returns. The watchdog only bounds a broken test.
+      const result = await Promise.race([
+        pending,
+        delay(7_000, undefined, { signal: watchdog.signal }).then(() => {
+          throw new Error("Confirmation did not return while the account lock was held");
+        }),
+      ]);
+      expect(result.statusCode).toBe(500);
+      expect(result.json()).toEqual({ error: "internal" });
+      expect(await stored(viewer, id)).toEqual(before);
+    } finally {
+      watchdog.abort();
+      try { await blocker.query("ROLLBACK"); } finally { blocker.release(); }
+      await pending;
+    }
+
+    expect(await confirm(viewer, issued)).toBe(4);
+  }, 15_000);
 
   it("checks expiry after account acquisition, with the deadline itself expired", async () => {
     const { viewer, id } = await setup();
