@@ -863,3 +863,8 @@ WSL (as your normal user):
   plus the 405 gate in fix pass 1); T-027 PR #61 Astra review launched on codex-academic (caf56517). T-027's fresh
   Opus review waits for a free Claude seat (claude3 runs the T-023 fix, claude4 the T-022 fix). Still open for the
   human: the T-022 round-2 Astra seat (asked when fix pass 1 is ready); merges of PR #42, #44, #51.
+- 2026-12-19 ~19:20 EST T-027.1 fresh Astra review of PR #61 (ca71ec1, codex-academic, D-074): FAIL. MAJOR F-T-027-101:
+  the D-054 end reasons (hangup/cancelled/declined) make an unfriended live call observably different from a block
+  (frames, GET state, 409 vs 200), contradicting T-027 U5; MINOR 102-104 (wording). Typecheck, lint, shared 214,
+  check.sh pass. Conflict between a human decision and the spec: asked as D-075 (PENDING; recommended (a), D-054 stands
+  and U5 is scoped). The comment fix pass (orchestrator-owned) waits for the answer; the T-027 Opus review runs after.

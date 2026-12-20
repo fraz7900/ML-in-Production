@@ -1,0 +1,53 @@
+{
+  "summary": "FAIL at ca71ec1888c0210de065851088c6e6789a82fbef, verified against live PR #61. One new MAJOR and three new MINOR findings. Only a comment changed. D-061 chose DQ-3(a), so no new schema or shared contract test is required. The ledger's route constant aside has no counterpart in the slice spec or existing shared exports. Transaction, cleanup response, consent silence, chat retention, fresh friendship and re-request exception agree with the decisions. No new toggle exposure, pairing or personal data. Current token refusal is 403 not_friends for both removed fixtures. U1's 403 not_accepted depends on T-025.4. npm ci --ignore-scripts, typecheck, lint, shared tests (214 passed) and repository gate (83 passed, 1 optional GPU skip) passed. From projects/yaarian after build:shared, redirect s1-astra-parity.mjs into node --import tsx --input-type=module. Reproduced U5 assertion failure with real handlers and simulated storage, using D-054 actions for the future DELETE. No live DELETE or DB integration test ran.",
+  "findings": [
+    {
+      "id": "F-T-027-101",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/friends.ts",
+      "line": 122,
+      "title": "Live calls distinguish unfriend from block even on REST",
+      "evidence": "The new promise of identical call actions conflicts with lines 114–116 and U5. With successful cleanup, block uses finishCall(..., \"ended\") for either live state (safety/routes.ts:52–56). D-054 and U1 require hangup for accepted calls, so normalized call.ended frames differ. U2 requires cancelled or declined for a ring. GET returns that state and the peer's end action yields 409 conflict, while block gives ended and 200 ended (calls/routes.ts:281–311,340–342). This distinguishes the two fixtures even if delivery drops the frame. D-061 exempts re-requests only. Resolve U5 with the decision owner before locking the interface. If D-054 stands, explicitly scope equality to unaffected observations and test both roles and accepted calls separately, including GET and end retries. Do not silently normalize away reasons or states.",
+      "test": "ship/reports/review-artifacts/T-027/s1-astra-parity.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-027-102",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/friends.ts",
+      "line": 116,
+      "title": "Qualify the call event promise when expiry wins",
+      "evidence": "T-025 §1.1 steps 2 and 4 run expiry first and retry it if the ring deadline wins. In the deadline fixture calls/routes.ts:77–103 emits call.expired and queues call.missed for the callee. An accepted call already at its duration limit ends with reason ended. Limit the D-054 mapping to calls still live after expiry checks and clarify that unfriend adds no push of its own. Include the deadline race in slice 2.",
+      "test": "ship/reports/review-artifacts/T-027/s1-astra-parity.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-027-103",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/friends.ts",
+      "line": 124,
+      "title": "Distinguish silent friendship removal from call delivery to other sessions",
+      "evidence": "DQ-3(a) rules out a friendship removal notification. Read literally, “no event either” could suppress the call event promised at line 116. signaling.ts:22 and delivery.ts:115–126 target both accounts and fan out to their subscribed sessions. The second initiating session in the reproduction gets the normal terminal frame. Specify best-effort call delivery to both accounts under M1, with no separate friendship or consent event. Check a second socket in U1/U2.",
+      "test": "ship/reports/review-artifacts/T-027/s1-astra-parity.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-027-104",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/friends.ts",
+      "line": 123,
+      "title": "Name the routes returning 404 and the DELETE exception",
+      "evidence": "The friendship's own routes include DELETE, whose retry by either active participant must return 204 under U3 and lines 117–119. friends.ts:59–76 admits a removed party row through lockFriendship but rejects it through lockActiveFriendship. Say that valid chat and consent reads/writes and call creation use the active check and return 404. DELETE uses the party check, including after either block direction. State U3's 401 for an inactive caller and reserve 404 for unknown well-formed IDs and non-parties on DELETE.",
+      "test": "ship/reports/review-artifacts/T-027/s1-astra-parity.mjs",
+      "decision": null
+    }
+  ]
+}

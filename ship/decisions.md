@@ -1738,3 +1738,22 @@ six are the recommended options"). The operator's message, quoted:
 - What it changes: one more codex-academic Astra review (T-027 PR #61), on the D-059 terms.
 - Not covered (stays open): the round-2 Astra seat for T-022 PR #58 (asked when fix pass 1 is ready); merges of
   PR #42, #44, #51 (the human merges).
+
+## D-075 (PENDING, asked 2026-12-19 ~19:20 EST): T-027 unfriend: D-054 call-end reasons vs "indistinguishable from block"
+
+- Asked by: the orchestrator. Facts: the T-027 spec (orchestrator-written, from D-055 "the ex-friend gets no event, as
+  with block") requires acceptance U5: everything the ex-friend can observe after an unfriend equals what it observes
+  after a block. But D-054 (a) (human) sets the call-end reasons for unfriend: accepted call -> `hangup`, ringing ->
+  `cancelled`/`declined`, while block ends every live call as `ended`. The fresh Astra review of the slice 1 contract
+  (T-027.1, FAIL, MAJOR F-T-027-101) reproduced the difference: different `call.ended` frames, a different call state
+  on GET, and a 409 versus 200 when the friend presses "end" again. So U5 and D-054 cannot both hold for a call that
+  is live at the moment of the unfriend. Nothing outside a live call is affected (friendship, chat, consent, new calls
+  and requests all match block, with the re-request exception D-061 already allows).
+- Question 1. Which rule wins for a call that is live when someone unfriends?
+  (a) D-054 stands: the live call ends as a normal hang-up/cancel/decline (unfriend looks like an ordinary hang-up,
+      which is the D-054 intent). U5 is scoped to everything except that call's end; the contract comment and U5/U1/U2
+      say so, and tests cover both roles and the accepted and ringing cases separately. RECOMMENDED.
+  (b) Block parity wins: unfriend ends a live call exactly like block (`ended` and the same GET/action responses),
+      replacing D-054 for unfriend (consent withdrawal keeps D-054).
+- Either answer changes only the contract comment (orchestrator, slice 1 fix pass) and the T-027 acceptance wording;
+  slice 2 (backend) has not started. MINOR F-T-027-102..104 (wording) go into the same fix pass.
