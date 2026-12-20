@@ -372,8 +372,9 @@ export class CallController {
     const slot = this.slot;
     if (slot === null || !this.isCurrent(joining)) return this.releaseMedia(join);
     if (!this.safeState(join)?.roomConnected) {
+      this.failLocally(joining, "connection_error"); // F-T-015-724: retire the failed call FIRST: releasing the handle can re-enter
       this.releaseMedia(join); // F-T-015-709: never publish active for a room that is not connected
-      return this.failLocally(joining, "connection_error");
+      return;
     }
     this.slot = { ...slot, media: join };
     const active = this.move({ phase: "active" });
