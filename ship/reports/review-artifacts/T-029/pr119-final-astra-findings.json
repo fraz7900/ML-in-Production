@@ -1,0 +1,89 @@
+{
+  "summary": "PASS at 9379254d192b4574d165ecaf967db453af55121c. Confirmed 461/462/471/472 fixed. Separate Vitest runs passed 25/25 and 10/10. Production scan enforced with 49 lock sites and 0 S0 violations. GitHub check 50681134728 and yaarian 50681134724 succeeded at this head. PR #119 lists all accepted limits, resolving 495/601. Its pending D-171 label is stale because D-174 accepts 492. Only D-170 and D-174 limits and two MINORs remain.",
+  "findings": [
+    {
+      "id": "F-T-029-481",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 76,
+      "title": "Regex literals can hide subsequent in-transaction locks as comments",
+      "evidence": "A slash sequence in a regex can start a phantom comment and hide the following account lock. D-170 accepts this text-scan limit.",
+      "test": "ship/reports/review-artifacts/T-029/pr119-r3fix-astra-481.mjs",
+      "decision": "D-170"
+    },
+    {
+      "id": "F-T-029-482",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 107,
+      "title": "A function expression followed by .bind or invocation hides eager arguments",
+      "evidence": "The scanner skips the entire function expression including eager .bind or immediate call arguments. D-170 accepts this text-scan limit.",
+      "test": "ship/reports/review-artifacts/T-029/pr119-r3fix-astra-481.mjs",
+      "decision": "D-170"
+    },
+    {
+      "id": "F-T-029-491",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 76,
+      "title": "stripComments treats '//' or '/*' inside a regex literal as a comment and hides in-transaction locks",
+      "test": "ship/reports/review-artifacts/T-029/pr119-r3fix-opus-probe.ts",
+      "evidence": "Same as 481. The saved URL and trailing-slash regex cases suppress S0-2 by starting phantom line and block comments. Covered by D-170.",
+      "decision": "D-170"
+    },
+    {
+      "id": "F-T-029-492",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 97,
+      "title": "A quote inside a regex literal in a deliver closure extends the dropped closure over later in-transaction code",
+      "test": "ship/reports/review-artifacts/T-029/pr119-r3fix-opus-probe.ts",
+      "evidence": "The scanner treats an apostrophe in the callback regex as a string delimiter and skips the subsequent cleanRoom(db) call. D-174 accepts this regex parsing limit.",
+      "decision": "D-174"
+    },
+    {
+      "id": "F-T-029-493",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 105,
+      "title": "isFunctionLiteral accepts an invoked or bound function expression, so its eager arguments are dropped",
+      "test": "ship/reports/review-artifacts/T-029/pr119-r3fix-opus-probe.ts",
+      "evidence": "Same as 482. An invoked function or its bound arguments run during registration but the scanner skips them. Covered by D-170.",
+      "decision": "D-170"
+    },
+    {
+      "id": "F-T-029-494",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.test.ts",
+      "line": 130,
+      "title": "Unrelated whitespace edit in the S0-1 it.each table",
+      "evidence": "The first S0-1 table row lacks the space after the comma before swap. This has no behavioral effect.",
+      "decision": null,
+      "test": null
+    },
+    {
+      "id": "F-T-029-473",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/delivery.ts",
+      "line": 258,
+      "title": "A beforeCommit hook that throws an HttpError marked commit makes change() dispatch after ROLLBACK",
+      "evidence": "The non-detached error path can dispatch after a rollback if beforeCommit throws an HttpError marked commit. T-029.27 identified no affected production caller. This file is unchanged by #119.",
+      "decision": null,
+      "test": null
+    }
+  ]
+}
