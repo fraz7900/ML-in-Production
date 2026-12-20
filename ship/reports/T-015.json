@@ -7,24 +7,25 @@
     "provider": "claude3/claude-sonnet-5-5",
     "agent_id": "eab43053-3622-4c77-b3b3-52d397d0fd16"
   },
-  "branch": "mu/p2c-main",
-  "head_commit": "fb2818dc401df928c5f24b61e0db4c1cf8d20a42",
+  "branch": "mu/p2c2-main",
+  "head_commit": "6e6152b0ead6fd14cf8ab78e49398105cd7e026c",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-merge-up",
   "files_changed": [
     "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+    "projects/yaarian/apps/mobile/src/calls/callTypes.ts",
     "projects/yaarian/apps/mobile/test-support/callFakes.ts",
     "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
-    "projects/yaarian/apps/mobile/__tests__/callControllerIncoming.test.ts"
+    "projects/yaarian/apps/mobile/__tests__/callControllerTeardown.test.ts"
   ],
   "commands_run": [
-    "git merge origin/main into agent/T-015-yaarian-calls-p2c (merge commit fb2818d)",
-    "npm ci --ignore-scripts; npm run typecheck; npm run lint; mobile jest (10 touched suites, then full)"
+    "git merge origin/main into agent/T-015-yaarian-calls-p2c2 (merge commit 7def0c9, fix commit 6e6152b)",
+    "npm ci --ignore-scripts; npm run typecheck; npm run lint; mobile jest (8 touched suites, then full)"
   ],
-  "test_output_tail": "mobile: 61 suites, 642 passed, 10 todo; touched suites 133 passed; typecheck and lint clean; CI check 3.11/3.12/yaarian pass; PR 88 MERGEABLE/CLEAN",
+  "test_output_tail": "mobile: 68 suites, 738 passed, 10 todo; touched suites 117 passed; typecheck and lint clean; CI check 3.11/3.12/yaarian pass; PR 92 MERGEABLE/CLEAN",
   "metrics_files": [],
   "assumptions": [
-    "6 conflicted files reset to main's copy via git checkout --theirs (git checkout origin/main -- was blocked by dcg and not worked around), then PR 88's own per-file patch from git diff 04f2bd4 7812aed applied cleanly to 4 of them; client.ts and errors.ts are not in PR 88's change so stay main's; files, numstat and changed lines of origin/main...HEAD equal git diff 04f2bd4 7812aed"
+    "7 conflicted files resolved hunk by hunk with the Edit tool to main's side plus PR 92's own lines (client.ts and errors.ts: main's side, PR 92 does not change them); no dcg block hit; one lost-space slip in callFakes.ts fixed in a separate commit; files, numstat and changed lines of origin/main...HEAD equal git diff 7812aed 3620180"
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T17:06:04.205861+00:00"
+  "written_at": "2026-12-20T17:18:29.121821+00:00"
 }
