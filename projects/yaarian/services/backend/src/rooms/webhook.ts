@@ -7,7 +7,7 @@ import type { Pool } from "pg";
 import type { Config } from "../config.js";
 import { transact } from "../db.js";
 import { createLogging } from "../logging.js";
-import { requireTestControls, type FailClosedItem, type JoinOutcome } from "./join-check.js";
+import { requireTestControls, type FailClosedItem, type joinChecker, type JoinOutcome } from "./join-check.js";
 import { joinClock, waitForPhase } from "./join-phases.js";
 
 // T-019.1c (join-check design section 1): the internal LiveKit webhook intake. It verifies the signature over the
@@ -89,6 +89,7 @@ function project(event: WebhookEvent): InboxItem | null | undefined {
 // without them the intake only stores. `controls` are test-only hooks passed in by code, never read from config.
 export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (line: string) => void;
   check?: (eventId: string, deadline: number) => Promise<JoinOutcome>; failClosed?: (item: FailClosedItem) => Promise<void>;
+  createRemovalRetries?: ReturnType<typeof joinChecker>["createRemovalRetries"];
   controls?: { drop?: () => boolean } }): FastifyInstance {
   const { pool, config } = options;
   requireTestControls(config, options.controls);
@@ -111,6 +112,9 @@ export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (li
     exposeHeadRoutes: false,
     bodyLimit: MAX_WEBHOOK_BODY_BYTES,
   });
+  const retries = options.createRemovalRetries?.(logging.warnUnpersistedRemoval);
+  if (retries) app.addHook("onClose", retries.close);
+  const remove = retries?.failClosed ?? options.failClosed;
   // Empty bodies only: no request, header, token or exception dump reaches a response or a log line.
   const respond = (reply: FastifyReply, status: number) => reply.code(status).send();
   // No per-request records: this app logs fixed-code counts only (F-T-019-1011).
@@ -150,15 +154,16 @@ export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (li
     }
     if (item === null) return respond(reply, 204);
     const deadline = joinClock.now() + config.JOIN_CHECK_LOCK_WAIT_MS;
+    const firstSeen = Date.now();
     if (options.controls?.drop?.()) return respond(reply, 204);
     const failClosed = async () => {
       if (item.kind === "participant_joined" && item.identity && item.participantSid) {
-        await options.failClosed?.({ id: item.id, roomName: item.roomName, roomSid: item.roomSid, identity: item.identity,
+        await remove?.({ id: item.id, firstSeen, roomName: item.roomName, roomSid: item.roomSid, identity: item.identity,
           participantSid: item.participantSid });
       }
     };
     // A stale verified event is still processed: the decision is a fresh check at processing time.
-    const nowSeconds = BigInt(Math.floor(Date.now() / 1000));
+    const nowSeconds = BigInt(Math.floor(firstSeen / 1000));
     if (item.createdAt < nowSeconds - STALE_PAST_SECONDS || item.createdAt > nowSeconds + STALE_FUTURE_SECONDS) {
       logging.warnWebhook("livekit_event_stale");
     }
