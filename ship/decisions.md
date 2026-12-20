@@ -2812,7 +2812,7 @@ six are the recommended options"). The operator's message, quoted:
   human). New task T-030: implement the #106 write rule in the slices of its section 11.5 (backend first). #95/#94
   stay paused until the human says otherwise. #106 is not merged without the human's explicit instruction.
 
-## D-144 (PENDING; asked 2026-12-20 ~10:25 EST): T-029 does a consent OFF end a live call?
+## D-144 (MERGED INTO D-145; asked 2026-12-20 ~10:25 EST): T-029 does a consent OFF end a live call?
 
 - Asked by: the orchestrator, on the T-029 designer's question in the #115 revision (fb66a6e), answering Astra's
   BLOCKER F-T-029-102 (consent withdrawn during token mint and join authorization).
@@ -2828,3 +2828,39 @@ six are the recommended options"). The operator's message, quoted:
       keeps revoking silent, matches D-004 as written, and a user who wants to stop the call can hang up.
   (b) End the live call at once in the same transaction as the OFF (the note as revised). Safer for the user who
       revoked, but the friend sees the call end right after a revoke.
+
+## D-145 (PENDING; asked 2026-12-20 ~11:10 EST): T-029 lock-coupling design (#115) after its round-2 reviews; includes D-144
+
+- Asked by: the orchestrator. Review protocol 4.4: after round 2, anything still open goes to the human. D-144 (does a
+  consent OFF end a live call) is folded in here because both reviewers answered it.
+- Facts: #115 (T-029 step 1, design note only) was revised once (fb66a6e). Round 2: Astra FAIL (ship/reviews/T-029.3),
+  Opus FAIL (T-029.4). Both confirm most round-1 problems fixed (Opus: all 22, e.g. blocks are no longer starved:
+  40-61 ms instead of about 5 s; third-party blocks no longer reach the viewer; simultaneous ON announces the mutual rise
+  once). Still open, all in the design, no code exists yet:
+  - Slice order (Opus BLOCKER 161, Astra BLOCKER 142): block moves to the new pair lock only in the last slice, so in
+    between, a blocked account can still send a friend request (with a push to the person who blocked), accept can
+    deadlock with block, and a ringing call can be created after a block. Fix: block takes the new lock first.
+  - Consent OFF vs a call being authorized (Astra BLOCKER 102 not fixed; Opus says fixed in its replay): the reviewers
+    disagree on the revised mechanism; both say a common serialization point for call creation and replacement is
+    needed whichever D-144 option is chosen.
+  - Astra BLOCKER 141: a redundant user action can relay a silent revoke.
+  - About nine MAJORs (Astra 143, 144, 146-148, 150, 151; 106/107 test design) and MINORs (Opus 162-166, including
+    advisory locks leaking on pooled connections if not transaction-scoped).
+  - D-144: both reviewers say option (a) (keep the call running) works only with a shared lock on the pair's live call
+    taken by the OFF (Opus replay: clean ordering, call stays up); Astra adds that call creation and replacement must
+    share that serialization point.
+  Nothing here is reachable today: T-029 must land before the consent toggle is mounted or the Call button is turned on
+  (D-143), and neither is on.
+- Question 1. D-144: when a user turns call consent OFF during a live call with that friend, what happens?
+  (a) The call continues; the OFF takes a shared lock on the pair's live call (and the call-creation serialization
+      point), refusing new tokens and joins; D-004 removes the participant at their next join. RECOMMENDED: keeps
+      revoking silent (PROJECT.md) and both reviewers say it closes the race with that lock.
+  (b) End the live call at once in the same transaction as the OFF.
+- Question 2. How should T-029's design proceed?
+  (a) One more design pass limited to the listed open items (slice order with block first; one serialization point
+      for call creation, replacement, mint, join and OFF per Question 1; 141; the MAJORs; transaction-scoped advisory
+      locks), then one Astra and one Opus check; T-030 backend slices continue meanwhile (they do not depend on it).
+      RECOMMENDED: most of the design now holds, the open items are concrete, and nothing is reachable until the
+      toggle and the Call button are switched on.
+  (b) Split T-029 into smaller design notes (block/requests first, then consent/calls) reviewed separately.
+  (c) Pause T-029 until after the T-030 backend slices land, then redesign against the new consent storage.
