@@ -5,7 +5,7 @@ import type { Pool } from "pg";
 import { viewer } from "../auth/routes.js";
 import { finishCall, expireCall, type CallRow } from "../calls/routes.js";
 import { DAY_MS } from "../config.js";
-import { dbNow, lockAccounts, one } from "../db.js";
+import { dbNow, lockAccounts, lockPairKeys, one, readAccounts, type Db } from "../db.js";
 import { change } from "../delivery.js";
 import { cancelRequests, orderedPair } from "../friends.js";
 import { HttpError, parse } from "../http.js";
@@ -25,17 +25,25 @@ export async function deleteExpiredReports(pool: Pool): Promise<number> {
   return result.rowCount ?? 0;
 }
 
+// Refusals of a block that need no pair key: inactive caller 401, unknown target 404. True when me already blocks other.
+async function checkBlock(db: Db, me: string, other: string): Promise<boolean> {
+  const accounts = await readAccounts(db, me, other);
+  if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized");
+  if (!accounts.has(other)) throw new HttpError(404, "not_found");
+  return Boolean(await one(db, "SELECT 1 FROM blocks WHERE blocker = $1 AND target = $2", [me, other]));
+}
+
 export function registerSafety(app: FastifyInstance, services: Services): void {
   const { pool, delivery, config, rate } = services;
   app.post("/v1/blocks", async (request, reply) => {
     const me = await viewer(pool, request);
     const { accountId: other } = parse(Block, request.body);
     if (me === other) throw new HttpError(400, "invalid_request");
+    // Plain-read fast path: a repeated block takes no pair key and changes nothing (F-T-029-141).
+    if (await checkBlock(pool, me, other)) return reply.code(204).send();
     const queued = await change(pool, async (db, deliver) => {
-      const accounts = await lockAccounts(db, me, other);
-      if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized");
-      if (!accounts.has(other)) throw new HttpError(404, "not_found");
-
+      await lockPairKeys(db, [me, other], "exclusive");
+      await checkBlock(db, me, other);
       const added = await one(db, "INSERT INTO blocks VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING blocker", [me, other]);
       if (!added) return [];
       await cancelRequests(db, deliver, delivery, me, other);

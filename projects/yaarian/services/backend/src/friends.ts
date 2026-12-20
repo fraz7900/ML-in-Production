@@ -8,7 +8,7 @@ import type { PoolClient } from "pg";
 import { viewer } from "./auth/routes.js";
 import { usesCatalog } from "./catalog.js";
 import { DAY_MS } from "./config.js";
-import { blocked, dbNow, lockAccounts, one } from "./db.js";
+import { blocked, dbNow, lockAccounts, lockPairKeys, one, readAccounts, type Db } from "./db.js";
 import { change, type Deliver, type Delivery } from "./delivery.js";
 import { HttpError, LIST_LIMIT, listResponse, param, parse, requireSame } from "./http.js";
 import type { Services } from "./services.js";
@@ -102,6 +102,37 @@ export async function cancelRequests(db: PoolClient, deliver: Deliver, delivery:
   for (const row of rows) requestUpdated(deliver, delivery, row);
 }
 
+// Every refusal of request create that does not need the pair key. Run on the pool as the plain-read precheck, then
+// again under the pair key, where its reads are authoritative.
+async function checkCreate(db: Db, me: string, body: FriendRequestCreate): Promise<void> {
+  const accounts = await readAccounts(db, me, body.to);
+  const sender = accounts.get(me);
+  const target = accounts.get(body.to);
+  if (sender?.status !== "active") throw new HttpError(401, "unauthorized");
+  if (target?.status !== "active" || !target.declared_adult || await blocked(db, me, body.to)) {
+    throw new HttpError(404, "not_found");
+  }
+  const introHasPlaceholder = body.introInterest !== undefined || body.introLanguage !== undefined;
+  if ((introHasPlaceholder && !sender.profile_set) || !introUsesSenderProfile(body, sender) ||
+    !usesCatalog(body.introInterest ? [body.introInterest] : [], body.introLanguage ? [body.introLanguage] : [])) {
+    throw new HttpError(400, "invalid_request");
+  }
+  if (await one(db, "SELECT 1 FROM friendships WHERE account_a = $1 AND account_b = $2 AND removed_at IS NULL", orderedPair(me, body.to))) {
+    throw new HttpError(409, "conflict");
+  }
+}
+
+// The plain-read precheck of a request action: unknown or foreign request 404, inactive caller 401, and a request that
+// already left `pending` 409 (it never returns to pending). Returns the request for the locked path.
+async function checkRespond(db: Db, id: string, me: string): Promise<RequestRow> {
+  const initial = await one<RequestRow>(db, "SELECT * FROM friend_requests WHERE id = $1", [id]);
+  if (!initial || (initial.sender !== me && initial.recipient !== me)) throw new HttpError(404, "not_found");
+  const accounts = await readAccounts(db, initial.sender, initial.recipient);
+  if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized");
+  if (initial.status !== "pending") throw new HttpError(409, "conflict");
+  return initial;
+}
+
 export function registerFriends(app: FastifyInstance, { pool, delivery, rate }: Services): void {
   app.get("/v1/friend-requests", async (http) => {
     const me = await viewer(pool, http);
@@ -119,23 +150,11 @@ export function registerFriends(app: FastifyInstance, { pool, delivery, rate }: 
     const body = parse(FriendRequestCreate, http.body);
     if (me === body.to) throw new HttpError(400, "invalid_request");
     await rate.check("requests", me);
+    // Plain-read fast path: a refusal that a snapshot already decides never queues for the pair key (F-T-029-141).
+    await checkCreate(pool, me, body);
     const result = await change(pool, async (db, deliver) => {
-      const accounts = await lockAccounts(db, me, body.to);
-      const sender = accounts.get(me);
-      const target = accounts.get(body.to);
-      if (sender?.status !== "active") throw new HttpError(401, "unauthorized");
-      if (target?.status !== "active" || !target.declared_adult || await blocked(db, me, body.to)) {
-        throw new HttpError(404, "not_found");
-      }
-      const introHasPlaceholder = body.introInterest !== undefined || body.introLanguage !== undefined;
-      if ((introHasPlaceholder && !sender.profile_set) || !introUsesSenderProfile(body, sender) ||
-        !usesCatalog(body.introInterest ? [body.introInterest] : [], body.introLanguage ? [body.introLanguage] : [])) {
-        throw new HttpError(400, "invalid_request");
-      }
-      const pair = orderedPair(me, body.to);
-      if (await one(db, "SELECT 1 FROM friendships WHERE account_a = $1 AND account_b = $2 AND removed_at IS NULL", pair)) {
-        throw new HttpError(409, "conflict");
-      }
+      await lockPairKeys(db, [me, body.to], "exclusive");
+      await checkCreate(db, me, body);
       const now = await dbNow(db);
       const { rows } = await db.query<RequestRow>(`
         UPDATE friend_requests SET status = 'expired' WHERE status = 'pending' AND expires_at <= $3
@@ -161,10 +180,11 @@ export function registerFriends(app: FastifyInstance, { pool, delivery, rate }: 
     const id = param(http, "id", FriendRequestId);
     const body = parse(FriendRequestAction, http.body);
     requireSame(body.requestId, id);
+    // Plain-read fast path: a terminal request answers 409 without the pair key (F-T-029-141).
+    const initial = await checkRespond(pool, id, me);
     return change(pool, async (db, deliver) => {
-      const initial = await one<RequestRow>(db, "SELECT * FROM friend_requests WHERE id = $1", [id]);
-      if (!initial || (initial.sender !== me && initial.recipient !== me)) throw new HttpError(404, "not_found");
-      const accounts = await lockAccounts(db, initial.sender, initial.recipient);
+      await lockPairKeys(db, [initial.sender, initial.recipient], "exclusive");
+      const accounts = await readAccounts(db, initial.sender, initial.recipient);
       if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized");
       const row = (await one<RequestRow>(db, "SELECT * FROM friend_requests WHERE id = $1 FOR UPDATE", [id]))!;
       if (row.status !== "pending") throw new HttpError(409, "conflict");

@@ -53,10 +53,34 @@ export interface Account {
   quiet_hours: import("@yaarian/shared").QuietHours | null;
 }
 
+export type PairKeyMode = "shared" | "exclusive";
+
+// Transaction-scoped keys of docs/lock-coupling-design.md section 3: A(x) = (0, lock_seq) shared, then, for two
+// accounts, P(x, y) = (lo, hi) in `pair` mode. Keys come first, in ascending order, and are released at COMMIT or
+// ROLLBACK. PostgreSQL queues a new request behind a waiting exclusive one, so a block is never starved (F-T-029-121).
+// An id with no account takes no key. Calling it again for a key already held is granted at once.
+export async function lockPairKeys(db: PoolClient, ids: string[], pair: PairKeyMode): Promise<void> {
+  const seqs = (await db.query<{ lock_seq: number }>(
+    "SELECT lock_seq FROM accounts WHERE id = ANY($1) ORDER BY lock_seq", [[...new Set(ids)]],
+  )).rows.map((row) => row.lock_seq);
+  for (const seq of seqs) await db.query("SELECT pg_advisory_xact_lock_shared(0, $1)", [seq]);
+  if (seqs.length !== 2) return;
+  await db.query(pair === "shared" ? "SELECT pg_advisory_xact_lock_shared($1, $2)" : "SELECT pg_advisory_xact_lock($1, $2)", seqs);
+}
+
+// The pair helper: A shared and P shared first (a block, unfriend or request transition excludes every pair path of
+// its pair), then the transitional account FOR UPDATE that legacy paths keep until their slice.
 export async function lockAccounts(db: PoolClient, ...ids: string[]): Promise<Map<string, Account>> {
+  await lockPairKeys(db, ids, "shared");
   const result = await db.query<Account>(
     'SELECT * FROM accounts WHERE id = ANY($1) ORDER BY id COLLATE "C" FOR UPDATE', [ids],
   );
+  return new Map(result.rows.map((row) => [row.id, row]));
+}
+
+// Plain read of accounts (no row lock), for membership transitions and their prechecks.
+export async function readAccounts(db: Db, ...ids: string[]): Promise<Map<string, Account>> {
+  const result = await db.query<Account>("SELECT * FROM accounts WHERE id = ANY($1)", [ids]);
   return new Map(result.rows.map((row) => [row.id, row]));
 }
 
