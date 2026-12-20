@@ -1,0 +1,7 @@
+pre-guard pnpm invocations ['const reported = execFileSync(join(bin, "pnpm"), ["--version"], { encoding: "utf8", cwd: parent }).trim();']
+Traceback (most recent call last):
+  File "[repo]/ship/reports/review-artifacts/T-022/r2-order.py", line 14, in <module>
+    assert not before,'the installer invokes pnpm before the guard outside the project'
+           ^^^^^^^^^^
+AssertionError: the installer invokes pnpm before the guard outside the project
+exit 1

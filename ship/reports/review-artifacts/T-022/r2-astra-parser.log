@@ -1,0 +1,7 @@
+equal YAML documents, verifier entries 1154 1153 omitted ['fsevents@2.3.3']
+Traceback (most recent call last):
+  File "[repo]/ship/reports/review-artifacts/T-022/r2-parser.py", line 15, in <module>
+    assert before==after,'same lock data must have same signature coverage or be explicitly rejected'
+           ^^^^^^^^^^^^^
+AssertionError: same lock data must have same signature coverage or be explicitly rejected
+exit 1

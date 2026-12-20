@@ -1026,3 +1026,10 @@ WSL (as your normal user):
   matrix). Correction: codex-personal's weekly window has already rolled over (next reset in about 6 days 19 hours);
   earlier notes saying Astra reviews wait for "the codex-personal weekly reset Tue 2026-12-22" are out of date. The
   T-027 delta (D-087) stays on codex-academic after its reset (~21:50 EST). Accept T-022 if this delta passes.
+- 2026-12-19 21:10 EST T-022.6 fresh Astra round-2 supply-chain delta (codex-personal, D-094) of PR #58 (dd8b4d7): FAIL.
+  8/9 round-1 findings fixed; parity, exceptions, install and all suites pass. Open: MAJOR 402 (lockfileDir relocation
+  loads sub/.pnpmfile.* with the guard passing; env-fallback key syntax runs the hook), 801 (hoisted install skips the
+  D-072 check), 802 (parity ignores npm audit exit codes; regression), 804 (a YAML comment drops a lockfile entry from
+  signature verification); MINOR 803, 805. D-089 allows no further pass: asked as D-095 (PENDING; recommended (a), a
+  fail-closed narrow pass: byte-pinned config files, forbidden settings, strict lockfile parsing, exit codes). Finding
+  sent to the author as read-only. Next on codex-academic (reset ~21:50): the T-027 Astra delta (D-087).

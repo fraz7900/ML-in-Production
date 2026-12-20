@@ -1,0 +1,53 @@
+pnpm 11.29.0. calls counts guard pnpm launches. control is a separate config list after guard.
+plain exit 1 calls 0 marker 0 control 1 routeCanary 0 leak 0
+single exit 1 calls 0 marker 0 control 1 routeCanary 0 leak 0
+double exit 1 calls 0 marker 0 control 1 routeCanary 0 leak 0
+complex exit 1 calls 0 marker 0 control 1 routeCanary 0 leak 0
+tag exit 1 calls 0 marker 0 control 1 routeCanary 0 leak 0
+hex exit 1 calls 0 marker 0 control 1 routeCanary 0 leak 0
+unicode exit 1 calls 0 marker 0 control 1 routeCanary 0 leak 0
+alias exit 1 calls 0 marker 0 control 1 routeCanary 0 leak 0
+anchor exit 1 calls 0 marker 0 control 1 routeCanary 0 leak 0
+multidoc exit 1 calls 0 marker 0 control 0 routeCanary 0 leak 0
+literal exit 1 calls 0 marker 0 control 1 routeCanary 0 leak 0
+fold exit 1 calls 0 marker 0 control 1 routeCanary 0 leak 0
+globalKey exit 1 calls 0 marker 0 control 1 routeCanary 0 leak 0
+fallback exit 1 calls 4 marker 1 control 1 routeCanary 0 leak 0
+fallbackGlobal exit 1 calls 4 marker 1 control 1 routeCanary 0 leak 0
+flow exit 1 calls 0 marker 0 control 1 routeCanary 0 leak 0
+merge exit 1 calls 0 marker 0 control 1 routeCanary 0 leak 0
+mergeInline exit 1 calls 0 marker 0 control 1 routeCanary 0 leak 0
+blockValue exit 1 calls 0 marker 0 control 1 routeCanary 0 leak 0
+configDeps exit 1 calls 0 marker 0 control 0 routeCanary 0 leak 0
+defaultmjs exit 1 calls 0 marker 0 control 1 routeCanary 0 leak 0
+relocatedmjs exit 0 calls 5 marker 1 control 1 routeCanary 0 leak 0
+defaultcjs exit 1 calls 0 marker 0 control 1 routeCanary 0 leak 0
+relocatedcjs exit 0 calls 5 marker 1 control 1 routeCanary 0 leak 0
+rcpnpmfile exit 1 calls 0 marker 0 control 0 routeCanary 0 leak 0
+rcglobal-pnpmfile exit 1 calls 0 marker 0 control 0 routeCanary 0 leak 0
+rcglobalPnpmfile exit 0 calls 5 marker 0 control 0 routeCanary 0 leak 0
+rcPNPMFILE exit 0 calls 5 marker 0 control 0 routeCanary 0 leak 0
+rcpnpmfile[] exit 0 calls 5 marker 0 control 0 routeCanary 0 leak 0
+rcconfigDependencies exit 0 calls 5 marker 0 control 0 routeCanary 0 leak 0
+pnpm_config_pnpmfile exit 1 calls 0 marker 0 control 1 routeCanary 0 leak 0
+PNPM_CONFIG_PNPMFILE exit 1 calls 0 marker 0 control 1 routeCanary 0 leak 0
+PnpM_ConFig_PnpmFile exit 1 calls 0 marker 0 control 0 routeCanary 0 leak 0
+pnpm_config_global_pnpmfile exit 1 calls 0 marker 0 control 1 routeCanary 0 leak 0
+PNPM_CONFIG_GLOBAL_PNPMFILE exit 1 calls 0 marker 0 control 1 routeCanary 0 leak 0
+pnpm_config_globalPnpmfile exit 1 calls 0 marker 0 control 0 routeCanary 0 leak 0
+pnpm_config_config_dependencies exit 1 calls 0 marker 0 control 0 routeCanary 0 leak 0
+PNPM_CONFIG_CONFIG_DEPENDENCIES exit 1 calls 0 marker 0 control 0 routeCanary 0 leak 0
+npm_config_pnpmfile exit 1 calls 0 marker 0 control 0 routeCanary 0 leak 0
+xdgpnpmfile exit 0 calls 5 marker 0 control 0 routeCanary 0 leak 0
+xdgglobalPnpmfile exit 1 calls 4 marker 1 control 1 routeCanary 0 leak 0
+userRegistry exit 1 calls 5 marker 0 control 0 routeCanary 1 leak 1
+globalRegistry exit 1 calls 5 marker 0 control 0 routeCanary 1 leak 1
+workspaceRegistry exit 1 calls 0 marker 0 control 0 routeCanary 1 leak 0
+digestError exit 1 calls 5 marker 0 control 0 routeCanary 0 leak 1
+failed ['fallback', 'fallbackGlobal', 'relocatedmjs', 'relocatedcjs', 'xdgglobalPnpmfile', 'userRegistry', 'globalRegistry', 'digestError']
+Traceback (most recent call last):
+  File "[repo]/ship/reports/review-artifacts/T-022/r2-matrix.py", line 62, in <module>
+    assert not fail
+           ^^^^^^^^
+AssertionError
+exit 1

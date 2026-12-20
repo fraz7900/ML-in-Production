@@ -1,0 +1,173 @@
+{
+  "summary": "FAIL at dd8b4d70e399af3157cc50ef2b46ab38adc36134, delta from eed6bcb. Eight prior findings fixed. F-T-022-402 remains open. Three additional MAJOR findings and two MINOR findings. No manifest or lockfile change, no new dependency. Frozen install, 101 script tests, typecheck, lint, DB-backed M1, check.sh, live signature and parity checks passed. Store status passed on a private snapshot. Report logs and reproductions use the r2-astra- prefix. Protocol 4.4 requires human disposition.",
+  "findings": [
+    {
+      "id": "F-T-022-401",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/scripts/check-pnpm-guards.mjs",
+      "line": 39,
+      "title": "Scoped registry override rejected",
+      "evidence": "Copied guards.sh passed. Clean exited 0 and scoped, hook, extra, missing, default_hook and unlocked each exited 1. The scoped control confirmed pnpm resolved the alternate route. Matrix also rejected workspace, user and global routes. See guards.log and matrix.log. Output disclosure tracked separately.",
+      "test": "ship/reports/review-artifacts/T-022/r2-astra-guards.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-402",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/scripts/check-pnpm-guards.mjs",
+      "line": 41,
+      "title": "Workspace-controlled hooks still run inside the guard",
+      "evidence": "Fix brief 402 and DEPENDENCIES.md 164–170 require rejection before execution. With lockfileDir set to sub, either sub/.pnpmfile.mjs or sub/.pnpmfile.cjs writes the marker and the guard exits 0 after five pnpm calls. A key like ${UNLIKELY_TO_EXIST:-pnpmfile} or its globalPnpmfile equivalent also writes the marker before exit 1. External globalPnpmfile runs before rejection too. Refuse interpolation and changes to the lockfile directory before spawning. Inspect external settings with hook loading disabled. See matrix.log.",
+      "test": "ship/reports/review-artifacts/T-022/r2-astra-matrix.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-403",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/scripts/pnpm-guard-exclude.mjs",
+      "line": 35,
+      "title": "Approved exclusions are pinned and duplicate-free",
+      "evidence": "audit.log matches both lists to 101 plus 68 from D-045 and D-048. verify.log confirms lock membership and dates. Extra, duplicate, unlocked and reduced lists, expiry and age floor passed their positive or negative expectations in tests.log.",
+      "test": "ship/reports/review-artifacts/T-022/r2-astra-audit.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-404",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/scripts/install-pinned-pnpm.mjs",
+      "line": 44,
+      "title": "Installer verifies the archive before use",
+      "evidence": "ci.py exits 1 requesting review because the old action is absent. The installer verifies bytes before npm installs the local archive with scripts disabled. The fresh archive matched the pin and cached CLI, bundle and manifest. Truncation failed. No runtime or optional dependency download is required. CI adds that bin to PATH and keeps the other three SHA-pinned actions. No hosted runner PATH trace was obtained. See pin.log, tests.log and order.log.",
+      "test": "ship/reports/review-artifacts/T-022/r2-astra-pin.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-405",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/scripts/check-pnpm-guards.mjs",
+      "line": 92,
+      "title": "Removing a denied build now fails before installation",
+      "evidence": "Missing esbuild fails both the guard and registry manifest verification in tests.log. The copied build.sh still exits 1 because installation alone succeeds, as expected under D-072. The isolated post-install check found both scripts pending in builds.log. The additional hoisted install lacks that check, tracked separately in F-T-022-801.",
+      "test": "ship/reports/review-artifacts/T-022/r2-astra-tests.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-406",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/scripts/npm-signature-parity.mjs",
+      "line": 29,
+      "title": "D-081 parity holds for the shipped layout",
+      "evidence": "The copied verify.py exits 1 looking for the old baseline digest in the shell wrapper before reaching its obsolete copy comparison. audit.log independently shows identical isolated and hoisted version sets, and 306 attested versions becoming 305 solely through removal of react@19.3.1. The real parity.log and state.log show two successful audits, 1120 audited and signed copies and 323 attested. D-081 replaces the old copy counts. Failure handling has a separate regression.",
+      "test": "ship/reports/review-artifacts/T-022/r2-astra-audit.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-407",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/scripts/verify-lock-signatures.mjs",
+      "line": 122,
+      "title": "All current lockfile identities and integrities verified",
+      "evidence": "coverage.py still exits 1 because native audit covers 951 of 1039. This is the documented secondary check. signatures.log verifies 1154 entries online. audit.log independently matches the exact 18 tool and 1136 app entries to YAML and all 1039 installed versions to the app document. The live npm audit passed. F-T-022-804 covers a different serialization.",
+      "test": "ship/reports/review-artifacts/T-022/r2-astra-audit.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-408",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/DEPENDENCIES.md",
+      "line": 235,
+      "title": "Trust downgrade result documented",
+      "evidence": "Copied docs.sh exits 0. The recorded probe in 24-trustpolicy-probe.txt reports one flagged version, pino@9.14.0. The document records it and D-031. See state.log.",
+      "test": "ship/reports/review-artifacts/T-022/r2-astra-docs.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-409",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "PR body",
+      "line": 44,
+      "title": "Both moderate advisories are named",
+      "evidence": "Read PR 58 at the reviewed SHA. Its Dependency report names both minimatch advisories GHSA-c859-jr93-m5j4 and GHSA-g3hv-75wg-m249 from the original production audit.",
+      "test": "ship/reports/review-artifacts/T-022/r2-astra-pr.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-801",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/npm-signature-parity.mjs",
+      "line": 90,
+      "title": "The hoisted frozen install skips the D-072 check",
+      "evidence": "D-072 and DEPENDENCIES.md 174–177 require a check after every install. CI checks the isolated tree once. The parity script then installs offline and proceeds directly to the audit. The retained hoisted tree contains esbuild and @parcel/watcher with install scripts, but declaredBuilds returns an empty array there. Both were pending in this run. Walk hoisted manifests and validate decisions and pending builds immediately after this install. See hoisted.log.",
+      "test": "ship/reports/review-artifacts/T-022/r2-astra-hoisted.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-802",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/scripts/npm-signature-parity.mjs",
+      "line": 94,
+      "title": "Parity ignores both npm audit exit statuses",
+      "evidence": "The previous shell gate propagated npm failure. Replaying the real hoisted tree with matching counts and the recorded JSON, but exit 1 from both audit processes, prints parity OK and returns success. This weakens the D-030 provenance gate and violates the fix brief. Require both statuses to equal zero before interpreting output, including signal and spawn failures. See replay.log.",
+      "test": "ship/reports/review-artifacts/T-022/r2-astra-parity-test.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-803",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/check-pnpm-guards.mjs",
+      "line": 76,
+      "title": "Guard errors disclose registry hosts and local paths",
+      "evidence": "The userRegistry and globalRegistry cases leak the synthetic hostname in the resolved URL at lines 76 and 132. digestError exposes the absolute path and stack from pnpm-guard-exclude.mjs line 29. Emit setting names and stable errors only, and catch read or digest errors at the entry point. Matrix records only disclosure flags.",
+      "test": "ship/reports/review-artifacts/T-022/r2-astra-matrix.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-804",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/verify-lock-signatures.mjs",
+      "line": 49,
+      "title": "An inline YAML comment silently drops a locked package from verification",
+      "evidence": "DEPENDENCIES.md 184–186 promises verification of every entry. In memory, adding a trailing comment to the fsevents@2.3.3 header leaves both YAML documents equal. The verifier returns 1153 instead of 1154 and omits that Darwin-only package from signature and script checks. An installed-tree check on Linux cannot recover it. Reject unmatched package headers and missing resolutions or use a complete parser. See parser.log.",
+      "test": "ship/reports/review-artifacts/T-022/r2-astra-parser.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-805",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/install-pinned-pnpm.mjs",
+      "line": 51,
+      "title": "Bootstrap version check precedes the guard outside the project",
+      "evidence": "The workflow runs the guard before script tests and project pnpm commands. Its bootstrapper still invokes the verified binary with --version in the runner temporary directory first. This is outside project configuration and no repository hook exposure was demonstrated by this call. Move the version check after static rejection to satisfy literal ordering. See order.log.",
+      "test": "ship/reports/review-artifacts/T-022/r2-astra-order.py",
+      "decision": null
+    }
+  ]
+}

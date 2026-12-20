@@ -1,0 +1,22 @@
+{
+  gate: false,
+  expected: [ 'esbuild@0.28.2', '@parcel/watcher@2.6.0' ],
+  found: [],
+  pending: [ 'esbuild@0.28.2', '@parcel/watcher@2.6.0' ]
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: hoisted install lacks a working D-072 check
+    at file://[repo]/ship/reports/review-artifacts/T-022/r2-hoisted.mjs:18:8 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.21.0
+exit 1

@@ -2031,3 +2031,32 @@ six are the recommended options"). The operator's message, quoted:
   reset. Correction to D-058 and later notes: codex-personal's weekly window has already rolled over (1% used at 20:54
   EST, next reset in about 6 days 19 hours), so "waits for the codex-personal weekly reset Tue 2026-12-22" is out of
   date.
+
+## D-095 (PENDING, asked 2026-12-19 21:10 EST): T-022 after the round-2 Astra delta (D-094)
+
+- Asked by: the orchestrator (protocol 4.4; D-089 allowed one more narrow pass and no further one; the guard is a
+  supply-chain gate, so D-066 does not apply).
+- Facts: the fresh round-2 Astra supply-chain delta of the whole fix (T-022.6, codex-personal, eed6bcb..dd8b4d7)
+  FAILS. 8 of 9 round-1 findings are fixed; lockfile parity, all 169 approved exceptions, the 1,039 versions in both
+  layouts, the frozen install, typecheck, lint, test:m1 and check.sh all pass. Open:
+  - F-T-022-402 (MAJOR, still open by new routes): a `lockfileDir: sub` setting in pnpm-workspace.yaml makes pnpm load
+    `sub/.pnpmfile.cjs` or `.mjs` while the guard exits 0; a key written with env-fallback syntax
+    (`${UNSET:-pnpmfile}`) runs the hook before rejection. Marker tests saved.
+  - F-T-022-801 (MAJOR): the parity script's second (hoisted) frozen install skips the D-072 "no script ran" check.
+  - F-T-022-802 (MAJOR, regression): the parity step ignores npm audit exit codes (a failing audit prints "parity OK").
+  - F-T-022-804 (MAJOR): a trailing YAML comment on a lockfile entry header silently drops that package from the
+    signature check (1153 of 1154 verified).
+  - MINOR 803 (guard errors can show a registry host or a local path), 805 (bootstrap `--version` before the guard,
+    outside the project).
+  Orchestrator view: 801, 802 and 804 are real holes in the verification the migration exists to add, not just guard
+  spelling; the 402 routes keep appearing because the guard tries to list every bad spelling.
+- Question 1. How should T-022 proceed?
+  (a) One more narrow pass with a different, fail-closed approach: pin the exact bytes of pnpm-workspace.yaml and
+      .npmrc (any change fails CI until a reviewed hash update), forbid lockfileDir/pnpmfile-related settings
+      outright, propagate npm audit exit codes, run the D-072 check after the hoisted install, and parse lockfile
+      entries strictly (fail on any unparsed or commented header). Saved Astra/Opus tests committed first; then
+      Checker, a short Opus check and one Astra delta on codex-personal; accept on PASS. RECOMMENDED.
+  (b) Accept the migration now (its lockfile, parity and install results are sound) and move 402, 801, 802, 804 and the
+      MINORs into a follow-up hardening task that must merge before any new dependency is added. Needs your explicit
+      waiver of PROJECT.md's "Astra supply-chain PASS" for PR #58.
+  (c) Stop the pnpm migration for M1: close PR #58 and stay on npm (reverses D-026).

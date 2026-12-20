@@ -1,0 +1,23 @@
+audit 1 returning exit 1 with expected output
+audit 2 returning exit 1 with expected output
+observed (hoisted pnpm layout): {"auditedCopies":1120,"signatureCopies":1120,"attestedCopies":323,"attestedUniqueCount":305,"attestedSha256":"9d2d83feb45a81b77fd6ad68000508a2da3702aca2aec4f6d391a133a127448c","installedDistinct":1039,"invalid":0,"missing":0,"installedCopies":1120}
+npm baseline (npm layout, main): {"auditedCopies":1350,"signatureCopies":1350,"attestedCopies":370,"attestedUniqueCount":306}
+scratch left in place for agent-scratch-clean: [tree]/data/sc/probes/sigtree-cQU6FA
+parity OK: no invalid or missing signature, 1120 copies audited, 305 attested name@version equal to the npm baseline minus react@19.3.1
+{ install: true, checked: false, audits: 2 }
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: parity returned success despite npm audit failure
+    at file://[repo]/ship/reports/review-artifacts/T-022/r2-parity-test.mjs:37:8 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: undefined,
+  operator: 'fail',
+  diff: 'simple'
+}
+
+Node.js v24.21.0
+exit 1

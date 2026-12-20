@@ -1,0 +1,12 @@
+182:- `trustPolicy: no-downgrade` is left off (D-031 recommendation a); the flagged packages are recorded below.
+235:### `trustPolicy: no-downgrade` probe result (D-031, F-T-022-408)
+237:Probed 2026-12-19 in a scratch copy with `trustPolicy: no-downgrade` added to `pnpm-workspace.yaml` and
+238:`pnpm install --frozen-lockfile`: one lockfile entry is flagged, `pino@9.14.0` ("High-risk trust downgrade ... possible
+240:by npm today. Per D-031 (a) the policy stays off; the flagged list is exactly `pino@9.14.0`. Log:
+- `trustPolicy: no-downgrade` is left off (D-031 recommendation a); the flagged packages are recorded below.
+### `trustPolicy: no-downgrade` probe result (D-031, F-T-022-408)
+Probed 2026-12-19 in a scratch copy with `trustPolicy: no-downgrade` added to `pnpm-workspace.yaml` and
+`pnpm install --frozen-lockfile`: one lockfile entry is flagged, `pino@9.14.0` ("High-risk trust downgrade ... possible
+by npm today. Per D-031 (a) the policy stays off; the flagged list is exactly `pino@9.14.0`. Log:
+`ship/reports/review-artifacts/T-022/24-trustpolicy-probe.txt`.
+exit 0
