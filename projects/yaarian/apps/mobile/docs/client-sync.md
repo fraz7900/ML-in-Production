@@ -292,50 +292,61 @@ is unchanged. A read cannot prove an earlier PUT has stopped. Fence writes in th
 
 ### 11.1 Three independent orders
 
-Two server facts (revision-design addendum, "Backend slice 2 rework"):
-- **S1.** A successful confirmation answers only that offer's revision. Equal revisions carry the same projection; a
-  higher revision was confirmed later.
-- **S2.** Only a successful confirmation rotates the generation; GET, PUT and events do not. An offer issued BEFORE my PUT
-  can be confirmed AFTER it, at a higher revision: revision order is confirmation order, not my write order.
+**S1/S2 (D-106).** Equal revisions mean equal confirmed projections. Only successful confirmation rotates
+generation. A pre-PUT OFF snapshot can confirm after ON at a higher revision (1821). Revision orders C, GET
+send order controls verification, and durable write order decides mine. Callback order decides none (1822).
 
-1822 released a hold by completion order. 1821 let an older OFF snapshot erase a newer ON reply. Revision orders
-confirmed projections, GET send order controls verification, and the following write order decides server state.
+**W1 Scope (2041, 1981).** One random writer per installation, account, friendship and intact journal, even
+with a shared login. Order taps by writeSeq. Across writers use observed history. Concurrent OFF beats ON.
+D-130 (3) covers an enable lost to an unseen OFF. **1982 pending D-137** goes further. An unserved OFF can
+commit 48 h after another writer's confirmed, announced ON. Keep that retry, even for restored installations.
 
-**Newest across devices.** One writer per authenticated session, one history per (account, immutable friendship).
-Order local taps by increasing sequence. Across sessions, a tap follows everything observed by that session at
-the tap. Serialize accepted writes under the existing account locks. Concurrent opposite writes resolve OFF in
-either service order. ON must follow observation of the other session's OFF. This needs D-130 (3) only for an
-enable made before the other OFF reached this session (including a missed echo). No protocol can reconstruct
-wall-clock tap order from two disconnected devices delivering the same messages in opposite tap histories.
+**W2 Additive contract proposal (orchestrator, 2045).** Under `/v3/friendships/:id/call-consent`, use strict
+objects. N = z.int().nonnegative(), P = z.int().positive(), U = z.uuidv4(). Retain all v2 projection refinements.
+- PUT OrderedConsentUpdate extends CallConsentUpdate with `{writer:U, op:U, writeSeq:P, base:N, era:P}`.
+  GET takes `Consent-Writer: U`. These random per-resource nonces carry no device data. Never echo or log them.
+- OrderedConsentOffer adds `{era:P, ownVersion:N}` to CallConsentOffer. GET/PUT 200 = `{offer:OrderedConsentOffer,
+  high:N}`. Event protocol `yaarian.v3` mirrors v2 with v:3 and the ordered offer only. Stamp recipient counters.
+  POST /confirm retains v2 body and result. Separate receipt purpose/key per era and protocol. See W5 for TTL.
+- PUT 409 = `{error:"conflict"|"not_warmed_up", reason:"duplicate"|"sequence"|"unseen"|"era"|"warmup",
+  high:N, ownVersion:N, era:P}`. Only warmup uses not_warmed_up. Scope high to this writer, version to viewer.
 
-**Proposed interface lock (orchestrator).** For `PUT /v2/friendships/:id/call-consent` use
-`OrderedConsentUpdate = CallConsentUpdate.extend({writeSeq: z.int().positive(), base: z.int().nonnegative()})`
-(strict, safe integers, same path ID). Add required `ownVersion: z.int().nonnegative()` to strict `CallConsentOffer`
-including GET, PUT and `ServerEventV2`. Stamp the recipient's own counter at snapshot, never the sender's.
-It conveys no projection or confirmation authority. Leave receipts, confirm, v1 reads and settings unchanged.
-Coordinated M1 cutover before mounting the toggle. Drain old handlers, close old sockets, require upgraded writers,
-reject v1 PUT and unsequenced v2 PUT with 400 invalid_request. No fallback path. This breaks legacy writes.
+**W3 Transaction (consent/routes.ts).** Precreate a row per (immutable friendship, account) holding ownVersion,
+write_stamp and D-106 confirmed value/revision/generation migrated from friendships. Key writer rows by that
+pair + writer with high and last_off initially zero. Start ownVersion at zero. Store decided op IDs per writer.
+Retain until retirement across logout and restart. Use safe bigint counters. In change under W5 locks:
+1. Validate session, active membership and matching path/body. Reject mismatched era, then decided op, then
+   writeSeq ≤ high with respective 409 era, duplicate, sequence. Never compare OFF base. Set high = writeSeq.
+2. ON with base > ownVersion or another writer's last_off > base gets 409 unseen. Unwarmed ON gets 409 warmup.
+   Commit high and decided op alone on either refusal. No echo. Same-writer reversal uses sequence alone.
+3. Otherwise record op, increment ownVersion even on no-op, stamp last_off on OFF, update consent membership
+   and change-only write_stamp atomically. Echo the reply once after commit. Never rotate generation on PUT.
 
-**Storage and transition** (`consent/routes.ts`, inside `change`, after authentication, ID and activeFriendship
-checks, ordered account locks and fresh session validation, before releasing locks through COMMIT):
-1. Add `consent_own_version_{a,b} bigint NOT NULL DEFAULT 0` to friendships. Add a table keyed by friendship,
-   account and server-only authenticated session hash with bigint `high` and `last_off` initially zero.
-   Retain rows until friendship retirement, across expiry and restart. Never reuse IDs.
-   All counters checked in [0, 2^53−1], fail closed on exhaustion. Keep write_stamp for delivery unchanged.
-2. If writeSeq ≤ this writer's high or base > ownVersion, return 409 conflict without effects. Else set high = writeSeq.
-   For ON, if **any other writer** for this account here has last_off > base, commit high alone and return
-   409 conflict (use the commit flag). This also fences older requests. Same-writer reversals need only seq.
-3. Keep warmUp and 409 not_warmed_up for an ineligible ON (commit high only). For a valid set, increment ownVersion
-   even on a no-op, record it as this writer's last_off on OFF, and insert/delete consent atomically. Return 200
-   with the new own offer and enqueue its echo once after commit. Keep the mutual rising-edge check and send-time
-   authorization for friend delivery. A duplicate never reissues an event. No generation rotation on PUT (OQ-5).
-4. 1963/OQ-6: pool wait 2.5 s and per-lock 3 s alone leave a handler paused 31 s free to commit. For consent use
-   a 2 s monotonic request deadline from ingress including body, auth and pool, cap pool waits at remaining time,
-   set transaction-local statement_timeout to min(1.5 s, remaining), lock_timeout to min(1 s, remaining) per query.
-   Cover auth queries too. Round positive waits up to ms, abort at zero, recheck before mutation and COMMIT.
-   Cancel and roll back or discard the connection on expiry, return 503 internal if possible. Client aborts and
-   settles GET/PUT/confirm once at 10 s including body, checks elapsed time on resume and ignores late callbacks.
-   Pre-ingress delay and uncertain COMMIT remain possible indefinitely. Safety uses step 2 even after timeout.
+**W4 Restore (2043).** Before opening restored storage, fence old processes and sockets, drain transactions,
+allocate a strictly larger era from a durable authority outside the backup and persist it. Refuse startup
+without that barrier. Reset both sides OFF, clear fences, confirmations and pending deliveries, rotate receipt
+keys and invalidate outstanding call eligibility before traffic. Never serve a restored ON. Reject all old
+writes before effects. A higher authenticated era atomically invalidates C, known, queues, holds, timers and
+old callbacks, resets counters and forces fresh verification. Drop old ON, require another tap. Carry only
+the newest pending OFF into the new era with fresh writer/op. Ignore older envelopes. Scope R1-R5 to one era.
+Bootstrap OFF with era 1, require GET before ON. Check the external era on startup and fence stale primaries.
+
+**W5 Isolation and budgets (2044, 1963, 1984).** Replace activeFriendship's exclusive pair lock on consent
+paths. In READ COMMITTED take compatible FOR SHARE on accounts in ID order then friendship, recheck safety
+and session, then FOR UPDATE only on viewer row, then own writer. Hold through commit. Safety and call gates
+retain exclusive account locks first. Read peer consent by MVCC without locking. No shared
+row updates or upgrades, including confirm, receipt issuance and echo authorization. Compute warm-up from
+snapshot, leave persistence to the independent worker. After commit serialize rising-edge checks separately,
+recheck mutual and eligibility before friend event/push (also simultaneous ON). No friend job on OFF.
+- Reserve independent per-viewer admission, pool capacity, rate and delivery queues including auth and echoes.
+  No peer write can take a viewer slot. At ingress t budget 2 s including body, pool and auth. Release late
+  pool grants. Cap statement/lock waits at 1.5/1 s and remaining budget per query. Abort at zero, recheck
+  before mutation and COMMIT. Cancel and roll back or discard on expiry (503 internal). An uncertain COMMIT
+  or 31 s pre-ingress delay is safe by W3. Client aborts at 10 s including body, rechecks on resume, settles once.
+- Release **GET, PUT and confirm**, errors too, at t+2 s. Seal REST offers and own echoes with expiry t+60 s
+  regardless of lock wait. Hold echo to release. Check confirm expiry under lock against its scheduled release
+  (≥ expiry gives 410). D-116 eligible friend hints get fresh receipts at dispatch with 60 s TTL.
+  Require the same status, release and expiry on the 2044 paired traces below. No shared delivery backpressure.
 
 ### 11.2 State per friendship
 
@@ -349,19 +360,17 @@ checks, ordered account locks and fresh session validation, before releasing loc
 | `desired`, in flight | pending intents per field with `gen`; at most one PUT in flight |
 | `ρ` | my reply record: value, receipt, `at` (the mark when the receipt's FIRST offer, echo or reply, arrived), or none |
 | `seen` | receipts of offers received since the current PUT was dispatched (R8) |
-| `retry` | unresolved immutable PUT (seq, base, enabled) awaiting another attempt, or none |
+| `retry` | unresolved immutable W2 PUT body awaiting another attempt, or none |
 | `known` | maximum ownVersion received for this account and friendship, initially zero |
 
 ### 11.3 Invariants
 
 - **R1 Revision only.** `C` changes only through a successful confirmation, only to a strictly higher revision. A GET
   answer, a PUT reply or an event never writes `C`; completion order never decides it.
-- **R2 No unapplied verified state (1822).** When a read job's confirmation settles, every read then in `flying` joins
-  `applying`; each read leaves it only when that read completes. Event and reply confirmations apply in the step that
-  settles them.
-- **R3 Who clears doubt (1901).** Exactly one thing clears `D` (and resets backoff and the superseded run): a read with
-  `seq > D` whose own confirmation succeeded. Not a write reply, an event or reply confirmation, an earlier read, attach
-  or a timer.
+- **R2 (1822).** On read confirmation settlement add all flying reads to applying. Each leaves on its own
+  completion. Apply event and reply confirmations in their settlement step.
+- **R3 (1901).** Only a read sent with seq > D whose own confirmation succeeds clears doubt and resets
+  read backoff and the superseded run.
 - **R4 Read failures (1901, 1924).** A GET lost with no offer is never a doubt source and changes nothing else: if it
   covered `D` (`seq > D`) it starts the backoff (1 s doubling to 30 s), whatever its `verifying` flag, and `D` stays;
   otherwise (a `load` with no doubt) it sets only the load notice. In the 1822 schedules the lost G2 therefore leaves G1
@@ -377,11 +386,9 @@ checks, ordered account locks and fresh session validation, before releasing loc
   `ownPending` holds for desired, flight, retry or ρ. Show mine in that priority, else C.mine. Show the mutual
   note and Call only for confirmed mine, mutual and warmed with neither checking nor ownPending. Publish changes
   atomically, including handoff to a queued reversal. No optimistic mutual.
-- **R7 Intents.** At each flip freeze base = known and allocate a fresh writeSeq in tap order. Advance known by
-  max on every valid own-version envelope, including echoes, independently of confirmation (never use offer bits).
-  Reserve disjoint sequence ranges durably before enabling input, never reset within a session. Keep only the
-  newest queued tap. One active PUT. Send OFF immediately on a free slot regardless of reads, jobs or timers,
-  even if already OFF. Replacing a retry never waits for its backoff.
+- **R7 Intents.** At flip freeze base = known, era, writer and fresh op, allocate increasing writeSeq above
+  durable reservations and returned high. Take max known from valid ownVersion metadata, never offer bits.
+  Keep newest queued tap. One active PUT. Send OFF on free slot even if already OFF, bypass all waits.
 - **R8 Enables (1903, 1908).** Wait only for foreign jobs. Collapse a queued ON only against a successful ON
   reply ρ with D absent, no retry and only that receipt in seen since dispatch (M4). Otherwise send it.
   Never refresh base on dispatch, recovery or confirmation. A new tap after an observed OFF can enable again.
@@ -389,30 +396,28 @@ checks, ordered account locks and fresh session validation, before releasing loc
   per 11.2. It is cleared ONLY by (a) its own confirmation's success, (b) a read with `seq > ρ.at` whose confirmation
   succeeded, or (c) the dispatch of my next PUT, even if that PUT's reply installs no record (1908). Never by `C`
   rising through another confirmation (S2), doubt or a failed write.
-- **R10 PUT outcomes.** On matching 200 retire that gen, promote or queue the reply per R9. On network loss,
-  timeout, malformed/mismatched success, 5xx or 429 mark D now, request verification per R3-R5 and retain the
-  exact tuple. Retry after 1 s doubling to 30 s until definitive, also on reconnect. Never mint a new seq or
-  infer success from a read. A newer tap supersedes this retry immediately and owns recovery even if queued.
-  409 conflict retires only the attempted gen, marks D now and verifies (duplicate, superseded or unseen OFF).
-  Never rebase. Show a change notice if needed. For 400 invalid_request or 409 not_warmed_up roll back with notice,
-  no automatic retry or extra read for a clean refusal. Preserve any earlier debt. Treat unknown errors as
-  ambiguous. On 400 during recovery retain unsynced status and require upgrade or repair before retrying.
+- **R10 Outcomes (2042).** Matching 200 retires its gen and promotes or queues per R9. Network, timeout,
+  malformed success, 429, 5xx or unknown failure marks D now and retries the identical tuple after 1 s doubling
+  to 30 s, also on reconnect. Neither elapsed time nor a read retires it. Newer taps supersede retry.
+  Check W4 before any callback. On 409 ingest counters. Duplicate or unseen settles with verification, no rebase.
+  Sequence means op never decided. Only for the latest tap in an intact journal, rotate writer/op, persist
+  returned high+1 (1 if exhausted), preserve frozen base and retry immediately. Never remint superseded
+  or restored stale taps. Mark D now for conflicts. Clean warmup or 400 rolls back with notice, no extra read.
+  Preserve prior debt and flag 400 during recovery as unsynced until repaired.
 - **R11 Detached (1904).** Only pending writes (including retries) and own reply POSTs start. No GET. Keep debt
   without expiry. Attach starts one owed read, joined by same-turn load. Retry and verification timers are separate.
-- **R12 Privacy.** R6 only. No friend bits from unconfirmed offers in decisions, requests or display. Keep D-106
-  confirmation based solely on receipt binding, expiry and generation. Keep D-116 fresh dispatch receipts for
-  eligible friend hints. OFF sends nothing to the friend and changes none of their counters. Use identical SQL
-  shape, lock order, error mapping and retry policy for either hidden friend value. Release consent responses
-  at ingress + 2 s for success and failure alike. Keep delivery off the response path, after commit.
-  Gate rollout on paired contention tests including timeout rates. Log no writer, session, sequence or receipt.
+- **R12 Privacy.** R6 and W5 only. Confirm by binding, expiry and generation alone. No unconfirmed friend bits
+  in requests, decisions or display. OFF changes no peer counter, hint, status, expiry or release schedule.
 - **R13 Convergence.** After finite valid taps, eventual reliable service and final resync of each live session,
   no checking or ownPending, C equals its projection. Assert one global result across sessions. Each writer's
   maximal seq fences every smaller one. A foreign OFF either commits after ON or prevents that unseen ON from
-  committing. Later explicit ON observing it wins. Same-value writes also fence. No retry can undo a newer set.
-- **R14 Lifecycle.** Section 10 rule 6 and section 6 drain. 401 closes, 404 retires before queue release.
-  Journal known, pending taps and sequence reservations in session-scoped secure storage before sending, restore the
-  latest tuple and known on same-session restart before new input. No receipts. Clear with session cleanup. Report
-  unsynced writes on storage failure or exhausted sign-out drain. No delivery guarantee after authorization ends.
+  committing. Explicit ON observing it wins. No-ops fence too. Late first OFF service is pending D-137.
+- **R14 Lifecycle.** Section 10 rule 6 and section 6 drain. Close on 401, retire on 404 before releasing jobs.
+  Bind a single-writer atomic journal to a non-migrating, backup-excluded installation key and monotonic
+  reservation marker. Persist newest tuple, era, known and allocation before send. Resume exact retry only
+  with intact matching journal. Missing, unreadable, copied or rolled-back state gets a fresh random writer,
+  never a restarted sequence under the old one. Reload counters before ON. OFF can bootstrap with base zero.
+  No receipts on disk. Clear on logout. Report storage or drain failure. Delivery requires authorization.
 
 **Required failing-first orderings (F-T-028).**
 
@@ -435,7 +440,7 @@ checks, ordered account locks and fresh session validation, before releasing loc
 
 ### 11.4 Schedule test (stacked PRs after #94; D-130 (5))
 
-**Harness.** Extend ReceiptServer with real toggles, warm-up, two sessions and 11.1. At service take snapshots,
+**Harness.** Extend ReceiptServer with toggles, warm-up, two writers sharing or splitting login, and W1-W5. At service take snapshots,
 execute locked transitions and issue offers. Friend enable emits only on rising mutual, revoke stays silent.
 Label controllable promises in send order. Fake schedule and clock, flush microtasks after each choice with a
 bounded loop. Choices are serve, deliver, lose before or after service (including late service or permanent
@@ -499,10 +504,11 @@ delayed delivery, lock contention, expiry and conflict. End at R13.
 Review this proposal before code. Each slice targets ≤400 changed lines including tests, one critical area.
 Commit saved failing probes first in the affected slice. Split fixtures or coverage into stacked PRs as needed.
 
-1. Orchestrator contract and strict parsing tests, then backend migration and locked transition tests, then route
-   integration and cutover, then deadline handling. Replay 11.3 against Postgres with both service orders,
-   duplicate no-ops, restart, rollback, concurrent devices, legacy bypass and 1963 paused before change and COMMIT.
-   Keep rollout gated until the client is ready. Require privacy differential and D-106/D-116 delivery probes.
+1. Orchestrator adds parallel ordered schemas and versioned fixtures only. Keep legacy exports, strict shapes
+   and producers intact. Separate PRs for auth deadlines/session validation, pool isolation, consent migration
+   and W3, restore barrier, then v3 routes and delivery behind negotiation. Producers emit required fields before
+   any consumer switches. Test coexistence at each merge. Measure W5 latency (GET + confirm ≥4 s) and replay
+   delta tests against Postgres. Separate any safety, call or room integration by critical area.
 2. **#95** generic resource. Start with 1822, 1901, 1904, 1909, 1910 and R10 failure probes. Replace applyingUntil
    with applying, implement R3-R5 including queued coalesced coverage and backoff independent of verifying flag,
    expose ownPending, prevent detached reads, add consent-only intent/retry hooks. Track seen, ρ and first mark,
@@ -512,6 +518,10 @@ Commit saved failing probes first in the affected slice. Split fixtures or cover
    promote with original mark, settleReply before offer. In consentFixPass (OQ-3, D-130 (2)) replace
    `by: "newer"` with settleReply("newer") then offer (still []), older stays [false], event undefined
    changes [] to [false]. Stop for a D-111 decision before any other expectation change.
-4. After #94 stack modelServer, scheduleExplorer and drain tests (1944/1945/1962), replay groups, then S1 and
+4. After #94 and mandatory upgrade, drain old writers and sockets, disable legacy consent routes (400
+   invalid_request), backfill under write freeze, activate v3 exclusively before mounting. Test both deployment
+   modes in CI. Never mix writers. Keep v2 tests and fixtures against the legacy mode.
+5. After #94 stack modelServer, scheduleExplorer and drain tests (1944/1945/1962), replay groups, then S1 and
    seed groups as separate PRs. Demonstrate applicable regressions against 8a20bf1 with a transport adapter.
-   Pin actual schedule counts and mutation failures. Keep all earlier reviewer tests.
+   Pin actual counts and mutations. Keep prior tests. 1983: script cases 1943, 1944/1962 and 1945 are sizing
+   examples only. Commit real failing timer, prefix and attach probes first in their implementation slices.
