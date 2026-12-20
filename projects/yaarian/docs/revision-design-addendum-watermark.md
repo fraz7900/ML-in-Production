@@ -181,18 +181,17 @@ no confirmation event, no secret logs and no dependence on a socket. Port the §
 offer, loss, confirm and reply steps. Compare histories with identical confirmed projections. Keep
 migration, settings and fixture checks, including a later no-op migration and every prior column.
 
-## Proposed D-092 test-list change
+## Approved test-list change (D-108 (a), D-111)
 
-**Pending human decision.** Which mobile assertion list should replace D-092 for receipt confirmation?
+D-111 approves exactly the replacements and additions listed below at `fa063bb` and nothing more.
+This list supersedes D-092's list for the mobile consent slice only. Call settings are unaffected.
+The adapted F-T-023-3/5/101 probes count as D-053's mandatory tests. Keep every unlisted assertion
+unchanged and preserve D-092's safety checks. If any test outside the list must change, stop and
+obtain a new human decision. Never widen the list.
 
-- **(a) Recommended.** Approve exactly the named replacements and additions below. Count the adapted
-  F-T-023-3/5/101 probes as D-053's mandatory tests. A received offer starts checking. A successful
-  confirm can apply it directly. Conflict, expiry or ambiguous confirmation requires a fresh confirmed
-  read. Keep every assertion outside the list.
-- **(b)** Keep D-092's list frozen and defer the mobile consent slice and toggle until a revised list is
-  approved. Immediate application on event arrival cannot implement D-106. Settings may proceed.
+Mobile consent work may be scheduled, but starts only after PR #80 merges or its interface is frozen.
 
-### Behaviour the proposed tests specify
+### Behaviour the approved tests specify
 
 Keep the offer paired with its own POST in the live scope. Deduplicate identical receipts, including
 the PUT echo. Serialize confirmations per friendship with a timeout. Never apply on arrival alone.
