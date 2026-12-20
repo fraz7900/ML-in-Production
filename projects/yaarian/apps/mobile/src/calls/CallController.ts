@@ -1,6 +1,7 @@
-import type { Call, ServerEvent } from "@yaarian/shared";
+import type { Call } from "@yaarian/shared";
 
 import { ApiError } from "../api/errors";
+import type { BusEvent } from "../events/bus";
 import { CallReads } from "./callReads";
 import type { CallApi, CallView } from "./callApi";
 import { classifyAcceptFailure, createFailureReason, matchesIdentity, ringDeadlineMs, terminalReason, type CallIdentity } from "./callEvidence";
@@ -195,7 +196,8 @@ export class CallController {
     );
   }
 
-  handleEvent(event: ServerEvent): void {
+  /** D-152: dispatches on `type` and ignores the envelope version `v`; a v2 `consent.updated` offer matches nothing here. */
+  handleEvent(event: BusEvent): void {
     if (this.destroyed) return;
     this.checkDeadlines();
     if (event.type === "call.ringing") return this.onRing(event.call);
