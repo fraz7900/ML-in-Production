@@ -2,7 +2,6 @@ import { createHash, randomUUID } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import type { AddressInfo } from "node:net";
 
-import { newOpaqueId } from "@yaarian/shared";
 import type { FastifyInstance } from "fastify";
 import { AccessToken } from "livekit-server-sdk";
 import { Pool } from "pg";
@@ -11,6 +10,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { readConfig } from "./config.js";
 import { migrate } from "./db.js";
 import { Delivery } from "./delivery.js";
+import { createWorld, insertJoin, type JoinOverrides, type World } from "./join-fixtures.js";
 import type { RateLimiter } from "./limits.js";
 import { JoinCheckError, processInboxEvent, type JoinOutcome } from "./rooms/join-check.js";
 import type { Media, RoomInfo } from "./rooms/media.js";
@@ -47,34 +47,12 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
     pool: db.pool, config, delivery: new Delivery(undefined), rate: {} as RateLimiter, media: media(), warnRoomCleanup: () => undefined,
   });
 
-  interface World { id: string; caller: string; callee: string; friendship: string; sid: string; nonce: string;
-    identity: { caller: string; callee: string } }
   async function world(state = "accepted"): Promise<World> {
-    const [caller, callee] = [newOpaqueId("acct"), newOpaqueId("acct")].sort((x, y) => (x < y ? -1 : 1)) as [string, string];
-    const w: World = { id: newOpaqueId("call"), caller, callee, friendship: newOpaqueId("fr"), sid: `RM_${randomUUID()}`,
-      nonce: newOpaqueId("room"), identity: { caller: newOpaqueId("cp"), callee: newOpaqueId("cp") } };
-    for (const id of [caller, callee]) {
-      await db.pool.query("INSERT INTO accounts (id, handle, terms_version, declared_adult) VALUES ($1,$2,'2026-12-16',true)",
-        [id, `jc_${randomUUID().slice(0, 12)}`]);
-    }
-    await db.pool.query("INSERT INTO friendships (id, account_a, account_b, since, warmed_up_at) VALUES ($1,$2,$3,clock_timestamp(),clock_timestamp())",
-      [w.friendship, caller, callee]);
-    await db.pool.query("INSERT INTO consents (friendship_id, account_id) VALUES ($1,$2),($1,$3)", [w.friendship, caller, callee]);
-    await db.pool.query(`INSERT INTO calls (id, friendship_id, caller, callee, state, created_at, ring_expires_at, accepted_at,
-      room_ready_at, room_provisioned_once, room_nonce, room_sid) VALUES ($1,$2,$3,$4,$5,clock_timestamp(),
-      clock_timestamp() + interval '60 seconds', clock_timestamp(), clock_timestamp(), true, $6, $7)`,
-    [w.id, w.friendship, caller, callee, state, w.nonce, w.sid]);
-    await db.pool.query("INSERT INTO call_participants VALUES ($1,$2,$3),($1,$4,$5)", [w.id, caller, w.identity.caller, callee, w.identity.callee]);
+    const w = await createWorld(db.pool, state);
     rooms = [{ name: w.id, sid: w.sid, metadata: w.nonce }];
     return w;
   }
-  async function event(w: World, over: { rs?: string; identity?: string; room?: string } = {}): Promise<string> {
-    const id = `EV_${randomUUID()}`;
-    await db.pool.query(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, room_name, room_sid, identity, participant_sid)
-      VALUES ($1,'participant_joined',$2,$3,$4,$5,$6)`,
-    [id, Math.floor(Date.now() / 1000), over.room ?? w.id, over.rs ?? w.sid, over.identity ?? w.identity.callee, `PA_${randomUUID()}`]);
-    return id;
-  }
+  const event = async (w: World, over: JoinOverrides = {}) => (await insertJoin(db.pool, w, over)).id;
   const row = async (id: string) => (await db.pool.query("SELECT * FROM livekit_inbox WHERE event_id = $1", [id])).rows[0];
   const sql = (text: string, args: unknown[] = []) => db.pool.query(text, args);
   const cleanupRows = async (w: World) => (await sql("SELECT * FROM room_cleanup WHERE call_id = $1", [w.id])).rows;
@@ -134,15 +112,21 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
     ["a removed friendship", (w) => sql("UPDATE friendships SET removed_at = clock_timestamp() WHERE id = $1", [w.friendship])],
     ["a friendship that is not warmed up", (w) => sql("UPDATE friendships SET warmed_up_at = NULL WHERE id = $1", [w.friendship])],
   ];
-  it.each(denials)("denies %s: commits a removal item bound to the joined generation and keeps the call", async (_name, mutate, over) => {
+  // T-019.1d-ii: when the joined room generation is gone (absent, or another SID), design 4.2 step 1 completes the
+  // committed removal item at once, so its row ends done instead of waiting for a retry. The other denials keep the
+  // item pending here because this fake offers no participant list (an uncertain removal is retried).
+  const generationGone = new Set(["a room SID of an older generation while the current room matches", "a probed room with another SID", "an absent room"]);
+  it.each(denials)("denies %s: commits a removal item bound to the joined generation and keeps the call", async (name, mutate, over) => {
     const w = await world();
     await mutate(w);
     const id = await event(w, over);
     const before = await row(id);
     const cleanupBefore = await cleanupRows(w);
     expect(await processInboxEvent(services(), id)).toBe("denied");
-    expect(await row(id)).toMatchObject({ state: "pending", work: "remove", room_name: before.room_name, room_sid: before.room_sid,
-      identity: before.identity, participant_sid: before.participant_sid });
+    expect(await row(id)).toMatchObject(generationGone.has(name)
+      ? { state: "done", work: "remove", room_name: null, participant_sid: null }
+      : { state: "pending", work: "remove", room_name: before.room_name, room_sid: before.room_sid,
+        identity: before.identity, participant_sid: before.participant_sid });
     expect((await sql("SELECT state FROM calls WHERE id = $1", [w.id])).rows[0].state).toBe("accepted");
     expect(await cleanupRows(w)).toEqual(cleanupBefore);
     expect(closed).toEqual([]);
