@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "PASS",
+  "reviewed_head": "1df8b7224696c29592b78e8b3135c5f80ca495d7",
+  "base": "ce919ddc2b2ac23ea2a4fdc846611744ae10a512",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "a56ab2dd-234e-49d3-be3d-023073e1a4e5"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T12:05:17.854609+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "D-134 Opus second review (fresh, no authoring context). Heads: #88 7812aed, #92 3620180, #96 082f491, #97 ce919dd, #99 1df8b72, #101 327ec98, #102 257d5f3. (1) F-T-015-801 fixed. onJoined now puts the connected handle in the current slot (media) before move() closes the old reads. retire() is the single release path, so GET cancellation re-entering with Block or destroy releases the handle exactly once. A late join after teardown goes through the slot===null / !isCurrent branch and releases once. The committed reviewer test is byte-identical to p2-d123-astra-801.test.ts. Mutation results, at both 7812aed and 257d5f3: restoring the f51a756 onJoined fails 3 tests (the reviewer's 801 test plus 2 of the 3 new behaviour tests). A double-release mutant (an extra releaseMedia when move returns null) fails the same 3. The 721/725 tests (p2-r2-astra-88, p2-r2-astra-725, callControllerP2Fix88/88b) pass at both heads and under both mutants. No existing test was modified or deleted (git diff --diff-filter=DM is empty for f51a756..7812aed and 559df78..257d5f3). Four extra ordering probes pass at both heads: join after destroy; join after Block then destroy; a GET abort listener doing Block plus destroy; a subscriber Block on the active emit. (2) The fix adds no new BLOCKER or MAJOR, and the extra probes found none. One MINOR: the PR-body mutation claim is inaccurate (861). (3) Restack: git range-diff shows every commit '=' for #96 (5), #97 (8), #99 (9), #101 (3) and #102 (12). The PR diffs for #96, #97, #101 and #102 are byte-identical. #99 differs only in one index line and one hunk offset. On #92, commits 1, 3, 4, 6 and 7 are '='. Commits 2 (a6cc464) and 5 (3d09501) differ only by the mechanical rebase onto the new onJoined prologue. Commit 8 (3620180) has the same hunk as 226fa26 at shifted context. At the tip, onJoined keeps the 709 not-connected check: the handle is not installed, failLocally retires first (724), then the handle is released once. It also keeps the 2c.2 subscribe / handoff-disconnect check / beginCapture after a non-null move. The net source delta 559df78..257d5f3 equals the #88 fix alone. Every PR base is the restacked branch below it. (4) At 257d5f3: npm ci --ignore-scripts OK, npm run typecheck exit 0, npm run lint exit 0. The 17 call-controller and reviewer suites pass (229 tests). The full mobile jest suite passes: 96 suites, 993 passed, 10 todo. The 7812aed call-controller suites pass in an extracted copy (13 suites, 187 tests). Backend and shared tests were not run: the shared package is unchanged and no backend file changed.",
+    "findings": []
+  }
+}
