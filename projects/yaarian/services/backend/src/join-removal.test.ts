@@ -6,7 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 
 import { buildApp } from "./app.js";
 import { Delivery } from "./delivery.js";
-import { createWorld, insertJoin, joinedEvent, postSigned, type World } from "./join-fixtures.js";
+import { createWorld, insertJoin, joinedEvent, postSigned, waitForPausedDenial, type World } from "./join-fixtures.js";
 import type { RateLimiter } from "./limits.js";
 import { drainDetached, joinChecker, processInboxEvent, retryInbox, type JoinControls } from "./rooms/join-check.js";
 import type { Media } from "./rooms/media.js";
@@ -103,7 +103,7 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
     await listener.listen({ host: "127.0.0.1", port: 0 });
     const reply = postSigned((listener.server.address() as AddressInfo).port, join).then(r => r.status);
     try {
-      await new Promise(resolve => setTimeout(resolve, 150));
+      await waitForPausedDenial(db.pool);
       await holder.query("SELECT id FROM calls WHERE id=$1 FOR UPDATE", [w.id]);
       expect(await row(id)).toMatchObject({ state: "pending", work: "remove" });
       allowList();

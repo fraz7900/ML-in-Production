@@ -216,13 +216,13 @@ describe.skipIf(skipDbTests)("stale room repair and room_started (requires compo
     expect(await generation(w)).toMatchObject({ ready: false, room_nonce: null, room_sid: null, retry_due: true });
   });
 
-  it("cleanRoom deletes nothing when the room has another SID: it drops the row and re-evaluates that room", async () => {
+  it("cleanRoom deletes nothing when the room has another SID: it decides that room as a room_started, keeping attempts", async () => {
     const w = await world();
     live = [{ name: w.id, sid: "RM_newer", metadata: "room_newer" }];
     await staleRow(w, "RM_stale", 2);
     await retryRoomCleanup(services());
     expect(closed).toEqual([]);
-    expect(await cleanup(w)).toMatchObject([{ stale_sid: "RM_newer", attempts: 0, due: true }]);
+    expect(await cleanup(w)).toMatchObject([{ stale_sid: "RM_newer", attempts: 3, due: true }]);
     expect(await generation(w)).toMatchObject(intact(w));
     live = [{ name: w.id, sid: w.sid, metadata: w.nonce }];
     await sql("UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id = $1", [w.id]);
@@ -240,6 +240,16 @@ describe.skipIf(skipDbTests)("stale room repair and room_started (requires compo
     await sql("UPDATE calls SET accepted_at=clock_timestamp() - interval '7 days' WHERE id=$1", [w.id]);
     await retryRoomCleanup(services());
     expect((await generation(w)).state).toBe("ended");
+  });
+
+  it("room_started on an accepted call whose repair row is backed off makes it due now and binds it to the probed room", async () => {
+    const w = await world();
+    live = [{ name: w.id, sid: "RM_y", metadata: "room_y" }];
+    await sql(`INSERT INTO room_cleanup (call_id, stale_sid, attempts, retry_at)
+      VALUES ($1, 'RM_x', 2, clock_timestamp() + interval '30 seconds')`, [w.id]);
+    expect(await processInboxEvent(services(), await started(w, "RM_y"))).toBe("done");
+    expect(await cleanup(w)).toMatchObject([{ stale_sid: "RM_y", attempts: 2, due: true }]);
+    expect(closed).toEqual([]);
   });
 
   it("cleanRoom postpones, and keeps the generation, on a probe error or a failed close", async () => {

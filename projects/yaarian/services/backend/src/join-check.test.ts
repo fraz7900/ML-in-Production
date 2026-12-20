@@ -10,7 +10,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { readConfig } from "./config.js";
 import { migrate } from "./db.js";
 import { Delivery } from "./delivery.js";
-import { createWorld, insertJoin, type JoinOverrides, type World } from "./join-fixtures.js";
+import { createWorld, insertJoin, waitForPausedDenial, type JoinOverrides, type World } from "./join-fixtures.js";
 import type { RateLimiter } from "./limits.js";
 import { drainDetached, JoinCheckError, processInboxEvent, type JoinOutcome } from "./rooms/join-check.js";
 import type { Media, RoomInfo } from "./rooms/media.js";
@@ -72,7 +72,7 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
     probe = async () => { await sleep(200); return rooms; };
     const reply = processInboxEvent(services(config), id).then(String, () => "error");
     try {
-      await new Promise(resolve => setTimeout(resolve, 150));
+      await waitForPausedDenial(db.pool);
       await holder.query("SELECT id FROM calls WHERE id=$1 FOR UPDATE", [w.id]);
       expect(await row(id)).toMatchObject({ state: "pending", work: "remove" });
       const result = await Promise.race([reply, new Promise(resolve => setTimeout(() => resolve("waiting"), 1350))]);

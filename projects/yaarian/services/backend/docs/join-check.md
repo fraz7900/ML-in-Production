@@ -622,9 +622,14 @@ above is the design; these notes are the decisions it refers to.
 - **`room_started`.** Handled by the same inbox processing as a join (snapshot, probe, lock, retry when outdated). A call
   that is not accepted skips the probe. A probe error is a check error: the row stays pending and `retryInbox` retries it
   (backoff and alert as for any pending item), there being no participant to remove.
-- **"Drops the row and re-evaluates" (3, step 2).** Done inline in `cleanRoom`, under the same locks: the row is deleted,
-  and a room that does not match the retained generation gets a fresh row bound to its SID (attempts restart). No
-  synthetic inbox event is written, so the re-evaluation cannot be deduplicated away by a completed event id.
+- **"Deletes nothing, re-evaluates that room as a fresh `room_started`" (3, step 2).** `cleanRoom` writes a `room_started`
+  inbox event for the probed SID, backs the row off (attempts, age and alert are kept) and, once its locks are released,
+  runs the real decision, so expiry and lock order are the decision's. That decision binds the row to the probed room and
+  makes it due now, or drops it when the room is the retained generation. An event that cannot run now stays a pending
+  inbox row for `retryInbox`. The delete is bound to the recorded SID: after the removals `close(…, onlySid)` probes again
+  and rejects if the room was replaced (F-T-019-1922).
+- **`room_started` commit (R4, R5).** A decision that writes (`done`) is gated like a join decision (F-T-019-1923). A failed
+  retry's postpone and alert go through the bounded `recordWrite` chain (F-T-019-1924).
 - **Token route.** It fences on any `room_cleanup` row (503, after the eligibility check), starts the repair for a present
   stale room, and passes the probed SID to `settleRoomProvisioning` (the #87 backlog item: without it a settled call has
   no SID and would read as stale).

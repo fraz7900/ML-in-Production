@@ -70,8 +70,9 @@ async function completeRow(db: Db, eventId: string): Promise<void> {
 }
 
 // A live call whose present room is not its retained generation, with nothing pending, is stale (design 3).
+const differs = (retained: Generation, room: RoomInfo) => isStaleRoom(retained, { nonce: room.metadata, sid: room.sid });
 const needsRepair = (retained: Generation, room: RoomInfo | null): room is RoomInfo =>
-  room !== null && retained.provisioning === null && !retained.cleanup && isStaleRoom(retained, { nonce: room.metadata, sid: room.sid });
+  room !== null && retained.provisioning === null && !retained.cleanup && differs(retained, room);
 
 // Design 4.3 for a verified room_started, under the call lock; the probe is the one taken before the lock (never the
 // event's SID alone). No RPC runs here.
@@ -82,7 +83,13 @@ async function decideRoomStarted(db: PoolClient, deliver: Deliver, services: Ser
   if (!sameGeneration(snapshot, retained)) return "outdated";
   const live = await expireCall(db, services, deliver, call, now);
   if (live.state !== "accepted") await queueRoomCleanup(db, deliver, services, call.id);
-  else if (retained.cleanup) await db.query("UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id = $1", [call.id]);
+  else if (retained.cleanup) {
+    // A repair is in progress: bind it to the probed room (kept attempts, age and alert), or drop it when that room is
+    // the retained generation. An absent room only makes it due now.
+    if (room && !differs(retained, room)) await db.query("DELETE FROM room_cleanup WHERE call_id = $1", [call.id]);
+    else await db.query("UPDATE room_cleanup SET retry_at = clock_timestamp(), stale_sid = coalesce($2, stale_sid) WHERE call_id = $1",
+      [call.id, room?.sid ?? null]);
+  }
   else if (retained.provisioning !== null) await db.query("UPDATE calls SET room_retry_at = clock_timestamp() WHERE id = $1", [call.id]);
   else if (needsRepair(retained, room)) await queueRoomCleanup(db, deliver, services, call.id, room.sid);
   await completeRow(db, row.event_id);
@@ -192,7 +199,8 @@ async function attempt(services: Services, eventId: string, deadline: number, ph
     statementTimeoutMs: Math.max(0, Math.floor(deadline - joinClock.now())) + STATEMENT_SLACK_MS,
     beforeCommit: (result) => {
       if (!result) throw new JoinCheckError();
-      if (result.outcome === "allowed" || result.outcome === "denied") phase.gate();
+      // A room_started decision writes too ("done"), so it is gated like a join decision (R4, R5).
+      if (result.outcome === "allowed" || result.outcome === "denied" || result.outcome === "done") phase.gate();
       else phase.checkDecisionTime();
     },
     afterCommit: phase.observeCommit,
@@ -472,7 +480,7 @@ export async function retryInbox(services: Services, controls?: JoinControls,
     await processInboxEvent(services, row.event_id, controls)
       // A room_started has no participant to remove: it backs off and alerts like any pending item (design 4.3).
       .catch(() => row.kind === "room_started"
-        ? recordStep(services, (db) => postpone(db, services, row.event_id)).catch(() => undefined)
+        ? recordWrite(services, () => recordStep(services, (db) => postpone(db, services, row.event_id)))
         : failClosed(services, { id: row.event_id, ...targetOf(row),
           ...(row.received_at ? { firstSeen: row.received_at.getTime() } : {}) }, controls, retain));
   }

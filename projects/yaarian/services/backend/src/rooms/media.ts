@@ -46,7 +46,9 @@ export interface Media {
   // CreateRoom; resolves with the new room's SID.
   open(callId: string, nonce: string): Promise<string>;
   occupied(callId: string): Promise<boolean>;
-  close(callId: string, identities: string[]): Promise<void>;
+  // With `onlySid` (a stale-room repair) the room is deleted only if it is still that generation after the removals;
+  // a replacement rejects instead (design 3 step 2).
+  close(callId: string, identities: string[], onlySid?: string): Promise<void>;
   // ListRooms: the named rooms that exist, or every room for an empty list. An error is never an empty list.
   rooms(names: string[]): Promise<RoomInfo[]>;
   // ListParticipants. An error or a malformed reply is never an empty list. An absent room answers 200 with an
@@ -127,9 +129,14 @@ export function liveKitMedia(config: Config): Media {
         throw new HttpError(503, "internal");
       }
     },
-    async close(callId, identities) {
+    async close(callId, identities, onlySid) {
       await Promise.allSettled(identities.map((identity) =>
         rpc("RemoveParticipant", { roomAdmin: true, room: callId }, { room: callId, identity })));
+      if (onlySid !== undefined) {
+        const current = await probe(callId);
+        if (!current) return;
+        if (current.sid !== onlySid) throw new HttpError(503, "internal");
+      }
       try {
         await rpc("DeleteRoom", { roomCreate: true }, { room: callId });
       } catch (error) {
@@ -218,7 +225,7 @@ export async function sendFenced(services: Pick<Services, "pool" | "media">, cal
   }
 }
 
-type CleanupServices = Pick<Services, "pool" | "media" | "config" | "warnRoomCleanup">;
+type CleanupServices = Pick<Services, "pool" | "media" | "config" | "warnRoomCleanup"> & Partial<Services>;
 
 async function postponeCleanup(db: PoolClient, { config }: CleanupServices, callId: string): Promise<boolean> {
   const row = await one<{ warn: boolean }>(db, `
@@ -249,23 +256,26 @@ export const isStaleRoom = (retained: { nonce: string | null; sid: string | null
   room.sid !== retained.sid || room.nonce !== retained.nonce;
 
 // The repair of a stale room on a live call (design 3, steps 2 and 3), under the call and cleanup locks. Only the room
-// whose SID is the recorded one is closed; another SID deletes nothing and is decided afresh. Once absence is confirmed
-// the generation is cleared, so the next token request or prepareRoom reserves a repair and creates a new one.
-async function repairStaleRoom(db: PoolClient, services: CleanupServices, callId: string, staleSid: string): Promise<boolean> {
+// whose SID is the recorded one is closed (and only if it is still that room after the removals); another SID deletes
+// nothing and is decided afresh as a verified room_started (an inbox event, so expiry and the lock order are the real
+// decision's). Once absence is confirmed the generation is cleared, so the next token request or prepareRoom reserves a
+// repair and creates a new one.
+type Repair = boolean | { warn: boolean; reevaluate: string };
+
+async function repairStaleRoom(db: PoolClient, services: CleanupServices, callId: string, staleSid: string): Promise<Repair> {
   if (await pendingProvisioning(db, callId)) return postponeCleanup(db, services, callId);
   const room = await services.media.probe(callId).catch(() => undefined);
   if (room === undefined) return postponeCleanup(db, services, callId);
   if (room && room.sid !== staleSid) {
-    await db.query("DELETE FROM room_cleanup WHERE call_id = $1", [callId]);
-    const retained = (await one<{ nonce: string | null; sid: string | null }>(db,
-      "SELECT room_nonce AS nonce, room_sid AS sid FROM calls WHERE id = $1", [callId]))!;
-    if (isStaleRoom(retained, room)) await db.query("INSERT INTO room_cleanup (call_id, stale_sid) VALUES ($1, $2)", [callId, room.sid]);
-    return false;
+    const reevaluate = newOpaqueId("syn");
+    await db.query(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, room_name, room_sid)
+      VALUES ($1, 'room_started', floor(extract(epoch FROM clock_timestamp())), $2, $3)`, [reevaluate, callId, room.sid]);
+    return { warn: await postponeCleanup(db, services, callId), reevaluate };
   }
   if (room) {
     const { rows } = await db.query<{ identity: string }>("SELECT identity FROM call_participants WHERE call_id = $1", [callId]);
     try {
-      await services.media.close(callId, rows.map((row) => row.identity));
+      await services.media.close(callId, rows.map((row) => row.identity), staleSid);
     } catch {
       return postponeCleanup(db, services, callId);
     }
@@ -284,7 +294,7 @@ async function repairStaleRoom(db: PoolClient, services: CleanupServices, callId
 // An ambiguous record whose room is absent therefore stays, backs off, and raises the fixed-code alert.
 async function cleanRoom(services: CleanupServices, callId: string): Promise<void> {
   const { pool, media } = services;
-  const warn = await transact(pool, async (db) => {
+  const pass = await transact(pool, async (db): Promise<Repair> => {
     if (!await lockCleanup(db, callId)) return false;
     const pending = await pendingProvisioning(db, callId);
     if (pending) {
@@ -307,7 +317,12 @@ async function cleanRoom(services: CleanupServices, callId: string): Promise<voi
     await db.query("DELETE FROM room_cleanup WHERE call_id = $1", [callId]);
     return false;
   });
-  if (warn) services.warnRoomCleanup();
+  if (typeof pass === "boolean" ? pass : pass.warn) services.warnRoomCleanup();
+  // After the locks are released. A decision that cannot run now stays a pending inbox row for retryInbox.
+  if (typeof pass === "object" && services.delivery && services.rate) {
+    const { processInboxEvent } = await import("./join-check.js");
+    await processInboxEvent(services as Services, pass.reevaluate).catch(() => undefined);
+  }
 }
 
 // New evidence makes the cleanup due now and keeps its attempts, age and alert (design 4.3). A SID binds it to that

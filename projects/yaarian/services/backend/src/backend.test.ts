@@ -84,9 +84,9 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       participants: live.participants,
       remove: live.remove,
       occupied: live.occupied,
-      async close(id, identities) {
+      async close(id, identities, onlySid) {
         if (failRoomClose.has(id)) throw new Error("test media outage");
-        await live.close(id, identities);
+        await live.close(id, identities, onlySid);
         roomsOpened.delete(id);
         roomsDeleted.push(id);
       },
