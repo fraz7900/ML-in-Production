@@ -80,15 +80,19 @@ export function createAudioQueue(bridge: AudioBridge): AudioQueue {
 
   async function stopNative(owner: number): Promise<boolean> {
     stopping.add(owner);
-    const ack = await attempt(() => bridge.stop()).finally(() => stopping.delete(owner));
-    const confirmed = settledOk(ack, false);
-    if (confirmed && nativeOwner === owner) {
-      nativeOwner = null;
-      uncertain = false;
-    } else if (!confirmed) {
-      uncertain = true;
+    try {
+      const ack = await attempt(() => bridge.stop());
+      const confirmed = settledOk(ack, false);
+      if (confirmed && nativeOwner === owner) {
+        nativeOwner = null;
+        uncertain = false;
+      } else if (!confirmed) {
+        uncertain = true;
+      }
+      return confirmed;
+    } finally {
+      stopping.delete(owner); // F-T-015-705: cleared only after ownership and uncertainty were updated, in the same turn
     }
-    return confirmed;
   }
 
   async function runStart(lease: AudioLease): Promise<AudioResult> {
