@@ -8,7 +8,7 @@
     "agent_id": "d9d5f3c7-c8ec-4a61-afb2-fe20e8f20a1f"
   },
   "branch": "agent/T-019-flake-fix",
-  "head_commit": "1d67b4928882a6e0264ad313d655cf9ec4459532",
+  "head_commit": "aefc2c4d2bf9f22040844e8eeaaf04c5fa3a281e",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-flake-fix",
   "files_changed": [
     "projects/yaarian/services/backend/src/stale-room.test.ts",
@@ -16,20 +16,22 @@
     "projects/yaarian/services/backend/src/join-fixtures.ts"
   ],
   "commands_run": [
-    "npx vitest run src/stale-room.test.ts (x20 serial, x60 with concurrent join-removal.test.ts)",
-    "npx vitest run src/join-check.test.ts (x20 serial, x20 with concurrent join-removal.test.ts)",
+    "npx vitest run --no-file-parallelism (backend, serial)",
+    "bash scripts/check.sh",
+    "npx vitest run (backend, default parallelism)",
     "npm run typecheck",
     "npm run lint"
   ],
-  "test_output_tail": "flake fix only; PR #130 draft, head 1d67b4928882a6e0264ad313d655cf9ec4459532; full backend suite and check.sh NOT run (awaiting go: tests)",
+  "test_output_tail": "flake fix PR #130 (draft), head aefc2c4d2bf9f22040844e8eeaaf04c5fa3a281e; F-T-019-1924 left open, unreproduced",
   "metrics_files": [
-    "stale-room serial before 17/20 after 20/20",
-    "join-check with concurrent join-removal before 11/20 after 20/20",
-    "stale-room with concurrent join-removal after 59/60 (1 unreproduced F-T-019-1924 failure)"
+    "serial suite exit 0: 557 passed, 7 skipped, 26 files + 1 skipped",
+    "parallel suite exit 0: 557 passed, 7 skipped, no failing files",
+    "check.sh exit 0",
+    "1d67b49 serial suite failed 6 pair-lock tests (my application_name in config URL), fixed in aefc2c4"
   ],
   "assumptions": [
-    "both flakes are test races (shared schema state; database-wide pg_stat_activity), no product race"
+    "both flakes are test races, no product race"
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T22:48:23.846507+00:00"
+  "written_at": "2026-12-20T23:04:50.424249+00:00"
 }

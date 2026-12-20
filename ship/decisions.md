@@ -3393,3 +3393,13 @@ six are the recommended options"). The operator's message, quoted:
 - Test-slot rule for this task: focused single DB test files may run at any time; the full backend suite and
   scripts/check.sh still need "go: tests". If the Codex sandbox denies loopback access to the compose Postgres/Redis,
   the escalation for that test command is approved (tests in the agent's own worktree).
+
+## D-178 (2026-12-20 ~21:40 EST): orchestrator (brief owner): T-030 slice 4 split and readings of W3
+
+- Asked by: the T-030 slice 4 implementer (about 578 lines against the brief's ~400). Not a human decision.
+- Split: 4a = migration 018 (consent_owners, consent_writers, consent_ops), backfill, migration test, and the
+  friendships-insert trigger that creates owner rows (draft PR against main); 4b = consent/ordering.ts
+  (loadOrderedConsent, decideOrderedConsent) and the W3 tests, stacked on 4a. Each gets fresh Astra + Opus reviews.
+- Readings of W3 accepted for review (in the PR bodies): owner rows for new friendships via the trigger; OFF stamps
+  the writer's last_off with the new ownVersion and only other writers' last_off fences an ON; era and warm-up are
+  passed in by the caller (era stored from slice 5); 2043 restore halves are slice 5 tests, route halves slice 6.
