@@ -1322,3 +1322,5 @@ WSL (as your normal user):
 - ~14:50 EST Dec 20: #112 chore stopped before pushing: after #105 landed, #112's "Implementation notes (1d stack)" contradict main's section 10 (claims section 10 still says 7 s / 7.5 s and the old split, and lives on another branch). Orchestrator chose option (a): restack as main plus #112's hunks, then one separate docs-only commit making the notes consistent (drop the stale "replaces" claims, point at section 10, add the F-T-019-1831 test-mode close-alert wording, keep the 1394 runbook bullet). The restack checks will review that commit.
 
 - ~15:00 EST Dec 20: #92 restack checks PASS at 6e6152b (Astra T-015.87, Opus T-015.88): merge-ready.
+
+- 12:28 EST Dec 20: operator MERGED #92 42279de; #96 retargeted, conflicts -> #96 chore started (claude3). #112 restack checks running at 8dbb90a (Astra codex-personal 979bb3cf, Opus claude2 2c3d3d4b).
