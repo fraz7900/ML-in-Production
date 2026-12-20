@@ -1070,3 +1070,11 @@ WSL (as your normal user):
   on codex-personal (f0bce99c; the default Astra seat, free since T-022's delta is on hold for D-097) and slice 2 Opus
   review on claude5 (eff48b2a). claude5 now runs one Opus review plus the slice 2 Checker (Sonnet). Next: the T-027
   Astra delta on codex-academic once its 5-hour window resets (~21:50).
+- 2026-12-19 21:52 EST MERGED by the human (squash, at the reviewed heads): #44 -> 9d51b62 (T-011 M1-C.2 e2e), #42 ->
+  e342409 (T-019 slice 1a), #51 -> 0dd93fb (T-020 phase 2 prep), #52 -> 0297d7a (T-025 Phase 1 design), #57 -> 7c2d790
+  (T-026 design note; head 6278cf3 = doc-only edits after the fe0a420 PASS), #59 -> 4805683 (T-023 slice 2). main is
+  4805683 (CI was running at 21:45). Consequences: T-019 slice 1b may start (brief must carry the T-025 stale-SID
+  re-check requirement for 1e); PR #58 (T-022, b05b464) now conflicts on projects/yaarian/package.json test:e2e, so any
+  rebase changes its head and the reviews at dd8b4d7/b05b464 do not carry over (to plan after D-097; no T-022 pass until
+  then); T-028 slice 3 is cut from the new main; PR #70/#71 (slices 1-2) were cut before these merges and touch no
+  merged file. Migration order now: 010 (T-019, on main), 011 (T-028 slice 2).
