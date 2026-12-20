@@ -1,4 +1,4 @@
-import { MAX_CALL_RING_TIMEOUT_SECONDS, type Call, type ServerEvent } from "@yaarian/shared";
+import type { Call, ServerEvent } from "@yaarian/shared";
 
 import { ApiError } from "../api/errors";
 import type { CallApi, CallView } from "./callApi";
@@ -7,8 +7,6 @@ import type { CallPhase, CallRole, CallSnapshot, EndedReason, MediaJoin, MediaPo
 
 /** Provisional deadline for the create POST to return an id (design: "Deadlines and event precedence"). */
 export const OUTGOING_START_DEADLINE_MS = 10_000;
-/** A retired id stays remembered for the longest ring window the contract allows. */
-const RETIRED_ID_WINDOW_MS = MAX_CALL_RING_TIMEOUT_SECONDS * 1000;
 
 type Schedule = (run: () => void, delayMs: number) => () => void;
 
@@ -30,6 +28,8 @@ interface Slot extends CallIdentity {
   peerId: string;
   /** Start deadline in outgoingStarting, then the server ring deadline. Null once joining. */
   deadlineMs: number | null;
+  /** The call's own server ring deadline once its id is bound (kept after joining): a retired id is remembered until then. */
+  ringEndMs: number | null;
   media: MediaJoin | null;
   abort: AbortController;
   cancelTimer: () => void;
@@ -93,7 +93,7 @@ export class CallController {
     if (this.destroyed) return;
     this.clearEnded();
     if (this.slot !== null) return;
-    const base = this.newSlot({ phase: "outgoingStarting", role: "caller", peerId, callId: null, callerId: this.deps.selfId, calleeId: peerId, friendshipId, deadlineMs: this.deps.now() + OUTGOING_START_DEADLINE_MS });
+    const base = this.newSlot({ phase: "outgoingStarting", role: "caller", peerId, callId: null, callerId: this.deps.selfId, calleeId: peerId, friendshipId, deadlineMs: this.deps.now() + OUTGOING_START_DEADLINE_MS, ringEndMs: null });
     const attempt = this.move({}, base);
     if (attempt === null) return;
     const launchedGen = this.gen;
@@ -111,6 +111,8 @@ export class CallController {
     if (!this.deps.acceptEnabled || !this.isDisplayed(gen, callId) || slot?.phase !== "incomingRinging") return;
     const accepting = this.move({ phase: "accepting" });
     if (accepting === null) return;
+    this.checkDeadlines(); // a subscriber may have consumed the last millisecond: never POST at or past the deadline
+    if (!this.isCurrent(accepting)) return;
     const send = this.send(() => this.deps.api.act(accepting.callId as string, "accept"));
     void send?.then(
       (view) => this.onAcceptReply(accepting, view),
@@ -186,7 +188,7 @@ export class CallController {
       this.dispatchAction(call.id, "decline");
       return;
     }
-    const base = this.newSlot({ phase: "incomingRinging", role: "callee", peerId: call.caller, callId: call.id, callerId: call.caller, calleeId: call.callee, friendshipId: call.friendshipId, deadlineMs: ringDeadlineMs(call) });
+    const base = this.newSlot({ phase: "incomingRinging", role: "callee", peerId: call.caller, callId: call.id, callerId: call.caller, calleeId: call.callee, friendshipId: call.friendshipId, deadlineMs: ringDeadlineMs(call), ringEndMs: ringDeadlineMs(call) });
     this.move({}, base);
   }
 
@@ -200,7 +202,7 @@ export class CallController {
     if (reason !== null) return this.retire(reason);
     const deadlineMs = ringDeadlineMs(call);
     if (this.deps.now() >= deadlineMs) return this.retire("expired");
-    const bound = this.move({ phase: "outgoingRinging", callId: call.id, deadlineMs });
+    const bound = this.move({ phase: "outgoingRinging", callId: call.id, deadlineMs, ringEndMs: deadlineMs });
     if (bound !== null && call.state === "accepted") this.beginJoin();
   }
 
@@ -212,7 +214,7 @@ export class CallController {
   /** A reply for a retired attempt can only compensate, and only for a call this attempt itself created. */
   private compensateCreate(call: Call, matched: boolean): void {
     if (!matched) return;
-    this.remember(this.retired, call.id, this.deps.now() + RETIRED_ID_WINDOW_MS);
+    this.remember(this.retired, call.id, ringDeadlineMs(call));
     if (call.state === "ringing") this.dispatchAction(call.id, "cancel");
     else if (call.state === "accepted") this.dispatchAction(call.id, "end");
   }
@@ -273,12 +275,12 @@ export class CallController {
   private retire(reason: EndedReason): void {
     const slot = this.slot;
     if (!isLive(slot)) return;
-    if (slot.callId !== null) this.remember(this.retired, slot.callId, this.deps.now() + RETIRED_ID_WINDOW_MS);
+    if (slot.callId !== null && slot.ringEndMs !== null) this.remember(this.retired, slot.callId, slot.ringEndMs);
     this.gen += 1;
     this.slot = { ...slot, phase: "ended", endedReason: reason, media: null, cancelTimer: noop, epoch: this.gen };
     slot.cancelTimer();
+    this.releaseMedia(slot.media); // before the abort signal: an abort listener may call back (even Block) and must find the media already released
     slot.abort.abort();
-    this.releaseMedia(slot.media);
     this.emit();
   }
 
