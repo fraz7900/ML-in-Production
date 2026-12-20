@@ -1,36 +1,37 @@
 {
   "schema": 1,
   "task": "T-019",
-  "status": "done",
+  "status": "blocked",
   "agent": {
-    "role": "implementer",
-    "provider": "claude-default/claude-sonnet-5-5",
-    "agent_id": "31f6e52e-7516-499a-9a02-a10bff801a11"
+    "role": "worker",
+    "provider": "codex-work/gpt-6.2-sol",
+    "agent_id": "c91aabe9-2eef-4021-88da-f2c297226ed3"
   },
   "branch": "agent/T-019-1f",
-  "head_commit": "763d351b2a667f242e1f29659217c83f1fb375f5",
+  "head_commit": "4ebddb4de0c826faf0b96a32384867e0fe7b5645",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1f",
   "files_changed": [
-    "projects/yaarian/services/backend/src/rooms/join-check.ts",
-    "projects/yaarian/services/backend/src/sweep.test.ts",
-    "projects/yaarian/services/backend/docs/join-check.md"
+    "projects/yaarian/services/backend/src/sweep-lock-order.test.ts",
+    "projects/yaarian/services/backend/src/rooms/join-check.ts"
   ],
   "commands_run": [
+    "npm test -w @yaarian/backend -- src/sweep-lock-order.test.ts --no-file-parallelism (exit 1, 0, 1, 0 across baseline, fix, revert, restore)",
+    "npm test -w @yaarian/backend -- src/sweep.test.ts --no-file-parallelism (exit 0)",
+    "npm test -w @yaarian/backend -- src/join-removal.test.ts --no-file-parallelism (exit 0)",
+    "npm test -w @yaarian/backend -- src/join-check.test.ts --no-file-parallelism (exit 0)",
     "npm run typecheck (exit 0)",
     "npm run lint (exit 0)",
     "npm test -w @yaarian/backend -- --no-file-parallelism (exit 0)",
-    "bash scripts/check.sh (exit 0)"
+    "bash scripts/check.sh (exit 0, offline with worktree-local cache)",
+    "git push origin HEAD:refs/heads/agent/T-019-1f (exit 128, could not resolve github.com)"
   ],
-  "test_output_tail": "Test Files 27 passed | 1 skipped (28); Tests 578 passed | 7 skipped (585); check.sh 83 passed, 1 skipped (gpu)",
-  "metrics_files": [
-    "head=763d351",
-    "backend_tests_passed=578",
-    "backend_tests_skipped=7",
-    "pytest_passed=83"
-  ],
+  "test_output_tail": "F-T-019-2121 reproduced 40P01 before the fix and after revert, and passed with the fix applied and restored. Sweep 21/21 (including F-T-019-2061 and 2081), join-removal 29/29, join-check 42/42. Serial backend 579 passed, 7 skipped. scripts/check.sh 83 passed, 1 skipped. Neither known flake occurred.",
+  "metrics_files": [],
   "assumptions": [
-    "D-169 narrow pass on PR #123 at 763d351: F-T-019-2061/2081 fixed (red when reverted), 2082 restored, 2024/2025 recorded as slice 1g gates, not fixed. stale-room flake did not occur."
+    "T-019.1f.fix3 D-175. The saved reproduction body is byte-identical in a standalone fixture. Local test commit cde82423fe7c720be7afc8052d7368b7a44099f7 and fix commit 4ebddb4de0c826faf0b96a32384867e0fe7b5645. PR #123 body includes the D-175 row and marks push pending. Worktree clean. Scratch removed; the cleaner could not write its optional log outside the worktree. No dcg blocks."
   ],
-  "open_questions": [],
-  "written_at": "2026-12-20T21:34:45.169260+00:00"
+  "open_questions": [
+    "Publish the two local commits to agent/T-019-1f from a network-enabled session. The sandbox could not resolve github.com."
+  ],
+  "written_at": "2026-12-20T22:20:47.900144+00:00"
 }

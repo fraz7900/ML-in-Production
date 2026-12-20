@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "4ebddb4de0c826faf0b96a32384867e0fe7b5645",
+  "base": "88df087ccd112842aa9da9479802e34069fea9cd",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "2d7d110b-d98d-44ed-b067-d8dcd2b6029c"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/sweep.ts"
+  ],
+  "written_at": "2026-12-20T22:24:01.691934+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-019-2121",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 369,
+      "title": "A late sweep insert can deadlock fail-closed persistence against retryInbox",
+      "evidence": "D-175 resolves 2121/2131. Inside recordStep the insert owns a new event key or waits for a concurrent intake to resolve. On conflict DO UPDATE SET work = livekit_inbox.work locks the existing row until transaction end even though the value is unchanged. Only then does lockCall acquire accounts in C order and the call. The later write uses the same owned event. The late-commit schedule reproduced 40P01 on revert and passed at restored head.",
+      "test": "projects/yaarian/services/backend/src/sweep-lock-order.test.ts:41",
+      "decision": "D-175"
+    },
+    {
+      "id": "F-T-019-2024",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "deferred",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 49,
+      "title": "Room turnover can still break the inventory cycle",
+      "evidence": "A nonempty partial tail can consume a pass before restart at the first page, missing a continuously present room for two passes. Design §4.5, §8 and the 1f notes require 1g to close this before enablement outside development and test. No cursor change in this delta.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-r2-astra-2024.test.ts",
+      "decision": "D-169"
+    },
+    {
+      "id": "F-T-019-2025",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "deferred",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 135,
+      "title": "Slow room probes or participant listings still exceed the removal bound",
+      "evidence": "The prior 17-room schedule requires 16 serial probes at 1.3 s each and the 49-room schedule requires 12 waves of four listings at 1.75 s each. Both exceed 20 s. The timing target remains unmet and is explicitly gated in §4.5, §8 and the 1f notes before 1g enables the sweep outside development and test.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-r2-astra-2025.test.ts",
+      "decision": "D-169"
+    }
+  ]
+}
