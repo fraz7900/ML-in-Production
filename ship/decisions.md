@@ -2302,7 +2302,7 @@ six are the recommended options"). The operator's message, quoted:
   (b) Keep D-092's list frozen and park the mobile consent slice and the consent toggle until a revised list is
       approved later. The shared contract and backend slices continue; the app keeps today's hint behaviour.
 
-## D-109 (PENDING; asked 2026-12-19 ~23:55 EST): T-015: how does a callee's phone know it is the one that answered?
+## D-109 (ANSWERED, see D-112; asked 2026-12-19 ~23:55 EST): T-015: how does a callee's phone know it is the one that answered?
 
 - Asked by: the orchestrator. Evidence: T-015 design critique (ship/reviews/T-015.1.json, F-T-015-101 and 102;
   reproduction ship/reports/review-artifacts/T-015/p1-astra-probes.cjs #101/#102).
@@ -2322,7 +2322,7 @@ six are the recommended options"). The operator's message, quoted:
   (c) M1 allows only one signed-in phone per account (a new sign-in signs the other out), so the race cannot happen;
       T-014 later lifts the limit. Needs a backend change and a product decision.
 
-## D-110 (PENDING; asked 2026-12-19 ~23:55 EST): T-015: the LiveKit SDK can put the room token in an HTTPS URL
+## D-110 (ANSWERED, see D-113; asked 2026-12-19 ~23:55 EST): T-015: the LiveKit SDK can put the room token in an HTTPS URL
 
 - Asked by: the orchestrator. Evidence: T-015 design critique BLOCKER F-T-015-106 (reproduced with the installed
   livekit-client 2.26.3: ship/reports/review-artifacts/T-015/p1-astra-probes.cjs #106).
@@ -2356,3 +2356,25 @@ six are the recommended options"). The operator's message, quoted:
   consent slice may be scheduled but does not start before the contract slice (PR #80) has merged or its interface is
   frozen.
 - What it changes: the mobile consent slice is unblocked on the decision side; its start waits on PR #80.
+
+## D-112 (2026-12-19 ~23:25 EST relayed): human: answer to D-109 (T-015 callee session ownership)
+
+- Answered by the human ("go with your recommendations" = (a)), relayed by the operator in Paseo. Relayed meaning: pull
+  T-014 Contract A and backend A (REST-only acceptedByThisSession marker, design PR #77) into M1, ahead of T-015's
+  callee media. T-015 builds everything now; the callee joins only with that proof, otherwise ends "answered
+  elsewhere" with no token and no mic; until T-014's contract and backend land, incoming calls ring and can be
+  declined but accepting on a phone stays disabled (fails closed). Record the scope change; T-014's CallSettings
+  conditional-write item stays as it is (not duplicated by this move). Sequence the interface-lock PRs so none collide
+  and tell the operator the merge order.
+- What it changes: T-014 Contract A and backend A move from M2 to M1 (T-014 Part B and Mobile A unchanged in scope;
+  Part B's question OQ-B still open). T-015's callee accept is gated on T-014 backend A.
+
+## D-113 (2026-12-19 ~23:25 EST relayed): human: answer to D-110 (LiveKit SDK room token in an HTTPS URL)
+
+- Answered by the human ("go with your recommendations" = (a)), relayed by the operator in Paseo. Relayed meaning: a
+  small reviewed app adapter refuses any SDK request that would carry the room token outside wss:// (the validate
+  request fails; the call reports a connection error); a real-SDK test with the pinned livekit-client 2.26.3 shows a
+  failed upgrade sends no token-bearing HTTP(S) request; F-T-015-106 and p1-astra-probes.cjs #106 are the acceptance
+  test. No SDK fork, no dependency change; the PROJECT.md exception is unchanged (room token <= 60 s, wss:// only).
+- What it changes: T-015 Phase 2 includes the adapter and the test. The design fix pass also blocks the SDK's
+  bearer-token region lookup (token in a header, not a URL) under the same adapter.
