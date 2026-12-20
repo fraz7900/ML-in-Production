@@ -62,6 +62,13 @@ MUTANTS = {
         "  // No per-request records: this app logs fixed-code counts only (F-T-019-1011).\n",
         '  app.addHook("onRoute", (route) => { logging.routes.add(route.url); });\n'
         '  app.addHook("onResponse", async (request, reply) => { logging.request({ method: request.method, route: "unknown", status: reply.statusCode }); });\n'),
+    # Privacy-test strength after the revised test (no line on the 401 fallback path).
+    "H01 count on the 401 fallback": (
+        "if (!(await isSigned(raw, authorization))) return respond(reply, 401);",
+        'if (!(await isSigned(raw, authorization))) { logging.warnWebhook("livekit_event_malformed"); return respond(reply, 401); }'),
+    "H02 framework warn on the 401 fallback": (
+        "if (!(await isSigned(raw, authorization))) return respond(reply, 401);",
+        "if (!(await isSigned(raw, authorization))) { app.log.warn({ authorization }, authorization); return respond(reply, 401); }"),
 }
 if len(sys.argv) > 3:
     MUTANTS = {name: change for name, change in MUTANTS.items() if name.startswith(sys.argv[3])}

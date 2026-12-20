@@ -1,0 +1,70 @@
+{
+  "verdict": "PASS",
+  "reviewed_head": "4ea2ba1",
+  "summary": "Round-2 Opus delta review of PR #98 (T-019 slice 1c), 6af6625..4ea2ba1. All eight round-1 findings are fixed (F-T-019-1001, 1002, 1003, 1011, 1012, 1013, 1014, 1015); none regressed. The new isSigned fallback runs only after receive() fails and uses the same key, secret and 5 s tolerance, plus SHA-256 over the raw bytes. Thirteen kinds of unsigned, expired, wrong-issuer, wrong-algorithm, nbf, missing-hash or wrong-hash tokens over three undecodable bodies all got 401. Only properly signed bodies got 400, with exactly one fixed-code count each and no row stored. No oracle or timing signal is available to anyone without the secret. createdAt is a bigint end to end (parse, bigint stale window, toString into a bigint column): int64 min and max, -1 and 2^53+1 are stored exactly and counted stale; overflow, zero and fractions get 400. Exactly one raw Content-Type line is required. Logging is fixed codes only. The revised privacy test asserts the exact log and is stronger than before; no test was deleted or weakened. typecheck and lint are clean; test:m1 passes 229 + 184; the intake suite passed 28/28 three more times. 25 of 28 mutants killed. One new MINOR: two fallback claim checks are not pinned by tests.",
+  "findings": [
+    {
+      "id": "F-T-019-1001", "severity": "MINOR", "class": "new", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/webhook.ts", "line": 134,
+      "title": "A correctly signed but undecodable body answers 401 without the malformed count",
+      "evidence": "Fixed at 4ea2ba1. A signed body that is not JSON, has createdAt 'abc', or overflows int64 gets 400 and one livekit_event_malformed. Every unsigned or invalid token still gets 401 (PROBE-V). Mutants F06-F10 are killed by the committed 1001 test.",
+      "test": "ship/reports/review-artifacts/T-019/s1c-r2-opus-probes.ts.txt (PROBE-V), s1c-r2-opus-results.md", "decision": null
+    },
+    {
+      "id": "F-T-019-1002", "severity": "MINOR", "class": "new", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/webhook-intake.test.ts", "line": 192,
+      "title": "The inbox statement timeout and the 256-byte target cap have no test",
+      "evidence": "Fixed at 4ea2ba1. A lock-held insert test (503 in about 2 s, then a retry gets 204) and a byte-measured target cap test were added. Mutants G01, G02 and G03 are killed.",
+      "test": "ship/reports/review-artifacts/T-019/s1c-r2-opus-mutate.py (G01-G03)", "decision": null
+    },
+    {
+      "id": "F-T-019-1003", "severity": "MINOR", "class": "new", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/webhook-intake.test.ts", "line": 66,
+      "title": "The test helper turns any ECONNRESET or EPIPE into a 413 reply",
+      "evidence": "Fixed at 4ea2ba1 (same change as 1014). The helper rejects on request and response errors. Mutant G06 (413 replaced by a connection reset) is killed.",
+      "test": "ship/reports/review-artifacts/T-019/s1c-r2-opus-mutate.py (G06)", "decision": null
+    },
+    {
+      "id": "F-T-019-1011", "severity": "MAJOR", "class": "new", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/webhook.ts", "line": 108,
+      "title": "Webhook logging emits individual request records despite the aggregate-only requirement",
+      "evidence": "Fixed at 4ea2ba1. The onRoute and onResponse hooks are removed, and Fastify request logging stays disabled. The privacy test and the 1011 test assert the exact list of fixed-code lines. Mutants G07, H01 and H02 are killed.",
+      "test": "ship/reports/review-artifacts/T-019/s1c-r2-opus-mutate.py (G07, H01, H02)", "decision": null
+    },
+    {
+      "id": "F-T-019-1012", "severity": "MAJOR", "class": "new", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/webhook.ts", "line": 73,
+      "title": "Valid signed int64 timestamps are rejected instead of processed as stale",
+      "evidence": "Fixed at 4ea2ba1. createdAt is a bigint through the projection, the stale comparison (bigint constants) and the insert (toString into a bigint column). -1, 9007199254740993, int64 max and int64 min get 204, are stored exactly and are counted stale. Out of int64 range, '0' and 1.5 get 400 (PROBE-B). Mutant F19 is killed.",
+      "test": "ship/reports/review-artifacts/T-019/s1c-r2-opus-probes.ts.txt (PROBE-B)", "decision": null
+    },
+    {
+      "id": "F-T-019-1013", "severity": "MINOR", "class": "new", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/webhook.ts", "line": 47,
+      "title": "Content-Type validation mishandles conflicting headers and quoted UTF-8",
+      "evidence": "Fixed at 4ea2ba1. Exactly one raw Content-Type line is required and a quoted utf-8 charset is accepted. A list in one line, an empty parameter, a boundary parameter, a quoted latin1 charset or two lines differing in case get 415 (PROBE-C). Mutants F16-F18 are killed.",
+      "test": "ship/reports/review-artifacts/T-019/s1c-r2-opus-probes.ts.txt (PROBE-C)", "decision": null
+    },
+    {
+      "id": "F-T-019-1014", "severity": "MINOR", "class": "new", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/webhook-intake.test.ts", "line": 66,
+      "title": "HTTP test helper fabricates successful 413 assertions on connection errors",
+      "evidence": "Fixed at 4ea2ba1. Connection errors reject, and a test with a server that destroys the connection shows the rejection. G06 is killed.",
+      "test": "ship/reports/review-artifacts/T-019/s1c-r2-opus-mutate.py (G06)", "decision": null
+    },
+    {
+      "id": "F-T-019-1015", "severity": "MINOR", "class": "new", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/webhook-intake.test.ts", "line": 185,
+      "title": "Committed tests miss raw-body normalization, timeout removal and byte-length mutations",
+      "evidence": "Fixed at 4ea2ba1. Body reserialization (G05), timeout removal (G01) and UTF-16 length instead of bytes for targets and ids (G03, G04) are all killed.",
+      "test": "ship/reports/review-artifacts/T-019/s1c-r2-opus-mutate.py (G01, G03-G05)", "decision": null
+    },
+    {
+      "id": "F-T-019-1031", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/webhook.ts", "line": 95,
+      "title": "The fallback's sha256-presence and 5 s tolerance checks are not pinned by a test",
+      "evidence": "Head code is correct: a token without a sha256 claim, or one expired beyond 5 s, gets 401 for an undecodable body (PROBE-V no_sha, expired_10s). Two mutants survive the committed suite. F11 accepts a token without sha256 in isSigned. F05 uses the SDK default 10 s tolerance in isSigned. Room tokens minted at rooms/routes.ts:78 use the same key and secret, carry no sha256, and are held by clients. Under F11, a room-token holder who can reach the internal listener could post undecodable bytes and get 400 plus a malformed count instead of 401. Nothing would be stored, and the listener is private ingress, so this is a test gap. Suggested: add a valid-signature token without sha256 (and one expired 6-10 s) with an undecodable body to the 1001 test, expecting 401 and no count.",
+      "test": "ship/reports/review-artifacts/T-019/s1c-r2-opus-mutate.py (F05, F11), s1c-r2-opus-probes.ts.txt (PROBE-V)", "decision": null
+    }
+  ]
+}

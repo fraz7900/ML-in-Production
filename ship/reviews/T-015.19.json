@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "PASS",
+  "reviewed_head": "7f848cd82d16821ebf5e0847b07ed420788284fb",
+  "base": "4317f56169e79f7a63788250b8359dac337893e4",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "293d0148-9c23-4e54-a0a5-393feb855560"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T08:43:00.471694+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "T-015 Phase 2 round-2 Opus DELTA review. #99 4317f56 (delta e43c59e..4317f56: red 3e34cc7 then fix), #101 7f848cd (range-diff vs e43c59e..246015f: both original commits identical, plus test-only 7f848cd), #102 8c768eb (range-diff vs 246015f..08aaf3f: both original commits identical, plus red 3e72649 then fix 8c768eb). No existing test modified or deleted in any delta; callRefreshWiring.test.ts only gained cases in the fix commit. Checks at 8c768eb from projects/yaarian: npm ci --ignore-scripts, typecheck, lint exit 0; test:m1 exit 0 (shared 214, backend 146, mobile 70 suites / 877 passed / 10 todo). Reviewer mutations (p2-r2-opus-mutate.py, results p2-r2-opus-mutations.txt): 12 of 12 killed (601: revert fix, no unpublish, no track stop, cleanup only on success, cleanup when not released; 602: refresh on connecting, SignedInApp handler drops refresh, CallLayer no foreground subscription, foreground on background, cleanup not removing, refresh no-op; 605: index.ts globals before guard). Round-1 IDs: 601 fixed, 602 fixed, 603 fixed (limit: B is accepting, not active; the unavailable native stack cannot reach active, so it is accepted), 605 fixed (entry-point order test plus corrected doc and comment), 604/606/607 not fixed with reasons now documented in call-lifecycle.md; all three are inert while CALL_START_ENABLED and callee Accept ship off (D-117, D-112) and acceptable as follow-ups, provided they are preconditions of flipping those switches. 608 unchanged (process notes). New: F-T-015-621 MINOR process note. Computed gate: #99 PASS, #101 PASS, #102 PASS.",
+    "findings": [
+      {
+        "id": "F-T-015-603",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/callRuntimeFence.test.ts",
+        "line": 62,
+        "title": "PR #101: the 401 fence is tested end to end through the real pinned transport (fixed, with a stated limit)",
+        "evidence": "callRuntimeFence.test.ts drives openScope -> ApiClient.forSession -> createCallApi for two sessions. A delayed 401 on A's accept closes A's scope and destroys A's runtime (phase idle), sends nothing more for A, and leaves B's scope open, its request unaborted and its later reply applied. Limit stated by the author: B is in accepting, not active, because the unavailable native stack cannot reach active. Media release on destroy is covered by the controller and media unit tests, so the limit is acceptable.",
+        "test": "projects/yaarian/apps/mobile/__tests__/callRuntimeFence.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-604",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/callScope.ts",
+        "line": 111,
+        "title": "PR #101/#102: the audio queue is created per session runtime, not process-wide (not fixed, documented follow-up)",
+        "evidence": "Unchanged in code. call-lifecycle.md now lists it as a follow-up for when the flag-on native bridges land. Inert while the shipped bridge always fails and both rollout switches ship off (D-117, D-112). Acceptable as a follow-up, provided it is a precondition of flipping CALL_START_ENABLED or callee Accept.",
+        "test": "",
+        "decision": null
+      }
+    ]
+  }
+}
