@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "task": "T-014",
+  "verdict": "PASS",
+  "reviewed_head": "9fc96afeea2731a65a379c0040b92d6bdce52505",
+  "base": "341bcc9de76eb2981d3a6621d72c16c7b96a6c3e",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "6fef94d5-fc7b-47fa-a849-f3bc097eb1f1"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/calls.ts",
+    "projects/yaarian/packages/shared/src/calls.view.test.ts"
+  ],
+  "written_at": "2026-12-20T08:03:59.162279+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS on 9fc96afeea2731a65a379c0040b92d6bdce52505 against 341bcc9. Contract A is expand-only. No wire defect or changed legacy declaration found. Typecheck, lint and DB-enabled M1 passed (288 shared, 177 backend, 319 mobile, 10 mobile todo). Tests-first 4f5e9cd failed 15 tests. Nine of 13 mutations were caught. The four survivors and an in-memory undefined key are non-gating.",
+    "findings": [
+      {
+        "id": "F-T-014-411",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/calls.view.test.ts",
+        "line": 138,
+        "title": "Field presence tests miss widened state and call ID validators",
+        "evidence": "Overriding either state or id in CallView with z.string() independently leaves all 288 shared tests green. The state case confirms F-T-014-401. HEAD rejects both invalid inputs. Add an unknown state without a marker and a wrong-prefix call ID alongside the missing-field cases.",
+        "test": "ship/reports/review-artifacts/T-014/ca-astra-mutations.py (state-string, id-string)",
+        "decision": null
+      },
+      {
+        "id": "F-T-014-412",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/calls.view.test.ts",
+        "line": 164,
+        "title": "Event tests miss marker injection on the ringing envelope and v2 events",
+        "evidence": "All 288 shared tests pass when an optional boolean marker is added to the top level of call.ringing or independently to the v2 non-consent event extension. HEAD rejects both. Exercise true and false on each existing v1 and v2 event fixture, including the outer ringing envelope.",
+        "test": "ship/reports/review-artifacts/T-014/ca-astra-mutations.py (ring-envelope, v2-envelope)",
+        "decision": null
+      },
+      {
+        "id": "F-T-014-413",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/calls.ts",
+        "line": 95,
+        "title": "An explicitly undefined marker survives parsing in every state",
+        "evidence": "The optional schema and value check treat an own acceptedByThisSession key set to undefined as absent. Object.hasOwn on the parsed output is true even for ringing and terminal calls. JSON serialization omits it, so this cannot expose a value on the REST wire. Check key presence if the documented absence rule also applies to in-memory objects.",
+        "test": "ship/reports/review-artifacts/T-014/ca-astra-probes.mjs",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -8,34 +8,21 @@
     "agent_id": "2a0b9790-12f6-41ac-83f7-25b740d1007d"
   },
   "branch": "agent/T-028-yaarian-consent-mobile-sync",
-  "head_commit": "3066228c75647d63653bcdefb19a095fd30faab4",
+  "head_commit": "682c50f441846001f63eb0e5229b1a79f8ef54e5",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-028-consent-mobile",
-  "files_changed": [
-    "projects/yaarian/apps/mobile/src/sync/confirmQueue.ts",
-    "projects/yaarian/apps/mobile/src/sync/revisionResource.ts",
-    "projects/yaarian/apps/mobile/src/viewmodel/consentSyncV2.ts",
-    "projects/yaarian/apps/mobile/src/sync/sessionScope.ts",
-    "projects/yaarian/apps/mobile/docs/client-sync.md"
-  ],
-  "commands_run": [
-    "npm run typecheck",
-    "npm run lint",
-    "YAARIAN_DB_TESTS=1 npm run test:m1",
-    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
-  ],
-  "test_output_tail": "Tests: 10 todo, 396 passed, 406 total; typecheck, lint, test:m1 (266+177), scripts/check.sh (83 passed) pass",
+  "files_changed": [],
+  "commands_run": [],
+  "test_output_tail": "Tests: 10 todo, 408 passed, 418 total; typecheck, lint, test:m1 (266+177), scripts/check.sh (83 passed) pass",
   "metrics_files": [
-    "slice=3 split: 3a #89, 3b-i #95 (head 7d26701), 3b-ii #94 (head 3066228)",
-    "nonTest_src_3bi=+341/-35",
-    "nonTest_src_3bii=+333/-31 (+34/-1 docs)",
-    "mobile_jest_3bi=42 suites/357 passed/10 todo",
-    "mobile_jest_3bii=44 suites/396 passed/10 todo",
-    "mutants_3bi=21 (21 killed)",
-    "mutants_3bii=21 (16 killed, 5 survived: 3 equivalent, 2 masked by doubt(), killed at resource level in 3bi)"
+    "fix pass: #95 head 6e0d8ab, #94 head 682c50f",
+    "mobile_jest_95=42 suites/360 passed/10 todo",
+    "mobile_jest_94=45 suites/408 passed/10 todo",
+    "mutants_fix_95=5/5 killed",
+    "mutants_fix_94=11/11 killed"
   ],
   "assumptions": [
-    "stack: #89 <- #95 <- #94; #94 history was rewritten (force-with-lease on my own branch); local branch t028-split-backup keeps the old tip 0013cdb"
+    "#94 restacked on #95 by rebase, force-with-lease on its own branch; P1 pushed failing first (2caef78 after the restack, d60462e before)"
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T07:40:05.095754+00:00"
+  "written_at": "2026-12-20T08:03:18.331634+00:00"
 }
