@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "0c763b655c1dde0f2c63e691fcfea5c2a97986bf",
+  "base": "ebe5982f722b5b23cd14031f1b21183d27d3386c",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-5",
+    "agent_id": "c960e292-ee06-4664-99bd-351b91ca4188"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/sweep.ts"
+  ],
+  "written_at": "2026-12-20T20:02:43.824754+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-019-2001",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 70,
+      "title": "Fresh per-pass inbox rows grow the inbox about 100x, with unindexed scans, and design 4.5 still states the old key",
+      "evidence": "Every pass inserts one room_started row per room and one participant_joined row per listed participant, each with a fresh swp_ id, and keeps them 1 h after completion. At M1 defaults (50 rooms, about 2 participants, every 15 s) that is about 150 rows a pass and about 36,000 done rows retained. The prune DELETE in retryInbox (every 1 s maintenance tick, `state = 'done' AND completed_at < ...`) and the per-participant dedup SELECT (`state='pending' AND work='remove' AND room_sid AND participant_sid`) have no supporting index (only received_at and retry_at partial indexes on pending rows), so both scan the table. That is fine at M1 scale but grows linearly with rooms. Section 4.5 of docs/join-check.md still says 'keyed by (room SID, participant SID), so repeated passes add no duplicate items'; only the appended 1f notes say this is replaced. Suggested: a partial index on (room_sid, participant_sid) WHERE state='pending' AND work='remove' and on completed_at WHERE state='done' (or prune by batch), and amend the 4.5 sentence itself through the orchestrator.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2002",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 70,
+      "title": "Participant checks are bound to the pass's single listing SID, so a room regenerated mid-pass gets no effective decision that pass",
+      "evidence": "decideRoom writes each participant row with room.sid from the one rooms([]) listing taken at the start of the pass (which can take minutes over 50 rooms), but participants() is addressed by name. If a repair replaces the room between the listing and participants(), each participant of the new generation is decided against the superseded SID: section 2 denies it (Rs != retained), and the removal item then completes at 4.2 step 1 (room SID != Rs) without removing anyone. An ineligible participant in the new generation therefore survives this pass and is removed only by the next one (about 2 cycles instead of the 4.5 bound of one cycle plus removal time, in this interleaving only). Rated MINOR: rare (a live call's repair needs the room to vanish and be recreated within one pass), availability-neutral, self-heals next pass, and the participant is not in the generation the pass listed. Suggested: bind the participant rows to a fresh probe taken next to participants() (e.g. re-list the room by name and skip the room if its SID changed).",
+      "test": "ship/reports/review-artifacts/T-019/pr123-opus-2002-2003.test.ts (F-T-019-2002 block; fails at 0c763b6: expected [] to deeply equal ['cp_...'])",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2003",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 74,
+      "title": "Design risk: synthetic sweep checks fail closed, so a single LiveKit RPC failure during a pass removes eligible participants of live calls",
+      "evidence": "Each listed participant goes through decideOrFailClosed. A probe error is a check error, so the eligible participant is removed (or a pending/remove item is queued, which retryInbox executes when LiveKit is back, without a new decision). Reproduction: one failed rooms([R]) on the participant's decision probe removes the eligible callee of a live accepted call. This follows the accepted design (section 2 step 2 -> section 1 fail closed; 4.5 'goes through the section 2 decision'), so it is not a defect of this PR. However, the sweep turns a once-per-join exposure into one every 15 s for every connected participant, so short control-plane blips now disconnect live calls. Recommended for the design consultant before 1g enables the sweep outside dev/test: for synthetic sweep joins, a check error could leave the participant to the next pass (the sweep is itself the backstop) instead of failing closed; or record this availability cost in section 8.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-opus-2002-2003.test.ts (F-T-019-2003 block; fails at 0c763b6: expected ['cp_...'] to deeply equal [])",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2004",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/sweep.test.ts",
+      "line": 80,
+      "title": "Test gaps: pending check rows do not suppress the sweep (M3 survives), the duplicate-name skip (M7 survives), and the app.ts wiring with its default off",
+      "evidence": "(a) Changing the dedup to skip on ANY pending row for (room SID, participant SID), not only work='remove', passes all 10 tests (M3). F-T-019-7 says only pending removal work is deduplicated, but no test has a pending check row (e.g. a webhook join in retry backoff) present when the sweep runs. (b) Removing the duplicate-name filter in inScopeRooms passes all tests (M7). (c) No test covers buildApp: the sweep starts only when maintenance runs and LIVEKIT_SWEEP_ENABLED is 'true', it is off by default, and onClose awaits the sweep before removals.close(). See pr123-opus-mutations.md.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-opus-mutations.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2005",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 30,
+      "title": "Nits: rooms with duplicate names are skipped silently, and the cursor can waste one empty pass when it wraps",
+      "evidence": "inScopeRooms drops rooms whose name appears twice in the listing without any fixed-code count or alert, so an operator cannot see that the sweep is not covering them. The behaviour is otherwise consistent with probeRoom treating duplicates as uncertain. In nextBatch, if every room after the saved cursor has disappeared, the pass has an empty batch and only clears the cursor, so a full cycle can take one pass more than the design's ceil(rooms / 50). Suggested: a fixed-code count for skipped duplicates; when the batch is empty, wrap to the top in the same pass.",
+      "test": null,
+      "decision": null
+    }
+  ]
+}

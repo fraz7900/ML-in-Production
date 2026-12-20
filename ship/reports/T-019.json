@@ -1,44 +1,36 @@
 {
   "schema": 1,
   "task": "T-019",
-  "status": "blocked",
+  "status": "done",
   "agent": {
     "role": "worker",
-    "provider": "claude5/claude-sonnet-5-5",
-    "agent_id": "3a4bd2e4-0890-4e37-8fd7-9dc9aad43578"
+    "provider": "claude-default/claude-sonnet-5-5",
+    "agent_id": "23199bad-1c91-49eb-b2d4-170338746976"
   },
-  "branch": "agent/T-019-1e",
-  "head_commit": "0e74cb7ff26e10adc661fb5b7c87c86fe1ef5098",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1e",
+  "branch": "agent/T-019-1f",
+  "head_commit": "0c763b655c1dde0f2c63e691fcfea5c2a97986bf",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1f",
   "files_changed": [
-    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/rooms/sweep.ts",
     "projects/yaarian/services/backend/src/rooms/join-check.ts",
-    "projects/yaarian/services/backend/docs/join-check.md",
-    "projects/yaarian/services/backend/src/stale-room.test.ts",
-    "projects/yaarian/services/backend/src/join-fixtures.ts",
-    "projects/yaarian/services/backend/src/backend.test.ts",
-    "projects/yaarian/services/backend/src/join-check.test.ts",
-    "projects/yaarian/services/backend/src/join-removal.test.ts"
+    "projects/yaarian/services/backend/src/app.ts",
+    "projects/yaarian/services/backend/src/config.ts",
+    "projects/yaarian/services/backend/migrations/017_livekit_sweep_cursor.sql",
+    "projects/yaarian/services/backend/src/sweep.test.ts",
+    "projects/yaarian/services/backend/docs/join-check.md"
   ],
   "commands_run": [
     "npm run typecheck",
     "npm run lint",
-    "npm run test -w @yaarian/backend -- --no-file-parallelism",
+    "npx vitest run src/sweep.test.ts",
+    "npm run test:m1 (x3)",
     "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
   ],
-  "test_output_tail": "Test Files 1 failed | 22 passed (23); Tests 1 failed | 513 passed (514); only F-T-019-1921 fails",
-  "metrics_files": [
-    "slice=1e fix pass",
-    "pr=#120 (draft)",
-    "head=0e74cb7",
-    "tests=513/514 passed",
-    "changed_lines=~600 (about 130 are Astra's reproductions)"
-  ],
+  "test_output_tail": "slice 1f head 0c763b6 (PR #123, draft, base agent/T-019-1e). check.sh exit 0 (83 passed, 1 skipped); typecheck and lint clean; sweep.test.ts 10/10 (D-037 real LiveKit, F-T-019-7). Full suite run three times serially: only F-T-019-1921 (D-154) failed every time; other failures varied per run and pass alone (concurrent shared-DB load, F-T-019-1927). ",
+  "metrics_files": [],
   "assumptions": [
-    "Fix pass on slice 1e, PR #120 head 0e74cb7. Fixed 1922, 1923, 1924, 1925/1941, 1943, 1926 (mutation evidence in the PR Fix pass table). 1921/1942 not fixed: needs the design choice above, so its unchanged reproduction still fails. Another SID in a bound repair now goes through a real room_started inbox decision (expiry, lock order) instead of inline."
+    "Design deviation: sweep checks use fresh swp_ event ids instead of the design's (room SID, participant SID) key, so every pass decides afresh (F-T-019-7); pending removal items are still deduplicated. Recorded in docs/join-check.md. The sweep never calls DeleteRoom itself and reuses the 1e SID-bound rules (D-154 exposure unchanged). Migration 017 (016 is taken by T-029). Scratch cleaned with agent-scratch-clean. PR #123 body update (Design deviations, results) is BLOCKED on dcg 044112; the body on the PR is the older one."
   ],
-  "open_questions": [
-    "1. F-T-019-1921/1942 (LiveKit DeleteRoom takes only a room name, so a delayed or uncertain delete can later remove a newly created generation): (A) hold the repair fence after an uncertain delete until the call ends or expires or an operator releases it (migration, release SQL, README; recommended by Astra, locks a live call out of media meanwhile), or (B) accept it as an availability-only residual like 4.2 RemoveParticipant and record it in the design open risks (Opus MINOR), with the human deciding the disputed MAJOR? I recommend B unless the human wants no residual."
-  ],
-  "written_at": "2026-12-20T18:45:25.252873+00:00"
+  "open_questions": [],
+  "written_at": "2026-12-20T19:59:24.495808+00:00"
 }
