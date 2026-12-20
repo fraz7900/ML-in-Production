@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "PASS",
+  "reviewed_head": "c60d670e4777971f9e79d6f8663c8821db09c03d",
+  "base": "ce89bb8e6906233939c539fd9e967419a3d63790",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "1011510e-8354-4d5c-a1e7-eb482f065735"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T10:05:54.853783+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus restack check of the T-015 Phase 2 stack, 2026-12-20. PASS for #86 04f2bd4, #88 ce89bb8, #92 c60d670, #96 dd80ee6, #97 f2201aa, #99 d354b96, #101 27b670e, #102 665a179. (a) 4f6f6a5..04f2bd4 changes only CallController.ts plus two new test files (ddf4a2f repro, callControllerRetention.test.ts). 501: after the move to accepting, checkDeadlines plus an isCurrent check run before the accept POST. 505: a retired id is kept until its own ringExpiresAt (ringEndMs, set when the id is bound and kept after joining; compensateCreate uses ringDeadlineMs(call)). Pruning (until <= now) and the onRing refusal (now >= ringDeadlineMs) use the same clock, so an id is kept exactly as long as a replay could still open. 522: retire releases media before slot.abort.abort(), so a re-entrant blockPeer finds the slot ended and media already released before REST. 521: two independent retention tests plus the 74-line repro. Nothing else changed. (b) range-diff 4f6f6a5..8c768eb vs 04f2bd4..665a179: 17 of 19 commits are identical; only ce89bb8 (#88) and c60d670 (#92) differ, both in CallController.ts only. Both resolutions keep ringEndMs on both slot creations and on the outgoing bind, the remember-until-ringEndMs line, the accept deadline re-check, and the release-before-abort order. They also keep the later slices' code: intent abandonment, reads/early clearing, reads.close after abort, and detachMedia before release. Each restacked head's tree differs from its old head by exactly the same 3-file delta (+113/-11); the two new test files are byte-identical to 04f2bd4's, and no existing test was edited or deleted. (c) At 665a179: npm ci --ignore-scripts, typecheck exit 0, lint exit 0, test:m1 exit 0 (shared 214 passed, backend 146 passed, mobile 72 suites with 885 passed and 10 todo). The intermediate heads were not run separately: their trees differ from the previously passing old heads only by the delta above, and the required ringEndMs field is set at every slot creation on each conflicted head. No findings.",
+    "findings": []
+  }
+}
