@@ -1,0 +1,37 @@
+=== BASE e6ea6d3 routes.ts (round-1 head; tests at 01434f1)
+     × F-T-019-901: a CreateRoom fetch rejecting with undefined is not a success: no room, no generation, record kept
+      Tests  1 failed | 9 passed | 70 skipped (80)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+=== HEAD 01434f1 (no mutation)
+      Tests  10 passed | 70 skipped (80)
+=== R1-truthy-error
+     × F-T-019-901: a CreateRoom fetch rejecting with undefined is not a success: no room, no generation, record kept
+      Tests  1 failed | 9 passed | 70 skipped (80)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+=== R2-error-not-undefined
+     × F-T-019-901: a CreateRoom fetch rejecting with undefined is not a success: no room, no generation, record kept
+      Tests  1 failed | 9 passed | 70 skipped (80)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+=== R3-in-operator-equivalent
+      Tests  10 passed | 70 skipped (80)
+=== R4-no-ambiguous-mark
+     × F-T-019-901: a CreateRoom fetch rejecting with undefined is not a success: no room, no generation, record kept
+      Tests  1 failed | 9 passed | 70 skipped (80)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+=== R5-failure-as-not-sent
+     × T-019.1b: a create that arrives late is settled from the probe with the probed SID
+     × F-T-019-901: a CreateRoom fetch rejecting with undefined is not a success: no room, no generation, record kept
+      Tests  2 failed | 8 passed | 70 skipped (80)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+=== R6-no-deadline-guard
+     × F-T-019-903: an ended call, and a call that passed its deadline, is never settled with a generation
+      Tests  1 failed | 9 passed | 70 skipped (80)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+=== R7-no-state-guards
+     × F-T-019-903: an ended call, and a call that passed its deadline, is never settled with a generation
+      Tests  1 failed | 9 passed | 70 skipped (80)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+=== R8-no-fresh-state-guard
+     × F-T-019-903: an ended call, and a call that passed its deadline, is never settled with a generation
+      Tests  1 failed | 9 passed | 70 skipped (80)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
