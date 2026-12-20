@@ -222,6 +222,23 @@ describe("Resource", () => {
       expect(t.resource.getSnapshot().checking).toBe(false);
     });
 
+    it("a verifying read answering below the confirmed revision waits for the backoff timer before the next read (F-T-028-1705)", async () => {
+      const timers: { delay: number; run: () => void }[] = [];
+      const t = revisionHarness(at(0, 5), (run, delay) => (timers.push({ delay, run }), () => undefined));
+      await t.ready();
+      t.resource.doubt();
+      await settle();
+      expect(t.reads).toHaveLength(2);
+      t.reads[1]!.resolve(at(0, 4)); // below the confirmed revision: it cannot verify anything
+      await settle();
+      expect(t.reads).toHaveLength(2); // not repeated at once
+      expect(timers.map((timer) => timer.delay)).toEqual([1000]);
+      expect(t.resource.getSnapshot().checking).toBe(true);
+      timers[0]!.run();
+      await settle();
+      expect(t.reads).toHaveLength(3);
+    });
+
     it("an enable waits while an offer from elsewhere is unresolved; a turn-off never does", async () => {
       const enable = revisionHarness(at(0, 1), undefined, enablesWait);
       await enable.ready();
