@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-014",
+  "verdict": "PASS",
+  "reviewed_head": "2088326a31df529bce26c2593ab1f0723cb3d88f",
+  "base": "36d17bf427c23b33c211960b17512e4115293fa5",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "1c94fd85-bd70-4838-a53c-1bea6b523492"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T04:09:06.870672+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. All four round-1 findings fixed. T-014 and T-015 agree on bounded caller reconciliation, generation guards and capture authorization. One new MINOR ambiguity remains around token retries before room readiness. No open gating findings.",
+    "findings": [
+      {
+        "id": "F-T-014-101",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/accept-marker-design.md",
+        "line": 54,
+        "title": "A dropped acceptance event can leave the originating caller ringing until local expiry",
+        "evidence": "Lines 54-79 and 299-304 specify bounded polling, cancellation, generation checks and a dropped-event test; T-015 at 39af480 agrees (lines 114-118, 143-151). Adapted reproduction reached joining exactly once with either delivery outcome.",
+        "test": "ship/reports/review-artifacts/T-014/s0-r2-astra-delta.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-014-102",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/accept-marker-design.md",
+        "line": 215,
+        "title": "Automatic quiet-hours repair can silently overwrite a newly chosen window after 412",
+        "evidence": "Lines 215-231 require a confirmed revision and exact UTC baseline, discard repair authority on 412 and prohibit rebasing; lines 305-309 cover missed updates and legacy storage. Adapted reproduction preserved revision 9 and the recreated window.",
+        "test": "ship/reports/review-artifacts/T-014/s0-r2-astra-delta.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-014-103",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/accept-marker-design.md",
+        "line": 127,
+        "title": "The acceptance recovery list omits an ambiguous HTTP 500 after commit",
+        "evidence": "Lines 127-137 cover HTTP 5xx, coalesced reconciliation, bounded waiting and positive ownership proof without automatic accept replay; adapted model recovered and denied tokens without proof.",
+        "test": "ship/reports/review-artifacts/T-014/s0-r2-astra-delta.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-014-104",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/accept-marker-design.md",
+        "line": 249,
+        "title": "Contract rollout does not incorporate the published D-106 sequencing decision",
+        "evidence": "Lines 172-176 and 249-254 keep the D-103 names, exclude receipt-confirmed consent and sequence #70, #76, T-028 1c, then T-014 Contract A; Part B stays conditional on the human and T-028 slices 1-2.",
+        "test": "Compared against published D-102, D-103 and D-106 at ledger c5ad661.",
+        "decision": null
+      },
+      {
+        "id": "F-T-014-201",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/accept-marker-design.md",
+        "line": 61,
+        "title": "Caller provisioning retry boundary is ambiguous across the two designs",
+        "evidence": "T-014 requires bounded transient provisioning retries; T-015 at 39af480 line 52 sends token/connect failure to teardown without saying when transient attempts are exhausted. Reproduction: accepted caller GET, token 503 before provisioning, 200 after. Clarify that retryable failures stay in joining until bounded retries exhaust and test it. Non-gating.",
+        "test": "ship/reports/review-artifacts/T-014/s0-r2-astra-provision.mjs",
+        "decision": null
+      }
+    ]
+  }
+}
