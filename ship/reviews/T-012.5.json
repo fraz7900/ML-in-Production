@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "task": "T-012",
+  "verdict": "PASS",
+  "reviewed_head": "5384ee461e4e0dd59a81ba47a9d187f655ad267f",
+  "base": "88df087ccd112842aa9da9479802e34069fea9cd",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-5",
+    "agent_id": "989be744-7ef8-4019-a238-50906a05c742"
+  },
+  "critical_files": [
+    ".github/workflows/yaarian.yml"
+  ],
+  "written_at": "2026-12-20T21:49:41.790332+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-012-621",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": ".github/workflows/yaarian.yml",
+      "line": 48,
+      "title": "D-012 item 2 'Upload service logs' step removed",
+      "evidence": "In 5384ee4, .github/workflows/yaarian.yml lines 48-54 re-add the step. Extracting the step from origin/main and from 5384ee4 and running diff shows no difference (byte-identical, trailing newline included). The action is actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 (# v4.6.2) with if: always(), name compose-logs, path ${{ runner.temp }}/compose.log and if-no-files-found: ignore. CI run 50683997090 shows 'Upload service logs=success' and a compose-logs artifact of 107573 bytes.",
+      "test": "git show 5384ee4:.github/workflows/yaarian.yml | python3 -I ship/reports/review-artifacts/T-012/pr127-opus-F-T-012-621-repro.py -  -> exit 0 ('OK: compose.log is uploaded ...'); at 2f1bb9c -> exit 1; at origin/main -> exit 0",
+      "decision": null
+    },
+    {
+      "id": "F-T-012-622",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": ".github/workflows/yaarian.yml",
+      "line": 45,
+      "title": "compose.log written to $RUNNER_TEMP but never used",
+      "evidence": "Line 45 still writes $RUNNER_TEMP/compose.log, and the restored upload step (line 53, path ${{ runner.temp }}/compose.log) now uploads it. CI run 50683997090 published it as artifact compose-logs (107573 bytes), so the file is no longer dead output.",
+      "test": "gh api repos/{owner}/{repo}/actions/runs/50683997090/artifacts --jq '.artifacts[]|{name,size_in_bytes,expired}' -> {\"name\":\"compose-logs\",\"size_in_bytes\":107573,\"expired\":false}",
+      "decision": null
+    }
+  ]
+}

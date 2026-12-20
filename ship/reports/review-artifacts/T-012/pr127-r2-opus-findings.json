@@ -1,0 +1,29 @@
+{
+  "summary": "Round-2 delta review (Opus second reviewer, second-review-opus-claude3) of PR #127 (T-012.fix1 / M1-D.fix) at head 5384ee461e4e0dd59a81ba47a9d187f655ad267f. Verdict: PASS. Fix commit 5384ee4 (vs 2f1bb9c) only re-adds the 'Upload service logs' step. Its bytes match origin/main (88df087) exactly: same action SHA ea165f8d65b6e75b540449e92b4886f43607fa02 (v4.6.2), same if: always(), and the same inputs (name: compose-logs, path: ${{ runner.temp }}/compose.log, if-no-files-found: ignore). git diff origin/main...HEAD touches only .github/workflows/yaarian.yml (+4/-8). The intended changes are still there: the e2e step is now a plain blocking 'run: npm run test:e2e' with no continue-on-error and no fail-open script guard (the script exists in projects/yaarian/package.json:17), checkout uses persist-credentials: false, and 'docker compose ps -a || true' runs before 'down -v'. Nothing else differs from main. The YAML parses with yaml.safe_load. The round-1 reproduction exits 1 at 2f1bb9c and 0 at both 5384ee4 and origin/main. CI run 50683997090 at 5384ee4: the yaarian job succeeded, with the blocking 'npm run test:e2e' and 'Upload service logs' steps both green. The compose-logs artifact is present (107573 bytes, not expired). The PR checks check (3.11), check (3.12) and yaarian all pass. F-T-012-621 is fixed and F-T-012-622 is fixed. No new or regression findings.",
+  "findings": [
+    {
+      "id": "F-T-012-621",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": ".github/workflows/yaarian.yml",
+      "line": 48,
+      "title": "D-012 item 2 'Upload service logs' step removed",
+      "evidence": "In 5384ee4, .github/workflows/yaarian.yml lines 48-54 re-add the step. Extracting the step from origin/main and from 5384ee4 and running diff shows no difference (byte-identical, trailing newline included). The action is actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 (# v4.6.2) with if: always(), name compose-logs, path ${{ runner.temp }}/compose.log and if-no-files-found: ignore. CI run 50683997090 shows 'Upload service logs=success' and a compose-logs artifact of 107573 bytes.",
+      "test": "git show 5384ee4:.github/workflows/yaarian.yml | python3 -I ship/reports/review-artifacts/T-012/pr127-opus-F-T-012-621-repro.py -  -> exit 0 ('OK: compose.log is uploaded ...'); at 2f1bb9c -> exit 1; at origin/main -> exit 0",
+      "decision": null
+    },
+    {
+      "id": "F-T-012-622",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": ".github/workflows/yaarian.yml",
+      "line": 45,
+      "title": "compose.log written to $RUNNER_TEMP but never used",
+      "evidence": "Line 45 still writes $RUNNER_TEMP/compose.log, and the restored upload step (line 53, path ${{ runner.temp }}/compose.log) now uploads it. CI run 50683997090 published it as artifact compose-logs (107573 bytes), so the file is no longer dead output.",
+      "test": "gh api repos/{owner}/{repo}/actions/runs/50683997090/artifacts --jq '.artifacts[]|{name,size_in_bytes,expired}' -> {\"name\":\"compose-logs\",\"size_in_bytes\":107573,\"expired\":false}",
+      "decision": null
+    }
+  ]
+}

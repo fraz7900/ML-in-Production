@@ -8,26 +8,26 @@
     "agent_id": "468309c5-895d-4860-8677-84195978d9ea"
   },
   "branch": "agent/T-012-ci-blocking-e2e",
-  "head_commit": "2f1bb9ca1ef153d992ec837096ed12d5fd081f6e",
+  "head_commit": "5384ee461e4e0dd59a81ba47a9d187f655ad267f",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-012-ci-blocking-e2e",
   "files_changed": [
     ".github/workflows/yaarian.yml"
   ],
   "commands_run": [
+    "git show HEAD:.github/workflows/yaarian.yml | python3 -I /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-012/pr127-opus-F-T-012-621-repro.py -",
+    "diff -u <(git show origin/main:.github/workflows/yaarian.yml | sed -n '/^      - name: Upload service logs/,$p') <(sed -n '/^      - name: Upload service logs/,$p' .github/workflows/yaarian.yml)",
     "python3 -c \"import yaml; yaml.safe_load(open('.github/workflows/yaarian.yml'))\"",
-    "bash -e -c 'npm() { [[ \"$*\" == \"run test:e2e\" ]] || return 99; return 23; }; npm run test:e2e'",
     "bash scripts/check.sh",
-    "git diff --stat origin/main...HEAD",
-    "gh run view 50682608485 --job 156391388562 --log-failed",
-    "gh run rerun 50682608485 --failed",
-    "gh run watch 50682608485 --exit-status",
-    "agent-scratch-clean data/t-012-fix1"
+    "git diff --check origin/main...HEAD",
+    "gh run watch 50683997090 --exit-status",
+    "gh api repos/fraz7900/ML-in-Production/actions/runs/50683997090/artifacts",
+    "agent-scratch-clean data/t-012-fix2"
   ],
-  "test_output_tail": "PR #127 https://github.com/fraz7900/ML-in-Production/pull/127, head 2f1bb9ca1ef153d992ec837096ed12d5fd081f6e. yaarian job 156392585034, attempt 2 of run 50682608485, passed the blocking npm run test:e2e step and teardown. Both Python CI checks passed. Attempt 1 skipped E2E because test:m1 failed at src/join-check.test.ts:77, 'postcommit cleanup cannot hold up a committed denial indefinitely' (expected work: remove, got work: check). The test's cluster-wide wait can observe other tests' queries, so the failure is consistent with a timing race. One rerun passed on the same head. YAML and diff checks passed, the Bash failing-npm proof exited 23, actionlint unavailable, and scripts/check.sh exited 0 (83 passed, 1 optional GPU skip). No local backend or E2E runs. No dcg blocks.",
+  "test_output_tail": "PR #127 https://github.com/fraz7900/ML-in-Production/pull/127, head 5384ee461e4e0dd59a81ba47a9d187f655ad267f. Restored the D-012 Upload service logs step byte-for-byte from origin/main for F-T-012-621 and F-T-012-622. Opus reproduction exited 1 on 2f1bb9c and 0 on 5384ee4. YAML and diff checks passed. scripts/check.sh exited 0 (83 passed, 1 optional GPU skip). yaarian run 50683997090 job 156395782907 passed on attempt 1, including npm run test:e2e, teardown, and upload. Verified compose-logs artifact ID 17389896071. Both Python CI checks passed. No backend or E2E suite ran locally. No dcg blocks.",
   "metrics_files": [],
   "assumptions": [
-    "The sandbox rejected writes to the shared uv cache, so the local gate ran offline with worktree scratch caches. Scratch was cleaned. The commit hooks initialized an ignored .venv in the worktree."
+    "Ran the local gate offline with worktree scratch caches. Scratch cleanup succeeded, but the sandbox denied the cleanup tool's audit-log write outside the worktree."
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T21:38:36.940805+00:00"
+  "written_at": "2026-12-20T21:48:27.139425+00:00"
 }

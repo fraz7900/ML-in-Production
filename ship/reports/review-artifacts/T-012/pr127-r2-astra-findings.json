@@ -1,0 +1,29 @@
+{
+  "summary": "PASS at 5384ee461e4e0dd59a81ba47a9d187f655ad267f for PR #127, Astra round 2. Both findings fixed. No new issues or regressions in the delta. Only yaarian.yml differs from origin/main. Checkout disables credential persistence, e2e runs directly without a guard or continue-on-error, and Compose ps -a precedes down -v. GitHub Actions run 50683997090 succeeded at this SHA, including e2e and artifact upload.",
+  "findings": [
+    {
+      "id": "F-T-012-621",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": ".github/workflows/yaarian.yml",
+      "line": 48,
+      "title": "D-012 service log upload restored",
+      "evidence": "The entire delta from 2f1bb9c restores lines 48–54. cmp confirmed byte identity with origin/main, including always(), the action SHA and the compose.log path. YAML parsed and the saved reproduction exited 0.",
+      "test": "git show 5384ee4:.github/workflows/yaarian.yml | python3 -I /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-012/pr127-opus-F-T-012-621-repro.py -",
+      "decision": null
+    },
+    {
+      "id": "F-T-012-622",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": ".github/workflows/yaarian.yml",
+      "line": 45,
+      "title": "The upload step consumes compose.log",
+      "evidence": "Line 45 writes $RUNNER_TEMP/compose.log and line 53 supplies the same file to the uploader. Run 50683997090 successfully uploaded compose-logs (107573 bytes).",
+      "test": "git show 5384ee4:.github/workflows/yaarian.yml | grep -n compose.log && gh api repos/fraz7900/ML-in-Production/actions/runs/50683997090/artifacts",
+      "decision": null
+    }
+  ]
+}
