@@ -1,4 +1,4 @@
-import { CONFIRM_TIMEOUT_MS, ConfirmFailure, ConfirmQueue, DISCARDED, type OfferKind, type Unresolved } from "../src/sync/confirmQueue";
+import { CONFIRM_TIMEOUT_MS, ConfirmFailure, ConfirmQueue, DETACHED, DISCARDED, type OfferKind, type Unresolved } from "../src/sync/confirmQueue";
 import { deferred } from "../test-support/storageFakes";
 
 // T-028 slice 3b-i (D-106): the confirm queue alone. An offer is only received until its own POST succeeds; offers are
@@ -126,5 +126,32 @@ describe("ConfirmQueue", () => {
     expect(t.add("later", "event")).toBe(false);
     expect(t.outcomes).toEqual(["read:failed:stopped"]);
     expect(new ConfirmFailure("x").cause).toBe("x");
+  });
+
+  it("releases the queued offers that are not my own PUT reply, failing them as detached, and keeps the replies queued", async () => {
+    const t = queueHarness();
+    t.add("active", "event");
+    t.add("queued-event", "event");
+    t.add("queued-reply", "reply");
+    t.add("queued-read", "read");
+    t.queue.releaseQueued(DETACHED);
+    expect(t.outcomes).toEqual([`queued-event:failed:${DETACHED}`, `queued-read:failed:${DETACHED}`]);
+    expect(t.unresolved.at(-1)).toEqual({ total: 2, foreign: 1 }); // the offer in flight and the queued reply
+    t.posts[0]!.answer.resolve(1);
+    await settle();
+    expect(t.posts.map((post) => post.receipt)).toEqual(["active", "queued-reply"]); // the reply is still confirmed
+    t.posts[1]!.answer.resolve(2);
+    await settle();
+    expect(t.outcomes.slice(2)).toEqual(["active:done:1", "queued-reply:done:2"]);
+  });
+
+  it("releasing with nothing to release changes nothing", () => {
+    const t = queueHarness();
+    t.add("active", "event");
+    t.add("queued-reply", "reply");
+    const before = t.unresolved.length;
+    t.queue.releaseQueued(DETACHED);
+    expect(t.outcomes).toEqual([]);
+    expect(t.unresolved).toHaveLength(before);
   });
 });
