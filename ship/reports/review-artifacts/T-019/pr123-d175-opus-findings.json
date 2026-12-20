@@ -1,0 +1,48 @@
+{
+  "summary": "PASS at 4ebddb4de0c826faf0b96a32384867e0fe7b5645 for the D-175 delta (git diff 763d351 4ebddb4). Reviewer: fresh Opus second reviewer (second-review-opus-claude5). No new findings. Scope: only cde8242 (adds src/sweep-lock-order.test.ts, 95 lines) and 4ebddb4 (src/rooms/join-check.ts +6/-1); nothing else changed. (1) Test vs pr123-d169-astra-2121.test.ts: lines 41-94 of the committed test equal artifact lines 3-56 byte for byte (diff exit 0): same it() title, schedule (hook on the first 'INSERT INTO livekit_inbox ... DO UPDATE' commits the intake, starts retryInbox, waits for its pending-row FOR UPDATE), assertions (retry defined, errors == []) and the 10000 ms timeout. Differences: the artifact's two placement/run comment lines are dropped, and lines 1-40 plus the closing '});' add imports and a standalone describe.skipIf(skipDbTests) fixture (isolatedDatabase, one accepted world via createWorld, one participant, fake Media, services(), sql, world, join), which stands in for the sweep.test.ts helpers the snippet relied on. (2) Fix: removalAlreadyPending now runs INSERT INTO livekit_inbox (...) VALUES (... work 'remove' ...) ON CONFLICT (event_id) DO UPDATE SET work = livekit_inbox.work RETURNING event_id before lockCall. That takes a real row lock whether the row is absent (the new row is ours, and a concurrent uncommitted intake insert of the same key makes us wait for it, then DO UPDATE locks the committed row), already committed (DO UPDATE locks it), or done (locked, then unchanged). It is not DO NOTHING. The row satisfies the 014 CHECK (pending with room fields). When dedup is false the later upsert updates our own row with equal results (received_at least, attempts greatest, alerted OR). When dedup is true on a truly absent row, a completed row with cleared targets is left behind. That is harmless: swp_ ids are random (sweep.ts newOpaqueId), and the row is pruned after 1 h. (3) Revert with the Edit tool (back to SELECT ... FOR UPDATE): sweep-lock-order.test.ts failed 2 of 2 with expected [ '40P01' ] to deeply equal []. Restored with the Edit tool; git status clean. (4) Order: inbox row, accounts, call, the same as attempt() (join-check.ts:196-208) and decideUnderLock, which is the decision order cited in the design and the comment. No new cycle. retryInbox goes through attempt (row-first). Webhook and sweep intake insert in autocommit and hold nothing else. cleanRoom/repairStaleRoom take call then cleanup and insert a fresh random syn_ id, never a swp_ row. queueFreshCheck inserts syn_ with DO NOTHING under no call lock. finishRemoval/postpone/completeRow hold only the row. The token route takes accounts then call and never an inbox row. T-029 pair keys have no production caller in this branch (lockPairKeys only in lock-site tests); when they land they go before accounts on both paths alike. lock-sites.test.ts and lock-sites.round2-astra.test.ts: 31/31. (5) 2132 (MINOR) is unchanged. The delta moves the row wait before the call wait instead of after it, under the same recordStep 2 s lock_timeout, and does not change the call-lock dependence 2132 describes. Out of scope. Single-file runs at head: sweep-lock-order 1/1, sweep 21/21, join-removal 29/29 (npm ci --ignore-scripts and build:shared in data/d175-opus). No full suite or check.sh. CI at 4ebddb4: check success (run 50687877845), yaarian success (run 50687877830). dcg note: one dcg block (code 129818, rule core.filesystem:redirect-truncate-dynamic-path) on a for-loop that redirected test output to $(basename ...) paths. Each file was then run in its own command with a literal path under data/d175-opus, the alternative dcg itself suggests. allow-once was never used. Astra's result (pr123-d175-astra-findings.json, PASS, no new findings) was read only after this view was formed, and it agrees.",
+  "verdict": "PASS",
+  "head": "4ebddb4de0c826faf0b96a32384867e0fe7b5645",
+  "base": "763d351",
+  "decision": "D-175",
+  "findings": [
+    {
+      "id": "F-T-019-2131",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 369,
+      "title": "Fail-closed dedup deadlock with retryInbox on a late-committing swp_ row (= Astra F-T-019-2121)",
+      "evidence": "Fixed at 4ebddb4. The insert-or-lock (ON CONFLICT DO UPDATE) now takes the inbox row before lockCall, so the fail-closed path uses the decision's order: inbox row, accounts, call. src/sweep-lock-order.test.ts (Astra's reproduction, body unchanged) passes at head and fails 2 of 2 with ['40P01'] when the line is reverted to SELECT ... FOR UPDATE.",
+      "test": "projects/yaarian/services/backend/src/sweep-lock-order.test.ts"
+    },
+    {
+      "id": "F-T-019-2132",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 374,
+      "title": "Under call-lock contention a sweep removal that failed closed is usually held only in memory, not in the inbox",
+      "evidence": "Unchanged by the delta and out of scope for D-175. The swp_ upsert still waits for accounts and the call under recordStep's 2 s lock_timeout. The fix only moves the row-lock wait ahead of it."
+    },
+    {
+      "id": "F-T-019-2024",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "deferred-gate",
+      "decision": "D-169",
+      "title": "Cycle bound missed under page turnover: gate for slice 1g",
+      "evidence": "Not touched by the delta. It remains a 1g gate before LIVEKIT_SWEEP_ENABLED is on outside development and test."
+    },
+    {
+      "id": "F-T-019-2025",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "deferred-gate",
+      "decision": "D-169",
+      "title": "One-interval removal bound missed under slow probes: gate for slice 1g",
+      "evidence": "Not touched by the delta. It remains a 1g gate."
+    }
+  ]
+}

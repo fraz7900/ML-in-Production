@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "4ebddb4de0c826faf0b96a32384867e0fe7b5645",
+  "base": "88df087ccd112842aa9da9479802e34069fea9cd",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "01538b24-8651-4a92-9473-d7549b3e97b0"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/sweep.ts"
+  ],
+  "written_at": "2026-12-20T22:28:15.145199+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-019-2131",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 369,
+      "title": "Fail-closed dedup deadlock with retryInbox on a late-committing swp_ row (= Astra F-T-019-2121)",
+      "evidence": "Fixed at 4ebddb4. The insert-or-lock (ON CONFLICT DO UPDATE) now takes the inbox row before lockCall, so the fail-closed path uses the decision's order: inbox row, accounts, call. src/sweep-lock-order.test.ts (Astra's reproduction, body unchanged) passes at head and fails 2 of 2 with ['40P01'] when the line is reverted to SELECT ... FOR UPDATE.",
+      "test": "projects/yaarian/services/backend/src/sweep-lock-order.test.ts"
+    },
+    {
+      "id": "F-T-019-2132",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 374,
+      "title": "Under call-lock contention a sweep removal that failed closed is usually held only in memory, not in the inbox",
+      "evidence": "Unchanged by the delta and out of scope for D-175. The swp_ upsert still waits for accounts and the call under recordStep's 2 s lock_timeout. The fix only moves the row-lock wait ahead of it."
+    },
+    {
+      "id": "F-T-019-2024",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "deferred-gate",
+      "decision": "D-169",
+      "title": "Cycle bound missed under page turnover: gate for slice 1g",
+      "evidence": "Not touched by the delta. It remains a 1g gate before LIVEKIT_SWEEP_ENABLED is on outside development and test."
+    },
+    {
+      "id": "F-T-019-2025",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "deferred-gate",
+      "decision": "D-169",
+      "title": "One-interval removal bound missed under slow probes: gate for slice 1g",
+      "evidence": "Not touched by the delta. It remains a 1g gate."
+    }
+  ]
+}
