@@ -1007,3 +1007,8 @@ WSL (as your normal user):
   T-026.3 fresh Opus check of the D-066 doc pass (fe0a420, claude-default): PASS; 101 and 102 fixed; H1 and H2 ready
   verbatim; MINOR 201 (wording), 202 (slice 3 moved out of T-023 slice 2 departs from tasks/T-026.md; orchestrator
   item), 203 (stale status line, heading/body mismatch), 7 (length). H1 and H2 asked as D-090 and D-091 (PENDING).
+- 2026-12-19 20:27 EST Load hold (operator, human "Okay"; not a decision change): no new Opus agents on claude3 or
+  claude-default until the running Opus checks finish (both named checks, 0f53b1a1 and ffd7b14b, have already
+  finished); Opus stays off claude4; Sonnet/Checker jobs allowed on claude4 or claude-default; read the sampler before
+  each launch. Waiting because of seat limits: the T-022 Astra delta (codex-academic 84%; starts after the 5-hour reset
+  ~21:50 EST), then the T-027 Astra delta (D-087). No Opus job is waiting.
