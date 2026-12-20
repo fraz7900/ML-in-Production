@@ -3326,7 +3326,7 @@ six are the recommended options"). The operator's message, quoted:
   (b) Accept 2121 as a known residual (the sweep is off by default; 1g must fix it before enabling the sweep, like
       2024/2025) and land #123 as is.
 
-## D-173 (PENDING; asked 2026-12-20 ~19:00 EST): T-019 slice 1g, sweep gates (design note PR #128)
+## D-173 (SUPERSEDED by D-179 before it was answered; asked 2026-12-20 ~19:00 EST): T-019 slice 1g, sweep gates (design note PR #128)
 
 - Asked by: the orchestrator, from the design consultant's note (draft PR #128 against agent/T-019-1f, commit 4af193e,
   `projects/yaarian/services/backend/docs/join-check-1g-sweep.md`); fresh Astra and Opus reviews of the note are
@@ -3403,3 +3403,28 @@ six are the recommended options"). The operator's message, quoted:
 - Readings of W3 accepted for review (in the PR bodies): owner rows for new friendships via the trigger; OFF stamps
   the writer's last_off with the new ownVersion and only other writers' last_off fences an ON; era and warm-up are
   passed in by the caller (era stored from slice 5); 2043 restore halves are slice 5 tests, route halves slice 6.
+
+## D-179 (PENDING; asked 2026-12-20 ~22:30 EST): T-019 slice 1g, the sweep gates design (replaces D-173)
+
+- Asked by: the orchestrator. Review protocol 4.4: after round 2 anything open goes to the human.
+- Facts: the design note PR #128 (docs only; head 7bc98fe after one revision) covers the gates 1g must close before
+  the 1f sweep (on main, OFF by default) may run outside dev/test: F-T-019-2003 (one LiveKit error removes an eligible
+  caller), 2132, 2024 (cursor can miss a room), 2025 (removal bound). Round 2: Opus FAIL (ship/reviews/T-019.101: all 21
+  round-1 findings fixed; new MAJOR 2261 decision-deadline start undefined, 6 MINORs), Astra FAIL (T-019.105: 9 of 11
+  round-1 fixed; 2204 queue order and 2206 bound still open; new MAJORs 2241 decision clock and stale-snapshot retry
+  undefined, 2242 a shared first probe can skip a suspended participant for a whole visit, 2243 rejecting verified
+  swp_ ids drops checked joins, 2244 five seconds bounds an attempt not confirmed absence, 2245 four decision slots do
+  not reserve six pool connections). Each round fixes the previous points and finds new ones; several need the T-019.2
+  LiveKit latency numbers to settle. What protects M1 today: every LiveKit join is checked through the webhook (D-004),
+  ended or blocked calls' rooms are deleted (1e), and PROJECT.md's accepted limitation already covers LiveKit outages.
+  The sweep adds re-checking of already connected participants when a webhook was missed.
+- Question 1. How should 1g proceed?
+  (a) M1 keeps the sweep OFF outside dev/test (enforced by config validation in 1g, with a test). 1g shrinks to its
+      config/infra part (startup rule, scope, override, reachability: the original 1g scope). The sweep-gates design
+      (#128) continues after T-019.2 supplies the measured numbers, as a post-M1 task; its open findings move to that
+      task's backlog. RECOMMENDED: it removes an open-ended design loop from the M1 critical path without weakening any
+      M1 rule; the sweep was never required for D-004.
+  (b) One more revision of #128 for the open MAJORs (2204, 2206, 2241-2245, 2261), then a final Astra + Opus check,
+      and only then decide the three questions previously in D-173 (deferral on probe failure; the stated removal
+      bound; slicing 1g into six slices). Likely to add a day or more to the T-019 chain.
+  (c) Accept #128 as is, record the open MAJORs as known gaps, and implement the six slices with them as gates.
