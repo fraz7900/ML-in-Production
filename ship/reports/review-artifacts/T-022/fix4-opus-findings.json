@@ -1,0 +1,113 @@
+{
+  "summary": "FAIL at b05b46414c52d98421a1919edab7d989821b3b9c (fresh Opus check of fix pass 4, D-096). The sha256 pins work for the two project config files: all 37 earlier Opus spellings and all 45 Astra matrix cases (lockfileDir relocation, ${X:-pnpmfile}, ${X:-globalPnpmfile}) are rejected with no hook loaded; nothing rejected before passes now. package.json \"pnpm\", subfolder pnpm-workspace.yaml and workspace-package .pnpmfile.cjs are not honoured by pnpm 11.29.0 from the project root. 801, 802, 803 and 805 are fixed. Two MAJOR findings remain open. F-T-022-901 (804 not fixed): a column-0 YAML comment hides lockfile entries from both the parser and its header cross-check, so the run reports 1153 of 1153, and the guard and frozen install both pass. F-T-022-902 (402 residual): the text read of the global config misses YAML escapes and files over 1 MiB, so a global hook still runs inside the guard before it rejects. One MINOR process gap: F-T-022-903. 164/164 script tests, guard, eslint, live 1154/1154 signature check, live parity and store status all pass. No new dependency or action. The ruff change drops only the 3 copied reviewer .py files.",
+  "findings": [
+    {
+      "id": "F-T-022-402",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/scripts/pnpm-guard-static.mjs",
+      "line": 111,
+      "title": "In-repo hook routes fixed by the pins; the external (global config) route still runs a hook before rejection",
+      "evidence": "Fixed for the repository: fix3-opus 37 spellings, 36 exit 1 with no hook loaded (the .yml case is not honoured by pnpm). The r2-astra matrix ends with failed [] (lockfileDir sub with .pnpmfile.cjs/.mjs, ${X:-pnpmfile}, ${X:-globalPnpmfile}, plain xdg globalPnpmfile all rejected with 0 pnpm calls). Not fixed: Astra's 402 evidence also covered external globalPnpmfile. A YAML-escaped key or a file over 1 MiB in $XDG_CONFIG_HOME/pnpm/config.yaml still loads the hook inside the guard. Residual tracked as F-T-022-902.",
+      "test": "ship/reports/review-artifacts/T-022/fix4-opus-routes.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-801",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/scripts/npm-signature-parity.mjs",
+      "line": 133,
+      "title": "D-072 check now runs on the hoisted tree too",
+      "evidence": "The copied r2-astra-hoisted.mjs, run on a retained hoisted tree from a live parity run, gives gate true and finds esbuild@0.28.2 and @parcel/watcher@2.6.0, both pending; exit 0. The isolated check also passed after the frozen install. Both installs are now checked.",
+      "test": "ship/reports/review-artifacts/T-022/fix4-opus-runs.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-802",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/scripts/npm-signature-parity.mjs",
+      "line": 138,
+      "title": "Both npm audit exits must be 0",
+      "evidence": "The copied r2-astra-parity-test.mjs makes both audits exit 1 while printing matching counts. The script now prints parity FAILED naming both calls and exits 1. In-process tests cover status, signal, spawn error and null status for each call. Live parity passes (1120 audited, 305 attested).",
+      "test": "ship/reports/review-artifacts/T-022/fix4-opus-runs.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-803",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/scripts/check-pnpm-guards.mjs",
+      "line": 9,
+      "title": "Guard output names settings only",
+      "evidence": "The r2-astra matrix leak checks (userRegistry, globalRegistry, digestError) pass. In fix4-opus-routes.log the guard output has no path or host. The approved-list digest error is a GuardError with a relative name. Unknown errors print only their code.",
+      "test": "ship/reports/review-artifacts/T-022/fix4-opus-routes.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-804",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/scripts/verify-lock-signatures.mjs",
+      "line": 49,
+      "title": "A trailing comment is now rejected, but a whole-line comment still drops entries silently",
+      "evidence": "Astra's trailing-comment case now throws with a line number, and r2-astra-parser.py passes. A column-0 comment line in a packages: section still ends that section in both lockEntriesByDocument and lockHeaderCount, so the cross-check agrees on the reduced count. Residual tracked as F-T-022-901.",
+      "test": "ship/reports/review-artifacts/T-022/fix4-opus-lock-comment.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-805",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/scripts/install-pinned-pnpm.mjs",
+      "line": 54,
+      "title": "Bootstrap pnpm --version runs outside the project",
+      "evidence": "The version check runs with cwd set to the install directory (RUNNER_TEMP in CI), outside the checkout. pnpm-guard-pins.test.mjs shows the hook loads inside a project and not outside. It passed in the 164-test run. It is the only pnpm call before the guard.",
+      "test": "projects/yaarian/scripts/pnpm-guard-pins.test.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-901",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/verify-lock-signatures.mjs",
+      "line": 49,
+      "title": "A column-0 YAML comment in pnpm-lock.yaml silently drops locked packages from signature and build-decision verification",
+      "evidence": "Documented behaviour broken: DEPENDENCIES.md lines 184-187 say coverage is 1154 of 1154 and no locked package can drop out. Both lockEntriesByDocument (line 49) and lockHeaderCount (line 79) treat any column-0 line as the end of the packages: section. YAML ignores a column-0 comment there, but both functions stop counting. A '# reviewed' line before fsevents@2.3.3 gives parsed 615 and headers 615. After the project packages: header it gives 18 and 18. In the end-to-end case, fsevents@2.3.3 is moved to the end of the section after a column-0 comment. Result: 1153 of 1153 with fsevents unverified, the guard exits 0, and pnpm 11.29.0 install --frozen-lockfile --offline succeeds. Parity cannot catch it because fsevents is darwin-only. Fix: inside packages:, treat a line starting with '#' (or any column-0 line other than a known top-level key, '---' or blank) as an error. Also count headers with an independent YAML parse, or compare against the snapshots: keys.",
+      "test": "ship/reports/review-artifacts/T-022/fix4-opus-901-902.test.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-902",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/pnpm-guard-static.mjs",
+      "line": 102,
+      "title": "Text read of the global pnpm config misses YAML escapes and skips files over 1 MiB: a global hook runs inside the guard",
+      "evidence": "Documented behaviour broken: DEPENDENCIES.md line 178 says these settings are refused in the global pnpm config, read as text, before the first pnpm call. Case 1: \"globalPnpm\\x66ile\" or \"globalPnpmfil\\u0065\" in $XDG_CONFIG_HOME/pnpm/config.yaml has no literal 'pnpmfile', so line 111 passes it. Case 2: line 102 silently drops any config file over 1 MiB (fail-open). In each case pnpm 11.29.0 honours the key, the guard makes 4 pnpm calls, and the marker hook runs before the dynamic check exits 1. Not BLOCKER: the file is outside the repository and a PR cannot write it in CI. Fix: fail closed. Reject an oversized or unreadable config file. Reject any global config.yaml that uses a backslash, alias, anchor, tag, complex key or ${ (reuse yamlFeatureProblems). Or run the guard's pnpm calls with HOME and XDG_CONFIG_HOME pointing to an empty directory, and inspect the user config separately.",
+      "test": "ship/reports/review-artifacts/T-022/fix4-opus-901-902.test.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-022-903",
+      "severity": "MINOR",
+      "class": "out-of-diff",
+      "status": "open",
+      "file": "ship/critical_paths.txt",
+      "line": 1,
+      "title": "Pinned config files and guard scripts are not critical paths, so a PR that changes a pin and its file together gets no second review",
+      "evidence": "The update flow is visible: any byte change to pnpm-workspace.yaml or .npmrc fails until PINNED_CONFIG_SHA256 changes in the same diff. A pinned file cannot change without its pin, because the guard hashes the same file pnpm reads, and pnpm does not honour pnpm-workspace.yml. The safeguard is still only review. projects/yaarian/pnpm-workspace.yaml, .npmrc, pnpm-lock.yaml and scripts/{check-pnpm-guards,pnpm-guard-*,verify-lock-signatures,check-installed-builds,npm-signature-parity,install-pinned-pnpm}.mjs are not in ship/critical_paths.txt (.github/** is). Such a PR gets only the Astra review. Proposal for the human: add these globs, so a PR that edits them gets the Opus second review.",
+      "test": "ship/reports/review-artifacts/T-022/fix4-opus-runs.log",
+      "decision": null
+    }
+  ]
+}

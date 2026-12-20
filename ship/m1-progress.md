@@ -1055,3 +1055,11 @@ WSL (as your normal user):
   (08ee9209); also on claude5: the T-022 fix-4 Opus check (55ed8ebd), so two Opus there now. Slice 1's Astra review
   queues on codex-personal after the T-022 delta (one per seat). Slice 3 waits for PR #59 and slice 2 on main. T-014,
   T-015, T-017 listed for the human (not started).
+- 2026-12-19 21:50 EST T-022.7 short Opus check of fix pass 4 (b05b464, claude5): FAIL. Nothing rejected before passes;
+  801, 802, 803, 805 fixed; MAJOR 901 (column-0 comment hides lockfile entries: 1153 of 1153), 902 (escaped
+  globalPnpmfile or >1 MiB user global config; outside the repo); MINOR 903 (guard files not in critical_paths.txt).
+  Convergence: each pass finds a new hand-written-check edge; told the operator. Asked as D-097 (PENDING; recommended
+  (a): 902 out of scope, one last pass for 901, then (c) if it fails). T-022's Astra delta is not run. T-028 slice 2
+  done at c71c45b (PR #71, stacked on #70; tests first f5e200b; migration 011; ~131 non-test lines; report filed);
+  Checker launched on claude5 (20ed19e1, Sonnet). The slice 2 author wrote one 1 KB file /tmp/x.json against the rule
+  and cannot delete it: left for the human. Migration note: PR #42 (T-019) adds 010, slice 2 adds 011.

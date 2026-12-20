@@ -1,0 +1,53 @@
+{
+  "summary": "T-028 slice 1 (PR #70, branch agent/T-028-yaarian-revision-contract, head b626fe9 verified), round-1 Opus second review (CRITICAL: packages/shared). Verdict PASS: no BLOCKER or MAJOR. The contract matches revision-design.md section 7 item 1 exactly: ResourceRevision = z.int().min(1) (Zod 4.6.7: safe integers only); CallConsentState gains an optional revision with both refines kept; projectConsentState(..., revision?) copies it through; CallSettingsUpdate (strict, the PUT body) and CallSettings = CallSettingsUpdate.extend({revision optional}) (strictness kept by extend); a strict call_settings.updated {settings: CallSettings} member in ServerEvent and SERVER_EVENT_TYPES with an own-sessions-only delivery rule. The consent doc comment states the ordering rule, the served-watermark rule of D-093 (up by 1 only when the value differs from the last shown, back when it returns), that it carries nothing beyond the value apart from a short race, and that block and unfriend remove the resource; it reveals nothing about the friend's toggle. Reproduced: npm ci --ignore-scripts; typecheck exit 0 across shared, backend and mobile; lint exit 0; YAARIAN_DB_TESTS=1 npm run test:m1 exit 0 (shared 222, backend 111, mobile 246 passed + 15 todo); bash scripts/check.sh exit 0. Mutation run (s1-opus-mutation-results.txt): 16 of 18 mutants killed; one survivor is equivalent, one is a test gap (F-T-028-104). The backend PUT body hole the brief asked about is real but narrow: until slice 2 the backend parses the PUT body with CallSettings, so a client-sent revision is accepted (200, was 400) and dropped; nothing echoes it, so no ordering or privacy effect (F-T-028-101, MINOR, with a saved failing probe). Three further MINORs are about doc wording and test coverage. Note: an empty git-ignored folder projects/yaarian/services/backend/data/ remains in the review worktree (deleting it was refused); it holds no files.",
+  "findings": [
+    {
+      "id": "F-T-028-101",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+      "line": 117,
+      "title": "Until slice 2, the call-settings PUT accepts a client-sent revision and silently drops it",
+      "evidence": "Slice 1 adds an optional revision to CallSettings. The backend still parses the PUT body with parse(CallSettings, request.body) (consent/routes.ts:117), and the mobile client builds the body with CallSettings.parse(input) (apps/mobile/src/api/client.ts:231). So {receiveCalls, quietHours, revision: 999} now returns 200, where before slice 1 it was 400 (strict, unknown key). That contradicts the new CallSettings doc comment (consent.ts:139: the PUT 'takes a CallSettingsUpdate (no revision: the client never sends one)') and design section 4 ('Request bodies never carry revision (strict)', which keeps T-014's If-Match header-only). Impact is low: the reply comes from the DB row, so the value is never echoed, stored or ordered on, and there is no privacy effect. The design deliberately moves the backend to CallSettingsUpdate in slice 2 (section 5) and the mobile body in slice 3 (section 7), because slice 1 may touch only packages/shared. Reproduced: the probe fails at b626fe9 with 'expected 200 to be 400'.",
+      "test": "ship/reports/review-artifacts/T-028/s1-opus-F101.test.ts (copy it to services/backend/src/, fix the import paths to ./app.js and ./test-db.js, run with YAARIAN_DB_TESTS=1). Fix: slice 2 parses the body with CallSettingsUpdate and commits this probe failing first; slice 3 switches client.ts:231 to CallSettingsUpdate. Not fixable inside slice 1 (packages/shared only).",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-102",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/consent.ts",
+      "line": 27,
+      "title": "The rollout sentence about a missing revision contradicts the planned slice 3 client rule",
+      "evidence": "The comment says that during the rollout (expand, then tighten in slice 1b) 'a client that sees no revision treats the value as a hint, as before'. Design section 6 (slice 3, which merges BEFORE slice 1b, section 7 item 3) says the opposite: 'A reply without revision is invalid_response; such an event is ignored.' Between the slice 3 merge and the slice 1b merge, the contract comment therefore describes the wrong client behaviour. It is correct only until slice 3 lands.",
+      "test": "Documentation only, no executable test. Proposed wording: 'Until the mobile slice (slice 3), the app ignores revision; from then on it treats a reply without one as invalid and ignores such an event. Slice 1b makes the field required.'",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-103",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/consent.ts",
+      "line": 30,
+      "title": "ResourceRevision says 'only ever increases', and the residual race is documented only in a file not on main",
+      "evidence": "(1) consent.ts:30 says a revision 'only ever increases for one viewer and one resource'. Under the served watermark (D-093) and the design's rule ('the revisions sent never decrease, and one revision names exactly one value'), the same revision is re-sent with the same value: GET-GET, or a value that returns to the served one. The comment 15 lines above even says the number 'goes back to that number when the value returns', and delayed older pairs arrive lower. The correct claim is 'never decreases; equal revision means the same value'. A client author who reads 'only increases' might treat an equal revision as an error or as new. (2) D-093 says 'the contract comment documents the residual race'. The comment only says 'apart from a short race documented in projects/yaarian/docs/revision-design.md section 1', and that file is not on origin/main (it exists only on the PR #57 branch, origin/agent/T-026-revision-design), so the reference does not resolve at this head. The race itself (one hidden mutual cycle can show as +1 if consent is turned off, or the socket drops, between marking a friend event and sending it) is not stated in the contract.",
+      "test": "Documentation only. Proposed: line 30 -> 'never decreases for one viewer and one resource; one revision names exactly one value'; add one sentence stating the race (a friend event marked as sent but not delivered, because consent was turned off or the connection dropped in between, can show the viewer one hidden mutual period as +1 on the next read), and cite D-093 rather than relying only on an unmerged file path, or make sure PR #57 merges first.",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-104",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/contracts.test.ts",
+      "line": 725,
+      "title": "No test rejects call_settings.updated without its settings payload (mutant survives)",
+      "evidence": "Mutant m17 (signaling.ts: settings: CallSettings.optional()) passes the whole shared suite: a call_settings.updated event with no settings would be accepted, and the app would get an event with nothing to apply. The other event mutants (non-strict, CallSettingsUpdate payload, missing from the union or from SERVER_EVENT_TYPES) are all killed. Separately, mutant m08 (projectConsentState returning revision: undefined as a present key) survives because the test uses toEqual, which ignores undefined keys. That is equivalent over JSON, so it is noted, not filed.",
+      "test": "Add to the 'call_settings.updated is strict and carries CallSettings' test: const { settings: _omit, ...bare } = event; expect(ServerEvent.safeParse(bare).success).toBe(false); expect(ServerEvent.safeParse({ ...event, settings: null }).success).toBe(false). This passes at b626fe9 and fails under mutant m17 (s1-opus-mutate.sh). Optionally use toStrictEqual in the projectConsentState no-revision case.",
+      "decision": null
+    }
+  ]
+}

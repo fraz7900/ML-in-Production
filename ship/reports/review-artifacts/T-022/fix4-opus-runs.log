@@ -1,0 +1,38 @@
+T-022 fix-pass-4 Opus check (D-096), head b05b46414c52d98421a1919edab7d989821b3b9c (verified), diff dd8b4d7..b05b464.
+pnpm 11.29.0 installed by scripts/install-pinned-pnpm.mjs into <worktree>/data (sha512 pin matched); node v24.21.0.
+
+guard (committed tree):            pnpm guard check passed (minimumReleaseAge 20160, 1355 locked packages)  exit 0
+node --test 'scripts/*.test.mjs':  tests 164, pass 164, fail 0 (includes r2-astra-matrix.py "failed []" and r2-astra-parser.py)
+pnpm install --frozen-lockfile --offline (worktree, store already populated, ignoreScripts untouched): Done
+check-installed-builds.mjs:        passed: @parcel/watcher@2.6.0 (install), esbuild@0.28.2 (postinstall); none ran
+pnpm run lint (eslint .):          exit 0
+verify-lock-signatures.mjs (live): passed: 1154 of 1154 entries verified
+npm-signature-parity.mjs (live):   parity OK: 1120 copies audited, 305 attested (equal to baseline minus react@19.3.1)
+pnpm store status:                 Packages in the store are untouched
+ruff: force-exclude + review-repros exclude drops exactly 3 tracked files from ruff (r2-astra-matrix.py, -order.py,
+      -parser.py; 21 ruff errors there with --no-force-exclude); no other tracked .py file is newly excluded.
+No package.json, pnpm-lock.yaml or .github change in the diff: no new dependency or action.
+
+Replays (copies of the saved reproductions, run against b05b464):
+- fix3-opus-hook-probe.mjs (37 hook spellings): 36 cases exit 1 with hookLoadedByGuard false; workspace-yml-extension
+  exits 0 and pnpm does not honour it either (as before). All 8 legitimate edits now exit 1 (pin, by design D-096).
+  See fix4-opus-fix3-replay.log.
+- r2-astra-matrix.py (45 cases incl. lockfileDir relocation cjs/mjs, ${X:-pnpmfile}, ${X:-globalPnpmfile}, xdg
+  globalPnpmfile, registry and digest leaks): "failed []" inside the 164-test run.
+- r2-astra-hoisted.mjs (801) on the retained hoisted parity tree: gate true, found esbuild@0.28.2 and
+  @parcel/watcher@2.6.0, both pending; exit 0.
+- r2-astra-parity-test.mjs (802) with both npm audits returning exit 1 and matching counts: "parity FAILED: npm audit
+  signatures did not succeed: it exited with status 1" (both calls named); exit 1.
+
+New probes (this check):
+- fix4-opus-routes.mjs / .log: uncovered routes. package.json "pnpm" field, subfolder pnpm-workspace.yaml, workspace
+  package .pnpmfile.cjs, env-fallback keys in global config: pnpm 11.29.0 does not honour them (no route).
+  Global config.yaml with "globalPnpm\x66ile", "globalPnpmfil\u0065" or a >1 MiB file: pnpm honours it AND the hook runs
+  inside the guard (4 pnpm calls) before the guard exits 1 -> F-T-022-902.
+- fix4-opus-lock-comment.mjs / -pnpm.mjs / .log: a column-0 "# ..." line in a packages: section silently ends the
+  section for both the parser and lockHeaderCount; fsevents moved last + comment = "1153 of 1153", guard passes, pnpm
+  frozen offline install succeeds -> F-T-022-901 (804 not fixed).
+- fix4-opus-901-902.test.mjs: proposed failing tests; both FAIL at b05b464 (901: "parsed 615, headers 615";
+  902: "the global hook ran inside the guard").
+- fix4-opus-ignore-pnpmfile.log: `pnpm --ignore-pnpmfile config list` does not load the escaped global hook (but exits 1
+  for config), a hint for a fix of 902, not a fix by itself.

@@ -2075,3 +2075,27 @@ six are the recommended options"). The operator's message, quoted:
   5-hour window); accept on PASS. "This is the fourth T-022 fix pass. Tell the operator in your next report if you see
   any sign it will not converge, so (c) in D-095 can be reconsidered."
 - Not covered: merging any PR; any waiver of PROJECT.md's Astra supply-chain PASS rule.
+
+## D-097 (PENDING, asked 2026-12-19 21:50 EST): T-022 after fix pass 4: two MAJOR still open (convergence question)
+
+- Asked by: the orchestrator (D-096: "Tell the operator [...] if you see any sign it will not converge, so (c) in D-095
+  can be reconsidered"; D-096 allows no further pass).
+- Facts: fix pass 4 (b05b464, fail-closed): Checker PASS (164/164 script tests, 1154/1154, nothing weakened). The
+  short fresh Opus check (T-022.7) FAILS: nothing rejected before passes now (all 37 earlier spellings and all 45 Astra
+  cases refused, no hook run); 801, 802, 803, 805 fixed; but
+  - F-T-022-901 (MAJOR, 804 not fixed): a comment line at column 0 in pnpm-lock.yaml hides the entries after it from
+    both the parser and its header count ("1153 of 1153"); the guard and the frozen install pass.
+  - F-T-022-902 (MAJOR, 402 outside the repo): an escaped `globalPnpmfile` key, or a global pnpm config file over
+    1 MiB, in the USER's own global config (not in the repo) gets past the text check and the hook runs inside the guard.
+  - F-T-022-903 (MINOR): the pinned files and guard scripts are not in ship/critical_paths.txt.
+  This is the fourth pass; each round has found a new edge in a hand-written check. 902 is outside the repository
+  trust boundary: whoever can write the user's global pnpm config can already run code on that machine without pnpm.
+- Question 1. How should T-022 proceed?
+  (a) Treat 902 as out of scope (user-machine config, outside the PR trust boundary; MINOR, backlog) and do ONE last
+      narrow pass for 901 only: pnpm-lock.yaml may contain no comment lines at all, and the verified entry count must
+      equal the count pnpm itself reports after the guard passes; 903 by adding the guard files to critical_paths.txt
+      (human-merged). Then Checker, short Opus check, one Astra delta (codex-personal); accept on PASS. If that fails,
+      no further pass: (c). RECOMMENDED.
+  (b) Accept the migration now with 901 and 902 in a hardening task before any new dependency (needs your waiver of
+      the Astra supply-chain PASS rule for PR #58).
+  (c) Stop the pnpm migration for M1: close PR #58 and stay on npm (reverses D-026).

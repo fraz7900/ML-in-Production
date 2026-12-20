@@ -1,0 +1,27 @@
+T-028 slice 1 (PR #70, head b626fe9), Opus second review: mutation run of packages/shared/src/contracts.test.ts
+Script: s1-opus-mutate.sh (run as `bash s1-opus-mutate.sh <worktree-root>`; each mutant is a scratch copy of
+packages/shared/src with one substitution, tests run against it; the PR files are never edited).
+
+m00-baseline (unmodified copy)          : tests pass (control)
+m01 z.number().min(1) (fractions)       : KILLED (2 failed)
+m02 min(0)                              : KILLED (4 failed)
+m03 z.number().int().min(1)             : survived, EQUIVALENT (Zod 4.6.7 number().int() also rejects 2^53)
+m18 z.number().min(1).refine(isInteger) : KILLED (2 failed)  (unsafe integers caught)
+m04 consent revision required           : KILLED (6 failed)
+m05 drop "mutual requires mine" refine  : KILLED (2 failed)
+m06 drop "warmed-up" refine             : KILLED (2 failed)
+m07 projectConsentState drops revision  : KILLED (1 failed)
+m08 projectConsentState sets revision: undefined key : SURVIVED (toEqual ignores undefined keys; equivalent over JSON)
+m09 CallSettingsUpdate non-strict       : KILLED (4 failed)
+m10 CallSettingsUpdate accepts revision : KILLED (1 failed)
+m11 CallSettings revision required      : KILLED (2 failed)
+m12 CallConsentState non-strict         : KILLED (4 failed)
+m13 call_settings.updated non-strict    : KILLED (1 failed)
+m14 event carries CallSettingsUpdate    : KILLED (2 failed)
+m15 type missing in SERVER_EVENT_TYPES  : KILLED (1 failed)
+m16 event member missing from union     : KILLED (3 failed)
+m17 event `settings` optional           : SURVIVED -> F-T-028-104
+
+Workspace runs at b626fe9 (from projects/yaarian after npm ci --ignore-scripts):
+typecheck exit 0 (shared, backend, mobile); lint exit 0; YAARIAN_DB_TESTS=1 npm run test:m1 exit 0
+(shared 222 passed; backend 5 files / 111 passed; mobile 246 passed, 15 todo); repo bash scripts/check.sh exit 0.
