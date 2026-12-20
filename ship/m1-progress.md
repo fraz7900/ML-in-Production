@@ -1340,3 +1340,5 @@ WSL (as your normal user):
 - Forecast unchanged: earliest 2026-12-31, likely 2027-01-08, latest 2027-01-22.
 
 - ~16:20 EST Dec 20: #97 restack checks PASS at 83b33de (Astra T-015.91, Opus T-015.92): merge-ready. #118 round-1 Astra FAIL (T-029.7: MAJOR 301-304, MINOR 305), Opus review running.
+
+- 12:46 EST Dec 20: operator MERGED #97 d0488b8; #99 retargeted, conflicts -> #99 chore started (claude3). Remaining in the T-015 stack: #99, #101, #102.
