@@ -613,3 +613,18 @@ above is the design; these notes are the decisions it refers to.
   connectivity, then confirm that the §4.5 sweep has run a full cycle; it re-decides every connected participant and
   removes the ineligible ones. No timer or alert settles an entry. A later `room_cleanup_stuck` for the same target is
   the same incident, not a second one.
+
+## Implementation notes (1e)
+
+- **Due now (4.3).** `queueRoomCleanup(…, staleSid?)` inserts or sets `retry_at = clock_timestamp()` and keeps `attempts`,
+  `created_at` and `alerted`. It sets `stale_sid` to the argument, so a call that ends or is blocked unbinds a repair row
+  and any room is closed. `cleanRoom` also treats a stale SID on a call that is no longer accepted as unbound.
+- **`room_started`.** Handled by the same inbox processing as a join (snapshot, probe, lock, retry when outdated). A call
+  that is not accepted skips the probe. A probe error is a check error: the row stays pending and `retryInbox` retries it
+  (backoff and alert as for any pending item), there being no participant to remove.
+- **"Drops the row and re-evaluates" (3, step 2).** Done inline in `cleanRoom`, under the same locks: the row is deleted,
+  and a room that does not match the retained generation gets a fresh row bound to its SID (attempts restart). No
+  synthetic inbox event is written, so the re-evaluation cannot be deduplicated away by a completed event id.
+- **Token route.** It fences on any `room_cleanup` row (503, after the eligibility check), starts the repair for a present
+  stale room, and passes the probed SID to `settleRoomProvisioning` (the #87 backlog item: without it a settled call has
+  no SID and would read as stale).
