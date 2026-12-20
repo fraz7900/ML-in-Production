@@ -19,24 +19,31 @@ export class JoinCheckError extends Error {}
 // A statement may wait for locks up to the budget, then needs this much to run.
 const STATEMENT_SLACK_MS = 2_000;
 
-// One total budget for everything the check waits on (F-T-019-1201). Before each statement that can wait, the lock
-// and statement timeouts are reset to what is left of the deadline; none is left means a check error.
+// Refresh the lock and statement timeouts against the same deadline between stages (F-T-019-1201).
+// An exhausted deadline is a check error.
 async function limitWaits(db: PoolClient, deadline: number): Promise<void> {
-  const left = Math.floor(deadline - Date.now());
+  const left = Math.floor(deadline - performance.now());
   if (left < 1) throw new JoinCheckError();
   await db.query(`SET LOCAL lock_timeout = ${left}`);
   await db.query(`SET LOCAL statement_timeout = ${left + STATEMENT_SLACK_MS}`);
 }
 
-// Pool acquisition has its own, longer timeout: the caller still stops waiting at the deadline. The abandoned work
-// ends on its own because every statement it runs is bounded.
-function within<T>(deadline: number, work: Promise<T>): Promise<T> {
+// The caller can stop waiting while acquiring a connection, probing or deciding. Once a decision is ready to
+// commit, wait for its DB result. A timed-out decision must throw inside the transaction so it rolls back.
+function within<T>(deadline: number, work: (beforeDecisionCommit: () => void) => Promise<T>): Promise<T> {
   let timer: NodeJS.Timeout | undefined;
+  let timedOut = false;
   const expired = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(() => reject(new JoinCheckError()), Math.max(0, deadline - Date.now()));
+    timer = setTimeout(() => {
+      timedOut = true;
+      reject(new JoinCheckError());
+    }, Math.ceil(deadline - performance.now()));
   });
-  work.catch(() => undefined);
-  return Promise.race([work, expired]).finally(() => clearTimeout(timer));
+  const beforeDecisionCommit = () => {
+    if (timedOut || performance.now() >= deadline) throw new JoinCheckError();
+    clearTimeout(timer);
+  };
+  return Promise.race([work(beforeDecisionCommit), expired]).finally(() => clearTimeout(timer));
 }
 
 interface InboxRow {
@@ -118,7 +125,8 @@ async function decideUnderLock(db: PoolClient, deliver: Deliver, services: Servi
   return "denied";
 }
 
-async function attempt(services: Services, eventId: string, deadline: number): Promise<JoinOutcome | "outdated"> {
+async function attempt(services: Services, eventId: string, deadline: number,
+  beforeDecisionCommit: () => void): Promise<JoinOutcome | "outdated"> {
   const { pool } = services;
   // The first reads are bounded like every later statement (F-T-019-1202).
   const first = await transact(pool, async (db) => {
@@ -130,7 +138,9 @@ async function attempt(services: Services, eventId: string, deadline: number): P
     const snapshot = await readGeneration(db, row.room_name);
     if (!snapshot) {
       // Scope own_calls: a room that is no call in this database is none of our business (exclusive scope is T-019.1g).
+      await limitWaits(db, deadline);
       await completeRow(db, eventId);
+      beforeDecisionCommit();
       return "ignored" as const;
     }
     return { row, snapshot };
@@ -153,17 +163,20 @@ async function attempt(services: Services, eventId: string, deadline: number): P
     await lockAccounts(db, parties.caller, parties.callee);
     await limitWaits(db, deadline);
     await db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [locked.room_name]);
-    return decideUnderLock(db, deliver, services, locked, snapshot, room);
+    await limitWaits(db, deadline);
+    const outcome = await decideUnderLock(db, deliver, services, locked, snapshot, room);
+    if (outcome !== "outdated") beforeDecisionCommit();
+    return outcome;
   });
 }
 
 // Decides one stored join. Resolves with the outcome once the decision is committed, and rejects with
 // JoinCheckError when no decision could be made within the lock budget (including every probe or database error).
 export async function processInboxEvent(services: Services, eventId: string): Promise<JoinOutcome> {
-  const deadline = Date.now() + services.config.JOIN_CHECK_LOCK_WAIT_MS;
+  const deadline = performance.now() + services.config.JOIN_CHECK_LOCK_WAIT_MS;
   try {
-    while (Date.now() < deadline) {
-      const outcome = await within(deadline, attempt(services, eventId, deadline));
+    while (performance.now() < deadline) {
+      const outcome = await within(deadline, (beforeCommit) => attempt(services, eventId, deadline, beforeCommit));
       if (outcome !== "outdated") return outcome;
     }
   } catch {
