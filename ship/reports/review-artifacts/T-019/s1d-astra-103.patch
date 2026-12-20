@@ -1,0 +1,43 @@
+--- a/projects/yaarian/services/backend/src/join-check.test.ts
++++ b/projects/yaarian/services/backend/src/join-check.test.ts
+@@ -228,6 +228,40 @@
+     expect(await row(id)).toMatchObject({ state: "pending", work: "check" });
+   });
+ 
++  it("F-T-019-1201 successive account and call waits share one budget", async () => {
++    const w = await world();
++    const id = await event(w);
++    const account = await db.pool.connect();
++    await account.query("BEGIN");
++    await account.query("SELECT 1 FROM accounts WHERE id=$1 FOR UPDATE", [w.caller]);
++    const { released } = await holdCall(w, 900);
++    const unlock = sleep(450).then(async () => { await account.query("ROLLBACK"); account.release(); });
++    try {
++      await expect(processInboxEvent(services({ ...db.config, JOIN_CHECK_LOCK_WAIT_MS: 650 }), id))
++        .rejects.toBeInstanceOf(JoinCheckError);
++      expect(await row(id)).toMatchObject({ state: "pending", work: "check" });
++    } finally {
++      await Promise.all([unlock, released]);
++    }
++  });
++
++  it("F-T-019-1202 a blocked initial inbox read is bounded", async () => {
++    const w = await world();
++    const id = await event(w);
++    const holder = await db.pool.connect();
++    await holder.query("BEGIN");
++    await holder.query("LOCK TABLE livekit_inbox IN ACCESS EXCLUSIVE MODE");
++    const check = processInboxEvent(services({ ...db.config, JOIN_CHECK_LOCK_WAIT_MS: 250 }), id)
++      .catch((err) => err);
++    try {
++      expect(await Promise.race([check, sleep(2800).then(() => "still waiting")])).toBeInstanceOf(JoinCheckError);
++    } finally {
++      await holder.query("ROLLBACK");
++      holder.release();
++      await check;
++    }
++  });
++
+   async function holdCall(w: World, ms: number) {
+     const holder = await db.pool.connect();
+     await holder.query("BEGIN");

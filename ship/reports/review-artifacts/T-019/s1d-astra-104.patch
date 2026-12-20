@@ -1,0 +1,126 @@
+--- a/projects/yaarian/services/backend/src/join-removal.test.ts
++++ b/projects/yaarian/services/backend/src/join-removal.test.ts
+@@ -291,6 +291,123 @@
+     });
+   });
+ 
++  it("F-T-019-1203 an ambiguous participant list cannot settle removal", async () => {
++    const { id } = await denied();
++    members.unshift({ ...members[0]!, sid: "PA_other" });
++    await processInboxEvent(services(), id, controls);
++    expect(removeCalls).toEqual([]);
++    expect(await row(id)).toMatchObject({ state: "pending", work: "remove" });
++  });
++
++  it("F-T-019-1204 overlapping attempts claim the warning only once", async () => {
++    const { id } = await denied();
++    await sql("UPDATE livekit_inbox SET work='remove' WHERE event_id=$1", [id]);
++    const holder = await db.pool.connect();
++    await holder.query("BEGIN");
++    await holder.query("SELECT 1 FROM livekit_inbox WHERE event_id=$1 FOR UPDATE", [id]);
++    listFails = true;
++    const svc = services({ config: { ...db.config, ROOM_CLEANUP_ALERT_ATTEMPTS: 1 } });
++    const both = Promise.all([processInboxEvent(svc, id), processInboxEvent(svc, id)]);
++    await new Promise((resolve) => setTimeout(resolve, 250));
++    await holder.query("ROLLBACK");
++    holder.release();
++    await both;
++    expect(warned).toBe(1);
++  });
++
++  it("F-T-019-1205 a transient intake failure leaves retryable work if removal fails", async () => {
++    const w = await createWorld(db.pool);
++    roomList = [{ name: w.id, sid: w.sid, metadata: w.nonce }];
++    listFails = true;
++    const event = joinedEvent(w, "PA_retry");
++    await sql("CREATE SEQUENCE intake_attempt");
++    await sql(`CREATE FUNCTION fail_once() RETURNS trigger LANGUAGE plpgsql AS $$
++      BEGIN
++        IF nextval('intake_attempt') = 1 THEN RAISE EXCEPTION 'transient'; END IF;
++        RETURN NEW;
++      END $$`);
++    await sql("CREATE TRIGGER transient BEFORE INSERT ON livekit_inbox FOR EACH ROW EXECUTE FUNCTION fail_once()");
++    const listener = buildWebhookApp({ pool: db.pool, config: db.config, ...joinChecker(services(), controls) });
++    try {
++      await listener.listen({ host: "127.0.0.1", port: 0 });
++      expect((await postSigned((listener.server.address() as AddressInfo).port, event)).status).toBe(503);
++      expect(await row(event.id)).toMatchObject({ work: "remove", state: "pending", participant_sid: "PA_retry" });
++    } finally {
++      await listener.close();
++      await sql("DROP TRIGGER transient ON livekit_inbox");
++    }
++  });
++
++  it("F-T-019-1206 production rejects the test webhook drop control", async () => {
++    const { readConfig } = await import("./config.js");
++    const { AccessToken } = await import("livekit-server-sdk");
++    const { createHash } = await import("node:crypto");
++    const config = readConfig({ DEPLOY_ENV: "production", DATABASE_URL: db.config.DATABASE_URL,
++      REDIS_URL: db.config.REDIS_URL, LIVEKIT_API_KEY: db.config.LIVEKIT_API_KEY,
++      LIVEKIT_API_SECRET: "x".repeat(32), DISCOVERY_CURSOR_SECRET: "y".repeat(32), LIVEKIT_URL: "wss://voice.example.com" });
++    const w = await createWorld(db.pool);
++    const event = joinedEvent(w, "PA_live");
++    let dropped = false;
++    let listener: FastifyInstance;
++    try {
++      listener = buildWebhookApp({ pool: db.pool, config, ...joinChecker(services({ config })),
++        controls: { drop: () => { dropped = true; return true; } } });
++    } catch { return; }
++    try {
++      const payload = JSON.stringify(event);
++      const jwt = new AccessToken(config.LIVEKIT_API_KEY, config.LIVEKIT_API_SECRET, { ttl: 60 });
++      jwt.sha256 = createHash("sha256").update(payload).digest("base64");
++      await listener.inject({ method: "POST", url: "/internal/livekit", payload,
++        headers: { "content-type": "application/webhook+json", authorization: await jwt.toJwt() } });
++      expect(dropped).toBe(false);
++      expect(await row(event.id)).toBeDefined();
++    } finally {
++      await listener.close();
++    }
++  });
++
++  it("F-T-019-1207 retry checks fail closed with targets already read when the DB disappears", async () => {
++    await sql("UPDATE livekit_inbox SET retry_at=clock_timestamp()+interval '1 hour' WHERE state='pending'");
++    await denied();
++    const pool = new Pool({ connectionString: db.config.DATABASE_URL, connectionTimeoutMillis: 2500 });
++    const m = media();
++    let first = true;
++    const rooms = m.rooms;
++    m.rooms = async (names) => {
++      if (first) {
++        first = false;
++        await pool.end();
++        throw new Error("probe failed");
++      }
++      return rooms(names);
++    };
++    await retryInbox(services({ pool, media: m }), controls).catch(() => undefined);
++    expect(first).toBe(false);
++    expect(members).toEqual([]);
++  });
++
++  it("F-T-019-1208 a failed read after denial cannot skip immediate removal", async () => {
++    const { w, participantSid } = await denied();
++    const event = joinedEvent(w, participantSid);
++    const pool = new Pool({ connectionString: db.config.DATABASE_URL, connectionTimeoutMillis: 2500 });
++    const query = pool.query.bind(pool);
++    // Only the post-decision read of a committed removal fails. Intake, decision and LiveKit are healthy.
++    Object.assign(pool, { query: (text: string, values: unknown[]) =>
++      text.includes("SELECT event_id") && text.includes("work = 'remove'")
++        ? Promise.reject(new Error("unavailable")) : query(text, values) });
++    const listener = buildWebhookApp({ pool, config: db.config, ...joinChecker(services({ pool }), controls) });
++    try {
++      await listener.listen({ host: "127.0.0.1", port: 0 });
++      const response = await postSigned((listener.server.address() as AddressInfo).port, event);
++      expect((await row(event.id)).work).toBe("remove");
++      expect(members).toHaveLength(0);
++      expect([204, 503]).toContain(response.status);
++    } finally {
++      await listener.close();
++      await pool.end();
++    }
++  });
++
+   it("the app's maintenance loop retries due removal items", async () => {
+     const { id } = await denied();
+     listFails = true;
