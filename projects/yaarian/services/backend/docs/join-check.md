@@ -351,3 +351,29 @@ every `rooms/` change is in 1a or 1c–1f (F-T-019-202).
 | F-T-019-112 | fixed: stack of PRs, each ≤ ~400 lines, one critical area | §7 |
 | F-T-019-113 | not a design finding (decision log), ignored per brief | — |
 | F-T-016-104 | closed by `room_started` due-now plus join check; measured | §4.3, §6 T2b, T5 |
+
+## Implementation notes (1d stack)
+
+What the 1d stack settled where the design page (PR #105, section 10: phases, deadlines, R1 to R13) left room. Section 10
+itself lives on that page's branch; these notes are the decisions it refers to.
+
+- **R10 timer owner (D-138).** The app instance owns the R10 retry timers. On app close in production the timers are
+  cleared and the remaining entries are discarded with the close alert (`livekit_removal_unpersisted` with the number
+  discarded). Only with `DEPLOY_ENV=test` does the close hook first await the test-only `drainDetached()`, which runs
+  every pending R10 retry to its end against the test database, and only then clears the timers. `drainDetached()` is
+  rejected outside `DEPLOY_ENV=test`.
+- **Where `livekit_removal_unpersisted` is raised (D-138).** Slice 1d-iv raises it for all three triggers: admission of
+  an entry, refusal because the set is full, and app close. Slice 1d-iv-b added R13 (per-query client expiry, pool and
+  session settings, expired clients destroyed) and the R10 alert clock carried when an entry is saved (`received_at`
+  least, `attempts` greatest, `alerted` or).
+- **Database caps (D-141).** The app-wide default statement cap is 12 s and the client expiry 12.5 s (cap plus 500 ms), so
+  it exceeds the longest legitimate row-lock hold (T-016 `cleanRoom`: five 2 s LiveKit calls under the call lock). The
+  join path keeps its own explicit caps (decision, commit and record writes of section 10). Pool exhaustion is bounded
+  by one 12.5 s expiry.
+- **Runbook: `livekit_removal_unpersisted` (F-T-019-1394).** It carries only an aggregate `count`, never identifiers. It
+  means a verified `participant_joined` could be neither removed from LiveKit nor recorded in the database: an entry was
+  admitted to the process-local set, a target was refused because the set holds 256, or the app closed with entries
+  still held. The set is not durable, so a restart loses the entries. Recovery: restore database and LiveKit
+  connectivity, then confirm that the §4.5 sweep has run a full cycle; it re-decides every connected participant and
+  removes the ineligible ones. No timer or alert settles an entry. A later `room_cleanup_stuck` for the same target is
+  the same incident, not a second one.
