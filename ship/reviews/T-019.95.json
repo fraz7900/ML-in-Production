@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "FAIL",
+  "reviewed_head": "53e7fbd93dc1bcc43f8ad9ba3eb1e55502bdb4cc",
+  "base": "ebe5982f722b5b23cd14031f1b21183d27d3386c",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-5",
+    "agent_id": "ea0c118d-0065-41e7-a81a-14e95de09547"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/sweep.ts"
+  ],
+  "written_at": "2026-12-20T20:43:15.560949+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-019-2081",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 139,
+      "title": "A sweep decision that fails closed while a removal is pending adds another pending removal every pass",
+      "evidence": "The fix for 2022/2023 removed the sweep's pre-check and moved removal dedup into decideUnderLock (only for a committed denial under the call lock). A sweep check that cannot be decided (probe error, lock budget, database error) goes decideOrFailClosed -> failClosed -> removeParticipant; when the removal has no visible effect, upsertRemoval turns the swp_ check row into a second pending remove item with no dedup and no call lock. The code comment 'Every decision commits its denial under this call lock' does not hold for this path. Reproduction: suspended callee, removal ineffective, one pass (one pending remove), then three passes where only the decision's own by-name probe fails once: four pending remove rows for one (room SID, participant SID); each retries and alerts on its own, and the count grows by one per pass while LiveKit stays partly unhealthy, the case where a removal is pending in the first place. At 0c763b6 the pre-check skipped such a participant (verified by putting the pre-check back: the count stays one). Breaks the 1f acceptance item F-T-019-7 'only pending removal work is deduplicated'. Fix direction: dedup the fail-closed upsert for swp_ rows (for example, complete the swp_ row instead of upserting when another pending remove item exists for the same SIDs, still attempting the removal), keeping 2023's fresh decision.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-r2-opus-2081.test.ts (FAIL at 53e7fbd: expected [ {work:'remove'}, …(3) ] to deeply equal [ {work:'remove'} ])",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2025",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 133,
+      "title": "The room_started decisions still run one room at a time with a probe each, so the one-interval bound still fails with slow RPCs",
+      "evidence": "The fix runs only the participant step four rooms at a time; sweepPass still awaits decideRoomStarted per room in name order, and each room_started decision of an accepted call probes its room by name (attempt -> probeRoom). Astra's reproduction slowed only ListParticipants and passes now. Same model with the by-name ListRooms probe slowed instead (17 rooms, 1.3 s for the 16 others, every RPC under the 2 s cap, 15 s interval plus the full 5 s removal budget): the last room's room_started decision starts only after 16 x 1.3 s = 20.8 s, and removed is still empty at 20.1 s. Failed twice, the second time run alone (load 3.5). Design 4.5: 'At M1 scale (under 50 live rooms) that is one interval: ≤ 15 s + removal.' Fix direction: bound the whole per-room unit (room_started then participants) by the same limiter, or otherwise bound the time per room across the pass.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-r2-opus-2025.test.ts (FAIL at 53e7fbd: expected [] to include 'cp_…')",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2021",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 159,
+      "title": "Inventory SID can misidentify a participant listed after room repair",
+      "evidence": "observe() probes by name, lists participants, probes again and requires the same SID (retry once, else skip as unknown); the check rows carry that SID. Astra's reproduction passes at 53e7fbd. A generation change between the two probes changes the SID, and SIDs are unique, so an A->B->A interleaving cannot be missed.",
+      "test": "projects/yaarian/services/backend/src/sweep.test.ts 'F-T-019-2021 …' (passes)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2022",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 139,
+      "title": "Concurrent decisions can commit duplicate pending removals",
+      "evidence": "The dedup SELECT runs inside the denial transaction after the call row is locked; under READ COMMITTED it sees any denial committed under the same lock. Astra's interleaving (resuming an earlier swp_ check during the probe) passes. Between two denials the fix is correct. The fail-closed commit path is not covered; that is the new F-T-019-2081, not this finding.",
+      "test": "projects/yaarian/services/backend/src/sweep.test.ts 'F-T-019-2022 …' (passes)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2023",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 173,
+      "title": "A pending removal skips the entire fresh decision",
+      "evidence": "The pre-check continue is gone; every participant of a stable observation gets a fresh swp_ check and the full section 2 decision (expiry, cleanup). Astra's reproduction passes. Putting the pre-check back makes it fail ('accepted' vs 'ended'). On a duplicate the row is completed and the removal is still attempted once from the in-memory target.",
+      "test": "projects/yaarian/services/backend/src/sweep.test.ts 'F-T-019-2023 …' (passes)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2024",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 48,
+      "title": "A vanished page tail wastes a pass and breaks the inventory cycle",
+      "evidence": "nextBatch wraps to the top within the pass when nothing follows the cursor; next is computed from the wrapped candidates. Astra's reproduction passes.",
+      "test": "projects/yaarian/services/backend/src/sweep.test.ts 'F-T-019-2024 …' (passes)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2026",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 182,
+      "title": "A failed synthetic check insert bypasses fail-closed removal",
+      "evidence": "An insert error now goes through removeUncheckable -> failClosed with the observed target and the sweep's retain. Astra's reproduction passes.",
+      "test": "projects/yaarian/services/backend/src/sweep.test.ts 'F-T-019-2026 …' (passes)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2027",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 133,
+      "title": "Failed named probes accumulate duplicate room_started retries",
+      "evidence": "decideRoomStarted reuses an outstanding pending room_started row for the same name and SID and runs it again (attempts grow, so the alert still fires). Astra's reproduction passes. The lookup is another unindexed pending-row scan per room per pass (see F-T-019-2001).",
+      "test": "projects/yaarian/services/backend/src/sweep.test.ts 'F-T-019-2027 …' (passes)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2001",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 177,
+      "title": "Fresh per-pass inbox rows grow the inbox, with unindexed scans, and design 4.5 still states the old key",
+      "evidence": "Not addressed (backlog per PR body). The fix adds a per-room pending room_started lookup on (room_name, room_sid), also unindexed. The 4.5 sentence itself still says 'keyed by (room SID, participant SID)'; only the 1f notes replace it.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2002",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 159,
+      "title": "Participant checks bound to the pass's single listing SID",
+      "evidence": "Fixed by the 2021 observe() change: the participant rows carry the SID probed around the listing, not the pass listing's SID.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-opus-2002-2003.test.ts (2002 block); covered by sweep.test.ts 'F-T-019-2021 …' (passes)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2003",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 501,
+      "title": "Design risk: synthetic sweep checks fail closed on any probe error",
+      "evidence": "Unchanged, left with the design consultant per the PR body. The fix pass does not widen it in kind (observe's failed probes skip rather than fail closed); the same fail-closed path is also where F-T-019-2081 arises.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-opus-2002-2003.test.ts (2003 block)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2004",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/sweep.test.ts",
+      "line": 222,
+      "title": "Test gaps: (a) pending check rows, (b) duplicate-name skip, (c) buildApp wiring",
+      "evidence": "(a) and (b) fixed: a pre-check on any pending row (old M3) is killed by the new 2004(a) test; removing the duplicate-name filter (M7) is killed by the 2004(b) test. (c) the buildApp wiring and default-off test is still missing (backlog per PR body).",
+      "test": "projects/yaarian/services/backend/src/sweep.test.ts (two F-T-019-2004 tests)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2005",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 37,
+      "title": "Nits: duplicate-name rooms skipped silently; empty pass at wrap",
+      "evidence": "Wrap part fixed with 2024. The fixed-code count for skipped duplicate names is not added (backlog per PR body), so this stays open as a MINOR.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2082",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/sweep.test.ts",
+      "line": 219,
+      "title": "An existing assertion was removed for a reason that does not hold",
+      "evidence": "The fix commit removed `rowCount` = 1 for `participant_sid` from 'F-T-019-7 does not queue a second removal while one is pending'. The PR body says a later pass 'now leaves a done row'. But completeRow sets participant_sid to NULL, so done rows never match. Putting the assertion back passes at 53e7fbd. The change is listed in the PR body, but the justification is wrong and the test is weaker than needed. Restore the assertion, or replace it with a check that fails on F-T-019-2081.",
+      "test": "temporary re-add in sweep.test.ts (passed; restored with Edit)",
+      "decision": null
+    }
+  ]
+}

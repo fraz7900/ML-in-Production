@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "FAIL",
+  "reviewed_head": "53e7fbd93dc1bcc43f8ad9ba3eb1e55502bdb4cc",
+  "base": "ebe5982f722b5b23cd14031f1b21183d27d3386c",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "9e256107-707d-40f3-91a7-81af9642509b"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/sweep.ts"
+  ],
+  "written_at": "2026-12-20T20:43:15.503514+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-019-2021",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 84,
+      "title": "Inventory SID can misidentify a participant listed after room repair",
+      "evidence": "The saved replacement test and the Opus 2002 swap during listing both passed. Matching named probes bracket the participant list and a SID mismatch allows one retry. Reverting to the inventory SID produced zero removals.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-astra-2021.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2022",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 139,
+      "title": "Concurrent decisions can commit duplicate pending removals",
+      "evidence": "Resuming the prior sweep check left one pending removal, versus two with both production files at 0c763b6. An ordinary sweep denial now checks for existing work under the call lock. The separate failed-insert path is 2061.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-astra-2022.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2023",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 109,
+      "title": "A pending removal skips the entire fresh decision",
+      "evidence": "The pending removal no longer bypasses section 2. The deadline crossing ended the call. Restoring just the pre-check left the call accepted.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-astra-2023.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2024",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 49,
+      "title": "A partial page after room turnover still breaks the inventory cycle",
+      "evidence": "The saved empty-tail case passed. Section 4.5 still fails for a partial tail. With four rooms and a batch of two, B,C are visited and C becomes suspended. Replace E with A, leaving A,B,C,D. Only D follows the cursor, so the pass leaves a slot unused and clears the cursor. The next pass visits A,B. C remains connected after both passes. The saved R2 test observed firstTail true and revisited false.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-r2-astra-2024.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2025",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 135,
+      "title": "Four participant workers still miss the one-interval removal bound",
+      "evidence": "The 17-room case passed and failed with concurrency set back to one. The R2 case at 49 rooms failed twice, including alone. At 20.1 s no removal had occurred. Four workers need at least 12 waves of 1.75 s for 48 successful participant listings before room 49, already 21 s. Each RPC fits the 2 s cap. Section 4.5 allows 15 s plus removal, even granting all 5 s. Serial room_started probes and the skipped 15 s tick add further delay.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-r2-astra-2025.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2026",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 105,
+      "title": "A failed synthetic check insert bypasses fail-closed removal",
+      "evidence": "The saved constraint fault now triggers removal from the observed target. Reverting only the insert error handler produced zero removals. Outstanding work on unsuccessful removal is covered by 2061.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-astra-2026.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2027",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 68,
+      "title": "Failed named probes accumulate duplicate room_started retries",
+      "evidence": "Three passes with failing named probes left one pending room_started row for the same name and SID. The same test left three rows on round-1 source.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-astra-2027.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2061",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 105,
+      "title": "Failed sweep inserts stack pending removals for the same participant",
+      "evidence": "F-T-019-7 and section 4.5 require pending removal deduplication. Start with one pending removal whose RPC has no effect. Reject only participant check inserts for this room on two more passes. At 0c763b6 one removal remains. At 53e7fbd there are three for the same SID pair. removeUncheckable goes through failClosed to upsertRemoval (join-check.ts lines 358–381), which conflicts only on the fresh event ID and bypasses the locked denial lookup. Preserve immediate removal but coalesce retry work by SID pair.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-r2-astra-2061.test.ts",
+      "decision": null
+    }
+  ]
+}

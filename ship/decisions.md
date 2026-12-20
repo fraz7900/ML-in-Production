@@ -3193,3 +3193,35 @@ six are the recommended options"). The operator's message, quoted:
   value in join-schedule.test.ts changes; the PR body lists the fixture change under "Existing tests changed" citing
   this entry. Then the full suite, CI green, and restack-only Astra and Opus checks of the fix commit, which count
   only with the full suite and CI green (lesson from this break).
+
+## D-165 (PENDING; asked 2026-12-20 ~17:55 EST): T-019 slice 1f (#123, rooms sweep) after round 2
+
+- Asked by: the orchestrator. Review protocol 4.4: after round 2, anything still open goes to the human.
+- Facts: #123 at 53e7fbd (stacked on 1e, now merged as 88df087; a merge-main chore is still needed). Round 1: Astra
+  FAIL (T-019.91), Opus PASS (T-019.90). Round 2: Astra FAIL (T-019.94), Opus FAIL (T-019.95). Fixed and confirmed by
+  both: 2021, 2022, 2023, 2026, 2027 (each red when reverted). The sweep stays OFF by default
+  (`LIVEKIT_SWEEP_ENABLED`); slice 1g is the one that would enable it outside dev and test. Still open (all
+  availability or bookkeeping; no privacy, consent or eligibility rule is broken; nobody keeps access they should
+  not have except through the timing bounds below):
+  1. F-T-019-2061 (Astra) = F-T-019-2081 (Opus), MAJOR, introduced by the fix pass: when a sweep check fails closed
+     while a removal is already pending, the fail-closed path adds another pending removal row each pass (no dedup,
+     not under the call lock). Rows multiply, each retrying and alerting. Both reviewers have failing reproductions.
+  2. F-T-019-2025, MAJOR (both): `room_started` decisions still run one room at a time, each probing its room, so with
+     a slow LiveKit (1.3 s per probe, under the 2 s cap) the last of 17-49 rooms is decided after 20 s, past the
+     design's "15 s plus removal" bound.
+  3. F-T-019-2024, MAJOR (Astra; Opus counts it fixed): with rooms appearing and vanishing between pages, a room that
+     stays present can be missed for two passes, against the documented cycle bound.
+  MINOR backlog: 2001 (inbox growth, unindexed lookups), 2003 (fail-closed on every probe: design-consultant risk
+  before 1g), 2004c (no app wiring test), 2005 (silent duplicate-name skips), 2082 (a row-count check was removed
+  from an existing test with an incorrect reason; it still passes if restored).
+- Question 1. How should #123 proceed?
+  (a) One narrow pass: fix 2061/2081 (the fail-closed path uses the same pending-removal dedup under the call lock),
+      restore the 2082 row-count check, and record 2024 and 2025 as gates that 1g must close before it enables the
+      sweep (design text plus an open-risk entry); then one Astra and one Opus check of that delta, after the
+      merge-main chore. RECOMMENDED: 2061/2081 is a real defect the fix pass introduced; the two timing bounds only
+      matter once the sweep runs, which 1g controls, and need the phase-2 LiveKit numbers to tune.
+  (b) One narrow pass that also fixes 2024 and 2025 now (run room_started decisions concurrently with a bound; make
+      the cursor robust to page turnover), then the same checks. More code in a pass that already grew; risk of a
+      further round.
+  (c) Drop the sweep from 1f's scope (land only the reviewed, fixed parts with the sweep disabled and its timing
+      code removed) and re-plan the sweep with 1g after the design consultant looks at 2003.
