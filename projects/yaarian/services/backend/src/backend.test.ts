@@ -2088,9 +2088,12 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       .toEqual({ room_nonce: null, room_sid: null, ready: false });
   });
 
-  it("T-019.1b: a room_cleanup row fences accept, and the call is accepted once it is gone", async () => {
+  // F-T-019-801: a stuck cleanup is backed off (retry_at in the future); the fence must hold for it as well as for a due row.
+  const CLEANUP_ROWS = [["due", "clock_timestamp()"], ["backed-off", "clock_timestamp() + interval '1 hour'"]] as const;
+
+  it.each(CLEANUP_ROWS)("T-019.1b: a %s room_cleanup row fences accept, and the call is accepted once it is gone", async (_kind, retryAt) => {
     const { b, call } = await ringingCall();
-    await db.pool.query("INSERT INTO room_cleanup (call_id) VALUES ($1)", [call.id]);
+    await db.pool.query(`INSERT INTO room_cleanup (call_id, retry_at) VALUES ($1, ${retryAt})`, [call.id]);
     expect((await action(b, call.id, "accept")).statusCode).toBe(503);
     expect((await db.pool.query("SELECT state FROM calls WHERE id = $1", [call.id])).rows).toEqual([{ state: "ringing" }]);
     expect(await provisioningRows(call.id)).toBe(0);
@@ -2100,16 +2103,20 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect(await liveGeneration(call.id)).toEqual(await generation(call.id));
   });
 
-  it("T-019.1b: a room_cleanup row fences prepareRoom: an accepted call without a room reserves nothing until it is gone", async () => {
+  it.each(CLEANUP_ROWS)("T-019.1b: a %s room_cleanup row fences prepareRoom: an accepted call without a room reserves nothing until it is gone", async (_kind, retryAt) => {
     const { b, call } = await ringingCall();
     expect((await action(b, call.id, "accept")).statusCode).toBe(200);
     await liveKit.deleteRoom(call.id);
     await db.pool.query(`UPDATE calls SET room_ready_at = NULL, room_nonce = NULL, room_sid = NULL,
       room_retry_at = clock_timestamp() WHERE id = $1`, [call.id]);
-    await db.pool.query("INSERT INTO room_cleanup (call_id) VALUES ($1)", [call.id]);
+    await db.pool.query(`INSERT INTO room_cleanup (call_id, retry_at) VALUES ($1, ${retryAt})`, [call.id]);
     const opened = vi.spyOn(media, "open");
     try {
       expect((await action(b, call.id, "accept")).statusCode).toBe(503);
+      // F-T-019-802: the fenced call backs off, so reconcileAcceptedCalls does not pick it first on every tick.
+      expect((await db.pool.query<{ backed_off: boolean }>(
+        "SELECT room_retry_at > clock_timestamp() AS backed_off FROM calls WHERE id = $1", [call.id])).rows)
+        .toEqual([{ backed_off: true }]);
       expect(await provisioningRows(call.id)).toBe(0);
       expect(opened.mock.calls.filter(([id]) => id === call.id)).toHaveLength(0);
       expect(await liveKit.listRooms([call.id])).toHaveLength(0);
@@ -2120,6 +2127,47 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       opened.mockRestore();
     }
     expect(await generation(call.id)).toEqual(await liveGeneration(call.id));
+  });
+
+  // F-T-019-901 (inherited F-T-016-15): a CreateRoom that fails with a falsy value is still a failed create.
+  it("F-T-019-901: a CreateRoom fetch rejecting with undefined is not a success: no room, no generation, record kept", async () => {
+    const { b, call } = await ringingCall();
+    const upstream = globalThis.fetch;
+    const fault = vi.spyOn(globalThis, "fetch").mockImplementation((input, init) =>
+      String(input).endsWith("/CreateRoom") ? Promise.reject(undefined) : upstream(input, init));
+    try {
+      const response = await action(b, call.id, "accept");
+      const { rows } = await db.pool.query<Generation & { ready: boolean }>(
+        "SELECT room_nonce, room_sid, room_ready_at IS NOT NULL AS ready FROM calls WHERE id = $1", [call.id]);
+      expect({ status: response.statusCode, ...rows[0]!, rooms: (await liveKit.listRooms([call.id])).length,
+        pending: (await db.pool.query("SELECT state FROM room_provisioning WHERE call_id = $1", [call.id])).rows })
+        .toEqual({ status: 503, room_nonce: null, room_sid: null, ready: false, rooms: 0, pending: [{ state: "ambiguous" }] });
+    } finally {
+      fault.mockRestore();
+    }
+  });
+
+  // F-T-019-903: only a call that is still accepted is settled, on both guards (state, and the deadline in expireCall).
+  it("F-T-019-903: an ended call, and a call that passed its deadline, is never settled with a generation", async () => {
+    const { b, call } = await ringingCall();
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    const services = { ...db, delivery: new Delivery(undefined), rate: {} as never, media, warnRoomCleanup: () => undefined };
+    const settle = async (setup: string) => {
+      await db.pool.query(`UPDATE calls SET room_ready_at = NULL, room_nonce = NULL, room_sid = NULL, ${setup} WHERE id = $1`, [call.id]);
+      await db.pool.query("DELETE FROM room_provisioning WHERE call_id = $1", [call.id]);
+      await db.pool.query("INSERT INTO room_provisioning (call_id, nonce, kind, state) VALUES ($1, 'room_t1b_end', 'accept', 'sending')",
+        [call.id]);
+      await change(db.pool, async (client, deliver) => {
+        const { call: current } = await lockCall(client, call.id);
+        await settleRoomProvisioning(client, deliver, services, current,
+          { nonce: "room_t1b_end", kind: "accept", state: "sending" }, true, "RM_t1b_end");
+      });
+      return (await db.pool.query<Generation & { ready: boolean; state: string }>(
+        "SELECT state, room_nonce, room_sid, room_ready_at IS NOT NULL AS ready FROM calls WHERE id = $1", [call.id])).rows[0]!;
+    };
+    expect(await settle("accepted_at = clock_timestamp() - interval '3 days'"))
+      .toEqual({ state: "ended", room_nonce: null, room_sid: null, ready: false });
+    expect(await settle("state = 'ended'")).toEqual({ state: "ended", room_nonce: null, room_sid: null, ready: false });
   });
 
   it("charges the shared registration budget only for schema-valid and moderated handles", async () => {
