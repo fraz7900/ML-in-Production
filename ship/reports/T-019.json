@@ -1,39 +1,24 @@
 {
   "schema": 1,
   "task": "T-019",
-  "status": "done",
+  "status": "blocked",
   "agent": {
-    "role": "worker",
-    "provider": "codex-work/gpt-6.2-sol",
-    "agent_id": "3374f664-c95f-4731-90eb-1ea48905e80e"
+    "role": "implementer",
+    "provider": "claude4/claude-sonnet-5-5",
+    "agent_id": "36448b51-9f83-4fff-9262-7f6d5bd092a9"
   },
-  "branch": "agent/T-019-1d-iv-b",
-  "head_commit": "8924e4d4d23841401c60fd57f823fbdb3c506ecc",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-iv-b",
-  "files_changed": [
-    "projects/yaarian/services/backend/src/app.ts",
-    "projects/yaarian/services/backend/src/backend.test.ts",
-    "projects/yaarian/services/backend/src/db.ts",
-    "projects/yaarian/services/backend/src/join-db-expiry.test.ts",
-    "projects/yaarian/services/backend/src/join-schedule.test.ts",
-    "projects/yaarian/services/backend/src/rooms/join-check.ts",
-    "projects/yaarian/services/backend/src/rooms/media.ts",
-    "projects/yaarian/services/backend/src/rooms/webhook.ts",
-    "projects/yaarian/services/backend/src/test-db.ts"
-  ],
-  "commands_run": [
-    "npm ci --ignore-scripts --offline",
-    "npm run typecheck",
-    "npm run lint",
-    "npm run test -w @yaarian/backend -- --maxWorkers=1",
-    "npm run test -w @yaarian/backend -- --maxWorkers=1 src/backend.test.ts",
-    "bash scripts/check.sh"
-  ],
-  "test_output_tail": "Draft PR #111 against agent/T-019-1d-iv, head 8924e4d4d23841401c60fd57f823fbdb3c506ecc, failing-first a786449. Typecheck and lint passed. All 381 backend tests passed across 12 suites, including 80 integration tests with the expected loopback URL. Repository gate: 83 passed, one optional GPU skip. Scratch deleted.",
+  "branch": "agent/T-019-1d-iv",
+  "head_commit": "b4dc73b4e599e71bd99d14b7510a84b11741876f",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-iv",
+  "files_changed": [],
+  "commands_run": [],
+  "test_output_tail": "",
   "metrics_files": [],
   "assumptions": [
-    "Migration statements use a 60 s cap, with 60.5 s client expiry. The shared test wait helper uses a 12 s cap for existing sleeps. F-T-019-1392 included. Spec #105 d39563b, D-125, D-128, D-135 and D-138."
+    "HEAD and origin both at b4dc73b; no fix-pass work started. The previous agent's staged change to pr105-astra-schedules.test.ts is NOT a skip guard: it adds a new test body (F-T-019-1501 repro rewritten, +32 lines), so per the brief it must be undone."
   ],
-  "open_questions": [],
-  "written_at": "2026-12-20T13:00:13.284970+00:00"
+  "open_questions": [
+    "dcg blocked 'git restore --staged --worktree projects/yaarian/services/backend/src/pr105-astra-schedules.test.ts' (rule core.git:restore-worktree-explicit, code 472394). Please either run that command in this worktree or approve it via the human (dcg allow-once 472394), then relaunch; I will not bypass the block. Note: 'git restore --staged' alone would only unstage and leave the untrusted edit in the worktree."
+  ],
+  "written_at": "2026-12-20T13:03:37.048493+00:00"
 }

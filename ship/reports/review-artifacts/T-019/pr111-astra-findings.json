@@ -1,0 +1,17 @@
+{
+  "summary": "FAIL at 8924e4d against b4dc73b. One MAJOR regression in repeated end during normal cleanup. npm ci --ignore-scripts, typecheck, lint and all 381 backend tests passed on the restored head. All ten new cases failed on a786449. The original alert test failed in its timer harness, then the corrected test caught zero instead of four attempts when the save change was reverted. Individual reversions also exposed wrong intake, record, migration and decision COMMIT caps, lost client destruction and a second timeout during send-fence unlock. Removing the initial BEGIN cap escaped the schedule suite but failed a direct control-query check. Real silent BEGIN, SET, COMMIT, ROLLBACK and advisory lock calls freed slots and locks on head. AT-late-commit passed. Conflict merging kept the earliest time, highest count and prior alert. No timer settlement observed. Reverting the 12 s wait helper timed out the intentional pg_sleep itself. The helper preserves deadlines and assertions and does not extend application calls. All temporary edits restored.",
+  "findings": [
+    {
+      "id": "F-T-019-1541",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/app.ts",
+      "line": 47,
+      "title": "PR #111 — Repeated end returns 500 while a legitimate cleanup holds the call row",
+      "evidence": "T-016 end retry behavior (backend README, media cleanup and provisioning recovery, calls/routes.ts repeated end branch) regresses under the legitimate lock hold described in section 10 R13 and F-T-019-1393. Accept, mint, and let the room disappear. A ends the call. cleanRoom locks the call row, removes the participant, receives DeleteRoom not_found, then confirms absence twice. Four successive 1.85 s replies are each within the 2 s RPC limit. B ends the same call as removal starts. Its lockCall SELECT FOR UPDATE reaches the new 7 s statement timeout before cleanup releases the row at about 7.4 s. The cleanup succeeds and its record is gone, but the two responses are [200, 500] on 8924e4d versus [200, 200] on b4dc73b. Give legitimate cleanup waiters a bounded longer server cap with matching client expiry or avoid the conflicting wait, preserving the R13 defaults and join deadlines.",
+      "test": "ship/reports/review-artifacts/T-019/pr111-astra-1541.patch",
+      "decision": null
+    }
+  ]
+}

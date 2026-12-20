@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "FAIL",
+  "reviewed_head": "8924e4d4d23841401c60fd57f823fbdb3c506ecc",
+  "base": "d55ab1c33bd43ef36613184e9de5c503c6d96bfe",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "bc1417f4-85a5-443f-8c89-29546b02d44a"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  ],
+  "written_at": "2026-12-20T13:07:05.184963+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 8924e4d against b4dc73b. One MAJOR regression in repeated end during normal cleanup. npm ci --ignore-scripts, typecheck, lint and all 381 backend tests passed on the restored head. All ten new cases failed on a786449. The original alert test failed in its timer harness, then the corrected test caught zero instead of four attempts when the save change was reverted. Individual reversions also exposed wrong intake, record, migration and decision COMMIT caps, lost client destruction and a second timeout during send-fence unlock. Removing the initial BEGIN cap escaped the schedule suite but failed a direct control-query check. Real silent BEGIN, SET, COMMIT, ROLLBACK and advisory lock calls freed slots and locks on head. AT-late-commit passed. Conflict merging kept the earliest time, highest count and prior alert. No timer settlement observed. Reverting the 12 s wait helper timed out the intentional pg_sleep itself. The helper preserves deadlines and assertions and does not extend application calls. All temporary edits restored.",
+    "findings": [
+      {
+        "id": "F-T-019-1541",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 47,
+        "title": "PR #111 — Repeated end returns 500 while a legitimate cleanup holds the call row",
+        "evidence": "T-016 end retry behavior (backend README, media cleanup and provisioning recovery, calls/routes.ts repeated end branch) regresses under the legitimate lock hold described in section 10 R13 and F-T-019-1393. Accept, mint, and let the room disappear. A ends the call. cleanRoom locks the call row, removes the participant, receives DeleteRoom not_found, then confirms absence twice. Four successive 1.85 s replies are each within the 2 s RPC limit. B ends the same call as removal starts. Its lockCall SELECT FOR UPDATE reaches the new 7 s statement timeout before cleanup releases the row at about 7.4 s. The cleanup succeeds and its record is gone, but the two responses are [200, 500] on 8924e4d versus [200, 200] on b4dc73b. Give legitimate cleanup waiters a bounded longer server cap with matching client expiry or avoid the conflicting wait, preserving the R13 defaults and join deadlines.",
+        "test": "ship/reports/review-artifacts/T-019/pr111-astra-1541.patch",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "2e80e7598604ea140f09ae6641a43a143baf7663",
+  "base": "3f6fed9801a1b05fc19f45bf9eac828e7cdd2c6a",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-5",
+    "agent_id": "e4f23a19-85ee-415d-878d-b047bf2ee14f"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T13:07:32.565202+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PR #109 round-2 delta, Opus second reviewer, at 2e80e75 against round 1 at 13e0f20 (fix commits 6b94d82 and 2e80e75). I did not read any other review of 2e80e75. The delta is test-only: join-schedule.test.ts (+275/-119) and services/backend/docs/pr109-astra-probe.mjs (+21, the round-1 Astra probe committed with the 1461 denial mutation added). No production file changed and no test seam was added. Family A now drives the production path: buildWebhookApp, then joinChecker(services).check, then processInboxEvent, attempt() and change() with the real beforeCommit gate, afterCommit and detachCleanup sink. It also uses the real failClosed, the real Delivery with its warn callback, and real queueRoomCleanup/cleanRoom. The test database applies the writes staged by production SQL at server commit, including a lost (unknown) reply. vi.spyOn(delivery, 'change') only wraps deliver.required to count registrations and dispatches. For allowed decisions it also registers one latch through the same production sink. Checks: npm ci --ignore-scripts, typecheck and lint are clean. The harness passed 68/68 on three consecutive runs. The full backend suite passed 323/323 (11 files) against the local stack on 127.0.0.1. Probe mutations were applied at transform time through the probe config, run and restored automatically. The round-1 artifact and the committed copy gave identical results: closed 47 failed (including the 4 unknown-COMMIT schedules for each decision), due 23 failed (including all 4 denied/unknown schedules, where the committed cleanup row is now read from production SQL), dropped 8 failed (allowed and denied ok/fail), denial 21 failed (my 1461 mutation at join-check.ts:175, verbatim). 1463 helpers: I appended a temporary describe block and removed it with the editing tool afterwards (git status clean). It confirmed four behaviours. (1) Two Transactions with independent COMMIT outcomes ran through the real transact(). One was held at pool acquisition while the other completed; fail applied no writes and unknown applied the staged writes. (2) Transaction.expire() rejected a silent COMMIT as unknown at the clock time of expiry, with no writes. (3) release(error) and release(true) were recorded in destroyed; a plain release() was not. (4) Three timers at one instant were delivered individually with fire(at, index), cancellation worked, and expectDeadlines listed every armed timer. Quirk (not a finding): fire() before advance() deletes the timer and then fails its time assertion, which fails the schedule anyway. All five round-1 findings are fixed. One new MINOR fixture-fidelity note for later families (F-T-019-1491). Process note: the PR is now 481 added lines, above the ~400 guideline (304 at round 1). The growth comes from the fix pass and it is test-only. No scratch directory was created, so no agent-scratch-clean run was needed.",
+    "findings": [
+      {
+        "id": "F-T-019-1441",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+        "line": 439,
+        "title": "PR #109 — Lost COMMIT replies never exercise the required fail-closed and cleanup checks",
+        "evidence": "Family A now runs the production webhook and decision path with the real failClosed (vi.fn wrapper, line 380). It asserts exactly one fail-closed call with id and room whenever the request is answered without success (lines 435-440), including C~. The store is read from writes staged by production SQL and applied at server commit even when the reply is unknown (lines 116-118, 447-450). PROBE=closed fails 47 schedules, including allowed/denied/ignored unknown (4 each). PROBE=due fails 23, including all 4 denied unknown schedules.",
+        "test": "From projects/yaarian: PROBE=closed and PROBE=due npm test -w @yaarian/backend -- src/join-schedule.test.ts --config <artifact pr109-astra-probe.mjs> --no-cache gave 47 and 23 failures (Applied printed). The committed copy services/backend/docs/pr109-astra-probe.mjs gave identical counts.",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1442",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+        "line": 445,
+        "title": "PR #109 — The cleanup failure counter belongs to the test double",
+        "evidence": "The test-owned catch is gone. Detached work runs through production detachCleanup, and the oracle counts calls to the warn callback passed to the real Delivery (lines 364, 375, 445). PROBE=dropped (detachCleanup catch -> undefined) fails 8 schedules: allowed ok fail and denied ok fail, 4 each.",
+        "test": "PROBE=dropped with the artifact probe and with the committed copy: 8 failed, 60 passed.",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1461",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+        "line": 379,
+        "title": "PR #109 — family A copies the decision's hook wiring instead of driving join-check.ts attempt(), so the real conditional gate is unobserved",
+        "evidence": "Family A calls joinChecker(services).check, which runs processInboxEvent and attempt() with the production beforeCommit gate (join-check.ts:173-178), afterCommit and detach. The test-local decide() and hook copy are gone. My round-1 mutation (only allowed decisions get the commit wait: join-check.ts:175 `allowed || denied` -> `allowed`) now fails 21 denied schedules across ok/fail/unknown/silent commits.",
+        "test": "PROBE=denial with services/backend/docs/pr109-astra-probe.mjs (replacement string identical to the round-1 mutation): 21 failed, 47 passed.",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1462",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+        "line": 447,
+        "title": "PR #109 — the family A `store` oracle checks state that the test itself writes, so R6 and the C~ 'cleanup row due' (R7) are not observed",
+        "evidence": "The test no longer writes the store. The database() fixture applies the effects of the production SQL statements (livekit_inbox state and work, room_cleanup insert, retry_at update and delete). Writes inside the controlled transaction are staged and applied only on ok or unknown COMMIT. The oracle reads that state (lines 447-450). The fixture's retry_at at insert matches the column default clock_timestamp() (migrations/004_call_media.sql:12). PROBE=due fails the denied unknown schedules on this observation.",
+        "test": "PROBE=due: 23 failed (all denied schedules).",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1463",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+        "line": 104,
+        "title": "PR #109 — several harness helpers must be generalised before families B, C and D of 1d-iv and iv-b (D-138)",
+        "evidence": "(a) database(steps) gives each acquisition its own Transaction, with its own COMMIT Deferred, gate and optional acquire Deferred (lines 104-129, 202-209). (b) release(error|true) is recorded in destroyed (line 225). (c) Deferred.expire and Transaction.expire reject a silent reply as unknown (lines 32-34, 121-123). (d) fire(at, index) delivers one of several equal-instant timers, and expectDeadlines lists them all (lines 61-73). I verified all four with a temporary test block, since removed: two real transact() calls with independent outcomes and acquisition control, silent then expire, destroyed recording, and three simultaneous timers. Production transact() does not yet call release(error); that belongs to 1d-iv-b, so destroyed is ready but has no observation yet.",
+        "test": "Temporary describe block appended to join-schedule.test.ts, run with -t R2PROBE: per-step outcomes and silent/destroyed passed, and the timer probe passed apart from my own extra early-fire assertion (see summary). The block was removed with Edit and git status is clean.",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1491",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+        "line": 159,
+        "title": "PR #109 — the fake livekit_inbox holds one row and misparses queueFreshCheck's insert, so replacement-participant paths would be silently mis-modelled",
+        "evidence": "The fixture keeps a single `inbox` slot, and every non-fallback `INSERT INTO livekit_inbox` is parsed as the webhook intake shape (fields.slice(2)). queueFreshCheck (join-check.ts:261-265) inserts a second row with a new syn_ event_id, a literal kind and 5 args. It would be dropped when a row already exists, or stored with kind = room name and shifted fields, and it never reaches `unexpected`. The fallback ON CONFLICT branch also updates the slot without comparing event_id. Family A never reaches these paths (removal listing throws), so no current schedule is wrong. Family B (removal, replacement) would get a wrong model without any error.",
+        "test": "Inspection: join-schedule.test.ts:159-167 against join-check.ts:263-265 and :315-316. Suggested fix when family B lands: key the fake inbox by event_id, and match the queueFreshCheck SQL explicitly or send it to `unexpected`.",
+        "decision": null
+      }
+    ]
+  }
+}
