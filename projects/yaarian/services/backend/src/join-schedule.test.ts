@@ -245,7 +245,7 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
       write(() => { row.alerted = true; });
       return { rows: [{ event_id: row.event_id }] };
     }
-    if (/^(SET LOCAL |SELECT (1|id) FROM calls |SELECT 1 FROM blocks |SELECT nonce, kind, state FROM room_provisioning)/.test(sql)) {
+    if (/^(SET LOCAL |DELETE FROM livekit_inbox WHERE state |SELECT (1|id) FROM calls|SELECT 1 FROM blocks |SELECT nonce, kind, state FROM room_provisioning)/.test(sql)) {
       return { rows: [] };
     }
     unexpected.push(sql);
@@ -783,4 +783,107 @@ it("F-T-019-1502 duplicate admission keeps one R10 timer, increasing backoff and
   clock.expectDeadlines();
   expect(alerts).toEqual([1, 1]);
   expect(warnRoomCleanup).toHaveBeenCalledTimes(1);
+});
+
+// Family E (design 10.4): the decision COMMIT of an ended call is late, so the caller fails closed while the decision
+// transaction still holds the inbox row. U, postpone, claim and complete wait on that row for their own 2 s lock cap.
+type LockEvent = "ADV(L)" | "FIRE(L)" | "C" | "X";
+const LOCK_CAP = DC + 2_000;
+const RETRY_AT = LOCK_CAP + 1_000;
+const crossPhaseCases = (["fails", "absent"] as const).flatMap((listing) => (["ok", "unknown"] as const).flatMap((commit) =>
+  schedules<LockEvent>([
+    { name: "ADV(L)" },
+    { name: "FIRE(L)", ready: (h) => h.includes("ADV(L)") && !h.includes("C") },
+    { name: "C" },
+    { name: "X", ready: (h) => commit === "ok" && h.includes("C") },
+  ]).map((schedule) => ({ listing, commit, schedule }))));
+
+describe("E cross-phase: a late decision COMMIT under the row lock", () => {
+  it.each(crossPhaseCases)("$listing $commit $schedule", async ({ listing, commit, schedule }) => {
+    const clock = new ScheduleClock();
+    const restoreClock = useClock(clock);
+    const work = new Deferred();
+    const transaction = new Transaction(/^UPDATE livekit_inbox SET work = 'remove'/);
+    const db = database([undefined, undefined, transaction], "denied", work, clock);
+    const runtime = config();
+    const close = vi.fn<Media["close"]>().mockResolvedValue(undefined);
+    let listed = false;
+    const rooms = vi.fn<Media["rooms"]>(async () => {
+      if (!listed) { listed = true; return [{ name: ROOM, sid: SID, metadata: NONCE }]; }
+      if (listing === "absent") return [];
+      throw new Error("removal list unavailable");
+    });
+    const services: Services = {
+      pool: db.pool, config: runtime, delivery: new delivery.Delivery(undefined, vi.fn()),
+      media: { rooms, close, open: vi.fn(), occupied: vi.fn(), participants: vi.fn(), probe: vi.fn(), remove: vi.fn() },
+      rate: {} as Services["rate"], warnRoomCleanup: vi.fn(),
+    };
+    const admitted = vi.fn();
+    const retries = joinChecker(services).createRemovalRetries(admitted);
+    const app = buildWebhookApp({ pool: db.pool, config: runtime, check: joinChecker(services).check, failClosed: retries.failClosed });
+    let dispatched = 0;
+    const realChange = delivery.change;
+    const observeChange = vi.spyOn(delivery, "change").mockImplementation(function <T>(
+      pool: Pool, operation: (client: PoolClient, deliver: delivery.Deliver) => Promise<T>,
+      options?: Parameters<typeof realChange<T>>[2],
+    ) {
+      return realChange(pool, (client, deliver) => {
+        const required = deliver.required;
+        deliver.required = (action) => { required(() => { dispatched += 1; return action(); }); };
+        return operation(client, deliver);
+      }, options);
+    });
+    try {
+      const settled = observe(clock, sendJoin(app, runtime));
+      await transaction.gateSent.promise;
+      clock.advance(EARLY);
+      transaction.gate.reply("ok", undefined);
+      await flush();
+      clock.advance(DC);
+      clock.fire(DC);
+      await flush();
+      await replay(schedule, (event) => {
+        if (event === "ADV(L)") clock.advance(LOCK_CAP);
+        if (event === "FIRE(L)") clock.fire(LOCK_CAP);
+        if (event === "C") transaction.reply(commit);
+        if (event === "X") work.reply("ok", undefined);
+      }, (h) => {
+        const capped = h.includes("FIRE(L)");
+        const landed = h.includes("C");
+        const inCap = landed && !capped;
+        // The chain ends at its cap, or when C releases the row: at the time then shown by the clock.
+        const at = precedes(h, "ADV(L)", "C") ? LOCK_CAP : DC;
+        // R6: the late COMMIT stands. R9: U or complete stops at its cap; with an absent room a complete inside the cap ends done.
+        expect(db.read()).toEqual({ retryAt: landed && !h.includes("X") ? 0 : undefined,
+          inbox: listing === "absent" && inCap ? "done" : landed ? "pending/remove" : "pending/check" });
+        expect(db.claimState().attempts).toBe(Number(listing === "fails" && inCap));
+        // R10: only a failed U retains the target. R7: dispatch follows the COMMIT success reply, however late.
+        expect(admitted).toHaveBeenCalledTimes(Number(listing === "fails" && capped));
+        expect(dispatched).toBe(Number(landed && commit === "ok"));
+        expect(close).toHaveBeenCalledTimes(Number(h.includes("X")));
+        expect(settled()).toEqual(capped || inCap ? { at, value: 503 } : undefined);
+        expect(db.unexpected).toEqual([]);
+      });
+      if (listing === "fails" && schedule.includes("FIRE(L)")) {
+        // R10 retry: its U finds pending/remove, keeps the attempt it counted, and drops the entry.
+        clock.advance(RETRY_AT);
+        clock.fire(RETRY_AT);
+        await flush();
+        expect(db.read().inbox).toBe("pending/remove");
+        expect(db.claimState().attempts).toBe(1);
+        clock.expectDeadlines();
+      }
+      if (listing === "absent" && schedule.includes("FIRE(L)")) {
+        await retries.retryInbox();
+        expect(db.read().inbox).toBe("done");
+      }
+    } finally {
+      work.reply("ok", undefined);
+      await flush();
+      observeChange.mockRestore();
+      restoreClock();
+      await retries.close();
+      await app.close();
+    }
+  });
 });
