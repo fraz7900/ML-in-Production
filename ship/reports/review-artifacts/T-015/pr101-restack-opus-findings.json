@@ -1,0 +1,17 @@
+{
+  "summary": "Opus restack review of PR #101 (T-015 slice 2e.1) at ade3bc1: PASS. (1) Restack fidelity: merge-base(origin/main, e0dc1e0) = d7524a0 = origin/main; `git diff origin/main...e0dc1e0` and `git diff 1df8b72 327ec98` touch the same 8 files (+550/-0) and have identical +/- lines, so the reviewed change is carried over unchanged. (2) D-152 fix (5ddf5aa tests, ade3bc1 +6/-4): only CallController.handleEvent and the callRuntime BusLike.subscribe change type from ServerEvent to BusEvent (= ServerEvent | ServerEventV2); the dispatch body is unchanged, so v1 behaviour is identical. handleEvent reads only type, call (call.ringing), accountId (block.applied) and callId, and these fields have the same shape in v1 and v2 because ServerEventV2's non-consent members are ServerEvent.options extended with v: 2. It never reads v or any v2-only field. A v2 consent.updated (offer, no callId) is not call.ringing or block.applied and fails the `\"callId\" in event` guard, so it is ignored, as D-152 requires. Nothing else in apps/mobile/src/calls references ServerEvent. consentSync already narrows with `\"state\" in event`. createCallRuntime has no production caller yet. (3) Test sensitivity, each mutant tried in place and then restored (worktree clean afterwards): adding `if (event.v === 2) return;` to handleEvent fails 8/9 callControllerV2Events tests (the consent-offer test still passes, as expected, because dropping and ignoring look the same); making the runtime subscription forward only v === 1 fails the 'runtime hands a v2 ring' test. (4) From projects/yaarian: npm ci --ignore-scripts exit 0; npm run typecheck exit 0; npm run lint exit 0; build:shared exit 0. Run serially with jest --runInBand: callRuntime 13/13, callRuntimeFence 1/1, sdkMediaRoom 7/7, callControllerV2Events 9/9, all 14 callController* suites 234/234. (5) gh pr checks 101 at head ade3bc1: check (3.11), check (3.12) and yaarian all pass; the PR is MERGEABLE. One MINOR test-fidelity finding; it does not affect the gate.",
+  "findings": [
+    {
+      "id": "F-T-015-1091",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/__tests__/callControllerV2Events.test.ts",
+      "line": 15,
+      "title": "The v2 consent.updated offer fixture is not schema-valid (no `receipt`) and is hidden behind `as never`",
+      "evidence": "CallConsentOffer (packages/shared/src/consent.ts:89-97) is a strictObject that requires `receipt: ConsentReceipt`. The fixture's offer has only friendshipId/mine/mutual/warmedUp and is cast `as never`, so ServerEventV2.parse would reject it and the typecheck cannot catch drift. This does not change the result: the controller ignores the event because of its type and because it has no callId, which is also true of a real offer. But the test does not use a frame a real v2 session could publish.",
+      "test": "Suggested: build the fixture with a valid receipt and assert ServerEventV2.parse(consentOfferEvent) succeeds, then drop the `as never` cast.",
+      "decision": null
+    }
+  ]
+}
