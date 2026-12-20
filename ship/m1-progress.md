@@ -911,3 +911,12 @@ WSL (as your normal user):
   still fail are expected and hide no gap. New MINOR 501 (CI cache step runs pnpm before the guard), 502 (parity
   numbers update steps). Asked as D-079 (PENDING; recommended (a): narrow pass, Checker, short Opus, then one Astra
   delta on the D-077 seat). Finding sent to the author as read-only.
+- 2026-12-19 19:45 EST (real clock; the "~19:40-20:10" stamps on the four entries above ran about 30 minutes ahead)
+  Human answers relayed by the operator: D-080 (D-075 (a)), D-081 (D-076 (a)), D-082 (D-077 (a)), D-083 (D-078 (a)).
+  D-079 (T-022 after its round-2 Opus delta) was raised after that message and is still pending.
+  Acted: T-023 narrow fix pass 3 for F-T-023-601 sent to the slice 2 author on claude3 (brief tasks/T-023.s2.fix3.md);
+  T-027 slice 1 fix pass 1 by the orchestrator at 711e0ef (comment per D-080 plus MINOR 102-104; tasks/T-027.fix1.md
+  carries the D-080 U5/U1/U2 amendments; both briefs in tasks-only PR #68); T-027's required fresh Opus review
+  launched on claude-default (d01885b9). T-022: unblocked on 406 (D-081); its round-2 Astra delta on codex-academic
+  (D-082) waits for D-079 (which head) and for that seat's 5-hour window (84% at 19:34) to drop below ~85% or reset.
+  T-023 and T-027 rejected and restarted.

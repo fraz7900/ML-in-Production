@@ -272,3 +272,10 @@
 {"ts": "2026-12-19T23:44:02.089400+00:00", "actor_role": "orchestrator", "event": "task_start", "task": "T-022", "detail": "agent/T-022-pnpm; T-022.attempt-1.json"}
 {"ts": "2026-12-19T23:57:09.081690+00:00", "actor_role": "orchestrator", "event": "reject", "task": "T-023", "detail": "Slice 2 round 2 FAIL (T-023.7): narrow fix pass 2 for F-T-023-401 per D-071"}
 {"ts": "2026-12-19T23:57:09.161642+00:00", "actor_role": "orchestrator", "event": "task_start", "task": "T-023", "detail": "agent/T-023-yaarian-sync-impl-s2; T-023.attempt-3.json"}
+{"ts": "2026-12-20T00:38:35.617427+00:00", "actor_role": "orchestrator", "event": "sync", "task": "T-022", "detail": "blocked"}
+{"ts": "2026-12-20T00:38:35.618347+00:00", "actor_role": "orchestrator", "event": "sync", "task": "T-023", "detail": "done"}
+{"ts": "2026-12-20T00:38:40.850008+00:00", "actor_role": "orchestrator", "event": "reject", "task": "T-023", "detail": "Slice 2 D-071 Astra delta FAIL (T-023.9): narrow fix pass 3 for F-T-023-601 per D-083"}
+{"ts": "2026-12-20T00:38:40.931276+00:00", "actor_role": "orchestrator", "event": "task_start", "task": "T-023", "detail": "agent/T-023-yaarian-sync-impl-s2; T-023.attempt-4.json"}
+{"ts": "2026-12-20T00:38:41.012854+00:00", "actor_role": "orchestrator", "event": "reject", "task": "T-027", "detail": "Slice 1 round 1 FAIL (T-027.1): fix pass 1 per tasks/T-027.fix1.md and D-080"}
+{"ts": "2026-12-20T00:38:41.100092+00:00", "actor_role": "orchestrator", "event": "task_start", "task": "T-027", "detail": "agent/T-027-yaarian-unfriend-contract; T-027.attempt-1.json"}
+{"ts": "2026-12-20T00:39:35.825911+00:00", "actor_role": "orchestrator", "event": "report", "task": "T-027", "detail": "done"}

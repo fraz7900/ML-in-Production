@@ -1739,7 +1739,7 @@ six are the recommended options"). The operator's message, quoted:
 - Not covered (stays open): the round-2 Astra seat for T-022 PR #58 (asked when fix pass 1 is ready); merges of
   PR #42, #44, #51 (the human merges).
 
-## D-075 (PENDING, asked 2026-12-19 ~19:20 EST): T-027 unfriend: D-054 call-end reasons vs "indistinguishable from block"
+## D-075 (ANSWERED, see D-080; asked 2026-12-19 ~19:20 EST): T-027 unfriend: D-054 call-end reasons vs "indistinguishable from block"
 
 - Asked by: the orchestrator. Facts: the T-027 spec (orchestrator-written, from D-055 "the ex-friend gets no event, as
   with block") requires acceptance U5: everything the ex-friend can observe after an unfriend equals what it observes
@@ -1758,7 +1758,7 @@ six are the recommended options"). The operator's message, quoted:
 - Either answer changes only the contract comment (orchestrator, slice 1 fix pass) and the T-027 acceptance wording;
   slice 2 (backend) has not started. MINOR F-T-027-102..104 (wording) go into the same fix pass.
 
-## D-076 (PENDING, asked 2026-12-19 ~19:40 EST): T-022 F-T-022-406: approve an equivalent parity check?
+## D-076 (ANSWERED, see D-081; asked 2026-12-19 ~19:40 EST): T-022 F-T-022-406: approve an equivalent parity check?
 
 - Asked by: the orchestrator (the T-022 fix-pass-1 brief sends 406 to the human if equal counts cannot hold; the
   Astra review itself offered "obtain a decision approving an equivalent check").
@@ -1775,7 +1775,7 @@ six are the recommended options"). The operator's message, quoted:
   (b) No: T-022 must reproduce the npm copy counts (would need npm's layout under pnpm, i.e. a different nodeLinker,
       which changes what is tested).
 
-## D-077 (PENDING, asked 2026-12-19 ~19:40 EST): T-022 round-2 Astra delta: which seat?
+## D-077 (ANSWERED, see D-082; asked 2026-12-19 ~19:40 EST): T-022 round-2 Astra delta: which seat?
 
 - Asked by: the orchestrator. Facts: T-022 fix pass 1 is done (83d2bc0, CI green). Protocol 4.3 gives round 2 a fresh
   Astra delta plus a fresh Opus delta (Opus goes to claude-default under the standing seat rule). D-059's
@@ -1787,7 +1787,7 @@ six are the recommended options"). The operator's message, quoted:
   (b) codex-personal, from its remaining weekly budget.
   (c) Wait for the codex-personal weekly reset.
 
-## D-078 (PENDING, asked 2026-12-19 ~19:55 EST): T-023 slice 2 after the D-071 Astra delta: one more MAJOR
+## D-078 (ANSWERED, see D-083; asked 2026-12-19 ~19:55 EST): T-023 slice 2 after the D-071 Astra delta: one more MAJOR
 
 - Asked by: the orchestrator (D-071 said "accept if it passes"; it did not, and D-071 allows no further pass).
 - Facts: the D-071 narrow pass (bbcf357) fixed F-T-023-401 (Checker PASS; short Opus check T-023.8 PASS). The one
@@ -1830,3 +1830,47 @@ six are the recommended options"). The operator's message, quoted:
       whole fix (eed6bcb..new head) on the seat chosen in D-077; accept if it passes and D-076 is (a). RECOMMENDED.
   (b) Treat the 402 residual as MINOR (low impact) and run the Astra delta on 83d2bc0 now; fix 402 and the MINORs in a
       follow-up task.
+
+## D-080 (2026-12-19 ~19:35 EST): human: answer to D-075 (T-027 unfriend during a live call)
+
+- Answered by the human ("Go with your recommendations."), relayed by the operator in Paseo. Relayed text: "D-075
+  (T-027 unfriend, live call): option (a). D-054 stands: a call live at the moment of an unfriend ends as a normal
+  hang-up (accepted), cancel or decline (ringing). U5 is scoped to everything except that call's end. The contract
+  comment and U5/U1/U2 say so, and tests cover both roles and the accepted and ringing cases separately. Consent
+  withdrawal keeps D-054 as before. Then handle F-T-027-101 and the rest of the T-027 round-1 FAIL accordingly (fix
+  pass per protocol)."
+- What it changes: T-027 acceptance U5 (scoped), U1/U2 (both roles, accepted and ringing separately) are amended by
+  this decision; the slice 1 contract comment is corrected in fix pass 1 (orchestrator-owned) with MINOR 102-104.
+
+## D-081 (2026-12-19 ~19:35 EST): human: answer to D-076 (T-022 parity gate, F-T-022-406)
+
+- Answered by the human, relayed by the operator. Relayed text: "D-076 (T-022 F-406, parity gate): option (a).
+  Approve the version-level parity check plus the recorded pnpm-layout counts as the T-022 parity gate. The round-2
+  reviewers verify it. Record that the spec's copy counts (1350/1350/370) are replaced by this decision because they
+  depend on install layout. This unblocks T-022 (BLOCKED only on this point)."
+- What it changes: T-022's spec copy counts 1350/1350/370 are replaced by the version-level parity check plus the
+  recorded pnpm-layout counts; F-T-022-406 is closed by decision (D-081).
+
+## D-082 (2026-12-19 ~19:35 EST, TEMPORARY): human: answer to D-077 (T-022 round-2 Astra seat)
+
+- Answered by the human, relayed by the operator. Relayed text: "D-077 (T-022 round-2 Astra delta seat): option (a).
+  codex-academic on the D-059 terms (fresh reviewer, record via profile review-astra-codex-academic, no Sol agent on
+  that seat while it runs, stop and report on a usage limit). Note codex-academic's 5-hour window was at 84% at 19:30
+  EST per the usage sampler. Do not start it until the running T-023 delta there has finished, and if the window is
+  above about 85% start it after the 5-hour window resets instead of letting it be killed mid-run (a killed review
+  counts as not run). Opus delta stays on claude-default per the standing seat rule."
+- What it changes: one more codex-academic Astra review (the T-022 round-2 delta), started only when that seat's
+  5-hour window is below ~85% or after it resets. Its exact head depends on D-079 (still pending when this was
+  recorded): after a narrow pass if D-079 is (a), on 83d2bc0 if (b).
+
+## D-083 (2026-12-19 ~19:35 EST): human: answer to D-078 (T-023 slice 2, F-T-023-601)
+
+- Answered by the human, relayed by the operator. Relayed text: "D-078 (T-023 slice 2 after the D-071 Astra delta):
+  option (a). One more narrow pass for F-T-023-601 only (the reviewer's test committed first; the reviewer's suggested
+  fix is to keep the wildcard while the stored token is unreadable and pin it only before a later successful save), a
+  Checker re-run and one short fresh Opus check of that diff. No further Astra review. Then accept T-023 slice 2. Move
+  303, 501, 602 and 603 and the size note 310 to a pre-beta backlog task. Seats: author on claude3, Opus check on
+  claude-default, not claude4 (standing seat rule)."
+- What it changes: T-023 slice 2 narrow fix pass 3 (brief tasks/T-023.s2.fix3.md); accept after Checker and short Opus
+  check PASS; a pre-beta backlog task gets F-T-023-303, 501, 602, 603 and 310.
+- Not covered (stays open): D-079 (T-022 after the round-2 Opus delta), merges of PR #42, #44, #51, and T-025/T-026.
