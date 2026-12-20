@@ -1236,3 +1236,5 @@ WSL (as your normal user):
 - ~12:05 EST Dec 20: #108 restack-only checks PASS at d6bb4bd (Astra T-019.74, Opus T-019.75): merge-ready. Backlog: F-T-016-201 in backend.test.ts counts every waiting advisory lock in the whole database and can see 2 instead of 1 when other test runs share the local Postgres (passed 80/80 alone; CI green); make it scope to its own sessions.
 
 - ~12:15 EST Dec 20: #105 restack (clean merge 52125f5) plus doc chore 5af100f (section 10 aligned with D-141 and D-138, F-T-019-1762) pushed; checks running: Astra (codex-personal 0e69141b), Opus (claude5 6a94fed5). Leftover for the human: an untracked file data_unused (copy of the PR body) at the root of the #105 restack worktree.
+
+- ~12:30 EST Dec 20: #105 checks PASS at 5af100f (Astra T-019.76, Opus T-019.77): merge-ready. Operator merged #108 (95822ba). Backlog: F-T-019-1762 side note (test title in pr111-opus-cleanroom-lock-wait.test.ts still says 7 s) and F-T-019-1831 (R10 close-alert wording also applies in test mode) for the 1d-v doc update. Leftover for the human: /tmp/opus105_a.diff.

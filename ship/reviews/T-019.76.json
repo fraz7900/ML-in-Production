@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "5af100fc39d58cc6d284143c2deeb42c61ed0d3c",
+  "base": "ce30b809db70e9b6c36df4f6e3fd7ef623cb68a3",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "0e69141b-e77d-47d9-8fd5-84db31f728fa"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T16:23:59.566219+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS #105 at 5af100f. Only join-check.md changed. The merge has an empty combined diff and the pre-edit additions and deletions match the reviewed patch byte for byte. Git counts +11/-8 in four section 10 hunks, all within scope. No new findings. gh pr checks 105 passed check (3.11), check (3.12) and yaarian at the confirmed head.",
+    "findings": [
+      {
+        "id": "F-T-019-1762",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 474,
+        "title": "PR #112 — Section 10 keeps the superseded R13 values and 10.5 split after merge; only a later note overrides them",
+        "evidence": "Section 10 lines 474–475 and 488 match D-141 and stack 678cf52 db.ts:9–10 and app.ts:46–48 (12 s statement, 12.5 s client and default exhaustion bound). Lines 429–433 and 581–582 match D-138. The app owns retries and test close awaits drainDetached before final cleanup (app.ts:114,136–139 and rooms/join-check.ts:403–424). All three alert triggers and first three test bullets belong to iv. The persisted clock and fourth bullet belong to iv-b (join-check.ts:329–333). No obsolete defaults or split remain in section 10. The separate historical 7 s test title in the stack at pr111-opus-cleanroom-lock-wait.test.ts:21 is outside #105.",
+        "test": "Compare git diff origin/main...52125f5 with git diff 0b8bb42 d39563b for join-check.md, then inspect git diff 52125f5 5af100f and section 10 against D-138, D-141 and stack 678cf52.",
+        "decision": null
+      }
+    ]
+  }
+}

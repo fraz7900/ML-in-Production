@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "5af100fc39d58cc6d284143c2deeb42c61ed0d3c",
+  "base": "ce30b809db70e9b6c36df4f6e3fd7ef623cb68a3",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "6a94fed5-69dd-487a-9c6b-5abe06d73902"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T16:24:20.613514+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus second reviewer, restack check of PR #105 at 5af100f (docs only). PASS. (1) Scope: git diff origin/main...5af100f touches only projects/yaarian/services/backend/docs/join-check.md (merge base ce30b80). (2) Restack: the merge-base..5af100f~1 diff of that file is byte-identical (ignoring index lines) to the reviewed git diff 0b8bb42 d39563b; the merge 52125f5 added nothing to the file. (3) 5af100f (+11/-8, section 10 only) changes exactly three places: R10 'Retry' (app owns R10 timers per D-138; production close clears timers and discards entries with the close alert; DEPLOY_ENV=test close first awaits drainDetached(), which runs every pending retry, then clears timers, so AT-1302 runs verbatim), R13 defaults and pool exhaustion (12 s / 12.5 s and 12.5 s bound per D-141, with D-141's reason), and the 10.5 rows for 1d-iv (all three livekit_removal_unpersisted triggers plus the first three AT-r10-alerts bullets) and 1d-iv-b (R13 plus the R10 alert clock carried on save, F-T-019-1363, AT-silent-call and the fourth bullet), matching D-138(2). No other text changed. (4) Code on origin/agent/T-019-1d-v (678cf52) agrees: db.ts DEFAULT_STATEMENT_TIMEOUT_MS = 12_000 and CLIENT_EXPIRY_MARGIN_MS = 500; app.ts pool statement_timeout = default, query_timeout = default + margin, connectionTimeoutMillis 2_500, idle_in_transaction 30_000, keepAlive with a 5_000 initial delay; join-check.ts retain() raises warn(1) on admission and on refusal when full; close() awaits drainDetached (DEPLOY_ENV=test only) and then cancels timers and raises warn(entries.size). (5) Section 10 has no remaining 7 s / 7.5 s cap and no old alert split. (6) gh pr checks 105: check (3.11), check (3.12) and yaarian pass. origin/main has since moved to 95822ba (#108); #108 does not touch join-check.md and git merge-tree shows a clean merge. F-T-019-1762 is resolved for #105. One new MINOR wording note (F-T-019-1831), non-gating.",
+    "findings": [
+      {
+        "id": "F-T-019-1762",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 429,
+        "title": "Section 10 keeps the superseded R13 values and 10.5 split; only a later note overrides them",
+        "resolution": "Fixed in 5af100f for #105: R13 now states 12 s / 12.5 s and a 12.5 s pool-exhaustion bound (D-141); R10 states the timer owner and test-only drain (D-138); 10.5 rows use the D-138 alert split. grep finds no 7 s / 7.5 s in section 10. The finding's side note, the describe title 'vs the 7 s default statement cap' in src/pr111-opus-cleanroom-lock-wait.test.ts:21, is still present on origin/agent/T-019-1d-v (678cf52). That file is not in #105's diff, so it is out of scope here and is left to the 1d stack.",
+        "test": "git grep -nE 'statement_timeout. 7 s|7\\.5 s' 5af100f -- projects/yaarian/services/backend/docs/join-check.md (no output); git grep -n DEFAULT_STATEMENT_TIMEOUT_MS origin/agent/T-019-1d-v -- projects/yaarian/services/backend/src/db.ts (12_000)",
+        "decision": null,
+        "evidence": "Section 10 keeps the superseded R13 values and 10.5 split; only a later note overrides them (reviewer decision note: D-138, D-141)"
+      },
+      {
+        "id": "F-T-019-1831",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 430,
+        "title": "R10 Retry text implies the close alert happens only in production; in test, entries left after the drain are also discarded with the alert",
+        "evidence": "The R10 'Retry' bullet says: 'On app close in production the timers are cleared and the remaining entries are discarded with the close alert; with DEPLOY_ENV=test only, close first awaits drainDetached() ... and then clears the timers.' In the code (origin/agent/T-019-1d-v, src/rooms/join-check.ts close()), after the test-only drain, close() always cancels timers and raises warn(entries.size) for entries that remain. So the close alert also fires in test, and the third AT-r10-alerts bullet ('App close raises it with the number of discarded entries') depends on that. Read alone, the sentence suggests the close alert is production-only. Suggested wording: '... and then, as in production, clears the timers and discards any entries still left with the close alert.' The text follows D-138's own wording and does not change behaviour. Docs only, non-gating; may be folded into slice 1d-v's doc update.",
+        "test": "git show origin/agent/T-019-1d-v:projects/yaarian/services/backend/src/rooms/join-check.ts | sed -n '413,426p' (close(): the test-only drain, then cancel and warn(entries.size) unconditionally)",
+        "decision": null
+      }
+    ]
+  }
+}
