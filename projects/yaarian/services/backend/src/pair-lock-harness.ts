@@ -24,7 +24,7 @@ export const TIMEOUT_MS = 5_000;
 export type ParkTable = "blocks" | "friend_requests" | "friendships" | "messages" | "calls" | "consents";
 export const tableLock = (table: ParkTable) => `LOCK TABLE ${table} IN SHARE ROW EXCLUSIVE MODE`;
 
-const idleMedia: Media = {
+export const idleMedia: Media = {
   probe: async () => null, open: async () => "sid", occupied: async () => false, close: async () => undefined,
   rooms: async () => [], participants: async () => [], remove: async () => undefined,
 };
