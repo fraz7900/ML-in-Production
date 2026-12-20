@@ -625,12 +625,94 @@ describe("call eligibility", () => {
   });
 });
 
+const receiptPayload = "a".repeat(341);
+const receipt = `cr1_${receiptPayload}A`;
+const consentProjection = { friendshipId, mine: true, mutual: true, warmedUp: true };
+const consentOffer = { ...consentProjection, receipt };
+
+describe("v2 consent offer and confirmation", () => {
+  it("accepts canonical receipts with a 60-second TTL", () => {
+    expect(shared.CONSENT_RECEIPT_TTL_SECONDS).toBe(60);
+    for (const last of "AQgw") {
+      const canonical = `cr1_${receiptPayload}${last}`;
+      expect(shared.ConsentReceipt.parse(canonical)).toBe(canonical);
+    }
+    const base64url = `cr1_-${receiptPayload.slice(2)}_A`;
+    expect(shared.ConsentReceipt.parse(base64url)).toBe(base64url);
+  });
+
+  it.each([
+    ["345 characters", `cr1_${receiptPayload.slice(1)}A`],
+    ["347 characters", `cr1_a${receiptPayload}A`],
+    ["wrong prefix", `cr2_${receiptPayload}A`],
+    ["wrong alphabet", `cr1_+${receiptPayload.slice(1)}A`],
+    ["padding", `${receipt}==`],
+    ["non-canonical final bits", `cr1_${receiptPayload}B`],
+  ])("rejects a receipt with %s", (_reason, invalidReceipt) => {
+    expect(shared.ConsentReceipt.safeParse(invalidReceipt).success).toBe(false);
+    expect(shared.CallConsentOffer.safeParse({ ...consentOffer, receipt: invalidReceipt }).success).toBe(false);
+    expect(shared.CallConsentConfirm.safeParse({ receipt: invalidReceipt }).success).toBe(false);
+  });
+
+  it("accepts valid offers, including switched-off consent before warm-up", () => {
+    expect(shared.CallConsentOffer.parse(consentOffer)).toEqual(consentOffer);
+    const off = { ...consentOffer, mine: false, mutual: false, warmedUp: false };
+    expect(shared.CallConsentOffer.parse(off)).toEqual(off);
+  });
+
+  it.each([
+    ["mutual consent without my consent", { mine: false }],
+    ["my consent before warm-up", { mutual: false, warmedUp: false }],
+    ["a revision", { revision: 1 }],
+    ["an undefined revision", { revision: undefined }],
+  ])("rejects an offer carrying %s", (_reason, changes) => {
+    expect(shared.CallConsentOffer.safeParse({ ...consentOffer, ...changes }).success).toBe(false);
+  });
+
+  it.each([0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1])("rejects confirmation revision %s", (revision) => {
+    expect(shared.CallConsentConfirmed.safeParse({ revision }).success).toBe(false);
+  });
+
+  it("accepts positive safe confirmation revisions through the maximum", () => {
+    for (const revision of [1, Number.MAX_SAFE_INTEGER]) {
+      expect(shared.CallConsentConfirmed.parse({ revision })).toEqual({ revision });
+    }
+  });
+
+  it("accepts exactly the confirmation error codes", () => {
+    const codes = [
+      "bad_request", "invalid_request", "unauthorized", "not_found", "conflict",
+      "receipt_expired", "rate_limited", "internal",
+    ];
+    expect([...shared.CallConsentConfirmErrorCode.options].sort()).toEqual(codes.sort());
+    for (const error of codes) {
+      expect(shared.CallConsentConfirmError.parse({ error })).toEqual({ error });
+    }
+    expect(shared.CallConsentConfirmError.safeParse({ error: "not_warmed_up" }).success).toBe(false);
+  });
+
+  it.each([
+    ["CallConsentOffer", consentOffer],
+    ["CallConsentConfirm", { receipt }],
+    ["CallConsentConfirmed", { revision: 1 }],
+    ["CallConsentConfirmError", { error: "conflict" }],
+  ] as const)("%s is strict and requires every field", (name, example) => {
+    const schema = shared[name];
+    expect(schema.parse(example)).toEqual(example);
+    expect(schema.safeParse({ ...example, extra: true }).success).toBe(false);
+    for (const key of Object.keys(example)) {
+      const incomplete = Object.fromEntries(Object.entries(example).filter(([field]) => field !== key));
+      expect(schema.safeParse(incomplete).success, key).toBe(false);
+    }
+  });
+});
+
 describe("signaling and push", () => {
   const events = [
     { ...env, type: "friend.request.received", request: friendRequest },
     { ...env, type: "friend.request.updated", request: { ...friendRequest, status: "accepted" } },
     { ...env, type: "chat.message", message: chatMessage },
-    { ...env, type: "consent.updated", state: { friendshipId, mine: true, mutual: true, warmedUp: true } },
+    { ...env, type: "consent.updated", state: consentProjection },
     { ...env, type: "call_settings.updated", settings: { receiveCalls: true, quietHours: null, revision: 3 } },
     { ...env, type: "call.ringing", call },
     { ...env, type: "call.accepted", callId },
@@ -650,6 +732,37 @@ describe("signaling and push", () => {
     const unionTypes = ServerEvent.options.map((option) => option.shape.type.value).sort();
     expect(events.map((e) => e.type).sort()).toEqual(unionTypes);
     expect([...SERVER_EVENT_TYPES].sort()).toEqual(unionTypes);
+  });
+
+  it("v2 has exactly the same event types as v1", () => {
+    const v1Types = ServerEvent.options.map((option) => option.shape.type.value).sort();
+    const v2Types = shared.ServerEventV2.options.map((option) => option.shape.type.value).sort();
+    expect(v2Types).toEqual(v1Types);
+    expect(SIGNALING_PROTOCOL_VERSION).toBe(1);
+    expect(shared.SIGNALING_PROTOCOL_VERSION_V2).toBe(2);
+  });
+
+  it.each(events)("v2 $type keeps the v1 payload except for the consent offer", (event) => {
+    const v2 = event.type === "consent.updated"
+      ? { v: 2, eventId, type: event.type, offer: consentOffer }
+      : { ...event, v: 2 };
+    expect(shared.ServerEventV2.parse(v2)).toEqual(v2);
+    expect(shared.ServerEventV2.safeParse({ ...v2, v: 1 }).success).toBe(false);
+    expect(shared.ServerEventV2.safeParse({ ...v2, extra: true }).success).toBe(false);
+    const unversioned = Object.fromEntries(Object.entries(v2).filter(([key]) => key !== "v"));
+    expect(shared.ServerEventV2.safeParse(unversioned).success).toBe(false);
+    expect(ServerEvent.safeParse(v2).success).toBe(false);
+  });
+
+  it("v1 consent carries state and v2 consent carries an offer", () => {
+    const event = { eventId, type: "consent.updated" };
+    const v1 = { ...event, v: 1, state: consentProjection };
+    const v2 = { ...event, v: 2, offer: consentOffer };
+    expect(ServerEvent.parse(v1)).toEqual(v1);
+    expect(ServerEvent.safeParse({ ...v2, v: 1 }).success).toBe(false);
+    expect(shared.ServerEventV2.safeParse({ ...v1, v: 2 }).success).toBe(false);
+    expect(shared.ServerEventV2.safeParse({ ...v2, state: consentProjection }).success).toBe(false);
+    expect(shared.ServerEventV2.safeParse({ ...v2, offer: { ...consentOffer, revision: 1 } }).success).toBe(false);
   });
 
   it("call.ringing only carries a call in the ringing state", () => {
