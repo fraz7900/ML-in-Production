@@ -1,0 +1,29 @@
+Scope: all 4 workspace projects
+? Verifying lockfile against supply-chain policies (1136 entries)...
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1039
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: /home/fraz79/.local/share/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+Progress: resolved 1039, reused 1039, downloaded 0, added 1039, done
+
+devDependencies:
++ @eslint/js 10.0.1
++ @livekit/rtc-node 1.2.4
++ @types/node 24.19.5
++ @types/pg 8.23.1
++ @yaarian/shared 0.1.0 <- packages/shared
++ eslint 10.17.0
++ pg 8.23.1
++ tsx 4.23.16
++ typescript 6.0.3
++ typescript-eslint 8.76.0
++ zod 4.6.7
+
+✗ Lockfile failed supply-chain policy check (1136 entries in 7.7s)
+[ERR_PNPM_TRUST_DOWNGRADE] 1 lockfile entries failed verification:
+  pino@9.14.0 High-risk trust downgrade for "pino@9.14.0" (possible package takeover)
+
+The lockfile contains entries that the active policies reject. This can mean the lockfile is stale, or that someone committed a lockfile that bypassed the policy locally — inspect recent changes to pnpm-lock.yaml before trusting it. If the changes look expected, run "pnpm clean --lockfile" and then "pnpm install" to rebuild from a fresh resolution. If the fresh resolution still fails and you trust the affected packages, relax the policy that flagged them.

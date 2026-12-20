@@ -879,3 +879,8 @@ WSL (as your normal user):
   weakened). The short Opus check on claude3 (a55e1d92) hit claude3's 5-hour limit (claude3 at 93%): not run;
   relaunched fresh on claude-default (7930dcdb; sampler: claude-default 0% session). Next per D-071: one Astra delta on
   codex-academic, whose 5-hour window is at 70% (weekly 11%): if it reports a usage limit, stop and report.
+- 2026-12-19 ~19:30 EST T-023.8 short fresh Opus check of fix pass 2 (bbcf357, claude-default): PASS. F-T-023-401
+  fixed (six probes for the listed paths pass at bbcf357, five fail at 5579246); the "save fails, user told" path adds
+  no stuck state; 301-303 and the round-1 reproductions hold, nothing weakened. MINOR F-T-023-501 (three new safeguards
+  covered only by the reviewer's probes P3, P5, P6; backlog for a later task). Launched per D-071: ONE fresh Astra delta
+  of cdf81b2..bbcf357 on codex-academic (35b74ebc); accept on PASS.

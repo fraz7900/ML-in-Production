@@ -1,0 +1,30 @@
+✔ clean copy passes the guard (2868.373219ms)
+✔ guard rejects: scoped (1874.145904ms)
+✔ guard rejects: scoped_workspace (2141.614685ms)
+✔ guard rejects: hook (2158.653976ms)
+✔ guard rejects: global_hook (1370.50161ms)
+✔ guard rejects: config_dependencies (2351.578717ms)
+✔ guard rejects: default_hook (2048.784844ms)
+✔ guard rejects: extra (2881.63776ms)
+✔ guard rejects: duplicate (2401.100952ms)
+✔ guard rejects: unlocked (2167.903755ms)
+✔ guard rejects: missing (1620.196084ms)
+✔ removing entries from the exclude list is allowed (it must be possible to shrink it) (2041.716395ms)
+✔ a subset of the approved list passes, including the empty list (0.887798ms)
+✔ an entry that is locked but not approved is rejected (0.139166ms)
+✔ a duplicate entry is rejected (0.08447ms)
+✔ the committed approved list is the 169 entries of D-051 and matches its pinned digest (0.464839ms)
+✔ pnpm-workspace.yaml lists only approved entries (1.064814ms)
+✔ passes on the last valid day while every entry is locked (0.8435ms)
+✔ fails the day after the last valid day while the list is non-empty (0.128358ms)
+✔ an empty list passes on any date (0.067496ms)
+✔ fails for an entry that is not in the lockfile (0.109154ms)
+✔ fails for an entry that is not an exact name@version (0.141071ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25966.903457

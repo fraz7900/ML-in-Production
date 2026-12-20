@@ -1,0 +1,25 @@
+$ pnpm run build:shared && pnpm -r --if-present run test
+$ pnpm --filter @yaarian/shared run build
+$ tsc -p tsconfig.build.json
+Scope: 3 of 4 workspace projects
+packages/shared test$ vitest run
+packages/shared test:  RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-022-pnpm/projects/yaarian/packages/shared
+packages/shared test:  Test Files  1 passed (1)
+packages/shared test:       Tests  213 passed (213)
+packages/shared test:    Start at  19:08:40
+packages/shared test:    Duration  453ms (tests 37%, transform 34%, import 29%, worker 1%)
+packages/shared test: Done
+apps/mobile test$ jest --passWithNoTests
+services/backend test$ vitest run
+services/backend test:  RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-022-pnpm/projects/yaarian/services/backend
+apps/mobile test: Test Suites: 28 passed, 28 total
+apps/mobile test: Tests:       20 todo, 219 passed, 239 total
+apps/mobile test: Snapshots:   0 total
+apps/mobile test: Time:        5.846 s
+apps/mobile test: Ran all test suites.
+apps/mobile test: Done
+services/backend test:  Test Files  5 passed (5)
+services/backend test:       Tests  111 passed (111)
+services/backend test:    Start at  19:08:41
+services/backend test:    Duration  52.64s (tests 99%, import 1%)
+services/backend test: Done

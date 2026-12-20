@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-023",
+  "verdict": "PASS",
+  "reviewed_head": "bbcf357894e5ea86c5502d62937a2e523f318f6a",
+  "base": "55792469dc566f130688ff44589b1c90e5d50497",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "7930dcdb-dc75-4957-a389-15d881a210be"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T00:12:37.937157+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Fresh Opus check (D-071) of the T-023 slice 2 fix-pass-2 diff 5579246..bbcf357 (PR #59), worktree head bbcf357. F-T-023-401 is FIXED. (1) No tested path leaves an owner-less record that erases a later account's session. The UNREADABLE branch now lists the stored token. When the stored value cannot be read either, save() pins the record to the token stored at that moment (or turns the session erase off when nothing is stored) before it writes the new session. Probes P1-P6 (s2-fix2-opusb-probes.test.ts) all pass at bbcf357. They cover: record and session both unreadable with every delete failing, the save failing after the pin, a restart between the cleanup and the save with load failing, two quick sign-ups, the record still unreadable at save time, and nothing stored. Five of them (P1, P2, P3, P5, P6) fail at 5579246; P4 passes there. The committed 401 tests (s2R2Opus, s2Fix1Guards 401) fail at 5579246 and pass at bbcf357. (2) The new 'save fails' path is not silent and does not trap the user. saveStatus becomes 'failed' with STORAGE_SAVE_TEXT and the user stays signed in for the run (P2, P5). No session is written unless an owner-less record has first been pinned. A permanently unreadable record already made load() fail before this diff (storageError), so no new stuck state appears. (3) 301, 302 and 303 still hold: the 301, 303 and 206 mutants are still killed by the committed tests. The Astra reproductions (s2AstraGuards, s2AstraScope, s2AstraStorage) are byte-identical to the round-1 artifacts, s2R2Opus.test.ts is byte-identical to s2-r2-opus-repro.test.ts, and cdf81b2..bbcf357 deletes no test line. (4) One new MINOR (F-T-023-501): three of the new branches are not covered by any committed test (only by the probes here). The UNREADABLE-branch owner listing is redundant with the pin: its mutant survives both suites, so it is defence in depth with no behaviour of its own. Checks: npm ci --ignore-scripts (lockfile unchanged), typecheck 0, lint 0, mobile sessionStore and T-023 suites 38 passed (294 passed, 10 todo). Only projects/yaarian/apps/mobile/** changed. No package or lockfile change.",
+    "findings": [
+      {
+        "id": "F-T-023-401",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+        "line": 164,
+        "title": "A record that cannot be read on the rejection path erases the NEXT account's saved session at restart",
+        "evidence": "Fixed at bbcf357. mergeIntoRecord (line 236-238) lists the stored token as owner when it can be read. save() (line 164) calls pinOwnerlessRecord (lines 173-180) while recordMayRemain is set, so an owner-less record is pinned to the token stored now, or set to sessionKey:false when nothing is stored, before the new session is written. An unreadable record or stored value fails the save instead. Reproductions: s2R2Opus.test.ts F-T-023-401 and s2Fix1Guards F-T-023-401 fail at 5579246 and pass at bbcf357. Opusb probes P1-P6 pass at bbcf357. Five of them (P1, P2, P3, P5, P6) fail at 5579246; P4 passes there. The mutant 'no-pin' is killed by the committed tests (s2-fix2-opusb-mutants.log).",
+        "test": "projects/yaarian/apps/mobile/__tests__/s2R2Opus.test.ts; __tests__/s2Fix1Guards.test.ts (F-T-023-401); ship/reports/review-artifacts/T-023/s2-fix2-opusb-probes.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-023-501",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+        "line": 173,
+        "title": "Three new 401 safeguards are not covered by any committed test (restart flag, pin on an unreadable record, pin when nothing is stored)",
+        "evidence": "Each mutant passes every committed test (s2Fix1Guards, s2R2Opus, s2AstraStorage, sessionStore, sessionLifecycle) but fails an opusb probe. (a) 'load-flag-not-set' (no recordMayRemain=true in completePendingCleanup) is killed only by P3: after a restart whose load cannot read the record, C's save skips the pin and a later restart erases C. (b) 'pin-swallows-unreadable' (pin returns instead of throwing on an UNREADABLE record) is killed only by P5. (c) 'pin-null-keeps-erase' (keeps sessionKey:true when nothing is stored) is killed only by P6: C is written under an 'erase whatever is stored' record and lost at restart. Behaviour at bbcf357 is correct, so this is MINOR (a coverage gap). Separately, the mutant 'unreadable-branch-ownerless' survives both suites: the line 236-237 owner listing is redundant with the pin (defence in depth, no observable effect). Proposed fix: commit P3, P5 and P6 into apps/mobile/__tests__ in a later task.",
+        "test": "ship/reports/review-artifacts/T-023/s2-fix2-opusb-probes.test.ts (P3, P5, P6); s2-fix2-opusb-mutants.py; s2-fix2-opusb-mutants.log",
+        "decision": null
+      }
+    ]
+  }
+}
