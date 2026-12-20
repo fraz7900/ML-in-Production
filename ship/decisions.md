@@ -2207,3 +2207,34 @@ six are the recommended options"). The operator's message, quoted:
   is accepted) merged after slice 1 and before slice 2, with fresh Astra and Opus reviews; slice 2's fix pass adopts
   the new names; the design note records the rename (F-T-028-502) and the PR bodies say so; T-014 is told of the
   rename and does not redo what T-028 does. Merge order (human): #70, then the mobile PR, then #71.
+
+## D-104 (PENDING; asked 2026-12-19 ~22:45 EST): T-028 slice 2: when may the server count a consent update as "seen"?
+
+- Asked by: the orchestrator. Full analysis: draft docs PR #75 (projects/yaarian/docs/revision-design-addendum-watermark.md,
+  commit 64026ac), written by the Astra designer after the slice 2 round-1 reviews (PR #71: Opus FAIL F-T-028-301/302,
+  Astra FAIL BLOCKER F-T-028-601/602/607).
+- Background: D-093 chose the "served watermark": the consent revision number moves only when the value differs from
+  what the viewer was last shown, so the number reveals nothing about a friend's hidden on/off cycles. Slice 2 records
+  "shown" when the server SENDS an update. The reviews reproduced that a send can be lost (frozen or closing socket,
+  full buffer, HTTP request closed early) while still being recorded as shown. The viewer's next read then carries a
+  number that jumped by 2 and reveals a brief "both on" period they never received. The designer found that tighter
+  liveness checks (heartbeats, socket state) shrink but can NEVER close this: one lost response leaves a permanent
+  mark, and there is no finite time bound. Not affected: PR #70 (shared contract, revision field stays optional and
+  unused until slice 2) and the mobile settings PR; call settings keep their plain counter in every option.
+- Question 1. What should slice 2 (PR #71) do?
+  (a) Confirm receipt before assigning a revision. The server sends the value with an opaque, expiring receipt and no
+      final number; the app posts the receipt back over REST; only that confirmation assigns the revision. Keeps the
+      D-093 privacy goal with no leak from lost deliveries. Costs: a new shared-contract slice (offer and receipt
+      schemas, one new REST endpoint, orchestrator-written, Astra and Opus reviewed), a larger backend slice 2 and a
+      mobile slice; one extra round trip and database write per confirmed consent change; changes the app behaviour
+      approved in D-092 (the app applies a consent number only after confirmation), so the D-092 test list needs a new
+      agreement. The backend learns when the app received an update; the friend learns nothing. RECOMMENDED by the
+      designer and by me: it is the only option that keeps "revoking is silent" without a documented leak.
+  (b) Keep "mark on send" with stricter liveness checks (cheapest fix). Accept and document that a lost delivery can
+      reveal a missed "both on" period with no time bound. This widens D-093.
+  (c) Drop the consent revision (the D-091 (c) option): consent goes back to today's hint rules, call settings keep
+      their revision. Lowest backend cost and no numeric leak, but reverses D-053, D-092 and D-093: shared schemas,
+      fixtures and the mobile ordering fixes (F-T-018-303, F-T-023-3/5/101) must be reworked before the toggle ships.
+  (d) Only a REST GET counts as "seen"; events and PUT replies become hints. Less delivery code, but still leaks when a
+      GET response is lost (F-T-028-607) and breaks applying events directly. Not recommended.
+- Until answered: PR #71 stays read-only; #70 and the mobile settings PR continue (merge order #70, mobile, #71).
