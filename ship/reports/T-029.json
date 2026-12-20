@@ -1,20 +1,36 @@
 {
   "schema": 1,
   "task": "T-029",
-  "status": "done",
+  "status": "blocked",
   "agent": {
-    "role": "review-astra",
-    "provider": "codex-academic/gpt-6.3-astra",
-    "agent_id": "81de3e3b-a507-46eb-b4fe-09e58cc9df2f"
+    "role": "claude implementer (S0a fix pass)",
+    "provider": "claude4/claude-sonnet-5-5",
+    "agent_id": "17a5f3ad-13da-4e3b-a90b-685dad9c9bd9"
   },
-  "branch": "review/T-029-pr118-astra",
-  "head_commit": "e4a1e26944861068ab8f8affcd431179349355d5",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-pr118-astra",
-  "files_changed": [],
-  "commands_run": [],
-  "test_output_tail": "PR #118 e4a1e26 round 1 FAIL. Four MAJOR and one MINOR. See pr118-astra-findings.json.",
+  "branch": "agent/T-029-s0a-harness",
+  "head_commit": "5e35f3748f772f21f0eaf0debf5298ee38daecaf",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s0a",
+  "files_changed": [
+    "projects/yaarian/services/backend/src/pair-lock-harness.ts",
+    "projects/yaarian/services/backend/src/pair-lock.test.ts",
+    "projects/yaarian/services/backend/src/pair-lock-orderings.test.ts",
+    "projects/yaarian/services/backend/src/lock-sites.ts",
+    "projects/yaarian/services/backend/src/lock-sites.test.ts"
+  ],
+  "commands_run": [
+    "npm run typecheck",
+    "npm run lint",
+    "pair-lock + lock-sites tests x3 (24 passed, 1 skipped)",
+    "npm run test:m1 (backend 258 passed, 7 skipped)",
+    "bash scripts/check.sh",
+    "YAARIAN_T029_S0_FENCE=1 on main: 8 red-to-green fail as designed",
+    "3 production mutations on main, reverted"
+  ],
+  "test_output_tail": "S0a fix pass done and pushed: PR #118 head 5e35f3748f772f21f0eaf0debf5298ee38daecaf (bdb6431 Opus repro unchanged, then 5e35f37). 625 changed lines (over the ~550 target; Opus repro file is 75 of them). PR body has the Fix pass table.",
   "metrics_files": [],
   "assumptions": [],
-  "open_questions": [],
-  "written_at": "2026-12-20T17:41:13.777585+00:00"
+  "open_questions": [
+    "1) Design says H-101/H-124 turn green in S0 but Opus measured C8, C9 and H-124-after-insert coupled on the S0b fence (91eed5e) because the blocks FK check share-locks the blocker account row while chat keeps account FOR UPDATE until S1. I did not decide: the four tests (C8, C9, H-124, H-101) are flag-gated as S0 per the design table; amend design to S1 or change the fence? 2) dcg blocked my S0b verification command (code 603943): 'git checkout -q -b scratch-s0b-verify origin/agent/T-029-s0b-fence && git checkout agent/T-029-s0a-harness -- <the 5 test files under projects/yaarian/services/backend/src>' (rule core.git:checkout-ref-discard). I did not work around it; my new tests are unverified on #119 except via Opus's reproductions."
+  ],
+  "written_at": "2026-12-20T17:57:22.621016+00:00"
 }

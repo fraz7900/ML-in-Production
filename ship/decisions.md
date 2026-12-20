@@ -2941,3 +2941,15 @@ six are the recommended options"). The operator's message, quoted:
 - Answer: (a). Changes: #115 at 3fdab41 is the T-029 design baseline (not merged; F-T-029-102, 144, 146, 147, 181-184
   OPEN); S0 starts as two stacked PRs (test harness, then the fence); T-030 slices 4-6 wait for T-029 S1; the
   orchestrator writes T-030 slice 1 (contract) now. The operator's loop runs until about 13:55 EST; at most 3 workers.
+
+## D-151 (2026-12-20 ~13:10 EST): orchestrator (architecture spec owner): T-029 tests C8, C9, H-124, H-101 turn green in S1, not S0
+
+- Basis: the orchestrator owns architecture specs (PROJECT.md roles); the human's standing instruction; D-150 (#115 at
+  3fdab41 is the T-029 baseline with Astra's findings open).
+- Facts: the #118 fix pass (5e35f37) made the S0 tests strict per both reviews (T-029.7, T-029.8). Opus measured that on
+  the S0b fence (#119, 91eed5e) the orderings C8, C9, H-124 and H-101 stay coupled: a block's insert into `blocks`
+  takes a foreign-key share lock on the account rows, and chat still takes FOR UPDATE on account rows until S1 moves
+  chat to the pair keys. No S0-only rule can remove that wait without changing chat (S1) or dropping the foreign key.
+- Decision: the design table's red-to-green slice for C8, C9, H-124 and H-101 is S1, not S0. #118 marks them
+  red-until-S1 with this reason; S0 still owns block exclusion (161.x guards, H-121, H-141, the scan and the
+  P-deadlock test). The S1 slice must turn all four green. No foreign key is dropped.
