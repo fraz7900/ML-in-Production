@@ -2161,6 +2161,55 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect(await generation(call.id)).toEqual(await liveGeneration(call.id));
   });
 
+  // T-019.1e (design 3): the token route compares SID and metadata, fences on a cleanup row and settles with the SID.
+  const acceptedRoom = async () => {
+    const { b, call } = await ringingCall();
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    return { b, call, retained: await liveGeneration(call.id) };
+  };
+
+  it("T-019.1e: a stale room on a live call is closed bound to its SID, then the next token request mints in a new generation", async () => {
+    const { b, call, retained } = await acceptedRoom();
+    await liveKit.deleteRoom(call.id);
+    const staleSid = await media.open(call.id, "room_late_forward");
+    expect((await token(b, call.id)).statusCode).toBe(503);
+    expect(await liveKit.listRooms([call.id])).toHaveLength(0);
+    expect(await generation(call.id)).toEqual({ room_nonce: null, room_sid: null });
+    expect((await db.pool.query("SELECT 1 FROM room_cleanup WHERE call_id = $1", [call.id])).rowCount).toBe(0);
+    expect((await token(b, call.id)).statusCode).toBe(200);
+    const fresh = await liveGeneration(call.id);
+    expect(fresh).toEqual(await generation(call.id));
+    expect([fresh.room_sid, fresh.room_nonce]).not.toContain(staleSid);
+    expect(fresh).not.toEqual(retained);
+  });
+
+  it("T-019.1e: a room_cleanup row fences the token route's repair create until it is gone", async () => {
+    const { b, call } = await acceptedRoom();
+    await liveKit.deleteRoom(call.id);
+    await db.pool.query("INSERT INTO room_cleanup (call_id, retry_at) VALUES ($1, clock_timestamp() + interval '1 hour')", [call.id]);
+    const opened = vi.spyOn(media, "open");
+    try {
+      expect((await token(b, call.id)).statusCode).toBe(503);
+      expect(await provisioningRows(call.id)).toBe(0);
+      expect(opened.mock.calls.filter(([id]) => id === call.id)).toHaveLength(0);
+      await db.pool.query("DELETE FROM room_cleanup WHERE call_id = $1", [call.id]);
+      expect((await token(b, call.id)).statusCode).toBe(200);
+      expect(opened.mock.calls.filter(([id]) => id === call.id)).toHaveLength(1);
+    } finally {
+      opened.mockRestore();
+    }
+  });
+
+  it("T-019.1e: the token route settles a create it finds by nonce with the probed SID, so the call is not stale", async () => {
+    const { b, call, retained } = await acceptedRoom();
+    await db.pool.query("UPDATE calls SET room_ready_at = NULL, room_nonce = NULL, room_sid = NULL WHERE id = $1", [call.id]);
+    await db.pool.query("INSERT INTO room_provisioning (call_id, nonce, kind, state) VALUES ($1, $2, 'repair', 'sending')",
+      [call.id, retained.room_nonce]);
+    expect((await token(b, call.id)).statusCode).toBe(200);
+    expect(await generation(call.id)).toEqual(retained);
+    expect((await token(b, call.id)).statusCode).toBe(200);
+  });
+
   // F-T-019-901 (inherited F-T-016-15): a CreateRoom that fails with a falsy value is still a failed create.
   it("F-T-019-901: a CreateRoom fetch rejecting with undefined is not a success: no room, no generation, record kept", async () => {
     const { b, call } = await ringingCall();

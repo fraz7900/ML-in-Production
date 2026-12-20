@@ -332,7 +332,7 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
     expect(members).toEqual([]);
   });
 
-  it("retries only due pending join items and ignores room_started rows", async () => {
+  it("retries only due pending items and processes a due room_started row (T-019.1e)", async () => {
     const due = await denied();
     const later = await denied();
     listFails = true;
@@ -345,7 +345,7 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
     await retryInbox(services(), controls);
     expect(await row(due.id)).toMatchObject({ state: "done" });
     expect(await row(later.id)).toMatchObject({ state: "pending" });
-    expect(await row("EV_rs")).toMatchObject({ state: "pending", attempts: 0 });
+    expect(await row("EV_rs")).toMatchObject({ state: "done" });
   });
 
   it("prunes completed rows after 1 h and never prunes pending ones", async () => {
