@@ -928,3 +928,11 @@ WSL (as your normal user):
 - 2026-12-19 ~19:55 EST T-027.2 fresh Opus second review of PR #61 (711e0ef, claude-default): PASS; 101-104 fixed;
   MINOR 201 (profile/discovery also distinguish unfriend from block), 202 (DELETE with a suspended friend unspecified;
   slice 2), 203 (wording). Round-2 Astra delta: asked as D-085 (PENDING; recommended (a) codex-academic after T-022's).
+- 2026-12-19 ~20:00 EST D-086 (human, relayed: start the T-025 and T-026 design work now on other seats). Launched
+  from pushed state: T-025 narrow doc-only fix pass 2 (tasks/T-025.fix2.md) by a fresh Opus design agent on
+  claude-default (523b3137); T-026 fix-1 completion (check 735c6f0 against tasks/T-026.fix1.md, finish, H1/H2 with
+  full facts, file the report) by a fresh Opus design agent on claude3 (d5981e64). Sampler at 19:44: claude3 2%,
+  claude-default 33%. After each: a fresh Opus delta review. T-026's H1/H2 go to the human as new D entries only once
+  the note states the complete facts. Checker on T-023 fix pass 3 (fb77f01): PASS (601 test fails at bbcf357, passes
+  at fb77f01; all 23 reproduction tests; test:m1 shared 214, backend 111, mobile 295 + 10 todo; check.sh; CI; 3 files,
+  nothing weakened). T-023 now waits only for the short Opus check (c7d661f7).

@@ -1903,3 +1903,18 @@ six are the recommended options"). The operator's message, quoted:
   (b) Accept slice 1 on the Opus PASS (comment-only; the Astra reproduction re-run shows only the allowed difference);
       MINOR 201-203 into the slice 2 brief.
   (c) The Astra delta waits for the codex-personal weekly reset (Tue 2026-12-22 22:50 EST).
+
+## D-086 (2026-12-19 ~19:55 EST, TEMPORARY): human: start T-025 and T-026 design work on other seats now
+
+- Answered by the human, relayed by the operator in Paseo. Relayed text: "The human approved: start the T-025 and
+  T-026 design work now on other seats, instead of waiting for claude5 (capped until 21:20 EST). [...] It extends
+  D-067 (Opus on a free seat while claude5 is capped) from reviews to these two design jobs only. [...] T-025 fix pass 2
+  (Phase 1 design): the doc-only pass under D-064 (a), with the brief tasks/T-025.fix2.md [...], then the fresh Opus
+  delta as already planned. [...] T-026 design completion: a fresh Opus agent checks 735c6f0 (PR #57) against
+  tasks/T-026.fix1.md, finishes anything missing and files the shipctl report the stopped author did not file. Then the
+  fresh Opus delta review. Seats [...]: one of the two on claude3 and the other on claude-default. Never two Opus
+  design agents on the same seat at once. Not on claude4 [...], and do not use claude5. [...] T-026 open questions:
+  D-056 and D-057 were withdrawn unasked. If the corrected questions are still needed, raise them as new decisions
+  with a recommendation. Do not assume approval."
+- What it changes: T-025 fix pass 2 and the T-026 fix-pass-1 completion run now as fresh Opus design agents on claude3
+  and claude-default (one each), from pushed state.
