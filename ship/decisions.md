@@ -2738,3 +2738,13 @@ six are the recommended options"). The operator's message, quoted:
   clients destroyed), the R10 alert clock carried on save (F-T-019-1363), AT-silent-call and the fourth AT-r10-alerts
   bullet.
 - Section 10.5's table should be read with this entry; the page text is aligned in slice 1d-v's doc update.
+
+## D-139 (2026-12-20 ~07:58 EST): orchestrator, under the human's standing instruction: T-014 Mobile A sequencing
+
+- Basis: the human's standing instruction (2026-12-19 ~23:50, "take your RECOMMENDED options"). The T-014 Mobile A
+  implementer (claude4) stopped before writing code: main has no mobile call code (CallController, callApi, callReads,
+  liveKitMedia, rollout flags); it exists only in the unmerged T-015 Phase 2 stack (#85 -> #102), which has passed both
+  reviews at its current heads and waits for the human's merge.
+- Decision: option 1 (the implementer's recommendation): Mobile A waits until the T-015 Phase 2 stack is merged, then is
+  re-cut from main on top of it (T-014 keeps its cut-from-main and no-merge-main rules). Not stacked on the unmerged
+  T-015 tip, and not folded into the T-015 stack (that would reopen reviewed slices).

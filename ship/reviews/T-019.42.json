@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "FAIL",
+  "reviewed_head": "b4dc73b4e599e71bd99d14b7510a84b11741876f",
+  "base": "2e80e7598604ea140f09ae6641a43a143baf7663",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "cccd0c20-6b7b-44d4-af32-7d7c9d39bde6"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  ],
+  "written_at": "2026-12-20T12:50:53.425989+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL for PR #110 at b4dc73b against 2e80e75. One new MAJOR and one MINOR. The R10 retry drops a replacement SID without queuing its required check. Lockfile install, typecheck, lint and all 371 backend tests passed with the local stack. AT-1232, AT-1302 and AT-1304 match both saved sources byte for byte in 009d754. All tests are unchanged at head. Reverting production files failed AT-1232, AT-1302, failed intake recovery and AT-removal-deadline, while AT-1304 passed as expected. Individual reversions caught deadline, chain stop, bounded wait, claim and all three outage alert regressions. drainDetached rejected development, staging and production. R13 and alert state transfer on save remain outside this slice. Review edits were restored.",
+    "findings": [
+      {
+        "id": "F-T-019-1501",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 374,
+        "title": "PR #110 — R10 discards a replacement participant without scheduling its fresh check",
+        "evidence": "Section 4.2 step 2 requires a fresh check when a successful list finds the same identity with another SID. R10 retries run that P3 pass. With both services unavailable the initial list and fallback upsert fail, admitting one entry. Restore both services before the first timer and list PA_new for the same identity in the same room generation. removeParticipant returns done with replacement. The retry skips the entire unfinished branch and deletes the entry without calling queueFreshCheck. The recovered database has zero rows and no pending decision for PA_new. Routing the replacement through finishRemoval in a temporary control run made the test pass.",
+        "test": "ship/reports/review-artifacts/T-019/pr110-astra-1501.patch",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1502",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+        "line": 579,
+        "title": "PR #110 — Schedule tests miss regressions in R10 backoff and the per-entry warning",
+        "evidence": "Section 10.4 family D(iii) covers the per-entry warning. AT-r10-alerts checks the initial timers and then closes the app. All 111 schedule tests passed independently with a constant one-second backoff and with the retry warning removed. The saved test admits the same event twice, fires 31 unsuccessful retries and checks the single timer, 30-second cap and one warning at attempt two. It passes on head and fails on each mutation, observing a second deadline of 2000 instead of 3000 ms or zero warnings instead of one.",
+        "test": "ship/reports/review-artifacts/T-019/pr110-astra-1502.patch",
+        "decision": null
+      }
+    ]
+  }
+}

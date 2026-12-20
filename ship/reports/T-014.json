@@ -1,42 +1,27 @@
 {
   "schema": 1,
   "task": "T-014",
-  "status": "done",
+  "status": "blocked",
   "agent": {
     "role": "worker",
-    "provider": "claude-default/claude-sonnet-5-5",
-    "agent_id": "150717be-7a42-46ce-b3d4-13c63572d190"
+    "provider": "claude4/claude-sonnet-5-5",
+    "agent_id": "37a8eb4c-45a3-4c47-b73b-e7e5ae7cb8eb"
   },
-  "branch": "agent/T-014-backend-a-rooms",
-  "head_commit": "8b281092c4125191a312017cd2a58b2c7d1e6e72",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-014-backend-a",
-  "files_changed": [
-    "projects/yaarian/services/backend/migrations/013_accept_session_digest.sql",
-    "projects/yaarian/services/backend/src/calls/accept-session.ts",
-    "projects/yaarian/services/backend/src/calls/routes.ts",
-    "projects/yaarian/services/backend/src/rooms/routes.ts",
-    "projects/yaarian/services/backend/src/accept-marker.test.ts"
-  ],
+  "branch": "agent/T-014-mobile-a",
+  "head_commit": "1c39c2c2a57b98d4492c8fc18e062f82987be53a",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-014-mobile-a",
+  "files_changed": [],
   "commands_run": [
-    "npm ci --ignore-scripts",
-    "npm run typecheck",
-    "npm run lint",
-    "YAARIAN_DB_TESTS=1 npm run test:m1",
-    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
+    "git ls-tree -r origin/agent/T-015-yaarian-calls-p2e1 -- projects/yaarian/apps/mobile/src | grep calls",
+    "grep -rn v1/calls projects/yaarian/apps/mobile/src (no matches on main)"
   ],
-  "test_output_tail": "Test Files 9 passed (9) Tests 200 passed (200); shared 288 passed; check.sh exit 0",
-  "metrics_files": [
-    "slice=Backend A",
-    "pr1=#91 head 58b9203 (calls)",
-    "pr2=#93 head 8b28109 (rooms guard, stacked on #91)",
-    "tests before: 15 of 19 failed (PR1), 4 of 4 new rooms tests failed (PR2)",
-    "tests after: backend 200 pass, shared 288 pass",
-    "mutation PR1: 19 of 19 killed (2 survivors fixed with new tests)",
-    "mutation PR2: 4 of 5 killed, survivor equivalent (retry attempt shares the session)"
-  ],
+  "test_output_tail": "",
+  "metrics_files": [],
   "assumptions": [
-    "Rooms guard split into its own stacked PR (one critical area each); PR2 refuses legacy accepted calls with NULL digest, drain before merge"
+    "Slice 3 (Mobile A) at main 1c39c2c. No code written, no PR opened, no commits; branch agent/T-014-mobile-a is unchanged at 1c39c2c."
   ],
-  "open_questions": [],
-  "written_at": "2026-12-20T07:24:20.833559+00:00"
+  "open_questions": [
+    "Slice 3 (Mobile A) is blocked: main has no mobile call code to build on. apps/mobile/src has no calls/ directory, no /v1/calls client (api/client.ts and api/endpoints.ts cover only consent and call-settings), no accepting state, no reconciliation read, no mic or LiveKit path and no rollout flags. All of that exists only in the unmerged T-015 stack (checked at origin/agent/T-015-yaarian-calls-p2e1): src/calls/CallController.ts (accepting state and the T-010 lost-reply reconciliation), callApi.ts (where the acceptedByThisSession reply would be parsed), callReads.ts and callEvidence.ts (the re-read), liveKitMedia.ts and sdkMediaRoom.ts (the mic path A5 asserts on), rollout.ts (D-117 flags). A5 cannot be written as a test or implemented without them, and copying them would blow the 400-500 line budget and duplicate the T-015 stack. Options: (1) recommended: wait for the T-015 Phase 2 stack (#85 .. #102) to merge, then re-cut Mobile A from main; (2) stack Mobile A on the T-015 tip as a stacked PR, which needs the orchestrator to name the head and waive cut-from-main for it; (3) fold marker handling into the T-015 callee-accept slice as a fix pass. Which one?"
+  ],
+  "written_at": "2026-12-20T12:57:55.913803+00:00"
 }
