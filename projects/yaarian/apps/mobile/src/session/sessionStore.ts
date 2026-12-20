@@ -12,14 +12,23 @@ export interface SecretStorage {
   deleteItem(key: string): Promise<void>;
 }
 
+/**
+ * Device-only (D-114, F-T-014-301): iOS keychain `WHEN_UNLOCKED_THIS_DEVICE_ONLY` keeps every item out of backups and
+ * iCloud keychain sync, so a restored backup cannot carry a session token to a second phone. Android has no such per-item
+ * flag: its keystore-wrapped store is kept out of Auto Backup by `android.allowBackup: false` in the app config.
+ */
+const DEVICE_ONLY = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY } as const;
+
 export const secureStorage: SecretStorage = {
   getItem: (key) => SecureStore.getItemAsync(key),
-  setItem: (key, value) => SecureStore.setItemAsync(key, value),
+  setItem: (key, value) => SecureStore.setItemAsync(key, value, DEVICE_ONLY),
   deleteItem: (key) => SecureStore.deleteItemAsync(key),
 };
 
 const SESSION_KEY = "yaarian.session";
 const INSTALL_ID_KEY = "yaarian.installId";
+/** Present once the items written by an earlier build were rewritten device-only. */
+const DEVICE_ONLY_MARKER_KEY = "yaarian.storage.deviceOnly";
 /** A durable "cleanup in progress" intent: a restart completes it before any stored session is restored. */
 const CLEANUP_KEY = "yaarian.cleanup";
 const QUIET_WINDOW_PREFIX = "yaarian.quietWindow.";
@@ -111,9 +120,35 @@ export class SessionStore {
   /** A cleanup record may be on disk (one was started here and not finished): a save pins an owner-less one first. */
   private recordMayRemain = false;
 
-  constructor(storage: SecretStorage = secureStorage, newInstallId: () => InstallId = generateInstallId) {
+  /** Only the real secure store has items from an earlier build to rewrite. */
+  private readonly migratesDeviceOnly: boolean;
+
+  constructor(storage: SecretStorage = secureStorage, newInstallId: () => InstallId = generateInstallId, migrateDeviceOnly: boolean = storage === secureStorage) {
     this.storage = storage;
     this.newInstallId = newInstallId;
+    this.migratesDeviceOnly = migrateDeviceOnly;
+  }
+
+  /**
+   * Rewrites the items an earlier build stored without the device-only option (session, install id, the session
+   * account's quiet window), unchanged in value, then writes the marker LAST so an interrupted run is retried. A failure
+   * never blocks the restore: the next launch tries again.
+   */
+  private async migrateToDeviceOnly(): Promise<void> {
+    if (!this.migratesDeviceOnly) return;
+    try {
+      if ((await this.storage.getItem(DEVICE_ONLY_MARKER_KEY)) !== null) return;
+      const sessionRaw = await this.storage.getItem(SESSION_KEY);
+      const accountId = accountIdOf(parseJson(sessionRaw));
+      const keys = [SESSION_KEY, INSTALL_ID_KEY, ...(accountId === null ? [] : [quietKey(accountId)])];
+      for (const key of keys) {
+        const value = key === SESSION_KEY ? sessionRaw : await this.storage.getItem(key);
+        if (value !== null) await this.storage.setItem(key, value);
+      }
+      await this.storage.setItem(DEVICE_ONLY_MARKER_KEY, "1");
+    } catch {
+      // Retried on the next launch; the restore below does not depend on it.
+    }
   }
 
   /** The stored install id, minting and saving one on first launch (never queued behind session cleanup). */
@@ -140,6 +175,7 @@ export class SessionStore {
   load(now: Date): Promise<StoredSession | null> {
     return this.queue.run(async () => {
       await this.completePendingCleanup(); // a failure rejects: nothing is restored while a cleanup is unfinished
+      await this.migrateToDeviceOnly();
       const raw = await this.storage.getItem(SESSION_KEY);
       if (raw === null) return null;
       const parsed = parseJson(raw);

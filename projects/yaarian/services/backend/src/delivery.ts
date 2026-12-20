@@ -29,8 +29,10 @@ export type Deliver = {
 export const EVENT_PROTOCOL = "yaarian.v1";
 export const EVENT_PROTOCOL_V2 = "yaarian.v2";
 type EventProtocol = typeof EVENT_PROTOCOL | typeof EVENT_PROTOCOL_V2;
-export type AuthorizeDelivery = (db: PoolClient, protocol: EventProtocol) => Promise<boolean>;
-type Send = (serialize: (protocol: EventProtocol) => string, authorize?: AuthorizeDelivery,
+// false drops the delivery. An offer replaces the queued consent offer with one minted at dispatch (D-116).
+export type DeliveryVerdict = boolean | { offer: CallConsentOffer };
+export type AuthorizeDelivery = (db: PoolClient, protocol: EventProtocol) => Promise<DeliveryVerdict>;
+type Send = (serialize: (protocol: EventProtocol, offer?: CallConsentOffer) => string, authorize?: AuthorizeDelivery,
   ring?: RingingCall) => Promise<void>;
 
 function eventProtocol(protocols: Set<string>): EventProtocol | false {
@@ -122,15 +124,17 @@ export class Delivery {
   async event(accounts: string[], body: EventBody, authorize?: AuthorizeDelivery, offer?: CallConsentOffer): Promise<void> {
     const eventId = newOpaqueId("evt");
     const frames = new Map<EventProtocol, string>();
-    const serialize = (protocol: EventProtocol) => {
-      const cached = frames.get(protocol);
+    const serialize = (protocol: EventProtocol, minted?: CallConsentOffer) => {
+      const cached = minted ? undefined : frames.get(protocol);
       if (cached) return cached;
       const parsed = protocol === EVENT_PROTOCOL
         ? ServerEvent.parse({ ...body, v: SIGNALING_PROTOCOL_VERSION, eventId })
-        : ServerEventV2.parse({ ...(body.type === "consent.updated" ? { type: body.type, offer } : body),
+        : ServerEventV2.parse({
+          ...(body.type === "consent.updated" ? { type: body.type, offer: minted ?? offer } : body),
           v: SIGNALING_PROTOCOL_VERSION_V2, eventId });
       const frame = JSON.stringify(parsed);
-      frames.set(protocol, frame);
+      // A receipt minted at dispatch belongs to one socket's transaction and is never shared.
+      if (!minted) frames.set(protocol, frame);
       return frame;
     };
     const ring = body.type === "call.ringing" ? body.call : undefined;
@@ -313,9 +317,12 @@ export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Deliv
           if (!await one(client, "SELECT 1 FROM sessions WHERE token_hash = $1 FOR SHARE", [session.tokenHash])) {
             throw new HttpError(401, "unauthorized");
           }
+          let minted: CallConsentOffer | undefined;
           if (authorize) {
             try {
-              if (!await authorize(client, protocol)) return;
+              const verdict = await authorize(client, protocol);
+              if (!verdict) return;
+              if (typeof verdict === "object") minted = verdict.offer;
             } catch (error) {
               if (error instanceof HttpError && error.status < 500) return;
               throw error;
@@ -325,7 +332,7 @@ export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Deliv
           const checked = await current(client);
           if (ring && !ringIsLive(ring, checked.checkedAt)) return;
           if (socket.readyState !== socket.OPEN) return;
-          if (socket.bufferedAmount < 256_000) socket.send(serialize(protocol));
+          if (socket.bufferedAmount < 256_000) socket.send(serialize(protocol, minted));
           else delivery.warnDropped();
         }))).catch((error: unknown) => {
           if (!(error instanceof HttpError && error.status < 500)) delivery.warnDropped();
