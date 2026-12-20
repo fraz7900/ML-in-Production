@@ -6,7 +6,9 @@ import pino from "pino";
 import { ERROR_CODES } from "./http.js";
 
 const methods = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]);
-const errorCodes = new Set<string>([...ERROR_CODES, ...CallIneligibleReason.options, "room_cleanup_stuck", "delivery_dropped"]);
+const errorCodes = new Set<string>([...ERROR_CODES, ...CallIneligibleReason.options, "room_cleanup_stuck", "delivery_dropped",
+  "livekit_event_stale", "livekit_event_malformed", "livekit_inbox_unavailable"]);
+export type WebhookCount = "livekit_event_stale" | "livekit_event_malformed" | "livekit_inbox_unavailable";
 
 type Entry = { method?: string; route?: string; status?: number; duration?: number; error?: string };
 
@@ -50,5 +52,6 @@ export function createLogging(write: (line: string) => void) {
     request(entry: Entry) { logger.info({ [key]: entry }); },
     warnDeliveryDropped() { logger.warn({ [key]: { error: "delivery_dropped" } }); },
     warnRoomCleanup() { logger.warn({ [key]: { error: "room_cleanup_stuck" } }); },
+    warnWebhook(code: WebhookCount) { logger.warn({ [key]: { error: code } }); },
   };
 }
