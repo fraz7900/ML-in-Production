@@ -52,13 +52,19 @@ it.skipIf(skipDbTests).each(["maintenance", "delivery"] as const)(
 it.skipIf(skipDbTests)("P3 releases a connection granted after the budget without issuing a statement", async () => {
   const suite = await isolatedDatabase();
   const pool = new Pool({ connectionString: suite.config.DATABASE_URL, max: 1, connectionTimeoutMillis: 2_500 });
-  const holder = await pool.connect();
   try {
-    const { rows: [{ pid }] } = await holder.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
-    const outcome = transactWithin(pool, 50, (db) => db.query("SELECT 'late operation'"))
-      .then(() => "completed", (error: unknown) => error);
-    const beforeRelease = await Promise.race([outcome, sleep(150, "still waiting")]);
-    holder.release();
+    const holder = await pool.connect();
+    let pid: number;
+    let outcome: Promise<unknown>;
+    let beforeRelease: unknown;
+    try {
+      pid = (await holder.query<{ pid: number }>("SELECT pg_backend_pid() AS pid")).rows[0]!.pid;
+      outcome = transactWithin(pool, 50, (db) => db.query("SELECT 'late operation'"))
+        .then(() => "completed", (error: unknown) => error);
+      beforeRelease = await Promise.race([outcome, sleep(150, "still waiting")]);
+    } finally {
+      holder.release();
+    }
     await outcome;
     const { rows } = await suite.pool.query("SELECT query FROM pg_stat_activity WHERE pid = $1", [pid]);
     expect({ total: pool.totalCount, idle: pool.idleCount, waiting: pool.waitingCount }).toEqual({ total: 1, idle: 1, waiting: 0 });

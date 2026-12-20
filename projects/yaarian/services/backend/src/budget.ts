@@ -67,7 +67,17 @@ function budgetedClient(client: PoolClient, deadline: number, destroy: () => voi
 
 export async function transactWithin<T>(pool: Pool, budgetMs: number, operation: (client: PoolClient) => Promise<T>): Promise<T> {
   const deadline = Date.now() + budgetMs;
-  const client = await pool.connect();
+  if (budgetMs <= 0) throw budgetExpired();
+  let checkoutExpired = false;
+  const client = await within(pool.connect().then((granted) => {
+    if (!checkoutExpired) return granted;
+    granted.release();
+    throw budgetExpired();
+  }), budgetMs, () => { checkoutExpired = true; });
+  if (Date.now() >= deadline) {
+    client.release();
+    throw budgetExpired();
+  }
   let destroyed = false;
   const destroy = () => { destroyed = true; };
   const control = (sql: string) => within(client.query(sql), Math.max(deadline - Date.now(), 0) + CLIENT_SLACK_MS, destroy);

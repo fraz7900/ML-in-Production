@@ -4,6 +4,13 @@ import { Client, type Pool, type PoolClient, type QueryConfig, type QueryResultR
 import { HttpError } from "./http.js";
 
 export type Db = Pool | PoolClient;
+export interface AppPools {
+  foreground: Pool;
+  maintenance: Pool;
+  delivery: Pool;
+  preAuth: Pool;
+}
+
 // Must exceed the longest legitimate row-lock hold in the backend: T-016 cleanRoom holds a call row across up to five
 // 2 s LiveKit calls, and every lockCall waiter queues behind it (D-141, F-T-019-1541). The join path sets its own caps.
 export const DEFAULT_STATEMENT_TIMEOUT_MS = 12_000;
