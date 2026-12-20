@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "FAIL",
+  "reviewed_head": "246bee4b2e5495811036fa4545d6c0256d0cb62d",
+  "base": "6e0d8abc0c5f1ec26d6a9496bdcd1d1b237d7ba1",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "788b08ef-6c99-464e-951c-8affc2d6aeed"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T10:26:30.147186+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "Round 2 delta. #89 be5b8da PASS. #95 246bee4 FAIL (1822). #94 b2d3638 FAIL (1821). All twelve original findings fixed. D-111 audit passed. Typecheck, lint and DB-enabled M1 passed. See s3-r2-astra-audit.md.",
+    "findings": [
+      {
+        "id": "F-T-028-1801",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/sync/confirmQueue.ts",
+        "line": 128,
+        "title": "#95 GET offers awaiting confirmation do not enter checking",
+        "evidence": "A held GET POST counts toward total and suppresses the mutual action. See 1822 for a separate settlement transition.",
+        "test": "ship/reports/review-artifacts/T-028/s3-astra-95.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1802",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/sync/confirmQueue.ts",
+        "line": 74,
+        "title": "#95 Receipt deduplication evicts active and recently confirmed receipts",
+        "evidence": "Active, queued and recently settled receipts survive the burst. Expiry starts at settlement or removal.",
+        "test": "ship/reports/review-artifacts/T-028/s3-astra-95.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1822",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/sync/confirmQueue.ts",
+        "line": 128,
+        "title": "#95 GET settlement republishes stale mutual consent as verified",
+        "evidence": "Queue settlement publishes zero before the awaiting read applies OFF or records failure. Subscribers receive verified revisions [1,2] instead of [2]. Passes on e95908d and fails on 246bee4. At b2d3638 s3-r2-astra-ui.test.ts observes canCall [true,false] on success and loss. Violates D-111 suppression while unresolved. This is a published snapshot, with no claim about rendered frames.",
+        "test": "ship/reports/review-artifacts/T-028/s3-r2-astra-95.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

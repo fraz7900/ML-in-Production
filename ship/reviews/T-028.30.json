@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "PASS",
+  "reviewed_head": "be5b8da5ee8d21e9b765289c216c3157be8b7776",
+  "base": "365951ac6982f63dfe17ac4fb4421a596c423426",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "788b08ef-6c99-464e-951c-8affc2d6aeed"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T10:26:29.664884+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Round 2 delta. #89 be5b8da PASS. #95 246bee4 FAIL (1822). #94 b2d3638 FAIL (1821). All twelve original findings fixed. D-111 audit passed. Typecheck, lint and DB-enabled M1 passed. See s3-r2-astra-audit.md.",
+    "findings": [
+      {
+        "id": "F-T-028-1809",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/api/client.ts",
+        "line": 257,
+        "title": "#89 Confirm accepts error codes outside its strict contract",
+        "evidence": "Confirm uses CallConsentConfirmError. The PUT-only code maps to internal with status 409.",
+        "test": "ship/reports/review-artifacts/T-028/s3-astra-89.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

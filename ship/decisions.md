@@ -2463,3 +2463,15 @@ six are the recommended options"). The operator's message, quoted:
 - Options: (a) one more narrow fix pass limited to 1201 and 1221, tests first, then one fresh Astra delta; if it fails,
   stop and ask the human; (b) accept as documented limits until slice 1g binds the listener; (c) stop T-019 at 1c.
   RECOMMENDED and taken: (a).
+
+## D-121 (2026-12-20 ~06:00 EST): orchestrator, under the human's standing instruction: T-028 slice 3 after round 2
+
+- Basis: the human's standing instruction (2026-12-19 ~23:50, "take your RECOMMENDED options"); same pattern as D-118
+  and D-120; the reviewer also recommended one narrowly scoped pass.
+- Facts: the round-2 Astra delta of the T-028 slice 3 stack (ship/reviews/T-028.30-32) fixed all 12 round-1 findings
+  including the BLOCKER and passed the D-111 assertion audit; #89 PASS at be5b8da. Two new MAJOR regressions: F-T-028-1821
+  (#94: promoting an ON echo lets an earlier OFF confirmation erase the next disable) and F-T-028-1822 (#95: settling a
+  GET confirmation briefly republishes stale mutual consent as verified, canCall [true, false]).
+- Options: (a) one more narrow fix pass limited to 1821 and 1822, tests first, then one fresh Astra delta and an Opus
+  delta; if it fails, stop and ask the human; (b) accept as documented limits behind the D-053 toggle gate; (c) stop.
+  RECOMMENDED and taken: (a).

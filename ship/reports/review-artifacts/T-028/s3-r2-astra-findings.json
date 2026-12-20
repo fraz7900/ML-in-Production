@@ -1,0 +1,173 @@
+{
+  "summary": "Round 2 delta. #89 be5b8da PASS. #95 246bee4 FAIL (1822). #94 b2d3638 FAIL (1821). All twelve original findings fixed. D-111 audit passed. Typecheck, lint and DB-enabled M1 passed. See s3-r2-astra-audit.md.",
+  "findings": [
+    {
+      "id": "F-T-028-1801",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/sync/confirmQueue.ts",
+      "line": 128,
+      "title": "#95 GET offers awaiting confirmation do not enter checking",
+      "evidence": "A held GET POST counts toward total and suppresses the mutual action. See 1822 for a separate settlement transition.",
+      "test": "ship/reports/review-artifacts/T-028/s3-astra-95.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1802",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/sync/confirmQueue.ts",
+      "line": 74,
+      "title": "#95 Receipt deduplication evicts active and recently confirmed receipts",
+      "evidence": "Active, queued and recently settled receipts survive the burst. Expiry starts at settlement or removal.",
+      "test": "ship/reports/review-artifacts/T-028/s3-astra-95.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1803",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSyncV2.ts",
+      "line": 234,
+      "title": "#94 A delayed duplicate PUT reply erases a subsequent turn-off",
+      "evidence": "A settled duplicate no longer sets stated. The later disable reaches the server in the saved schedule.",
+      "test": "ship/reports/review-artifacts/T-028/s3-astra-94.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1804",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSyncV2.ts",
+      "line": 183,
+      "title": "#94 Closing on 401 dispatches a held enable",
+      "evidence": "Closing the resource before stopping the queue prevents a held enable from dispatching on 401.",
+      "test": "ship/reports/review-artifacts/T-028/s3-astra-94.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1805",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSyncV2.ts",
+      "line": 202,
+      "title": "#94 A GET 404 leaves the retired friend callable in the cached view",
+      "evidence": "Retirement rebuilds the snapshot. A GET 404 now clears canCall.",
+      "test": "ship/reports/review-artifacts/T-028/s3-astra-94.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1806",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSyncV2.ts",
+      "line": 257,
+      "title": "#94 Echo-first deduplication loses the writer's detached confirmation",
+      "evidence": "A pending echo becomes a writer reply and survives detach. See 1821 for a different reversal schedule.",
+      "test": "ship/reports/review-artifacts/T-028/s3-astra-94.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1807",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSyncV2.ts",
+      "line": 138,
+      "title": "#94 Reattaching through the actual view starts two recovery GETs",
+      "evidence": "Same-turn load joins the read started by attach. The saved mount sequence issues one owed GET.",
+      "test": "ship/reports/review-artifacts/T-028/s3-astra-94.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1808",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSyncV2.ts",
+      "line": 217,
+      "title": "#94 Lost recovery confirmation starts another GET before backoff",
+      "evidence": "A lost recovery POST marks doubt without draining. The probe sees one 1 s timer and no intervening GET.",
+      "test": "ship/reports/review-artifacts/T-028/s3-astra-94.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1809",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/api/client.ts",
+      "line": 257,
+      "title": "#89 Confirm accepts error codes outside its strict contract",
+      "evidence": "Confirm uses CallConsentConfirmError. The PUT-only code maps to internal with status 409.",
+      "test": "ship/reports/review-artifacts/T-028/s3-astra-89.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1810",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 78,
+      "title": "#94 First v2 socket open skips required REST resync",
+      "evidence": "First open and reconnect each trigger REST resync. Repeated open without a transition adds none.",
+      "test": "ship/reports/review-artifacts/T-028/s3-astra-open.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1811",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSyncV2.ts",
+      "line": 154,
+      "title": "#94 Refresh triggers bypass the documented coalescing rule",
+      "evidence": "The three-trigger burst starts one GET followed by exactly one queued GET.",
+      "test": "ship/reports/review-artifacts/T-028/s3-astra-94.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1812",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/consentReceipts.test.ts",
+      "line": 138,
+      "title": "#94 Both delayed-lower-success tests pass without confirming higher OFF",
+      "evidence": "Both tests now answer the recovery GET and commit its distinct OFF POST at revision 3 before delivering ON at 2. Both original probes confirm the old schedule stops at 2. The adapted probes retain the revision assertion.",
+      "test": "projects/yaarian/apps/mobile/__tests__/s3-astra-94.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1821",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSyncV2.ts",
+      "line": 257,
+      "title": "#94 Promoting an ON echo can erase the next disable",
+      "evidence": "Promoting ON removes the foreign guard. An earlier OFF confirmation clears the newer stated value at line 252. The next OFF is retired against cached OFF while ON awaits confirmation. PUTs are [false,true] instead of [false,true,false]. Passes on 682c50f and fails on b2d3638. Violates D-111 reversal preservation and client-sync section 10 rule 5.",
+      "test": "ship/reports/review-artifacts/T-028/s3-r2-astra-94.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1822",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/sync/confirmQueue.ts",
+      "line": 128,
+      "title": "#95 GET settlement republishes stale mutual consent as verified",
+      "evidence": "Queue settlement publishes zero before the awaiting read applies OFF or records failure. Subscribers receive verified revisions [1,2] instead of [2]. Passes on e95908d and fails on 246bee4. At b2d3638 s3-r2-astra-ui.test.ts observes canCall [true,false] on success and loss. Violates D-111 suppression while unresolved. This is a published snapshot, with no claim about rendered frames.",
+      "test": "ship/reports/review-artifacts/T-028/s3-r2-astra-95.test.ts",
+      "decision": null
+    }
+  ]
+}
