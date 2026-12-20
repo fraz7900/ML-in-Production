@@ -2280,3 +2280,24 @@ six are the recommended options"). The operator's message, quoted:
 - Base (orchestrator check): T-009 and T-016 (#23), T-010 (#9) and T-018 (#25, implemented through T-023 #46 and #59)
   are all on main, so the branch agent/T-015-yaarian-calls is cut from main a1e7c31.
 - What it changes: T-015 starts on codex-work (Sol) instead of a Claude seat; the T-015 spec gets a dated note.
+
+## D-108 (PENDING; asked 2026-12-19 ~23:30 EST): T-028: which app tests change for receipt-confirmed consent?
+
+- Asked by: the orchestrator. Full list: draft docs PR #75 at fa063bb, projects/yaarian/docs/revision-design-addendum-watermark.md,
+  section "Proposed D-092 test-list change" (exact H1 inventory by file and test name, plus the new tests).
+- Background: D-092 approved replacing a fixed list of app test assertions so the app could apply a consent number
+  as soon as it arrived. D-106 (receipt-confirmed consent) makes that impossible: the app now receives an unnumbered
+  "offer", posts its receipt back, and may apply the value only after the server confirms. So some D-092 assertions
+  must change again, and new receipt tests are needed. The mobile consent slice does not start until this is
+  answered. Call settings are not affected.
+- Question 1. Which app test list should replace D-092?
+  (a) Approve exactly the replacements and additions listed in the addendum: a received offer puts consent into
+      "checking"; only a successful, matching confirmation applies it; a conflict, expiry or lost confirmation needs a
+      fresh confirmed read (one recovery per burst, backoff 1-30 s); a pending turn-off is sent at once and never waits
+      for a confirmation; the adapted F-T-023-3/5/101 probes still count as D-053's mandatory tests; about 20 new
+      receipt tests (lost offer, lost reply, two sessions, reconnect, sign-out and others); every assertion not on the
+      list stays unchanged. RECOMMENDED (designer and orchestrator): it is the smallest change that implements D-106 and
+      keeps the safety properties D-092 kept (final state equals the server's, no user reversal lost, stale replies
+      discarded, "checking" after a lost write).
+  (b) Keep D-092's list frozen and park the mobile consent slice and the consent toggle until a revised list is
+      approved later. The shared contract and backend slices continue; the app keeps today's hint behaviour.
