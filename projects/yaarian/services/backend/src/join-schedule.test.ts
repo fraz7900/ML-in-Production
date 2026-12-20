@@ -159,7 +159,8 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
   const call = { id: ROOM, caller: "caller", callee: "callee", friendship_id: "friendship",
     state: decision === "allowed" ? "accepted" : "ended",
     created_at: DB_NOW, ring_expires_at: DB_NOW, accepted_at: DB_NOW, room_ready_at: DB_NOW };
-  const accounts = [call.caller, call.callee].map((id) => ({ id, status: "active", declared_adult: true }));
+  // lock_seq is the advisory-key column added by S0b (D-164); the pair helper reads it, ascending, to key the locks.
+  const accounts = [call.caller, call.callee].map((id, index) => ({ id, status: "active", declared_adult: true, lock_seq: index + 1 }));
 
   async function waitForRow(id: string, { client, lockTimeout }: Session) {
     const held = holders.get(id);
@@ -228,6 +229,9 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
       return { rows: decision === "ignored" ? [] : [{ sid: SID, nonce: NONCE, provisioning: null, cleanup: retryAt !== undefined }] };
     }
     if (sql.startsWith("SELECT caller, callee") || sql.startsWith("SELECT * FROM calls")) return { rows: [call] };
+    // The S0b pair helper (D-164): it reads the two accounts' lock_seq, then takes the transaction-scoped advisory keys.
+    if (sql.startsWith("SELECT lock_seq FROM accounts")) return { rows: accounts.map(({ lock_seq }) => ({ lock_seq })) };
+    if (/^SELECT pg_advisory_xact_lock(_shared)?\(/.test(sql)) return { rows: [] };
     if (sql.startsWith("SELECT * FROM accounts")) return { rows: accounts };
     if (sql.startsWith("SELECT * FROM friendships")) return { rows: [{
       id: call.friendship_id, removed_at: null, warmed_up_at: DB_NOW, account_a: call.caller, account_b: call.callee,
