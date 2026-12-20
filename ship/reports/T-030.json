@@ -3,34 +3,38 @@
   "task": "T-030",
   "status": "done",
   "agent": {
-    "role": "sol-implementer",
+    "role": "impl-sol-codex-work",
     "provider": "codex-work/gpt-6.2-sol",
-    "agent_id": "54b8f480-279f-4aaa-9bfa-d3aedb1d3ab2"
+    "agent_id": "72b89a0b-e65d-459b-8cbe-b93ce72ca69e"
   },
-  "branch": "agent/T-030-s2-auth-deadlines",
-  "head_commit": "296b32e07cc322546b75077d57ed715903fdadc8",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s2",
+  "branch": "agent/T-030-s3b-admission",
+  "head_commit": "6f5c8a7b809149fa5a17cc2c5626a6bee362a088",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s3",
   "files_changed": [
-    "projects/yaarian/services/backend/src/auth/deadline.ts",
-    "projects/yaarian/services/backend/src/auth/pr116-astra.test.ts",
-    "projects/yaarian/services/backend/src/auth/pr116-opus.test.ts",
-    "projects/yaarian/services/backend/src/auth/session-deadline.test.ts",
-    "projects/yaarian/services/backend/src/auth/session-lookup.ts",
-    "tasks/T-030.fix1.md"
+    "projects/yaarian/services/backend/src/app.ts",
+    "projects/yaarian/services/backend/src/db.ts",
+    "projects/yaarian/services/backend/src/config.ts",
+    "projects/yaarian/services/backend/src/budget.ts",
+    "projects/yaarian/services/backend/src/delivery.ts",
+    "projects/yaarian/services/backend/src/pool-isolation.test.ts",
+    "projects/yaarian/services/backend/src/admission.ts",
+    "projects/yaarian/services/backend/src/admission.test.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts"
   ],
   "commands_run": [
-    "npm ci --ignore-scripts",
+    "npm test -w @yaarian/backend -- --no-file-parallelism (3a)",
+    "VITEST_MAX_WORKERS=1 npm run test:m1 (3b)",
+    "bash scripts/check.sh (both)",
     "npm run typecheck",
-    "npm run lint",
-    "VITEST_MAX_WORKERS=1 npm run test:m1",
-    "bash scripts/check.sh",
-    "gh pr checks 116"
+    "npm run lint"
   ],
-  "test_output_tail": "T-030 slice 2 fix pass 1, PR #116 head 296b32e07cc322546b75077d57ed715903fdadc8. M1: 253 backend, 288 shared, 342 mobile passed, 10 todo. Repo gate: 83 passed, one optional GPU skip. All three required PR checks passed. All four mutations were killed. Worktree clean and scratch removed.",
+  "test_output_tail": "3a backend exit 0, 611 passed in 41 files; scripts/check.sh exit 0, 83 passed and 1 optional GPU skip. 3b test:m1 exit 0, 331 shared, 613 backend, and 1057 mobile passed, 10 mobile TODO; scripts/check.sh exit 0, 83 passed and 1 optional GPU skip. P1–P5 reproduced red before implementation and pass on real Postgres. No flaky rerun.",
   "metrics_files": [],
   "assumptions": [
-    "D-146 consent-only ingress. 5 ms shared cleanup grace. Reviewer files preserved in dae8505 and two approved fixture corrections isolated in f6a166a. PR body records exact fixture changes and mutation evidence. PR diff totals 542 changed lines."
+    "Slice 3a draft PR #134 against main, head a64d222ad497fa6cba04e4b2882312dce56631f1, 6 files +162/-26. Merged origin/main cc59d27 into 3a and routed its LiveKit inventory sweep through maintenance.",
+    "Slice 3b draft PR #135 against agent/T-030-s3-pool-isolation, head 6f5c8a7b809149fa5a17cc2c5626a6bee362a088, 7 files +262/-10. D-176/D-177. Foreground 10, maintenance 3, delivery 6, pre-auth 3 including LISTEN. Total 22 with 10 reserved against default 100. Two slots per viewer, so five fully occupied accounts can exhaust foreground.",
+    "D-176 follow-ups: calls/routes.ts:221 and :229 still use captured foreground services for ring and VoIP eligibility; rooms/webhook.ts:92 is caller-supplied until production webhook wiring."
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T15:40:10.377104+00:00"
+  "written_at": "2026-12-20T23:23:41.438410+00:00"
 }
