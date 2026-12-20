@@ -12,6 +12,8 @@ export const CONFIRM_TIMEOUT_MS = 10_000;
 const SEEN_LIMIT = 64;
 /** The cause of a queued read that a newer recovery read replaced (it ends quietly, with no backoff). */
 export const DISCARDED = "discarded";
+/** The cause of a queued offer given up because the view detached: it becomes an owed read, never a detached POST. */
+export const DETACHED = "detached";
 
 /** A confirmation that did not produce a revision: the offer is still unconfirmed. `cause` is the transport error. */
 export class ConfirmFailure extends Error {
@@ -72,6 +74,18 @@ export class ConfirmQueue<O> {
     this.queued = [];
     this.publish();
     for (const job of reads) job.failed(new ConfirmFailure(DISCARDED)); // the newer read covers it: it must not hang
+  }
+
+  /**
+   * The view detached: every queued offer that is not my own PUT reply is taken out of the queue and failed with `cause`,
+   * so its owner owes one fresh read instead of starting a POST with nobody looking (D-053). My own replies stay queued.
+   */
+  releaseQueued(cause: string): void {
+    const released = this.queued.filter((job) => job.kind !== "reply");
+    if (released.length === 0) return;
+    this.queued = this.queued.filter((job) => job.kind === "reply");
+    this.publish();
+    for (const job of released) job.failed(new ConfirmFailure(cause));
   }
 
   /** No POST starts and no result is delivered from now on (the scope is finishing or closed, or the resource retired). */
