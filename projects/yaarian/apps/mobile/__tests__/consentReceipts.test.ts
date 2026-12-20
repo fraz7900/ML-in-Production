@@ -416,6 +416,43 @@ describe("sessions, detach and the end of the scope", () => {
   });
 });
 
+describe("a resource with no view starts no confirmation (F-T-028-1701, D-053)", () => {
+  it("P1 a queued event offer is not POSTed after the view detaches; it becomes one owed read, done on attach", async () => {
+    const t = await loadedHarness(state(false));
+    t.hold();
+    const first = t.event(state(true, false)); // its POST is in flight
+    const second = t.event(state(false, false)); // queued behind it
+    await tick();
+    expect(t.posts.map((post) => post.receipt)).toEqual([expect.any(String), first.receipt]);
+    t.sync.dispose(); // no view, nothing pending to write
+    t.posts.at(-1)!.confirm(); // the POST already in flight settles while detached
+    await tick();
+    await tick();
+    expect(t.posts.map((post) => post.receipt)).not.toContain(second.receipt); // no detached POST for the queued offer
+    expect(t.gets).toHaveLength(1); // and no idle read either
+    t.sync.attach();
+    await tick();
+    expect(t.gets).toHaveLength(2); // one owed fresh read, done on attach
+    expect(t.posts.map((post) => post.receipt)).not.toContain(second.receipt); // the read decides: the queued offer is never confirmed
+  });
+
+  it("my own PUT reply, queued behind an offer from elsewhere, is still confirmed while detached", async () => {
+    const t = await loadedHarness(state(true));
+    t.hold();
+    t.event(state(true, true)); // an offer from elsewhere: its POST is in flight
+    t.sync.flip(false); // a turn-off never waits for it
+    await tick();
+    const reply = t.puts[0]!.answer;
+    t.sync.dispose();
+    reply.resolve(state(false)); // the PUT's reply queues behind the event's POST
+    await tick();
+    t.posts.at(-1)!.confirm();
+    await tick();
+    await tick();
+    expect(t.posts).toHaveLength(3); // the initial load, the event, and the reply: confirmed with no view
+  });
+});
+
 describe("the v2 opt-in is explicit; v1 stays the default", () => {
   it("a scope hands out the v1 sync unless it was opened with consentProtocol 2", () => {
     const api = { getCallConsent: jest.fn(), setCallConsent: jest.fn() } as never;
