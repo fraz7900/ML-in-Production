@@ -7,7 +7,7 @@ import type { Pool } from "pg";
 import type { Config } from "../config.js";
 import { transact } from "../db.js";
 import { createLogging } from "../logging.js";
-import type { FailClosedItem, JoinOutcome } from "./join-check.js";
+import { requireTestControls, type FailClosedItem, type JoinOutcome } from "./join-check.js";
 
 // T-019.1c (join-check design section 1): the internal LiveKit webhook intake. It verifies the signature over the
 // raw body and stores the event in the inbox, keyed by event id. A separate Fastify instance, never part of the
@@ -90,6 +90,7 @@ export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (li
   check?: (eventId: string) => Promise<JoinOutcome>; failClosed?: (item: FailClosedItem) => Promise<void>;
   controls?: { drop?: () => boolean } }): FastifyInstance {
   const { pool, config } = options;
+  requireTestControls(config, options.controls);
   const logging = createLogging(options.log ?? (() => undefined));
   const receiver = new WebhookReceiver(config.LIVEKIT_API_KEY, config.LIVEKIT_API_SECRET);
   const verifier = new TokenVerifier(config.LIVEKIT_API_KEY, config.LIVEKIT_API_SECRET);
