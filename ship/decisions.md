@@ -2704,3 +2704,20 @@ six are the recommended options"). The operator's message, quoted:
 - Answer: (a). Changes: a design consult for writes with an unknown outcome (F-T-028-1905, 1941-1943, 1961, OQ-6/1963),
   which may propose a small backend change; Astra and Opus review it before any code. The explorer-budget fixes
   (1944, 1945, 1962) go into the same pass. #95/#94 stay paused.
+
+## D-137 (PENDING; asked 2026-12-20 ~07:30 EST): T-028 cross-device turn-off rule beyond D-130 (3)
+
+- Asked by: the orchestrator, on the Opus reviewer's MINOR F-T-028-1982 (ship/reviews/T-028.44), which says it needs a
+  human decision.
+- Facts: the D-136 write rule in #106 (d5cbce0) makes the server refuse an older write after a newer one. Its
+  cross-device part goes beyond the narrow limit D-130 (3) accepted: a turn-off made on a device that never saw a later
+  enable on another device keeps retrying with no expiry, and can undo that enable after it was committed, confirmed
+  and shown to the friend (two days later in the reviewer's model). It always ends with consent OFF (fails closed). It
+  cannot happen in M1: an account has exactly one session (created at registration, no login), so there is no second
+  device. It becomes reachable only when multi-session login ships.
+- Question 1. How should this be handled?
+  (a) Accept it for M1 as a documented limit (single session per account), and add to the multi-session login task's
+      spec a requirement to bound or redesign the cross-device turn-off rule before that task ships. RECOMMENDED: it
+      cannot occur in M1, it fails closed, and fixing it properly depends on how multi-session login identifies
+      devices.
+  (b) Require the T-028 design to bound it now (for example an expiry on unseen turn-offs), before #95/#94 resume.
