@@ -884,3 +884,11 @@ WSL (as your normal user):
   no stuck state; 301-303 and the round-1 reproductions hold, nothing weakened. MINOR F-T-023-501 (three new safeguards
   covered only by the reviewer's probes P3, P5, P6; backlog for a later task). Launched per D-071: ONE fresh Astra delta
   of cdf81b2..bbcf357 on codex-academic (35b74ebc); accept on PASS.
+- 2026-12-19 ~19:40 EST T-022 fix pass 1 pushed at 83d2bc0 (tests first dac0b7f: 11/21 checks and 5 files failing;
+  now 48 script tests pass in CI): 401-405 and 407 fixed (guard rejects scoped registries and hooks, exceptions pinned
+  to the approved 169, removed build decision fails, CI installs the pnpm archive matching the committed sha512, lock
+  signatures verified for all 1,154 entries, D-072 no-script-ran check in CI); minors fixed; 309 recorded as removed.
+  Reported BLOCKED on 406 only (copy counts depend on layout): asked as D-076. Round-2 Astra seat asked as D-077. The
+  reproductions astra-sc-verify (406), -coverage (407 alternative), -build (D-072) and -ci (old action) fail by
+  construction; the round-2 reviewers judge them. PR #44 still open: no rebase yet. Round 2 Opus delta and Checker
+  start now (claude-default); the Astra delta waits for D-077.

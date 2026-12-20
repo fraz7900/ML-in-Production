@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "task": "T-022",
+  "status": "blocked",
+  "agent": {
+    "role": "worker",
+    "provider": "claude4/claude-sonnet-5-5",
+    "agent_id": "4b8dd0da-8d82-4ee6-9328-3223a006d7e4"
+  },
+  "branch": "agent/T-022-pnpm",
+  "head_commit": "83d2bc0ab2171b139a764b5af5efc90680af6274",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-022-pnpm",
+  "files_changed": [
+    "projects/yaarian/scripts/check-pnpm-guards.mjs",
+    "projects/yaarian/scripts/pnpm-guard-exclude.mjs",
+    "projects/yaarian/scripts/approved-release-age-exclude.txt",
+    "projects/yaarian/scripts/install-pinned-pnpm.mjs",
+    "projects/yaarian/scripts/verify-lock-signatures.mjs",
+    "projects/yaarian/scripts/check-installed-builds.mjs",
+    "projects/yaarian/scripts/npm-signature-parity.mjs",
+    "projects/yaarian/scripts/guard-probes.test.mjs",
+    ".github/workflows/yaarian.yml",
+    "projects/yaarian/DEPENDENCIES.md",
+    "projects/yaarian/docs/pnpm-migration-design.md"
+  ],
+  "commands_run": [
+    "node --test scripts/*.test.mjs (48 pass)",
+    "bash astra-sc-guards.sh copy (clean 0, six cases 1)",
+    "bash astra-sc-docs.sh (0)",
+    "pnpm install --frozen-lockfile; typecheck; lint; test:m1; test:e2e; expo export; check.sh; 3 concurrent installs"
+  ],
+  "test_output_tail": "48 script tests pass; CI green on 83d2bc0; astra-sc-verify.py (406) and astra-sc-coverage.py (951<1039, pnpm limit) and astra-sc-build.sh (install cannot fail, D-072) still fail by construction",
+  "metrics_files": [
+    "head=83d2bc0f",
+    "pr=58",
+    "ci=green",
+    "tests_first_commit=dac0b7f_11_of_21_fail",
+    "F-T-022-401=8aac54c:guard-probes scoped,scoped_workspace",
+    "F-T-022-402=8aac54c:guard-probes hook,global_hook,config_dependencies,default_hook",
+    "F-T-022-403=8aac54c:pnpm-guard-approved.test + probes extra,duplicate,unlocked,shrink",
+    "F-T-022-404=9bdfca9:pnpm-pin.test + CI step install-pinned-pnpm",
+    "F-T-022-405=8aac54c,9bdfca9:probe missing + lock-build probe + installed-builds.test + CI check-installed-builds (D-072)",
+    "F-T-022-406=BLOCKED:npm-layout 1349 copies vs pnpm-hoisted 1120 for the same 1039 name@version; set check kept",
+    "F-T-022-407=9bdfca9:verify-lock-signatures.test + CI verify-lock-signatures + parity",
+    "F-T-022-408=9bdfca9:astra-sc-docs.sh",
+    "F-T-022-409=PR body",
+    "F-T-022-301..311=see PR table"
+  ],
+  "assumptions": [],
+  "open_questions": [
+    "F-T-022-406 BLOCKED, human decision: equal copy counts (1350/1350/370) cannot hold from this lockfile because npm and pnpm place duplicates differently (npm layout 1349 copies, pnpm hoisted 1120, same 1039 name@version except react per D-048). Options: (a) recommended: accept the attested-set comparison plus the pnpm-layout counts as the equivalent gate; (b) keep T-022 blocked. Also: F-T-022-305 Paseo env patch (COREPACK_DEFAULT_TO_LATEST=0) is the human's; PR #44 still open, no rebase done."
+  ],
+  "written_at": "2026-12-20T00:15:30.476325+00:00"
+}

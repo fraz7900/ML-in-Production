@@ -1757,3 +1757,32 @@ six are the recommended options"). The operator's message, quoted:
       replacing D-054 for unfriend (consent withdrawal keeps D-054).
 - Either answer changes only the contract comment (orchestrator, slice 1 fix pass) and the T-027 acceptance wording;
   slice 2 (backend) has not started. MINOR F-T-027-102..104 (wording) go into the same fix pass.
+
+## D-076 (PENDING, asked 2026-12-19 ~19:40 EST): T-022 F-T-022-406: approve an equivalent parity check?
+
+- Asked by: the orchestrator (the T-022 fix-pass-1 brief sends 406 to the human if equal counts cannot hold; the
+  Astra review itself offered "obtain a decision approving an equivalent check").
+- Facts: T-022's parity gate must show the pnpm install matches main's npm baseline. The spec's baseline numbers
+  (1350/1350/370 audited copies) count installed COPIES, which depend on the install layout: the same 1,039 package
+  versions are 1,349 copies in npm's layout and 1,120 in pnpm's hoisted layout (author's evidence
+  23-406-layout-evidence.txt). So equal copy counts cannot be reproduced under pnpm. The fix pass (83d2bc0, CI green)
+  keeps a version-level check instead: the attested set equals main's minus react@19.3.1 (D-048), lockfile integrity
+  for all 1,154 entries is verified before install, every installed copy is audited in the npm parity step, and the
+  pnpm-layout counts are recorded as an extra guard. The author reported T-022 BLOCKED only on this point.
+- Question 1. Is the version-level parity check acceptable in place of equal copy counts?
+  (a) Yes: approve the version-level check plus recorded pnpm-layout counts as the T-022 parity gate; the round-2
+      reviewers verify it. RECOMMENDED.
+  (b) No: T-022 must reproduce the npm copy counts (would need npm's layout under pnpm, i.e. a different nodeLinker,
+      which changes what is tested).
+
+## D-077 (PENDING, asked 2026-12-19 ~19:40 EST): T-022 round-2 Astra delta: which seat?
+
+- Asked by: the orchestrator. Facts: T-022 fix pass 1 is done (83d2bc0, CI green). Protocol 4.3 gives round 2 a fresh
+  Astra delta plus a fresh Opus delta (Opus goes to claude-default under the standing seat rule). D-059's
+  codex-academic reviews are used up; codex-academic's 5-hour window was at 70% at 19:04 (weekly 11%), and a T-023
+  Astra delta is running there now; codex-personal's weekly reset is Tue 2026-12-22 22:50 EST (D-058).
+- Question 1. Where should the T-022 round-2 Astra delta run?
+  (a) codex-academic, on the D-059 terms, after the running T-023 delta finishes (or after its 5-hour window resets
+      if it hits a limit). RECOMMENDED.
+  (b) codex-personal, from its remaining weekly budget.
+  (c) Wait for the codex-personal weekly reset.
