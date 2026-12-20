@@ -3288,3 +3288,20 @@ six are the recommended options"). The operator's message, quoted:
 - Answer: (a). Changes: F-T-029-481/482 accepted as documented text-scan limits (PR body and backlog); #119 needs the
   green CI re-run (and the pending Opus check at 9379254). Also from the operator: if the stale-room.test.ts:231 failure
   is a flake, log it as a finding with the observed rate and queue a fix.
+
+## D-171 (PENDING; asked 2026-12-20 ~16:45 EST): #119 does D-170 also cover F-T-029-492?
+
+- Asked by: the orchestrator. Facts: the Opus check at 9379254 (ship/reviews/T-029.29) FAILs with 491 (= Astra 481)
+  and 493 (= Astra 482), both accepted by D-170, plus one more text shape, F-T-029-492 MAJOR: a quote character inside a
+  regex literal in a deliver closure is read as the start of a string, so the skipped closure can stretch over a later
+  lock call. Same root cause as 481/491 (the text scanner does not recognise regex literals); no production code has the
+  harmful shape (rooms/webhook.ts:53 has an odd-quote regex but the scan still catches it). MINOR 494 (whitespace edit)
+  is cosmetic. Astra (T-029.28) and Opus both confirm every earlier finding fixed; real code 49 sites, 0 violations;
+  CI green at 9379254 (`yaarian` passed on the re-run; see the flake note in m1-progress).
+- Both reviews at 9379254 are FAIL only on findings accepted by D-170 (plus 492 if covered), so the standing merge
+  rule ("Opus PASS + Astra PASS at head, no FAIL") does not trigger automatically.
+- Question 1. Does D-170 cover 492?
+  (a) Yes: 492 is the same root cause as 481 (regex literals); it joins the documented text-scan limits and the
+      syntax-tree backlog; #119 at 9379254 is then ready for a manual merge by the operator (both reviews FAIL only on
+      D-170-accepted findings, CI green). RECOMMENDED.
+  (b) No: one more narrow scan fix for regex literals (481/491/492), then one Astra and one Opus check.

@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "FAIL",
+  "reviewed_head": "9379254d192b4574d165ecaf967db453af55121c",
+  "base": "88df087ccd112842aa9da9479802e34069fea9cd",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "7ea1f817-f375-41df-9f3b-f00f4d1637a1"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-20T21:26:38.830453+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-029-471",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 112,
+      "title": "S0-2 walk drops eagerly evaluated deliver arguments",
+      "evidence": "At 9379254 'deliver.required(await prepareCleanup(db));' and 'deliver((await lockAccounts(db, a, b), [a]), (account) => notify(account));' both print [\"S0-2\"] (pr119-d166-opus-471.ts cases, repeated in pr119-r3fix-opus-probe.ts). Also caught: closure first with eager second argument, an eager factory call as the action, and a nested eager deliver. With the scanner reverted, the new test 'still walk the non-closure arguments ... (F-T-029-461)' fails. One residual shape (a function expression that is invoked or bound) is filed as F-T-029-493, because it is a distinct defect in isFunctionLiteral.",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-472",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 68,
+      "title": "A comment containing 'deliver(' makes the S0-2 walk swallow later code",
+      "evidence": "At 9379254 '// queued with deliver( later\\nawait prepareCleanup(db);\\nnotify(a);' prints [\"S0-2\"], as do a multi-line block comment containing deliver(, '/* deliver.required( */', and a template literal containing '//' and 'deliver('. The balanced-string control still prints [\"S0-2\"]. With the scanner reverted, the new test 'ignore comments ... (F-T-029-462)' fails. A new comment-stripping defect caused by regex literals is filed as F-T-029-491.",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-491",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 76,
+      "title": "stripComments treats '//' or '/*' inside a regex literal as a comment and hides in-transaction locks",
+      "test": "ship/reports/review-artifacts/T-029/pr119-r3fix-opus-probe.ts",
+      "evidence": "stripComments tracks string literals but not regex literals. In the POST /v1/blocks fixture (which takes the exclusive pair key), 'if (/^https?:\\/\\//.test(u)) await cleanRoom(db);' prints [] at 9379254 and [\"S0-2\"] at cf959d6 and 7ff75cb: the '//' at the end of the regex starts a line comment that removes the lock call on the same line. 'const t = u.replace(/\\/*$/, \"\");\\nawait cleanRoom(db);' prints [] at head and [\"S0-2\"] at cf959d6: '/*' inside the regex starts a phantom block comment that can run across many lines. This breaks the guarantee documented at lock-sites.test.ts:76 ('Anything the route does inside its own transaction is still walked'), and the fix commit introduced it. No production segment is affected today (real scan: 0 violations, and the drop listing shows no hidden call). Same defect as Astra F-T-029-481.",
+      "decision": "D-170"
+    },
+    {
+      "id": "F-T-029-492",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 97,
+      "title": "A quote inside a regex literal in a deliver closure extends the dropped closure over later in-transaction code",
+      "test": "ship/reports/review-artifacts/T-029/pr119-r3fix-opus-probe.ts",
+      "evidence": "topLevel() and stripComments() read a quote character inside a regex literal as the start of a string, so stringEnd runs to the next matching quote, possibly many statements later. 'deliver([a], (x) => /\\x27/.test(x));\\nawait cleanRoom(db);\\nlog(\\x27y\\x27);' (with \\x27 a literal apostrophe) prints [] at 9379254 and [\"S0-2\"] at cf959d6 and 7ff75cb. The closure argument's close is found only after the following lock call, so isFunctionLiteral classifies the whole span, lock call included, as post-commit and drops it. Regex literals with quotes already exist in production (rooms/webhook.ts:53 has an odd number of '\"'). That exact shape happens to stay caught (control case in the probe), but whether it is caught depends on where the next matching quote falls. Breaks the same documented guarantee as 491, and the fix commit introduced it. Distinct from Astra 481 (no // or /* involved).",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-493",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 105,
+      "title": "isFunctionLiteral accepts an invoked or bound function expression, so its eager arguments are dropped",
+      "test": "ship/reports/review-artifacts/T-029/pr119-r3fix-opus-probe.ts",
+      "evidence": "isFunctionLiteral returns true for any argument starting with 'function'. It does not check that the literal ends the argument, as it already does for parenthesised arrows. 'deliver([a], function () { return prepareCleanup(db); }());' and 'deliver.required(function (p) { return p; }.bind(null, await prepareCleanup(db)));' both print [] at 9379254 and at cf959d6, and [\"S0-2\"] with the pre-D-166 7ff75cb scanner. The function body or bound argument runs now, inside the membership transaction. This is the 471 defect class (eager argument dropped) in a shape the fix does not cover. It is a regression against the PR base, not against cf959d6. I first rated the bare IIFE MINOR as unidiomatic. The .bind(null, eager) shape (Astra's) is plausible code and breaks the documented guarantee, so MAJOR under the rubric. Same defect as Astra F-T-029-482. Fix direction: treat a 'function' argument as post-commit only when its closing brace ends the argument, mirroring the arrow check.",
+      "decision": "D-170"
+    },
+    {
+      "id": "F-T-029-494",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.test.ts",
+      "line": 130,
+      "title": "Unrelated whitespace edit in the S0-1 it.each table",
+      "evidence": "The diff changes '[\"no shared account key\", swap(' to '[\"no shared account key\",swap(' (the space after the comma is removed). There is no behaviour change and eslint passes on both files, but the edit is outside the fix's scope and inconsistent with the neighbouring rows.",
+      "decision": null
+    }
+  ]
+}
