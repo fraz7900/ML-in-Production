@@ -5,7 +5,7 @@ import type { PoolClient } from "pg";
 
 import { callDeadline, expireCall, lockCall, relationship } from "../calls/routes.js";
 import { warmUp } from "../consent/routes.js";
-import { dbNow, lockAccounts, one, transact, type Db } from "../db.js";
+import { dbNow, lockAccounts, one, setStatementTimeout, transact, type Db } from "../db.js";
 import { change, type Deliver } from "../delivery.js";
 import type { Services } from "../services.js";
 import { JoinCheckError, joinClock, waitForPhase, type Phase } from "./join-phases.js";
@@ -24,11 +24,11 @@ const STATEMENT_SLACK_MS = 2_000;
 
 // Refresh the lock and statement timeouts against the same deadline between stages (F-T-019-1201).
 // An exhausted deadline is a check error.
-async function limitWaits(db: PoolClient, deadline: number, statementSlackMs = STATEMENT_SLACK_MS): Promise<void> {
+async function limitWaits(db: PoolClient, deadline: number): Promise<void> {
   const left = Math.floor(deadline - joinClock.now());
   if (left < 1) throw new JoinCheckError();
   await db.query(`SET LOCAL lock_timeout = ${left}`);
-  await db.query(`SET LOCAL statement_timeout = ${left + statementSlackMs}`);
+  await setStatementTimeout(db, left + STATEMENT_SLACK_MS);
 }
 
 interface InboxRow {
@@ -139,6 +139,7 @@ async function attempt(services: Services, eventId: string, deadline: number, ph
     }
     return { row, snapshot };
   }, {
+    statementTimeoutMs: Math.max(0, Math.floor(deadline - joinClock.now())) + STATEMENT_SLACK_MS,
     beforeCommit: (result) => {
       if (!result) throw new JoinCheckError();
       if ("step" in result && result.step.outcome === "ignored") phase.gate();
@@ -171,6 +172,7 @@ async function attempt(services: Services, eventId: string, deadline: number, ph
     const outcome = await decideUnderLock(db, deliver, services, locked, snapshot, room);
     return outcome === "denied" ? { outcome, target: targetOf(locked) } : { outcome };
   }, {
+    statementTimeoutMs: Math.max(0, Math.floor(deadline - joinClock.now())) + STATEMENT_SLACK_MS,
     beforeCommit: (result) => {
       if (!result) throw new JoinCheckError();
       if (result.outcome === "allowed" || result.outcome === "denied") phase.gate();
@@ -293,9 +295,8 @@ async function postpone(db: Db, services: Services, eventId: string): Promise<vo
 function recordStep(services: Services, operation: (db: PoolClient) => Promise<void>): Promise<void> {
   return transact(services.pool, async (db) => {
     await db.query(`SET LOCAL lock_timeout = ${RECORD_STATEMENT_TIMEOUT_MS}`);
-    await db.query(`SET LOCAL statement_timeout = ${RECORD_STATEMENT_TIMEOUT_MS}`);
     await operation(db);
-  });
+  }, { statementTimeoutMs: RECORD_STATEMENT_TIMEOUT_MS });
 }
 
 // Dw ends the caller's wait. A started chain keeps its own transaction caps and stops at the first error.
@@ -319,12 +320,17 @@ async function carryOutRemoval(services: Services, eventId: string, target: Remo
   await recordWrite(services, () => recordStep(services, (db) => finishRemoval(db, services, eventId, target, result)));
 }
 
-function upsertRemoval(services: Services, item: FailClosedItem): Promise<void> {
+function upsertRemoval(services: Services, item: FailClosedItem, entry?: RetryEntry): Promise<void> {
   return recordStep(services, async (db) => {
-    await db.query(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, work, room_name, room_sid, identity, participant_sid)
-      VALUES ($1, 'participant_joined', floor(extract(epoch FROM clock_timestamp())), 'remove', $2, $3, $4, $5)
-      ON CONFLICT (event_id) DO UPDATE SET work = 'remove' WHERE livekit_inbox.state = 'pending'`,
-    [item.id, item.roomName, item.roomSid, item.identity, item.participantSid]);
+    await db.query(`INSERT INTO livekit_inbox
+      (event_id, kind, event_created_at, work, room_name, room_sid, identity, participant_sid, received_at, attempts, alerted)
+      VALUES ($1, 'participant_joined', floor(extract(epoch FROM clock_timestamp())), 'remove', $2, $3, $4, $5, $6, $7, $8)
+      ON CONFLICT (event_id) DO UPDATE SET work = CASE WHEN livekit_inbox.state = 'pending' THEN 'remove' ELSE livekit_inbox.work END,
+        received_at = least(livekit_inbox.received_at, EXCLUDED.received_at),
+        attempts = greatest(livekit_inbox.attempts, EXCLUDED.attempts),
+        alerted = livekit_inbox.alerted OR EXCLUDED.alerted`,
+    [item.id, item.roomName, item.roomSid, item.identity, item.participantSid,
+      new Date(entry?.firstSeen ?? item.firstSeen ?? Date.now()), entry?.attempts ?? 0, entry?.alerted ?? false]);
   });
 }
 
@@ -369,7 +375,7 @@ function removalRetries(services: Services, controls: JoinControls | undefined, 
           entry.alerted = true;
           services.warnRoomCleanup();
         }
-        try { await upsertRemoval(services, entry.item); } catch { return; }
+        try { await upsertRemoval(services, entry.item, entry); } catch { return; }
       }
       entries.delete(entry.item.id);
     })().finally(() => {

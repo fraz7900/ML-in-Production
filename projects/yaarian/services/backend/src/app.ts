@@ -7,7 +7,7 @@ import { expireRingingCalls, reconcileAcceptedCalls, registerCalls } from "./cal
 import { registerChat } from "./chat.js";
 import { readConfig, type Config } from "./config.js";
 import { registerConsent, warmEligibleFriendships } from "./consent/routes.js";
-import { migrate } from "./db.js";
+import { CLIENT_EXPIRY_MARGIN_MS, DEFAULT_STATEMENT_TIMEOUT_MS, migrate } from "./db.js";
 import { change, Delivery, registerEvents, type Push } from "./delivery.js";
 import { expireRequests, registerFriends } from "./friends.js";
 import { HttpError } from "./http.js";
@@ -40,9 +40,21 @@ function safeStatusCode(error: unknown): number {
   }
 }
 
+export function createAppPool(connectionString: string): Pool {
+  return new Pool({
+    connectionString,
+    connectionTimeoutMillis: 2_500,
+    statement_timeout: DEFAULT_STATEMENT_TIMEOUT_MS,
+    query_timeout: DEFAULT_STATEMENT_TIMEOUT_MS + CLIENT_EXPIRY_MARGIN_MS,
+    idle_in_transaction_session_timeout: 30_000,
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 5_000,
+  });
+}
+
 export function buildApp(options: Options = {}) {
   const config = options.config ?? readConfig();
-  const pool = options.pool ?? new Pool({ connectionString: config.DATABASE_URL, connectionTimeoutMillis: 2500 });
+  const pool = options.pool ?? createAppPool(config.DATABASE_URL);
   const redis = new Redis(config.REDIS_URL, {
     lazyConnect: true, connectTimeout: 1500, commandTimeout: 1500, maxRetriesPerRequest: 1,
     retryStrategy: () => 1000,

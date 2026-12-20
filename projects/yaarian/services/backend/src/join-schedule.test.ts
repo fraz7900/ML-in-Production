@@ -108,6 +108,7 @@ class Transaction {
   readonly commitSent = new Deferred();
   readonly gateSent = new Deferred();
   readonly gate = new Deferred();
+  commitTimeout: number | undefined;
   private readonly commit = new Deferred();
   readonly writes: (() => void)[] = [];
 
@@ -232,7 +233,10 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
           if (/^(BEGIN|COMMIT|ROLLBACK)$/.test(sql)) step?.statements.push(sql);
           if (sql === "BEGIN" || sql === "ROLLBACK") return { rows: [] };
           if (sql === "COMMIT") {
-            if (step) await expires(step.waitForCommit(), (error) => step.expire(error));
+            if (step) {
+              step.commitTimeout = query_timeout;
+              await expires(step.waitForCommit(), (error) => step.expire(error));
+            }
             else writes.forEach((write) => write());
             return { rows: [] };
           }
@@ -462,6 +466,7 @@ describe("A decision and detached cleanup", () => {
         expect(rooms).toHaveBeenCalledTimes(Number(decision !== "ignored") + Number(failedClosed || successful && decision === "denied"));
         expect(outcomes).toEqual(successful ? [decision] : []);
         expect(transaction.statements).toEqual(gated ? ["BEGIN", passed ? "COMMIT" : "ROLLBACK"] : ["BEGIN"]);
+        expect(transaction.commitTimeout).toBe(passed ? 7500 : undefined);
         expect(dispatched).toBe(confirmed ? registered.length : 0);
         expect(warnings).toHaveBeenCalledTimes(history.includes("X") && cleanup === "fail" ? 1 : 0);
         expect(close).toHaveBeenCalledTimes(decision === "denied" && cleaned ? 1 : 0);

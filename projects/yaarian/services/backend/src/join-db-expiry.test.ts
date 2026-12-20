@@ -30,7 +30,8 @@ describe.skipIf(skipDbTests)("join database expiry and retention", () => {
     const suppressReply = (client: PoolClient) => {
       const query = client.query;
       queries.set(client, query);
-      client.query = function (request: string | (QueryConfig & { query_timeout?: number }), values?: unknown[]) {
+      client.query = function (...args: [string | (QueryConfig & { query_timeout?: number }), ...unknown[]]) {
+        const [request] = args;
         const sql = typeof request === "string" ? request : request.text;
         if (sql.includes("DO UPDATE SET work") && sockets.size < 10) {
           timeouts.push(typeof request === "string" ? undefined : request.query_timeout);
@@ -38,7 +39,7 @@ describe.skipIf(skipDbTests)("join database expiry and retention", () => {
           sockets.add(stream);
           stream.pause();
         }
-        return Reflect.apply(query, client, [request, values]);
+        return Reflect.apply(query, client, args);
       } as PoolClient["query"];
     };
     const restoreQuery = (_error: Error | undefined, client: PoolClient) => {
@@ -107,8 +108,11 @@ describe.skipIf(skipDbTests)("join database expiry and retention", () => {
     const target = item("saved_alert_clock");
     const wakes: (() => void)[] = [];
     const timer = vi.spyOn(joinClock, "schedule").mockImplementation((delay, wake) => {
-      if (delay < 5000) wakes.push(wake);
-      return () => { const index = wakes.indexOf(wake); if (index >= 0) wakes.splice(index, 1); };
+      if (delay % 1000 === 0 && delay <= 4000) {
+        wakes.push(wake);
+        return () => { const index = wakes.indexOf(wake); if (index >= 0) wakes.splice(index, 1); };
+      }
+      return () => undefined;
     });
     await db.pool.query("CREATE SEQUENCE expiry_alert_attempt");
     await db.pool.query(`CREATE FUNCTION reject_first_saves() RETURNS trigger LANGUAGE plpgsql AS $$
