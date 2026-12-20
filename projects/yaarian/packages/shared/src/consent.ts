@@ -143,7 +143,9 @@ export type QuietHours = z.infer<typeof QuietHours>;
  * `CallSettingsState`, which adds the account's settings `revision` (a plain counter: it only concerns the account's
  * own value, so it has no privacy cost). `CallSettings` is the same strict shape as `CallSettingsUpdate` and stays
  * revision-free, because today's backend and app still parse the PUT body with it; slices 2 and 3 move them to
- * `CallSettingsUpdate` and `CallSettingsState`. The revision is optional until slice 1b.
+ * `CallSettingsUpdate` and `CallSettingsState`. Every consumer MUST parse settings replies and the event with
+ * `CallSettingsState` (never `CallSettings`), or a versioned reply is rejected (F-T-028-401/501, D-103); the app
+ * switches before the backend sends a revision. The revision is optional until slice 1b.
  */
 export const CallSettingsUpdate = z.strictObject({
   /** Global switch: when false, no friend can ring this account, whatever the per-friend consent. */
