@@ -3,36 +3,37 @@
   "task": "T-028",
   "status": "done",
   "agent": {
-    "role": "design consultant (Opus), D-126",
-    "provider": "claude-default/claude-opus-5-5",
-    "agent_id": "9e0fdad0-1960-46f9-a9c7-3c629fc815c6"
+    "role": "implementer",
+    "provider": "claude5/claude-sonnet-5-5",
+    "agent_id": "7af82fbd-e20f-42f6-8b25-ef25961aec2b"
   },
-  "branch": "docs/T-028-ordering-rule",
-  "head_commit": "89327fd4fcf2dd25507913d94c7c8c864f33e01a",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-028-ordering-design",
+  "branch": "agent/T-028-fresh-receipt-dispatch",
+  "head_commit": "19a2bba23b87761680ba583152311bb6cc3310f2",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-028-d116-fresh-receipt",
   "files_changed": [
-    "projects/yaarian/apps/mobile/docs/client-sync.md"
+    "projects/yaarian/services/backend/src/delivery.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts",
+    "projects/yaarian/services/backend/src/consent-receipts.test.ts",
+    "projects/yaarian/docs/revision-design-addendum-watermark.md"
   ],
   "commands_run": [
-    "git diff --check",
-    "uv run --frozen pre-commit run --files projects/yaarian/apps/mobile/docs/client-sync.md",
-    "gh pr create --draft (PR #106)"
+    "npm run typecheck",
+    "npm run lint",
+    "npm run test:m1",
+    "bash scripts/check.sh"
   ],
-  "test_output_tail": "",
+  "test_output_tail": "D-116 fresh receipt at dispatch: failing-first a570afc, fix follows; typecheck, lint, test:m1 and check.sh pass",
   "metrics_files": [
-    "pr=106",
-    "head=89327fd4fcf2dd25507913d94c7c8c864f33e01a",
-    "base=agent/T-028-yaarian-consent-mobile-sync",
-    "section_lines=138",
-    "s1_full_interleavings=508",
-    "s1b_full_interleavings=79081"
+    "pr=107 (draft, base main)",
+    "head=19a2bba23b87761680ba583152311bb6cc3310f2",
+    "backend=179/179",
+    "shared=266/266",
+    "mobile=319 passed 10 todo",
+    "check.sh=83 passed 1 skipped"
   ],
   "assumptions": [
-    "D-126 design consult: client-sync.md section 11 (ordering rule R1-R10, exhaustive schedule test design with F-T-028-1821/1822 as named acceptance schedules, one-pass code list). Draft PR #106 at 89327fd against agent/T-028-yaarian-consent-mobile-sync. Docs only; no packages/shared change. Root cause: only confirmations rotate the generation, so an offer issued before my PUT can be confirmed after it at a higher revision (revision order != write order)."
+    "PR base is main, not docs/T-028-watermark-addendum: #83 is merged to main but absent from the docs-only #75 branch, so this branch merged origin/main (no rewrite); against #75's branch the diff would be 24 files. Retarget is moot. Only the mutual-offer job mints at dispatch; own-echo and warm-up offers are unchanged. CRITICAL: needs fresh Astra and Opus reviews."
   ],
-  "open_questions": [
-    "OQ-3: R6 flips one expectation in consentFixPass.test.ts (event case by: undefined, [] -> [false]); the test was written in the 1821 fix pass, not on the D-111 list. Record before the implementation pass?",
-    "OQ-4: accept cross-device enable loss (fails closed) as part of the M1 last-writer-wins limit? The alternative changes the protected M4 test 'quick flips collapse into the newest intent'."
-  ],
-  "written_at": "2026-12-20T11:10:50.458737+00:00"
+  "open_questions": [],
+  "written_at": "2026-12-20T11:13:31.249055+00:00"
 }

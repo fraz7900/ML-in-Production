@@ -2588,3 +2588,26 @@ six are the recommended options"). The operator's message, quoted:
   PRs) is gated and merged together. The webhook listener stays off until slice 1g. (3) The R8 alert wording becomes
   "at least once; exactly once per committed claim" (both reviewers agree). (4) F-T-019-1307/1325 (T-016 cleanRoom
   crash window) go to the backlog as out-of-diff.
+
+## D-129 (PENDING; asked 2026-12-20 ~06:45 EST): T-019 1d design page (#105) after its round-2 Astra delta
+
+- Asked by: the orchestrator. Review protocol 4.4: after round 2, anything still open goes to the human.
+- Facts: the D-125 design page #105 (round 1 at 3dfa9b8: Astra FAIL T-019.31, Opus PASS T-019.32) was revised once
+  (b11a80b, D-128). The round-2 Astra delta (ship/reviews/T-019.33) confirms all ten round-1 findings fixed (1307 and
+  1325 stay backlog). It finds two new MAJOR problems, both in the one element the consultant added on its own: an
+  in-memory retry set (256 entries) for fallback inserts that fail. F-T-019-1341: a database call that never replies
+  has no client-side expiry, so a target can stay outside the retry set and the retention rules indefinitely.
+  F-T-019-1342: the retry set is lost on restart, so the `room_cleanup_stuck` alert owed for that target is lost too
+  (the inventory sweep can still remove the participant later, but cannot raise the missed alert). Both need the
+  database to be unreachable or hung at the moment LiveKit reports a join. The webhook listener stays off until slice
+  1g. The Opus round-2 delta has not run yet (seat limit).
+- Question 1. How should T-019 slice 1d proceed?
+  (a) One narrow revision of #105 limited to 1341 and 1342 (a client-side expiry for every database call, and a
+      durable or explicitly documented outage-alert rule across restart), then one Astra check. Meanwhile the
+      implementation pass may start on slice 1d-iii (phases, intake, detached cleanup), which does not depend on the
+      retry-set rules; 1d-iv waits for the revised page. RECOMMENDED: two findings, both confined to one new element,
+      and the rest of the page now passes.
+  (b) Accept 1341 and 1342 as documented limits of a database outage (the listener stays off until 1g; the inventory
+      sweep is the backstop) and start the whole implementation pass now.
+  (c) Drop the retry set: a failed fallback insert fails closed (503, LiveKit retries the webhook) with no in-memory
+      state, and revise the page once for that.

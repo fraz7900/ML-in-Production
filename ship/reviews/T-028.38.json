@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "FAIL",
+  "reviewed_head": "89327fd4fcf2dd25507913d94c7c8c864f33e01a",
+  "base": "8a20bf16c1bc66af6f69ee92cf5ff315b327345d",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "ff1bb177-9af9-41f7-9268-5cde90e9b881"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T11:20:58.578739+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 89327fd, docs only over #94 8a20bf1. Findings classify new design requirements and omissions, not unchanged runtime code. Ran the three ledger probes verbatim. All fail on #94. A disposable implementation of 11.5 passes 1821 and both 1822 probes, but implementing R3/R7 for failed GETs as well breaks both 1822 probes. R5 protects the final disable in 1821. R6 introduces a separate single-session lost enable. Counts 508 and 79,081 check out only for the reduced model, not as coverage of all three rounds. OQ-3 needs a new D-111 decision and explicit migration of both caller and assertions. OQ-4 needs a separate consent decision. M1 last-writer-wins covers CallSettings only. OQ-5 would invalidate pre-PUT receipts confirmed after commit, but cannot retract an earlier successful confirmation delivered late, order delayed PUTs or fix local retirement. Keep it separate and review conflicts, recovery, silent-revoke privacy and dispatch receipts before adopting. Reproductions use mobile Jest in __tests__ with --runInBand --runTestsByPath or python3 pr106-counts.py. An incidental broader Jest run also encountered empty Expo introspection output in generatedConfig.test.ts, unrelated to this diff.",
+    "findings": [
+      {
+        "id": "F-T-028-1901",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 329,
+        "title": "PR #106 — Lost GET doubt contradicts both mandatory 1822 results",
+        "evidence": "Start at mutual rev 1. G1's nonmutual POST returns rev 2 in the same turn G2 fails before offering anything. R2 prevents premature publication, but R7 sets D to G2's mark and G1 cannot clear it in either callback order. No third read answers. Literal R3/R7 yielded [] instead of [2] in s3-r3-astra-95 and checking true instead of false in s3-r3-astra-ui. Conversely 11.5 leaves GET rejection outside readConfirmed's catch. The saved standalone failed refresh after a silent revoke then leaves canCall true on #94 and under 11.5. Define when a transport failure with no offer creates doubt and reconcile with D-126 before implementation. The S1 friend revoke alone also leaves mine true, unlike the verbatim UI fixture's mine false.",
+        "test": "ship/reports/review-artifacts/T-028/pr106-astra.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1902",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 332,
+        "title": "PR #106 — Pending OFF can show mutual consent again before ON is sent",
+        "evidence": "PROJECT.md requires private mutual call consent, with the friend's toggle visible only when both are on. Start confirmed mutual, flip OFF, commit OFF, delay reply and echo, then flip ON. Q, D and applying are empty throughout. R4/R8 say show mutual from C even on the first OFF. #94 masks it initially but restores the note and canCall on the second flip with only PUT false sent and mine still false on the server. Section 11.5 leaves this unchanged. Suppress friend output throughout unresolved own transitions, including a queued reversal, and check every publication.",
+        "test": "ship/reports/review-artifacts/T-028/pr106-astra.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1903",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 419,
+        "title": "PR #106 — A received and confirmed cross-device OFF can still swallow a later enable",
+        "evidence": "A starts OFF and commits ON with reply delayed. B commits OFF and A confirms B's OFF event. A flips OFF then ON while its first PUT is outstanding. Its old ON reply establishes ρ, so R5 retires the new ON before the old receipt conflicts. Recovery shows OFF. #94 sends [true] instead of [true,true]. This exceeds OQ-4's undelivered-echo case and conflicts with D-111 reversal protection. PROJECT.md limits the M1 exception to CallSettings and a skipped PUT never competes as a writer. Distinguish intervening external evidence from the uncontested M4 collapse or obtain a specific decision.",
+        "test": "ship/reports/review-artifacts/T-028/pr106-astra.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1904",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 394,
+        "title": "PR #106 — The detached GET prohibition has no corresponding change or scenario",
+        "evidence": "Start OFF, send ON, queue OFF, detach, lose ON's reply. R7 raises doubt. RevisionResource.drain sees desired OFF and no in-flight PUT, starts a verification GET while detached, then sends OFF. #94 records two GETs including initial load. 11.5 does not change this branch. The 11.4 oracle forbids the extra GET but S5 never queues a reversal. Specify whether pending writes permit this GET under section 10 rule 6 and align dispatch, test and attach recovery.",
+        "test": "ship/reports/review-artifacts/T-028/pr106-astra.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1905",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 351,
+        "title": "PR #106 — R9 assumes every ambiguous PUT committed in client order",
+        "evidence": "R7 admits ambiguous failures, but 11.4 allows lost PUT responses only after service. (1) Lose OFF before service, retire its generation, verify and resync. Mine remains ON. (2) ON fails locally with work pending, queued OFF commits and confirms, delayed ON commits last, echo is dropped, resync verifies ON. Both fail R9 on #94. Section 4 retires the sent generation even on failure. Define the commit assumptions and user-visible unresolved outcome, and cover pre-service loss and delayed commit. Local serialization alone cannot guarantee final server order.",
+        "test": "ship/reports/review-artifacts/T-028/pr106-ordering.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1906",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 383,
+        "title": "PR #106 — The delay bound excludes the named 1821 trace and earlier rounds",
+        "evidence": "Even zero-based, resync, serve G1, deliver G1 and serve P1 each bypass deliver W1. Four more choices bypass deliver P1, so d=3 cannot reach 1821. Round 2's promoted ON before the OFF reply confirmation needs no intervening resync, unlike S2. Round 1 1803 needs another session's ON between a confirmed OFF echo and its delayed reply followed by a second OFF, absent from S6. The 64-offer 1802 burst cannot fit 24 steps. S3 also has mine OFF through friend off/on, so the friend event it needs never occurs. Keep explicit replays independent of bounded DFS and start S3 with a reachable foreign offer.",
+        "test": "ship/reports/review-artifacts/T-028/pr106-counts.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1907",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 374,
+        "title": "PR #106 — Full S1 must hit the forbidden 24-choice cutoff",
+        "evidence": "Serve both GETs at one base, deliver P1 success and P2 conflict. Three recovery GETs with lost POST responses and timer fires reach choice 25 with work pending. Loss can repeat indefinitely. Splitting scripts cannot bound this single script. Specify finite fault and retry budgets and when reliable draining begins. The reduced FIFO count is 508 for GG. Inserting an event delivery E gives EGG 24,464 + GEG 24,900 + GGE 29,717 = 79,081. Fixed script order GGE gives only 29,717. These omit joins, timeout, retry and dispatch choices. Pin counts separately for the actual explorer.",
+        "test": "ship/reports/review-artifacts/T-028/pr106-counts.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1908",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 339,
+        "title": "PR #106 — A settled newer echo leaves a stale reply record that retires the next ON",
+        "evidence": "Single session, initially OFF. Receive ON echo, send G1, promote echo on ON reply, lose its POST before commit. The unchanged failed callback marks doubt at echo arrival. G1 confirms ON, clearing doubt but not ρ since G1 predates the reply. Flip OFF. Its echo confirms OFF before its reply. R6 retains the prior ON through that event, and the already-settled OFF reply sets no record. Flip ON. R5 retires against stale ON, leaving server OFF in violation of R9 and D-111. Probe passes on #94 and fails with 11.5 ([true,false]). Specify supersession by every newer own reply even if it installs no record, and define the promotion failure mark.",
+        "test": "ship/reports/review-artifacts/T-028/pr106-reply.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1909",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 391,
+        "title": "PR #106 — The oracle rejects legal serialization and recovery",
+        "evidence": "From OFF, flip ON, OFF, ON before W1 returns. Line 393 requires an immediate OFF on the second flip, contradicting R5's single in-flight PUT and protected M4's one total PUT. Check dispatch only for a still-current unsent OFF when the slot is free. Separately, enqueue a friend event behind G1 at the same base, confirm G1, conflict the event and confirm fresh G2. The event remains unconfirmed forever, yet R9 requires verified idle. Scope 'no delivered offer is unconfirmed' to outstanding jobs and uncovered failures. Both saved controls pass on #94 and contradict the literal oracle.",
+        "test": "ship/reports/review-artifacts/T-028/pr106-oracle.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1910",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 416,
+        "title": "PR #106 — OQ-3 misses the own-receipt caller when removing replyOf",
+        "evidence": "In consentFixPass.test.ts:120–135 seed OFF, note ON/newer, offer OFF rev 3 with by=newer, then intend OFF. Removing offer's second parameter leaves a TypeScript arity error at line 123. Ignoring the argument also yields [false] where the own-confirmation case expects []. The generic fixture lacks the consent-only hook. Explicitly call settleReply for a matching reply before offer, retain the older and matching controls, and seek a new D-111 decision for the event expectation. Recording an edit alone does not authorize it. The isolated caller passes on #94 and fails in the 11.5 simulation.",
+        "test": "ship/reports/review-artifacts/T-028/pr106-caller.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
