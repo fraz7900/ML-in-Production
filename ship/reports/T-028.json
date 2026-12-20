@@ -3,26 +3,36 @@
   "task": "T-028",
   "status": "done",
   "agent": {
-    "role": "worker",
-    "provider": "claude4/claude-sonnet-5-5",
-    "agent_id": "2a0b9790-12f6-41ac-83f7-25b740d1007d"
+    "role": "design consultant (Opus), D-126",
+    "provider": "claude-default/claude-opus-5-5",
+    "agent_id": "9e0fdad0-1960-46f9-a9c7-3c629fc815c6"
   },
-  "branch": "agent/T-028-yaarian-consent-mobile-sync",
-  "head_commit": "682c50f441846001f63eb0e5229b1a79f8ef54e5",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-028-consent-mobile",
-  "files_changed": [],
-  "commands_run": [],
-  "test_output_tail": "Tests: 10 todo, 408 passed, 418 total; typecheck, lint, test:m1 (266+177), scripts/check.sh (83 passed) pass",
+  "branch": "docs/T-028-ordering-rule",
+  "head_commit": "89327fd4fcf2dd25507913d94c7c8c864f33e01a",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-028-ordering-design",
+  "files_changed": [
+    "projects/yaarian/apps/mobile/docs/client-sync.md"
+  ],
+  "commands_run": [
+    "git diff --check",
+    "uv run --frozen pre-commit run --files projects/yaarian/apps/mobile/docs/client-sync.md",
+    "gh pr create --draft (PR #106)"
+  ],
+  "test_output_tail": "",
   "metrics_files": [
-    "fix pass: #95 head 6e0d8ab, #94 head 682c50f",
-    "mobile_jest_95=42 suites/360 passed/10 todo",
-    "mobile_jest_94=45 suites/408 passed/10 todo",
-    "mutants_fix_95=5/5 killed",
-    "mutants_fix_94=11/11 killed"
+    "pr=106",
+    "head=89327fd4fcf2dd25507913d94c7c8c864f33e01a",
+    "base=agent/T-028-yaarian-consent-mobile-sync",
+    "section_lines=138",
+    "s1_full_interleavings=508",
+    "s1b_full_interleavings=79081"
   ],
   "assumptions": [
-    "#94 restacked on #95 by rebase, force-with-lease on its own branch; P1 pushed failing first (2caef78 after the restack, d60462e before)"
+    "D-126 design consult: client-sync.md section 11 (ordering rule R1-R10, exhaustive schedule test design with F-T-028-1821/1822 as named acceptance schedules, one-pass code list). Draft PR #106 at 89327fd against agent/T-028-yaarian-consent-mobile-sync. Docs only; no packages/shared change. Root cause: only confirmations rotate the generation, so an offer issued before my PUT can be confirmed after it at a higher revision (revision order != write order)."
   ],
-  "open_questions": [],
-  "written_at": "2026-12-20T08:03:18.331634+00:00"
+  "open_questions": [
+    "OQ-3: R6 flips one expectation in consentFixPass.test.ts (event case by: undefined, [] -> [false]); the test was written in the 1821 fix pass, not on the D-111 list. Record before the implementation pass?",
+    "OQ-4: accept cross-device enable loss (fails closed) as part of the M1 last-writer-wins limit? The alternative changes the protected M4 test 'quick flips collapse into the newest intent'."
+  ],
+  "written_at": "2026-12-20T11:10:50.458737+00:00"
 }

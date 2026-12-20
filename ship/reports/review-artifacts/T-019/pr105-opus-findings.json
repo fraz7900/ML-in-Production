@@ -1,0 +1,65 @@
+{
+  "summary": "PR #105 at 3dfa9b8 (docs only, join-check.md section 10, D-125). Opus second review. PASS: no BLOCKER or MAJOR. If an implementer follows the page exactly, F-T-019-1231 and F-T-019-1232 are closed. 1231: under R5 and the change() detach option, cleanRoom runs detached after COMMIT, and change() resolves at COMMIT. P3 removal talks to LiveKit only. P4 writes touch only livekit_inbox, which has no foreign key to calls (migrations 014/015), so neither waits for the call or room_cleanup locks that cleanRoom holds. Both round-3 reproductions (s1d-r3-astra-103/104.patch) then settle. 1232: under R8 the warning is raised when the claim returns a row, before COMMIT, and under R7 the chain keeps running past Dw, so s1d-r3-astra-104-alert.patch gets alerted=true with exactly one warning. I traced R2 to R9 against the #104 code (join-check.ts, webhook.ts, delivery.ts change(), media.ts cleanRoom and queueRoomCleanup). Five things hold. (1) The caller is never blocked past a phase bound; the exception is intake, which sits outside the table (F-T-019-1321). (2) No deadline completes or deletes a record (D-001); R6 completes only after a successful list. (3) A claim that returns a row always warns, so the alert is never silently consumed. (4) Every schedule leaves the inbox row pending or done, as R9 says. That includes a late decision COMMIT that holds the inbox row lock while fail-closed P4 waits on it: P4 may lock-time out, but the row stays pending from intake or from the late denial. (5) An ineligible participant is never left without a pending record, except when the DB is down at intake, which section 1 already accepts with the sweep as backstop. On the 14.5 s worst case: D + Dc + Dr + Dw = 5 + 2 + 5 + 2.5 is right from the check's start. It leaves out the intake transaction, which can add about 4.5 s (F-T-019-1321). Test design: families A to E plus the DB tests cover the main orderings. Two gaps: no failed P4 statement, and no late decision COMMIT interleaved with the P4 chain under the row lock (F-T-019-1322). Size: the change list is enough for one pass functionally, but #103 (643 changed lines) and #104 (803) are already past the 600-line split threshold, so it cannot land at about 400 lines per PR without re-slicing (F-T-019-1323). Open question 1 (R8 duplicate after a failed claim COMMIT): agree. Section 4.5 asks for the alert at the threshold, preserved across restart; it does not ask for exactly once. A failed COMMIT leaves alerted=false, so the retry's second warning is correct at-least-once behaviour, and silent loss is the defect to avoid. Suggested wording: 'at least once; exactly once per committed claim'. Open question 2 (T-016 postponeCleanup warns after COMMIT): agree it is outside T-019 and belongs in the backlog. Filed as F-T-019-1325 (out-of-diff), because R5 now sends every join-triggered cleanup through that path. I did not read the parallel Astra findings for this PR. No code was run and no scratch directory was created.",
+  "findings": [
+    {
+      "id": "F-T-019-1321",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 374,
+      "title": "PR #105 — Worst case of 14.5 s and R1 leave out the intake transaction; the 'start' of Dw is ambiguous",
+      "evidence": "Sections 10.1 and R1 say every caller await is covered by one deadline from the table and give a worst-case response of D + Dc + Dr + Dw = 14.5 s. D is counted from the check's start. Before that, webhook.ts runs the intake transaction: pool.connect (connectionTimeoutMillis 2500 in app.ts), then the INSERT under SET LOCAL statement_timeout = INBOX_STATEMENT_TIMEOUT_MS (2000), then COMMIT. That await is in no row of the table. Schedule: the pool is saturated, so intake acquires at 2.4 s. The INSERT waits 1.9 s on an uncommitted duplicate, the 1221 case, and commits at 4.3 s. Then P1 runs to the gate at D (9.3 s), the COMMIT is OK at Dc (11.3 s), P3 runs to Dr (16.3 s) and P4 to Dw (18.8 s). The response is sent about 18.8 s after receipt, not 14.5 s. Nothing in sections 1 to 6 depends on 14.5 s and redelivery is not relied on, so this is MINOR. Separately, the P4 row says 'Dw = start + RECORD_WRITE_BUDGET_MS', using the same word as D's 'start' (the check start). The other rows name their anchor (gate, pass start). Read literally, Dw would fall before D. The sum only works with Dw = P4 start + 2.5 s.",
+      "test": "Arithmetic schedule above, from webhook.ts (intake) and app.ts (pool connectionTimeoutMillis). Fix: add a P0 intake row with bound pool acquire 2.5 s plus statement 2 s, or state that 14.5 s is measured from the check's start. Write 'Dw = P4 start + RECORD_WRITE_BUDGET_MS'.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1322",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 402,
+      "title": "PR #105 — R7 does not say what the record chain does after a failed statement; the schedule test does not interleave a late decision COMMIT with P4",
+      "evidence": "R7 says the chain is not abandoned at Dw and 'its remaining transactions run and commit'. It does not define a statement that fails: a lock or statement timeout, or a pool error. Family C has only U, S/S0, K+/K- and Dw, with no U- and no claim timeout. Family E composes the results of A, B and C, but not their interleavings. The interesting cross-family case is R4: a late decision COMMIT (C+ after Dc) holds the FOR UPDATE row lock on livekit_inbox until it lands. Its statement_timeout is the remaining time plus 2 s, so it can land up to about 7 s after the gate. Meanwhile the fail-closed P4 upsert, completeRow or claim waits on that row with a cap of at most 2 s. Schedule: the gate passes at 4.9 s and Dc fires at 6.9 s. Fail-closed P3 fails fast because LiveKit refuses the connection. The P4 upsert waits on the row lock from 6.9 s and lock-times out at 8.9 s. The denial COMMIT lands at 9.5 s. Safety holds: R9 is met because the row is pending/remove and due now from the late denial, and the next retryInbox pass handles it. But whether the chain then runs postpone and the claim (a no-op or a real backoff) or stops is up to the implementer. Two implementations that both pass every listed test can differ in attempts and alert timing. The harness has no DB, so it cannot show the lock dependency; AT-late-commit covers only one fixed schedule. Also untested: an uncertain COMMIT, where C- is seen by the client but the server committed. Then no P5 is dispatched, the room_cleanup row is due, the row is pending/remove, and R5's retryRoomCleanup claim is the only path. Minor: the round-3 patches committed 'verbatim' do not pass JoinControls, so their detached cleanRoom (held on the call lock until the holder's ROLLBACK) cannot be awaited through onDetached.",
+      "test": "Schedule above, from join-check.ts attempt() (inbox row FOR UPDATE held to COMMIT) and limitWaits (statement_timeout = remaining + 2000). Fix: in R7, state that a failed statement ends its transaction and the chain still runs its next transaction, or explicitly stops, with the row left pending. Add U-, S-timeout and C-but-committed events. Add one family that interleaves A's late C+ with C's U, S and K under a modeled row lock, or a DB test with the late-commit trigger and the P4 statements ordered.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1323",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 461,
+      "title": "PR #105 — One implementation pass on both PRs cannot meet the ~400-line slice size; no re-slicing plan",
+      "evidence": "Section 10.5 plans 'one implementation pass, on both PRs'. #103 at df54f5d is already +639/-4 (643 changed lines, 427 of them in join-check.test.ts). #104 at 0b8bb42 is +749/-54 (803 changed lines, 485 in join-removal.test.ts). Both are past review-protocol section 1's 'about 400' target and its '600 lines: split before review' rule. Section 7 still lists T-019.1d at 350 to 400 lines. The pass adds rooms/join-phases.ts, the change() detach option, recordWrite, the R6 deadline, R8 in postpone, the join-schedule.test.ts harness (fake Clock, Deferred, enumerator, R1-R9 oracle for families A to E) and six DB acceptance tests. That is roughly +200 to 300 lines per PR. The change list is functionally complete for one pass, but the PRs will be about 850 and 1,100 lines. This is the review-size condition the protocol says makes reviews diverge, in the area that has already regressed three times.",
+      "test": "gh pr view 103/104 --json additions,deletions (643 and 803 changed lines today). Fix, for the orchestrator to decide: re-slice the pass. For example: #103a join-phases.ts, gate, Dc, change() detach and family A with AT-1231a and AT-1111. #104a recordWrite and R8 with families C and D and AT-1232. #104b the R6 removal deadline with family B, AT-1231b, AT-removal-deadline and AT-late-commit. Otherwise, record a size exception in the decision log.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1324",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 391,
+      "title": "PR #105 — R4 treats fail-closed removal from a room the backend does not own as an availability cost only; contradicts section 5",
+      "evidence": "R4 says that for a late `ignored` commit 'the fail-closed removal was an availability cost only'. `ignored` means own_calls scope and a room that is no call in this database. Section 5 says 'No backend can remove another suite's participants or delete its rooms'. Schedule (own_calls): a join event arrives for a room of another suite. The snapshot transaction is slow, the gate passes, and the COMMIT lands after Dc. The caller fails closed and RemoveParticipant runs on the other suite's participant. The same already happens today on intake failure and on any check error (webhook.ts failClosed takes no scope check), so the class is pre-existing. Section 5 has one LiveKit per test project and own_calls is dev/test only, which limits the impact.",
+      "test": "Code path: webhook.ts failClosed() after the check throws, then join-check.ts removeParticipant with no scope check. Fix (backlog): skip LiveKit removal on the fail-closed path in own_calls scope unless the room name is a known call; or reword R4 and section 5 to match.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1325",
+      "severity": "MINOR",
+      "class": "out-of-diff",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 264,
+      "title": "PR #105 — T-016 cleanRoom raises room_cleanup_stuck after COMMIT, so a crash in between loses it; R5 now routes join cleanup through it",
+      "evidence": "postponeCleanup sets room_cleanup.alerted = true inside the transaction. cleanRoom calls services.warnRoomCleanup() only after transact() returns (media.ts:264). A process crash between that COMMIT and the call leaves alerted = true with no warning. Section 4.5 keeps the flag across restarts, so the alert is never raised again. This is the window R8 closes for the inbox, as the PR body's open question 2 says. Under R5 every join-triggered cleanup (cleanupDueNow) goes through this detached path. It belongs to T-016 and lies outside T-019's diff: backlog.",
+      "test": "Inspection: media.ts cleanRoom (transact, then `if (warn) services.warnRoomCleanup()`). Fix (backlog, T-016 follow-up): pass warn into postponeCleanup and raise it right after the row-returning statement, before COMMIT, as in R8.",
+      "decision": null
+    }
+  ]
+}

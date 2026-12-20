@@ -1,0 +1,89 @@
+{
+  "summary": "FAIL #105 3dfa9b8 against #104 0b8bb42. R3/R5 and R7/R8 address the exact 1231 and 1232 schedules in design. Both 1231 probes and 1232 still failed as expected on #104, AT-1111 passed. The nominal 5 + 2 + 5 + 2.5 = 14.5 s covers only the check with timely timers. Intake, failed persistence and cross-phase orderings need specification before D-125's implementation pass. No timer-only settlement required by the rules. The new schedule file typechecks. Tests 1301, 1302 and 1305 failed on #104, 1303 and 1304 passed as counterexamples to the proposed oracles. Use the saved round-3 tests plus direct assertions for 1231b that both the response and removal occurred while the lock was held, since its negative tuple alone permits a waiting response after removal. R8 repeats after rollback are acceptable. Keep the pre-existing T-016 gap separate.",
+  "findings": [
+    {
+      "id": "F-T-019-1301",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 374,
+      "title": "PR #105 — The webhook can wait indefinitely before P1 starts",
+      "evidence": "§1, R1 and §10.1 require bounded processing of verified joins. webhook.ts:164 awaits a separate intake transaction before options.check starts its fresh D. §10.5 never changes that boundary. Hold the intake COMMIT reply after sending it. At 15 s the signed request was still waiting with zero fail-closed calls. A server statement timeout cannot deliver a missing reply. Even a successful 1 s intake followed by 4.9 + 1.9 + 4.9 + 2.4 s takes 15.1 s. Start the shared D at verified intake, include acquisition, BEGIN, insert, COMMIT and rollback waits, and prevent late intake success from starting another decision. Test this through the handler, including late success and failure. State the bound from verification with normal event-loop scheduling.",
+      "test": "ship/reports/review-artifacts/T-019/pr105-astra-schedules.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1302",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 413,
+      "title": "PR #105 — R9 assumes the fallback insert always commits",
+      "evidence": "R7/R9 and T-019 §1 require retryable uncertain work. Hold an uncommitted duplicate insert. The intake insert times out at 2 s. ListParticipants fails, then the fallback upsert also times out on the unique key. Return 503 and roll back the holder. The database is healthy again but there is no inbox row even 3.5 s later. retryInbox cannot remove this participant or raise a stuck alert. Continuing after Dw does not resurrect an aborted statement. C has only U success. Specify how to retain and retry the verified target after U failure or unknown outcome, reconcile a late duplicate idempotently and surface failure without holding the caller. Qualify durability during actual storage loss and define the inventory backstop. No timer settled an existing record here.",
+      "test": "ship/reports/review-artifacts/T-019/pr105-astra-schedules.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1303",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 454,
+      "title": "PR #105 — The late-denial acceptance oracle conflicts with successful removal and detached cleanup",
+      "evidence": "R4 and AT-late-commit prescribe pending/remove with cleanup due as the final result. At Dc the fallback lists an absent room and starts completeRow. It waits on the decision row. At gate + 3 s the denial commits, then the waiting UPDATE succeeds within its 2 s cap. #104 ended done in the isolated Postgres interleaving. This is correct under §4.2 and R7. Separately P5 can confirm absence with no provisioning and delete the cleanup, or postpone it. An accepted call denied for a bad participant never queues cleanup. Pin an ended call, failed list and blocked P5 for the pending assertion. Distinguish state at commit from eventual state and also exercise successful fallback. E needs to interleave late C and X with lists and record writes, not just multiply outcomes. A deferred trigger must target the decision update only, otherwise it can delay intake and P4 too.",
+      "test": "ship/reports/review-artifacts/T-019/pr105-astra-schedules.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1304",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 442,
+      "title": "PR #105 — The overlap and composition oracles exclude legal schedules",
+      "evidence": "D permits S0 for the first claimant but predicts P2 S0 whenever P1 commits. Start at zero attempts with threshold two and a young row. First postpone increments to one, S0 K+. Second increments to two, S K+ and warns. #104 confirmed counts 0 then 1. Restrict that prediction to an already eligible unclaimed row and cover threshold crossing separately. Also E's 'never after X' fails for C+, fast X, slow P3 then P4 then 204. Assert identical response timing with X fast, failed or held forever. A should track registered work, since ignored has no delivery to dispatch.",
+      "test": "ship/reports/review-artifacts/T-019/pr105-astra-schedules.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1305",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 439,
+      "title": "PR #105 — The enumerator conflates deadline expiry with timer delivery",
+      "evidence": "R3/R4 require no reported outcome after Dc. Gate at t=0, advance monotonic time to 2001 ms without delivering the 2000 ms timer, then resolve COMMIT and drain microtasks. A race against the timer alone accepts C+, cancels the timer and skips fail-closed removal. #104 returned ignored in this test. A orders only C versus callback and handles equality only at D. Define success as observed strictly before Dc, check now on settlement and still dispatch successful late work once. Separate clock advance from callback delivery at every boundary. For B, resolve a final absent list just past Dr before its callback and require not done. Include ties and a COMMIT that never replies. Keep an independent absolute response budget if delayed timer delivery must not restart full phase waits.",
+      "test": "ship/reports/review-artifacts/T-019/pr105-astra-schedules.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1306",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 409,
+      "title": "PR #105 — Separate confirmed rollback from a lost COMMIT reply",
+      "evidence": "R8 is sound for the inbox if the guarantee is one warning per winning claim with repeats allowed after rollback. S returns a row, warn runs, the server commits, then the reply is lost. The client sees an error but alerted is true and a retry returns S0. A real rollback leaves the claim available and permits a repeat when eligible. C/D should split those outcomes. §4.5 sets a threshold and does not require exactly-once external delivery. This guarantee covers calling warn, not durable log delivery.",
+      "test": "projects/yaarian/services/backend/docs/join-check.md §10.4 C/D, S → warning → durable K → lost acknowledgement → retry S0.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1307",
+      "severity": "MINOR",
+      "class": "out-of-diff",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 264,
+      "title": "PR #105 — Track the existing T-016 crash window separately",
+      "evidence": "postponeCleanup sets alerted in the transaction. A crash after durable COMMIT and before cleanRoom calls warnRoomCleanup leaves alerted true across restart, suppressing future warnings. Detaching does not create this gap. Keep it in the T-016 backlog and qualify R5's alert guarantee. Align the claim and warning ordering separately.",
+      "test": "rooms/media.ts cleanRoom schedule: fail close at threshold, commit postpone, stop before line 264, restart and retry the still failing cleanup.",
+      "decision": null
+    }
+  ]
+}

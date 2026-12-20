@@ -2574,3 +2574,17 @@ six are the recommended options"). The operator's message, quoted:
       pass and fresh Astra and Opus reviews of #88.
   (c) Accept F-T-015-801 as a documented limit while both call switches stay off, merge the stack, and fix it before
       either switch is turned on.
+
+## D-128 (2026-12-20 ~06:45 EST): orchestrator, under the human's standing instruction: T-019 1d design page revision and slicing
+
+- Basis: the human's standing instruction (2026-12-19 ~23:50, "take your RECOMMENDED options"); D-125.
+- Facts: the D-125 design page, PR #105 (3dfa9b8), got Astra FAIL (ship/reviews/T-019.31: MAJOR F-T-019-1301 unbounded
+  intake wait, 1302 fallback insert assumed to commit, 1303 late-denial oracle conflicts with a legal successful removal,
+  1305 enumerator conflates deadline expiry with timer delivery; MINOR 1304, 1306, 1307) and Opus PASS (T-019.32: MINOR
+  1321-1325, including 1323: #103 is 643 and #104 803 changed lines, so one pass on both cannot meet the size rule).
+- Decision: (1) the consultant revises #105 once against all findings (review-protocol round 1 -> fix -> round 2 delta);
+  then one Astra delta and one Opus delta. (2) Slicing: #103 and #104 stay as reviewed; the D-125 implementation pass
+  lands as new PR(s) stacked on #104, each about 400 changed lines at most, and the 1d stack (#103, #104 and the new
+  PRs) is gated and merged together. The webhook listener stays off until slice 1g. (3) The R8 alert wording becomes
+  "at least once; exactly once per committed claim" (both reviewers agree). (4) F-T-019-1307/1325 (T-016 cleanRoom
+  crash window) go to the backlog as out-of-diff.
