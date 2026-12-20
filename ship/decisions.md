@@ -2142,3 +2142,29 @@ six are the recommended options"). The operator's message, quoted:
       slice 2 is merged into slice 1's branch and both land on main together, so main never has a backend that parses
       the PUT with a revision-accepting schema; plus 203's tests.
   (c) Keep the fix and require slices 2 and 3 to land on main together (by merge order), with no separate mobile PR.
+
+## D-100 (PENDING, asked 2026-12-19 22:30 EST): T-022 did not converge (D-098 stop condition reached)
+
+- Asked by: the orchestrator, as D-098 requires ("if the Opus check or the Astra delta finds another new BLOCKER or
+  MAJOR in the T-022 diff, there is NO further pass. Record T-022 as failed to converge and put (c) [...] to the human
+  as a new decision").
+- Facts: fix pass 5 (c175e2b, rebased on main 4805683): Checker PASS (185/185 script tests, 1154/1154 signatures, the
+  pnpm cross-check, CI green). The short fresh Opus check (T-022.8) FAILS: 901 is fixed for its own form, every
+  earlier probe is still rejected, but there is a new MAJOR inside the repository trust boundary:
+  - F-T-022-1001: in pnpm-lock.yaml's first section, `packages: # x`, a trailing space, a CR, or a quoted
+    `'packages':` hides pnpm's own 18 entries from both the parser and the header count; the check reports 1136 of
+    1136 and passes, and changing one of those entries to a download URL also passes the guard. Mitigated today: CI
+    uses the pinned, hash-checked pnpm and never installs those 18 entries. Reviewer's proposed fix: accept only a fixed
+    list of top-level lines and reject CR and trailing spaces (failing test saved).
+  - MINOR 1002 (the deleted '#' test was itself wrong; no false positive), 1003 (two-phone-run.md on main still says
+    `npm ci`).
+  - Record: 5 fix passes; every round has found a new edge in a hand-written check. The migration itself is sound
+    (lockfile parity, exceptions, install, all suites); the open issues are in the extra supply-chain gates the
+    migration adds. The Astra delta was not run (stop condition).
+- Question 1. What happens to T-022 (npm -> pnpm)?
+  (a) Stop the pnpm migration for M1: close PR #58, stay on npm (reverses D-026). Keep the evidence; a later task may
+      retry with a library-based lockfile parser instead of hand-written checks. RECOMMENDED (it is the rule you set in
+      D-098, and the npm setup on main is the reviewed baseline).
+  (b) Accept PR #58 with F-T-022-1001 documented as a known, mitigated limit and fixed in a follow-up hardening task
+      before any new dependency; needs your explicit waiver of PROJECT.md's Astra supply-chain PASS rule for PR #58.
+  (c) Allow one more narrow pass (the reviewer's fixed-top-level-lines rule) despite D-098, then the Astra delta.

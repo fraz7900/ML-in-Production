@@ -1,0 +1,16 @@
+{"case":"baseline (unchanged)","parsed":"0+18+1136","headers":1154,"guard":"pass","pnpmLs":1136,"crossCheck":"pass"}
+{"case":"doc1: comment after the packages: key","parsed":"0+0+1136","headers":1136,"guard":"pass","pnpmLs":1136,"crossCheck":"pass"}
+{"case":"doc1: trailing space after packages:","parsed":"0+0+1136","headers":1136,"guard":"pass","pnpmLs":1136,"crossCheck":"pass"}
+{"case":"doc1: CR after packages: (CRLF on one line)","parsed":"0+0+1136","headers":1136,"guard":"pass","pnpmLs":1136,"crossCheck":"pass"}
+{"case":"doc1: quoted packages key","parsed":"0+0+1136","headers":1136,"guard":"pass","pnpmLs":1136,"crossCheck":"pass"}
+{"case":"doc1: comment after packages: + quoted-key tarball resolution for @pnpm/exe","parsed":"0+0+1136","headers":1136,"guard":"pass","pnpmLs":1136,"crossCheck":"pass"}
+{"case":"doc1: quoted-key tarball resolution, packages: unchanged","parser":"throws: lockfile line 18: package header has no integrity-only resolution (cannot verify its signa","guard":"pass","pnpmLs":1136}
+{"case":"doc2: comment after the packages: key","parsed":"0+18+0","headers":18,"guard":"pass","pnpmLs":1136,"crossCheck":"lockfile parser verified 0 project packages but pnpm lists 1136 (only parsed: none; only pnpm: 2g@1.0.1, @asamuzakjp/css-color@3.2.0, @babel/code-frame@7.29.20, @babel/compat-data@7.29.17, @babel/core@7.29.20)"}
+{"case":"doc2: comment after a header","parser":"throws: lockfile line 3167: a packages line is not a plain package header (comment, quoting or spa","guard":"pass","pnpmLs":1136}
+{"case":"doc2: tab-indented comment","parser":"throws: lockfile line 3167: a comment line is not allowed in pnpm-lock.yaml (it would hide entries","guard":"pass","pnpmLs":1136}
+{"case":"doc2: CR-prefixed comment line","parser":"throws: lockfile line 3167: a comment line is not allowed in pnpm-lock.yaml (it would hide entries","guard":"pass","pnpmLs":1136}
+{"case":"whole file CRLF","parsed":"0","headers":0,"guard":"FAIL: - pnpm-lock.yaml has a resolution that is not an integrity-only registry resolution","pnpmLs":1136,"crossCheck":"lockfile parser verified 0 project packages but pnpm lists 1136 (only parsed: none; only pnpm: 2g@1.0.1, @asamuzakjp/css-color@3.2.0, @babel/code-frame@7.29.20, @babel/compat-data@7.29.17, @babel/core@7.29.20)"}
+{"case":"BOM + comment line","parser":"throws: lockfile line 1: a comment line is not allowed in pnpm-lock.yaml (it would hide entries fr","guard":"pass","pnpmLs":"error 1"}
+{"case":"BOM before first ---","parsed":"18+1136","headers":1154,"guard":"pass","pnpmLs":1136,"crossCheck":"pass"}
+{"case":"trailing-space document marker '--- '","parsed":"0+1154","headers":1154,"guard":"pass","pnpmLs":0,"crossCheck":"lockfile parser verified 1153 project packages but pnpm lists 0 (only parsed: 2g@1.0.1, @asamuzakjp/css-color@3.2.0, @babel/code-frame@7.29.20, @babel/compat-data@7.29.17, @babel/core@7.29.20; only pnpm: none)"}
+restored: true

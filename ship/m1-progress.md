@@ -1120,3 +1120,8 @@ WSL (as your normal user):
   left ~1.4 MB in /tmp (ls-lock.json, ls-err.txt) it cannot delete: for the human, with /tmp/x.json. Launched: Checker
   (claude4, 52a38355; claude4 68%) and the short Opus check (claude5, 8540d1ac; claude5 58%). Then the one Astra delta on
   codex-personal (8% at 22:04). Stop condition D-098 applies.
+- 2026-12-19 22:30 EST T-022.8 short Opus check of fix pass 5 (c175e2b, claude5): FAIL. 901 fixed for its own form;
+  rebase clean; all earlier probes still rejected; NEW MAJOR F-T-022-1001 inside the repo boundary (a trailing comment,
+  space, CR or quoted key on the lockfile's `packages:` line hides pnpm's own 18 entries; mitigated by the pinned pnpm
+  in CI). D-098 stop condition reached: T-022 recorded as FAILED TO CONVERGE; no further pass; the Astra delta not run.
+  Asked as D-100 (PENDING; recommended (a): close PR #58, stay on npm). Checker had PASSED (185/185, 1154/1154).

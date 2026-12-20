@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "task": "T-022",
+  "verdict": "FAIL",
+  "reviewed_head": "c175e2b617a6353652af28d784872da3259cdfd8",
+  "base": "b05b46414c52d98421a1919edab7d989821b3b9c",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "8540d1ac-cf93-44e6-8bdf-3bbcaff2e644"
+  },
+  "critical_files": [
+    ".github/workflows/yaarian.yml",
+    "projects/yaarian/packages/shared/src/calls.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts"
+  ],
+  "written_at": "2026-12-20T03:17:18.431502+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "T-022 fix pass 5 Opus check (D-098), PR #58 head c175e2b on main 4805683. Rebase clean: only commit 1's test:e2e conflict differs, keeping main's script content with npm->pnpm; no other change. F-T-022-901 (column-0 comment) is fixed: every line-start '#' form is rejected, and the pnpm ls cross-check catches any hiding in the project document. One new MAJOR inside the repository trust boundary: a comment after the `packages:` key (or a trailing space, a CR, or a quoted key) in the FIRST lockfile document still drops pnpm's own 18 entries from the parser AND the header count (1136 of 1136, passes), and pnpm ls does not list them. That breaks the documented 'for those the no-comment rule, the strict parser and the header count apply' claim. Its practical impact is limited: CI runs the pinned 11.29.0, so it never installs document 1, and pnpm 11 checks engine identity against registry signatures on a version switch. Everything else holds: the earlier probes (fix4-opus, r2-astra-matrix, astra-sc-guards) are still rejected; guard, 185/185 script tests, signature check 1154/1154, frozen install, lint and store status are clean; no check is weakened, there is no new dependency or action, and no host or path appears in the output. 902 is documented in DEPENDENCIES.md, and its test still fails as D-098 expects. The deleted '#' test was wrong (its fixture had an invalid integrity); the check does not reject '#' inside a line. Verdict: FAIL on F-T-022-1001 (MAJOR, new).",
+    "findings": [
+      {
+        "id": "F-T-022-901",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/verify-lock-signatures.mjs",
+        "line": 28,
+        "title": "Column-0 comment in pnpm-lock.yaml hid later entries (round-1 finding)",
+        "evidence": "assertNoLockComments rejects every line whose first non-space character is '#': column-0, indented, tab, CR-prefixed, after BOM, top/end of file, in importers, packages or snapshots. fix4-opus-lock-comment(.mjs, -pnpm.mjs) now stop with 'lockfile line N: a comment line is not allowed'. The pnpm ls --lockfile-only cross-check (1136 = 1136) catches any section hiding in the project document (fix5-opus-lock-hide.log). Residual for the first document: see F-T-022-1001.",
+        "test": "projects/yaarian/scripts/fix4-opus-901.test.mjs, projects/yaarian/scripts/lock-comment-count.test.mjs (pass)",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-1001",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/verify-lock-signatures.mjs",
+        "line": 63,
+        "title": "A comment after the packages: key (or trailing space, CR, quoted key) in the first lockfile document hides pnpm's own 18 entries from the parser and the header count",
+        "evidence": "Section detection is `inPackages = line === \"packages:\"` in both lockEntriesByDocument and lockHeaderCount, and assertNoLockComments only checks line-start '#'. Valid YAML that pnpm 11.29.0 reads unchanged ('packages: # reviewed', 'packages: ', 'packages:\\r', \"'packages':\") in document 1 gives parsed 0+0+1136, headers 1136, guard pass, pnpm ls 1136, cross-check pass, i.e. 'verified 1136 of 1136' with the 18 packageManagerDependencies entries unchecked. With a quoted \"resolution\" key carrying a tarball URL for @pnpm/exe@11.29.0, the guard (regex ^\\s+resolution:), the parser and the cross-check all still pass. This breaks the documented behaviour in DEPENDENCIES.md (fix pass 5 bullet: 'for those the no-comment rule, the strict parser and the header count apply') and the script header ('for EVERY entry of pnpm-lock.yaml (both documents)'). Inside the repository trust boundary: it is the committed lockfile. Mitigation, not a fix: CI runs the pinned 11.29.0, so document 1 is never installed there, and pnpm 11 verifies engine identity (verifyPnpmEngineIdentity) against registry signatures when it switches versions on a developer machine. Repro: fix5-opus-lock-hide.mjs / fix5-opus-lock-hide.log. Proposed fix: treat every non-indented line as a section key only after an exact allow-list check (`---`, `lockfileVersion: '9.0'`, `settings:`, `importers:`, `packages:`, `snapshots:` and the known settings lines), throwing with the line number on any other column-0 line; reject '\\r' and trailing whitespace anywhere; and require document 1 to hold exactly the closure of importers['.'].packageManagerDependencies (non-zero).",
+        "test": "ship/reports/review-artifacts/T-022/fix5-opus-1001.test.mjs (4 F-T-022-1001 cases FAIL at c175e2b: 'parsed 1136, headers 1136')",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-1002",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/lock-comment-count.test.mjs",
+        "line": 51,
+        "title": "Test \"a '#' inside a line is not a comment line\" added in e1fa258 and deleted in c175e2b: the test was wrong, not a false positive, but the property is now untested",
+        "evidence": "The deleted fixture used `resolution: {integrity: sha512-B#C}`, which is not a valid base64 integrity, so lockEntriesByDocument throws 'lockfile line 4: resolution is not integrity-only', a different rule than the comment check. With a valid integrity, a '#' inside a line (e.g. a URL fragment in a value) is accepted. The committed lockfile contains 0 '#' characters. The only false-positive form is a line whose first non-space character is '#' (e.g. a wrapped quoted value continuing with '#'): it fails closed (CI red, no security effect), and pnpm writes no such line today. Deleting a test the same pass added is not the protocol's 'deleting existing tests', but the intended property should stay covered.",
+        "test": "ship/reports/review-artifacts/T-022/fix5-opus-1001.test.mjs case F-T-022-1002 (passes at c175e2b; proposed as a regression guard)",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-1003",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+        "line": 39,
+        "title": "A doc from main (arrived with the rebase) still tells people to run npm ci / npm run in projects/yaarian",
+        "evidence": "two-phone-run.md lines 24, 39-42 and 59/84 (npx) were written for npm on main (4805683). After T-022, package-lock.json is gone (the guard requires it absent), and PROJECT.md forbids npm install / npm ci in projects/yaarian. The steps fail or contradict the rule. A docs follow-up converts them to pnpm install --frozen-lockfile / pnpm run / pnpm exec. This is not a T-022 code defect.",
+        "test": "grep -nE 'npm (ci|run)|npx' projects/yaarian/apps/mobile/docs/two-phone-run.md",
+        "decision": null
+      }
+    ]
+  }
+}

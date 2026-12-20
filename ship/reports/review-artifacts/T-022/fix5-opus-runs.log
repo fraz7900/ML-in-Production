@@ -1,0 +1,36 @@
+T-022 fix pass 5 Opus check (D-098), PR #58 head c175e2b, base main 4805683. All runs on worktree/scratch copies; pnpm 11.29.0
+(worktree COREPACK_HOME, and the pinned archive from install-pinned-pnpm.mjs into a worktree data dir for the probes).
+
+Rebase: git range-diff <old base 3839443>..b05b464 vs 4805683..5310864: 19 of 19 commits identical except commit 1
+(package.json test:e2e), which keeps main's new `&& tsx scripts/e2e-consent-call.ts` with npm -> pnpm. Main 3839443..4805683
+changes no yaarian dependency manifest or lockfile. Fix commits 5310864..c175e2b touch only DEPENDENCIES.md,
+scripts/fix4-opus-901.test.mjs, scripts/lock-comment-count.test.mjs, scripts/verify-lock-signatures.mjs (no manifest, no
+lockfile, no workflow, no new dependency or action).
+
+node scripts/check-pnpm-guards.mjs                      -> pass (minimumReleaseAge 20160, 1355 locked packages)
+node --test scripts/*.test.mjs (GUARD_PROBE_SCRATCH)     -> 185 tests, 185 pass, 0 fail
+node scripts/verify-lock-signatures.mjs                 -> pass: 1154 of 1154 entries verified (before install)
+pnpm install --frozen-lockfile (ignoreScripts true)     -> exit 0
+pnpm run lint                                           -> exit 0
+pnpm store status                                       -> Packages in the store are untouched
+
+Earlier probes re-run on scratch copies at c175e2b:
+- fix4-opus-lock-comment.mjs / fix4-opus-lock-comment-pnpm.mjs: now stop with "lockfile line N: a comment line is not
+  allowed" (was: parsed 615 = headers 615). F-T-022-901 column-0 form closed.
+- fix4-opus-901-902.test.mjs: 901 PASS; 902 FAIL (expected: D-098 out of scope, documented in DEPENDENCIES.md).
+- fix4-opus-routes.mjs: same as fix pass 4; only the user/global config routes (902) run the hook inside the guard.
+- r2-astra-matrix.py: failed [] (24 cases rejected, no hook call, no leak).
+- astra-sc-guards.sh: clean exit 0; scoped, hook, extra, missing, default_hook, unlocked all exit 1.
+
+New probe fix5-opus-lock-hide.mjs (log fix5-opus-lock-hide.log): a comment after the `packages:` key, a trailing space, a
+CR or a quoted key in the FIRST document drops its 18 entries from both the parser and the header count (0+0+1136 /
+1136), guard passes, pnpm ls lists 1136, cross-check passes. With a quoted "resolution" tarball key for @pnpm/exe the
+guard, the parser and the cross-check all still pass. The same forms in the project document are caught by the
+cross-check. Whole-file CRLF, BOM + '#', tab/CR-prefixed '#', '--- ' marker are all rejected.
+fix5-opus-1001.test.mjs: 4 FAIL at c175e2b ("parsed 1136, headers 1136"); the 1002 case passes (regression guard).
+
+'#' handling (orchestrator question): the test deleted in c175e2b used `{integrity: sha512-B#C}`, which is not a valid
+integrity, so lockEntriesByDocument throws "resolution is not integrity-only" for that reason, not because of '#': the
+test was wrong. A '#' inside a line with a valid integrity is accepted. The committed lockfile has 0 '#' characters.
+Only a line whose first non-space character is '#' is rejected (e.g. a wrapped quoted value continuing with '#'): fails
+closed, no such line exists.
