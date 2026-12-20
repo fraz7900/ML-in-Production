@@ -2628,3 +2628,15 @@ six are the recommended options"). The operator's message, quoted:
   CallSettings last-writer-wins clause (1925). Any lost enable outside that case (1903, 1908) must be fixed. (4) OQ-5
   (backend generation rotation per PUT): not for M1. (5) Slicing: the code edits land as one pass on #95/#94; the
   schedule explorer, model server and suite land as their own stacked PR(s), about 400 changed lines each (1926).
+
+## D-131 (2026-12-20 ~07:00 EST): facts update for D-129 (still PENDING)
+
+- The round-2 Opus delta of #105 (b11a80b) has now run (ship/reviews/T-019.34, on the claude-default seat because the
+  claude2 seat was at its Opus limit). It agrees with Astra: all round-1 findings fixed, and two new MAJOR gaps in the
+  added retry set. F-T-019-1361 (same as Astra 1341): no client-side expiry on database calls (the pool sets only a
+  connection timeout), so a hung call never becomes "unknown", never enters the retry set, and ten hung calls exhaust
+  the pool until restart, which also blocks the inventory sweep. F-T-019-1362 (same as Astra 1342): owed
+  `room_cleanup_stuck` alerts are lost on restart. MINOR 1363 (the alert clock resets when an entry is saved) and 1364
+  (slice 1d-iii is about 550-650 lines, not 400; give the test harness its own PR).
+- This does not change D-129's options or recommendation; option (a)'s narrow revision should also cover 1363 and
+  1364, and must add a client-side query expiry to the design.

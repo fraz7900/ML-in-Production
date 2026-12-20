@@ -1,0 +1,212 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "FAIL",
+  "reviewed_head": "b11a80bb74fc367d8c15beaa05185bab783641c9",
+  "base": "0b8bb428c618cc26ea7a965a04afd21bd4b44d3c",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-5",
+    "agent_id": "40770ebd-34ad-400e-9f95-6279a8a3aaf7"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T11:31:13.819786+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "Round-2 Opus delta of #105 at b11a80b against 3dfa9b8 (code reference #104 at 0b8bb42), independent of the other round-2 reviews. Ten round-1 findings are fixed: 1301 to 1306 and 1321 to 1324 (1324's behaviour stays pre-existing). 1307 and 1325 are correctly kept in the backlog under D-128. P0 under D, observed-time deadlines with ADV/FIRE, the R6 commit-state oracle, the R9 stop rule, the R11 K+/K-/K~ split and the 1d-iii/iv/v slicing are sound. The new R10 in-memory retention set has two MAJOR gaps, both new in the delta. 1361: no database call has a client-side expiry (the pool has only connectionTimeoutMillis), so a reply lost after the server's ACK never becomes 'unknown'. R9/R10/R12 then end nowhere, with no entry and no alert, and the hung clients leak from the pool until a restart. 1362: R10's in-memory alerts and attempt counts are lost silently on restart, while R12 claims a fixed-code count on that path and section 4.5/D-004 expect room_cleanup_stuck preserved across restart. D-001 is respected (no timer settles an R10 entry). The removal delay itself is inside D-004's accepted gap; the silent alert loss is not. MINOR: 1363, the alert clock resets when an entry persists; 1364, the 1d-iii size estimate looks low. Orderings: ship/reports/review-artifacts/T-019/pr105-r2-opus-orderings.md. FAIL.",
+    "findings": [
+      {
+        "id": "F-T-019-1301",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 373,
+        "title": "PR #105 — The webhook can wait indefinitely before P1 starts",
+        "evidence": "P0 intake now runs under the same D from t_v (10.1 row P0, R3). An intake error, D first, or a COMMIT that never replies leads to fail closed and 503. A late intake success never starts a decision. A0 covers I+, I-, I-infinity and AT-intake-late. Resolved.",
+        "test": "Family A0; AT-1301; AT-intake-late",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1302",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 426,
+        "title": "PR #105 — R9 assumes the fallback insert always commits",
+        "evidence": "R9 now stops at the first failed or unknown step, and R10 retains a target whose U failed or is unknown, with retry, exit, alert, overflow count and sweep backstop. The finding as raised is resolved. The new element has its own gaps: see F-T-019-1361, 1362 and 1363.",
+        "test": "AT-1302; family C; AT-intake-late (R10 half)",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1303",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 402,
+        "title": "PR #105 — The late-denial acceptance oracle conflicts with successful removal and detached cleanup",
+        "evidence": "R6 now states the state at commit and allows completion by any successful list. The accepted-call case gets no cleanup row. AT-late-commit (a) pins an ended call, rooms() failing and P5 held, and (b) and E3 allow done. The deferred trigger is restricted to updates from a pending check row, with a one-shot latch. Resolved.",
+        "test": "AT-late-commit (a, b, c); E1 to E5; AT-1303 kept as regression",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1304",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 483,
+        "title": "PR #105 — The overlap and composition oracles exclude legal schedules",
+        "evidence": "D splits (i) an already eligible row from (ii) threshold crossing (0 then 1 warnings). A tracks registered work (none for ignored), and response time must be identical for X ok, failed or never. Resolved.",
+        "test": "Family D (i)/(ii); family A",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1305",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 387,
+        "title": "PR #105 — The enumerator conflates deadline expiry with timer delivery",
+        "evidence": "R1 makes observed time decide (strict, so a tie is late), and timer callbacks only wake. The harness splits ADV(X) from FIRE(X) at every boundary, and B requires 'not done' for an absent list between ADV(Dr) and FIRE(Dr). Resolved.",
+        "test": "Families A, B; AT-1305",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1306",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 440,
+        "title": "PR #105 — Separate confirmed rollback from a lost COMMIT reply",
+        "evidence": "R11 separates K+, K- and K~ and limits the guarantee to the warn call, not durable delivery. C and D assert the three cases. Resolved.",
+        "test": "Families C, D",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1307",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 411,
+        "title": "PR #105 — Track the existing T-016 crash window separately",
+        "evidence": "Correctly left in the backlog under D-128 (4). R7 and 10.5 say so explicitly. Not a gate item.",
+        "test": "None (backlog)",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1321",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 367,
+        "title": "PR #105 — Worst case of 14.5 s and R1 leave out the intake transaction; the 'start' of Dw is ambiguous",
+        "evidence": "The bound is now measured from t_v and includes P0 under D. Dw = t_P4 + budget, plus event-loop lag at the phase starts. Resolved.",
+        "test": "10.1 arithmetic",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1322",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 416,
+        "title": "PR #105 — R7 does not say what the record chain does after a failed statement; the schedule test does not interleave a late decision COMMIT with P4",
+        "evidence": "R9 says the chain stops at the first failed or unknown step, committed steps stand, and a stopped chain leaves the row pending. The worked example uses the row lock. Family E interleaves a late C+ with U, postpone, claim and X under the row lock. Resolved.",
+        "test": "Family E (E1, E2)",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1323",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 518,
+        "title": "PR #105 — One implementation pass on both PRs cannot meet the ~400-line slice size; no re-slicing plan",
+        "evidence": "#103 and #104 stay as reviewed. The pass is re-sliced into 1d-iii, iv and v stacked on #104, about 400 lines each, with the stack gated together (D-128 (2)). Resolved. The size estimate for 1d-iii is questioned separately in F-T-019-1364.",
+        "test": "10.5 table",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1324",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 406,
+        "title": "PR #105 — R4 treats fail-closed removal from a room the backend does not own as an availability cost only; contradicts section 5",
+        "evidence": "Section 5 now states the own_calls exception, and R6 points to it. The wording contradiction is resolved. The behaviour stays: pre-existing, backlog.",
+        "test": "Section 5 text",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1325",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 529,
+        "title": "PR #105 — T-016 cleanRoom raises room_cleanup_stuck after COMMIT, so a crash in between loses it; R5 now routes join cleanup through it",
+        "evidence": "Correctly left in the backlog under D-128 (4). Not a gate item.",
+        "test": "None (backlog)",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1361",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 416,
+        "title": "PR #105 — A database call that never replies has no client-side expiry, so R9/R10/R12 can end nowhere and leak pool clients",
+        "evidence": "R9 stops the chain at a step that 'fails or has an unknown outcome (... lost reply)'. R10 admits a target only when U 'failed or is unknown'. R12 says every schedule ends in a done row, a pending row, an R10 entry, or the sweep with a fixed-code count. The only cap the page names is RECORD_STATEMENT_TIMEOUT_MS, a server-side lock and statement timeout. The pool at 0b8bb42 (app.ts:45) has only connectionTimeoutMillis: no query_timeout and no keepAlive. A reply lost after the server's ACK (failover, or a NAT/LB flow drop) is never observed, so the step never classifies as unknown. Ordering (artifact O-1361): intake commits, then P1 hangs on c2, D gives fail closed, P3 is not done, U hangs on c3, Dw gives 503, and U never settles. There is no R10 entry, no retry, no room_cleanup_stuck and no livekit_removal_unpersisted, which breaks R12. c2 and c3 never return to the pool. After 10 such events (pg default max) every acquire fails, R10 overflows, and the section 4.5 sweep cannot run its decisions either, until a restart (which then discards R10, F-T-019-1362). The same hang inside an R10 retry's U freezes that entry: no next attempt and no alert. Family C models 'hang (ended by its cap)', which assumes the server cap ends a client wait, so the planned harness cannot catch this. A0 already models I-infinity for intake. The rule broken is D-004 ('cleanups that stay pending raise the fixed-code room_cleanup_stuck alert'). The documented behaviour broken is R12 and section 4.5's alert. Within the delta: R9's unknown classification, R10 and R12 are new text. Fix: a client-side expiry on every DB call just above the server cap, plus TCP keepalive. Expiry counts as unknown, and the client is destroyed, not released. Bound each R10 attempt the same way. Add a never-settling U to families C and D and to an R10 retry.",
+        "test": "Event ordering O-1361 in ship/reports/review-artifacts/T-019/pr105-r2-opus-orderings.md. Code evidence: git show 0b8bb42:projects/yaarian/services/backend/src/app.ts | sed -n 45p; git grep -n -i -E 'query_timeout|keepAlive|idle_in_transaction' 0b8bb42 -- projects/yaarian/services/backend/src (no matches).",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1362",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 432,
+        "title": "PR #105 — R10's owed room_cleanup_stuck alerts are lost silently on restart; R12 claims a fixed-code count that does not exist on that path",
+        "evidence": "R10 keeps attempts and age only in memory and alerts 'once per entry' at the threshold. R10 'Backstop' and R12 send the restart case to 'the sweep backstop with a fixed-code count'. But livekit_removal_unpersisted is raised only on overflow, and nothing counts the entries a restart discards. Section 4.5 requires room_cleanup_stuck 'preserved across restart', and D-004 lists the alert as the operator's signal for cleanups that stay pending. Ordering (artifact O-1362): the DB is down and LiveKit RoomService returns 503 while webhooks still arrive. A blocked user's join becomes R10 entry E. E retries at 1, 2, 4 and 8 s. A DB health check restarts the backend at 25 s (4 attempts, 25 s age). E vanishes with no alert and no count. In a restart loop shorter than the threshold, no room_cleanup_stuck is raised for the whole outage. Long-residence variant: an intake whose COMMIT was lost on the way in leaves c1 idle in transaction holding the unique key (no idle_in_transaction_session_timeout is set; the server keepalive is the OS default, about 2 h). Every R10 U fails at its 2 s cap for hours, so R10 entries are not short-lived, and any restart in that window loses their alerts. The removal delay is inside D-004's accepted gap, and D-001's timer clause is respected (no timer settles an entry). The silent loss of the alert is not accepted anywhere and has no D-NNN. Fix (choose one): (a) state it as a documented limitation to be decided by the human, and correct R12's 'fixed-code count' on restart; (b) on startup, raise a fixed-code warning when the previous process had any R10 entries, which needs a durable marker outside the DB, for example a local file; (c) drop R10 and fail closed without retention (the sweep is the only backstop), with the text matching.",
+        "test": "Event ordering O-1362 (restart and long-residence variants) in ship/reports/review-artifacts/T-019/pr105-r2-opus-orderings.md.",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1363",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 431,
+        "title": "PR #105 — When an R10 entry persists, its alert clock resets (attempts 0, received_at = now)",
+        "evidence": "R10 exits when U commits, but the page does not say that U carries the entry's attempts or first-seen time. U's INSERT at 0b8bb42 (failClosed) sets neither received_at nor attempts. Ordering (artifact O-1362, reset variant): E reaches 59 s and 4 attempts, the DB returns, U commits, and the durable row starts at age 0 and attempts 0. room_cleanup_stuck then comes at about 75 to 120 s after the first failure, not 60 s. MINOR: the alert is delayed, not lost. Fix: U writes received_at from the entry's first-seen time (wall clock captured at t_v) and attempts from the entry, or the page states the reset.",
+        "test": "Reset variant in ship/reports/review-artifacts/T-019/pr105-r2-opus-orderings.md.",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1364",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 525,
+        "title": "PR #105 — The 1d-iii estimate of 'about 400' looks low: the shared harness plus seven DB tests plus the code is closer to 600",
+        "evidence": "1d-iii carries join-phases.ts (Clock, observed-time deadlines, gate, commit wait) replacing within(), the webhook P0 rewrite, change() detach in delivery.ts, and drainDetached. It also carries the whole no-DB harness: a fake clock with ADV/FIRE, Deferred, the causal-constraint permutation enumerator and the R1 to R12 oracle for A0 and A. Then come the verbatim AT-1231a/b (27 + 35 added lines in the saved patches), AT-1111 (21), AT-1301 and AT-1305 (from the 137-line schedules file), plus the new AT-1231b+, the AT-intake-late half, and AT-late-commit (c) with its deferred-trigger latch. A reasonable count is 550 to 650 changed lines, near review-protocol section 1's 600-line 'split before review' rule in the area that regressed three times. Not gating, since the slice plan can be re-cut when the PR is opened. Suggest putting the harness (clock, Deferred, enumerator) with A0 and A in its own PR before join-phases.ts, or moving AT-intake-late and AT-late-commit (c) to 1d-iv.",
+        "test": "Line counts of the saved patches: grep -c '^+[^+]' s1d-r3-astra-103.patch (27), s1d-r3-astra-104.patch (35), s1d-od-opus-probe.patch (21); wc -l pr105-astra-schedules.test.ts (137).",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "summary": "PASS for #107 at 19a2bba against origin/main 341bcc9. Round 1 reviewed the three backend files and only the addendum edits since #75. No gating defects. npm ci --ignore-scripts, typecheck, lint and test:m1 passed (266 shared, 179 backend, 319 mobile, 10 mobile TODO). D-116 is implemented for mutual jobs. Each socket transaction locks the session and both accounts, rereads the friendship, checks membership, projection and viewer write stamp, mints on that recipient's locked generation and rechecks the session before sending under lock. Minted frames bypass the protocol cache. A revoke before dispatch drops the job while a re-enable can restore the projection. Viewer OFF/ON invalidates the stamp. No raw friend bit or generation is exposed. Existing delivered re-enable notifications can imply a previous revoke as acknowledged in the addendum. I found no additional silent-revoke signal. Confirmation records the historical offer without consulting current toggles. Another successful confirmation after mint can still cause 409. Restart loses pending hints and the volatile key, so outstanding tokens conflict, persisted confirmations survive and REST resync is required. Verified restart behavior by code inspection, not a process kill. Reproduced 901 failing on main at the mint count and passing on head. The revoke test checks both absence of delivery and absence of a second mint. The privacy test's final loop changes the GET projection with the toggle, so it cannot isolate a post-delivery revoke. The saved two-socket control covers that gap. Gate the first enable, revoke, GET and confirm nonmutual at 3, re-enable, drain both sockets, revoke again and confirm the first frame. Main returned 409, head returned 200 at 4 with distinct socket receipts and all same-generation retries conflicting without writes. Insert pr107-astra-probes.ts inside the existing consent-receipts.test.ts describe and run Vitest filtered to PR107. The two diagnostic failures below intentionally extend direct confirmation beyond D-116's scope.",
+  "findings": [
+    {
+      "id": "F-T-028-2001",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+      "line": 174,
+      "title": "PR #107 — Delayed own echo retains the PUT generation",
+      "evidence": "On a warm friendship with friend ON, viewer enables, holds the echo, confirms an identical GET at revision 1, then releases the echo. The echoed PUT receipt returns 409 instead of a direct 200 on both main and head, with no watermark change. This dates the viewer's own PUT. The addendum requires identical PUT and echo receipts, and the original projection was mutual at the write. No hidden friend cycle is needed or disclosed. Keep deduplication and conflict recovery.",
+      "test": "ship/reports/review-artifacts/T-028/pr107-astra-probes.ts (PR107 delayed own)",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-2002",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+      "line": 63,
+      "title": "PR #107 — Delayed warm-up offer retains its original generation",
+      "evidence": "Age a cold friendship 25 hours, send one message each and hold the viewer's warm-up event. Confirm the warmed GET at 1 before release. The unchanged warmed projection's queued receipt returns 409 instead of 200 on both main and head without a write. This dates warm-up only. Mutual is fixed false and the event does not depend on a friend's consent toggle. No equivalent F-T-028-1501 revoke inference established.",
+      "test": "ship/reports/review-artifacts/T-028/pr107-astra-probes.ts (PR107 delayed warm)",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-2003",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/docs/revision-design-addendum-watermark.md",
+      "line": 361,
+      "title": "PR #107 — F-T-028-1502 note gives conflicting merge instructions",
+      "evidence": "After 1c, landing T-014 Contract A before the T-028 backend satisfies step 4 and the new phrase “ship in either order” but contradicts line 360 and D-116. Keep technical independence separate from the chosen merge order. State 1c → T-028 backend → T-014 Contract A in step 4 and remove the either-order wording. The saved text check fails on head.",
+      "test": "ship/reports/review-artifacts/T-028/pr107-astra-order.py",
+      "decision": null
+    }
+  ]
+}
