@@ -6,6 +6,7 @@ import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync } from "no
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { repinScratch } from "./guard-test-helpers.mjs";
 import { hookEnvProblems, setsWorkspaceKey, yamlFeatureProblems } from "./pnpm-guard-static.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -78,6 +79,7 @@ test("a workspace file pnpm cannot parse fails closed without absolute paths or 
   const dir = mkdtempSync(join(parent, "guard-unparsable-"));
   cpSync(root, dir, { recursive: true, filter: (p) => !SKIPPED.has(p.split("/").pop()) });
   appendFileSync(join(dir, "pnpm-workspace.yaml"), "\nbroken: [unclosed\n");
+  repinScratch(dir); // a reviewed hash update, so that the guard reaches pnpm
   const result = spawnSync("node", ["scripts/check-pnpm-guards.mjs"], { cwd: dir, encoding: "utf8" });
   const output = `${result.stdout}${result.stderr}`;
   assert.equal(result.status, 1, output);

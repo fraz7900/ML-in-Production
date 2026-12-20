@@ -16,7 +16,7 @@ const REGISTRY = "https://registry.npmjs.org";
 const LIFECYCLE = ["preinstall", "install", "postinstall"];
 const CONCURRENCY = 24;
 const ATTEMPTS = 3;
-const ENTRY = /^ {2}'?((?:@[^/\s']+\/)?[^@\s']+)@(\d[^\s':]*)'?:$/;
+const ENTRY = /^ {2}'?((?:@[^/\s'"]+\/)?[^@\s'"]+)@(\d[^\s'":]*)'?:$/;
 const INTEGRITY = /^ {4}resolution: \{integrity: (sha512-[A-Za-z0-9+/=]+)\}$/;
 
 /** Every package of both lockfile documents as { name, version, integrity }. */
@@ -29,35 +29,57 @@ export function lockEntries(text) {
  * never installed into the project) as the first document and the project's packages as the last.
  */
 export function lockEntriesByDocument(text) {
+  // Strict (F-T-022-804, D-096): an entry is never dropped silently. Every two-space line of a `packages:` section must
+  // be a plain package header and every header needs its integrity-only resolution line; anything else (a trailing
+  // comment, other quoting, an extra field) throws with the line number, so coverage is 1154 of 1154 or the check fails.
   const documents = [[]];
   let inPackages = false;
   let pending = null;
-  for (const line of text.split("\n")) {
+  const closePending = () => {
+    if (pending) throw new Error(`lockfile line ${pending.line}: package header has no integrity-only resolution (cannot verify its signature)`);
+  };
+  text.split("\n").forEach((line, index) => {
+    const lineNumber = index + 1;
     if (line === "---") {
+      closePending();
       documents.push([]);
       inPackages = false;
-      pending = null;
-      continue;
+      return;
     }
-    const entries = documents[documents.length - 1];
     if (/^\S/.test(line)) {
+      closePending();
       inPackages = line === "packages:";
+      return;
+    }
+    if (!inPackages) return;
+    if (/^ {2}\S/.test(line)) {
+      closePending();
+      const header = ENTRY.exec(line);
+      if (!header) throw new Error(`lockfile line ${lineNumber}: a packages line is not a plain package header (comment, quoting or spacing differs)`);
+      pending = { name: header[1], version: header[2], line: lineNumber };
+      return;
+    }
+    if (pending && /^ {4}resolution:/.test(line)) {
+      const integrity = INTEGRITY.exec(line);
+      if (!integrity) throw new Error(`lockfile line ${lineNumber}: resolution is not integrity-only`);
+      documents[documents.length - 1].push({ name: pending.name, version: pending.version, integrity: integrity[1] });
       pending = null;
-      continue;
     }
-    if (!inPackages) continue;
-    const header = ENTRY.exec(line);
-    if (header) {
-      pending = { name: header[1], version: header[2] };
-      continue;
-    }
-    const integrity = pending && INTEGRITY.exec(line);
-    if (integrity) {
-      entries.push({ ...pending, integrity: integrity[1] });
-      pending = null;
-    }
-  }
+  });
+  closePending();
   return documents;
+}
+
+/** The number of package header lines of all `packages:` sections, counted without the entry parser. */
+export function lockHeaderCount(text) {
+  let inPackages = false;
+  let count = 0;
+  for (const line of text.split("\n")) {
+    if (line === "---") inPackages = false;
+    else if (/^\S/.test(line)) inPackages = line === "packages:";
+    else if (inPackages && /^ {2}\S/.test(line)) count += 1;
+  }
+  return count;
 }
 
 /** @returns {string|null} a problem, or null when a registry key signed name@version:integrity */
@@ -85,9 +107,10 @@ async function getJson(url) {
     try {
       const response = await fetch(url, { headers: { accept: "application/json" } });
       if (response.ok) return await response.json();
-      lastError = new Error(`HTTP ${response.status} for ${url}`);
+      lastError = new Error(`registry answered HTTP ${response.status}`);
     } catch (error) {
-      lastError = error;
+      // No host or path in the message (F-T-022-803): only the kind of failure.
+      lastError = new Error(`registry request failed (${error?.cause?.code ?? error?.name ?? "error"})`);
     }
   }
   throw lastError;
@@ -109,8 +132,11 @@ async function mapLimited(items, limit, work) {
 
 async function main() {
   const root = fileURLToPath(new URL("..", import.meta.url));
-  const documents = lockEntriesByDocument(readFileSync(`${root}pnpm-lock.yaml`, "utf8"));
+  const lockText = readFileSync(`${root}pnpm-lock.yaml`, "utf8");
+  const documents = lockEntriesByDocument(lockText);
   const entries = documents.flat();
+  const headers = lockHeaderCount(lockText);
+  if (entries.length !== headers) throw new Error(`lockfile has ${headers} package headers but ${entries.length} parsed entries: coverage must be complete`);
   const projectPackages = new Set(documents[documents.length - 1].map(({ name, version }) => `${name}@${version}`));
   const out = execFileSync("pnpm", ["config", "get", "allowBuilds", "--json"], { cwd: root, encoding: "utf8" }).trim();
   const allowBuilds = out === "" ? {} : JSON.parse(out);
@@ -132,7 +158,14 @@ async function main() {
     console.error(`lockfile signature check FAILED:\n- ${problems.sort().join("\n- ")}`);
     process.exit(1);
   }
-  console.log(`lockfile signature check passed: ${entries.length} entries verified against the lockfile integrity; every script-declaring package has a denied-build decision`);
+  console.log(`lockfile signature check passed: ${entries.length} of ${headers} entries verified against the lockfile integrity; every script-declaring package has a denied-build decision`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((error) => {
+    // Messages built here carry no path or host; anything else prints only its code (F-T-022-803).
+    const known = /^(lockfile |registry )/.test(error?.message ?? "");
+    console.error(`lockfile signature check FAILED:\n- ${known ? error.message : `unexpected error${typeof error?.code === "string" ? ` (${error.code})` : ""}`}`);
+    process.exit(1);
+  });
+}

@@ -48,6 +48,9 @@ async function main() {
   writeFileSync(archive, bytes);
   execFileSync("npm", ["install", "--prefix", parent, "--ignore-scripts", "--no-audit", "--no-fund", "--no-package-lock", archive], { stdio: "inherit" });
   const bin = join(parent, "node_modules", ".bin");
+  // F-T-022-805: this is the one pnpm call before the guard. It MUST run in `parent`, outside the project: pnpm reads a
+  // project's config from the working directory upward, and even `pnpm --version` loads a configured pnpmfile when it
+  // runs inside a project (pnpm-guard-pins.test.mjs shows both: loaded inside, not loaded outside).
   const reported = execFileSync(join(bin, "pnpm"), ["--version"], { encoding: "utf8", cwd: parent }).trim();
   if (reported !== pin.version) throw new Error(`installed pnpm reports ${reported}, expected ${pin.version}`);
   if (process.env.GITHUB_PATH) appendFileSync(process.env.GITHUB_PATH, `${bin}\n`);

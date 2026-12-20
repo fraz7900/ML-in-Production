@@ -5,6 +5,9 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+/** An error whose message is safe to print as it is: no path, host or stack (F-T-022-803). */
+export class GuardError extends Error {}
+
 // The last day the list may be non-empty. From the day after, the check fails and the list must be removed.
 export const EXCLUDE_LAST_VALID_DAY = "2026-12-31";
 
@@ -26,7 +29,7 @@ export function loadApprovedExcludes() {
   const lines = readFileSync(fileURLToPath(APPROVED_FILE), "utf8").split("\n").filter(Boolean);
   const digest = sha256OfLines(lines);
   if (digest !== APPROVED_EXCLUDES_SHA256) {
-    throw new Error(`${fileURLToPath(APPROVED_FILE)} sha256 is ${digest}, expected ${APPROVED_EXCLUDES_SHA256}: a change to the approved age exceptions needs a human decision`);
+    throw new GuardError(`scripts/approved-release-age-exclude.txt sha256 is ${digest}, expected ${APPROVED_EXCLUDES_SHA256}: a change to the approved age exceptions needs a human decision`);
   }
   return lines;
 }

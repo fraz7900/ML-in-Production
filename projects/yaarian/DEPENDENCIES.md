@@ -168,6 +168,25 @@ pnpm 11 reads only auth and registry settings from `.npmrc` and only `pnpm_confi
   workspace or user config (pnpm's built-in `@jsr` route is allowed and no locked package uses it), every locked scope
   resolves to `https://registry.npmjs.org/`, every lockfile `resolution` is an integrity hash. Scripts and CI use pnpm
   as resolved here, so a hook or a registry route cannot be added unnoticed (F-T-022-401, F-T-022-402).
+- **Pinned config bytes (fix pass 4, D-096, F-T-022-402).** The guard also pins the exact bytes of `pnpm-workspace.yaml`
+  and `.npmrc` (sha256 in `PINNED_CONFIG_SHA256`, `scripts/pnpm-guard-static.mjs`): ANY change, even a comment or a
+  blank line, fails CI until the same PR updates the matching digest, so a human reviews the change to those two files and
+  the digest together. How: after the reviewed edit run `sha256sum pnpm-workspace.yaml .npmrc` (nothing else changes)
+  and paste the new digest(s); removing an entry from `minimumReleaseAgeExclude` is such an edit. Next to the pin,
+  `lockfileDir` and every `pnpmfile`, `globalPnpmfile` and `configDependencies` setting (any case or kebab spelling) are
+  refused outright in both files, in the environment (`pnpm_config_*`, `npm_config_*`, any case), and in the user and
+  global pnpm config (`$XDG_CONFIG_HOME/pnpm`, `~/.config/pnpm`, `~/.npmrc`, read as text, never through pnpm); `${...}`
+  references in the two files are refused. All of this runs before the first pnpm call. The guard's output names settings
+  only (no path, registry host or stack trace); `scripts/check-pnpm-guards.mjs` is a thin entry that turns any other error
+  into one fixed line. The one pnpm call before the guard is the installer's `pnpm --version`, which runs OUTSIDE the
+  project (pnpm loads a configured pnpmfile even for `--version` when it runs inside a project;
+  `scripts/pnpm-guard-pins.test.mjs` shows both).
+- **The lockfile parser is strict (F-T-022-804).** `scripts/verify-lock-signatures.mjs` fails with the line number on any
+  `packages:` line that is not a plain package header (a trailing comment, other quoting, spacing) and on any header
+  without an integrity-only resolution, and checks `parsed entries == package header lines` (1154 of 1154), so no
+  locked package can drop out of the signature or build-decision check.
+- **Both npm audits must exit 0 (F-T-022-802)** before the parity step reads any output, and the D-072 installed-build
+  check runs on the hoisted tree the parity step installs too (F-T-022-801).
 - `ignoreScripts: true` is the real block and never changes. `allowBuilds` lists `esbuild`, `@parcel/watcher` and
   `fsevents` as `false` (reviewed, never run); an entry set to `true` or an unreviewed entry needs the human. Gates
   (F-T-022-405, D-072): the guard fails if any of the three decisions is removed or not `false`;

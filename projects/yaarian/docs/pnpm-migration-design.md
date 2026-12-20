@@ -392,6 +392,26 @@ of the single merge commit restores `package-lock.json`, the npm CI and the docs
     copy); the workflow test also catches a quoted `cache: 'pnpm'` and any pnpm command before the guard, without a
     `pnpm store path` exception; a pnpm call that fails inside the guard prints one fixed line, no path or stack trace.
 
+## Fix pass 4 decisions (PR #58 round-2 Astra delta T-022.6, D-096; findings F-T-022-402 residual, 801..805)
+
+16. **Pin the bytes instead of chasing spellings** (402, D-096): a third reviewer found two more ways to make pnpm load a
+    hook through `pnpm-workspace.yaml` (`lockfileDir: sub`, which loads `sub/.pnpmfile.*`, and an environment-fallback
+    key `${X:-pnpmfile}`), so the spelling-by-spelling approach of fix passes 2 and 3 cannot be finished. The guard now
+    pins the sha256 of `pnpm-workspace.yaml` and `.npmrc` (any change fails until a reviewed digest update), forbids
+    `lockfileDir`, `pnpmfile`, `globalPnpmfile`, `configDependencies` and `${...}` outright, reads the user and global
+    pnpm config as TEXT, and refuses hook-related environment variables, all before the first pnpm call. The earlier YAML
+    allow rule stays as a second layer. The probes re-pin a scratch copy (a simulated reviewed update) so the deeper
+    checks keep being tested. Consequence: a legitimate edit of either file needs a digest update in the same PR.
+17. **Parity step** (801, 802): the D-072 installed-build check also runs on the hoisted tree it installs (`declaredBuilds`
+    walks both layouts), and both `npm audit signatures` calls must exit 0 before their output is read.
+18. **Strict lockfile parsing** (804): see DEPENDENCIES.md; 1154 of 1154.
+19. **Output** (803, 805): the guard, the lock verifier and the parity script print setting names, scope names and fixed
+    text only. The installer's `pnpm --version` runs outside the project because pnpm loads a configured pnpmfile even
+    for `--version` inside a project (tested).
+20. **Not taken from the fix-pass-3 check** (F-T-022-701, 702): the pin makes both moot (an edited workspace file never
+    reaches pnpm, so there is no pnpm reason to keep, and a trailing-comment edit needs a digest update anyway). The
+    comment-prose false positives (701) fail closed; backlog.
+
 ## Sources
 
 - P1 https://pnpm.io/settings: "Only auth, registry, TLS, proxy, and `local-address` settings are read from `.npmrc` files."

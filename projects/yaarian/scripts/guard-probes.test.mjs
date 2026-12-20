@@ -10,6 +10,7 @@ import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, writeFile
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { repinScratch } from "./guard-test-helpers.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const scratchParent = process.env.GUARD_PROBE_SCRATCH ?? process.env.RUNNER_TEMP;
@@ -23,7 +24,10 @@ function scratchCopy(label) {
   return dir;
 }
 
+// A probe mutates a pinned config file and still wants the DEEPER checks to run: re-pin the scratch copy first, as a
+// reviewed hash update would (the pin itself is tested in pnpm-guard-pins.test.mjs).
 function runGuard(dir) {
+  repinScratch(dir);
   const result = spawnSync("node", ["scripts/check-pnpm-guards.mjs"], { cwd: dir, encoding: "utf8" });
   return { status: result.status, output: `${result.stdout}${result.stderr}` };
 }

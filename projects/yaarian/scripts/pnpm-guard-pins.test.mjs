@@ -183,11 +183,15 @@ test("the installer runs its version check outside the project directory", () =>
   assert.match(source, /outside the project/i, "the reason is documented next to the call");
 });
 
-test("`pnpm --version` does not load a configured pnpmfile, even inside the project", () => {
+test("`pnpm --version` loads a configured pnpmfile inside a project but not outside it (why the bootstrap runs outside)", () => {
   const dir = scratchProject("version");
   writeFileSync(join(dir, "hook.cjs"), MARKER_HOOK);
   appendFileSync(join(dir, "pnpm-workspace.yaml"), "\npnpmfile: ./hook.cjs\n");
-  const result = spawnSync("pnpm", ["--version"], { cwd: dir, encoding: "utf8" });
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(existsSync(join(dir, "HOOK_RAN")), false, "`pnpm --version` loaded the hook: the bootstrap must move after the guard");
+  const outside = mkdtempSync(join(process.env.GUARD_PROBE_SCRATCH ?? process.env.RUNNER_TEMP, "outside-"));
+  const away = spawnSync("pnpm", ["--version"], { cwd: outside, encoding: "utf8" });
+  assert.equal(away.status, 0, away.stderr);
+  assert.equal(existsSync(join(dir, "HOOK_RAN")), false, "`pnpm --version` loaded the project's hook from outside the project");
+  const inside = spawnSync("pnpm", ["--version"], { cwd: dir, encoding: "utf8" });
+  assert.equal(inside.status, 0, inside.stderr);
+  assert.equal(existsSync(join(dir, "HOOK_RAN")), true, "pnpm no longer loads the hook for --version: the comment in install-pinned-pnpm.mjs is out of date");
 });

@@ -49,6 +49,7 @@ function hoistedTree() {
   put("esbuild", { name: "esbuild", version: "0.28.2", scripts: { postinstall: "node install.js" } });
   put("@parcel/watcher", { name: "@parcel/watcher", version: "2.6.0", scripts: { install: "node-gyp-build" } });
   put("left-pad", { name: "left-pad", version: "1.3.0" });
+  put("tool", { name: "tool", version: "1.0.0" });
   put("tool/node_modules/@scope/nested", { name: "@scope/nested", version: "1.0.0", scripts: { preinstall: "echo hi" } });
   writeFileSync(join(root, "node_modules", ".modules.yaml"), JSON.stringify({ pendingBuilds: ["esbuild@0.28.2", "@parcel/watcher@2.6.0", "@scope/nested@1.0.0"] }));
   return root;
