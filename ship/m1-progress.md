@@ -1096,3 +1096,9 @@ WSL (as your normal user):
   keeps the last reported 84% until the account is used). Launched under D-087: the T-027 slice 1 Astra round-2 delta
   on codex-academic (ae2a6464, ca71ec1..711e0ef); it stops at once if the seat reports > ~85%. Seat logic note: after
   a reset, read ai-status as well as the sampler.
+- 2026-12-19 22:10 EST T-028.3 Astra round-2 delta of slice 1 (PR #70, e53d958, codex-personal): FAIL. BLOCKER 201
+  fixed (PUT with revision answers 400 again, settings unchanged). New MAJOR F-T-028-401: keeping CallSettings
+  revision-free narrows the app's reply validators (apps/mobile/src/api/client.ts lines 224, 232), so the app on main
+  would reject slice 2's versioned settings replies until slice 3 lands (the design required the app to tolerate the
+  field meanwhile). MINOR 203 partly open (3 consent mutants still survive; no leak in real code). Waiting for the Opus
+  round-2 delta (873c21d0); then one question to the human (protocol 4.4: shared contract, D-066 does not apply).

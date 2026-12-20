@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "FAIL",
+  "reviewed_head": "e53d958a6435cdec2d08a4ae38509c3a2b203c3b",
+  "base": "b626fe981e2d21948c8808bca71c81615afc3ecd",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "09329ba5-9f30-47ba-99a2-a7abe65f4aa2"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/consent.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/signaling.ts"
+  ],
+  "written_at": "2026-12-20T03:00:54.452375+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. PR #70 slice 1 round 2, b626fe9..e53d958a6435cdec2d08a4ae38509c3a2b203c3b verified locally and on GitHub. F-T-028-201 fixed. F-T-028-401 breaks the documented rollout and F-T-028-203 remains a minor coverage gap. Fix pass red then green. Install, typecheck, lint, DB-enabled M1 (226 shared, 111 backend, 246 mobile, 15 todo), root checks (83 passed, 1 GPU skip) and both CI workflows passed. The second round-1 record came from local ship-ledger and matched the main checkout byte for byte because the remote-tracking ledger lacked it.",
+    "findings": [
+      {
+        "id": "F-T-028-201",
+        "severity": "BLOCKER",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/consent.ts",
+        "line": 155,
+        "title": "Settings PUT rejects a reply-only revision again",
+        "evidence": "CallSettings now aliases strict CallSettingsUpdate. Built shared from e53d958 and ran the original integration test inside an archived e53d958 backend against the shared database. Authenticated PUT with revision 7 returned 400 invalid_request and a second GET matched the original settings. All three companion route, mobile fetch and writer probes passed. The new shared regression test covers the parser, while the full database probe remains external.",
+        "test": "ship/reports/review-artifacts/T-028/s1-r2-astra-db.test.ts",
+        "decision": null,
+        "class": "regression"
+      },
+      {
+        "id": "F-T-028-202",
+        "severity": "MINOR",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/consent.ts",
+        "line": 23,
+        "title": "Watermark reuse and the mark-before-send race are explicit",
+        "evidence": "Lines 23-29 condition reuse on no intervening value shown across sessions and describe a recorded but unsent change. Replayed the D-093 examples. Starting at A7 an unmarked B followed by A yields 7. Marking B8 then returning to A yields 9 even if the send failed.",
+        "test": "ship/reports/review-artifacts/T-028/s1-r2-astra-watermark.py",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-028-203",
+        "severity": "MINOR",
+        "status": "not-fixed",
+        "file": "projects/yaarian/packages/shared/src/contracts.test.ts",
+        "line": 719,
+        "title": "Three consent mutations still survive the committed tests",
+        "evidence": "Adapted the two settings event mutations to CallSettingsState and ran all 19 original mutants independently. The 226 tests caught 16, including the undefined key, required settings revision and nested extra key. They still pass if a hidden friend toggle increments revision while the viewer is off, if consent.updated strips revision, or if its envelope accepts extra keys. No leak observed in unmodified production code. Add the fixed-revision two-toggle projection and strict consent frame tests in the companion revision.test.ts. With --strong all 19 and the additional optional-settings mutant fail and the control passes 229 tests.",
+        "test": "ship/reports/review-artifacts/T-028/s1-r2-astra-mutations.py",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-028-204",
+        "severity": "MINOR",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/contracts.test.ts",
+        "line": 736,
+        "title": "Fix pass commits failing parser tests before the implementation",
+        "evidence": "The original combined b626fe9 commit is unchanged. Its direct child 4ab73b8 adds only tests. Vitest failed twice with 224 passing because CallSettings accepted revision and CallSettingsState was absent. Direct child e53d958 passed all 226. The existing reply assertions move to CallSettingsState and the new body assertion remains. This satisfies the requested order for the fix pass.",
+        "test": "ship/reports/review-artifacts/T-028/s1-r2-astra-red.sh",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-028-101",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+        "line": 117,
+        "title": "The existing backend PUT parser rejects client revisions",
+        "evidence": "The independent authenticated revision 999 test returned 400 at e53d958. The revision 7 probe additionally verified unchanged stored settings. Both ran against isolated database schemas. The current parser is the strict alias at consent.ts line 155.",
+        "test": "ship/reports/review-artifacts/T-028/s1-r2-astra-db.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-102",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/consent.ts",
+        "line": 30,
+        "title": "The rollout comment no longer promises hint handling",
+        "evidence": "Lines 29-30 leave missing-revision handling to design section 6 in slice 3. That rule rejects unversioned replies and ignores unversioned events. The separate issue with versioned settings replies before slice 3 is F-T-028-401.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-028-103",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/consent.ts",
+        "line": 33,
+        "title": "Repeated revisions and the residual race are documented",
+        "evidence": "ResourceRevision now says never decreases, allowing repeated values. Lines 23-28 describe the account-wide mark and possible failed delivery directly, without requiring the design branch to understand the exception.",
+        "test": "ship/reports/review-artifacts/T-028/s1-r2-astra-watermark.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-104",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/contracts.test.ts",
+        "line": 747,
+        "title": "Settings event requires a settings payload",
+        "evidence": "Lines 747-751 reject a bare envelope and unknown nested keys while accepting unversioned settings. Changing the member to CallSettingsState.optional() fails the suite. The separate explicit undefined property mutation also fails at line 756.",
+        "test": "ship/reports/review-artifacts/T-028/s1-r2-astra-mutations.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-401",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "line": 155,
+        "title": "Pre-slice-3 mobile rejects versioned settings replies from slice 2",
+        "evidence": "T-028 adopts design 6278cf3 section 7 item 3, which requires the app to tolerate revision until slice 3. The new alias also narrows the response validators at apps/mobile/src/api/client.ts lines 224 and 232. With the actual settingsGet fixture from c71c45b used as an HTTP 200 GET and PUT reply, b626fe9 passes all five probes. At e53d958 CallSettingsState validates the fixture and ServerEvent preserves the event, but both mobile calls throw invalid_response at line 116. Legacy replies pass. This breaks settings reads and the fresh GET required by CallSettingsWriter before writes when slice 2 starts returning revision. The current unversioned backend does not trigger it. Stage mobile response parsing and return types on CallSettingsState before slice 2 emits revisions. Keep both PUT inputs on CallSettingsUpdate, use CallSettingsState for backend replies and events, and retain the slice 3 ordering work. Update the PR description and design handoff to reflect the rename. Copy compare.sh and rollout.test.mts together retaining their prefixes, then run the script from the repository root after npm ci.",
+        "test": "ship/reports/review-artifacts/T-028/s1-r2-astra-compare.sh",
+        "decision": null,
+        "file": "projects/yaarian/packages/shared/src/consent.ts"
+      }
+    ]
+  }
+}

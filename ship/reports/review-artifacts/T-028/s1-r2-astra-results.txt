@@ -1,0 +1,74 @@
+Shared suite at e53d958. Pass on a mutant means it survived.
+226 committed tests
+control pass
+zero killed
+unsafe killed
+coercion killed
+missing consent killed
+missing settings killed
+consent passthrough killed
+settings strip killed
+PUT revision killed
+mutual refine killed
+warm refine killed
+omit revision killed
+undefined property killed
+hidden toggle leak pass
+settings envelope killed
+event list killed
+consent event loses revision pass
+consent event extra key pass
+settings event nested extra killed
+settings event requires revision killed
+missing settings payload killed
+229 with supplemental tests
+control pass
+zero killed
+unsafe killed
+coercion killed
+missing consent killed
+missing settings killed
+consent passthrough killed
+settings strip killed
+PUT revision killed
+mutual refine killed
+warm refine killed
+omit revision killed
+undefined property killed
+hidden toggle leak killed
+settings envelope killed
+event list killed
+consent event loses revision killed
+consent event extra key killed
+settings event nested extra killed
+settings event requires revision killed
+missing settings payload killed
+Rollout against c71c45b settings fixture
+b626fe9
+✔ wire event preserves the versioned settings (2.937575ms)
+✔ GET legacy reply (0.345184ms)
+✔ GET versioned reply (0.113796ms)
+✔ PUT legacy reply (0.159847ms)
+✔ PUT versioned reply (0.139987ms)
+e53d958
+✔ wire event preserves the versioned settings (3.893686ms)
+✔ GET legacy reply (0.859651ms)
+✖ GET versioned reply (1.155918ms)
+✔ PUT legacy reply (0.453094ms)
+✖ PUT versioned reply (0.339813ms)
+✖ failing tests:
+✖ GET versioned reply (1.155918ms)
+  ApiError: invalid_response
+    status: 200
+✖ PUT versioned reply (0.339813ms)
+  ApiError: invalid_response
+    status: 200
+Tests first
+AssertionError: expected true to be false // Object.is equality
+TypeError: Cannot read properties of undefined (reading 'safeParse')
+      Tests  2 failed | 224 passed (226)
+4ab73b8 exit 1
+      Tests  226 passed (226)
+e53d958 exit 0
+Authenticated PUT probes for F-T-028-101 and F-T-028-201
+      Tests  2 passed | 70 skipped (72)
