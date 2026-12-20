@@ -76,6 +76,42 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
     return { w, ...join };
   }
 
+  it("postcommit cleanup cannot hold up a committed denial indefinitely", async () => {
+    const w = await createWorld(db.pool, "ended");
+    const join = joinedEvent(w, "PA_cleanup");
+    const id = join.id;
+    roomList = [{ name: w.id, sid: w.sid, metadata: w.nonce }];
+    members = [{ room: w.id, identity: w.identity.callee, sid: "PA_cleanup" }];
+    const config = { ...db.config, JOIN_CHECK_LOCK_WAIT_MS: 800 };
+    // Give a second transaction time to queue for the call row before decision commit.
+    await sql(`CREATE FUNCTION pause_deny() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN PERFORM pg_sleep(0.35); RETURN NEW; END $$`);
+    await sql("CREATE TRIGGER pause_deny BEFORE UPDATE OF work ON livekit_inbox FOR EACH ROW EXECUTE FUNCTION pause_deny()");
+    const holder = await db.pool.connect();
+    await holder.query("BEGIN");
+    const listener = buildWebhookApp({ pool: db.pool, config, ...joinChecker(services({ config }), controls) });
+    await listener.listen({ host: "127.0.0.1", port: 0 });
+    const reply = postSigned((listener.server.address() as AddressInfo).port, join).then(r => r.status);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 150));
+      await holder.query("SELECT id FROM calls WHERE id=$1 FOR UPDATE", [w.id]);
+      expect(await row(id)).toMatchObject({ state: "pending", work: "remove" });
+      const result = await Promise.race([reply, new Promise(resolve => setTimeout(() => resolve("waiting"), 1350))]);
+      const locks = await holder.query(`SELECT count(*)::int AS blocked FROM pg_stat_activity
+        WHERE pg_backend_pid() = ANY(pg_blocking_pids(pid)) AND wait_event_type='Lock'
+        AND query LIKE 'SELECT id FROM calls%FOR UPDATE%'`);
+      expect([result, locks.rows[0].blocked, members.length, removeCalls.length])
+        .not.toEqual(["waiting", 1, 1, 0]);
+      expect(members).toEqual([]);
+    } finally {
+      await holder.query("ROLLBACK");
+      holder.release();
+      await reply;
+      await listener.close();
+      await sql("DROP TRIGGER pause_deny ON livekit_inbox");
+    }
+  });
+
   it("removes a denied participant right after the decision commits and completes the item, tagged path join", async () => {
     const { w, id } = await denied();
     expect(await processInboxEvent(services(), id, controls)).toBe("denied");
