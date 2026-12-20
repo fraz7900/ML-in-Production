@@ -66,8 +66,11 @@ session ownership.
 Under D-112, the build's callee Accept capability defaults off. Rings and Decline remain available. The controller
 refuses Accept intents before dispatch, even through stale or bypassed UI. Switch the gate on per deployment
 only after the build uses T-014 Contract A's strict REST parser and T-014 backend A has rolled out. During
-coexistence, have the pinned call adapter send `Call-View: 2` on accept POST and recovery GET to request the
-marked REST view (PR #77). Before enabling Accept, verify the header and strict parsing on both requests
+coexistence, have the pinned call adapter send `Call-View: 2` on EVERY call REST request (create, accept and
+other action POSTs, the 2 s poll, the socket-open and foreground refresh GETs, the corrective GET for a retired
+decline, the recovery GET after an accept conflict, and the token POST) to request the marked REST view
+(PR #77; F-T-015-302). An unmarked read can end the winning session as `answeredElsewhere`, so no call path may
+omit it. Before enabling Accept, verify the header and strict parsing on accept and on every read path
 against the deployed backend, including `acceptedByThisSession` for the winning and losing callee sessions.
 Do not infer deployment support from a socket hint. A call itself still needs a positive marker and the
 original local intent to join. A matching accept success on main can be identical for the winning session
