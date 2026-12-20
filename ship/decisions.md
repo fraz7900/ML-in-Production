@@ -2208,7 +2208,7 @@ six are the recommended options"). The operator's message, quoted:
   the new names; the design note records the rename (F-T-028-502) and the PR bodies say so; T-014 is told of the
   rename and does not redo what T-028 does. Merge order (human): #70, then the mobile PR, then #71.
 
-## D-104 (PENDING; asked 2026-12-19 ~22:45 EST): T-028 slice 2: when may the server count a consent update as "seen"?
+## D-104 (ANSWERED, see D-106; asked 2026-12-19 ~22:45 EST): T-028 slice 2: when may the server count a consent update as "seen"?
 
 - Asked by: the orchestrator. Full analysis: draft docs PR #75 (projects/yaarian/docs/revision-design-addendum-watermark.md,
   commit 64026ac), written by the Astra designer after the slice 2 round-1 reviews (PR #71: Opus FAIL F-T-028-301/302,
@@ -2250,3 +2250,19 @@ six are the recommended options"). The operator's message, quoted:
   account as codex-personal. So 6dc3493 ran on the codex-personal account (gpt-6.3-astra), only through a different
   provider entry; one Astra job on that account, as intended. Also relayed: the human merged PR #61 (T-027 slice 1)
   at 22:45 EST, main a1e7c31.
+
+## D-106 (2026-12-19 ~23:05 EST): human: answer to D-104 (T-028 slice 2, when a consent update counts as "seen")
+
+- Answered by the human ("Go with your recommendation" = (a)), relayed by the operator in Paseo. Relayed meaning:
+  confirm receipt before assigning a revision. The server sends the consent value with an opaque, expiring receipt
+  and no final number; the app posts the receipt back over REST; only that confirmation assigns the revision. D-093's
+  privacy goal stays with no leak from lost deliveries. The D-092 app-test list needs a NEW human decision (with a
+  recommendation and the proposed list) before the mobile consent slice starts. Order: a new orchestrator-written
+  shared-contract slice (offer and receipt schemas, confirm endpoint types, contract tests; fresh Astra and Opus
+  reviews); backend slice 2 (PR #71) reworked on top of it with F-T-028-301/302/601/602/607 as acceptance tests (PR #71
+  read-only until the contract slice is in review, then one narrow fix pass, or a new PR with #71 closed by comment,
+  no deletion); mobile slice after the D-092 decision. Human merge order: #70, #76, contract slice, backend, mobile.
+  Docs PRs #74 and #75 follow option (a); the addendum becomes the design of record. T-014's contract slices must not
+  collide with T-028's; their sequence is to be written down.
+- What it changes: D-093 is implemented as receipt-confirmed watermarks (not mark-on-send); D-092's app behaviour will
+  change only after the new decision; T-028 gains a contract slice (1c) before slice 2.

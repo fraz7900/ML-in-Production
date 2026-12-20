@@ -4,19 +4,26 @@
   "status": "done",
   "agent": {
     "role": "worker",
-    "provider": "claude5/claude-sonnet-5-5",
-    "agent_id": "0ee6d107-14e1-4cb5-bf57-4524669c0e0d"
+    "provider": "codex-work/gpt-6.2-sol",
+    "agent_id": "bac22e1c-702a-40b9-8fad-48a4a25ac5ca"
   },
-  "branch": "agent/T-028-yaarian-revision-backend",
-  "head_commit": "c71c45b7c55a1870d63588a184dcff91a20e37b1",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-028-revision-backend",
-  "files_changed": [],
-  "commands_run": [],
-  "test_output_tail": "backend 133 passed; shared 222 passed",
-  "metrics_files": [],
-  "assumptions": [
-    "slice 2 head c71c45b (PR #71, stacked on #70): backend revision; 22 new DB tests, backend 133 pass, typecheck/lint/check.sh pass; mutants not ported; one 1KB scratch file left in /tmp (x.json, could not delete)"
+  "branch": "agent/T-028-yaarian-settings-reply-parse",
+  "head_commit": "6bc5e81d1fdc14c3ae60d5c4bae5a0e29748c921",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-028-settings-reply-parse",
+  "files_changed": [
+    "projects/yaarian/apps/mobile/__tests__/apiClient.test.ts",
+    "projects/yaarian/apps/mobile/src/api/client.ts"
   ],
+  "commands_run": [
+    "npm ci --ignore-scripts",
+    "npm run typecheck",
+    "npm run lint",
+    "YAARIAN_DB_TESTS=0 npm run test:m1",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
+  ],
+  "test_output_tail": "mobile settings reply parse, head 6bc5e81d1fdc14c3ae60d5c4bae5a0e29748c921, stacked PR #76 merges after #70 and before #71. Failing test commit 31d0f4a pushed first: both versioned replies raised invalid_response. Final M1 passed with loopback access: 229 shared, 39 backend (72 database tests skipped), 250 mobile (15 todo). Typecheck, lint, and repo gate passed (83 passed, 1 optional GPU skip). agent-scratch-clean removed task scratch; its optional log was read-only.",
+  "metrics_files": [],
+  "assumptions": [],
   "open_questions": [],
-  "written_at": "2026-12-20T02:44:44.148092+00:00"
+  "written_at": "2026-12-20T03:52:25.256324+00:00"
 }
