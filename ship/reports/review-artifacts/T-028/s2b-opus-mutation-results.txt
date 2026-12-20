@@ -1,0 +1,20 @@
+PR #83 (T-028 slice 2 backend) head 31fdb49, Opus second review, 2026-12-20.
+Suite: projects/yaarian/services/backend/src/consent-receipts.test.ts (27 tests), YAARIAN_DB_TESTS=1, local compose stack.
+Baseline at 31fdb49: 27 passed. Script: s2b-opus-mutate.py (each mutant applied alone to a scratch copy, then restored).
+
+viewer-binding          openReceipt drops `account === viewer`               SURVIVED (27 passed)   -> F-T-028-1401
+friendship-binding      openReceipt drops `id === friendship`                SURVIVED (27 passed)   -> F-T-028-1401
+no-binding              openReceipt accepts any authentic receipt            SURVIVED (27 passed)   -> F-T-028-1401
+echo-no-membership      v2 own echo skips the membership check at send     SURVIVED (27 passed)   (not a spec requirement; noted only)
+expiry-strict           `>=` -> `>` at the expiry check                     KILLED   (expiry test)
+no-rotate-on-equal      generation kept on an equal confirmation             KILLED   (901/1002, 604, binding/rotation test)
+no-stamp-check          friend job ignores the viewer write stamp            KILLED   (603)
+no-stamp-bump           PUT never bumps the write stamp                      KILLED   (603)
+settings-bump-noop      settings revision bumps on a no-op PUT               KILLED   (fixture test)
+confirm-no-lock-timeout confirm drops SET LOCAL lock_timeout = '3s'          SURVIVED (27 passed)   -> F-T-028-1402
+
+F-T-028-1401 reproduction: s2b-opus-F1401.test.ts (2 cases, both sides at generation 0).
+  31fdb49 unchanged:                  2 passed
+  no-binding mutant:                  2 failed (expected 200 to be 409)
+  viewer-binding mutant only:         case 2 fails (friend posts the viewer's receipt -> 200)
+  friendship-binding mutant only:     case 1 fails (viewer posts friendship 1's receipt to friendship 2 -> 200)
