@@ -3225,3 +3225,22 @@ six are the recommended options"). The operator's message, quoted:
       further round.
   (c) Drop the sweep from 1f's scope (land only the reviewed, fixed parts with the sweep disabled and its timing
       code removed) and re-plan the sweep with 1g after the design consultant looks at 2003.
+
+## D-166 (2026-12-20 ~19:00 EST): orchestrator (architecture spec owner): #119 lock-site scan false positive after #120
+
+- Asked by: the T-029 S0b implementer after CI on #119, retargeted to main (88df087 = #120), failed lock-sites.test.ts:
+  "S0-2 membership route reaches an account FOR UPDATE or the old helper: safety/routes.ts:38". Not a human decision.
+- Facts (verified): the chain is POST /v1/blocks -> finishCall/expireCall -> queueRoomCleanup ->
+  `deliver.required(() => cleanRoom(...))` -> cleanRoom -> (new in #120) processInboxEvent -> attempt -> lockAccounts.
+  `change()` runs `deliver.required` actions only in dispatch(), after the block transaction has committed and released
+  the pair key (delivery.ts change()/dispatch()); cleanRoom opens its own transaction. So the block transaction takes no
+  account FOR UPDATE: a false positive of the text scan, which follows callees by name and has no transaction boundary.
+- Decision: precision fix in the scan, not an exception and not a production change: the S0 membership-route walk
+  stops at closures passed to `deliver(` / `deliver.required(` (they run after COMMIT, in their own transactions). Two
+  tests: a positive control (a membership route calling lockAccounts inside its transaction is still flagged) and a
+  negative (the same call inside `deliver.required(() => ...)` is not). Everything inside the transaction is still
+  checked; this is a precision change of the kind D-161 accepted, recorded so reviewers can judge it. Lands on #119
+  together with the merge of main; then restack-only Astra and Opus checks, which count only with the full suite and a
+  fresh CI run against main green.
+- dcg for the human: 662487 (`cat > data/...` scratch script, redone with the Write tool: an untracked scratch file,
+  outside D-162's tracked-source scope).
