@@ -874,3 +874,8 @@ WSL (as your normal user):
   claude-default is busy or high; check the usage sampler (~/.local/state/paseo-ml-ship/usage-history.jsonl, latest
   line per provider) before each launch. If claude4 passes ~70% session while the T-022 author still works, tell the
   operator in the next report. claude5 capped until 21:20 EST; the orchestrator keeps its own turns short.
+- 2026-12-19 19:08 EST T-023 slice 2 fix pass 2 (bbcf357): Checker PASS (401 test fails at 5579246, passes at bbcf357
+  with all 22 reproduction tests; test:m1 shared 214, backend 111, mobile 294 + 10 todo; check.sh; CI; 4 files, nothing
+  weakened). The short Opus check on claude3 (a55e1d92) hit claude3's 5-hour limit (claude3 at 93%): not run;
+  relaunched fresh on claude-default (7930dcdb; sampler: claude-default 0% session). Next per D-071: one Astra delta on
+  codex-academic, whose 5-hour window is at 70% (weekly 11%): if it reports a usage limit, stop and report.
