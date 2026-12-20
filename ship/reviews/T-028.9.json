@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "FAIL",
+  "reviewed_head": "38e45e92e1b056d61c05672d35d603fdb651755f",
+  "base": "872d0f1a1f9d739e9c7e4cb550052cc8cc2fb3e6",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "8f47f7aa-8ba1-46b1-887e-37f7b8484c31"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T04:23:15.561731+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 38e45e9. One new MAJOR, three new MINORs and one pre-existing MINOR. Receipt confirmation closes the modeled lost-delivery revision leaks (381 hidden-history cases, replay, expiry, cross-viewer, restart, re-friending). A generation change can suppress a valid mutual update on a healthy connection.",
+    "findings": [
+      {
+        "id": "F-T-028-901",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/revision-design-addendum-watermark.md",
+        "line": 148,
+        "title": "An equal confirmation can suppress the only current mutual update",
+        "evidence": "Confirmed X3; a GET captures X at generation 7; the friend enables, queuing Y at generation 7; the viewer confirms the GET (equal, revision 3, generation rotates to 8); dispatch drops Y because its base differs although membership, consent, projection and stamp match. The viewer stays at X3 with no conflict or recovery. Delivering the original receipt instead yields 409 and recovers Y4.",
+        "test": "ship/reports/review-artifacts/T-028/d-astra-model.py 901",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-902",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/revision-design-addendum-watermark.md",
+        "line": 6,
+        "title": "Two introductory instructions still describe D-111 as pending",
+        "evidence": "Lines 6-7 and revision-design.md:45 still require another human decision; D-111 already approved the inventory.",
+        "test": "ship/reports/review-artifacts/T-028/d-astra-docs.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-903",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/revision-design-addendum-watermark.md",
+        "line": 168,
+        "title": "The named single-guard mutant is equivalent under the required projection check",
+        "evidence": "Removing only the still-mutual guard in schedule 605 leaves the projection check suppressing the frame; specify a mutant that bypasses the effective authorization, or test each layer at its boundary.",
+        "test": "ship/reports/review-artifacts/T-028/d-astra-model.py 903",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-904",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/revision-design-addendum-watermark.md",
+        "line": 122,
+        "title": "The mobile opt-in needs an explicit compatibility plan for unlisted v1 assertions",
+        "evidence": "misc.test.ts:166 requires the default socket to offer yaarian.v1 and lines 215-216 require update_required on a v2 error frame; D-111 keeps those. Specify version-aware entry points or an explicit production v2 opt-in.",
+        "test": "ship/reports/review-artifacts/T-028/d-astra-docs.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-905",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/docs/revision-design-addendum-watermark.md",
+        "line": 116,
+        "title": "Settings rollout assumes old strict clients have upgraded to the #76 parser",
+        "evidence": "Pre-#76 installed builds reject the settings revision field; state the minimum compatible app version or withdraw older builds before numbered settings replies are enabled.",
+        "test": "ship/reports/review-artifacts/T-028/d-astra-docs.py",
+        "decision": null
+      }
+    ]
+  }
+}
