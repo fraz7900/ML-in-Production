@@ -46,6 +46,12 @@ export type OfferKind = "read" | "reply" | "event";
 export interface Unresolved {
   total: number;
   foreign: number;
+  /**
+   * Present (true) only on the publish that follows a GET offer's confirmation settling, with success or failure: the
+   * read that waits for it still has to apply the result or record its doubt, and until it has, the state it is about to
+   * replace must not be shown as verified (F-T-028-1822).
+   */
+  readSettled?: true;
 }
 
 export interface ConfirmQueueDeps<O> {
@@ -123,9 +129,13 @@ export class ConfirmQueue<O> {
     for (const [receipt, until] of this.seen) if (until !== null && until <= now) this.seen.delete(receipt);
   }
 
-  private publish(): void {
+  private publish(readSettled = false): void {
     const jobs = [...this.queued, ...(this.active === null ? [] : [this.active])];
-    this.deps.onUnresolved({ total: jobs.length, foreign: jobs.filter((job) => job.kind === "event").length });
+    this.deps.onUnresolved({
+      total: jobs.length,
+      foreign: jobs.filter((job) => job.kind === "event").length,
+      ...(readSettled ? { readSettled: true as const } : {}),
+    });
   }
 
   private pump(): void {
@@ -148,7 +158,7 @@ export class ConfirmQueue<O> {
     this.remember(job);
     if (typeof outcome === "number") job.done(outcome);
     else job.failed(outcome);
-    this.publish();
+    this.publish(job.kind === "read");
     this.pump();
   }
 }

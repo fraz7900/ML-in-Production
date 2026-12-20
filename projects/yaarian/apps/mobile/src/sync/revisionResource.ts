@@ -30,6 +30,7 @@ export class RevisionResource<S, F extends object> extends Resource<S, F> {
   private foreign = 0; // ...of which are not the reply to my own write
   private stated: Partial<F> | null = null; // what my last write's reply said, while it is unconfirmed
   private supersededRun = 0;
+  private applyingUntil = NO_DOUBT; // a read up to this seq has a settled confirmation it has not applied yet (F-T-028-1822)
   private readonly flying = new Set<number>(); // seq of the reads that have not answered
 
   constructor(private readonly revSpec: RevisionSpec<S, F>) {
@@ -66,7 +67,10 @@ export class RevisionResource<S, F extends object> extends Resource<S, F> {
     this.drain();
   }
 
-  setUnresolved({ total, foreign }: { total: number; foreign: number }): void {
+  setUnresolved({ total, foreign, readSettled }: { total: number; foreign: number; readSettled?: true }): void {
+    // A GET's confirmation just settled but its read has not applied the result yet: `confirmed` is still the old state,
+    // so it must not look verified until that read has applied the result or recorded its doubt.
+    if (readSettled === true && this.flying.size > 0) this.applyingUntil = Math.max(this.applyingUntil, ...this.flying.keys());
     if (total === this.unresolved && foreign === this.foreign) return;
     this.unresolved = total;
     this.foreign = foreign;
@@ -75,7 +79,7 @@ export class RevisionResource<S, F extends object> extends Resource<S, F> {
   }
 
   protected override build(): ResourceSnapshot<S, F> {
-    return { ...super.build(), checking: this.doubtSeq >= 0 || this.unresolved > 0 };
+    return { ...super.build(), checking: this.doubtSeq >= 0 || this.unresolved > 0 || this.applyingUntil >= 0 };
   }
 
   override refresh(): Promise<void> {
@@ -151,6 +155,7 @@ export class RevisionResource<S, F extends object> extends Resource<S, F> {
     if (this.closed) return;
     if (!failed) this.applyFresh(seq, fresh as S);
     else this.readFailed(failure, verifying);
+    if (seq >= this.applyingUntil) this.applyingUntil = NO_DOUBT; // its result is applied (or its doubt recorded)
     this.emit();
     this.drain();
   }
