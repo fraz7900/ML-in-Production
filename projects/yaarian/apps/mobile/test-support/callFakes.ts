@@ -125,6 +125,14 @@ export class FakeHandle implements MediaJoin {
     this.released += 1;
   };
 
+  /** How often capture was started, and how many listeners were attached when it was. */
+  captureBegins = 0;
+  listenersAtCapture: number | null = null;
+  beginCapture = (): void => {
+    this.captureBegins += 1;
+    this.listenersAtCapture = this.listeners.length;
+  };
+
   state = (): MediaState => {
     if (this.throwOnState) throw new Error("native");
     return this.current;
@@ -170,6 +178,7 @@ export class FakeMedia implements MediaPort {
       },
       state: () => join.state(),
       subscribe: (listener: () => void) => join.subscribe(listener),
+      beginCapture: () => join.beginCapture(),
     }));
   };
 

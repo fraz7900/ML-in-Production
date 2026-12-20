@@ -295,6 +295,18 @@ closed if it cannot confirm. The native bridge (`AudioBridge`) is an app-local s
 the native operation; the Android handler-barrier and the iOS audio-queue acknowledgment are follow-ups that need the
 physical-device measurement (D-004), not provable in JS.
 
+Implementation note (slice 2d.3): `liveKitMedia.createLiveKitMedia` is the `MediaPort`. Join order: open a unique audio lease and
+start native audio (earpiece priority), ask for credentials, connect through `connectRoom` (D-113), resolve when the room is
+connected; anything gained before a failure or abort is released. The controller then attaches its listener, confirms the
+room and calls `MediaJoin.beginCapture()` once. Capture is behind ONE explicit switch, `captureConfig.NATIVE_CAPTURE_ENABLED`,
+which ships `false`: the pinned WebRTC permission path cannot be proved to keep the physical microphone closed when a call is
+retired mid-acquisition (probe 104), so until the app-local capture bridge is measured on physical Android and iOS devices
+(D-004) the room connects listen-only and `connected` stays false. With the switch on: permission, then acquisition fenced to
+the lease and cancellable, the track registered before the asynchronous publish, then publication; a denial or failure is a
+disconnect to the controller. `release` stops the local track first, starts the disconnect (a second stop on a throwing or
+rejecting disconnect), unpublishes by identity, closes the lease and queues the audio stop. Startup (`index.ts`) installs the
+egress guard before registering the LiveKit globals (`nativeInit.ts`).
+
 ## Signaling credential containment
 
 D-113 requires a small reviewed app adapter that refuses any SDK request carrying the room JWT outside
