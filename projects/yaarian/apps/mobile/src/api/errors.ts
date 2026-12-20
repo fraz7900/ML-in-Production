@@ -3,10 +3,12 @@ import { z } from "zod";
 
 /** Fixed error codes the backend may return in `{ "error": <code> }` (T-009), plus two client-side ones. */
 const SERVER_ERROR_CODES = z.enum([
+  "bad_request",
   "invalid_request",
   "unauthorized",
   "not_found",
   "conflict",
+  "receipt_expired",
   "rate_limited",
   "internal",
 ]);

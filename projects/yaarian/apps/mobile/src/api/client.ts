@@ -2,6 +2,9 @@ import {
   AccountId as AccountIdSchema,
   type AccountId,
   Block,
+  CallConsentConfirm,
+  CallConsentConfirmed,
+  CallConsentOffer,
   CallSettingsState,
   CallSettingsUpdate,
   CallConsentUpdate,
@@ -17,6 +20,7 @@ import {
   ChatMessage,
   ProfileCard,
   CallConsentState,
+  type ConsentReceipt,
   type DiscoveryQueryInput,
   type FriendshipId,
 } from "@yaarian/shared";
@@ -59,6 +63,8 @@ function withQuery(path: string, query: Readonly<Record<string, string>> | undef
     .join("&");
   return `${path}?${search}`;
 }
+
+const offerFor = (friendshipId: FriendshipId) => CallConsentOffer.refine((offer) => offer.friendshipId === friendshipId);
 
 async function readJson(response: Response): Promise<unknown> {
   try {
@@ -219,6 +225,32 @@ export class ApiClient {
       path: PATHS.callConsent(update.friendshipId),
       body: update,
       response: CallConsentState,
+    });
+  }
+
+  /** v2 consent read: an unconfirmed offer for THIS friendship (another friendship's offer is `invalid_response`). */
+  async getCallConsentOffer(friendshipId: FriendshipId): Promise<CallConsentOffer> {
+    return await this.request({ method: "GET", path: PATHS.callConsentOffer(friendshipId), response: offerFor(friendshipId) });
+  }
+
+  /** v2 consent write: the reply is an offer, not a confirmation. */
+  async setCallConsentOffer(input: unknown): Promise<CallConsentOffer> {
+    const update = CallConsentUpdate.parse(input);
+    return await this.request({
+      method: "PUT",
+      path: PATHS.callConsentOffer(update.friendshipId),
+      body: update,
+      response: offerFor(update.friendshipId),
+    });
+  }
+
+  /** Returns the receipt of an offer over REST (never in a URL); the revision is the confirmation. */
+  async confirmCallConsent(friendshipId: FriendshipId, receipt: ConsentReceipt): Promise<CallConsentConfirmed> {
+    return await this.request({
+      method: "POST",
+      path: PATHS.callConsentConfirm(friendshipId),
+      body: CallConsentConfirm.parse({ receipt }),
+      response: CallConsentConfirmed,
     });
   }
 

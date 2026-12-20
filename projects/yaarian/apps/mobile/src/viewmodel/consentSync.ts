@@ -1,6 +1,7 @@
-import type { CallConsentState, FriendshipId, ServerEvent } from "@yaarian/shared";
+import type { CallConsentState, FriendshipId } from "@yaarian/shared";
 
 import { ApiError } from "../api/errors";
+import type { BusEvent } from "../events/bus";
 import { messageFor } from "../hooks/loaderStore";
 import { Resource, type ResourceSnapshot } from "../sync/resource";
 import type { ScopeOwned, SessionScope } from "../sync/sessionScope";
@@ -13,7 +14,7 @@ export interface ConsentApi {
 
 /** The scope's `EventBus` (only `subscribe` is used). */
 interface EventSource {
-  subscribe(listener: (event: ServerEvent) => void): () => void;
+  subscribe(listener: (event: BusEvent) => void): () => void;
 }
 
 export interface ConsentSyncSnapshot {
@@ -79,7 +80,7 @@ export class ConsentSync implements ScopeOwned {
     this.resource.subscribe(() => {
       for (const listener of [...this.listeners]) listener();
     });
-    this.unsubscribe = events?.subscribe((event) => event.type === "consent.updated" && this.onEvent(event.state)) ?? null;
+    this.unsubscribe = events?.subscribe((event) => event.type === "consent.updated" && "state" in event && this.onEvent(event.state)) ?? null;
   }
 
   /** Derived from the resource's latest snapshot (stable while it is unchanged), so a view that was detached never reads a stale one. */

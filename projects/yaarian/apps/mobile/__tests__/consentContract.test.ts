@@ -112,7 +112,7 @@ describe("wrong version or revision-bearing offer fails closed", () => {
     const withOffer = (offer: Record<string, unknown>) => JSON.stringify({ ...fixtures.consentUpdatedEvent, offer });
     expect(parseServerFrameV2(withOffer({ ...fixtures.consentUpdatedEvent.offer, revision: 4 }))).toEqual({ kind: "ignored" });
     expect(parseServerFrameV2(withOffer({ ...fixtures.consentUpdatedEvent.offer, extra: 1 }))).toEqual({ kind: "ignored" });
-    const { receipt: _receipt, ...noReceipt } = fixtures.consentUpdatedEvent.offer;
+    const noReceipt = Object.fromEntries(Object.entries(fixtures.consentUpdatedEvent.offer).filter(([key]) => key !== "receipt"));
     expect(parseServerFrameV2(withOffer(noReceipt))).toEqual({ kind: "ignored" });
     expect(parseServerFrameV2(JSON.stringify({ ...fixtures.consentUpdatedEvent, offer: undefined, state: { friendshipId: FRIENDSHIP_ID, warmedUp: true, mine: true, mutual: false } }))).toEqual({ kind: "ignored" });
     expect(parseServerFrameV2(42)).toEqual({ kind: "ignored" });
