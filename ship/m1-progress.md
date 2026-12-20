@@ -1039,3 +1039,11 @@ WSL (as your normal user):
   marker tests first. Then Checker, a short Opus check (37 spellings plus the Astra routes) on the lower of
   claude3/claude-default below ~70% (or claude5 after 21:20), and one Astra delta on codex-personal. Convergence watch
   for the operator: this is the 4th pass; the approach now pins bytes instead of listing spellings.
+- 2026-12-19 21:36 EST T-022 fix pass 4 done at b05b464 (tests first c53d15b; report written; CI green): sha256 pins
+  of pnpm-workspace.yaml and .npmrc, lockfileDir/pnpmfile/`${...}` forbidden, env and user/global config read as text
+  before any pnpm call; 801 D-072 check after the hoisted install; 802 both audit exits must be 0; 804 strict lockfile
+  parsing (1154/1154); 803 no host/path/stack in output; 805 documented and tested; 164/164 script tests. Not done:
+  fix3-opus 702 (incompatible with the pin; backlog). Outside projects/yaarian: pyproject.toml (ruff skips the copied
+  reviewer files; checkers asked to judge). Sampler 21:34: claude3 77%, claude-default 84%, claude5 0% (reset),
+  claude4 48%, codex-personal 30%. Launched: a fresh Sonnet Checker on claude4 (e2210acc; the standing Checker's seat
+  claude-default is at 84%) and the short Opus check on claude5 (55ed8ebd). Then one Astra delta on codex-personal.

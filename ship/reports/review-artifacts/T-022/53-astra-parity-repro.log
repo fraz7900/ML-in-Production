@@ -1,0 +1,7 @@
+audit 1 returning exit 1 with expected output
+audit 2 returning exit 1 with expected output
+scratch left in place for agent-scratch-clean: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-022-pnpm/data/probes/sigtree-L9B0Or
+parity FAILED:
+- npm audit signatures did not succeed: it exited with status 1
+- npm audit signatures --json did not succeed: it exited with status 1
+If the lockfile changed on purpose, re-derive EXPECTED from these observed values (DEPENDENCIES.md, "Updating the recorded parity numbers").

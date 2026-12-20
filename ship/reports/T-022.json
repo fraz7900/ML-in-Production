@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "task": "T-022",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude4/claude-sonnet-5-5",
+    "agent_id": "4b8dd0da-8d82-4ee6-9328-3223a006d7e4"
+  },
+  "branch": "agent/T-022-pnpm",
+  "head_commit": "b05b46414c52d98421a1919edab7d989821b3b9c",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-022-pnpm",
+  "files_changed": [
+    "projects/yaarian/scripts/pnpm-guard-static.mjs,projects/yaarian/scripts/pnpm-guard-checks.mjs,projects/yaarian/scripts/check-pnpm-guards.mjs,projects/yaarian/scripts/verify-lock-signatures.mjs,projects/yaarian/scripts/npm-signature-parity.mjs,projects/yaarian/scripts/check-installed-builds.mjs,projects/yaarian/scripts/review-repros,pyproject.toml"
+  ],
+  "commands_run": [
+    "node --test scripts/*.test.mjs; node scripts/check-pnpm-guards.mjs; node scripts/verify-lock-signatures.mjs; node scripts/npm-signature-parity.mjs; pnpm run lint"
+  ],
+  "test_output_tail": "fix pass 4 (D-096): 402 fail-closed (pinned bytes, forbidden settings, external config text scan, env), 801, 802, 804 (1154 of 1154), 803, 805; Astra matrix/hoisted/parity/parser repros pass; CI check 3.11/3.12/yaarian pass; PR #44 open, no rebase",
+  "metrics_files": [
+    "head=b05b46414c52d98421a1919edab7d989821b3b9c",
+    "tests=164/164",
+    "ci=green"
+  ],
+  "assumptions": [],
+  "open_questions": [],
+  "written_at": "2026-12-20T02:34:01.476868+00:00"
+}
