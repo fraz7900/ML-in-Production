@@ -1,0 +1,86 @@
+m00-base-route:  Tests 4 failed | 19 passed (23)
+          × refuses another session of the callee, before any room work, and keeps serving the winner and the caller 125ms
+          × refuses the callee when the winner is unknown, but not the caller 112ms
+          × checks the winner on a repair retry too 139ms
+          × answers the loser like any other refusal and issues nothing for a call that is not accepted 120ms
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > refuses another session of the callee, before any room work, and keeps serving the winner and the caller
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > refuses the callee when the winner is unknown, but not the caller
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > checks the winner on a repair retry too
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > answers the loser like any other refusal and issues nothing for a call that is not accepted
+m01-no-guard:  Tests 4 failed | 19 passed (23)
+          × refuses another session of the callee, before any room work, and keeps serving the winner and the caller 118ms
+          × refuses the callee when the winner is unknown, but not the caller 111ms
+          × checks the winner on a repair retry too 160ms
+          × answers the loser like any other refusal and issues nothing for a call that is not accepted 96ms
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > refuses another session of the callee, before any room work, and keeps serving the winner and the caller
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > refuses the callee when the winner is unknown, but not the caller
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > checks the winner on a repair retry too
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > answers the loser like any other refusal and issues nothing for a call that is not accepted
+m02-first-attempt-only:  Tests 23 passed (23)
+m03-retry-only:  Tests 4 failed | 19 passed (23)
+          × refuses another session of the callee, before any room work, and keeps serving the winner and the caller 173ms
+          × refuses the callee when the winner is unknown, but not the caller 132ms
+          × checks the winner on a repair retry too 136ms
+          × answers the loser like any other refusal and issues nothing for a call that is not accepted 119ms
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > refuses another session of the callee, before any room work, and keeps serving the winner and the caller
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > refuses the callee when the winner is unknown, but not the caller
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > checks the winner on a repair retry too
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > answers the loser like any other refusal and issues nothing for a call that is not accepted
+m04-guard-caller-too:  Tests 4 failed | 19 passed (23)
+          × refuses another session of the callee, before any room work, and keeps serving the winner and the caller 124ms
+          × refuses the callee when the winner is unknown, but not the caller 126ms
+          × shows the caller identical replies, events, pushes, errors and LiveKit grants whichever session answered 217ms
+          × keeps every identifier, hash, digest and canary out of replies, events, pushes, grants and logs 151ms
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > refuses another session of the callee, before any room work, and keeps serving the winner and the caller
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > refuses the callee when the winner is unknown, but not the caller
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > A4 privacy > shows the caller identical replies, events, pushes, errors and LiveKit grants whichever session answered
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > A4 privacy > keeps every identifier, hash, digest and canary out of replies, events, pushes, grants and logs
+m05-callee-check-inverted:  Tests 6 failed | 17 passed (23)
+          × refuses another session of the callee, before any room work, and keeps serving the winner and the caller 124ms
+          × refuses the callee when the winner is unknown, but not the caller 118ms
+          × checks the winner on a repair retry too 132ms
+          × answers the loser like any other refusal and issues nothing for a call that is not accepted 74ms
+          × shows the caller identical replies, events, pushes, errors and LiveKit grants whichever session answered 77ms
+          × keeps every identifier, hash, digest and canary out of replies, events, pushes, grants and logs 73ms
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > refuses another session of the callee, before any room work, and keeps serving the winner and the caller
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > refuses the callee when the winner is unknown, but not the caller
+m06-after-mapping:  Tests 1 failed | 22 passed (23)
+          × refuses another session of the callee, before any room work, and keeps serving the winner and the caller 75ms
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > refuses another session of the callee, before any room work, and keeps serving the winner and the caller
+m07-after-probe:  Tests 1 failed | 22 passed (23)
+          × refuses another session of the callee, before any room work, and keeps serving the winner and the caller 81ms
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > refuses another session of the callee, before any room work, and keeps serving the winner and the caller
+m08-code-409-conflict:  Tests 4 failed | 19 passed (23)
+          × refuses another session of the callee, before any room work, and keeps serving the winner and the caller 90ms
+          × refuses the callee when the winner is unknown, but not the caller 90ms
+          × checks the winner on a repair retry too 92ms
+          × answers the loser like any other refusal and issues nothing for a call that is not accepted 122ms
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > refuses another session of the callee, before any room work, and keeps serving the winner and the caller
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > refuses the callee when the winner is unknown, but not the caller
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > checks the winner on a repair retry too
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > answers the loser like any other refusal and issues nothing for a call that is not accepted
+m09-account-not-token:  Tests 4 failed | 19 passed (23)
+          × refuses another session of the callee, before any room work, and keeps serving the winner and the caller 84ms
+          × checks the winner on a repair retry too 74ms
+          × shows the caller identical replies, events, pushes, errors and LiveKit grants whichever session answered 78ms
+          × keeps every identifier, hash, digest and canary out of replies, events, pushes, grants and logs 87ms
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > refuses another session of the callee, before any room work, and keeps serving the winner and the caller
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > checks the winner on a repair retry too
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > A4 privacy > shows the caller identical replies, events, pushes, errors and LiveKit grants whichever session answered
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > A4 privacy > keeps every identifier, hash, digest and canary out of replies, events, pushes, grants and logs
+m10-null-means-winner:  Tests 1 failed | 22 passed (23)
+          × refuses the callee when the winner is unknown, but not the caller 69ms
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > refuses the callee when the winner is unknown, but not the caller
+m11-no-commit-flag:  Tests 23 passed (23)
+m12-wrong-call-id:  Tests 4 failed | 19 passed (23)
+          × refuses another session of the callee, before any room work, and keeps serving the winner and the caller 70ms
+          × checks the winner on a repair retry too 64ms
+          × shows the caller identical replies, events, pushes, errors and LiveKit grants whichever session answered 74ms
+          × keeps every identifier, hash, digest and canary out of replies, events, pushes, grants and logs 75ms
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > refuses another session of the callee, before any room work, and keeps serving the winner and the caller
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms guard (direct token requests) > checks the winner on a repair retry too
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > A4 privacy > shows the caller identical replies, events, pushes, errors and LiveKit grants whichever session answered
+    FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > A4 privacy > keeps every identifier, hash, digest and canary out of replies, events, pushes, grants and logs
+m13-after-cleanupPending:  Tests 23 passed (23)
+m14-after-eligibility:  Tests 23 passed (23)
+m15-ringing-state:  Tests 23 passed (23)
