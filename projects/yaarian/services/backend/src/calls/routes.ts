@@ -118,8 +118,16 @@ export async function expireRingingCalls(services: Services): Promise<void> {
   });
 }
 
+// A room_cleanup row means a room of this call may still exist and is being closed (join-check design 3). While it
+// exists nothing may reserve provisioning or accept the call, so a new CreateRoom cannot race the DeleteRoom by name.
+async function roomCleanupPending(db: PoolClient, callId: string): Promise<boolean> {
+  return Boolean(await one(db, "SELECT 1 FROM room_cleanup WHERE call_id = $1", [callId]));
+}
+
+// Settling stores the generation (the attempt's nonce and, when the caller learned it, the room SID) in the same
+// statement that marks the room ready. A caller without a SID leaves room_sid null, which reads as stale.
 export async function settleRoomProvisioning(db: PoolClient, deliver: Deliver, services: Services,
-  call: CallRow, attempt: Provisioning, created: boolean): Promise<CallRow> {
+  call: CallRow, attempt: Provisioning, created: boolean, sid?: string): Promise<CallRow> {
   if (!await one(db, "DELETE FROM room_provisioning WHERE call_id = $1 AND nonce = $2 RETURNING call_id",
     [call.id, attempt.nonce])) return call;
   if (call.state !== "accepted") {
@@ -129,9 +137,9 @@ export async function settleRoomProvisioning(db: PoolClient, deliver: Deliver, s
   }
   const fresh = await expireCall(db, services, deliver, call, await dbNow(db));
   if (fresh.state !== "accepted" || !created) return fresh;
-  const ready = (await one<CallRow>(db, `UPDATE calls SET room_ready_at = clock_timestamp(), room_provisioned_once = true
-    WHERE id = $1 RETURNING *`,
-    [call.id]))!;
+  const ready = (await one<CallRow>(db, `UPDATE calls SET room_ready_at = clock_timestamp(), room_provisioned_once = true,
+    room_nonce = $2, room_sid = $3 WHERE id = $1 RETURNING *`,
+    [call.id, attempt.nonce, sid ?? null]))!;
   if (attempt.kind === "accept") {
     deliver([call.caller, call.callee], (account) => services.delivery.event([account], { type: "call.accepted", callId: call.id }));
   }
@@ -149,7 +157,7 @@ export async function sendRoomProvisioning(services: Services, call: CallRow, at
   const created = !sent.error;
   return change(services.pool, async (db, deliver) => {
     const { call: current } = await lockCall(db, call.id);
-    return settleRoomProvisioning(db, deliver, services, current, attempt, created);
+    return settleRoomProvisioning(db, deliver, services, current, attempt, created, sent.sid);
   });
 }
 
@@ -163,11 +171,15 @@ async function prepareRoom(services: Services, id: string): Promise<CallRow> {
       await db.query("UPDATE calls SET room_retry_at = clock_timestamp() + interval '2 seconds' WHERE id = $1", [id]);
       const room = await services.media.probe(id).catch(() => undefined);
       if (room?.nonce === pending.nonce) {
-        return { call: await settleRoomProvisioning(db, deliver, services, fresh, pending, true) };
+        return { call: await settleRoomProvisioning(db, deliver, services, fresh, pending, true, room.sid) };
       }
       // An operator released the record: nothing can still arrive, so a fresh attempt is safe.
       if (pending.state !== "released") return { call: fresh, warn: await noteUncertainProvisioning(db, services, id) };
       await db.query("DELETE FROM room_provisioning WHERE call_id = $1", [id]);
+    }
+    if (await roomCleanupPending(db, id)) {
+      await db.query("UPDATE calls SET room_retry_at = clock_timestamp() + interval '2 seconds' WHERE id = $1", [id]);
+      return { call: fresh };
     }
     return { call: fresh, attempt: await reserveProvisioning(db, id, fresh.room_provisioned_once ? "repair" : "accept") };
   });
@@ -310,6 +322,7 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
       if (action === "accept" && fresh.state === "accepted") return fresh;
       if ((action === "end" ? "accepted" : "ringing") !== fresh.state) throw new HttpError(409, "conflict");
       if (action === "accept") {
+        if (await roomCleanupPending(db, id)) throw new HttpError(503, "internal", true);
         const warmed = await warmUp(db, friendship, now, deliver, services);
         const eligibility = await ringEligibility(db, friendship, accounts, call.caller, call.callee, now, warmed);
         if (!eligibility.eligible) throw new HttpError(409, eligibility.reason, true);
