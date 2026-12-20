@@ -1,5 +1,7 @@
-import Fastify, { LogController, type FastifyInstance, type FastifyReply, type FastifyRequest, type RawServerDefault } from "fastify";
-import { WebhookReceiver, type WebhookEvent } from "livekit-server-sdk";
+import { createHash } from "node:crypto";
+
+import Fastify, { LogController, type FastifyInstance, type FastifyReply, type RawServerDefault } from "fastify";
+import { TokenVerifier, WebhookReceiver, type WebhookEvent } from "livekit-server-sdk";
 import type { Pool } from "pg";
 
 import type { Config } from "../config.js";
@@ -14,8 +16,8 @@ export const WEBHOOK_PATH = "/internal/livekit";
 export const MAX_WEBHOOK_BODY_BYTES = 64 * 1024;
 const MEDIA_TYPE = "application/webhook+json";
 const JWT_CLOCK_TOLERANCE_SECONDS = 5;
-const STALE_PAST_SECONDS = 300;
-const STALE_FUTURE_SECONDS = 5;
+const STALE_PAST_SECONDS = 300n;
+const STALE_FUTURE_SECONDS = 5n;
 const MAX_EVENT_ID_BYTES = 128;
 const MAX_TARGET_BYTES = 256;
 const INBOX_STATEMENT_TIMEOUT_MS = 2_000;
@@ -23,17 +25,30 @@ const INBOX_STATEMENT_TIMEOUT_MS = 2_000;
 interface InboxItem {
   id: string;
   kind: "participant_joined" | "room_started";
-  createdAt: number;
+  createdAt: bigint;
   roomName: string;
   roomSid: string;
   identity: string | null;
   participantSid: string | null;
 }
 
-// Exactly one nonempty Authorization header. Node drops duplicates in `headers`, so count the raw header lines.
+// Node drops duplicate headers in `headers`, so count the raw header lines.
+function rawHeaderValues(rawHeaders: readonly string[], name: string): string[] {
+  return rawHeaders.filter((_, index) => index % 2 === 1 && rawHeaders[index - 1]?.toLowerCase() === name);
+}
+
+// Exactly one nonempty Authorization header.
 function singleAuthorization(rawHeaders: readonly string[]): string | undefined {
-  const values = rawHeaders.filter((_, index) => index % 2 === 1 && rawHeaders[index - 1]?.toLowerCase() === "authorization");
+  const values = rawHeaderValues(rawHeaders, "authorization");
   return values.length === 1 && values[0] ? values[0] : undefined;
+}
+
+// Exactly one Content-Type line: the signed media type, with no parameter other than charset=utf-8 (quoted or not).
+function isSignedMediaType(rawHeaders: readonly string[]): boolean {
+  const values = rawHeaderValues(rawHeaders, "content-type");
+  if (values.length !== 1) return false;
+  const [essence, ...params] = (values[0] ?? "").split(";").map((part) => part.trim().toLowerCase());
+  return essence === MEDIA_TYPE && params.every((param) => param.replace(/^charset="?([^"]*)"?$/, "charset=$1") === "charset=utf-8");
 }
 
 // The decoded string must round-trip byte for byte: no invalid UTF-8, and a BOM is kept, not stripped.
@@ -51,10 +66,11 @@ function target(value: string | undefined): string | undefined {
 }
 
 // Project only the fields we use. `undefined` is a malformed event; `null` is a verified event type we ignore.
+// createdAt is int64 seconds: any nonzero value is kept as a bigint (an unset field decodes as zero) and the stale
+// window only counts it (F-T-019-1012).
 function project(event: WebhookEvent): InboxItem | null | undefined {
-  const createdAt = Number(event.createdAt);
-  if (!event.id || Buffer.byteLength(event.id) > MAX_EVENT_ID_BYTES || !event.event
-    || !Number.isSafeInteger(createdAt) || createdAt <= 0) return undefined;
+  const createdAt = event.createdAt;
+  if (!event.id || Buffer.byteLength(event.id) > MAX_EVENT_ID_BYTES || !event.event || createdAt === 0n) return undefined;
   if (event.event !== "participant_joined" && event.event !== "room_started") return null;
   const roomName = target(event.room?.name);
   const roomSid = target(event.room?.sid);
@@ -70,6 +86,17 @@ export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (li
   const { pool, config } = options;
   const logging = createLogging(options.log ?? (() => undefined));
   const receiver = new WebhookReceiver(config.LIVEKIT_API_KEY, config.LIVEKIT_API_SECRET);
+  const verifier = new TokenVerifier(config.LIVEKIT_API_KEY, config.LIVEKIT_API_SECRET);
+  // receive() verifies and decodes in one step. When it fails, tell a bad signature from a signed body that cannot
+  // be decoded (F-T-019-1001): only the second is a malformed event.
+  const isSigned = async (raw: Buffer, authorization: string): Promise<boolean> => {
+    try {
+      const claims = await verifier.verify(authorization, JWT_CLOCK_TOLERANCE_SECONDS);
+      return claims.sha256 === createHash("sha256").update(raw).digest("base64");
+    } catch {
+      return false;
+    }
+  };
   const app = Fastify<RawServerDefault>({
     loggerInstance: logging.logger,
     logController: new LogController({ disableRequestLogging: true }),
@@ -78,11 +105,7 @@ export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (li
   });
   // Empty bodies only: no request, header, token or exception dump reaches a response or a log line.
   const respond = (reply: FastifyReply, status: number) => reply.code(status).send();
-  app.addHook("onRoute", (route) => { logging.routes.add(route.url); });
-  app.addHook("onResponse", async (request: FastifyRequest, reply) => {
-    logging.request({ method: request.method, route: request.is404 ? "unknown" : request.routeOptions.url ?? "unknown",
-      status: reply.statusCode, duration: reply.elapsedTime });
-  });
+  // No per-request records: this app logs fixed-code counts only (F-T-019-1011).
   app.setNotFoundHandler((_request, reply) => respond(reply, 404));
   app.setErrorHandler((error: unknown, _request, reply) => {
     const status = (error as { statusCode?: unknown } | null)?.statusCode;
@@ -92,9 +115,7 @@ export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (li
   app.removeAllContentTypeParsers();
   app.addContentTypeParser(MEDIA_TYPE, { parseAs: "buffer", bodyLimit: MAX_WEBHOOK_BODY_BYTES }, (_request, body, done) => done(null, body));
   app.addHook("onRequest", async (request, reply) => {
-    const [essence, ...params] = (request.headers["content-type"] ?? "").split(";").map((part) => part.trim().toLowerCase());
-    const charsetOk = params.every((param) => param === "charset=utf-8");
-    if (request.method === "POST" && (essence !== MEDIA_TYPE || !charsetOk || request.headers["content-encoding"] !== undefined)) {
+    if (request.method === "POST" && (!isSignedMediaType(request.raw.rawHeaders) || request.headers["content-encoding"] !== undefined)) {
       return respond(reply, 415);
     }
     return undefined;
@@ -110,7 +131,9 @@ export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (li
     try {
       event = await receiver.receive(text, authorization, false, JWT_CLOCK_TOLERANCE_SECONDS);
     } catch {
-      return respond(reply, 401);
+      if (!(await isSigned(raw, authorization))) return respond(reply, 401);
+      logging.warnWebhook("livekit_event_malformed");
+      return respond(reply, 400);
     }
     const item = project(event);
     if (item === undefined) {
@@ -119,7 +142,7 @@ export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (li
     }
     if (item === null) return respond(reply, 204);
     // A stale verified event is still processed: the decision is a fresh check at processing time.
-    const nowSeconds = Math.floor(Date.now() / 1000);
+    const nowSeconds = BigInt(Math.floor(Date.now() / 1000));
     if (item.createdAt < nowSeconds - STALE_PAST_SECONDS || item.createdAt > nowSeconds + STALE_FUTURE_SECONDS) {
       logging.warnWebhook("livekit_event_stale");
     }
@@ -128,7 +151,7 @@ export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (li
         await db.query(`SET LOCAL statement_timeout = ${INBOX_STATEMENT_TIMEOUT_MS}`);
         await db.query(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, room_name, room_sid, identity, participant_sid)
           VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (event_id) DO NOTHING`,
-        [item.id, item.kind, item.createdAt, item.roomName, item.roomSid, item.identity, item.participantSid]);
+        [item.id, item.kind, item.createdAt.toString(), item.roomName, item.roomSid, item.identity, item.participantSid]);
       });
     } catch {
       // T-019.1d adds the fail-closed removal here; until then a DB error only reports.

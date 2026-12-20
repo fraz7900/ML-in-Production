@@ -202,9 +202,11 @@ describe.skipIf(skipDbTests)("webhook intake (requires compose; YAARIAN_DB_TESTS
     const authorization = await token(body);
     await post(body, { authorization });
     await post(body, { authorization: "bad-token-value" });
-    await post(Buffer.from(JSON.stringify({ ...e, participant: undefined })), { authorization });
+    // Properly signed events that do log (a stale count and a malformed count), carrying the sensitive values.
+    await signed({ ...e, createdAt: now() - 600 });
+    await signed({ ...e, participant: undefined });
     const log = lines.join("");
-    expect(log.length).toBeGreaterThan(0);
+    expect(lines.map((line) => JSON.parse(line))).toEqual([{ error: "livekit_event_stale" }, { error: "livekit_event_malformed" }]);
     for (const secret of [authorization, "bad-token-value", e.id, e.room.name, e.room.sid, e.participant.identity,
       e.participant.sid, "127.0.0.1", "::1", "access_token", "/internal/livekit?"]) {
       expect(log).not.toContain(secret);
