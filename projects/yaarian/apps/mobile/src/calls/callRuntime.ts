@@ -25,6 +25,8 @@ export interface CallRuntimeDeps {
 
 export interface CallRuntime extends ScopeOwned {
   readonly controller: CallController;
+  /** D-112: whether this runtime lets the callee accept (the UI hides Accept when false). */
+  readonly acceptEnabled: boolean;
 }
 
 /**
@@ -45,13 +47,14 @@ export function createCallRuntime(deps: CallRuntimeDeps): CallRuntime {
     sdk: native.sdk,
     now: deps.now,
   });
+  const acceptEnabled = deps.acceptEnabled ?? CALL_ACCEPT_ENABLED;
   const controller = new CallController({
     api: deps.api,
     selfId: deps.selfId,
     now: deps.now,
     setTimer: deps.setTimer,
     media,
-    acceptEnabled: deps.acceptEnabled ?? CALL_ACCEPT_ENABLED,
+    acceptEnabled,
     blockPeer: deps.blockPeer,
   });
   const unsubscribe = deps.bus.subscribe((event) => controller.handleEvent(event));
@@ -66,6 +69,7 @@ export function createCallRuntime(deps: CallRuntimeDeps): CallRuntime {
 
   return {
     controller,
+    acceptEnabled,
     close,
     finish: () => {
       if (!closed) {

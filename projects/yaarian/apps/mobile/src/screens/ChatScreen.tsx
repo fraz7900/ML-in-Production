@@ -17,9 +17,13 @@ export interface ChatScreenProps {
   bus: EventBus;
   onBack: () => void;
   onBlocked: () => void;
+  /** The call controller's Block, so Block on a chat with a live call stops that call first. */
+  blockPeer?: (accountId: AccountId) => Promise<"ok" | "failed">;
+  /** Present only while the Call button is offered (rollout switch). */
+  onCall?: () => void;
 }
 
-export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked }: ChatScreenProps) {
+export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockPeer, onCall }: ChatScreenProps) {
   const history = useLoader(() => api.listMessages(friendship.id).then((list) => list.items), {
     // A live message that arrived before the (slow) history response must survive it.
     merge: (loaded, current) => mergeMessages(loaded, current ?? []),
@@ -65,11 +69,13 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked }: Chat
       <Field label="Message" value={draft} onChangeText={setDraft} multiline autoCapitalize="sentences" />
       <Row>
         <Button label="Send" disabled={text === null} onPress={() => void send()} />
+        {onCall === undefined ? null : <Button label="Call" kind="secondary" onPress={onCall} />}
       </Row>
       <SafetyPanel
         api={api}
         target={{ accountId: friendship.friend, context: "chat", ...(reporting === null ? {} : { messageId: reporting.id }) }}
         onBlocked={onBlocked}
+        {...(blockPeer === undefined ? {} : { blockPeer })}
       />
     </Screen>
   );
