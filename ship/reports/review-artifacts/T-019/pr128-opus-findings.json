@@ -1,0 +1,125 @@
+{
+  "summary": "Opus second review (design, docs only) of draft PR #128 at 4af193e (projects/yaarian/services/backend/docs/join-check-1g-sweep.md), against join-check.md sections 1, 2, 4.5, 8, 10, tasks/T-019.impl.md, sweep.ts and join-check.ts at that head, D-001, D-004, D-160, D-169, D-172, D-173, and T-029's lock-coupling design (origin/docs/T-029-lock-coupling-design). Verdict: FAIL, with three MAJOR (new) and seven MINOR findings. The direction of every section is right: database denial before the probe, a per-participant leaf lock instead of the call lock, a least-recently-visited queue, fewer RPCs per room. Three claims the human is asked to approve are not true as written. (1) Section 1 (C) also defers participants whose database facts were never read (lock budget, DB error, failed insert, uncertain commit of a computed denial). So a suspended participant can keep media one pass longer than today, which contradicts the note's own invariant and the wording of D-173 Q1 (2221). (2) The restated removal bound and the 'never skip a tick' claim leave out the per-room decision time and the removals; at 1.75 s per RPC only about 16 rooms start per pass, so the 49-room test cannot fit one pass (2222). (3) The queue's comparator ties a room first seen in pass p with rooms served in pass p, which repeats the served page and misses the ceil(N/size) bound by a pass, and a restart discards all progress (2223). The 2132 advisory lock creates no wait-for cycle: holders of the key wait for nothing after it, with T-029 keys or without. But it breaks T-029's documented global order ('keys first'), it uses the one-bigint keyspace, and its proof depends on an insert-or-lock form that ON CONFLICT DO NOTHING does not provide (2224, 2225). The 1g-i/1g-ii split is sensible, but 1g-i must be split again (2229). No timer settles a record anywhere in the note (D-001 kept). The webhook path is unchanged (D-004 kept). Astra's pr128 file was read only after these findings were formed; 2221, 2222, 2223 and 2229 independently match Astra 2201, 2205/2206, 2204 and 2211.",
+  "findings": [
+    {
+      "id": "F-T-019-2221",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check-1g-sweep.md",
+      "line": 36,
+      "title": "Section 1 (C) defers participants whose database facts were never read, so an ineligible participant can keep media longer than today",
+      "evidence": "The note's invariant (lines 9-11) and bound (line 43) say a DB-ineligible participant 'is removed on the same pass as today'. D-173 Q1 asks only about 'a participant whom the database shows eligible'. But step 2 (lines 36-37) also makes a check 'that could not reach the DB facts (lock budget exhausted, DB error, the check-row insert failed)' inconclusive for swp_ rows. In those cases the database has shown nothing. Trace at defaults, M1, LiveKit healthy: callee B is suspended (no end-on-ineligibility until T-025; join-check.md section 8). The sweep visits B's room while another session holds one of the pair's account rows or the call row longer than JOIN_CHECK_LOCK_WAIT_MS (5 s): cleanRoom (about 10 s, D-141), or the note's own test fixture (call lock held 6 s, line 53). attempt() throws JoinCheckError at the lock budget. Today: decideOrFailClosed -> failClosed, and B is removed at once from memory. Under section 1 (C): the result is inconclusive, the swp_ row is completed and B's count is 1, so B stays connected until the next visit (one interval plus the time to reach the room, longer when N > rooms per pass), and is removed only if that visit decides or escalates. A second trace: the decision computes 'denied' and the COMMIT reply is lost (R5). That is a check error today (fail closed, removal from memory now). Under (C) it is a 'DB error', so inconclusive: no removal is attempted from memory, and if the COMMIT really rolled back, the denial is lost until the next visit. The process knew the outcome was a denial. No PROJECT.md rule is broken outright: the sweep bound is a design target, and D-004 covers outages, not a busy lock. But this contradicts the note's own invariant and the scope of D-173 Q1, and the note's tests pair the 6 s lock case only with an eligible callee (line 53).",
+      "test": "Trace above (design note: a precise trace is the reproduction). Suggested test: call lock held 6 s by another session, callee suspended -> removed in that pass (path fail_closed or join). Today this passes; under the note's section 1 (C) as written it fails.",
+      "fix": "Make inconclusive only for 'DB facts read under the lock, all eligible, only the probe failed'. Lock budget exhausted: take a lock-free read of the eligibility facts (account status, adult, friendship, blocks, consent, warm-up), deny and fail closed if it shows ineligible, and treat the participant as inconclusive only if it shows eligible. DB error, failed insert, or uncertain commit: fail closed as today. In particular, a computed denial whose COMMIT is uncertain always runs the removal from memory. Then correct the invariant, the bound and the Q1 wording so the human sees exactly which cases are deferred."
+    },
+    {
+      "id": "F-T-019-2222",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check-1g-sweep.md",
+      "line": 134,
+      "title": "The restated removal bound and 'passes never skip a tick' leave out per-room decision time, removals and effective capacity",
+      "evidence": "Section 4 (C) sets the pass budget to 7.5 s as 'the interval minus one room's worst case, three 2 s RPCs plus its decision transaction'. That treats the decision as about 1.5 s. The decision has the 5 s lock budget and the 2 s commit wait (join-check.md section 10, P1 and P2). The per-room unit, bounded by one limiter in (B), also contains its removals: each one is P3 up to 5 s plus P4 up to 2.5 s (REMOVAL_PASS_BUDGET_MS, RECORD_WRITE_BUDGET_MS). Trace at defaults: a room started at 7.4 s with 3 RPCs at 2 s plus a 5 s lock wait plus 2 s commit finishes deciding at about 20 s. With one denied participant it finishes about 7.5 s later. startSweep's single-flight guard then skips the 15 s tick, so every other room waits another interval. Line 136 ('passes then never skip a tick') is therefore false exactly when there is something to remove. The bound in (D) and D-173 Q2(a) ('15 s + 7.5 s + removal') should be at least interval + budget + per-room decision time + removal, about 15 + 7.5 + 13 s plus removal at the RPC cap, plus one interval whenever a tick is skipped. Capacity: at 1.75 s per RPC a unit is at least 5.25 s, so 8 workers start rooms at 0 s and 5.25 s only, which is 16 rooms per pass. The proposed test with 49 rooms (line 147) therefore cannot 'fit one pass'. The 'else within ceil(N / rooms-per-pass) passes' clause needs rooms per pass to be the effective number (about 16), not LIVEKIT_INVENTORY_ROOMS_PER_PASS (50).",
+      "test": "Arithmetic trace above. Suggested test: 49 rooms at 1.75 s per RPC, with denied participants in rooms started near the budget. Assert the actual tick schedule and the worst decision time against a bound that includes the per-room worst case.",
+      "fix": "State the bound as interval + B + W_room + removal, where W_room = probe RPCs + lock budget + commit wait (measured p99 in T-019.2c), with rooms per pass defined as the effective capacity. Run removals outside the pass's per-room limiter (for example, commit the pending/remove item and let an immediate detached removal or retryInbox do it), or let the next tick start while straggling rooms finish, with per-room exclusion. Then 'no skipped tick' holds. Correct the number shown in D-173 Q2(a) before the human answers."
+    },
+    {
+      "id": "F-T-019-2223",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check-1g-sweep.md",
+      "line": 102,
+      "title": "The oldest-visit-first comparator ties first-seen with served-this-pass, and a restart loses all progress",
+      "evidence": "Rooms are ordered by (lastVisited ?? firstSeen) as a pass number, with ties by name, and stamped with the pass number when started. Trace (the 2024 shape: four rooms, batch two): rooms a, b, c, d are all first seen in startup pass 1. Pass 1 serves a and b (stamped 1). c and d keep firstSeen 1. Pass 2: all four have key 1, and the name tie serves a and b again. Pass 3 serves c and d. c and d therefore wait three passes, more than ceil(4/2) = 2. A continuously present room is missed for two passes, which is the failure F-T-019-2024 is gated on (D-169). The same happens for any room first seen in a pass in which other rooms with smaller names were served. Restart: the map is cleared and every room gets the same firstSeen, so ties go by name. With N > size and restarts more often than one cycle (deploys, crash loop), rooms late in name order are never reached. Today's persisted cursor at least resumes across a restart. The note says the cursor 'becomes unused'.",
+      "test": "Trace above. A unit test with a scripted listing (4 rooms, size 2, all present from startup) shows c and d first visited in pass 3.",
+      "fix": "Use a strictly increasing visit sequence in which a room never visited sorts before any room visited at the same or a later stamp (for example, firstSeen = stamp - 0.5, or the order key (visited?, stamp, name)). Seed the order after a restart from the persisted cursor, or from a stored rotation offset, so that progress survives restarts. Prune entries whose SID is absent from the full listing."
+    },
+    {
+      "id": "F-T-019-2224",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check-1g-sweep.md",
+      "line": 70,
+      "title": "The 2132 per-participant key is deadlock-free, but it breaks T-029's documented global order and keyspace and is not registered there",
+      "evidence": "Wait-for check: the fail-closed write takes its inbox row, then K = swp_rm(Ps), and then waits for nothing. The denial takes inbox row, T-029 A/P keys, account FU, call FU, room_cleanup, then K. retryInbox and the webhook denial take the same order. cleanRoom and the token route never take K. The R10 retry behaves like the fail-closed write. No holder of K waits on anything after K, so no cycle can close through K, with or without T-029. But T-029's lock-coupling design ('Global order': inbox row, A keys, P, C, sessions, ..., call rows, room_cleanup; 'Keys come first'; 'No wait on a key after a row lock') makes a key taken after row locks a rule violation that its P-deadlock and P-static guards are meant to reject. Its keys also use the two-int4 keyspace, separate from 'the hashed bigint fence and the migration key'. pg_advisory_xact_lock(hashtext(...)) is in the one-bigint keyspace, shared with the migration key (db.ts, 786195022) and the room_send fence. hashtext collisions also serialize unrelated participants. The note does not mention T-029.",
+      "test": "Code and design reading (lock-sites.ts rules; origin/docs/T-029-lock-coupling-design lines 95-135).",
+      "fix": "Register K with T-029 as a new last level 11, a leaf key: nothing is acquired after it, and it is held only for one lookup and one write of the transaction's own already-locked row. Add the matching P-deadlock case and P-static rule. Use a dedicated two-int4 class, for example (INT_MIN, hash), that cannot equal A (0,seq), P (lo,hi), C (lo,-hi) or R (-lo,hi), or key on a 64-bit hash in a distinct class."
+    },
+    {
+      "id": "F-T-019-2225",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check-1g-sweep.md",
+      "line": 72,
+      "title": "'Insert-or-lock' must actually lock the row: with ON CONFLICT DO NOTHING alone the 2121 cycle comes back through the new key",
+      "evidence": "The proof that 'nobody waits for a row while holding the advisory lock' requires the fail-closed write to hold its own inbox row before it takes K. INSERT ... ON CONFLICT DO NOTHING waits for an in-progress inserter, but on conflict with a committed row it takes no row lock. Trace: the late swp_ intake commits. retryInbox's attempt() locks the row FOR UPDATE and proceeds to accounts, call, then K. The fail-closed write's INSERT ... DO NOTHING returns without a lock, it takes K, and then its upsert (INSERT ... ON CONFLICT DO UPDATE, or completeRow) waits for the row held by retryInbox. retryInbox in turn waits for K. The result is 40P01, the 2121 shape with K in place of the call. Opus's 2131 fix text suggested 'DO NOTHING (or DO UPDATE)', so the ambiguity is live.",
+      "test": "Trace above. Suggested addition to the kept pr123-d169-astra-2121 test: the same late-commit interleaving, with retryInbox reaching a denial so that it takes K while the fail-closed write runs, and no 40P01.",
+      "fix": "Specify the form: INSERT ... ON CONFLICT (event_id) DO UPDATE SET event_id = EXCLUDED.event_id (which always locks), or DO NOTHING followed by SELECT ... FOR UPDATE, before K. State that no statement after K may touch another row."
+    },
+    {
+      "id": "F-T-019-2226",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check-1g-sweep.md",
+      "line": 85,
+      "title": "The pg_locks assertion cannot observe row locks",
+      "evidence": "Line 85: 'A pg_locks assertion: the fail-closed write holds no accounts or calls row lock.' PostgreSQL records row locks in the tuple header. pg_locks shows them only as transactionid or tuple locks while another session is waiting, so an empty pg_locks result proves nothing.",
+      "test": "Design reading.",
+      "fix": "Pause the fail-closed write after K (a test control) and assert from a second session that SELECT ... FROM accounts / calls ... FOR UPDATE NOWAIT succeeds for both accounts and the call."
+    },
+    {
+      "id": "F-T-019-2227",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check-1g-sweep.md",
+      "line": 132,
+      "title": "Sweep concurrency 8 against a pool of 10 can make webhook joins fail closed on pool acquire",
+      "evidence": "(B) says that 'DB use per room is one short transaction, so the pool of 10 is not the limit'. Under lock contention, a decision transaction holds its connection for up to the 5 s lock budget plus the 2 s commit wait, and record writes and inserts take further connections. With 8 sweep rooms waiting, at most 2 connections remain for webhook intake and decisions, retryInbox, R10 retries and every API route. Per R13, a webhook acquire that fails at 2.5 s is a check error, and the join fails closed: an eligible caller is disconnected. 1f chose 4 for this reason (sweep.ts:27-29).",
+      "test": "Design reading (join-check.md section 10 R13, pool exhaustion).",
+      "fix": "Separate the RPC concurrency (8) from DB concurrency: a sweep DB semaphore of at most 4, or a small dedicated pool for the sweep. Add a test that webhook joins are still decided while 8 sweep rooms wait on a held call lock."
+    },
+    {
+      "id": "F-T-019-2228",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check-1g-sweep.md",
+      "line": 38,
+      "title": "The escalation count is per visit, not per pass, and both process-local maps need pruning",
+      "evidence": "'limit + 1 consecutive passes' (lines 43-44, Q1 'at most two passes, about 30 s') holds only when every pass visits the room. With N above the effective rooms per pass (2222), the bound is (limit + 1) visits, that is (limit + 1) cycles. retryInbox shares the map, so it can add a second count within one pass. 'An absent participant clears the entry' needs a successful listing of that room. A room that leaves the listing never clears its participants' entries, and the room-SID queue of section 3 has the same leak.",
+      "test": "Design reading.",
+      "fix": "Count once per visit (keyed by participant SID and visit stamp). State the bound in visits. Prune both maps against the full rooms([]) listing of every pass, and give them a cap."
+    },
+    {
+      "id": "F-T-019-2229",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check-1g-sweep.md",
+      "line": 159,
+      "title": "1g-i at 'about 350 lines' cannot hold sections 1-4 with their tests; split it again",
+      "evidence": "1g-i would hold: the inconclusive outcome and escalation map; the advisory-key rewrite of both dedup writers (plus D-172); the queue that replaces the cursor; the batched one-transaction room decision with its own phase and retry rules; the limiter and budget; real-Postgres fault, lock, turnover and latency tests; and five saved reproductions committed first. Slice 1f with its D-169 pass (sweep and dedup, without any of these) is about 658 changed lines (origin/main...763d351: sweep.ts 158, sweep.test.ts 388, join-check.ts 58). The ~400-line, one-critical-area rule (docs/review-protocol.md, T-019.impl.md) then forces a re-plan after D-173 Q3 is answered.",
+      "test": "git diff --stat origin/main...4af193e~1 (= 763d351): 7 files, 647 insertions, 11 deletions.",
+      "fix": "Plan 1g-i as about three critical PRs, for example: 1g-i-a the section 2 key and D-172 lock form; 1g-i-b the section 1 decision semantics; 1g-i-c the section 3 queue and the section 4 per-room unit, limiter and budget. Then 1g-ii for config and infra. Put that plan in Q3(a)."
+    },
+    {
+      "id": "F-T-019-2230",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check-1g-sweep.md",
+      "line": 21,
+      "title": "Part of the 'generation match' is a database fact; deny on it without a probe",
+      "evidence": "Line 22 lists 'the generation match' as the only probe-dependent ground. But room_ready_at null, retained room_sid or nonce null, and Rs != retained room_sid (step 4 c) need no probe. In the sweep, Rs comes from a successful observation probe, so Rs != retained SID is positive evidence of a stale or foreign generation. Under (C) as written, a DB-eligible party in such a room whose decision probe fails is inconclusive and kept, even though the database alone already denies. A denial is bound to (Rs, Ps), so denying without the probe is safe (section 4.2).",
+      "test": "Design reading.",
+      "fix": "Classify these as DB conditions in step 1. Only 'present room SID and metadata equal the retained generation' (step 4 b, the probe comparison) is left probe-dependent; skip the repair start when there is no probe."
+    }
+  ]
+}

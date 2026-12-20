@@ -3289,7 +3289,7 @@ six are the recommended options"). The operator's message, quoted:
   green CI re-run (and the pending Opus check at 9379254). Also from the operator: if the stale-room.test.ts:231 failure
   is a flake, log it as a finding with the observed rate and queue a fix.
 
-## D-171 (PENDING; asked 2026-12-20 ~16:45 EST): #119 does D-170 also cover F-T-029-492?
+## D-171 (ANSWERED, see D-174; asked 2026-12-20 ~16:45 EST): #119 does D-170 also cover F-T-029-492?
 
 - Asked by: the orchestrator. Facts: the Opus check at 9379254 (ship/reviews/T-029.29) FAILs with 491 (= Astra 481)
   and 493 (= Astra 482), both accepted by D-170, plus one more text shape, F-T-029-492 MAJOR: a quote character inside a
@@ -3306,7 +3306,7 @@ six are the recommended options"). The operator's message, quoted:
       D-170-accepted findings, CI green). RECOMMENDED.
   (b) No: one more narrow scan fix for regex literals (481/491/492), then one Astra and one Opus check.
 
-## D-172 (PENDING; asked 2026-12-20 ~17:45 EST): #123 (T-019 1f) after the D-169 narrow pass
+## D-172 (ANSWERED, see D-175; asked 2026-12-20 ~17:45 EST): #123 (T-019 1f) after the D-169 narrow pass
 
 - Asked by: the orchestrator. Facts: #123 at 763d351 (CI green). D-169's pass fixed 2061/2081 and 2082 and recorded
   2024/2025 as 1g gates (both delta checks confirm). Both checks FAIL on one new MAJOR the pass introduced:
@@ -3349,3 +3349,21 @@ six are the recommended options"). The operator's message, quoted:
       T-019 code deployed outside dev/test until T-019.2c confirms the defaults. RECOMMENDED.
   (b) Hold all of 1g until T-019.2 has measured.
   (c) Land 1g as one slice now with defaults from local measurements only.
+
+## D-174 (2026-12-20 17:08 EST): answer to D-171 (#119, F-T-029-492)
+
+- Channel: relayed by the operator under the human's standing authority (RECOMMENDED options; the human can override).
+  Operator's message: "D-171 -> (a): 492 is covered by D-170 (same root cause: the text scan does not recognise regex
+  literals) and joins the documented text-scan limits + syntax-tree backlog. BUT I do NOT merge a PR with FAIL records
+  at its head ... So: run ONE short confirmation check pair on #119 at 9379254 (Opus + Astra), brief = the D-170/D-171
+  accepted-limits list (481/491, 482/493, 492, 494 cosmetic) plus 'verify every other earlier finding is fixed and
+  nothing else is open', and record PASS if only accepted limits remain. The standing rule then merges #119 by itself."
+- Answer: (a). Changes: F-T-029-492 joins the accepted text-scan limits; one confirmation pair at 9379254.
+
+## D-175 (2026-12-20 17:08 EST): answer to D-172 (#123, F-T-019-2121/2131)
+
+- Channel: relayed by the operator under the human's standing authority. Operator's message: "D-172 -> (a): one more
+  narrow pass on #123 for 2121/2131 only (commit Astra's reproduction unchanged, insert-or-lock the inbox row first,
+  confirm red when reverted), then one Astra and one Opus check of the delta; give it to Sol on codex-work (T-019 track
+  record, seat idle)."
+- Answer: (a). Changes: one narrow pass on #123 by the Sol implementer (codex-work); then one Astra and one Opus check.
