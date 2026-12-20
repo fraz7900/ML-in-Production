@@ -1,0 +1,6 @@
+design A: 427 transcripts, 4 tight-window leaks, 0 stranded (901-type) histories
+   example ERSCEDLSC transcript (('read', 0, 3), ('event', 1, 409), ('read', 1, 4)) min toggles any=1 tight-window=3
+design P: 276 transcripts, 0 tight-window leaks, 198 stranded (901-type) histories
+   example stranded SECD
+design B: 382 transcripts, 0 tight-window leaks, 0 stranded (901-type) histories
+F-T-028-1501 reproduced: the 1b0358e dispatch rule (original receipt, stale base) lets a 409 date an event before the viewer's own read; minting at dispatch removes it and still fixes 901.

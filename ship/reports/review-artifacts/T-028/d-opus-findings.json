@@ -1,0 +1,29 @@
+{
+  "summary": "PASS at 1b0358e (PR #75, base main). Opus second review, fresh. Receipt confirmation closes the lost-delivery leaks 301, 302 and 601-607 and the base-only mismatch 901: the revision depends only on the viewer's own confirmations, confirm results do not depend on the friend's current toggle, and the Astra models re-run green at head. Receipt binding, the 60 s expiry checked after locks, and membership-before-validity error codes do not probe. Expand-migrate-tighten is safe: v1 defaults are kept (misc.test.ts:166,215-216 checked at main), v2 needs an explicit opt-in, and pre-#76 builds are withdrawn first. The D-111 list is byte-identical from fa063bb through 1b0358e and matches the behaviour section. Two new MINORs, neither gating: (1501) the 901 fix delivers the original stale-base receipt, so a 409 dates a delivered event before the viewer's own read, and a viewer with a tight GET-to-confirm window can infer a silent revoke when the re-enable frame is lost; minting at dispatch avoids this and still fixes 901 (model d-opus-dispatch-timing.py); (1502) step 4 does not place T-028 backend before T-014 Contract A.",
+  "findings": [
+    {
+      "id": "F-T-028-1501",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/docs/revision-design-addendum-watermark.md",
+      "line": 157,
+      "title": "Delivering the original stale-base receipt lets a 409 date an event before the viewer's own read (timing inference of a silent revoke)",
+      "evidence": "The 901 fix sends the queued friend job's receipt unchanged and forbids minting at dispatch. Confirming that receipt returns 409 exactly when it was issued before the viewer's latest successful confirm. History E R S C E D L S C (friend enables, silently revokes, viewer GETs X and confirms it at 3, friend re-enables, the delayed first job is delivered because the projection matches again, the re-enable frame is lost, then recovery) gives the transcript read X@3, event Y->409, read Y@4. The only explanation with a single toggle needs the enable to fall inside the viewer's own GET-snapshot-to-confirm window, which the viewer keeps to about one round trip. Any history with no toggle in that window needs three toggles, i.e. a silent revoke. The model finds 4 such transcripts for the design as written, 0 for the pre-fix base check (which strands 198 histories, as in 901) and 0 when the receipt is minted at dispatch under the locks for the projection just verified (0 stranded). A dispatch delay of 60 s or more also gives a coarse 410 age signal. The preconditions are narrow: a dispatch delay that spans two friend toggles and a viewer read, plus loss of the later frame. The observation sequences without timing are identical, so this is MINOR. Suggested fix: mint the offer's receipt at dispatch (base = current generation) after all dispatch checks pass, and adjust the 901 schedule to expect a direct 200 Y@4. Otherwise, document the residual timing inference next to D-093.",
+      "test": "ship/reports/review-artifacts/T-028/d-opus-dispatch-timing.py (output d-opus-dispatch-timing.txt)",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1502",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/docs/revision-design-addendum-watermark.md",
+      "line": 134,
+      "title": "Sequencing step 4 does not record that T-028 backend lands before T-014 Contract A",
+      "evidence": "The order communicated under D-112 is #70, #76, #80, T-028 backend, then T-014 Contract A. Step 4 only requires 1c before T-014 Contract A, and step 1 lists D-106's #70, #76, 1c, backend, mobile without T-014. This is compatible with D-112 but allows T-014 Contract A between #80 and the backend PR. Add the backend position so D-106's 'their sequence is to be written down' is complete.",
+      "test": "git show 1b0358e:projects/yaarian/docs/revision-design-addendum-watermark.md | sed -n 117,137p",
+      "decision": null
+    }
+  ]
+}
