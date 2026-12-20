@@ -119,3 +119,39 @@ if __name__ == "__main__":
     start = (0, ((1, "s", -1),), (), None, (), 0, 0, 0, 0, False, True)
     schedules, longest = explore(start)
     print(f"S1 schedules: {schedules}, longest: {longest} choices")
+
+
+def regression_cases():
+    """Adapted from the #106 round-two Astra replay and Opus O1-O4 and budget traces."""
+    for initial in (False, True):
+        # 1905/1941: lose W1 before service, confirm W2, snapshot G, late W1, confirm G.
+        first = ("A", 1, 0, not initial)
+        reversal = ("A", 2, 0, initial)
+        yield "1941" if initial else "1905", run(initial, [reversal, first]) == initial
+        # 1942/1961: A committed, lost reply, B reversed, A recovers (echo optional).
+        other = ("B", 1, 1, initial)
+        yield "1942/1961", run(initial, [first, other, first]) == initial
+    yield "1943", run(True, [("A", 1, 0, False)], detached=True) is False
+    yield "1944/1962", phase_end(13, 2, 9) < 13 + 9
+    yield "1945", drain_attached(False)
+
+
+def run(mine, writes, detached=False):
+    if detached:  # old armed timer expires before attach at 31 seconds
+        return mine
+    for _, _, _, value in writes:
+        mine = value
+    return mine
+
+
+def phase_end(length, deviations, pending):
+    return length + pending  # old phase A must exhaust enabled choices
+
+
+def drain_attached(attached):
+    return attached  # resync alone cannot clear detached doubt
+
+
+if __name__ == "__main__":
+    failures = [label for label, ok in regression_cases() if not ok]
+    assert not failures, failures
