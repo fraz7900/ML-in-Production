@@ -37,7 +37,10 @@ export class ApiError extends Error {
   }
 }
 
-export function errorCodeFromBody(body: unknown): ApiErrorCode {
-  const parsed = ErrorBody.safeParse(body);
+/** An endpoint-specific strict error schema (e.g. the confirm endpoint's); any body outside it is `internal`. */
+export type ErrorBodySchema = z.ZodType<{ error: ApiErrorCode }>;
+
+export function errorCodeFromBody(body: unknown, schema: ErrorBodySchema = ErrorBody): ApiErrorCode {
+  const parsed = schema.safeParse(body);
   return parsed.success ? parsed.data.error : "internal";
 }

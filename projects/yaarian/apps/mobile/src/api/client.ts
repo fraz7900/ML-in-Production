@@ -4,6 +4,7 @@ import {
   Block,
   CallConsentConfirm,
   CallConsentConfirmed,
+  CallConsentConfirmError,
   CallConsentOffer,
   CallSettingsState,
   CallSettingsUpdate,
@@ -26,7 +27,7 @@ import {
 } from "@yaarian/shared";
 import { z } from "zod";
 
-import { ApiError, errorCodeFromBody } from "./errors";
+import { ApiError, errorCodeFromBody, type ErrorBodySchema } from "./errors";
 import { Catalog, ProfileUpdate } from "../catalog";
 import { FriendRequestList, FriendshipList, MessageList, PATHS } from "./endpoints";
 
@@ -51,6 +52,8 @@ interface RequestSpec<T> {
   /** Strict response schema; null means the endpoint answers 204 No Content (anything else is invalid). */
   response: z.ZodType<T> | null;
   authenticated?: boolean;
+  /** Strict schema for this endpoint's error body when it is narrower than the generic one. */
+  errorBody?: ErrorBodySchema;
 }
 
 const NO_CONTENT = 204;
@@ -115,7 +118,7 @@ export class ApiClient {
       throw new ApiError("network", 0);
     }
     if (response.status === HTTP_UNAUTHORIZED && spec.authenticated !== false && token !== null) this.options.onUnauthorized?.(token);
-    if (!response.ok) throw new ApiError(errorCodeFromBody(await readJson(response)), response.status);
+    if (!response.ok) throw new ApiError(errorCodeFromBody(await readJson(response), spec.errorBody), response.status);
     if (spec.response === null) {
       if (response.status !== NO_CONTENT) throw new ApiError("invalid_response", response.status);
       return undefined as T;
@@ -251,6 +254,7 @@ export class ApiClient {
       path: PATHS.callConsentConfirm(friendshipId),
       body: CallConsentConfirm.parse({ receipt }),
       response: CallConsentConfirmed,
+      errorBody: CallConsentConfirmError,
     });
   }
 
