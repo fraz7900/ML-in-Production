@@ -1063,3 +1063,10 @@ WSL (as your normal user):
   done at c71c45b (PR #71, stacked on #70; tests first f5e200b; migration 011; ~131 non-test lines; report filed);
   Checker launched on claude5 (20ed19e1, Sonnet). The slice 2 author wrote one 1 KB file /tmp/x.json against the rule
   and cannot delete it: left for the human. Migration note: PR #42 (T-019) adds 010, slice 2 adds 011.
+- 2026-12-19 21:47 EST T-028.1 fresh Opus review of slice 1 (PR #70, b626fe9, claude5): PASS; MINOR 101 (the settings
+  PUT accepts a body with revision until slice 2 parses CallSettingsUpdate; never echoed), 102 ("no revision means
+  hint" vs design section 6 after slice 3), 103 (wording: "never decreases"; the race cited only to a design file not
+  on main), 104 (no test rejects call_settings.updated without settings): into slice 1b. Launched: slice 1 Astra review
+  on codex-personal (f0bce99c; the default Astra seat, free since T-022's delta is on hold for D-097) and slice 2 Opus
+  review on claude5 (eff48b2a). claude5 now runs one Opus review plus the slice 2 Checker (Sonnet). Next: the T-027
+  Astra delta on codex-academic once its 5-hour window resets (~21:50).
