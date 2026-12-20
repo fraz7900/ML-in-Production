@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "status": "done",
+  "agent": {
+    "role": "design-consultant",
+    "provider": "claude5/claude-opus-5-5",
+    "agent_id": "af2b2620-f5ec-45a4-a46c-cce5c5679b31"
+  },
+  "branch": "docs/T-029-lock-coupling-design",
+  "head_commit": "be0fd6b8fdf8433feda2e9a0aca42a3d8d23d8ab",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-design",
+  "files_changed": [
+    "projects/yaarian/docs/lock-coupling-design.md"
+  ],
+  "commands_run": [
+    "bash scripts/check.sh (pass: 83 passed, 1 skipped)"
+  ],
+  "test_output_tail": "83 passed, 1 skipped; coverage 100%",
+  "metrics_files": [
+    "step=1 design note",
+    "pr=#115 (draft)",
+    "head=be0fd6b",
+    "lines=222"
+  ],
+  "assumptions": [
+    "S2 (consent) depends on T-030 W3 moving per-side consent columns off friendships"
+  ],
+  "open_questions": [
+    "OQ-1..OQ-7 in section 6 of the note (T-030 ordering, RPCs under call lock, block residual, legacy routes, padding, suspend writers, no contract change)"
+  ],
+  "written_at": "2026-12-20T14:03:17.757400+00:00"
+}

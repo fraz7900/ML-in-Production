@@ -1,0 +1,15 @@
+At bbe10d2 apply this mutation alone from the repository root with git apply. Run from projects/yaarian
+
+npm test -w @yaarian/backend -- --no-file-parallelism join-schedule.test.ts join-removal.test.ts -t "E cross-phase|AT-late-commit"
+
+--- a/projects/yaarian/services/backend/src/rooms/join-check.ts
++++ b/projects/yaarian/services/backend/src/rooms/join-check.ts
+@@ -343,7 +343,7 @@
+   const result = await removeParticipant(services, item, "fail_closed", controls);
+   await recordWrite(services, async () => {
+     if (!result.done) {
+-      try { await upsertRemoval(services, item); } catch { retain(item); return; }
++      try { await upsertRemoval(services, item); return; } catch { retain(item); return; }
+     }
+     // A replacement whose fresh check cannot be written is retained like a failed upsert (F-T-019-1581, 1591).
+     await recordStep(services, (db) => finishRemoval(db, services, item.id, item, result))

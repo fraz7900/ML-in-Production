@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "FAIL",
+  "reviewed_head": "be0fd6b8fdf8433feda2e9a0aca42a3d8d23d8ab",
+  "base": "75628e922d08252577137333f94a691d71755a3b",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "abae62b9-3a6c-4efb-809d-d0309ebe96f9"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T14:57:07.279324+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL for #115 at be0fd6b. Reviewed against origin/main 75628e9 (same backend), T-029/T-030, #106 at 1f06999, D-141/D-143 and both T-028 reproductions. Only the design changed. Findings grade its guarantees and proposed changes, not deployed regressions. Ran the existing pr115-astra-replay.sh and added and ran pr115-astra-chains.sh on isolated PostgreSQL 16.16. These are reduced database schedules, not HTTP tests. In test references replay and chains denote those sibling scripts. The expected deadlock is printed by chains. No implementation or CI run.\n\nDirect pair KS versus KS or own NKU fixes the simple 2081 waits and removes the ordinary account FU waiter in 2044. It does not isolate exclusive safety waits, shared call rows, pool slots or post-commit work. Call state being visible does not authorize disclosure of an unrelated private action.\n\nSafety. A successful pair-first block still fences KS readers and writers if they recheck after locking. Earlier work commits first and is covered by cancellation, removal, both consent deletes and live-call termination. Later work must see removal. Cleanup is required after commit and 503 can follow a committed block. A precommit timeout is different and requires retry. No unfriend, suspend or ban writer exists on main. Require explicit account-wide fencing for status changes, fresh enumeration of all affected pairs and calls, deterministic ordering, membership deletion, invalidation of old offers, preservation of required W3 fences and durable cleanup. Do not erase unrelated global call settings. Test both orders, new friendships during enumeration, multiple peers, failures and retries.\n\nOQ-1. Keep T-030 slice 4 as storage owner after S1. Specify dual-read/write transition or atomic cutover, new friendships and W5 overrides. Split the harness, request serialization, worker and consumer changes, legacy migration and concurrency tests into independently green slices around 400 lines each. Retire the alias last. Require T-019 integration and T-030 admission and delivery tests before D-143 rollout.\nOQ-2. Keep cleanup RPC redesign in the D-141 backlog only if propagation is prevented and tested now. Address stale grant checks now. Include occupied and token probes in the budgets.\nOQ-3. Reject the blanket exception. Only the actual safety outcome is authorized. Padding block alone leaves third-party requests exposed.\nOQ-4. Cover every live legacy route and echo until disabled. Preserve confirmation and rise semantics.\nOQ-5. No evidence that 100 ms is a reliable privacy gate. Use observed blocker graphs, controlled clocks, bounded barriers, semantic equality and repeated timing measurements with load controls. Decide padding after proving isolation.\nOQ-6. Record explicit FU before status mutation and multi-peer cleanup as a rule with enforcement. Plain status NKU is compatible with KS. Include session order if deactivation modifies sessions.\nOQ-7. No shared contract change appears necessary. Preserve reason precedence and enforce coherent server-side decisions.",
+    "findings": [
+      {
+        "id": "F-T-029-101",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/lock-coupling-design.md",
+        "line": 110,
+        "title": "PR #115 — A silent revoke still changes a third-party request through a block",
+        "evidence": "PROJECT.md:115 requires private mutual consent and silent revocation. T-029 requires equal status and latency. Let X<F<V in account order. V is OFF. F revokes on F–V holding KS on F,V. X blocks F and obtains FU on X before waiting on F. V's ordinary GET on V–X waits on X. The block and V's authorized state are identical in both runs. With 1.35 s of revoke work left, W5's 1 s lock timeout makes this 503 instead of 200. PostgreSQL 16.16 returned rows in the idle twin and timed out in the revoke twin. Even if a shorter hold avoids timeout, chat and X's settings can inherit the wait. Padding the block response cannot help. Specify how safety serializes without holding unrelated accounts across waits and test three-account schedules including retries and aborted blocks.",
+        "test": "replay 101 and chains revoke. Both ran. Compare idle with revoke, then repeat with a V–X chat GET.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-102",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/lock-coupling-design.md",
+        "line": 88,
+        "title": "PR #115 — Consent can be withdrawn during token mint and join authorization",
+        "evidence": "PROJECT.md:116 requires mutual consent at token issuance. On an accepted, ready call, rooms/routes.ts:29–38 validates both consents, then :55 probes while holding call FU. F can now commit DELETE under pair KS and own-row locks. With a successful probe, :67–94 checks time and signs without checking consent again. Main's pair FU excludes that commit. The replay observed withdrawal committed before simulated issuance. T-019 1d-iv-b and 1d-v join-check.ts:87–105 likewise can mark allowed after withdrawal, with no removal from this decision. The webhook cannot substitute for eligibility at mint. Specify a consistent authorization point and how concurrent withdrawal invalidates unfinished grants, including repair and join.",
+        "test": "replay 102 mint. For an endpoint test pause the ready-room probe after eligibility, commit OFF, resume. Assert no newly authorized token after OFF. Repeat with join paused before completion and verify denial or subsequent removal.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-103",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/lock-coupling-design.md",
+        "line": 86,
+        "title": "PR #115 — Creating a request can race acceptance and leave friends with another pending request",
+        "evidence": "The proposal removes the pair mutex at friends.ts:123,167. Creation sees no friendship at :136. Acceptance changes pending to accepted and inserts a friendship at :183–194, then commits. Creation inserts at :147. The partial pending_request_pair index (001_core.sql:40) no longer conflicts. The documented conflict check is bypassed, and accepting the extra request can hit active_friendship_pair. The request FU on the action path does not cover an absent row. Provide a pair-specific serialization point for these transitions or revalidate after winning insertion.",
+        "test": "replay 103 returned pending while friends=true. Use the same two sessions with a live unexpired request. Require 409 and no pending row.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-104",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/lock-coupling-design.md",
+        "line": 33,
+        "title": "PR #115 — The report foreign key creates an omitted call lock and a private wait",
+        "evidence": "T-029 step 1 requires every transaction locking a call. safety/routes.ts:83–91 validates then inserts a report. 001_core.sql:90–96 takes FK KS on accounts, optional message and optional call through transaction end. Call FU in lockCall or cleanRoom conflicts. Hold the report after INSERT and V's GET waits with unchanged call state. Reverse it and the report waits up to the cleanup hold while holding both accounts KS. This contradicts lines 107–110 and 139–141, and P-C5 cannot pass for all report contexts. Include call reports explicitly and resolve the conflict without losing referential integrity.",
+        "test": "replay 104 observed lock timeout inside the FK SELECT FOR KEY SHARE. chains cleanup_report adds the third-party wait. Reverse by running BEGIN, INSERT INTO reports VALUES(1) on the free call and keeping it open while another transaction selects that call FOR UPDATE with lock_timeout 250ms.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-105",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/lock-coupling-design.md",
+        "line": 101,
+        "title": "PR #115 — Delayed warm-up persistence breaks ring delivery and existing consent events",
+        "evidence": "At 5 messages each before 24 h, computed warm-up is true but consent/routes.ts:71–77 filters out the pair by age. A nudge may be omitted or delayed. Enable both sides and POST a call. calls/routes.ts:271 can create it, but :217 and :231 still require persisted warmed_up_at for the socket and VoIP. delivery.ts:212 and consent/routes.ts:181 have the same dependency. The timer runs after cleanup and only with maintenance (app.ts:101–116). Even an aged friendship can emit the ON echo before its warm-up event or lose the latter entirely. The worker at :60–63 assumes peer OFF, which can be stale. Define one projection for all consumers and ordered, deduplicated events before removing request writes.",
+        "test": "With maintenance disabled, run consent-receipts.test.ts:785–813 against S2. Pause the worker until after the first PUT. It expects warm OFF before the own ON echo. Separately use a new 5+5 friendship, both ON, create a ring before worker dispatch and assert both ring checks accept it. See backend.test.ts:609.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-106",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/lock-coupling-design.md",
+        "line": 163,
+        "title": "PR #115 — The specified HTTP ordering cannot reproduce 2044",
+        "evidence": "With V OFF, rooms/routes.ts:33–38 rejects token mint before media.probe at :55. On main the revoke FU also prevents a gate acquiring the pair during that hold. Main v2 uses 3 s at consent/routes.ts:143, not W5's 1 s. A 550 ms revoke is over before the original +700 ms viewer starts, so completion while F is held is impossible, particularly at W5 release +2 s. A fake RPC waits in application code, not on a database lock. P-2044-raw with KS hardcoded also passes unchanged on main. These are acceptance-test defects under T-029.",
+        "test": "Run the 2044 schedule from the T-028 Astra artifact at 0/50/700 ms with SH/FU/SH and 1300 ms gate hold, then KS/KS/KS. Preserve the W5 negative control. For HTTP, count probe invocations with V OFF (zero), then use a reachable gate such as GET held on a call-row fixture with observed account acquisition. Assert actual lock modes and wait edges separately from W5 release.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-107",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/lock-coupling-design.md",
+        "line": 148,
+        "title": "PR #115 — The revoke fixture does not hold DELETE and the twin oracle rejects valid offers",
+        "evidence": "An uncommitted insert is invisible to DELETE under READ COMMITTED. If F is already ON, that INSERT instead conflicts with the existing key. consent/routes.ts:166 therefore cannot be parked as described. After conversion a read-only authorize has no later write to hold either. The legacy own echo skips activeFriendship for EVENT_PROTOCOL (:28). A v2 receipt has a fresh random nonce (consent/receipts.ts:27–33), so normalizing IDs and times still fails equality. Header dates and a single wall-clock delta add noise. A fixed 2 s release cannot generally finish before another W5 request's earlier deadline.",
+        "test": "replay 106 observed zero rows deleted without waiting. Lock an existing ON row FOR UPDATE before revoke instead. Check exact blocker PID and statement. For P-C4 use v2 and a client-side query barrier after KS, with a distinct control connection. Compare decoded semantics, expiry relative to ingress, stable headers and scheduled release. Use identical fresh fixtures and observed database completion before releasing the blocker. Treat repeated 100 ms measurements separately from deterministic assertions.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-108",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/lock-coupling-design.md",
+        "line": 111,
+        "title": "PR #115 — Ring eligibility can combine settings and consent that never coexisted",
+        "evidence": "KS is compatible with settings NKU. A call starts while F receives calls but F is OFF and V ON. Capture the account tuple, then let F disable receiving and commit, then enable consent and commit. calls/routes.ts:268–273 and :75–82 combine old receive_calls with new consent from :62. The request can create a ringing call despite no eligible instant. Likewise lockCall reads the account before waiting on the call at :54–55, including for accept and post-commit ring authorization. Use a coherent eligibility snapshot after waits and define revalidation before effects.",
+        "test": "replay 102 ring returned eligible=true. The reduced fixture adds both consents after disabling reception. Also test with V already ON and only F added. Expect receiving_off or no_mutual_consent, never a new ring.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-109",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/lock-coupling-design.md",
+        "line": 143,
+        "title": "PR #115 — The global order omits same-level request expiry cycles",
+        "evidence": "The document's new proof claims strictly increasing waits for every transaction. friends.ts:87–91 updates multiple pending requests without ordering from GET :109 and maintenance app.ts:112. A sweep visiting A then B and list visiting B then A can each hold their first row and wait on the second. The code predates this PR. The defect here is the universal guarantee and missing order in the proposed scheme. Include same-level ordering or narrow and justify the scope. Also account for sessions SH before accounts (delivery.ts:298), and the expiry sweep's ring_expires_at order with SKIP LOCKED (calls/routes.ts:119), which is not ID order.",
+        "test": "chains expiry section forced legal sequential and index plans for the two UPDATEs, with a trigger only to pause after the first tuple lock. PostgreSQL 16.16 reported 40P01. Require both to finish under deterministic prelocking. Random two-account runs cannot cover this three-account example.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-110",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/lock-coupling-design.md",
+        "line": 35,
+        "title": "PR #115 — Call creation holds the pair and call across an unlisted occupancy RPC",
+        "evidence": "L15 lists milliseconds. With a previous accepted call, calls/routes.ts:274–282 takes the live call FU then awaits occupied under both pair and call locks. rooms/media.ts:121–127 can issue ListParticipants and a confirming ListRooms (:95–96), roughly 4 s plus database waits. Main blocks chat directly. Under KS this still blocks call FU, report FK and safety FU. This is a missing concrete ordering and hold time under T-029 step 1. GET and action on an ended call can also wait for cleanup. L16/L17's 2 s is a probe budget after lock acquisition, not a transaction maximum.",
+        "test": "Seed an eligible accepted call as in backend.test.ts:802. Pause media.occupied during the next POST. From a second client request GET on that call with a 250 ms lock timeout and observe it waiting. Delay the first RPC then return room-not-found and delay its absence probe to exercise both waits. Compare with no POST.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-111",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/lock-coupling-design.md",
+        "line": 120,
+        "title": "PR #115 — Cleanup and join waits propagate beyond the call and can stack past the statement cap",
+        "evidence": "An ended call is excluded by safety/routes.ts:48. The important wait is earlier. Cleanup holds call FU, GET holds pair KS while waiting, then block takes the first account FU and waits on the second. Another friend's GET on the first account is now stalled. T-019 1d-iv-b and 1d-v join-check.ts:158–172 take inbox FU, both accounts and call FU before lockCall. Changing both account acquisitions to KS still leaves this chain until the remaining join budget expires. Ring authorization takes call FU after sessions SH and pair KS (delivery.ts:295–313, calls/routes.ts:214–223). Even an own echo can extend a safety wait. D-141 caps individual statements, not a chain. With A<B<C, B–C block can hold B waiting on C behind one cleanup gate while another gate holds A. A–B block can spend about 7 s obtaining A, then wait another 7 s for B if the second cleanup starts late, exceeding 12 s and rolling the block back.",
+        "test": "chains cleanup_get, cleanup_join, echo and ring passed the direct control, then all timed out through safety. For the cap variant use disjoint ended calls A–D and C–E. Start A–D cleanup and waiting GET, then A–B block. At +6 s start C–E cleanup and waiting GET then B–C block. Release first cleanup at +7 s, second at +14 s. Assert rollback on 12 s statement_timeout and cover retry.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-112",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/lock-coupling-design.md",
+        "line": 42,
+        "title": "PR #115 — The inventory omits implicit locks and conflates per-wait budgets with hold times",
+        "evidence": "Explicit main account and call SELECT lock sites are otherwise represented. auth/routes.ts:52–56 inserts a new account and sessions FK KS on it until commit (no existing peer). friends.ts:140–150 expires requests by UPDATE and inserts with account FK KS, not request SELECT FU. :169 is FU, :193 inserts a friendship. :89 and :97 are expiry and cancellation updates. consent/routes.ts:165–166 has FK KS on insert and exclusive deletion. calls/routes.ts:289–291 inserts with friendship/account KS. :97,108,148,181,191,353 and rooms/media.ts:162 update already locked calls. rooms/routes.ts:51–53 upserts participants with account/call FK checks on insert. rooms/media.ts:159,268 insert call children under call FU. L19 also queues cleanup (:123). Settlement deletes provisioning at calls/routes.ts:139 and can update cleanup at :142. rooms/media.ts:170 is a standalone provisioning UPDATE. These locks last to transaction end. sendFenced :199–210 uses a separate advisory lock, not pair FU. L4's 3 s applies to individual lock waits, not the full transaction. L10 v2 also sets it at :158.",
+        "test": "Compare the cited statements with migrations/001_core.sql:17–96, 004_call_media.sql:10 and 006_room_provisioning.sql:2. db.ts:12–26 releases on commit or rollback and delivery.ts:230–241 runs required work separately.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-113",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/lock-coupling-design.md",
+        "line": 188,
+        "title": "PR #115 — The cutover omits simultaneous ON and legacy writer migration boundaries",
+        "evidence": "S2 switches v1/v2 to KS. Start both OFF, pause both PUTs after consent/routes.ts:163, then commit both ON. Each saw the other OFF. Neither enters :175, so no mutual-rise job is scheduled. Main pair FU serializes this. #106 W5 explicitly requires post-commit serialized rising-edge checks including simultaneous ON. T-030 slice 6 is v3, while S2 claims C4 closed and can land first. W3 must also create owner rows at friends.ts:193 and migrate legacy offer, stamp and confirmation users atomically or preserve parity. Otherwise a v2 confirm after backfill changes the old generation while the new row remains stale.",
+        "test": "Barrier both PUTs immediately after the read with independent sessions, then release and drain delivery. Verify mutual truth and a fresh eligible rise check for both. Also create a friendship after backfill, confirm a legacy offer and switch readers. Assert exactly one generation increment and rejection of replay across the transition.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-114",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/lock-coupling-design.md",
+        "line": 198,
+        "title": "PR #115 — The parallel slice order cannot retire the alias or establish the final gate as written",
+        "evidence": "S5 cannot retire lockAccounts while S2, S3 or either join prelock still uses it. S1 has no access to every delivery callback in critical areas. S3 alone leaves join FU until S4. S2 includes migration integration, worker, legacy paths and multiple endpoint tests, while ring consumers span calls and delivery. The shared pool in app.ts:44 times out acquisition at 2500 ms. Holding all but one client busy and using the final one for F's waiting GET makes V's auth wait or fail. Three occupied delivery workers plus F's job take all four slots (delivery.ts:40–98), delaying V's job. T-030 W5 isolation must be demonstrated for these paths before claiming timing independence.",
+        "test": "Check each proposed intermediate stack with a source scan for lockAccounts and warmed_up_at. Saturate all but one pool slot or worker, run twins with and without F in the last slot, and observe V's auth completion and socket dispatch.",
+        "decision": null
+      }
+    ]
+  }
+}

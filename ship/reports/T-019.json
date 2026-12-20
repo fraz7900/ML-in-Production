@@ -4,30 +4,29 @@
   "status": "done",
   "agent": {
     "role": "implementer",
-    "provider": "claude4/claude-sonnet-5-5",
-    "agent_id": "de0e07d4-a561-4f80-af98-91769a391be8"
+    "provider": "claude-default/claude-sonnet-5-5",
+    "agent_id": "9adeae4f-67e4-47fa-bd10-cf4bab24d1ed"
   },
   "branch": "agent/T-019-1d-v",
-  "head_commit": "161e1091990e84c71bc78aa239196c856cdd9211",
+  "head_commit": "bbe10d251b94b6343da9ec466dfcf23509712743",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-v",
   "files_changed": [
-    "projects/yaarian/services/backend/src/rooms/join-check.ts",
     "projects/yaarian/services/backend/src/join-schedule.test.ts",
-    "projects/yaarian/services/backend/src/join-retention.test.ts",
     "projects/yaarian/services/backend/src/join-removal.test.ts",
     "projects/yaarian/services/backend/docs/join-check.md"
   ],
   "commands_run": [
+    "npm ci --ignore-scripts",
     "npm run typecheck",
     "npm run lint",
-    "npx vitest run (backend)",
+    "npm test -w @yaarian/backend -- --no-file-parallelism",
     "bash scripts/check.sh"
   ],
-  "test_output_tail": "backend 416 passed (16 files); join-schedule+join-retention 140 passed x3; check.sh 83 passed",
+  "test_output_tail": "PR #112 fix pass, new head bbe10d2 (pushed): backend 416 passed (16 files); join-schedule 3 runs of 133 passed; check.sh passed. F-T-019-1681, 1701, 1702, 1703, 1704 addressed; mutation table in PR body. No production code changes.",
   "metrics_files": [],
   "assumptions": [
-    "Slice 1d-v PR #112 (draft, base agent/T-019-1d-iv-b), head 161e109; base already contained ddea96a (origin/agent/T-019-1d-iv-b e7a5a18), merge was a no-op. Fixed 1581/1591, 1491, 1592; added family E and AT-late-commit (a)(b); doc section 'Implementation notes (1d stack)'. Section 10 was not on this branch so the doc edit is a new section."
+    "Astra's saved patch no longer applies after the harness edit, so its mutation was redone by hand (writes.pop and writes.shift)."
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T13:45:37.514626+00:00"
+  "written_at": "2026-12-20T14:03:35.038450+00:00"
 }

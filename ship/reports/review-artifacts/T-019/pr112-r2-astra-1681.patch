@@ -1,0 +1,28 @@
+At bbe10d2 apply this mutation alone from the repository root with git apply. Run from projects/yaarian
+
+npm test -w @yaarian/backend -- --no-file-parallelism join-schedule.test.ts join-removal.test.ts -t "E cross-phase|AT-late-commit"
+
+--- a/projects/yaarian/services/backend/src/join-schedule.test.ts
++++ b/projects/yaarian/services/backend/src/join-schedule.test.ts
+@@ -853,7 +853,10 @@
+         if (event === "C") {
+           // reply() applies the COMMIT's writes and releases the row in one synchronous step; the writers that waited on
+           // it resume on a later tick. So this read is the state AT COMMIT, which U, postpone and complete cannot repair.
++          const waiting = !schedule.includes("FIRE(L)");
++          if (waiting) transaction.writes.pop();
+           transaction.reply(commit);
++          if (waiting) expect(db.read()).toEqual({ inbox: "pending/check", retryAt: 0 });
+           atCommit.push({ store: db.read(), attempts: db.claimState().attempts, dispatched, warned: warnRoomCleanup.mock.calls.length });
+         }
+         if (event === "X") work.reply("ok", undefined);
+--- a/projects/yaarian/services/backend/src/join-removal.test.ts
++++ b/projects/yaarian/services/backend/src/join-removal.test.ts
+@@ -173,6 +173,8 @@
+         DELETE FROM commit_latch;
+         IF FOUND THEN
+           PERFORM pg_sleep(2.4);
++          UPDATE livekit_inbox SET work = 'check' WHERE event_id = NEW.event_id;
++          IF NOT FOUND THEN RAISE EXCEPTION 'missing decision'; END IF;
+           INSERT INTO commit_probe SELECT i.state, i.work, count(c.call_id)::int,
+               (count(c.call_id) FILTER (WHERE c.retry_at <= clock_timestamp()))::int
+             FROM livekit_inbox i LEFT JOIN room_cleanup c ON c.call_id = i.room_name

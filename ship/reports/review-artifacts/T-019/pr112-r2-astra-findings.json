@@ -1,0 +1,65 @@
+{
+  "summary": "PASS for PR #112 at bbe10d2. Delta from 161e109 fixes all five findings with no new gating issues. Only tests and documentation changed. No existing assertion was weakened or removed. The lockfile install, typecheck, lint and all 416 backend tests in 16 files passed. Three harness runs each passed 133 tests with identical E schedules. Both mutations were detected and reversed. All 17 selected cases passed after restoration.",
+  "findings": [
+    {
+      "id": "F-T-019-1681",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+      "line": 868,
+      "title": "PR #112 — Later writes mask the decision state at COMMIT in family E and AT-late-commit (a)",
+      "evidence": "At C, transaction.reply applies writes synchronously. Line 857 copies the store and counters before any waiting writer resumes. The oracle requires pending/remove, cleanup due and zero attempts, dispatches and cleanup warnings, then checks eventual state separately. In join-removal.test.ts the deferred trigger records the locked decision before publication. Line 221 requires pending/remove and exactly one cleanup row due in both variants. Dropping the work write while a writer waits failed 10 of 14 E schedules at the snapshot. Setting work to check before the SQL probe failed (a) and (b) at that probe.",
+      "test": "ship/reports/review-artifacts/T-019/pr112-r2-astra-1681.patch",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1701",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 378,
+      "title": "PR #112 — runbook for livekit_removal_unpersisted omits the new replacement trigger added by the 1581 fix",
+      "evidence": "The runbook covers failed fresh-check persistence after a same-identity replacement and directs attention to the unchecked replacement. Recovery still requires a full sweep.",
+      "test": "Compared lines 376–383 with the replacement path in failClosed and the 1581/1591 retention test.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1702",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 369,
+      "title": "PR #112 — implementation notes do not say which section-10 statements they supersede (R13 7 s / 7.5 s, 10.5 split)",
+      "evidence": "The notes explicitly supersede the section 10.5 alert split and both R13 defaults, including the pool-exhaustion bound. The defaults are 12 s and 12.5 s, with join-specific caps preserved.",
+      "test": "Compared lines 365–375 with section 10 at d39563b and decisions D-138(2) and D-141.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1703",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/join-removal.test.ts",
+      "line": 231,
+      "title": "PR #112 — AT-late-commit (a) does not observe the fail-closed chain on real Postgres",
+      "evidence": "After drain, (a) requires one attempt, alerted false and no unpersisted warning. Returning immediately after successful upsert failed (a) with zero attempts and failed five E schedules. The test observes the chain through its effects. It does not directly instrument P5 lock acquisition.",
+      "test": "ship/reports/review-artifacts/T-019/pr112-r2-astra-1703.patch",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1704",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+      "line": 878,
+      "title": "PR #112 — family E oracle omits warnings and destroyed clients; the fake lock does not make SELECT … FOR UPDATE wait",
+      "evidence": "Family E checks zero cleanup warnings and no destroyed clients at every replay prefix. Lines 149–150 document the second SELECT FOR UPDATE limitation. E retries occur after the decision releases the lock.",
+      "test": "Three harness runs passed 133 tests each with identical ordering of all 14 E schedules.",
+      "decision": null
+    }
+  ]
+}
