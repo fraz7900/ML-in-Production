@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "PASS",
+  "reviewed_head": "19b99e168abb5cd19661e065b91008ef579a16de",
+  "base": "87c1595b5d9285dc33a9579b77cab004032502e1",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "9bbb49f0-1270-4941-bcf8-e873957429d9"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/ordering.ts"
+  ],
+  "written_at": "2026-12-20T23:53:03.005985+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-030-861",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/ordering.ts",
+      "line": 44,
+      "title": "An era-refused write from a new writer still commits a zero writer row",
+      "evidence": "loadOrderedConsent inserts the consent_writers row (high 0, last_off 0) before decideOrderedConsent checks the era, and the caller must COMMIT the refusal result, so an old-era write with a new writer leaves a row behind. The test at consent-ordering.test.ts:142 asserts that row exists. The file comment at ordering.ts:65 says era refusals 'change nothing', and W4 says 'reject all old writes before effects'. The row is all zero and decides nothing differently from an absent row, so there is no wrong outcome; it is a stray write on a refusal path and unbounded rows per random writer nonce. Suggest: either check the era before creating the writer row (load without insert, create on the accept/step-2 path) or document that the zero row is an allowed effect of a refusal. No reproduction needed for MINOR; the existing test line 142 shows the behaviour.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-030-862",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/ordering.ts",
+      "line": 66,
+      "title": "decideOrderedConsent trusts that rows and the body belong to this writer and friendship",
+      "evidence": "OrderedConsentRows carries no writer, and decide does not check update.friendshipId === scope.friendshipId or that rows were loaded for update.writer. A slice 6 caller that loads rows for one writer (e.g. the GET Consent-Writer header) and decides a body with another would compare writeSeq against the wrong high, and a path/body mismatch would record the op under scope's friendship. W3 step 1 assigns the path/body check to the route, so this is not wrong today (no caller exists); suggest binding writer into OrderedConsentRows (or having decide load them) and asserting the friendship id, so slice 6 cannot misuse the pair.",
+      "test": null,
+      "decision": null
+    }
+  ]
+}

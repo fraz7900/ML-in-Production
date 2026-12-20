@@ -1,0 +1,29 @@
+{
+  "summary": "Opus second review, round 1, PR #133 (T-030 slice 4b, W3 decision), head 19b99e168abb5cd19661e065b91008ef579a16de, base origin/main 87c1595. VERDICT: PASS (no BLOCKER or MAJOR). Diff: consent/ordering.ts (+106) and consent-ordering.test.ts (+334) only; no route, event, push, shared-contract or migration change. W3 checked step by step against #106 11 W3 at 1f06999 and D-178: refusal order era -> decided op (per writer) -> writeSeq <= high; the OFF base is never compared; high = writeSeq and the op are written before the step-2 checks, so unseen and warmup refusals commit exactly high and the op (era/duplicate/sequence write nothing in decide); unseen = ON with base > ownVersion OR another writer's (writer <> own) last_off > base, checked before warmup; warmup only for ON; accept increments ownVersion even on a no-op, stamps that writer's last_off with the NEW ownVersion on OFF, updates consents membership, adds 1 to write_stamp only on a membership change; generation never touched; no echo or delivery. Locks: no advisory key taken; owner row FOR UPDATE then own writer row FOR UPDATE (T-029 level 8), friend's owner row never locked, friend membership read by MVCC; implicit FK KEY SHARE on parents already FU-locked or on friendships/accounts (compatible with P S; unfriend excluded by P X). Contract: conflicts are built through OrderedConsentConflict.parse (error/reason refinement holds); applied offer satisfies both OrderedConsentOffer refinements by construction (mine=enabled only after the warm-up gate; mutual = enabled && friend on); high = writeSeq is positive. Overflow: all counters are bigint CHECK-capped at 2^53-1 and read through ::text -> Number (exact); writeSeq/base are z.int() safe integers; the cap makes an increment past 2^53-1 fail the transaction instead of wrapping. Tests: 27/27 pass on the single file against the compose Postgres. Mutations made with the Edit tool and restored (git status clean, 27/27 after): drop era check -> 3 fail; '<=' to '<' -> sequence test fails; let own last_off fence -> same-writer reversal fails; drop base > ownVersion -> unseen tests fail; last_off = old ownVersion -> 2 fail; warm-up gate also on OFF -> 'accepts an OFF before warm-up' fails; unseen conflict reports old high -> 3 fail; write_stamp always +1 -> 2 fail; no increment on no-op -> 7 fail; remove owner-row FOR UPDATE -> 27 pass (survives, see Astra F-T-030-842). CI at 19b99e1: check success, yaarian success. Astra T-030.13 (read after forming this view): I agree with F-T-030-841 (I independently saw the 8-char fshp_ ids, which FriendshipId rejects, and the unvalidated success shape) and F-T-030-842 (confirmed by my own owner-lock mutation; without it the absolute own_version = $3 update loses increments between concurrent writers). Both MINOR, backlog or slice 6. My own findings below are MINOR.",
+  "findings": [
+    {
+      "id": "F-T-030-861",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/ordering.ts",
+      "line": 44,
+      "title": "An era-refused write from a new writer still commits a zero writer row",
+      "evidence": "loadOrderedConsent inserts the consent_writers row (high 0, last_off 0) before decideOrderedConsent checks the era, and the caller must COMMIT the refusal result, so an old-era write with a new writer leaves a row behind. The test at consent-ordering.test.ts:142 asserts that row exists. The file comment at ordering.ts:65 says era refusals 'change nothing', and W4 says 'reject all old writes before effects'. The row is all zero and decides nothing differently from an absent row, so there is no wrong outcome; it is a stray write on a refusal path and unbounded rows per random writer nonce. Suggest: either check the era before creating the writer row (load without insert, create on the accept/step-2 path) or document that the zero row is an allowed effect of a refusal. No reproduction needed for MINOR; the existing test line 142 shows the behaviour.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-030-862",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/ordering.ts",
+      "line": 66,
+      "title": "decideOrderedConsent trusts that rows and the body belong to this writer and friendship",
+      "evidence": "OrderedConsentRows carries no writer, and decide does not check update.friendshipId === scope.friendshipId or that rows were loaded for update.writer. A slice 6 caller that loads rows for one writer (e.g. the GET Consent-Writer header) and decides a body with another would compare writeSeq against the wrong high, and a path/body mismatch would record the op under scope's friendship. W3 step 1 assigns the path/body check to the route, so this is not wrong today (no caller exists); suggest binding writer into OrderedConsentRows (or having decide load them) and asserting the friendship id, so slice 6 cannot misuse the pair.",
+      "test": null,
+      "decision": null
+    }
+  ]
+}

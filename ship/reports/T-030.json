@@ -8,31 +8,28 @@
     "agent_id": "066b8d75-b37a-4663-907d-5977f5aaafbc"
   },
   "branch": "agent/T-030-s3-pool-isolation",
-  "head_commit": "d59979df08e140695443357e4c01fa24f9c2fbb3",
+  "head_commit": "d880fdf82a442a529db8cbf566ba8b464f94a419",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s3",
   "files_changed": [
     "projects/yaarian/services/backend/src/pr134-astra-701.test.ts",
     "projects/yaarian/services/backend/src/delivery.ts",
     "projects/yaarian/services/backend/src/pool-isolation.test.ts",
-    "projects/yaarian/services/backend/src/config.ts",
-    "data/pr134-body-addition.md"
+    "projects/yaarian/services/backend/src/config.ts"
   ],
   "commands_run": [
-    "npm test -w @yaarian/backend -- src/pr134-astra-701.test.ts",
-    "npm test -w @yaarian/backend -- src/pool-isolation.test.ts",
-    "npm test -w @yaarian/backend -- src/admission.test.ts (3b)",
-    "npm run typecheck (3a)",
-    "npm run lint (3a)",
-    "VITEST_MAX_WORKERS=1 npm run test:m1 (both heads)",
-    "bash scripts/check.sh (both heads)",
-    "VITEST_MAX_WORKERS=1 npm test -w @yaarian/backend -- src/stale-room.test.ts (3a isolated retry)"
+    "git merge --no-edit origin/main (3a)",
+    "git diff origin/main --stat (3a)",
+    "npm test -w @yaarian/backend -- src/pool-isolation.test.ts (3a)",
+    "npm test -w @yaarian/backend -- src/stale-room.test.ts (3a)",
+    "git merge --no-edit agent/T-030-s3-pool-isolation (3b)",
+    "npm test -w @yaarian/backend -- src/admission.test.ts (3b)"
   ],
-  "test_output_tail": "3a at d59979d: test:m1 exit 1, 331 shared, 611 backend and 1057 mobile passed, 10 mobile TODO. One backend failure: stale-room.test.ts:275 recorded an extra room closure. The single-file retry exited 0, 22 passed. check.sh initially exited 2 on the read-only uv cache and exited 0 with cache access, 83 passed and one optional GPU skip. Reviewer reproduction: red at a64d222 (1008), green with fix, red again on reverting only the checkout, green after restoration. The extended P2 delivery case went red on the same revert. 3b at 191434c: admission file exit 0 (2 passed), test:m1 exit 0 (331 shared, 614 backend, 1057 mobile passed and 10 TODO), check.sh exit 0 (83 passed and one optional GPU skip).",
+  "test_output_tail": "Refreshed heads: 3a pool-isolation 4/4 and stale-room 22/22, 3b admission 2/2, all exit 0. Before refresh, 3a d59979d test:m1 exited 1 on a stale-room assertion, the isolated retry passed 22/22, scripts/check.sh passed with cache access, and 3b 191434c test:m1 and scripts/check.sh exited 0. The unchanged 701 test at 7091200 reproduced close code 1008 at a64d222 and on temporarily reverting the checkout fix, then passed with the fix restored.",
   "metrics_files": [],
   "assumptions": [
-    "Slice 3a fix pass, PR #134, head d59979df08e140695443357e4c01fa24f9c2fbb3. Saved reproduction committed unchanged at 7091200. Route per-frame socket authorization to foreground. Keep six delivery connections for a maximum of four concurrent standard push eligibility jobs. PR-body addition in the worktree at data/pr134-body-addition.md covers F-T-030-702, F-T-030-722 and F-T-030-723.",
-    "At the user’s updated direction, merged 3a into local 3b (PR #135) at 191434ce948e1c7007b916a0cb3065babbae8fe7. User reported pushing both heads."
+    "Slice 3a fix pass follow-up, PR #134, head d880fdf82a442a529db8cbf566ba8b464f94a419 after merging fetched origin/main at 87c1595. Diff against origin/main contains only the seven slice 3a files. PR-body findings text already added by the orchestrator.",
+    "Stacked 3b, PR #135, head fd6389598fcd5137d87417f42a571f11505f0f54 after locally merging refreshed 3a. Both heads ready for the orchestrator to push."
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T23:47:15.617025+00:00"
+  "written_at": "2026-12-20T23:48:38.885332+00:00"
 }

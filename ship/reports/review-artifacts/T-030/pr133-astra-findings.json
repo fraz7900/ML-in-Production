@@ -1,0 +1,30 @@
+{
+  "summary": "PASS at 19b99e168abb5cd19661e065b91008ef579a16de. Two MINOR test gaps, no gating defects. Reviewed both files against W1–W3, D-178 and T-029. Era, duplicate and sequence checks precede high and op updates. Loading a new writer initializes a zero row even for stale era, with no op, counter advance or consent effect. ON checks future base and other writers' OFF fences before warm-up. Both later refusals commit only high and op. OFF ignores base and stamps the new version even on no-op. Change-only stamp and generation preserved. Viewer owner then writer locks, plain peer read, no advisory keys in the helper. No route, delivery or call changes. Strict replies passed with a fixture receipt, leaving sealing to slice 6 and restore to slice 5. Additional Postgres tests passed for 11.4 d/j/f storage orders, mutual 1941, scoped nonce reuse, retry precedence, concurrent writers, peer independence and safe integer boundaries with atomic rollback on exhaustion. Mutating sequence equality, writer exclusion, OFF fence equality and stamp increment failed 2, 4, 3 and 2 tests respectively. Restored all mutations and reran 27/27 green. F-T-016-201 passed alone. CI check and yaarian succeeded at this head.",
+  "findings": [
+    {
+      "id": "F-T-030-841",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent-ordering.test.ts",
+      "line": 25,
+      "title": "Success tests use invalid friendship IDs and miss extra fields in offers",
+      "evidence": "pair() uses eight characters after fshp_ where FriendshipId requires 22–64. Both OrderedConsentUpdate and a receipt-completed OrderedConsentReply reject the fixture. Lines 67–79 use partial assertions for success. Adding ...{writer} to the returned offer at ordering.ts:104 left all 27 tests green. The reviewed code returns the correct fields for a valid caller. Use newOpaqueId('fshp'), parse updates and validate the applied reply after removing kind and adding a fixture receipt.",
+      "test": "ship/reports/review-artifacts/T-030/pr133-astra-841.test.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-842",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent-ordering.test.ts",
+      "line": 40,
+      "title": "Sequential replays miss loss of serialization between writers on the same owner",
+      "evidence": "Removing FOR UPDATE at ordering.ts:43 left all 27 tests green. In a simultaneous 2041 replay on that mutant both writers committed ownVersion 1. The saved test holds the first transaction after load, verifies that the peer owner remains available and that a second writer on the same owner hits lock_timeout (55P03). The mutant proceeds instead. The reviewed head passes this check and the race. Keep a paired Postgres test for this level 8 lock.",
+      "test": "ship/reports/review-artifacts/T-030/pr133-astra-842.test.mjs",
+      "decision": null
+    }
+  ]
+}
+
