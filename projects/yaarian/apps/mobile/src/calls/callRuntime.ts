@@ -1,4 +1,4 @@
-import type { ServerEvent } from "@yaarian/shared";
+import type { BusEvent } from "../events/bus";
 import type { ScopeOwned } from "../sync/sessionScope";
 import type { CallApi } from "./callApi";
 import { CallController } from "./CallController";
@@ -8,7 +8,7 @@ import type { NativeCallDeps } from "./nativeBridges";
 import { CALL_ACCEPT_ENABLED } from "./rollout";
 
 interface BusLike {
-  subscribe(listener: (event: ServerEvent) => void): () => void;
+  subscribe(listener: (event: BusEvent) => void): () => void;
 }
 
 export interface CallRuntimeDeps {

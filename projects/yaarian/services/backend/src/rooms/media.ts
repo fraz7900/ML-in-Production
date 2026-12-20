@@ -4,7 +4,7 @@ import type { PoolClient } from "pg";
 import { z } from "zod";
 
 import type { Config } from "../config.js";
-import { one, transact } from "../db.js";
+import { isQueryExpiry, one, transact } from "../db.js";
 import type { Deliver } from "../delivery.js";
 import { HttpError } from "../http.js";
 import type { Services } from "../services.js";
@@ -205,10 +205,15 @@ export async function sendFenced(services: Pick<Services, "pool" | "media">, cal
     } catch (error) {
       return { error };
     }
+  } catch (error) {
+    if (isQueryExpiry(error)) unlockError = error;
+    throw error;
   } finally {
     // A connection that could not unlock is destroyed, which drops the lock.
-    await client.query(`SELECT pg_advisory_unlock(${SEND_LOCK})`, [callId])
-      .catch((error: unknown) => { unlockError = error instanceof Error ? error : new Error("unlock failed"); });
+    if (!unlockError) {
+      await client.query(`SELECT pg_advisory_unlock(${SEND_LOCK})`, [callId])
+        .catch((error: unknown) => { unlockError = error instanceof Error ? error : new Error("unlock failed"); });
+    }
     client.release(unlockError);
   }
 }
