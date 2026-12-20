@@ -3075,7 +3075,7 @@ six are the recommended options"). The operator's message, quoted:
   ship/reports/review-artifacts), 538968 (Opus reviewer `git checkout --` restore; its review worktree
   t-029-s1-review-opus stays dirty with a mutated delivery.ts and an added test, unpushed, for the human to discard).
 
-## D-158 (PENDING; asked 2026-12-20 ~18:25 EST): may an agent redo a dcg-blocked file edit with the Edit tool?
+## D-158 (ANSWERED, see D-162; asked 2026-12-20 ~18:25 EST): may an agent redo a dcg-blocked file edit with the Edit tool?
 
 - Asked by: the orchestrator. PROJECT.md: "Agents never run `dcg allow-once <code>` ... and never look for a way around
   a dcg block. They report the code and the exact command to the orchestrator, which asks the human."
@@ -3144,3 +3144,17 @@ six are the recommended options"). The operator's message, quoted:
 - Recorded at the operator's request: before any answer, two agents already redid a dcg-blocked edit another way:
   the T-029 S0b implementer (code 675301, `git checkout --` restore redone as a reverse edit; diff verified empty) and
   the #118 scan-fix implementer (code 793605, heredoc edit redone with the Edit tool; result reviewed in T-029.17).
+
+## D-162 (2026-12-20 14:57 EST): answer to D-158 (redoing a dcg-blocked file edit with the Edit tool)
+
+- Channel: the human's own answer, relayed by the operator. Operator's message: "the HUMAN answered D-158 = (a), YES
+  (their own words: 'Yes', to exactly this scope): when dcg blocks a shell command whose only effect is editing tracked
+  source or test files inside the agent's OWN worktree, the agent may make the same edits with the Edit tool; it
+  reports the dcg code and command in its next message and you log it. NEVER for git commands (checkout, reset,
+  restore), deletions, writes outside the worktree, or network/install commands: those still stop for the human.
+  Agents still never run dcg allow-once. ... Also ratifies the two earlier in-worktree Edit redos (S0b, #118 scan fix)."
+- Answer: (a), human.
+- Changes: the PROJECT.md dcg sentence is amended in a docs PR for the human to merge. The #122 (T-029 S1) fix pass
+  resumes (652922 is covered). The S0b reverse edit (675301) and the #118 scan-fix Edit (793605) are ratified.
+  Still for the human: 368434 (redirect into ship/reports/review-artifacts, outside the worktree) and 538968
+  (`git checkout --`), plus the dirty review worktree t-029-s1-review-opus.
