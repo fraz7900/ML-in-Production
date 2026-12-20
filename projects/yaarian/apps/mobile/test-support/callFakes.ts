@@ -61,6 +61,8 @@ export interface Pending<T> {
 export class FakeApi implements CallApi {
   readonly requests: Pending<CallView>[] = [];
   readonly tokenRequests: Pending<RoomToken>[] = [];
+  /** Every `fetchRoomToken` call by call id, in BOTH token modes (`tokenRequests` only records manual-mode requests). */
+  readonly tokenCalls: string[] = [];
   /** `auto` answers every token request at once with a valid token; `manual` leaves each for the test to answer. */
   constructor(
     private readonly log: string[],
@@ -79,6 +81,7 @@ export class FakeApi implements CallApi {
   act = (callId: string, action: CallActionName, signal?: AbortSignal) => this.request(action, [callId], signal);
   fetchRoomToken = (callId: string, signal?: AbortSignal): Promise<RoomToken> => {
     this.log.push("api:token");
+    this.tokenCalls.push(callId);
     if (this.tokens.mode === "auto") return Promise.resolve(validToken(this.tokens.now()));
     const wait = deferred<RoomToken>();
     this.tokenRequests.push({ op: "token", args: [callId], signal, resolve: wait.resolve, reject: wait.reject });
