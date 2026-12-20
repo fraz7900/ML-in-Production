@@ -62,9 +62,10 @@ describe.skipIf(skipDbTests)("webhook intake (requires compose; YAARIAN_DB_TESTS
         const parts: Buffer[] = [];
         res.on("data", (part: Buffer) => parts.push(part));
         res.on("end", () => resolve({ status: res.statusCode ?? 0, body: Buffer.concat(parts).toString() }));
+        res.on("error", reject);
       });
-      // A request the server rejects early may reset the connection while we are still writing.
-      req.on("error", (error: NodeJS.ErrnoException) => (["ECONNRESET", "EPIPE"].includes(String(error.code)) ? resolve({ status: 413, body: "" }) : reject(error)));
+      // F-T-019-1014: a connection error is never a status. Only a response the server really sent counts.
+      req.on("error", reject);
       const size = chunks ? Math.ceil(buffer.length / chunks) : buffer.length;
       for (let at = 0; at < buffer.length; at += size) req.write(buffer.subarray(at, at + size));
       req.end();
@@ -233,6 +234,112 @@ describe.skipIf(skipDbTests)("webhook intake (requires compose; YAARIAN_DB_TESTS
       expect(reply.statusCode).toBe(404);
     } finally {
       await main.close();
+    }
+  });
+
+  // Fix pass 1 (round-1 reviews of 6af6625): F-T-019-1011 to 1015, F-T-019-1001 and 1002.
+  it("preserves signed JSON whitespace and accepts the chunked limit", async () => {
+    const base = JSON.stringify(event(), null, 2);
+    const buffer = Buffer.from(base.padEnd(MAX_BODY));
+    expect(await post(buffer, { authorization: await token(buffer) }, 8)).toEqual({ status: 204, body: "" });
+    expect(await rows(JSON.parse(base).id)).toHaveLength(1);
+  });
+
+  it("bounds a blocked insert with the 2 s statement timeout, rolls back, and a retry succeeds", async () => {
+    const holder = await db.pool.connect();
+    const e = event();
+    try {
+      await holder.query("BEGIN");
+      await holder.query("LOCK TABLE livekit_inbox IN ACCESS EXCLUSIVE MODE");
+      const release = setTimeout(() => { void holder.query("ROLLBACK"); }, 4000);
+      const start = Date.now();
+      const response = await signed(e);
+      clearTimeout(release);
+      expect(response).toEqual({ status: 503, body: "" });
+      expect(Date.now() - start).toBeGreaterThan(1800);
+      expect(Date.now() - start).toBeLessThan(3500);
+    } finally {
+      await holder.query("ROLLBACK");
+      holder.release();
+    }
+    expect(await rows(e.id)).toHaveLength(0);
+    expect((await signed(e)).status).toBe(204);
+  });
+
+  it("measures event ids in bytes", async () => {
+    expect((await signed(event({ id: "é".repeat(64) }))).status).toBe(204);
+    expect((await signed(event({ id: "é".repeat(65) }))).status).toBe(400);
+  });
+
+  it("caps each target at 256 bytes (400 and a count), measured in bytes", async () => {
+    const e = event();
+    const fields = (value: string) => [
+      { ...e, room: { ...e.room, name: value } }, { ...e, room: { ...e.room, sid: value } },
+      { ...e, participant: { ...e.participant, identity: value } }, { ...e, participant: { ...e.participant, sid: value } },
+    ];
+    for (const payload of fields("é".repeat(129))) expect((await signed(payload)).status).toBe(400);
+    expect(await rows(e.id)).toHaveLength(0);
+    expect(lines.filter((line) => line.includes('"livekit_event_malformed"'))).toHaveLength(4);
+    for (const payload of fields("é".repeat(128))) expect((await signed({ ...payload, id: `EV_${randomUUID()}` })).status).toBe(204);
+  });
+
+  it("keeps query strings and metadata out of logs", async () => {
+    const body = Buffer.from(JSON.stringify(event({ metadata: "sample_metadata" })));
+    const reply = await app.inject({ method: "POST", url: "/internal/livekit?access_token=sample_query",
+      headers: { authorization: await token(body), "content-type": "application/webhook+json" }, payload: body });
+    expect(reply.statusCode).toBe(204);
+    expect(lines.some((line) => /access_token|sample_query|sample_metadata/.test(line))).toBe(false);
+  });
+
+  it("logs only fixed codes and counts, never a per-request record (F-T-019-1011)", async () => {
+    await signed(event({ createdAt: now() - 600 }));
+    await signed(event());
+    await post("{}", { authorization: "bad" });
+    expect(lines.map((line) => JSON.parse(line))).toEqual([{ error: "livekit_event_stale" }]);
+  });
+
+  it.each(["-1", "9007199254740993", "9223372036854775807", "-9223372036854775808"])(
+    "stores and counts stale int64 createdAt %s instead of rejecting it (F-T-019-1012)", async (createdAt) => {
+      const e = event({ createdAt });
+      expect(await signed(e)).toEqual({ status: 204, body: "" });
+      expect((await rows(e.id))[0].event_created_at).toBe(createdAt);
+      expect(lines.filter((line) => line.includes("livekit_event_stale"))).toHaveLength(1);
+    });
+
+  it("answers 400 and counts a malformed event for a verified body that cannot be decoded (F-T-019-1001)", async () => {
+    const e = event();
+    const undecodable = ["not json", JSON.stringify({ ...e, createdAt: "abc" }), JSON.stringify({ ...e, room: 5 })];
+    for (const body of undecodable) expect(await signed(Buffer.from(body))).toEqual({ status: 400, body: "" });
+    expect(await rows(e.id)).toHaveLength(0);
+    expect(lines.filter((line) => line.includes('"livekit_event_malformed"'))).toHaveLength(undecodable.length);
+    const mismatch = Buffer.from("not json");
+    expect((await post(mismatch, { authorization: await token(mismatch, { hash: Buffer.from("x") }) })).status).toBe(401);
+  });
+
+  it("accepts a quoted UTF-8 charset (F-T-019-1013)", async () => {
+    const body = Buffer.from(JSON.stringify(event()));
+    const reply = await post(body, { authorization: await token(body), "content-type": 'application/webhook+json; charset="UTF-8"' });
+    expect(reply.status).toBe(204);
+  });
+
+  it("rejects conflicting Content-Type lines (F-T-019-1013)", async () => {
+    const e = event();
+    const body = Buffer.from(JSON.stringify(e));
+    const authorization = await token(body);
+    for (const types of [["application/webhook+json", "text/plain"], ["application/webhook+json", "application/webhook+json"]]) {
+      expect((await post(body, { authorization, "content-type": types })).status).toBe(415);
+    }
+    expect(await rows(e.id)).toHaveLength(0);
+  });
+
+  it("surfaces a connection error instead of reporting a status (F-T-019-1014)", async () => {
+    const killer = buildWebhookApp({ pool: db.pool, config: db.config });
+    killer.addHook("onRequest", async (request) => { request.raw.destroy(); });
+    await killer.listen({ host: "127.0.0.1", port: 0 });
+    try {
+      await expect(post("{}", { authorization: "x" }, 0, (killer.server.address() as AddressInfo).port)).rejects.toThrow();
+    } finally {
+      await killer.close();
     }
   });
 });
