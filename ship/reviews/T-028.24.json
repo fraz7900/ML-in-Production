@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "FAIL",
+  "reviewed_head": "3066228c75647d63653bcdefb19a095fd30faab4",
+  "base": "7d26701514d534396897b6d35a176e1c487d1112",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "fc4b1bfd-6fab-4a95-a322-842f346c606f"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T07:56:07.686060+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "T-028 slice 3 mobile stack, fresh Opus second review (no authoring context). Verdicts: #89 PASS at 365951a; #95 PASS at 7d26701; #94 FAIL at 3066228 (one MAJOR, F-T-028-1701). Verified at 3066228 (whole stack): npm ci --ignore-scripts, typecheck, lint and YAARIAN_DB_TESTS=1 npm run test:m1 all pass (mobile 44 suites, 396 passed, 10 todo; shared 266; backend 177). No dependency or lockfile change in any PR. Sizes (non-test, merge-base diffs): #89 +82/-24, #95 +341/-35, #94 +367/-32 (+35 of it docs). Tests-first: fc8799d, a17b17d and 4caa53f each fail before their implementation commit (module resolution: 1, 2 and 8 suites red). v1 defaults: misc.test.ts is byte-identical to main and to the merge base; connectEvents/parseServerFrame still offer yaarian.v1 and report update_required for v2 frames; SessionScope/ScopeOwner default consentProtocol 1; production (App.tsx) opts into v2, and SignedInApp picks connectEventsV2 plus reconnect/foreground resync from the same scope flag, so REST and socket move together. Behaviour: offers put consent into checking and suppress note/call; only a successful POST paired with its own offer applies, and only at a higher revision; conflict/expiry/lost confirm raise one coalesced doubt read with 1-30 s backoff on failure; a turn-off never waits (waitsForOffers only for enables); receipts are deduped in a bounded in-memory window (PUT reply and echo, either order), sent only in the POST body, never in a URL, log or SecureStore (checked by test and by grep: no logging in src); 401 closes the scope, 404 retires, late callbacks are inert; the D-053 toggle gate holds (ConsentToggle is still not mounted). Author's note on read conflicts: reproduced (s3-opus-probes P2): an always-conflicting recovery read runs 5 GET+POST pairs (4 immediate repeats) before the first 1 s timer, then backs off on every further conflict until a verified read. I judge it within the design's intent (serial, coalesced, bounded, then exponential) but the docs and test name say three, and the count comes from doubt() re-entrancy (F-T-028-1702, MINOR). D-111: every changed pre-existing test file (resource, consentSync, consentSyncD040Stronger, consentSyncRound1, clientSync.acceptance, s2AstraGuards, sessionScope) was diffed against its base; each changed assertion maps to its D-111 entry (A8 plus A8b, F14a, F14b, trace 1, trace 2 plus 2b, R2 cases 1/2/6, M4 115-120/146/164/172-186, D040 7, Round1 8, sessionScope 8, s2 307, resource 5 s wait), delta.test.ts is a new port of the T-023 s1-r2-astra artifact whose every change matches the delta entries (4 and '3 ignored ON' keep their assertions), and all approved additions exist (consentReceipts 17 named cases, consentContract 4 groups). Unlisted tests in migrated files keep their assertion lines; only fixtures moved to the receipt harness (echo fixtures now share the PUT receipt, as the backend does). No other existing assertion changed. Mutation run (s3-opus-mutate.py, 41 mutants, results in s3-opus-mutation-results.txt): #89 7/7 killed; #95 15/16 (survivor: lower-revision read backoff, F-T-028-1705); #94 12/18 (survivors: the four App/SignedInApp wiring mutants, F-T-028-1703; finish without queue.stop and scope resync while draining, F-T-028-1704; isSuperseded always false, masked by doubt(), F-T-028-1702).",
+    "findings": [
+      {
+        "id": "F-T-028-1701",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSyncV2.ts",
+        "line": 154,
+        "title": "#94: an event offer queued before the view detaches is still POSTed while detached and idle",
+        "evidence": "dispose() only detaches the resource; the ConfirmQueue keeps its queued event jobs and pump() starts their POSTs after detach. Repro: loaded OFF, hold POSTs, deliver offer A (POST in flight) and offer B (queued), dispose(), settle A: B's receipt is POSTed with no view and no pending write. This breaks docs/client-sync.md section 10.6 ('A resource with no view starts no idle request (D-053)') and the design of record's approved behaviour ('Keep other detached offers as a refresh obligation. Start no idle detached request, including a POST.'), the same class as D-053's mandatory F-T-023-101. Existing tests only cover offers that ARRIVE while detached ('detached offers resync once on attach', delta 'detached write retains OFF'). Impact is small (a bounded one-shot POST of an offer that did reach the app; no disclosure), so the fix is narrow: on detach, turn queued non-reply offers into one owed doubt (drop them from the queue) and keep only the own PUT reply's confirmation.",
+        "test": "ship/reports/review-artifacts/T-028/s3-opus-probes.test.ts P1 (fails at 3066228)",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1702",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSyncV2.ts",
+        "line": 201,
+        "title": "#94: a conflicting recovery read repeats 4 times at once (5 reads) before backoff; docs and test say at most three",
+        "evidence": "readConfirmed calls resource.doubt() on a ConfirmFailure, and doubt() drains and starts the next read synchronously, before RevisionResource.readFailed counts the superseded run (SUPERSEDED_LIMIT 3). Probe P2: always-409 confirmations give 6 GETs and 6 POSTs including the initial load (refresh plus 4 immediate repeats), then one 1000 ms timer, then backoff on every further conflict until a verified read. docs/client-sync.md 10.3 says 'repeated at once at most three times in a row' and resource.test.ts says 'three times in a row'. Mutant 94-no-superseded (isSuperseded always false) survives, so the immediate repeat at consent level comes mainly from doubt() re-entrancy. The 'detached' and DISCARDED causes also use up the run counter. Judgement: within D-111's 'one coalesced recovery per burst, backoff 1-30 s' (serial, bounded, then exponential); fix the count or the wording.",
+        "test": "ship/reports/review-artifacts/T-028/s3-opus-probes.test.ts P2 (records the observed counts); s3-opus-mutation-results.txt 94-no-superseded",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1703",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 67,
+        "title": "#94: the production v2 opt-in and the v2 socket and resync wiring are untested (4 surviving mutants)",
+        "evidence": "The mutants App.tsx consentProtocol 2->1, SignedInApp v2 path using the v1 connectEvents, no scope.resync() on reopen after close, and no resync on AppState 'active' all pass the full mobile suite. The design requires v2 REST and the v2 socket to opt in together and never silently downgrade; a regression to v2 REST over a v1 socket (live offers never arrive) or to v1 in production would not fail any test. 'reconnect and foreground recover dropped events' covers scope.resync() only, not its triggers.",
+        "test": "ship/reports/review-artifacts/T-028/s3-opus-mutation-results.txt (94-app-stays-v1, 94-app-v2-uses-v1-socket, 94-app-reconnect-no-resync, 94-app-no-foreground-resync)",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1704",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSyncV2.ts",
+        "line": 164,
+        "title": "#94: the sign-out drain's queue.stop() is untested (a queued confirmation could start during draining)",
+        "evidence": "Mutant 94-finish-keeps-confirming (finish() without queue.stop()) survives: no test queues a second offer before sign-out and asserts that its POST never starts during the drain, as section 10.6 requires ('A draining or closed scope ... starts no read or confirmation'). 94-scope-resync-when-draining also survives; it is equivalent today because ConsentSyncV2.resync checks finishing itself.",
+        "test": "ship/reports/review-artifacts/T-028/s3-opus-mutation-results.txt (94-finish-keeps-confirming)",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1706",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 208,
+        "title": "#94: OQ-1/OQ-2 still cite consentSync.test.ts:114 and :141, which now point at unrelated lines",
+        "evidence": "After the move to the receipt harness, consentSync.test.ts line 114 is 'await tick();' and line 141 is a GET answer, not the cited assertions. The quotations are still matched by rule() in clientSync.acceptance case 6, so the stale references pass the test. Documentation only.",
+        "test": "git show 3066228:projects/yaarian/apps/mobile/__tests__/consentSync.test.ts | sed -n '114p;141p'",
+        "decision": null
+      }
+    ]
+  }
+}
