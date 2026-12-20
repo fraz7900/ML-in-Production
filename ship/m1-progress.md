@@ -1166,3 +1166,5 @@ WSL (as your normal user):
   rename F-T-028-502: docs PR #74 (human merge). Slice 2 (#71): its fix pass adopts the names after the watermark
   design consult (21072744). Merge order for the human: #70, then the mobile PR, then #71. T-014's part B builds on
   CallSettingsState/CallSettingsUpdate and T-028's revision; it does not redo T-028.
+
+- 2026-12-20 ~00:18-00:29 EST: WSL restart (paseo-trial.service stopped 00:18:54, started 00:29:14; an earlier daemon restart ~23:59). Restart recovery: all PR heads pushed and unchanged (#70 df35162, #76 6bc5e81, #80 a7edf81, #83 31fdb49, #77 2088326). Finished with verdicts at current heads before the restart: a0e7cd6 (#70 Opus PASS, T-028.13), da9e2f2 (#76 Opus PASS, T-028.12), 5334308 (#80 Opus PASS, T-028.15), f8fa7a2 (#83 Astra round-2 PASS, T-028.14), 4882206 (#77 Opus PASS, T-014.3). Interrupted and counted as not run: #83 Opus (0838bc8, then 1e710c2) and #75 Opus (e7e786e, then 09e7169); relaunched fresh on claude2 after the operator confirmed the restart (00:40).
