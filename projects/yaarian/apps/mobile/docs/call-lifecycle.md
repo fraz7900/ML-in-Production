@@ -335,6 +335,20 @@ Pass credentials in memory to the owned join only. Suppress SDK logging before i
 app logging, errors, telemetry and request inspection to fixed codes. Never forward raw SDK errors or URLs.
 The REST session credential stays in the authorization header or the app event socket subprotocol.
 
+## Call runtime and session ownership
+
+Implementation note (slice 2e.1): `callRuntime.createCallRuntime` composes the call API, the room adapter and one
+`CallController` for one signed-in session and subscribes it to the session event bus. It implements `ScopeOwned`: a
+scope close (a 401 closes it synchronously) unsubscribes and destroys the controller before anything else can be sent,
+and the sign-out drain hangs up the live call (local teardown first, one REST `end`) and then closes; the drain does not
+await the REST reply, because the scope bounds the drain and local teardown is what matters. `sdkMediaRoom` wraps one
+audio-only SDK `Room` (`connected` mirrors the SDK state, connect options pass through with `autoSubscribe`, the
+disconnect event is surfaced) and its `publishAudio` rejects with `capture_unavailable` while `NATIVE_CAPTURE_ENABLED` is
+false. `nativeBridges.createUnavailableNative` is the shipped native stack for that state: audio start fails (the join
+fails closed with `connection_error` and one `end`), capture permission is denied, no track is acquired. Callee Accept
+ships off through `rollout.CALL_ACCEPT_ENABLED = false` (D-112). The flag-on native bridges are the D-004 device
+follow-up.
+
 ## Phase 2 acceptance and mutation tests
 
 Start Phase 2 with failing tests adapted from the review artifacts cited below. Use a fake clock, deferred API,
