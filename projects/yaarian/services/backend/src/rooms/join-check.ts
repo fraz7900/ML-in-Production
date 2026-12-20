@@ -19,6 +19,9 @@ export type JoinOutcome = "allowed" | "denied" | "ignored" | "done" | "pending";
 // Any failure while checking (database, LiveKit probe, lock budget). Callers treat it as "remove" (fail closed).
 export { JoinCheckError } from "./join-phases.js";
 
+// Event ids of the inventory sweep's synthetic checks (design 4.5).
+export const SWEEP_EVENT_PREFIX = "swp_";
+
 // A statement may wait for locks up to the budget, then needs this much to run.
 const STATEMENT_SLACK_MS = 2_000;
 
@@ -57,7 +60,7 @@ function readGeneration(db: Db, callId: string): Promise<Generation | undefined>
 const sameGeneration = (a: Generation, b: Generation) =>
   a.nonce === b.nonce && a.sid === b.sid && a.provisioning === b.provisioning && a.cleanup === b.cleanup;
 
-async function probeRoom({ media }: Pick<Services, "media">, name: string): Promise<RoomInfo | null> {
+export async function probeRoom({ media }: Pick<Services, "media">, name: string): Promise<RoomInfo | null> {
   const named = (await media.rooms([name])).filter((room) => room.name === name);
   // Two rooms with one name cannot be told apart by name: an uncertain probe.
   if (named.length > 1) throw new JoinCheckError();
@@ -130,7 +133,14 @@ async function decideUnderLock(db: PoolClient, deliver: Deliver, services: Servi
   // never destroys it, but a stale room of a live call is repaired, bound to the probed SID (design 3).
   if (live.state !== "accepted") await queueRoomCleanup(db, deliver, services, call.id);
   else if (needsRepair(retained, room)) await queueRoomCleanup(db, deliver, services, call.id, room.sid);
-  await db.query("UPDATE livekit_inbox SET work = 'remove', retry_at = clock_timestamp() WHERE event_id = $1", [row.event_id]);
+  // A sweep check for a participant whose removal is already pending adds no second item (F-T-019-7, F-T-019-2022).
+  // Every decision commits its denial under this call lock, so the lookup cannot race another denial of the same call.
+  // The removal itself is still attempted from the target in memory.
+  const duplicate = row.event_id.startsWith(SWEEP_EVENT_PREFIX) && await one(db, `SELECT 1 FROM livekit_inbox
+    WHERE state = 'pending' AND work = 'remove' AND event_id <> $1 AND room_sid = $2 AND participant_sid = $3`,
+  [row.event_id, row.room_sid, row.participant_sid]);
+  if (duplicate) await completeRow(db, row.event_id);
+  else await db.query("UPDATE livekit_inbox SET work = 'remove', retry_at = clock_timestamp() WHERE event_id = $1", [row.event_id]);
   return "denied";
 }
 
@@ -383,6 +393,12 @@ interface RetryEntry {
   alerted: boolean;
   cancel?: () => void;
   running?: Promise<void>;
+}
+
+// A participant whose check row could not even be written is removed without a check (design 1, fail closed).
+export function removeUncheckable(services: Services, item: FailClosedItem, controls?: JoinControls,
+  retain: (item: FailClosedItem) => void = alertUnpersisted(services)): Promise<void> {
+  return failClosed(services, item, controls, retain);
 }
 
 function removalRetries(services: Services, controls: JoinControls | undefined, warn: (count: number) => void) {

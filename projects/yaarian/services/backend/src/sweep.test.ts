@@ -158,7 +158,6 @@ describe.skipIf(skipDbTests)("inventory sweep (requires compose; YAARIAN_DB_TEST
       if (name !== w.id) await new Promise(resolve => setTimeout(resolve, 1300));
       return media.participants(name);
     } };
-    const start = performance.now();
     const timer = startSweep({ ...services({ LIVEKIT_INVENTORY_INTERVAL_SECONDS: 15,
       LIVEKIT_INVENTORY_ROOMS_PER_PASS: 50 }), media: slow }, {}, () => {});
     try {
@@ -218,7 +217,24 @@ describe.skipIf(skipDbTests)("inventory sweep (requires compose; YAARIAN_DB_TEST
     await pass();
     await pass();
     expect(await pending(sid)).toEqual([{ work: "remove" }]);
-    expect((await sql("SELECT 1 FROM livekit_inbox WHERE participant_sid = $1", [sid])).rowCount).toBe(1);
+  });
+
+  it("F-T-019-2004 a pending check row for the participant does not suppress the sweep's own decision", async () => {
+    const w = await world();
+    const sid = join(w);
+    await sql("UPDATE accounts SET status = 'suspended' WHERE id = $1", [w.callee]);
+    await sql(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, room_name, room_sid, identity, participant_sid, retry_at)
+      VALUES ($1,'participant_joined',1,$2,$3,$4,$5, clock_timestamp() + interval '1 hour')`,
+    [`EV_${randomUUID()}`, w.id, w.sid, w.identity.callee, sid]);
+    await pass();
+    expect(removed).toEqual([w.identity.callee]);
+  });
+
+  it("F-T-019-2004 leaves a room listed twice under one name alone (an uncertain listing)", async () => {
+    const w = await world("ended");
+    rooms.push({ name: w.id, sid: `RM_${randomUUID()}`, metadata: "other" });
+    await pass();
+    expect({ closed, listed }).toEqual({ closed: [], listed: [] });
   });
 
   it("leaves the room and the participant of an eligible live call alone, pass after pass", async () => {

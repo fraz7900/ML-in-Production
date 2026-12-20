@@ -641,10 +641,18 @@ above is the design; these notes are the decisions it refers to.
   `LIVEKIT_INVENTORY_ROOMS_PER_PASS` of them in name order after the cursor in `livekit_sweep_cursor` (migration 017;
   a scheduling hint only), and moves the cursor after the batch. `startSweep` runs a pass at startup and every
   `LIVEKIT_INVENTORY_INTERVAL_SECONDS`, one at a time (`LIVEKIT_SWEEP_ENABLED`, default off; the startup rule is 1g).
-- **Fresh decision per pass (F-T-019-7).** Each room gets a `room_started` inbox row and each listed participant a
-  `participant_joined` check row with a fresh `swp_` id, so a completed earlier decision never stands in for this pass. Only
-  a pending removal item for the same (room SID, participant SID) is skipped. This replaces the design's "keyed by (room
-  SID, participant SID)" for sweep checks; `queueFreshCheck` (replacement after a removal) keeps its key.
+- **Fresh decision per pass (F-T-019-7).** Each room gets a `room_started` inbox row (an outstanding retry for the same room
+  and SID is run again, not stacked) and each listed participant a `participant_joined` check row with a fresh `swp_` id, so a
+  completed earlier decision never stands in for this pass and a pending removal never skips the decision (expiry, cleanup).
+  Only the removal work is deduplicated, where it is committed: a sweep denial finds another pending removal item for the
+  same (room SID, participant SID) under the call lock and completes its own row instead of adding a second. This replaces
+  the design's "keyed by (room SID, participant SID)" for sweep checks; `queueFreshCheck` keeps its key.
+- **Observation (F-T-019-2021).** The participants of a room are listed between two probes by name that must return the same
+  SID (else listed again, then skipped as unknown); the check rows carry that SID, not the SID of the pass's single listing.
+  A check row that cannot be written removes the participant through the fail-closed path (F-T-019-2026).
+- **Cycle and time (F-T-019-2024, 2025).** With nothing after the cursor the pass wraps to the top. The room_started
+  decisions run in name order; the per-room participant listing and decisions overlap, four rooms at a time, so slow rooms
+  do not queue behind each other.
 - **Deletes.** The sweep never calls DeleteRoom. It reuses the 1e `room_started` rules, so a stale room of a live call is
   repaired only through the cleanup bound to the SID probed in that decision, and an ended call's room is closed by
   `cleanRoom`. It adds no name-addressed delete of a live call's room and does not change the D-154 exposure.
