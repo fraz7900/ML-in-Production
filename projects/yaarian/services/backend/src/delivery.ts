@@ -6,6 +6,7 @@ import {
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Pool, PoolClient } from "pg";
 
+import type { AdmissionScope } from "./admission.js";
 import { Revocations } from "./auth/revocations.js";
 import { authenticate, type Session } from "./auth/routes.js";
 import { SOCKET_AUTHORIZE_BUDGET_MS, transactWithin } from "./budget.js";
@@ -278,7 +279,8 @@ export async function change<T>(
   return result;
 }
 
-export function registerEvents(app: FastifyInstance, pools: AppPools, delivery: Delivery, rate: RateLimiter): void {
+export function registerEvents(app: FastifyInstance, pools: AppPools, delivery: Delivery, rate: RateLimiter,
+  admit: AdmissionScope): void {
   const queue = deliveryQueues.get(pools.foreground) ?? new DeliveryQueue(delivery.warnDropped);
   for (const writer of [pools.foreground, pools.maintenance]) {
     deliveryQueues.set(writer, queue);
@@ -297,7 +299,7 @@ export function registerEvents(app: FastifyInstance, pools: AppPools, delivery: 
   void app.register(async (routes) => {
     routes.get("/v1/events", {
       websocket: true,
-      preValidation: async (request) => {
+      preValidation: async (request, reply) => admit(reply, async () => {
         const protocols = request.headers["sec-websocket-protocol"]?.split(",").map((value) => value.trim());
         const protocol = eventProtocol(new Set(protocols));
         const credential = SessionToken.safeParse(protocols?.find((value) => value !== protocol));
@@ -308,7 +310,7 @@ export function registerEvents(app: FastifyInstance, pools: AppPools, delivery: 
         await rate.check("events", session.accountId);
         await revocations.listen();
         sessions.set(request, { session, token, protocol });
-      },
+      }),
     }, (socket, request) => {
       const { session, token, protocol } = sessions.get(request)!;
       if (socket.protocol !== protocol) { socket.terminate(); return; }

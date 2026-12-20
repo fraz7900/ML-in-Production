@@ -10,11 +10,11 @@ import { EVENT_PROTOCOL } from "./delivery.js";
 import { idleMedia, PairLockScenario, type User } from "./pair-lock-harness.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
-async function fixture(slots: number) {
+async function fixture(slots?: number) {
   const suite = await isolatedDatabase();
   const scenario = new PairLockScenario(suite);
   const config = readConfig({ ...process.env, DATABASE_URL: suite.config.DATABASE_URL,
-    DB_VIEWER_SLOTS: String(slots) });
+    DB_VIEWER_SLOTS: slots === undefined ? undefined : String(slots) });
   const app = buildApp({ config, redisPrefix: suite.redisPrefix, media: idleMedia });
   const url = (id: string, route: string) => `/v1/friendships/${id}/${route}`;
   const headers = (user: User) => ({ authorization: `Bearer ${user.sessionToken}` });
@@ -49,7 +49,7 @@ async function fixture(slots: number) {
 }
 
 it.skipIf(skipDbTests)("P1 a friend with both slots occupied cannot consume the viewer's capacity", async () => {
-  const f = await fixture(2);
+  const f = await fixture();
   try {
     const [viewer, friend, otherA, otherB] = await f.scenario.users(4) as [User, User, User, User];
     const pair = await f.scenario.callEnabled(viewer, friend);
