@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "PASS",
+  "reviewed_head": "be5b8da5ee8d21e9b765289c216c3157be8b7776",
+  "base": "365951ac6982f63dfe17ac4fb4421a596c423426",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "715e23eb-e611-4b73-9a05-013817d91e38"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T10:43:54.980020+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus round-3 delta review of the T-028 slice 3 mobile stack at #89 be5b8da, #95 7ee7f88, #94 8a20bf1 (deltas since the Opus-passed 365951a, 6e0d8ab, 682c50f). All fixes for F-T-028-1801..1812 and the D-121 regressions 1821/1822 verified correct: receipt-tied reply slot (statedBy/settleReply/offer(replyOf)), readSettled hold (applyingUntil set on a GET settlement, released when that read applies or records doubt), ConfirmQueue.promote, receipt memory held from enqueue until settlement then CONSENT_RECEIPT_TTL_SECONDS (60 s), one-active-plus-one-queued resync coalescing, resync on every socket transition to open including the first, strict CallConsentConfirmError parsing. The four changed existing assertions (confirmQueue 'counts the unresolved offers', consentReceipts 'delayed lower success' and 'always conflicts' counts, consentV2Wiring first-open, clientSync.acceptance 'trace 2b (D-111)') are all in tests introduced by this slice (none on main; trace 2b added in 3dd7558) and each is justified by its finding; no test deleted or weakened. Typecheck, lint, YAARIAN_DB_TESTS=1 test:m1 pass. 9 mutants: 8 killed, 1 survived (F-T-028-1901, a coverage gap, code correct). Three MINOR findings, none gating. Verdicts: #89 PASS, #95 PASS, #94 PASS.",
+    "findings": []
+  }
+}
