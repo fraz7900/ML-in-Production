@@ -1,0 +1,25 @@
+# T-015 D-123 Opus delta mutations (2026-12-20). Each hNN copy is a git archive of that PR head
+# (h88 f51a756, h92 226fa26, h97 0f95ea5, h99 534ae21, h102 559df78) with the locked node_modules linked in.
+# Driver: p2-d123-opus-mutate.py (python3 -I p2-d123-opus-mutate.py <scratch-root>). Targeted Jest selections per mutant.
+# "old" mutants restore the exact pre-fix code, so a kill means the test fails on the old behaviour.
+KILLED  721 drop reentry guard in move [h88]  Tests:       3 failed, 23 passed, 26 total
+KILLED  721 drop reentry guard in move (#102 head) [h102]  Tests:       3 failed, 23 passed, 26 total
+KILLED  725 drop stale-ringing exception [h88]  Tests:       2 failed, 24 passed, 26 total
+KILLED  725 drop stale-ringing exception (#102 head) [h102]  Tests:       2 failed, 24 passed, 26 total
+KILLED  724 release before retire (old order) [h92]  Tests:       4 failed, 1 passed, 5 total
+KILLED  724 release before retire (#102 head) [h102]  Tests:       4 failed, 1 passed, 5 total
+KILLED  705 clear stopping before ownership update (old) [h97]  Tests:       3 failed, 32 passed, 35 total
+KILLED  705 ignore stopping in transfer [h97]  Tests:       4 failed, 31 passed, 35 total
+KILLED  705 clear stopping before ownership update (#102 head) [h102]  Tests:       3 failed, 32 passed, 35 total
+KILLED  722 acquire with leaseId -1 (astra patch) [h99]  Tests:       2 failed, 56 passed, 58 total
+KILLED  722 acquire with lease id + 1000 (= p2-od M20, F-T-015-661) [h99]  Tests:       2 failed, 56 passed, 58 total
+KILLED  722 acquire with leaseId -1 (#102 head) [h102]  Tests:       2 failed, 56 passed, 58 total
+KILLED  723 old unconditional write [h102]  Tests:       2 failed, 31 passed, 33 total
+KILLED  723 failure ignores stillShown [h102]  Tests:       1 failed, 32 passed, 33 total
+KILLED  723 success clears unconditionally [h102]  Tests:       1 failed, 32 passed, 33 total
+SURVIVED  723 success ignores runtime [h102]  Tests:       33 passed, 33 total
+KILLED  723 success ignores gen [h102]  Tests:       1 failed, 32 passed, 33 total
+KILLED  723 stillShown always true [h102]  Tests:       1 failed, 32 passed, 33 total
+# Full mobile suite at h102 (559df78), npx jest:
+SURVIVED  821: CallLayer success branch without "current.runtime === runtime"  Tests: 10 todo, 989 passed, 999 total
+SURVIVED  662 (unchanged since p2-od M18): 711 fence without "shown.gen !== model.gen ||"  Tests: 10 todo, 989 passed, 999 total

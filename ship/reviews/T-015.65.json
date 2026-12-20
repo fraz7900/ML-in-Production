@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "PASS",
+  "reviewed_head": "559df78b31118a1a028f458cbea432cf3fc63499",
+  "base": "bf530d369a04e1626183210b22e93cc7ff56aa10",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "e56f30d2-7ca0-4501-8773-34a188181de6"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T11:03:40.054621+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "T-015 Phase 2 D-123 Opus second-reviewer DELTA of the narrow fix pass, 2026-12-20, at the briefed heads: #88 f51a756, #92 226fa26, #96 e1ec31a, #97 0f95ea5, #99 534ae21, #101 bf530d3, #102 559df78. Range-diffs against the round-2 heads (7deebae, c2e8e28, 508c1cf, c7e1c07, f5f4e6e, 0393d35, cbb8446) show every earlier commit as '=' in every slice. #96 and #101 are restack-only (all commits '=', nothing added). In each other slice the delta is reviewer test (byte-identical to the ledger p2-r2-astra-*.test.ts, sha256 checked) -> behaviour tests -> one small production fix (#99 test-only, #102 plus a docs note). Test commits add files only. The single edit to an existing test is the disclosed liveKitMedia.test.ts 722 hunk, which only ADDS assertions (exactly one transfer, acquire.leaseId === the transferred lease id, that lease current) and keeps the inequality and revocation lines. Nothing was deleted or weakened. Checks at 559df78 from projects/yaarian, Node 24: npm ci --ignore-scripts, typecheck 0, lint 0. test:m1: shared 214 and backend 146 passed. Mobile first run had 2 failures, both 5 s Jest timeouts in s2AstraUi 305 and clientSync.acceptance A4, suites the fix pass does not touch, with host load average about 8. Both suites passed in isolation and a clean full mobile rerun passed (94 suites, 989 passed, 10 todo). Mutations (p2-d123-opus-mutate.py, results in p2-d123-opus-mutations.txt), each run at that PR's own head: 17 of 18 killed. The exact pre-fix code is killed for 721, 724, 705 and 723. The 725 guard removal and 722 leaseId -1 / id+1000 are killed. Lone survivor F-T-015-821 (MINOR test gap, code correct). Regression read of each fix: 721 move() returns null when reads.close() re-entered; every caller already handles null, and CallReads.close is reentrant-safe. 724 retires before release; the join's own abort listener is removed once join resolves and capture never began, so aborting before release has no effect. 705 has no window between ownership update and stopping clear. 723 render fence unchanged. No new BLOCKER or MAJOR. Earlier Opus delta F-T-015-661 (same defect as 722) is fixed. 662 is unchanged (MINOR). Round-2 Opus MINORs 604, 606, 607, 608, 621 are untouched by the fix commits and stay open as before. The parallel Astra D-123 file was not read beyond its ID list (for collision avoidance), so this verdict is independent. Computed gate: all seven PASS.",
+    "findings": [
+      {
+        "id": "F-T-015-723",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+        "line": 50,
+        "title": "PR #102 — A late Block result removes a newer peer's failure notice and retry (fixed)",
+        "evidence": "3e96ed7: blockFromView uses a functional update. A failure is written only while the issuing ended generation is still shown; a success clears only the entry for the same runtime and generation. A dropped failure write loses nothing visible, because the render fence (runtime, gen === snapshot.gen, phase ended) would already hide it. Restoring the old unconditional write fails 2 tests. Ignoring stillShown, clearing unconditionally, ignoring gen on clear, and forcing stillShown true each fail 1. Dropping the runtime check on clear survives (see 821).",
+        "test": "apps/mobile/__tests__/p2-r2-astra-102.test.ts, callLayerP2Fix102b.test.ts; p2-d123-opus-mutations.txt rows 723",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-821",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+        "line": 53,
+        "title": "PR #102 — The runtime half of the 723 success-clear fence has no distinguishing test",
+        "evidence": "Replacing 'current !== null && current.runtime === runtime && current.gen === endedGen' with 'current !== null && current.gen === endedGen' passes all 989 mobile tests at 559df78. The code is correct; only coverage is missing. The uncovered case: a Block issued under runtime R1 resolves 'ok' after the same CallLayer instance moved to runtime R2, whose per-controller gen counter collides with R1's endedGen while R2 shows its own Block failure. The mutant would clear R2's notice. It is reachable only if CallLayer survives a scope change without unmounting, so it is a test gap with no gate impact. Fix: add a case with two runtimes and colliding generations.",
+        "test": "p2-d123-opus-mutations.txt row '821' (full mobile suite, no failure)",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-662",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+        "line": 45,
+        "title": "PR #102 — The generation half of the 711 Block-control fence has no distinguishing test (unchanged)",
+        "evidence": "Not targeted by D-123. p2-od M18 (drop 'shown.gen !== model.gen ||') still passes all 989 mobile tests at 559df78.",
+        "test": "p2-d123-opus-mutations.txt row '662'",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-604",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/callScope.ts",
+        "line": 111,
+        "title": "PR #101/#102 — The audio queue is created per session runtime, not process-wide (unchanged)",
+        "evidence": "Fix commits do not touch callScope or the queue construction; documented follow-up stands.",
+        "test": "see p2-r2-opus-findings.json",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-606",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 116,
+        "title": "PR #102 — CallLayer is not mounted on the profile-setup and profile-wait branches (unchanged)",
+        "evidence": "SignedInApp untouched by the fix commits.",
+        "test": "see p2-r2-opus-findings.json",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-607",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/callUi.ts",
+        "line": 153,
+        "title": "PR #102 — Mute, speakerphone and speaking indicators have no controller intent or overlay control (unchanged)",
+        "evidence": "callUi untouched by the fix commits.",
+        "test": "see p2-r2-opus-findings.json",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-621",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/callRefreshWiring.test.ts",
+        "line": 156,
+        "title": "PR #102 — SignedInApp socket-handler wiring tests landed with the fix, not the red commit (unchanged)",
+        "evidence": "Unchanged. This fix pass followed red-first ordering for every ID: the reviewer test commit precedes the behaviour tests, which precede the fix.",
+        "test": "see p2-r2-opus-findings.json",
+        "decision": null
+      }
+    ]
+  }
+}

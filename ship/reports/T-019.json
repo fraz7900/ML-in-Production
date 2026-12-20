@@ -3,41 +3,29 @@
   "task": "T-019",
   "status": "done",
   "agent": {
-    "role": "worker",
-    "provider": "claude4/claude-sonnet-5-5",
-    "agent_id": "5b9f8a6f-ecfd-4850-b82b-884f7ad17227"
+    "role": "design-consultant",
+    "provider": "claude5/claude-opus-5-5",
+    "agent_id": "fed6e929-7c47-4473-a13c-12e38d3523f1"
   },
-  "branch": "agent/T-019-1d-ii",
-  "head_commit": "02d6c9795f05007fa3e0a92b60827b16bf27491c",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d",
+  "branch": "docs/T-019-1d-budget-rule",
+  "head_commit": "3dfa9b8c73eb88f8c3d9f35f732241e14ddb6812",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-design",
   "files_changed": [
-    "projects/yaarian/services/backend/src/rooms/join-check.ts",
-    "projects/yaarian/services/backend/src/rooms/webhook.ts",
-    "projects/yaarian/services/backend/src/app.ts",
-    "projects/yaarian/services/backend/src/config.ts",
-    "projects/yaarian/services/backend/src/logging.ts",
-    "projects/yaarian/services/backend/migrations/015_livekit_inbox_work.sql",
-    "projects/yaarian/services/backend/src/join-check.test.ts",
-    "projects/yaarian/services/backend/src/join-removal.test.ts",
-    "projects/yaarian/services/backend/src/join-fixtures.ts"
+    "projects/yaarian/services/backend/docs/join-check.md"
   ],
   "commands_run": [
-    "YAARIAN_DB_TESTS=1 npm run test:m1",
-    "npm run typecheck",
-    "npm run lint",
     "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
   ],
-  "test_output_tail": "slice 1d, head 02d6c97 on 4ea2ba1: shared 229 passed, backend 236 passed (9 files), typecheck and lint clean, scripts/check.sh 83 passed 1 skipped",
+  "test_output_tail": "check.sh: 83 passed, 1 skipped, coverage 100%; doc-only change",
   "metrics_files": [
-    "slice=1d (split 1d-i PR #103 head 8877df5, 1d-ii PR #104 head 02d6c97)",
-    "head_sha=02d6c97",
-    "shared_tests=229",
-    "backend_tests=236",
-    "repo_gate=83 passed 1 skipped"
+    "pr=105",
+    "head=3dfa9b8c73eb88f8c3d9f35f732241e14ddb6812"
   ],
   "assumptions": [
-    "Slice split 1d-i (decision, #103) and 1d-ii (removal, fail closed, retry, prune, #104); three 1d-i denial tests now expect done because 4.2 step 1 completes at once; dcg blocked two commands (a heredoc redirect to a computed path and a python heredoc edit, redone with literal paths and the Edit tool, no allow-once) and git branch -f (restacked with rebase instead); one accidental empty untracked file in the worktree was deleted with rm before I noticed the rule, scratch was cleaned with agent-scratch-clean"
+    "D-125 design consult: join-check.md section 10 (phases P1-P5, rules R1-R9, schedule enumerator families A-E, acceptance tests AT-1231a/b, AT-1232, AT-1111, AT-late-commit, AT-removal-deadline). Draft PR #105 against agent/T-019-1d-ii at 3dfa9b8. No packages/shared or config change."
   ],
-  "open_questions": [],
-  "written_at": "2026-12-20T08:34:20.201413+00:00"
+  "open_questions": [
+    "R8 allows a second room_cleanup_stuck warning after a claim whose COMMIT failed (at-least-once, never lost); reviewers to confirm this reading of section 4.5 once per item."
+  ],
+  "written_at": "2026-12-20T11:02:35.797435+00:00"
 }

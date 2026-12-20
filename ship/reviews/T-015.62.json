@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "PASS",
+  "reviewed_head": "0f95ea5faeb24f10988983293973e1dfdbd550ae",
+  "base": "e1ec31a9e03c8d37d92b6204b51d0a2e2a00cd33",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "e56f30d2-7ca0-4501-8773-34a188181de6"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T11:03:36.916727+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "T-015 Phase 2 D-123 Opus second-reviewer DELTA of the narrow fix pass, 2026-12-20, at the briefed heads: #88 f51a756, #92 226fa26, #96 e1ec31a, #97 0f95ea5, #99 534ae21, #101 bf530d3, #102 559df78. Range-diffs against the round-2 heads (7deebae, c2e8e28, 508c1cf, c7e1c07, f5f4e6e, 0393d35, cbb8446) show every earlier commit as '=' in every slice. #96 and #101 are restack-only (all commits '=', nothing added). In each other slice the delta is reviewer test (byte-identical to the ledger p2-r2-astra-*.test.ts, sha256 checked) -> behaviour tests -> one small production fix (#99 test-only, #102 plus a docs note). Test commits add files only. The single edit to an existing test is the disclosed liveKitMedia.test.ts 722 hunk, which only ADDS assertions (exactly one transfer, acquire.leaseId === the transferred lease id, that lease current) and keeps the inequality and revocation lines. Nothing was deleted or weakened. Checks at 559df78 from projects/yaarian, Node 24: npm ci --ignore-scripts, typecheck 0, lint 0. test:m1: shared 214 and backend 146 passed. Mobile first run had 2 failures, both 5 s Jest timeouts in s2AstraUi 305 and clientSync.acceptance A4, suites the fix pass does not touch, with host load average about 8. Both suites passed in isolation and a clean full mobile rerun passed (94 suites, 989 passed, 10 todo). Mutations (p2-d123-opus-mutate.py, results in p2-d123-opus-mutations.txt), each run at that PR's own head: 17 of 18 killed. The exact pre-fix code is killed for 721, 724, 705 and 723. The 725 guard removal and 722 leaseId -1 / id+1000 are killed. Lone survivor F-T-015-821 (MINOR test gap, code correct). Regression read of each fix: 721 move() returns null when reads.close() re-entered; every caller already handles null, and CallReads.close is reentrant-safe. 724 retires before release; the join's own abort listener is removed once join resolves and capture never began, so aborting before release has no effect. 705 has no window between ownership update and stopping clear. 723 render fence unchanged. No new BLOCKER or MAJOR. Earlier Opus delta F-T-015-661 (same defect as 722) is fixed. 662 is unchanged (MINOR). Round-2 Opus MINORs 604, 606, 607, 608, 621 are untouched by the fix commits and stay open as before. The parallel Astra D-123 file was not read beyond its ID list (for collision avoidance), so this verdict is independent. Computed gate: all seven PASS.",
+    "findings": [
+      {
+        "id": "F-T-015-705",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/audioQueue.ts",
+        "line": 94,
+        "title": "PR #97 — Transfer grants a new generation a session while native stop is pending (fixed)",
+        "evidence": "0f95ea5: stopNative clears 'stopping' in a try/finally after nativeOwner and uncertain are updated in the same continuation, so no microtask sees a stopped or unconfirmed session with the guard down. Other transfer windows were checked: in runStart before the start ack, nativeOwner is not the lease; a stale lease is revoked; uncertain blocks transfer. Restoring the old .finally on the bridge promise fails 3 tests, and dropping the stopping check in transfer fails 4, at 0f95ea5 and at 559df78.",
+        "test": "apps/mobile/__tests__/p2-r2-astra-97.test.ts, audioQueueP2Fix97b.test.ts; p2-d123-opus-mutations.txt rows 705",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-608",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/audioQueue.ts",
+        "line": 1,
+        "title": "PR #97 and #88 — Process notes (unchanged; no gate impact)",
+        "evidence": "Unchanged.",
+        "test": "see p2-r2-opus-findings.json",
+        "decision": null
+      }
+    ]
+  }
+}
