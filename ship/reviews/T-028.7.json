@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "PASS",
+  "reviewed_head": "6bc5e81d1fdc14c3ae60d5c4bae5a0e29748c921",
+  "base": "df351625f1e3a4fafd9c68dd13bc5dd8d6cfecde",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "78c38c33-3406-4fec-b54a-be71e0a365dd"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T03:56:36.466254+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. PR #76 implements D-103 correctly. GET and PUT replies preserve optional revisions, PUT inputs remain strict and revision-free, and existing mobile consumers remain compatible with both reply shapes.",
+    "findings": []
+  }
+}
