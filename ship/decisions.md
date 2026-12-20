@@ -2890,3 +2890,15 @@ six are the recommended options"). The operator's message, quoted:
   one more limited design pass on #115, then one Astra and one Opus check; T-030 backend slices continue.
 - Also recorded: the operator's unattended window ended 10:30 EST; the orchestrator keeps working through ready work and
   parks human decisions in this log.
+
+## D-148 (2026-12-20 10:33 EST): process deviation recorded at the operator's request: orchestrator merged PR #113
+
+- What: the orchestrator merged PR #113 (squash, 75628e9; "docs: T-029 and T-030 specs, M1 carry-forward gates
+  (D-142, D-143)") itself at about 14:51Z (09:51 EST) on 2026-12-20, relying on PROJECT.md's tasks-only merge rule.
+- Facts: docs-only (tasks/M1-plan.md, tasks/T-029.md, tasks/T-030.md); required checks check (3.11), check (3.12) and
+  yaarian were green at the merged head; no code, ledger or PROJECT.md change. The operator has told the human.
+- Operator's instruction (10:33 EST), quoted in substance: agents must NOT merge any PR, including tasks-only or docs
+  ones; merges are done only by the operator on the human's explicit instruction (pinned head, reviews at head, CI,
+  trailers). No revert unless the human asks. Future tasks-only PRs are reported as merge-ready like every other PR.
+- Effect: from now on the orchestrator merges nothing and asks no worker to. PROJECT.md's tasks-only clause is
+  superseded by this instruction for this run; a PROJECT.md change to match is for the human.
