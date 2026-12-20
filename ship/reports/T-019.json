@@ -1,24 +1,39 @@
 {
   "schema": 1,
   "task": "T-019",
-  "status": "blocked",
+  "status": "done",
   "agent": {
     "role": "implementer",
-    "provider": "claude4/claude-sonnet-5-5",
-    "agent_id": "36448b51-9f83-4fff-9262-7f6d5bd092a9"
+    "provider": "claude3/claude-sonnet-5-5",
+    "agent_id": "50a6703f-fb60-4fde-ba36-7b9098617688"
   },
-  "branch": "agent/T-019-1d-iv",
-  "head_commit": "b4dc73b4e599e71bd99d14b7510a84b11741876f",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-iv",
-  "files_changed": [],
-  "commands_run": [],
-  "test_output_tail": "",
-  "metrics_files": [],
+  "branch": "agent/T-019-1d-iv-b",
+  "head_commit": "e91193b6feebf7a08e292f78e9158515d4c462e8",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-iv-b",
+  "files_changed": [
+    "projects/yaarian/services/backend/src/db.ts",
+    "projects/yaarian/services/backend/src/join-db-expiry.test.ts",
+    "projects/yaarian/services/backend/src/backend.test.ts",
+    "projects/yaarian/services/backend/src/pr111-opus-cleanroom-lock-wait.test.ts",
+    "projects/yaarian/services/backend/src/r13-caps.test.ts"
+  ],
+  "commands_run": [
+    "npm ci --ignore-scripts",
+    "npm run typecheck",
+    "npm run lint",
+    "npm run test:m1",
+    "bash scripts/check.sh"
+  ],
+  "test_output_tail": "backend 14 files 389 tests pass; typecheck, lint, check.sh (83 passed, 1 gpu skip) pass",
+  "metrics_files": [
+    "pr=111",
+    "fix_pass_head=e91193b6feebf7a08e292f78e9158515d4c462e8",
+    "fix_pass_changed_lines=239",
+    "backend_tests=389"
+  ],
   "assumptions": [
-    "HEAD and origin both at b4dc73b; no fix-pass work started. The previous agent's staged change to pr105-astra-schedules.test.ts is NOT a skip guard: it adds a new test body (F-T-019-1501 repro rewritten, +32 lines), so per the brief it must be undone."
+    "PR #111 round-1 fix pass at e91193b (5333997 reproductions, d475f2e fix, e91193b tests). D-141 12 s/12.5 s defaults; join-db-expiry SHOW statement_timeout assertion 7s->12s is the only existing assertion changed. Mutation evidence in PR body Fix pass table. Ready for round-2 delta review."
   ],
-  "open_questions": [
-    "dcg blocked 'git restore --staged --worktree projects/yaarian/services/backend/src/pr105-astra-schedules.test.ts' (rule core.git:restore-worktree-explicit, code 472394). Please either run that command in this worktree or approve it via the human (dcg allow-once 472394), then relaunch; I will not bypass the block. Note: 'git restore --staged' alone would only unstage and leave the untrusted edit in the worktree."
-  ],
-  "written_at": "2026-12-20T13:03:37.048493+00:00"
+  "open_questions": [],
+  "written_at": "2026-12-20T13:26:33.761757+00:00"
 }

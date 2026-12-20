@@ -1,0 +1,113 @@
+{
+  "summary": "PASS for PR #110 at ddea96a. Delta from b4dc73b, base 2e80e75. No open new or regression BLOCKER or MAJOR. 1581 is a pre-existing MAJOR for backlog. 1523 remains a MINOR for custom Services only. 1524 and 1525 are accepted unchanged notes. No reviewer test weakened. All three independent mutants were caught. The 287-line delta brings the PR to 740 changed lines including 149 lines of saved reviewer tests, above the protocol split guideline. D-138 leaves R13 and alert clock transfer to 1d-iv-b. Lockfile install, typecheck and lint passed. All 380 backend tests passed in 13 suites with local stack access.",
+  "findings": [
+    {
+      "id": "F-T-019-1501",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 380,
+      "title": "PR #110 — R10 discards a replacement participant without scheduling its fresh check",
+      "evidence": "The complete b4dc73b..8fc2399 diff matches the saved patch byte for byte. At 8fc2399 the test found zero rows. At ddea96a it found the pending check for PA_new. A successful P3 list settles the old SID only. Section 4.2 step 2 requires a fresh decision for the replacement, so R10 exit must wait for its write under R9 and R12. Lines 383–390 await one transaction for queueFreshCheck and completeRow, count a failed attempt and reschedule on error. Deleting the entry on write failure failed the retention test.",
+      "test": "ship/reports/review-artifacts/T-019/pr110-astra-1501.patch and projects/yaarian/services/backend/src/join-retention.test.ts (1501)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1502",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+      "line": 601,
+      "title": "PR #110 — Schedule tests miss regressions in R10 backoff and the per-entry warning",
+      "evidence": "The saved patch matches the added test exactly. It fires 31 retries, checks duplicate admission, the 30 s cap, one warning at attempt two and timer cleanup. A constant one-second delay failed it.",
+      "test": "ship/reports/review-artifacts/T-019/pr110-astra-1502.patch",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1521",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 359,
+      "title": "PR #110 — R10 retry lifecycle (reschedule, growing backoff, per-entry room_cleanup_stuck, duplicate admission) is untested",
+      "evidence": "The saved probe matches the head file exactly. It covers production close, duplicate admission, rescheduling, increasing backoff, one warning and exit on committed U. Fixed one-second backoff failed both timer suites.",
+      "test": "ship/reports/review-artifacts/T-019/pr110-opus-r10-probe.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1522",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 312,
+      "title": "PR #110 — single-transaction 'fresh check plus complete' and retryInbox's retain path are not pinned by tests",
+      "evidence": "The injected COMMIT rollback requires just the original pending/remove row. Both operations use the recordStep client. The maintenance test checks admission and close counts. Replacing the retention callback with a no-op at line 449 failed both maintenance assertions in the 1522 and 1523 suites.",
+      "test": "projects/yaarian/services/backend/src/join-retention.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1523",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 333,
+      "title": "PR #110 — Bare callers can still omit the failed-upsert alert through optional Services wiring",
+      "evidence": "The production executable supplies stdout to buildApp, which always supplies logging.warnUnpersistedRemoval and creates a retention set for maintenance (app.ts lines 88 and 102). There is no production webhook caller yet. The general API still permits Services without the callback in any environment. With no set, line 333 then silently does nothing for both bare callers. The new tests inject the callback. This residual issue is limited to custom wiring. The signed webhook probe failed intake, listing and U in order and logged only livekit_inbox_unavailable.",
+      "test": "ship/reports/review-artifacts/T-019/pr110-r2-astra-1523.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1524",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/webhook.ts",
+      "line": 117,
+      "title": "PR #110 — each app instance owns its own R10 set, so one process can hold more than one 256-entry set",
+      "evidence": "Accepted note, unchanged. D-138 gives each app its timers. Two apps in one process could hold two sets of 256 when the listener is wired in 1g. No current gate impact.",
+      "test": "Compared app.ts:102 and rooms/webhook.ts:117.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1525",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 448,
+      "title": "PR #110 — retryInbox retains rows that are already persisted, so livekit_removal_unpersisted can fire for a recorded join",
+      "evidence": "Accepted note, unchanged. A maintenance read can see a durable pending row before a check error and failed U. R9 still sends the target to retention, so the warning can overstate the loss.",
+      "test": "Compared retryInbox lines 443–449 with section 10.1 and R9.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1526",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pr105-astra-schedules.test.ts",
+      "line": 101,
+      "title": "PR #110 — verbatim reviewer tests 1302 and 1304 crash instead of skipping under YAARIAN_DB_TESTS=0",
+      "evidence": "Only the two test openers at 101 and 124 changed from it to it.skipIf(skipDbTests). Bodies match b4dc73b. With database tests disabled all eight tests skip cleanly.",
+      "test": "YAARIAN_DB_TESTS=0 npm test -w @yaarian/backend -- src/pr105-astra-schedules.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1581",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 342,
+      "title": "PR #110 — First fail-closed replacement write can leave sweep recovery without the R12 alert",
+      "evidence": "A verified join for PA_old fails P0 acquisition with no row. Before Dr a successful list in the same room generation finds PA_new for that identity. P3 reports done, skipping U. The synthetic check INSERT fails and rolls back. Line 304 absorbs the rejection. The webhook returns 503 with only livekit_inbox_unavailable, no row, no retry entry and no livekit_removal_unpersisted. Assume no redelivery or separate replacement event. Section 4.5 can recheck a still-connected replacement after recovery, but R12 requires the outage alert before relying solely on that sweep. This violates documented behavior. No timer settled a record under D-001 and the reproduction establishes no D-004 enforcement failure beyond the outage and sweep window. The identical signed-webhook test fails on 2e80e75 (done branch at line 301 catches write failure) and ddea96a. Retain on a failed or unknown replacement transaction when intake is unconfirmed, with the R10 alert fallback.",
+      "test": "ship/reports/review-artifacts/T-019/pr110-astra-1581.test.ts",
+      "decision": null
+    }
+  ]
+}
