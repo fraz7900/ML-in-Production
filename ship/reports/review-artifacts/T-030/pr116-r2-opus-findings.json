@@ -1,0 +1,113 @@
+{
+  "summary": "Opus second reviewer, round 2 delta, PR #116 (T-030 slice 2, auth deadlines) at 296b32e, delta 4f1699b..296b32e (dae8505, f6a166a, 296b32e). PASS: all seven round-1 findings are fixed, and no new or regression BLOCKER/MAJOR was found. Checks from projects/yaarian: npm ci --ignore-scripts, typecheck and lint are clean. Backend: 13 files, 253 tests pass with the local stack, including both reviewer files (10 cases) and the slow-body POST /v1/blocks case. The required checks check (3.11), check (3.12) and yaarian pass on 296b32e. Reviewer files: pr116-astra.test.ts and pr116-opus.test.ts in dae8505 are byte-identical to the saved artifacts (cmp). f6a166a changes only the two approved fixture lines and weakens no assertion. (a) 121a: guarding release(true) with small.totalCount > 0 avoids a double release of a client the code already discarded. The 503-within-4 s assertion is unchanged, and if the code had kept the client, the guard still releases it for cleanup. (b) 122: SELECT completes at 304 ms under fake timers, against a 300 ms deadline. That is inside the stated 5 ms grace: the SELECT expiry is floor(300+5)=305 ms, and the ROLLBACK gets a 1 ms window. The 503, ROLLBACK and release(undefined) assertions are unchanged. Narrowing 'late' to 5 ms is consistent with F-T-030-102, which requires the client-side expiry clamped to the deadline. A clean SELECT later than that is discarded at expiry, which is the W5 'discard on expiry'. Mutants: each was applied in place, run against src/auth, then restored. (1) Removing the post-lookup deadline check is killed by F-T-030-122 and F-T-030-103. (2) BEGIN READ ONLY -> BEGIN is killed by A3. (3) Removing the PoolClient pre-query check is killed by A8. (4) Dropping 57014 is killed by the new unbudgeted statement-timeout test. D-146 scoping: markIngress stamps the budget only when routeOptions.url matches /v[123]/friendships/:id/call-consent(/confirm). The registered GET and PUT call-consent routes (v1, v2) and POST confirm (v2) match. Blocks, reports, chat, profiles, friends, rooms and /v1/me/call-settings do not. A6 and A7 now exercise consent GET and confirm with their original 503 and timing assertions. F-T-030-123 (slow-body POST /v1/blocks) returns 204. Every pool-backed lookup bounds BEGIN/SET, the cap refresh, SELECT and ROLLBACK client-side, also without a budget (1750 ms per round trip; control test). Resource review: a late pool grant is released once. Every timed-out round trip discards via release(err): pg-pool removes the client immediately, so no slot is held, and the abandoned query's rejection is consumed by within(). finally releases exactly once on every path, so no double release was found. A skipped SELECT still rolls back and returns a clean connection. ROLLBACK after the grace is refused synchronously, and that connection is discarded rather than returned mid-transaction. A clean lookup inside the 5 ms grace returns its connection and still answers 503. That is right: W5 requires 503 at expiry, and only the connection's reuse depends on its clean state. The auth step can therefore end up to about 5 ms past t+2 s (accepted, not raised). New findings: F-T-030-161, MINOR, new. The single cap refresh plus the skip rule refuses a valid lookup with about 900 ms of budget left when two consecutive round trips each exceed 25 ms and less than about 1.5 s remains at connect. It fails closed with the documented 503, and 4f1699b authenticates the same request. F-T-030-162, MINOR, pre-existing. A caller-owned SELECT (PoolClient passed in) still has no client-side expiry, contrary to D-146's 'every session lookup'. The PoolClient path is the same as on main, and bounding it needs the owning transaction (delivery.ts current(client)) to cooperate, so it goes to the backlog. Size: 542 changed lines, of which 200 are the two reviewer files committed verbatim, as the protocol requires, and 8 are the fix brief. About 334 are implementation and tests, under the 400-line target and well under the 600-line split threshold, so it is not a reason to split. Reproductions: ship/reports/review-artifacts/T-030/pr116-r2-opus.test.ts (copy to services/backend/src/auth/; no database). 161 and 162 fail at 296b32e. At 4f1699b, 161 passes and 162 fails. The three controls pass at 296b32e.",
+  "findings": [
+    {
+      "id": "F-T-030-101",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/auth/session-lookup.ts",
+      "line": 70,
+      "title": "PR #116 — Stalled BEGIN or ROLLBACK can hold a pool slot indefinitely",
+      "evidence": "BEGIN/SET (line 70), the cap refresh (74) and ROLLBACK (80) now go through roundTrip(), which bounds each wait by min(cap+250 ms, remaining budget [+5 ms grace for ROLLBACK]). Expiry rejects with 503, and finally discards the client via release(err). Astra's 'F-T-030-101 discards a client stuck in BEGIN/ROLLBACK' cases pass at 296b32e: 503, one truthy release. The no-budget ROLLBACK stall also ends at 1750 ms with one discard (r2 control).",
+      "test": "ship/reports/review-artifacts/T-030/pr116-astra.test.ts (committed in dae8505); r2 control in pr116-r2-opus.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-102",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/auth/session-lookup.ts",
+      "line": 76,
+      "title": "PR #116 — SELECT can start after expiry and outlive the remaining request budget",
+      "evidence": "SELECT is dispatched only if the installed statement cap is <= the remaining time (line 76). Its client expiry is min(statementMs+250, remaining+5) (line 78 via roundTrip), so the auth step ends by deadline+5 ms. A setup that makes the caps stale triggers one bounded SET LOCAL refresh (lines 71-75). Astra's 102 cases pass. See F-T-030-161 for an over-strict side effect of the skip rule.",
+      "test": "ship/reports/review-artifacts/T-030/pr116-astra.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-103",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/auth/session-lookup.ts",
+      "line": 98,
+      "title": "PR #116 — A late caller-owned lookup can become a 401 after its explicit deadline",
+      "evidence": "lookupSession re-checks the deadline after either branch returns and before authenticate interprets a missing row (line 98). Astra's 103 case passes, and removing line 98 fails it. The client stays with its owner.",
+      "test": "ship/reports/review-artifacts/T-030/pr116-astra.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-121",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/auth/session-lookup.ts",
+      "line": 70,
+      "title": "PR #116 — BEGIN/SET LOCAL and ROLLBACK on the auth connection are unbounded, so a stalled connection never reaches the 2 s budget or answers 503",
+      "evidence": "Same fix as F-T-030-101. 121a (real Postgres, paused socket, max 1) answers 503 within the budget, and 121b (ROLLBACK never settles, 500 ms budget) answers 503. Both pass at 296b32e. The f6a166a guard on the fixture's cleanup release only avoids a second release of the already-discarded client. The assertion is unchanged.",
+      "test": "ship/reports/review-artifacts/T-030/pr116-opus.test.ts 'F-T-030-121a', 'F-T-030-121b'",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-122",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/auth/session-lookup.ts",
+      "line": 78,
+      "title": "PR #116 — an auth that completes and rolls back cleanly but finishes just after the budget destroys a healthy pooled connection",
+      "evidence": "A clean SELECT and ROLLBACK finishing inside the 5 ms grace now return the connection with release(undefined) and still answer 503 (line 98). The corrected fixture (f6a166a: SELECT at 304 ms against 300 ms, fake timers) passes with unchanged assertions. Completions later than 5 ms are discarded at the clamped client expiry, which F-T-030-102 requires. The related point about the 250 ms margin not being clipped to the budget is fixed by the remaining+grace clamp.",
+      "test": "ship/reports/review-artifacts/T-030/pr116-opus.test.ts 'F-T-030-122' (fixture corrected in f6a166a, as approved)",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-123",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/auth/deadline.ts",
+      "line": 26,
+      "title": "PR #116 — the 2 s ingress budget applies to every viewer() route (chat, friends, profiles, rooms, safety), not only the consent paths section 11 W5 scopes it to",
+      "evidence": "Under D-146, markIngress stamps the budget only for /v[123]/friendships/:id/call-consent(/confirm). The slow-body POST /v1/blocks returns 204. A6 and A7 now exercise consent GET and confirm with their original assertions. Non-consent routes keep bounded round trips without the budget.",
+      "test": "ship/reports/review-artifacts/T-030/pr116-opus.test.ts 'F-T-030-123'",
+      "decision": "D-146"
+    },
+    {
+      "id": "F-T-030-124",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/auth/session-deadline.test.ts",
+      "line": 67,
+      "title": "PR #116 — four auth-path rules survive mutation: abort at zero after the lookup, READ ONLY, the PoolClient budget check, and the 57014 statement-cap mapping",
+      "evidence": "Re-run at 296b32e, each mutation applied in place, then restored. (1) Removing the post-lookup deadline check fails F-T-030-122 and F-T-030-103. (2) BEGIN READ ONLY -> BEGIN fails A3 (new ^BEGIN READ ONLY; assertion). (3) Removing the PoolClient pre-query check fails A8 (expired budget issues zero queries). (4) Dropping 57014 fails 'maps a server statement timeout to 503 without an ingress budget'. All four are killed.",
+      "test": "Mutation runs: npx vitest run src/auth/ from services/backend",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-161",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/session-lookup.ts",
+      "line": 76,
+      "title": "PR #116 — the cap refresh plus skip rule refuses a valid lookup with about 900 ms of budget left when two round trips each exceed 25 ms",
+      "evidence": "W5: 'budget 2 s including body, pool and auth ... Cap ... remaining budget per query. Abort at zero.' capsFor reserves only min(25 ms, r/2) for a SET reply, a refresh is attempted once, and SELECT is skipped if the refreshed cap exceeds what remains. Ordering: a consent request reaches connect with 1000 ms left (pool or body took about 1 s) -> BEGIN with caps 975 takes 30 ms -> 970 left, refresh to 945 -> SET LOCAL takes 30 ms -> 940 left < 945 -> SELECT skipped, ROLLBACK, 503 internal with about 910 ms unused. The trigger is less than about 1.5 s left at connect AND two consecutive round trips over 25 ms, which is the slow-database condition the budget exists for. With 2 s left, the same 30 ms round trips succeed (control), and at 4f1699b the same request authenticates. Rated MINOR: it fails closed with the documented, retryable 503 and only shortens the usable budget under slow round trips. It does not exceed any time bound or touch safety. It becomes MAJOR only if 'abort at zero' is read as 'serve while budget remains'. Fix direction: drop the skip, because the clamped client expiry (remaining+5) already bounds a server cap that is slightly stale, or loop the refresh while time remains.",
+      "test": "ship/reports/review-artifacts/T-030/pr116-r2-opus.test.ts 'F-T-030-161' (fails at 296b32e: SELECT never dispatched, 503; passes at 4f1699b)",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-162",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/session-lookup.ts",
+      "line": 97,
+      "title": "PR #116 — a caller-owned session SELECT (PoolClient passed in) has no client-side expiry, contrary to D-146's 'every session lookup'",
+      "evidence": "D-146: 'Every session lookup (all routes) keeps the bounded statement and lock timeouts and the client-side expiry on every round trip.' The PoolClient branch runs one(db, SESSION_SQL) with only before and after deadline checks. A stalled SELECT on a caller's client is still pending at 2 s with a 300 ms deadline. The production caller is delivery.ts current(client), inside transact with SET LOCAL lock_timeout '3s' and no statement cap or expiry. The same unbounded call exists on main (authenticate(client, token) ran one() directly), so it is pre-existing and does not gate. Authenticate cannot discard a connection it does not own: a real bound needs the owning transaction (transact) to set statement caps and discard on expiry, so it belongs in the backlog, or to slice 3 (pool isolation) if the orchestrator prefers. The PR body states that caller-owned transactions keep their own caps and cleanup.",
+      "test": "ship/reports/review-artifacts/T-030/pr116-r2-opus.test.ts 'F-T-030-162' (fails at 296b32e and at 4f1699b)",
+      "decision": null
+    }
+  ]
+}
