@@ -11,31 +11,24 @@ import { DAY_MS } from "../config.js";
 import { dbNow, one, transact, type Db } from "../db.js";
 import { HttpError, parse } from "../http.js";
 import type { RateLimiter } from "../limits.js";
+import { requestDeadline, type Deadline } from "./deadline.js";
+import { lookupSession, type Session } from "./session-lookup.js";
 
-export interface Session {
-  accountId: string;
-  expiresAt: Date;
-  tokenHash: string;
-  checkedAt: Date;
-}
+export type { Session };
 
 const digest = (token: string) => createHash("sha256").update(token).digest("hex");
 
-export async function authenticate(pool: Db, token: unknown): Promise<Session> {
+export async function authenticate(db: Db, token: unknown, deadline?: Deadline): Promise<Session> {
   const parsed = SessionToken.safeParse(token);
   if (!parsed.success) throw new HttpError(401, "unauthorized");
-  const session = await one<Session>(pool, `
-    SELECT account_id AS "accountId", expires_at AS "expiresAt", token_hash AS "tokenHash", clock_timestamp() AS "checkedAt"
-    FROM sessions JOIN accounts ON accounts.id = sessions.account_id
-    WHERE token_hash = $1 AND expires_at > clock_timestamp() AND accounts.status = 'active'
-  `, [digest(parsed.data)]);
+  const session = await lookupSession(db, digest(parsed.data), deadline);
   if (!session || session.expiresAt <= session.checkedAt) throw new HttpError(401, "unauthorized");
   return session;
 }
 
 export function viewer(pool: Pool, request: FastifyRequest): Promise<string> {
   const token = /^Bearer ([^ ]+)$/i.exec(request.headers.authorization ?? "")?.[1];
-  return authenticate(pool, token).then((session) => session.accountId);
+  return authenticate(pool, token, requestDeadline(request)).then((session) => session.accountId);
 }
 
 export function registerAuth(app: FastifyInstance, pool: Pool, rate: RateLimiter): void {
