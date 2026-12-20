@@ -1,0 +1,101 @@
+{
+  "summary": "PASS for PR #117 at 7f7051e against c42d3e9. All eight MINORs fixed for the requested delta checks. No new findings. The two-file delta leaves v1/v2 unchanged. Locked install, shared/backend/mobile typechecks, lint and all 331 shared tests passed. Counter mutations triggered the expected failures. Sources restored and suite rerun cleanly. The optional full counter and non-consent event matrices remain partial.",
+  "findings": [
+    {
+      "id": "F-T-030-201",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/packages/shared/src/consent-ordered.ts",
+      "line": 9,
+      "title": "PR #117 — The confirm comment directs v3 clients to a legacy route",
+      "evidence": "The module now specifies POST /v3/friendships/:id/call-consent/confirm with CallConsentConfirm and both v2 result shapes. Lines 14–16 also specify receipt separation.",
+      "test": "Compare lines 9–16 with W2 at 1f06999 and the exports in consent.ts lines 105–126.",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-202",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/packages/shared/src/consent-ordered.test.ts",
+      "line": 38,
+      "title": "PR #117 — Unsafe nonnegative counters can escape the tests",
+      "evidence": "Unsafe base, offer and conflict ownVersion, and reply and conflict high are now rejected in five separate tests. The update also covers unsafe era.",
+      "test": "In consent-ordered.ts replace ConsentCounter with z.number().nonnegative().refine(Number.isInteger) and run node_modules/.bin/vitest run --root packages/shared consent-ordered from projects/yaarian. Five tests failed. Restored.",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-221",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/packages/shared/src/consent-ordered.ts",
+      "line": 108,
+      "title": "PR #117 — slice 1 ships no versioned v3 fixtures, and the PR does not record a stacked follow-up",
+      "evidence": "The package exports fixture version 1 and five frozen examples. Repeated characters for friendship, event and dummy receipt values and zero-filled UUID examples ending in 1 and 2 carry no real identifiers or secrets. Nested offers are frozen too.",
+      "test": "Imported @yaarian/shared after build, recursively checked Object.isFrozen and round-tripped update, offer, reply, conflict and event through their schemas. All passed.",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-222",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/packages/shared/src/consent-ordered.ts",
+      "line": 9,
+      "title": "PR #117 — the doc pins v3 confirmation to POST /v2/.../confirm, which conflicts with W2 'under /v3' and with the 11.5(4) legacy-route shutdown",
+      "evidence": "Confirmation sits under the v3 resource and retains CallConsentConfirm, CallConsentConfirmed and CallConsentConfirmError. The comment identifies when legacy routes shut down.",
+      "test": "Compared lines 9–12 with client-sync.md W2 and section 11.5 item 4 at 1f06999.",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-223",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/packages/shared/src/consent-ordered.ts",
+      "line": 14,
+      "title": "PR #117 — OrderedConsentOffer reuses ConsentReceipt without documenting W2's separate receipt purpose/key per era and protocol",
+      "evidence": "The comment requires separate receipt purpose and key per era and protocol while retaining the v2 wire format. Backend enforcement is outside this contract slice.",
+      "test": "Compared lines 14–16 with W2 at 1f06999.",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-224",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/packages/shared/src/consent-ordered.test.ts",
+      "line": 109,
+      "title": "PR #117 — per-field bound tests miss conflict.ownVersion, reply.high (fraction/unsafe) and update.base (fraction/unsafe)",
+      "evidence": "The new unsafe-value assertions at lines 38–40, 84 and 109–110 catch all three original mutations. The broader suggested fractional and negative matrix remains incomplete. Direct runtime checks rejected negative, fractional and unsafe values on every fixture counter.",
+      "test": "Set update.base and reply.high to z.number().nonnegative() and conflict.ownVersion to z.number(). Run node_modules/.bin/vitest run --root packages/shared consent-ordered from projects/yaarian. Three tests failed. Restored.",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-225",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/packages/shared/src/consent-ordered.test.ts",
+      "line": 159,
+      "title": "PR #117 — v3 event tests re-version only block.applied, and never test a missing v or a v:1 frame",
+      "evidence": "The consent.updated case now rejects a missing v and v equal to 1 alongside the existing v2 rejection and v3 success. Broader non-consent coverage remains limited to block.applied and event type parity.",
+      "test": "npm run test -w @yaarian/shared passed including consent-ordered.test.ts lines 150–164.",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-226",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/packages/shared/src/consent-ordered.ts",
+      "line": 42,
+      "title": "PR #117 — OrderedConsentUpdate redeclares the v2 fields instead of extending CallConsentUpdate as W2 states",
+      "evidence": "CallConsentUpdate.extend adds the five ordering fields and preserves the strict v2 validators. The key-superset test and existing strictness and coexistence tests pass.",
+      "test": "Checked validator identity for both inherited fields in the built package. An extra key failed v3 parsing and v2 rejected the v3 update.",
+      "decision": null
+    }
+  ]
+}
