@@ -103,6 +103,7 @@ export function createTokenProvider(deps: TokenProviderDeps): () => Promise<Room
       try {
         const token = await attempt(deadline - now());
         if (signal.aborted) throw abortError();
+        if (now() >= deadline) throw new JoinFailure("connection_error"); // F-T-015-704: an overdue success loses to the budget
         return token;
       } catch (error) {
         if (signal.aborted) throw abortError();

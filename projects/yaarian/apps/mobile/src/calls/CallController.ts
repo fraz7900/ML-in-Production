@@ -371,6 +371,10 @@ export class CallController {
   private onJoined(joining: Slot, join: MediaJoin): void {
     const slot = this.slot;
     if (slot === null || !this.isCurrent(joining)) return this.releaseMedia(join);
+    if (!this.safeState(join)?.roomConnected) {
+      this.releaseMedia(join); // F-T-015-709: never publish active for a room that is not connected
+      return this.failLocally(joining, "connection_error");
+    }
     this.slot = { ...slot, media: join };
     const active = this.move({ phase: "active" });
     if (active === null) return;
