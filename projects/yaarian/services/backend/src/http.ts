@@ -3,7 +3,7 @@ import type { FastifyRequest } from "fastify";
 import { z } from "zod";
 
 export const ERROR_CODES = [
-  "bad_request", "invalid_request", "unauthorized", "not_found", "conflict", "rate_limited",
+  "bad_request", "invalid_request", "unauthorized", "not_found", "conflict", "rate_limited", "receipt_expired",
   "internal", "startup_failed", "runtime_failed",
 ] as const;
 export const LIST_LIMIT = 200;

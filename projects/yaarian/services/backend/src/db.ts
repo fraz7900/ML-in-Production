@@ -9,18 +9,35 @@ export async function one<T extends QueryResultRow>(db: Db, sql: string, args: u
   return (await db.query<T>(sql, args)).rows[0];
 }
 
-export async function transact<T>(pool: Pool, operation: (client: PoolClient) => Promise<T>): Promise<T> {
+export interface CommitHooks<T> {
+  beforeCommit?(result: T | undefined): void;
+  afterCommit?(result: T | undefined): void;
+}
+
+export async function transact<T>(pool: Pool, operation: (client: PoolClient) => Promise<T>,
+  hooks?: CommitHooks<T>): Promise<T> {
   const client = await pool.connect();
+  async function commit(result?: T) {
+    try {
+      hooks?.beforeCommit?.(result);
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    }
+    await client.query("COMMIT");
+    hooks?.afterCommit?.(result);
+  }
   try {
     await client.query("BEGIN");
     let result;
     try {
       result = await operation(client);
     } catch (error) {
-      await client.query(error instanceof HttpError && error.commit ? "COMMIT" : "ROLLBACK");
+      if (error instanceof HttpError && error.commit) await commit();
+      else await client.query("ROLLBACK");
       throw error;
     }
-    await client.query("COMMIT");
+    await commit(result);
     return result;
   } finally {
     client.release();
