@@ -416,6 +416,42 @@ describe("sessions, detach and the end of the scope", () => {
   });
 });
 
+describe("the sign-out drain and a run of read conflicts (F-T-028-1704, F-T-028-1702)", () => {
+  it("the sign-out drain starts no queued confirmation", async () => {
+    const t = await loadedHarness(state(false));
+    t.hold();
+    t.event(state(true, false)); // its POST is in flight
+    const second = t.event(state(false, false)); // queued behind it
+    const finishing = t.sync.finish();
+    t.posts.at(-1)!.confirm(); // the POST in flight settles during the drain
+    await tick();
+    await tick();
+    await finishing;
+    expect(t.posts.map((post) => post.receipt)).not.toContain(second.receipt);
+    expect(t.gets).toHaveLength(1); // and no read starts
+  });
+
+  it("a recovery read whose confirmation always conflicts: the refresh and four immediate repeats, then one 1 s timer", async () => {
+    const timers: { delay: number }[] = [];
+    const t = await loadedHarness(state(false), { schedule: (_run, delay) => (timers.push({ delay }), () => undefined) });
+    t.server.confirm = () => {
+      throw new ApiError("conflict", 409); // another session keeps confirming first
+    };
+    t.sync.resync(); // an explicit refresh: GET 2
+    const answered = new Set<unknown>();
+    for (let round = 0; round < 12; round += 1) {
+      for (const get of t.gets.filter((item) => !answered.has(item))) {
+        answered.add(get);
+        get.answer.resolve(state(false));
+      }
+      await tick();
+      await tick();
+    }
+    const backoffs = timers.filter((timer) => timer.delay !== CONFIRM_TIMEOUT_MS).map((timer) => timer.delay);
+    expect({ gets: t.gets.length, posts: t.posts.length, backoffs }).toEqual({ gets: 6, posts: 6, backoffs: [1000] }); // counts include the initial load
+  });
+});
+
 describe("a resource with no view starts no confirmation (F-T-028-1701, D-053)", () => {
   it("P1 a queued event offer is not POSTed after the view detaches; it becomes one owed read, done on attach", async () => {
     const t = await loadedHarness(state(false));
