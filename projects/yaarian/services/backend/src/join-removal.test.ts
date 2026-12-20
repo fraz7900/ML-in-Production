@@ -90,13 +90,23 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
     await sql("CREATE TRIGGER pause_deny BEFORE UPDATE OF work ON livekit_inbox FOR EACH ROW EXECUTE FUNCTION pause_deny()");
     const holder = await db.pool.connect();
     await holder.query("BEGIN");
-    const listener = buildWebhookApp({ pool: db.pool, config, ...joinChecker(services({ config }), controls) });
+    // Hold the participant list until the test has observed the committed removal row.
+    let allowList!: () => void;
+    const observedPending = new Promise<void>((resolve) => { allowList = resolve; });
+    const fake = media();
+    const participants = fake.participants;
+    fake.participants = async (room) => {
+      await observedPending;
+      return participants(room);
+    };
+    const listener = buildWebhookApp({ pool: db.pool, config, ...joinChecker(services({ config, media: fake }), controls) });
     await listener.listen({ host: "127.0.0.1", port: 0 });
     const reply = postSigned((listener.server.address() as AddressInfo).port, join).then(r => r.status);
     try {
       await new Promise(resolve => setTimeout(resolve, 150));
       await holder.query("SELECT id FROM calls WHERE id=$1 FOR UPDATE", [w.id]);
       expect(await row(id)).toMatchObject({ state: "pending", work: "remove" });
+      allowList();
       const result = await Promise.race([reply, new Promise(resolve => setTimeout(() => resolve("waiting"), 1350))]);
       const locks = await holder.query(`SELECT count(*)::int AS blocked FROM pg_stat_activity
         WHERE pg_backend_pid() = ANY(pg_blocking_pids(pid)) AND wait_event_type='Lock'
@@ -107,6 +117,7 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
       // AT-1231b+: require both observations while cleanup is still blocked on the held call lock.
       expect([result, locks.rows[0].blocked, removeCalls.length]).toEqual([204, 1, 1]);
     } finally {
+      allowList();
       await holder.query("ROLLBACK");
       holder.release();
       await reply;
