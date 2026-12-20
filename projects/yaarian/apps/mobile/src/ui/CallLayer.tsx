@@ -46,7 +46,12 @@ export function CallLayer({ scope, api, friends, appState = AppState, ...options
     const pending = controller.blockPeer(peerId);
     const endedGen = controller.snapshot().gen; // the local teardown already ran synchronously
     const result = await pending;
-    setBlockFailure(result === "failed" ? { runtime, gen: endedGen } : null);
+    // F-T-015-723: a late result only touches the state of the view that issued it (same runtime, same ended generation)
+    const stillShown = controller.snapshot().gen === endedGen;
+    setBlockFailure((current) => {
+      if (result === "failed") return stillShown ? { runtime, gen: endedGen } : current;
+      return current !== null && current.runtime === runtime && current.gen === endedGen ? null : current;
+    });
     return result;
   };
 
