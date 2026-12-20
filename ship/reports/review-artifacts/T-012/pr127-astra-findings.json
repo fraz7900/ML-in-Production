@@ -1,0 +1,4 @@
+{
+  "summary": "PASS at 2f1bb9ca1ef153d992ec837096ed12d5fd081f6e. Only .github/workflows/yaarian.yml changed. Direct npm run test:e2e propagates missing-script and execution failures. The PR documents a failing substitute exiting 23. Checkout disables credential persistence. The yaarian job retains unfiltered pull_request coverage, read-only contents access and unchanged checkout and setup-node SHAs. No new secrets. Service logs stay in RUNNER_TEMP with no artifact upload. Compose ps -a shows service metadata and loopback bindings for this stack. The always() teardown tolerates diagnostic failures before down -v and preserves earlier failures. YAML parsed. actionlint unavailable. PR reports check.sh passed. No local test runs. Verified GitHub run 50682608485 attempt 2 passed e2e and teardown at head. Attempt 1 failed test:m1 at join-check.test.ts:77 matching F-T-019-2112, skipped e2e and passed teardown.",
+  "findings": []
+}

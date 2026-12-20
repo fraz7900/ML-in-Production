@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "FAIL",
+  "reviewed_head": "763d351b2a667f242e1f29659217c83f1fb375f5",
+  "base": "88df087ccd112842aa9da9479802e34069fea9cd",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-5",
+    "agent_id": "cb20e986-fae3-49dc-9f47-fa27bf919290"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/sweep.ts"
+  ],
+  "written_at": "2026-12-20T21:41:27.082353+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-019-2081",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 375,
+      "title": "A sweep decision that fails closed while a removal is pending adds another pending removal every pass (= Astra F-T-019-2061)",
+      "evidence": "upsertRemoval now calls removalAlreadyPending first. For a swp_ item this locks the inbox row, the accounts and the call, then looks for another pending remove for the same (room SID, participant SID). If one exists it completes its own row and adds none. The removal itself is still attempted from memory first (failClosed calls removeParticipant before recording). pr123-r2-opus-2081 and pr123-r2-astra-2061 pass at 763d351. With the dedup disabled they fail with 4 and 3 pending remove rows; restored afterwards.",
+      "test": "src/sweep.test.ts 'F-T-019-2081 a sweep decision that fails closed adds no second pending removal' and 'F-T-019-2061 R2 must not duplicate removal work on a failed sweep insert' (committed unchanged in d86ef04)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2082",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/sweep.test.ts",
+      "line": 269,
+      "title": "An existing row-count assertion was removed for a reason that does not hold",
+      "evidence": "The assertion `rowCount` = 1 for participant_sid is back in 'F-T-019-7 does not queue a second removal while one is pending'. It is identical to the line 53e7fbd removed, and it passes at head.",
+      "test": "src/sweep.test.ts (restored assertion)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2024",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "deferred-gate",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 186,
+      "title": "Cycle bound missed under page turnover: recorded as a gate for slice 1g",
+      "evidence": "Not fixed in 1f, by decision. join-check.md 4.5 (gate paragraph), section 8 (open risk) and the corrected 1f note all say that 1f does not meet the cycle bound under room turnover between pages, and that 1g must close it before LIVEKIT_SWEEP_ENABLED is on outside development and test. The sweep is off by default (config.ts). The text matches D-165 item 3 and D-169.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-r2-astra-2024.test.ts (round 2; not expected to pass until 1g)",
+      "decision": "D-169"
+    },
+    {
+      "id": "F-T-019-2025",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "deferred-gate",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 186,
+      "title": "One-interval removal bound missed under slow probes: recorded as a gate for slice 1g",
+      "evidence": "Not fixed in 1f, by decision. The gate text names the serial room_started decisions plus four participant workers, with about 20 s for the last of 17-49 rooms at 1.3-1.75 s per RPC (consistent with the round-2 Astra and Opus reproductions). It requires 1g to close this with the phase-2 LiveKit numbers before the sweep is enabled outside development and test. There is a matching section 8 open-risk entry.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-r2-opus-2025.test.ts and pr123-r2-astra-2025.test.ts (round 2; not expected to pass until 1g)",
+      "decision": "D-169"
+    },
+    {
+      "id": "F-T-019-2131",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 366,
+      "title": "The new fail-closed dedup can deadlock with retryInbox when the swp_ row commits late (= Astra F-T-019-2121)",
+      "evidence": "removalAlreadyPending claims the decision's lock order (inbox row, accounts, call), and the design says the lock order is the decision's (join-check.md: 'expiry and lock order are the decision's'). The D-169 review brief requires 'no cycle with 1d/1e, webhook processing and cleanRoom'. But `SELECT ... WHERE event_id = $1 FOR UPDATE` locks nothing when the swp_ row is not yet a committed row. That happens in removeUncheckable after an uncertain sweep intake: the client saw the autocommit INSERT fail (for example on query_timeout expiry, which does not cancel the server statement), but the server commits it later. That is the case F-T-019-2026 already handles. lockCall then takes the accounts and the call. If the row commits now and retryInbox picks it up, attempt() locks the row FOR UPDATE and waits for the accounts and call held by the upsert. The upsert's INSERT ... ON CONFLICT (event_id) DO UPDATE then waits for that row lock: a call-then-row against row-then-call cycle. Postgres aborts one side with 40P01 after deadlock_timeout. Reproduction (Astra's file, pasted unchanged, run by me): fails 2/2 at 763d351 with errors ['40P01']. It passes with the dedup disabled, so the D-169 change brought it in. Impact: no access is granted and no removal is lost. The removal was already attempted from memory, and an aborted upsert goes to the in-memory retained retry with the unpersisted alert, or an aborted check fails closed again. But it is a new lock cycle in a critical path, after the project's no-deadlock practice (P-deadlock tests; 40P01 counts as a defect). Sweep-only (non-swp_ ids return before any lock), off by default, and it needs a narrow timing window. Fix direction: take the inbox-row lock in a form that exists whether or not the row was committed before taking the accounts and the call. For example, first `INSERT ... ON CONFLICT (event_id) DO NOTHING` (or DO UPDATE) the item row so this transaction holds its lock, then lockCall, then dedup (complete own row) or mark it remove. Or check for the other pending removal and complete or upsert without waiting on the call lock while holding nothing it can conflict on. Turn pr123-d169-astra-2121.test.ts into a committed failing test first.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-d169-astra-2121.test.ts (Astra; FAIL 2/2 at 763d351: expected [ '40P01' ] to deeply equal []; PASS with removalAlreadyPending disabled)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2132",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 369,
+      "title": "Under call-lock contention a sweep removal that failed closed is now usually held only in memory, not in the inbox",
+      "evidence": "Before D-169, upsertRemoval needed no call lock. Now a swp_ item waits for accounts and the call under recordStep's 2 s lock_timeout. A sweep check that failed closed because its 5 s lock budget ran out on a busy call (D-141: lockCall holders can sit behind 2 s LiveKit calls) will usually miss the 2 s wait as well. It then goes to removals.retain: an in-memory retry, the livekit_removal_unpersisted alert, and the 256-entry cap. Each pass under sustained contention adds a new retained entry (new event id). No rule is broken: the removal is still attempted at once and retried, and the entries dedup once the lock frees. But durable bookkeeping falls back to memory in exactly the case that produced the fail-closed, and the alert fires on a path that previously persisted. Backlog item for the 1g design-consultant review together with F-T-019-2003. Fixing F-T-019-2131 by not waiting on the call lock would also remove this.",
+      "test": "none (code reading; recordStep lock_timeout 2000 ms vs JOIN_CHECK_LOCK_WAIT_MS 5000 ms)",
+      "decision": null
+    }
+  ]
+}

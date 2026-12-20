@@ -3305,3 +3305,23 @@ six are the recommended options"). The operator's message, quoted:
       syntax-tree backlog; #119 at 9379254 is then ready for a manual merge by the operator (both reviews FAIL only on
       D-170-accepted findings, CI green). RECOMMENDED.
   (b) No: one more narrow scan fix for regex literals (481/491/492), then one Astra and one Opus check.
+
+## D-172 (PENDING; asked 2026-12-20 ~17:45 EST): #123 (T-019 1f) after the D-169 narrow pass
+
+- Asked by: the orchestrator. Facts: #123 at 763d351 (CI green). D-169's pass fixed 2061/2081 and 2082 and recorded
+  2024/2025 as 1g gates (both delta checks confirm). Both checks FAIL on one new MAJOR the pass introduced:
+  F-T-019-2121 (Astra, ship/reviews/T-019.96) = F-T-019-2131 (Opus, T-019.97): when a sweep's check-row insert looks
+  failed to the backend but commits later, the new fail-closed dedup locks accounts and the call before it holds the
+  inbox row, so `retryInbox` (holding that row, waiting for the call) and the fail-closed write deadlock; Postgres
+  aborts one with 40P01 (2 of 2 runs of Astra's saved reproduction; passes with the dedup off). Effect: one side is
+  aborted and recovers; no removal is lost and nobody keeps access; but it is a new lock cycle on a critical path. Opus's
+  fix: take the item-row lock in a form that works whether or not the row is committed yet (insert-or-lock the inbox row
+  first), then accounts and call. MINOR 2132 (fail-closed write waits up to 2 s for a busy call lock and may fall back
+  to the in-memory "removal unpersisted" path) goes to the 1g design-consultant review with 2003. The sweep stays off by
+  default (LIVEKIT_SWEEP_ENABLED=false).
+- Question 1. How should #123 proceed?
+  (a) One more narrow pass for 2121/2131 only: commit Astra's reproduction unchanged, take the inbox-row lock first via
+      insert-or-lock, confirm red when reverted, then one Astra and one Opus check of that delta. RECOMMENDED: small,
+      both reviewers agree on cause and fix, and a lock cycle on a critical path should not land.
+  (b) Accept 2121 as a known residual (the sweep is off by default; 1g must fix it before enabling the sweep, like
+      2024/2025) and land #123 as is.

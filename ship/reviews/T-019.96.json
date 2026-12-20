@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "FAIL",
+  "reviewed_head": "763d351b2a667f242e1f29659217c83f1fb375f5",
+  "base": "88df087ccd112842aa9da9479802e34069fea9cd",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "e4107941-8f43-45e6-ae6e-d643039c1460"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/sweep.ts"
+  ],
+  "written_at": "2026-12-20T21:39:25.863229+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-019-2121",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 368,
+      "title": "A late sweep insert can deadlock fail-closed persistence against retryInbox",
+      "evidence": "The required inbox → accounts → call order fails when the initial INSERT has an uncertain outcome (join-check.md §1 and R10 late intake). SELECT FOR UPDATE at line 368 locks nothing while that INSERT is uncommitted. The fail-closed transaction then takes both accounts and the call. Let the intake commit and retryInbox lock that now-due check row at line 197. The retry waits for accounts at line 206 while the upsert at lines 376–382 waits for the same inbox row via ON CONFLICT DO UPDATE. PostgreSQL aborted a transaction with 40P01 twice at head. The same test passed with only join-check.ts reverted to 35e47e1. This violates the explicit D-169 review criterion of no new cycle with 1d processing. The test models the late commit with a held transaction and uses real PostgreSQL locks, removeUncheckable and retryInbox. Recovery can retry the aborted work. No permanent loss was demonstrated. Ensure the event row is claimed before taking accounts and call locks, including on the absent-row path.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-d169-astra-2121.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2061",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 375,
+      "title": "Failed sweep inserts no longer stack pending removals",
+      "evidence": "The 1,003-byte Astra test rejected check inserts on two passes. It saw three pending rows on the reverted source and one at head. The fail-closed upsert now checks for other pending work under the call lock after attempting removal.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-r2-astra-2061.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2081",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 375,
+      "title": "Failed sweep decisions coalesce pending removal work",
+      "evidence": "The 1,523-byte Opus reproduction forced three decision probe errors. Four pending rows on reverted source became one at head. The existing sweep check completes when another event owns the removal.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-r2-opus-2081.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2082",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/sweep.test.ts",
+      "line": 269,
+      "title": "The original participant SID row-count assertion is restored",
+      "evidence": "F-T-019-7 again checks both the pending work and exactly one row across all states for the participant SID. completeRow clears the SID on completion. The test passed at head.",
+      "test": "projects/yaarian/services/backend/src/sweep.test.ts:259",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2024",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "deferred",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 49,
+      "title": "Room turnover can still break the inventory cycle",
+      "evidence": "A nonempty partial tail can consume a pass before restart at the first page, missing a continuously present room for two passes. Design §4.5, §8 and the 1f notes require 1g to close this before enablement outside development and test. No cursor change in this delta.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-r2-astra-2024.test.ts",
+      "decision": "D-169"
+    },
+    {
+      "id": "F-T-019-2025",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "deferred",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 135,
+      "title": "Slow room probes or participant listings still exceed the removal bound",
+      "evidence": "The prior 17-room schedule requires 16 serial probes at 1.3 s each and the 49-room schedule requires 12 waves of four listings at 1.75 s each. Both exceed 20 s. The timing target remains unmet and is explicitly gated in §4.5, §8 and the 1f notes before 1g enables the sweep outside development and test.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-r2-astra-2025.test.ts",
+      "decision": "D-169"
+    }
+  ]
+}
