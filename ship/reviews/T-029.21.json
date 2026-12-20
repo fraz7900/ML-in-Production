@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "fe9f73d1d315c0d7339bc2288078968f3dfd49d8",
+  "base": "a5ea0dda268b8e6eb5344daa6ddd34ecfdabfbb5",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-5",
+    "agent_id": "d6ae7f90-2326-4fd9-aac8-9cb281f3b6a5"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T20:21:31.625016+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-029-501",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/budget.ts",
+      "line": 56,
+      "title": "Expired budget re-checked after set_config and before COMMIT",
+      "evidence": "budget.ts:56 throws 503 if the deadline passed while set_config was in flight; :99-102 issue ROLLBACK and 503 instead of COMMIT once expired; :93 skips the COMMIT of a commit-marked error after expiry. pr122-astra-501.test.ts passes at head.",
+      "test": "projects/yaarian/services/backend/src/pr122-astra-501.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-502",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/budget.ts",
+      "line": 82,
+      "title": "COMMIT lock/statement timeout maps to 503; a failed COMMIT emits no events",
+      "evidence": "commit() maps 55P03/57014 to budgetExpired() and rethrows, so the marked-error path no longer swallows a failed COMMIT, and change() dispatches only on the original commit-marked error. pr122-astra-502.test.ts and budget.test.ts '[F-T-029-502] ... 503' pass. With the 505 probe, result is [503, internal] and 0 required actions fired.",
+      "test": "projects/yaarian/services/backend/src/pr122-astra-502.test.ts; budget.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-503",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/budget.ts",
+      "line": 81,
+      "title": "A COMMIT failure without a SQLSTATE destroys the connection",
+      "evidence": "Passes at head. With line 81 disabled, pr122-astra-503.test.ts fails: PID 66746 was reused and the row was stored. Restored.",
+      "test": "projects/yaarian/services/backend/src/pr122-astra-503.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-504",
+      "severity": "BLOCKER",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/chat.ts",
+      "line": 67,
+      "title": "Chat POST/GET run unbudgeted as on main (D-157); parked silent revoke no longer turns 201 into 503",
+      "evidence": "chat.ts:40 and :67 call change() without budgetMs. The warm-up recheck keeps DEFAULT_LOCK_BUDGET_MS and the socket keeps 3 s, as D-157 requires. pr122-astra-504.test.ts passes at head. With the POST budget reinstated it fails ({idle: 201, busy: 503, error: internal}). Restored.",
+      "test": "projects/yaarian/services/backend/src/pr122-astra-504.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-541",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/backend.test.ts",
+      "line": 373,
+      "title": "Re-pointed :369 test again covers both friends' account locks during a stuck delivery",
+      "evidence": "block(a,c) and block(c,b) must each complete within 1 s; the same-pair block keeps SOCKET_AUTHORIZE_BUDGET_MS + 1 s, as D-156 allows. The test passes at head. With my round-1 mutation (delivery.ts:311 lockPairKeys shared replaced by lockAccounts(client, ...authorize.pair)) it fails at backend.test.ts:373 (expected undefined to be 204). Restored.",
+      "test": "projects/yaarian/services/backend/src/backend.test.ts ('releases the sender's account locks while waiting to authorize chat delivery')",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-542",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/chat.ts",
+      "line": 25,
+      "title": "Failed warm-up recheck logs delivery_dropped only for non-4xx",
+      "evidence": "chat.ts:25 skips the warning for HttpError status < 500. 5xx, budget 503 and non-HttpError failures still log. The chat-warmup 4xx test (a deferred unfriend at COMMIT gives the recheck a 404) passes. Forcing unconditional logging fails it with one delivery_dropped line. Restored.",
+      "test": "projects/yaarian/services/backend/src/chat-warmup.test.ts ('logs nothing when the post-commit recheck finds the friendship gone (4xx)')",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-505",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/budget.ts",
+      "line": 81,
+      "title": "A server-reported COMMIT timeout returns the connection to the pool (literal deviation from D-157)",
+      "evidence": "Reproduced Astra's test at head: same PID 66991 reused, row rolled back, [503, internal], fired 0. I agree the facts and that it departs from D-157's wording ('a connection whose COMMIT timed out is destroyed'). It applies to both COMMIT paths: the marked-error path at :94 and the ordinary path at :103. I rate it MINOR, not MAJOR, for three reasons. (1) It is not a real defect. The server answered the COMMIT with 55P03/57014, so the transaction is known rolled back and the session is idle and clean: on the reused connection lock_timeout = 0 and statement_timeout = 0, because the SET LOCAL values went away with the transaction. No status, data, event or session-state effect was observed; Astra's own evidence says the same. (2) The disposal rule exists for uncertain outcomes: the F-T-029-503 basis and the helper header ('a connection whose state is then unknown is destroyed'). That case is fixed. (3) The marked-error COMMIT path is not reached from shipped S1 code. Class: new, not regression. transactWithin does not exist on base a5ea0dd, and protocol section 3 defines a regression as 'worked on the base commit'. If the orchestrator reads D-157 literally, it is MAJOR. Either way the smallest fix is one line: budget.ts:81 `if (sqlState(error) === undefined || isTimeout(error)) destroy();`. Applied temporarily, it made the 505 reproduction pass and kept budget.test.ts (5/5 with the 505 copy) and pr122-astra-501/502/503 green. Reverted. I recommend applying it, which settles the disagreement without a human question.",
+      "test": "ship/reports/review-artifacts/T-029/pr122-r2-astra-505.test.ts; ship/reports/review-artifacts/T-029/pr122-r2-opus-505.test.ts (adds the session-state probe)",
+      "decision": null
+    }
+  ]
+}

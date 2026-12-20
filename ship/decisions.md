@@ -3158,3 +3158,22 @@ six are the recommended options"). The operator's message, quoted:
   resumes (652922 is covered). The S0b reverse edit (675301) and the #118 scan-fix Edit (793605) are ratified.
   Still for the human: 368434 (redirect into ship/reports/review-artifacts, outside the worktree) and 538968
   (`git checkout --`), plus the dirty review worktree t-029-s1-review-opus.
+
+## D-163 (PENDING; asked 2026-12-20 ~16:45 EST): T-029 S1 (#122) after round 2, one open finding F-T-029-505
+
+- Asked by: the orchestrator. Review protocol 4.4: after round 2, anything still open goes to the human.
+- Facts: #122 at fe9f73d. Round 2: Astra FAIL (ship/reviews/T-029.20), Opus PASS (T-029.21). Both confirm every
+  round-1 finding fixed (BLOCKER 504, MAJOR 501, 502, 503, 541, MINOR 542), each with a test that turns red when its
+  fix is reverted. Still open: F-T-029-505 (new): when Postgres itself reports a lock or statement timeout during
+  COMMIT, the budget helper returns that connection to the pool instead of destroying it. D-157 says "a connection
+  whose COMMIT timed out is destroyed". Astra rates it MAJOR (breaks D-157; saved failing test); Opus rates it MINOR
+  (the server reported the failure, so the rollback is certain and the connection is clean; checked: timeouts reset to
+  0; the reply is the correct 503 and no event fires). Under review-protocol section 5 Astra's finding stands. Opus's
+  smallest fix (verified temporarily, then reverted): one line in budget.ts, destroy the connection when the error has
+  no SQLSTATE OR is a timeout; all other budget tests stay green.
+- Question 1. How should 505 be handled?
+  (a) One narrow pass: commit Astra's 505 test unchanged, apply the one-line fix, confirm red when reverted; then one
+      Astra check of that delta. RECOMMENDED: it is one line, it makes the code match D-157 as written, and both
+      reviewers agree on the fix.
+  (b) Accept 505 as MINOR (a server-reported COMMIT timeout leaves a clean connection) and amend D-157's wording to
+      "a connection whose COMMIT outcome is uncertain is destroyed"; #122 proceeds without a change.
