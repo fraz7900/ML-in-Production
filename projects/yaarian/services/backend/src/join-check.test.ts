@@ -5,14 +5,14 @@ import type { AddressInfo } from "node:net";
 import type { FastifyInstance } from "fastify";
 import { AccessToken } from "livekit-server-sdk";
 import { Pool } from "pg";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { readConfig } from "./config.js";
 import { migrate } from "./db.js";
 import { Delivery } from "./delivery.js";
 import { createWorld, insertJoin, type JoinOverrides, type World } from "./join-fixtures.js";
 import type { RateLimiter } from "./limits.js";
-import { JoinCheckError, processInboxEvent, type JoinOutcome } from "./rooms/join-check.js";
+import { drainDetached, JoinCheckError, processInboxEvent, type JoinOutcome } from "./rooms/join-check.js";
 import type { Media, RoomInfo } from "./rooms/media.js";
 import { buildWebhookApp } from "./rooms/webhook.js";
 import type { Services } from "./services.js";
@@ -31,6 +31,7 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
   let probe: () => Promise<RoomInfo[]>;
 
   beforeAll(async () => { db = await isolatedDatabase(); }, 15_000);
+  afterEach(async () => { await drainDetached(db); });
   afterAll(async () => { await db?.close(); }, 15_000);
   beforeEach(() => {
     closed = [];
@@ -166,6 +167,7 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
     const id = await event(w);
     expect(await processInboxEvent(services(), id)).toBe("denied");
     expect(await row(id)).toMatchObject({ work: "remove", state: "pending" });
+    await drainDetached(db);
     expect(closed).toEqual([w.id]);
     expect((await cleanupRows(w))[0]).toMatchObject({ attempts: 4 });
   });

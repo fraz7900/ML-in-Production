@@ -2,13 +2,13 @@ import type { AddressInfo } from "node:net";
 
 import type { FastifyInstance } from "fastify";
 import { Pool } from "pg";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { buildApp } from "./app.js";
 import { Delivery } from "./delivery.js";
 import { createWorld, insertJoin, joinedEvent, postSigned, type World } from "./join-fixtures.js";
 import type { RateLimiter } from "./limits.js";
-import { joinChecker, processInboxEvent, retryInbox, type JoinControls } from "./rooms/join-check.js";
+import { drainDetached, joinChecker, processInboxEvent, retryInbox, type JoinControls } from "./rooms/join-check.js";
 import type { Media } from "./rooms/media.js";
 import { buildWebhookApp } from "./rooms/webhook.js";
 import type { Services } from "./services.js";
@@ -36,6 +36,7 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
   const unused = async () => { throw new Error("unused"); };
 
   beforeAll(async () => { db = await isolatedDatabase(); }, 15_000);
+  afterEach(async () => { await drainDetached(db); });
   afterAll(async () => { await dead.end(); await db?.close(); }, 15_000);
   beforeEach(() => {
     members = []; roomList = []; removeCalls = []; removals = []; warned = 0;
@@ -103,12 +104,43 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
       expect([result, locks.rows[0].blocked, members.length, removeCalls.length])
         .not.toEqual(["waiting", 1, 1, 0]);
       expect(members).toEqual([]);
+      // AT-1231b+: require both observations while cleanup is still blocked on the held call lock.
+      expect([result, locks.rows[0].blocked, removeCalls.length]).toEqual([204, 1, 1]);
     } finally {
       await holder.query("ROLLBACK");
       holder.release();
       await reply;
       await listener.close();
       await sql("DROP TRIGGER pause_deny ON livekit_inbox");
+    }
+  });
+
+  it("AT-late-commit (c): a late allowed COMMIT stands and the webhook removes fail closed", async () => {
+    const w = await createWorld(db.pool);
+    const event = joinedEvent(w, "PA_commit");
+    roomList = [{ name: w.id, sid: w.sid, metadata: w.nonce }];
+    members = [{ room: w.id, identity: w.identity.callee, sid: "PA_commit" }];
+    await sql("CREATE TABLE commit_latch AS SELECT true");
+    await sql(`CREATE FUNCTION hold_decision_commit() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN
+        DELETE FROM commit_latch;
+        IF FOUND THEN PERFORM pg_sleep(2.4); END IF;
+        RETURN NEW;
+      END $$`);
+    await sql(`CREATE CONSTRAINT TRIGGER hold_decision_commit AFTER UPDATE ON livekit_inbox
+      DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (OLD.state = 'pending' AND OLD.work = 'check')
+      EXECUTE FUNCTION hold_decision_commit()`);
+    const listener = buildWebhookApp({ pool: db.pool, config: db.config, ...joinChecker(services(), controls) });
+    try {
+      await listener.listen({ host: "127.0.0.1", port: 0 });
+      expect((await postSigned((listener.server.address() as AddressInfo).port, event)).status).toBe(503);
+      expect(await row(event.id)).toMatchObject({ state: "done", work: "check" });
+      expect((await sql("SELECT * FROM commit_latch")).rows).toEqual([]);
+      expect(removals).toEqual([{ path: "fail_closed", room: w.id, identity: w.identity.callee }]);
+      expect(members).toEqual([]);
+    } finally {
+      await listener.close();
+      await sql("DROP TRIGGER hold_decision_commit ON livekit_inbox");
     }
   });
 

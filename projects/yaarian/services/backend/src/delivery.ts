@@ -8,7 +8,7 @@ import type { Pool, PoolClient } from "pg";
 
 import { Revocations } from "./auth/revocations.js";
 import { authenticate, type Session } from "./auth/routes.js";
-import { one, transact, type Db } from "./db.js";
+import { one, transact, type CommitHooks, type Db } from "./db.js";
 import { HttpError } from "./http.js";
 import type { RateLimiter } from "./limits.js";
 
@@ -201,6 +201,7 @@ export async function friendshipPushEligible(pool: Pool, friendship: string, sen
 export async function change<T>(
   pool: Pool,
   operation: (db: PoolClient, deliver: Deliver) => Promise<T>,
+  options?: CommitHooks<T> & { detach?: (action: DeliveryAction) => void },
 ): Promise<T> {
   const actions: Job[] = [];
   const required: DeliveryAction[] = [];
@@ -210,14 +211,28 @@ export async function change<T>(
     },
     { required: (action: DeliveryAction) => { required.push(action); } },
   );
-  async function dispatch() {
+  function enqueueJobs() {
     for (const job of actions) deliveryQueues.get(pool)?.enqueue(job);
+  }
+  async function dispatch() {
+    enqueueJobs();
     for (const action of required) await action();
+  }
+  const detach = options?.detach;
+  if (detach) {
+    return transact(pool, (db) => operation(db, deliver), {
+      ...options,
+      afterCommit(result) {
+        options?.afterCommit?.(result);
+        if (actions.length) detach(enqueueJobs);
+        for (const action of required) detach(action);
+      },
+    });
   }
 
   let result: T;
   try {
-    result = await transact(pool, (db) => operation(db, deliver));
+    result = await transact(pool, (db) => operation(db, deliver), options);
   } catch (error) {
     if (error instanceof HttpError && error.commit) await dispatch();
     throw error;

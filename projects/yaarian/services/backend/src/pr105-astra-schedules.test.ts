@@ -73,3 +73,27 @@ it.skipIf(skipDbTests)("1305 COMMIT reply observed past Dc before timer delivery
     expect(result).toBeInstanceOf(JoinCheckError);
   } finally { clock.mockRestore(); }
 });
+
+it.skipIf(skipDbTests)("AT-intake-late: a late successful intake starts no decision", async () => {
+  const w = await createWorld(db.pool);
+  const event = joinedEvent(w, "PA_late_intake");
+  await db.pool.query(`CREATE FUNCTION hold_intake_commit() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN PERFORM pg_sleep(0.75); RETURN NEW; END $$`);
+  await db.pool.query(`CREATE CONSTRAINT TRIGGER hold_intake_commit AFTER INSERT ON livekit_inbox
+    DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION hold_intake_commit()`);
+  const check = vi.fn(async () => "allowed" as const);
+  const failClosed = vi.fn(async () => {});
+  const config = { ...db.config, JOIN_CHECK_LOCK_WAIT_MS: 250 };
+  const app = buildWebhookApp({ pool: db.pool, config, check, failClosed });
+  const saved = () => db.pool.query("SELECT state, work FROM livekit_inbox WHERE event_id = $1", [event.id]);
+  try {
+    expect(await send(app, event)).toBe(503);
+    expect((await saved()).rows).toEqual([]);
+    await expect.poll(async () => (await saved()).rows).toEqual([{ state: "pending", work: "check" }]);
+    expect(check).not.toHaveBeenCalled();
+    expect(failClosed).toHaveBeenCalledOnce();
+  } finally {
+    await app.close();
+    await db.pool.query("DROP TRIGGER hold_intake_commit ON livekit_inbox");
+  }
+});

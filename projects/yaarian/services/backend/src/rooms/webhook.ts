@@ -8,6 +8,7 @@ import type { Config } from "../config.js";
 import { transact } from "../db.js";
 import { createLogging } from "../logging.js";
 import { requireTestControls, type FailClosedItem, type JoinOutcome } from "./join-check.js";
+import { joinClock, waitForPhase } from "./join-phases.js";
 
 // T-019.1c (join-check design section 1): the internal LiveKit webhook intake. It verifies the signature over the
 // raw body and stores the event in the inbox, keyed by event id. A separate Fastify instance, never part of the
@@ -87,7 +88,7 @@ function project(event: WebhookEvent): InboxItem | null | undefined {
 // `check` decides a stored event and `failClosed` removes its participant when no decision could be made (T-019.1d);
 // without them the intake only stores. `controls` are test-only hooks passed in by code, never read from config.
 export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (line: string) => void;
-  check?: (eventId: string) => Promise<JoinOutcome>; failClosed?: (item: FailClosedItem) => Promise<void>;
+  check?: (eventId: string, deadline: number) => Promise<JoinOutcome>; failClosed?: (item: FailClosedItem) => Promise<void>;
   controls?: { drop?: () => boolean } }): FastifyInstance {
   const { pool, config } = options;
   requireTestControls(config, options.controls);
@@ -148,6 +149,7 @@ export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (li
       return respond(reply, 400);
     }
     if (item === null) return respond(reply, 204);
+    const deadline = joinClock.now() + config.JOIN_CHECK_LOCK_WAIT_MS;
     if (options.controls?.drop?.()) return respond(reply, 204);
     const failClosed = async () => {
       if (item.kind === "participant_joined" && item.identity && item.participantSid) {
@@ -161,12 +163,12 @@ export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (li
       logging.warnWebhook("livekit_event_stale");
     }
     try {
-      await transact(pool, async (db) => {
+      await waitForPhase(deadline, (phase) => transact(pool, async (db) => {
         await db.query(`SET LOCAL statement_timeout = ${INBOX_STATEMENT_TIMEOUT_MS}`);
         await db.query(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, room_name, room_sid, identity, participant_sid)
           VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (event_id) DO NOTHING`,
         [item.id, item.kind, item.createdAt.toString(), item.roomName, item.roomSid, item.identity, item.participantSid]);
-      });
+      }, { afterCommit: phase.observeCommit }));
     } catch {
       // Fail closed: the verified target is removed from memory, with no database. Webhook redelivery is not relied on.
       logging.warnWebhook("livekit_inbox_unavailable");
@@ -175,7 +177,7 @@ export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (li
     }
     if (options.check) {
       try {
-        if (await options.check(item.id) === "ignored") logging.warnWebhook("livekit_event_ignored");
+        if (await options.check(item.id, deadline) === "ignored") logging.warnWebhook("livekit_event_ignored");
       } catch {
         logging.warnWebhook("livekit_check_failed");
         await failClosed();
