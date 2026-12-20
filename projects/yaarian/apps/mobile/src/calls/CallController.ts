@@ -351,9 +351,16 @@ export class CallController {
     );
   }
 
+  /**
+   * F-T-015-801: the slot owns the room handle from the moment it arrives, BEFORE `move` closes the old reads (whose abort
+   * listener may re-enter with Block or destroy). `retire` is then the one release path: whichever of cancellation, Block
+   * or destroy runs first releases the handle once and leaves an ended slot with `media: null`, so the others see it gone.
+   */
   private onJoined(joining: Slot, join: MediaJoin): void {
-    if (this.isCurrent(joining)) this.move({ phase: "active", media: join });
-    else this.releaseMedia(join);
+    const slot = this.slot;
+    if (slot === null || !this.isCurrent(joining)) return this.releaseMedia(join);
+    this.slot = { ...slot, media: join };
+    this.move({ phase: "active" });
   }
 
   /** F-T-015-303: a local failure of an accepted call ends it for the peer too, once. */
