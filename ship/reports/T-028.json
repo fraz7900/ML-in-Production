@@ -8,7 +8,7 @@
     "agent_id": "09ada8d3-0504-4d8d-8f54-b97a2f325761"
   },
   "branch": "docs/T-028-ordering-rule",
-  "head_commit": "d5cbce07aadfbef75807730ae146f2511d1482c6",
+  "head_commit": "1f06999eb3b05b3346202355635904c245dab087",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-028-ordering-design",
   "files_changed": [
     "projects/yaarian/apps/mobile/docs/client-sync.md",
@@ -17,9 +17,9 @@
   "commands_run": [
     "python3 -I projects/yaarian/apps/mobile/docs/consent_schedule_count.py",
     "bash scripts/check.sh",
-    "git diff --check ba558b7..HEAD"
+    "git diff --check d5cbce0..HEAD"
   ],
-  "test_output_tail": "83 passed, 1 optional GPU skip. Design model green. No full mobile Jest. Scratch deleted, cleanup log read-only.",
+  "test_output_tail": "83 passed, 1 optional GPU skip. Replayed both d5cbce0 counterexample scripts, future-base OFF assertion red at ece8f14 then green. No full mobile Jest. Scratch deleted, cleanup log read-only.",
   "metrics_files": [
     "S1=426",
     "max_choices=13",
@@ -27,8 +27,8 @@
     "deviation_position_sets=372"
   ],
   "assumptions": [
-    "T-028 slice 3 design D-136 PR #106 head d5cbce07aadfbef75807730ae146f2511d1482c6 pushed, PR body verified. Orchestrator proposal: strict OrderedConsentUpdate with writeSeq and base, ownVersion on v2 CallConsentOffer including events, retire legacy PUTs. Causal cross-device order with concurrent OFF priority under D-130 (3). Review before #95/#94. Timing differential and full explorer counts require implementation."
+    "T-028 slice 3 D-136 revision PR #106 head 1f06999eb3b05b3346202355635904c245dab087 pushed and Round-4 body verified. Proposed additive v3 ordered schemas, installation writer, op, era, writeSeq, base, high, ownVersion. Restore resets OFF. Measure isolation and latency in implementation. 1982 pending D-137. Delta review before #95/#94."
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T11:57:01.057872+00:00"
+  "written_at": "2026-12-20T12:31:44.315137+00:00"
 }
