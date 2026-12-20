@@ -1,7 +1,8 @@
-import type { Friendship } from "@yaarian/shared";
+import type { CallConsentState, Friendship } from "@yaarian/shared";
 
 import type { AppEnvironment } from "../config";
 import type { SessionScope } from "../sync/sessionScope";
+import { consentToggleView } from "../viewmodel/consent";
 import { defaultSchedule } from "../sync/resource";
 import { createCallApi } from "./callApi";
 import { createCallRuntime, type CallRuntime } from "./callRuntime";
@@ -52,8 +53,18 @@ export function callRuntimeFor(scope: SessionScope, options: CallScopeOptions): 
   );
 }
 
-/** The chat Call button's handler, or undefined (no button) while the start switch is off or there is no runtime. */
-export function startCallHandler(runtime: CallRuntime | null, friendship: Pick<Friendship, "id" | "friend">, startEnabled: boolean): (() => void) | undefined {
+/**
+ * The chat Call button's handler, or undefined (no button) while the start switch is off, there is no runtime, or the
+ * server-confirmed consent state does not show this friendship warmed up with both sides on (F-T-015-712). The backend
+ * stays the authority; this only keeps the app from offering a call it already knows would be refused.
+ */
+export function startCallHandler(
+  runtime: CallRuntime | null,
+  friendship: Pick<Friendship, "id" | "friend">,
+  startEnabled: boolean,
+  consent: CallConsentState | null = null,
+): (() => void) | undefined {
   if (!startEnabled || runtime === null) return undefined;
+  if (consent === null || consent.friendshipId !== friendship.id || !consentToggleView(consent).canCall) return undefined;
   return () => runtime.controller.start(friendship.id, friendship.friend);
 }

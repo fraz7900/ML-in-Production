@@ -128,7 +128,8 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
     );
   }
 
-  const onCall = chatWith === null ? undefined : startCallHandler(runtime, chatWith, CALL_START_ENABLED);
+  // No confirmed consent state reaches this screen yet (the consent UI is parked), so no Call button is offered until it does.
+  const onCall = chatWith === null ? undefined : startCallHandler(runtime, chatWith, CALL_START_ENABLED, null);
   if (chatWith !== null) {
     return (
       <View style={styles.root}>

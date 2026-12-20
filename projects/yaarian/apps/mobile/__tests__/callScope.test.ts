@@ -79,7 +79,7 @@ describe("the chat Call button handler", () => {
     const { scope, options } = scoped();
     const runtime = callRuntimeFor(scope, options)!;
     const start = jest.spyOn(runtime.controller, "start").mockImplementation(() => undefined);
-    startCallHandler(runtime, friendship, true)!();
+    startCallHandler(runtime, friendship, true, { friendshipId: FRIENDSHIP, mine: true, mutual: true, warmedUp: true } as never)!(); // F-T-015-712: needs confirmed mutual consent
     expect(start).toHaveBeenCalledWith(FRIENDSHIP, FRIEND);
   });
 });

@@ -5,7 +5,7 @@ import { Text, View } from "react-native";
 import { ApiError } from "../api/errors";
 import { errorText } from "../viewmodel/errorText";
 import type { ApiClient } from "../api/client";
-import { runBlock } from "../viewmodel/block";
+import { BLOCK_FAILED_TEXT, runBlock } from "../viewmodel/block";
 import { Button, Chip, Notice, Row } from "./kit";
 
 const CATEGORIES: readonly { value: ReportCategory; label: string }[] = [
@@ -19,8 +19,6 @@ const CATEGORIES: readonly { value: ReportCategory; label: string }[] = [
   { value: "impersonation", label: "Impersonation" },
   { value: "other", label: "Other" },
 ];
-
-const BLOCK_FAILED_TEXT = "Couldn't block this person. Please try again.";
 
 export interface SafetyTarget {
   accountId: AccountId;

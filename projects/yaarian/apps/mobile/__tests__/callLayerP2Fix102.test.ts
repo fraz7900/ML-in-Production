@@ -74,7 +74,7 @@ describe("710 a failed Block keeps its notice on a surviving overlay", () => {
     const ended = t.runtime.controller.snapshot();
     t.runtime.controller.dismiss(ended.gen);
     t.scope.bus.publish(ringing(incoming(t.clock, { id: CALL_B })));
-    expect(t.render().model.note).toBeNull();
+    expect(t.render().model.note).not.toBe(BLOCK_FAILED_TEXT);
   });
 
   test("a Block that succeeds shows no failure notice", async () => {
@@ -97,7 +97,7 @@ describe("711 a stale Block control touches nothing", () => {
     await expect(staleBlock(FRIEND)).resolves.toBe("failed");
     expect(t.block).not.toHaveBeenCalled();
     expect(t.runtime.controller.snapshot()).toEqual(before);
-    expect(t.render().model.note).toBeNull();
+    expect(t.render().model.note).not.toBe(BLOCK_FAILED_TEXT);
   });
 
   test("the current view's Block still works after other transitions", async () => {

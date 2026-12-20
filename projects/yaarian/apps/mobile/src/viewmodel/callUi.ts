@@ -1,5 +1,6 @@
 import type { CallController } from "../calls/CallController";
 import type { CallSnapshot, EndedReason } from "../calls/callTypes";
+import { BLOCK_FAILED_TEXT } from "./block";
 
 export type CallActionKey = "accept" | "decline" | "cancel" | "hangup" | "dismiss";
 
@@ -79,15 +80,18 @@ function statusAndActions(snapshot: CallSnapshot, peer: string, acceptEnabled: b
 }
 
 /** What the call overlay shows for a snapshot, or null when it is hidden. Pure: no media, no credentials. */
-export function callOverlayModel(snapshot: CallSnapshot, options: { peerLabel: string; acceptEnabled: boolean }): CallOverlayModel | null {
+export function callOverlayModel(snapshot: CallSnapshot, options: { peerLabel: string; acceptEnabled: boolean; blockFailed?: boolean }): CallOverlayModel | null {
   if (snapshot.phase === "idle" || !snapshot.overlay) return null;
+  const blockFailed = options.blockFailed === true; // F-T-015-710: the call already ended locally, but the person is not blocked
+  const shown = statusAndActions(snapshot, options.peerLabel, options.acceptEnabled);
   return {
     gen: snapshot.gen,
     callId: snapshot.callId,
     peerId: snapshot.peerId,
     title: options.peerLabel,
-    ...statusAndActions(snapshot, options.peerLabel, options.acceptEnabled),
-    showSafety: snapshot.peerId !== null && snapshot.endedReason !== "blocked",
+    ...shown,
+    note: blockFailed ? BLOCK_FAILED_TEXT : shown.note,
+    showSafety: snapshot.peerId !== null && (snapshot.endedReason !== "blocked" || blockFailed),
   };
 }
 
