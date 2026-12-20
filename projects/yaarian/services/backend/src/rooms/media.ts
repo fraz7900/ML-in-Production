@@ -15,9 +15,14 @@ class FirstHopFailure extends Error {}
 
 const RPC_TIMEOUT_MS = 2_000;
 const TWIRP_ROOM_SERVICE = "/twirp/livekit.RoomService/";
-const roomReply = z.object({ name: z.string(), metadata: z.string().default("") });
-const roomsReply = z.object({ rooms: z.array(roomReply).default([]) });
-const participantsReply = z.object({ participants: z.array(z.unknown()).default([]) });
+// LiveKit v1.14.1 always sends the list field, even when empty ({"rooms":[]}); a reply without it (an error
+// envelope answered with 200, the other method's reply, {}) is malformed and must not read as "none".
+const roomReply = z.object({ name: z.string().min(1), sid: z.string().min(1), metadata: z.string().default("") });
+// The outer envelopes are strict: z.object would strip an error code or the other method's list next to an empty
+// array and read it as "none". Entries still project only the fields we use (LiveKit adds many).
+const roomsReply = z.strictObject({ rooms: z.array(roomReply) });
+const participantReply = z.object({ identity: z.string().min(1), sid: z.string().min(1) });
+const participantsReply = z.strictObject({ participants: z.array(participantReply) });
 const errorReply = z.object({ code: z.string().optional() });
 
 function failedBeforeSend(error: unknown): boolean {
@@ -29,11 +34,26 @@ function failedBeforeSend(error: unknown): boolean {
   return failedBeforeSend(error.cause);
 }
 
+export interface RoomInfo {
+  name: string;
+  sid: string;
+  metadata: string;
+}
+
 export interface Media {
-  probe(callId: string): Promise<{ nonce: string } | null>;
-  open(callId: string, nonce: string): Promise<void>;
+  // The room named `callId` (its metadata is the provisioning nonce), or null when it is absent.
+  probe(callId: string): Promise<{ nonce: string; sid: string } | null>;
+  // CreateRoom; resolves with the new room's SID.
+  open(callId: string, nonce: string): Promise<string>;
   occupied(callId: string): Promise<boolean>;
   close(callId: string, identities: string[]): Promise<void>;
+  // ListRooms: the named rooms that exist, or every room for an empty list. An error is never an empty list.
+  rooms(names: string[]): Promise<RoomInfo[]>;
+  // ListParticipants. An error or a malformed reply is never an empty list. An absent room answers 200 with an
+  // empty list (LiveKit v1.14.1), so an empty list does not prove the room is gone: list rooms for that.
+  participants(room: string): Promise<Array<{ identity: string; sid: string }>>;
+  // RemoveParticipant by identity. Resolving only means LiveKit answered; callers re-list to learn the outcome.
+  remove(room: string, identity: string): Promise<void>;
 }
 
 // Provisioning and cleanup requests go through this one transport. It never follows a redirect (a redirect is
@@ -60,10 +80,15 @@ export function liveKitMedia(config: Config): Media {
     return response.json();
   }
 
+  async function rooms(names: string[]) {
+    return roomsReply.parse(await rpc("ListRooms", { roomList: true }, { names })).rooms;
+  }
   async function probe(callId: string) {
-    const { rooms } = roomsReply.parse(await rpc("ListRooms", { roomList: true }, { names: [callId] }));
-    const room = rooms.find((candidate) => candidate.name === callId);
-    return room ? { nonce: room.metadata } : null;
+    const named = (await rooms([callId])).filter((candidate) => candidate.name === callId);
+    // Two rooms with one name cannot be told apart by name: treat it as an uncertain probe.
+    if (named.length > 1) throw new HttpError(503, "internal");
+    const room = named[0];
+    return room ? { nonce: room.metadata, sid: room.sid } : null;
   }
   async function confirmedAbsent(callId: string, error: unknown): Promise<boolean> {
     if (!(error instanceof ServerError) || error.status !== 404 || error.code !== "not_found") return false;
@@ -75,6 +100,13 @@ export function liveKitMedia(config: Config): Media {
   }
   return {
     probe,
+    rooms,
+    async participants(room) {
+      return participantsReply.parse(await rpc("ListParticipants", { roomAdmin: true, room }, { room })).participants;
+    },
+    async remove(room, identity) {
+      await rpc("RemoveParticipant", { roomAdmin: true, room }, { room, identity });
+    },
     async open(callId, nonce) {
       let room: z.infer<typeof roomReply>;
       try {
@@ -84,6 +116,7 @@ export function liveKitMedia(config: Config): Media {
         throw error instanceof FirstHopFailure ? new RoomCreateNotSent() : error;
       }
       if (room.name !== callId || room.metadata !== nonce) throw new HttpError(503, "internal");
+      return room.sid;
     },
     async occupied(callId) {
       try {
@@ -125,8 +158,9 @@ export async function reserveProvisioning(db: PoolClient, callId: string, kind: 
   const nonce = newOpaqueId("room");
   await db.query("INSERT INTO room_provisioning (call_id, nonce, kind, state) VALUES ($1,$2,$3,'sending')",
     [callId, nonce, kind]);
-  await db.query("UPDATE calls SET room_ready_at = NULL, room_retry_at = clock_timestamp() + interval '2 seconds' WHERE id = $1",
-    [callId]);
+  // A new attempt starts a new generation: the retained nonce and SID are cleared with room_ready_at.
+  await db.query(`UPDATE calls SET room_ready_at = NULL, room_nonce = NULL, room_sid = NULL,
+    room_retry_at = clock_timestamp() + interval '2 seconds' WHERE id = $1`, [callId]);
   return { nonce, kind, state: "sending" as const };
 }
 
@@ -158,7 +192,7 @@ export async function noteUncertainProvisioning(db: PoolClient, { config }: Pick
 const SEND_LOCK = "hashtextextended('room_send:' || $1::text, 0)";
 
 export async function sendFenced(services: Pick<Services, "pool" | "media">, callId: string, nonce: string):
-  Promise<"refused" | { error?: unknown }> {
+  Promise<"refused" | { sid: string; error?: undefined } | { sid?: undefined; error: unknown }> {
   const client = await services.pool.connect();
   let unlockError: Error | undefined;
   try {
@@ -167,8 +201,7 @@ export async function sendFenced(services: Pick<Services, "pool" | "media">, cal
       [callId, nonce]);
     if (!live) return "refused";
     try {
-      await services.media.open(callId, nonce);
-      return {};
+      return { sid: await services.media.open(callId, nonce) };
     } catch (error) {
       return { error };
     }

@@ -16,14 +16,16 @@ import { AppState } from "react-native";
 import { ApiError } from "../src/api/errors";
 import { SignedInApp } from "../src/SignedInApp";
 import { SettingsScreen } from "../src/screens/SettingsScreen";
-import { AuthController } from "../src/session/authController";
+import { AuthController, SESSION_ENDED_TEXT, STORAGE_SAVE_TEXT, STORAGE_SAVING_TEXT } from "../src/session/authController";
 import { CallSettingsWriter } from "../src/session/callSettingsWriter";
 import { QuietHoursSync } from "../src/session/quietHoursSync";
 import { SessionStore } from "../src/session/sessionStore";
-import { ConsentSync } from "../src/viewmodel/consentSync";
+import { SIGN_OUT_DRAIN_MS } from "../src/sync/sessionScope";
+import { ConsentSync, consentSyncFor } from "../src/viewmodel/consentSync";
 import { EMPTY_REGISTER_FORM } from "../src/viewmodel/register";
 import { FRIENDSHIP, INSTALL_ID, ME } from "../test-support/fixtures";
 import { mountShimmed } from "../test-support/reactShim";
+import { REGISTER_FORM, consentFake, manualSchedule, rootOf, routedClient, signedInApp } from "../test-support/scopeHarness";
 import { setLoaders, type LoaderBox } from "../test-support/uiHarness";
 import { deferred, memoryStorage, sessionOf, statefulServer, type MemoryStorage } from "../test-support/storageFakes";
 
@@ -297,8 +299,84 @@ describe("A4 an older settings snapshot never replaces a newer confirmation (T-0
 });
 
 describe("A5-A6 session generation and the sign-out drain (T-010.5 #5, #6; T-010.6 F-T-010-1)", () => {
-  it.todo("A5d while the registration save is pending, signed in shows the storage notice; saved clears it, failed keeps it");
-  describe("A5e-A5f D-024 deferrals: expected failures until slice 2 (the session-storage lifecycle) makes them pass", () => {
+  describe("A5d the registration save is tracked per generation (F-T-018-8)", () => {
+    const REGISTERED = sessionOf("A");
+    const registering = (storage: MemoryStorage, accounts = [REGISTERED]) => {
+      let next = 0;
+      return new AuthController(new SessionStore(storage, () => INSTALL_ID), async () => ({ ...accounts[next++]!, ageAssurance: "declared" }) as never);
+    };
+    const SAVE_KEY = "set yaarian.session";
+
+    it("while the save is pending the signed-in app shows an info notice that claims no failure; saved clears it", async () => {
+      const storage = memoryStorage({ "yaarian.installId": INSTALL_ID });
+      const gate = deferred();
+      storage.gates.set(SAVE_KEY, gate.promise);
+      const app = registering(storage);
+      await app.load();
+      expect(app.getView().saveStatus).toBe("none");
+      await app.register(REGISTER_FORM);
+      expect(app.getView().state.kind).toBe("signedIn");
+      expect(app.getView()).toMatchObject({ saveStatus: "pending", notice: STORAGE_SAVING_TEXT });
+      gate.resolve();
+      await app.settled();
+      expect(app.getView()).toMatchObject({ saveStatus: "saved", notice: null });
+    });
+
+    it("a failed save keeps the error notice", async () => {
+      const storage = memoryStorage({ "yaarian.installId": INSTALL_ID });
+      storage.setItem = async () => {
+        throw new Error("save");
+      };
+      const app = registering(storage);
+      await app.load();
+      await app.register(REGISTER_FORM);
+      await app.settled();
+      expect(app.getView()).toMatchObject({ saveStatus: "failed", notice: STORAGE_SAVE_TEXT });
+    });
+
+    it("a session restored from storage counts as saved", async () => {
+      const app = registering(memoryStorage({ "yaarian.installId": INSTALL_ID, "yaarian.session": JSON.stringify(REGISTERED) }));
+      await app.load();
+      expect(app.getView()).toMatchObject({ state: { kind: "signedIn" }, saveStatus: "saved", notice: null });
+    });
+
+    it("7 an older session's save that completes after sign-out and a new registration changes nothing for the new one", async () => {
+      const storage = memoryStorage({ "yaarian.installId": INSTALL_ID });
+      const olderSave = deferred();
+      const newerSave = deferred();
+      storage.gates.set(SAVE_KEY, olderSave.promise);
+      const app = registering(storage, [sessionOf("A"), sessionOf("B")]);
+      await app.load();
+      await app.register(REGISTER_FORM); // A: its save is under way, held
+      await later();
+      void app.sessionRejected(sessionOf("A").sessionToken); // A ends (its cleanup queues behind the held save)
+      storage.gates.set(SAVE_KEY, newerSave.promise);
+      await app.register(REGISTER_FORM); // B: its save queues behind A's
+      expect(app.getView()).toMatchObject({ saveStatus: "pending", notice: STORAGE_SAVING_TEXT });
+      olderSave.reject(new Error("A's save failed"));
+      await settle();
+      expect(app.getView()).toMatchObject({ saveStatus: "pending", notice: STORAGE_SAVING_TEXT }); // not A's failure text
+      newerSave.resolve();
+      await app.settled();
+      expect(app.getView()).toMatchObject({ saveStatus: "saved", notice: null });
+    });
+
+    it("the storage banner is an info notice while pending and an error notice when failed, on every signed-in screen", () => {
+      setLoaders([box({ items: [] }), box({ interests: [], languages: [] }), box({ handle: "chai_lover" })]);
+      const render = (notice: string, noticeTone: "info" | "error") =>
+        mountShimmed(SignedInApp, {
+          api: { forSession: () => ({}) },
+          session: sessionOf("A", ME),
+          wsOrigin: "ws://127.0.0.1:3000",
+          onSignOut: jest.fn(),
+          notice,
+          noticeTone,
+        } as unknown as Parameters<typeof SignedInApp>[0]).render();
+      expect(findProps(render(STORAGE_SAVING_TEXT, "info"), (p) => p.text === STORAGE_SAVING_TEXT)).toMatchObject({ tone: "info" });
+      expect(findProps(render(STORAGE_SAVE_TEXT, "error"), (p) => p.text === STORAGE_SAVE_TEXT)).toMatchObject({ tone: "error" });
+    });
+  });
+  describe("A5e-A5f D-024 deferrals F-T-010-6 and F-T-010-7 (fixed in slice 2 by the cleanup-record merge)", () => {
     const A = sessionOf("A");
     const B = sessionOf("B");
     const SESSION_KEY = "yaarian.session";
@@ -333,7 +411,7 @@ describe("A5-A6 session generation and the sign-out drain (T-010.5 #5, #6; T-010
     }
 
     // Reviewer reproductions: round3.FEjUnOzs/variants.test.ts -t 'revive rejected' and legacy.test.ts (F-T-010-6, -7).
-    it.failing.each(["signOut", "401"])("A5e F-T-010-6 B %s while A's delete is pending and B's save is queued must not revive rejected A", async (action) => {
+    it.each(["signOut", "401"])("A5e F-T-010-6 B %s while A's delete is pending and B's save is queued must not revive rejected A", async (action) => {
       const storage = seeded();
       const app = appOver(storage);
       const first = deferred();
@@ -362,7 +440,7 @@ describe("A5-A6 session generation and the sign-out drain (T-010.5 #5, #6; T-010
       expect(restored).toBe("signedOut");
     });
 
-    it.failing("A5e F-T-010-6 A's delete and B's save fail, then a restart during B's sign-out must not revive rejected A", async () => {
+    it("A5e F-T-010-6 A's delete and B's save fail, then a restart during B's sign-out must not revive rejected A", async () => {
       const storage = seeded();
       const app = appOver(storage);
       const gate = deferred();
@@ -385,7 +463,7 @@ describe("A5-A6 session generation and the sign-out drain (T-010.5 #5, #6; T-010
       expect(restored).toBe("signedOut");
     });
 
-    it.failing("A5f F-T-010-7 a legacy quiet-only cleanup record never erases the shared session", async () => {
+    it("A5f F-T-010-7 a legacy quiet-only cleanup record never erases the shared session", async () => {
       const quietKey = `yaarian.quietWindow.${A.accountId}`;
       const storage = memoryStorage({
         [INTENT_KEY]: JSON.stringify({ sessionKey: false, quietAccountId: A.accountId }),
@@ -396,10 +474,102 @@ describe("A5-A6 session generation and the sign-out drain (T-010.5 #5, #6; T-010
       expect({ restored: restored?.accountId, oldQuiet: storage.data.has(quietKey) }).toEqual({ restored: B.accountId, oldQuiet: false });
     });
   });
-  it.todo("A6a a mutation reply that arrives after the scope closed is not applied and starts no further request");
-  it.todo("A6b enable in flight and disable pending at sign-out: the disable is sent once, after the enable settles, within SIGN_OUT_DRAIN_MS, even if local cleanup already finished; registration waits for both");
-  it.todo("A6c the sign-out drain is bounded: a hung request is abandoned after SIGN_OUT_DRAIN_MS and cleanup still runs");
-  it.todo("A6d a 401 outside sign-out, or during the drain, ends the session: pending entries are dropped, nothing more is sent");
+  describe("A6a-A6d the session scope and the sign-out drain (design section 6)", () => {
+    /** A signed-in app over the real client, its scope owning a loaded consent resource (OFF) with an enable in flight and a disable pending. */
+    async function onWire() {
+      const wire = routedClient();
+      const t = await signedInApp(wire.client);
+      const sync = consentSyncFor(t.scope(), FRIENDSHIP)!;
+      const loading = sync.load();
+      wire.reply(wire.gets()[0]!, consent(false));
+      await loading;
+      sync.flip(true);
+      await later();
+      sync.flip(false);
+      return { ...t, wire, sync };
+    }
+    /** The same over a fake api: the root hands out the fake the test answers. */
+    async function onFake(options: Parameters<typeof signedInApp>[1] = {}) {
+      const fake = consentFake();
+      const t = await signedInApp(rootOf(fake.api), options);
+      const sync = consentSyncFor(t.scope(), FRIENDSHIP)!;
+      const loading = sync.load();
+      fake.gets[0]!.resolve(consent(false));
+      await loading;
+      sync.flip(true);
+      await later();
+      sync.flip(false);
+      return { ...t, fake, sync };
+    }
+
+    it("A6a a mutation reply that arrives after the scope closed is not applied and starts no further request", async () => {
+      const t = await onFake();
+      t.scope().close();
+      t.fake.puts[0]!.answer.resolve(consent(true));
+      await settle();
+      expect(t.fake.puts).toHaveLength(1); // the pending disable is dropped, nothing new starts
+      expect(t.fake.gets).toHaveLength(1);
+      expect(t.sync.getSnapshot().server).toEqual(consent(false)); // the late reply was not applied
+    });
+
+    it("A6b enable in flight and disable pending at sign-out: the disable is sent once, after the enable settles, within SIGN_OUT_DRAIN_MS, even if local cleanup already finished; registration waits for both", async () => {
+      const timers = manualSchedule();
+      const t = await onFake({ schedule: timers.schedule });
+      const signingOut = t.app.signOut();
+      await later();
+      await t.app.settled(); // local cleanup has finished
+      expect(t.storage.data.has("yaarian.session")).toBe(false);
+      expect(t.app.getView().state.kind).toBe("signingOut"); // the drain is still waiting for the enable
+      expect(timers.live(SIGN_OUT_DRAIN_MS)).toBe(1);
+      t.fake.puts[0]!.answer.resolve(consent(true));
+      await settle();
+      expect(t.fake.puts.map((put) => put.enabled)).toEqual([true, false]); // sent once, after the enable settled
+      expect(t.app.getView().state.kind).toBe("signingOut");
+      t.fake.puts[1]!.answer.resolve(consent(false));
+      await signingOut;
+      expect(t.app.getView().state.kind).toBe("signedOut");
+      expect(t.fake.puts).toHaveLength(2);
+      expect(timers.live(SIGN_OUT_DRAIN_MS)).toBe(0); // the timer is cleared when the drain settles
+    });
+
+    it("A6c the sign-out drain is bounded: a hung request is abandoned after SIGN_OUT_DRAIN_MS and cleanup still runs", async () => {
+      const timers = manualSchedule();
+      const t = await onFake({ schedule: timers.schedule });
+      const signingOut = t.app.signOut();
+      await later();
+      await t.app.settled();
+      expect(t.app.getView().state.kind).toBe("signingOut");
+      timers.fire(SIGN_OUT_DRAIN_MS);
+      await signingOut;
+      expect(t.app.getView().state.kind).toBe("signedOut");
+      expect(t.storage.data.has("yaarian.session")).toBe(false);
+      t.fake.puts[0]!.answer.resolve(consent(true)); // the abandoned request answers late
+      await settle();
+      expect(t.fake.puts).toHaveLength(1);
+      expect(t.scope().state).toBe("closed");
+    });
+
+    it("A6d a 401 outside sign-out ends the session: the scope closes before the next pending entry is sent", async () => {
+      const t = await onWire();
+      const wire = t.wire;
+      wire.unauthorized(wire.puts()[0]!);
+      await settle();
+      expect(wire.puts()).toHaveLength(1);
+      expect(t.scope().state).toBe("closed");
+      expect(t.app.getView()).toMatchObject({ state: { kind: "signedOut" }, error: SESSION_ENDED_TEXT });
+    });
+
+    it("A6d a 401 during the drain ends it at once: pending entries are dropped and registration follows cleanup", async () => {
+      const t = await onWire();
+      const wire = t.wire;
+      const signingOut = t.app.signOut();
+      await t.app.settled();
+      wire.unauthorized(wire.puts()[0]!);
+      await signingOut;
+      expect(wire.puts()).toHaveLength(1);
+      expect(t.app.getView().state.kind).toBe("signedOut");
+    });
+  });
   it.todo("A6e a quiet-window save confirmed after sign-out writes nothing to secure storage");
 });
 

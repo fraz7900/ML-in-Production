@@ -83,9 +83,10 @@ export class ApiClient {
   /**
    * A client pinned to one session token. Work started for an account keeps using that account's token even
    * if the app signs in as someone else before it finishes, so it can never read or write the new account.
+   * `onUnauthorized` replaces the root client's: the session scope hears a 401 before the reply reaches its resources.
    */
-  forSession(token: string): ApiClient {
-    return new ApiClient({ ...this.options, getToken: () => token });
+  forSession(token: string, handlers: { onUnauthorized?: (rejectedToken: string) => void } = {}): ApiClient {
+    return new ApiClient({ ...this.options, getToken: () => token, ...handlers });
   }
 
   private async request<T>(spec: RequestSpec<T>): Promise<T> {

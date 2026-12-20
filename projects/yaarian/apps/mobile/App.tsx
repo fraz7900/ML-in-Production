@@ -7,6 +7,7 @@ import { loadBackendOrigins } from "./src/config";
 import { RegisterScreen } from "./src/screens/RegisterScreen";
 import { AuthController, STORAGE_CLEAR_TEXT, STORAGE_READ_TEXT } from "./src/session/authController";
 import { SessionStore } from "./src/session/sessionStore";
+import { ScopeOwner } from "./src/sync/sessionScope";
 import { SignedInApp } from "./src/SignedInApp";
 import { Button, Notice, Screen } from "./src/ui/kit";
 
@@ -18,17 +19,20 @@ export interface AppRootProps {
 
 /** The signed-in or signed-out app for an already validated backend origin. */
 export function AppRoot({ origins, store, fetchImpl }: AppRootProps) {
-  const { auth, api } = useMemo(() => {
+  const { auth, api, scopes } = useMemo(() => {
     let controller: AuthController | null = null;
+    const rejected = (rejectedToken: string) => void controller?.sessionRejected(rejectedToken);
     const client = new ApiClient({
       baseUrl: origins.http,
       getToken: () => controller?.token() ?? null,
       // A 401 to any signed-in call ends the session at once and returns to registration.
-      onUnauthorized: (rejectedToken) => void controller?.sessionRejected(rejectedToken),
+      onUnauthorized: rejected,
       ...(fetchImpl === undefined ? {} : { fetchImpl }),
     });
-    controller = new AuthController(store, (request) => client.register(request));
-    return { auth: controller, api: client };
+    // The session scope lives here, next to the controller, not in the SignedInApp tree (design section 1).
+    const owner = new ScopeOwner(client, rejected);
+    controller = new AuthController(store, (request) => client.register(request), undefined, owner);
+    return { auth: controller, api: client, scopes: owner };
   }, [origins.http, store, fetchImpl]);
   const view = useSyncExternalStore(auth.subscribe, auth.getView);
 
@@ -71,8 +75,17 @@ export function AppRoot({ origins, store, fetchImpl }: AppRootProps) {
   if (state.kind === "signedOut") {
     return <RegisterScreen busy={view.busy} error={view.error} onSubmit={(form) => void auth.register(form)} />;
   }
+  const scope = scopes.current();
   return (
-    <SignedInApp api={api} session={state.session} wsOrigin={origins.ws} notice={view.notice} onSignOut={() => void auth.signOut()} />
+    <SignedInApp
+      api={api}
+      session={state.session}
+      wsOrigin={origins.ws}
+      notice={view.notice}
+      noticeTone={view.saveStatus === "pending" ? "info" : "error"}
+      onSignOut={() => void auth.signOut()}
+      {...(scope === null ? {} : { scope })}
+    />
   );
 }
 

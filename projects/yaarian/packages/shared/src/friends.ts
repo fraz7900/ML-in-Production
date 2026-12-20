@@ -104,6 +104,38 @@ export const FriendRequestAction = z.strictObject({
 });
 export type FriendRequestAction = z.infer<typeof FriendRequestAction>;
 
+/**
+ * Friendships: `GET /v1/friendships` lists the caller's active friendships.
+ *
+ * Unfriend: `DELETE /v1/friendships/:friendshipId`, no body, `204` on success (T-027; D-055, D-061).
+ * - One transaction: the server removes the friendship, deletes both sides' call consent and ends any ringing or
+ *   accepted call between the pair. All of it commits together or not at all; LiveKit room cleanup runs after the
+ *   commit and never changes the response.
+ * - Call end (D-054, D-080): a call still live after the usual expiry checks ends like an ordinary user action. An
+ *   accepted call ends as `call.ended` with reason `hangup`; a ringing call ends as `call.cancelled` if the unfriender
+ *   is the caller and `call.declined` if the unfriender is the callee. The call's state, a later `GET` of it and a
+ *   repeated action on it answer as after that ordinary action, with the same payload as the call action route's.
+ *   If the ring deadline or the call's duration limit is reached first, the normal expiry or end applies instead
+ *   (`call.expired`, `call.missed`, or `ended`). Unfriend adds no push of its own.
+ * - The call event goes, best effort (M1 delivery model), to every connected session of both accounts, including the
+ *   unfriender's other sessions. No friendship, consent or request event is sent to anyone (DQ-3 (a)); the
+ *   unfriender's other sessions drop the friendship on their next REST resync.
+ * - Idempotent: either party unfriending a friendship that is already removed (by either side's unfriend or by a block
+ *   from either side) also answers `204` and changes nothing. An unknown well-formed id, or a friendship the caller was
+ *   never part of, answers `404 not_found`; an inactive caller answers `401`.
+ * - The ex-friend is not told: no event or push about the friendship or consent (consent stays private, consent.ts).
+ *   Apart from the end of a call that was live at the moment of the unfriend (above), everything the ex-friend can
+ *   observe about the old friendship is the same as after a block (D-080): it disappears from their next
+ *   `GET /v1/friendships`, and chat reads and writes, consent reads and writes and call creation on it answer
+ *   `404 not_found` (these routes require an active friendship; only `DELETE` accepts a removed one, as above).
+ * - Chat history (DQ-1 (a)): messages stay on the server, unreachable through the API for both sides, until the
+ *   data-retention work deletes them. A later re-friend creates a new friendship id with an empty history, not warmed
+ *   up and with no consent.
+ * - Unlike block, unfriend does not stop new friend requests (DQ-2 (a)). So the request path can tell an unfriend from
+ *   a block; this is accepted because unfriend is not a safety action and the request path's `404` is also given for
+ *   an inactive or non-adult account, so it does not identify a block. The unfriend/block privacy test excludes the
+ *   request path for this reason.
+ */
 export const Friendship = z.strictObject({
   id: FriendshipId,
   friend: AccountId,

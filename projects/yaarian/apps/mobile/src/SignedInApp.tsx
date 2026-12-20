@@ -15,6 +15,7 @@ import { ProfileSetupScreen } from "./screens/ProfileSetupScreen";
 import { RequestsScreen } from "./screens/RequestsScreen";
 import { SettingsHome } from "./screens/NotYet";
 import type { StoredSession } from "./session/sessionStore";
+import type { SessionScope } from "./sync/sessionScope";
 import { Button, Notice, Row, Screen } from "./ui/kit";
 
 type Tab = "friends" | "discover" | "requests" | "settings";
@@ -33,6 +34,10 @@ export interface SignedInAppProps {
   onSignOut: () => void;
   /** A storage problem to show (e.g. the session could not be saved on this phone). */
   notice?: string | null;
+  /** `info` while the save is still pending; `error` (the default) when it failed. */
+  noticeTone?: "info" | "error";
+  /** The session scope `AppRoot` owns (its pinned client and event bus); without one the app pins its own. */
+  scope?: SessionScope;
 }
 
 function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Loaded<unknown>, "error" | "reload">; onSignOut: () => void }) {
@@ -46,14 +51,14 @@ function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Lo
 }
 
 /** Simple state-based navigation (the pinned dependencies have no navigation library). */
-export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice = null }: SignedInAppProps) {
+export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice = null, noticeTone = "error", scope }: SignedInAppProps) {
   // Everything this session starts is pinned to ITS token: work still running after a sign-out and a new
   // registration can only ever reach the old (now invalid) account, never the new one.
-  const api = useMemo(() => rootApi.forSession(session.sessionToken), [rootApi, session.sessionToken]);
+  const api = useMemo(() => scope?.api ?? rootApi.forSession(session.sessionToken), [scope, rootApi, session.sessionToken]);
   const [tab, setTab] = useState<Tab>("friends");
   const [chatWith, setChatWith] = useState<Friendship | null>(null);
   const [socketStatus, setSocketStatus] = useState<SocketStatus>("connecting");
-  const bus = useMemo(() => new EventBus(), []);
+  const bus = useMemo(() => scope?.bus ?? new EventBus(), [scope]);
   const friends = useLoader(() => api.listFriends());
   const catalog = useLoader(() => api.getCatalog());
   const profile = useLoader(() => api.getMyProfile());
@@ -81,7 +86,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   };
 
   // A storage problem (e.g. the new session could not be saved) must be visible on every screen, not only the tabs.
-  const banner = <Notice text={notice} tone="error" />;
+  const banner = <Notice text={notice} tone={noticeTone} />;
 
   // A missing profile (404 not_found, always the case right after registration) needs the setup screen.
   if (profile.errorCode === "not_found") {
