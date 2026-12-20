@@ -1,15 +1,37 @@
 import {
-  CallConsentUpdate, CallSettings, FriendshipId, friendshipWarmedUp, projectConsentState,
+  CallConsentConfirm, CallConsentConfirmed, CallConsentUpdate, CallSettingsState, CallSettingsUpdate, FriendshipId,
+  friendshipWarmedUp, projectConsentState, type CallConsentState,
 } from "@yaarian/shared";
 import type { FastifyInstance } from "fastify";
 import type { PoolClient } from "pg";
 
 import { viewer } from "../auth/routes.js";
 import { dbNow, lockAccounts, one } from "../db.js";
-import { change, friendshipPushEligible, type AuthorizeDelivery, type Deliver } from "../delivery.js";
+import {
+  change, EVENT_PROTOCOL, friendshipPushEligible, type AuthorizeDelivery, type Deliver, type Delivery,
+} from "../delivery.js";
 import { activeFriendship, otherFriend, type FriendRow } from "../friends.js";
 import { HttpError, param, parse, requireSame } from "../http.js";
 import type { Services } from "../services.js";
+import { confirmOffer, viewerSide } from "./confirmation.js";
+import { consentValue, issueOffer } from "./receipts.js";
+
+const SETTINGS_COLUMNS = `receive_calls AS "receiveCalls", quiet_hours AS "quietHours",
+  call_settings_revision::double precision AS revision`;
+
+function offerFor(friendship: FriendRow, account: string, state: CallConsentState) {
+  return issueOffer(state, account, friendship[`consent_generation_${viewerSide(friendship, account)}`]);
+}
+
+function queueConsent(deliver: Deliver, delivery: Delivery, friendship: FriendRow, account: string,
+  state: CallConsentState, authorize: AuthorizeDelivery = async (db, protocol) => {
+    if (protocol !== EVENT_PROTOCOL) await activeFriendship(db, friendship.id, account);
+    return true;
+  }) {
+  const offer = offerFor(friendship, account, state);
+  deliver([account], recipient => delivery.event([recipient], { type: "consent.updated", state }, authorize, offer));
+  return offer;
+}
 
 export async function consents(db: PoolClient, friendshipId: string): Promise<Set<string>> {
   const { rows } = await db.query<{ account_id: string }>(
@@ -38,7 +60,7 @@ export async function warmUp(db: PoolClient, friendship: FriendRow, now: Date, d
     const enabled = await consents(db, id);
     for (const account of [account_a, account_b]) {
       const state = projectConsentState(id, enabled.has(account), false, true);
-      deliver([account], (recipient) => delivery.event([recipient], { type: "consent.updated", state }));
+      queueConsent(deliver, delivery, friendship, account, state);
     }
   }
   return true;
@@ -63,24 +85,77 @@ export async function warmEligibleFriendships(services: Services): Promise<void>
 }
 
 export function registerConsent(app: FastifyInstance, services: Services): void {
-  const { pool, delivery } = services;
-  app.get("/v1/friendships/:id/call-consent", async (request) => {
+  const { pool, delivery, rate } = services;
+  for (const version of ["v1", "v2"] as const) registerOffers(version, app, services);
+
+  app.post("/v2/friendships/:id/call-consent/confirm", async request => {
     const me = await viewer(pool, request);
     const id = param(request, "id", FriendshipId);
-    return change(pool, async (db, deliver) => {
+    const { receipt } = parse(CallConsentConfirm, request.body);
+    await rate.check("consentConfirm", me).catch((error: unknown) => {
+      if (error instanceof HttpError && error.status === 503 && error.code === "internal") {
+        throw new HttpError(500, "internal");
+      }
+      throw error;
+    });
+    return change(pool, async db => {
+      await db.query("SET LOCAL lock_timeout = '3s'");
       const friendship = await activeFriendship(db, id, me);
-      const warmed = await warmUp(db, friendship, await dbNow(db), deliver, services);
-      const enabled = await consents(db, id);
-      return projectConsentState(id, enabled.has(me), enabled.has(otherFriend(friendship, me)), warmed);
+      return CallConsentConfirmed.parse(await confirmOffer(db, friendship, me, receipt));
     });
   });
 
-  app.put("/v1/friendships/:id/call-consent", async (request) => {
+  app.get("/v1/me/call-settings", async request => {
+    const me = await viewer(pool, request);
+    return CallSettingsState.parse(await one(pool,
+      `SELECT ${SETTINGS_COLUMNS} FROM accounts WHERE id = $1 AND status = 'active'`, [me]));
+  });
+
+  app.put("/v1/me/call-settings", async request => {
+    const me = await viewer(pool, request);
+    const settings = parse(CallSettingsUpdate, request.body);
+    return change(pool, async (db, deliver) => {
+      const accounts = await lockAccounts(db, me);
+      if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized");
+      const quietHours = settings.quietHours === null ? null : JSON.stringify(settings.quietHours);
+      const changed = await one(db, `
+        UPDATE accounts SET receive_calls = $2, quiet_hours = $3::jsonb, call_settings_revision = call_settings_revision + 1
+        WHERE id = $1 AND (receive_calls IS DISTINCT FROM $2 OR quiet_hours IS DISTINCT FROM $3::jsonb)
+        RETURNING ${SETTINGS_COLUMNS}
+      `, [me, settings.receiveCalls, quietHours]);
+      if (!changed) return CallSettingsState.parse(await one(db,
+        `SELECT ${SETTINGS_COLUMNS} FROM accounts WHERE id = $1`, [me]));
+      const updated = CallSettingsState.parse(changed);
+      deliver([me], account => delivery.event([account], { type: "call_settings.updated", settings: updated }));
+      return updated;
+    });
+  });
+}
+
+function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Services): void {
+  const { pool, delivery } = services;
+  const v2 = version === "v2";
+  const path = `/${version}/friendships/:id/call-consent`;
+  app.get(path, async request => {
+    const me = await viewer(pool, request);
+    const id = param(request, "id", FriendshipId);
+    return change(pool, async (db, deliver) => {
+      if (v2) await db.query("SET LOCAL lock_timeout = '3s'");
+      const friendship = await activeFriendship(db, id, me);
+      const warmed = await warmUp(db, friendship, await dbNow(db), deliver, services);
+      const enabled = await consents(db, id);
+      const state = projectConsentState(id, enabled.has(me), enabled.has(otherFriend(friendship, me)), warmed);
+      return v2 ? offerFor(friendship, me, state) : state;
+    });
+  });
+
+  app.put(path, async request => {
     const me = await viewer(pool, request);
     const id = param(request, "id", FriendshipId);
     const body = parse(CallConsentUpdate, request.body);
     requireSame(body.friendshipId, id);
     return change(pool, async (db, deliver) => {
+      if (v2) await db.query("SET LOCAL lock_timeout = '3s'");
       const friendship = await activeFriendship(db, id, me);
       const friend = otherFriend(friendship, me);
       const warmed = await warmUp(db, friendship, await dbNow(db), deliver, services);
@@ -90,36 +165,31 @@ export function registerConsent(app: FastifyInstance, services: Services): void 
       if (body.enabled) await db.query("INSERT INTO consents VALUES ($1,$2) ON CONFLICT DO NOTHING", [id, me]);
       else await db.query("DELETE FROM consents WHERE friendship_id = $1 AND account_id = $2", [id, me]);
       const state = projectConsentState(id, body.enabled, enabled.has(friend), warmed);
-      deliver([me], (account) => delivery.event([account], { type: "consent.updated", state }));
+      const mine = viewerSide(friendship, me);
+      const theirs = viewerSide(friendship, friend);
+      if (wasEnabled !== body.enabled) {
+        const stamp = `consent_write_stamp_${mine}`;
+        await db.query(`UPDATE friendships SET ${stamp} = ${stamp} + 1 WHERE id = $1`, [id]);
+      }
+      const ownOffer = queueConsent(deliver, delivery, friendship, me, state);
       if (state.mutual && !wasEnabled) {
         const friendState = projectConsentState(id, true, true, warmed);
-        const authorize: AuthorizeDelivery = async (fresh) => {
-          await activeFriendship(fresh, id, friend);
-          const current = await consents(fresh, id);
-          return current.has(me) && current.has(friend);
+        const authorize: AuthorizeDelivery = async (fresh, protocol) => {
+          const current = await activeFriendship(fresh, id, friend);
+          const enabledNow = await consents(fresh, id);
+          if (protocol === EVENT_PROTOCOL) return enabledNow.has(me) && enabledNow.has(friend);
+          const currentState = projectConsentState(id, enabledNow.has(friend), enabledNow.has(me), !!current.warmed_up_at);
+          const stamp = `consent_write_stamp_${theirs}` as const;
+          if (consentValue(currentState) !== consentValue(friendState) || current[stamp] !== friendship[stamp]) return false;
+          // D-116: still current, so mint on the generation read in this transaction. A generation change alone
+          // (the recipient confirmed meanwhile) then confirms directly instead of stalling on a stale base.
+          return { offer: offerFor(current, friend, friendState) };
         };
-        deliver([friend], (account) => delivery.event([account], { type: "consent.updated", state: friendState }, authorize));
+        queueConsent(deliver, delivery, friendship, friend, friendState, authorize);
         deliver([friend], (account) => delivery.standard(account, { kind: "consent.mutual", friendshipId: id },
           () => friendshipPushEligible(pool, id, me, friend, true)));
       }
-      return state;
+      return v2 ? ownOffer : state;
     });
-  });
-
-  app.get("/v1/me/call-settings", async (request) => {
-    const me = await viewer(pool, request);
-    return CallSettings.parse(await one(pool, `SELECT receive_calls AS "receiveCalls", quiet_hours AS "quietHours"
-      FROM accounts WHERE id = $1 AND status = 'active'`, [me]));
-  });
-
-  app.put("/v1/me/call-settings", async (request) => {
-    const me = await viewer(pool, request);
-    const settings = parse(CallSettings, request.body);
-    const row = await one(pool, `
-      UPDATE accounts SET receive_calls = $2, quiet_hours = $3 WHERE id = $1 AND status = 'active'
-      RETURNING receive_calls AS "receiveCalls", quiet_hours AS "quietHours"
-    `, [me, settings.receiveCalls, settings.quietHours]);
-    if (!row) throw new HttpError(401, "unauthorized");
-    return CallSettings.parse(row);
   });
 }
