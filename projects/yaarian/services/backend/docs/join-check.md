@@ -366,14 +366,19 @@ itself lives on that page's branch; these notes are the decisions it refers to.
   an entry, refusal because the set is full, and app close. Slice 1d-iv-b added R13 (per-query client expiry, pool and
   session settings, expired clients destroyed) and the R10 alert clock carried when an entry is saved (`received_at`
   least, `attempts` greatest, `alerted` or).
+  This replaces section 10.5's split of the alert across the 1d-iv and 1d-iv-b rows: read those rows as this bullet.
 - **Database caps (D-141).** The app-wide default statement cap is 12 s and the client expiry 12.5 s (cap plus 500 ms), so
   it exceeds the longest legitimate row-lock hold (T-016 `cleanRoom`: five 2 s LiveKit calls under the call lock). The
   join path keeps its own explicit caps (decision, commit and record writes of section 10). Pool exhaustion is bounded
   by one 12.5 s expiry.
+  These values replace section 10's R13 text (`statement_timeout` 7 s, `query_timeout` 7.5 s) and its pool-exhaustion
+  figure of 7.5 s at the defaults. Where the pages disagree, this bullet and D-141 win.
 - **Runbook: `livekit_removal_unpersisted` (F-T-019-1394).** It carries only an aggregate `count`, never identifiers. It
   means a verified `participant_joined` could be neither removed from LiveKit nor recorded in the database: an entry was
-  admitted to the process-local set, a target was refused because the set holds 256, or the app closed with entries
-  still held. The set is not durable, so a restart loses the entries. Recovery: restore database and LiveKit
+  admitted to the process-local set (the upsert failed, or the participant was removed but a replacement with the same
+  identity could not be queued for its own fresh check, F-T-019-1581; then the person at risk is the unchecked
+  replacement, not the original participant), a target was refused because the set holds 256, or the app closed with
+  entries still held. The set is not durable, so a restart loses the entries. Recovery: restore database and LiveKit
   connectivity, then confirm that the §4.5 sweep has run a full cycle; it re-decides every connected participant and
   removes the ineligible ones. No timer or alert settles an entry. A later `room_cleanup_stuck` for the same target is
   the same incident, not a second one.
