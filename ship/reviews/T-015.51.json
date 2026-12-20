@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "FAIL",
+  "reviewed_head": "cbb84465ff43da50af38ac9b238ecf390ff90d5e",
+  "base": "665a1799f5ecff2d9101b0d20c2c4fd10c63df63",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "f474a89d-6c91-458e-aa6b-3079b8df61df"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T10:49:16.224760+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "T-015 Phase 2 Opus delta review of the Astra round-1 fix pass (701-716), 2026-12-20, at the briefed heads. Verdicts: #88 7deebae FAIL, #92 c2e8e28 FAIL, #96 508c1cf PASS, #97 c7e1c07 FAIL, #99 f5f4e6e FAIL, #101 0393d35 PASS, #102 cbb8446 FAIL. Checks at cbb8446 from projects/yaarian after npm ci --ignore-scripts: typecheck 0, lint 0, test:m1 0 (backend vitest 146 passed; mobile jest 84 suites, 965 passed, 10 todo). CI is green on #96, #97, #99, #101 and #102. Range-diffs: every pre-fix commit is '=' (patch-identical) in every slice. #101 is content-identical: diff(d354b96..27b670e) equals diff(f5f4e6e..0393d35). The six reviewer reproduction files p2-astra-{88,92,96,97,99,102}.test.ts are byte-identical to the saved artifacts and were committed failing first in each slice. No test file was deleted. Only two existing assertions changed (liveKitMedia.test.ts for 708, callScope.test.ts for 712). Both are required by their findings. The callScope edit keeps its assertion. The liveKitMedia edit lost its positive lease identity check (F-T-015-661). Edits inside tests written during the fix pass itself (the callLayerP2Fix102 toBeNull -> not.toBe(BLOCK_FAILED_TEXT) change, and overflowing('ringing') in callControllerP2Fix88) fix test bugs: an incoming ring with Accept off has DECLINE_NOTE. Behaviour I confirmed fixed by reading the code and by mutation: 701 (reads per generation: move/retire close them; the epoch fence is redundant defence in depth), 702, 703, 704, 706, 707, 708 (capture uses the transferred lease; the transfer happens even with capture off and a refusal fails closed), 709 (but see 724), 710, 711, 712 (SignedInApp passes no consent, so no Call button; CALL_START_ENABLED stays false per D-117), 713, 714, 715, 716. Switches are still off: CALL_ACCEPT_ENABLED, CALL_START_ENABLED and NATIVE_CAPTURE_ENABLED are all false. The mic stays gated: beginCapture is called only by the controller in active for the current epoch after the join, and the lease moves to the active generation first. The D-113 guard is unchanged apart from scanning string and URLSearchParams bodies. 21 mutations: 17 killed, 2 equivalent, 2 survivors (F-T-015-661, F-T-015-662); see p2-od-opus-mutations.txt. Independence note: the Astra round-2 delta (p2-r2-astra-findings.json) finished while this review ran. I found 661 (same as Astra F-T-015-722) and 662 on my own before reading it. I had noted the 709 release-before-retire order but judged it unreachable with RoomSession, and I missed 721, 723 and the 705 microtask window. I then checked each Astra round-2 item against the code. I agree with all of them as MAJOR at the briefed heads: 721 (#88: move() closes reads before bumping gen, so a synchronous abort listener that blocks is overwritten by the stale move and Accept is POSTed; introduced by the 701 fix), 724 (#92: the 709 fix releases the handle before retiring, so a re-entrant release can make failLocally retire a replacement ring; this breaks the documented retire-first teardown order), 705 not-fixed (#97: `.finally(() => stopping.delete(owner))` runs one microtask before the continuation updates nativeOwner/uncertain, so transfer can grant a new lease for a stopped or unconfirmed session; not reachable through liveKitMedia, because release closes the lease before stop, but it breaks the queue's own contract), 723 (#102: blockFromView writes setBlockFailure unconditionally after its await, so a late Block A result clears Block B's failure notice and retry; reachable in the shipped build, because rings and the safety panel show with Accept off), and 722 (#99, same as 661). With the real adapters, 721, 724 and 705 need a re-entrant or direct-API caller. They still break documented contracts, and each has a saved reproduction. Note: during this review #88 moved to f51a756 and #92 to 226fa26 (round-2 fixes for 721, 724, 725). These verdicts cover only the briefed heads, and those new commits need their own delta.",
+    "findings": [
+      {
+        "id": "F-T-015-662",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+        "line": 45,
+        "title": "PR #102 — The generation half of the 711 Block-control fence has no distinguishing test",
+        "evidence": "blockFromView refuses unless shown.gen === model.gen AND shown.callId === model.callId. Mutant M18 drops the gen comparison and keeps the callId one, and all mobile tests pass at cbb8446. The 711 tests only replace the call with a different call id. The uncovered case is two successive outgoingStarting slots (both callId null), where only gen tells them apart. Its behavioural impact is small: blockPeer retires only a slot with the same peer, so the worst case is a stale press on attempt 1 blocking that same peer during attempt 2. That is why this is MINOR. Fix: add a case with two consecutive outgoingStarting attempts.",
+        "test": "ship/reports/review-artifacts/T-015/p2-od-opus-mutations.txt (M18 patch; run mobile jest; observe no failure)",
+        "decision": null
+      }
+    ]
+  },
+  "gate_disagrees": true
+}

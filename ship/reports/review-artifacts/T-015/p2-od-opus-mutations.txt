@@ -1,0 +1,40 @@
+T-015 Phase 2 Opus delta review (p2-od-opus), 2026-12-20. Mutations applied one round at a time at cbb8446 (whole
+chain) with editing tools and reverted the same way; `git status` clean afterwards. Mobile jest (84 suites) per round.
+
+Round 1
+  M1  CallController.makeReads apply: drop the epoch fence (always applyRead)        SURVIVED (equivalent: move/retire
+      close the reads first and CallReads.close drops every in-flight answer; the fence is defence in depth)
+  M7  tokenProvider: overdue-success check pushed past the deadline (704)            KILLED (callControllerP2Fix92, p2-astra-92)
+  M9  fetchGuard.bodyTextsOf: string body not scanned (713)                          KILLED (p2Fix96, p2-astra-96)
+  M11 audioQueue.transfer: drop `stopping.has` (705)                                  KILLED (audioQueueP2Fix97, p2-astra-97)
+  M17 callUi: blockFailed never true (710)                                            KILLED (callLayerP2Fix102, p2-astra-102)
+Round 2
+  M2  CallController.move: do not close base reads (701)                              KILLED (callControllerP2Fix88, Reconcile, Join)
+  M10 liveKitSignaling: path check disabled (715)                                     KILLED (p2Fix96, p2-astra-96)
+  M14 liveKitMedia late publication: drop the first synchronous track.stop (707)      KILLED (liveKitMediaP2Fix99, p2-astra-99)
+  M18 CallLayer.blockFromView: keep the callId check, drop the gen check (711)        SURVIVED -> F-T-015-662
+  M19 callScope.startCallHandler: drop the friendshipId match (712)                   KILLED (callLayerP2Fix102)
+Round 3
+  M3  CallController.onCallerAccepted: join even while verifyPending (702)            KILLED (callControllerP2Fix88, p2-astra-88)
+  M12 liveKitMedia.join: no abort listener (706)                                      KILLED (p2-astra-99)
+  M15 liveKitMedia.adoptActiveLease: never transfer (708)                             KILLED (liveKitMedia, liveKitMediaP2Fix99, p2-astra-99)
+Round 4
+  M5  CallController.onCreateReply: no deadline recheck after the bound move (703)    KILLED (callControllerP2Fix88, p2-astra-88)
+  M13 liveKitMedia.join: no compensateLateConnect (706)                               KILLED (p2-astra-99)
+  M16 liveKitMedia.captureAllowed: ignore room.connected (716)                        KILLED (liveKitMediaP2Fix99, p2-astra-99)
+  M20 liveKitMedia.runCapture: acquire({ leaseId: this.lease.id + 1000 })             SURVIVED -> F-T-015-661
+Round 5
+  M8  CallController.onJoined: no roomConnected pre-check (709)                       KILLED (callControllerP2Fix92, p2-astra-92)
+  M6  CallController.compensateCreate: cancel without the correctable slot (714)      KILLED (callControllerP2Fix88, p2-astra-88)
+  M21 CallController.onJoined: beginCapture(active.epoch - 1)                         SURVIVED (equivalent: the lease owner gen
+      is informational; no consumer fences on it, the lease id is the fence)
+
+Reproduction for F-T-015-661 (apply to projects/yaarian/apps/mobile/src/calls/liveKitMedia.ts at f5f4e6e or cbb8446):
+-    const track = await this.deps.capture.acquire({ leaseId: this.lease.id, signal: this.aborted.signal }).catch(() => null);
++    const track = await this.deps.capture.acquire({ leaseId: this.lease.id + 1000, signal: this.aborted.signal }).catch(() => null);
+  Result: mobile jest all green (975 total, 965 passed, 10 todo). The same holds for leaseId -1.
+
+Reproduction for F-T-015-662 (apply to projects/yaarian/apps/mobile/src/ui/CallLayer.tsx at cbb8446):
+-    if (shown.gen !== model.gen || shown.callId !== model.callId) return "failed";
++    if (shown.callId !== model.callId) return "failed";
+  Result: mobile jest all green.
