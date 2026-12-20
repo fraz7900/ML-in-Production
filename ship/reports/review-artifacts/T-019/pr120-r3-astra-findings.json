@@ -1,0 +1,29 @@
+{
+  "summary": "PASS at b3335fe24f9def6470c0e97a75634ad94e86ba1a. No new or regression findings in the merge or D-160 delta. The patch IDs for #120 before and after merging ce734b2 match. origin/main...HEAD contains only the ten expected backend files. The later main commit 8f6dd28 is mobile tests and fixtures only. With a cleanup row present, a temporary integration check confirmed the losing callee session got 403 not_accepted without media calls or participant mapping while the winner got 503. The guard runs before the fence on both mint attempts. ebe5982..b3335fe changes only join-check.md §§3 and 8 and the 1921 test. D-160 accepts only the delayed name-addressed delete and its availability cost, with review at phase 2. Eligibility, consent and privacy are unchanged. Restored tree passed 4 filtered backend tests, 23 accept-marker tests and 22 stale-room tests, one file at a time.",
+  "findings": [
+    {
+      "id": "F-T-019-1921",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "deferred",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 283,
+      "title": "PR #120 — A delayed DeleteRoom can delete the next eligible generation",
+      "evidence": "D-160 accepts the availability loss after confirmed absence releases the cleanup fence. The test forwards one held delete, observes an empty LiveKit listing, then requires HTTP 200, a new SID, matching database and LiveKit nonce and SID, and zero cleanup rows. Temporarily bypassing repair for an absent room with a retained SID still returned 200 but failed at backend.test.ts:2197 via line 2053 with zero rooms instead of one. Restoring the route made the test pass.",
+      "test": "projects/yaarian/services/backend/src/backend.test.ts:2175 (D-160), original reproduction ship/reports/review-artifacts/T-019/pr120-astra-1921.patch",
+      "decision": "D-160"
+    },
+    {
+      "id": "F-T-019-1942",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "deferred",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 141,
+      "title": "PR #120 — A timed-out stale-room DeleteRoom may remove the repaired generation if applied late",
+      "evidence": "Same residual as 1921. The SID check precedes dispatch, but DeleteRoom addresses the call by name. A delayed application can drop media after a successful repair. Sections 3 and 8 document this limit, recovery for a still-live eligible call and the phase 2 revisit under D-160.",
+      "test": "projects/yaarian/services/backend/src/backend.test.ts:2175 (D-160), shared reproduction ship/reports/review-artifacts/T-019/pr120-r2-astra-1921.patch",
+      "decision": "D-160"
+    }
+  ]
+}

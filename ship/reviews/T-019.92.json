@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "b3335fe24f9def6470c0e97a75634ad94e86ba1a",
+  "base": "ce734b25efe1754907f62ea2c19de3bcffdb7626",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "8dbb7a75-a797-4f0e-a7c2-f45ed6846cd9"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts"
+  ],
+  "written_at": "2026-12-20T20:15:19.146535+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-019-1921",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 283,
+      "title": "PR #120 — A delayed DeleteRoom can delete the next eligible generation",
+      "evidence": "D-160 accepts the availability loss after confirmed absence releases the cleanup fence. The test forwards one held delete, observes an empty LiveKit listing, then requires HTTP 200, a new SID, matching database and LiveKit nonce and SID, and zero cleanup rows. Temporarily bypassing repair for an absent room with a retained SID still returned 200 but failed at backend.test.ts:2197 via line 2053 with zero rooms instead of one. Restoring the route made the test pass.",
+      "test": "projects/yaarian/services/backend/src/backend.test.ts:2175 (D-160), original reproduction ship/reports/review-artifacts/T-019/pr120-astra-1921.patch",
+      "decision": "D-160"
+    },
+    {
+      "id": "F-T-019-1942",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 141,
+      "title": "PR #120 — A timed-out stale-room DeleteRoom may remove the repaired generation if applied late",
+      "evidence": "Same residual as 1921. The SID check precedes dispatch, but DeleteRoom addresses the call by name. A delayed application can drop media after a successful repair. Sections 3 and 8 document this limit, recovery for a still-live eligible call and the phase 2 revisit under D-160.",
+      "test": "projects/yaarian/services/backend/src/backend.test.ts:2175 (D-160), shared reproduction ship/reports/review-artifacts/T-019/pr120-r2-astra-1921.patch",
+      "decision": "D-160"
+    }
+  ]
+}

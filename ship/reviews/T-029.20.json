@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "FAIL",
+  "reviewed_head": "fe9f73d1d315c0d7339bc2288078968f3dfd49d8",
+  "base": "a5ea0dda268b8e6eb5344daa6ddd34ecfdabfbb5",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b6d61c05-ab47-49ba-ab74-14a5ca408ba4"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T20:15:24.643380+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-029-501",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/budget.ts",
+      "line": 56,
+      "title": "Expired work is rejected after setup and before COMMIT",
+      "evidence": "budget.ts:56,93–103 checks both COMMIT paths and the set_config acknowledgement. With the 300 ms budget, both delayed cases returned 503 internal with zero rows. The 380 ms delay issued no INSERT. The control committed. Removing the two ordinary-path checks committed both writes at 376 and 385 ms, including an INSERT issued at 382 ms.",
+      "test": "ship/reports/review-artifacts/T-029/pr122-astra-501.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-502",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/budget.ts",
+      "line": 82,
+      "title": "COMMIT lock timeouts return 503 and suppress delivery",
+      "evidence": "Both successful callbacks and errors marked for commit use the same COMMIT handler. The deferred trigger rolled back the row and returned 503 internal in both tests. A direct change() probe with a required delivery fired zero actions on head versus one with the round-1 helper. The separate disposal regression is 505.",
+      "test": "projects/yaarian/services/backend/src/pr122-astra-502.test.ts, projects/yaarian/services/backend/src/budget.test.ts and ship/reports/review-artifacts/T-029/pr122-r2-astra-505.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-503",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/budget.ts",
+      "line": 81,
+      "title": "A driver timeout discards the uncertain connection",
+      "evidence": "With query_timeout 300 ms and an 800 ms deferred trigger, the client rejected and the row eventually committed. The next checkout changed from PID 66306 to 66307. The driver error has no SQLSTATE, so release(true) runs. The driver still reports Query read timeout without HTTP status, as in round 1. D-157 specifies the 503 mapping for a COMMIT lock timeout. See 505 for a server-reported timeout.",
+      "test": "ship/reports/review-artifacts/T-029/pr122-astra-503.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-504",
+      "severity": "BLOCKER",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/chat.ts",
+      "line": 50,
+      "title": "A parked silent revoke no longer changes chat POST status",
+      "evidence": "GET and POST call change without a budget at lines 30 and 50. The recheck keeps 10 s and socket authorization keeps 3 s. PostgreSQL showed the INSERT blocked behind the revoke DELETE. At 11 s release idle and busy both returned 201. Reinstating the foreground budgets yielded 201 idle and 503 internal busy. The known row wait remains until S2 under D-157.",
+      "test": "ship/reports/review-artifacts/T-029/pr122-astra-504.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-541",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/backend.test.ts",
+      "line": 372,
+      "title": "Both accounts are covered during a stuck chat delivery",
+      "evidence": "With b's session held, block(a,c) and block(c,b) each returned 204 within 1 s. The same-pair check kept its 4 s bound. Substituting lockAccounts for lockPairKeys in delivery.ts:311 failed the first 1 s check at line 373. It passed again after restoration.",
+      "test": "projects/yaarian/services/backend/src/backend.test.ts (releases the sender's account locks)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-542",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/chat.ts",
+      "line": 25,
+      "title": "Expected warm-up recheck failures log nothing",
+      "evidence": "A deferred removal of the friendship made the recheck return 404. POST returned 201 without delivery_dropped. Reinstating unconditional logging produced one warning and failed the test. The guard retains warnings for 5xx and unexpected exceptions.",
+      "test": "projects/yaarian/services/backend/src/chat-warmup.test.ts (logs nothing)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-505",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/budget.ts",
+      "line": 81,
+      "title": "A server timeout during COMMIT of a marked error now returns the connection to the pool",
+      "evidence": "D-157 explicitly requires disposal of a connection whose COMMIT timed out. At 2301b95 the marked-error path used catch(destroy). At fe9f73d line 94 calls commit(), which destroys only when SQLSTATE is absent. A PostgreSQL lock or statement timeout has a SQLSTATE, so line 106 releases the client for reuse. With a held row, deferred trigger, 300 ms budget and HttpError(409, conflict, true), the disposal assertion passed against the round-1 helper (PID 66438 to 66439) and failed on head (66450 to 66450). The row rolled back, status was 503 and no delivery fired on head. This is a regression against the written disposal requirement. The server confirmed failure, so the result was known and no uncertain transaction or data leak was observed. Mark the client for destruction on isTimeout(error) as well as missing SQLSTATE.",
+      "test": "ship/reports/review-artifacts/T-029/pr122-r2-astra-505.test.ts",
+      "decision": null
+    }
+  ]
+}
