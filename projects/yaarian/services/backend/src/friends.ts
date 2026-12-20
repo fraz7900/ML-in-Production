@@ -13,7 +13,15 @@ import { change, type Deliver, type Delivery } from "./delivery.js";
 import { HttpError, LIST_LIMIT, listResponse, param, parse, requireSame } from "./http.js";
 import type { Services } from "./services.js";
 
-export interface FriendRow {
+type ConsentColumns = {
+  [Key in `consent_confirmed_revision_${"a" | "b"}`]: string | null;
+} & {
+  [Key in `consent_confirmed_value_${"a" | "b"}`]: number | null;
+} & {
+  [Key in `consent_${"generation" | "write_stamp"}_${"a" | "b"}`]: string;
+};
+
+export interface FriendRow extends ConsentColumns {
   id: string;
   account_a: string;
   account_b: string;
