@@ -2748,3 +2748,28 @@ six are the recommended options"). The operator's message, quoted:
 - Decision: option 1 (the implementer's recommendation): Mobile A waits until the T-015 Phase 2 stack is merged, then is
   re-cut from main on top of it (T-014 keeps its cut-from-main and no-merge-main rules). Not stacked on the unmerged
   T-015 tip, and not folded into the T-015 stack (that would reopen reviewed slices).
+
+## D-140 (PENDING; asked 2026-12-20 ~08:10 EST): T-028 write rule (#106) after its final review round
+
+- Asked by: the orchestrator. Review protocol 4.4 and D-136: after the final round, anything still open goes to the
+  human.
+- Facts: #106 at 1f06999 (the D-136 write rule after one revision). Opus final delta PASS (ship/reviews/T-028.47).
+  Astra final delta FAIL (T-028.49): seven of the eight round-3 findings are fixed, including two installations on one
+  session, lost local state, database restore and contract staging. Still open: BLOCKER F-T-028-2044, narrowed: the
+  consent endpoints no longer share a lock with the friend's consent write, but the call gates still take an exclusive
+  lock on the account row, so under indirect contention (the friend revokes while a call-gate request holds the lock) a
+  viewer's request can fail where it would otherwise succeed, a status difference that hints at a silent revoke. Astra
+  confirmed the lock ordering on a real Postgres. Under review-protocol section 5 the finding stands. Opus separately
+  logged the same coupling for chat and call-settings requests as a pre-existing backlog item (F-T-028-2081). Also
+  open: MINOR 1982 (pending D-137; Astra adds that per-installation writers can share one login, so one session per
+  account does not fully exclude it). Nobody can reach these paths today: the consent toggle is not mounted (D-053) and
+  the Call button ships off (D-117).
+- Question 1. How should T-028 proceed?
+  (a) Split. Accept #106 at 1f06999 as the design baseline with 2044 marked open (both reviewers passed everything
+      else), so the backend write-rule slices can start; open a separate backend task to remove account-row lock
+      coupling between friends (consent, call gates, chat and call settings; covers 2044 and 2081), designed and
+      reviewed on its own, which must land before the consent toggle is mounted. RECOMMENDED: the remaining problem is
+      a cross-area locking issue that also exists today outside consent, and the client rules are now agreed.
+  (b) One more narrow revision of #106 limited to 2044, then one Astra check; #95/#94 and the backend slices wait.
+  (c) Accept 2044 as a documented limit while the toggle and the Call button stay off; fix before either switch is
+      turned on.
