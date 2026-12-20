@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "PASS",
+  "reviewed_head": "534ae21f1adec76795bc5e8f9629ea2592ca5a37",
+  "base": "0f95ea5faeb24f10988983293973e1dfdbd550ae",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "45f72f50-8697-4d86-8eae-d1a8200a3f15"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T10:59:01.501826+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "D-123 final Astra delta. #88 f51a756 FAIL, #92 226fa26 PASS, #96 e1ec31a PASS, #97 0f95ea5 PASS, #99 534ae21 PASS, #101 bf530d3 PASS, #102 559df78 PASS. All six original findings fixed. One open MAJOR regression in #88 (801), reproduced through #102. Human decision required. The #96 and #101 binary diffs match the previous ranges exactly. All six saved test files match the committed copies. Mutant assertion failures for 721, 725, 724, 705, 722 and 723 respectively were 3, 2, 4, 3, 2 and 2. At #102 typecheck and lint passed. After initial unrelated timeouts, test:m1 passed on retry with 214 shared, 146 backend and 989 mobile tests plus 10 todos.",
+    "findings": [
+      {
+        "id": "F-T-015-722",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/liveKitMedia.test.ts",
+        "line": 229,
+        "title": "PR #99 — The revised capture assertion accepts an unrelated lease ID",
+        "evidence": "liveKitMedia.test.ts requires exactly one successful transfer, checks its current ownership and compares the acquired lease ID directly to its ID. With p2-r2-astra-722.patch both this suite and the saved probe reject -1.",
+        "test": "ship/reports/review-artifacts/T-015/p2-r2-astra-99.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

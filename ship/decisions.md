@@ -2553,3 +2553,24 @@ six are the recommended options"). The operator's message, quoted:
   tests; then one implementation pass and fresh Astra and Opus reviews. #89 may merge on its own.
 - Scheduling note: the D-116 follow-up (claude5, MINOR, non-gating) is paused to keep at most three agents running and
   resumes when a slot frees.
+
+## D-127 (PENDING; asked 2026-12-20 ~06:10 EST): T-015 PR #88 after the D-123 final Astra check
+
+- Asked by: the orchestrator. D-123 said: if the final Astra delta fails, stop and ask the human. It failed on one slice.
+- Facts: the D-123 narrow pass fixed all six round-2 findings (705, 721-725); the final Astra delta
+  (ship/reviews/T-015.52-58) confirms each with a mutation the new tests catch. #92, #96, #97, #99, #101 and #102 PASS at
+  their heads. #88 (f51a756) FAILS on one new MAJOR regression, F-T-015-801: a synchronous Block while a joining GET is
+  being cancelled can leave a connected room handle orphaned, and even destroying the controller does not release it
+  (reproduction ship/reports/review-artifacts/T-015/p2-d123-astra-801.test.ts; passes at 7deebae, fails at f51a756 and
+  at #102 559df78). The 721 fix introduced it. An Opus delta of the same heads is still running. Both call switches ship
+  off (D-112, D-117), so no user can reach this path today, but an orphaned room handle can keep audio connected after
+  a Block, so it must be fixed before either switch is turned on.
+- Question 1. How should #88 (and the stack above it) proceed?
+  (a) One fix limited to F-T-015-801 on #88: commit the reviewer's test first, make room-handle release owned by exactly
+      one path (cancellation, Block and destroy), restack #92-#102 without other changes, then one Astra check of #88
+      plus a restack-only check of the rest. If it fails, the stack waits for a design consult as in D-125/D-126.
+      RECOMMENDED: one finding with a saved reproduction, and every other slice now passes.
+  (b) A design consult first on GET cancellation, Block and handle ownership (as D-125/D-126), then one implementation
+      pass and fresh Astra and Opus reviews of #88.
+  (c) Accept F-T-015-801 as a documented limit while both call switches stay off, merge the stack, and fix it before
+      either switch is turned on.

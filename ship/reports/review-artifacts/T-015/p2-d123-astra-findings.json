@@ -1,0 +1,89 @@
+{
+  "summary": "D-123 final Astra delta. #88 f51a756 FAIL, #92 226fa26 PASS, #96 e1ec31a PASS, #97 0f95ea5 PASS, #99 534ae21 PASS, #101 bf530d3 PASS, #102 559df78 PASS. All six original findings fixed. One open MAJOR regression in #88 (801), reproduced through #102. Human decision required. The #96 and #101 binary diffs match the previous ranges exactly. All six saved test files match the committed copies. Mutant assertion failures for 721, 725, 724, 705, 722 and 723 respectively were 3, 2, 4, 3, 2 and 2. At #102 typecheck and lint passed. After initial unrelated timeouts, test:m1 passed on retry with 214 shared, 146 backend and 989 mobile tests plus 10 todos.",
+  "findings": [
+    {
+      "id": "F-T-015-705",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/calls/audioQueue.ts",
+      "line": 94,
+      "title": "PR #97 — Transfer grants a new generation a session while native stop is pending",
+      "evidence": "The stop guard now spans both the native acknowledgement and the ownership or uncertainty update. No transfer succeeds across the settlement turns. Restoring early guard removal fails both acknowledgement cases.",
+      "test": "ship/reports/review-artifacts/T-015/p2-r2-astra-97.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-721",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+      "line": 393,
+      "title": "PR #88 — Cancelling a GET can overwrite a synchronous Block and send Accept",
+      "evidence": "Closing the GET now checks for a generation change before installing the new slot. The abort listener leaves only ended/blocked and sends no Accept. Removing the check reproduces the failure. See 801 for the connected handoff.",
+      "test": "ship/reports/review-artifacts/T-015/p2-r2-astra-88.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-722",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/liveKitMedia.test.ts",
+      "line": 229,
+      "title": "PR #99 — The revised capture assertion accepts an unrelated lease ID",
+      "evidence": "liveKitMedia.test.ts requires exactly one successful transfer, checks its current ownership and compares the acquired lease ID directly to its ID. With p2-r2-astra-722.patch both this suite and the saved probe reject -1.",
+      "test": "ship/reports/review-artifacts/T-015/p2-r2-astra-99.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-723",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+      "line": 50,
+      "title": "PR #102 — A late Block result removes a newer peer’s failure notice and retry",
+      "evidence": "A failure checks the ended generation and success clears only its matching runtime and generation. Both late outcomes preserve the second peer’s notice and retry. Reverting the updater fails both saved cases.",
+      "test": "ship/reports/review-artifacts/T-015/p2-r2-astra-102.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-724",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+      "line": 369,
+      "title": "PR #92 — Disconnected handoff cleanup can retire a replacement call",
+      "evidence": "The failed joining slot retires before release. A replacement ring survives release reentry and only the failed call receives end. Restoring release-first ordering fails the saved probe.",
+      "test": "ship/reports/review-artifacts/T-015/p2-r2-astra-92.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-725",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+      "line": 317,
+      "title": "PR #88 — The stale ringing guard after overflow has no distinguishing test",
+      "evidence": "The overflow probe sees no join after stale ringing and a duplicate hint, then one join after fresh acceptance. Applying p2-r2-astra-725.patch produces a premature join.",
+      "test": "ship/reports/review-artifacts/T-015/p2-r2-astra-725.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-801",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+      "line": 393,
+      "title": "PR #88 — Cancelling a joining GET can orphan the connected room handle",
+      "evidence": "The lifecycle teardown and room-connect compensation rules require releasing a retired room. While joining, start a GET and synchronously Block on its abort. Resolve the join with a connected handle. The new early return in move discards the active transition before it stores the handle. Block retired a slot with no media and onJoined never releases the uninstalled handle. Even destroy cannot reach it. The probe observes one release after destroy at 7deebae and zero at f51a756 and 559df78. The previous version incorrectly restored active but retained the handle for destruction. At the stack tip the adapter removes its abort listener before handing off the handle. This is a separate loss of cleanup ownership from 721.",
+      "test": "ship/reports/review-artifacts/T-015/p2-d123-astra-801.test.ts",
+      "decision": null
+    }
+  ]
+}

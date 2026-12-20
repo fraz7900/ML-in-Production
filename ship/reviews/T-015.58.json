@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "PASS",
+  "reviewed_head": "559df78b31118a1a028f458cbea432cf3fc63499",
+  "base": "bf530d369a04e1626183210b22e93cc7ff56aa10",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "45f72f50-8697-4d86-8eae-d1a8200a3f15"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T10:59:03.672231+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "D-123 final Astra delta. #88 f51a756 FAIL, #92 226fa26 PASS, #96 e1ec31a PASS, #97 0f95ea5 PASS, #99 534ae21 PASS, #101 bf530d3 PASS, #102 559df78 PASS. All six original findings fixed. One open MAJOR regression in #88 (801), reproduced through #102. Human decision required. The #96 and #101 binary diffs match the previous ranges exactly. All six saved test files match the committed copies. Mutant assertion failures for 721, 725, 724, 705, 722 and 723 respectively were 3, 2, 4, 3, 2 and 2. At #102 typecheck and lint passed. After initial unrelated timeouts, test:m1 passed on retry with 214 shared, 146 backend and 989 mobile tests plus 10 todos.",
+    "findings": [
+      {
+        "id": "F-T-015-723",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+        "line": 50,
+        "title": "PR #102 — A late Block result removes a newer peer’s failure notice and retry",
+        "evidence": "A failure checks the ended generation and success clears only its matching runtime and generation. Both late outcomes preserve the second peer’s notice and retry. Reverting the updater fails both saved cases.",
+        "test": "ship/reports/review-artifacts/T-015/p2-r2-astra-102.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
