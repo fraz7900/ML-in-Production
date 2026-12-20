@@ -18,6 +18,8 @@ export type User = RegisterResponse;
 export const FENCE_LANDED = process.env.YAARIAN_T029_S0_FENCE === "1";
 // Handles are unique per suite, so the counter outlives each scenario.
 let handleCounter = 0;
+// Red until S1 (D-151): the tests that need chat on the pair keys (no account FOR UPDATE) run with YAARIAN_T029_S1_FENCE=1.
+export const S1_LANDED = process.env.YAARIAN_T029_S1_FENCE === "1";
 export const POLL_MS = 15;
 export const TIMEOUT_MS = 5_000;
 // Statements of a parked request run only after its own account locks, so a table lock parks it on every head.

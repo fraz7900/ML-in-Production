@@ -3,14 +3,16 @@
 // Design: docs/lock-coupling-design.md on PR #115 (3fdab41), section 4 "Park" (a lock F's request reaches only after its
 // own keys and rows) and "Turn green". Every row below is "red on main, green in S0" per that table; they run only with
 // YAARIAN_T029_S0_FENCE=1 (S0b makes that the default) and fail on main with verdict "coupled".
-// OPEN QUESTION for the orchestrator (see the PR body): on the S0b fence C8, C9 and H-124 may stay coupled until S1,
-// because chat still takes account FOR UPDATE while the blocks insert share-locks the account rows.
+// D-151: C8, C9, H-124 and H-101 turn green in S1, not S0: the blocks foreign-key share lock on the blocker's account row
+// conflicts with chat's account FOR UPDATE until S1 moves chat to the pair keys. They run with YAARIAN_T029_S1_FENCE=1.
+// H-141 stays S0.
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { FENCE_LANDED, PairLockScenario, outcome, tableLock, type Role, type Suite, type User } from "./pair-lock-harness.js";
+import { FENCE_LANDED, PairLockScenario, S1_LANDED, outcome, tableLock, type Role, type Suite, type User } from "./pair-lock-harness.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 const fenceIt = it.skipIf(!FENCE_LANDED);
+const s1It = it.skipIf(!S1_LANDED);
 
 describe.skipIf(skipDbTests)("T-029 S0 orderings (red on main, green in S0; skipped until the fence lands)", { timeout: 30_000 }, () => {
   let suite: Suite;
@@ -36,24 +38,24 @@ describe.skipIf(skipDbTests)("T-029 S0 orderings (red on main, green in S0; skip
   }
 
   // Park after the block's own rows: the friendships UPDATE follows the blocks INSERT and its foreign-key checks.
-  fenceIt("[S0-1][S0-2] H-124 (table: green in S0): F's block of G, parked after its own rows, does not delay V's chat with F", async () => {
+  s1It("[S0-1][S0-2] H-124 (red until S1, D-151): F's block of G, parked after its own rows, does not delay V's chat with F", async () => {
     const [f, g, v] = await s.users(3);
     expect(await chatWhileBlockParked(f!, g!, f!, v!, [tableLock("friendships")])).toBe("completed:201:1");
   });
 
-  fenceIt("[S0-1][S0-2] H-101 (table: green in S0): X's block of F (X < F < V), parked after its own rows, does not delay V's chat with X", async () => {
+  s1It("[S0-1][S0-2] H-101 (red until S1, D-151): X's block of F (X < F < V), parked after its own rows, does not delay V's chat with X", async () => {
     const [x, f, v] = await s.users(3);
     expect(await chatWhileBlockParked(x!, f!, x!, v!, [tableLock("friendships")])).toBe("completed:201:1");
   });
 
   // C9 (Opus 124): F blocks G while G's account row is busy. The block waits on G's row after taking F's.
-  fenceIt("[S0-1][S0-2] C9 (H-124 row, green in S0): F's block of G waits on G's busy row; V's chat with F must not wait on F", async () => {
+  s1It("[S0-1][S0-2] C9 (H-124 row, red until S1, D-151): F's block of G waits on G's busy row; V's chat with F must not wait on F", async () => {
     const [f, g, v] = await s.users(3);
     expect(await chatWhileBlockParked(f!, g!, f!, v!, rowBusy(g!))).toBe("completed:201:1");
   });
 
   // C8 (Astra chains): X's block of F waits on F's busy row. V's chat with X must not wait behind the block.
-  fenceIt("[S0-1][S0-2] C8 (H-101 row, green in S0): X's block of F (X < F < V) waits on F's busy row; V's chat with X must not wait on X", async () => {
+  s1It("[S0-1][S0-2] C8 (H-101 row, red until S1, D-151): X's block of F (X < F < V) waits on F's busy row; V's chat with X must not wait on X", async () => {
     const [x, f, v] = await s.users(3);
     expect(await chatWhileBlockParked(x!, f!, x!, v!, rowBusy(f!))).toBe("completed:201:1");
   });
