@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "fa9dafe101b9f98f3451a242c8a84d61c05027c2",
+  "base": "749ae1009c40d6417ac3265085139b24f48fbef0",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "f3e23eb3-4362-4074-abb9-95460ac5fdf8"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  ],
+  "written_at": "2026-12-20T16:08:49.525649+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Fresh Opus second reviewer, restack-only check of PR #104 (T-019 slice 1d-ii, CRITICAL: services/backend/src/rooms/**) at fa9dafe, a merge commit (parents 15e9772, 749ae10) with no rewrite. (1) Patch equivalence: git diff origin/main...fa9dafe (merge base 749ae10) and git diff 77266f3 15e9772 touch the same 6 files with the same +749/-54 and identical hunk bodies; the only difference is the app.ts hunk header line offsets (+1/+2), caused by #116's added import and onRequest hook. (2) Conflict resolution: rooms/join-check.ts, rooms/webhook.ts and join-check.test.ts at fa9dafe are byte-identical to 15e9772, and main's (749ae10) copies are byte-identical to 77266f3, so taking the branch side drops nothing from main. (3) app.ts auto-merge: relative to 15e9772 it adds only #116's markIngress import and onRequest hook; relative to 749ae10 it adds only #104's retryInbox import and the retryInbox(services) maintenance step after retryRoomCleanup. Both sets of wiring are present. (4) Interaction: #107 changed AuthorizeDelivery to return boolean | {offer} and the consent offer authorizer; #104's join-check uses change/Deliver and warmUp but passes no authorize callback and does not touch the offer path, and warmUp is unchanged. #116 adds auth deadline and session-lookup code that #104 does not use. No interaction found. (5) From projects/yaarian at fa9dafe: npm ci --ignore-scripts OK, npm run typecheck OK, npm run lint OK, build:shared OK; backend vitest against the local 127.0.0.1 stack: 15/15 files, 319/319 tests passed, none skipped; join-removal, join-check and session-deadline suites re-run on their own and passed. (6) gh pr checks 104: check (3.11), check (3.12) and yaarian all pass; the PR is MERGEABLE against main. Note: origin/main has since moved to ac41a1d (#79, mobile-only); the merge base is still 749ae10. No findings.",
+    "findings": []
+  }
+}

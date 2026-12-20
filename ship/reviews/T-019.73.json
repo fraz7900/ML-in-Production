@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "fa9dafe101b9f98f3451a242c8a84d61c05027c2",
+  "base": "749ae1009c40d6417ac3265085139b24f48fbef0",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "ac3794fa-e658-4e7f-b5f1-66e2a6aa4aab"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  ],
+  "written_at": "2026-12-20T16:09:00.053409+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for PR #104 at fa9dafe (restack only). All six files and hunks match 77266f3..15e9772, with only app.ts blob IDs and hunk offsets differing. Stable patch ID f18ed778aff83fe47b6e7e9a9229b3c63b9ed87b. The merge base is 749ae10. The newer main commit ac41a1d adds mobile documentation only. Both #116 auth ingress deadlines and #104 maintenance inbox retries survive. Auth transaction limits and #107 consent offer delivery do not change join processing. D-141's 12 s default is absent as expected. Lockfile install with scripts disabled, typecheck, lint, 319 backend tests in 15 files and all three PR checks passed.",
+    "findings": []
+  }
+}
