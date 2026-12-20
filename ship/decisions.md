@@ -1786,3 +1786,25 @@ six are the recommended options"). The operator's message, quoted:
       if it hits a limit). RECOMMENDED.
   (b) codex-personal, from its remaining weekly budget.
   (c) Wait for the codex-personal weekly reset.
+
+## D-078 (PENDING, asked 2026-12-19 ~19:55 EST): T-023 slice 2 after the D-071 Astra delta: one more MAJOR
+
+- Asked by: the orchestrator (D-071 said "accept if it passes"; it did not, and D-071 allows no further pass).
+- Facts: the D-071 narrow pass (bbcf357) fixed F-T-023-401 (Checker PASS; short Opus check T-023.8 PASS). The one
+  Astra delta of the whole fix (T-023.9, codex-academic) FAILED on a new MAJOR regression:
+  - F-T-023-601: a chain of failures (both stored keys unreadable during the rejection, the deletes fail, the record
+    becomes readable again but the session key stays unreadable, the replacement save fails, then the user signs out)
+    turns the "erase whatever is stored" record into one that names only the replacement session, so the next start
+    signs the REJECTED account back in on that device. Its test passes at cdf81b2 and fails at both fix heads. The
+    reviewer names a small fix (keep the wildcard while the stored token is unreadable; pin it only before a later
+    successful save).
+  - Also open but not gating: pre-existing MAJOR 303 (two transient read failures orphan older quiet windows; the
+    known limit), MINOR 310 (size), 602 and 603 (test gaps), 501 (from T-023.8).
+  - App code (apps/mobile), so D-066 does not cover it.
+- Question 1. How should T-023 slice 2 proceed?
+  (a) One more narrow pass for F-T-023-601 only (the reviewer's test committed first), a Checker re-run and one short
+      fresh Opus check of that diff (no further Astra review), then accept; 303, 501, 602, 603 go to a pre-beta
+      backlog task. RECOMMENDED.
+  (b) As (a) plus one more Astra delta on codex-academic before accepting.
+  (c) Accept slice 2 now and fix 601 in a follow-up task before T-023 slice 3 merges (the failure chain needs several
+      storage errors in a row on one device).

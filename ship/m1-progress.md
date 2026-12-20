@@ -892,3 +892,8 @@ WSL (as your normal user):
   reproductions astra-sc-verify (406), -coverage (407 alternative), -build (D-072) and -ci (old action) fail by
   construction; the round-2 reviewers judge them. PR #44 still open: no rebase yet. Round 2 Opus delta and Checker
   start now (claude-default); the Astra delta waits for D-077.
+- 2026-12-19 ~19:55 EST T-023.9 Astra delta of the whole slice 2 fix (cdf81b2..bbcf357, codex-academic, D-071): FAIL.
+  All earlier reproductions pass; new MAJOR regression F-T-023-601 (a failed replacement save plus sign-out can
+  restore the rejected session after a chain of storage failures); pre-existing MAJOR 303 persists (not gating);
+  MINOR 602, 603. D-071 allows no further pass: asked as D-078 (PENDING; recommended (a), one more narrow pass with a
+  Checker and a short Opus check). The finding was sent to the implementer as read-only.

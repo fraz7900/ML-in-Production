@@ -1,0 +1,173 @@
+{
+  "summary": "FAIL. D-071 delta cdf81b2..bbcf357. F-T-023-601 is the only gating MAJOR regression. All supplied reproductions pass at head. F-T-023-303 still fails with two read errors and is pre-existing. F-T-023-310 remains listed per brief. No existing assertions were deleted or weakened. Locked install, typecheck, lint and shared-stack M1 passed. See adjacent run evidence for the revision matrix, mutations and scope limits. No production edits.",
+  "findings": [
+    {
+      "id": "F-T-023-601",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+      "line": 244,
+      "title": "A failed replacement save and sign-out can restore the previously rejected session",
+      "evidence": "Section 6 restart guarantee and A5e. During rejection both keys are unreadable and deletes fail. Line 237 writes an ownerless erase intent that correctly prevents restore. The record becomes readable but the session key remains inaccessible. Registration reports a failed save. On sign-out, lines 242-244 convert the earlier wildcard into only the replacement token. The new record is durable, the delete fails, and restart skips the rejected token, retires the record and signs in the rejected identity. Test 601 passes at cdf81b2 and fails at 5579246 and bbcf357. Preserve the wildcard when ending the live session while the stored token is unreadable, then pin it before a later successful save. This passed the scratch control. No server acceptance of a revoked token was demonstrated.",
+      "test": "ship/reports/review-artifacts/T-023/s2-r2-astra-storage.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-023-301",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+      "line": 244,
+      "title": "Start over with unknown identity now keeps the erase instruction",
+      "evidence": "Fixed. Original 301 restored the later account at cdf81b2. With a null ending token the merged owner list now stays empty. Restart from the durable record before deletion returns signedOut at both fix heads.",
+      "test": "ship/reports/review-artifacts/T-023/s2-r2-astra-run.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-023-302",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+      "line": 237,
+      "title": "Unreadable cleanup and session reads no longer uncover the rejected session in the original trace",
+      "evidence": "Fixed for 302. The simultaneous read failures during the second cleanup leave an unrestricted erase intent. The original 302 restart fails at cdf81b2 and passes at both fix heads. The opposite read order across two cleanups is separately tracked by F-T-023-601.",
+      "test": "ship/reports/review-artifacts/T-023/s2-r2-astra-run.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-023-303",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+      "line": 238,
+      "title": "Two transient record read failures still orphan earlier quiet windows",
+      "evidence": "Not-fixed for repeated failures. The original single-error test fails at cdf81b2 and passes at both fix heads because of the retry. With two errors the replacement record retains only the newest quiet account. Successful sign-out and restart leave the earlier quiet key with no record. This fails at all three revisions. Section 6 requires merging unfinished work. Preserve unreadable work separately and retry the merge before retiring it.",
+      "test": "ship/reports/review-artifacts/T-023/s2-r2-astra-storage.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-023-304",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/sync/resource.ts",
+      "line": 185,
+      "title": "Drain no longer notifies subscribed views",
+      "evidence": "Fixed. Original 304 recorded three callbacks at cdf81b2 and zero at both fix heads. The in-flight enable and pending disable still run in order. emit updates internal state while suppressing notifications during finish. Closed scopes return no object to the toggle.",
+      "test": "ship/reports/review-artifacts/T-023/s2-r2-astra-run.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-023-305",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSync.ts",
+      "line": 87,
+      "title": "Remount uses the latest accepted state",
+      "evidence": "Fixed. Both 305 tests failed at cdf81b2 and pass at both fix heads. The first render reads the detached OFF snapshot and shows no mutual note. The wrapper rebuilds when the resource snapshot changes.",
+      "test": "ship/reports/review-artifacts/T-023/s2-r2-astra-run.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-023-306",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSync.ts",
+      "line": 129,
+      "title": "A remaining view can still disable consent",
+      "evidence": "Fixed. Both overlapping-view probes failed at cdf81b2 and pass at both fix heads. Disposing one attachment leaves the other enabled and exactly one OFF is sent. Final detach also works in the independent 602 probe.",
+      "test": "ship/reports/review-artifacts/T-023/s2-r2-astra-run.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-023-307",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/sync/sessionScope.ts",
+      "line": 124,
+      "title": "Drain rejection guard detects removal of synchronous close",
+      "evidence": "Fixed. Guard 307 holds a conflicting hint. Deleting the synchronous close at head produced two PUTs instead of one and failed the guard.",
+      "test": "ship/reports/review-artifacts/T-023/s2-r2-astra-run.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-023-308",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/sync/sessionScope.ts",
+      "line": 14,
+      "title": "Tests independently detect ordering, unsubscribe and timeout changes",
+      "evidence": "Fixed. At head independently removing the registration opened hook, omitting unsubscribe and changing the timeout to 50 seconds each failed its corresponding 308 assertion.",
+      "test": "ship/reports/review-artifacts/T-023/s2-r2-astra-run.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-023-309",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/sync/sessionScope.ts",
+      "line": 154,
+      "title": "Owner releases the closed scope and retry identity",
+      "evidence": "Fixed. Original 309 failed at cdf81b2 and passed at both fix heads. The onClose callback checks identity before releasing the scope. close clears the object map, and successful sign-out clears the controller retry identity.",
+      "test": "ship/reports/review-artifacts/T-023/s2-r2-astra-run.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-023-310",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/sync/sessionScope.ts",
+      "line": 1,
+      "title": "Slice still exceeds review size guidance",
+      "evidence": "Not-fixed. Fix brief 1 requests no action. git diff --numstat b6f9903..bbcf357 totals 1776 changed lines, 631 excluding tests and test support. The delta alone is 588 additions and 21 deletions. Split storage and scope changes in future stacks.",
+      "test": "ship/reports/review-artifacts/T-023/s2-r2-astra-run.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-023-401",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+      "line": 164,
+      "title": "Successful replacement save survives the old cleanup record",
+      "evidence": "Fixed. The supplied rejection test passes at cdf81b2, restores no session at 5579246 and passes at bbcf357. The pinning test also fails at 5579246 and passes at head. Readable stored tokens become owners and save pins any remaining wildcard before replacing the key. F-T-023-601 concerns a failed save.",
+      "test": "ship/reports/review-artifacts/T-023/s2-r2-astra-run.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-023-602",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSync.ts",
+      "line": 129,
+      "title": "View-count tests miss a lost final detach",
+      "evidence": "Removing the decrement leaves all 95 active targeted tests green. The saved probe attaches and disposes twice, then delivers a differing idle event. Head stays at one GET, the mutant issues a second. Add this guard alongside 306.",
+      "test": "ship/reports/review-artifacts/T-023/s2-r2-astra-detach.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-023-603",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+      "line": 175,
+      "title": "Committed tests miss a silent save when the cleanup cannot be read",
+      "evidence": "Head correctly reports failed with a warning and writes no replacement. Returning instead of throwing at line 175 passes 101 active targeted tests. The saved unreadable-cleanup-at-save probe fails on that mutant with saved and a null notice. Add this failure-path test to the suite.",
+      "test": "ship/reports/review-artifacts/T-023/s2-r2-astra-storage.test.ts",
+      "decision": null
+    }
+  ]
+}
