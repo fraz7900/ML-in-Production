@@ -1,0 +1,52 @@
+import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+
+import { CallConsentOffer, CONSENT_RECEIPT_TTL_SECONDS, type CallConsentState } from "@yaarian/shared";
+
+// An M1 process keeps one volatile key. Restart discards outstanding offers, while confirmations live in Postgres.
+const key = randomBytes(32);
+const purpose = Buffer.from("yaarian.call-consent.confirm.v1");
+const prefix = "cr1_";
+const nonceLength = 12;
+const tagLength = 16;
+const recordLength = 256 - nonceLength - tagLength;
+
+type ReceiptRecord = [viewer: string, friendship: string, value: number, generation: string, expiresAt: number];
+
+export function consentValue({ mine, mutual, warmedUp }: CallConsentState): number {
+  return Number(mine) + 2 * Number(mutual) + 4 * Number(warmedUp);
+}
+
+export function issueOffer(state: CallConsentState, viewer: string, generation: string): CallConsentOffer {
+  const record: ReceiptRecord = [viewer, state.friendshipId, consentValue(state), generation,
+    Date.now() + CONSENT_RECEIPT_TTL_SECONDS * 1000];
+  const serialized = Buffer.from(JSON.stringify(record));
+  if (serialized.length > recordLength) throw new Error("consent_receipt_record_too_large");
+  const padded = Buffer.alloc(recordLength);
+  serialized.copy(padded);
+
+  const nonce = randomBytes(nonceLength);
+  const cipher = createCipheriv("aes-256-gcm", key, nonce, { authTagLength: tagLength });
+  cipher.setAAD(purpose);
+  const ciphertext = Buffer.concat([cipher.update(padded), cipher.final()]);
+  const receipt = prefix + Buffer.concat([nonce, cipher.getAuthTag(), ciphertext]).toString("base64url");
+  const { friendshipId, mine, mutual, warmedUp } = state;
+  return CallConsentOffer.parse({ friendshipId, mine, mutual, warmedUp, receipt });
+}
+
+export function openReceipt(receipt: string, viewer: string, friendship: string) {
+  const packed = Buffer.from(receipt.slice(prefix.length), "base64url");
+  try {
+    const payloadOffset = nonceLength + tagLength;
+    const cipher = createDecipheriv("aes-256-gcm", key, packed.subarray(0, nonceLength), { authTagLength: tagLength });
+    cipher.setAAD(purpose);
+    cipher.setAuthTag(packed.subarray(nonceLength, payloadOffset));
+    const record = Buffer.concat([cipher.update(packed.subarray(payloadOffset)), cipher.final()]);
+    const end = record.indexOf(0);
+    const [account, id, value, generation, expiresAt] =
+      JSON.parse(record.toString("utf8", 0, end < 0 ? record.length : end)) as ReceiptRecord;
+    if (account === viewer && id === friendship) return { value, generation, expiresAt };
+  } catch {
+    // Authentication failures are deliberately indistinguishable from a receipt for another binding.
+  }
+  return undefined;
+}

@@ -78,6 +78,32 @@ describe("API client response validation", () => {
   });
 });
 
+describe("API client call settings", () => {
+  const settings = { receiveCalls: false, quietHours: { startUtcMinute: 1320, endUtcMinute: 360 } };
+  const versioned = { ...settings, revision: 3 };
+
+  it("accepts a versioned GET reply", async () => {
+    const { client } = clientWith(() => jsonResponse(versioned));
+    await expect(client.getCallSettings()).resolves.toEqual(versioned);
+  });
+
+  it.each([
+    ["versioned", versioned],
+    ["unversioned", settings],
+  ])("accepts the %s PUT reply and sends only settings fields", async (_label, reply) => {
+    const { client, calls } = clientWith(() => jsonResponse(reply));
+    await expect(client.setCallSettings(settings)).resolves.toEqual(reply);
+    expect(calls[0]!.init.method).toBe("PUT");
+    expect(JSON.parse(calls[0]!.init.body as string)).toEqual(settings);
+  });
+
+  it("rejects a revision in the PUT input before making a request", async () => {
+    const { client, calls } = clientWith(() => jsonResponse(settings));
+    await expect(client.setCallSettings(versioned)).rejects.toThrow();
+    expect(calls).toHaveLength(0);
+  });
+});
+
 describe("API client requests", () => {
   it("validates request bodies with the shared strict schemas before sending", async () => {
     const { client, calls } = clientWith(() => jsonResponse({}));
