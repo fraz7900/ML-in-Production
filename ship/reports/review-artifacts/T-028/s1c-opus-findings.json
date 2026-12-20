@@ -1,0 +1,29 @@
+{
+  "summary": "PASS at a7edf8134f1589e1bbb93df156b6fd0e463b5c86 (Opus second review, slice 1c, PR #80). Every named export matches the design of record (addendum 1b0358e, Contract slice 1c): CONSENT_RECEIPT_TTL_SECONDS, ConsentReceipt (length 346, cr1_ prefix, 341 base64url chars + final [AQgw] = canonical unpadded base64url of 256 bytes), CallConsentOffer (strict, both refinements, no revision), CallConsentConfirm, CallConsentConfirmed (ResourceRevision), CallConsentConfirmErrorCode (exact 8 codes), CallConsentConfirmError, SIGNALING_PROTOCOL_VERSION_V2 and ServerEventV2 (all 12 non-consent v1 members with v 2, still strict; consent member carries offer only). CallConsentUpdate, CallConsentState, projectConsentState, ServerEvent, SIGNALING_PROTOCOL_VERSION, SERVER_EVENT_TYPES, ServerEventType and the settings names are unchanged apart from doc comments. Tests-first holds (37 new tests fail at e04ca85 on the base source); the implementation commit does not touch tests; no test was deleted or weakened. npm ci, typecheck, lint and test:m1 pass. Two MINOR test gaps (mutants that survive), no gating finding.",
+  "findings": [
+    {
+      "id": "F-T-028-1301",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/contracts.test.ts",
+      "line": 657,
+      "title": "Offer tests accept only (T,T,T) and (F,F,F), so over-strict refinements survive",
+      "evidence": "Replacing CallConsentOffer's second refinement with offer.warmedUp === offer.mine (rejects the common warmed-up, not-opted-in state) passes all 266 tests; offer.mine === offer.mutual (rejects 'opted in, waiting for friend') also survives (overlaps F-T-028-801). The design asks tests to reject wrong refinements; adding acceptance cases for (F,F,T) and (T,F,T), including inside ServerEventV2, kills both.",
+      "test": "ship/reports/review-artifacts/T-028/s1c-opus-offer-states.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1302",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/contracts.test.ts",
+      "line": 648,
+      "title": "Receipt alphabet probe uses only '+', so a regex admitting '/' survives",
+      "evidence": "Widening the ConsentReceipt payload class to [A-Za-z0-9_/-] passes all 266 tests (standard-base64 '/' is the other non-base64url character; F-T-028-801 covers '='). The saved test probes '/', '=', '.', '~' and round-trips 2000 random 256-byte base64url receipts; it passes at head and kills the mutant.",
+      "test": "ship/reports/review-artifacts/T-028/s1c-opus-offer-states.test.ts",
+      "decision": null
+    }
+  ]
+}

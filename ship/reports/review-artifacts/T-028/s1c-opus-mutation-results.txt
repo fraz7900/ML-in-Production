@@ -1,0 +1,26 @@
+T-028 slice 1c (PR #80) Opus second review: tests-first check and mutation probes
+Reviewed head a7edf8134f1589e1bbb93df156b6fd0e463b5c86 (tests-first commit e04ca85, base 6bc5e81).
+
+Method: copies of projects/yaarian/packages/shared extracted with `git archive` into a git-ignored scratch folder in the
+review worktree; the PR worktree itself was never modified. Each mutation is a perl -0pi substitution on the scratch
+copy, then `vitest run` for the whole shared package, then the file is restored.
+
+Tests-first: base 6bc5e81 source + e04ca85 contracts.test.ts -> 37 failed (every new v2 test), as expected.
+Head checks (projects/yaarian, after npm ci --ignore-scripts): typecheck PASS, lint PASS, test:m1 PASS
+(shared 266, backend 111 with the compose stack, mobile 250 passed + 15 todo).
+
+Mutations against the committed suite (266 tests):
+M1  consent.ts CallConsentOffer refine 1 -> (offer) => offer.mine === offer.mutual      SURVIVED  (also in F-T-028-801)
+M2  consent.ts CallConsentOffer refine 2 -> (offer) => offer.warmedUp === offer.mine    SURVIVED  -> F-T-028-1301
+M3  drop CallConsentOffer refine 1                                                      KILLED (1)
+M4  ConsentReceipt payload alphabet [A-Za-z0-9_-] -> [A-Za-z0-9_/-]                      SURVIVED  -> F-T-028-1302
+M5  ConsentReceipt final char [AQgw] -> [A-Za-z0-9_-]                                   KILLED (1)
+M6  drop .length(346) (redundant with the anchored regex; design literal keeps it)      SURVIVED  (not a finding)
+M7  ServerEventV2 non-consent members built with z.object (non-strict)                  KILLED (12)
+M8  ServerEventV2 consent member built with z.object (non-strict)                       KILLED (2)
+M9  CallConsentOffer gains revision: ResourceRevision.optional()                        KILLED (3)
+M10 CallConsentConfirmed revision -> z.number().min(1)                                  KILLED (2)
+M11 ServerEventV2 keeps the v1 consent member as well                                   KILLED (15)
+M12 CallConsentConfirmErrorCode gains "not_warmed_up"                                   KILLED (1)
+
+With s1c-opus-offer-states.test.ts copied into src/ (275 tests): passes at head; M1, M2 and M4 each KILLED (1).

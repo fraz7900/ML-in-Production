@@ -2392,3 +2392,15 @@ six are the recommended options"). The operator's message, quoted:
   Android equivalent) so a restored backup cannot carry it to a second phone. Scheduled in T-015 Phase 2 (apps/mobile),
   with a test. Tests for T-014 A2/A3 insert a second session row directly.
 - What it changes: T-014 Part B is not scheduled for M1/M2; T-015 Phase 2 gains device-only token storage.
+
+## D-115 (2026-12-20 ~00:05 EST): human-directed operating change: Codex agents run in auto-review mode
+
+- Relayed by the operator in Paseo: the human asked that permission requests stop interrupting the ship. The operator
+  switched every live Codex agent (codex-academic, codex-personal, codex-work) from mode `auto` to `auto-review`
+  (Codex's built-in reviewer decides approval requests; sandbox unchanged); full-access was not used.
+- Launch policy from now on: every NEW Codex agent (Sol and Astra, all three seats) launches with mode `auto-review`.
+  Claude agents keep their current mode. Never full-access or bypassPermissions for any agent. A request that
+  auto-review leaves pending does not block other work; the operator watches the queue and answers it.
+- Orchestrator launch checklist (updated): (1) sampler and ai-status; (2) seat rules (no Opus on claude4, max two Opus
+  per seat, one Astra review per Codex seat, Opus only below ~70% unless directed); (3) Codex modeId "auto-review";
+  (4) scratch and every cache under <worktree>/data/<name>; (5) record the verdict with shipctl review record.
