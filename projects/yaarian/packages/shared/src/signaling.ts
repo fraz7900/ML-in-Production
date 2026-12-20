@@ -4,6 +4,7 @@ import { CallEndReason, RingingCall } from "./calls.js";
 import { ChatMessage } from "./chat.js";
 import { AccountId, CallId, EventId } from "./common.js";
 import { CallConsentOffer, CallConsentState, CallSettingsState } from "./consent.js";
+import { OrderedConsentOffer } from "./consent-ordered.js";
 import { FriendRequest } from "./friends.js";
 
 /**
@@ -100,3 +101,20 @@ export const ServerEventV2 = z.discriminatedUnion("type", [
   ...nonConsentEventsV2,
 ]);
 export type ServerEventV2 = z.infer<typeof ServerEventV2>;
+
+/**
+ * Select `yaarian.v3` on `/v1/events` to receive ordered consent offers (T-030, design #106 W2). It mirrors v2 with
+ * `v: 3`, and `consent.updated` carries only the ordered offer. Offers are stamped with the recipient's own counters.
+ */
+export const SIGNALING_PROTOCOL_VERSION_V3 = 3 as const;
+
+const v3 = z.literal(SIGNALING_PROTOCOL_VERSION_V3);
+const nonConsentEventsV3 = ServerEvent.options
+  .filter((event): event is Exclude<typeof event, typeof consentEvent> => event !== consentEvent)
+  .map((event) => event.extend({ v: v3 }));
+
+export const ServerEventV3 = z.discriminatedUnion("type", [
+  z.strictObject({ v: v3, eventId: EventId, type: z.literal("consent.updated"), offer: OrderedConsentOffer }),
+  ...nonConsentEventsV3,
+]);
+export type ServerEventV3 = z.infer<typeof ServerEventV3>;
