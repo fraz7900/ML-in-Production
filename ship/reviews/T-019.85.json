@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "8dbb90ad1e77abc77f697cf2915b4328b4a1bc18",
+  "base": "9b90baf037b80c4a44a24870507ac725f5a7457b",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "2c3d3d4b-fdbd-4ea8-9913-e8e8892aa1b8"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts"
+  ],
+  "written_at": "2026-12-20T17:32:33.028622+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Fresh Opus second-reviewer restack check of PR #112 (agent/T-019-1d-v) at 8dbb90a, merged onto main 9b90baf. (1) git diff origin/main...2084b66 equals git diff e7a5a18 bbe10d2: the same 5 files (+335/-31), and the +/- lines are byte-identical; the merge base is 9b90baf. The four code and test files at 2084b66 have the same blobs as at bbe10d2. (2) 8dbb90a changes only projects/yaarian/services/backend/docs/join-check.md (+7/-11), all inside 'Implementation notes (1d stack)'. The stale claims are gone ('lives on that page's branch', '7 s / 7.5 s' replacement, 'read those rows as this bullet', 'this bullet and D-141 win'). Every remaining sentence agrees with main's section 10 and the code. R10 timer owner: app-owned timers match R10 in 10.2. The test-mode close alert matches rooms/join-check.ts close() (lines 415-424): in DEPLOY_ENV=test it awaits drainDetached() with closed=true and runs the retries, then cancels the timers and calls warn(entries.size) when entries remain, the same as in production (F-T-019-1831). All three triggers (admission, refusal when the set is full or closed, close with the count) are in retain()/close(). 'Section 10.5 already carries this split' is true: the 1d-iv row lists the three triggers and the 1d-iv-b row lists R13 and the alert clock. Caps: db.ts DEFAULT_STATEMENT_TIMEOUT_MS=12_000 and CLIENT_EXPIRY_MARGIN_MS=500; app.ts sets statement_timeout 12 s and query_timeout 12.5 s, matching R13 on main ('12 s and 12.5 s', D-141). The runbook bullet (F-T-019-1394) is unchanged. (3) From projects/yaarian: npm ci --ignore-scripts passed; typecheck exited 0; lint exited 0. The join-schedule harness passed 3 times out of 3 (133/133 each run). The backend suite run once with --no-file-parallelism against the local 127.0.0.1 stack passed 22/22 files and 487/487 tests. gh pr checks 112: check (3.11), check (3.12) and yaarian all pass; head 8dbb90a, MERGEABLE/CLEAN. No findings.",
+    "findings": []
+  }
+}

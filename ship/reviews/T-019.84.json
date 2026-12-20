@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "8dbb90ad1e77abc77f697cf2915b4328b4a1bc18",
+  "base": "9b90baf037b80c4a44a24870507ac725f5a7457b",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "979bb3cf-d2fe-4ea5-90ae-cf761bef3683"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts"
+  ],
+  "written_at": "2026-12-20T17:29:59.090934+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for #112 at 8dbb90a. The 2084b66 diff against 9b90baf matches e7a5a18 to bbe10d2 in all five paths and all 335 added and 31 removed lines. The four code and test files are byte-identical to bbe10d2. The final +7/-11 edit only updates the implementation notes and preserves the F-T-019-1394 runbook verbatim. Section 10, D-138, D-141 and the implementation agree on the alert triggers, retained alert state, default 12 s statement and 12.5 s client caps, and explicit join budgets. Test close drains retries before alerting on any remaining discarded entries. Lockfile install, typecheck, lint, three 133-test schedule runs and all three PR checks passed. The backend suite passed 486/487 with a reviewer-supplied numeric loopback URL. The sole exact URL assertion passed on isolated retry with the repository default. No restack or documentation defects found.",
+    "findings": []
+  }
+}
