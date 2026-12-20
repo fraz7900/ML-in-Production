@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "262492ed3c4d9880b75212cb1012433ce5481af2",
+  "base": "9379254d192b4574d165ecaf967db453af55121c",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "4df56912-be0f-4df5-b711-8cc0f9e2ed6b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T21:33:20.591206+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-029-505",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/budget.ts",
+      "line": 81,
+      "title": "Discard the connection after a server-reported COMMIT timeout",
+      "evidence": "864a93f matches the saved round-2 Astra 505 test byte for byte. The only executable change in 262492e is if (sqlState(error) === undefined || isTimeout(error)) destroy(). Reverting just that line failed the PID assertion at test line 38 (73260 reused). Restored, the PID changed from 73354 to 73355. Both runs rolled back, returned 503 internal and fired zero events. A separate deferred unique constraint violation at COMMIT propagated SQLSTATE 23505, rolled back and fired no events. PID 73358 was reused with both timeout settings back at zero.",
+      "test": "projects/yaarian/services/backend/src/pr122-astra-505.test.ts",
+      "decision": null
+    }
+  ]
+}

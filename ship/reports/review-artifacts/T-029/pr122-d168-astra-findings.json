@@ -1,0 +1,17 @@
+{
+  "summary": "PASS at 262492ed3c4d9880b75212cb1012433ce5481af2 for the D-168 delta from fe9f73d. F-T-029-505 fixed. No new findings. All 9 tests in budget and Astra 501–505 passed individually by file. GitHub returned no branch runs for this SHA. Latest successful check and yaarian runs were for fe9f73d.",
+  "findings": [
+    {
+      "id": "F-T-029-505",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/budget.ts",
+      "line": 81,
+      "title": "Discard the connection after a server-reported COMMIT timeout",
+      "evidence": "864a93f matches the saved round-2 Astra 505 test byte for byte. The only executable change in 262492e is if (sqlState(error) === undefined || isTimeout(error)) destroy(). Reverting just that line failed the PID assertion at test line 38 (73260 reused). Restored, the PID changed from 73354 to 73355. Both runs rolled back, returned 503 internal and fired zero events. A separate deferred unique constraint violation at COMMIT propagated SQLSTATE 23505, rolled back and fired no events. PID 73358 was reused with both timeout settings back at zero.",
+      "test": "projects/yaarian/services/backend/src/pr122-astra-505.test.ts",
+      "decision": null
+    }
+  ]
+}
