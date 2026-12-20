@@ -183,6 +183,11 @@ delete; never fabricate a call. In `own_calls` scope orphans are ignored (§5).
 - Bound: a connected participant whose join event was lost, stale, malformed or oversized, or who became ineligible
   without an end or block (suspension or ban, consent withdrawn, unfriended), is removed within one full cycle plus
   removal time. At M1 scale (single instance, under 50 live rooms) that is one interval: ≤ 15 s + removal.
+- **Gate for T-019.1g (D-169; F-T-019-2024, 2025).** Slice 1f does not meet that cycle bound or the one-interval removal
+  bound in two cases: under room turnover between pages (a room that stays present can be missed for two passes) and
+  under slow per-room probes (the serial `room_started` decisions plus four participant workers decide the last of 17-49
+  rooms after about 20 s at 1.3-1.75 s per RPC). 1g must close both, with the T-019 phase-2 LiveKit numbers, before
+  `LIVEKIT_SWEEP_ENABLED` can be on outside development and test. Until then the bound above is a design target only.
 
 ### 4.6 Operator runbook (backend README)
 List pending cleanup, provisioning and inbox rows in a restricted DB session (`room_reconciliation` view plus inbox
@@ -333,6 +338,11 @@ every `rooms/` change is in 1a or 1c–1f (F-T-019-202).
 - **Unverified LiveKit behaviour**, checked in T-019.1g and T-019.2: header and MIME, SID in CreateRoom and
   ListRooms replies, event delivery, ordering and retry horizon, empty-room closing, resume behaviour, host-mode
   socket binding.
+- **Sweep timing bounds not met in 1f** (D-169; F-T-019-2024, 2025): the §4.5 cycle bound (a room that stays present is
+  decided within one full cycle) fails under page turnover, and the one-interval removal bound fails under slow per-room
+  probes (serial `room_started` decisions, four participant workers). Nobody keeps access they should not have except
+  through these timing bounds, and the sweep is off by default. Slice 1g must close both, with the phase-2 LiveKit
+  numbers, before `LIVEKIT_SWEEP_ENABLED` is on outside development and test.
 - F-T-019-7: sweep synthetic joins must get a fresh §2 decision every pass; dedupe only pending removal work (T-019.1f).
 - F-T-019-8: automatic repair can reopen R after consent withdrawal; §2 still removes; recheck eligibility first.
 - F-T-019-9: participant SID uniqueness across rooms (§4.2) is an unverified assumption; test same-identity replacement.
@@ -645,3 +655,29 @@ above is the design; these notes are the decisions it refers to.
 - **Token route.** It fences on any `room_cleanup` row (503, after the eligibility check), starts the repair for a present
   stale room, and passes the probed SID to `settleRoomProvisioning` (the #87 backlog item: without it a settled call has
   no SID and would read as stale).
+
+## Implementation notes (1f)
+
+- **Sweep (4.5).** `rooms/sweep.ts`: `sweepPass` lists rooms once (a failed listing throws and changes nothing), keeps the
+  rooms that are calls in this database (`own_calls`; orphans and the scope setting are T-019.1g), takes
+  `LIVEKIT_INVENTORY_ROOMS_PER_PASS` of them in name order after the cursor in `livekit_sweep_cursor` (migration 017;
+  a scheduling hint only), and moves the cursor after the batch. `startSweep` runs a pass at startup and every
+  `LIVEKIT_INVENTORY_INTERVAL_SECONDS`, one at a time (`LIVEKIT_SWEEP_ENABLED`, default off; the startup rule is 1g).
+- **Fresh decision per pass (F-T-019-7).** Each room gets a `room_started` inbox row (an outstanding retry for the same room
+  and SID is run again, not stacked) and each listed participant a `participant_joined` check row with a fresh `swp_` id, so a
+  completed earlier decision never stands in for this pass and a pending removal never skips the decision (expiry, cleanup).
+  Only the removal work is deduplicated, where it is committed: a sweep denial finds another pending removal item for the
+  same (room SID, participant SID) under the call lock and completes its own row instead of adding a second. This replaces
+  the design's "keyed by (room SID, participant SID)" for sweep checks; `queueFreshCheck` keeps its key. The fail-closed
+  path (a check that errors, or a check row that cannot be written) uses the same lookup under the call lock before it
+  adds a removal item (F-T-019-2061, 2081).
+- **Observation (F-T-019-2021).** The participants of a room are listed between two probes by name that must return the same
+  SID (else listed again, then skipped as unknown); the check rows carry that SID, not the SID of the pass's single listing.
+  A check row that cannot be written removes the participant through the fail-closed path (F-T-019-2026).
+- **Cycle and time (F-T-019-2024, 2025: partial, gates for 1g under D-169).** With nothing after the cursor the pass wraps
+  to the top. The room_started decisions run in name order; the per-room participant listing and decisions overlap, four
+  rooms at a time. This does not meet the cycle bound under page turnover or the one-interval removal bound under slow
+  probes (§4.5, §8); 1g closes both before the sweep is enabled outside development and test.
+- **Deletes.** The sweep never calls DeleteRoom. It reuses the 1e `room_started` rules, so a stale room of a live call is
+  repaired only through the cleanup bound to the SID probed in that decision, and an ended call's room is closed by
+  `cleanRoom`. It adds no name-addressed delete of a live call's room and does not change the D-154 exposure.

@@ -19,6 +19,9 @@ export type JoinOutcome = "allowed" | "denied" | "ignored" | "done" | "pending";
 // Any failure while checking (database, LiveKit probe, lock budget). Callers treat it as "remove" (fail closed).
 export { JoinCheckError } from "./join-phases.js";
 
+// Event ids of the inventory sweep's synthetic checks (design 4.5).
+export const SWEEP_EVENT_PREFIX = "swp_";
+
 // A statement may wait for locks up to the budget, then needs this much to run.
 const STATEMENT_SLACK_MS = 2_000;
 
@@ -31,7 +34,7 @@ async function limitWaits(db: PoolClient, deadline: number): Promise<void> {
   await setStatementTimeout(db, left + STATEMENT_SLACK_MS);
 }
 
-interface InboxRow {
+export interface InboxRow {
   event_id: string;
   kind: string;
   work: string;
@@ -57,7 +60,7 @@ function readGeneration(db: Db, callId: string): Promise<Generation | undefined>
 const sameGeneration = (a: Generation, b: Generation) =>
   a.nonce === b.nonce && a.sid === b.sid && a.provisioning === b.provisioning && a.cleanup === b.cleanup;
 
-async function probeRoom({ media }: Pick<Services, "media">, name: string): Promise<RoomInfo | null> {
+export async function probeRoom({ media }: Pick<Services, "media">, name: string): Promise<RoomInfo | null> {
   const named = (await media.rooms([name])).filter((room) => room.name === name);
   // Two rooms with one name cannot be told apart by name: an uncertain probe.
   if (named.length > 1) throw new JoinCheckError();
@@ -67,6 +70,13 @@ async function probeRoom({ media }: Pick<Services, "media">, name: string): Prom
 async function completeRow(db: Db, eventId: string): Promise<void> {
   await db.query(`UPDATE livekit_inbox SET state = 'done', completed_at = clock_timestamp(),
     room_name = NULL, room_sid = NULL, identity = NULL, participant_sid = NULL WHERE event_id = $1 AND state = 'pending'`, [eventId]);
+}
+
+// Whether a removal of the same participant (room SID and participant SID) is already pending under another event id.
+async function otherPendingRemoval(db: Db, eventId: string, roomSid: string | null, participantSid: string | null): Promise<boolean> {
+  return Boolean(await one(db, `SELECT 1 FROM livekit_inbox
+    WHERE state = 'pending' AND work = 'remove' AND event_id <> $1 AND room_sid = $2 AND participant_sid = $3`,
+  [eventId, roomSid, participantSid]));
 }
 
 // A live call whose present room is not its retained generation, with nothing pending, is stale (design 3).
@@ -130,7 +140,12 @@ async function decideUnderLock(db: PoolClient, deliver: Deliver, services: Servi
   // never destroys it, but a stale room of a live call is repaired, bound to the probed SID (design 3).
   if (live.state !== "accepted") await queueRoomCleanup(db, deliver, services, call.id);
   else if (needsRepair(retained, room)) await queueRoomCleanup(db, deliver, services, call.id, room.sid);
-  await db.query("UPDATE livekit_inbox SET work = 'remove', retry_at = clock_timestamp() WHERE event_id = $1", [row.event_id]);
+  // A sweep check for a participant whose removal is already pending adds no second item (F-T-019-7, F-T-019-2022).
+  // Every decision commits its denial under this call lock, so the lookup cannot race another denial of the same call.
+  // The removal itself is still attempted from the target in memory.
+  const duplicate = row.event_id.startsWith(SWEEP_EVENT_PREFIX) && await otherPendingRemoval(db, row.event_id, row.room_sid, row.participant_sid);
+  if (duplicate) await completeRow(db, row.event_id);
+  else await db.query("UPDATE livekit_inbox SET work = 'remove', retry_at = clock_timestamp() WHERE event_id = $1", [row.event_id]);
   return "denied";
 }
 
@@ -345,8 +360,24 @@ async function carryOutRemoval(services: Services, eventId: string, target: Remo
   await recordWrite(services, () => recordStep(services, (db) => finishRemoval(db, services, eventId, target, result)));
 }
 
+// A sweep item whose participant already has a pending removal adds no second row, however it got here: a denial, a
+// check that failed closed, or a check row that could not be written (F-T-019-7, F-T-019-2061, F-T-019-2081). Like a
+// denial it looks under the call lock, taken in the decision's order (inbox row, accounts, call), so it cannot race one.
+async function removalAlreadyPending(db: PoolClient, item: FailClosedItem): Promise<boolean> {
+  if (!item.id.startsWith(SWEEP_EVENT_PREFIX)) return false;
+  // An uncertain intake can still commit. Claim the event even if its row is not visible yet (F-T-019-2121).
+  await db.query(`INSERT INTO livekit_inbox
+    (event_id, kind, event_created_at, work, room_name, room_sid, identity, participant_sid)
+    VALUES ($1, 'participant_joined', floor(extract(epoch FROM clock_timestamp())), 'remove', $2, $3, $4, $5)
+    ON CONFLICT (event_id) DO UPDATE SET work = livekit_inbox.work RETURNING event_id`,
+  [item.id, item.roomName, item.roomSid, item.identity, item.participantSid]);
+  await lockCall(db, item.roomName);
+  return otherPendingRemoval(db, item.id, item.roomSid, item.participantSid);
+}
+
 function upsertRemoval(services: Services, item: FailClosedItem, entry?: RetryEntry): Promise<void> {
   return recordStep(services, async (db) => {
+    if (await removalAlreadyPending(db, item)) return completeRow(db, item.id);
     await db.query(`INSERT INTO livekit_inbox
       (event_id, kind, event_created_at, work, room_name, room_sid, identity, participant_sid, received_at, attempts, alerted)
       VALUES ($1, 'participant_joined', floor(extract(epoch FROM clock_timestamp())), 'remove', $2, $3, $4, $5, $6, $7, $8)
@@ -383,6 +414,12 @@ interface RetryEntry {
   alerted: boolean;
   cancel?: () => void;
   running?: Promise<void>;
+}
+
+// A participant whose check row could not even be written is removed without a check (design 1, fail closed).
+export function removeUncheckable(services: Services, item: FailClosedItem, controls?: JoinControls,
+  retain: (item: FailClosedItem) => void = alertUnpersisted(services)): Promise<void> {
+  return failClosed(services, item, controls, retain);
 }
 
 function removalRetries(services: Services, controls: JoinControls | undefined, warn: (count: number) => void) {
@@ -437,6 +474,7 @@ function removalRetries(services: Services, controls: JoinControls | undefined, 
   return {
     failClosed: (item: FailClosedItem) => failClosed(services, item, controls, retain),
     retryInbox: () => retryInbox(services, controls, retain),
+    retain,
     async close() {
       if (services.config.DEPLOY_ENV === "test") await drainDetached(services, async () => {
         closed = true;
@@ -476,12 +514,15 @@ export async function retryInbox(services: Services, controls?: JoinControls,
   const { rows } = await pool.query<InboxRow>(`SELECT event_id, kind, work, room_name, room_sid, identity, participant_sid, received_at
     FROM livekit_inbox WHERE state = 'pending' AND retry_at <= clock_timestamp()
     ORDER BY retry_at LIMIT 10`);
-  for (const row of rows) {
-    await processInboxEvent(services, row.event_id, controls)
-      // A room_started has no participant to remove: it backs off and alerts like any pending item (design 4.3).
-      .catch(() => row.kind === "room_started"
-        ? recordWrite(services, () => recordStep(services, (db) => postpone(db, services, row.event_id)))
-        : failClosed(services, { id: row.event_id, ...targetOf(row),
-          ...(row.received_at ? { firstSeen: row.received_at.getTime() } : {}) }, controls, retain));
-  }
+  for (const row of rows) await decideOrFailClosed(services, row, controls, retain);
+}
+
+// Decides one stored event. A join whose check cannot be made fails closed; a room_started has no participant to
+// remove, so it backs off and alerts like any pending item (design 4.3).
+export function decideOrFailClosed(services: Services, row: InboxRow, controls?: JoinControls,
+  retain: (item: FailClosedItem) => void = alertUnpersisted(services)): Promise<unknown> {
+  return processInboxEvent(services, row.event_id, controls).catch(() => row.kind === "room_started"
+    ? recordWrite(services, () => recordStep(services, (db) => postpone(db, services, row.event_id)))
+    : failClosed(services, { id: row.event_id, ...targetOf(row),
+      ...(row.received_at ? { firstSeen: row.received_at.getTime() } : {}) }, controls, retain));
 }
