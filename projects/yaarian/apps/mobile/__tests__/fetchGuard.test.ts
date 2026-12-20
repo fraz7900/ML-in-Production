@@ -68,6 +68,36 @@ describe("credential egress guard (D-113)", () => {
     });
   });
 
+  describe("an unparseable URL is judged as network egress, never waved through", () => {
+    test.each([
+      ["names the token parameter", "http://[bad/x?access_token=abc"],
+      ["is an SDK credential path", "https://[bad/rtc/v1/validate"],
+      ["is a region lookup path", "https://[bad/settings/regions?x=1"],
+    ])("one that %s", async (_name, url) => {
+      const h = setup();
+      await refused(h, url);
+    });
+
+    test("one that contains a protected token", async () => {
+      const h = setup();
+      await refused(h, `http://[bad/x?t=${JWT}`);
+    });
+  });
+
+  describe("matches a protected token however the URL spells it", () => {
+    test("percent-encoded in the URL while the token itself has reserved characters", async () => {
+      const h = setup();
+      h.guard.protect("tok/en+1=", NOW + 60_000);
+      await refused(h, "https://app.example.test/x?t=tok%2Fen%2B1%3D");
+    });
+
+    test("verbatim in the URL when decoding would change it", async () => {
+      const h = setup();
+      h.guard.protect("tok%41x", NOW + 60_000);
+      await refused(h, "https://app.example.test/x?t=tok%41x");
+    });
+  });
+
   describe("refuses the protected room JWT in any HTTP(S) position", () => {
     test.each([
       ["a path segment", `https://app.example.test/x/${JWT}`],

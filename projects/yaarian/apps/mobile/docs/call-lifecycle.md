@@ -301,6 +301,15 @@ If a credential-bearing path cannot be guarded, withhold Room connect. Refuse va
 report a connection error for the failed call and disable automatic connect retries after failed upgrade.
 Keep the guard installed through abort, teardown and any delayed SDK work.
 
+Implementation note (slice 2d.1): `fetchGuard.ts` wraps the global `fetch` once, never unwraps, and refuses (with the
+fixed `credential_egress_refused`) any HTTP(S) request whose URL names `access_token`, is an `/rtc/validate`,
+`/rtc/v1/validate` or `/settings/regions` path, or contains a registered room JWT in the URL (raw or decoded) or in any
+header value; unparseable URLs are judged as network egress. `liveKitSignaling.connectRoom` is the only way the JWT
+enters the SDK: `wss://` plain origins only (no `ws://` even on loopback), guard installed, credentials unexpired, slot
+not aborted, SDK log silenced and the token registered with the guard before `room.connect` with `maxRetries: 0` and a
+finite timeout; every failure is a fixed `SignalingError` code. The real pinned `livekit-client` 2.26.3 is exercised by
+`liveKitSdkContainment.test.ts` (including the unguarded control that reproduces acceptance probe #106).
+
 Pass credentials in memory to the owned join only. Suppress SDK logging before it sees credentials and keep
 app logging, errors, telemetry and request inspection to fixed codes. Never forward raw SDK errors or URLs.
 The REST session credential stays in the authorization header or the app event socket subprotocol.
