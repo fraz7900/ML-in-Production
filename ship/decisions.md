@@ -3367,3 +3367,17 @@ six are the recommended options"). The operator's message, quoted:
   confirm red when reverted), then one Astra and one Opus check of the delta; give it to Sol on codex-work (T-019 track
   record, seat idle)."
 - Answer: (a). Changes: one narrow pass on #123 by the Sol implementer (codex-work); then one Astra and one Opus check.
+
+## D-176 (2026-12-20 ~21:00 EST): orchestrator (brief owner): T-030 slice 3 clarifications (pool isolation)
+
+- Asked by: the Sol implementer on T-030 slice 3 (brief tasks/T-030.s3.md, PR #125). Not a human decision.
+- 1. Admission: a bounded pre-auth pool for the auth step (D-146 auth deadline and caps unchanged) plus per-account
+  admission after authentication (K slots per account). No per-viewer connection reservation. Guarantee to prove: one
+  account holds at most K slots and K plus the pre-auth pool is well below the foreground partition size; capacity
+  arithmetic in the PR body; sizes are configuration with tested defaults.
+- 2. Test P1: the friend's slow work targets a different relationship (holds connections, takes no lock the viewer
+  needs); same-pair lock coupling is T-029 / T-030 slices 4-6 (D-157), not pool isolation. Paired control: the same
+  friend idle.
+- 3. Routing only at the app and delivery boundaries (app.ts, db.ts, delivery wiring, the admission module). Sites that
+  would need a change in auth/, consent/, calls/, rooms/ or safety/ (push callbacks capturing foreground services,
+  retryInbox's intake pool) stay and are listed in the PR body as follow-ups with file:line.
