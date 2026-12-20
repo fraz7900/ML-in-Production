@@ -1,0 +1,31 @@
+--- a/projects/yaarian/services/backend/src/webhook-intake.test.ts
++++ b/projects/yaarian/services/backend/src/webhook-intake.test.ts
+@@ -344,4 +344,28 @@
+       await killer.close();
+     }
+   });
++
++  it.each(['"utf-8', 'utf-8"'])("rejects unmatched charset quote %s", async charset => {
++    const e = event();
++    const body = Buffer.from(JSON.stringify(e));
++    const result = await post(body, { authorization: await token(body),
++      "content-type": "application/webhook+json; charset=" + charset });
++    expect({status: result.status, stored: (await rows(e.id)).length}).toEqual({status: 415, stored: 0});
++  });
++
++  it("classifies signed decoding errors and never stores failed deliveries", async () => {
++    const before = await total();
++    for (const body of [Buffer.from("not JSON"), Buffer.from(JSON.stringify(event({room: 5}))),
++      ...["-9223372036854775809", "9223372036854775808"].map(createdAt => Buffer.from(JSON.stringify(event({createdAt}))))]) {
++      const count = lines.length;
++      expect((await post(body)).status).toBe(401);
++      expect((await signed(body, {ttl: -120})).status).toBe(401);
++      expect((await signed(body, {secret: "test-only-different"})).status).toBe(401);
++      expect((await signed(body, {hash: Buffer.concat([body,Buffer.from(" ")])})).status).toBe(401);
++      expect(lines.length).toBe(count);
++      expect(await signed(body)).toEqual({ status: 400, body: "" });
++      expect(lines.slice(count).map(line => JSON.parse(line))).toEqual([{error:"livekit_event_malformed"}]);
++      expect(await total()).toBe(before);
++    }
++  });
+ });
