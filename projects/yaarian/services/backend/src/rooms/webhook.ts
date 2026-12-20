@@ -7,7 +7,7 @@ import type { Pool } from "pg";
 import type { Config } from "../config.js";
 import { transact } from "../db.js";
 import { createLogging } from "../logging.js";
-import type { JoinOutcome } from "./join-check.js";
+import type { FailClosedItem, JoinOutcome } from "./join-check.js";
 
 // T-019.1c (join-check design section 1): the internal LiveKit webhook intake. It verifies the signature over the
 // raw body and stores the event in the inbox, keyed by event id. A separate Fastify instance, never part of the
@@ -83,9 +83,12 @@ function project(event: WebhookEvent): InboxItem | null | undefined {
   return identity && participantSid ? { ...base, identity, participantSid } : undefined;
 }
 
-// `check` decides a stored event (T-019.1d); without it the intake only stores.
+
+// `check` decides a stored event and `failClosed` removes its participant when no decision could be made (T-019.1d);
+// without them the intake only stores. `controls` are test-only hooks passed in by code, never read from config.
 export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (line: string) => void;
-  check?: (eventId: string) => Promise<JoinOutcome> }): FastifyInstance {
+  check?: (eventId: string) => Promise<JoinOutcome>; failClosed?: (item: FailClosedItem) => Promise<void>;
+  controls?: { drop?: () => boolean } }): FastifyInstance {
   const { pool, config } = options;
   const logging = createLogging(options.log ?? (() => undefined));
   const receiver = new WebhookReceiver(config.LIVEKIT_API_KEY, config.LIVEKIT_API_SECRET);
@@ -144,6 +147,13 @@ export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (li
       return respond(reply, 400);
     }
     if (item === null) return respond(reply, 204);
+    if (options.controls?.drop?.()) return respond(reply, 204);
+    const failClosed = async () => {
+      if (item.kind === "participant_joined" && item.identity && item.participantSid) {
+        await options.failClosed?.({ id: item.id, roomName: item.roomName, roomSid: item.roomSid, identity: item.identity,
+          participantSid: item.participantSid });
+      }
+    };
     // A stale verified event is still processed: the decision is a fresh check at processing time.
     const nowSeconds = BigInt(Math.floor(Date.now() / 1000));
     if (item.createdAt < nowSeconds - STALE_PAST_SECONDS || item.createdAt > nowSeconds + STALE_FUTURE_SECONDS) {
@@ -157,8 +167,9 @@ export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (li
         [item.id, item.kind, item.createdAt.toString(), item.roomName, item.roomSid, item.identity, item.participantSid]);
       });
     } catch {
-      // T-019.1d-ii adds the fail-closed removal here; until then a DB error only reports.
+      // Fail closed: the verified target is removed from memory, with no database. Webhook redelivery is not relied on.
       logging.warnWebhook("livekit_inbox_unavailable");
+      await failClosed();
       return respond(reply, 503);
     }
     if (options.check) {
@@ -166,6 +177,7 @@ export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (li
         if (await options.check(item.id) === "ignored") logging.warnWebhook("livekit_event_ignored");
       } catch {
         logging.warnWebhook("livekit_check_failed");
+        await failClosed();
         return respond(reply, 503);
       }
     }

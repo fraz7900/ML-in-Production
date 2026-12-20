@@ -112,15 +112,21 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
     ["a removed friendship", (w) => sql("UPDATE friendships SET removed_at = clock_timestamp() WHERE id = $1", [w.friendship])],
     ["a friendship that is not warmed up", (w) => sql("UPDATE friendships SET warmed_up_at = NULL WHERE id = $1", [w.friendship])],
   ];
-  it.each(denials)("denies %s: commits a removal item bound to the joined generation and keeps the call", async (_name, mutate, over) => {
+  // T-019.1d-ii: when the joined room generation is gone (absent, or another SID), design 4.2 step 1 completes the
+  // committed removal item at once, so its row ends done instead of waiting for a retry. The other denials keep the
+  // item pending here because this fake offers no participant list (an uncertain removal is retried).
+  const generationGone = new Set(["a room SID of an older generation while the current room matches", "a probed room with another SID", "an absent room"]);
+  it.each(denials)("denies %s: commits a removal item bound to the joined generation and keeps the call", async (name, mutate, over) => {
     const w = await world();
     await mutate(w);
     const id = await event(w, over);
     const before = await row(id);
     const cleanupBefore = await cleanupRows(w);
     expect(await processInboxEvent(services(), id)).toBe("denied");
-    expect(await row(id)).toMatchObject({ state: "pending", work: "remove", room_name: before.room_name, room_sid: before.room_sid,
-      identity: before.identity, participant_sid: before.participant_sid });
+    expect(await row(id)).toMatchObject(generationGone.has(name)
+      ? { state: "done", work: "remove", room_name: null, participant_sid: null }
+      : { state: "pending", work: "remove", room_name: before.room_name, room_sid: before.room_sid,
+        identity: before.identity, participant_sid: before.participant_sid });
     expect((await sql("SELECT state FROM calls WHERE id = $1", [w.id])).rows[0].state).toBe("accepted");
     expect(await cleanupRows(w)).toEqual(cleanupBefore);
     expect(closed).toEqual([]);
