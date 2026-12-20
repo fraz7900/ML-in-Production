@@ -23,7 +23,10 @@ export interface OrderedConsentScope {
   warmedUp: boolean;
 }
 
+/** What `loadOrderedConsent` read, bound to the friendship and writer it was read for (F-T-030-862). */
 export interface OrderedConsentRows {
+  friendshipId: string;
+  writer: string;
   ownVersion: number;
   high: number;
 }
@@ -32,25 +35,22 @@ export type OrderedConsentDecision =
   | { kind: "applied"; offer: Omit<OrderedConsentOffer, "receipt">; high: number }
   | { kind: "refused"; conflict: OrderedConsentConflict };
 
-interface CounterRow { own_version: string; high: string }
-
 /**
- * Level 8 of the lock order: the viewer's owner row `FOR UPDATE`, then this writer's row (created at zero on first use,
- * W3), also `FOR UPDATE`. Both are held to COMMIT. The friend's owner row is never locked.
+ * Level 8 of the lock order: the viewer's owner row `FOR UPDATE`, which serializes every writer of this owner, then this
+ * writer's row `FOR UPDATE` if it exists. Both are held to COMMIT. A writer never seen before reads as zero and gets its
+ * row only when a write is decided (W3 step 1 and 2), so an era, duplicate or sequence refusal creates nothing
+ * (F-T-030-861). The friend's owner row is never locked.
  */
 export async function loadOrderedConsent(db: PoolClient, scope: OrderedConsentScope, writer: string): Promise<OrderedConsentRows> {
   const { friendshipId, account } = scope;
-  await db.query("SELECT 1 FROM consent_owners WHERE friendship_id = $1 AND account_id = $2 FOR UPDATE", [friendshipId, account]);
-  await db.query(`
-    INSERT INTO consent_writers (friendship_id, account_id, writer) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING
+  const owner = await one<{ own_version: string }>(db, `
+    SELECT own_version::text FROM consent_owners WHERE friendship_id = $1 AND account_id = $2 FOR UPDATE
+  `, [friendshipId, account]);
+  if (!owner) throw new Error("consent_owner_missing");
+  const written = await one<{ high: string }>(db, `
+    SELECT high::text FROM consent_writers WHERE friendship_id = $1 AND account_id = $2 AND writer = $3 FOR UPDATE
   `, [friendshipId, account, writer]);
-  const row = await one<CounterRow>(db, `
-    SELECT o.own_version::text, w.high::text
-    FROM consent_owners o JOIN consent_writers w USING (friendship_id, account_id)
-    WHERE o.friendship_id = $1 AND o.account_id = $2 AND w.writer = $3 FOR UPDATE OF w
-  `, [friendshipId, account, writer]);
-  if (!row) throw new Error("consent_owner_missing");
-  return { ownVersion: Number(row.own_version), high: Number(row.high) };
+  return { friendshipId, writer, ownVersion: Number(owner.own_version), high: Number(written?.high ?? 0) };
 }
 
 function conflict(scope: OrderedConsentScope, reason: OrderedConsentConflictReason, high: number, ownVersion: number) {
@@ -68,13 +68,19 @@ export async function decideOrderedConsent(db: PoolClient, scope: OrderedConsent
   const { friendshipId, account, friend } = scope;
   const { writer, op, writeSeq, base, enabled } = update;
   const { ownVersion, high } = rows;
+  // A caller bug, never a client error: the path/body match is the route's check (W3 step 1).
+  if (rows.writer !== writer || rows.friendshipId !== friendshipId || update.friendshipId !== friendshipId) {
+    throw new Error("consent_rows_mismatch");
+  }
   if (update.era !== scope.era) return conflict(scope, "era", high, ownVersion);
   if (await one(db, "SELECT 1 FROM consent_ops WHERE friendship_id = $1 AND account_id = $2 AND writer = $3 AND op = $4",
     [friendshipId, account, writer, op])) return conflict(scope, "duplicate", high, ownVersion);
   if (writeSeq <= high) return conflict(scope, "sequence", high, ownVersion); // The OFF base is never compared.
 
-  await db.query("UPDATE consent_writers SET high = $4 WHERE friendship_id = $1 AND account_id = $2 AND writer = $3",
-    [friendshipId, account, writer, writeSeq]);
+  await db.query(`
+    INSERT INTO consent_writers (friendship_id, account_id, writer, high) VALUES ($1, $2, $3, $4)
+    ON CONFLICT (friendship_id, account_id, writer) DO UPDATE SET high = EXCLUDED.high
+  `, [friendshipId, account, writer, writeSeq]);
   await db.query("INSERT INTO consent_ops (friendship_id, account_id, writer, op) VALUES ($1, $2, $3, $4)",
     [friendshipId, account, writer, op]);
 
