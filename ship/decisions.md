@@ -2143,7 +2143,7 @@ six are the recommended options"). The operator's message, quoted:
       the PUT with a revision-accepting schema; plus 203's tests.
   (c) Keep the fix and require slices 2 and 3 to land on main together (by merge order), with no separate mobile PR.
 
-## D-100 (PENDING, asked 2026-12-19 22:30 EST): T-022 did not converge (D-098 stop condition reached)
+## D-100 (ANSWERED, see D-101; asked 2026-12-19 22:30 EST): T-022 did not converge (D-098 stop condition reached)
 
 - Asked by: the orchestrator, as D-098 requires ("if the Opus check or the Astra delta finds another new BLOCKER or
   MAJOR in the T-022 diff, there is NO further pass. Record T-022 as failed to converge and put (c) [...] to the human
@@ -2168,3 +2168,18 @@ six are the recommended options"). The operator's message, quoted:
   (b) Accept PR #58 with F-T-022-1001 documented as a known, mitigated limit and fixed in a follow-up hardening task
       before any new dependency; needs your explicit waiver of PROJECT.md's Astra supply-chain PASS rule for PR #58.
   (c) Allow one more narrow pass (the reviewer's fixed-top-level-lines rule) despite D-098, then the Astra delta.
+
+## D-101 (2026-12-19 ~22:25 EST): human: answer to D-100 (T-022 did not converge)
+
+- Answered by the human ("Yes go with a"), relayed by the operator in Paseo. Relayed meaning: "stop the pnpm migration
+  for M1 and stay on npm (this reverses D-026). [...] Record T-022 as stopped by the human (D-100 (a)), not failed or
+  accepted. [...] Close PR #58 with a short comment linking D-100 and the evidence [...]. Do NOT merge it. Do NOT delete
+  the branch agent/T-022-pnpm or the worktrees' evidence [...]. Close PR #72 [...] moot because #58 is closed. [...]
+  Add one backlog entry (not started): 'retry pnpm migration with a library-based lockfile parser', pointing at the
+  F-T-022-1001, 901, 902 findings and the 37/45-case probe matrices. Do not start it. Anything on main or in other open
+  PRs that assumed pnpm must stay on npm. MINOR 1003 [...] is then correct; drop it. Release the T-022 agents [...]."
+- What it changes: D-026 (npm -> pnpm) is REVERSED; projects/yaarian stays on npm with the reviewed package-lock.json
+  on main. T-022 is blocked as "stopped by the human (D-101)". PR #58 and PR #72 are closed unmerged; branches and
+  evidence (ship/reviews/T-022.1-8.json, ship/reports/review-artifacts/T-022/) are kept. F-T-022-1003 is dropped.
+  Backlog (not started): retry the pnpm migration with a library-based lockfile parser (see F-T-022-901, 902, 1001 and
+  the 37-spelling and 45-case hook probe matrices: fix3-opus-*, r2-astra-matrix.py, fix4-opus-*, fix5-opus-*).

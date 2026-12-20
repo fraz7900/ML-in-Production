@@ -1133,3 +1133,11 @@ WSL (as your normal user):
   Launched the slice 2 Astra round-1 review on codex-personal (f9e1d529). The slice 2 fix pass waits for that review
   and for D-099 (slice 1 naming). 301's fix (heartbeat or liveness rule) may need a design call; to be decided with the
   brief.
+- 2026-12-19 22:40 EST D-101 (human, relayed: D-100 (a)). T-022 STOPPED by the human (shipctl: blocked, reason
+  "stopped by the human (D-101)"); D-026 reversed; projects/yaarian stays on npm (reviewed package-lock.json on main).
+  PR #58 and PR #72 closed unmerged with comments; branches agent/T-022-pnpm and chore/critical-paths-T-022 and all
+  evidence kept (ship/reviews/T-022.1-8.json, ship/reports/review-artifacts/T-022/). F-T-022-1003 dropped (npm ci is
+  correct). No T-022 agent runs any more (no Astra delta, Checker or Opus check); seats freed for T-028.
+  BACKLOG (not started): "retry pnpm migration with a library-based lockfile parser" (see F-T-022-901, 902, 1001 and
+  the probe matrices fix3-opus-* (37 spellings), r2-astra-matrix.py (45 cases), fix4-opus-*, fix5-opus-*).
+  Open PRs checked: none assumes pnpm (#61, #70, #71 use npm from main).
