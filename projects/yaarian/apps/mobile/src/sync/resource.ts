@@ -12,15 +12,20 @@
  */
 
 export interface ResourceSpec<S, F extends object> {
-  read(): Promise<S>;
-  /** Sends every pending field in one request; `confirmed` is what the client last knew. */
-  write(values: Partial<F>, confirmed: S | null): Promise<S>;
+  /** `verifying`: the read answers a doubt (`RevisionResource`); an explicit refresh passes false. */
+  read(verifying?: boolean): Promise<S>;
+  /**
+   * Sends every pending field in one request; `confirmed` is what the client last knew. A revision-ordered resource
+   * (`RevisionResource`) may answer `null`: the write succeeded and its confirmation arrives later through `offer`.
+   */
+  write(values: Partial<F>, confirmed: S | null): Promise<S | null>;
   /** How each field is read back out of a server state (compared with `===`). */
   fields: { [K in keyof F]-?: (state: S) => F[K] };
   same(a: S, b: S): boolean;
   /** True when the server may or may not have applied a failed write (network, 5xx, malformed reply). */
   isAmbiguous(failure: unknown): boolean;
-  describe(failure: unknown): string;
+  /** The user-facing text for a failure; null is silent (a conflict that one recovery read settles). */
+  describe(failure: unknown): string | null;
   /** Runs `run` after `delayMs`; returns a canceller. Defaults to `setTimeout`. */
   schedule?(run: () => void, delayMs: number): () => void;
 }
@@ -60,31 +65,31 @@ export const defaultSchedule = (run: () => void, delayMs: number): (() => void) 
 };
 
 export class Resource<S, F extends object> {
-  private confirmed: S | null = null;
-  private desired = new Map<keyof F, Entry>();
-  private inFlight: ReadonlyMap<keyof F, number> | null = null; // field -> generation sent
+  protected confirmed: S | null = null;
+  protected desired = new Map<keyof F, Entry>();
+  protected inFlight: ReadonlyMap<keyof F, number> | null = null; // field -> generation sent
   private gen = 0;
-  private epoch = 0;
-  private seq = 0;
+  protected epoch = 0;
+  protected seq = 0;
   private appliedSeq = 0;
   private hints: readonly S[] = [];
   private hintCut = 0; // reads with a seq up to this one started before the newest hint
   private uncertain = false;
   private readOwed = false;
-  private reading = 0; // reads of any kind that have not answered
+  protected reading = 0; // reads of any kind that have not answered
   private verifies = new Map<number, { epoch: number; cancel: () => void }>(); // owed reads that have not answered
   private releasedSeq = 0; // owed reads up to this seq no longer hold back writes (VERIFY_WAIT_MS passed)
-  private retryDelay = 0;
-  private cancelRetry: (() => void) | null = null;
-  private notice: string | null = null;
-  private loadError: string | null = null;
-  private detached = false;
-  private closed = false; // terminal (`close`): every later completion is ignored and starts nothing
-  private finishing: { sent: boolean; done: () => void; promise: Promise<void> } | null = null; // `finish`: the sign-out drain
-  private snapshot: ResourceSnapshot<S, F>;
+  protected retryDelay = 0;
+  protected cancelRetry: (() => void) | null = null;
+  protected notice: string | null = null;
+  protected loadError: string | null = null;
+  protected detached = false;
+  protected closed = false; // terminal (`close`): every later completion is ignored and starts nothing
+  protected finishing: { sent: boolean; done: () => void; promise: Promise<void> } | null = null; // `finish`: the sign-out drain
+  protected snapshot: ResourceSnapshot<S, F>;
   private readonly listeners = new Set<() => void>();
 
-  constructor(private readonly spec: ResourceSpec<S, F>) {
+  constructor(protected readonly spec: ResourceSpec<S, F>) {
     this.snapshot = this.build();
   }
 
@@ -139,7 +144,7 @@ export class Resource<S, F extends object> {
     this.finishing?.done();
   }
 
-  private stopTimers(): void {
+  protected stopTimers(): void {
     this.cancelRetry?.();
     this.cancelRetry = null;
     for (const verify of this.verifies.values()) verify.cancel();
@@ -169,7 +174,7 @@ export class Resource<S, F extends object> {
     this.drain();
   }
 
-  private build(): ResourceSnapshot<S, F> {
+  protected build(): ResourceSnapshot<S, F> {
     const desired = Object.fromEntries([...this.desired].map(([field, entry]) => [field, entry.value])) as Partial<F>;
     return {
       confirmed: this.confirmed,
@@ -180,7 +185,7 @@ export class Resource<S, F extends object> {
     };
   }
 
-  private emit(): void {
+  protected emit(): void {
     this.snapshot = this.build();
     if (this.detached || this.finishing !== null) return; // nothing is published to views once the sign-out drain starts
     for (const listener of [...this.listeners]) listener();
@@ -201,7 +206,7 @@ export class Resource<S, F extends object> {
   }
 
   /** Decides the next request. A read the resource owes goes before any write, for at most VERIFY_WAIT_MS. */
-  private drain(): void {
+  protected drain(): void {
     if (this.closed) return;
     if (this.finishing !== null) {
       this.drainFinish(this.finishing);
@@ -218,7 +223,7 @@ export class Resource<S, F extends object> {
   }
 
   /** The drain: wait for the write in flight, send what is pending once, then report done. */
-  private drainFinish(finishing: { sent: boolean; done: () => void }): void {
+  protected drainFinish(finishing: { sent: boolean; done: () => void }): void {
     if (this.inFlight !== null) return;
     if (!finishing.sent) {
       finishing.sent = true;
@@ -227,7 +232,7 @@ export class Resource<S, F extends object> {
     if (this.inFlight === null) finishing.done();
   }
 
-  private dispatchWrite(): void {
+  protected dispatchWrite(): void {
     if (this.inFlight !== null) return; // the guard comes before any comparison (F-T-018-306)
     const retired = this.retireSatisfied();
     if (this.desired.size === 0) {
@@ -248,7 +253,7 @@ export class Resource<S, F extends object> {
   }
 
   /** Rule 5: an entry equal to `confirmed` is dropped only here, with nothing in flight and no doubt about `confirmed`. */
-  private retireSatisfied(): boolean {
+  protected retireSatisfied(): boolean {
     if (this.uncertain || this.hints.length > 0 || this.confirmed === null) return false; // unverified: send the intent
     const confirmed = this.confirmed;
     const kept = [...this.desired].filter(([field, entry]) => entry.value !== this.spec.fields[field](confirmed));
@@ -257,12 +262,12 @@ export class Resource<S, F extends object> {
     return changed;
   }
 
-  private retire(sent: ReadonlyMap<keyof F, number>): void {
+  protected retire(sent: ReadonlyMap<keyof F, number>): void {
     const kept = [...this.desired].filter(([field, entry]) => sent.get(field) !== entry.gen);
     this.desired = new Map(kept);
   }
 
-  private async write(values: Partial<F>, sent: ReadonlyMap<keyof F, number>, seq: number): Promise<void> {
+  protected async write(values: Partial<F>, sent: ReadonlyMap<keyof F, number>, seq: number): Promise<void> {
     let reply: S | null = null;
     let failure: unknown = null;
     let failed = false;
@@ -278,13 +283,14 @@ export class Resource<S, F extends object> {
     this.retire(sent);
     this.cancelRetry?.(); // a write just settled: verify now instead of waiting for the retry timer
     this.cancelRetry = null;
-    if (!failed) this.applyReply(reply as S, seq);
+    if (!failed) this.applyReply(reply, seq);
     else this.settleFailure(failure);
     this.emit();
     this.drain();
   }
 
-  private applyReply(reply: S, seq: number): void {
+  protected applyReply(reply: S | null, seq: number): void {
+    if (reply === null) return;
     if (seq > this.appliedSeq) {
       this.confirmed = reply;
       this.appliedSeq = seq;
@@ -295,12 +301,12 @@ export class Resource<S, F extends object> {
     else this.hintCut = this.seq;
   }
 
-  private settleFailure(failure: unknown): void {
+  protected settleFailure(failure: unknown): void {
     this.notice = this.spec.describe(failure);
     if (this.spec.isAmbiguous(failure)) this.uncertain = true; // only a read can say what the server holds
   }
 
-  private async read(verifying: boolean): Promise<void> {
+  protected async read(verifying: boolean): Promise<void> {
     this.seq += 1;
     const ticket: Ticket = { seq: this.seq, epoch: this.epoch, busy: this.inFlight !== null };
     this.reading += 1;
@@ -337,7 +343,7 @@ export class Resource<S, F extends object> {
     this.verifies.delete(seq);
   }
 
-  private later(run: () => void, delayMs: number): () => void {
+  protected later(run: () => void, delayMs: number): () => void {
     return (this.spec.schedule ?? defaultSchedule)(run, delayMs);
   }
 
@@ -360,14 +366,14 @@ export class Resource<S, F extends object> {
     this.cancelRetry = null;
   }
 
-  private readFailed(failure: unknown, verifying: boolean): void {
+  protected readFailed(failure: unknown, verifying: boolean): void {
     if (this.confirmed === null) this.loadError = this.spec.describe(failure);
     else this.notice ??= this.spec.describe(failure);
     if (verifying) this.backOff();
   }
 
   /** A failed verification is retried after 1 s, doubling to 30 s; pending writes go on meanwhile. */
-  private backOff(): void {
+  protected backOff(): void {
     if (this.cancelRetry !== null) return;
     this.retryDelay = this.retryDelay === 0 ? RETRY_FIRST_MS : Math.min(this.retryDelay * 2, RETRY_MAX_MS);
     this.cancelRetry = this.later(() => {
