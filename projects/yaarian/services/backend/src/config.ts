@@ -33,6 +33,8 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
     LIVEKIT_TOKEN_TTL_SECONDS: integer(1, 60).default(60),
     ROOM_CLEANUP_ALERT_ATTEMPTS: integer(1).default(5),
     ROOM_CLEANUP_ALERT_AGE_SECONDS: integer(1).default(60),
+    // Join check lock wait (design 2): 2 x the 2 s RPC timeout + 1 s, because a live-call lock holder may hold the lock across one probe.
+    JOIN_CHECK_LOCK_WAIT_MS: integer(1, 60_000).default(5_000),
     DISCOVERY_CURSOR_SECRET: allowLocalDev ? cursorKey.default("yaarian-local-cursor-signing-only") : cursorKey, // pragma: allowlist secret
     WARMUP_MIN_MESSAGES_EACH: integer(0).default(DEFAULT_WARMUP_POLICY.minMessagesEach),
     WARMUP_MIN_AGE_HOURS: integer(0).default(DEFAULT_WARMUP_POLICY.minAgeHours),

@@ -1,0 +1,354 @@
+import { createHash } from "node:crypto";
+
+import { roomTokenEligibility } from "@yaarian/shared";
+import type { PoolClient } from "pg";
+
+import { callDeadline, expireCall, lockCall, relationship } from "../calls/routes.js";
+import { warmUp } from "../consent/routes.js";
+import { dbNow, lockAccounts, one, transact, type Db } from "../db.js";
+import { change, type Deliver } from "../delivery.js";
+import type { Services } from "../services.js";
+import { JoinCheckError, joinClock, waitForPhase, type Phase } from "./join-phases.js";
+import { queueRoomCleanup, type RoomInfo } from "./media.js";
+
+// T-019.1d (join-check design sections 1, 2 and 4.2): the decision for a verified `participant_joined` stored in the
+// inbox, the removal of a denied participant, and the fail-closed path.
+
+// "outdated" retries within the lock budget and "removal" resumes a committed item; neither leaves this module.
+export type JoinOutcome = "allowed" | "denied" | "ignored" | "done" | "pending";
+// Any failure while checking (database, LiveKit probe, lock budget). Callers treat it as "remove" (fail closed).
+export { JoinCheckError } from "./join-phases.js";
+
+// A statement may wait for locks up to the budget, then needs this much to run.
+const STATEMENT_SLACK_MS = 2_000;
+
+// Refresh the lock and statement timeouts against the same deadline between stages (F-T-019-1201).
+// An exhausted deadline is a check error.
+async function limitWaits(db: PoolClient, deadline: number, statementSlackMs = STATEMENT_SLACK_MS): Promise<void> {
+  const left = Math.floor(deadline - joinClock.now());
+  if (left < 1) throw new JoinCheckError();
+  await db.query(`SET LOCAL lock_timeout = ${left}`);
+  await db.query(`SET LOCAL statement_timeout = ${left + statementSlackMs}`);
+}
+
+interface InboxRow {
+  event_id: string;
+  kind: string;
+  work: string;
+  room_name: string;
+  room_sid: string;
+  identity: string;
+  participant_sid: string;
+}
+
+// What the probe is compared against. Read without a lock before the probe and again under the lock; a difference
+// means the probe describes an older generation and must be repeated (F-T-019-203).
+interface Generation { nonce: string | null; sid: string | null; provisioning: string | null; cleanup: boolean }
+
+function readGeneration(db: Db, callId: string): Promise<Generation | undefined> {
+  return one<Generation>(db, `
+    SELECT c.room_nonce AS nonce, c.room_sid AS sid,
+      (SELECT nonce FROM room_provisioning WHERE call_id = c.id) AS provisioning,
+      EXISTS (SELECT 1 FROM room_cleanup WHERE call_id = c.id) AS cleanup
+    FROM calls c WHERE c.id = $1`, [callId]);
+}
+
+const sameGeneration = (a: Generation, b: Generation) =>
+  a.nonce === b.nonce && a.sid === b.sid && a.provisioning === b.provisioning && a.cleanup === b.cleanup;
+
+async function probeRoom({ media }: Pick<Services, "media">, name: string): Promise<RoomInfo | null> {
+  const named = (await media.rooms([name])).filter((room) => room.name === name);
+  // Two rooms with one name cannot be told apart by name: an uncertain probe.
+  if (named.length > 1) throw new JoinCheckError();
+  return named[0] ?? null;
+}
+
+async function completeRow(db: Db, eventId: string): Promise<void> {
+  await db.query(`UPDATE livekit_inbox SET state = 'done', completed_at = clock_timestamp(),
+    room_name = NULL, room_sid = NULL, identity = NULL, participant_sid = NULL WHERE event_id = $1 AND state = 'pending'`, [eventId]);
+}
+
+async function cleanupDueNow(db: PoolClient, deliver: Deliver, services: Services, callId: string): Promise<void> {
+  await queueRoomCleanup(db, deliver, services, callId);
+  await db.query("UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id = $1", [callId]);
+}
+
+// Step 3 to 5 under the call lock; no RPC runs here. Returns "outdated" when the probe no longer matches.
+async function decideUnderLock(db: PoolClient, deliver: Deliver, services: Services, row: InboxRow,
+  snapshot: Generation, room: RoomInfo | null): Promise<JoinOutcome | "outdated"> {
+  const { call, accounts, friendship, now } = await lockCall(db, row.room_name);
+  const retained = (await readGeneration(db, call.id))!;
+  if (!sameGeneration(snapshot, retained)) return "outdated";
+  let live = await expireCall(db, services, deliver, call, now);
+  const party = await one<{ account_id: string }>(db,
+    "SELECT account_id FROM call_participants WHERE call_id = $1 AND identity = $2", [call.id, row.identity]);
+  const isParty = party !== undefined && [call.caller, call.callee].includes(party.account_id);
+  const warmed = await warmUp(db, friendship, now, deliver, services);
+  const eligible = roomTokenEligibility({
+    ...await relationship(db, friendship, accounts, call.caller, call.callee, warmed),
+    requesterIsParticipant: isParty, callState: live.state,
+  }).eligible;
+  const currentGeneration = live.room_ready_at !== null && retained.sid !== null && retained.nonce !== null
+    && retained.provisioning === null && !retained.cleanup
+    && room?.sid === retained.sid && room.metadata === retained.nonce && row.room_sid === retained.sid;
+  let allowed = isParty && eligible && live.state === "accepted" && currentGeneration;
+  if (allowed) {
+    const checked = await dbNow(db);
+    if (checked.getTime() >= callDeadline(live, services.config)) {
+      live = await expireCall(db, services, deliver, live, checked);
+      allowed = false;
+    }
+  }
+  if (allowed) {
+    await completeRow(db, row.event_id);
+    return "allowed";
+  }
+  // An ended, expired, declined, cancelled or ringing call must have no room; a bad participant of a live call
+  // never destroys it. The stale-room repair of a live call is T-019.1e.
+  if (live.state !== "accepted") await cleanupDueNow(db, deliver, services, call.id);
+  await db.query("UPDATE livekit_inbox SET work = 'remove', retry_at = clock_timestamp() WHERE event_id = $1", [row.event_id]);
+  return "denied";
+}
+
+// One step of a check. "denied" and "removal" carry the verified target in memory, so the removal that follows never
+// depends on another database read (F-T-019-1208).
+type Step =
+  | { outcome: "allowed" | "ignored" | "done" | "pending" | "outdated" }
+  | { outcome: "denied" | "removal"; target: RemovalTarget };
+
+const targetOf = (row: InboxRow): RemovalTarget =>
+  ({ roomName: row.room_name, roomSid: row.room_sid, identity: row.identity, participantSid: row.participant_sid });
+
+async function attempt(services: Services, eventId: string, deadline: number, phase: Phase): Promise<Step> {
+  const { pool } = services;
+  // The first reads are bounded like every later statement (F-T-019-1202).
+  const first = await transact(pool, async (db): Promise<{ step: Step } | { row: InboxRow; snapshot: Generation }> => {
+    await limitWaits(db, deadline);
+    const row = await one<InboxRow>(db, `SELECT event_id, kind, work, room_name, room_sid, identity, participant_sid
+      FROM livekit_inbox WHERE event_id = $1 AND state = 'pending'`, [eventId]);
+    if (!row) return { step: { outcome: "done" } };
+    if (row.kind !== "participant_joined") return { step: { outcome: "pending" } };
+    if (row.work === "remove") return { step: { outcome: "removal", target: targetOf(row) } };
+    const snapshot = await readGeneration(db, row.room_name);
+    if (!snapshot) {
+      // Scope own_calls: a room that is no call in this database is none of our business (exclusive scope is T-019.1g).
+      await limitWaits(db, deadline);
+      await completeRow(db, eventId);
+      return { step: { outcome: "ignored" } };
+    }
+    return { row, snapshot };
+  }, {
+    beforeCommit: (result) => {
+      if (!result) throw new JoinCheckError();
+      if ("step" in result && result.step.outcome === "ignored") phase.gate();
+    },
+    afterCommit: (result) => {
+      if (result && "step" in result) phase.observeCommit();
+    },
+  });
+  if ("step" in first) return first.step;
+  phase.checkDecisionTime();
+  const { row, snapshot } = first;
+  const room = await probeRoom(services, row.room_name);
+  phase.checkDecisionTime();
+  return change(pool, async (db, deliver): Promise<Step> => {
+    await limitWaits(db, deadline);
+    const locked = await one<InboxRow>(db, `SELECT event_id, kind, work, room_name, room_sid, identity, participant_sid
+      FROM livekit_inbox WHERE event_id = $1 AND state = 'pending' FOR UPDATE`, [eventId]);
+    if (!locked) return { outcome: "done" };
+    if (locked.work !== "check") return { outcome: "removal", target: targetOf(locked) };
+    // lockCall takes these locks in this order with no budget of its own, and a wait per statement could add up to
+    // more than the budget (F-T-019-1201). Take them here, each wait limited to what is left; lockCall then finds
+    // them already held.
+    const parties = await one<{ caller: string; callee: string }>(db, "SELECT caller, callee FROM calls WHERE id = $1", [locked.room_name]);
+    if (!parties) throw new JoinCheckError();
+    await limitWaits(db, deadline);
+    await lockAccounts(db, parties.caller, parties.callee);
+    await limitWaits(db, deadline);
+    await db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [locked.room_name]);
+    await limitWaits(db, deadline);
+    const outcome = await decideUnderLock(db, deliver, services, locked, snapshot, room);
+    return outcome === "denied" ? { outcome, target: targetOf(locked) } : { outcome };
+  }, {
+    beforeCommit: (result) => {
+      if (!result) throw new JoinCheckError();
+      if (result.outcome === "allowed" || result.outcome === "denied") phase.gate();
+      else phase.checkDecisionTime();
+    },
+    afterCommit: phase.observeCommit,
+    detach: (dispatch) => detachCleanup(services, dispatch),
+  });
+}
+
+// Decides one stored join and, when it is denied (or a committed removal item is resumed), removes the participant.
+// Resolves once the decision is committed; a removal that stays uncertain is retried by retryInbox, never dropped.
+// Rejects with JoinCheckError when no decision could be made within the lock budget (including every probe or
+// database error): the caller then fails closed.
+export async function processInboxEvent(services: Services, eventId: string, controls?: JoinControls,
+  deadline = joinClock.now() + services.config.JOIN_CHECK_LOCK_WAIT_MS): Promise<JoinOutcome> {
+  requireTestControls(services.config, controls);
+  let step: Step | undefined;
+  try {
+    while (joinClock.now() < deadline && (step === undefined || step.outcome === "outdated")) {
+      step = await waitForPhase(deadline, (phase) => attempt(services, eventId, deadline, phase));
+    }
+  } catch {
+    // A probe or database error, or the lock wait ran out (lock_timeout equals the remaining budget): not decided.
+  }
+  if (step === undefined || step.outcome === "outdated") throw new JoinCheckError();
+  if (!("target" in step)) return step.outcome;
+  await carryOutRemoval(services, eventId, step.target, controls).catch(() => undefined);
+  return "denied";
+}
+
+const detachedByPool = new WeakMap<Services["pool"], Set<Promise<void>>>();
+
+function detachCleanup(services: Services, dispatch: () => void | Promise<void>): void {
+  const pending = Promise.resolve().then(dispatch).catch(() => services.delivery.warnDropped());
+  if (services.config.DEPLOY_ENV !== "test") return;
+  const work = detachedByPool.get(services.pool) ?? new Set<Promise<void>>();
+  detachedByPool.set(services.pool, work);
+  work.add(pending);
+  void pending.finally(() => work.delete(pending));
+}
+
+export async function drainDetached(services: Pick<Services, "pool" | "config">): Promise<void> {
+  requireTestControls(services.config, {});
+  const work = detachedByPool.get(services.pool);
+  while (work?.size) await Promise.all(work);
+}
+
+// ---- Removal (design 4.2). Everything from here to the retry loop talks to LiveKit only, except the bookkeeping.
+
+export type RemovalPath = "join" | "fail_closed";
+// Test-only observation point, passed in by code and never reachable from configuration.
+export interface JoinControls { onRemoval?(entry: { path: RemovalPath; room: string; identity: string }): void }
+export interface RemovalTarget { roomName: string; roomSid: string; identity: string; participantSid: string }
+export type FailClosedItem = RemovalTarget & { id: string };
+
+type Removal = { done: false } | { done: true; replacement?: string | undefined };
+const MAX_REMOVALS_PER_PASS = 2;
+const COMPLETED_RETENTION = "1 hour";
+const FALLBACK_WRITE_BUDGET_MS = 2_500;
+const FALLBACK_STATEMENT_TIMEOUT_MS = 2_000;
+
+// Only a successful list completes the item; a failed or ambiguous list, or a remove that has no visible effect,
+// leaves it open. RemoveParticipant addresses an identity, so every step is bound to the room and participant SIDs.
+async function removeParticipant({ media }: Pick<Services, "media">, target: RemovalTarget, path: RemovalPath,
+  controls?: JoinControls): Promise<Removal> {
+  try {
+    for (let removals = 0; ; removals += 1) {
+      const named = (await media.rooms([target.roomName])).filter((room) => room.name === target.roomName);
+      if (named.length > 1) return { done: false };
+      if (!named[0] || named[0].sid !== target.roomSid) return { done: true };
+      // LiveKit identities are unique in a room. Two entries for one identity make the list ambiguous (any of them
+      // could be the target): never complete on it and never remove by identity (F-T-019-1203).
+      const sameIdentity = (await media.participants(target.roomName)).filter((entry) => entry.identity === target.identity);
+      if (sameIdentity.length > 1) return { done: false };
+      const present = sameIdentity[0];
+      if (!present || present.sid !== target.participantSid) return { done: true, replacement: present?.sid };
+      if (removals === MAX_REMOVALS_PER_PASS) return { done: false };
+      controls?.onRemoval?.({ path, room: target.roomName, identity: target.identity });
+      // The reply (success, 404, a lost reply) is inconclusive: the next list decides.
+      await media.remove(target.roomName, target.identity).catch(() => undefined);
+    }
+  } catch {
+    return { done: false };
+  }
+}
+
+// A replacement with the same identity gets the same section 2 decision, keyed by its own participant SID.
+async function queueFreshCheck(db: Db, target: RemovalTarget, participantSid: string): Promise<void> {
+  const eventId = `syn_${createHash("sha256").update(`${target.roomSid}\0${participantSid}`).digest("hex")}`;
+  await db.query(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, room_name, room_sid, identity, participant_sid)
+    VALUES ($1, 'participant_joined', floor(extract(epoch FROM clock_timestamp())), $2, $3, $4, $5) ON CONFLICT (event_id) DO NOTHING`,
+  [eventId, target.roomName, target.roomSid, target.identity, participantSid]);
+}
+
+// Back off (1 s growing to 30 s) and raise the fixed-code alert once per item at the configured attempts or age.
+async function postpone(db: Db, config: Services["config"], eventId: string): Promise<boolean> {
+  await db.query(`UPDATE livekit_inbox SET attempts = attempts + 1,
+    retry_at = clock_timestamp() + least(attempts + 1, 30) * interval '1 second' WHERE event_id = $1 AND state = 'pending'`, [eventId]);
+  // One conditional statement claims the alert: of any number of overlapping attempts only the one that flips
+  // `alerted` gets a row back (F-T-019-1204).
+  const claimed = await one(db, `UPDATE livekit_inbox SET alerted = true WHERE event_id = $1 AND state = 'pending' AND NOT alerted
+    AND (attempts >= $2 OR received_at <= clock_timestamp() - $3 * interval '1 second') RETURNING event_id`,
+  [eventId, config.ROOM_CLEANUP_ALERT_ATTEMPTS, config.ROOM_CLEANUP_ALERT_AGE_SECONDS]);
+  return Boolean(claimed);
+}
+
+async function finishRemoval(services: Services, eventId: string, target: RemovalTarget, result: Removal): Promise<void> {
+  if (!result.done) {
+    if (await postpone(services.pool, services.config, eventId)) services.warnRoomCleanup();
+    return;
+  }
+  if (result.replacement) await queueFreshCheck(services.pool, target, result.replacement);
+  await completeRow(services.pool, eventId);
+}
+
+// The target comes from the committed decision or the stored item already in hand: no further read stands between a
+// committed denial and its removal (F-T-019-1208).
+async function carryOutRemoval(services: Services, eventId: string, target: RemovalTarget, controls?: JoinControls): Promise<void> {
+  await finishRemoval(services, eventId, target, await removeParticipant(services, target, "join", controls));
+}
+
+// Section 1: any check error removes the verified target at once, with no database dependency. The item is then
+// persisted if the database allows; a DB error never implies call termination, only this participant's removal.
+async function failClosed(services: Services, item: FailClosedItem, controls?: JoinControls): Promise<void> {
+  const result = await removeParticipant(services, item, "fail_closed", controls);
+  try {
+    if (result.done) {
+      await finishRemoval(services, item.id, item, result);
+      return;
+    }
+    // The decision budget may already be exhausted. Give persistence its own deadline covering pool acquisition
+    // and both writes. Cap each statement so a lock timeout can roll back before the response deadline (F-T-019-1221).
+    const deadline = performance.now() + FALLBACK_WRITE_BUDGET_MS;
+    const persist = <T>(operation: (db: PoolClient) => Promise<T>) =>
+      waitForPhase(deadline, () => transact(services.pool, async (db) => {
+        await limitWaits(db, Math.min(deadline, performance.now() + FALLBACK_STATEMENT_TIMEOUT_MS), 0);
+        return operation(db);
+      }));
+    // An unfinished removal must survive as a retry record even when the intake insert itself failed: write the item
+    // (or turn the stored check into one), not only update a row that may not exist (F-T-019-1205).
+    await persist((db) => db.query(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, work, room_name, room_sid, identity, participant_sid)
+        VALUES ($1, 'participant_joined', floor(extract(epoch FROM clock_timestamp())), 'remove', $2, $3, $4, $5)
+        ON CONFLICT (event_id) DO UPDATE SET work = 'remove' WHERE livekit_inbox.state = 'pending'`,
+      [item.id, item.roomName, item.roomSid, item.identity, item.participantSid]));
+    // Commit the pending item before trying to update backoff and alert state.
+    const claimed = await persist((db) => postpone(db, services.config, item.id));
+    if (claimed) services.warnRoomCleanup();
+  } catch {
+    // The database is unavailable: the removal above did not depend on it.
+  }
+}
+
+// The controls are test hooks passed in by code. A production (or any non-test) deployment refuses them outright
+// instead of ignoring them (F-T-019-1206).
+export function requireTestControls(config: Pick<Services["config"], "DEPLOY_ENV">, controls: object | undefined): void {
+  if (controls !== undefined && config.DEPLOY_ENV !== "test") throw new Error("join check test controls need DEPLOY_ENV=test");
+}
+
+export function joinChecker(services: Services, controls?: JoinControls) {
+  requireTestControls(services.config, controls);
+  return {
+    check: (eventId: string, deadline?: number) => processInboxEvent(services, eventId, controls, deadline),
+    failClosed: (item: FailClosedItem) => failClosed(services, item, controls),
+  };
+}
+
+// Maintenance pass: prune completed rows after 1 h (pending rows never age out), then retry due pending joins.
+export async function retryInbox(services: Services, controls?: JoinControls): Promise<void> {
+  requireTestControls(services.config, controls);
+  const { pool } = services;
+  await pool.query(`DELETE FROM livekit_inbox WHERE state = 'done' AND completed_at < clock_timestamp() - interval '${COMPLETED_RETENTION}'`);
+  // The targets are read once, here, and kept: a check that fails removes from them without another read
+  // (F-T-019-1207).
+  const { rows } = await pool.query<InboxRow>(`SELECT event_id, kind, work, room_name, room_sid, identity, participant_sid
+    FROM livekit_inbox WHERE state = 'pending' AND kind = 'participant_joined' AND retry_at <= clock_timestamp()
+    ORDER BY retry_at LIMIT 10`);
+  for (const row of rows) {
+    await processInboxEvent(services, row.event_id, controls)
+      .catch(() => failClosed(services, { id: row.event_id, ...targetOf(row) }, controls));
+  }
+}
