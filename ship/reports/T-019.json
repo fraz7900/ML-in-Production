@@ -3,32 +3,34 @@
   "task": "T-019",
   "status": "done",
   "agent": {
-    "role": "worker",
+    "role": "implementer",
     "provider": "claude-default/claude-sonnet-5-5",
-    "agent_id": "23199bad-1c91-49eb-b2d4-170338746976"
+    "agent_id": "31f6e52e-7516-499a-9a02-a10bff801a11"
   },
   "branch": "agent/T-019-1f",
-  "head_commit": "35e47e104ce20a30c9667f7b5f125d11fe186cc1",
+  "head_commit": "763d351b2a667f242e1f29659217c83f1fb375f5",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1f",
   "files_changed": [
-    "projects/yaarian/services/backend/docs/join-check.md",
     "projects/yaarian/services/backend/src/rooms/join-check.ts",
-    "projects/yaarian/services/backend/src/backend.test.ts"
+    "projects/yaarian/services/backend/src/sweep.test.ts",
+    "projects/yaarian/services/backend/docs/join-check.md"
   ],
   "commands_run": [
-    "git merge origin/main (88df087)",
-    "npm run typecheck",
-    "npm run lint",
-    "npx vitest run src/sweep.test.ts",
-    "npx vitest run src/backend.test.ts -t D-160",
-    "npm run test:m1",
-    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
+    "npm run typecheck (exit 0)",
+    "npm run lint (exit 0)",
+    "npm test -w @yaarian/backend -- --no-file-parallelism (exit 0)",
+    "bash scripts/check.sh (exit 0)"
   ],
-  "test_output_tail": "slice 1f merge-main chore, PR #123, head 35e47e1 (merge of origin/main 88df087 into 53e7fbd). test:m1 exit 0 (backend 27 files passed, 1 skipped; 576 passed, 7 skipped; shared 331 passed); check.sh exit 0 (83 passed, 1 skipped); typecheck 0, lint 0; sweep.test.ts 19/19; D-160 backend test passes. Changed lines vs main identical to git diff ebe5982 53e7fbd in all 7 files, no D-160 overlap.",
-  "metrics_files": [],
+  "test_output_tail": "Test Files 27 passed | 1 skipped (28); Tests 578 passed | 7 skipped (585); check.sh 83 passed, 1 skipped (gpu)",
+  "metrics_files": [
+    "head=763d351",
+    "backend_tests_passed=578",
+    "backend_tests_skipped=7",
+    "pytest_passed=83"
+  ],
   "assumptions": [
-    "No code changed beyond the merge resolution (conflicts in join-check.md, backend.test.ts, rooms/join-check.ts resolved to main plus #123's own hunks). Round-2 reproductions are not in the branch; D-165 pending. dcg 718675 hit earlier on a git show redirect (logged by the orchestrator); not retried."
+    "D-169 narrow pass on PR #123 at 763d351: F-T-019-2061/2081 fixed (red when reverted), 2082 restored, 2024/2025 recorded as slice 1g gates, not fixed. stale-room flake did not occur."
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T20:48:13.134430+00:00"
+  "written_at": "2026-12-20T21:34:45.169260+00:00"
 }
