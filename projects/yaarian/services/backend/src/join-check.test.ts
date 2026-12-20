@@ -1,12 +1,15 @@
 import { createHash, randomUUID } from "node:crypto";
+import { readdir, readFile } from "node:fs/promises";
 import type { AddressInfo } from "node:net";
 
 import { newOpaqueId } from "@yaarian/shared";
 import type { FastifyInstance } from "fastify";
 import { AccessToken } from "livekit-server-sdk";
+import { Pool } from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { readConfig } from "./config.js";
+import { migrate } from "./db.js";
 import { Delivery } from "./delivery.js";
 import type { RateLimiter } from "./limits.js";
 import { JoinCheckError, processInboxEvent, type JoinOutcome } from "./rooms/join-check.js";
@@ -228,6 +231,40 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
     expect(await row(id)).toMatchObject({ state: "pending", work: "check" });
   });
 
+  it("F-T-019-1201 successive account and call waits share one budget", async () => {
+    const w = await world();
+    const id = await event(w);
+    const account = await db.pool.connect();
+    await account.query("BEGIN");
+    await account.query("SELECT 1 FROM accounts WHERE id=$1 FOR UPDATE", [w.caller]);
+    const { released } = await holdCall(w, 900);
+    const unlock = sleep(450).then(async () => { await account.query("ROLLBACK"); account.release(); });
+    try {
+      await expect(processInboxEvent(services({ ...db.config, JOIN_CHECK_LOCK_WAIT_MS: 650 }), id))
+        .rejects.toBeInstanceOf(JoinCheckError);
+      expect(await row(id)).toMatchObject({ state: "pending", work: "check" });
+    } finally {
+      await Promise.all([unlock, released]);
+    }
+  });
+
+  it("F-T-019-1202 a blocked initial inbox read is bounded", async () => {
+    const w = await world();
+    const id = await event(w);
+    const holder = await db.pool.connect();
+    await holder.query("BEGIN");
+    await holder.query("LOCK TABLE livekit_inbox IN ACCESS EXCLUSIVE MODE");
+    const check = processInboxEvent(services({ ...db.config, JOIN_CHECK_LOCK_WAIT_MS: 250 }), id)
+      .catch((err) => err);
+    try {
+      expect(await Promise.race([check, sleep(2800).then(() => "still waiting")])).toBeInstanceOf(JoinCheckError);
+    } finally {
+      await holder.query("ROLLBACK");
+      holder.release();
+      await check;
+    }
+  });
+
   async function holdCall(w: World, ms: number) {
     const holder = await db.pool.connect();
     await holder.query("BEGIN");
@@ -308,5 +345,64 @@ describe.skipIf(skipDbTests)("webhook intake runs the join check when given one"
     expect(await send("EV_b")).toEqual({ status: 503, body: "" });
     expect(lines.some((line) => line.includes('"livekit_check_failed"'))).toBe(true);
     expect((await db.pool.query("SELECT state FROM livekit_inbox WHERE event_id = 'EV_b'")).rows).toEqual([{ state: "pending" }]);
+  });
+});
+
+describe.skipIf(skipDbTests)("F-T-019-1209 migration 015 on a database that already has inbox rows", () => {
+  const url = new URL(readConfig().DATABASE_URL);
+  const schema = `inbox_mig_${randomUUID().slice(0, 10).replaceAll("-", "_")}`;
+  let owner: Pool;
+  let pool: Pool;
+
+  beforeAll(async () => {
+    // The database the other suites use; they create it on first use, so do the same here.
+    url.searchParams.delete("options");
+    url.pathname = "/postgres";
+    const admin = new Pool({ connectionString: url.href });
+    try {
+      if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname = 'yaarian_t009_test'")).rowCount) {
+        await admin.query("CREATE DATABASE yaarian_t009_test").catch(() => undefined);
+      }
+    } finally {
+      await admin.end();
+    }
+    url.pathname = "/yaarian_t009_test";
+    owner = new Pool({ connectionString: url.href });
+    await owner.query(`CREATE SCHEMA ${schema}`);
+    url.searchParams.set("options", `-c search_path=${schema}`);
+    pool = new Pool({ connectionString: url.href });
+  }, 15_000);
+  afterAll(async () => {
+    await pool?.end();
+    await owner?.query(`DROP SCHEMA ${schema} CASCADE`);
+    await owner?.end();
+  }, 15_000);
+
+  it("keeps every pre-existing pending and completed row field for field, adds defaults, and a second migrate() is a no-op", async () => {
+    const directory = new URL("../migrations/", import.meta.url);
+    const files = (await readdir(directory)).filter((name) => /^\d{3}_[a-z_]+\.sql$/.test(name)).sort();
+    expect(files).toContain("015_livekit_inbox_work.sql");
+    await pool.query("CREATE TABLE schema_migrations (filename text PRIMARY KEY)");
+    for (const file of files.filter((name) => name < "015")) {
+      await pool.query(await readFile(new URL(file, directory), "utf8"));
+      await pool.query("INSERT INTO schema_migrations VALUES ($1)", [file]);
+    }
+    // Rows written by slice 1c, before the migration: non-default attempts, event times and timestamps.
+    await pool.query(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, attempts, room_name, room_sid, identity,
+      participant_sid, received_at) VALUES ('EV_pending','participant_joined', 777, 3, 'r', 's', 'i', 'p', '2026-12-01T10:00:00Z')`);
+    await pool.query(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, state, attempts, received_at, completed_at)
+      VALUES ('EV_done','room_started', 888, 'done', 2, '2026-12-01T09:00:00Z', '2026-12-01T09:00:05Z')`);
+    const original = async () => (await pool.query(`SELECT event_id, kind, event_created_at, state, attempts, room_name, room_sid,
+      identity, participant_sid, received_at, completed_at FROM livekit_inbox ORDER BY event_id`)).rows;
+    const before = await original();
+    expect(before).toHaveLength(2);
+
+    await migrate(pool);
+    expect(await original()).toEqual(before);
+    const added = (await pool.query("SELECT event_id, work, alerted, retry_at IS NOT NULL AS has_retry FROM livekit_inbox ORDER BY event_id")).rows;
+    expect(added).toEqual([{ event_id: "EV_done", work: "check", alerted: false, has_retry: true },
+      { event_id: "EV_pending", work: "check", alerted: false, has_retry: true }]);
+    await migrate(pool);
+    expect(await original()).toEqual(before);
   });
 });
