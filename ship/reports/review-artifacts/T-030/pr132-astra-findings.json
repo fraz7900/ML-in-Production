@@ -1,0 +1,17 @@
+{
+  "summary": "PASS at bc686b8bcd9dd03c7f9dfd0c36441c27f1f3d7f1 for the documented single-instance startup. One MINOR for concurrent live deployment. Reviewed the full two-file diff against D-178, W1-W3 and T-029. The migration test failed with 018 replaced by a no-op (missing consent_owners), then passed with 018 restored. A separate Postgres test queued friendship inserts on both sides of the migration lock and verified both owners per friendship, counter bounds, per-writer op uniqueness and cascade on retirement. Block marks removed_at and deletes consent membership. History stays under the immutable old ID, hard deletion is restricted, and a fresh ID starts at zero. Accept already holds both accounts FOR KEY SHARE via lockMembership and owns the inserted friendship, so the trigger adds no new cross-transaction row wait. The migration ledger skips a second run. No new client or log surface. As planned, later legacy writes require reconciliation before slice 5 cutover. All three CI checks succeeded. Worktree restored.",
+  "findings": [
+    {
+      "id": "F-T-030-801",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/migrations/018_consent_ordering.sql",
+      "line": 40,
+      "title": "Backfill can deadlock with an in-flight legacy consent OFF during live migration",
+      "evidence": "On a populated 017 schema, activeFriendship holds both accounts FOR UPDATE (friends.ts:70, db.ts:151). Pause a changing OFF after deleting consent and before routes.ts:172 updates friendships. The foreign keys at 018:9-10 already hold ShareRowExclusiveLock on friendships and accounts through commit, excluding writes for the full backfill and trigger creation. The owner insert then requests FOR KEY SHARE on the locked account. OFF needs RowExclusiveLock on friendships to increment its stamp. PostgreSQL aborted migration with 40P01 in the account FK check. This is a backfill risk, independent of the accept trigger. The transaction rolls back atomically. README.md:13 and app.ts:122-124 specify migration on startup before serving, so overlap is outside the documented M1 deployment path. Drain legacy transactions before applying 018 and document that operational requirement if running migrations separately.",
+      "test": "ship/reports/review-artifacts/T-030/pr132-astra-801.test.mjs",
+      "decision": null
+    }
+  ]
+}

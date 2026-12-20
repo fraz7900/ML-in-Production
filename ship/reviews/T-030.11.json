@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "PASS",
+  "reviewed_head": "bc686b8bcd9dd03c7f9dfd0c36441c27f1f3d7f1",
+  "base": "16326fe587609117595af253feac5d34ffa9b76f",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "f85920da-3039-440b-a2f5-f7ea6050de86"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T23:39:59.799203+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-030-801",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/migrations/018_consent_ordering.sql",
+      "line": 40,
+      "title": "Backfill can deadlock with an in-flight legacy consent OFF during live migration",
+      "evidence": "On a populated 017 schema, activeFriendship holds both accounts FOR UPDATE (friends.ts:70, db.ts:151). Pause a changing OFF after deleting consent and before routes.ts:172 updates friendships. The foreign keys at 018:9-10 already hold ShareRowExclusiveLock on friendships and accounts through commit, excluding writes for the full backfill and trigger creation. The owner insert then requests FOR KEY SHARE on the locked account. OFF needs RowExclusiveLock on friendships to increment its stamp. PostgreSQL aborted migration with 40P01 in the account FK check. This is a backfill risk, independent of the accept trigger. The transaction rolls back atomically. README.md:13 and app.ts:122-124 specify migration on startup before serving, so overlap is outside the documented M1 deployment path. Drain legacy transactions before applying 018 and document that operational requirement if running migrations separately.",
+      "test": "ship/reports/review-artifacts/T-030/pr132-astra-801.test.mjs",
+      "decision": null
+    }
+  ]
+}
