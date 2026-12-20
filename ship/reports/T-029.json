@@ -3,31 +3,35 @@
   "task": "T-029",
   "status": "done",
   "agent": {
-    "role": "impl-sonnet-claude5",
-    "provider": "claude5/claude-sonnet-5-5",
-    "agent_id": "2c82ee58-13d7-42a0-9fd6-58417c83921e"
+    "role": "implementer",
+    "provider": "claude4/claude-sonnet-5-5",
+    "agent_id": "670fa0aa-3e55-47a6-83c4-c09965f08bd8"
   },
-  "branch": "agent/T-029-s0a-harness-1",
-  "head_commit": "68a9ba54a20c326343dc0c06037af96da663cbae",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s0a-scanfix",
+  "branch": "agent/T-029-s0b-fence",
+  "head_commit": "d7480a703d5bd73c97cb46f7633a00da591f758b",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s0b",
   "files_changed": [
-    "projects/yaarian/services/backend/src/lock-sites.round2-astra.test.ts",
-    "projects/yaarian/services/backend/src/lock-sites-fixtures/91eed5e/ (4 .txt fixtures)"
+    "projects/yaarian/services/backend/src/join-schedule.test.ts"
   ],
   "commands_run": [
-    "npx vitest run --no-file-parallelism --maxWorkers=2 (services/backend): exit 0",
-    "bash scripts/check.sh: exit 0",
-    "npm run typecheck / npm run lint: exit 0"
+    "bash scripts/check.sh (exit 0)",
+    "npm run typecheck (exit 0)",
+    "npm run lint (exit 0)",
+    "npx vitest run --no-file-parallelism (backend, exit 0)",
+    "npx vitest run src/join-schedule.test.ts (exit 0)"
   ],
-  "test_output_tail": "S0a F-307 fix, PR #118, head 68a9ba5: round-2 reproduction reads inlined 91eed5e fixtures, skip removed, assertions unchanged; each of 9 cases fails when its scan rule is weakened. Leftovers (human): data/mut and .vitest/ under services/backend",
+  "test_output_tail": "backend 29/29 files, 537 passed, 4 skipped (S1-gated); check.sh 83 passed, 1 skipped; typecheck 0; lint 0",
   "metrics_files": [
-    "backend: 13 files passed 1 skipped; 273 tests passed 7 skipped",
-    "check.sh: 83 passed 1 skipped, coverage 100%",
-    "round-2 reproduction: 10/10 run, 0 skipped, with git unavailable"
+    "slice=S0b merge-main chore + D-164 join-schedule fixture fix",
+    "pr=119 (draft)",
+    "head=d7480a703d5bd73c97cb46f7633a00da591f758b",
+    "merge=9b70046 (origin/main bea3990), changed lines identical to 4a53312..a5ea0dd",
+    "join-schedule alone: 133 passed; without the two new match lines: 60 failed",
+    "backend: 29 files, 537 passed, 4 skipped"
   ],
   "assumptions": [
-    "F-T-029-303, 323, 306 accepted as documented limits per D-161; F-306 line in PR body is generic"
+    "join-schedule.test.ts fixture taught the S0b pair-key statements per D-164 (fixture only, no assertion changed). The earlier mutation restores were by reverse Edit; the one after the dcg block on git checkout was logged by the orchestrator, the join-schedule restore was permitted by D-164 instructions (edit tool, verified empty diff)."
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T20:07:53.020980+00:00"
+  "written_at": "2026-12-20T20:39:42.331929+00:00"
 }

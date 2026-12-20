@@ -1,0 +1,4 @@
+{
+  "summary": "PASS at d7480a703d5bd73c97cb46f7633a00da591f758b for PR #119, D-164 delta from 9b70046. Only the scripted database fixture changed. Production SQL, assertions, schedules and expected values are unchanged. The fixture returns lock_seq rows 1 and 2. The production join path takes shared locks (0,1), (0,2) and (1,2) before the account row query. Temporary tracing observed 120 calls per key. Isolated join-schedule.test.ts passed 133/133 before and after restoration. Removing only the two SQL handlers reproduced 60 failures and 73 passes. The worktree is clean. GitHub checks check (3.11), check (3.12) and yaarian passed at this head. Full-suite results were supplied by the implementer.",
+  "findings": []
+}

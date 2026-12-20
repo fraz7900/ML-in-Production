@@ -1,0 +1,101 @@
+{
+  "summary": "FAIL at 53e7fbd93dc1bcc43f8ad9ba3eb1e55502bdb4cc, delta from 0c763b6. Two unresolved MAJORs (2024, 2025) and one MAJOR regression (2061). The seven saved Astra tests matched c5123de and only an unused variable changed later. All seven failed on round-1 source and passed at head. Separate reversions of 2021, 2023, 2025 and 2026 each failed as expected. The removed older count assertion was redundant under migration 014, which requires done rows to clear participant_sid. Single-file runs at head passed sweep 19 including real LiveKit D-037, stale-room 22, join-removal 29 and join-check 42. No full suite or check.sh. Additional tests use isolated Postgres schemas and simulated media. All edits restored.\n\nDesign deviation 3 preserves the inbox, ordered accounts, then call lock order. The duplicate lookup takes no additional row lock. Room-start decisions precede participant work for that room. Webhooks and maintenance can interleave through the same row and generation checks. Slice 1e cleanup still runs after commit with its own call and cleanup locks. No new delete path. The 5 s decision and removal budgets remain per operation. The limiter permits four participant jobs plus one serial room-start decision and excludes detached cleanup and webhook work. A stable two-party room now costs six LiveKit RPCs instead of four, or 301 including inventory for 50 rooms before denials and retries. No global pool reservation or RPC cap follows from this limiter. Section 4.5 timing remains unmet.\n\nOpus cross-checks (MINOR). 2001 not-fixed, fresh rows and stale section 4.5 key remain. 2002 fixed, saved mid-list swap passed. 2003 not-fixed, design risk outside this pass. The saved third-call fault now hits observation and passes, but the fifth-call decision fault removes an eligible participant (pr123-r2-astra-2003.test.ts). 2004 not-fixed, duplicate-name mutation caught, pending-check mutation survived both new tests and app wiring remains uncovered (pr123-r2-astra-2004.md). 2005 not-fixed in part, empty wrap fixed but duplicate names remain silent. Refer the three gating findings together for the section 4 round cap.",
+  "findings": [
+    {
+      "id": "F-T-019-2021",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 84,
+      "title": "Inventory SID can misidentify a participant listed after room repair",
+      "evidence": "The saved replacement test and the Opus 2002 swap during listing both passed. Matching named probes bracket the participant list and a SID mismatch allows one retry. Reverting to the inventory SID produced zero removals.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-astra-2021.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2022",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 139,
+      "title": "Concurrent decisions can commit duplicate pending removals",
+      "evidence": "Resuming the prior sweep check left one pending removal, versus two with both production files at 0c763b6. An ordinary sweep denial now checks for existing work under the call lock. The separate failed-insert path is 2061.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-astra-2022.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2023",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 109,
+      "title": "A pending removal skips the entire fresh decision",
+      "evidence": "The pending removal no longer bypasses section 2. The deadline crossing ended the call. Restoring just the pre-check left the call accepted.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-astra-2023.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2024",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 49,
+      "title": "A partial page after room turnover still breaks the inventory cycle",
+      "evidence": "The saved empty-tail case passed. Section 4.5 still fails for a partial tail. With four rooms and a batch of two, B,C are visited and C becomes suspended. Replace E with A, leaving A,B,C,D. Only D follows the cursor, so the pass leaves a slot unused and clears the cursor. The next pass visits A,B. C remains connected after both passes. The saved R2 test observed firstTail true and revisited false.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-r2-astra-2024.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2025",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 135,
+      "title": "Four participant workers still miss the one-interval removal bound",
+      "evidence": "The 17-room case passed and failed with concurrency set back to one. The R2 case at 49 rooms failed twice, including alone. At 20.1 s no removal had occurred. Four workers need at least 12 waves of 1.75 s for 48 successful participant listings before room 49, already 21 s. Each RPC fits the 2 s cap. Section 4.5 allows 15 s plus removal, even granting all 5 s. Serial room_started probes and the skipped 15 s tick add further delay.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-r2-astra-2025.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2026",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 105,
+      "title": "A failed synthetic check insert bypasses fail-closed removal",
+      "evidence": "The saved constraint fault now triggers removal from the observed target. Reverting only the insert error handler produced zero removals. Outstanding work on unsuccessful removal is covered by 2061.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-astra-2026.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2027",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 68,
+      "title": "Failed named probes accumulate duplicate room_started retries",
+      "evidence": "Three passes with failing named probes left one pending room_started row for the same name and SID. The same test left three rows on round-1 source.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-astra-2027.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2061",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/sweep.ts",
+      "line": 105,
+      "title": "Failed sweep inserts stack pending removals for the same participant",
+      "evidence": "F-T-019-7 and section 4.5 require pending removal deduplication. Start with one pending removal whose RPC has no effect. Reject only participant check inserts for this room on two more passes. At 0c763b6 one removal remains. At 53e7fbd there are three for the same SID pair. removeUncheckable goes through failClosed to upsertRemoval (join-check.ts lines 358–381), which conflicts only on the fresh event ID and bypasses the locked denial lookup. Preserve immediate removal but coalesce retry work by SID pair.",
+      "test": "ship/reports/review-artifacts/T-019/pr123-r2-astra-2061.test.ts",
+      "decision": null
+    }
+  ]
+}
