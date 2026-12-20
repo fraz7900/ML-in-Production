@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "PASS",
+  "reviewed_head": "7f7051ed737eecc07bbfa50a1c633c959a19986b",
+  "base": "75628e922d08252577137333f94a691d71755a3b",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "f3c6d291-2dc5-4f90-bdf5-77835c24fe76"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/consent-ordered.test.ts",
+    "projects/yaarian/packages/shared/src/consent-ordered.ts",
+    "projects/yaarian/packages/shared/src/index.ts",
+    "projects/yaarian/packages/shared/src/signaling.ts"
+  ],
+  "written_at": "2026-12-20T17:35:18.592369+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus second reviewer, round 2 delta review of PR #117 (T-030 slice 1, v3 ordered consent contract) at 7f7051e. Delta c42d3e9..7f7051e touches 2 files (+81/-7), both under packages/shared/src/consent-ordered*. The full PR against current main (42279de) is still purely additive: 4 files, +343/-0 (consent-ordered.ts and .test.ts are new, index.ts gains one export line, signaling.ts gains one import and an appended v3 union). No v1 or v2 schema, route or test is changed. Merge: git merge-tree --write-tree origin/main 7f7051e is conflict-free. The checks ran on an unpushed local merge commit of origin/main + 7f7051e from projects/yaarian: npm ci --ignore-scripts (0), npm run typecheck (0; covers shared, backend and mobile against current main, including #92/#111/#116), npm run lint (0), npm run test -w @yaarian/shared (4 files, 331 passed). gh pr checks 117 at head 7f7051e: check (3.11), check (3.12) and yaarian all pass. Per round-1 finding: 201/222 resolved (the doc now routes confirm as POST /v3/friendships/:id/call-consent/confirm, with the v2 CallConsentConfirm body and the CallConsentConfirmed/CallConsentConfirmError result, and states that legacy routes stay until the 11.5(4) cutover). 223 resolved (the doc states that v3 receipts use the v2 format but have a sealed purpose/key per era and protocol, so a v2 receipt never confirms a v3 offer and no receipt crosses eras; W2, W4). 226 resolved (OrderedConsentUpdate = CallConsentUpdate.extend(...); strictness is kept, because the existing strictness test rejects an extra key and requires every field; a new key-superset test was added). 221 resolved (orderedConsentFixtures and ORDERED_CONSENT_FIXTURES_VERSION = 1 are exported from the index and frozen; update, offer, reply, conflict and v3 event each parse with their schema in a test; values are low-entropy placeholders such as fshp_sss..., cr1_aaa...A, evt_eee... and 00000000-0000-4000-8000-00000000000N, not realistic identifiers). 202/224 resolved for the requested cases: MAX_SAFE_INTEGER+1 is now rejected for update.base, update.era, offer.ownVersion, reply.high, conflict.high and conflict.ownVersion. By inspection, the three round-1 224 mutation probes (ownVersion -> z.number(), reply.high and update.base -> z.number().nonnegative()) would now each fail a test; no edits were made in this review. 225 partly addressed and kept open as MINOR: the consent.updated v3 frame is now tested with v missing and v:1, but non-consent re-versioning is still pinned by one type (block.applied) plus type-list equality. The residual risk is low, because nonConsentEventsV3 is derived mechanically from ServerEvent.options.map(e => e.extend({v: 3})) as in v2. One new MINOR, F-T-030-261: some per-field counter bounds still have no direct reject case. No BLOCKER or MAJOR. Nothing in the delta changes privacy: fixtures carry no client-identifying data, and writer/op stay unechoed.",
+    "findings": [
+      {
+        "id": "F-T-030-201",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/packages/shared/src/consent-ordered.ts",
+        "line": 9,
+        "title": "PR #117 — The confirm comment directs v3 clients to a legacy route",
+        "evidence": "At 7f7051e lines 9-16 document POST /v3/friendships/:id/call-consent/confirm with the CallConsentConfirm body and the CallConsentConfirmed or CallConsentConfirmError result, say that legacy routes are disabled at the 11.5 item 4 cutover, and state a receipt purpose/key separate per era and protocol.",
+        "test": "git show 7f7051e:projects/yaarian/packages/shared/src/consent-ordered.ts | sed -n 7,17p",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-202",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/packages/shared/src/consent-ordered.test.ts",
+        "line": 38,
+        "title": "PR #117 — Unsafe nonnegative counters can escape the tests",
+        "evidence": "MAX_SAFE_INTEGER + 1 rejection cases now exist for update.base and update.era (line 38 it.each), offer.ownVersion (line 71), reply.high (line 84), and conflict.high and conflict.ownVersion (lines 109-110). A ConsentCounter that accepts unsafe integers now fails these tests.",
+        "test": "From projects/yaarian at 7f7051e: npm run test -w @yaarian/shared (331 passed on the merge with main).",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-221",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/packages/shared/src/consent-ordered.ts",
+        "line": 104,
+        "title": "PR #117 — slice 1 ships no versioned v3 fixtures, and the PR does not record a stacked follow-up",
+        "evidence": "consent-ordered.ts lines 104-135 export ORDERED_CONSENT_FIXTURES_VERSION = 1 and orderedConsentFixtures, a frozen object holding update, offer, reply, conflict (sequence) and a v3 consent.updated event, all re-exported through index.ts. Test lines 174-189 parse each fixture with its schema and assert that the fixtures are frozen. Values are low-entropy placeholders (repeated characters and 00000000-0000-4000-8000-00000000000N nonces) with no realistic identifiers. A not_warmed_up conflict fixture is not included. Consumers can still derive one, and the refinement is tested.",
+        "test": "From projects/yaarian at 7f7051e: npx vitest run --root packages/shared consent-ordered -t 'versioned fixtures'",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-222",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/packages/shared/src/consent-ordered.ts",
+        "line": 9,
+        "title": "PR #117 — the doc pins v3 confirmation to POST /v2/.../confirm, which conflicts with W2 'under /v3' and with the 11.5(4) legacy-route shutdown",
+        "evidence": "Same fix as F-T-030-201. The route is now under /v3, keeps the v2 body and result, and the legacy routes stay unchanged until the 11.5 item 4 cutover. This slice changes no routes.",
+        "test": "git show 7f7051e:projects/yaarian/packages/shared/src/consent-ordered.ts | sed -n 9,12p",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-223",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/packages/shared/src/consent-ordered.ts",
+        "line": 14,
+        "title": "PR #117 — OrderedConsentOffer reuses ConsentReceipt without documenting W2's separate receipt purpose/key per era and protocol",
+        "evidence": "Module doc lines 14-16: v3 receipts use the v2 ConsentReceipt format, but the server seals them with a purpose and key separate per era and per protocol version, so a v2 receipt never confirms a v3 offer and a receipt from one era never confirms in another (W2, W4). Enforcement belongs to the backend slice.",
+        "test": "git show 7f7051e:projects/yaarian/packages/shared/src/consent-ordered.ts | sed -n 14,16p",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-224",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/packages/shared/src/consent-ordered.test.ts",
+        "line": 38,
+        "title": "PR #117 — per-field bound tests miss conflict.ownVersion, reply.high (fraction/unsafe) and update.base (fraction/unsafe)",
+        "evidence": "Unsafe-integer rejects now exist for conflict.ownVersion, reply.high and update.base, and for update.era, offer.ownVersion and conflict.high. Each of the three round-1 mutation probes (ownVersion -> z.number(), reply.high -> z.number().nonnegative(), update.base -> z.number().nonnegative()) accepts MAX_SAFE_INTEGER+1 and would now fail a test. This was checked by inspection, since no edits were allowed in this review. The remaining fractional and negative gaps are tracked as F-T-030-261.",
+        "test": "consent-ordered.test.ts lines 38-40, 71, 84 and 109-110 at 7f7051e.",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-225",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/consent-ordered.test.ts",
+        "line": 166,
+        "title": "PR #117 — v3 event tests re-version only block.applied, and never test a missing v or a v:1 frame (partly addressed)",
+        "evidence": "Addressed: test lines 159-164 reject the v3 consent.updated frame with v:1 and with v missing. Not addressed: non-consent re-versioning is still pinned by block.applied only (lines 166-171) plus type-list equality (143-148). There is no it.each over the v1 event fixtures for v:3 parse, v:2/v:1/missing-v reject and extra-key reject, as contracts.test.ts does for v2. The risk is low and non-gating, because signaling.ts derives nonConsentEventsV3 mechanically from ServerEvent.options via .extend({ v: v3 }), exactly as for v2. A later hand-written v3 member would still be untested.",
+        "test": "Read consent-ordered.test.ts lines 142-172 at 7f7051e alongside the v2 it.each in contracts.test.ts, and signaling.ts lines 111-119.",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-226",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/packages/shared/src/consent-ordered.ts",
+        "line": 42,
+        "title": "PR #117 — OrderedConsentUpdate redeclares the v2 fields instead of extending CallConsentUpdate as W2 states",
+        "evidence": "OrderedConsentUpdate is now CallConsentUpdate.extend({ writer, op, writeSeq, base, era }). Strictness is kept: the existing strictness it.each (test line 124) still rejects an extra key and requires every field, and it passes. The new test at lines 42-46 asserts that every CallConsentUpdate key is present in OrderedConsentUpdate.",
+        "test": "From projects/yaarian at 7f7051e: npx vitest run --root packages/shared consent-ordered -t 'extends the v2 update shape|rejects unknown keys'",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-261",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/consent-ordered.test.ts",
+        "line": 24,
+        "title": "PR #117 — several counter bounds still have no direct per-field reject case (fractional base/high, negative conflict.ownVersion, unsafe offer/conflict era)",
+        "evidence": "Round-1 F-T-030-224 asked for negative, fractional and MAX_SAFE_INTEGER+1 rejects on every counter. At 7f7051e the following still have no case: fractional update.base, fractional reply.high, fractional conflict.high and conflict.ownVersion, negative conflict.ownVersion, and unsafe offer.era and conflict.era. The production schemas are correct, since every counter shares ConsentCounter or PositiveCount built on z.int(). A per-field edit to something like z.number().nonnegative().max(Number.MAX_SAFE_INTEGER) on base or high would still pass the suite. This is test hardening only and does not gate; a single table-driven (schema, field, bad value) test would close it.",
+        "test": "grep -n 'base\\|high\\|ownVersion\\|era' projects/yaarian/packages/shared/src/consent-ordered.test.ts at 7f7051e: no 0.5 case for base/high, no -1 case for conflict ownVersion, no unsafe era case outside the update schema.",
+        "decision": null
+      }
+    ]
+  }
+}

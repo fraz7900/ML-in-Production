@@ -1328,3 +1328,5 @@ WSL (as your normal user):
 - ~15:25 EST Dec 20: #112 restack and notes checks PASS at 8dbb90a (Astra T-019.84, Opus T-019.85): merge-ready; last PR of the T-019 1d chain.
 
 - ~15:45 EST Dec 20: #96 restack checks PASS at aa38285 (Opus T-015.89, Astra T-015.90): merge-ready.
+
+- ~15:55 EST Dec 20: #117 (T-030 slice 1 contract, orchestrator-authored) delta Opus PASS at 7f7051e (T-030.8); with Astra delta PASS (T-030.7): merge-ready. Backlog MINORs: F-T-030-225 (partly: other v3 event types tested via block.applied only), F-T-030-261 (a few counter-bound tests: fractional base/high, negative conflict ownVersion, unsafe era on offer/conflict).
