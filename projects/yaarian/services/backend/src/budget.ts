@@ -72,13 +72,13 @@ export async function transactWithin<T>(pool: Pool, budgetMs: number, operation:
   const destroy = () => { destroyed = true; };
   const control = (sql: string) => within(client.query(sql), Math.max(deadline - Date.now(), 0) + CLIENT_SLACK_MS, destroy);
   // COMMIT: a lock or statement timeout inside it is the class's 503 (F-T-029-502). A failure the server did not answer
-  // with a SQLSTATE (driver timeout, lost connection) leaves the outcome unknown, so the connection is destroyed
-  // (F-T-029-503). The failure is thrown, so a transaction that did not commit never emits its events.
+  // with a SQLSTATE (driver timeout, lost connection) leaves the outcome unknown, and a COMMIT that timed out is not
+  // trusted either (D-157), so in both cases the connection is destroyed (F-T-029-503, F-T-029-505). The failure is thrown, so a transaction that did not commit never emits its events.
   const commit = async () => {
     try {
       await control("COMMIT");
     } catch (error) {
-      if (sqlState(error) === undefined) destroy();
+      if (sqlState(error) === undefined || isTimeout(error)) destroy();
       throw isTimeout(error) ? budgetExpired() : error;
     }
   };
