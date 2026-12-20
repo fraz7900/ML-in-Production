@@ -11,6 +11,7 @@ import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 const ERA = 1;
 type Suite = Awaited<ReturnType<typeof isolatedDatabase>>;
+interface WriterState { writer: string; high: number; last_off: number }
 
 describe.skipIf(skipDbTests)("T-030 slice 4 W3 ordering decision (requires compose; YAARIAN_DB_TESTS=0 skips)", { timeout: 30_000 }, () => {
   let suite: Suite;
@@ -44,10 +45,10 @@ describe.skipIf(skipDbTests)("T-030 slice 4 W3 ordering decision (requires compo
     });
 
   async function stored(p: Pair, account: string) {
-    const owner = (await suite.pool.query(
+    const owner = (await suite.pool.query<{ v: number; stamp: number; generation: number }>(
       "SELECT own_version::int AS v, write_stamp::int AS stamp, generation::int AS generation FROM consent_owners WHERE friendship_id = $1 AND account_id = $2",
       [p.friendshipId, account])).rows[0];
-    const writers = (await suite.pool.query(
+    const writers = (await suite.pool.query<WriterState>(
       "SELECT writer, high::int AS high, last_off::int AS last_off FROM consent_writers WHERE friendship_id = $1 AND account_id = $2 ORDER BY writer",
       [p.friendshipId, account])).rows;
     const ops = (await suite.pool.query("SELECT count(*)::int AS n FROM consent_ops WHERE friendship_id = $1 AND account_id = $2",
