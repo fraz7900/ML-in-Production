@@ -1016,3 +1016,8 @@ WSL (as your normal user):
   (answers, the "can show" nit, MINOR 203 status line and heading) by a Sonnet doc editor; MINOR 202 (slice 3 moved out
   of T-023 slice 2) is recorded by the orchestrator here: slice 3 becomes its own PR after PR #59 and backend slice 2,
   as the reviewed note says. Then the orchestrator verifies the diff and accepts the design.
+- 2026-12-19 21:00 EST T-026 design ACCEPTED: the finalisation (6278cf3, Sonnet on claude4) only records D-092/D-093,
+  the "can show" nit, the status line and the section 6 heading (orchestrator checked the diff). PR #57 (docs) READY TO
+  MERGE (human). Implementation registered as T-028 (spec in tasks-only PR #69): slice 1 contract (orchestrator), slice
+  2 backend (stacked on 1), slice 3 mobile as its own PR after PR #59 and slice 2 merge (MINOR F-T-026-202 recorded).
+  Queue: slice 1 is next for the orchestrator once PR #69 merges.
