@@ -3,10 +3,10 @@ import { setTimeout as delay } from "node:timers/promises";
 import { AccessToken } from "livekit-server-sdk";
 import type { Pool } from "pg";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import { createWorld, joinedEvent } from "./join-fixtures.js";
+import { createWorld, insertJoin, joinedEvent } from "./join-fixtures.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 import { buildWebhookApp } from "./rooms/webhook.js";
-import { joinChecker, JoinCheckError } from "./rooms/join-check.js";
+import { drainDetached, joinChecker, JoinCheckError } from "./rooms/join-check.js";
 import type { Services } from "./services.js";
 
 let db: Awaited<ReturnType<typeof isolatedDatabase>>;
@@ -97,3 +97,88 @@ it.skipIf(skipDbTests)("AT-intake-late: a late successful intake starts no decis
     await db.pool.query("DROP TRIGGER hold_intake_commit ON livekit_inbox");
   }
 });
+
+it("1302 failed intake and failed upsert followed by duplicate rollback retain retry work", async () => {
+  const w = await createWorld(db.pool);
+  const event = joinedEvent(w, "PA_pending");
+  const holder = await db.pool.connect();
+  const media = { rooms: async () => [{ name: w.id, sid: w.sid, metadata: w.nonce }],
+    participants: async () => { throw new Error("temporarily unavailable"); } };
+  const svc = { pool: db.pool, config: db.config, media, warnRoomCleanup() {} } as unknown as Services;
+  const app = buildWebhookApp({ pool: db.pool, config: db.config, ...joinChecker(svc) });
+  try {
+    await holder.query("BEGIN");
+    await holder.query(`INSERT INTO livekit_inbox (event_id,kind,event_created_at,room_name,room_sid,identity,participant_sid)
+      VALUES ($1,'participant_joined',1,$2,$3,$4,$5)`, [event.id,w.id,w.sid,w.identity.callee,"PA_pending"]);
+    expect(await send(app, event)).toBe(503);
+  } finally {
+    await holder.query("ROLLBACK");
+    holder.release();
+    await app.close();
+  }
+  await expect.poll(async () => (await db.pool.query(
+    "SELECT state,work FROM livekit_inbox WHERE event_id=$1", [event.id])).rows,
+  { timeout: 3500 }).toEqual([{state:"pending",work:"remove"}]);
+}, 15000);
+
+it("1304 S0 K+ can precede a winning S K+ at the attempts threshold", async () => {
+  const w = await createWorld(db.pool);
+  const item = await insertJoin(db.pool, w);
+  const target = { ...item, roomName: w.id, roomSid: w.sid, identity: w.identity.callee };
+  let warnings = 0;
+  const svc = { pool: db.pool, config: { ...db.config, ROOM_CLEANUP_ALERT_ATTEMPTS: 2 },
+    media: { rooms: async () => { throw new Error("unavailable"); } },
+    warnRoomCleanup() { warnings++; } } as unknown as Services;
+  const { failClosed } = joinChecker(svc);
+  await failClosed(target);
+  expect(warnings).toBe(0);
+  await failClosed(target);
+  expect(warnings).toBe(1);
+});
+
+it.skipIf(skipDbTests)("AT-intake-late: a failed intake and U are recovered by retention", async () => {
+  const w = await createWorld(db.pool);
+  const event = joinedEvent(w, "PA_failed_intake");
+  await db.pool.query("CREATE SEQUENCE intake_failures");
+  await db.pool.query(`CREATE FUNCTION fail_two_inserts() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN IF nextval('intake_failures') <= 2 THEN RAISE EXCEPTION 'unavailable'; END IF; RETURN NEW; END $$`);
+  await db.pool.query(`CREATE CONSTRAINT TRIGGER fail_two_inserts AFTER INSERT ON livekit_inbox
+    DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION fail_two_inserts()`);
+  const svc = { pool: db.pool, config: db.config, media: { rooms: async () => { throw new Error("unavailable"); } },
+    warnRoomCleanup() {} } as unknown as Services;
+  const check = vi.fn(async () => "allowed" as const);
+  const app = buildWebhookApp({ pool: db.pool, config: db.config, ...joinChecker(svc), check });
+  try {
+    expect(await send(app, event)).toBe(503);
+    expect(check).not.toHaveBeenCalled();
+  } finally {
+    await app.close();
+    await db.pool.query("DROP TRIGGER fail_two_inserts ON livekit_inbox");
+  }
+  expect((await db.pool.query("SELECT state, work FROM livekit_inbox WHERE event_id = $1", [event.id])).rows)
+    .toEqual([{ state: "pending", work: "remove" }]);
+});
+
+it.skipIf(skipDbTests)("AT-removal-deadline: a silent participant list is bounded and postponed", async () => {
+  const w = await createWorld(db.pool);
+  const item = await insertJoin(db.pool, w);
+  await db.pool.query("UPDATE livekit_inbox SET work = 'remove' WHERE event_id = $1", [item.id]);
+  const reply = deferred();
+  const remove = vi.fn();
+  const svc = { pool: db.pool, config: db.config, media: {
+    rooms: async () => [{ name: w.id, sid: w.sid, metadata: w.nonce }],
+    participants: async () => { await reply.promise; return [{ identity: w.identity.callee, sid: item.participantSid }]; },
+    remove,
+  } } as unknown as Services;
+  const result = joinChecker(svc).check(item.id);
+  try {
+    expect(await Promise.race([result, delay(7500, "waiting")])).toBe("denied");
+    expect(remove).not.toHaveBeenCalled();
+    expect((await db.pool.query("SELECT state, work, attempts FROM livekit_inbox WHERE event_id = $1", [item.id])).rows)
+      .toEqual([{ state: "pending", work: "remove", attempts: 1 }]);
+  } finally {
+    reply.resolve();
+    await result;
+    await drainDetached(svc);
+  }
+}, 9500);

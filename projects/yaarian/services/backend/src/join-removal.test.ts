@@ -441,6 +441,28 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
     expect(await row(id)).toMatchObject({ state: "pending", work: "remove" });
   });
 
+  it("a slow fallback cannot permanently consume an alert without warning", async () => {
+    const w = await createWorld(db.pool);
+    roomList = [{ name: w.id, sid: w.sid, metadata: w.nonce }];
+    listFails = true;
+    const item = { id: joinedEvent(w, "PA_slow").id, roomName: w.id, roomSid: w.sid,
+      identity: w.identity.callee, participantSid: "PA_slow" };
+    const svc = services({ config: { ...db.config, ROOM_CLEANUP_ALERT_ATTEMPTS: 1 } });
+    // Each UPDATE is under 2 s. Together they cross the 2.5 s response deadline.
+    await sql(`CREATE FUNCTION slow_updates() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN PERFORM pg_sleep(1.45); RETURN NEW; END $$`);
+    await sql("CREATE TRIGGER slow_updates BEFORE UPDATE ON livekit_inbox FOR EACH ROW EXECUTE FUNCTION slow_updates()");
+    try {
+      await joinChecker(svc).failClosed(item);
+    } finally {
+      // Wait for any detached transaction to finish.
+      await sql("DROP TRIGGER slow_updates ON livekit_inbox");
+    }
+    expect(await row(item.id)).toMatchObject({ state: "pending", work: "remove" });
+    await processInboxEvent(svc, item.id);
+    expect([(await row(item.id)).alerted, warned]).toEqual([true, 1]);
+  }, 8000);
+
   it("F-T-019-1204 overlapping attempts claim the warning only once", async () => {
     const { id } = await denied();
     await sql("UPDATE livekit_inbox SET work='remove' WHERE event_id=$1", [id]);
