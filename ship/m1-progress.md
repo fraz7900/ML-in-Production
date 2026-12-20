@@ -1172,3 +1172,5 @@ WSL (as your normal user):
 - 2026-12-20 ~01:05 EST: T-015 Phase 1 design acknowledged by the orchestrator at b78929d (Astra T-015.1/T-015.2, D-066 narrow pass, Opus PASS T-015.3). MINOR F-T-015-301..304 carried into the Phase 2 brief. Phase 2 may start (D-107).
 
 - 2026-12-20 ~01:40 EST: operator merged PR #70 -> 49d7f3b and PR #76 -> 23483c2 (squash, pinned heads, under the standing approval). PR #80 now conflicts with main (packages/shared, squashed stack): merge-main chore launched. Unattended run until ~07:30 EST: max 3 agents at once; Opus for T-015 Phase 2 once after slice 2f; agents on seats >85% session use thinking medium.
+
+- 2026-12-20 ~02:20 EST: operator merged PR #80 -> b1ccfd6. PR #83 merge-main chore launched (claude4, Sonnet). T-019 PR #87 round 1: Astra FAIL (T-019.13, MAJOR 901 falsy CreateRoom rejection), Opus PASS (T-019.14); fix pass routed. T-015 PR #86 round 1 Astra FAIL (T-015.6, six MAJOR); fix pass routed.
