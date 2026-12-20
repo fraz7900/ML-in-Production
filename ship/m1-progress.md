@@ -939,3 +939,11 @@ WSL (as your normal user):
 - 2026-12-19 ~20:02 EST D-087 (human, relayed: D-085 (a)). Queue on codex-academic, in order: T-022 round-2 Astra
   delta (D-082, after its narrow pass, Checker and short Opus check), then the T-027 slice 1 Astra delta (D-087);
   each starts only when that seat's 5-hour window is below ~85% or after it resets.
+- 2026-12-19 ~20:05 EST T-023 slice 2 ACCEPTED (D-083). Fix pass 3 at fb77f01 (test first 85ba6f0): Checker PASS;
+  T-023.10 short fresh Opus check (claude3) PASS: 601 closed (20,000 random fault sequences: no ended session restored,
+  no later session lost; the pre-fix store fails), 401 and 301-303 not reopened, nothing weakened. Backlog (pre-beta
+  task to be registered): F-T-023-303, 310, 501, 602, 603. PR #59 is READY TO MERGE (human; base main, mergeable).
+  T-022 narrow fix pass 2 done at 2fce88b (402 test first b5ad0e1; guard exits before any pnpm call, quoted key caught;
+  501 cache step removed with a test; 502 docs; no path in messages; 54/54 script tests; CI green; report filed 19:50).
+  Launched: Checker (666c56d2) and a short fresh Opus check on claude3 (7b439933; sampler claude3 10%). Then the T-022
+  Astra delta on codex-academic (84% at 19:49; waits for < ~85% or reset), then the T-027 delta (D-087).

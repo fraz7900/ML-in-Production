@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-023",
+  "verdict": "PASS",
+  "reviewed_head": "fb77f016f14610323e1abc06b0f20eba33d2ba4c",
+  "base": "bbcf357894e5ea86c5502d62937a2e523f318f6a",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "c7d661f7-df0c-46b6-b366-d21cc5aa8683"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T00:50:32.881090+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Fresh Opus short check (D-083) of the fix-pass-3 diff bbcf357..fb77f01 at head fb77f01 (test first 85ba6f0). The diff adds one test file (the reviewer's 601 case, byte-identical to the artifact), two doc lines and one condition in SessionStore.mergeIntoRecord: an old owner-less erase record stays owner-less while the stored token is unreadable and no session survives. (1) F-T-023-601 is closed: a randomized SessionStore-level probe (s2-fix3-opus-sequences.test.ts, 20000 seeds, up to 6 steps after the faulty rejection: save/register, sign-out, start over, restart, each under random read, record-read, write and delete faults; after every step a fault-free restart on a copy of the disk must never restore an ended token and must restore a session whose save resolved) passes at head and fails at bbcf357 with the 601 trace (restores rejected A). (2) 401 is not reopened: the wildcard is kept only when survivor is null and the stored token is unreadable, and every save still pins an owner-less record before writing (pinOwnerlessRecord unchanged), so no durable later session was lost in the probe (invariant L); 301 (null ending token) and 302 (UNREADABLE path) are untouched lines, 303 retry is untouched (still a pre-existing backlog item). (3) No test deleted or weakened (diff is add-only under __tests__). Runs: npm ci --ignore-scripts; 16 targeted mobile suites 121 passed, 10 todo; typecheck exit 0; eslint clean on the committed tree. Probe limits: it does not model quiet-window keys, queued concurrent operations, or a clear whose record write and deletes both fail (the documented best-effort limit). Probe needs the bbcf357 sessionStore saved as data/probe/sessionStoreOld.ts with its two relative imports rewritten to ../../src/session/.",
+    "findings": [
+      {
+        "id": "F-T-023-601",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+        "line": 246,
+        "title": "A failed replacement save and sign-out can restore the previously rejected session",
+        "evidence": "Fixed at fb77f01. keepsWildcard (line 246) keeps owners [] when old.sessionKey, old.owners is empty, stored is unreadable and survivor is null, so sign-out no longer narrows the rejection's wildcard to the replacement token. The committed 601 test (s2R3Astra.test.ts, identical to the reviewer's case) passes. The sequence probe passes 20000 seeds at head; at bbcf357 it fails, e.g. seed 25: reject A with failing reads and deletes; save B fails; sign-out with unreadable session key and failing deletes; fault-free restart restores A. Pinning on a later save is unchanged, so a later successful save turns the wildcard into [stored token] before writing.",
+        "test": "ship/reports/review-artifacts/T-023/s2-fix3-opus-sequences.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

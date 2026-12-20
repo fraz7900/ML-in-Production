@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "task": "T-022",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude4/claude-sonnet-5-5",
+    "agent_id": "4b8dd0da-8d82-4ee6-9328-3223a006d7e4"
+  },
+  "branch": "agent/T-022-pnpm",
+  "head_commit": "2fce88b1f98c136d8dd32e9afdd426932dbc5ebe",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-022-pnpm",
+  "files_changed": [
+    "projects/yaarian/scripts/check-pnpm-guards.mjs,projects/yaarian/scripts/r2-opus-402-hook-not-loaded.test.mjs,projects/yaarian/scripts/npm-signature-parity.mjs,projects/yaarian/scripts/pnpm-pin.test.mjs,.github/workflows/yaarian.yml,projects/yaarian/DEPENDENCIES.md,projects/yaarian/docs/pnpm-migration-design.md"
+  ],
+  "commands_run": [
+    "node --test scripts/*.test.mjs; node scripts/check-pnpm-guards.mjs; node scripts/npm-signature-parity.mjs; pnpm run lint"
+  ],
+  "test_output_tail": "fix pass 2 (D-084): 402 residual (reviewer test 3/3 red at 83d2bc0 then green), 501, 502, path in message; 406 closed D-081; D-072 stands; CI check 3.11/3.12/yaarian pass; PR #44 open, no rebase",
+  "metrics_files": [
+    "head=2fce88b1f98c136d8dd32e9afdd426932dbc5ebe",
+    "tests=54/54",
+    "ci=green"
+  ],
+  "assumptions": [],
+  "open_questions": [],
+  "written_at": "2026-12-20T00:50:27.650831+00:00"
+}
