@@ -69,7 +69,9 @@ export function routedClient() {
     client,
     gets: () => calls.filter((call) => call.method === "GET"),
     puts: () => calls.filter((call) => call.method === "PUT"),
-    reply: (call: { answer: Deferred<Response> }, state: CallConsentState) => call.answer.resolve(jsonResponse(state)),
+    /** The `POST .../confirm` requests of the v2 consent exchange. */
+    posts: () => calls.filter((call) => call.method === "POST"),
+    reply: (call: { answer: Deferred<Response> }, state: object) => call.answer.resolve(jsonResponse(state)),
     unauthorized: (call: { answer: Deferred<Response> }) => call.answer.resolve(jsonResponse({ error: "unauthorized" }, 401)),
   };
 }
@@ -77,7 +79,10 @@ export function routedClient() {
 export const REGISTER_FORM = { ...EMPTY_REGISTER_FORM, handle: "chai_lover", declaredAdult: true, acceptedTerms: true };
 
 /** An app registered as account A, with its scope owned the way AppRoot owns it. */
-export async function signedInApp(root: object, options: { storage?: MemoryStorage; schedule?: ReturnType<typeof manualSchedule>["schedule"] } = {}) {
+export async function signedInApp(
+  root: object,
+  options: { storage?: MemoryStorage; schedule?: ReturnType<typeof manualSchedule>["schedule"]; consentProtocol?: 1 | 2 } = {},
+) {
   const storage = options.storage ?? memoryStorage({ "yaarian.installId": INSTALL_ID });
   const rejections: string[] = [];
   let app: AuthController | null = null;
@@ -88,6 +93,7 @@ export async function signedInApp(root: object, options: { storage?: MemoryStora
       void app?.sessionRejected(token);
     },
     options.schedule,
+    { consentProtocol: options.consentProtocol ?? 1 },
   );
   app = new AuthController(new SessionStore(storage, () => INSTALL_ID), async () => ({ ...sessionOf("A"), ageAssurance: "declared" }) as never, undefined, owner);
   await app.load();

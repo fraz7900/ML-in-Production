@@ -5,28 +5,37 @@ import { SessionStore } from "../src/session/sessionStore";
 import { AuthController } from "../src/session/authController";
 import { memoryStorage, sessionOf } from "../test-support/storageFakes";
 import { FRIENDSHIP, INSTALL_ID } from "../test-support/fixtures";
-import { consentState, routedClient, signedInApp, REGISTER_FORM } from "../test-support/scopeHarness";
+import { routedClient, signedInApp, REGISTER_FORM } from "../test-support/scopeHarness";
+import { ReceiptServer, state as offerState } from "../test-support/receiptHarness";
 jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
 jest.mock("expo-secure-store", () => ({}));
 jest.mock("../src/hooks/useLoader", () => ({ messageFor: () => "failed" }));
 const later = () => new Promise(resolve => setImmediate(resolve));
-it("307 401 during drain drops a pending OFF even when a held hint prevents retireSatisfied", async () => {
+it("307 401 during drain drops a pending OFF even when an unresolved offer keeps the resource checking (D-111)", async () => {
   const wire = routedClient();
-  const t = await signedInApp(wire.client);
+  const t = await signedInApp(wire.client, { consentProtocol: 2 });
+  const server = new ReceiptServer();
   const sync = consentSyncFor(t.scope(), FRIENDSHIP)!;
   const first = sync.load();
-  wire.reply(wire.gets()[0]!,consentState(false));
+  wire.reply(wire.gets()[0]!,server.issue(offerState(false)));
+  await later();
+  wire.reply(wire.posts()[0]!,{revision:1});
   await first;
   sync.flip(true);
   sync.flip(false);
-  sync.onEvent(consentState(true));
-  expect(sync.getSnapshot().checking).toBe(true);
+  sync.onEvent(server.issue(offerState(true)));
+  expect(sync.getSnapshot().checking).toBe(true); // the offer's POST is held
   const ended = t.app.signOut();
   await t.app.settled();
   wire.unauthorized(wire.puts()[0]!);
   await later();
   expect(wire.puts()).toHaveLength(1);
   expect(t.scope().state).toBe("closed");
+  wire.reply(wire.posts()[1]!,{revision:2}); // the late confirmation
+  await later();
+  expect(sync.getSnapshot().server).toEqual(offerState(false)); // nothing is applied
+  expect(wire.posts()).toHaveLength(2); // and no further request is sent
+  expect(wire.gets()).toHaveLength(1);
   await ended;
 });
 it("308 drain deadline is five seconds", () => expect(SIGN_OUT_DRAIN_MS).toBe(5000));

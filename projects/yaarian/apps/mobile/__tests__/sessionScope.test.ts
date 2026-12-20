@@ -9,6 +9,7 @@ import { SessionScope, SIGN_OUT_DRAIN_MS, type ScopeOwned } from "../src/sync/se
 import { consentSyncFor } from "../src/viewmodel/consentSync";
 import { FRIENDSHIP, INSTALL_ID } from "../test-support/fixtures";
 import { REGISTER_FORM, consentFake, consentState, manualSchedule, rootOf, routedClient, signedInApp } from "../test-support/scopeHarness";
+import { receiptApi, state as offerState } from "../test-support/receiptHarness";
 import { memoryStorage, sessionOf, type MemoryStorage } from "../test-support/storageFakes";
 
 jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
@@ -87,22 +88,30 @@ describe("scope.owned: one object per key until the scope closes (design section
 });
 
 describe("the owned ConsentSync subscribes to the scope's bus itself (design consult 2c)", () => {
-  it("8 an owned consent resource with a write in flight and no view still holds a consent.updated hint", async () => {
-    const fake = consentFake();
+  it("8 an owned consent resource with a write in flight and no view still holds a consent.updated offer as a refresh obligation (D-111)", async () => {
+    const fake = receiptApi();
     const bus = new EventBus();
-    const scope = new SessionScope({ api: fake.api as never, bus });
-    const sync = await ownedConsent(scope, fake);
+    const scope = new SessionScope({ api: fake.offerApi as never, bus, consentProtocol: 2 });
+    const sync = consentSyncFor(scope, FRIENDSHIP)!;
+    const loading = sync.load();
+    fake.gets.at(-1)!.answer.resolve(offerState(false));
+    await loading;
     sync.flip(true);
     await later();
     sync.dispose(); // no view
-    bus.publish(consentEvent(true, true));
-    fake.puts[0]!.answer.resolve(consentState(true)); // the reply does not match the held hint
+    const offer = fake.server.issue(offerState(true, true));
+    bus.publish({ v: 2, eventId: "evt_AAAAAAAAAAAAAAAAAAAAAA", type: "consent.updated", offer });
+    fake.puts[0]!.answer.resolve(offerState(true)); // the pending PUT's X is confirmed even with no view
     await settle();
     expect(fake.gets).toHaveLength(1); // an idle detached resource sends no request (D-053)...
+    expect(fake.posts.map((post) => post.receipt)).not.toContain(offer.receipt); // ...and no POST for the detached event
     sync.attach();
     await settle();
-    expect(fake.gets).toHaveLength(2); // ...but the hint was kept, so the read follows once a view is back
-    expect(sync.getSnapshot()).toMatchObject({ checking: true, server: consentState(true) });
+    expect(fake.gets).toHaveLength(2); // ...but the offer was kept as an obligation, so one read follows once a view is back
+    expect(sync.getSnapshot()).toMatchObject({ checking: true, server: offerState(true) });
+    fake.gets[1]!.answer.resolve(offerState(true, true)); // the fresh read, confirmed
+    await settle();
+    expect(sync.getSnapshot()).toMatchObject({ checking: false, server: offerState(true, true) });
   });
 
   it("closing the scope unsubscribes it: a later event changes nothing", async () => {

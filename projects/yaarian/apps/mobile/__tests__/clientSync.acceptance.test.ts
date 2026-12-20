@@ -21,9 +21,11 @@ import { CallSettingsWriter } from "../src/session/callSettingsWriter";
 import { QuietHoursSync } from "../src/session/quietHoursSync";
 import { SessionStore } from "../src/session/sessionStore";
 import { SIGN_OUT_DRAIN_MS } from "../src/sync/sessionScope";
+import { CONFIRM_TIMEOUT_MS } from "../src/sync/confirmQueue";
 import { ConsentSync, consentSyncFor } from "../src/viewmodel/consentSync";
 import { EMPTY_REGISTER_FORM } from "../src/viewmodel/register";
 import { FRIENDSHIP, INSTALL_ID, ME } from "../test-support/fixtures";
+import { loadedHarness, type Answer } from "../test-support/receiptHarness";
 import { mountShimmed } from "../test-support/reactShim";
 import { REGISTER_FORM, consentFake, manualSchedule, rootOf, routedClient, signedInApp } from "../test-support/scopeHarness";
 import { setLoaders, type LoaderBox } from "../test-support/uiHarness";
@@ -73,27 +75,16 @@ function box(data: unknown): LoaderBox & { errorCode: null; reload: jest.Mock } 
   return loader;
 }
 
-/** Consent with every PUT and GET answered by the test; starts loaded at `initial`. */
-async function consentHarness(initial: CallConsentState) {
-  const puts: { enabled: boolean; answer: ReturnType<typeof deferred<CallConsentState>> }[] = [];
-  const gets: ReturnType<typeof deferred<CallConsentState>>[] = [];
-  const api = {
-    getCallConsent: jest.fn(() => {
-      const answer = deferred<CallConsentState>();
-      gets.push(answer);
-      return answer.promise;
-    }),
-    setCallConsent: jest.fn((input: { enabled: boolean }) => {
-      const answer = deferred<CallConsentState>();
-      puts.push({ enabled: input.enabled, answer });
-      return answer.promise;
-    }),
+/**
+ * Consent on receipt-confirmed offers (T-028 slice 3b, D-106): every PUT and GET is answered by the test with a state that
+ * the fake server turns into an offer, and each offer is confirmed by its own POST (on settle unless the test holds it).
+ */
+async function consentHarness(initial: CallConsentState, options: Parameters<typeof loadedHarness>[1] = {}) {
+  const harness = await loadedHarness(initial, options);
+  // A live view of the answers; an object-literal getter would be evaluated once by the spread transform.
+  return Object.defineProperty({ ...harness }, "gets", { get: () => harness.gets.map((get) => get.answer), enumerable: true }) as unknown as Omit<typeof harness, "gets"> & {
+    readonly gets: Answer[];
   };
-  const sync = new ConsentSync(api, FRIENDSHIP);
-  const loading = sync.load();
-  gets[0]!.resolve(initial);
-  await loading;
-  return { sync, puts, gets };
 }
 
 describe("A1-A2 consent intents survive the screen and lost replies (T-010.5 #1, #2)", () => {
@@ -176,17 +167,41 @@ describe("A1-A2 consent intents survive the screen and lost replies (T-010.5 #1,
     const t = await consentHarness(consent(false));
     t.sync.flip(true);
     await later();
-    t.puts[0]!.answer.resolve(consent(true));
+    const enable = t.server.issue(consent(true)); // the receipt of the original PUT, which its echo shares
+    t.puts[0]!.answer.resolve(enable);
     await settle();
     t.sync.flip(false);
     await later();
     t.puts[1]!.answer.resolve(consent(false));
     await settle();
     expect(t.sync.getSnapshot().server?.mine).toBe(false);
-    t.sync.onEvent(consent(true)); // the enable's event, delayed past the disable (its own event was lost)
+    const posts = t.posts.length;
+    t.event(enable); // the enable's event, delayed past the disable: the same receipt, already confirmed (D-111)
     await settle();
-    expect(t.sync.getSnapshot().server?.mine).toBe(false); // the event is only a hint
-    expect(t.gets).toHaveLength(2); // and a read was queued to check it
+    expect(t.sync.getSnapshot().server?.mine).toBe(false); // deduplicated: it changes nothing
+    expect(t.gets).toHaveLength(1); // two GETs become one: no read is queued
+    expect(t.posts).toHaveLength(posts); // and no extra POST
+  });
+
+  it("A8b (D-111) a delayed ON event with a DISTINCT stale receipt conflicts; one fresh read then decides", async () => {
+    const t = await consentHarness(consent(false));
+    const stale = t.server.issue(consent(true)); // issued at the base the confirmed disable later replaces
+    t.sync.flip(true);
+    await later();
+    t.puts[0]!.answer.resolve(consent(true));
+    await settle();
+    t.sync.flip(false);
+    await later();
+    t.puts[1]!.answer.resolve(consent(false));
+    await settle();
+    t.event(stale);
+    await settle();
+    expect(t.posts.at(-1)!.error).toMatchObject({ code: "conflict", status: 409 });
+    expect(t.sync.getSnapshot().server?.mine).toBe(false);
+    expect(t.gets).toHaveLength(2); // the conflict owes one fresh read
+    t.gets[1]!.resolve(consent(false));
+    await settle();
+    expect(t.sync.getSnapshot()).toMatchObject({ server: consent(false), checking: false });
   });
 
   it("A4c a refused older consent request retires only its own entry: a newer pending entry, even with the same value, is still sent", async () => {
@@ -617,14 +632,20 @@ describe("F-T-018-12, -13, -14: read order, idle-only retire, hint-only events (
     const t = await consentHarness(consent(false));
     t.sync.flip(true);
     await later();
-    t.sync.onEvent(consent(true, true));
-    expect(t.sync.getSnapshot().server).toEqual(consent(false)); // the event is a hint: nothing confirmed, nothing sent
+    t.hold();
+    t.event(consent(true, true));
+    expect(t.sync.getSnapshot().server).toEqual(consent(false)); // the event is an offer: nothing confirmed until its POST succeeds
     expect(t.sync.getSnapshot().checking).toBe(true);
     t.puts[0]!.answer.resolve(consent(true));
     await settle();
+    t.posts[1]!.confirm(); // D-111: Y is confirmed first...
+    await settle();
+    t.posts[2]!.confirm(); // ...and the earlier PUT's X conflicts
+    await settle();
     expect(t.gets).toHaveLength(2);
-    expect(t.sync.getSnapshot()).toMatchObject({ server: consent(true), checking: true });
+    expect(t.sync.getSnapshot()).toMatchObject({ server: consent(true, true), checking: true }); // the intermediate X is now Y
     expect(t.sync.getSnapshot().view).toMatchObject({ checked: true, note: null, canCall: false });
+    t.release();
     t.gets[1]!.resolve(consent(true, true));
     await settle();
     expect(t.sync.getSnapshot()).toMatchObject({ server: consent(true, true), checking: false });
@@ -638,11 +659,11 @@ describe("F-T-018-12, -13, -14: read order, idle-only retire, hint-only events (
     t.puts[0]!.answer.reject(new Error("offline"));
     await settle();
     expect(t.gets).toHaveLength(2);
-    t.sync.onEvent(consent(true, true));
+    t.event(consent(true, true)); // D-111: confirmed first; the older read's receipt then conflicts
     t.gets[1]!.resolve(consent(false));
     await settle();
     expect(t.gets).toHaveLength(3);
-    expect(t.sync.getSnapshot()).toMatchObject({ server: consent(false), checking: true });
+    expect(t.sync.getSnapshot()).toMatchObject({ server: consent(true, true), checking: true });
     t.gets[2]!.resolve(consent(true, true));
     await settle();
     expect(t.sync.getSnapshot()).toMatchObject({ server: consent(true, true), checking: false });
@@ -654,11 +675,13 @@ describe("F-T-018-303 events without a revision: conflicting hints keep the veri
     const t = await consentHarness(consent(false));
     t.sync.flip(true);
     await later();
-    t.sync.onEvent(consent(false)); // another session's disable, delivered first
-    t.sync.onEvent(consent(true, true)); // the delayed echo of my own enable (it was mutual at the time)
-    t.puts[0]!.answer.resolve(consent(true, true)); // the reply matches the LAST hint only
+    t.event(consent(false)); // another session's disable, delivered first: confirmed even though it is equal (D-111)
+    const echo = t.event(consent(true, true)); // the delayed echo of my own enable (it was mutual at the time)
+    t.puts[0]!.answer.resolve(echo); // the identical PUT reply shares its receipt: deduplicated
     await settle();
-    expect(t.gets).toHaveLength(2); // the hints disagree with each other: the server must be read
+    expect(t.posts).toHaveLength(3); // the initial read, the disable and the echo; the PUT reply adds none
+    expect(t.posts.at(-1)!.error).toMatchObject({ code: "conflict", status: 409 }); // the old ON echo conflicts
+    expect(t.gets).toHaveLength(2); // the stale echo owes one read of the server
     expect(t.sync.getSnapshot().checking).toBe(true);
     t.gets[1]!.resolve(consent(false)); // the disable was delivered
     await settle();
@@ -668,15 +691,41 @@ describe("F-T-018-303 events without a revision: conflicting hints keep the veri
 
   it("trace 2: an ON hint starts a read; an OFF event equal to the cached OFF still invalidates that read", async () => {
     const t = await consentHarness(consent(false));
-    t.sync.onEvent(consent(true)); // idle, differs from the cached OFF: held as a hint and a read is sent
+    t.hold();
+    t.event(consent(true)); // idle, differs from the cached OFF: an offer whose POST is held (no read is needed)
     await settle();
-    expect(t.gets).toHaveLength(2);
-    t.sync.onEvent(consent(false)); // another session reverses; equals the cached OFF but not the pending hint
-    t.gets[1]!.resolve(consent(true)); // the read captured ON before the reversal
+    expect(t.posts.filter((post) => !post.settled)).toHaveLength(1); // D-111: one pending POST replaces the second GET
+    t.event(consent(false)); // another session reverses; equals the cached OFF but not the pending offer
+    const other = t.server.issue(consent(false)); // and that other session has already confirmed its OFF
+    t.server.confirm(other.receipt);
+    t.posts.find((post) => !post.settled)!.confirm(); // so the held ON conflicts against the confirmed OFF
     await settle();
     expect(t.sync.getSnapshot()).toMatchObject({ server: consent(false), checking: true }); // not applied
-    expect(t.gets).toHaveLength(3); // one read that started after the reversal remains
-    t.gets[2]!.resolve(consent(false));
+    expect(t.gets).toHaveLength(2); // one read that started after the reversal remains
+    t.release();
+    t.gets[1]!.resolve(consent(false));
+    await settle();
+    expect(t.sync.getSnapshot()).toMatchObject({ server: consent(false), checking: false });
+  });
+
+  it("trace 2b (D-111) a delayed ON success after a higher OFF never rolls the confirmed OFF back", async () => {
+    const clock = manualSchedule();
+    const t = await consentHarness(consent(false), { schedule: clock.schedule });
+    t.hold();
+    t.event(consent(true));
+    const on = t.posts.find((post) => !post.settled)!;
+    on.commit(); // the ON is durable (revision 2) but its reply is delayed
+    t.event(consent(false)); // a higher OFF, issued after the ON committed
+    clock.fire(CONFIRM_TIMEOUT_MS); // the ON POST is given up on; the OFF's own POST goes next
+    await settle();
+    t.posts.at(-1)!.confirm(); // the OFF commits as revision 3 and is applied
+    await settle();
+    expect(t.sync.getSnapshot().server).toEqual(consent(false));
+    on.reply(); // the late, lower ON success arrives
+    await settle();
+    expect(t.sync.getSnapshot().server).toEqual(consent(false)); // never rolled back
+    t.release();
+    t.gets[1]!.resolve(consent(false)); // the given-up POST owes one fresh read
     await settle();
     expect(t.sync.getSnapshot()).toMatchObject({ server: consent(false), checking: false });
   });
@@ -722,13 +771,13 @@ describe("R2 reviewer design traces (r2-design.test.cjs), adapted to section 2 r
   }
 
   it("case 1, control (1dc3f57 stamps): a sequence check keeps the refresh's newer value", () => {
-    rule("A reply (read or write) is applied only if its `seq` is greater than `appliedSeq`");
+    rule("A confirmation is applied only if its revision is greater than the confirmed revision"); // D-111: the matched confirmation replaces the seq quotation
     expect(readCase(true)).toBe(true);
   });
 
   it("case 2, F12: under rule 3 as written the initial GET finishing last is discarded", () => {
-    rule("nothing was in flight at its start and `epoch` is unchanged at its end");
-    rule("the initial load and every refresh read take a `seq`");
+    rule("a read whose receipt names a stale base conflicts and one fresh read decides"); // D-111: the stale-base conflict
+    rule("the initial load and every refresh read are confirmed by their own POST"); // D-111: the fresh read
     expect(readCase(true)).toBe(true);
     expect(readCase(false)).toBe(false); // the ef70df6 epoch-only wording admitted the older GET
   });
@@ -749,9 +798,9 @@ describe("R2 reviewer design traces (r2-design.test.cjs), adapted to section 2 r
   });
 
   it("case 6, F14 (D-040, F-T-018-304): M4 is reconciled in the design; the two replaced assertions and F14a-b exercise the before and after states", () => {
-    rule("a live event is never written into `confirmed`");
-    rule("a reply equal to the hint confirms it with no extra read"); // rules the design mutant (r3-mutant.py) removes
-    rule("Before the verifying GET answers, `confirmed` is the reply");
+    rule("an offer is never written into `confirmed` before its own successful confirmation");
+    rule("an uncontested event needs exactly one POST and no read"); // rules the design mutant (r3-mutant.py) removes
+    rule("Before the fresh read is confirmed, `confirmed` is the last confirmed value"); // D-111: pre-confirm M4
     rule("OQ-1** `consentSync.test.ts:114`");
     rule("OQ-2** `consentSync.test.ts:141`");
     const m4 = readFileSync(join(__dirname, "consentSync.test.ts"), "utf8");
