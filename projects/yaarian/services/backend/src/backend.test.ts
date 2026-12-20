@@ -2169,6 +2169,36 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     return { b, call, retained: await liveGeneration(call.id) };
   };
 
+  it("F-T-019-1921 a delayed stale-room deletion cannot delete a newly minted generation", async () => {
+    const { b, call } = await acceptedRoom();
+    await liveKit.deleteRoom(call.id);
+    await media.open(call.id, "room_late_forward");
+    const proxy = await hop("unavailable");
+    const direct = media.close;
+    // Forward only the delete to the intermediary. The mapped identities are absent.
+    media.close = (id) => liveKitMedia({ ...db.config, LIVEKIT_URL: proxy.url }).close(id, []);
+    try {
+      expect((await token(b, call.id)).statusCode).toBe(503);
+      expect(await cleanupRows(call.id)).toBe(1);
+      media.close = direct;
+      await db.pool.query("UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id = $1", [call.id]);
+      await retryRoomCleanup({ ...db, media, warnRoomCleanup: () => undefined });
+      const retry = await token(b, call.id);
+      if (retry.statusCode === 503) {
+        expect(await cleanupRows(call.id)).toBe(1);
+        return;
+      }
+      expect(retry.statusCode).toBe(200);
+      const fresh = await liveGeneration(call.id);
+      expect(await generation(call.id)).toEqual(fresh);
+      await forwardHeld(proxy);
+      expect((await liveKit.listRooms([call.id])).map(r => r.sid)).toEqual([fresh.room_sid]);
+    } finally {
+      media.close = direct;
+      proxy.close();
+    }
+  });
+
   it("T-019.1e: a stale room on a live call is closed bound to its SID, then the next token request mints in a new generation", async () => {
     const { b, call, retained } = await acceptedRoom();
     await liveKit.deleteRoom(call.id);
@@ -2182,6 +2212,30 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect(fresh).toEqual(await generation(call.id));
     expect([fresh.room_sid, fresh.room_nonce]).not.toContain(staleSid);
     expect(fresh).not.toEqual(retained);
+  });
+
+  it("F-T-019-1922 changing SID during participant removal requires a new decision before deletion", async () => {
+    const { b, call } = await acceptedRoom();
+    await liveKit.deleteRoom(call.id);
+    const stale = await media.open(call.id, "room_late_forward");
+    const upstream = globalThis.fetch;
+    let replacement: string | undefined;
+    const fault = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, options) => {
+      const result = await upstream(input, options);
+      if (String(input).endsWith("/RemoveParticipant") && !replacement) {
+        await liveKit.deleteRoom(call.id);
+        replacement = await media.open(call.id, "room_second_forward");
+      }
+      return result;
+    });
+    try {
+      expect((await token(b, call.id)).statusCode).toBe(503);
+      expect(replacement).toBeDefined();
+      expect(replacement).not.toBe(stale);
+      expect((await liveKit.listRooms([call.id])).map(r => r.sid)).toEqual([replacement]);
+    } finally {
+      fault.mockRestore();
+    }
   });
 
   it("T-019.1e: a room_cleanup row fences the token route's repair create until it is gone", async () => {

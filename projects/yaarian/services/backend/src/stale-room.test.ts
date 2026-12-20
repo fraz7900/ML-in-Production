@@ -63,6 +63,39 @@ describe.skipIf(skipDbTests)("stale room repair and room_started (requires compo
   const staleRow = (w: World, sid: string, attempts = 0) =>
     sql("INSERT INTO room_cleanup (call_id, stale_sid, attempts) VALUES ($1,$2,$3)", [w.id, sid, attempts]);
 
+  it.each([[2500, "error"], [5100, "done"]] as const)("F-T-019-1923 room_started COMMIT observed at %i uses Dc", async (at, expected) => {
+    const w = await world();
+    const id = await started(w);
+    const { joinClock } = await import("./rooms/join-phases.js");
+    const now = joinClock.now;
+    let tick = 0;
+    joinClock.now = () => tick;
+    const s = services();
+    let commits = 0;
+    s.pool = Object.assign(Object.create(db.pool), {
+      async connect() {
+        const client = await db.pool.connect();
+        return {
+          release: () => client.release(),
+          async query(text: string, args: unknown[]) {
+            const result = await client.query(text, args);
+            if (text === "COMMIT" && ++commits === 2) tick = at;
+            if (text.includes("UPDATE livekit_inbox SET state") && at === 5100) tick = 4900;
+            return result;
+          },
+        };
+      },
+    });
+    try {
+      const outcome = await processInboxEvent(s, id, undefined, 5000).catch(() => "error");
+      expect(commits).toBe(2);
+      expect(await row(id)).toMatchObject({ state: "done" });
+      expect(outcome).toBe(expected);
+    } finally {
+      joinClock.now = now;
+    }
+  });
+
   it.each(["ended", "expired", "declined", "cancelled", "ringing"])(
     "room_started for a %s call makes its cleanup due now, keeping attempts, age and alert, and needs no probe", async (state) => {
       const w = await world(state);
@@ -90,6 +123,26 @@ describe.skipIf(skipDbTests)("stale room repair and room_started (requires compo
       expect(await generation(w)).toMatchObject(intact(w));
       expect(closed).toEqual([]);
     });
+
+  it("F-T-019-1924 a failed room_started retry stops waiting at Dw during postpone and alert", async () => {
+    const w = await world();
+    const id = await started(w);
+    probeFails = true;
+    await sql("UPDATE livekit_inbox SET attempts=100 WHERE event_id=$1", [id]);
+    await sql(`CREATE FUNCTION delay_record() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN PERFORM pg_sleep(1.65); RETURN NEW; END $$`);
+    await sql("CREATE TRIGGER delay_record BEFORE UPDATE ON livekit_inbox FOR EACH ROW EXECUTE FUNCTION delay_record()");
+    try {
+      const start = performance.now();
+      await retryInbox(services());
+      const elapsed = performance.now() - start;
+      await drainDetached(db);
+      expect(await row(id)).toMatchObject({ attempts: 101, alerted: true });
+      expect(elapsed).toBeLessThan(3000);
+    } finally {
+      await sql("DROP TRIGGER delay_record ON livekit_inbox");
+    }
+  });
 
   it("room_started with provisioning pending leaves the room and makes the call's room retry due now", async () => {
     const w = await world();
@@ -178,6 +231,15 @@ describe.skipIf(skipDbTests)("stale room repair and room_started (requires compo
     expect(closed).toEqual([]);
     expect(await cleanup(w)).toEqual([]);
     expect(await generation(w)).toMatchObject(intact(w));
+  });
+
+  it("F-T-019-1925 a new SID after the deadline is handled like fresh room_started", async () => {
+    const w = await world();
+    await staleRow(w, "RM_stale");
+    live = [{ name: w.id, sid: "RM_other", metadata: "room_late" }];
+    await sql("UPDATE calls SET accepted_at=clock_timestamp() - interval '7 days' WHERE id=$1", [w.id]);
+    await retryRoomCleanup(services());
+    expect((await generation(w)).state).toBe("ended");
   });
 
   it("cleanRoom postpones, and keeps the generation, on a probe error or a failed close", async () => {
