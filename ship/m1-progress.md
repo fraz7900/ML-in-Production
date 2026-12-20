@@ -1338,3 +1338,5 @@ WSL (as your normal user):
 - T-015: #97 (chore running), #99, #101, #102.
 - T-029: S0a #118 (in review), S0b #119 (opened), then S1; T-030 slices 4-6 after S1; slice 3 pool isolation any time.
 - Forecast unchanged: earliest 2026-12-31, likely 2027-01-08, latest 2027-01-22.
+
+- ~16:20 EST Dec 20: #97 restack checks PASS at 83b33de (Astra T-015.91, Opus T-015.92): merge-ready. #118 round-1 Astra FAIL (T-029.7: MAJOR 301-304, MINOR 305), Opus review running.

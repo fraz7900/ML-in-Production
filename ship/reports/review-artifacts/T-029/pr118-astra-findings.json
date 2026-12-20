@@ -1,0 +1,65 @@
+{
+  "summary": "FAIL for PR #118 at e4a1e26. Four new MAJOR findings and one MINOR. Four test-only additions merge cleanly with 66fdd23. Locked install, typecheck, lint, test:m1 (496 backend passed, four skipped on 66fdd23) and repository gate passed. Head scan 44 sites, main 48, both four reports. Head and three repeated main runs passed all seven enabled pair tests. Real pg_blocking_pids waits and the five-second timeout dump were observed. No remaining role connections, blocked sessions or idle transactions after probes. Removing account FOR UPDATE globally tripped 161.1, 161.3 and 161.4. Accept still serialized on the request row. On 42279de with the flag enabled H-124, H-101 and H-141 reported coupling. H-121 failed at missing lock_seq, then failed at the block barrier with just the column added. The ordered key matches section 3. All 13 checks passed with an incomplete fence. D-150 allows staged enforcement. Later-slice tests and P-deadlock remain follow-up work.",
+  "findings": [
+    {
+      "id": "F-T-029-301",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/pair-lock.test.ts",
+      "line": 111,
+      "title": "PR #118 — Parking before the block insert hides third-party waits",
+      "evidence": "H-124 and H-101 both park the lowest ID blocking the middle ID before INSERT INTO blocks can check its account foreign keys. In the partial fence probe, block took P exclusive without account FOR UPDATE. Both tests passed. Holding the target account FOR UPDATE instead made both report coupled. The insert takes KEY SHARE on the blocker before waiting on the target, so transitional chat FOR UPDATE waits on the blocker. This is the busy-target ordering in design C9. Keep that ordering and a distinct C8 case, with idle response comparisons, so the tests catch residual coupling.",
+      "test": "ship/reports/review-artifacts/T-029/pr118-astra-repro.sh",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-302",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/pair-lock.test.ts",
+      "line": 136,
+      "title": "PR #118 — H-141 retries accept as the sender",
+      "evidence": "callEnabled(f, v, [f]) has F send and V accept. Line 142 then has F attempt accept. Main checks terminal status before checking the action owner, so this also returns 409. A sender-only terminal shortcut passed H-141 while the actual acceptor still queued. Reversing the setup to callEnabled(v, f, [f]) made the same test report coupled. Exercise the real retry required by section 4 and check the viewer consequence when chat migrates.",
+      "test": "ship/reports/review-artifacts/T-029/pr118-astra-repro.sh",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-303",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 32,
+      "title": "PR #118 — P-static accepts prohibited lock sites",
+      "evidence": "Section 3 requires transaction keys on the transaction client, shared keys before account FOR UPDATE, exclusive membership without account FOR UPDATE, and a single existing session fence. The enforced scan returned zero violations with no A keys and both request routes calling the old helper through an alias. The saved unit cases also show missed direct account FOR UPDATE, a late pool key, a second session lock in media.ts and a spaced session call. Report-only mode is appropriate for S0a, but the same rules silently accept these cases when enabled.",
+      "test": "ship/reports/review-artifacts/T-029/pr118-astra-static.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-304",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/pair-lock.test.ts",
+      "line": 101,
+      "title": "PR #118 — The ringing guard passes when call creation rolls back",
+      "evidence": "Throwing immediately after INSERT INTO calls returned a row rolled back the transaction and produced a server error. Guard 161.4 still passed because it ignores the viewer response and counts only live calls. The observed wait proves contention, but no ringing call survived to exercise block cleanup. Require a committed call row in its terminal state and check the expected response. Guard 161.1 similarly ignores the create response and never establishes that a request was created.",
+      "test": "ship/reports/review-artifacts/T-029/pr118-astra-repro.sh",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-305",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/pair-lock.test.ts",
+      "line": 160,
+      "title": "PR #118 — HTTP completion rank can reverse valid database ordering",
+      "evidence": "Section 4 defines completion at transaction end. H-121 observed both required blocking edges and the correct 204 and 404. Adding 150 ms only after the block committed and before its reply made the test fail on 2 < 1. Line 68 applies the same response-rank assumption to three guards. Use the database barriers and committed effects for ordering. The harness also waits for the whole injected response at pair-lock-harness.ts:121, so post-commit work counts against its deadline.",
+      "test": "ship/reports/review-artifacts/T-029/pr118-astra-repro.sh",
+      "decision": null
+    }
+  ]
+}

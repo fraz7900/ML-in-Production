@@ -3,38 +3,18 @@
   "task": "T-029",
   "status": "done",
   "agent": {
-    "role": "implementer",
-    "provider": "claude4/claude-sonnet-5-5",
-    "agent_id": "670fa0aa-3e55-47a6-83c4-c09965f08bd8"
+    "role": "review-astra",
+    "provider": "codex-academic/gpt-6.3-astra",
+    "agent_id": "81de3e3b-a507-46eb-b4fe-09e58cc9df2f"
   },
-  "branch": "agent/T-029-s0b-fence",
-  "head_commit": "91eed5e198ec58214bddfc860cda9628b8b50cea",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s0b",
-  "files_changed": [
-    "projects/yaarian/services/backend/migrations/015_lock_seq.sql",
-    "projects/yaarian/services/backend/src/db.ts",
-    "projects/yaarian/services/backend/src/friends.ts",
-    "projects/yaarian/services/backend/src/safety/routes.ts",
-    "projects/yaarian/services/backend/src/pair-lock-harness.ts"
-  ],
-  "commands_run": [
-    "npm run typecheck",
-    "npm run lint",
-    "npm run test:m1",
-    "bash scripts/check.sh",
-    "agent-scratch-clean data/t029-s0b"
-  ],
-  "test_output_tail": "test:m1: shared 288 passed, backend 247 passed; check.sh: 83 passed, 1 skipped (gpu)",
-  "metrics_files": [
-    "slice=S0b",
-    "pr=119 (draft, base agent/T-029-s0a-harness)",
-    "head=91eed5e198ec58214bddfc860cda9628b8b50cea",
-    "s0_tests=13/13 (H-124,H-101,H-141,H-121 red on S0a base, green here; scan 0 violations enforcing)",
-    "diff=+82/-27"
-  ],
-  "assumptions": [
-    "Key helper lives in db.ts (scan rule S0-1 requires it there); advisory keys are per database so test schemas can queue on each other's keys; stale 'skipped until the fence lands' text in S0a tests left unedited; migration 015 may clash with another stacked branch's number."
-  ],
+  "branch": "review/T-029-pr118-astra",
+  "head_commit": "e4a1e26944861068ab8f8affcd431179349355d5",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-pr118-astra",
+  "files_changed": [],
+  "commands_run": [],
+  "test_output_tail": "PR #118 e4a1e26 round 1 FAIL. Four MAJOR and one MINOR. See pr118-astra-findings.json.",
+  "metrics_files": [],
+  "assumptions": [],
   "open_questions": [],
-  "written_at": "2026-12-20T17:37:40.591318+00:00"
+  "written_at": "2026-12-20T17:41:13.777585+00:00"
 }

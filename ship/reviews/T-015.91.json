@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "PASS",
+  "reviewed_head": "83b33debaba8ac94d3a48a9aa8f78f5947ed2f65",
+  "base": "66fdd23de32fb9ba6b878b48041f222e0ff85372",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "736a4952-ff95-4724-8fa5-b3c1965b8187"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T17:43:43.124303+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for #97 at 83b33de (restack only). Relative to origin/main (66fdd23), all seven files and all 762 added lines match 082f491 to ce919dd, including F-T-015-705 and the nine-line lifecycle note. No deletions. The mobile src/api tree matches main exactly. npm ci --ignore-scripts, typecheck, lint and all five changed mobile suites run individually passed (36 tests). All three PR checks passed (check 3.11, check 3.12, yaarian).",
+    "findings": []
+  }
+}
