@@ -179,9 +179,11 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
           const enabledNow = await consents(fresh, id);
           if (protocol === EVENT_PROTOCOL) return enabledNow.has(me) && enabledNow.has(friend);
           const currentState = projectConsentState(id, enabledNow.has(friend), enabledNow.has(me), !!current.warmed_up_at);
-          // A generation change alone still warrants a hint. Retain this receipt so confirm can signal conflict.
           const stamp = `consent_write_stamp_${theirs}` as const;
-          return consentValue(currentState) === consentValue(friendState) && current[stamp] === friendship[stamp];
+          if (consentValue(currentState) !== consentValue(friendState) || current[stamp] !== friendship[stamp]) return false;
+          // D-116: still current, so mint on the generation read in this transaction. A generation change alone
+          // (the recipient confirmed meanwhile) then confirms directly instead of stalling on a stale base.
+          return { offer: offerFor(current, friend, friendState) };
         };
         queueConsent(deliver, delivery, friendship, friend, friendState, authorize);
         deliver([friend], (account) => delivery.standard(account, { kind: "consent.mutual", friendshipId: id },

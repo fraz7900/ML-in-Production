@@ -37,6 +37,16 @@ export class ApiError extends Error {
   }
 }
 
+/** The error of a request that asked for the raw `Retry-After` header and got one; every other error has no such field. */
+export class RetryAfterApiError extends ApiError {
+  readonly retryAfter: string;
+
+  constructor(code: ApiErrorCode, status: number, retryAfter: string) {
+    super(code, status);
+    this.retryAfter = retryAfter;
+  }
+}
+
 /** An endpoint-specific strict error schema (e.g. the confirm endpoint's); any body outside it is `internal`. */
 export type ErrorBodySchema = z.ZodType<{ error: ApiErrorCode }>;
 

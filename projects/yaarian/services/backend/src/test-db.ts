@@ -1,6 +1,7 @@
 import { newOpaqueId } from "@yaarian/shared";
 import { Pool } from "pg";
 
+import { createAppPool } from "./app.js";
 import { readConfig } from "./config.js";
 import { migrate } from "./db.js";
 
@@ -31,7 +32,7 @@ export async function isolatedDatabase() {
   const owner = new Pool({ connectionString: url.href, connectionTimeoutMillis: 2500 });
   await owner.query(`CREATE SCHEMA ${schema}`);
   url.searchParams.set("options", `-c search_path=${schema}`);
-  const pool = new Pool({ connectionString: url.href, connectionTimeoutMillis: 2500 });
+  const pool = createAppPool(url.href);
   async function close() {
     await pool.end();
     try {
