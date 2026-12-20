@@ -365,7 +365,12 @@ async function carryOutRemoval(services: Services, eventId: string, target: Remo
 // denial it looks under the call lock, taken in the decision's order (inbox row, accounts, call), so it cannot race one.
 async function removalAlreadyPending(db: PoolClient, item: FailClosedItem): Promise<boolean> {
   if (!item.id.startsWith(SWEEP_EVENT_PREFIX)) return false;
-  await db.query("SELECT 1 FROM livekit_inbox WHERE event_id = $1 FOR UPDATE", [item.id]);
+  // An uncertain intake can still commit. Claim the event even if its row is not visible yet (F-T-019-2121).
+  await db.query(`INSERT INTO livekit_inbox
+    (event_id, kind, event_created_at, work, room_name, room_sid, identity, participant_sid)
+    VALUES ($1, 'participant_joined', floor(extract(epoch FROM clock_timestamp())), 'remove', $2, $3, $4, $5)
+    ON CONFLICT (event_id) DO UPDATE SET work = livekit_inbox.work RETURNING event_id`,
+  [item.id, item.roomName, item.roomSid, item.identity, item.participantSid]);
   await lockCall(db, item.roomName);
   return otherPendingRemoval(db, item.id, item.roomSid, item.participantSid);
 }
