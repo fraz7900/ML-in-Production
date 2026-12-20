@@ -1,0 +1,77 @@
+{
+  "summary": "FAIL — PR #86 d59ad6c80a7921517ddd2725e620347b91a4cf27 against f7adca0. Six new MAJOR findings. Head checks passed. Nine reviewer tests failed and three added controls caught surviving mutations.",
+  "findings": [
+    {
+      "id": "F-T-015-501",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+      "line": 103,
+      "title": "Expired UI intents still dispatch Accept or Cancel",
+      "evidence": "With the timer held at ringExpiresAt, Accept posts once and the caller can still cancel. Both leave the overlay visible. T-015 §5 requires local expiry at equality before acting.",
+      "test": "ship/reports/review-artifacts/T-015/p2b-astra-repro.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-502",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+      "line": 200,
+      "title": "Create rejection bypasses the 10 s start deadline",
+      "evidence": "With the timer held, a network rejection at 10,000 ms ends unavailable with overlay visible. The design requires expiry on completion, including failures.",
+      "test": "ship/reports/review-artifacts/T-015/p2b-astra-repro.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-503",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+      "line": 280,
+      "title": "A synchronous subscriber can redirect acceptance to another call",
+      "evidence": "move emits before returning this.slot. Replacing outgoing A with incoming B during ID binding makes A's accepted reply join B even with Accept off. Replacing A during accepting also redirects the POST to B. This violates T-015 §§2 and 4. Capture the transition before notification and recheck it before dispatch.",
+      "test": "ship/reports/review-artifacts/T-015/p2b-astra-repro.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-504",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+      "line": 264,
+      "title": "Teardown exposes a live generation and allows sends during destroy",
+      "evidence": "abort runs before invalidation, so replaying hang-up from its listener sends two ends. destroy sets destroyed after retire emits, allowing a subscriber to dispatch create during sign-out. Enter ending and close dispatch before callbacks as specified in the design.",
+      "test": "ship/reports/review-artifacts/T-015/p2b-astra-repro.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-505",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+      "line": 333,
+      "title": "Busy-ring deduplication expires before the ring window",
+      "evidence": "After 33 distinct busy rings, replaying the first within its deadline sends decline 34. The same FIFO eviction applies to retired IDs. The design requires deduplication through expiry.",
+      "test": "ship/reports/review-artifacts/T-015/p2b-astra-repro.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-506",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/__tests__/callControllerTeardown.test.ts",
+      "line": 20,
+      "title": "The suite misses independent stale-completion and deadline guards",
+      "evidence": "All 95 tests pass after separately removing slot identity, treating a hint as decisive while accepting, or removing the accept-failure deadline check. The added controls catch all three, including A's handle activating B. T-015 requires mutation-sensitive coverage. See p2b-astra-checks.md.",
+      "test": "ship/reports/review-artifacts/T-015/p2b-astra-repro.test.ts",
+      "decision": null
+    }
+  ]
+}
