@@ -15,10 +15,10 @@ them. All changes stay under `apps/mobile/`, using the existing dependencies and
 schemas and methods live in a separate adapter. A generic request seam for the pinned transport, including
 optional cancellation, stays outside the imports and settings methods touched by #76.
 
-D-112 moves T-014 Contract A and backend A into M1 ahead of T-015 callee media. Sequence the shared interface
-locks as #70, then T-014 Contract A, then T-014 backend A. Draft PR #77 is the marker design. T-015's controller,
-caller media, safety surfaces and tests can be built independently of that rollout. T-014's CallSettings
-conditional-write work stays in its existing scope.
+D-112 moves T-014 Contract A and backend A into M1 ahead of T-015 callee media. Under D-106 and D-112, sequence
+#70, #76, #80 (T-028 slice 1c), then T-014 Contract A and T-014 backend A. Draft PR #77 is the marker design.
+T-015's controller, caller media, safety surfaces and tests can be built independently of that rollout.
+T-014's CallSettings conditional-write work stays in its existing scope.
 
 Expected Phase 2 files, grouped by implementation slice, relative to `apps/mobile/`:
 
@@ -46,7 +46,7 @@ acceptance evidence, deadlines and media handles. Media handles and credentials 
 | `outgoingStarting` | Reserve peer and friendship and stamp a 10 s start deadline before the create POST. | Timely matching reply binds the ID and server deadline. Terminal evidence → teardown. Accepted creation reply or buffered acceptance for that ID → `joining` when authoritative. Buffer overflow → `outgoingRinging` for an immediate GET before any join. Otherwise ring or expire. |
 | `outgoingRinging` | Bound server ID and originating caller ownership. | Matching server acceptance → `joining`. Deadline, terminal evidence or local termination → teardown. |
 | `incomingRinging` | Valid ring addressed to this account with a live deadline. | Accept when the rollout gate is enabled → `accepting`. Accepted hint or read without local intent → `ended(answeredElsewhere)`. Deadline, terminal evidence or local termination → teardown. |
-| `accepting` | Record local intent before sending accept. Keep the original ring deadline. | Matching current proof of callee ownership and acceptance → `joining`. An accepted action reply or a fresh accepted GET after ambiguous failure, without proof → `ended(answeredElsewhere)`. A bare accepted hint prompts reconciliation. Ambiguous failure keeps the intent live for bounded reconciliation. Mismatch, definitive failure, deadline or terminal evidence → teardown. |
+| `accepting` | Record local intent before sending accept. Keep the original ring deadline. | Matching current proof of callee ownership and acceptance → `joining`. An accepted action reply or a fresh accepted GET after conflict or ambiguous failure, without proof → `ended(answeredElsewhere)`. Accept 409 or ambiguous failure keeps the intent live and requires a fresh GET. A bare accepted hint prompts reconciliation. Mismatch, other definitive failure, deadline or terminal evidence → teardown with its actual reason. |
 | `joining` | Require ownership and server acceptance. Prepare signaling and audio, fetch token with bounded provisioning retries and connect with capture disabled. | Successful current room connection and transfer of room and audio ownership → `active`. Failure, disconnect, terminal evidence or local termination → teardown. |
 | `active` | Connected room, proven acceptance and a current capture lease. UI can show connecting while publication is pending. | Current audio operations update the snapshot. Activation failure, disconnect, terminal evidence or local termination → teardown. |
 | `ending` | Invalidate ownership and detach media synchronously. | In the same action → `ended(reason)`. Remote cleanup may still be in flight. |
@@ -60,16 +60,19 @@ session ownership.
 | Predicate | Evidence and scope |
 | --- | --- |
 | Originating caller owns the call | The authenticated create POST issued by this controller returned the same ID, ordered caller and callee, and friendship as the attempted call. Bind the ID only from that reply. An event or GET cannot claim an ID on its own. For cleanup, retain this correlation for the retired attempt. |
-| Accepting callee owns the call | A matched authenticated accepted REST projection confirms `acceptedByThisSession === true` for this session and call, and this controller issued the original accept intent. Require ID, ordered participants and friendship. A late positive projection can prove ownership for cleanup of the retired intent only. |
+| Accepting callee owns the call | A matched authenticated accepted REST projection confirms `acceptedByThisSession === true` for this session and call, and this controller issued the original accept intent. Require ID, ordered participants and friendship. A late positive projection can prove ownership for cleanup of an abandoned intent only. |
 | Server acceptance observed | Valid accepted create/accept response, matching `call.accepted`, or authoritative matching GET after the ID is bound. Only a current originating caller may use observed acceptance alone in combination with its caller ownership. A callee additionally needs its positive session proof. |
 
 Under D-112, the build's callee Accept capability defaults off. Rings and Decline remain available. The controller
 refuses Accept intents before dispatch, even through stale or bypassed UI. Switch the gate on per deployment
-only after the build uses T-014 Contract A's strict REST parser and T-014 backend A has rolled out and been
-verified to project `acceptedByThisSession` for the authenticated viewer. Do not infer deployment support from
-a socket hint. A call itself still needs a positive marker and the original local intent to join. A matching
-accept success on main can be identical for the winning session and a concurrent loser. With absent, false
-or unusable ownership evidence, an observed inbound acceptance resolves to `ended(answeredElsewhere)` as
+only after the build uses T-014 Contract A's strict REST parser and T-014 backend A has rolled out. During
+coexistence, have the pinned call adapter send `Call-View: 2` on accept POST and recovery GET to request the
+marked REST view (PR #77). Before enabling Accept, verify the header and strict parsing on both requests
+against the deployed backend, including `acceptedByThisSession` for the winning and losing callee sessions.
+Do not infer deployment support from a socket hint. A call itself still needs a positive marker and the
+original local intent to join. A matching accept success on main can be identical for the winning session
+and a concurrent loser. With absent, false or unusable ownership evidence, an observed inbound acceptance
+resolves to `ended(answeredElsewhere)` as
 specified by the state table, with zero token, room, permission or capture calls. It grants no cleanup authority.
 A positive marker can resolve a lost reply within the original intent, generation and deadline. It never
 resurrects a retired slot.
@@ -93,6 +96,8 @@ stop all known owned local tracks before initiating room disconnect. If disconne
 explicit second stop on the captured tracks. Unpublish by captured track identity. Keep detached resources
 available for compensation until pending operations settle. Release the live slot without waiting for
 network or native cleanup. Remote actions may start only after local teardown has begun.
+An accept 409 alone does not trigger teardown or cancel the guarded recovery read while the original intent
+and deadline are live.
 
 Hang-up uses the current authoritative server state and ownership. A proven owner sends `end` for an accepted
 call, including during joining. A ringing caller sends `cancel`. A ringing callee sends `decline`. After a
@@ -105,7 +110,7 @@ identifies the call. A timed-out create without an ID cannot be recovered from t
 | Late completion | Compensation for the retired operation |
 | --- | --- |
 | Create POST | For a matching reply to the original POST, cancel a still-ringing call or end an accepted call owned by that create. Terminal or mismatched replies and transport failures supply no action. |
-| Accept POST | Send one best-effort `end` only for an accepted response that proves the retired session's ownership of the original accept. A matching replay without proof, terminal reply, or mismatched reply sends nothing. |
+| Accept POST | Ignore a late duplicate for an intent already consumed by a positive GET, even after `gen` changes. Only an abandoned intent permits one best-effort `end` for an accepted response proving the retired session's ownership of the original accept. A matching replay without proof, terminal reply, or mismatched reply sends nothing. |
 | Reconcile GET or terminal action | Discard ordinary late results. A deliberate post-conflict read for a retired action can only clean the original ID under the ownership rules above, with no state publication. |
 | Token response or retry timer | Drop credentials, cancel further attempts and admit no SDK entry. |
 | Room connect or callback | Stop tracks and disconnect the captured room if it is retired and gained resources. Ignore queued callbacks from a listener whose room was transferred to active. Compensate a late connect to a detached room with another disconnect. |
@@ -167,15 +172,21 @@ GET and has no replay or list for an unknown ID. Treat events and REST as one mo
 an evidence sequence on read start, apply only a current matching response, and drop reads overtaken by
 newer authoritative evidence. Terminal evidence, once applied, closes the slot.
 
-Treat accept 5xx (including a provisioning 503), request timeout and transport failure as ambiguous. Preserve
-the original local intent and deadline. Increment the read sequence and mark one fresh read owed **after**
-that failure. If an older read is in flight, let it settle or time out without satisfying the obligation, then
-dispatch the owed read exactly once before scheduling the normal interval. If none is in flight, dispatch
+An accept 409 can mean another callee session won or the call became terminal. Keep `accepting`, as for
+ambiguous 5xx (including provisioning 503), request timeout or transport failure. Preserve the original
+local intent and deadline. Increment the read sequence and mark one fresh guarded GET owed **after** that
+response or failure. If an older read is in flight, let it settle or time out without satisfying the obligation,
+then dispatch the owed read exactly once before scheduling the normal interval. If none is in flight, dispatch
 immediately. An accepted read already observed before failure remains observed acceptance but cannot settle
 the failed attempt's outcome without current positive ownership proof. While POST is unresolved, record
 accepted hints and unmarked accepted reads without ending the pending intent or granting media. A fresh ringing
-read keeps polling. A fresh accepted read after ambiguous failure can join with positive proof, otherwise ends
-`answeredElsewhere`.
+read keeps polling. A matching cancelled or ended read ends the slot with its authoritative terminal reason.
+A fresh accepted read after conflict or ambiguous failure can join with positive proof. An accepted read with
+`acceptedByThisSession: false` or unavailable proof ends `answeredElsewhere`, without a token, mic or `end`.
+A matching positive GET or accept POST consumes the local intent once before advancing to `joining`. Keep
+the consumed status on the original intent through POST settlement so the later reply cannot trigger another
+join or compensating `end`. Mark the intent abandoned only if it was retired before either confirmation
+consumed it.
 Never replay the accept. A decisive accepted action reply with no positive proof also ends `answeredElsewhere`.
 Teardown cancels both the timer and the owed read.
 
@@ -300,6 +311,9 @@ action could mask a missing guard, assert before that action. Treat the matrix a
 | Accept expiry, Close and compensation | Assert expired state, incremented `gen` and overlay release **before** Close, then resolve accept while B is live. Also run at exact deadline with timer held, and Close before deadline. A proven abandoned success sends one end for A. An unproved reply, hint or callee decline conflict never ends the winner. |
 | Dropped acceptance and provisioning | With the socket still open, a matching accepted poll advances only the original caller and joins once after a token 503 then success. Vary caller ownership, ID, retry timing, four-attempt and 10 s caps, transient failure, 429 with valid/invalid/excessive hints, terminal 4xx and teardown during delay/request. Check no token retry, Room or capture past the applicable gate. |
 | Ambiguous accept and owed read | Hold a pre-failure GET across 500, 503 or timeout, vary ringing/accepted snapshot and resolution vs timeout, and require exactly one post-failure GET despite coalescing. Test duplicate hints, abort reaches fetch, ignored abort cannot apply/reschedule, no replay, positive marker vs absent marker, late reply after Close, and socket/foreground refresh for every known live state. |
+| Accept conflict precedes first poll (F-T-015-201) | Drop the accepted hint on both open sockets and deliver the losing 409 before the first poll. Assert an immediate guarded GET while intent is live. Return accepted with a false marker and expect `answeredElsewhere`. Repeat with cancelled and ended replies and assert the corresponding terminal reason. All cases have zero token, mic, `end` and accept replay. |
+| Positive GET consumes accept intent (F-T-015-202) | Hold the positive POST reply, let a matching positive GET advance to active, then release the POST. Assert one join and zero `end`. Close before either proof in a separate case and assert one compensating `end` for proven abandoned success. |
+| Marked REST negotiation (F-T-015-204) | In a coexistence fake server, return the marker only when `Call-View: 2` is present. Assert the actual pinned transport header separately on accept POST and recovery GET and verify the normal strict projection. Remove the header on each path in turn and assert the legacy unmarked reply cannot authorize a join. |
 | Block before REST and event-only Block | At Block API entry assert track stopped and disconnect started, then hold pending and fail the request. Run overlay, chat and profile paths, same and different peer, report/Block on each surface and report during start without ID. Matching block event alone tears down. Block during pending start forces late create compensation. Resolve Block A with B active and assert identical B generation, notices, room and track. |
 | Disconnect fallback and late native work | Distinguish stop before disconnect from the second fallback invocation on throw or rejection. Delay permission, acquisition, publication and unmute independently across retirement on both platforms. Assert no acquisition on late grant. Record stop count before late settlement, then require a new stop and identity-specific unpublish for a fresh or re-enabled handle, including partial rejection. |
 | Connected and join invalidation | Start true, then vary room connectivity alone, publication presence, ownership and audio kind, track presence, ready state, enabled, native mute, SDK mute and publication mute independently. Check callback updates and mute recovery. Disconnect before connect settles, during transfer and while publishing. Invoke a queued joining callback after valid transfer and verify the new owner stays intact. |
@@ -327,6 +341,9 @@ and `p1-astra-results.txt` records the observed counterexamples.
 | F-T-015-108 | `p1-astra-matrix.md` #108, stale ringing read across accept failure → owed fresh read and abort fence. |
 | F-T-015-109 | `p1-astra-matrix.md` #109, delayed start timer, terminal precedence and listener transfer → deadline and early delivery. |
 | F-T-015-110 | `p1-astra-matrix.md` #110, chat/profile Block and post-close REST → safety surface and session tests. |
+| F-T-015-201 | `p1-r2-astra-matrix.md` #F-T-015-201, 409 before first poll → guarded recovery read. |
+| F-T-015-202 | `p1-r2-astra-matrix.md` #F-T-015-202, positive GET before POST reply → consumed intent. |
+| F-T-015-204 | `p1-r2-astra-matrix.md` #F-T-015-204, legacy REST view → header negotiation on both requests. |
 
 ## Design critique answers
 
@@ -337,5 +354,5 @@ and `p1-astra-results.txt` records the observed counterexamples.
    Require Android and iOS native evidence before enabling capture.
 3. **Starting deadline.** Use 10 seconds from intent, checked at equality and before adopting the server deadline.
 4. **Reconcile interval.** Use two seconds after state entry and each settled read as the initial cadence.
-   Keep one logical read in flight and bound it by the original ring deadline. Ambiguous accept failure owes a
-   fresh read ahead of the normal cadence.
+   Keep one logical read in flight and bound it by the original ring deadline. An accept 409 or ambiguous
+   failure owes a fresh read ahead of the normal cadence.
