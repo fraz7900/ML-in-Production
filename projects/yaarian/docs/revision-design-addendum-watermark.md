@@ -1,110 +1,339 @@
-# T-028 slice 2 · When has a viewer seen consent?
+# T-028 · Receipt-confirmed consent revisions
 
-**Recommendation for human decision.** Keep the privacy goal of D-093(b) and order **confirmed** snapshots.
-Require an authenticated receipt before advancing the watermark. This changes the approved protocol, cost
-and D-092 app behaviour. Take it to the human before briefing a fix for PR #71. A heartbeat alone cannot
-justify the existing contract comment. Keep call settings on their current revision plan in every option.
+**Design of record.** D-106 answers D-104(a). A viewer has received a consent projection when an
+authenticated client returns its opaque receipt over REST. Only that confirmation assigns a revision.
+This implements D-093's privacy goal and supersedes mark-on-send in [the original design](revision-design.md)
+§§1, 3, 5–7. D-106 settles the protocol. The mobile assertion changes below still require a new human
+decision before mobile consent work starts. Keep the toggle parked through the D-053 gate.
 
-## What the two reviews establish
+## Why confirmation has two steps
 
-[Accepted design](revision-design.md) §§1, 3, 5, 7 and decisions D-053, D-092 and D-093 are the baseline.
-In `b626fe9..c71c45b`, `consent/revision.ts` stores the last marked projection per friendship and viewer
-account, shared by that viewer's sessions. Let X be warmed up, mine on, mutual false and Y differ only in
-mutual. Start with X at 3. Assume no push reaches the viewer.
+In PR #71 at `c71c45b`, consider a warmed viewer with mine on, mutual false (X at 3). The friend
+enables (Y, mutual true), then silently revokes. Assume no push arrives. Mark Y before sending and
+lose it, and the next read returns X at 5. The gap reveals a missed mutual period however late the
+read arrives. Conversely, apply Y at 4 without marking it, lose the ACK, and X at 3 is discarded.
+The mirror case, losing X during a brief withdrawal between two observations of Y, reveals a silent revoke.
 
-| History | Next REST read after silent revoke |
+A bare last-applied number cannot distinguish two outstanding values both claiming 4. Reserving 4 on
+issue recreates the leak. Instead, send an unnumbered offer. The client retains it, posts the receipt
+and pairs the successful response with that exact offer. A lost offer or POST before commit leaves X
+at 3. A lost response after commit can lead to X at 5, but the viewer already received Y.
+
+Receipt proves access to the payload, never screen display. The backend learns confirmation timing.
+The watermark is shared across the viewer's own sessions. The friend gets no confirmation signal,
+raw toggle or revoke event. Existing delivered mutual notifications still reveal re-enables (§1 fact 5).
+M1 events and pushes remain best effort. Resync over REST on connect, reconnect and foreground.
+Only current server eligibility authorizes calls, regardless of a confirmed historical snapshot.
+
+## Contract slice 1c
+
+The orchestrator owns `packages/shared/src`. Export each named schema below with its same-name inferred
+type. Existing star exports suffice. These wire details implement D-106. They are separate from the
+human's choice of protocol.
+
+### consent.ts
+
+```ts
+export const CONSENT_RECEIPT_TTL_SECONDS = 60 as const
+export const ConsentReceipt = z.string().length(346).regex(/^cr1_[A-Za-z0-9_-]{341}[AQgw]$/)
+
+export const CallConsentOffer = z.strictObject({
+  friendshipId: FriendshipId,
+  mine: z.boolean(),
+  mutual: z.boolean(),
+  warmedUp: z.boolean(),
+  receipt: ConsentReceipt,
+})
+  .refine(s => s.mine || !s.mutual)
+  .refine(s => s.warmedUp || !s.mine)
+
+export const CallConsentConfirm = z.strictObject({ receipt: ConsentReceipt })
+export const CallConsentConfirmed = z.strictObject({ revision: ResourceRevision })
+export const CallConsentConfirmErrorCode = z.enum([
+  "bad_request", "invalid_request", "unauthorized", "not_found", "conflict",
+  "receipt_expired", "rate_limited", "internal",
+])
+export const CallConsentConfirmError = z.strictObject({ error: CallConsentConfirmErrorCode })
+```
+
+- After `cr1_`, exactly 342 canonical unpadded base64url characters encode 256 opaque bytes. The final
+  character restricts unused bits to zero. Use a fresh randomized, authenticated seal over a fixed-size
+  padded record. Bind purpose/version, authenticated viewer account, immutable friendship ID, all three
+  projected bits, private confirmation generation and absolute expiry. Never include the friend's raw
+  bit, device or session data. Keep receipts out of URLs, logs, analytics, persistent app storage and pushes.
+- Issue under the snapshot locks. Expire at issue + 60 seconds, including queue time. Check server time
+  **after** taking confirm locks. At equality it is expired. Clients treat receipts as opaque. No refresh
+  on retry. A single-instance M1 process may use a volatile seal key and invalidate outstanding receipts
+  on restart. Persist confirmed state across restarts. A lost key requires fresh sync.
+- Keep `CallConsentUpdate` exactly `z.strictObject({ friendshipId: FriendshipId, enabled: z.boolean() })`.
+  Reuse `ResourceRevision` (positive safe integer). Retain `CallConsentState` and `projectConsentState`
+  for compatibility, correcting their documentation. Project without a revision before adding the receipt.
+  Never derive an offer by extending the optional revision shape. No changes in `friends.ts`.
+- PR #70 names stand. `CallSettingsUpdate` is the PUT body, `CallSettings` its revision-free alias and
+  `CallSettingsState` the GET/PUT reply and `call_settings.updated.settings`. Settings keep their plain
+  per-account counter and never use receipts.
+
+### REST and signaling.ts
+
+Let C be `/v2/friendships/:id/call-consent`. Authenticate as today. Use the path friendship and require
+the PUT body ID to match. A receipt confers no authority by itself.
+
+| Operation | Request | 200 response |
+|---|---|---|
+| GET C | No body | `CallConsentOffer` |
+| PUT C | `CallConsentUpdate` | `CallConsentOffer` |
+| POST C/confirm | `CallConsentConfirm` | `CallConsentConfirmed` for the submitted receipt only |
+
+Use `CallConsentConfirmError` on confirm failures. Check active membership before disclosing receipt
+validity. Use 401 `unauthorized` for invalid authentication, 400 `bad_request` for malformed HTTP/JSON,
+400 `invalid_request` for schema violations and 404 `not_found` for absent, removed, blocked, unavailable
+or non-member friendships. Return 409 `conflict` for a well-shaped but unauthentic, wrong-viewer,
+wrong-friendship or unknown-key receipt. For a valid binding return 410 `receipt_expired` at or past
+expiry, otherwise 409 `conflict` for replay or a superseded generation. Keep 429 `rate_limited` and
+500 `internal`. Extend backend error allowlists and mobile parsing accordingly. Never echo inputs.
+No confirmation response reports current consent. GET/PUT retain their existing eligibility errors.
+
+Keep `/v1/events`. Offer exactly one version subprotocol plus the existing session token. Require the
+selected version to match. Opt in using `yaarian.v2` instead of `yaarian.v1`. No client data frames.
+Add `SIGNALING_PROTOCOL_VERSION_V2 = 2 as const` and `ServerEventV2` (schema and inferred type).
+Build a second strict discriminated union using the same non-consent members with only `v` changed
+to `z.literal(2)`. Replace the consent member entirely with
+
+```ts
+z.strictObject({
+  v: z.literal(2), eventId: EventId, type: z.literal("consent.updated"), offer: CallConsentOffer,
+})
+```
+
+Keep `ServerEvent`, `SIGNALING_PROTOCOL_VERSION`, `SERVER_EVENT_TYPES` and `ServerEventType` unchanged
+for v1 apart from delivery comments. Serialize per negotiated socket, including mixed sessions.
+Own PUT echoes, both warm-up events and the still-authorized friend mutual event carry the recipient's
+offer on v2. Share the same receipt for the writer's PUT reply and its identical echo. Issue distinct
+receipts for different viewers. Never broadcast a confirmation, put a revision on an offer or change push.
+
+### Expand, migrate, tighten
+
+1. Human merge order per D-106 is #70, #76, 1c, backend, mobile. In 1c add the parallel schemas and
+   tests only. Require fresh independent reviews for the shared interface. Reject unknown fields, wrong
+   refinements, unsafe revisions, receipt length ±1, wrong alphabet/prefix/padding or final bits, mixed
+   versions, missing fields and any offer with `revision`. Test both unions exhaustively.
+2. Backend serves both versions. Legacy v1 consent GET/PUT and `consent.updated.state` remain unnumbered
+   projections with no receipt and no mark. Existing clients continue hint handling. Opt mobile into
+   v2 for both transports together after the new test decision. Reject unexpected shapes and versions.
+   Never silently downgrade or interpret a provisional number. Test backend fixtures through mobile.
+3. After migration, require v2 for consent, retire legacy producers once old clients are withdrawn and
+   tighten consumers. Replace §7's plan to require a consent revision on every state. It is required
+   only on confirm success, from day one. Tighten `CallSettingsState.revision` separately as planned.
+4. Serialize shared-contract PRs. Land 1c before T-014 contract A, then its interface changes one at
+   a time against merged main. Schedule T-028 tightening after mobile and outside any open T-014
+   contract change. If retained, T-014 B follows T-028 backend and settings tightening. Step 0 may
+   proceed independently. No conditional settings writes in T-028.
+
+## Backend slice 2 rework
+
+**Use a new branch and PR.** Leave #71 read-only until 1c is in review. Close it with a linking comment
+and preserve its branch and tests. Estimate 450–600 changed non-test lines across receipt handling and
+persistence (150–200), REST and errors (90–120), versioned delivery and stale jobs (140–190), settings
+and migration integration (70–90). This exceeds a narrow 400-line delta and changes the acceptance
+model. Split settings/dual transport groundwork from consent issuance and confirmation if needed.
+Keep each head green and do not advertise v2 until the full exchange works.
+
+1. Persist one nullable last confirmed projection, revision and private generation per friendship side.
+   Start unconfirmed even on migration. Seeding from current mutual would let a first read reveal an
+   unseen migration snapshot. First confirm assigns 1. Use a fresh migration number, preserving existing
+   data. Never wrap on overflow. Block/unfriend retire the resource and re-friending starts a new ID.
+2. Capture projection and generation in the same snapshot under both account locks, in T-025 order.
+   GET, PUT, warm-up and dispatch never advance the watermark. Keep an internal viewer write stamp
+   that changes on own toggle transitions, even without confirmation. Capture it with the queued friend
+   job. Recheck membership, mutual, exact projection, stamp and base before dispatch. Drop stale jobs
+   without relabelling. Preserve per-socket authorization. Bound lock waits, never await network ACKs
+   under locks and never expose internal stamps on the wire.
+3. Confirm atomically under the same locks. Check the receipt as above. On a matching base record the
+   **offered** projection. Keep the revision on equality, otherwise add one after initialization.
+   Rotate the generation on **every** success, including equality. Commit before replying. One of
+   two competing offers wins. A newer equal X confirmed first invalidates an older Y even at the same
+   number. Compare neither the current toggle nor the write stamp at confirmation. Rejecting because
+   mutual ended would make confirmation a withdrawal probe. A historical confirmation never writes
+   consent itself. Cost includes one POST and a locked write even for an equal confirmation.
+
+### Required failing-first schedules
+
+Port the saved T-028 probes read-only into tests with explicit queue fences, controlled locks and
+real transport loss. Below, X at 3 is already confirmed. A read result means GET **and** successful
+confirm. Inspect stored state before recovery so a read cannot repair a missing write.
+
+| F-T-028 | Deterministic acceptance |
 |---|---|
-| No mutual period, or Y never marked or received | X at 3 |
-| Y marked at 4, lost in transit | X at 5 reveals a missed mutual period |
-| Y received and applied at 4, mark missing | X at 3 is discarded, leaving mutual true |
+| 301 | Freeze the TCP proxy before enable, no push. Revoke, reconnect and recover X at 3, even after restart. |
+| 302 | Replace the old send-without-mark mutant (now normal) with confirm-success-without-persistence. Check the DB before the next read in 606. Remove the still-mutual guard and require 605 to catch the stale offer even if never confirmed. |
+| 601 | Hold account acquisition, close the last viewer socket, release and drain. No advance before or after revoke. |
+| 602 | Separately force CLOSING, over-limit buffer and corked transport before enable. No receipt returned by the viewer, no change to the stored pair or generation. |
+| 603 | Gate the original mutual job, toggle viewer OFF then ON without confirming, drain. Only the two own echoes arrive in order. Never reissue the old friend job with a fresh base. |
+| 604 | Use two distinct authenticated sessions of one viewer and both friends writing concurrently. Fence each stream separately, require own echoes, race confirms, then confirm fresh final reads on both sessions. Check equal final pairs, unique revision mapping and settings streams independently. |
+| 605 | Gate dispatch, revoke before release, drain. No friend frame, no mark, next confirmed X still 3. |
+| 606 | Receive Y, confirm 4 and inspect persistence, revoke before any GET, recover X at 5. Repeat losing the POST before commit (X at 3), then losing only its response (X at 5). |
+| 607 | Abort a real GET and observe HTTP close before releasing account locks. Enable only after close, drain, revoke. First recovery still confirms X at 3. Repeat with response lost after snapshot. |
 
-F-T-028-301 and 602 reproduce the middle row with a frozen connection, closing socket or full buffer.
-In 601 the last socket disappears while `markFriendMutual` waits for locks. In 607 a GET closes **before**
-mutual even begins, yet the handler marks Y. All precede the short recording-to-send race in D-093.
-The last row is the 302/606 mutant. A GET while still mutual would mask it by repairing the mark.
-The mirror case starts at Y. A lost GET marks X during a silent revoke, then re-enable restores Y.
-With neither notification delivered, the next read of Y at +2 discloses the revoke however late it arrives.
+Also test lost PUT plus lost echo, warm-up on both sides, old and new clients together, multiple hidden
+cycles in both directions, mine off, equal confirmations, forged/cross-viewer/replayed receipts, expiry
+while blocked on locks, removal and fresh friendship. Verify reversal after a delayed historical ACK,
+no confirmation event, no secret logs and no dependence on a socket. Port the §1 model with separate
+offer, loss, confirm and reply steps. Compare histories with identical confirmed projections. Keep
+migration, settings and fixture checks, including a later no-op migration and every prior column.
 
-These last two histories are indistinguishable at the server if the receipt can also be lost. The app cannot
-both apply every proposed number immediately and rely on that number alone to order future replies.
-M1 permits lost events, pushes and restarts. REST resync on connect, reconnect and foreground must work
-in either history. The ordinary arrival of a delivered re-enable or mutual push already conveys information
-(§1 fact 5). None of these options sends a revoke, exposes the friend's raw toggle or changes pushes.
+## Proposed D-092 test-list change
 
-## 1. Mark on send with stricter liveness
+**Pending human decision.** Which mobile assertion list should replace D-092 for receipt confirmation?
 
-Cheap slice 2 hardening. Check the authenticated session, OPEN, buffer budget and fresh challenge response
-after acquiring locks, just before marking. Check HTTP abort and premature response close for GET and PUT.
-Bound lock waits, keep network waits outside transactions and retain per-socket send authorization.
-For 603 capture the actual candidate revision **and** projection at enqueue. Under both account locks drop
-a mismatch even when mutual again. Recomputing a new label for an old job produced [5,4,5] instead of [4,5].
+- **(a) Recommended.** Approve exactly the named replacements and additions below. Count the adapted
+  F-T-023-3/5/101 probes as D-053's mandatory tests. A received offer starts checking. A successful
+  confirm can apply it directly. Conflict, expiry or ambiguous confirmation requires a fresh confirmed
+  read. Keep every assertion outside the list.
+- **(b)** Keep D-092's list frozen and defer the mobile consent slice and toggle until a revised list is
+  approved. Immediate application on event arrival cannot implement D-106. Settings may proceed.
 
-With pings every P and timeout T, a monotonic cutoff measured from the last answered challenge's **issue**
-time can limit evidence age at the check to P + T (e.g. 5 + 2 seconds). A fresh per-send challenge can
-reduce that age to T. Timer callbacks alone can run late. Neither bound covers commit, queued authorization,
-HTTP delivery or app receipt. A peer can answer pings while losing app data. Even a single lost response
-leaves a permanent mark. An ACK timeout cannot safely undo it because the ACK itself may be lost.
-There is **no finite privacy bound**. Accepting that extra disclosure would widen D-093.
+### Behaviour the proposed tests specify
 
-Test 301/601/602/607 before and after the cutoff, then drop the frame just after a good pong, lose an HTTP
-response after commit and restart before dispatch. Check the same projection much later. The latter losses
-still distinguish the histories. Gate 603 and revoke before dispatch (302/605) independently of timers.
+Keep the offer paired with its own POST in the live scope. Deduplicate identical receipts, including
+the PUT echo. Serialize confirmations per friendship with a timeout. Never apply on arrival alone.
+Only a successful, matching confirmation with a higher revision replaces confirmed state. Equality
+can verify a read. Never roll back on a late or lower reply. Keep previous confirmed state and local
+intent while checking. Suppress the mutual note and call action while consent is unresolved.
 
-## 2. Confirm receipt before assigning a final revision (recommended)
+A conflict, expiry, invalid reply or lost confirm requires a fresh GET and confirmation, with one
+coalesced recovery per burst and bounded exponential backoff (1–30 s) on failure. A 404 retires
+the resource. A 401 closes the scope. Only a confirmed read sent after the latest ambiguous write
+can clear that uncertainty. Do not replay a successful PUT. Retire sent generations on settlement,
+dispatch pending reversals immediately and never wait for a confirm, verification or five-second timer.
+An unconfirmed cache cannot retire a reversal.
 
-A bare `lastAppliedRevision` on the next request fails 606 if missing or delayed. Worse, from X at 3 two
-concurrent offers of Y and mine-off could both claim 4. A guessed ACK for 4 could probe for unseen offers.
-Reserving 4 permanently on issue restores the leak. Use a two-step exchange instead.
+If a second distinct offer arrives during confirmation, retain it for its own POST. On conflict,
+discard queued offers covered by the recovery read. If a newer offer crosses recovery, process it
+afterwards. A timed-out POST can still commit, so ignore its late callback and resolve uncertainty
+with the fresh read. Never pair a late confirmation with a different queued value.
 
-1. **Slice 1, shared.** The orchestrator adds a strict consent offer (projection plus opaque receipt) on
-   GET, PUT, own, warm-up and friend events. Any derived revision there is provisional. Add an authenticated
-   REST POST under the friendship with strict body `{ receipt }` and a committed `{ revision }` reply.
-   Prefer REST because `delivery.ts` closes on inbound socket messages and REST must work without a socket.
-   Keep receipts out of URLs, pushes and logs. Use distinct offer and confirmed schemas so old clients
-   cannot apply provisional numbers. Expand with a versioned opt-in, migrate backend then mobile, and
-   tighten only after fixture tests cover both steps. Never mark legacy hint traffic.
-2. **Slice 2, backend.** Make offers side-effect free for the watermark. Bind an unpredictable, expiring
-   receipt to the authenticated viewer, friendship, exact offered projection and a private base generation.
-   For example, use a sealed, fixed-size receipt and a fresh random generation per viewer row. Never expose
-   a counter of offers. Freeze queued candidates and check eligibility at send, including 603 (track own
-   writes internally even before ACK). Drop obsolete jobs without relabelling. Keep T-025 lock order
-   and a short lock timeout. Never await an ACK inside a transaction or delivery worker.
-3. On POST, check authentication, active friendship and receipt under the same locks. If the generation
-   matches, commit the **received snapshot** at the old revision for equal value or old + 1 otherwise.
-   Rotate the generation even on equality, invalidating every competing offer from that base. Only this
-   transaction assigns a final pair. A replay, conflict or expiry requires fresh REST sync. Never advance
-   twice. Equal-value rotation matters when a newer X read wins before an older Y arrives. The old Y
-   must lose even though X kept revision 3. Do not condition ACK success on whether mutual is **still**
-   true. That would turn a delayed ACK into a probe for withdrawal.
-   The reply confirms historical receipt only and grants no call permission.
-4. **Slice 3, app.** Validate and retain the offer, ACK it and apply only the matching committed pair if
-   newer. Discard delayed lower or equal confirmations. Serialize confirmations per resource, coalesce
-   conflicts into a fresh GET with backoff and keep ambiguous writes checking until a fresh confirmed read.
-   Never hold a pending disable for an ACK or replay a successful PUT to recover a lost ACK. Defer idle
-   detached work until attach, ignore events during sign-out and retain M1 REST resync.
+A detached resource can finish its pending write, including its reply confirmation. Keep other detached
+offers as a refresh obligation. Start no idle detached request, including a POST. On attach do one
+fresh read if owed. A finishing scope accepts no events and starts no reads or confirmations. Preserve
+the bounded write drain. A closed scope ignores callbacks.
 
-Lost offer or lost POST before commit leaves X at 3. Lost POST reply after commit can yield X at 5, but
-the account already received Y to return its receipt. This proves access to the payload, never screen
-display. Another session can observe that step, as in §1. The backend learns receipt timing. The friend
-gets no receipt signal. Unreceived cycles never change the base. A delivered snapshot can still be stale
-until resync, just as under M1. Cost is an extra round trip and locked write per confirmation, receipt
-management and conflict retries across sessions. This needs a new contract review and mobile test agreement
-for direct event application, detached behaviour and request counts. D-092 authorizes only its listed edits.
+### Exact H1 inventory
 
-Test both rows of failure above with loss before and after each commit, including PUT echoes and warm-up.
-Race two sessions from one base, reverse ACK replies, replay, forge, expire, cross viewers, block and
-re-friend. Assert one value per committed revision and convergence after quiescence. Compare hidden cycles
-with no cycle, including while mine is off. Run 301–302 and 601–607 with separate socket streams (604),
-reproduce 606 with confirmed Y then revoke **before** GET, and also lose its ACK. Keep the original probes
-read-only. Port failing schedules first and test mutants for premature mark, stale job and unconfirmed apply.
+Paths below are under `apps/mobile/__tests__` at #59. Names identify the existing cases before renaming.
+Compare against checked-in assertions, **not** the unimplemented §6 replacements. GET totals include the
+initial load. POST counts below exclude its confirmation. Use a fake issuing distinct receipts from
+realistic histories, with explicit POST outcomes. Unless held, confirmations complete on settle.
+OFF means mine false, X and Y are as above. A successful fresh read includes confirmation.
+Keep final outcomes, generation and safety checks unless an explicit replacement follows.
 
-## 3. Fewer revision sources
+**`consentSync.test.ts`**
 
-- **Only GET marks, events and PUT results are hints.** Less delivery code, more REST reads and mobile
-  ordering work. This fits M1 but breaks direct application and still leaks through 607 or a lost GET
-  response. Drop all events, abort the GET on either side of commit and compare reconnect results.
-- **D-091(c), no consent revision.** Removes this numeric channel completely and fits M1. Lowest backend
-  cost, but restores hint verification and its ordering risks. Reopen D-053/D-092/D-093, revise shared
-  schemas and fixtures and fix mobile ordering before enabling the toggle. Test delayed echoes (F-T-018-303),
-  detached changes, prompt disable and idle detach (F-T-023-3/5/101), lost writes and foreground resync.
-  Keep these safety checks for the receipt design too. Neither alternative is an approved slice 2 fix.
+- “a consent.updated event between request and reply is not clobbered by that older reply” (115–120).
+  Confirm Y first. The earlier PUT's X conflicts. Replace intermediate X with Y, keep checked, checking,
+  note null, call disabled and two GETs. Confirm fresh Y before showing the mutual note.
+- “an event that arrives during the reconcile read wins over that read” (146) and “a stale ON read that
+  disagrees with the event is discarded as well: only the fresh read decides (F-T-018-302)” (164).
+  Confirm event Y, reject the older read's receipt. Intermediate OFF becomes Y. Keep three GETs and
+  checking through fresh Y.
+- “an event alone confirms nothing: the server value, the note and the call action wait for a read
+  (F-T-018-301)” (172–186). Keep pre-confirm OFF, checking, no note or call. Confirm Y, then conflict
+  the old PUT and recover X as originally asserted. Add the intermediate confirmed Y assertion.
+  A separate uncontested event below proves no GET is needed on success.
+
+**`consentSyncD040Stronger.test.ts`** · “7 D-040 after an event, ambiguous PUT = %s, the fresh GET
+disagrees with both hint and cache” (48, 52–56, both parameters). Keep OFF while POST is pending.
+Confirm Y then conflict the earlier GET or PUT. Replace intermediate OFF/X with Y, keep checking and
+the suppressed call UI. Keep both fresh reads and final X for ambiguous, OFF otherwise.
+
+**`consentSyncRound1.test.ts`** · “8 after recovery, old verification backoff cannot delay a new hint”
+(129). Four GETs become three. Confirm the new OFF offer immediately with one additional POST.
+
+**`clientSync.acceptance.test.ts`**
+
+- “A8 a delayed consent ON event never undoes a newer confirmed disable (F-T-018-3)” (188–189).
+  With the original PUT receipt already confirmed, deduplicate its delayed echo. Keep OFF, two GETs
+  become one, no extra POST. Test a distinct stale receipt separately.
+- “F14a (F-T-018-14, D-040) OFF loaded, enable in flight, event ON+mutual, then reply ON not mutual:
+  the event confirms nothing, the reply shows with 'checking', the GET decides” (621–628).
+  Keep immediate OFF and checking. After Y confirms and X conflicts, intermediate X becomes Y.
+  Keep checking, suppressed note/action, GET count two and final confirmed Y.
+- “F14b (F-T-018-14, D-040) ambiguous enable, reconcile GET in flight, event ON+mutual, then that GET
+  answers OFF: OFF is discarded, a third GET decides” (645). Confirm Y first. Replace intermediate OFF
+  with Y, keep checking, three GETs and final Y after the stale receipt conflicts.
+- “trace 1: a delayed matching echo of my own enable, after another session's disable, does not skip
+  verification” (661–663). Confirm OFF even though equal. The old ON echo conflicts, its identical PUT
+  reply is deduplicated. Keep two GETs, checking and final OFF. Add one conflict assertion.
+- “trace 2: an ON hint starts a read; an OFF event equal to the cached OFF still invalidates that read”
+  (673–679). Hold the ON POST, deliver OFF, make ON conflict against an already confirmed OFF from
+  another session. Replace the initial second GET with one pending POST, the stale GET answer with
+  conflict and three GETs with two. Keep OFF and checking until fresh OFF. Also test a delayed ON
+  success after a higher OFF in a separate schedule.
+- R2 “case 1, control (1dc3f57 stamps): a sequence check keeps the refresh's newer value” (725),
+  “case 2, F12: under rule 3 as written the initial GET finishing last is discarded” (730–731) and
+  “case 6, F14 (D-040, F-T-018-304): M4 is reconciled in the design; the two replaced assertions and
+  F14a-b exercise the before and after states” (752–761). Replace old rule and source quotations with
+  the matched-confirmation, stale-base conflict, fresh-read and pre-confirm M4 assertions. Preserve
+  the control results, mutant discrimination and both D-040 references.
+
+**`sessionScope.test.ts`** · “8 an owned consent resource with a write in flight and no view still holds
+a consent.updated hint” (104–105). Keep one GET detached, confirm the pending PUT's X, defer event work,
+then two GETs total and X checking on attach. Add confirmed fresh Y and no detached event POST.
+
+**`s2AstraGuards.test.ts`** · “307 401 during drain drops a pending OFF even when a held hint prevents
+retireSatisfied” (23). Keep checking true with the POST held. Keep one PUT and closed scope after 401.
+Add no application or further request from the late confirmation.
+
+**`resource.test.ts`** · “a verification read that never answers holds a pending write for 5 s only; the
+late answer is discarded and one fresh read follows (consult choice 2)” (104–127). Use §6's generic
+revision case. At first settlement one write becomes two. Remove the wait timer and third read.
+Keep the ordered writes, two reads total and final verified value 2 with checking false.
+
+**`delta.test.ts`** · Port the T-023 `s1-r2-astra` artifact into mobile tests, leaving the original intact.
+
+- “3 OFF delivered during detached refresh must invalidate old mutual ON on attach” (38–39).
+  Keep OFF checking, no call, three GETs on attach. No detached POST for the stale read. Confirm fresh OFF.
+- “5 a discarded verification must not renew the 5 second disable deadline” (58, 61).
+  Hold the event POST instead of resolving GET 2. Assert the single disable at 0 ms and again at 5 s.
+- “6 conflicting bursts coalesce into one follow-up” (68–75). Hold one POST, force conflict, coalesce
+  the burst. Replace GET totals 2/3/3 with 1/2/2. Confirm fresh OFF and keep checking false.
+- “detached write retains OFF despite matching ON echo” (88–89). Keep checking and two GETs on attach.
+  Deduplicate the PUT echo and recover fresh OFF. No idle detached confirmation.
+- “detaching retains live retry across early reattach” (94–95, 100, 102). Fail the event POST then
+  the recovery GET. Keep two GETs through 999 ms and three at 1 s after reattach.
+- “idle detached explicit load starts no request” (105–109). Keep one GET, add zero new POSTs until attach.
+- “8 stale rejected verification after accepted refresh cannot delay OFF” (116–121). Replace the old
+  hint read with a timed-out POST. Confirm the explicit refresh, ignore late rejection, confirm OFF
+  immediately. Four GETs become two.
+- “5 timeout requires one fresh read even if reply matches the hint” (129–135). Hold the OFF confirmation.
+  Keep the single disable, now immediate. Expire the pending receipt and coalesce recovery. Three GETs
+  become two. Confirm fresh OFF. Never retire the disable from the unconfirmed offer.
+- “5 a late answer distinct from cache is discarded, one fresh GET follows” (160, 164, 167).
+  At 4999 ms expect both PUTs, not just ON. Keep both at 5 s, three GETs, OFF checking after the stale
+  answer and OFF verified after the fresh answer. Both writes failed ambiguously.
+
+### Additional mobile tests required by option (a)
+
+- `consentReceipts.test.ts` — “uncontested event waits for exactly one POST and no GET”, “GET and PUT
+  offers wait for their own confirmations”, “same receipt echo confirms once in either order” and
+  “two offers at one base cannot both apply”. Assert no mutual UI before success and enable it after Y.
+- Same file — “lost POST before commit recovers X at 3”, “lost reply after commit recovers X at 5”,
+  “delayed lower success loses to higher OFF”, “equal OFF invalidates old ON”, “distinct stale echo
+  conflicts”, “expiry and conflict coalesce”, “failed recovery backs off” and “successful PUT is never
+  retried for confirmation loss”. Kill the apply-on-offer mutant in 302/606.
+- Same file — “two sessions converge after one conflict”, “pending OFF bypasses a hung POST”, “detached
+  offers resync once on attach”, “401 closes, 404 retires, late callbacks stay inert” and “reconnect
+  and foreground recover dropped events”. Exercise restart with no stored receipts.
+- `consentContract.test.ts` — “v2 fixtures round-trip through REST and socket”, “wrong version or
+  revision-bearing offer fails closed”, “wrong friendship never confirms” and “errors parse strictly”.
+  Assert exact paths, negotiated protocol, request keys and no receipt in URLs or logs.
+
+All other H1 exclusions stand. In particular retain delta “4 OFF pending at timeout is sent even when
+it equals cache” and “3 ignored ON while detached can erase the queued OFF”, A2b, A3h, F12, F13,
+all other M4 and sign-out checks. Fixture and timing harness adaptation alone authorizes no weakening.
+
+## Rejected alternatives
+
+D-104(b) heartbeat and post-lock checks can bound the age of evidence of liveness. They give no finite
+bound on disclosure after one lost send. D-104(d) GET-only marking retains that leak on a lost response
+(607) and requires hint reads. D-104(c) dropping consent revisions removes the number but reopens
+D-053's detached ordering and disable starvation problems. D-106 chose confirmation over all three.

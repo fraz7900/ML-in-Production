@@ -39,6 +39,11 @@ per-viewer schemes were evaluated. V is the viewer and F the friend.
 Scheme A is simple (two columns, a bump in each write), but facts 1-3 break the spec constraint ("no revision reveals
 another account's activity") and the intent of "revoking is silent".
 
+**Update (D-106).** The [receipt-confirmed watermark design](revision-design-addendum-watermark.md)
+supersedes mark-on-send below and the corresponding consent rules in §§3, 5–7. Consent replies and events
+offer a projection without a revision. Only REST confirmation assigns its revision. D-093's privacy goal
+stands. The replacement for D-092's mobile assertion list still needs a separate human decision.
+
 **Scheme B (decided, D-093): served watermark.** Per viewer store `served_rev` and `served_value`, the last pair marked
 as sent. The current revision is derived, never stored: `rev = served_rev` if the current value equals
 `served_value`, else `served_rev + 1`. Marking (`served := (rev, value)`) commits before the pair is sent:
