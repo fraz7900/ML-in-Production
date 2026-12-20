@@ -1,0 +1,101 @@
+{
+  "summary": "FAIL at c71c45b. Three new consent privacy blockers, four new majors and one pre-existing minor. Baseline checks passed. Six of twelve additional cases failed. See s2-astra-results.md for commands, mutation results and scope.",
+  "findings": [
+    {
+      "id": "F-T-028-601",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+      "line": 75,
+      "title": "A viewer who disconnects during lock acquisition is marked offline",
+      "evidence": "PROJECT.md private mutual consent and silent revoke, D-093. The only subscription check precedes pool checkout and both account locks. Probe 601 pauses before lock acquisition, closes the last socket, resumes, waits for the following push job and revokes. No event arrived, yet GET returns the unchanged value at r5 instead of r3. The socket was gone before marking, outside the accepted post-mark race. Recheck send eligibility under the locks immediately before marking and abort the mark if the final listener disappears before commit.",
+      "test": "ship/reports/review-artifacts/T-028/s2-astra-probes.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-602",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/delivery.ts",
+      "line": 117,
+      "title": "A closing or undeliverable socket counts as a live viewer",
+      "evidence": "PROJECT.md private mutual consent and silent revoke, D-093. Map membership survives CLOSING until the close callback. It also ignores backpressure, and there is no liveness deadline for a silent half-open peer. Three 602 probes set up a closing socket, an already over-limit buffer or a stalled transport before the enable. Each sees no mutual frame and then r3 to r5 after revoke. These conditions predate the mark. Track usable listeners with OPEN and buffer checks plus bounded liveness verification outside locks. Recheck immediately before marking and skip the mark if none qualify.",
+      "test": "ship/reports/review-artifacts/T-028/s2-astra-probes.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-603",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+      "line": 82,
+      "title": "An obsolete friend event is relabeled with the latest revision",
+      "evidence": "Design section 1 requires equality of the queued and current pair. Only warmedAtSend is retained. Probe 603 delays an r4 mutual job while the viewer turns off at r4 and back on at r5. The old job sends r5 ahead of both own events, giving [5,4,5] instead of [4,5]. Capture the candidate recipient revision and value without marking in the PUT transaction. Compare both under lock at delivery and drop a mismatch.",
+      "test": "ship/reports/review-artifacts/T-028/s2-astra-probes.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-604",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/revision.test.ts",
+      "line": 303,
+      "title": "Concurrency tests use one token per account and can pass with missing own events",
+      "evidence": "T-026 acceptance 2 requires two sessions and final event agreement. Lines 303-329 merge replies with events, permit an empty stream and only conditionally compare the highest pair. The settings concurrency case also reuses one token. Suppressing every own mutual event still passes all 22 tests. Probe 604 uses a second valid session, passes on head and fails on that mutant. Retain distinct sessions, exercise both accounts, fence delivery and compare each stream separately against replies and the final read in a schedule with a known final write.",
+      "test": "ship/reports/review-artifacts/T-028/s2-astra-mutations.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-605",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/revision.test.ts",
+      "line": 353,
+      "title": "The stale-mark mutant survives all revision tests",
+      "evidence": "T-028 acceptance and design section 5 require the stale-pair check. Removing the still-mutual guard leaves all 22 tests green. Random timing does not force a revoke before the mark. Probe 605 gates delivery, revokes, resumes and drains the queue. It passes on head and fails on the mutant with r5 instead of r3. Add this schedule as a deterministic assertion.",
+      "test": "ship/reports/review-artifacts/T-028/s2-astra-mutations.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-606",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/revision.test.ts",
+      "line": 227,
+      "title": "Reading immediately after delivery conceals an unmarked send",
+      "evidence": "T-028 acceptance and design section 5 require the send-without-mark mutant to fail. Returning the derived pair without persisting it passes all 22 tests because a GET while still mutual can repair the missing mark. Probe 606 revokes after receiving r4 but before GET. Head returns r5, the mutant returns r3 and a revision-ordering client stays mutual. Keep this probe and assert the mark also exists before dispatch.",
+      "test": "ship/reports/review-artifacts/T-028/s2-astra-mutations.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-607",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+      "line": 101,
+      "title": "A disconnected GET marks a mutual period that began after the connection closed",
+      "evidence": "PROJECT.md private mutual consent and silent revoke, D-093. Probe 607 pauses a real HTTP GET before the account locks, aborts it, waits for server response close, and only then enables the friend. The orphan handler marks r4. After revoke the same non-mutual projection comes back at r5 instead of r3 with no event or reply delivered. This precedes the accepted recording-to-send interval. Track premature response close and skip or roll back that GET mark if already disconnected when the locks and projection are ready.",
+      "test": "ship/reports/review-artifacts/T-028/s2-astra-probes.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-608",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/routes.ts",
+      "line": 55,
+      "title": "The existing room-token path can extend account lock waits with a media RPC",
+      "evidence": "Both b626fe9 and c71c45b call services.media.probe inside change after lockCall. This can prolong waits before a friend mark. The added revision code introduces no such RPC. Track separately and preserve eligibility revalidation if moving that probe outside the transaction.",
+      "test": null,
+      "decision": null
+    }
+  ]
+}

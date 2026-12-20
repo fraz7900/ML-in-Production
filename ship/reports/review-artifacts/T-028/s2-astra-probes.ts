@@ -199,3 +199,66 @@
     await put(f, id, false);
     expect(await read(v, id)).toEqual(before);
   });
+
+  it("602 a half-open connection with no outbound progress must not be marked", async () => {
+    const [v, f] = await Promise.all([user(), user()]);
+    const id = await warmFriends(v, f);
+    const before = await put(v, id, true);
+    const stream = await watch(v);
+    const socket = [...app.websocketServer.clients].at(-1)!;
+    // Model a black-holed transport before the enable. No frames or ping responses can get through.
+    const transport = (socket as unknown as { _socket: import("node:net").Socket })._socket;
+    const fence = await observePushJob();
+    transport.cork();
+    try {
+      socket.ping();
+      await sleep(300);
+      expect(socket.bufferedAmount).toBeGreaterThan(0);
+      await put(f, id, true);
+      await fence(v);
+      await put(f, id, false);
+      expect(stream.consent()).toEqual([]);
+      expect(await read(v, id)).toEqual(before);
+    } finally { socket.terminate(); await stream.close(); }
+  });
+
+  it.each(["block", "remove"])("queued friend job vs %s drops the mark", async kind => {
+    const [v, f] = await Promise.all([user(), user()]);
+    const id = await warmFriends(v, f);
+    const before = await put(v, id, true);
+    const stream = await watch(v);
+    const gate = await gateFriend();
+    const fence = await observePushJob();
+    try {
+      await put(f, id, true);
+      await gate.entered;
+      if (kind === "block") {
+        expect((await send("POST", "/v1/blocks", f, { accountId: v.accountId })).statusCode).toBe(204);
+      } else {
+        // The pinned backend has no unfriend route. Exercise the removed resource independently of blocks.
+        await db.pool.query("UPDATE friendships SET removed_at = clock_timestamp() WHERE id = $1", [id]);
+      }
+    } finally { gate.release(); }
+    await fence(v);
+    await stream.close();
+    expect(stream.consent()).toEqual([]);
+    expect((await send("GET", consentPath(id), v)).statusCode).toBe(404);
+    const stored = await db.pool.query(`SELECT CASE WHEN account_a = $2 THEN consent_served_revision_a
+      ELSE consent_served_revision_b END AS r FROM friendships WHERE id = $1`, [id, v.accountId]);
+    expect(stored.rows[0].r).toBe(before.revision);
+  });
+
+  it("concurrent warm-up GET and enable agree with both streams", async () => {
+    const [v, f] = await Promise.all([user(), user()]);
+    const id = await friends(v, f);
+    await chat(v, id);
+    await chat(f, id);
+    const [a, b] = await Promise.all([watch(v), watch(f)]);
+    await db.pool.query("UPDATE friendships SET since = clock_timestamp() - interval '25 hours' WHERE id = $1", [id]);
+    const [mine, other] = await Promise.all([put(v, id, true), read(f, id)]);
+    expect(mine).toMatchObject({ mine: true, warmedUp: true, mutual: false, revision: 3 });
+    expect(other).toMatchObject({ mine: false, warmedUp: true, mutual: false, revision: 2 });
+    await expect.poll(() => a.consent()).toEqual([other, mine]);
+    await expect.poll(() => b.consent()).toEqual([other]);
+    await Promise.all([a.close(), b.close()]);
+  });

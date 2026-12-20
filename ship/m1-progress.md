@@ -1147,3 +1147,12 @@ WSL (as your normal user):
   (OQ-B) until the design note; contract slice cut only after PR #61 merges and sequenced after PR #70 (D-099 pending).
   The Astra designer runs on codex-personal (design-astra-codex-personal) once the running T-028 slice 2 Astra review
   there finishes (one Astra per seat). T-015, T-017 not started.
+- 2026-12-19 22:55 EST T-028.6 Astra round-1 review of slice 2 (PR #71, c71c45b, codex-personal): FAIL. BLOCKER
+  F-T-028-601 (viewer disconnects during lock acquisition, still marked), 602 (closing/undeliverable socket counts as
+  live), 607 (a disconnected GET marks a mutual period that began after the connection closed); MAJOR 603 (obsolete
+  friend event relabeled with the latest revision), 604, 605, 606 (test coverage); MINOR 608 (pre-existing media RPC
+  under account locks). Same root cause as Opus 301: "mark on send/serve" over best-effort delivery leaks a silent
+  revoke without a time bound, beyond D-093's "short race". Before the fix pass: an Astra design consult on
+  codex-personal (21072744) compares liveness rules vs a client-confirmed watermark vs other options and says whether
+  the fix stays within D-093 or needs the human. The T-014 Step 0 designer follows on codex-personal after it.
+  Seats at 22:29: claude5 78% (near the 80% stop line), claude4 72%, claude2 64%; no new Claude agents for now.

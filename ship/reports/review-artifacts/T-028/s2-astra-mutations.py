@@ -48,3 +48,19 @@ for name, old, new in [
     file.write_text(source.replace(old, new))
     run(dest)
 run(export("f5e200b", "red"))
+# Reuse the unmodified backend with migration 010 and a later no-op, then verify surviving mutants.
+probes = pathlib.Path(__file__).with_name("s2-astra-probes.ts").read_text()
+for name, pattern in [
+    ("migration", "60[1-7] |queued friend job vs|concurrent warm-up"),
+    ("stale_mark", "605 "), ("send_unmarked", "606 "), ("drop_own_mutual", "604 ")
+]:
+    dest = scratch/name
+    original = (dest/"src/revision.test.ts").read_text()
+    anchor = '  describe("call settings",'
+    assert original.count(anchor) == 1
+    (dest/"src/probes.test.ts").write_text(original.replace(anchor, probes + "\n" + anchor))
+    with (dest/"probes.out").open("w") as log:
+        result = subprocess.run([str(modules/".bin/vitest"), "run", "src/probes.test.ts", "-t", pattern],
+            cwd=dest, env=dict(os.environ, YAARIAN_DB_TESTS="1", TMPDIR=str(scratch)),
+            stdout=log, stderr=subprocess.STDOUT)
+    print(name, "probes", result.returncode, flush=True)
