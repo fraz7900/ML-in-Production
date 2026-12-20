@@ -15,8 +15,9 @@ import type { PoolClient } from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp, startServer } from "./app.js";
+import { lockCall, settleRoomProvisioning } from "./calls/routes.js";
 import { DAY_MS } from "./config.js";
-import { Delivery, EVENT_PROTOCOL } from "./delivery.js";
+import { change, Delivery, EVENT_PROTOCOL } from "./delivery.js";
 import { liveKitMedia, retryRoomCleanup, RoomCreateNotSent, type Media } from "./rooms/media.js";
 import { deleteExpiredReports, preserveReport } from "./safety/routes.js";
 import { seedProfiles } from "./seed.js";
@@ -2008,6 +2009,117 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect((await send("POST", "/v1/accounts", undefined, body)).statusCode).toBe(201);
     for (let attempt = 0; attempt < 4; attempt++) expect((await send("POST", "/v1/accounts", undefined, body)).statusCode).toBe(409);
     expect((await send("POST", "/v1/accounts", undefined, body)).json()).toEqual({ error: "rate_limited" });
+  });
+
+  // T-019.1b (join-check design 3): the settle step stores the room generation and a cleanup row fences provisioning.
+  type Generation = { room_nonce: string | null; room_sid: string | null };
+  const generation = async (callId: string) => (await db.pool.query<Generation>(
+    "SELECT room_nonce, room_sid FROM calls WHERE id = $1", [callId])).rows[0]!;
+  const liveGeneration = async (callId: string): Promise<Generation> => {
+    const rooms = await liveKit.listRooms([callId]);
+    expect(rooms).toHaveLength(1);
+    return { room_nonce: rooms[0]!.metadata, room_sid: rooms[0]!.sid };
+  };
+  const ringingCall = async () => {
+    const [a, b] = await Promise.all([deliveryUser(), deliveryUser()]);
+    return { a, b, call: await registeredCall(a, await callEnabled(a, b)) };
+  };
+  const provisioningRows = async (callId: string) =>
+    (await db.pool.query("SELECT 1 FROM room_provisioning WHERE call_id = $1", [callId])).rowCount;
+
+  it("T-019.1b: accepting a call stores the created room's nonce and SID as the generation", async () => {
+    const { b, call } = await ringingCall();
+    expect(await generation(call.id)).toEqual({ room_nonce: null, room_sid: null });
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    const live = await liveGeneration(call.id);
+    expect(live.room_sid).toBeTruthy();
+    expect(await generation(call.id)).toEqual(live);
+  });
+
+  it("T-019.1b: a token-route repair settles a new generation that replaces the old one", async () => {
+    const { a, call } = await acceptedCallWithToken(60);
+    const before = await generation(call.id);
+    expect(before.room_sid).toBeTruthy();
+    expect((await token(a, call.id)).statusCode).toBe(200);
+    const live = await liveGeneration(call.id);
+    expect(live).not.toEqual(before);
+    expect((await generation(call.id)).room_nonce).toBe(live.room_nonce);
+  });
+
+  it("T-019.1b: a create that arrives late is settled from the probe with the probed SID", async () => {
+    const { b, call } = await ringingCall();
+    const fault = holdCreateRoom();
+    try {
+      expect((await action(b, call.id, "accept")).statusCode).toBe(503);
+    } finally {
+      fault.restore();
+    }
+    expect(await generation(call.id)).toEqual({ room_nonce: null, room_sid: null });
+    const forwarded = await fault.held[0]!();
+    expect(forwarded.status).toBe(200);
+    await forwarded.body?.cancel();
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    expect(await generation(call.id)).toEqual(await liveGeneration(call.id));
+  });
+
+  it("T-019.1b: settle stores the nonce with an optional SID and only for the live attempt that created the room", async () => {
+    const { b, call } = await ringingCall();
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    const services = { ...db, delivery: new Delivery(undefined), rate: {} as never, media, warnRoomCleanup: () => undefined };
+    const settle = async (nonce: string, created: boolean, sid?: string, recorded = nonce) => {
+      await db.pool.query("UPDATE calls SET room_ready_at = NULL, room_nonce = NULL, room_sid = NULL WHERE id = $1", [call.id]);
+      await db.pool.query("DELETE FROM room_provisioning WHERE call_id = $1", [call.id]);
+      await db.pool.query("INSERT INTO room_provisioning (call_id, nonce, kind, state) VALUES ($1, $2, 'repair', 'sending')",
+        [call.id, recorded]);
+      await change(db.pool, async (client, deliver) => {
+        const { call: current } = await lockCall(client, call.id);
+        await settleRoomProvisioning(client, deliver, services, current, { nonce, kind: "repair", state: "sending" },
+          created, sid);
+      });
+      const { rows } = await db.pool.query<Generation & { ready: boolean }>(
+        "SELECT room_nonce, room_sid, room_ready_at IS NOT NULL AS ready FROM calls WHERE id = $1", [call.id]);
+      return rows[0]!;
+    };
+    expect(await settle("room_t1b_a", true, "RM_t1b_a")).toEqual({ room_nonce: "room_t1b_a", room_sid: "RM_t1b_a", ready: true });
+    expect(await settle("room_t1b_b", true)).toEqual({ room_nonce: "room_t1b_b", room_sid: null, ready: true });
+    expect(await settle("room_t1b_c", false, "RM_t1b_c")).toEqual({ room_nonce: null, room_sid: null, ready: false });
+    // The attempt's record was already settled or released elsewhere: nothing is stored.
+    expect(await settle("room_t1b_d", true, "RM_t1b_d", "room_t1b_other"))
+      .toEqual({ room_nonce: null, room_sid: null, ready: false });
+  });
+
+  it("T-019.1b: a room_cleanup row fences accept, and the call is accepted once it is gone", async () => {
+    const { b, call } = await ringingCall();
+    await db.pool.query("INSERT INTO room_cleanup (call_id) VALUES ($1)", [call.id]);
+    expect((await action(b, call.id, "accept")).statusCode).toBe(503);
+    expect((await db.pool.query("SELECT state FROM calls WHERE id = $1", [call.id])).rows).toEqual([{ state: "ringing" }]);
+    expect(await provisioningRows(call.id)).toBe(0);
+    expect(await liveKit.listRooms([call.id])).toHaveLength(0);
+    await db.pool.query("DELETE FROM room_cleanup WHERE call_id = $1", [call.id]);
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    expect(await liveGeneration(call.id)).toEqual(await generation(call.id));
+  });
+
+  it("T-019.1b: a room_cleanup row fences prepareRoom: an accepted call without a room reserves nothing until it is gone", async () => {
+    const { b, call } = await ringingCall();
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    await liveKit.deleteRoom(call.id);
+    await db.pool.query(`UPDATE calls SET room_ready_at = NULL, room_nonce = NULL, room_sid = NULL,
+      room_retry_at = clock_timestamp() WHERE id = $1`, [call.id]);
+    await db.pool.query("INSERT INTO room_cleanup (call_id) VALUES ($1)", [call.id]);
+    const opened = vi.spyOn(media, "open");
+    try {
+      expect((await action(b, call.id, "accept")).statusCode).toBe(503);
+      expect(await provisioningRows(call.id)).toBe(0);
+      expect(opened.mock.calls.filter(([id]) => id === call.id)).toHaveLength(0);
+      expect(await liveKit.listRooms([call.id])).toHaveLength(0);
+      await db.pool.query("DELETE FROM room_cleanup WHERE call_id = $1", [call.id]);
+      expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+      expect(opened.mock.calls.filter(([id]) => id === call.id)).toHaveLength(1);
+    } finally {
+      opened.mockRestore();
+    }
+    expect(await generation(call.id)).toEqual(await liveGeneration(call.id));
   });
 
   it("charges the shared registration budget only for schema-valid and moderated handles", async () => {
