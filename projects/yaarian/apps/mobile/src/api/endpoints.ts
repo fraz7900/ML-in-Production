@@ -24,6 +24,9 @@ export const PATHS = {
   friendships: "/v1/friendships",
   messages: (id: FriendshipId) => `/v1/friendships/${id}/messages`,
   callConsent: (id: FriendshipId) => `/v1/friendships/${id}/call-consent`,
+  /** v2: GET and PUT answer a `CallConsentOffer`; `callConsentConfirm` is POSTed with the offer's receipt. */
+  callConsentOffer: (id: FriendshipId) => `/v2/friendships/${id}/call-consent`,
+  callConsentConfirm: (id: FriendshipId) => `/v2/friendships/${id}/call-consent/confirm`,
   callSettings: "/v1/me/call-settings",
   blocks: "/v1/blocks",
   reports: "/v1/reports",

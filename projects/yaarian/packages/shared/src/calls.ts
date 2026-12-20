@@ -45,24 +45,64 @@ export type CallAction = z.infer<typeof CallAction>;
 
 const MS_PER_SECOND = 1000;
 
+/** Fields shared by `Call` (delivery) and `CallView` (REST); one definition so the two cannot drift. */
+const callFields = {
+  id: CallId,
+  friendshipId: FriendshipId,
+  caller: AccountId,
+  callee: AccountId,
+  state: CallState,
+  createdAt: UtcTimestamp,
+  /** createdAt + the configured ring window; after this a ringing call becomes `expired`. */
+  ringExpiresAt: UtcTimestamp,
+};
+
+const CALLER_CALLEE_MESSAGE = "caller and callee must differ";
+const RING_WINDOW_MESSAGE = `ring window must be positive and at most ${MAX_CALL_RING_TIMEOUT_SECONDS} s (integer milliseconds)`;
+
+function participantsDiffer(call: { caller: string; callee: string }): boolean {
+  return call.caller !== call.callee;
+}
+
+function ringWindowIsValid(call: { createdAt: string; ringExpiresAt: string }): boolean {
+  // Integer-millisecond comparison (UtcTimestamp has at most millisecond precision): exactly the max passes.
+  const windowMs = utcMillis(call.ringExpiresAt) - utcMillis(call.createdAt);
+  return windowMs > 0 && windowMs <= MAX_CALL_RING_TIMEOUT_SECONDS * MS_PER_SECOND;
+}
+
 export const Call = z
-  .strictObject({
-    id: CallId,
-    friendshipId: FriendshipId,
-    caller: AccountId,
-    callee: AccountId,
-    state: CallState,
-    createdAt: UtcTimestamp,
-    /** createdAt + the configured ring window; after this a ringing call becomes `expired`. */
-    ringExpiresAt: UtcTimestamp,
-  })
-  .refine((call) => call.caller !== call.callee, "caller and callee must differ")
-  .refine((call) => {
-    // Integer-millisecond comparison (UtcTimestamp has at most millisecond precision): exactly the max passes.
-    const windowMs = utcMillis(call.ringExpiresAt) - utcMillis(call.createdAt);
-    return windowMs > 0 && windowMs <= MAX_CALL_RING_TIMEOUT_SECONDS * MS_PER_SECOND;
-  }, `ring window must be positive and at most ${MAX_CALL_RING_TIMEOUT_SECONDS} s (integer milliseconds)`);
+  .strictObject(callFields)
+  .refine(participantsDiffer, CALLER_CALLEE_MESSAGE)
+  .refine(ringWindowIsValid, RING_WINDOW_MESSAGE);
 export type Call = z.infer<typeof Call>;
+
+/**
+ * T-014 Contract A (D-112; accept-marker-design.md Part A; expand step). REST-only call view: a `Call` plus
+ * `acceptedByThisSession`, the one bit that tells a callee whether THIS login session won the accept.
+ *
+ * - Present only on an `accepted` call (any other state with the key, even `false`, is rejected). Optional
+ *   during expansion; a later tighten step makes it required on accepted replies.
+ * - A plain boolean, never coerced. It is never an identifier or a hash, and never a key such as
+ *   `sessionId`: the schema is strict. Only the server computes it, for the authenticated viewer.
+ * - Used only for REST replies (call creation, `GET /v1/calls/:callId`, `POST /v1/calls/:callId/actions`).
+ *   `Call` and `RingingCall` (events, pushes) never carry it, and `CallAction` never accepts it.
+ */
+export const CallView = z
+  .strictObject({ ...callFields, acceptedByThisSession: z.boolean().optional() })
+  .refine(participantsDiffer, CALLER_CALLEE_MESSAGE)
+  .refine(ringWindowIsValid, RING_WINDOW_MESSAGE)
+  .refine(
+    (call) => call.acceptedByThisSession === undefined || call.state === "accepted",
+    "acceptedByThisSession is only valid on an accepted call",
+  );
+export type CallView = z.infer<typeof CallView>;
+
+/**
+ * Capability header a client sends to ask for the `CallView` shape. Old strict clients reject the extra
+ * key, so the server adds the marker only for this exact value, independent of viewer or device.
+ */
+export const CALL_VIEW_HEADER = "Call-View";
+export const CALL_VIEW_HEADER_VALUE = "2";
 
 /** A call in the `ringing` state: the only shape a `call.ringing` event may carry. */
 export const RingingCall = Call.refine((call) => call.state === "ringing", "call must be ringing");
