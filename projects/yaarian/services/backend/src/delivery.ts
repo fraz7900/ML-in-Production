@@ -331,7 +331,7 @@ export function registerEvents(app: FastifyInstance, pools: AppPools, delivery: 
         expiryTimer.unref();
       };
       const send: Send = (serialize, authorize, ring) => {
-        sequence = sequence.then(() => authorizations.run(() => transactWithin(pools.delivery, SOCKET_AUTHORIZE_BUDGET_MS, async (client) => {
+        sequence = sequence.then(() => authorizations.run(() => transactWithin(pools.foreground, SOCKET_AUTHORIZE_BUDGET_MS, async (client) => {
           if (socket.readyState !== socket.OPEN) return;
           // Keys before the session row (design section 3). The budget bounds every wait of this transaction.
           if (authorize?.pair) await lockPairKeys(client, [...authorize.pair], "shared");
