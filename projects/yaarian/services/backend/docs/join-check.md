@@ -116,6 +116,13 @@ restart may emit none. Every delivered join is checked; block and end never wait
   Triggers: the token route's probe (it now compares SID and metadata, not only presence), a `room_started` for R, a
   denied join into R, and the inventory sweep. Every path ends in a matching generation or an ended call; a live call
   cannot lock itself out. Legacy calls need no drain: they take this path on first use.
+- **Limit of the fence (D-160, F-T-019-1921, 1942).** LiveKit's DeleteRoom names a room, not a generation, so the fence
+  cannot fully order a name-addressed delete against a repair CreateRoom. A delete that was delayed or whose outcome was
+  uncertain (a timeout, an intermediary) may be applied after absence was confirmed and a fresh generation was minted, and
+  then removes the fresh room. This is an accepted availability-only residual: the participants drop, a rejoin is refused
+  (`auto_create=false`), and the next token request for the still-live call finds the room absent and rebuilds it (§3,
+  "Room absent while the call is live"). Eligibility, consent and privacy rules are unchanged. Revisit with the T-019
+  phase 2 numbers (§8).
 - **Ringing call with a room** (no backend path creates one; an operator or foreign creator could): queue cleanup;
   accept is fenced by the row (503 retryable) until absence is confirmed.
 
@@ -313,6 +320,11 @@ every `rooms/` change is in 1a or 1c–1f (F-T-019-202).
   concurrent-mint control catches a regression.
 - **Identity-addressed removal** (§4.2): a replacement joining between list and remove can be disconnected
   (availability only).
+- **Name-addressed DeleteRoom** (§3, D-160; F-T-019-1921, 1942): a delayed or uncertain delete of a stale room can be
+  applied after a repair created the fresh generation, and remove it. Like the removal race above, it costs availability
+  only (media drops, the next token request rebuilds the room) and breaks no eligibility, consent or privacy rule. The
+  fence cannot prevent it because DeleteRoom cannot be bound to a SID. Revisit with T-019 phase 2 numbers, together with
+  the self-hosting versus LiveKit Cloud question.
 - **Double-late create**: a late duplicate of an older generation landing between a repair's reservation and its
   CreateRoom leaves the repair ambiguous (T-016 `open()` rejects the foreign metadata). It fails closed (no join is
   allowed) until operator reconciliation (§4.6) or the call deadline.
