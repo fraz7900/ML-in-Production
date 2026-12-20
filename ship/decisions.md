@@ -1929,7 +1929,7 @@ six are the recommended options"). The operator's message, quoted:
 - What it changes: one more codex-academic Astra review (T-027 slice 1 delta, ca71ec1..711e0ef), queued after the
   T-022 delta; T-027 slice 1 accepted on its PASS; F-T-027-201..203 into the slice 2 brief.
 
-## D-088 (PENDING, asked 2026-12-19 ~20:15 EST): T-022 after fix pass 2: the 402 residual is still open
+## D-088 (ANSWERED, see D-089; asked 2026-12-19 ~20:15 EST): T-022 after fix pass 2: the 402 residual is still open
 
 - Asked by: the orchestrator (D-084 said "accept if it passes"; the short Opus check did not pass, and D-084 allows no
   further pass).
@@ -1949,3 +1949,17 @@ six are the recommended options"). The operator's message, quoted:
       accept if it passes. RECOMMENDED.
   (b) Treat the escaped-key route as MINOR (low impact) and run the Astra delta on 2fce88b now; the 402 residual and
       MINOR 601-605 go to a follow-up task.
+
+## D-089 (2026-12-19 ~20:10 EST): human: answer to D-088 (T-022 after fix pass 2)
+
+- Answered by the human ("Send it a"), relayed by the operator in Paseo. Relayed meaning: "One more narrow pass on PR
+  #58 (agent/T-022-pnpm, head 2fce88b): the guard refuses any pnpm-workspace.yaml key that uses YAML escapes, aliases,
+  anchors or tags (a plain-key allow rule, no new dependency). The 5 failing tests from fix2-opus-601-hook-not-loaded
+  are committed first, unedited. Plus the cheap MINORs: 601 [...], 603 [...], 605 [...]. 602 [...] if it is a small
+  change; otherwise leave it to the follow-up backlog. Then a Checker re-run, a short fresh Opus check, then the ONE
+  Astra delta (D-082: codex-academic; hold if its 5-hour window is above ~85%). Accept if it passes. Author: Sonnet.
+  claude4 is fine [...]. Opus check on claude-default or claude3, whichever the sampler shows lower." Note for the
+  Opus checker: judge the allow rule against the spellings the previous reviewer listed (plain, quoted, flow, `?`,
+  tagged, escaped, aliased, anchored), and check that nothing that was rejected before now passes.
+- What it changes: T-022 narrow fix pass 3 now; then Checker, short Opus check, one codex-academic Astra delta; accept
+  on PASS.

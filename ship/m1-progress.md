@@ -963,3 +963,7 @@ WSL (as your normal user):
   scan) with a stated bound and last-room tests; MINOR 203-206, 101, 102, 104 fixed; 103 written into section 1.4 for
   T-025.3b; OQ-1/2/4 closed citing D-054, D-055, D-061, D-080. Fresh Opus delta (D-064) launched on claude3 (6494a290;
   sampler claude3 36%, claude-default 55%). Accept T-025 Phase 1 on its PASS.
+- 2026-12-19 ~20:22 EST D-089 (human, relayed: D-088 (a)). T-022 narrow fix pass 3 started on claude4 (author
+  4b8dd0da, Sonnet; the D-089 text is its brief): plain-key allow rule in the guard (escapes, aliases, anchors, tags,
+  `?` keys refused before any pnpm call), the 5 failing tests first, plus MINOR 601, 603, 605 (602 if small). Then
+  Checker, short Opus check (lower of claude-default/claude3), one codex-academic Astra delta; accept on PASS.
