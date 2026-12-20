@@ -286,6 +286,15 @@ native quiescence is confirmed, and a start that cannot obtain that confirmation
 ownership after each acknowledgment. This ensures B cannot begin while A's queued stop could still execute.
 Synchronous local track stop remains independent of the audio queue.
 
+Implementation note (slice 2d.2): `audioQueue.ts` is the single process-wide queue. Leases are unique for the life of the
+process (never keyed by the numeric generation); `close` revokes synchronously; `transfer` moves native ownership to a
+new lease only from a confirmed native session; stop runs only for the lease that owns native audio, so a late stop of A
+after B started is a no-op; a start acknowledged after its lease was closed is stopped at once; a start while another
+lease owns a session fails closed, and after an unconfirmed stop the next start first re-checks quiescence and fails
+closed if it cannot confirm. The native bridge (`AudioBridge`) is an app-local seam that must acknowledge from inside
+the native operation; the Android handler-barrier and the iOS audio-queue acknowledgment are follow-ups that need the
+physical-device measurement (D-004), not provable in JS.
+
 ## Signaling credential containment
 
 D-113 requires a small reviewed app adapter that refuses any SDK request carrying the room JWT outside
