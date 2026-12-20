@@ -395,6 +395,55 @@ describe.skipIf(skipDbTests)("T-014 accepting-session marker (requires compose; 
     });
   });
 
+  describe("rooms guard (direct token requests)", () => {
+    const denied = { status: 403, body: { error: "not_accepted" } };
+
+    it("refuses another session of the callee, before any room work, and keeps serving the winner and the caller", async () => {
+      const { caller, s1, s2, callId } = await ringing();
+      expect((await accept(s1, callId)).status).toBe(200);
+      const before = mediaCalls.length;
+      const refused = await mint(s2, callId);
+      expect({ status: refused.status, body: refused.body }).toEqual(denied);
+      expect(mediaCalls.length).toBe(before);
+      expect((await db.pool.query("SELECT 1 FROM call_participants WHERE call_id = $1", [callId])).rowCount).toBe(0);
+      expect((await mint(s1, callId)).status).toBe(200);
+      expect((await mint(caller, callId)).status).toBe(200);
+      const again = await mint(s2, callId);
+      expect({ status: again.status, body: again.body }).toEqual(denied);
+      expect((await mint(s1, callId)).status).toBe(200);
+    });
+
+    it("refuses the callee when the winner is unknown, but not the caller", async () => {
+      const { caller, s1, s2, callId } = await ringing();
+      expect((await accept(s1, callId)).status).toBe(200);
+      await db.pool.query("UPDATE calls SET accept_session_digest = NULL WHERE id = $1", [callId]);
+      for (const who of [s1, s2]) expect(await mint(who, callId)).toMatchObject(denied);
+      expect((await mint(caller, callId)).status).toBe(200);
+    });
+
+    it("checks the winner on a repair retry too", async () => {
+      const { s1, s2, callId } = await ringing();
+      expect((await accept(s1, callId)).status).toBe(200);
+      expect((await mint(s1, callId)).status).toBe(200);
+      await media.close(callId, []);
+      const opens = mediaCalls.filter((name) => name === "open").length;
+      expect(await mint(s2, callId)).toMatchObject(denied);
+      expect(mediaCalls.filter((name) => name === "open").length).toBe(opens);
+      expect((await mint(s1, callId)).status).toBe(200);
+      expect(mediaCalls.filter((name) => name === "open").length).toBe(opens + 1);
+    });
+
+    it("answers the loser like any other refusal and issues nothing for a call that is not accepted", async () => {
+      const { s1, s2, callId } = await ringing();
+      expect(await mint(s2, callId)).toMatchObject(denied); // ringing: unchanged behaviour
+      expect(await mint(s1, callId)).toMatchObject(denied);
+      expect((await accept(s1, callId)).status).toBe(200);
+      const loser = await mint(s2, callId);
+      expect(loser.raw).toBe(JSON.stringify(denied.body));
+      expect(loser.headers["cache-control"]).not.toContain("max-age");
+    });
+  });
+
   describe("A4 privacy", () => {
     const SIGNIFICANT = [
       [/\b(?:call|acct|fshp|evt|cp|freq|msg)_[A-Za-z0-9_-]+/g, "<id>"],
