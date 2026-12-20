@@ -32,6 +32,7 @@ export class RevisionResource<S, F extends object> extends Resource<S, F> {
   private unresolved = 0; // offers whose confirmation is pending
   private foreign = 0; // ...of which are not the reply to my own write
   private stated: Partial<F> | null = null; // what my last write's reply said, while it is unconfirmed
+  private statedBy: string | null = null; // the reply (its receipt) that `stated` belongs to; null when untracked
   private supersededRun = 0;
   private applyingUntil = NO_DOUBT; // a read up to this seq has a settled confirmation it has not applied yet (F-T-028-1822)
   private readonly flying = new Map<number, Promise<void>>(); // the reads that have not answered, by seq
@@ -47,19 +48,37 @@ export class RevisionResource<S, F extends object> extends Resource<S, F> {
     return this.seq;
   }
 
-  /** A confirmed state (an event's or a write reply's confirmation): applied only when its revision is higher. */
-  offer(state: S): void {
+  /**
+   * A confirmed state (an event's or a write reply's confirmation): applied only when its revision is higher.
+   * `replyOf` names the reply whose confirmation this is: it clears what a NEWER reply stated only if it is that reply
+   * (F-T-028-1821); an event's confirmation clears it as before.
+   */
+  offer(state: S, replyOf?: string): void {
     if (this.closed || this.finishing !== null) return;
     if (this.confirmed !== null && this.revSpec.revision(state) <= this.revSpec.revision(this.confirmed)) return;
     this.confirmed = state;
-    this.stated = null;
+    if (replyOf === undefined || this.statedBy === null || this.statedBy === replyOf) this.forgetStated();
     this.emit();
     this.drain();
   }
 
-  /** My last write's reply, unconfirmed: the values an equal newer intent may be retired against. */
-  noteReply(values: Partial<F> | null): void {
+  /**
+   * My last write's reply, unconfirmed: the values an equal newer intent may be retired against. `by` is the reply's
+   * receipt; a newer reply replaces an older one, and the older one's confirmation can no longer clear it.
+   */
+  noteReply(values: Partial<F> | null, by: string | null = null): void {
     this.stated = values;
+    this.statedBy = values === null ? null : by;
+  }
+
+  /** The confirmation of reply `by` settled: forget what it stated, unless a newer reply has stated something since. */
+  settleReply(by: string): void {
+    if (this.statedBy === by) this.forgetStated();
+  }
+
+  private forgetStated(): void {
+    this.stated = null;
+    this.statedBy = null;
   }
 
   /** `confirmed` may not show everything that happened after `since` (default: now): one fresh read is owed. */
@@ -76,7 +95,7 @@ export class RevisionResource<S, F extends object> extends Resource<S, F> {
   markDoubt(since: number = this.seq): boolean {
     if (this.closed || this.finishing !== null) return false;
     this.doubtSeq = Math.max(this.doubtSeq, since);
-    this.stated = null;
+    this.forgetStated();
     return true;
   }
 
@@ -167,7 +186,7 @@ export class RevisionResource<S, F extends object> extends Resource<S, F> {
   protected override applyReply(reply: S | null): void {
     if (reply !== null && (this.confirmed === null || this.revSpec.revision(reply) > this.revSpec.revision(this.confirmed))) {
       this.confirmed = reply;
-      this.stated = null;
+      this.forgetStated();
     }
   }
 
@@ -175,7 +194,7 @@ export class RevisionResource<S, F extends object> extends Resource<S, F> {
     this.notice = this.spec.describe(failure);
     if (!this.spec.isAmbiguous(failure)) return;
     this.doubtSeq = Math.max(this.doubtSeq, this.seq); // reads that started before this failure cannot clear it
-    this.stated = null;
+    this.forgetStated();
   }
 
   protected override read(verifying: boolean): Promise<void> {
@@ -212,7 +231,7 @@ export class RevisionResource<S, F extends object> extends Resource<S, F> {
     const revision = this.revSpec.revision(fresh);
     if (this.confirmed === null || revision > this.revSpec.revision(this.confirmed)) {
       this.confirmed = fresh;
-      this.stated = null;
+      this.forgetStated();
     }
     this.loadError = null;
     const verified = seq > this.doubtSeq; // it started after the doubt was raised

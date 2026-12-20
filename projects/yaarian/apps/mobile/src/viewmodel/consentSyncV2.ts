@@ -231,7 +231,7 @@ export class ConsentSyncV2 implements ConsentView, ScopeOwned {
     this.lastWritten = enabled;
     // A reply whose receipt was already seen and settled is old news (the echo was confirmed, and something newer may
     // have happened since): it must not stand in for the server's state when a later turn-off is compared (F-T-028-1803).
-    if (this.enqueueOffer(offer, "reply")) this.resource.noteReply({ enabled: offer.mine });
+    if (this.enqueueOffer(offer, "reply")) this.resource.noteReply({ enabled: offer.mine }, offer.receipt);
     return null;
   }
 
@@ -249,8 +249,11 @@ export class ConsentSyncV2 implements ConsentView, ScopeOwned {
     }
     const queued = this.queue.enqueue(offer, kind, {
       done: (revision, settledAs) => {
-        if (settledAs === "reply") this.resource.noteReply(null);
-        this.resource.offer(confirmedFrom(offer, revision));
+        // A reply's confirmation settles only what ITS reply stated: a newer reply (a promoted echo) keeps its own record,
+        // or an older confirmation would let the next turn-off look already satisfied (F-T-028-1821).
+        const replyOf = settledAs === "reply" ? offer.receipt : undefined;
+        if (replyOf !== undefined) this.resource.settleReply(replyOf);
+        this.resource.offer(confirmedFrom(offer, revision), replyOf);
       },
       failed: () => this.resource.doubt(arrivedAt), // a conflict, an expiry or a lost POST: one coalesced fresh read
     });

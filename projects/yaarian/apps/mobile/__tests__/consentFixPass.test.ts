@@ -1,5 +1,6 @@
 import { ConfirmQueue, DETACHED, type OfferKind, type Unresolved } from "../src/sync/confirmQueue";
 import { ApiError } from "../src/api/errors";
+import { RevisionResource } from "../src/sync/revisionResource";
 import { loadedHarness, state, tick } from "../test-support/receiptHarness";
 import { deferred } from "../test-support/storageFakes";
 
@@ -100,5 +101,39 @@ describe("refresh coalescing and attach (F-T-028-1807, -1811)", () => {
     expect(t.gets).toHaveLength(2); // the owed read
     void t.sync.load();
     expect(t.gets).toHaveLength(3); // an explicit load is a read of its own
+  });
+});
+
+describe("what a PUT reply stated belongs to that reply (F-T-028-1821)", () => {
+  type Value = { mine: boolean; revision: number };
+  const writesAfter = async (confirmation: { by: string | undefined } | { settled: string }) => {
+    const writes: boolean[] = [];
+    const resource = new RevisionResource<Value, { mine: boolean }>({
+      read: async () => ({ mine: false, revision: 2 }),
+      write: async (values) => (writes.push(values.mine!), null),
+      fields: { mine: (value) => value.mine },
+      same: (a, b) => a.revision === b.revision,
+      revision: (value) => value.revision,
+      isAmbiguous: () => false,
+      describe: () => null,
+    });
+    resource.offer({ mine: false, revision: 2 });
+    resource.noteReply({ mine: true }, "newer"); // my newer ON reply, still unconfirmed
+    if ("settled" in confirmation) resource.settleReply(confirmation.settled);
+    else resource.offer({ mine: false, revision: 3 }, confirmation.by); // an earlier OFF's confirmation
+    resource.intend("mine", false); // the user turns it off again
+    await tick();
+    return writes;
+  };
+
+  it("an older reply's confirmation (or settlement) does not let the next turn-off look satisfied", async () => {
+    expect(await writesAfter({ by: "older" })).toEqual([false]);
+    expect(await writesAfter({ settled: "older" })).toEqual([false]);
+  });
+
+  it("the stating reply's own confirmation, and an event's, do clear it: the confirmed OFF then satisfies the intent", async () => {
+    expect(await writesAfter({ by: "newer" })).toEqual([]);
+    expect(await writesAfter({ by: undefined })).toEqual([]);
+    expect(await writesAfter({ settled: "newer" })).toEqual([]);
   });
 });
