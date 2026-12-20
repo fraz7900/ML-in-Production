@@ -241,7 +241,10 @@ export class SessionStore {
     const covered = old !== null && old.sessionKey && typeof stored === "string" && (old.owners.length === 0 || old.owners.includes(stored));
     const kept = stored === undefined ? (old?.owners ?? []) : covered && stored !== survivor?.sessionToken ? [stored] : [];
     // An ending session whose token is unknown (start over with an unreadable store) leaves no owner: erase whatever is stored (F-T-023-301).
-    const owners = ending.sessionToken === null ? [] : unique([ending.sessionToken, ...kept]);
+    // So does an old "erase whatever is stored" record while the stored token is still unreadable and no session is live:
+    // narrowing it to the ending token would uncover the session it was written for (F-T-023-601). `save` pins it later.
+    const keepsWildcard = stored === undefined && survivor === null && old !== null && old.sessionKey && old.owners.length === 0;
+    const owners = ending.sessionToken === null || keepsWildcard ? [] : unique([ending.sessionToken, ...kept]);
     const quietAccountIds = unique([ending.accountId, ...(old?.quietAccountIds ?? [])]).filter((id) => id !== survivor?.accountId);
     return { sessionKey: owns || (old?.sessionKey ?? false), owners, quietAccountIds };
   }

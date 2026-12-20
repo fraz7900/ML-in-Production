@@ -145,6 +145,8 @@ Until contract need 1 lands the key stays in memory (ordering and tests only).
   older quiet windows it listed are then unknown), and while another session is live the cleanup fails and is retried. In that case the stored token, when it can be read, is
   listed as owner (F-T-023-401), and a record that still has no owner is pinned to the token stored at the time by the next
   save, before the new session is written; a record that cannot be read at that point fails the save (the user is told).
+  A later cleanup while the stored token is still unreadable keeps such a record owner-less instead of narrowing it to
+  its own ending token (F-T-023-601).
 - **Start over with unreadable storage:** `clear(null)` attempts a best-effort identity read and deletes the key even
   if that read fails (T-010.5 #5).
 - **Save status (F-T-018-8):** `AuthController` tracks the registration save as pending, saved or failed per generation.
