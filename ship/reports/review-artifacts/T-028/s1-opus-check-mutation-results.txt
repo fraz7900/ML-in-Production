@@ -1,0 +1,34 @@
+T-028 slice 1 (PR #70) SHORT Opus check at df35162. Driver: s1-opus-check-mutate.py (Astra's
+s1-r2-astra-mutations.py case list plus one extra mutant), run against the COMMITTED tests only
+(no extra test file copied in). Control: 229 passed (contracts 226 + revision.mutations.test.ts 3).
+"SURVIVED" on the control row means it passed, as expected.
+
+control SURVIVED
+zero killed
+unsafe killed
+coercion killed
+missing consent killed
+missing settings killed
+consent passthrough killed
+settings strip killed
+PUT revision killed
+mutual refine killed
+warm refine killed
+omit revision killed
+undefined property killed
+hidden toggle leak killed            <- round-2 survivor (a), F-T-028-203
+settings envelope killed
+event list killed
+consent event loses revision killed  <- round-2 survivor (b), F-T-028-203
+consent event extra key killed       <- round-2 survivor (c), F-T-028-203
+settings event nested extra killed
+settings event requires revision killed
+missing settings payload killed
+CallSettings gains revision killed   <- extra: re-opening F-T-028-201 (revision on the PUT shape) is caught
+
+Result: 21 of 21 mutants killed; F-T-028-203 closed.
+
+Gate commands at df35162 (projects/yaarian, local stack on 127.0.0.1, YAARIAN_DB_TESTS=1):
+npm ci --ignore-scripts exit 0; npm run typecheck exit 0; npm run lint exit 0;
+npm run test:m1 exit 0 (shared 229, backend 111, mobile 246 passed + 15 todo).
+PR #70 CI at df35162: check (3.11), check (3.12), yaarian all SUCCESS.

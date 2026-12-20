@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "PASS",
+  "reviewed_head": "6bc5e81d1fdc14c3ae60d5c4bae5a0e29748c921",
+  "base": "df351625f1e3a4fafd9c68dd13bc5dd8d6cfecde",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "da9e2f2f-dbf3-4395-adc6-c398f60733ef"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T04:55:29.361692+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 6bc5e81. client.ts parses GET/PUT call-settings replies with CallSettingsState and the PUT body with CallSettingsUpdate; new tests fail at 31d0f4a and pass at head; typecheck, lint, test:m1 green; no revision reaches PUT bodies or storage; no deleted or weakened tests; no dependency change. Two MINOR out-of-diff findings.",
+    "findings": [
+      {
+        "id": "F-T-028-1201",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/callSettingsWriter.ts",
+        "line": 37,
+        "title": "No writer-level test feeds a versioned GET reply through CallSettingsWriter",
+        "evidence": "The writer builds the PUT body only from receiveCalls/quietHours, so no leak today, but no writer test uses a versioned reply; a future spread of the reply into the PUT would fail loudly in production rather than in tests.",
+        "test": "none (hardening suggestion)",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1202",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/api/endpoints.ts",
+        "line": 47,
+        "title": "Mobile types still say CallSettings, so the returned revision is invisible to callers",
+        "evidence": "Endpoint types use CallSettings while replies are parsed as CallSettingsState.",
+        "test": "none",
+        "decision": null
+      }
+    ]
+  }
+}
