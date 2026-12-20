@@ -131,6 +131,10 @@ describe("lost confirmations recover from the server", () => {
     expect(snap(t)).toMatchObject({ server: state(true, false), checking: false });
   });
 
+  // F-T-028-1812: the first version of this test never committed the OFF. The ON POST that is given up on raises the
+  // recovery read, which covers (and discards) the OFF queued behind it, so the "pending()[0].confirm()" below the timeout
+  // was the stalled ON POST itself and the server stayed at revision 2; the OFF assertions passed against the initial
+  // cached OFF. Now the recovery GET carries the server's OFF and its own POST commits it as revision 3.
   it("delayed lower success loses to higher OFF", async () => {
     const clock = manualSchedule();
     const t = await loadedHarness(state(false), { schedule: clock.schedule });
@@ -138,14 +142,21 @@ describe("lost confirmations recover from the server", () => {
     t.event(state(true));
     const slow = pending(t)[0]!;
     slow.commit(); // ON is revision 2; its reply is delayed
-    t.event(state(false)); // OFF issued afterwards
-    clock.fire(CONFIRM_TIMEOUT_MS);
+    t.event(state(false)); // OFF issued afterwards, queued behind the ON POST
+    clock.fire(CONFIRM_TIMEOUT_MS); // the ON POST is given up on; the recovery read covers the queued OFF
     await tick();
-    pending(t)[0]!.confirm(); // OFF is revision 3
+    expect(t.gets).toHaveLength(2);
+    t.gets[1]!.answer.resolve(state(false)); // the server's OFF, issued after the ON committed
     await tick();
+    const off = pending(t).find((post) => post !== slow)!;
+    expect(off.confirm()).toBe(3); // OFF is revision 3
+    await tick();
+    expect(t.server.revision).toBe(3);
+    expect(snap(t)).toMatchObject({ server: state(false), checking: false });
     slow.reply(); // the late ON success (revision 2) arrives
     await tick();
-    expect(snap(t).server).toEqual(state(false));
+    expect(snap(t)).toMatchObject({ server: state(false), checking: false });
+    expect(t.server.confirmed).toMatchObject({ mine: false }); // and the server still holds the OFF
   });
 
   it("equal OFF invalidates old ON", async () => {

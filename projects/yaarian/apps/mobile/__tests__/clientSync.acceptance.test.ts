@@ -708,6 +708,9 @@ describe("F-T-018-303 events without a revision: conflicting hints keep the veri
     expect(t.sync.getSnapshot()).toMatchObject({ server: consent(false), checking: false });
   });
 
+  // F-T-028-1812: the first version never committed the OFF: the given-up ON POST raises the recovery read, which covers
+  // the OFF queued behind it, so "posts.at(-1).confirm()" was the stalled ON POST and the server stayed at revision 2.
+  // Now the recovery GET carries the server's OFF and its own POST commits it as revision 3, as the comments claimed.
   it("trace 2b (D-111) a delayed ON success after a higher OFF never rolls the confirmed OFF back", async () => {
     const clock = manualSchedule();
     const t = await consentHarness(consent(false), { schedule: clock.schedule });
@@ -715,18 +718,19 @@ describe("F-T-018-303 events without a revision: conflicting hints keep the veri
     t.event(consent(true));
     const on = t.posts.find((post) => !post.settled)!;
     on.commit(); // the ON is durable (revision 2) but its reply is delayed
-    t.event(consent(false)); // a higher OFF, issued after the ON committed
-    clock.fire(CONFIRM_TIMEOUT_MS); // the ON POST is given up on; the OFF's own POST goes next
+    t.event(consent(false)); // a higher OFF, issued after the ON committed, queued behind the ON POST
+    clock.fire(CONFIRM_TIMEOUT_MS); // the ON POST is given up on; the recovery read covers the queued OFF
     await settle();
-    t.posts.at(-1)!.confirm(); // the OFF commits as revision 3 and is applied
+    expect(t.gets).toHaveLength(2);
+    t.gets[1]!.resolve(consent(false)); // the recovery read answers the server's OFF
     await settle();
-    expect(t.sync.getSnapshot().server).toEqual(consent(false));
+    expect(t.posts.find((post) => !post.settled && post !== on)!.confirm()).toBe(3); // the OFF commits as revision 3
+    await settle();
+    expect(t.server.revision).toBe(3);
+    expect(t.sync.getSnapshot()).toMatchObject({ server: consent(false), checking: false }); // and is applied
     on.reply(); // the late, lower ON success arrives
     await settle();
     expect(t.sync.getSnapshot().server).toEqual(consent(false)); // never rolled back
-    t.release();
-    t.gets[1]!.resolve(consent(false)); // the given-up POST owes one fresh read
-    await settle();
     expect(t.sync.getSnapshot()).toMatchObject({ server: consent(false), checking: false });
   });
 });

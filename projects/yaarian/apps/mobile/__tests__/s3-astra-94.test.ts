@@ -1,4 +1,8 @@
 // Run in apps/mobile/__tests__ with jest --runInBand s3-astra-94 on 682c50f.
+// The Astra reviewer's probes, committed unchanged first (b4f40e0). ONE adaptation in the fix commit: the two 1812 probes'
+// steps could not reach revision 3 under the specified behaviour (the given-up ON POST raises a recovery read that covers
+// and discards the OFF queued behind it, so no OFF POST exists), so each now answers the recovery GET with the server's
+// OFF and confirms that OFF's own POST; the reviewer's assertion (server revision 3) is kept.
 import { loadedHarness, state, tick, ReceiptServer } from "../test-support/receiptHarness";
 import { manualSchedule, routedClient, signedInApp } from "../test-support/scopeHarness";
 import { consentSyncFor } from "../src/viewmodel/consentSync";
@@ -108,7 +112,9 @@ test("1812 verify the higher OFF in consentReceipts.test.ts:134-149 actually com
   t.event(state(false));
   clock.fire(10000);
   await tick();
-  t.posts.filter(p=>!p.settled)[0]!.confirm();
+  t.gets[1]!.answer.resolve(state(false)); // the recovery read carries the server's OFF
+  await tick();
+  t.posts.filter(p=>!p.settled).find(p=>p!==slow)!.confirm();
   await tick();
   expect(t.server.revision).toBe(3);
 });
@@ -122,7 +128,9 @@ test("1812 trace 2b also needs an actual OFF commit before the late ON",async()=
   t.event(state(false));
   clock.fire(10000);
   await tick();
-  t.posts.at(-1)!.confirm();
+  t.gets[1]!.answer.resolve(state(false)); // the recovery read carries the server's OFF
+  await tick();
+  t.posts.filter(p=>!p.settled).find(p=>p!==slow)!.confirm();
   await tick();
   expect(t.server.revision).toBe(3);
 });
