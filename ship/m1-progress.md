@@ -7,6 +7,64 @@ current risk to the critical path.
 Hours are wall-clock. "Human wait" = hours a PR or task sat waiting for a human decision or merge.
 Verdicts: A = Astra reviewer, O = Opus second reviewer, with the round number.
 
+## M1 status and refreshed forecast (2026-12-20 12:30 EST, orchestrator; supersedes the 12-18 forecast above)
+
+### What M1 delivers (Definition of done, tasks/M1-plan.md)
+A friends-first app where two adults who are accepted, warmed-up friends with mutual private call consent can ring
+each other and talk over LiveKit audio, with block and report, on the local Docker stack, proven by unit, integration
+and an end-to-end CI test, plus one native two-phone audio run, with every accepted limitation written down.
+
+### Merged to main (against the Definition of done)
+- DoD 1 backend: T-009 and T-016 (a32ddd5), T-019 1a-1d (#42, #87, #98, #103, #104, #108, #109, #110, #111; design #105),
+  T-024 (#49), T-028 consent revision and receipts backend (#70, #80, #83, #107), T-014 Contract A and Backend A (#90,
+  #91), T-027 unfriend contract (#61), T-030 slice 2 auth deadlines (#116).
+- DoD 2 mobile: T-010 screens (#9), T-018 design (#25) and T-023 sync slices 1-2 (#46, #59), T-028 mobile transport 3a
+  (#89), T-015 design (#79), device-only token storage (#100), call stack 2a, 2b, 2c.1 (#85, #86, #88).
+- DoD 3 prototype: T-020 build check (#27) and two-phone checklist and helper (#51) only.
+- DoD 4 e2e: T-011 harness and consent-call test (#20, #44); CI step not yet blocking.
+
+### Open work, in dependency order
+| Area | Open items | State | Est. agent days |
+|---|---|---|---|
+| T-015 calls (DoD 2) | restack chain #92 (merge-ready), #96, #97, #99, #101, #102; MINOR follow-ups 604/606/607 | chores and checks one PR at a time | 1-1.5 |
+| T-019 media termination (DoD 1) | #112 (1d-v, restack running); slices 1e, 1f (sweep), 1g (webhook listener ON); README measured numbers (D-004) | 1e-1g not started | 2.5-4 |
+| T-029 lock coupling (gate D-143) | S0a #118 (in queue), S0b (pushed, checks pending), S1, S2, S3, S4, S5; design #115 is the baseline with Astra findings OPEN (D-150) | S0 in progress | 4-6 |
+| T-030 write rule | slice 1 #117 (Astra PASS x2, Opus delta pending), slice 3 pool isolation, slices 4-6 (after T-029 S1) | slice 1 nearly done | 3-4 |
+| T-028 mobile consent | #95/#94 paused (D-143) until T-030 v3 lands; rework against #106 (1f06999, F-T-028-2044 open, handled by T-029) | paused | 2 |
+| T-014 | Mobile A (after the T-015 stack merges, D-139); #93 rooms guard (both PASS, merge after legacy calls drain) | waiting | 0.5-1 |
+| T-018 / M1-G.6 | mount the consent toggle and settings UI on the sync layer (gated by T-029 + T-028, D-143) | not started | 1 |
+| M1-P (DoD 3) | P.1b native audio prototype and P.2 two-phone run | blocked on the human's phones | 1 + session |
+| M1-D (DoD 4) | make the e2e CI step blocking (T-012 follow-up), extend to the call path once the switches are on | not started | 0.5 |
+| DoD 5 docs | PROJECT.md gate #114 (human); backend README limitations with measured numbers (after 1g and P.2) | waiting | 0.5 |
+| Release readiness | no open CRITICAL-severity finding from any source; F-T-028-2044 (BLOCKER severity, design) must close via T-029 | open | in the above |
+
+### Refreshed forecast
+Scope added since 12-18: T-019 grew from 2 to 9+ slices (1a-1g with re-slicing), and T-024..T-030 were added
+(consent revision, receipts, write rule, lock coupling, accept marker). Observed throughput 12-19..12-20: about 25
+PRs merged; new code PRs typically need 2-3 review rounds (design notes 3-4); a restack chore plus two restack checks
+takes about 1 hour per PR; at most 2-3 workers (memory), with occasional Codex credit and seat caps.
+Critical chain: T-029 S0 -> S1 -> T-030 slices 4-6 -> T-029 S2-S5 -> T-028 #95/#94 rework -> toggle mount and Call
+button switch-on (with the D-004 device measurement) -> e2e blocking step and README numbers, about 10-14 agent days;
+T-015 restacks, T-019 1e-1g and T-014 Mobile A run in parallel.
+- Earliest: 2026-12-31 (decisions within hours, merges same day, no design question reaching the human, phones
+  available by 2026-12-27).
+- Likely: 2027-01-08.
+- Latest realistic: 2027-01-22 (T-029 or T-030 design rounds reach the human again, a second device session, holiday
+  merge gaps 12-24..12-26 and 01-01, seat or credit caps costing 2-3 days).
+
+### Needs the human
+1. Phones: attach two Android phones for M1-P.1b and the two-phone run (checklist docs/two-phone-run.md); this is on
+   the critical path for the Call button and the README numbers.
+2. Merges, as each is reported merge-ready: the T-015 chain (#92 now, then #96-#102), #112, #117, #118 and later
+   slices; #93 after legacy accepted calls drain; #114 (PROJECT.md gate); tasks/docs PRs reported like any other (D-148).
+3. Decisions as they arise (parked in ship/decisions.md); #106 and #115 stay unmerged design baselines unless the
+   human says otherwise.
+4. Housekeeping the agents cannot do (no deletes): stray files /tmp/dummy, /tmp/x1502.diff, /tmp/mut.py,
+   /tmp/opus105_a.diff, data_unused in the T-019 #105 restack worktree,
+   ship/reports/review-artifacts/T-028/pr106-r3-opus-findings.json.tmp.py, scratch folders listed earlier; close #84
+   (superseded by #85-#102) and decide on #74 and #3.
+5. codex-work credits (seat was out of credits earlier today).
+
 ## Per PR
 
 | ID | PR | Planned lines | Actual lines (+/-) | Review rounds | Fix passes | Hours | Human wait h | Verdicts | State |
