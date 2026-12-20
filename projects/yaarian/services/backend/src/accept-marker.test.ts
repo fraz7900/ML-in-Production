@@ -318,7 +318,8 @@ describe.skipIf(skipDbTests)("T-014 accepting-session marker (requires compose; 
       for (const headers of [VIEW, {}]) {
         const retry = await accept(s1, callId, headers);
         expect(retry.status).toBe(200);
-        expect(retry.body).toEqual(headers === VIEW ? first.body : Call.parse(first.body));
+        const unmarked = Object.fromEntries(Object.entries(first.body as object).filter(([key]) => key !== "acceptedByThisSession"));
+        expect(retry.body).toEqual(headers === VIEW ? first.body : unmarked);
       }
       expect(mediaCalls.filter((name) => name === "open").length).toBe(opens);
       expect((await db.pool.query("SELECT accepted_at, room_ready_at FROM calls WHERE id = $1", [callId])).rows[0]).toEqual(stamp);
@@ -387,7 +388,7 @@ describe.skipIf(skipDbTests)("T-014 accepting-session marker (requires compose; 
 
   describe("A4 privacy", () => {
     const SIGNIFICANT = [
-      [/\b(?:call|acct|fr|evt|cp|freq|msg)_[A-Za-z0-9_-]+/g, "<id>"],
+      [/\b(?:call|acct|fshp|evt|cp|freq|msg)_[A-Za-z0-9_-]+/g, "<id>"],
       [/\d{4}-\d{2}-\d{2}T[\d:.]+Z/g, "<time>"],
       [/marker_owl_\d+/g, "<handle>"],
     ] as const;
@@ -455,7 +456,7 @@ describe.skipIf(skipDbTests)("T-014 accepting-session marker (requires compose; 
         digest, installIds.get(scenario.s1.accountId)!, installIds.get(scenario.caller.accountId)!,
       ];
       for (const secret of secrets) expect(everything).not.toContain(secret);
-      expect(everything).not.toMatch(/session|device|install|digest|fingerprint/i);
+      expect(everything.replaceAll("acceptedByThisSession", "")).not.toMatch(/session|device|install|digest|fingerprint/i);
       // Strict allowlists: a leaked extra boolean would not match any identifier.
       expect(Object.keys(caught.callerGet.body as object).sort()).toEqual(VIEW_KEYS);
       expect(Object.keys(caught.callerPlain.body as object).sort()).toEqual(VIEW_KEYS.filter((key) => key !== "acceptedByThisSession"));
