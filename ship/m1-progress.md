@@ -1330,3 +1330,11 @@ WSL (as your normal user):
 - ~15:45 EST Dec 20: #96 restack checks PASS at aa38285 (Opus T-015.89, Astra T-015.90): merge-ready.
 
 - ~15:55 EST Dec 20: #117 (T-030 slice 1 contract, orchestrator-authored) delta Opus PASS at 7f7051e (T-030.8); with Astra delta PASS (T-030.7): merge-ready. Backlog MINORs: F-T-030-225 (partly: other v3 event types tested via block.applied only), F-T-030-261 (a few counter-bound tests: fractional base/high, negative conflict ownVersion, unsafe era on offer/conflict).
+
+- 12:37 EST Dec 20: operator MERGED #112 b235622 (T-019 1d chain COMPLETE: #103, #104, #105, #108, #109, #110, #111, #112) and #96 66fdd23. #97 chore started (claude3). T-019 next slice 1e (per tasks/T-019.impl.md order 1e -> 1f sweep -> 1g config/webhook startup rule -> 2a-2c measurements and README) started on claude5 (branch agent/T-019-1e from main). T-029 S0b opened as PR #119 (91eed5e, +82/-27, stacked on #118); #118 Astra review running; #119 reviews queued. #117 merge-ready.
+
+### Remaining-work update (12:37)
+- T-019: 1d done; open 1e (running), 1f sweep (D-037 and F-T-019-7 tests), 1g startup rule and webhook scope/override (listener ON), 2a-2c measurements and README numbers (needs the two-phone run for device numbers per D-004).
+- T-015: #97 (chore running), #99, #101, #102.
+- T-029: S0a #118 (in review), S0b #119 (opened), then S1; T-030 slices 4-6 after S1; slice 3 pool isolation any time.
+- Forecast unchanged: earliest 2026-12-31, likely 2027-01-08, latest 2027-01-22.
