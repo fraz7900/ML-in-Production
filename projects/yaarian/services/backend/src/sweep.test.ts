@@ -65,6 +65,137 @@ describe.skipIf(skipDbTests)("inventory sweep (requires compose; YAARIAN_DB_TEST
   const pending = async (participantSid: string) => (await sql(
     "SELECT work FROM livekit_inbox WHERE state = 'pending' AND participant_sid = $1", [participantSid])).rows;
 
+  it("F-T-019-2021 checks participants of the replacement generation listed by name", async () => {
+    const w = await world();
+    const old = rooms.map(r => ({ ...r }));
+    const replacing: Media = { ...media, rooms: async names => {
+      if (names.length) return media.rooms(names);
+      // Between the inventory snapshot and processing, an empty room expired,
+      // repair settled B, B joined, and suspension took effect.
+      const sid = "RM_" + randomUUID();
+      rooms = [{ name: w.id, sid, metadata: "nonceB" }];
+      await sql("UPDATE calls SET room_sid=$2, room_nonce='nonceB' WHERE id=$1", [w.id, sid]);
+      join(w);
+      await sql("UPDATE accounts SET status='suspended' WHERE id=$1", [w.callee]);
+      return old;
+    } };
+    await sweepPass({ ...services(), media: replacing });
+    await drainDetached(db);
+    expect(listed).toContain(w.id);
+    expect(closed).toEqual([]);
+    expect(removed).toEqual([w.identity.callee]);
+  });
+
+  it("F-T-019-2022 deduplicates a removal committed during a sweep decision", async () => {
+    const w = await world();
+    const sid = join(w);
+    await sql("UPDATE accounts SET status='suspended' WHERE id=$1", [w.callee]);
+    removeWorks = false;
+    // A previous sweep stopped after committing a check. Maintenance resumes it
+    // between this sweep's duplicate lookup and denial commit.
+    const prior = "swp_ev_" + randomUUID();
+    await sql(`INSERT INTO livekit_inbox(event_id,kind,event_created_at,room_name,room_sid,identity,participant_sid)
+      VALUES ($1,'participant_joined',1,$2,$3,$4,$5)`, [prior,w.id,w.sid,w.identity.callee,sid]);
+    const { processInboxEvent } = await import("./rooms/join-check.js");
+    let raced = false;
+    const interleave: Media = { ...media, rooms: async names => {
+      if (!raced && names.length && listed.length) {
+        raced = true;
+        expect(await processInboxEvent(services(), prior)).toBe("denied");
+      }
+      return media.rooms(names);
+    } };
+    await sweepPass({ ...services(), media: interleave });
+    expect(raced).toBe(true);
+    expect(await pending(sid)).toEqual([{ work: "remove" }]);
+  });
+
+  it("F-T-019-2023 still expires a call in section 2 when a removal is pending", async () => {
+    const w = await world();
+    const sid = join(w);
+    await sql("UPDATE accounts SET status='suspended' WHERE id=$1", [w.callee]);
+    removeWorks = false;
+    await pass();
+    expect(await pending(sid)).toEqual([{ work: "remove" }]);
+    // Model crossing the hard deadline after room_started but before the participant decision.
+    const crossing: Media = { ...media, participants: async name => {
+      await sql("UPDATE calls SET accepted_at=clock_timestamp()-interval '2 days' WHERE id=$1", [w.id]);
+      return media.participants(name);
+    } };
+    await sweepPass({ ...services(), media: crossing });
+    await drainDetached(db);
+    expect((await sql("SELECT state FROM calls WHERE id=$1", [w.id])).rows[0].state).toBe("ended");
+  });
+
+  it("F-T-019-2024 respects a two-pass cycle even when the tail room leaves", async () => {
+    await sql("DELETE FROM livekit_sweep_cursor");
+    const [a,b,c,d] = [await world(), await world(), await world(), await world()]
+      .sort((x,y) => x.id < y.id ? -1 : 1) as [World,World,World,World];
+    const incoming = rooms.find(r => r.name === a.id)!;
+    rooms = rooms.filter(r => r.name !== a.id);
+    join(c);
+    const config = { LIVEKIT_INVENTORY_ROOMS_PER_PASS: 2 };
+    await pass(config);
+    expect(listed).toEqual([b.id,c.id]);
+    // Three rooms throughout. The room after the cursor goes away, another opens before it.
+    rooms = [...rooms.filter(r => r.name !== d.id), incoming];
+    await sql("UPDATE accounts SET status='suspended' WHERE id=$1", [c.callee]);
+    listed = [];
+    await pass(config);
+    await pass(config);
+    expect(listed).toContain(c.id);
+    expect(removed).toEqual([c.identity.callee]);
+  });
+
+  it("F-T-019-2025 reaches a suspended participant within one default interval plus removal", async () => {
+    await sql("DELETE FROM livekit_sweep_cursor");
+    const worlds: World[] = [];
+    for (let i = 0; i < 17; i++) worlds.push(await world());
+    const w = worlds.sort((a,b) => a.id < b.id ? -1 : 1).at(-1)!;
+    join(w);
+    await sql("UPDATE accounts SET status='suspended' WHERE id=$1", [w.callee]);
+    const slow: Media = { ...media, participants: async name => {
+      if (name !== w.id) await new Promise(resolve => setTimeout(resolve, 1300));
+      return media.participants(name);
+    } };
+    const start = performance.now();
+    const timer = startSweep({ ...services({ LIVEKIT_INVENTORY_INTERVAL_SECONDS: 15,
+      LIVEKIT_INVENTORY_ROOMS_PER_PASS: 50 }), media: slow }, {}, () => {});
+    try {
+      // All RPCs succeed within 2 seconds. Give even the instant removal the entire 5 s budget.
+      await new Promise(resolve => setTimeout(resolve, 20100));
+      expect(removed).toContain(w.identity.callee);
+    } finally { await timer.close(); }
+  }, 45000);
+
+  it("F-T-019-2026 fails closed if inserting an already listed participant fails", async () => {
+    const w = await world();
+    join(w);
+    await sql("UPDATE accounts SET status='suspended' WHERE id=$1", [w.callee]);
+    // A write fault limited to new participant check rows; removal and retention are available.
+    await sql(`ALTER TABLE livekit_inbox ADD CONSTRAINT test_insert_fault
+      CHECK (kind <> 'participant_joined' OR work <> 'check' OR room_name IS DISTINCT FROM '${w.id}') NOT VALID`);
+    try {
+      await sweepPass(services()).catch(() => undefined);
+      await drainDetached(db);
+      expect(listed).toContain(w.id);
+      expect(removed).toEqual([w.identity.callee]);
+    } finally { await sql("ALTER TABLE livekit_inbox DROP CONSTRAINT test_insert_fault"); }
+  });
+
+  it("F-T-019-2027 bounds pending room_started work when a named probe stays unavailable", async () => {
+    const w = await world();
+    const partial: Media = { ...media, rooms: async names => {
+      if (names.length) throw new Error("named probe unavailable");
+      return media.rooms(names);
+    } };
+    for (let i = 0; i < 3; i++) await sweepPass({ ...services(), media: partial });
+    await drainDetached(db);
+    const pendingRooms = await sql(`SELECT attempts FROM livekit_inbox WHERE state='pending'
+      AND kind='room_started' AND room_sid=$1`, [w.sid]);
+    expect(pendingRooms.rows).toHaveLength(1);
+  });
+
   it("F-T-019-7 removes a participant who became ineligible between passes (every pass decides afresh)", async () => {
     const w = await world();
     const sid = join(w);
