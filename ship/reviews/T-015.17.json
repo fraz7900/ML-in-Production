@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "FAIL",
+  "reviewed_head": "4f6f6a5de6332481a7bde8c4644505f689f4e474",
+  "base": "d59ad6c80a7921517ddd2725e620347b91a4cf27",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "41773657-3cda-40c3-bae2-2b2dc9c60c64"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T08:40:28.546492+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 4f6f6a5de6332481a7bde8c4644505f689f4e474 against d59ad6c. Four open MAJOR findings. All workspace checks and 12 original probes pass. No tests weakened or deleted.",
+    "findings": [
+      {
+        "id": "F-T-015-501",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 114,
+        "title": "Expired UI intents can still dispatch Accept",
+        "evidence": "Entry at equality now expires for Accept and Cancel. At 59,999 ms a synchronous accepting subscriber consumes 1 ms. The POST runs at equality and leaves accepting live. The new check covers identity only after notification. T-015 §5.",
+        "test": "ship/reports/review-artifacts/T-015/p2b-r2-astra-repro.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-502",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 208,
+        "title": "Create rejection bypasses the 10 s deadline",
+        "evidence": "A rejection at 10,000 ms expires with the overlay hidden. Removing the failure deadline check fails the reproduction.",
+        "test": "ship/reports/review-artifacts/T-015/p2b-r2-astra-checks.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-503",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 299,
+        "title": "Synchronous observers redirect acceptance or dispatch",
+        "evidence": "Replacing A during binding or accepting no longer transfers authority to B. Close on joining suppresses media. A type-safe B69 variant fails the zero-POST assertion.",
+        "test": "ship/reports/review-artifacts/T-015/p2b-r2-astra-checks.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-504",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 278,
+        "title": "Teardown exposes live ownership and destroy allows sends",
+        "evidence": "The generation changes before callbacks. Replayed hang-up sends one end and destroy refuses reentrant create. Separate release ordering regression in 522.",
+        "test": "ship/reports/review-artifacts/T-015/p2b-r2-astra-checks.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-505",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "regressed",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 276,
+        "title": "Retired IDs can be forgotten before ringExpiresAt",
+        "evidence": "Busy and retired capacity probes pass. With a 1 s server lead and a valid 120 s ring, retiring B at local +120 s prunes A. Replaying A before +121 s reopens it. This passed at d59ad6c. Lifecycle requires deduplication through expiry.",
+        "test": "ship/reports/review-artifacts/T-015/p2b-r2-astra-repro.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-506",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/callControllerAstraRepro.test.ts",
+        "line": 115,
+        "title": "Missing independent stale join, hint and refusal checks",
+        "evidence": "joinIdentity, acceptingHint and acceptFailureDeadline each fail exactly one distinct control. B69 crashes without an assertion, so I verified the protected effect separately.",
+        "test": "ship/reports/review-artifacts/T-015/p2b-r2-astra-checks.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-521",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 98,
+        "title": "New create and retention guards lack independent tests",
+        "evidence": "All 108 controller tests pass when superseded starts can send, or when either retention period is independently cut to 1 ms. Three added controls catch one unwanted create, a duplicate decline and a reopened ring. T-015 requires mutation-sensitive tests.",
+        "test": "ship/reports/review-artifacts/T-015/p2b-r2-astra-repro.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-522",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 280,
+        "title": "Reentrant Block reaches REST before media release",
+        "evidence": "During active hang-up an abort listener calls same-peer blockPeer. The ended slot skips local teardown and api:block precedes media:release. The order was correct at d59ad6c. T-015 §5 requires stop and disconnect before REST.",
+        "test": "ship/reports/review-artifacts/T-015/p2b-r2-astra-repro.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

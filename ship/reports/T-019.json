@@ -4,39 +4,40 @@
   "status": "done",
   "agent": {
     "role": "worker",
-    "provider": "claude-default/claude-sonnet-5-5",
-    "agent_id": "697474aa-5128-4fe8-a99a-2812adbf5081"
+    "provider": "claude4/claude-sonnet-5-5",
+    "agent_id": "5b9f8a6f-ecfd-4850-b82b-884f7ad17227"
   },
-  "branch": "agent/T-019-1c",
-  "head_commit": "6af6625d276a1a8047a350e722adce65577eaf00",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1c",
+  "branch": "agent/T-019-1d-ii",
+  "head_commit": "02d6c9795f05007fa3e0a92b60827b16bf27491c",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d",
   "files_changed": [
-    "projects/yaarian/services/backend/migrations/014_livekit_inbox.sql",
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
     "projects/yaarian/services/backend/src/rooms/webhook.ts",
+    "projects/yaarian/services/backend/src/app.ts",
+    "projects/yaarian/services/backend/src/config.ts",
     "projects/yaarian/services/backend/src/logging.ts",
-    "projects/yaarian/services/backend/src/webhook-intake.test.ts"
+    "projects/yaarian/services/backend/migrations/015_livekit_inbox_work.sql",
+    "projects/yaarian/services/backend/src/join-check.test.ts",
+    "projects/yaarian/services/backend/src/join-removal.test.ts",
+    "projects/yaarian/services/backend/src/join-fixtures.ts"
   ],
   "commands_run": [
-    "npm ci --ignore-scripts",
+    "YAARIAN_DB_TESTS=1 npm run test:m1",
     "npm run typecheck",
     "npm run lint",
-    "YAARIAN_DB_TESTS=1 npm run test:m1",
     "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
   ],
-  "test_output_tail": "slice 1c: tests-first commit 21c850b failed on starting code (rooms/webhook.js missing); impl 6af6625: typecheck ok, lint ok, backend 170 passed, shared 229 passed, check.sh exit 0",
+  "test_output_tail": "slice 1d, head 02d6c97 on 4ea2ba1: shared 229 passed, backend 236 passed (9 files), typecheck and lint clean, scripts/check.sh 83 passed 1 skipped",
   "metrics_files": [
-    "slice=1c",
-    "head_sha=6af6625d276a1a8047a350e722adce65577eaf00",
-    "pr=98 (draft, base agent/T-019-1b)",
-    "tests_new=14",
-    "tests_backend=170 passed",
-    "tests_shared=229 passed",
-    "changed_lines=406",
-    "migration=014 (013 reserved by PR #91)"
+    "slice=1d (split 1d-i PR #103 head 8877df5, 1d-ii PR #104 head 02d6c97)",
+    "head_sha=02d6c97",
+    "shared_tests=229",
+    "backend_tests=236",
+    "repo_gate=83 passed 1 skipped"
   ],
   "assumptions": [
-    "Listener disabled = buildWebhookApp is a separate Fastify instance not bound by index.ts/buildApp; any verification failure is 401; DB error is 503 with no removal until 1d; completed-row pruning left to 1d"
+    "Slice split 1d-i (decision, #103) and 1d-ii (removal, fail closed, retry, prune, #104); three 1d-i denial tests now expect done because 4.2 step 1 completes at once; dcg blocked two commands (a heredoc redirect to a computed path and a python heredoc edit, redone with literal paths and the Edit tool, no allow-once) and git branch -f (restacked with rebase instead); one accidental empty untracked file in the worktree was deleted with rm before I noticed the rule, scratch was cleaned with agent-scratch-clean"
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T07:45:52.768451+00:00"
+  "written_at": "2026-12-20T08:34:20.201413+00:00"
 }

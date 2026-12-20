@@ -8,7 +8,7 @@
     "agent_id": "6df5bef7-1e6c-48d1-bf05-328e89ea78ec"
   },
   "branch": "agent/T-015-yaarian-calls-p2e2",
-  "head_commit": "08aaf3f4f9f34839c8fdaf8096d184dffbf756be",
+  "head_commit": "8c768eb351040510574061a36982f4abe36cde6d",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-015-yaarian-calls-p2",
   "files_changed": [
     "projects/yaarian/apps/mobile/src/calls/**",
@@ -25,14 +25,13 @@
     "npm run typecheck",
     "npm run lint",
     "npm run test:m1",
-    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh",
-    "python3 data/t015p2/mutate.py per-slice specs (data/t015p2/mutation-*.txt)"
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
   ],
-  "test_output_tail": "Mobile jest 64 suites, 858 passed, 10 todo (head 08aaf3f); typecheck, lint, test:m1, scripts/check.sh exit 0; per-slice mutation evidence all killed (2e.2 40/40, 2e.1 22/23 plus 1 documented equivalent, 2d.3 57/57, 2d.2 28/28, 2d.1 38/38, 2c.2 49/49, 2c.1 43/43, 2f 15/15).",
+  "test_output_tail": "Mobile jest 70 suites, 877 passed, 10 todo at head 8c768eb; typecheck, lint, test:m1, scripts/check.sh exit 0.",
   "metrics_files": [],
   "assumptions": [
-    "PRs (draft, head): #85 2a f7adca0; #86 2b 4f6f6a5; #88 2c.1 d3b4026; #92 2c.2 4c2bd49; #96 2d.1 789cf5c; #97 2d.2 8cc4c5a; #99 2d.3 e43c59e; #101 2e.1 246015f; #102 2e.2 08aaf3f (stack, each based on the previous); #100 2f 616f77f (independent, base agent/T-015-yaarian-calls). Design-consult decisions: native capture and flag-on native bridges stay disabled behind one flag NATIVE_CAPTURE_ENABLED=false (D-004 device follow-up); callee Accept off CALL_ACCEPT_ENABLED=false (D-112); chat Call button off CALL_START_ENABLED=false (D-117, flips with the other two after device measurement and T-014 Backend A); call UI texts are neutral for reasons revealing consent, block, suspension or age; sign-out drain hangs up locally and does not await the REST reply. Known equivalent mutants documented in PR bodies (e.g. audio sessionId label in 2e.1)."
+    "PRs (draft, head): #85 2a f7adca0; #86 2b 4f6f6a5; #88 2c.1 d3b4026; #92 2c.2 4c2bd49; #96 2d.1 789cf5c; #97 2d.2 8cc4c5a; #99 2d.3 4317f56; #101 2e.1 7f848cd; #102 2e.2 8c768eb (stack, each based on the previous); #100 2f 616f77f (independent, base agent/T-015-yaarian-calls). Opus review fix pass applied: F-T-015-601 (#99), F-T-015-602 (#102), MINORs 603, 605, 607 (doc) done. Design-consult decisions: native capture and flag-on native bridges stay disabled behind NATIVE_CAPTURE_ENABLED=false (D-004 device follow-up); callee Accept off CALL_ACCEPT_ENABLED=false (D-112); chat Call button off CALL_START_ENABLED=false (D-117). Follow-ups NOT fixed (need behaviour change): F-T-015-604 process-wide audio queue (hoist with the flag-on native bridges); F-T-015-606 mount CallLayer on profile-setup and profile-wait screens; F-T-015-607 mute, speaker and speaking-indicator controller intents and overlay controls. Equivalent mutants documented in PR bodies."
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T08:13:38.249903+00:00"
+  "written_at": "2026-12-20T08:35:08.829137+00:00"
 }

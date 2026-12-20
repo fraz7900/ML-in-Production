@@ -1,0 +1,95 @@
+
+  // ---- s1c-r2-opus probes (round-2 delta review of 4ea2ba1); appended temporarily by s1c-r2-opus-mutate.py ----
+  const probeLog = (...parts: string[]) => { if (process.env.PROBE_OUT) process.getBuiltinModule("node:fs").appendFileSync(process.env.PROBE_OUT, `${parts.join(" ")}\n`); };
+  const b64u = (value: string) => Buffer.from(value).toString("base64url");
+  const sha = (body: Buffer) => createHash("sha256").update(body).digest("base64");
+  function jwt(claims: Record<string, unknown>, { secret = SECRET, alg = "HS256" }: { secret?: string; alg?: string } = {}) {
+    const head = b64u(JSON.stringify({ alg, typ: "JWT" }));
+    const payload = b64u(JSON.stringify(claims));
+    if (alg === "none") return `${head}.${payload}.`;
+    const algo = alg === "HS512" ? "sha512" : "sha256";
+    return `${head}.${payload}.${createHmac(algo, secret).update(`${head}.${payload}`).digest("base64url")}`;
+  }
+  const good = (body: Buffer, over: Record<string, unknown> = {}) => ({ iss: KEY, exp: now() + 60, nbf: now() - 1, sha256: sha(body), ...over });
+
+  it("PROBE-V: an undecodable body is 401 unless it is really signed, and only then 400 with one count", async () => {
+    const e = event();
+    const bodies = [Buffer.from("not json"), Buffer.from(JSON.stringify({ ...e, createdAt: "abc" })),
+      Buffer.from(JSON.stringify({ ...e, createdAt: "9223372036854775808" }))];
+    const before = await total();
+    const results: Record<string, number[]> = {};
+    for (const body of bodies) {
+      const cases: Record<string, string | undefined> = {
+        no_auth: undefined,
+        alg_none: jwt(good(body), { alg: "none" }),
+        wrong_secret: jwt(good(body), { secret: "wrong-secret-wrong-secret-wrong-secret" }), // pragma: allowlist secret
+        expired_10s: jwt(good(body, { exp: now() - 10 })),
+        no_exp: jwt(good(body, { exp: undefined })),
+        wrong_iss: jwt(good(body, { iss: "other" })),
+        no_iss: jwt(good(body, { iss: undefined })),
+        nbf_future: jwt(good(body, { nbf: now() + 60 })),
+        no_sha: jwt(good(body, { sha256: undefined })),
+        sha_array: jwt(good(body, { sha256: [sha(body)] })),
+        sha_hex: jwt(good(body, { sha256: createHash("sha256").update(body).digest("hex") })),
+        sha_other: jwt(good(body, { sha256: sha(Buffer.concat([body, Buffer.from(" ")])) })),
+        bearer_prefix: `Bearer ${jwt(good(body))}`,
+        valid_hs512: jwt(good(body), { alg: "HS512" }),
+        valid_expired_3s_in_tolerance: jwt(good(body, { exp: now() - 3 })),
+        valid: jwt(good(body)),
+      };
+      for (const [name, authorization] of Object.entries(cases)) {
+        const reply = await post(body, authorization === undefined ? {} : { authorization });
+        (results[name] ??= []).push(reply.status);
+        expect(reply.body).toBe("");
+      }
+    }
+    probeLog("PROBE-V", JSON.stringify(results));
+    probeLog("PROBE-V log", JSON.stringify(lines));
+    for (const [name, statuses] of Object.entries(results)) {
+      const expected = name.startsWith("valid") ? 400 : 401;
+      expect({ name, statuses }).toEqual({ name, statuses: statuses.map(() => expected) });
+    }
+    const validCount = Object.keys(results).filter((name) => name.startsWith("valid")).length * bodies.length;
+    expect(lines).toEqual(Array(validCount).fill('{"error":"livekit_event_malformed"}\n'));
+    expect(await total()).toBe(before);
+  });
+
+  it("PROBE-B: int64 createdAt bounds, zero and stale window edges", async () => {
+    const statuses: Record<string, number> = {};
+    const stale: Record<string, number> = {};
+    for (const [name, createdAt] of Object.entries({
+      over_max: "9223372036854775808", under_min: "-9223372036854775809", zero_string: "0", fraction: 1.5,
+      exp_number: "1e3", unsafe_json_number: 9007199254740993, now_string: String(now()),
+      future_4: now() + 4, future_8: now() + 8, past_298: now() - 298, past_303: now() - 303,
+    })) {
+      lines = [];
+      const e = event({ createdAt });
+      statuses[name] = (await signed(e)).status;
+      stale[name] = lines.filter((line) => line.includes("livekit_event_stale")).length;
+      const stored = await rows(e.id);
+      if (stored.length) statuses[`${name}_stored`] = Number(stored[0].event_created_at === String(createdAt));
+    }
+    probeLog("PROBE-B", JSON.stringify({ statuses, stale }));
+    expect([statuses.over_max, statuses.under_min, statuses.zero_string, statuses.fraction]).toEqual([400, 400, 400, 400]);
+    expect([statuses.now_string, statuses.future_4, statuses.future_8, statuses.past_298, statuses.past_303]).toEqual([204, 204, 204, 204, 204]);
+    expect([stale.now_string, stale.future_4, stale.future_8, stale.past_298, stale.past_303]).toEqual([0, 0, 1, 0, 1]);
+  });
+
+  it("PROBE-C: content-type lines and parameters; 413 and 415 log nothing", async () => {
+    const e = event();
+    const body = Buffer.from(JSON.stringify(e));
+    const authorization = await token(body);
+    const out: Record<string, number> = {};
+    for (const [name, type] of Object.entries({
+      unbalanced_quote: 'application/webhook+json; charset="utf-8', two_charsets: "application/webhook+json; charset=utf-8; charset=utf-8",
+      list_in_one_line: "application/webhook+json, text/plain", upper: "APPLICATION/WEBHOOK+JSON; CHARSET=UTF-8",
+      empty_param: "application/webhook+json;", boundary_param: "application/webhook+json; boundary=x",
+      quoted_latin1: 'application/webhook+json; charset="latin1"', both_cases: ["application/webhook+json", "Application/Webhook+Json"],
+    })) out[name] = (await post(Buffer.from(JSON.stringify(event())), { authorization: await token(Buffer.from("x")), "content-type": type })).status;
+    out.over_413 = (await signed(Buffer.from("x".repeat(MAX_BODY + 1)))).status;
+    out.valid = (await post(body, { authorization })).status;
+    probeLog("PROBE-C", JSON.stringify(out), JSON.stringify(lines));
+    expect([out.list_in_one_line, out.empty_param, out.boundary_param, out.quoted_latin1, out.both_cases, out.over_413])
+      .toEqual([415, 415, 415, 415, 415, 413]);
+    expect(lines).toEqual([]);
+  });

@@ -2426,3 +2426,18 @@ six are the recommended options"). The operator's message, quoted:
   Reason: native capture stays off until the physical-device measurement (D-004 follow-up), so a started call could
   never connect; offering the button would ring a friend for nothing. Both switches are flipped together after the
   device measurement and after T-014 Backend A (#91, #93) is merged.
+
+## D-118 (2026-12-20 ~04:20 EST): orchestrator, under the human's standing instruction: T-015 PR #86 after a failed round 2
+
+- Basis: the human's standing instruction (2026-12-19 ~23:50): "keep the ship moving, no questions, take your
+  RECOMMENDED options"; the operator (01:40) asked for decisions with a recommendation. docs/review-protocol.md 4.4 would
+  send open round-2 BLOCKER/MAJOR findings to the human; this entry records the recommendation taken instead.
+- Facts: round-2 Astra delta of PR #86 (T-015 slice 2b, head 4f6f6a5; ship/reviews/T-015.17.json) is FAIL with four open
+  MAJOR findings in production code: F-T-015-501 not-fixed (a synchronous subscriber consuming time at 59,999 ms lets an
+  expired Accept POST through), 505 regressed (a retired call id can be forgotten before its ring expiry when the server
+  clock leads), 521 (new create and retention guards lack independent tests), 522 (a re-entrant Block reaches REST
+  before media release). 502, 503, 504, 506 fixed. Opus passed #86 in the whole-stack review (T-015.8). Both rollout
+  switches ship off (D-112, D-117), so no user can reach these paths yet.
+- Options: (a) one more narrow fix pass limited to 501, 505, 521, 522, tests first, then one fresh Astra delta; if that
+  fails, stop and ask the human; (b) accept the four as documented M1 limitations behind the off switches; (c) stop
+  T-015 Phase 2 until a human review. RECOMMENDED and taken: (a).
