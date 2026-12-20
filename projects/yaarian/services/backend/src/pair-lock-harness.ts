@@ -18,6 +18,8 @@ export type User = RegisterResponse;
 export const FENCE_LANDED = process.env.YAARIAN_T029_S0_FENCE !== "0";
 // Handles are unique per suite, so the counter outlives each scenario.
 let handleCounter = 0;
+// Red until S1 (D-151): the tests that need chat on the pair keys (no account FOR UPDATE) run with YAARIAN_T029_S1_FENCE=1.
+export const S1_LANDED = process.env.YAARIAN_T029_S1_FENCE === "1";
 export const POLL_MS = 15;
 export const TIMEOUT_MS = 5_000;
 // Statements of a parked request run only after its own account locks, so a table lock parks it on every head.
@@ -30,7 +32,14 @@ const idleMedia: Media = {
 };
 
 export interface Role { name: string; appName: string; pool: Pool; app: ReturnType<typeof buildApp> }
-export type Verdict<T> = { kind: "completed"; value: T; friendBlocked: number } | { kind: "coupled"; blockedBy: string };
+// `completed` is judged at the viewer's COMMIT (a database predicate), not at the HTTP reply; `response` settles later.
+export type Verdict<T> = { kind: "completed"; response: Promise<T>; friendBlocked: number } | { kind: "coupled"; blockedBy: string };
+
+// One line for assertions: "completed:<status>:<friend requests still blocked>" or "coupled:<role waited on>".
+export async function outcome(verdict: Verdict<{ statusCode: number }>): Promise<string> {
+  return verdict.kind === "coupled" ? `coupled:${verdict.blockedBy}`
+    : `completed:${(await verdict.response).statusCode}:${verdict.friendBlocked}`;
+}
 
 const BLOCKED_BY = `
   SELECT a.pid FROM pg_stat_activity a WHERE a.application_name = $1 AND a.datname = current_database()
@@ -41,8 +50,6 @@ export class PairLockScenario {
   private readonly roles = new Map<string, Role>();
   private readonly held: Array<{ client: PoolClient; open: boolean }> = [];
   private readonly requests: Array<Promise<unknown>> = [];
-
-  private completed = 0;
 
   constructor(private readonly suite: Suite) {}
 
@@ -82,9 +89,9 @@ export class PairLockScenario {
     try { await entry.client.query("ROLLBACK"); } finally { entry.client.release(); }
   }
 
-  // Start a request without awaiting it; finish() awaits it. `order` is its completion rank (0 while running).
+  // Start a request without awaiting it; finish() awaits it.
   start<T>(request: () => Promise<T>) {
-    const handle = { done: false, order: 0, promise: request().finally(() => { handle.done = true; handle.order = ++this.completed; }) };
+    const handle = { done: false, promise: request().finally(() => { handle.done = true; }) };
     this.requests.push(handle.promise.catch(() => undefined));
     return handle;
   }
@@ -110,21 +117,20 @@ export class PairLockScenario {
   }
 
   // The oracle: run the viewer's request while the friend role is parked. It is "coupled" when the viewer's backend
-  // ever waits on a friend backend, and "completed" when its transaction ends with the friend still parked.
-  async observe<T>(viewer: Role, friend: Role, request: () => Promise<T>, timeoutMs = TIMEOUT_MS): Promise<Verdict<T>> {
+  // ever waits on a friend backend, and "completed" when `committed` (a database predicate on the viewer's effect;
+  // by default the reply, for refusals that write nothing) holds while the friend is still blocked.
+  async observe<T>(viewer: Role, friend: Role, request: () => Promise<T>, committed?: () => Promise<boolean>,
+    timeoutMs = TIMEOUT_MS): Promise<Verdict<T>> {
     const handle = this.start(request);
-    const result = { value: undefined as T | undefined };
-    handle.promise.then((value) => { result.value = value; }, () => undefined);
     const deadline = Date.now() + timeoutMs;
     while (Date.now() < deadline) {
       if ((await this.blockedBackends(viewer, friend)).length > 0) return { kind: "coupled", blockedBy: friend.name };
-      if (handle.done) {
-        await handle.promise;
-        return { kind: "completed", value: result.value as T, friendBlocked: (await this.blockedBackends(friend)).length };
+      if (committed ? await committed() : handle.done) {
+        return { kind: "completed", response: handle.promise, friendBlocked: (await this.blockedBackends(friend)).length };
       }
       await new Promise((resolve) => setTimeout(resolve, POLL_MS));
     }
-    throw new Error(`${viewer.name} request neither finished nor waited on ${friend.name} in ${timeoutMs} ms\n${await this.activity()}`);
+    throw new Error(`${viewer.name} request neither committed nor waited on ${friend.name} in ${timeoutMs} ms\n${await this.activity()}`);
   }
 
   async until(what: string, condition: () => Promise<boolean>, timeoutMs = TIMEOUT_MS) {
