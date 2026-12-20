@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "FAIL",
+  "reviewed_head": "682c50f441846001f63eb0e5229b1a79f8ef54e5",
+  "base": "6e0d8abc0c5f1ec26d6a9496bdcd1d1b237d7ba1",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "bb9b5963-e0da-4b11-95d3-ddc785eb5de9"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T10:00:34.011567+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "Astra round 1 on the T-028 slice 3 stack: #89 FAIL, #95 FAIL, #94 FAIL; twelve reproduced findings (one BLOCKER); checks pass; no unauthorized assertion change; see s3-astra-audit.md.",
+    "findings": [
+      {
+        "id": "F-T-028-1803",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSyncV2.ts",
+        "line": 219,
+        "title": "#94 A delayed duplicate PUT reply erases a subsequent turn-off",
+        "evidence": "noteReply records a stale OFF before enqueue rejects the duplicate; the next explicit OFF is retired against it; only one of two disables is sent.",
+        "test": "ship/reports/review-artifacts/T-028/s3-astra-94.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1804",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSyncV2.ts",
+        "line": 173,
+        "title": "#94 Closing on 401 dispatches a held enable",
+        "evidence": "close calls queue.stop before resource.close; publishing zero unresolved offers drains the open resource and sends the enable.",
+        "test": "ship/reports/review-artifacts/T-028/s3-astra-94.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1805",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSyncV2.ts",
+        "line": 187,
+        "title": "#94 A GET 404 leaves the retired friend callable in the cached view",
+        "evidence": "retire notifies but the snapshot identity is unchanged; getSnapshot returns the old view with canCall true.",
+        "test": "ship/reports/review-artifacts/T-028/s3-astra-94.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1806",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSyncV2.ts",
+        "line": 232,
+        "title": "#94 Echo-first deduplication loses the writer's detached confirmation",
+        "evidence": "The duplicate reply never promotes the queued echo to a writer reply; releaseQueued removes it.",
+        "test": "ship/reports/review-artifacts/T-028/s3-astra-94.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1807",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSyncV2.ts",
+        "line": 135,
+        "title": "#94 Reattaching through the actual view starts two recovery GETs",
+        "evidence": "attach starts recovery and load starts another GET; three GETs instead of two.",
+        "test": "ship/reports/review-artifacts/T-028/s3-astra-94.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1808",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSyncV2.ts",
+        "line": 204,
+        "title": "#94 Lost recovery confirmation starts another GET before backoff",
+        "evidence": "The catch calls doubt and starts another read before readFailed schedules the 1 s timer.",
+        "test": "ship/reports/review-artifacts/T-028/s3-astra-94.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1810",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 75,
+        "title": "#94 First v2 socket open skips required REST resync",
+        "evidence": "wasClosed excludes first open; a change between the initial snapshot and the socket opening can be missed (PROJECT.md M1 delivery rule, client-sync section 5).",
+        "test": "ship/reports/review-artifacts/T-028/s3-astra-open.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1811",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSyncV2.ts",
+        "line": 146,
+        "title": "#94 Refresh triggers bypass the documented coalescing rule",
+        "evidence": "Three resync triggers start three refresh GETs; section 5 requires one active plus one queued.",
+        "test": "ship/reports/review-artifacts/T-028/s3-astra-94.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1812",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/consentReceipts.test.ts",
+        "line": 144,
+        "title": "#94 Both delayed-lower-success tests pass without confirming higher OFF",
+        "evidence": "The fake server stays at revision 2; the OFF assertions pass against the initial cached OFF.",
+        "test": "ship/reports/review-artifacts/T-028/s3-astra-94.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "FAIL",
+  "reviewed_head": "365951ac6982f63dfe17ac4fb4421a596c423426",
+  "base": "341bcc9de76eb2981d3a6621d72c16c7b96a6c3e",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "bb9b5963-e0da-4b11-95d3-ddc785eb5de9"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T10:00:33.179609+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "Astra round 1 on the T-028 slice 3 stack: #89 FAIL, #95 FAIL, #94 FAIL; twelve reproduced findings (one BLOCKER); checks pass; no unauthorized assertion change; see s3-astra-audit.md.",
+    "findings": [
+      {
+        "id": "F-T-028-1809",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/api/client.ts",
+        "line": 248,
+        "title": "#89 Confirm accepts error codes outside its strict contract",
+        "evidence": "The confirm endpoint uses the generic error parser; not_warmed_up reaches the caller instead of the internal fallback.",
+        "test": "ship/reports/review-artifacts/T-028/s3-astra-89.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

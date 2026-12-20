@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "FAIL",
+  "reviewed_head": "6e0d8abc0c5f1ec26d6a9496bdcd1d1b237d7ba1",
+  "base": "365951ac6982f63dfe17ac4fb4421a596c423426",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "bb9b5963-e0da-4b11-95d3-ddc785eb5de9"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T10:00:33.585070+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "Astra round 1 on the T-028 slice 3 stack: #89 FAIL, #95 FAIL, #94 FAIL; twelve reproduced findings (one BLOCKER); checks pass; no unauthorized assertion change; see s3-astra-audit.md.",
+    "findings": [
+      {
+        "id": "F-T-028-1801",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/sync/confirmQueue.ts",
+        "line": 103,
+        "title": "#95 GET offers awaiting confirmation do not enter checking",
+        "evidence": "publish excludes read jobs; with confirmed mutual ON a refresh returning OFF and a held POST leaves checking false and canCall true.",
+        "test": "ship/reports/review-artifacts/T-028/s3-astra-95.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1802",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/sync/confirmQueue.ts",
+        "line": 63,
+        "title": "#95 Receipt deduplication evicts active and recently confirmed receipts",
+        "evidence": "64-entry FIFO advances on enqueue regardless of settlement; a burst lets an active receipt be queued again; an older identical PUT echo produces a second POST.",
+        "test": "ship/reports/review-artifacts/T-028/s3-astra-95.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
