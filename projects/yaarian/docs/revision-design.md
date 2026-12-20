@@ -42,7 +42,8 @@ another account's activity") and the intent of "revoking is silent".
 **Update (D-106).** The [receipt-confirmed watermark design](revision-design-addendum-watermark.md)
 supersedes mark-on-send below and the corresponding consent rules in §§3, 5–7. Consent replies and events
 offer a projection without a revision. Only REST confirmation assigns its revision. D-093's privacy goal
-stands. The replacement for D-092's mobile assertion list still needs a separate human decision.
+stands. D-111 records D-108(a) approval of exactly the addendum's mobile consent test list. Mobile
+consent work waits for PR #80 to merge or its interface to freeze. The D-053 toggle gate remains.
 
 **Scheme B (decided, D-093): served watermark.** Per viewer store `served_rev` and `served_value`, the last pair marked
 as sent. The current revision is derived, never stored: `rev = served_rev` if the current value equals

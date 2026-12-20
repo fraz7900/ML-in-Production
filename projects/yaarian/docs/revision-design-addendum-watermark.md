@@ -3,8 +3,9 @@
 **Design of record.** D-106 answers D-104(a). A viewer has received a consent projection when an
 authenticated client returns its opaque receipt over REST. Only that confirmation assigns a revision.
 This implements D-093's privacy goal and supersedes mark-on-send in [the original design](revision-design.md)
-§§1, 3, 5–7. D-106 settles the protocol. The mobile assertion changes below still require a new human
-decision before mobile consent work starts. Keep the toggle parked through the D-053 gate.
+§§1, 3, 5–7. D-111 records approval of D-108(a) for exactly the mobile consent test changes below.
+Start mobile consent work only after PR #80 merges or its interface is frozen. Keep the toggle
+parked through the D-053 gate.
 
 ## Why confirmation has two steps
 
@@ -117,10 +118,16 @@ receipts for different viewers. Never broadcast a confirmation, put a revision o
    tests only. Require fresh independent reviews for the shared interface. Reject unknown fields, wrong
    refinements, unsafe revisions, receipt length ±1, wrong alphabet/prefix/padding or final bits, mixed
    versions, missing fields and any offer with `revision`. Test both unions exhaustively.
+   Before enabling numbered settings replies or events, withdraw builds older than the #76 parser.
+   Every supported build must use `CallSettingsState` for settings responses. Merging #76 alone
+   does not upgrade installed builds. This prerequisite applies even to v1 consent clients.
 2. Backend serves both versions. Legacy v1 consent GET/PUT and `consent.updated.state` remain unnumbered
-   projections with no receipt and no mark. Existing clients continue hint handling. Opt mobile into
-   v2 for both transports together after the new test decision. Reject unexpected shapes and versions.
-   Never silently downgrade or interpret a provisional number. Test backend fixtures through mobile.
+   projections with no receipt and no mark. Existing clients continue hint handling. Keep the defaults
+   of `connectEvents(options)` and `parseServerFrame(data)` on v1. They offer `yaarian.v1` and report
+   `update_required` for v2 frames, preserving `misc.test.ts:166,215–216` under D-111. In production,
+   opt the mobile session into v2 consent REST and a v2 socket entry point together. That entry point
+   requires `yaarian.v2` on every connection and reconnect and uses a v2 parser with `ServerEventV2`.
+   Reject mismatched versions and shapes. Never silently downgrade. Test backend fixtures through mobile.
 3. After migration, require v2 for consent, retire legacy producers once old clients are withdrawn and
    tighten consumers. Replace §7's plan to require a consent revision on every state. It is required
    only on confirm success, from day one. Tighten `CallSettingsState.revision` separately as planned.
@@ -145,9 +152,12 @@ Keep each head green and do not advertise v2 until the full exchange works.
 2. Capture projection and generation in the same snapshot under both account locks, in T-025 order.
    GET, PUT, warm-up and dispatch never advance the watermark. Keep an internal viewer write stamp
    that changes on own toggle transitions, even without confirmation. Capture it with the queued friend
-   job. Recheck membership, mutual, exact projection, stamp and base before dispatch. Drop stale jobs
-   without relabelling. Preserve per-socket authorization. Bound lock waits, never await network ACKs
-   under locks and never expose internal stamps on the wire.
+   job. At dispatch recheck active membership, mutual, exact projection, viewer write stamp and
+   per-socket authorization. Drop if any fails. **Generation equality is a confirmation check only.**
+   If only the base changed, deliver the original offer and receipt unchanged. Never silently drop it
+   or mint a new receipt. Confirm returns 409 `conflict` (410 if expired), triggering the existing
+   fresh GET and confirmation path. Bound lock waits, never await network ACKs under locks and never
+   expose internal stamps on the wire.
 3. Confirm atomically under the same locks. Check the receipt as above. On a matching base record the
    **offered** projection. Keep the revision on equality, otherwise add one after initialization.
    Rotate the generation on **every** success, including equality. Commit before replying. One of
@@ -165,14 +175,19 @@ confirm. Inspect stored state before recovery so a read cannot repair a missing 
 | F-T-028 | Deterministic acceptance |
 |---|---|
 | 301 | Freeze the TCP proxy before enable, no push. Revoke, reconnect and recover X at 3, even after restart. |
-| 302 | Replace the old send-without-mark mutant (now normal) with confirm-success-without-persistence. Check the DB before the next read in 606. Remove the still-mutual guard and require 605 to catch the stale offer even if never confirmed. |
+| 302 | Mutate confirm to return success without persistence. Check the DB before the next read in 606. For stale delivery use the effective authorization mutant in 605. |
 | 601 | Hold account acquisition, close the last viewer socket, release and drain. No advance before or after revoke. |
 | 602 | Separately force CLOSING, over-limit buffer and corked transport before enable. No receipt returned by the viewer, no change to the stored pair or generation. |
 | 603 | Gate the original mutual job, toggle viewer OFF then ON without confirming, drain. Only the two own echoes arrive in order. Never reissue the old friend job with a fresh base. |
 | 604 | Use two distinct authenticated sessions of one viewer and both friends writing concurrently. Fence each stream separately, require own echoes, race confirms, then confirm fresh final reads on both sessions. Check equal final pairs, unique revision mapping and settings streams independently. |
-| 605 | Gate dispatch, revoke before release, drain. No friend frame, no mark, next confirmed X still 3. |
+| 605 | Gate dispatch, revoke before release, drain. No friend frame, no mark, next confirmed X still 3. Bypass both mutual and exact-projection checks through final send authorization, keeping session, membership and stamp checks. The unexpected frame must fail the test even without a confirm. Removing only the mutual check is equivalent here (903). |
 | 606 | Receive Y, confirm 4 and inspect persistence, revoke before any GET, recover X at 5. Repeat losing the POST before commit (X at 3), then losing only its response (X at 5). |
 | 607 | Abort a real GET and observe HTTP close before releasing account locks. Enable only after close, drain, revoke. First recovery still confirms X at 3. Repeat with response lost after snapshot. |
+| 901 | Hold a GET offer of X at generation 7. Friend enables, queuing Y at 7. Confirm X at 3, rotating to 8. Release Y on a healthy socket before expiry. Assert the original receipt arrives, its POST returns 409 without a write and a fresh GET and confirm yield Y at 4. No push, reconnect, foreground or further toggle. |
+
+Port `ship/reports/review-artifacts/T-028/d-astra-model.py 901` as a failing-first backend schedule.
+The old dispatch gate strands the viewer at X at 3. The model's `race(False)` control gives the
+required recovery. Use `mutation()` in the same model for the 605 control (F-T-028-903).
 
 Also test lost PUT plus lost echo, warm-up on both sides, old and new clients together, multiple hidden
 cycles in both directions, mine off, equal confirmations, forged/cross-viewer/replayed receipts, expiry
