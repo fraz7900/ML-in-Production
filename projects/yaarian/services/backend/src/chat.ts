@@ -7,7 +7,7 @@ import { DEFAULT_LOCK_BUDGET_MS } from "./budget.js";
 import { dbNow } from "./db.js";
 import { change, friendshipPushEligible, keyedAuthorize } from "./delivery.js";
 import { keyedActiveFriendship, otherFriend } from "./friends.js";
-import { LIST_LIMIT, listResponse, param, parse, requireSame } from "./http.js";
+import { HttpError, LIST_LIMIT, listResponse, param, parse, requireSame } from "./http.js";
 import type { Services } from "./services.js";
 
 export function registerChat(app: FastifyInstance, services: Services): void {
@@ -15,10 +15,15 @@ export function registerChat(app: FastifyInstance, services: Services): void {
   // Chat takes no friendship or account row lock, so two friends' final messages can commit together and each count only
   // its own. After the message commits, recount under the shared pair keys; the edge UPDATE (`warmed_up_at IS NULL`)
   // fires once, for whichever sender commits second (D-156). The message is already stored, so a failure here must not
-  // fail the request: the friendship stays not warmed up until the next message or the 24-hour path, and the hint is lost.
+  // fail the request: the friendship stays not warmed up until the next message, a REST resync that runs warmUp, or the
+  // 24-hour path, and the hint is lost. An expected 4xx (a block or unfriend committed in between) loses nothing and logs
+  // nothing (F-T-029-542). Only this recheck runs under the budget: the foreground routes keep main's unbudgeted waits
+  // while legacy consent can hold the viewer's account row (F-T-029-504, D-157); S2 gives them the budget back.
   const warmUpAfterCommit = (id: string, me: string) => change(pool, async (db, deliver) => {
     await warmUp(db, await keyedActiveFriendship(db, id, me), await dbNow(db), deliver, services);
-  }, DEFAULT_LOCK_BUDGET_MS).catch(() => { delivery.warnDropped(); });
+  }, DEFAULT_LOCK_BUDGET_MS).catch((error: unknown) => {
+    if (!(error instanceof HttpError && error.status < 500)) delivery.warnDropped();
+  });
   app.get("/v1/friendships/:id/messages", async (request) => {
     const me = await viewer(pool, request);
     const id = param(request, "id", FriendshipId);
@@ -32,7 +37,7 @@ export function registerChat(app: FastifyInstance, services: Services): void {
         ) AS latest ORDER BY sent_at, id
       `, [id, LIST_LIMIT]);
       return listResponse(ChatMessage, rows.map((row) => ({ ...row, sentAt: row.sentAt.toISOString() })));
-    }, DEFAULT_LOCK_BUDGET_MS);
+    });
   });
 
   app.post("/v1/friendships/:id/messages", async (request, reply) => {
@@ -59,7 +64,7 @@ export function registerChat(app: FastifyInstance, services: Services): void {
         () => friendshipPushEligible(pool, id, me, friend, false)));
       warm = await warmUp(db, friendship, now, deliver, services);
       return message;
-    }, DEFAULT_LOCK_BUDGET_MS);
+    });
     if (!warm) await warmUpAfterCommit(id, me);
     return reply.code(201).send(result);
   });

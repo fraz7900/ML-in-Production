@@ -64,4 +64,32 @@ describe.skipIf(skipDbTests)("T-029 S1 budget helper (requires compose; YAARIAN_
     expect(outcome).toBe(503);
     expect(issued).toBe(1);
   });
+
+  // F-T-029-502 (second half): an error marked to commit makes change() emit its events. If that COMMIT fails, the
+  // transaction rolled back, so the caller must get the failure (503) and not the original error that carries events.
+  it("[F-T-029-502] a failed COMMIT of an error marked to commit surfaces as 503, never as the marked error", async () => {
+    await suite.pool.query(`
+      CREATE TABLE IF NOT EXISTS marked_held (id int);
+      INSERT INTO marked_held VALUES (1);
+      CREATE TABLE IF NOT EXISTS marked_end (id int);
+      CREATE OR REPLACE FUNCTION marked_wait() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN PERFORM id FROM marked_held FOR UPDATE; RETURN NEW; END $$;
+      CREATE CONSTRAINT TRIGGER marked_slow AFTER INSERT ON marked_end DEFERRABLE INITIALLY DEFERRED
+        FOR EACH ROW EXECUTE FUNCTION marked_wait();
+    `);
+    const holder = await suite.pool.connect();
+    try {
+      await holder.query("BEGIN");
+      await holder.query("SELECT * FROM marked_held FOR UPDATE");
+      const outcome = await transactWithin(suite.pool, REMAINING_MS, async (db) => {
+        await db.query("INSERT INTO marked_end VALUES (1)");
+        throw new HttpError(409, "conflict", true);
+      }).then(() => "completed", (error: unknown) => error instanceof HttpError ? `${error.status}:${error.code}` : String(error));
+      expect(outcome).toBe("503:internal");
+      expect((await suite.pool.query("SELECT 1 FROM marked_end")).rowCount).toBe(0);
+    } finally {
+      await holder.query("ROLLBACK");
+      holder.release();
+    }
+  });
 });

@@ -35,8 +35,13 @@ async function within<T>(work: Promise<T>, ms: number, onExpiry: () => void): Pr
   }
 }
 
+// The SQLSTATE of an error the server answered with. Driver, socket and timer errors have none.
+const sqlState = (error: unknown): string | undefined =>
+  typeof error === "object" && error !== null && "code" in error && typeof error.code === "string" &&
+    /^[0-9A-Z]{5}$/.test(error.code) ? error.code : undefined;
+
 function isTimeout(error: unknown): boolean {
-  const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
+  const code = sqlState(error);
   return code === SQLSTATE_LOCK_NOT_AVAILABLE || code === SQLSTATE_QUERY_CANCELED;
 }
 
@@ -47,6 +52,8 @@ function budgetedClient(client: PoolClient, deadline: number, destroy: () => voi
     if (remaining <= 0) throw budgetExpired();
     const run = async () => {
       await client.query("SELECT set_config('lock_timeout', $1, true), set_config('statement_timeout', $1, true)", [`${remaining}ms`]);
+      // A slow acknowledgement above must not buy time: the budget may have run out while it was in flight (F-T-029-501).
+      if (deadline - Date.now() <= 0) throw budgetExpired();
       return client.query<R>(text, values);
     };
     try {
@@ -64,16 +71,36 @@ export async function transactWithin<T>(pool: Pool, budgetMs: number, operation:
   let destroyed = false;
   const destroy = () => { destroyed = true; };
   const control = (sql: string) => within(client.query(sql), Math.max(deadline - Date.now(), 0) + CLIENT_SLACK_MS, destroy);
+  // COMMIT: a lock or statement timeout inside it is the class's 503 (F-T-029-502). A failure the server did not answer
+  // with a SQLSTATE (driver timeout, lost connection) leaves the outcome unknown, so the connection is destroyed
+  // (F-T-029-503). The failure is thrown, so a transaction that did not commit never emits its events.
+  const commit = async () => {
+    try {
+      await control("COMMIT");
+    } catch (error) {
+      if (sqlState(error) === undefined) destroy();
+      throw isTimeout(error) ? budgetExpired() : error;
+    }
+  };
   try {
     await control("BEGIN");
     let result: T;
     try {
       result = await operation(budgetedClient(client, deadline, destroy));
     } catch (error) {
-      await control(error instanceof HttpError && error.commit ? "COMMIT" : "ROLLBACK").catch(destroy);
-      throw error;
+      // An error marked to commit still commits (its events are emitted), unless the budget has expired: then only the
+      // ROLLBACK is issued and the caller gets the 503, not an error whose events would describe a rolled-back change.
+      const commits = error instanceof HttpError && error.commit && deadline - Date.now() > 0;
+      if (commits) await commit();
+      else await control("ROLLBACK").catch(destroy);
+      throw error instanceof HttpError && error.commit && !commits ? budgetExpired() : error;
     }
-    await control("COMMIT");
+    // No COMMIT after the budget has expired (F-T-029-501).
+    if (deadline - Date.now() <= 0) {
+      await control("ROLLBACK").catch(destroy);
+      throw budgetExpired();
+    }
+    await commit();
     return result;
   } finally {
     client.release(destroyed ? true : undefined);
