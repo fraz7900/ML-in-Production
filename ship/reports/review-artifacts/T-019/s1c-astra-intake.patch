@@ -1,0 +1,79 @@
+--- a/projects/yaarian/services/backend/src/webhook-intake.test.ts
++++ b/projects/yaarian/services/backend/src/webhook-intake.test.ts
+@@ -235,4 +235,76 @@
+       await main.close();
+     }
+   });
++
++  it("preserves signed JSON whitespace and accepts the chunked limit", async () => {
++    const base = JSON.stringify(event(), null, 2);
++    const buf = Buffer.from(base.padEnd(65536));
++    const response = await post(buf, { authorization: await token(buf) }, 8);
++    expect(response).toEqual({ status: 204, body: "" });
++    expect(await rows(JSON.parse(base).id)).toHaveLength(1);
++  });
++
++  it("bounds a blocked insert and rolls back before retry", async () => {
++    const c = await db.pool.connect();
++    const e = event();
++    try {
++      await c.query("BEGIN");
++      await c.query("LOCK TABLE livekit_inbox IN ACCESS EXCLUSIVE MODE");
++      const release = setTimeout(() => { void c.query("ROLLBACK"); }, 4000);
++      const start = Date.now();
++      const response = await signed(e);
++      clearTimeout(release);
++      const elapsed = Date.now() - start;
++      expect(response).toEqual({ status: 503, body: "" });
++      expect(elapsed).toBeGreaterThan(1800);
++      expect(elapsed).toBeLessThan(3500);
++    } finally {
++      await c.query("ROLLBACK");
++      c.release();
++    }
++    expect(await rows(e.id)).toHaveLength(0);
++    expect((await signed(e)).status).toBe(204);
++  });
++
++  it("uses byte length for event ids", async () => {
++    expect((await signed(event({ id: "é".repeat(64) }))).status).toBe(204);
++    expect((await signed(event({ id: "é".repeat(65) }))).status).toBe(400);
++  });
++
++  it("keeps query and metadata out of logs", async () => {
++    const body = Buffer.from(JSON.stringify(event({metadata: "sample_metadata"})));
++    const reply = await app.inject({ method: "POST", url: "/internal/livekit?access_token=sample_query",
++      headers: { authorization: await token(body), "content-type": "application/webhook+json" }, payload: body });
++    expect(reply.statusCode).toBe(204);
++    expect(lines.some(l => /access_token|sample_query|sample_metadata/.test(l))).toBe(false);
++  });
++
++  it("only emits aggregate codes for intake", async () => {
++    await signed(event({ createdAt: now() - 600 }));
++    expect(lines.some(l => JSON.parse(l).error === "livekit_event_stale")).toBe(true);
++    expect(lines.some(l => "duration" in JSON.parse(l))).toBe(false);
++  });
++
++  it.each(["-1", "9007199254740993"])("processes stale int64 seconds %s", async createdAt => {
++    const e = event({ createdAt });
++    const response = await signed(e);
++    expect(response).toEqual({ status: 204, body: "" });
++    expect((await rows(e.id))[0].event_created_at).toBe(createdAt);
++    expect(lines.filter(l => l.includes("livekit_event_stale"))).toHaveLength(1);
++  });
++
++  it("accepts UTF-8 with quoted charset", async () => {
++    const e = event();
++    const b = Buffer.from(JSON.stringify(e));
++    const response = await post(b, { authorization: await token(b), "content-type": 'application/webhook+json; charset="UTF-8"' });
++    expect(response.status).toBe(204);
++  });
++
++  it("rejects conflicting content types", async () => {
++    const e = event();
++    const b = Buffer.from(JSON.stringify(e));
++    const response = await post(b, { authorization: await token(b), "content-type": ["application/webhook+json", "text/plain"] });
++    expect.soft(response.status).toBe(415);
++    expect((await rows(e.id)).length).toBe(0);
++  });
+ });
