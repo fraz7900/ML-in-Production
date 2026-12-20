@@ -713,3 +713,33 @@ it("D retained claims advance across a silent retry and save the alert clock", a
     restore();
   }
 });
+
+it("F-T-019-1502 duplicate admission keeps one R10 timer, increasing backoff and one warning", async () => {
+  const clock = new ScheduleClock();
+  const restore = useClock(clock);
+  const warnRoomCleanup = vi.fn();
+  const svc = { pool: { connect: offline }, config: { ...config(), ROOM_CLEANUP_ALERT_ATTEMPTS: 2 },
+    media: { rooms: offline }, warnRoomCleanup } as unknown as Services;
+  const alerts: number[] = [];
+  const retries = joinChecker(svc).createRemovalRetries((n) => alerts.push(n));
+  try {
+    await retries.failClosed(target);
+    await retries.failClosed(target);
+    expect(alerts).toEqual([1]);
+    let at = 0;
+    for (let i = 1; i <= 31; i++) {
+      at += Math.min(i, 30) * 1000;
+      clock.expectDeadline(at);
+      clock.advance(at);
+      clock.fire(at);
+      await flush();
+      expect(warnRoomCleanup).toHaveBeenCalledTimes(Number(i >= 2));
+    }
+  } finally {
+    await retries.close();
+    restore();
+  }
+  clock.expectDeadlines();
+  expect(alerts).toEqual([1, 1]);
+  expect(warnRoomCleanup).toHaveBeenCalledTimes(1);
+});

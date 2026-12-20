@@ -334,12 +334,16 @@ function upsertRemoval(services: Services, item: FailClosedItem, entry?: RetryEn
   });
 }
 
-async function failClosed(services: Services, item: FailClosedItem, controls?: JoinControls,
-  retain?: (item: FailClosedItem) => void): Promise<void> {
+// What a failed upsert falls back to without a retention set: the R10 overflow outcome. The alert is raised and the
+// sweep backstop (design 4.5) re-decides the participant; the item is never dropped silently (F-T-019-1523).
+const alertUnpersisted = (services: Services) => (): void => services.warnUnpersistedRemoval?.(1);
+
+async function failClosed(services: Services, item: FailClosedItem, controls: JoinControls | undefined,
+  retain: (item: FailClosedItem) => void): Promise<void> {
   const result = await removeParticipant(services, item, "fail_closed", controls);
   await recordWrite(services, async () => {
     if (!result.done) {
-      try { await upsertRemoval(services, item); } catch { retain?.(item); return; }
+      try { await upsertRemoval(services, item); } catch { retain(item); return; }
     }
     await recordStep(services, (db) => finishRemoval(db, services, item.id, item, result));
   });
@@ -362,6 +366,14 @@ function removalRetries(services: Services, controls: JoinControls | undefined, 
     entry.cancel = joinClock.schedule(1_000 * Math.min(entry.attempts + 1, 30), () => { void retry(entry); });
   }
 
+  function noteAttempt(entry: RetryEntry) {
+    entry.attempts += 1;
+    if (entry.alerted || (entry.attempts < services.config.ROOM_CLEANUP_ALERT_ATTEMPTS &&
+      Date.now() - entry.firstSeen < services.config.ROOM_CLEANUP_ALERT_AGE_SECONDS * 1_000)) return;
+    entry.alerted = true;
+    services.warnRoomCleanup();
+  }
+
   function retry(entry: RetryEntry): Promise<void> {
     if (entry.running) return entry.running;
     entry.cancel?.();
@@ -369,13 +381,14 @@ function removalRetries(services: Services, controls: JoinControls | undefined, 
       const result = await removeParticipant(services, entry.item, "fail_closed", controls);
       if (!entries.has(entry.item.id)) return;
       if (!result.done) {
-        entry.attempts += 1;
-        if (!entry.alerted && (entry.attempts >= services.config.ROOM_CLEANUP_ALERT_ATTEMPTS ||
-          Date.now() - entry.firstSeen >= services.config.ROOM_CLEANUP_ALERT_AGE_SECONDS * 1_000)) {
-          entry.alerted = true;
-          services.warnRoomCleanup();
-        }
+        noteAttempt(entry);
         try { await upsertRemoval(services, entry.item, entry); } catch { return; }
+      } else if (result.replacement) {
+        // Design 4.2 step 2: the replacement participant needs its own check. The entry stays until that write commits
+        // (F-T-019-1501).
+        try {
+          await recordStep(services, (db) => finishRemoval(db, services, entry.item.id, entry.item, result));
+        } catch { noteAttempt(entry); return; }
       }
       entries.delete(entry.item.id);
     })().finally(() => {
@@ -420,14 +433,14 @@ export function joinChecker(services: Services, controls?: JoinControls) {
   requireTestControls(services.config, controls);
   return {
     check: (eventId: string, deadline?: number) => processInboxEvent(services, eventId, controls, deadline),
-    failClosed: (item: FailClosedItem) => failClosed(services, item, controls),
+    failClosed: (item: FailClosedItem) => failClosed(services, item, controls, alertUnpersisted(services)),
     createRemovalRetries: (warn: (count: number) => void) => removalRetries(services, controls, warn),
   };
 }
 
 // Maintenance pass: prune completed rows after 1 h (pending rows never age out), then retry due pending joins.
 export async function retryInbox(services: Services, controls?: JoinControls,
-  retain?: (item: FailClosedItem) => void): Promise<void> {
+  retain: (item: FailClosedItem) => void = alertUnpersisted(services)): Promise<void> {
   requireTestControls(services.config, controls);
   const { pool } = services;
   await pool.query(`DELETE FROM livekit_inbox WHERE state = 'done' AND completed_at < clock_timestamp() - interval '${COMPLETED_RETENTION}'`);
