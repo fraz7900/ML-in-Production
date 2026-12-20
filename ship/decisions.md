@@ -3052,3 +3052,25 @@ six are the recommended options"). The operator's message, quoted:
   removes). If an existing test (for example consent-receipts.test.ts:785-813) requires the warm event before the chat
   echo, keep that order (emit the echo after the recheck) rather than change the test; if that is not possible, stop
   and ask.
+
+## D-157 (2026-12-20 ~18:05 EST): orchestrator (architecture spec owner): T-029 S1 fix-pass scope for #122
+
+- Asked by: the orchestrator, after round 1 of #122 (head 2301b95): Astra FAIL (ship/reviews/T-029.15: BLOCKER 504,
+  MAJOR 501, 502, 503), Opus FAIL (T-029.16: MAJOR 541, MINOR 542; agrees 504 and 501, rates 502 and 503 MINOR).
+  Not a human decision.
+- 504 (a parked silent revoke turns chat POST 201 into 503): chat's foreground routes (POST and GET messages) run
+  WITHOUT the 10 s budget in S1, as on main, while legacy consent can still hold the viewer's account row; the 3 s
+  socket-authorize budget (main already limits that wait) and the budgeted post-commit warm-up recheck (its failure
+  never changes the reply) stay. Raising the budget or turning the 503 into 201 are rejected. S2, when consent stops
+  taking account FOR UPDATE, gives chat its budget back with H-2081a as the paired test. Astra's 504 test is the guard.
+- 502 and 503 are fixed in this pass regardless of the severity split (cheap, and the tests exist): a COMMIT lock
+  timeout maps to the bounded-wait 503; a connection whose COMMIT timed out is destroyed, never returned to the pool;
+  a failed COMMIT never emits events for the rolled-back transaction.
+- 541: the different-pair checks in backend.test.ts:369 must share an account with the stuck pair (block(a,c) and
+  block(c,b), each within 1 s), so the sender's account stays covered. The Opus reproduction could not be saved to
+  review-artifacts (dcg 368434); the fix pass writes that test from the finding text.
+- 542: a failed recheck logs `delivery_dropped` only for 5xx-class failures; an expected 4xx (for example a block in
+  between) logs nothing.
+- dcg codes for the human: 940437 (S1 implementer, optional static check), 368434 (Opus reviewer redirect into
+  ship/reports/review-artifacts), 538968 (Opus reviewer `git checkout --` restore; its review worktree
+  t-029-s1-review-opus stays dirty with a mutated delivery.ts and an added test, unpushed, for the human to discard).

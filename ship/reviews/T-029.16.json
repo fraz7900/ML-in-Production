@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "FAIL",
+  "reviewed_head": "2301b95b009f40d060b46983cb17f2dea5f6d588",
+  "base": "a5ea0dda268b8e6eb5344daa6ddd34ecfdabfbb5",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-5",
+    "agent_id": "eae23e51-4942-4e71-9e20-72a807613982"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T19:33:44.117416+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-029-541",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/backend.test.ts",
+      "line": 371,
+      "title": "Re-pointed :369 test no longer detects account locks held by a stuck chat delivery (the 'different pair' is unrelated to the sender)",
+      "evidence": "D-156 accepts exactly one new wait: P(a,b) shared, held by a delivery stuck on b's session row. The original 1 s bound on block(a,b) also caught any lock on a's or b's account row or A key held during that wait (the property in the test's title). The re-point raises block(a,b) to 4 s, and the replacement 'different pair' assertion uses block(c,d): two fresh accounts that share no key or row with the delivery, so it only catches global stalls. Reproduction: mutate delivery.ts:311 so the keyed send takes lockAccounts(client, ...authorize.pair), i.e. A S, P S and both account rows FOR UPDATE before sessions SH. Result: the PR's test 'releases the sender's account locks while waiting to authorize chat delivery' still PASSES, while the reproduction test (block(a,c) and block(c,b), each within the original 1 s while the delivery is stuck) FAILS with \"a's block of a third account: expected undefined to be 204\". Unmutated head: both pass. This breaks the T-029 acceptance criterion 'No existing test weakened' beyond the cost D-156 sanctions. Expected fix: make the different-pair assertions share an account with the stuck pair (block(a,c) and block(c,b) within 1 s), or add them next to block(c,d).",
+      "test": "Not saved to review-artifacts (dcg block 368434). Files: <review worktree>/data/pr122-opus/backend.test.ts (adds '[F-T-029-541] a chat delivery stuck on the recipient's session row holds no lock on either friend's account' before 'closes a naturally expired idle socket') and data/pr122-opus/delivery.ts (mutation: import lockAccounts; line 311 lockPairKeys(...,'shared') -> lockAccounts(client, ...authorize.pair)). Run: npx vitest run src/backend.test.ts -t \"releases the sender's account locks|F-T-029-541\"",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-542",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/chat.ts",
+      "line": 21,
+      "title": "Failed warm-up recheck logs delivery_dropped for benign 4xx outcomes too",
+      "evidence": "warmUpAfterCommit(...).catch(() => delivery.warnDropped()) logs delivery_dropped for every failure, including the normal 404/401 when a block, unfriend or suspension commits between the message commit and the recheck. Nothing is lost in that case; the pair is no longer eligible. For 5xx and budget failures the code choice is acceptable: the lost item is the consent.updated hint, and the edge is recomputed and persisted by the next message or by any REST resync that runs warmUp (GET messages, GET call-consent), not only by 'the next message or the 24-hour path' as the PR body says. Suggest skipping the warning for HttpError status < 500. Logging stays privacy-safe: fixed code only, no ids.",
+      "test": "Reasoning only (no reproduction; MINOR).",
+      "decision": null
+    }
+  ]
+}
