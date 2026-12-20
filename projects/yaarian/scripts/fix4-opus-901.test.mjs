@@ -1,9 +1,8 @@
 // Failing test proposed by the T-022 fix-pass-4 Opus check (F-T-022-901), copied from
 // ship/reports/review-artifacts/T-022/fix4-opus-901-902.test.mjs. Only the F-T-022-902 test is left out: D-098 puts it
-// out of scope (the user's own global pnpm config is outside the repository trust boundary). The 901 test is unedited.
+// out of scope (the user's own global pnpm config is outside the repository trust boundary). The 901 test body is unedited (only the imports it no longer uses are removed, for eslint).
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";

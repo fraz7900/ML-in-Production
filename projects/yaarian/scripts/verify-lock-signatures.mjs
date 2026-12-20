@@ -4,6 +4,8 @@
 //    versions and cannot be the coverage path); and
 //  - a package whose registry manifest declares a preinstall/install/postinstall script (or hasInstallScript) has an
 //    explicit `allowBuilds: false` decision (a locked package with a script and no decision fails here, before install).
+//  - pnpm-lock.yaml has no comment line at all (F-T-022-901), and the project entries it parses are exactly the packages
+//    `pnpm ls --lockfile-only` lists, so the verified count equals the count pnpm itself reports.
 // Usage (from projects/yaarian): node scripts/verify-lock-signatures.mjs
 // Keys come from https://registry.npmjs.org/-/npm/v1/keys. A key's `expires` is not enforced here (an old key remains
 // valid for versions it signed); `pnpm audit signatures` and the npm parity step run next to this and do enforce it.
@@ -19,6 +21,15 @@ const ATTEMPTS = 3;
 const ENTRY = /^ {2}'?((?:@[^/\s'"]+\/)?[^@\s'"]+)@(\d[^\s'":]*)'?:$/;
 const INTEGRITY = /^ {4}resolution: \{integrity: (sha512-[A-Za-z0-9+/=]+)\}$/;
 
+/**
+ * pnpm-lock.yaml is machine-written and carries no comment line anywhere (F-T-022-901, D-098). A comment line would end a
+ * `packages:` section for the parsers below and hide the entries after it from the signature check and its own header count.
+ */
+export function assertNoLockComments(text) {
+  const index = text.split("\n").findIndex((line) => /^\s*#/.test(line));
+  if (index !== -1) throw new Error(`lockfile line ${index + 1}: a comment line is not allowed in pnpm-lock.yaml (it would hide entries from the signature check)`);
+}
+
 /** Every package of both lockfile documents as { name, version, integrity }. */
 export function lockEntries(text) {
   return lockEntriesByDocument(text).flat();
@@ -32,6 +43,7 @@ export function lockEntriesByDocument(text) {
   // Strict (F-T-022-804, D-096): an entry is never dropped silently. Every two-space line of a `packages:` section must
   // be a plain package header and every header needs its integrity-only resolution line; anything else (a trailing
   // comment, other quoting, an extra field) throws with the line number, so coverage is 1154 of 1154 or the check fails.
+  assertNoLockComments(text);
   const documents = [[]];
   let inPackages = false;
   let pending = null;
@@ -72,6 +84,7 @@ export function lockEntriesByDocument(text) {
 
 /** The number of package header lines of all `packages:` sections, counted without the entry parser. */
 export function lockHeaderCount(text) {
+  assertNoLockComments(text);
   let inPackages = false;
   let count = 0;
   for (const line of text.split("\n")) {
@@ -80,6 +93,36 @@ export function lockHeaderCount(text) {
     else if (inPackages && /^ {2}\S/.test(line)) count += 1;
   }
   return count;
+}
+
+/**
+ * name@version of every package in `pnpm ls --json` output, without the workspace links. An aliased dependency
+ * (`string-width-cjs` for string-width) is counted under its real package name (`from`), as the lockfile lists it.
+ */
+export function pnpmListedPackages(listing) {
+  const listed = new Set();
+  const visit = (dependencies) => {
+    for (const [name, dependency] of Object.entries(dependencies ?? {})) {
+      if (typeof dependency.version === "string" && !dependency.version.startsWith("link:")) listed.add(`${dependency.from ?? name}@${dependency.version}`);
+      visit(dependency.dependencies);
+    }
+  };
+  for (const project of listing) for (const section of ["dependencies", "devDependencies", "optionalDependencies"]) visit(project[section]);
+  return listed;
+}
+
+/** The packages pnpm itself reads from pnpm-lock.yaml for every workspace project (no node_modules needed). */
+export function pnpmLockedPackages(root) {
+  const out = execFileSync("pnpm", ["ls", "-r", "--depth", "Infinity", "--lockfile-only", "--json"], { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+  return pnpmListedPackages(JSON.parse(out));
+}
+
+/** @returns {string|null} a problem, or null when the parsed project entries are exactly the packages pnpm lists */
+export function checkEntryCountAgainstPnpm(entries, listed) {
+  const parsed = new Set(entries.map(({ name, version }) => `${name}@${version}`));
+  if (parsed.size === listed.size && [...parsed].every((entry) => listed.has(entry))) return null;
+  const only = (from, other) => [...from].filter((entry) => !other.has(entry)).sort().slice(0, 5).join(", ");
+  return `lockfile parser verified ${parsed.size} project packages but pnpm lists ${listed.size} (only parsed: ${only(parsed, listed) || "none"}; only pnpm: ${only(listed, parsed) || "none"})`;
 }
 
 /** @returns {string|null} a problem, or null when a registry key signed name@version:integrity */
@@ -137,6 +180,9 @@ async function main() {
   const entries = documents.flat();
   const headers = lockHeaderCount(lockText);
   if (entries.length !== headers) throw new Error(`lockfile has ${headers} package headers but ${entries.length} parsed entries: coverage must be complete`);
+  // pnpm runs here only after the guard has passed (CI order); its own count must equal the verified project entries.
+  const mismatch = checkEntryCountAgainstPnpm(documents[documents.length - 1], pnpmLockedPackages(root));
+  if (mismatch) throw new Error(mismatch);
   const projectPackages = new Set(documents[documents.length - 1].map(({ name, version }) => `${name}@${version}`));
   const out = execFileSync("pnpm", ["config", "get", "allowBuilds", "--json"], { cwd: root, encoding: "utf8" }).trim();
   const allowBuilds = out === "" ? {} : JSON.parse(out);

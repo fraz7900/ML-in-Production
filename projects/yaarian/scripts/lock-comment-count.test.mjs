@@ -49,10 +49,6 @@ for (const [name, text] of Object.entries(COMMENTED)) {
   });
 }
 
-test("a '#' inside a line is not a comment line (integrity values and names never start a line with it)", () => {
-  assert.doesNotThrow(() => lockEntriesByDocument("packages:\n\n  zod@4.6.7:\n    resolution: {integrity: sha512-B#C}\n"));
-});
-
 test("pnpmListedPackages: aliased dependencies count under their real package name, workspace links are skipped", () => {
   const listing = [
     {

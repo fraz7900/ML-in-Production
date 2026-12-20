@@ -185,6 +185,23 @@ pnpm 11 reads only auth and registry settings from `.npmrc` and only `pnpm_confi
   `packages:` line that is not a plain package header (a trailing comment, other quoting, spacing) and on any header
   without an integrity-only resolution, and checks `parsed entries == package header lines` (1154 of 1154), so no
   locked package can drop out of the signature or build-decision check.
+- **No comment lines in the lockfile, and pnpm's own count (fix pass 5, D-098, F-T-022-901).** A comment line at any
+  position of `pnpm-lock.yaml` (column 0 or indented, in any section) makes `scripts/verify-lock-signatures.mjs` fail with
+  the line number: a column-0 comment used to end a `packages:` section for both the entry parser and its header count and
+  drop the entries after it (1153 of 1153). After the guard has passed (CI order), the script also runs
+  `pnpm ls -r --depth Infinity --lockfile-only --json` and requires the packages pnpm itself lists (aliases under their real
+  name, workspace links skipped) to be exactly the project entries it verified (1136 here; the other 18 of the 1154 are pnpm's
+  own `packageManagerDependencies` closure, which pnpm does not list: for those the no-comment rule, the strict parser and the
+  header count apply). The lockfile is not byte-pinned (it changes legitimately); `pnpm-workspace.yaml` and `.npmrc` stay pinned.
+
+### Known limit: the user's own global pnpm config (F-T-022-902, D-098)
+
+The guard reads the user and global pnpm config (`$XDG_CONFIG_HOME/pnpm`, `~/.config/pnpm`, `~/.npmrc`) as text and refuses a
+`globalPnpmfile` there. That text check can be bypassed by a YAML-escaped key (`"globalPnpm\x66ile"`) or by a global config
+file over 1 MiB, and then pnpm would load that global hook inside the guard. This is NOT fixed: the user's own global pnpm
+config is outside the repository trust boundary (anyone who can write it can already run code as that user without pnpm).
+Repository-controlled routes (project files, `lockfileDir`, environment spellings) are covered by the pins and the guard.
+Tracked as a MINOR backlog item.
 - **Both npm audits must exit 0 (F-T-022-802)** before the parity step reads any output, and the D-072 installed-build
   check runs on the hoisted tree the parity step installs too (F-T-022-801).
 - `ignoreScripts: true` is the real block and never changes. `allowBuilds` lists `esbuild`, `@parcel/watcher` and
