@@ -70,8 +70,9 @@ describe("call layer", () => {
     t.bus.publish(ringing(incoming(t.clock)));
     const tree = t.mount.render() as React.ReactElement;
     const hangUp = jest.spyOn(t.runtime.controller, "hangUp");
+    const shownGen = (tree.props as { model: { gen: number } }).model.gen; // read BEFORE the press moves the controller on
     (tree.props as { onAction: (key: string) => void }).onAction("decline");
-    expect(hangUp).toHaveBeenCalledWith(t.runtime.controller.snapshot().gen - 0, CALL_ID);
+    expect(hangUp).toHaveBeenCalledWith(shownGen, CALL_ID);
   });
 
   test("the safety panel on the call blocks THROUGH the controller (call stops first), not around it", async () => {
@@ -85,6 +86,21 @@ describe("call layer", () => {
     await expect(props.blockPeer(FRIEND)).resolves.toBe("ok");
     expect(t.runtime.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "blocked" });
     expect(t.block).toHaveBeenCalledTimes(1);
+  });
+
+  test("with Accept off the overlay offers only Decline and says why", () => {
+    const t = layer();
+    t.bus.publish(ringing(incoming(t.clock)));
+    const model = ((t.mount.render() as React.ReactElement).props as { model: { actions: { key: string }[]; note: string | null } }).model;
+    expect(model.actions.map((a) => a.key)).toEqual(["decline"]);
+    expect(model.note).toMatch(/isn't available/);
+  });
+
+  test("after a block the overlay offers no further Block or Report", async () => {
+    const t = layer({ acceptEnabled: true });
+    t.bus.publish(ringing(incoming(t.clock)));
+    await t.runtime.controller.blockPeer(FRIEND);
+    expect(((t.mount.render() as React.ReactElement).props as { safety: unknown }).safety).toBeNull();
   });
 
   test("an unknown peer handle falls back to a neutral label", () => {
@@ -124,7 +140,7 @@ describe("SafetyPanel Block routing", () => {
     expect(p.onBlocked).not.toHaveBeenCalled();
     expect(p.onBlockFailed).toHaveBeenCalledTimes(1);
     const notice = findElement(p.mount.render(), (props) => props.tone === undefined && typeof props.text === "string" && props.text !== "")!;
-    expect(String(notice.props.text)).toMatch(/block/i);
+    expect(String((notice.props as { text: string }).text)).toMatch(/block/i);
   });
 
   test("without a controller the original block path is unchanged", async () => {
@@ -153,7 +169,7 @@ describe("screens pass the controller's block and the optional Call button", () 
     const onCall = jest.fn();
     const without = mountShimmed(ChatScreen, chatProps({ blockPeer }) as never).render();
     expect(findElement(without, (p) => p.label === "Call")).toBeNull();
-    expect(findElement(without, (_p, type) => type === SafetyPanel)!.props.blockPeer).toBe(blockPeer);
+    expect((findElement(without, (_p, type) => type === SafetyPanel)!.props as { blockPeer: unknown }).blockPeer).toBe(blockPeer);
     const withCall = mountShimmed(ChatScreen, chatProps({ blockPeer, onCall }) as never).render();
     (findElement(withCall, (p) => p.label === "Call")!.props as { onPress: () => void }).onPress();
     expect(onCall).toHaveBeenCalledTimes(1);
@@ -162,6 +178,20 @@ describe("screens pass the controller's block and the optional Call button", () 
   test("profile: blockPeer reaches the safety panel", () => {
     const blockPeer = jest.fn();
     const tree = mountShimmed(ProfileScreen, { api: {}, profile: { accountId: FRIEND, handle: "sana", languages: [], interests: [] }, own: null, onBack: jest.fn(), blockPeer } as never).render();
-    expect(findElement(tree, (_p, type) => type === SafetyPanel)!.props.blockPeer).toBe(blockPeer);
+    expect((findElement(tree, (_p, type) => type === SafetyPanel)!.props as { blockPeer: unknown }).blockPeer).toBe(blockPeer);
+  });
+});
+
+describe("call overlay controls", () => {
+  test("each action button calls onAction with its key; the safety panel is rendered", () => {
+    const onAction = jest.fn();
+    const safety = React.createElement("safety-panel");
+    const model = { gen: 1, callId: CALL_ID, peerId: FRIEND, title: "sana", status: "x", note: null, showSafety: true, actions: [{ key: "accept", label: "Accept", kind: "primary" }, { key: "decline", label: "Decline", kind: "danger" }] };
+    const tree = CallOverlay({ model, onAction, safety } as never);
+    for (const [label, key] of [["Accept", "accept"], ["Decline", "decline"]] as const) {
+      (findElement(tree, (p) => p.label === label)!.props as { onPress: () => void }).onPress();
+      expect(onAction).toHaveBeenLastCalledWith(key);
+    }
+    expect(findElement(tree, (_p, type) => type === "safety-panel")).not.toBeNull();
   });
 });

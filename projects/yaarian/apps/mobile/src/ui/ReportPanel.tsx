@@ -20,6 +20,8 @@ const CATEGORIES: readonly { value: ReportCategory; label: string }[] = [
   { value: "other", label: "Other" },
 ];
 
+const BLOCK_FAILED_TEXT = "Couldn't block this person. Please try again.";
+
 export interface SafetyTarget {
   accountId: AccountId;
   context: ReportContext;
@@ -34,6 +36,7 @@ export function SafetyPanel({
   onBlocked,
   onBlockStart,
   onBlockFailed,
+  blockPeer,
 }: {
   api: ApiClient;
   target: SafetyTarget;
@@ -42,6 +45,8 @@ export function SafetyPanel({
   onBlockStart?: () => void;
   /** The block request failed after `onBlockStart` already ended the call (this panel may be gone): say so. */
   onBlockFailed?: () => void;
+  /** The call controller's Block (call stops first, then the one request). When given, Block goes through it only. */
+  blockPeer?: (accountId: AccountId) => Promise<"ok" | "failed">;
 }) {
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<ReportCategory | null>(null);
@@ -55,6 +60,16 @@ export function SafetyPanel({
     } catch (error) {
       setNotice(error instanceof ApiError ? errorText(error.code) : errorText("internal"));
     }
+  };
+
+  const blockThroughController = async (block: NonNullable<typeof blockPeer>) => {
+    if ((await block(target.accountId)) === "failed") {
+      onBlockFailed?.();
+      setNotice(BLOCK_FAILED_TEXT);
+      return;
+    }
+    setNotice("Blocked.");
+    onBlocked();
   };
 
   const submitReport = () =>
@@ -81,7 +96,9 @@ export function SafetyPanel({
           label="Block"
           kind="danger"
           onPress={() =>
-            void run(
+            blockPeer !== undefined
+              ? void blockThroughController(blockPeer)
+              : void run(
               () => runBlock({ ...(onBlockStart === undefined ? {} : { onBlockStart }), block: () => api.block({ accountId: target.accountId }).catch((failure: unknown) => {
                   onBlockFailed?.();
                   throw failure;

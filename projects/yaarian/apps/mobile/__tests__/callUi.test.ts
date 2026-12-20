@@ -69,6 +69,10 @@ describe("call overlay model", () => {
     expect(callOverlayModel(snap({ phase: "ended", endedReason: "blocked" }), options)?.showSafety).toBe(false);
   });
 
+  test("no safety panel without a peer to report or block", () => {
+    expect(callOverlayModel(snap({ phase: "outgoingStarting", peerId: null }), options)?.showSafety).toBe(false);
+  });
+
   test("the model carries the displayed gen and call id, nothing else about the peer", () => {
     const model = callOverlayModel(snap({ phase: "active", gen: 9 }), options);
     expect(model).toMatchObject({ gen: 9, callId: CALL_ID, peerId: FRIEND });

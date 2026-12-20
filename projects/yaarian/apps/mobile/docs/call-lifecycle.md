@@ -349,6 +349,18 @@ fails closed with `connection_error` and one `end`), capture permission is denie
 ships off through `rollout.CALL_ACCEPT_ENABLED = false` (D-112). The flag-on native bridges are the D-004 device
 follow-up.
 
+Implementation note (slice 2e.2): `viewmodel/callUi.ts` turns a snapshot into the overlay model (title, status, note,
+actions, whether Report and Block show) and ended reasons into fixed texts; reasons that would reveal a friend's
+settings, a block, a suspension or an age check read neutrally. A press goes to the controller with the gen and call
+id that were DISPLAYED (`runCallAction`). `calls/snapshotStore.ts` gives `useSyncExternalStore` a stable snapshot.
+`calls/callScope.ts` creates the one runtime through `scope.owned("calls", ...)` on the scope's pinned client and bus
+(null once the scope is draining or closed). `ui/CallLayer` sits above every signed-in screen; the SDK is only
+loaded when a join creates a room. Block on a call, a chat and a profile goes through `controller.blockPeer`
+(`SafetyPanel.blockPeer`), so a same-peer Block stops media before the request; a failed block says so and does not
+report "blocked". The chat Call button exists only while `rollout.CALL_START_ENABLED` is true (ships false: with the
+unavailable native stack a started call could never connect). Both rollout switches flip with the D-004 device
+measurement.
+
 ## Phase 2 acceptance and mutation tests
 
 Start Phase 2 with failing tests adapted from the review artifacts cited below. Use a fake clock, deferred API,
