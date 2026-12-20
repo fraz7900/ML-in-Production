@@ -1,14 +1,14 @@
 import websocket from "@fastify/websocket";
 import {
-  newOpaqueId, ringIsLive, ServerEvent, SessionToken, SIGNALING_PROTOCOL_VERSION, StandardPushPayload, VoipPushPayload,
-  type RingingCall,
+  newOpaqueId, ringIsLive, ServerEvent, ServerEventV2, SessionToken, SIGNALING_PROTOCOL_VERSION,
+  SIGNALING_PROTOCOL_VERSION_V2, StandardPushPayload, VoipPushPayload, type CallConsentOffer, type RingingCall,
 } from "@yaarian/shared";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Pool, PoolClient } from "pg";
 
 import { Revocations } from "./auth/revocations.js";
 import { authenticate, type Session } from "./auth/routes.js";
-import { one, transact, type Db } from "./db.js";
+import { one, transact, type CommitHooks, type Db } from "./db.js";
 import { HttpError } from "./http.js";
 import type { RateLimiter } from "./limits.js";
 
@@ -26,10 +26,19 @@ export type Deliver = {
   required(operation: DeliveryAction): void;
 };
 
-export type AuthorizeDelivery = (db: PoolClient) => Promise<boolean>;
-type Send = (data: string, authorize?: AuthorizeDelivery, ring?: RingingCall) => Promise<void>;
-
 export const EVENT_PROTOCOL = "yaarian.v1";
+export const EVENT_PROTOCOL_V2 = "yaarian.v2";
+type EventProtocol = typeof EVENT_PROTOCOL | typeof EVENT_PROTOCOL_V2;
+// false drops the delivery. An offer replaces the queued consent offer with one minted at dispatch (D-116).
+export type DeliveryVerdict = boolean | { offer: CallConsentOffer };
+export type AuthorizeDelivery = (db: PoolClient, protocol: EventProtocol) => Promise<DeliveryVerdict>;
+type Send = (serialize: (protocol: EventProtocol, offer?: CallConsentOffer) => string, authorize?: AuthorizeDelivery,
+  ring?: RingingCall) => Promise<void>;
+
+function eventProtocol(protocols: Set<string>): EventProtocol | false {
+  if (protocols.has(EVENT_PROTOCOL_V2)) return EVENT_PROTOCOL_V2;
+  return protocols.has(EVENT_PROTOCOL) ? EVENT_PROTOCOL : false;
+}
 const WORKERS = 4;
 const MAX_PENDING_DELIVERIES = 256;
 const PUSH_TIMEOUT_MS = 1_500;
@@ -112,16 +121,28 @@ export class Delivery {
     };
   }
 
-  async event(accounts: string[], body: EventBody, authorize?: AuthorizeDelivery): Promise<void> {
-    const frame = JSON.stringify(ServerEvent.parse({
-      ...body, v: SIGNALING_PROTOCOL_VERSION, eventId: newOpaqueId("evt"),
-    }));
+  async event(accounts: string[], body: EventBody, authorize?: AuthorizeDelivery, offer?: CallConsentOffer): Promise<void> {
+    const eventId = newOpaqueId("evt");
+    const frames = new Map<EventProtocol, string>();
+    const serialize = (protocol: EventProtocol, minted?: CallConsentOffer) => {
+      const cached = minted ? undefined : frames.get(protocol);
+      if (cached) return cached;
+      const parsed = protocol === EVENT_PROTOCOL
+        ? ServerEvent.parse({ ...body, v: SIGNALING_PROTOCOL_VERSION, eventId })
+        : ServerEventV2.parse({
+          ...(body.type === "consent.updated" ? { type: body.type, offer: minted ?? offer } : body),
+          v: SIGNALING_PROTOCOL_VERSION_V2, eventId });
+      const frame = JSON.stringify(parsed);
+      // A receipt minted at dispatch belongs to one socket's transaction and is never shared.
+      if (!minted) frames.set(protocol, frame);
+      return frame;
+    };
     const ring = body.type === "call.ringing" ? body.call : undefined;
     // Sequential on purpose. Every production event() runs as one queued job per recipient (at most WORKERS at
     // once), so at most WORKERS socket-authorization transactions hold DB connections, however many sockets one
     // locked session has. Do not call event() outside the delivery queue without adding a bound.
     for (const account of accounts) {
-      for (const send of [...(this.listeners.get(account) ?? [])]) await send(frame, authorize, ring);
+      for (const send of [...(this.listeners.get(account) ?? [])]) await send(serialize, authorize, ring);
     }
   }
 
@@ -201,6 +222,7 @@ export async function friendshipPushEligible(pool: Pool, friendship: string, sen
 export async function change<T>(
   pool: Pool,
   operation: (db: PoolClient, deliver: Deliver) => Promise<T>,
+  options?: CommitHooks<T> & { detach?: (action: DeliveryAction) => void },
 ): Promise<T> {
   const actions: Job[] = [];
   const required: DeliveryAction[] = [];
@@ -210,14 +232,28 @@ export async function change<T>(
     },
     { required: (action: DeliveryAction) => { required.push(action); } },
   );
-  async function dispatch() {
+  function enqueueJobs() {
     for (const job of actions) deliveryQueues.get(pool)?.enqueue(job);
+  }
+  async function dispatch() {
+    enqueueJobs();
     for (const action of required) await action();
+  }
+  const detach = options?.detach;
+  if (detach) {
+    return transact(pool, (db) => operation(db, deliver), {
+      ...options,
+      afterCommit(result) {
+        options?.afterCommit?.(result);
+        if (actions.length) detach(enqueueJobs);
+        for (const action of required) detach(action);
+      },
+    });
   }
 
   let result: T;
   try {
-    result = await transact(pool, (db) => operation(db, deliver));
+    result = await transact(pool, (db) => operation(db, deliver), options);
   } catch (error) {
     if (error instanceof HttpError && error.commit) await dispatch();
     throw error;
@@ -232,9 +268,9 @@ export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Deliv
   // Structural bound: socket-authorization transactions never hold more than WORKERS pool connections.
   const authorizations = new Gate(WORKERS);
   app.addHook("preClose", async () => revocations.close());
-  const sessions = new WeakMap<FastifyRequest, { session: Session; token: string }>();
+  const sessions = new WeakMap<FastifyRequest, { session: Session; token: string; protocol: EventProtocol }>();
   void app.register(websocket, {
-    options: { maxPayload: 1024, handleProtocols: (protocols: Set<string>) => protocols.has(EVENT_PROTOCOL) ? EVENT_PROTOCOL : false },
+    options: { maxPayload: 1024, handleProtocols: eventProtocol },
     errorHandler: (_error, socket) => socket.terminate(),
   });
   // Register after the plugin so it can intercept the upgrade.
@@ -243,17 +279,19 @@ export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Deliv
       websocket: true,
       preValidation: async (request) => {
         const protocols = request.headers["sec-websocket-protocol"]?.split(",").map((value) => value.trim());
-        const credential = SessionToken.safeParse(protocols?.find((value) => value !== EVENT_PROTOCOL));
-        if (protocols?.length !== 2 || !protocols.includes(EVENT_PROTOCOL) || !credential.success ||
+        const protocol = eventProtocol(new Set(protocols));
+        const credential = SessionToken.safeParse(protocols?.find((value) => value !== protocol));
+        if (protocols?.length !== 2 || !protocol || !credential.success ||
           Object.keys(request.query as object).length) throw new HttpError(401, "unauthorized");
         const token = credential.data;
         const session = await authenticate(pool, token);
         await rate.check("events", session.accountId);
         await revocations.listen();
-        sessions.set(request, { session, token });
+        sessions.set(request, { session, token, protocol });
       },
     }, (socket, request) => {
-      const { session, token } = sessions.get(request)!;
+      const { session, token, protocol } = sessions.get(request)!;
+      if (socket.protocol !== protocol) { socket.terminate(); return; }
       let sequence = Promise.resolve();
       let expiryTimer: NodeJS.Timeout | undefined;
       const close = () => {
@@ -272,16 +310,19 @@ export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Deliv
         expiryTimer = setTimeout(() => { void current(pool).then(scheduleExpiry).catch(close); }, delay);
         expiryTimer.unref();
       };
-      const send: Send = (data, authorize, ring) => {
+      const send: Send = (serialize, authorize, ring) => {
         sequence = sequence.then(() => authorizations.run(() => transact(pool, async (client) => {
           if (socket.readyState !== socket.OPEN) return;
           await client.query("SET LOCAL lock_timeout = '3s'");
           if (!await one(client, "SELECT 1 FROM sessions WHERE token_hash = $1 FOR SHARE", [session.tokenHash])) {
             throw new HttpError(401, "unauthorized");
           }
+          let minted: CallConsentOffer | undefined;
           if (authorize) {
             try {
-              if (!await authorize(client)) return;
+              const verdict = await authorize(client, protocol);
+              if (!verdict) return;
+              if (typeof verdict === "object") minted = verdict.offer;
             } catch (error) {
               if (error instanceof HttpError && error.status < 500) return;
               throw error;
@@ -291,7 +332,7 @@ export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Deliv
           const checked = await current(client);
           if (ring && !ringIsLive(ring, checked.checkedAt)) return;
           if (socket.readyState !== socket.OPEN) return;
-          if (socket.bufferedAmount < 256_000) socket.send(data);
+          if (socket.bufferedAmount < 256_000) socket.send(serialize(protocol, minted));
           else delivery.warnDropped();
         }))).catch((error: unknown) => {
           if (!(error instanceof HttpError && error.status < 500)) delivery.warnDropped();
