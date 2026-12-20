@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "PASS",
+  "reviewed_head": "aa382859d15b73651a7aa6a6853497edc7de1a05",
+  "base": "42279ded5f246e0f2f92f8a54bf355d700113a82",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "f48ec693-e482-44a9-b5dc-91e7438ea5c7"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T17:34:18.973307+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Restack-only Opus second review of PR #96 (T-015 Phase 2 slice 2d.1) at aa38285. origin/main = 42279de = merge-base(origin/main, aa38285). `git diff origin/main...aa38285` touches the same 8 files as the reviewed `git diff 3620180 082f491` (826 insertions each), the +/- line sets are identical, and every one of the 8 file blobs at aa38285 is byte-identical to 082f491 (including docs/call-lifecycle.md: main's text plus the 9-line slice 2d.1 note). `git diff origin/main aa38285 -- apps/mobile/src/api/` is empty, so client.ts and errors.ts are main's. From projects/yaarian: `npm ci --ignore-scripts`, `npm run typecheck` and `npm run lint` exit 0. Mobile suites run one at a time: fetchGuard 40/40, liveKitSdkContainment 7/7, liveKitSignaling 19/19, p2-astra-96 2/2, p2Fix96 10/10 pass. `gh pr checks 96`: check (3.11), check (3.12) and yaarian pass; PR head is aa38285, MERGEABLE against main. No findings.",
+    "findings": []
+  }
+}
