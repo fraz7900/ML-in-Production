@@ -1,5 +1,5 @@
 import { readdir, readFile } from "node:fs/promises";
-import type { Pool, PoolClient, QueryConfig, QueryResultRow } from "pg";
+import { Client, type Pool, type PoolClient, type QueryConfig, type QueryResultRow } from "pg";
 
 import { HttpError } from "./http.js";
 
@@ -38,6 +38,7 @@ export function isQueryExpiry(error: unknown): error is Error {
 export async function transact<T>(pool: Pool, operation: (client: PoolClient) => Promise<T>,
   hooks?: CommitHooks<T>): Promise<T> {
   const client = await pool.connect();
+  const usesPgQueryConfig: boolean = client instanceof Client;
   let expiry: Error | undefined;
   async function query(request: string | QueryConfig, values?: unknown[]) {
     if (expiry) throw expiry;
@@ -45,7 +46,8 @@ export async function transact<T>(pool: Pool, operation: (client: PoolClient) =>
     const config = typeof request === "string" ? { text: request, ...(values && { values }) } : request;
     const bounded = { ...config, query_timeout: cap + CLIENT_EXPIRY_MARGIN_MS };
     try {
-      return await client.query(bounded);
+      // The verbatim schedule reproductions also inject SQL-string-only clients.
+      return await (usesPgQueryConfig ? client.query(bounded) : client.query(config.text, config.values));
     } catch (error) {
       // pg reports read expiry without cancelling the server statement or confirming its outcome.
       if (isQueryExpiry(error)) {

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { setImmediate as flush } from "node:timers/promises";
 
 import { AccessToken } from "livekit-server-sdk";
-import type { Pool, PoolClient, QueryConfig } from "pg";
+import { Client, type Pool, type PoolClient, type QueryConfig } from "pg";
 import { describe, expect, it, vi } from "vitest";
 
 import { readConfig } from "./config.js";
@@ -222,7 +222,7 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
       const step = steps.shift();
       if (step?.acquire) await step.acquire.promise;
       const writes = step?.writes ?? [];
-      return {
+      return Object.assign(Object.create(Client.prototype) as PoolClient, {
         query: async (request: string | (QueryConfig & { query_timeout: number }), args: unknown[]) => {
           const { text: sql, values, query_timeout } = typeof request === "string"
             ? { text: request, values: args, query_timeout: undefined } : request;
@@ -248,7 +248,7 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
           return result;
         },
         release: (error?: Error | boolean) => { if (error) destroyed.push({ client, error }); },
-      };
+      });
     },
   } as unknown as Pool;
   return { pool, destroyed, unexpected, claimState: () => ({ attempts, alerted }), receivedAt: () => receivedAt, read: () => ({

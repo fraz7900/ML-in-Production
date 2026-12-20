@@ -17,6 +17,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { buildApp, startServer } from "./app.js";
 import { lockCall, settleRoomProvisioning } from "./calls/routes.js";
 import { DAY_MS } from "./config.js";
+import { transact } from "./db.js";
 import { change, Delivery, EVENT_PROTOCOL } from "./delivery.js";
 import { liveKitMedia, retryRoomCleanup, RoomCreateNotSent, type Media } from "./rooms/media.js";
 import { deleteExpiredReports, preserveReport } from "./safety/routes.js";
@@ -247,8 +248,10 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
   }
 
   async function waitPast(deadline: Date) {
-    await db.pool.query(`SELECT pg_sleep(greatest(0, extract(epoch from ($1::timestamptz - clock_timestamp()))) + 0.02)`,
-      [deadline]);
+    await transact(db.pool, async (client) => {
+      await client.query(`SELECT pg_sleep(greatest(0, extract(epoch from ($1::timestamptz - clock_timestamp()))) + 0.02)`,
+        [deadline]);
+    }, { statementTimeoutMs: 12_000 });
   }
 
   it("registers an adult pseudonymous account, hashes the session, and authenticates via headers", async () => {
