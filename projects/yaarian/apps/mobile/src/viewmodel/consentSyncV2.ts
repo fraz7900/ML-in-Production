@@ -4,7 +4,7 @@ import type { CallConsentConfirmed, ConsentReceipt } from "@yaarian/shared";
 import { ApiError, isAmbiguousFailure } from "../api/errors";
 import type { BusEvent } from "../events/bus";
 import { messageFor } from "../hooks/loaderStore";
-import { ConfirmFailure, ConfirmQueue, DISCARDED, type OfferKind } from "../sync/confirmQueue";
+import { ConfirmFailure, ConfirmQueue, DETACHED, DISCARDED, type OfferKind } from "../sync/confirmQueue";
 import { defaultSchedule, type ResourceSnapshot } from "../sync/resource";
 import { RevisionResource } from "../sync/revisionResource";
 import type { ScopeOwned } from "../sync/sessionScope";
@@ -38,7 +38,7 @@ const withoutRevision = ({ friendshipId, warmedUp, mine, mutual }: ConfirmedCons
 /** Only a conflict or an expiry means "another confirmation overtook this receipt"; a detached read is abandoned the same way. */
 const isSuperseded = (failure: unknown): boolean =>
   failure instanceof ConfirmFailure &&
-  (failure.cause === "detached" || failure.cause === DISCARDED || (failure.cause instanceof ApiError && SUPERSEDED_CODES.has(failure.cause.code)));
+  (failure.cause === DETACHED || failure.cause === DISCARDED || (failure.cause instanceof ApiError && SUPERSEDED_CODES.has(failure.cause.code)));
 
 /**
  * The per-friend call-consent toggle on receipt-confirmed offers (T-028, D-106; design: docs/client-sync.md section 8).
@@ -156,6 +156,9 @@ export class ConsentSyncV2 implements ConsentView, ScopeOwned {
     if (this.views > 0) return;
     this.detached = true;
     this.resource.detach();
+    // Nobody looks: a queued offer from elsewhere (or a read waiting for its turn) starts no POST; it is owed as one fresh
+    // read on attach (F-T-028-1701, D-053). My own PUT replies stay queued: their confirmation proceeds.
+    this.queue.releaseQueued(DETACHED);
   }
 
   /** The sign-out drain: the write in flight finishes, nothing is confirmed or read, no event is accepted. */
@@ -195,7 +198,7 @@ export class ConsentSyncV2 implements ConsentView, ScopeOwned {
     if (verifying) this.queue.discardQueued(); // offers queued before this read are covered by it
     const offer = await this.guard(this.api.getCallConsentOffer(this.friendshipId));
     try {
-      if (this.detached) throw new ConfirmFailure("detached"); // no POST while nobody looks: the offer is owed until attach
+      if (this.detached) throw new ConfirmFailure(DETACHED); // no POST while nobody looks: the offer is owed until attach
       return confirmedFrom(offer, await this.confirmed(offer, "read"));
     } catch (failure) {
       if (failure instanceof ConfirmFailure) this.resource.doubt(this.detached ? this.resource.mark() : startedAt);
