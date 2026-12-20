@@ -78,9 +78,10 @@ export interface MediaJoin {
   subscribe(listener: () => void): () => void;
   /**
    * Starts the capture sequence (permission, acquisition, publication). Called once by the controller after the
-   * listener is attached and the room was confirmed connected. A no-op where native capture is disabled.
+   * listener is attached and the room was confirmed connected. First moves the audio lease to the active generation
+   * `activeGen` (failing closed when refused); capture itself is a no-op where native capture is disabled.
    */
-  beginCapture(): void;
+  beginCapture(activeGen?: number): void;
 }
 
 export interface MediaJoinRequest {

@@ -52,6 +52,8 @@ class RoomSession implements LiveKitJoin {
   private failed = false;
   private entered = false;
   private capturing = false;
+  /** F-T-015-708: the audio lease moves to the active generation once, at the joining -> active handoff. */
+  private leaseTransferred = false;
   private track: CaptureTrack | null = null;
   private publication: RoomPublication | null = null;
   private desiredMuted = false;
@@ -62,7 +64,7 @@ class RoomSession implements LiveKitJoin {
   constructor(
     private readonly deps: LiveKitMediaDeps,
     readonly room: MediaRoom,
-    private readonly lease: AudioLease,
+    private lease: AudioLease,
   ) {
     this.detach.push(room.onDisconnected(() => this.onRoomDisconnected()));
   }
@@ -103,10 +105,25 @@ class RoomSession implements LiveKitJoin {
     };
   }
 
-  beginCapture(): void {
-    if (!this.deps.captureEnabled || this.capturing || !this.alive()) return;
+  /** `activeGen` defaults to the generation right after the joining one (the controller passes the exact value). */
+  beginCapture(activeGen: number = this.lease.owner.gen + 1): void {
+    if (!this.alive() || !this.adoptActiveLease(activeGen)) return;
+    if (!this.deps.captureEnabled || this.capturing) return;
     this.capturing = true;
     void this.runCapture();
+  }
+
+  /** Native ownership follows the room to the active generation before any capture or route work; a refusal fails closed. */
+  private adoptActiveLease(activeGen: number): boolean {
+    if (this.leaseTransferred) return true;
+    const next = this.deps.audio.transfer(this.lease, activeGen);
+    if (next === null) {
+      this.fail();
+      return false;
+    }
+    this.lease = next;
+    this.leaseTransferred = true;
+    return true;
   }
 
   setMuted(muted: boolean): Promise<void> {
@@ -135,6 +152,11 @@ class RoomSession implements LiveKitJoin {
 
   private alive(): boolean {
     return !this.released && !this.disconnected && !this.failed && this.deps.audio.isCurrent(this.lease);
+  }
+
+  /** F-T-015-706: a connect that succeeds after the slot was retired still owes the room a disconnect. */
+  compensateLateConnect(): void {
+    if (this.released && this.entered && this.room.connected) this.disconnectRoom();
   }
 
   private disconnectRoom(): void {
@@ -180,6 +202,15 @@ class RoomSession implements LiveKitJoin {
     }
   }
 
+  /** A capture boundary: false when the call is over. A room that already reports disconnected is reported at once, not only skipped. */
+  private captureAllowed(): boolean {
+    if (!this.alive()) return false;
+    if (this.room.connected) return true;
+    this.track?.stop();
+    this.onRoomDisconnected();
+    return false;
+  }
+
   /** Native work that settled after release: stop the owned track again and unpublish the owned publication by identity. */
   private async stopLate(publication: RoomPublication): Promise<void> {
     this.track?.stop();
@@ -189,12 +220,12 @@ class RoomSession implements LiveKitJoin {
 
   private async runCapture(): Promise<void> {
     const permission = await this.deps.capture.requestPermission().catch(() => "denied" as const);
-    if (!this.alive()) return;
+    if (!this.captureAllowed()) return;
     if (permission !== "granted") return this.fail();
     const track = await this.deps.capture.acquire({ leaseId: this.lease.id, signal: this.aborted.signal }).catch(() => null);
     if (track === null) return this.alive() ? this.fail() : undefined;
     this.track = track; // registered before the asynchronous publish, so release can stop it at once
-    if (!this.alive()) return track.stop();
+    if (!this.captureAllowed()) return track.stop();
     this.detach.push(track.onChange(() => this.notify()));
     let publication: RoomPublication;
     try {
@@ -203,7 +234,8 @@ class RoomSession implements LiveKitJoin {
       track.stop();
       return this.alive() ? this.fail() : undefined;
     }
-    if (!this.alive()) {
+    if (!this.captureAllowed()) {
+      track.stop(); // F-T-015-707: stop first, synchronously: a pending unpublish must not leave a re-enabled track live
       await this.room.unpublish(publication).catch(noop);
       track.stop();
       return;
@@ -226,6 +258,8 @@ export function createLiveKitMedia(deps: LiveKitMediaDeps): { join(request: Medi
       const { callId, gen, signal } = request;
       const lease = deps.audio.open({ sessionId: deps.sessionId, callId, gen });
       const session = new RoomSession(deps, deps.createRoom(), lease);
+      const onAbort = (): void => session.release(); // F-T-015-706: teardown does not wait for a pending connect to settle
+      signal.addEventListener("abort", onAbort, { once: true });
       try {
         if (signal.aborted) throw new Error("aborted");
         const started = await abortable(deps.audio.start(lease), signal);
@@ -243,9 +277,12 @@ export function createLiveKitMedia(deps: LiveKitMediaDeps): { join(request: Medi
           now: deps.now,
         });
         if (session.hasDisconnected) throw new Error("disconnected");
+        signal.removeEventListener("abort", onAbort);
         return session;
       } catch (error) {
+        signal.removeEventListener("abort", onAbort);
         session.release();
+        session.compensateLateConnect();
         throw error;
       }
     },

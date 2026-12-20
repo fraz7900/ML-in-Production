@@ -215,7 +215,9 @@ describe("room adapter: capture sequence (flag on)", () => {
     const t = await joined();
     t.handle.beginCapture();
     await flush();
-    expect(t.capture.acquires[0]?.leaseId).toBe(t.leases[0]?.id);
+    // F-T-015-708: acquisition is fenced to the ACTIVE generation's lease, never the retired joining lease
+    expect(t.capture.acquires[0]?.leaseId).not.toBe(t.leases[0]?.id);
+    expect(t.audio.isCurrent(t.leases[0] as AudioLease)).toBe(false);
     expect(t.capture.acquires[0]?.signal.aborted).toBe(false);
     t.handle.release();
     expect(t.capture.acquires[0]?.signal.aborted).toBe(true);

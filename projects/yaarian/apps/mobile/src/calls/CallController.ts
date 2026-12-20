@@ -383,7 +383,7 @@ export class CallController {
     if (!this.safeState(join)?.roomConnected) this.failLocally(active, "connection_error"); // a disconnect during the handoff
     if (!this.isCurrent(active)) return;
     try {
-      join.beginCapture();
+      join.beginCapture(active.epoch);
     } catch {
       // The media adapter owns its own failure handling; it reports a failed capture as a disconnect.
     }
