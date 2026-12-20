@@ -1,0 +1,65 @@
+{
+  "summary": "FAIL at a0a2a7d. Two MAJOR and three MINOR findings. Install, typecheck, lint and test:m1 passed with service access. Both suites failed to load at 32ba781 and all 70 tests passed at head. Three of 15 mutations survived. See p2a-astra-checks.md.",
+  "findings": [
+    {
+      "id": "F-T-015-401",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/calls/callApi.ts",
+      "line": 34,
+      "title": "Ownership markers pass on ringing and terminal replies",
+      "evidence": "PR #77 at 2088326 lines 36–39 permits markers only on accepted calls. The parser removes the marker before Call validation and restores it regardless of state. All ten invalid state and boolean combinations resolved. Reject these as invalid_response.",
+      "test": "ship/reports/review-artifacts/T-015/p2a-astra-repro.test.ts #F-T-015-401",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-402",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/__tests__/callApi.test.ts",
+      "line": 40,
+      "title": "Header tests use the implementation as their expected value",
+      "evidence": "Changing the header name, sending version 1 or discarding accept POST proof each left all 70 tests green. The saved literal-header coexistence test caught all three mutations.",
+      "test": "ship/reports/review-artifacts/T-015/p2a-astra-repro.test.ts #F-T-015-402",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-403",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/api/client.ts",
+      "line": 99,
+      "title": "Case variants can corrupt pinned request headers",
+      "evidence": "RequestSpec line 49 promises protected headers. Object spread preserves lowercase duplicates and Fetch combines their values with Authorization, Accept and Content-Type. Filter reserved names case-insensitively. Current call paths supply only Call-View.",
+      "test": "ship/reports/review-artifacts/T-015/p2a-astra-repro.test.ts #F-T-015-403",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-404",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/calls/callApi.ts",
+      "line": 93,
+      "title": "Invalid token request IDs become retryable network failures",
+      "evidence": "CallId.parse throws before dispatch at line 135. The catch maps this local validation failure to network despite zero fetches, inviting pointless provisioning retries.",
+      "test": "ship/reports/review-artifacts/T-015/p2a-astra-repro.test.ts #F-T-015-404",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-405",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/__tests__/callApi.test.ts",
+      "line": 182,
+      "title": "Implementation commit changed the non-token error assertion",
+      "evidence": "The original 32ba781 test fails against head because every ApiError now owns retryAfter. The revised test requires null instead of absence. No header value leaked. Preserve the original shape by omitting the field unless requested.",
+      "test": "ship/reports/review-artifacts/T-015/p2a-astra-repro.test.ts #F-T-015-405",
+      "decision": null
+    }
+  ]
+}
