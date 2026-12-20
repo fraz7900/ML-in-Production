@@ -1,0 +1,65 @@
+{
+  "summary": "Opus round-2 delta review of PR #119 (T-029 S0b) at a5ea0dd against the round-1 IDs (round-1 head 91eed5e; S0b-only diff 4a53312..a5ea0dd). Verdict: PASS. All five round-1 IDs are fixed and there is no new or regression finding. Scope: merge 05cb253 is clean and keeps S0b's FENCE_LANDED flip; the S0a test files it brings are identical to 4a53312; 1926756 commits Astra's two reproductions byte-identical to the saved artifacts; no existing test was weakened. Lock-order check of the fix: lockMembership = A S (lock_seq order) + P X, then FOR KEY SHARE on both account rows in one statement in id COLLATE \"C\" order, the same global order every lockAccounts FOR UPDATE uses. Every account-row lock taker (block, create, respond, chat, lockCall, lockFriendship/lockActiveFriendship, consent ON/confirm, call settings, warm-up job, reports, the ringing sweeper, media lockCleanup, socket authorize) takes its keys before any row lock and its account rows in one id-ordered statement; rows owned by the pair (requests, friendship, consents, call) are only written under P, which the membership transition holds exclusively. There is no lock upgrade: the later FK checks of the blocks/friend_requests/friendships INSERTs re-take the held KEY SHARE, and nothing in block/expireCall/finishCall/queueRoomCleanup takes an account FOR UPDATE. The future suspension path (OQ-6: A X, then pairs in ID order) is compatible with A S -> P X; its status UPDATE (NO KEY UPDATE) does not conflict with KEY SHARE, so A X must do the serializing, as the new readAccounts comment says. KEY SHARE is not the account FU the design forbids for membership (design 3fdab41 section 3/5) and the S0 scan's ACCOUNT_FU pattern does not match it. Tests (serial, one file at a time, npm ci --ignore-scripts, existing compose stack): typecheck and lint clean; pair-lock-deadlock 2/2, friend-request-snapshot 1/1, friend-request-precheck 1/1, lock-sites 16/16, pair-lock 9/9, pair-lock-orderings 2 passed + 4 skipped (S1-gated), backend.test.ts 80/80. With YAARIAN_T029_S1_FENCE=1 only H-124, H-101, C9 and C8 fail (D-151 as expected). Mutations (each restored with Edit, tree verified clean): M1 remove the KEY SHARE statement -> both P-deadlock cases red (block 500 with call still accepted and 0 blocks; request 500); M2 KEY SHARE in descending id order -> both red; M3 create precheck back on pool reads -> both 403 tests red (409); M4 snapshot at READ COMMITTED -> friend-request-snapshot red (409) while Astra's friend-request-precheck stays green. Round-1 probe pr119-opus-probe.ts re-run at a5ea0dd for 30 rounds: no 5xx, no deadlock, no post-condition violated. Observation (not a finding): Astra's committed friend-request-precheck.test.ts filters on client === role.pool, so at this head it never pauses the precheck (which now runs on its own PoolClient) and passes vacuously, as M4 shows; the implementer's friend-request-snapshot.test.ts pauses on the first blocked() call on any connection, asserts the pause happened, and is the effective regression guard for F-T-029-403. I did not read the Astra round-2 review.",
+  "findings": [
+    {
+      "id": "F-T-029-401",
+      "severity": "BLOCKER",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/db.ts",
+      "line": 85,
+      "title": "PR #119 \u2014 Block can deadlock and leave an accepted call active",
+      "evidence": "lockMembership (db.ts:85-88) takes FOR KEY SHARE on both account rows in id order right after the keys, so the blocker waits on A before it holds C and the A<B<C three-transaction cycle cannot form. Astra's reproduction (src/pair-lock-deadlock.test.ts, byte-identical to the artifact) passes at a5ea0dd: replies 201, 201, 204 and post-state ended call, 1 block, 0 consents. Mutation M1 (statement removed) and M2 (descending order) both bring back the 500, the accepted call and 0 blocks. No new cycle found against chat, calls, consent, reports, warm-up, sweepers, media cleanup, socket authorize or the OQ-6 suspension path (see summary).",
+      "test": "projects/yaarian/services/backend/src/pair-lock-deadlock.test.ts (descending block); mutations M1/M2",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-402",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/friends.ts",
+      "line": 156,
+      "title": "PR #119 \u2014 Request creation can deadlock with two chats",
+      "evidence": "Request create (friends.ts:156) and respond (friends.ts:186) now use lockMembership, so the friend_requests and friendships FK checks re-take a KEY SHARE that was already acquired in id order. The descending-request case of pair-lock-deadlock.test.ts passes (201, 201, 201); M1 and M2 make it 500 again.",
+      "test": "projects/yaarian/services/backend/src/pair-lock-deadlock.test.ts (descending request); mutations M1/M2",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-403",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/friends.ts",
+      "line": 154,
+      "title": "PR #119 \u2014 Create precheck combines stale profile and new friendship into a wrong 409",
+      "evidence": "All three prechecks run in db.ts snapshot() (BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY; the snapshot is fixed at the first read, readAccounts), so the profile, block and friendship reads come from one state. The locked recheck under P X cannot mix states: the pair's friendship, blocks and requests only change under P, and the profile is read once. friend-request-snapshot.test.ts pauses on the first blocked() call on any connection, between the profile read and the friendship read, asserts the pause happened, and returns 400. It goes red with 409 under M3 (precheck on pool reads, as at 91eed5e) and under M4 (snapshot at READ COMMITTED), so it exercises the race. Astra's committed test is unchanged, not weakened, but now vacuous: it stays green under M4 because it only pauses reads on role.pool.",
+      "test": "projects/yaarian/services/backend/src/friend-request-snapshot.test.ts; friend-request-precheck.test.ts; mutations M3/M4",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-421",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/migrations/016_lock_seq.sql",
+      "line": 1,
+      "title": "PR #119 \u2014 migration number 015 duplicates main's 015_livekit_inbox_work.sql",
+      "evidence": "Renamed to 016_lock_seq.sql with identical content. origin/main ends at 015_livekit_inbox_work.sql. migrate() applies files that match ^\\d{3}_[a-z_]+\\.sql$ in sorted order and does not mind the missing 015 on this branch.",
+      "test": "git ls-tree --name-only origin/main projects/yaarian/services/backend/migrations/; all DB tests apply 016 on fresh databases",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-422",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/db.ts",
+      "line": 106,
+      "title": "PR #119 \u2014 membership transitions read account status without a lock",
+      "evidence": "Addressed as the finding asked: the readAccounts comment now records that status is read unlocked and that a suspension slice must take A exclusive (OQ-6) to serialize with these readers. No status writer exists at a5ea0dd. A status UPDATE (NO KEY UPDATE) does not conflict with lockMembership's KEY SHARE, so A X remains the required mechanism.",
+      "test": "Static (comment); future suspension-slice test as described in round 1",
+      "decision": null
+    }
+  ]
+}

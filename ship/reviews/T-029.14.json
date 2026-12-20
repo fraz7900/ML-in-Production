@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "a5ea0dda268b8e6eb5344daa6ddd34ecfdabfbb5",
+  "base": "4a53312572ac641da44ddadc67253c60c84442d4",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "d2b70c4a-e838-4d8c-9ef4-929137392b37"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-20T19:04:03.686177+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-029-401",
+      "severity": "BLOCKER",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/db.ts",
+      "line": 85,
+      "title": "PR #119 — Block can deadlock and leave an accepted call active",
+      "evidence": "lockMembership (db.ts:85-88) takes FOR KEY SHARE on both account rows in id order right after the keys, so the blocker waits on A before it holds C and the A<B<C three-transaction cycle cannot form. Astra's reproduction (src/pair-lock-deadlock.test.ts, byte-identical to the artifact) passes at a5ea0dd: replies 201, 201, 204 and post-state ended call, 1 block, 0 consents. Mutation M1 (statement removed) and M2 (descending order) both bring back the 500, the accepted call and 0 blocks. No new cycle found against chat, calls, consent, reports, warm-up, sweepers, media cleanup, socket authorize or the OQ-6 suspension path (see summary).",
+      "test": "projects/yaarian/services/backend/src/pair-lock-deadlock.test.ts (descending block); mutations M1/M2",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-402",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/friends.ts",
+      "line": 156,
+      "title": "PR #119 — Request creation can deadlock with two chats",
+      "evidence": "Request create (friends.ts:156) and respond (friends.ts:186) now use lockMembership, so the friend_requests and friendships FK checks re-take a KEY SHARE that was already acquired in id order. The descending-request case of pair-lock-deadlock.test.ts passes (201, 201, 201); M1 and M2 make it 500 again.",
+      "test": "projects/yaarian/services/backend/src/pair-lock-deadlock.test.ts (descending request); mutations M1/M2",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-403",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/friends.ts",
+      "line": 154,
+      "title": "PR #119 — Create precheck combines stale profile and new friendship into a wrong 409",
+      "evidence": "All three prechecks run in db.ts snapshot() (BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY; the snapshot is fixed at the first read, readAccounts), so the profile, block and friendship reads come from one state. The locked recheck under P X cannot mix states: the pair's friendship, blocks and requests only change under P, and the profile is read once. friend-request-snapshot.test.ts pauses on the first blocked() call on any connection, between the profile read and the friendship read, asserts the pause happened, and returns 400. It goes red with 409 under M3 (precheck on pool reads, as at 91eed5e) and under M4 (snapshot at READ COMMITTED), so it exercises the race. Astra's committed test is unchanged, not weakened, but now vacuous: it stays green under M4 because it only pauses reads on role.pool.",
+      "test": "projects/yaarian/services/backend/src/friend-request-snapshot.test.ts; friend-request-precheck.test.ts; mutations M3/M4",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-421",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/migrations/016_lock_seq.sql",
+      "line": 1,
+      "title": "PR #119 — migration number 015 duplicates main's 015_livekit_inbox_work.sql",
+      "evidence": "Renamed to 016_lock_seq.sql with identical content. origin/main ends at 015_livekit_inbox_work.sql. migrate() applies files that match ^\\d{3}_[a-z_]+\\.sql$ in sorted order and does not mind the missing 015 on this branch.",
+      "test": "git ls-tree --name-only origin/main projects/yaarian/services/backend/migrations/; all DB tests apply 016 on fresh databases",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-422",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/db.ts",
+      "line": 106,
+      "title": "PR #119 — membership transitions read account status without a lock",
+      "evidence": "Addressed as the finding asked: the readAccounts comment now records that status is read unlocked and that a suspension slice must take A exclusive (OQ-6) to serialize with these readers. No status writer exists at a5ea0dd. A status UPDATE (NO KEY UPDATE) does not conflict with lockMembership's KEY SHARE, so A X remains the required mechanism.",
+      "test": "Static (comment); future suspension-slice test as described in round 1",
+      "decision": null
+    }
+  ]
+}

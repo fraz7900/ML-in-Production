@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "a5ea0dda268b8e6eb5344daa6ddd34ecfdabfbb5",
+  "base": "4a53312572ac641da44ddadc67253c60c84442d4",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "bc5e3cad-229a-4470-9447-6064fdb31e3c"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-20T18:59:02.570894+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-029-401",
+      "severity": "BLOCKER",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/routes.ts",
+      "line": 45,
+      "title": "Descending block no longer deadlocks with two ascending chats",
+      "evidence": "db.ts:85-87 locks accounts in the same id COLLATE \"C\" order as lockAccounts before the blocks insert can take foreign-key locks in blocker order. Removing only that KEY SHARE statement gave [201,201,500], zero blocks, three friendships, two consents and an accepted call. Restored result was [201,201,204], one block, two friendships, no consents and an ended call.",
+      "test": "src/pair-lock-deadlock.test.ts (descending block), pair-lock.test.ts, pair-lock-orderings.test.ts, lock-sites.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-402",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/friends.ts",
+      "line": 156,
+      "title": "Request creation uses the same ordered account locks",
+      "evidence": "Create and respond (line 186) both call lockMembership before request writes. With A < B < C, C requesting A now waits for A before acquiring C. Removing the ordered KEY SHARE produced [201,201,500] in the saved schedule. Restoring it gave [201,201,201]. The file committed in 1926756 matches the saved 401/402 reproduction byte for byte.",
+      "test": "src/pair-lock-deadlock.test.ts (descending request)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-403",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/friends.ts",
+      "line": 154,
+      "title": "Prechecks read one consistent snapshot",
+      "evidence": "db.ts:92-102 opens a read-only REPEATABLE READ transaction and releases it before the locked recheck. Create, respond and block use it. The saved test is byte-identical and still catches the original pool path, but its pool identity guard misses the checked-out client. The added test intercepts the first blocked() after account reads, awaits profile removal and a committed reverse friendship before the friendship query, and asserts the hook ran. With pool reads restored both tests failed with 409. With READ COMMITTED on the same client only the new test failed with 409. Both passed after restoration. The combined coverage preserves the original race.",
+      "test": "src/friend-request-precheck.test.ts and src/friend-request-snapshot.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-421",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/migrations/016_lock_seq.sql",
+      "line": 1,
+      "title": "Migration now uses the free 016 prefix",
+      "evidence": "Git reports a 100% rename. origin/main ends at 015_livekit_inbox_work.sql. Fresh isolated schemas applied 016 in the database tests.",
+      "test": "git diff --name-status 91eed5e..a5ea0dd and git ls-tree --name-only origin/main projects/yaarian/services/backend/migrations/",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-422",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/db.ts",
+      "line": 105,
+      "title": "Future suspension serialization requirement recorded",
+      "evidence": "The readAccounts comment explicitly requires the future suspension writer to take the exclusive A key under OQ-6. Membership already takes shared A before P and the authoritative read. KEY SHARE alone permits a non-key status update. The round-1 request was documentation only. No production status writer exists here to exercise through HTTP.",
+      "test": "Static inspection of db.ts:62-87,104-108 and backend account writers against design section 3 and OQ-6.",
+      "decision": null
+    }
+  ]
+}

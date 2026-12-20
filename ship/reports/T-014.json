@@ -1,27 +1,29 @@
 {
   "schema": 1,
   "task": "T-014",
-  "status": "blocked",
+  "status": "done",
   "agent": {
     "role": "worker",
-    "provider": "claude4/claude-sonnet-5-5",
-    "agent_id": "37a8eb4c-45a3-4c47-b73b-e7e5ae7cb8eb"
+    "provider": "claude-default/claude-sonnet-5-5",
+    "agent_id": "e6dae898-7744-4ca6-8ac3-51c556a92634"
   },
-  "branch": "agent/T-014-mobile-a",
-  "head_commit": "1c39c2c2a57b98d4492c8fc18e062f82987be53a",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-014-mobile-a",
-  "files_changed": [],
-  "commands_run": [
-    "git ls-tree -r origin/agent/T-015-yaarian-calls-p2e1 -- projects/yaarian/apps/mobile/src | grep calls",
-    "grep -rn v1/calls projects/yaarian/apps/mobile/src (no matches on main)"
+  "branch": "agent/T-014-mobile-a-2",
+  "head_commit": "f6c3d09e599a1a9a9d886e8ccd2f90ebd37b50cb",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-014-mobile-a-2",
+  "files_changed": [
+    "projects/yaarian/apps/mobile/__tests__/callControllerAcceptMarker.test.ts"
   ],
-  "test_output_tail": "",
+  "commands_run": [
+    "npm run typecheck",
+    "npm run lint",
+    "npx jest (call controller suites, full mobile suite)",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
+  ],
+  "test_output_tail": "mobile: 101 suites, 1050 passed, 10 todo; check.sh exit 0 (83 passed, 1 skipped)",
   "metrics_files": [],
   "assumptions": [
-    "Slice 3 (Mobile A) at main 1c39c2c. No code written, no PR opened, no commits; branch agent/T-014-mobile-a is unchanged at 1c39c2c."
+    "Slice 3 (Mobile A), PR #121 draft, head f6c3d09: test-only; marker reconciliation already shipped with T-015, A5 passes against existing code; CALL_ACCEPT_ENABLED and CALL_START_ENABLED stay false. Leftover: empty git-ignored projects/yaarian/apps/mobile/data dir (cannot delete)."
   ],
-  "open_questions": [
-    "Slice 3 (Mobile A) is blocked: main has no mobile call code to build on. apps/mobile/src has no calls/ directory, no /v1/calls client (api/client.ts and api/endpoints.ts cover only consent and call-settings), no accepting state, no reconciliation read, no mic or LiveKit path and no rollout flags. All of that exists only in the unmerged T-015 stack (checked at origin/agent/T-015-yaarian-calls-p2e1): src/calls/CallController.ts (accepting state and the T-010 lost-reply reconciliation), callApi.ts (where the acceptedByThisSession reply would be parsed), callReads.ts and callEvidence.ts (the re-read), liveKitMedia.ts and sdkMediaRoom.ts (the mic path A5 asserts on), rollout.ts (D-117 flags). A5 cannot be written as a test or implemented without them, and copying them would blow the 400-500 line budget and duplicate the T-015 stack. Options: (1) recommended: wait for the T-015 Phase 2 stack (#85 .. #102) to merge, then re-cut Mobile A from main; (2) stack Mobile A on the T-015 tip as a stacked PR, which needs the orchestrator to name the head and waive cut-from-main for it; (3) fold marker handling into the T-015 callee-accept slice as a fix pass. Which one?"
-  ],
-  "written_at": "2026-12-20T12:57:55.913803+00:00"
+  "open_questions": [],
+  "written_at": "2026-12-20T18:59:29.490756+00:00"
 }
