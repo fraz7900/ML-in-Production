@@ -1,0 +1,29 @@
+{
+  "summary": "Opus second review, round 1, PR #107 at 19a2bba (base main 341bcc9; PR #75's docs reviewed only where this PR edits them). The mutual-offer authorize hook now returns a receipt minted from the friendship row read in the dispatch transaction, after the membership, mutual, exact-projection and recipient write-stamp checks pass, and only for v2 sockets; v1 sockets still get the unnumbered projection. Transaction and locks: the dispatch transaction takes the session FOR SHARE, then both accounts FOR UPDATE (lockFriendship, ordered by id) before reading the row and consents. The receipt is minted and sent inside that transaction, before commit. PUT and confirm take the same account locks, so no friend toggle and no viewer confirm can change the generation or projection between the check, the mint and the send. Lock order is unchanged; the mint adds no DB work. Generation used: current.consent_generation_<recipient side>, read under the locks, so the receipt confirms 200 unless the viewer confirms something in between. Races and privacy: the confirm result of the delivered receipt now depends only on the viewer's own confirmations (the friend's PUT never rotates the viewer's generation), and the expiry restarts at dispatch. This removes both the F-T-028-1501 409 dating signal and the 410 age signal for delayed jobs. A friend revoke before dispatch drops the frame with no mint. A revoke after commit cannot reach the viewer (no frame). A later confirm of the delivered receipt records the projection that was current at send time, the same as a GET offer. Frames carry only friendshipId, mine, mutual, warmedUp and the opaque receipt. Minted frames are per socket and never cached, and the v1 frame cache is unchanged. Replay returns 409 (tested). A restart loses queued jobs and the volatile key, as before. Per-account FIFO ordering of jobs is unchanged. Unchanged paths: the own echo (same receipt as the PUT reply) and warm-up offers (mutual always false, since consent needs warm-up) still deliver queue-time receipts. A 409 or 410 on them dates only the viewer's own PUT or a warm-up, never a friend's toggle, so they do not carry F-T-028-1501; no finding. Tests: typecheck 0, lint 0, consent-receipts.test.ts 32/32, full backend suite 179/179. The rewritten 901 test fails on the old code (expected 1 to be >= 2). It also fails if the mint uses the queue-time row (expected 409 to be 200). Minting without the currency check fails 603, 605 and the new no-receipt test (ship/reports/review-artifacts/T-028/pr107-opus-mutations.txt). Docs: the addendum step 2 edit matches the code except one wording point (F-T-028-2021). The F-T-028-1502 note states the D-112 order and then says the two ship in either order (F-T-028-2022). Both are MINOR. No BLOCKER or MAJOR finding. Gate: PASS.",
+  "findings": [
+    {
+      "id": "F-T-028-2021",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/docs/revision-design-addendum-watermark.md",
+      "line": 157,
+      "title": "PR #107 — Addendum says mint at dispatch 'if only the base changed', but the code always mints at dispatch and the queue-time mutual receipt is dead for v2",
+      "evidence": "Step 2 now reads 'If only the base changed, mint a fresh receipt at dispatch', then 'never deliver the receipt minted at queue time'. consent/routes.ts:183-186 returns { offer } for every v2 dispatch that passes the checks, whether or not the generation moved. That is correct, and it is what the second sentence and the 901 row require. But the conditional wording reads as if an unchanged base still delivers the queued receipt. As a result, queueConsent (routes.ts:31-32) still mints a receipt for the mutual job that no v2 socket can receive (delivery.ts:133 uses minted ?? offer). This is harmless but wasted, and it can mislead a later edit. Suggest: 'For a still-current projection always mint at dispatch'. Optionally stop minting at queue time for the mutual job.",
+      "test": "git show 19a2bba:projects/yaarian/docs/revision-design-addendum-watermark.md | sed -n 154,166p; sed -n 177,188p projects/yaarian/services/backend/src/consent/routes.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-2022",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/docs/revision-design-addendum-watermark.md",
+      "line": 361,
+      "title": "PR #107 — F-T-028-1502 note records the D-112 order, then says the two PRs 'ship in either order'",
+      "evidence": "Line 360 says 'T-028 backend lands before T-014 Contract A, per D-112', which closes F-T-028-1502. Line 361 then adds 'the two touch different files and ship in either order'. That contradicts the order just recorded. D-112 asks for the interface-lock PRs to be sequenced and the merge order told to the operator, so an 'either order' licence has no decision behind it. Sequencing steps 1 and 4 (lines 117 and 134) are still not updated, so the order lives only in this appendix. In fact #83 (T-028 backend) is already on main and T-014 Contract A is not (#77 is the Step 0 design doc), so the order already holds. The issue is only the conflicting text. Suggest dropping 'and ship in either order', or citing a decision that allows it, and adding the backend position to step 4 or pointing step 4 at the note.",
+      "test": "sed -n 355,362p projects/yaarian/docs/revision-design-addendum-watermark.md; git show origin/ship-ledger:ship/decisions.md | sed -n 2360,2370p; git log --oneline origin/main -6",
+      "decision": null
+    }
+  ]
+}

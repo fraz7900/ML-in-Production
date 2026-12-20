@@ -3,37 +3,36 @@
   "task": "T-028",
   "status": "done",
   "agent": {
-    "role": "implementer",
-    "provider": "claude5/claude-sonnet-5-5",
-    "agent_id": "7af82fbd-e20f-42f6-8b25-ef25961aec2b"
+    "role": "design consultant (Opus), D-126 round 2 per D-130",
+    "provider": "claude-default/claude-opus-5-5",
+    "agent_id": "9e0fdad0-1960-46f9-a9c7-3c629fc815c6"
   },
-  "branch": "agent/T-028-fresh-receipt-dispatch",
-  "head_commit": "19a2bba23b87761680ba583152311bb6cc3310f2",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-028-d116-fresh-receipt",
+  "branch": "docs/T-028-ordering-rule",
+  "head_commit": "ba558b7747a91529cb9fbf0fdd011f0ea6018f0d",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-028-ordering-design",
   "files_changed": [
-    "projects/yaarian/services/backend/src/delivery.ts",
-    "projects/yaarian/services/backend/src/consent/routes.ts",
-    "projects/yaarian/services/backend/src/consent-receipts.test.ts",
-    "projects/yaarian/docs/revision-design-addendum-watermark.md"
+    "projects/yaarian/apps/mobile/docs/client-sync.md",
+    "projects/yaarian/apps/mobile/docs/consent_schedule_count.py"
   ],
   "commands_run": [
-    "npm run typecheck",
-    "npm run lint",
-    "npm run test:m1",
-    "bash scripts/check.sh"
+    "python3 -I projects/yaarian/apps/mobile/docs/consent_schedule_count.py (S1 schedules: 426, longest: 13 choices)",
+    "uv run --frozen ruff check/format on the count script",
+    "bash scripts/check.sh (exit 0: 83 passed, 1 skipped, coverage 100%)",
+    "gh api PATCH pulls/106 body (Round-2 changes table)"
   ],
-  "test_output_tail": "D-116 fresh receipt at dispatch: failing-first a570afc, fix follows; typecheck, lint, test:m1 and check.sh pass",
+  "test_output_tail": "",
   "metrics_files": [
-    "pr=107 (draft, base main)",
-    "head=19a2bba23b87761680ba583152311bb6cc3310f2",
-    "backend=179/179",
-    "shared=266/266",
-    "mobile=319 passed 10 todo",
-    "check.sh=83 passed 1 skipped"
+    "pr=106",
+    "head=ba558b7747a91529cb9fbf0fdd011f0ea6018f0d",
+    "section11_lines=179",
+    "s1_model_schedules=426",
+    "s1_longest_choices=13"
   ],
   "assumptions": [
-    "PR base is main, not docs/T-028-watermark-addendum: #83 is merged to main but absent from the docs-only #75 branch, so this branch merged origin/main (no rewrite); against #75's branch the diff would be 24 files. Retarget is moot. Only the mutual-offer job mints at dispatch; own-echo and warm-up offers are unchanged. CRITICAL: needs fresh Astra and Opus reviews."
+    "PR #106 revised once per D-130 at ba558b7 (docs only, new commit, no force-push): R1-R14, finite explorer (fault/join/choice budgets, reliable drain), replays + S1 full + seed neighbourhoods, 11.5 split #95 / #94 / stacked test PRs, Round-2 changes table in the PR body mapping 1901-1910 and 1921-1926. No mobile Jest run (host memory; docs revision). No packages/shared change."
   ],
-  "open_questions": [],
-  "written_at": "2026-12-20T11:13:31.249055+00:00"
+  "open_questions": [
+    "OQ-6 (backend): can a PUT whose client gave up commit later than LATE_COMMIT_MS (30 s) after the client's failure? R10's window assumes not."
+  ],
+  "written_at": "2026-12-20T11:35:26.796865+00:00"
 }

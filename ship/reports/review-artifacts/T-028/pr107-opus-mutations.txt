@@ -1,0 +1,17 @@
+PR #107 at 19a2bba, Opus second review: mutation checks of the dispatch mint (projects/yaarian/services/backend/src/consent/routes.ts:183-186).
+Run from projects/yaarian/services/backend after npm ci --ignore-scripts and npm run build:shared (repo root of yaarian), local compose stack up:
+  npx vitest run src/consent-receipts.test.ts
+Each mutation was applied with an editor, run, and then restored; the tree was clean afterwards (git status empty).
+
+Head as is:                                          32/32 pass; full backend suite 179/179 pass; typecheck 0; lint 0.
+M1 old code (return boolean, queue-time receipt):    1 failed: "901 / 1002 / D-116 mints a fresh receipt at dispatch and confirms directly"
+                                                     AssertionError: expected 1 to be greater than or equal to 2
+M2 mint at dispatch on the queue-time row:           1 failed: same 901 test, AssertionError: expected 409 to be 200
+   (offerFor(friendship, ...) instead of offerFor(current, ...))
+M3 mint at dispatch without the currency check:      3 failed: "603 and 302 ...", "605 and 302 ...",
+   (always return { offer })                          "D-116 a projection that is no longer current at dispatch gets no receipt"
+
+Mutation text used:
+M1: return consentValue(currentState) === consentValue(friendState) && current[stamp] === friendship[stamp];
+M2: if (...) return false; return { offer: offerFor(friendship, friend, friendState) };
+M3: void currentState; void stamp; return { offer: offerFor(current, friend, friendState) };
