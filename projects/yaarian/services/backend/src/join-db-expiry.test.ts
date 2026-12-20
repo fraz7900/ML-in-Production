@@ -84,7 +84,7 @@ describe.skipIf(skipDbTests)("join database expiry and retention", () => {
     try {
       expect((await holder.query("SHOW idle_in_transaction_session_timeout")).rows[0])
         .toEqual({ idle_in_transaction_session_timeout: "30s" });
-      expect((await holder.query("SHOW statement_timeout")).rows[0]).toEqual({ statement_timeout: "7s" });
+      expect((await holder.query("SHOW statement_timeout")).rows[0]).toEqual({ statement_timeout: "12s" });
       await holder.query("BEGIN");
       await holder.query(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, room_name, room_sid, identity, participant_sid)
         VALUES ($1, 'participant_joined', 1, $2, $3, $4, $5)`,
