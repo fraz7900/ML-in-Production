@@ -1,0 +1,41 @@
+{
+  "summary": "FAIL at 4f1699b. Two new MAJOR violations of T-030 slice 2, section 11 W5, and one MINOR. No BLOCKER found. Lockfile install, typecheck, lint and all 242 backend tests passed with local stack access. Removing the remaining-time cap, discard flag and ingress hook broke A3, A5 and A7 respectively. All eight passed after restoration. Six additional deterministic tests fail on HEAD. Copy pr116-astra.test.ts into projects/yaarian/services/backend/src/auth and run npm run test -w @yaarian/backend -- pr116-astra from projects/yaarian. The PR worktree was restored.\n\nThe ingress stamp charges body and hook time to viewer authentication across routes. A slow valid body can therefore newly get 503 at viewer entry. The hook does not interrupt body reads or impose a deadline on subsequent route work. No authenticated file upload route found. Call end uses bearerSession and the WebSocket upgrade uses authenticate directly, both without an ingress deadline. Pool lookups there still gain local caps and transaction round trips. ROLLBACK ends those local settings before later work, so the D-141 cleanup wait remains independent. Caller-owned transactions retain ownership. A2 covers late pool return. A temporary mobile confirm test passed alongside the 401 control (23 tests). ApiClient reports 503 internal without invoking onUnauthorized. Consent transaction revalidation, writer identity, isolation and scheduled release remain separate work.",
+  "findings": [
+    {
+      "id": "F-T-030-101",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/session-lookup.ts",
+      "line": 64,
+      "title": "PR #116 — Stalled BEGIN or ROLLBACK can hold a pool slot indefinitely",
+      "evidence": "W5 requires abort and rollback or discard at zero. Grant a client immediately, then withhold the reply to BEGIN READ ONLY and SET LOCAL. Alternatively complete setup and SELECT and withhold the ROLLBACK reply. Neither await has a client timer. At 2100 ms both probes still have no 503 and zero releases. A lost response can keep the client checked out indefinitely and leave the setup transaction open. The finally block only runs when the wait settles. Bound both waits and discard the owned connection on expiry.",
+      "test": "ship/reports/review-artifacts/T-030/pr116-astra.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-102",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/session-lookup.ts",
+      "line": 65,
+      "title": "PR #116 — SELECT can start after expiry and outlive the remaining request budget",
+      "evidence": "W5 requires remaining-time caps per query and abort at zero. With 300 ms left, delay setup 350 ms. The code sends SELECT after expiry. With 2000 ms left, spend 900 ms on setup and stall SELECT. Its timer still allows 1500 + 250 ms from dispatch, until t=2650. At t=2010 the request remains pending and the connection is held. Even with immediate setup and 300 ms left the margin permits 550 ms. Recompute time before dispatch, cap the query by what remains and clamp the client timer including margin to the absolute deadline.",
+      "test": "ship/reports/review-artifacts/T-030/pr116-astra.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-103",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/session-lookup.ts",
+      "line": 86,
+      "title": "PR #116 — A late caller-owned lookup can become a 401 after its explicit deadline",
+      "evidence": "Pass a PoolClient and a 300 ms deadline. Return an empty result at 400 ms. The pre-query check passes, then authenticate returns 401 instead of expiry 503. The client correctly stays with its owner. No current production caller supplies both a PoolClient and a deadline, so this is a future integration risk. Check the deadline again before interpreting the result and leave transaction cleanup with the caller.",
+      "test": "ship/reports/review-artifacts/T-030/pr116-astra.test.ts",
+      "decision": null
+    }
+  ]
+}

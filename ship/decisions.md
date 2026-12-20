@@ -2864,3 +2864,14 @@ six are the recommended options"). The operator's message, quoted:
       toggle and the Call button are switched on.
   (b) Split T-029 into smaller design notes (block/requests first, then consent/calls) reviewed separately.
   (c) Pause T-029 until after the T-030 backend slices land, then redesign against the new consent storage.
+
+## D-146 (2026-12-20 ~11:35 EST): orchestrator (architecture spec owner): scope of the T-030 auth request budget
+
+- Basis: the orchestrator writes architecture specs; the human's standing instruction. Opus MINOR F-T-030-123 on #116
+  (T-030 slice 2) asks for a decision: #116 applies the 2 s ingress budget to every route that authenticates through
+  viewer(), while #106 section 11 W5 states it for the consent routes. Reproduced: a POST /v1/blocks whose body arrives
+  2.1 s after the headers is refused with 503 (204 without the hook); call routes and the WebSocket upgrade have none.
+- Decision: the 2 s ingress budget applies only to the consent routes, as W5 states. Every session lookup (all routes)
+  keeps the bounded statement and lock timeouts and the client-side expiry on every round trip (BEGIN/SET, SELECT,
+  ROLLBACK; F-T-030-101/121), mapping expiry to the existing error responses. A block is never refused because its
+  body arrived slowly.

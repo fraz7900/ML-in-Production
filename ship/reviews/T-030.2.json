@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "FAIL",
+  "reviewed_head": "4f1699b6faf5ad1280e820e62f2693fa713c8004",
+  "base": "75628e922d08252577137333f94a691d71755a3b",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "c8cbab81-ee6e-40b9-8ce5-ea0d74cfa919"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/deadline.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/session-deadline.test.ts",
+    "projects/yaarian/services/backend/src/auth/session-lookup.ts"
+  ],
+  "written_at": "2026-12-20T15:30:46.693467+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "Opus second reviewer, round 1, PR #116 (T-030 slice 2, auth deadlines and session validation) at 4f1699b. Checked against client-sync.md section 11 W5 at 1f06999 and D-136, D-141, D-143. Ran from projects/yaarian: npm ci --ignore-scripts, typecheck and lint (clean); npm run test:m1 passes (backend 242, shared 288, mobile 342 plus 10 todo); the 8 PR tests pass. Merge with origin/agent/T-019-1d-v is textually clean. On that stack, SET LOCAL in the auth transaction overrides D-141's pool-level 12 s statement_timeout, and authenticate() on T-019's wrapped transaction client still takes the PoolClient branch (`release` is inherited), so the two do not conflict. Scope: the budget bounds only the auth step (ingress to end of the session lookup) on viewer() routes; handlers run unbounded after auth. Call routes authenticate through bearerSession() before lockCall and without the budget, so a repeated call end that waits behind T-016 cleanup is unaffected. The WebSocket upgrade and expiry recheck get the 1.5 s/1 s caps but no budget; a capped recheck closes the socket and the mobile client reconnects. The mobile client maps 503 {error:internal} to ApiError('internal') and never to sign-out. Late pool grants are released (a mutation that drops this fails A2/A6). Findings: one MAJOR. BEGIN READ ONLY/SET LOCAL and ROLLBACK run on the auth connection with no client-side bound, so a stalled connection keeps auth pending past the 2 s budget and never answers 503. Reproduced against real Postgres by stalling the socket read, and with a fake client for ROLLBACK. Three MINORs: a late but clean auth destroys a healthy connection; the budget is applied to every viewer() route although W5 scopes it to consent paths (a slow-body block is refused 503, applied 204 without the ingress stamp; orchestrator decision); four of the PR's rules survive mutation. Reproductions: ship/reports/review-artifacts/T-030/pr116-opus.test.ts (copy to services/backend/src/auth/; all four fail at 4f1699b).",
+    "findings": [
+      {
+        "id": "F-T-030-121",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/session-lookup.ts",
+        "line": 64,
+        "title": "PR #116 — BEGIN/SET LOCAL and ROLLBACK on the auth connection are unbounded, so a stalled connection never reaches the 2 s budget or answers 503",
+        "evidence": "Section 11 W5 (the slice's acceptance per tasks/T-030.md slice 2): 'At ingress t budget 2 s including body, pool and auth ... Abort at zero ... Cancel and roll back or discard on expiry (503 internal)'. lookupOnPool wraps only the SELECT in within() (line 65). The BEGIN READ ONLY; SET LOCAL statement_timeout/lock_timeout round trip (line 64) and the ROLLBACK (line 66) are awaited with no bound, and statement_timeout cannot help because the server has already answered. Ordering: the pool hands out an idle connection whose TCP path has stalled (half-open after a network blip; main sets no keepAlive or query_timeout) -> BEGIN is sent -> the reply is never read -> authenticate() stays pending indefinitely, past t+2 s, with no 503 and the connection held. Same for a ROLLBACK that stalls after a successful SELECT. On the T-019 stack (by reading), D-141's pool query_timeout of 12.5 s ends it as a pg 'Query read timeout'. That error is not in SERVER_CAP_CODES, so it surfaces as 500 at about t+12.5 s, still not the W5 503 at t+2 s. The PR's own A5 covers the identical hang for the SELECT only. Fix direction: bound BEGIN and ROLLBACK by the remaining budget with the same within()/discard path.",
+        "test": "ship/reports/review-artifacts/T-030/pr116-opus.test.ts: 'F-T-030-121a' (real Postgres, connection.stream.pause() after connect; result 'still pending' after 4 s instead of '503') and 'F-T-030-121b' (fake client whose ROLLBACK never settles; 'still pending' after 2 s with a 500 ms budget). Both fail at 4f1699b.",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-122",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/session-lookup.ts",
+        "line": 67,
+        "title": "PR #116 — an auth that completes and rolls back cleanly but finishes just after the budget destroys a healthy pooled connection",
+        "evidence": "Ordering: deadline 300 ms -> statement cap 300 ms, client-side expiry at 550 ms -> the SELECT answers at 400 ms -> ROLLBACK succeeds -> line 67 throws budgetExpired() -> the catch sets failure = HttpError -> finally calls client.release(HttpError) -> pg-pool destroys a connection in a known-clean state. Under a slow database, every auth that lands just past its budget forces a reconnect, which adds load exactly when the database is slow. Related: the client-side expiry is statementMs + 250 ms and is not clipped to the remaining budget, so an expired auth can answer up to about 250 ms after t+2 s (W5: 'Cap ... remaining budget per query').",
+        "test": "ship/reports/review-artifacts/T-030/pr116-opus.test.ts 'F-T-030-122' (expects release(undefined) after a clean ROLLBACK; fails at 4f1699b).",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-123",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/routes.ts",
+        "line": 31,
+        "title": "PR #116 — the 2 s ingress budget applies to every viewer() route (chat, friends, profiles, rooms, safety), not only the consent paths section 11 W5 scopes it to",
+        "evidence": "W5 is written for the consent paths ('Replace activeFriendship's exclusive pair lock on consent paths ... Release GET, PUT and confirm ... at t+2 s'), and the implementer flagged this as an open point. viewer() now passes requestDeadline(request) for every route that uses it, so on non-consent routes a request whose body or pool wait takes more than 2 s is refused with 503 where the base commit served it. Ordering: POST /v1/blocks, body arrives 2.1 s after the headers (slow uplink) -> body parsed -> viewer() finds the budget spent -> 503, block not applied. With the onRequest stamp removed, the same request returns 204, so the budget is the cause. Not gating: no acceptance criterion requires slow-body success on safety routes, and the mobile client treats 503 as a retryable 'internal'. But it changes behaviour on a safety route (block/report) outside the slice's stated scope, so the orchestrator should decide: limit the budget to the consent routes (e.g. an opt-in deadline per route) or record that it applies everywhere. Calls (bearerSession) and the WebSocket upgrade have no budget either way, so behaviour across routes is inconsistent today.",
+        "test": "ship/reports/review-artifacts/T-030/pr116-opus.test.ts 'F-T-030-123' (expects 204; gets 503 at 4f1699b; passes with the markIngress hook disabled).",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-124",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/session-deadline.test.ts",
+        "line": 13,
+        "title": "PR #116 — four auth-path rules survive mutation: abort at zero after the lookup, READ ONLY, the PoolClient budget check, and the 57014 statement-cap mapping",
+        "evidence": "Each mutation was applied in place to session-lookup.ts, the 8 PR tests were run, and the source was restored: (1) removing the post-query 'if (deadline && remainingMs(deadline) <= 0) throw budgetExpired()' (line 67): 8/8 pass; (2) 'BEGIN READ ONLY' -> 'BEGIN': 8/8 pass; (3) removing the PoolClient-branch budget check (line 85): 8/8 pass, because A8 calls authenticate(client, token) without a deadline; (4) SERVER_CAP_CODES without '57014' (line 43): 8/8 pass, because A4 only triggers lock_timeout (55P03) and no test makes statement_timeout fire. The covered rules: dropping the late pool-grant release fails A2/A6; dropping the onRequest stamp fails A6/A7; dropping the cap-to-503 mapping fails A4.",
+        "test": "Mutation runs described in the evidence (npx vitest run src/auth/session-deadline.test.ts -t '^T-030'); no saved test, since the missing tests are the finding.",
+        "decision": null
+      }
+    ]
+  }
+}
