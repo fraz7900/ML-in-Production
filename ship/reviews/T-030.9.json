@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "FAIL",
+  "reviewed_head": "a64d222ad497fa6cba04e4b2882312dce56631f1",
+  "base": "16326fe587609117595af253feac5d34ffa9b76f",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "a6efdbe0-b444-4841-aa74-d56be4615ce0"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T23:27:36.043321+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-030-701",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/delivery.ts",
+      "line": 334,
+      "title": "Delivery saturation prevents foreground socket authorization",
+      "evidence": "The slice 3 brief lists socket authorize alongside foreground REST in item 1. P2 requires foreground isolation under delivery saturation. The per-frame authorization transaction checks out pools.delivery before it can check the session or relationship. With a single delivery connection held and no foreground contention, the same viewer’s consent PUT still returns 200 but their socket closes with 1008 instead of receiving consent.updated within 3 s. The idle control succeeds. Changing only the checkout to pools.foreground makes both runs pass. This concerns capacity for the authorization transaction, independent of best-effort event queuing. The committed P2 covers only a REST GET.",
+      "test": "ship/reports/review-artifacts/T-030/pr134-astra-701.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-702",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/app.ts",
+      "line": 131,
+      "title": "PR body omits the routing follow-ups required by D-176 §3",
+      "evidence": "PR #134 lists sizes but omits the required file and line references. registerCalls receives foreground services. The queued ring check and VoIP callback retain that pool at calls/routes.ts:298, 221 and 229. Webhook intake at rooms/webhook.ts:92,173 uses a separately supplied pool. App retryInbox already uses maintenance via app.ts:135–148. Document those boundaries in the PR description. D-176 allows critical-path work to remain outside 3a.",
+      "test": "ship/reports/review-artifacts/T-030/F-T-030-702.md",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "summary": "Opus second review, round 1, PR #134 (T-030 slice 3a) at a64d222ad497fa6cba04e4b2882312dce56631f1: FAIL (one open MAJOR of class new, the same defect as Astra's F-T-030-701). Verified sound: (1) late-grant release in transactWithin: the checkout is bounded by the budget, a grant that arrives late is released at once without running a statement, within() handles a late reject so there is no unhandled rejection, and there are guards for budgetMs <= 0 and a grant landing exactly at the deadline; the rest of transactWithin (the SOCKET_AUTHORIZE_BUDGET_MS 3 s constant, statement caps, D-157 destroy on an unknown or timed-out COMMIT or ROLLBACK) is byte-identical. (2) Maintenance routing: migrate, retryRoomCleanup, removals/retryInbox, ring expiry, reconcile, expireRequests, warm-up, report deletion and the sweep all use the maintenance pool, and deliveryQueues maps maintenance to the shared queue, so deliveries from maintenance are not dropped. Standard-push eligibility is routed to delivery through pushPools without editing consent/ or chat. The socket handshake authenticate, the revocation LISTEN and the expiry re-checks use pre-auth (minimum 2, one connection pinned by LISTEN). REST and registerAuth stay on foreground (auth selection is 3b). (3) Config: the defaults 10+3+6+3=22 fit within 100-10=90; the refine is tested at the exact boundary (90 accepted, 91 rejected); sizes and DB_MAX_CONNECTIONS are configurable and the reserve is a stated constant. (4) Shutdown: revocations are closed in preClose, then all distinct app-owned pools are ended; pools supplied by the caller are left to the caller. (5) Logs: only fixed strings ('database'), and application_name values are constants; nothing leaks. (6) Fail-first: the PR's own tests went 4/4 red after reverting the budget.ts, config.ts and app.ts hunks with Edit (P2 503 vs 200; P3 last statement ROLLBACK; P5 no throw) and 4/4 green at head; all edits were restored and git diff is empty. Astra's pr134-astra-701.test.ts, run from an ignored scratch copy, fails at head with 'closed 1008' and passes when only the socket checkout moves to pools.foreground. I agree with F-T-030-701 (MAJOR) and F-T-030-702 (MINOR). CI at head: check success and yaarian success. Housekeeping: agent-scratch-clean refused projects/yaarian/services/backend/data/opus-r134/ (git-ignored, untracked, holding one 2 KB copy of Astra's test) because it only accepts top-level data/<name>. It was not removed and needs the orchestrator or the human. data/opus-r134 (npm cache) is cleaned at the end.",
+  "findings": [
+    {
+      "id": "F-T-030-721",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/delivery.ts",
+      "line": 334,
+      "title": "Socket authorization runs on the delivery partition, so a saturated delivery pool closes the viewer's socket (same defect as F-T-030-701)",
+      "evidence": "Item 1 of the brief maps 'foreground for viewer-facing REST and socket authorize' and 'delivery for push and echo work', and P2 requires that a saturated delivery partition not delay a foreground request beyond its budget. The per-frame send() now runs transactWithin(pools.delivery, SOCKET_AUTHORIZE_BUDGET_MS, ...). When the delivery pool has no free connection, the checkout hits the 3 s budget, the catch handler calls close(), and the viewer's socket ends with 1008 while their REST PUT on foreground still returns 200. I reproduced this independently: Astra's test fails at a64d222 ('closed 1008' instead of 'consent.updated'), and changing only the checkout to pools.foreground makes it pass (then restored). The committed P2 covers only a REST GET. Neither the PR body nor D-176/D-177 records a deliberate choice of delivery for this transaction. The design tension is real: W5 also says no peer write may take viewer capacity, and echoes are triggered by peer writes. Acceptable fixes: run the checkout on foreground (with 3b's per-account admission keyed by the recipient), or record an orchestrator decision that assigns socket authorization to delivery, size the delivery partition for it, and amend P2. Either way, add the socket case to P2.",
+      "test": "ship/reports/review-artifacts/T-030/pr134-astra-701.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-722",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/app.ts",
+      "line": 132,
+      "title": "PR body omits the D-176 section 3 follow-up list and the routing table (same as F-T-030-702)",
+      "evidence": "D-176 section 3 requires the PR body to list, with file:line, the sites that stay on the wrong pool because fixing them would touch a critical area. The body has none. Sites I traced: the queued ring check and VoIP eligibility callback close over the foreground pool (calls/routes.ts:221, 224-229), so VoIP push work runs on foreground, not delivery; the LiveKit webhook intake is registered with foreground services (registerRooms at app.ts:132). Add those entries, and state which partition each class of work uses, including the socket-authorize choice in F-T-030-721.",
+      "test": "ship/reports/review-artifacts/T-030/F-T-030-702.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-723",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/config.ts",
+      "line": 170,
+      "title": "Default delivery partition (6) is below its users' structural concurrency (8), and the PR does not state that arithmetic",
+      "evidence": "The delivery pool now serves socket authorization, which is bounded by Gate(WORKERS=4), plus standard-push eligibility queries, up to WORKERS=4 outstanding pushes via pushPools: a maximum of 8 concurrent checkouts against DB_DELIVERY_POOL_SIZE=6. Push eligibility is a short SELECT without locks, so the queueing is brief, and I have no failing reproduction (hence MINOR). Still, socket authorization can wait for a delivery connection behind push work, and that wait eats into its 3 s budget. Either size the default to at least 2*WORKERS or state why 6 is enough in the PR body's capacity arithmetic. Moot if F-T-030-721 moves socket authorization off delivery.",
+      "test": null,
+      "decision": null
+    }
+  ]
+}
