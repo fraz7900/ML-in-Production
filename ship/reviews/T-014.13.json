@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "task": "T-014",
+  "verdict": "PASS",
+  "reviewed_head": "3bb8a20896f0e2b5ce30480e862c687fc44f116d",
+  "base": "ce734b25efe1754907f62ea2c19de3bcffdb7626",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "3d73138c-5071-4feb-8a7d-839870270a6c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T19:13:24.411717+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-014-2101",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/callControllerAcceptMarker.test.ts",
+      "line": 122,
+      "title": "Losing-session token assertions always pass in automatic mode",
+      "evidence": "FakeApi records each call ID in tokenCalls before automatic or manual handling (callFakes.ts lines 65 and 84). The marker suite checks zero calls on the hint, absent intent, 409 and two-session loser paths (lines 122, 135, 147 and 196). With pr121-astra-2101.patch applied alone, 2 of 13 marker tests failed on one unexpected token request. The independent log check failed too.",
+      "test": "ship/reports/review-artifacts/T-014/pr121-astra-2101.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-014-2102",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/callControllerAcceptMarker.test.ts",
+      "line": 45,
+      "title": "The winner test supplies a live publication before capture starts",
+      "evidence": "finishJoin awaits the recovered token provider, starts with publication null and verifies disconnected media and one capture start before simulating publication. The winner checks one request for CALL_ID. With pr121-astra-2102.patch applied alone, 6 of 13 marker tests failed on the rejected provider and the adapter test saw zero publications. Separately removing the runCapture() call at liveKitMedia.ts line 113 left the 13 fake-handle tests green as expected. The committed pr121Astra2102.test.ts failed on zero publications instead of one. Together these tests cover controller initiation and actual publication through the adapter with fake native bridges.",
+      "test": "ship/reports/review-artifacts/T-014/pr121-astra-2102.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-014-2103",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/callControllerAcceptMarker.test.ts",
+      "line": 152,
+      "title": "No negative recovery GET for a different call or expired intent",
+      "evidence": "New HTTP 500 recovery cases reject a changed call ID, a different callee and a positive read at exactly 60,000 ms without firing timers. Each checks the end reason and zero joins, token calls and end requests. With pr121-astra-2103.patch applied alone, all 3 cases entered joining instead of ending (3 of 13 marker tests failed). Both reviewer cases failed too.",
+      "test": "ship/reports/review-artifacts/T-014/pr121-astra-2103.test.ts",
+      "decision": null
+    }
+  ]
+}
