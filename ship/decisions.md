@@ -3381,3 +3381,15 @@ six are the recommended options"). The operator's message, quoted:
 - 3. Routing only at the app and delivery boundaries (app.ts, db.ts, delivery wiring, the admission module). Sites that
   would need a change in auth/, consent/, calls/, rooms/ or safety/ (push callbacks capturing foreground services,
   retryInbox's intake pool) stay and are listed in the PR body as follow-ups with file:line.
+
+## D-177 (2026-12-20 ~21:10 EST): orchestrator (brief owner): T-030 slice 3 split and a narrow auth hook
+
+- Asked by: the Sol implementer on T-030 slice 3. Not a human decision. Supersedes the brief's "no change in auth/".
+- Slice 3 becomes two stacked PRs of about 400 changed lines each: 3a (non-critical: db.ts, app.ts, config, delivery
+  wiring, tests): named pool partitions, late-grant release, tests P2, P3, P5. 3b (stacked on 3a; CRITICAL area
+  `auth/` only): per-account admission with one narrow hook in authenticate() that selects the pre-auth pool for the
+  session lookup and passes the verified account to admission; the lookup, the D-146 deadline and caps unchanged; no
+  other auth/ change; tests P1, P4; Astra and Opus reviews as a critical PR.
+- Test-slot rule for this task: focused single DB test files may run at any time; the full backend suite and
+  scripts/check.sh still need "go: tests". If the Codex sandbox denies loopback access to the compose Postgres/Redis,
+  the escalation for that test command is approved (tests in the agent's own worktree).
