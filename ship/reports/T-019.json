@@ -1,44 +1,44 @@
 {
   "schema": 1,
   "task": "T-019",
-  "status": "done",
+  "status": "blocked",
   "agent": {
     "role": "worker",
     "provider": "claude5/claude-sonnet-5-5",
     "agent_id": "3a4bd2e4-0890-4e37-8fd7-9dc9aad43578"
   },
   "branch": "agent/T-019-1e",
-  "head_commit": "3b27c991c82c96dde682ab66aa367391fa321272",
+  "head_commit": "0e74cb7ff26e10adc661fb5b7c87c86fe1ef5098",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1e",
   "files_changed": [
     "projects/yaarian/services/backend/src/rooms/media.ts",
     "projects/yaarian/services/backend/src/rooms/join-check.ts",
-    "projects/yaarian/services/backend/src/rooms/routes.ts",
     "projects/yaarian/services/backend/docs/join-check.md",
     "projects/yaarian/services/backend/src/stale-room.test.ts",
+    "projects/yaarian/services/backend/src/join-fixtures.ts",
     "projects/yaarian/services/backend/src/backend.test.ts",
     "projects/yaarian/services/backend/src/join-check.test.ts",
-    "projects/yaarian/services/backend/src/join-removal.test.ts",
-    "projects/yaarian/services/backend/src/join-schedule.test.ts"
+    "projects/yaarian/services/backend/src/join-removal.test.ts"
   ],
   "commands_run": [
-    "npm ci --ignore-scripts",
     "npm run typecheck",
     "npm run lint",
-    "npm run test:m1",
+    "npm run test -w @yaarian/backend -- --no-file-parallelism",
     "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
   ],
-  "test_output_tail": "Test Files 23 passed (23); Tests 507 passed (507); scripts/check.sh: 83 passed, 1 skipped",
+  "test_output_tail": "Test Files 1 failed | 22 passed (23); Tests 1 failed | 513 passed (514); only F-T-019-1921 fails",
   "metrics_files": [
-    "slice=1e",
+    "slice=1e fix pass",
     "pr=#120 (draft)",
-    "head=3b27c99",
-    "tests=507 passed (23 files)",
-    "changed_lines=~410"
+    "head=0e74cb7",
+    "tests=513/514 passed",
+    "changed_lines=~600 (about 130 are Astra's reproductions)"
   ],
   "assumptions": [
-    "Slice 1e, PR #120 draft, head 3b27c99. Token route now passes the probed SID to settleRoomProvisioning (#87 backlog item, required by section 3). Section 3 'drop the row and re-evaluate' is done inline in cleanRoom, not via a synthetic inbox event. Five existing tests changed to the 1e behaviour with no assertion weakened (listed in the PR). One earlier full run had a single timing flake in 'postcommit cleanup cannot hold up a committed denial'; it passed 3 of 3 alone and in the next full run."
+    "Fix pass on slice 1e, PR #120 head 0e74cb7. Fixed 1922, 1923, 1924, 1925/1941, 1943, 1926 (mutation evidence in the PR Fix pass table). 1921/1942 not fixed: needs the design choice above, so its unchanged reproduction still fails. Another SID in a bound repair now goes through a real room_started inbox decision (expiry, lock order) instead of inline."
   ],
-  "open_questions": [],
-  "written_at": "2026-12-20T17:53:18.796794+00:00"
+  "open_questions": [
+    "1. F-T-019-1921/1942 (LiveKit DeleteRoom takes only a room name, so a delayed or uncertain delete can later remove a newly created generation): (A) hold the repair fence after an uncertain delete until the call ends or expires or an operator releases it (migration, release SQL, README; recommended by Astra, locks a live call out of media meanwhile), or (B) accept it as an availability-only residual like 4.2 RemoveParticipant and record it in the design open risks (Opus MINOR), with the human deciding the disputed MAJOR? I recommend B unless the human wants no residual."
+  ],
+  "written_at": "2026-12-20T18:45:25.252873+00:00"
 }
