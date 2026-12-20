@@ -16,12 +16,18 @@ function setup(options: { captureEnabled?: boolean; guardInstalled?: boolean } =
   const bridge = new FakeAudioBridge(log);
   const queue = createAudioQueue(bridge);
   const leases: AudioLease[] = [];
+  const transfers: AudioLease[] = [];
   const audio: AudioQueue = {
     ...queue,
     open: (owner) => {
       const lease = queue.open(owner);
       leases.push(lease);
       return lease;
+    },
+    transfer: (lease, gen) => {
+      const next = queue.transfer(lease, gen);
+      if (next !== null) transfers.push(next);
+      return next;
     },
   };
   const media = createLiveKitMedia({
@@ -50,7 +56,7 @@ function setup(options: { captureEnabled?: boolean; guardInstalled?: boolean } =
     if (outcome.current.state !== "ok") throw new Error(`join is ${outcome.current.state}`);
     return outcome.current.handle;
   };
-  return { log, room, capture, bridge, audio, leases, abort, outcome, join, handle };
+  return { log, room, capture, bridge, audio, leases, transfers, abort, outcome, join, handle };
 }
 
 async function joined(options: Parameters<typeof setup>[0] = {}) {
@@ -218,6 +224,10 @@ describe("room adapter: capture sequence (flag on)", () => {
     // F-T-015-708: acquisition is fenced to the ACTIVE generation's lease, never the retired joining lease
     expect(t.capture.acquires[0]?.leaseId).not.toBe(t.leases[0]?.id);
     expect(t.audio.isCurrent(t.leases[0] as AudioLease)).toBe(false);
+    // F-T-015-722: pin the exact identity: the id that transfer returned, which is the one lease that is current
+    expect(t.transfers).toHaveLength(1);
+    expect(t.capture.acquires[0]?.leaseId).toBe(t.transfers[0]?.id);
+    expect(t.audio.isCurrent(t.transfers[0] as AudioLease)).toBe(true);
     expect(t.capture.acquires[0]?.signal.aborted).toBe(false);
     t.handle.release();
     expect(t.capture.acquires[0]?.signal.aborted).toBe(true);
