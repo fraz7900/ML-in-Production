@@ -117,15 +117,22 @@ export class FakeHandle implements MediaJoin {
     this.current = initial;
   }
 
+  /** Test switches: an adapter whose unsubscribe does nothing, and one whose state read throws. */
+  leakyUnsubscribe = false;
+  throwOnState = false;
+
   release = (): void => {
     this.released += 1;
   };
 
-  state = (): MediaState => this.current;
+  state = (): MediaState => {
+    if (this.throwOnState) throw new Error("native");
+    return this.current;
+  };
   subscribe = (listener: () => void): (() => void) => {
     this.listeners = [...this.listeners, listener];
     return () => {
-      this.listeners = this.listeners.filter((item) => item !== listener);
+      if (!this.leakyUnsubscribe) this.listeners = this.listeners.filter((item) => item !== listener);
     };
   };
 
@@ -225,6 +232,14 @@ export const endedEvent = (callId: string = CALL_ID): ServerEvent =>
 export const blockEvent = (accountId: string): ServerEvent => ({ v: 1, eventId: EVENT_ID, type: "block.applied", accountId }) as ServerEvent;
 
 export const apiError = (code: ApiErrorCode, status: number): ApiError => new ApiError(code, status);
+
+/** Moves the clock in one second steps, letting promise continuations run after each step (no timer is jumped over). */
+export async function elapse(clock: FakeClock, ms: number): Promise<void> {
+  for (let elapsed = 0; elapsed < ms; elapsed += 1000) {
+    clock.advance(Math.min(1000, ms - elapsed));
+    await settle();
+  }
+}
 
 /** Let queued promise continuations run. */
 export const settle = async (): Promise<void> => {

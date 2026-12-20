@@ -218,6 +218,14 @@ eligible responses (including `not_accepted`). A 401 destroys the scope. Schema,
 policy failures are terminal. Exhaustion tears down once. No retry can start at or beyond the budget, after
 a terminal event or for a retired generation. At most one accepted token advances the room to connect.
 
+Implementation note (slice 2c.2): the controller hands the media adapter a lazy `token()` provider with each join
+request. The 10 s budget starts when the call enters `joining`, not at the first ask; repeated asks share one
+acquisition, a failure stays failed, and a cached token that expired or whose slot was aborted is refused. A
+`JoinFailure` carries only the fixed reason `connection_error` or `rate_limited`, which becomes the ended reason.
+`MediaJoin` exposes `state()` and `subscribe()`; the controller attaches one listener on the transfer to `active`,
+rechecks the room synchronously (a disconnect in the handoff retires the call), ignores notifications of any older
+slot, and detaches on teardown. `connected` in the snapshot is the pure predicate over that state.
+
 Validate the strict `roomTokenResponseSchema` with `resolveAppEnvironment` and `allowsLoopback`. Require
 `0 < expiresAt - now <= 60 seconds` at receipt and require unexpired credentials again after audio setup
 immediately before connect. Staging and production require a canonical `wss://` DNS origin. Only development

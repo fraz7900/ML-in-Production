@@ -1,6 +1,6 @@
 import { RoomTokenError, type RoomToken } from "../src/calls/callApi";
 import { createTokenProvider, JoinFailure, TOKEN_BACKOFF_MS, TOKEN_BUDGET_MS, TOKEN_MAX_ATTEMPTS } from "../src/calls/tokenProvider";
-import { CALL_ID, FakeClock, settle, validToken } from "../test-support/callFakes";
+import { CALL_ID, FakeClock, elapse, settle, validToken } from "../test-support/callFakes";
 import { deferred } from "../test-support/storageFakes";
 
 interface TokenCall {
@@ -108,6 +108,26 @@ describe("token provider: acquisition and bounded provisioning retries (design: 
     expect(t.tokenCalls).toHaveLength(1);
   });
 
+  test("asked for after the budget is already spent, it makes no request at all", async () => {
+    const t = setup();
+    t.clock.advance(TOKEN_BUDGET_MS);
+    t.run();
+    await settle();
+    expect(t.tokenCalls).toHaveLength(0);
+    expect(failure(t.outcome.current).reason).toBe("connection_error");
+  });
+
+  test("asked for after the slot was aborted, a cached token is dropped, not handed out", async () => {
+    const t = setup();
+    t.run();
+    await settle();
+    t.tokenCalls[0]?.resolve(validToken(t.clock.now()));
+    await settle();
+    expect(t.outcome.current.state).toBe("ok");
+    t.abort.abort();
+    await expect(t.provider()).rejects.toMatchObject({ name: "AbortError" });
+  });
+
   test("a failed acquisition stays failed: asking again makes no new request", async () => {
     const t = setup();
     t.run();
@@ -171,7 +191,7 @@ describe("token provider: acquisition and bounded provisioning retries (design: 
       await settle();
       t.tokenCalls[attempt]?.reject(http(503));
       await settle();
-      t.clock.advance(4000);
+      t.clock.advance(TOKEN_BACKOFF_MS[attempt] ?? 0);
     }
     await settle();
     expect(t.tokenCalls).toHaveLength(4);
@@ -219,7 +239,7 @@ describe("token provider: acquisition and bounded provisioning retries (design: 
     await settle();
     t.tokenCalls[0]?.reject(error);
     await settle();
-    t.clock.advance(60_000);
+    await elapse(t.clock, 20_000);
     await settle();
     expect(t.tokenCalls).toHaveLength(1);
     expect(failure(t.outcome.current).reason).toBe("connection_error");
@@ -260,7 +280,7 @@ describe("token provider: acquisition and bounded provisioning retries (design: 
       await settle();
       t.tokenCalls[0]?.reject(http(429, "rate_limited", null));
       await settle();
-      t.clock.advance(60_000);
+      await elapse(t.clock, 20_000);
       await settle();
       expect(t.tokenCalls).toHaveLength(1);
       expect(failure(t.outcome.current).reason).toBe("rate_limited");
@@ -272,7 +292,7 @@ describe("token provider: acquisition and bounded provisioning retries (design: 
       await settle();
       refused.tokenCalls[0]?.reject(http(429, "rate_limited", 10));
       await settle();
-      refused.clock.advance(60_000);
+      await elapse(refused.clock, 20_000);
       await settle();
       expect(refused.tokenCalls).toHaveLength(1);
       expect(failure(refused.outcome.current).reason).toBe("rate_limited");
@@ -328,7 +348,7 @@ describe("token provider: acquisition and bounded provisioning retries (design: 
       t.clock.advance(4000);
       t.tokenCalls[1]?.reject(http(503)); // fails at 9 s; the 2 s backoff would start at 11 s
       await settle();
-      t.clock.advance(60_000);
+      await elapse(t.clock, 20_000);
       await settle();
       expect(t.tokenCalls).toHaveLength(2);
       expect(failure(t.outcome.current).reason).toBe("connection_error");
@@ -345,7 +365,7 @@ describe("token provider: acquisition and bounded provisioning retries (design: 
       t.clock.advance(7000);
       t.tokenCalls[1]?.reject(http(503)); // 8 s: the 2 s backoff would start at exactly 10 s
       await settle();
-      t.clock.advance(60_000);
+      await elapse(t.clock, 20_000);
       await settle();
       expect(t.tokenCalls).toHaveLength(2);
       expect(failure(t.outcome.current).reason).toBe("connection_error");
@@ -407,7 +427,7 @@ describe("token provider: acquisition and bounded provisioning retries (design: 
       t.abort.abort();
       await settle();
       expect(t.clock.pendingTimers()).toBe(0);
-      t.clock.advance(60_000);
+      await elapse(t.clock, 20_000);
       await settle();
       expect(t.tokenCalls).toHaveLength(1);
         expect(t.outcome.current.state).toBe("failed");

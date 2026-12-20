@@ -1,5 +1,5 @@
 import { RoomTokenError } from "../src/calls/callApi";
-import { JoinFailure } from "../src/calls/tokenProvider";
+import { JoinFailure, TOKEN_BACKOFF_MS } from "../src/calls/tokenProvider";
 import type { MediaState } from "../src/calls/callTypes";
 import {
   CALL_B,
@@ -16,6 +16,7 @@ import {
   ringing,
   ringingOutgoing,
   settle,
+  elapse,
   validToken,
   view,
   type FakeHandle,
@@ -114,7 +115,7 @@ describe("joining: token acquisition through the controller", () => {
       await settle();
       h.api.tokenRequests[attempt]?.reject(http(503));
       await settle();
-      h.clock.advance(4000);
+      h.clock.advance(TOKEN_BACKOFF_MS[attempt] ?? 0);
     }
     await settle();
     expect(h.api.tokenRequests).toHaveLength(4);
@@ -143,7 +144,7 @@ describe("joining: token acquisition through the controller", () => {
     await settle();
     h.api.tokenRequests[0]?.reject(http(409, "not_accepted"));
     await settle();
-    h.clock.advance(60_000);
+    await elapse(h.clock, 20_000);
     await settle();
     expect(h.api.tokenRequests).toHaveLength(1);
     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
@@ -177,7 +178,7 @@ describe("joining: token acquisition through the controller", () => {
       h.controller.handleEvent(endedEvent());
       expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "ended" });
       expect(h.clock.pendingTimers()).toBe(0);
-      h.clock.advance(60_000);
+      await elapse(h.clock, 20_000);
       await settle();
       expect(h.api.tokenRequests).toHaveLength(1);
       expect(h.api.of("end")).toHaveLength(0);
@@ -207,7 +208,7 @@ describe("joining: token acquisition through the controller", () => {
       h.api.tokenRequests[0]?.reject(http(503));
       await settle();
       h.controller.handleEvent(blockEvent(FRIEND));
-      h.clock.advance(60_000);
+      await elapse(h.clock, 20_000);
       await settle();
       expect(h.api.tokenRequests).toHaveLength(1);
       expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "blocked" });
@@ -221,7 +222,7 @@ describe("joining: token acquisition through the controller", () => {
       h.api.tokenRequests[0]?.reject(http(503));
       await settle();
       h.controller.destroy();
-      h.clock.advance(60_000);
+      await elapse(h.clock, 20_000);
       await settle();
       expect(h.api.tokenRequests).toHaveLength(1);
       expect(h.api.of("end")).toHaveLength(0);
@@ -335,6 +336,37 @@ describe("active: the connected predicate drives the snapshot", () => {
     handleA.change(DISCONNECTED);
     expect(h.controller.snapshot()).toMatchObject({ phase: "active", callId: CALL_B, connected: true });
     expect(handleB.released).toBe(0);
+  });
+
+  it("a notification from call A's handle is ignored even when its unsubscribe did nothing", async () => {
+    const h = makeHarness();
+    const handleA = await activeCaller(h);
+    handleA.leakyUnsubscribe = true;
+    h.controller.hangUp(h.controller.snapshot().gen, CALL_ID);
+    h.controller.dismiss(h.controller.snapshot().gen);
+    h.controller.start(FRIENDSHIP, FRIEND);
+    h.api.last("create").resolve(view(callAt(h.clock, { id: CALL_B, state: "accepted" })));
+    await settle();
+    h.media.joins[1]!.resolve(h.media.handle());
+    await settle();
+    expect(handleA.listenerCount()).toBe(1);
+    handleA.change(DISCONNECTED);
+    expect(h.controller.snapshot()).toMatchObject({ phase: "active", callId: CALL_B });
+  });
+
+  it("a media state read that throws counts as not connected and never throws into the snapshot", async () => {
+    const h = makeHarness();
+    const handle = await activeCaller(h);
+    handle.throwOnState = true;
+    expect(h.controller.snapshot()).toMatchObject({ phase: "active", connected: false });
+  });
+
+  it("a media state read that throws on a notification retires the call like a disconnect", async () => {
+    const h = makeHarness();
+    const handle = await activeCaller(h);
+    handle.throwOnState = true;
+    handle.change(CONNECTED_STATE);
+    expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "connection_error" });
   });
 
   it("a stale handoff cannot activate a retired call: the late handle is released and no listener stays", async () => {
