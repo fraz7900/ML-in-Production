@@ -1,0 +1,17 @@
+{
+  "summary": "FAIL for PR #112 at 161e109 against e7a5a18. One new MAJOR in the required commit-state oracle. No production regression found. The 14 schedules cover E1–E5 outcomes, with the list resolved before C and X always finishing after the record chain. The fake models the single decision holder and one waiting writer used here. Disabling the wait failed all 14. Event IDs and the five fresh-check parameters map correctly. The first-pass fix follows test commit 3599300, deduplicates admission by event ID and preserves separate threshold and close alerts. Reverting it failed 1581/1591. Reverting the absent-room expectation failed five schedules. D-138 and D-141 match the implementation notes. Reviewer tests unchanged. The 889-line test file is acceptable for one shared harness with distinct family sections. Lockfile install, typecheck, lint and all 416 backend tests passed with local stack access. Three harness runs each passed 133 tests with identical E schedules. All 169 tests in the changed suites passed again after restoration. A separate temporary worktree edit appeared during the extra lock mutation and cleared without intervention. The clean rerun of the changed suites preceded it.",
+  "findings": [
+    {
+      "id": "F-T-019-1681",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+      "line": 848,
+      "title": "PR #112 — Later writes mask the decision state at COMMIT in family E and AT-late-commit (a)",
+      "evidence": "Section 10.4 requires the state at commit and the eventual state. R6 requires pending/remove with cleanup due at C. replay waits for flush() before line 857 reads the store. In all ten in-cap schedules U has already repaired the work value or complete has set done. In join-removal.test.ts line 209 the first row assertion follows await reply, so it too sees the later write. The saved mutation drops the decision work update only while a writer waits and confirms pending/check synchronously at C. All 14 E tests still pass. On Postgres a deferred trigger changing work back to check before commit also leaves both (a) and (b) green. Capture db.read() and attempts synchronously at transaction.reply before yielding, then assert the eventual result separately. For (a), record the decision row inside the deferred trigger or hold U until the committed row has been inspected.",
+      "test": "ship/reports/review-artifacts/T-019/pr112-astra-1681.patch",
+      "decision": null
+    }
+  ]
+}

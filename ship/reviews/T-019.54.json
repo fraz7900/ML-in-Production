@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "161e1091990e84c71bc78aa239196c856cdd9211",
+  "base": "e7a5a185b2c2d7be6cc705e95be5d67584c15b61",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-5",
+    "agent_id": "5cc0b0e8-6529-45fc-9f3c-f10970602135"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts"
+  ],
+  "written_at": "2026-12-20T13:55:50.964164+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus second review, round 1, of PR #112 (T-019 slice 1d-v) at 161e109, base agent/T-019-1d-iv-b e7a5a18 (merge base confirmed). Diff: 5 files, +292/-30 (join-check.ts +3/-1, join-schedule.test.ts +173/-29, join-removal.test.ts +61, join-retention.test.ts +29, join-check.md +26). The tree was at 161e109 and clean, and I re-checked it before every run. node_modules had been installed from the committed lockfile at 08:46 by a concurrent reviewer; its package list matches package-lock.json apart from optional platform builds, so I did not re-run npm ci (that would have disrupted their run). I ran: npm run typecheck (pass), npm run lint (pass), and the backend suite one file at a time on the local 127.0.0.1 stack: 16 files, 416 tests pass. AT-late-commit passed 3/3 repeats. gh pr checks 112: check (3.11), check (3.12) and yaarian all pass. 1581 fix (join-check.ts:348-350): correct. For a pass that ends done with a replacement and whose fresh-check-plus-complete transaction fails, the code calls retain(item). retain is idempotent per event id, raises livekit_removal_unpersisted once on admission (or once on overflow or after close), and the R10 retry then re-runs the pass and writes the fresh check, or exits done when the replacement has left. The failing test was committed first (3599300 before ddd0b0d). No double alert: per call, the failed-upsert branch returns before the new catch, and a re-admission is refused by entries.has. The remaining expected alerts are the designed ones: admission plus close (D-138). No new drop path: a done pass without a replacement still rethrows into recordWrite's swallow as before, and nothing is left to remove because the target is gone and any pending row stays due for retryInbox. Mutations, each run and then restored with the tree checked clean: (M1) remove the retain: the 1581/1591 test fails. (M2) retain on any done failure: family E 'absent … FIRE(L)' fails 2 cases. (M3) also retain when !done after a successful U: family C fails 4 cases. (M4) skip postpone/claim after U: family E fails 5 of 14, but AT-late-commit (a) still passes (see F-T-019-1703). F-T-019-1592 pins the existing noteAttempt in the retry's replacement catch. Family E: 14 schedules (fails/absent x C+/C~ x ADV(L), FIRE(L), C, X with causal constraints). They cover design 10.4 cases E1-E5 with oracles built from real fake-store state. The fake row lock is faithful to Postgres for what E exercises: a write to a locked row waits for the holder's COMMIT (any outcome) or ROLLBACK, or for its own SET LOCAL lock_timeout; writes are applied before the release, matching EvalPlanQual re-evaluation; DO NOTHING inserts and fresh checks under another key do not wait. The F-T-019-1491 fake-inbox fix (one row per event id, correct arity-based field parsing for intake 7, fresh check 5, U 8) is correct. Reviewer tests are unchanged: the only removed lines in test files are in the fake database harness, and no it()/expect() was deleted or weakened. The doc notes match D-138 and D-141 and the code (DEFAULT_STATEMENT_TIMEOUT_MS 12_000, query_timeout +500, test-only drain in close()). join-schedule.test.ts is 889 lines; acceptable for a schedule-enumeration test file under the coding-style exception, though moving the fake store into its own helper module would be a reasonable later cleanup (no finding). No BLOCKER or MAJOR. Four MINOR findings of class new. No scratch directory was created, so there was nothing for agent-scratch-clean.",
+    "findings": [
+      {
+        "id": "F-T-019-1701",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 373,
+        "title": "PR #112 — runbook for livekit_removal_unpersisted omits the new replacement trigger added by the 1581 fix",
+        "evidence": "The new runbook bullet says the alert 'means a verified participant_joined could be neither removed from LiveKit nor recorded in the database' and lists three admission causes. The same PR (join-check.ts:348-350) adds a fourth: the pass finished done (the original participant is absent) but a same-identity replacement is connected, and its fresh check could not be written. joinChecker().failClosed and the default retryInbox retain (alertUnpersisted) also raise the alert for this case. An operator who follows the runbook would look for the original participant, but the person at risk is an unchecked replacement. The recovery step (wait for a full 4.5 sweep cycle) is still correct, so only the description is wrong.",
+        "test": "join-retention.test.ts 'F-T-019-1581/1591 …': with a done pass and a replacement PA_new, the alert count is [1] after failClosed although the target itself was not left connected. Suggested fix: add 'or the participant was removed but a replacement with the same identity could not be queued for its own check'.",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1702",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 369,
+        "title": "PR #112 — implementation notes do not say which section-10 statements they supersede (R13 7 s / 7.5 s, 10.5 split)",
+        "evidence": "D-138 says 'the page text is aligned in slice 1d-v's doc update'. Section 10 lives on #105 (d39563b) and still says, in R13, 'statement_timeout 7 s and query_timeout 7.5 s' and 'exhaustion lasts at most one expiry … (7.5 s at the defaults)'. Its 10.5 rows also assign the unpersisted alert differently from D-138(2). The new notes state the D-141 and D-138 values, but they never say that they replace those sentences. D-128 merges the 1d stack together, so the combined page will carry both 7 s (R13) and 12 s (notes) with no precedence marker. This is a documentation inconsistency only; the code uses 12 s.",
+        "test": "git show d39563b:projects/yaarian/services/backend/docs/join-check.md | grep -n '7 s and `query_timeout` 7.5 s'; compare with join-check.md:369 at 161e109. Suggested fix: add 'replaces R13's 7 s / 7.5 s and the pool-exhaustion figure; read 10.5's 1d-iv and 1d-iv-b rows as D-138(2)', or align section 10 on #105.",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1703",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/join-removal.test.ts",
+        "line": 182,
+        "title": "PR #112 — AT-late-commit (a) does not observe the fail-closed chain on real Postgres",
+        "evidence": "Variant (a) asserts only state 'pending'/work 'remove' and one room_cleanup row. The late decision COMMIT produces both by itself, so the assertions hold whether or not U and postpone ran after the lock wait. 'P5 waits behind a call-lock holder' is not observable either, because the suite's media.close() always throws, so cleanupRows stays 1 whether P5 ran before, during or after the holder. The title promises that 'the fail-closed chain waits for its row', but nothing measures that. The 2.4 s commit hold against Dc = 2 s puts (a) on the E1 path (in-cap), whose oracle is attempts + 1. Family E covers this in the fake store, so this is a gap in real-Postgres evidence, not a code defect.",
+        "test": "Mutation M4 in rooms/join-check.ts failClosed: add 'return;' right after the successful upsertRemoval in the !result.done branch, so postpone and claim are skipped. Result: 'npx vitest run src/join-removal.test.ts -t AT-late-commit' gives 3 passed, while the family E run gives 5 failed of 14. Suggested fix: in (a), also assert attempts = 1 and alerted = false on the row after 'await reply', and that the removal-retry warn was not called (no R10 admission).",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1704",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+        "line": 865,
+        "title": "PR #112 — family E oracle omits warnings and destroyed clients; the fake lock does not make SELECT … FOR UPDATE wait",
+        "evidence": "Design 10.4 lists warnings and destroyed clients among the observations, and E puts 'postpone, claim … under the row lock'. The E oracle checks store state, attempts, R10 admissions, dispatch, close and settle, but it never asserts services.warnRoomCleanup or db.destroyed. With the default ROOM_CLEANUP_ALERT_ATTEMPTS the claim under the lock never becomes eligible, so a regression that warned or destroyed a client during the lock wait would pass. Separately, the fake lock only blocks UPDATE and INSERT … DO UPDATE. A second SELECT … FOR UPDATE on a held row overwrites the holder instead of waiting, as Postgres would make it. No E schedule reaches that path today (the R10 retry and retryInbox run after C), so this is a limit to note for future families.",
+        "test": "Read join-schedule.test.ts:850-866 (the oracle has no warnRoomCleanup or destroyed assertion) and lines 61-71 (only UPDATE and INSERT … DO UPDATE call waitForRow). Suggested fix: add expect(services.warnRoomCleanup).not.toHaveBeenCalled() and expect(db.destroyed).toEqual([]) to the E oracle, and a comment, or a waitForRow call, for FOR UPDATE.",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -2705,7 +2705,7 @@ six are the recommended options"). The operator's message, quoted:
   which may propose a small backend change; Astra and Opus review it before any code. The explorer-budget fixes
   (1944, 1945, 1962) go into the same pass. #95/#94 stay paused.
 
-## D-137 (PENDING; asked 2026-12-20 ~07:30 EST): T-028 cross-device turn-off rule beyond D-130 (3)
+## D-137 (ANSWERED, see D-142; asked 2026-12-20 ~07:30 EST): T-028 cross-device turn-off rule beyond D-130 (3)
 
 - Asked by: the orchestrator, on the Opus reviewer's MINOR F-T-028-1982 (ship/reviews/T-028.44), which says it needs a
   human decision.
@@ -2749,7 +2749,7 @@ six are the recommended options"). The operator's message, quoted:
   re-cut from main on top of it (T-014 keeps its cut-from-main and no-merge-main rules). Not stacked on the unmerged
   T-015 tip, and not folded into the T-015 stack (that would reopen reviewed slices).
 
-## D-140 (PENDING; asked 2026-12-20 ~08:10 EST): T-028 write rule (#106) after its final review round
+## D-140 (ANSWERED, see D-143; asked 2026-12-20 ~08:10 EST): T-028 write rule (#106) after its final review round
 
 - Asked by: the orchestrator. Review protocol 4.4 and D-136: after the final round, anything still open goes to the
   human.
@@ -2787,3 +2787,27 @@ six are the recommended options"). The operator's message, quoted:
   bounded by one 12.5 s expiry. Opus's reproduction (pr111-opus-cleanroom-lock-wait.test.ts) and Astra's 1541
   reproduction become the acceptance tests. Moving cleanRoom's LiveKit calls out of the call-row lock is the better
   long-term shape but changes T-016 code: backlog item, not part of T-019.
+
+## D-142 (2026-12-20 08:57 EST, operator message): answer to D-137, T-028 cross-device turn-off limit
+
+- Channel: relayed by the operator under the human's standing authority ("keep the ship moving, no questions, take your
+  RECOMMENDED options", 2026-12-19 ~23:50). Operator's message, quoted: "D-137 = (a): accept the cross-device turn-off
+  limit for M1 as a documented limit (one session per account), and add to the multi-session login task's spec a
+  requirement to bound or redesign the cross-device turn-off rule before that task ships."
+- Answer: (a). Changes: F-T-028-1982 is an accepted, documented M1 limit. No multi-session login task exists yet;
+  tasks/M1-plan.md records the requirement so that task's spec carries it when created.
+
+## D-143 (2026-12-20 08:57 EST, operator message): answer to D-140, T-028 write rule (#106)
+
+- Channel: as D-142. Operator's message, quoted: "D-140 = (a): split. #106 at 1f06999 is the design baseline with
+  F-T-028-2044 recorded as OPEN (not waived, not marked fixed; Astra FAIL stays on record); open a separate backend
+  task to remove account-row lock coupling between friends (consent, call gates, chat and call-settings; covers 2044
+  and 2081), designed and reviewed on its own, and record in that task and in PROJECT.md/ledger that it MUST land
+  before the consent toggle is mounted or the Call button is switched on. The backend write-rule slices may start;
+  #95/#94 stay paused until the human says otherwise. #106 itself is NOT merged: it needs the human's explicit merge
+  instruction and I will tell the human that 2044 is open on it."
+- Answer: (a). Changes: #106 at 1f06999 is the T-028 write-rule design baseline; F-T-028-2044 stays OPEN (T-028.49
+  FAIL on record). New task T-029: remove account-row lock coupling between friends (2044, 2081); it MUST land before
+  the consent toggle is mounted or the Call button is switched on (also proposed for PROJECT.md in a PR for the
+  human). New task T-030: implement the #106 write rule in the slices of its section 11.5 (backend first). #95/#94
+  stay paused until the human says otherwise. #106 is not merged without the human's explicit instruction.
