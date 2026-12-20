@@ -1,4 +1,5 @@
 import { Resource, type ResourceSpec } from "../src/sync/resource";
+import { RevisionResource, type RevisionSpec } from "../src/sync/revisionResource";
 import { deferred } from "../test-support/storageFakes";
 
 /** The generic per-field state machine (design sections 2 and 4), with a plain object as the server state. */
@@ -32,6 +33,32 @@ function harness(initial: Settings, extra: Partial<ResourceSpec<Settings, Settin
     await loading;
   };
   return { resource, reads, writes, project, ready };
+}
+
+/** The generic revision case (design addendum, R1-R6): the server state carries a revision, and order is decided by it. */
+interface Revised extends Settings {
+  rev: number;
+}
+function revisionHarness(initial: Revised, schedule?: ResourceSpec<Revised, Settings>["schedule"], extra: Partial<RevisionSpec<Revised, Settings>> = {}) {
+  const reads: ReturnType<typeof deferred<Revised>>[] = [];
+  const writes: { values: Partial<Settings>; answer: ReturnType<typeof deferred<Revised>> }[] = [];
+  const resource = new RevisionResource<Revised, Settings>({
+    read: () => (reads.push(deferred<Revised>()), reads.at(-1)!.promise),
+    write: (values) => (writes.push({ values, answer: deferred<Revised>() }), writes.at(-1)!.answer.promise),
+    fields: { a: (s) => s.a, b: (s) => s.b, q: (s) => s.q },
+    same: (x, y) => x.rev === y.rev,
+    revision: (s) => s.rev,
+    isAmbiguous: (failure) => failure === NETWORK,
+    describe: () => "failed",
+    ...(schedule === undefined ? {} : { schedule }),
+    ...extra,
+  });
+  const ready = async () => {
+    const loading = resource.refresh();
+    reads[0]!.resolve(initial);
+    await loading;
+  };
+  return { resource, reads, writes, ready };
 }
 
 describe("Resource", () => {
@@ -101,28 +128,59 @@ describe("Resource", () => {
     expect(t.reads).toHaveLength(10);
   });
 
-  it("a verification read that never answers holds a pending write for 5 s only; the late answer is discarded and one fresh read follows (consult choice 2)", async () => {
-    const timers: { run: () => void; delay: number }[] = [];
-    const t = harness({ a: 0, b: 0, q: null }, { schedule: (run, delay) => (timers.push({ run, delay }), () => undefined) });
+  it("after an ambiguous write the pending write goes out at once; a read sent after the failure at >= revision clears it (D-111, revision case)", async () => {
+    const timers: { delay: number }[] = [];
+    const t = revisionHarness({ a: 0, b: 0, q: null, rev: 1 }, (run, delay) => (timers.push({ delay }), () => undefined));
     await t.ready();
     t.resource.intend("a", 1);
     t.resource.intend("a", 2); // newer than the request in flight
     t.writes[0]!.answer.reject(NETWORK);
     await settle();
-    expect(t.reads).toHaveLength(2); // the verification read is sent first and never answers
-    expect(t.writes).toHaveLength(1);
-    timers.find((timer) => timer.delay === VERIFY_WAIT_MS)!.run();
+    expect(t.writes.map((write) => write.values)).toEqual([{ a: 1 }, { a: 2 }]); // at first settlement one write becomes two
+    expect(t.reads).toHaveLength(2); // the verification read goes out at once beside the write
+    expect(timers.map((timer) => timer.delay)).not.toContain(VERIFY_WAIT_MS); // nothing waits for a read or a timer
+    t.reads[1]!.resolve({ a: 1, b: 0, q: null, rev: 2 }); // sent after the failure: it clears the doubt
     await settle();
-    expect(t.writes.map((write) => write.values)).toEqual([{ a: 1 }, { a: 2 }]);
-    t.reads[1]!.resolve({ a: 0, b: 0, q: null }); // the late answer: it crossed a write
+    expect(t.resource.getSnapshot()).toMatchObject({ confirmed: { a: 1, rev: 2 }, checking: false });
+    t.writes[1]!.answer.resolve({ a: 2, b: 0, q: null, rev: 3 });
     await settle();
-    expect(t.resource.getSnapshot().confirmed).toEqual({ a: 0, b: 0, q: null });
-    t.writes[1]!.answer.resolve({ a: 2, b: 0, q: null });
+    expect(t.reads).toHaveLength(2); // two reads in all: no third read follows
+    expect(t.resource.getSnapshot()).toMatchObject({ confirmed: { a: 2, b: 0, q: null, rev: 3 }, checking: false });
+  });
+
+  it("an answer with a lower revision never replaces the confirmed state and never clears the doubt", async () => {
+    const t = revisionHarness({ a: 0, b: 0, q: null, rev: 5 });
+    await t.ready();
+    t.resource.intend("a", 1);
+    t.writes[0]!.answer.reject(NETWORK);
     await settle();
-    expect(t.reads).toHaveLength(3); // exactly one fresh read follows the write
-    t.reads[2]!.resolve({ a: 2, b: 0, q: null });
+    t.reads[1]!.resolve({ a: 9, b: 0, q: null, rev: 4 });
     await settle();
-    expect(t.resource.getSnapshot()).toMatchObject({ confirmed: { a: 2, b: 0, q: null }, checking: false });
-    expect(t.reads).toHaveLength(3);
+    expect(t.resource.getSnapshot()).toMatchObject({ confirmed: { a: 0, rev: 5 }, checking: true });
+  });
+
+  it("a read overtaken by another confirmation is repeated at once, three times in a row, and then backs off", async () => {
+    const OVERTAKEN = new Error("overtaken");
+    const timers: { delay: number; run: () => void }[] = [];
+    const t = revisionHarness({ a: 0, b: 0, q: null, rev: 1 }, (run, delay) => (timers.push({ delay, run }), () => undefined), {
+      isSuperseded: (failure) => failure === OVERTAKEN,
+    });
+    await t.ready();
+    t.resource.doubt(); // a fresh read is owed
+    await settle();
+    expect(t.reads).toHaveLength(2);
+    for (const expected of [3, 4, 5]) {
+      t.reads.at(-1)!.reject(OVERTAKEN);
+      await settle();
+      expect(t.reads).toHaveLength(expected); // the next read starts with no timer
+    }
+    expect(timers).toHaveLength(0);
+    t.reads.at(-1)!.reject(OVERTAKEN); // the fourth in a row is a real failure
+    await settle();
+    expect(t.reads).toHaveLength(5);
+    expect(timers.map((timer) => timer.delay)).toEqual([1000]);
+    timers[0]!.run();
+    await settle();
+    expect(t.reads).toHaveLength(6);
   });
 });
