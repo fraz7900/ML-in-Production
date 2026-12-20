@@ -10,6 +10,9 @@
  *   a revision >= the confirmed one; a failed read backs off 1 s doubling to 30 s; a read overtaken by another
  *   confirmation (`isSuperseded`) is repeated at once, a few times in a row at most.
  * - R4 detached: no request without a pending write; an explicit `refresh` while detached and idle is owed until attach.
+ * - R5 coalescing (client-sync section 5): a refresh TRIGGER (`refreshCoalesced`: socket open, foreground) while a read is
+ *   in flight queues ONE follow-up read that every further trigger joins (one active plus one queued). An explicit
+ *   `refresh` (a load) always reads at once; `activeRead` lets a caller join the read in flight instead.
  */
 import { Resource, type ResourceSnapshot, type ResourceSpec } from "./resource";
 
@@ -31,7 +34,8 @@ export class RevisionResource<S, F extends object> extends Resource<S, F> {
   private stated: Partial<F> | null = null; // what my last write's reply said, while it is unconfirmed
   private supersededRun = 0;
   private applyingUntil = NO_DOUBT; // a read up to this seq has a settled confirmation it has not applied yet (F-T-028-1822)
-  private readonly flying = new Set<number>(); // seq of the reads that have not answered
+  private readonly flying = new Map<number, Promise<void>>(); // the reads that have not answered, by seq
+  private queuedRefresh: { promise: Promise<void>; start: () => void } | null = null; // R5: the one follow-up
 
   constructor(private readonly revSpec: RevisionSpec<S, F>) {
     super(revSpec);
@@ -60,11 +64,32 @@ export class RevisionResource<S, F extends object> extends Resource<S, F> {
 
   /** `confirmed` may not show everything that happened after `since` (default: now): one fresh read is owed. */
   doubt(since: number = this.seq): void {
-    if (this.closed || this.finishing !== null) return;
-    this.doubtSeq = Math.max(this.doubtSeq, since);
-    this.stated = null;
+    if (!this.markDoubt(since)) return;
     this.emit();
     this.drain();
+  }
+
+  /**
+   * `doubt` without starting the read: for a read that is itself failing, whose own failure handling (a backoff, or an
+   * immediate repeat when it was only overtaken) decides when the next one starts (F-T-028-1808).
+   */
+  markDoubt(since: number = this.seq): boolean {
+    if (this.closed || this.finishing !== null) return false;
+    this.doubtSeq = Math.max(this.doubtSeq, since);
+    this.stated = null;
+    return true;
+  }
+
+  /** The newest read that has not answered, or null: a caller that only needs fresh state joins it (F-T-028-1807). */
+  activeRead(): Promise<void> | null {
+    const newest = Math.max(NO_DOUBT, ...this.flying.keys());
+    return this.flying.get(newest) ?? null;
+  }
+
+  override close(): void {
+    const queued = this.queuedRefresh;
+    super.close();
+    queued?.start(); // resolves its callers: a closed resource reads nothing
   }
 
   setUnresolved({ total, foreign, readSettled }: { total: number; foreign: number; readSettled?: true }): void {
@@ -91,8 +116,23 @@ export class RevisionResource<S, F extends object> extends Resource<S, F> {
     return this.read(false);
   }
 
+  /** R5: a refresh trigger. Reads at once when nothing is in flight, else joins the single queued follow-up. */
+  refreshCoalesced(): Promise<void> {
+    if (this.closed || this.finishing !== null || this.flying.size === 0) return this.refresh();
+    if (this.queuedRefresh !== null) return this.queuedRefresh.promise;
+    let start!: () => void;
+    const promise = new Promise<void>((resolve) => {
+      start = () => {
+        this.queuedRefresh = null;
+        resolve(this.refresh());
+      };
+    });
+    this.queuedRefresh = { promise, start };
+    return promise;
+  }
+
   private covered(): boolean {
-    return [...this.flying].some((seq) => seq > this.doubtSeq);
+    return [...this.flying.keys()].some((seq) => seq > this.doubtSeq);
   }
 
   private waitingForOffers(): boolean {
@@ -138,10 +178,17 @@ export class RevisionResource<S, F extends object> extends Resource<S, F> {
     this.stated = null;
   }
 
-  protected override async read(verifying: boolean): Promise<void> {
+  protected override read(verifying: boolean): Promise<void> {
     this.seq += 1;
     const seq = this.seq;
-    this.flying.add(seq);
+    let finished!: () => void;
+    const promise = new Promise<void>((resolve) => (finished = resolve));
+    this.flying.set(seq, promise);
+    void this.complete(seq, verifying).finally(finished);
+    return promise;
+  }
+
+  private async complete(seq: number, verifying: boolean): Promise<void> {
     let fresh: S | null = null;
     let failure: unknown = null;
     let failed = false;
@@ -158,6 +205,7 @@ export class RevisionResource<S, F extends object> extends Resource<S, F> {
     if (seq >= this.applyingUntil) this.applyingUntil = NO_DOUBT; // its result is applied (or its doubt recorded)
     this.emit();
     this.drain();
+    if (this.flying.size === 0) this.queuedRefresh?.start();
   }
 
   private applyFresh(seq: number, fresh: S): void {

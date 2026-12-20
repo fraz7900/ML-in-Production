@@ -431,7 +431,10 @@ describe("the sign-out drain and a run of read conflicts (F-T-028-1704, F-T-028-
     expect(t.gets).toHaveLength(1); // and no read starts
   });
 
-  it("a recovery read whose confirmation always conflicts: the refresh and four immediate repeats, then one 1 s timer", async () => {
+  // F-T-028-1808: this test pinned four immediate repeats, an artifact of the failed read raising the doubt and starting
+  // the next read BEFORE its own failure was counted; the design says "at most three times in a row" (SUPERSEDED_LIMIT 3),
+  // so the assertion was wrong, not the finding.
+  it("a recovery read whose confirmation always conflicts: the refresh and three immediate repeats, then one 1 s timer", async () => {
     const timers: { delay: number }[] = [];
     const t = await loadedHarness(state(false), { schedule: (_run, delay) => (timers.push({ delay }), () => undefined) });
     t.server.confirm = () => {
@@ -448,7 +451,7 @@ describe("the sign-out drain and a run of read conflicts (F-T-028-1704, F-T-028-
       await tick();
     }
     const backoffs = timers.filter((timer) => timer.delay !== CONFIRM_TIMEOUT_MS).map((timer) => timer.delay);
-    expect({ gets: t.gets.length, posts: t.posts.length, backoffs }).toEqual({ gets: 6, posts: 6, backoffs: [1000] }); // counts include the initial load
+    expect({ gets: t.gets.length, posts: t.posts.length, backoffs }).toEqual({ gets: 5, posts: 5, backoffs: [1000] }); // counts include the initial load
   });
 });
 

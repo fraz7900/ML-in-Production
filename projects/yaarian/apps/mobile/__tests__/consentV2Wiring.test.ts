@@ -84,19 +84,23 @@ describe("the v2 socket and resync wiring follows the scope's protocol", () => {
     }
   });
 
-  it("a v2 socket that re-opens after a drop resyncs the scope once; the first open does not", async () => {
+  // F-T-028-1810: this test used to assert that the FIRST open does not resync, which contradicts PROJECT.md (clients
+  // resync over REST on (re)connect) and client-sync section 5; the finding proves that assertion wrong.
+  it("a v2 socket resyncs the scope each time it opens, the first open included, and not again for a repeated open", async () => {
     const { resync } = mountSignedIn(2);
-    mockV2Sockets[0]!.onStatus("open");
-    await settle();
-    expect(resync).not.toHaveBeenCalled();
-    mockV2Sockets[0]!.onStatus("closed");
-    await settle();
-    expect(resync).not.toHaveBeenCalled(); // a close alone reads nothing
+    mockV2Sockets[0]!.onStatus("connecting");
+    expect(resync).not.toHaveBeenCalled(); // connecting reads nothing
     mockV2Sockets[0]!.onStatus("open");
     await settle();
     expect(resync).toHaveBeenCalledTimes(1);
+    mockV2Sockets[0]!.onStatus("closed");
+    await settle();
+    expect(resync).toHaveBeenCalledTimes(1); // a close alone reads nothing
     mockV2Sockets[0]!.onStatus("open");
-    expect(resync).toHaveBeenCalledTimes(1); // only the first open after a drop
+    await settle();
+    expect(resync).toHaveBeenCalledTimes(2);
+    mockV2Sockets[0]!.onStatus("open");
+    expect(resync).toHaveBeenCalledTimes(2); // only a transition to open
   });
 
   it("returning to the foreground resyncs a v2 scope; moving to the background does not", async () => {

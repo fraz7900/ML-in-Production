@@ -265,11 +265,11 @@ across a dispatch (D-116).
 3. **Reads are confirmed too.** Rule: the initial load and every refresh read are confirmed by their own POST, and the value
    applied is the confirmed one. Rule: a read whose receipt names a stale base conflicts and one fresh read decides: a 409
    `conflict` or a 410 `receipt_expired` (another confirmation overtook the receipt) owes one coalesced fresh confirmed
-   read. That read starts at once, because the failed read raises the doubt and the doubt starts the next read before
-   `RevisionResource` counts the superseded failure (`SUPERSEDED_LIMIT` 3). A read whose confirmation conflicts every time
-   therefore runs the refresh and four immediate repeats (five reads), then waits 1 s, and backs off 1 s doubling to 30 s
-   on every further conflict until a read is verified. Any other failure (including a lost POST or its timeout) backs
-   off 1 s doubling to 30 s at once. (Observed and pinned by `consentReceipts.test.ts`, F-T-028-1702.)
+   read, repeated at once at most three times in a row (`SUPERSEDED_LIMIT` 3): the failed read only marks the doubt, and
+   its own failure handling decides when the next read starts, so a read whose confirmation conflicts every time runs
+   the refresh and three immediate repeats (four reads), then waits 1 s, and backs off 1 s doubling to 30 s on every
+   further conflict until a read is verified. Any other failure (including a lost POST or its timeout) backs off 1 s
+   doubling to 30 s at once, with no other read in between (F-T-028-1808; pinned by `consentReceipts.test.ts`).
 4. **Events.** Rule: an uncontested event needs exactly one POST and no read. A conflicting one is settled by the one fresh
    read. Before the fresh read is confirmed, `confirmed` is the last confirmed value; the mutual note and the call action
    are not shown while any offer or recovery is unresolved ("checking").

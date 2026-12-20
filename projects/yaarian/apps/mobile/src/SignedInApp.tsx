@@ -67,15 +67,15 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   const consentV2 = scope?.consentProtocol === 2;
 
   useEffect(() => {
-    let wasClosed = false;
+    let previous: SocketStatus | null = null;
     const onStatus = (status: SocketStatus) => {
       setSocketStatus(status);
-      // v2 only: an event may have been dropped while the socket was down, so each consent re-reads (design section 10).
-      if (status === "closed") wasClosed = true;
-      if (status === "open" && wasClosed) {
-        wasClosed = false;
-        scope?.resync();
-      }
+      // v2 only: every time the socket becomes open, including the first, each consent re-reads: a change made between
+      // the initial snapshot and this connection (or while it was down) is not an event on it (PROJECT.md M1 delivery
+      // rule, client-sync section 5, F-T-028-1810).
+      const opened = status === "open" && previous !== "open";
+      previous = status;
+      if (opened) scope?.resync();
     };
     // Friendship changes are handled here, not by whichever screen happens to be mounted.
     const friendsChanged = (event: { type: string; request?: { status: string } }) =>

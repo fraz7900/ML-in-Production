@@ -33,7 +33,8 @@ interface Job<O> {
   receipt: string;
   /** What the offer came from: a read waits for its own confirmation, a PUT reply is mine, an event is from elsewhere. */
   kind: OfferKind;
-  done(revision: number): void;
+  /** `kind` is the job's kind when it settles: an echo that became its writer's reply (`promote`) reports "reply". */
+  done(revision: number, kind: OfferKind): void;
   failed(failure: ConfirmFailure): void;
 }
 
@@ -82,6 +83,19 @@ export class ConfirmQueue<O> {
     this.queued = [...this.queued, { offer, receipt, kind, ...handlers }];
     this.publish();
     this.pump();
+    return true;
+  }
+
+  /**
+   * My own PUT reply arrived for a receipt that is already pending as an event (the echo came first): the pending
+   * offer becomes the writer's reply, so it is not "from elsewhere" and survives a detach (F-T-028-1806). False when no
+   * pending event job holds the receipt.
+   */
+  promote(receipt: string): boolean {
+    const job = [...this.queued, ...(this.active === null ? [] : [this.active])].find((item) => item.receipt === receipt);
+    if (job === undefined || job.kind !== "event") return false;
+    job.kind = "reply";
+    this.publish();
     return true;
   }
 
@@ -156,7 +170,7 @@ export class ConfirmQueue<O> {
     if (this.active !== job) return;
     this.active = null;
     this.remember(job);
-    if (typeof outcome === "number") job.done(outcome);
+    if (typeof outcome === "number") job.done(outcome, job.kind);
     else job.failed(outcome);
     this.publish(job.kind === "read");
     this.pump();

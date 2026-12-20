@@ -55,6 +55,7 @@ export class ConsentSyncV2 implements ConsentView, ScopeOwned {
   private detached = false; // starts attached, as the v1 object does
   private finishing = false;
   private retired = false;
+  private attachRead: Promise<void> | null = null; // the owed read attach started in this turn; a load joins it
   private lastWritten: boolean | null = null; // what the user last wrote, shown until its confirmation settles
   private readonly listeners = new Set<() => void>();
   private readonly unsubscribe: (() => void) | null;
@@ -128,11 +129,18 @@ export class ConsentSyncV2 implements ConsentView, ScopeOwned {
   attach(): void {
     this.views += 1;
     this.detached = false;
+    const before = this.resource.activeRead();
     this.resource.attach();
+    const started = this.resource.activeRead();
+    if (started === null || started === before) return;
+    // A mounting view attaches and then loads in the same turn: that load joins the owed read attach just started
+    // instead of starting a second GET (F-T-028-1807). Any later load reads on its own.
+    this.attachRead = started;
+    void Promise.resolve().then(() => (this.attachRead = null));
   }
 
   async load(): Promise<void> {
-    await this.resource.refresh();
+    await (this.attachRead ?? this.resource.refresh());
   }
 
   flip(enabled: boolean): void {
@@ -143,7 +151,7 @@ export class ConsentSyncV2 implements ConsentView, ScopeOwned {
   resync(): void {
     if (this.finishing || this.retired) return;
     if (this.detached) this.resource.doubt();
-    else void this.resource.refresh();
+    else void this.resource.refreshCoalesced();
   }
 
   /** A live v2 `consent.updated` event: an offer for this viewer, confirmed by its own POST before it counts. */
@@ -170,8 +178,10 @@ export class ConsentSyncV2 implements ConsentView, ScopeOwned {
 
   close(): void {
     this.unsubscribe?.();
-    this.queue.stop();
+    // The resource first: stopping the queue publishes "nothing unresolved", which would dispatch a held enable on a
+    // resource that is still open (F-T-028-1804).
     this.resource.close();
+    this.queue.stop();
   }
 
   /** A 404 on any request retires the friendship's resource: nothing is requested for it again. */
@@ -187,8 +197,9 @@ export class ConsentSyncV2 implements ConsentView, ScopeOwned {
   private retire(): void {
     if (this.retired) return;
     this.retired = true;
+    this.resource.close(); // before the queue stops, as in `close` (F-T-028-1804)
     this.queue.stop();
-    this.resource.close();
+    this.snapshot = this.build(this.source); // the retired friend is no longer callable in the cached view (F-T-028-1805)
     this.notify();
   }
 
@@ -201,7 +212,9 @@ export class ConsentSyncV2 implements ConsentView, ScopeOwned {
       if (this.detached) throw new ConfirmFailure(DETACHED); // no POST while nobody looks: the offer is owed until attach
       return confirmedFrom(offer, await this.confirmed(offer, "read"));
     } catch (failure) {
-      if (failure instanceof ConfirmFailure) this.resource.doubt(this.detached ? this.resource.mark() : startedAt);
+      // The read's own failure handling starts the next read (after a backoff, or at once when it was only overtaken):
+      // doubting here would start another GET first (F-T-028-1808).
+      if (failure instanceof ConfirmFailure) this.resource.markDoubt(this.detached ? this.resource.mark() : startedAt);
       throw failure;
     }
   }
@@ -216,25 +229,31 @@ export class ConsentSyncV2 implements ConsentView, ScopeOwned {
   private async write(enabled: boolean): Promise<null> {
     const offer = await this.guard(this.api.setCallConsentOffer({ friendshipId: this.friendshipId, enabled }));
     this.lastWritten = enabled;
-    this.resource.noteReply({ enabled: offer.mine });
-    this.enqueueOffer(offer, "reply");
+    // A reply whose receipt was already seen and settled is old news (the echo was confirmed, and something newer may
+    // have happened since): it must not stand in for the server's state when a later turn-off is compared (F-T-028-1803).
+    if (this.enqueueOffer(offer, "reply")) this.resource.noteReply({ enabled: offer.mine });
     return null;
   }
 
-  /** An event or a PUT reply. A detached event is not confirmed (it is owed as one read); my own reply always is. */
-  private enqueueOffer(offer: CallConsentOffer, kind: "event" | "reply"): void {
-    if (this.finishing || this.retired) return;
+  /**
+   * An event or a PUT reply. A detached event is not confirmed (it is owed as one read); my own reply always is.
+   * True when the offer is now pending for this call: queued, or (a reply whose echo came first) the echo promoted to
+   * the writer's reply. False for a duplicate that is already settled, and when nothing was accepted.
+   */
+  private enqueueOffer(offer: CallConsentOffer, kind: "event" | "reply"): boolean {
+    if (this.finishing || this.retired) return false;
     const arrivedAt = this.resource.mark();
     if (kind === "event" && this.detached) {
       this.resource.doubt(arrivedAt);
-      return;
+      return false;
     }
-    this.queue.enqueue(offer, kind, {
-      done: (revision) => {
-        if (kind === "reply") this.resource.noteReply(null);
+    const queued = this.queue.enqueue(offer, kind, {
+      done: (revision, settledAs) => {
+        if (settledAs === "reply") this.resource.noteReply(null);
         this.resource.offer(confirmedFrom(offer, revision));
       },
       failed: () => this.resource.doubt(arrivedAt), // a conflict, an expiry or a lost POST: one coalesced fresh read
     });
+    return queued || (kind === "reply" && this.queue.promote(offer.receipt));
   }
 }
