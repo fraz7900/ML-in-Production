@@ -967,3 +967,10 @@ WSL (as your normal user):
   4b8dd0da, Sonnet; the D-089 text is its brief): plain-key allow rule in the guard (escapes, aliases, anchors, tags,
   `?` keys refused before any pnpm call), the 5 failing tests first, plus MINOR 601, 603, 605 (602 if small). Then
   Checker, short Opus check (lower of claude-default/claude3), one codex-academic Astra delta; accept on PASS.
+- 2026-12-19 ~20:25 EST T-026.2 fresh Opus round-2 delta of PR #57 (0ef30f5, claude3): FAIL. Round-1 1, 3-6 fixed, 2
+  fixed vs main, 7 fixed except length (MINOR); claims (a) and (b) confirmed by an independent model and code reading.
+  New MAJOR F-T-026-101: H1 and the slice plan still put slice 3 inside T-023 slice 2 (now PR #59, no revision work,
+  changes resource.ts and adds hint-dependent tests H1 does not name); MINOR 102 (H2 leftover-leak wording). All open
+  findings are in the design note, no BLOCKER, no Astra cost: under D-066 the orchestrator runs ONE narrow doc-only pass
+  (author d5981e64, claude3; message brief) plus one fresh Opus check, then informs the human; H1/H2 are asked only
+  after that. T-026 rejected and restarted.

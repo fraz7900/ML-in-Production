@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-026",
+  "verdict": "FAIL",
+  "reviewed_head": "0ef30f5a1675ac00e37ec474f2e01975bec9d97f",
+  "base": "5ce5f75936f75a27dba5f957ff0c579b6852ecd0",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "6cb564d2-f541-477d-a611-5b0bc3a7d92d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T01:07:25.803108+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "Fresh Opus round-2 delta review (docs/review-protocol.md 4.3) of the T-026 design note, PR #57, fix pass 1 = 5ce5f75..0ef30f5 (735c6f0, 0ef30f5), one file projects/yaarian/docs/revision-design.md. Head verified: 0ef30f5. Code citations were checked on origin/main c4e3aea (its projects/yaarian equals b6f9903): consent/routes.ts:21-45, 58, 67-76, 78-107 (93, 94-101, 102-103), 109-124; delivery.ts:184-198, 220-225, 276-294, 282-289, 302; friends.ts:59-77, 185; calls/routes.ts:46, 248, 313; rooms/routes.ts:32; chat.ts:19, 51; safety/routes.ts:35; resource.ts:54, 112-114, 128. All are correct. Round 1: F-T-026-1, 3, 4, 5 and 6 are fixed. F-T-026-2 is fixed against c4e3aea: I spot-checked consentSync.test.ts:115-120, 146, 164, 172-186, D040Stronger:48/52/53-56, Round1:129, acceptance A8, F14a, F14b, 303 traces 1-2, resource.test.ts:104-127 and delta :58, :129-135, :160-167 under R1-R6, and every replacement holds. F-T-026-7 is fixed except the length (312 lines against the brief's ~260). Claim (a) is CONFIRMED by an independent model written before I read the author's models (r2-opus-watermark-model.mjs). With the socket check, a friend event for an offline V is never marked (gap 0); without the check the gap is 2. Ordering is safe on 5000 random schedules (one value per revision), and every revision V never sees comes from an over-mark. Claim (b), fact 5, is CONFIRMED in code. F's enable that makes consent mutual sends V an authorize-gated event (consent/routes.ts:96-101, delivery.ts:282-289) and a consent.mutual push gated on still-mutual (consent/routes.ts:102-103, delivery.ts:184-198). F's revoke sends only F's own-session event (:93). So any delivered event or push already reveals the re-enable and the silent revoke before it, today and under both schemes. The author's models, run as scratch copies, reproduce the note's claims: watermark-repro and watermark-socket pass 1-7 and 1b; both mutants fail 5-7; round 1 on scheme A has 4 FAIL. NEW: F-T-026-101 (MAJOR). T-023 slice 2 is PR #59 (session scope, fb77f01, accepted under D-083, base c4e3aea, awaiting merge). It contains no revision work, yet the note still says 'Slice 3 = T-023 slice 2'. PR #59 rewrites resource.ts and consentSync.ts, shifts clientSync.acceptance.test.ts after line 302, and adds hint-dependent assertions that change under R1-R6 and that H1 does not name: sessionScope.test.ts test 8, s2AstraGuards 307, and the finish()-takes-no-hints tests, which R2 contradicts as written. So H1's 'these assertions change, and nothing else' is false for the code slice 3 will start from. F-T-026-102 (MINOR). H2 calls the residual 'recorded as shown and then lost in transit' and cites 2000 schedules. In fact the main trigger is F (or V) revoking between the mark and the send-time authorize, a case where today V receives neither the event nor the push. The author's model makes mark and send atomic, so it cannot see this; my model's trace and 196/222 hole schedules show it. Section 1 does list 'send-time authorize failing', so this is a wording fix to H2 ('only option that meets the spec's privacy rule' overclaims). READINESS: H1 is NOT ready. Re-base its list on PR #59's head (or the main it merges into), add the PR #59 assertions, add a finish/close exception to R2, and say where slice 3 now lives. H2 is NOT ready verbatim, but facts 1-5, both schemes, the costs and the options are correct; it needs only the residual sentence corrected (F-T-026-102). VERDICT: FAIL (F-T-026-101 open MAJOR, class new). No production code or note edited; scratch under data/r2 only.",
+    "findings": [
+      {
+        "id": "F-T-026-1",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/revision-design.md",
+        "line": 19,
+        "title": "H2 understated the per-viewer revision leak (both directions, cycle counting, the friend's current toggle) and missed the served-watermark alternative",
+        "evidence": "Fixed at 0ef30f5. Section 1 facts 1-4 (lines 21-31) state the missed period, the revealed silent revoke with no polling, +2 per cycle, and what V knows by design (mutual equals F's current toggle while V is on; nothing while V is off). Fact 5 (lines 32-37) adds today's event and push channel. I verified it in code: consent/routes.ts:94-103 sends V an authorize-gated event and a still-mutual-gated consent.mutual push on F's enable, and F's revoke sends only its own event (:93). Scheme B is worked out (lines 42-76): derived revision, marks committed before sending, the socket check, a proof, cost (4 columns, a GET write, one extra locked transaction per friend event, best-effort interaction) and the over-mark residual. Recommendation B with reasons (lines 78-79); 'no alternative found' dropped. My independent model confirms facts 1-3 vanish under B and that ordering is safe. The H2 wording of the residual is tracked separately as F-T-026-102.",
+        "test": "ship/reports/review-artifacts/T-026/r2-opus-watermark-model.mjs (checks (a), (a'), random uniqueness PASS); author's fix1-author/watermark-socket.mjs run as a scratch copy: 1, 1b, 2-7 PASS",
+        "decision": null
+      },
+      {
+        "id": "F-T-026-2",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/revision-design.md",
+        "line": 157,
+        "title": "H1 listed too few hint-dependent tests and promised PUT assertions stay verbatim",
+        "evidence": "Fixed against origin/main c4e3aea. The section 6 table (lines 162-185) lists file:line, the current assertion, its replacement and the reason. It includes every item the brief required: acceptance A8 :187, D040Stronger :48/:52, Round1 :129, resource.test.ts:104-127, delta :129 puts [false] -> []. It adds more (consentSync :146, :164, :172-186; F14a/b; 303 traces; delta :38-39, :58, :68-75, :88-89, :94-95, :116-121, :160-167). The 'PUTs verbatim' promise is dropped (line 197; H1 lines 264-266). The kept invariants and their tests are listed (lines 187-197). I traced 18 rows under R1-R6 at c4e3aea and found no error. The list's completeness against the code slice 3 will actually start from (PR #59) is the new finding F-T-026-101.",
+        "test": "round-1 model check 4 (puts []) PASS as the listed outcome in fix1-author/watermark-repro.mjs (scratch copy); manual traces of the cited rows",
+        "decision": null
+      },
+      {
+        "id": "F-T-026-3",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/revision-design.md",
+        "line": 182,
+        "title": "F-T-023-101 probe was claimed to pass verbatim",
+        "evidence": "Line 182: 'delta :105-109 (F-T-023-101) | adapted with a revisioned initial state; :109 GET count kept | R6'. H1 line 263 says the same.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-026-4",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/revision-design.md",
+        "line": 229,
+        "title": "Known limits understated the ambiguous-write lost reversal",
+        "evidence": "Section 8 (lines 229-233) gives the trace, says it loses the reversal and not only freshness, says it is not a regression (an early verification read can retire the OFF today), and points to contract need 1 or T-014.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-026-5",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/revision-design.md",
+        "line": 123,
+        "title": "Settings PUT must move into change() to send call_settings.updated after commit",
+        "evidence": "Section 5 row (line 123): the settings PUT moves into change() with lockAccounts(db, me), compares, runs a conditional UPDATE ... RETURNING, and delivers call_settings.updated after commit only when the revision went up. Matches consent/routes.ts:115-124 (today a bare autocommit UPDATE) and delivery.ts:220-225.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-026-6",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/revision-design.md",
+        "line": 214,
+        "title": "Rollout did not fix the merge order of slice 2 and slice 3",
+        "evidence": "Section 7 (lines 214-219): merge order 1 -> 2 -> 3 -> 1b. Slice 2 adds services/backend/test-fixtures/revision-replies.json, checked against live replies by its DB tests. Slice 3 parses it through the mobile boundary, so a slice-3 head without slice 2 is red. The guard is real in CI: .github/workflows/yaarian.yml brings up compose and runs test:m1, and the DB suites skip only when YAARIAN_DB_TESTS=0 (services/backend/src/test-db.ts:7).",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-026-7",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/revision-design.md",
+        "line": 3,
+        "title": "Note path, length and base differ from the spec (base and O1 fixed; length still over the brief's limit)",
+        "evidence": "Line 3 now states base dd3e87c and cites code at c4e3aea (= b6f9903 for projects/yaarian). O1 is closed (line 239). The fix brief says to keep the note 'under about 260' lines; at 0ef30f5 it has 312. This does not gate.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-026-101",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/revision-design.md",
+        "line": 216,
+        "title": "Slice 3 is still placed 'inside T-023 slice 2', but T-023 slice 2 is PR #59 (session scope, accepted without revisions); H1's 'and nothing else' misses the hint-dependent tests PR #59 adds, and R2 contradicts its finish()/close() rules",
+        "evidence": "Lines 131 and 216 say slice 3 = T-023 slice 2. tasks/T-023.md (origin/main) defines slice 2 as sync/sessionScope.ts. PR #59 is that slice (fb77f01, base c4e3aea), accepted under D-083 and awaiting merge, and it has no revision work. Slice 3 must wait for slice 2 (backend) on main, so it will start from a main that contains PR #59. PR #59 rewrites resource.ts (+59: finish(), close(), receive() ignores events while finishing or closed) and consentSync.ts (owned instance subscribes to the bus; 'a detached one still holds the hints it gets (rule 4)'). It shifts clientSync.acceptance.test.ts after line 302 by +76, then +96, so H1's cited lines 451-591 move. It adds assertions that change under R1-R6 and are named nowhere in the note: sessionScope.test.ts:90-106 test 8 (gets 2 and checking true after attach -> gets 1, server (true,true), checking false); s2AstraGuards.test.ts:14-24 (checking true after onEvent -> false). s2R2Opus.test.ts:68-87 and s2Fix1Guards.test.ts:63-73 require that finish() take no events, but R2 (line 137) says events are 'always offered, even while detached' with no finish/close exception. H1 (lines 252-266) tells the human 'these assertions change, and nothing else'. That is false for the code slice 3 will change. Approving by c4e3aea line numbers would leave slice 3 rewriting unapproved assertions, which tasks/T-026.md acceptance 3 and PROJECT.md (no weakened tests) forbid. Fix: state where slice 3 now lives (its own stacked PR after PR #59 and slice 2, or the orchestrator's choice). Re-base the section 6 table and H1 on PR #59's head (or the main it merges into), add the PR #59 assertions above, and give R2 an explicit exception: events are ignored while the scope is finishing or closed (T-023 slice 2).",
+        "test": "ship/reports/review-artifacts/T-026/r2-opus-h1-pr59-check.sh (exit 1: four PR #59 hint-dependent tests not named in the note; prints the shifted hunks and the stale placement lines)",
+        "decision": null
+      },
+      {
+        "id": "F-T-026-102",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/revision-design.md",
+        "line": 303,
+        "title": "H2 describes scheme B's residual as a transit loss and claims '2000 schedules' and 'only option that meets the privacy rule'; the main trigger is a revoke between mark and send, which the author's model cannot express",
+        "evidence": "Section 1 (lines 73-75) correctly lists 'send-time authorize failing' among over-mark cases. H2 (lines 301-304) says only 'if a live update is recorded as shown and then lost in transit, (1) can reappear', and 'It reveals nothing beyond the value itself (checked on 2000 random schedules)'. Line 309 says B is 'the only option that meets the spec's privacy rule'. Trace (my model, check 'Residual race'): V on and connected; F enables; the friend job marks (r+1, mutual) and commits; F revokes before delivery.event's per-socket authorize (delivery.ts:282-289) takes the account locks; authorize refuses, so nothing is sent. V's next GET shows r+2 with an unchanged value, revealing F's brief enable. Today in this trace V receives neither the event (authorize) nor the push (friendshipPushEligible requireMutual). So this is a new leak in exactly fact (1)'s scenario, not a transport fault. V's own revoke in the same window also reveals F's enable (V's PUT reply jumps by 2). In 5000 random schedules, 222 leave a revision V never saw: 130 from F's revoke, 66 from V's revoke, 26 from a socket closing. The author's fix1 model (watermark-socket.mjs deliver(): authorize, mark and send in one step) cannot produce this, so its '2000 schedules, zero information' result does not cover it. In practice the window is short (the mark commit until authorize gets the locks, longer under queue or gate load). Fix (wording only): in H2, say that (1) can also reappear if F (or V) turns consent off in the moment between the server recording the update and sending it, or if the connection drops then. Qualify 'checked on 2000 random schedules' and 'the only option that meets the spec's privacy rule' to 'except in that race'.",
+        "test": "ship/reports/review-artifacts/T-026/r2-opus-watermark-model.mjs (check 'Residual race' FAILs against the H2 claim; the random-schedule cause counts are printed)",
+        "decision": null
+      }
+    ]
+  }
+}
