@@ -1,0 +1,4 @@
+f596d79 releaseQueued tests over 7d26701 confirmQueue.ts (expect RED): RED | ● ConfirmQueue › releases the queued offers that are not my own PUT reply, failing them as detached, and keeps the replies queued | ● ConfirmQueue › releasing with nothing to release changes nothing | Tests:       2 failed, 7 passed, 9 total
+f596d79 releaseQueued tests over b86db7f confirmQueue.ts (expect GREEN): GREEN | Tests:       9 passed, 9 total
+2caef78 P1 over 527334a consentSyncV2.ts (expect RED: P1 only): RED | ● a resource with no view starts no confirmation (F-T-028-1701, D-053) › P1 a queued event offer is not POSTed after the view detaches; it becomes one owed read, done on attach | Tests:       1 failed, 26 skipped, 1 passed, 28 total
+2caef78 P1 over 06d02ac consentSyncV2.ts (expect GREEN): GREEN | Tests:       26 skipped, 2 passed, 28 total

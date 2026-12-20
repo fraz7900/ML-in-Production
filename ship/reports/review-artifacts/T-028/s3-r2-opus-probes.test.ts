@@ -31,11 +31,15 @@ it("Q1 a read queued behind a foreign POST when the view detaches is not POSTed;
   t.sync.attach();
   await ticks();
   expect(t.gets).toHaveLength(3); // one owed read on attach
+  expect(t.posts).toHaveLength(readReceipt); // no POST before that read answers
+  t.gets[2].answer.resolve(state(true, false));
+  await ticks();
   expect(t.sync.getSnapshot()).toMatchObject({ server: state(true, false), checking: false });
 });
 
 it("Q2 with two views, one detaching releases nothing: the queued offer is still confirmed", async () => {
   const t = await loadedHarness(state(false));
+  t.sync.attach(); // the first counted view (the harness never attached)
   t.sync.attach(); // a second view
   t.hold();
   t.event(state(true, false));
@@ -58,7 +62,17 @@ it("Q3 after release, re-attaching before the in-flight POST settles converges o
   t.sync.attach();
   await tick();
   t.release();
-  await ticks(8);
+  await ticks(4);
+  const answered = new Set<unknown>([t.gets[0]]);
+  for (let round = 0; round < 6; round += 1) {
+    for (const get of t.gets.filter((item: unknown) => !answered.has(item))) {
+      answered.add(get);
+      get.answer.resolve(state(false, false));
+    }
+    await ticks(2);
+  }
+  console.log(JSON.stringify({ q3: { gets: t.gets.length, posts: t.posts.length } }));
+  expect(t.gets.length).toBeLessThanOrEqual(3); // bounded: no read loop after re-attach
   expect(t.sync.getSnapshot()).toMatchObject({ server: state(false, false), checking: false });
 });
 

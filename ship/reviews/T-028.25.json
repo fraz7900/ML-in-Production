@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "PASS",
+  "reviewed_head": "6e0d8abc0c5f1ec26d6a9496bdcd1d1b237d7ba1",
+  "base": "7d26701514d534396897b6d35a176e1c487d1112",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "22c4a6cd-7b6c-45cf-982f-39669053ee6d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T08:12:32.320579+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "T-028 slice 3 mobile stack, round-2 Opus delta review (fresh, no authoring context). Verdicts: #95 PASS at 6e0d8ab; #94 PASS at 682c50f (#89 PASS at 365951a is unchanged and was not re-reviewed). Deltas reviewed: #95 7d26701..6e0d8ab (+59/-1: ConfirmQueue.releaseQueued +14 src, its two tests, the 1705 test) and #94 527334a..682c50f restacked on 6e0d8ab (range-diff: the three round-1 commits are identical; +221/-7: dispose() calls releaseQueued(DETACHED), the literal 'detached' becomes the DETACHED constant, P1 and a reply guard, the drain and read-conflict tests, consentV2Wiring.test.ts, docs 10.3/10.6/OQ note). Checks at 682c50f: npm ci --ignore-scripts, typecheck, lint and YAARIAN_DB_TESTS=1 npm run test:m1 all pass (mobile 45 suites, 408 passed, 10 todo; shared 266; backend 177). No dependency or lockfile change. Tests first: s3-r2-opus-tests-first.txt shows f596d79's releaseQueued tests red over 7d26701 (2 failed) and green over b86db7f; 2caef78's P1 red over 527334a and green over 06d02ac. Existing tests: the only removed test line in either delta is the confirmQueue.test.ts import, widened to add DETACHED; resource.test.ts gains one test and changes nothing else; every other changed test file is new in this stack, and the round-1 commits (with all D-111-listed changes) are byte-identical, so no D-111-listed or unlisted assertion changed and nothing was weakened or deleted. Behaviour: the only runtime change is F-T-028-1701 (dispose releases queued non-reply offers and queued reads); the DETACHED rename is behaviour-neutral. It matches the design of record (addendum 1b0358e lines 229-230: 'Keep other detached offers as a refresh obligation. Start no idle detached request, including a POST.'). The round-1 probe P1 now passes. Mutations (s3-r2-opus-mutate.py, 20 mutants, s3-r2-opus-mutation-results.txt): 17 killed. All 10 releaseQueued/dispose mutants except the cause swap are killed (no release, stop instead, release on every dispose, release replies too, release only events, failed but not removed, no publish, no failure, wrong cause). The survivors: r2-dispose-cause-discarded (equivalent: DISCARDED and DETACHED are both superseded), r2-detached-not-superseded (the 'detached' entry predates the fix; a detached failure starts no read either way) and 94-scope-resync-when-draining (equivalent, as in round 1). Every round-1 survivor except that last one is now killed. Probes (s3-r2-opus-probes.test.ts, all pass): Q1 a read queued behind a foreign POST at detach is never POSTed and one read is owed on attach; Q2 with two views one dispose releases nothing; Q3 re-attaching before the in-flight POST settles converges (3 GETs, bounded); Q4 and Q5 show that the detached GET run with a waiting enable (6 GETs, then 1 s) is identical through the new release path and the pre-existing 'event arrives while detached' path, so the fix introduces nothing there. Receipts are random-nonce AES-GCM (backend consent/receipts.ts), so a released receipt left in the dedupe window cannot block a later GET's offer. One new MINOR (F-T-028-1721, test naming).",
+    "findings": [
+      {
+        "id": "F-T-028-1705",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/resource.test.ts",
+        "line": 225,
+        "title": "#95: the backoff after a verifying read at a lower revision is untested",
+        "evidence": "The new resource test answers a verifying read below the confirmed revision and asserts: no immediate repeat, one 1000 ms timer, still checking, and the next read only when the timer runs. 95-lower-read-no-backoff is now killed (resource.test.ts).",
+        "test": "projects/yaarian/apps/mobile/__tests__/resource.test.ts:225; s3-r2-opus-mutation-results.txt",
+        "decision": null
+      }
+    ]
+  }
+}

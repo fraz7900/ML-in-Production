@@ -1,0 +1,89 @@
+{
+  "summary": "T-028 slice 3 mobile stack, round-2 Opus delta review (fresh, no authoring context). Verdicts: #95 PASS at 6e0d8ab; #94 PASS at 682c50f (#89 PASS at 365951a is unchanged and was not re-reviewed). Deltas reviewed: #95 7d26701..6e0d8ab (+59/-1: ConfirmQueue.releaseQueued +14 src, its two tests, the 1705 test) and #94 527334a..682c50f restacked on 6e0d8ab (range-diff: the three round-1 commits are identical; +221/-7: dispose() calls releaseQueued(DETACHED), the literal 'detached' becomes the DETACHED constant, P1 and a reply guard, the drain and read-conflict tests, consentV2Wiring.test.ts, docs 10.3/10.6/OQ note). Checks at 682c50f: npm ci --ignore-scripts, typecheck, lint and YAARIAN_DB_TESTS=1 npm run test:m1 all pass (mobile 45 suites, 408 passed, 10 todo; shared 266; backend 177). No dependency or lockfile change. Tests first: s3-r2-opus-tests-first.txt shows f596d79's releaseQueued tests red over 7d26701 (2 failed) and green over b86db7f; 2caef78's P1 red over 527334a and green over 06d02ac. Existing tests: the only removed test line in either delta is the confirmQueue.test.ts import, widened to add DETACHED; resource.test.ts gains one test and changes nothing else; every other changed test file is new in this stack, and the round-1 commits (with all D-111-listed changes) are byte-identical, so no D-111-listed or unlisted assertion changed and nothing was weakened or deleted. Behaviour: the only runtime change is F-T-028-1701 (dispose releases queued non-reply offers and queued reads); the DETACHED rename is behaviour-neutral. It matches the design of record (addendum 1b0358e lines 229-230: 'Keep other detached offers as a refresh obligation. Start no idle detached request, including a POST.'). The round-1 probe P1 now passes. Mutations (s3-r2-opus-mutate.py, 20 mutants, s3-r2-opus-mutation-results.txt): 17 killed. All 10 releaseQueued/dispose mutants except the cause swap are killed (no release, stop instead, release on every dispose, release replies too, release only events, failed but not removed, no publish, no failure, wrong cause). The survivors: r2-dispose-cause-discarded (equivalent: DISCARDED and DETACHED are both superseded), r2-detached-not-superseded (the 'detached' entry predates the fix; a detached failure starts no read either way) and 94-scope-resync-when-draining (equivalent, as in round 1). Every round-1 survivor except that last one is now killed. Probes (s3-r2-opus-probes.test.ts, all pass): Q1 a read queued behind a foreign POST at detach is never POSTed and one read is owed on attach; Q2 with two views one dispose releases nothing; Q3 re-attaching before the in-flight POST settles converges (3 GETs, bounded); Q4 and Q5 show that the detached GET run with a waiting enable (6 GETs, then 1 s) is identical through the new release path and the pre-existing 'event arrives while detached' path, so the fix introduces nothing there. Receipts are random-nonce AES-GCM (backend consent/receipts.ts), so a released receipt left in the dedupe window cannot block a later GET's offer. One new MINOR (F-T-028-1721, test naming).",
+  "findings": [
+    {
+      "id": "F-T-028-1701",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSyncV2.ts",
+      "line": 161,
+      "title": "#94: an event offer queued before the view detaches is still POSTed while detached and idle",
+      "evidence": "Fixed at 06d02ac on #95's b86db7f: dispose() (last view only) calls queue.releaseQueued(DETACHED), which removes every queued job except my own PUT replies, republishes the unresolved counts and fails them; an event's failed handler raises one doubt (owed while detached, R4), and a queued read's rejection is superseded. The in-flight POST still settles, and replies stay queued and are confirmed. The round-1 probe P1 and the committed P1 (consentReceipts.test.ts:456) pass; P1 was red before the fix. Mutants r2-dispose-no-release, -stop-instead, -release-before-last-view, -release-includes-replies, -release-only-events, -release-not-removed, -release-no-publish, -release-no-fail and -release-wrong-cause are all killed. Probes Q1-Q5 cover queued reads, two views, early re-attach and a waiting enable.",
+      "test": "projects/yaarian/apps/mobile/__tests__/consentReceipts.test.ts:456 (P1), __tests__/confirmQueue.test.ts releaseQueued tests; ship/reports/review-artifacts/T-028/s3-opus-probes.test.ts P1, s3-r2-opus-probes.test.ts Q1-Q5, s3-r2-opus-tests-first.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1702",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 268,
+      "title": "#94: a conflicting recovery read repeats 4 times at once (5 reads) before backoff; docs and test say at most three",
+      "evidence": "The finding allowed fixing the count or the wording; the wording was fixed. Section 10.3 now states the real run (the refresh and four immediate repeats, then 1 s, then 1-30 s backoff) and why (doubt() starts the next read before SUPERSEDED_LIMIT counts). consentReceipts.test.ts:434 pins it (6 GETs and 6 POSTs including the load, backoffs [1000]). 94-no-superseded and 95-superseded-unbounded, which survived round 1, are now killed. resource.test.ts 'three times in a row' remains true at resource level.",
+      "test": "projects/yaarian/apps/mobile/__tests__/consentReceipts.test.ts:434; s3-r2-opus-mutation-results.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1703",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/consentV2Wiring.test.ts",
+      "line": 115,
+      "title": "#94: the production v2 opt-in and the v2 socket and resync wiring are untested (4 surviving mutants)",
+      "evidence": "The new consentV2Wiring.test.ts covers: v2 scope opens only the v2 socket; v1 keeps the v1 socket and never resyncs; a re-open after a drop resyncs once (not the first open, not a bare close); foreground resyncs (background does not); AppRoot opens ScopeOwner with { consentProtocol: 2 }. All four round-1 survivors (94-app-stays-v1, 94-app-v2-uses-v1-socket, 94-app-reconnect-no-resync, 94-app-no-foreground-resync) are killed by it.",
+      "test": "projects/yaarian/apps/mobile/__tests__/consentV2Wiring.test.ts; s3-r2-opus-mutation-results.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1704",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/consentReceipts.test.ts",
+      "line": 420,
+      "title": "#94: the sign-out drain's queue.stop() is untested (a queued confirmation could start during draining)",
+      "evidence": "'the sign-out drain starts no queued confirmation' queues a second offer behind a held POST, calls finish(), settles the in-flight POST, and asserts the queued receipt is never POSTed and no GET starts. 94-finish-keeps-confirming is now killed. 94-scope-resync-when-draining still survives; it is equivalent, as round 1 noted (ConsentSyncV2.resync checks finishing).",
+      "test": "projects/yaarian/apps/mobile/__tests__/consentReceipts.test.ts:420; s3-r2-opus-mutation-results.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1705",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/resource.test.ts",
+      "line": 225,
+      "title": "#95: the backoff after a verifying read at a lower revision is untested",
+      "evidence": "The new resource test answers a verifying read below the confirmed revision and asserts: no immediate repeat, one 1000 ms timer, still checking, and the next read only when the timer runs. 95-lower-read-no-backoff is now killed (resource.test.ts).",
+      "test": "projects/yaarian/apps/mobile/__tests__/resource.test.ts:225; s3-r2-opus-mutation-results.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1706",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 216,
+      "title": "#94: OQ-1/OQ-2 still cite consentSync.test.ts:114 and :141, which now point at unrelated lines",
+      "evidence": "A note now says the line numbers refer to consentSync.test.ts before the receipt-harness move, and names the two tests ('a consent.updated event between request and reply is not clobbered by that older reply', 'an event that arrives during the reconcile read wins over that read'). Those titles match origin/main. The quotations stay because the R2 acceptance tests match them.",
+      "test": "git show origin/main:projects/yaarian/apps/mobile/__tests__/consentSync.test.ts | sed -n '107p;135p'",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1721",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/__tests__/consentReceipts.test.ts",
+      "line": 475,
+      "title": "#94: the test 'my own PUT reply, queued behind an offer from elsewhere, is still confirmed while detached' queues the reply only after dispose",
+      "evidence": "The PUT is still unanswered when dispose() runs, so its reply is enqueued after detach, and releaseQueued never sees it. The test also passes before the fix (s3-r2-opus-tests-first: 1 passed with 527334a). At consent level, nothing shows that a reply already queued at detach survives the release. The unit test in confirmQueue.test.ts covers it: r2-release-includes-replies is killed there, not by consentReceipts. Test naming and coverage only: answer the PUT before dispose(), or rename the test.",
+      "test": "ship/reports/review-artifacts/T-028/s3-r2-opus-mutation-results.txt (r2-release-includes-replies killed only by confirmQueue.test.ts)",
+      "decision": null
+    }
+  ]
+}
