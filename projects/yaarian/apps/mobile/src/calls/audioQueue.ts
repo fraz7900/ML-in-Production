@@ -67,6 +67,8 @@ export function createAudioQueue(bridge: AudioBridge): AudioQueue {
   let nativeOwner: number | null = null;
   /** True when the last native command for `nativeOwner` did not confirm: the session may still be active. */
   let uncertain = false;
+  /** F-T-015-705: leases whose native stop is dispatched and unacknowledged: they cannot hand their session on. */
+  const stopping = new Set<number>();
   let tail: Promise<unknown> = Promise.resolve();
 
   const enqueue = <T>(job: () => Promise<T>): Promise<T> => {
@@ -77,7 +79,8 @@ export function createAudioQueue(bridge: AudioBridge): AudioQueue {
   const isCurrent = (lease: AudioLease): boolean => lease.id <= counter && !revoked.has(lease.id);
 
   async function stopNative(owner: number): Promise<boolean> {
-    const ack = await attempt(() => bridge.stop());
+    stopping.add(owner);
+    const ack = await attempt(() => bridge.stop()).finally(() => stopping.delete(owner));
     const confirmed = settledOk(ack, false);
     if (confirmed && nativeOwner === owner) {
       nativeOwner = null;
@@ -128,7 +131,7 @@ export function createAudioQueue(bridge: AudioBridge): AudioQueue {
       revoked.add(lease.id);
     },
     transfer: (lease, gen) => {
-      if (!isCurrent(lease) || nativeOwner !== lease.id || uncertain) return null;
+      if (!isCurrent(lease) || nativeOwner !== lease.id || uncertain || stopping.has(lease.id)) return null;
       revoked.add(lease.id);
       const next: AudioLease = { id: (counter += 1), owner: { ...lease.owner, gen } };
       nativeOwner = next.id;
