@@ -103,6 +103,15 @@ describe("migration of items stored before the change", () => {
     expect(writes.at(-1)?.key).toBe(MARKER_KEY);
   });
 
+  test("a session a pending cleanup is about to erase is never rewritten first", async () => {
+    seedLegacy();
+    legacy({ "yaarian.cleanup": JSON.stringify({ sessionKey: true, ownerTokens: [], quietAccountId: null }) });
+    const restored = await new SessionStore().load(new Date("2026-12-20T00:00:00.000Z"));
+    expect(restored).toBeNull();
+    expect(writes.some((entry) => entry.key === SESSION_KEY)).toBe(false);
+    expect(disk.has(SESSION_KEY)).toBe(false);
+  });
+
   test("a second launch finds the marker and writes nothing", async () => {
     seedLegacy();
     await new SessionStore().load(new Date("2026-12-20T00:00:00.000Z"));
