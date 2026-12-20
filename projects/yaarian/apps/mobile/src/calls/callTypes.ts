@@ -76,6 +76,11 @@ export interface MediaJoin {
   release(): void;
   state(): MediaState;
   subscribe(listener: () => void): () => void;
+  /**
+   * Starts the capture sequence (permission, acquisition, publication). Called once by the controller after the
+   * listener is attached and the room was confirmed connected. A no-op where native capture is disabled.
+   */
+  beginCapture(): void;
 }
 
 export interface MediaJoinRequest {

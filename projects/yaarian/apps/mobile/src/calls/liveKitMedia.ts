@@ -1,0 +1,242 @@
+import type { AudioLease, AudioQueue } from "./audioQueue";
+import type { MediaJoin, MediaJoinRequest, MediaState } from "./callTypes";
+import { connectRoom, type ConnectDeps } from "./liveKitSignaling";
+import type { CaptureBridge, CaptureTrack, MediaRoom, RoomPublication } from "./mediaTypes";
+
+export interface LiveKitJoin extends MediaJoin {
+  setMuted(muted: boolean): Promise<void>;
+  setSpeaker(on: boolean): Promise<void>;
+}
+
+export interface LiveKitMediaDeps {
+  sessionId: string;
+  createRoom: () => MediaRoom;
+  audio: AudioQueue;
+  capture: CaptureBridge;
+  /** `NATIVE_CAPTURE_ENABLED` in the app; both values are tested. */
+  captureEnabled: boolean;
+  guard: ConnectDeps["guard"];
+  sdk: ConnectDeps["sdk"];
+  now: () => number;
+}
+
+const noop = (): void => undefined;
+
+function abortable<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+  if (signal.aborted) return Promise.reject(new Error("aborted"));
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = (): void => reject(new Error("aborted"));
+    signal.addEventListener("abort", onAbort, { once: true });
+    promise.then(
+      (value) => {
+        signal.removeEventListener("abort", onAbort);
+        resolve(value);
+      },
+      (error: unknown) => {
+        signal.removeEventListener("abort", onAbort);
+        reject(error);
+      },
+    );
+  });
+}
+
+/**
+ * One call's room, audio lease and (optional) capture. It owns everything it gained: `release` is synchronous for the
+ * local tracks (stopped first), then starts the disconnect, then queues the audio stop. Late native work (permission,
+ * acquisition, publication) that settles after release stops and unpublishes what it returns, by identity.
+ */
+class RoomSession implements LiveKitJoin {
+  private listeners: (() => void)[] = [];
+  private released = false;
+  private disconnected = false;
+  private failed = false;
+  private entered = false;
+  private capturing = false;
+  private track: CaptureTrack | null = null;
+  private publication: RoomPublication | null = null;
+  private desiredMuted = false;
+  private chain: Promise<void> = Promise.resolve();
+  private readonly aborted = new AbortController();
+  private readonly detach: (() => void)[] = [];
+
+  constructor(
+    private readonly deps: LiveKitMediaDeps,
+    readonly room: MediaRoom,
+    private readonly lease: AudioLease,
+  ) {
+    this.detach.push(room.onDisconnected(() => this.onRoomDisconnected()));
+  }
+
+  markEntered(): void {
+    this.entered = true;
+  }
+
+  get hasDisconnected(): boolean {
+    return this.disconnected || !this.room.connected;
+  }
+
+  state(): MediaState {
+    const track = this.track;
+    const publication = this.publication;
+    const roomConnected = !this.released && !this.disconnected && !this.failed && this.room.connected;
+    if (publication === null || track === null) return { roomConnected, publication: null };
+    return {
+      roomConnected,
+      publication: {
+        present: true,
+        audio: publication.kind === "audio",
+        owned: publication.track === track,
+        trackPresent: true,
+        trackLive: track.live,
+        trackEnabled: track.enabled,
+        nativeMuted: track.nativeMuted,
+        sdkTrackMuted: publication.sdkTrackMuted,
+        publicationMuted: publication.muted,
+      },
+    };
+  }
+
+  subscribe(listener: () => void): () => void {
+    this.listeners = [...this.listeners, listener];
+    return () => {
+      this.listeners = this.listeners.filter((item) => item !== listener);
+    };
+  }
+
+  beginCapture(): void {
+    if (!this.deps.captureEnabled || this.capturing || !this.alive()) return;
+    this.capturing = true;
+    void this.runCapture();
+  }
+
+  setMuted(muted: boolean): Promise<void> {
+    this.desiredMuted = muted;
+    return this.enqueue(() => this.applyMute(muted));
+  }
+
+  async setSpeaker(on: boolean): Promise<void> {
+    if (this.released) return;
+    await this.deps.audio.setRoute(this.lease, on ? "speaker" : "default");
+  }
+
+  release(): void {
+    if (this.released) return;
+    this.released = true;
+    this.aborted.abort();
+    this.track?.stop();
+    if (this.entered) this.disconnectRoom();
+    const publication = this.publication;
+    if (publication !== null) void this.room.unpublish(publication).catch(noop);
+    for (const off of this.detach) off();
+    this.listeners = [];
+    this.deps.audio.close(this.lease);
+    void this.deps.audio.stop(this.lease);
+  }
+
+  private alive(): boolean {
+    return !this.released && !this.disconnected && !this.failed && this.deps.audio.isCurrent(this.lease);
+  }
+
+  private disconnectRoom(): void {
+    const fallback = (): void => this.track?.stop(); // the second stop: a disconnect that throws must not leave capture running
+    try {
+      void Promise.resolve(this.room.disconnect()).catch(fallback);
+    } catch {
+      fallback();
+    }
+  }
+
+  private notify(): void {
+    for (const listener of this.listeners) listener();
+  }
+
+  private onRoomDisconnected(): void {
+    if (this.released) return;
+    this.disconnected = true;
+    this.notify();
+  }
+
+  /** A capture failure is a disconnect to the controller: it retires the call. */
+  private fail(): void {
+    if (this.failed) return;
+    this.failed = true;
+    this.track?.stop();
+    this.notify();
+  }
+
+  private enqueue(job: () => Promise<void>): Promise<void> {
+    const run = this.chain.then(job, job);
+    this.chain = run.then(noop, noop);
+    return run.catch(noop);
+  }
+
+  private async applyMute(muted: boolean): Promise<void> {
+    const publication = this.publication;
+    if (this.released || publication === null || publication.track !== this.track) return;
+    await publication.setMuted(muted);
+  }
+
+  private async runCapture(): Promise<void> {
+    const permission = await this.deps.capture.requestPermission().catch(() => "denied" as const);
+    if (!this.alive()) return;
+    if (permission !== "granted") return this.fail();
+    const track = await this.deps.capture.acquire({ leaseId: this.lease.id, signal: this.aborted.signal }).catch(() => null);
+    if (track === null) return this.alive() ? this.fail() : undefined;
+    this.track = track; // registered before the asynchronous publish, so release can stop it at once
+    if (!this.alive()) return track.stop();
+    this.detach.push(track.onChange(() => this.notify()));
+    let publication: RoomPublication;
+    try {
+      publication = await this.room.publishAudio(track);
+    } catch {
+      track.stop();
+      return this.alive() ? this.fail() : undefined;
+    }
+    if (!this.alive()) {
+      await this.room.unpublish(publication).catch(noop);
+      track.stop();
+      return;
+    }
+    this.publication = publication;
+    this.detach.push(publication.onChange(() => this.notify()));
+    this.notify();
+    if (this.desiredMuted) void this.setMuted(true);
+  }
+}
+
+/**
+ * The room adapter behind `MediaPort`. Order: prepare audio (earpiece priority, queued), ask for credentials, connect
+ * through the one signaling adapter (D-113) with capture disabled, resolve when the room is connected. Everything gained
+ * before a failure or abort is released.
+ */
+export function createLiveKitMedia(deps: LiveKitMediaDeps): { join(request: MediaJoinRequest): Promise<LiveKitJoin> } {
+  return {
+    join: async (request) => {
+      const { callId, gen, signal } = request;
+      const lease = deps.audio.open({ sessionId: deps.sessionId, callId, gen });
+      const session = new RoomSession(deps, deps.createRoom(), lease);
+      try {
+        if (signal.aborted) throw new Error("aborted");
+        const started = await abortable(deps.audio.start(lease), signal);
+        if (started.status !== "done") throw new Error("audio_unavailable");
+        const credentials = await abortable(request.token(), signal);
+        session.markEntered();
+        await connectRoom({
+          room: session.room,
+          serverUrl: credentials.serverUrl,
+          token: credentials.token,
+          expiresAtMs: credentials.expiresAtMs,
+          signal,
+          guard: deps.guard,
+          sdk: deps.sdk,
+          now: deps.now,
+        });
+        if (session.hasDisconnected) throw new Error("disconnected");
+        return session;
+      } catch (error) {
+        session.release();
+        throw error;
+      }
+    },
+  };
+}

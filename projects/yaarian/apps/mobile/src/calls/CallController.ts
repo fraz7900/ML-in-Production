@@ -381,6 +381,12 @@ export class CallController {
     if (active === null) return;
     this.detachMedia = join.subscribe(() => this.onMediaChange(active));
     if (!this.safeState(join)?.roomConnected) this.failLocally(active, "connection_error"); // a disconnect during the handoff
+    if (!this.isCurrent(active)) return;
+    try {
+      join.beginCapture();
+    } catch {
+      // The media adapter owns its own failure handling; it reports a failed capture as a disconnect.
+    }
   }
 
   /** The room, publication, mute or track state changed: a disconnect retires the call, anything else refreshes `connected`. */

@@ -1,9 +1,10 @@
-import { createAudioQueue } from "../src/calls/audioQueue";
+import { createAudioQueue, type AudioLease, type AudioQueue } from "../src/calls/audioQueue";
+import { NATIVE_CAPTURE_ENABLED } from "../src/calls/captureConfig";
 import { isConnected } from "../src/calls/connectedPredicate";
 import { createLiveKitMedia, type LiveKitJoin } from "../src/calls/liveKitMedia";
 import { SignalingError } from "../src/calls/liveKitSignaling";
 import { START_MS } from "../test-support/callFakes";
-import { FakeAudioBridge, FakeCapture, FakePublication, FakeRoom, flush, joinRequest, type Log } from "../test-support/mediaFakes";
+import { FakeAudioBridge, FakeCapture, FakePublication, FakeRoom, FakeTrack, flush, joinRequest, type Log } from "../test-support/mediaFakes";
 import { deferred } from "../test-support/storageFakes";
 
 type Outcome = { state: "pending" } | { state: "ok"; handle: LiveKitJoin } | { state: "failed"; error: unknown };
@@ -13,7 +14,16 @@ function setup(options: { captureEnabled?: boolean; guardInstalled?: boolean } =
   const room = new FakeRoom(log);
   const capture = new FakeCapture(log);
   const bridge = new FakeAudioBridge(log);
-  const audio = createAudioQueue(bridge);
+  const queue = createAudioQueue(bridge);
+  const leases: AudioLease[] = [];
+  const audio: AudioQueue = {
+    ...queue,
+    open: (owner) => {
+      const lease = queue.open(owner);
+      leases.push(lease);
+      return lease;
+    },
+  };
   const media = createLiveKitMedia({
     sessionId: "S1",
     createRoom: () => room,
@@ -40,7 +50,7 @@ function setup(options: { captureEnabled?: boolean; guardInstalled?: boolean } =
     if (outcome.current.state !== "ok") throw new Error(`join is ${outcome.current.state}`);
     return outcome.current.handle;
   };
-  return { log, room, capture, bridge, audio, abort, outcome, join, handle };
+  return { log, room, capture, bridge, audio, leases, abort, outcome, join, handle };
 }
 
 async function joined(options: Parameters<typeof setup>[0] = {}) {
@@ -73,7 +83,7 @@ describe("room adapter: the join sequence", () => {
     t.join();
     await flush();
     expect(t.outcome.current.state).toBe("failed");
-    expect(t.log).toEqual(["audio:start:true"]);
+    expect(t.log).toEqual(["audio:start:true", "audio:stop"]); // an unconfirmed start is stopped, never assumed quiet
   });
 
   test("a credential failure rejects with that error, stops audio and never connects", async () => {
@@ -109,6 +119,16 @@ describe("room adapter: the join sequence", () => {
     expect(t.log.filter((line) => line === "audio:stop")).toHaveLength(1);
   });
 
+  test("a slot that is already aborted never starts audio, asks for credentials or connects", async () => {
+    const t = setup();
+    t.abort.abort();
+    t.join();
+    await flush();
+    expect(t.outcome.current.state).toBe("failed");
+    expect(t.log).toEqual([]);
+    expect(t.room.connectCalls).toHaveLength(0);
+  });
+
   describe("abort at every stage releases whatever was gained and never reaches the next stage", () => {
     test("during audio start", async () => {
       const t = setup();
@@ -135,7 +155,8 @@ describe("room adapter: the join sequence", () => {
       t.abort.abort();
       await flush();
       expect(t.room.connectCalls).toHaveLength(0);
-      expect(t.outcome.current.state === "pending" || t.outcome.current.state === "failed").toBe(true);
+      expect(t.outcome.current.state).toBe("failed");
+      expect(t.log.filter((line) => line === "audio:stop")).toHaveLength(1);
     });
 
     test("during connect: the room is disconnected, audio stopped, no capture", async () => {
@@ -167,7 +188,6 @@ describe("room adapter: native capture flag (D-004 follow-up)", () => {
   });
 
   test("the shipped default keeps native capture OFF until the device measurement exists", async () => {
-    const { NATIVE_CAPTURE_ENABLED } = await import("../src/calls/captureConfig");
     expect(NATIVE_CAPTURE_ENABLED).toBe(false);
   });
 });
@@ -181,6 +201,33 @@ describe("room adapter: capture sequence (flag on)", () => {
     expect(t.capture.acquires).toHaveLength(1);
     expect(t.room.publications[0]?.track).toBe(t.capture.tracks[0]);
     expect(isConnected(t.handle.state())).toBe(true);
+  });
+
+  test("beginCapture after release starts nothing", async () => {
+    const t = await joined();
+    t.handle.release();
+    t.handle.beginCapture();
+    await flush();
+    expect(t.capture.permissionRequests).toBe(0);
+  });
+
+  test("acquisition is fenced to this call's lease and cancelled through the abort signal on release", async () => {
+    const t = await joined();
+    t.handle.beginCapture();
+    await flush();
+    expect(t.capture.acquires[0]?.leaseId).toBe(t.leases[0]?.id);
+    expect(t.capture.acquires[0]?.signal.aborted).toBe(false);
+    t.handle.release();
+    expect(t.capture.acquires[0]?.signal.aborted).toBe(true);
+  });
+
+  test("the publication completing is itself a state change subscribers are told about", async () => {
+    const t = await joined();
+    const seen: boolean[] = [];
+    t.handle.subscribe(() => seen.push(isConnected(t.handle.state())));
+    t.handle.beginCapture();
+    await flush();
+    expect(seen).toEqual([true]);
   });
 
   test("beginCapture twice starts one sequence", async () => {
@@ -330,6 +377,21 @@ describe("room adapter: state mirrors the room and the owned publication", () =>
     expect(isConnected(t.handle.state())).toBe(true);
   });
 
+  test("a publication that is not the owned track does not count and cannot be muted", async () => {
+    const t = await publishing();
+    (t.publication as { track: unknown }).track = new FakeTrack("other", t.log);
+    t.publication.change();
+    expect(isConnected(t.handle.state())).toBe(false);
+    await t.handle.setMuted(true);
+    expect(t.publication.muteCalls).toEqual([]);
+  });
+
+  test("a room the SDK reports as not connected is not connected even without a disconnect event", async () => {
+    const t = await publishing();
+    t.room.connected = false;
+    expect(t.handle.state().roomConnected).toBe(false);
+  });
+
   test("a remote disconnect flips roomConnected and notifies once", async () => {
     const t = await publishing();
     t.room.emitDisconnected();
@@ -368,6 +430,13 @@ describe("room adapter: release", () => {
       await flush();
       expect(t.capture.tracks[0]?.stops).toBe(2);
     }
+  });
+
+  test("closes its audio lease synchronously", async () => {
+    const t = await joined();
+    expect(t.audio.isCurrent(t.leases[0] as AudioLease)).toBe(true);
+    t.handle.release();
+    expect(t.audio.isCurrent(t.leases[0] as AudioLease)).toBe(false);
   });
 
   test("is idempotent", async () => {
@@ -423,17 +492,19 @@ describe("room adapter: mute and route", () => {
     const pub = t.room.publications[0] as FakePublication;
     const gate = deferred<void>();
     const original = pub.setMuted;
+    const started: boolean[] = [];
     pub.setMuted = async (muted) => {
-      pub.muteCalls.push(muted);
+      started.push(muted);
       await gate.promise;
       await original(muted);
     };
     void t.handle.setMuted(true);
     void t.handle.setMuted(false);
     await flush();
-    expect(pub.muteCalls).toEqual([true]);
+    expect(started).toEqual([true]);
     gate.resolve();
     await flush();
+    expect(started).toEqual([true, false]);
     expect(pub.muteCalls).toEqual([true, false]);
   });
 
