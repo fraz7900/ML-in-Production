@@ -1,0 +1,53 @@
+{
+  "summary": "#103 df54f5d FAIL (1231). #104 0b8bb42 FAIL (1232, also inherits 1231). 1201 and 1221 fixed. 1202–1209 original cases remain fixed. All requested checks passed. No unrelated edits or tests weakened or deleted.",
+  "findings": [
+    {
+      "id": "F-T-019-1201",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 168,
+      "title": "#103 Expired decisions roll back",
+      "evidence": "The two waits now leave pending/check. Delayed final writes rolled back on allowed and ignored joins. On #104 a failed listing left pending/remove with the original target.",
+      "test": "ship/reports/review-artifacts/T-019/s1d-r2-astra-103.patch",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1221",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 299,
+      "title": "#104 Fallback insert is bounded",
+      "evidence": "The uncommitted duplicate returned 503 in 4.03 s with zero blocked upserts. Releasing contention at 2.7 s preserved pending/remove.",
+      "test": "ship/reports/review-artifacts/T-019/s1d-r2-astra-104.patch",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1231",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 44,
+      "title": "#103 Cleanup can block the caller and delay removal on #104",
+      "evidence": "Clearing the timer before commit also removes the bound on change() dispatch. With an 800 ms budget, a call lock taken after denial left cleanRoom blocked 1.35 s after commit. On #104 the webhook still waited with one participant and zero removal calls. Both previous heads passed. Violates §§1 and 4.2.",
+      "test": "ship/reports/review-artifacts/T-019/s1d-r3-astra-103.patch",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1232",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 304,
+      "title": "#104 Timed-out fallback silently consumes the cleanup alert",
+      "evidence": "Two 1.45 s updates outlast the 2.5 s race. The transaction commits alerted=true after the caller stops waiting. Even after retry there were zero warnings versus one on b252ab4. Violates §4.5.",
+      "test": "ship/reports/review-artifacts/T-019/s1d-r3-astra-104-alert.patch",
+      "decision": null
+    }
+  ]
+}

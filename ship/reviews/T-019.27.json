@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "FAIL",
+  "reviewed_head": "df54f5d98e7b92f8f63d522ca825c40e58c22e5a",
+  "base": "d36a62b1e66cfeadc875ee4603f536e645a3a5a8",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "04c3c555-312f-47bd-af83-6bb83ca6932d"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts"
+  ],
+  "written_at": "2026-12-20T10:36:24.111157+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "#103 df54f5d FAIL (1231). #104 0b8bb42 FAIL (1232, also inherits 1231). 1201 and 1221 fixed. 1202–1209 original cases remain fixed. All requested checks passed. No unrelated edits or tests weakened or deleted.",
+    "findings": [
+      {
+        "id": "F-T-019-1201",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 168,
+        "title": "#103 Expired decisions roll back",
+        "evidence": "The two waits now leave pending/check. Delayed final writes rolled back on allowed and ignored joins. On #104 a failed listing left pending/remove with the original target.",
+        "test": "ship/reports/review-artifacts/T-019/s1d-r2-astra-103.patch",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1231",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 44,
+        "title": "#103 Cleanup can block the caller and delay removal on #104",
+        "evidence": "Clearing the timer before commit also removes the bound on change() dispatch. With an 800 ms budget, a call lock taken after denial left cleanRoom blocked 1.35 s after commit. On #104 the webhook still waited with one participant and zero removal calls. Both previous heads passed. Violates §§1 and 4.2.",
+        "test": "ship/reports/review-artifacts/T-019/s1d-r3-astra-103.patch",
+        "decision": null
+      }
+    ]
+  }
+}

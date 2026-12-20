@@ -2475,3 +2475,23 @@ six are the recommended options"). The operator's message, quoted:
 - Options: (a) one more narrow fix pass limited to 1821 and 1822, tests first, then one fresh Astra delta and an Opus
   delta; if it fails, stop and ask the human; (b) accept as documented limits behind the D-053 toggle gate; (c) stop.
   RECOMMENDED and taken: (a).
+
+## D-122 (PENDING; asked 2026-12-20 ~06:10 EST): T-019 slice 1d after three Astra rounds
+
+- Asked by: the orchestrator. D-120 said: if the narrow pass fails, stop and ask the human. It failed.
+- Facts: T-019 slice 1d (PRs #103 at df54f5d and #104 at 0b8bb42; join-check decision and removal for the LiveKit
+  webhook, D-004). Round-3 Astra (ship/reviews/T-019.27-28): the two round-2 findings are fixed, but each fix added a
+  new MAJOR timing regression: F-T-019-1231 (clearing the timer before commit also removes the time limit on the
+  cleanup that runs after commit, so cleanup can block the caller and delay removal) and F-T-019-1232 (a fallback
+  write that outlasts its 2.5 s limit still commits later and silently uses up the once-per-item "cleanup stuck"
+  alert). Every round has traded one timing bug for another in the same code: how the lock budget, the commit and the
+  post-commit work interact. The webhook listener is still not switched on, so production is unaffected today. Opus
+  passed the earlier heads; an Opus check of these heads is running.
+- Question 1. How should T-019 slice 1d proceed?
+  (a) Pause 1d code. A short design consult writes down exactly how the time budget, the commit and the work after
+      commit must interact (one page added to join-check.md, reviewed), then one implementation pass against it, then
+      fresh Astra and Opus reviews. #103 and #104 stay unmerged meanwhile; slices 1e-1g wait. RECOMMENDED: the same
+      area has regressed three times, which points to a missing design rule rather than a missing test.
+  (b) One more narrow fix pass limited to 1231 and 1232, then one Astra check.
+  (c) Accept 1231 and 1232 as documented limits (the listener is off until slice 1g), merge #103 and #104, and fix them
+      before 1g switches the listener on.
