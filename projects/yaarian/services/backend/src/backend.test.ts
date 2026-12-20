@@ -2169,7 +2169,10 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     return { b, call, retained: await liveGeneration(call.id) };
   };
 
-  it("F-T-019-1921 a delayed stale-room deletion cannot delete a newly minted generation", async () => {
+  // D-160 (accepted residual, F-T-019-1921/1942): a name-addressed DeleteRoom that was delayed or uncertain can still be
+  // applied after absence was confirmed and a fresh generation was minted. LiveKit cannot bind it to a SID, so the late
+  // delete may remove the fresh room (availability only); the next token request for the live call rebuilds it.
+  it("D-160: a delayed stale-room deletion may remove the fresh generation, and the next token request rebuilds the room", async () => {
     const { b, call } = await acceptedRoom();
     await liveKit.deleteRoom(call.id);
     await media.open(call.id, "room_late_forward");
@@ -2183,16 +2186,18 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       media.close = direct;
       await db.pool.query("UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id = $1", [call.id]);
       await retryRoomCleanup({ ...db, media, warnRoomCleanup: () => undefined });
-      const retry = await token(b, call.id);
-      if (retry.statusCode === 503) {
-        expect(await cleanupRows(call.id)).toBe(1);
-        return;
-      }
-      expect(retry.statusCode).toBe(200);
+      expect((await token(b, call.id)).statusCode).toBe(200);
       const fresh = await liveGeneration(call.id);
       expect(await generation(call.id)).toEqual(fresh);
       await forwardHeld(proxy);
-      expect((await liveKit.listRooms([call.id])).map(r => r.sid)).toEqual([fresh.room_sid]);
+      // The residual: the late delete removed the fresh room.
+      expect(await liveKit.listRooms([call.id])).toEqual([]);
+      // The call is still live and eligible: the next token request rebuilds the room in a new generation.
+      expect((await token(b, call.id)).statusCode).toBe(200);
+      const rebuilt = await liveGeneration(call.id);
+      expect(rebuilt.room_sid).not.toBe(fresh.room_sid);
+      expect(await generation(call.id)).toEqual(rebuilt);
+      expect(await cleanupRows(call.id)).toBe(0);
     } finally {
       media.close = direct;
       proxy.close();
