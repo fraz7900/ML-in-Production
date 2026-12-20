@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-014",
+  "verdict": "PASS",
+  "reviewed_head": "2088326a31df529bce26c2593ab1f0723cb3d88f",
+  "base": "c42c6d32d5401b759b096674bdc5471a563f750a",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "48822067-898b-415d-9b9a-2f55896e959d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T05:03:40.476442+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 2088326. Part A matches the code and T-015 call-lifecycle.md at b78929d; no privacy leak found; Part B is sound on #70's names. F-T-014-201 settled by T-015 lines 199-211. Two new MINOR findings: in M1 a second phone can only be a copied token (both copies get acceptedByThisSession true); the note is stale against D-112.",
+    "findings": [
+      {
+        "id": "F-T-014-301",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/accept-marker-design.md",
+        "line": 19,
+        "title": "In M1 a second phone can only be a copied token, and both copies get acceptedByThisSession true",
+        "evidence": "The only session INSERT is POST /v1/accounts (auth/routes.ts:56), so an account never gets a second session; the app stores the token without keychainAccessible (sessionStore.ts:16-18) and expo-secure-store 58.0.4 defaults to .whenUnlocked, which is not device-only, so a restored backup copies the token; both copies compute the same digest. Fix: state the M1 reality, recommend device-only token storage (WHEN_UNLOCKED_THIS_DEVICE_ONLY), say how tests create a second session.",
+        "test": "ship/reports/review-artifacts/T-014/s0-opus-copy.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-014-302",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/accept-marker-design.md",
+        "line": 3,
+        "title": "The design note does not reflect D-112 (milestone, merge order, rooms guard placement)",
+        "evidence": "Lines 3 and 8 say M2; D-112 moved Contract A and Backend A into M1; the published merge order (tasks/T-014.md scope note) differs from lines 249-254; the rooms guard (lines 113-118) has no slice. Fix: relabel A as M1, cite D-112, copy the merge order, place or drop the rooms guard.",
+        "test": "Compare doc lines 3, 8, 113-118, 249-254 with D-112 and tasks/T-014.md at 68a7b43.",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -2378,3 +2378,17 @@ six are the recommended options"). The operator's message, quoted:
   test. No SDK fork, no dependency change; the PROJECT.md exception is unchanged (room token <= 60 s, wss:// only).
 - What it changes: T-015 Phase 2 includes the adapter and the test. The design fix pass also blocks the SDK's
   bearer-token region lookup (token in a header, not a URL) under the same adapter.
+
+## D-114 (2026-12-20 ~00:10 EST): orchestrator, under the human's standing instruction: T-014 OQ-B and token copies
+
+- Basis: the human's standing instruction relayed by the operator (2026-12-19 ~23:50): "keep the ship moving, no
+  questions, take your RECOMMENDED options". Recorded so it can be revisited.
+- OQ-B (T-014 Part B, conditional settings write): option (b) with a trigger, as recommended by the Opus design review
+  (ship/reviews/T-014.3.json). T-028 ordering plus last-writer-wins is recorded as sufficient while an account can hold
+  only one session (M1 has no sign-in route; a second phone is only a copied token). Part B (If-Match / 412) becomes a
+  required step before any feature that lets one account hold two sessions (sign-in, device linking). If the human plans
+  multi-device sign-in, this flips to (a).
+- F-T-014-301 (copied token): the app stores the session token device-only (iOS keychain WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+  Android equivalent) so a restored backup cannot carry it to a second phone. Scheduled in T-015 Phase 2 (apps/mobile),
+  with a test. Tests for T-014 A2/A3 insert a second session row directly.
+- What it changes: T-014 Part B is not scheduled for M1/M2; T-015 Phase 2 gains device-only token storage.
