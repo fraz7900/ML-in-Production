@@ -150,11 +150,13 @@ export async function sendRoomProvisioning(services: Services, call: CallRow, at
   // A released or settled record is never sent (see sendFenced).
   const sent = await sendFenced(services, call.id, attempt.nonce);
   if (sent === "refused") return call;
-  if (sent.error && !(sent.error instanceof RoomCreateNotSent)) {
+  // Test that an error is present, not that it is truthy: a request can reject with undefined (F-T-016-15).
+  const failed = Object.hasOwn(sent, "error");
+  if (failed && !(sent.error instanceof RoomCreateNotSent)) {
     await markProvisioningAmbiguous(services, call.id, attempt.nonce);
     return call;
   }
-  const created = !sent.error;
+  const created = !failed;
   return change(services.pool, async (db, deliver) => {
     const { call: current } = await lockCall(db, call.id);
     return settleRoomProvisioning(db, deliver, services, current, attempt, created, sent.sid);
