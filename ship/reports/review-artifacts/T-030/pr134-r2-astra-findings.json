@@ -1,0 +1,29 @@
+{
+  "summary": "PASS at d880fdf82a442a529db8cbf566ba8b464f94a419. Round 2 delta against a64d222 excluding main changes, cross-checked against 87c1595. Both Astra findings fixed. No new or regression findings. The delivery default remains 6 with the four-worker limit documented. The temporary checkout edit was restored and the worktree is clean.",
+  "findings": [
+    {
+      "id": "F-T-030-701",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/delivery.ts",
+      "line": 334,
+      "title": "Delivery saturation prevents foreground socket authorization",
+      "evidence": "7091200 committed the saved test byte-for-byte before d59979d changed delivery.ts:334 to pools.foreground. The test passed at head. Reverting only that checkout to pools.delivery left the PUT at 200 but reproduced 'closed 1008' instead of 'consent.updated' on the second echo (lines 30, 35). Restoring foreground made it pass again. All four pool-isolation.test.ts cases passed separately, including P2 socket and REST checks under both maintenance and delivery saturation.",
+      "test": "ship/reports/review-artifacts/T-030/pr134-astra-701.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-702",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/app.ts",
+      "line": 131,
+      "title": "PR body omits the routing follow-ups required by D-176 §3",
+      "evidence": "Verified the live PR #134 body via gh pr view 134 --json body against D-176 item 3 and head. The follow-up list traces foreground ring and VoIP work from app.ts:131 to calls/routes.ts:298, 221 and 224–229. It distinguishes room token REST routing at app.ts:132 from the caller-supplied webhook pool at rooms/webhook.ts:92–96 and 173–177, and correctly identifies maintenance retryInbox at app.ts:135–148.",
+      "test": "ship/reports/review-artifacts/T-030/F-T-030-702.md",
+      "decision": null
+    }
+  ]
+}
