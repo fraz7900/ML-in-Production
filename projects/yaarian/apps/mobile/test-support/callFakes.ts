@@ -3,7 +3,7 @@ import type { Call, ServerEvent } from "@yaarian/shared";
 import { ApiError, type ApiErrorCode } from "../src/api/errors";
 import type { CallActionName, CallApi, CallView, RoomToken } from "../src/calls/callApi";
 import { CallController } from "../src/calls/CallController";
-import type { MediaJoin, MediaPort } from "../src/calls/callTypes";
+import type { MediaJoin, MediaJoinRequest, MediaPort, MediaState } from "../src/calls/callTypes";
 import { CALL_ID, FRIEND, FRIENDSHIP, ME, makeCall } from "./fixtures";
 import { deferred } from "./storageFakes";
 
@@ -61,7 +61,11 @@ export interface Pending<T> {
 export class FakeApi implements CallApi {
   readonly requests: Pending<CallView>[] = [];
   readonly tokenRequests: Pending<RoomToken>[] = [];
-  constructor(private readonly log: string[]) {}
+  /** `auto` answers every token request at once with a valid token; `manual` leaves each for the test to answer. */
+  constructor(
+    private readonly log: string[],
+    private readonly tokens: { mode: "auto" | "manual"; now: () => number } = { mode: "manual", now: () => START_MS },
+  ) {}
 
   private request(op: string, args: readonly unknown[], signal: AbortSignal | undefined): Promise<CallView> {
     const wait = deferred<CallView>();
@@ -74,8 +78,9 @@ export class FakeApi implements CallApi {
   getCall = (callId: string, signal?: AbortSignal) => this.request("get", [callId], signal);
   act = (callId: string, action: CallActionName, signal?: AbortSignal) => this.request(action, [callId], signal);
   fetchRoomToken = (callId: string, signal?: AbortSignal): Promise<RoomToken> => {
-    const wait = deferred<RoomToken>();
     this.log.push("api:token");
+    if (this.tokens.mode === "auto") return Promise.resolve(validToken(this.tokens.now()));
+    const wait = deferred<RoomToken>();
     this.tokenRequests.push({ op: "token", args: [callId], signal, resolve: wait.resolve, reject: wait.reject });
     return wait.promise;
   };
@@ -92,8 +97,63 @@ export class FakeApi implements CallApi {
   }
 }
 
+export const validToken = (nowMs: number, lifetimeMs = 30_000): RoomToken => ({
+  token: "jwt-fake",
+  serverUrl: "wss://rtc.example.test",
+  expiresAtMs: nowMs + lifetimeMs,
+});
+
+export const CONNECTED_STATE: MediaState = {
+  roomConnected: true,
+  publication: { present: true, audio: true, owned: true, trackPresent: true, trackLive: true, trackEnabled: true, nativeMuted: false, sdkTrackMuted: false, publicationMuted: false },
+};
+
+/** A join handle whose media state the test drives. `change` notifies subscribers, like the room adapter does. */
+export class FakeHandle implements MediaJoin {
+  private current: MediaState;
+  private listeners: (() => void)[] = [];
+  released = 0;
+  constructor(initial: MediaState = CONNECTED_STATE) {
+    this.current = initial;
+  }
+
+  /** Test switches: an adapter whose unsubscribe does nothing, and one whose state read throws. */
+  leakyUnsubscribe = false;
+  throwOnState = false;
+
+  release = (): void => {
+    this.released += 1;
+  };
+
+  state = (): MediaState => {
+    if (this.throwOnState) throw new Error("native");
+    return this.current;
+  };
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners = [...this.listeners, listener];
+    return () => {
+      if (!this.leakyUnsubscribe) this.listeners = this.listeners.filter((item) => item !== listener);
+    };
+  };
+
+  /** Replaces the state and notifies (the adapter's room, publication, mute and track-end listeners). */
+  change(next: MediaState): void {
+    this.current = next;
+    for (const listener of this.listeners) listener();
+  }
+
+  /** Replaces the state WITHOUT notifying: a change that happens during the handoff, before a listener exists. */
+  setSilently(next: MediaState): void {
+    this.current = next;
+  }
+
+  listenerCount(): number {
+    return this.listeners.length;
+  }
+}
+
 export class FakeMedia implements MediaPort {
-  readonly joins: { callId: string; gen: number; signal: AbortSignal; resolve: (join: MediaJoin) => void; reject: (error: unknown) => void }[] = [];
+  readonly joins: { callId: string; gen: number; signal: AbortSignal; token: MediaJoinRequest["token"]; resolve: (join: MediaJoin) => void; reject: (error: unknown) => void }[] = [];
   releases: string[] = [];
   constructor(private readonly log: string[]) {}
 
@@ -108,12 +168,14 @@ export class FakeMedia implements MediaPort {
         this.releases.push(`${request.callId}#${index}`);
         join.release();
       },
+      state: () => join.state(),
+      subscribe: (listener: () => void) => join.subscribe(listener),
     }));
   };
 
-  /** A join handle the test can resolve with. */
-  handle(): MediaJoin {
-    return { release: () => undefined };
+  /** A join handle the test can resolve with (connected, owned audio publication by default). */
+  handle(initial: MediaState = CONNECTED_STATE): FakeHandle {
+    return new FakeHandle(initial);
   }
 }
 
@@ -126,10 +188,10 @@ export interface Harness {
   blocks: { peer: string; resolve: () => void; reject: (error: unknown) => void }[];
 }
 
-export function makeHarness(options: { acceptEnabled?: boolean; selfId?: string } = {}): Harness {
+export function makeHarness(options: { acceptEnabled?: boolean; selfId?: string; manualTokens?: boolean } = {}): Harness {
   const log: string[] = [];
   const clock = new FakeClock();
-  const api = new FakeApi(log);
+  const api = new FakeApi(log, { mode: options.manualTokens === true ? "manual" : "auto", now: clock.now });
   const media = new FakeMedia(log);
   const blocks: Harness["blocks"] = [];
   const controller = new CallController({
@@ -170,6 +232,14 @@ export const endedEvent = (callId: string = CALL_ID): ServerEvent =>
 export const blockEvent = (accountId: string): ServerEvent => ({ v: 1, eventId: EVENT_ID, type: "block.applied", accountId }) as ServerEvent;
 
 export const apiError = (code: ApiErrorCode, status: number): ApiError => new ApiError(code, status);
+
+/** Moves the clock in one second steps, letting promise continuations run after each step (no timer is jumped over). */
+export async function elapse(clock: FakeClock, ms: number): Promise<void> {
+  for (let elapsed = 0; elapsed < ms; elapsed += 1000) {
+    clock.advance(Math.min(1000, ms - elapsed));
+    await settle();
+  }
+}
 
 /** Let queued promise continuations run. */
 export const settle = async (): Promise<void> => {

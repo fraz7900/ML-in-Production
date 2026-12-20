@@ -5,6 +5,8 @@ import { CallReads } from "./callReads";
 import type { CallApi, CallView } from "./callApi";
 import { classifyAcceptFailure, createFailureReason, matchesIdentity, ringDeadlineMs, terminalReason, type CallIdentity } from "./callEvidence";
 import type { CallPhase, CallRole, CallSnapshot, EndedReason, MediaJoin, MediaPort } from "./callTypes";
+import { isConnected } from "./connectedPredicate";
+import { createTokenProvider, JoinFailure } from "./tokenProvider";
 
 /** Provisional deadline for the create POST to return an id (design: "Deadlines and event precedence"). */
 export const OUTGOING_START_DEADLINE_MS = 10_000;
@@ -82,6 +84,8 @@ export class CallController {
   private gen = 0;
   private slot: Slot | null = null;
   private destroyed = false;
+  /** Removes the listener on the active call's media handle; reset on every teardown. */
+  private detachMedia: () => void = noop;
   private listeners: readonly ((snapshot: CallSnapshot) => void)[] = [];
   /** Call ids remembered until their ring window is over (id -> epoch ms), so a replayed ring cannot re-enter. */
   private readonly retired = new Map<string, number>();
@@ -93,7 +97,7 @@ export class CallController {
   snapshot(): CallSnapshot {
     const slot = this.slot;
     if (slot === null) {
-      return { phase: "idle", gen: this.gen, callId: null, role: null, peerId: null, friendshipId: null, endedReason: null, overlay: false, ringExpiresAtMs: null };
+      return { phase: "idle", gen: this.gen, callId: null, role: null, peerId: null, friendshipId: null, endedReason: null, overlay: false, ringExpiresAtMs: null, connected: false };
     }
     return {
       phase: slot.phase,
@@ -105,6 +109,7 @@ export class CallController {
       endedReason: slot.endedReason,
       overlay: !(slot.phase === "ended" && slot.endedReason === "expired"),
       ringExpiresAtMs: slot.phase === "outgoingStarting" ? null : slot.deadlineMs,
+      connected: slot.phase === "active" && this.mediaConnected(slot.media),
     };
   }
 
@@ -343,11 +348,18 @@ export class CallController {
   private beginJoin(): void {
     const joining = this.move({ phase: "joining", deadlineMs: null });
     if (joining === null) return;
-    const { callId } = joining;
-    const request = this.deps.media.join({ callId: callId as string, gen: this.gen, signal: joining.abort.signal });
+    const callId = joining.callId as string;
+    const token = createTokenProvider({
+      callId,
+      fetchToken: (id, signal) => this.send(() => this.deps.api.fetchRoomToken(id, signal)) ?? Promise.reject(new Error("destroyed")),
+      now: this.deps.now,
+      setTimer: this.deps.setTimer,
+      signal: joining.abort.signal,
+    });
+    const request = this.deps.media.join({ callId, gen: this.gen, signal: joining.abort.signal, token });
     void request.then(
       (join) => this.onJoined(joining, join),
-      () => this.onJoinFailed(joining),
+      (error: unknown) => this.onJoinFailed(joining, error),
     );
   }
 
@@ -359,15 +371,47 @@ export class CallController {
   private onJoined(joining: Slot, join: MediaJoin): void {
     const slot = this.slot;
     if (slot === null || !this.isCurrent(joining)) return this.releaseMedia(join);
+    if (!this.safeState(join)?.roomConnected) {
+      this.failLocally(joining, "connection_error"); // F-T-015-724: retire the failed call FIRST: releasing the handle can re-enter
+      this.releaseMedia(join); // F-T-015-709: never publish active for a room that is not connected
+      return;
+    }
     this.slot = { ...slot, media: join };
-    this.move({ phase: "active" });
+    const active = this.move({ phase: "active" });
+    if (active === null) return;
+    this.detachMedia = join.subscribe(() => this.onMediaChange(active));
+    if (!this.safeState(join)?.roomConnected) this.failLocally(active, "connection_error"); // a disconnect during the handoff
+  }
+
+  /** The room, publication, mute or track state changed: a disconnect retires the call, anything else refreshes `connected`. */
+  private onMediaChange(active: Slot): void {
+    if (!this.isCurrent(active)) return;
+    if (!this.safeState(active.media)?.roomConnected) this.failLocally(active, "connection_error");
+    else this.emit();
   }
 
   /** F-T-015-303: a local failure of an accepted call ends it for the peer too, once. */
-  private onJoinFailed(joining: Slot): void {
+  private onJoinFailed(joining: Slot, error: unknown): void {
     if (!this.isCurrent(joining)) return;
-    this.retire("connection_error");
-    this.dispatchAction(joining.callId, "end");
+    this.failLocally(joining, error instanceof JoinFailure ? error.reason : "connection_error");
+  }
+
+  private failLocally(slot: Slot, reason: EndedReason): void {
+    this.retire(reason);
+    this.dispatchAction(slot.callId, "end");
+  }
+
+  private safeState(media: MediaJoin | null) {
+    try {
+      return media?.state() ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  private mediaConnected(media: MediaJoin | null): boolean {
+    const state = this.safeState(media);
+    return state !== null && isConnected(state);
   }
 
   /**
@@ -382,6 +426,8 @@ export class CallController {
     this.gen += 1;
     this.slot = { ...slot, phase: "ended", endedReason: reason, media: null, reads: null, early: null, cancelTimer: noop, epoch: this.gen };
     slot.cancelTimer();
+    this.detachMedia();
+    this.detachMedia = noop;
     this.releaseMedia(slot.media); // before the abort signal: an abort listener may call back (even Block) and must find the media already released
     slot.abort.abort();
     slot.reads?.close();

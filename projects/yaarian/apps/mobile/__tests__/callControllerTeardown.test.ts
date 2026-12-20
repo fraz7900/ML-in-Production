@@ -37,6 +37,7 @@ describe("teardown robustness", () => {
     await ringingOutgoing(h);
     h.controller.handleEvent(callEvent("call.accepted"));
     h.media.joins[0]!.resolve({
+      ...h.media.handle(),
       release: () => {
         throw new Error("native");
       },
