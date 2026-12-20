@@ -1887,3 +1887,19 @@ six are the recommended options"). The operator's message, quoted:
   reports; Opus checks on claude-default or claude3, not claude4.
 - What it changes: T-022 narrow fix pass 2 starts now on claude4 (Sonnet author); then Checker, short Opus check, one
   codex-academic Astra delta; accept on PASS (D-081 is (a)).
+
+## D-085 (PENDING, asked 2026-12-19 ~19:55 EST): T-027 slice 1 (PR #61): a second Astra review?
+
+- Asked by: the orchestrator. Facts: round 1 Astra (T-027.1, D-074) FAILED the comment-only contract (MAJOR 101,
+  MINOR 102-104). The orchestrator's fix pass (711e0ef) applied D-080. The fresh Opus second review (T-027.2, PASS)
+  found 101-104 fixed, re-ran the Astra reproduction (only the D-080-allowed difference remains) and raised three new
+  MINOR: 201 (profile and discovery can also tell an unfriend from a block; the comment names only the request path),
+  202 (DELETE on a friendship whose friend is suspended is unspecified; matters for slice 2), 203 (wording). Protocol
+  4.3 gives round 2 a fresh Astra delta too; D-074 allowed one codex-academic Astra review only. codex-academic's
+  5-hour window is near its limit and T-022's Astra delta (D-082) goes first.
+- Question 1. How should T-027 slice 1 close?
+  (a) One fresh Astra delta of ca71ec1..711e0ef on codex-academic on the D-059 terms, after T-022's delta and when the
+      seat has room; accept on PASS; MINOR 201-203 go into the slice 2 brief. RECOMMENDED.
+  (b) Accept slice 1 on the Opus PASS (comment-only; the Astra reproduction re-run shows only the allowed difference);
+      MINOR 201-203 into the slice 2 brief.
+  (c) The Astra delta waits for the codex-personal weekly reset (Tue 2026-12-22 22:50 EST).

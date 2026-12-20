@@ -1,0 +1,89 @@
+{
+  "summary": "PASS at 711e0ef0402b775ffab2d058f93e8c51e055b176 (PR #61 head verified; diff origin/main...HEAD = commits ca71ec1 and 711e0ef, one comment block of 32 lines in packages/shared/src/friends.ts, no schema change). Fresh Opus second review (CRITICAL: packages/shared), no authoring context. Round-1 F-T-027-101..104 are all fixed: the comment now scopes block parity per D-080, states the D-054 end mapping only for calls still live after expiry checks, says call events reach every session of both accounts with no friendship/consent/request event, and names the 404 routes, the DELETE party-check exception, 204 by either party after unfriend or either-direction block, 404 for unknown/non-party and 401 for an inactive caller. Every claim was checked against code at head: chat GET/POST, consent GET/PUT and POST /v1/calls all use lockActiveFriendship (404 for a removed row); lockFriendship admits a removed party row; viewer() answers 401 for an inactive account before any lookup; finishCall/action route emit call.ended hangup / call.cancelled / call.declined to both accounts via Delivery fan-out to all subscribed sockets; expireCall yields call.expired plus a call.missed push to the callee, or call.ended reason ended at the duration limit; room token answers 403 not_friends for both fixtures because relationshipIneligibility checks areFriends before blocked; the pending_request_pair index plus the 409 on an active friendship mean block's cancelRequests is a no-op for friends, so 'no request event' keeps parity. No consent-toggle leak, no new identifier or payload. The round-1 Astra reproduction re-run at head shows the only remaining unfriend/block difference on the old friendship is the live-call end, which D-080 scopes out. Three new MINOR findings (non-gating): 201 profile and discovery also tell an unfriend from a block (reproduced on real Postgres) and the comment names only the request path; 202 DELETE on a not-removed friendship whose friend is suspended is unspecified and readable two ways (reproduced: row hidden, refused by the active check, returns with both consents on reinstatement); 203 the expiry parenthesis mixes an event type, a push kind and an end reason. Checks: npm ci --ignore-scripts, npm run typecheck, npm run lint pass; shared vitest 214/214 pass; env -u UV_EXCLUDE_NEWER bash scripts/check.sh exit 0 (83 passed, 1 optional GPU skip). Not run: YAARIAN_DB_TESTS=1 npm run test:m1 in full (no backend change in this slice); reproductions use the compose stack.",
+  "findings": [
+    {
+      "id": "F-T-027-101",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/packages/shared/src/friends.ts",
+      "line": 127,
+      "title": "Live calls distinguish unfriend from block even on REST",
+      "evidence": "Fixed per D-080. Lines 114-119 keep the D-054 mapping and say the call's state, a later GET and a repeated action answer as after the ordinary action; line 127 scopes block parity to 'apart from the end of a call that was live at the moment of the unfriend'. The old text promising block-equal call actions and room token is gone. Re-running s1-astra-parity.mjs at head: the only differing observations are the live call's frame reason/type, GET state and 409-vs-200 on a repeated end, exactly the D-080 carve-out; token (403 not_friends) and other-session frames match the comment.",
+      "test": "ship/reports/review-artifacts/T-027/s1-astra-parity.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-027-102",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/packages/shared/src/friends.ts",
+      "line": 118,
+      "title": "Qualify the call event promise when expiry wins",
+      "evidence": "Fixed. Line 114 limits the mapping to 'a call still live after the usual expiry checks'; lines 118-119 say ring deadline or duration limit wins with the normal expiry or end and that unfriend adds no push of its own. Matches expireCall (calls/routes.ts:95-104) and the guarded UPDATE at calls/routes.ts:320-329. Residual wording nit filed as F-T-027-203.",
+      "test": "ship/reports/review-artifacts/T-027/s1-astra-parity.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-027-103",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/packages/shared/src/friends.ts",
+      "line": 120,
+      "title": "Distinguish silent friendship removal from call delivery to other sessions",
+      "evidence": "Fixed. Lines 120-122: the call event goes best effort to every connected session of both accounts, including the unfriender's other sessions; no friendship, consent or request event to anyone. Matches finishCall/action route deliver([caller, callee]) and Delivery.event fan-out over all listeners (delivery.ts:115-126).",
+      "test": "ship/reports/review-artifacts/T-027/s1-astra-parity.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-027-104",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/packages/shared/src/friends.ts",
+      "line": 123,
+      "title": "Name the routes returning 404 and the DELETE exception",
+      "evidence": "Fixed. Lines 123-126: either party's DELETE on a friendship removed by either side's unfriend or either-direction block answers 204; unknown well-formed id or never-a-party answers 404; inactive caller 401. Lines 128-130 name chat reads/writes, consent reads/writes and call creation as 404 and DELETE as the only route accepting a removed row. Verified: chat.ts:18,37, consent/routes.ts:71,84 and calls/routes.ts:245 use the active check; lockFriendship (friends.ts:59-66) admits removed party rows; authenticate (auth/routes.ts:24-34) gives 401 for an inactive account.",
+      "test": "ship/reports/review-artifacts/T-027/s1-astra-parity.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-027-201",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/friends.ts",
+      "line": 134,
+      "title": "Profile and discovery also tell an unfriend from a block; only the request path is named",
+      "evidence": "After X blocks Y, Y's GET /v1/profiles/X answers 404 and X is absent from Y's discovery (NO_BLOCK in profiles.ts:16-17,50,70). After an unfriend (removed_at set, consents deleted, as the contract states) Y gets 200 and X is listed. Reproduced on real Postgres: unfriend {profile:200, listed:true} vs block {profile:404, listed:false}; the friendship routes match. Lines 134-137 name the request path as the surface that tells the two apart and say the privacy test excludes it, so a U5 author testing 'every response' could include profile/discovery and fail, or a slice 2 author could 'fix' parity by hiding profiles. The D-061 rationale applies equally (profile 404 is also given for inactive, non-adult or profile-less accounts), so no block is identified; not gating because amended U5 does not name these routes. Fix: name profile and discovery next to the request path in lines 134-137 with the same rationale, and either cite D-061 as covering them or record a short D-entry.",
+      "test": "ship/reports/review-artifacts/T-027/s1-opus-profile-parity.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-027-202",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/friends.ts",
+      "line": 123,
+      "title": "DELETE on a not-removed friendship whose friend is suspended is unspecified",
+      "evidence": "The comment covers active and already-removed friendships but not a live row (removed_at NULL) whose friend is suspended or banned. Reproduced: lockActiveFriendship answers 404 for it, lockFriendship admits it, it is hidden from the unfriender's GET /v1/friendships while the friend is suspended, and it comes back with both consent rows when the friend is reinstated. The spec's 'if active: set removed_at' plus line 129 ('these routes require an active friendship') lets slice 2 read 'active' as the lockActiveFriendship check and answer 204 without removing, so a friendship the user unfriended (and mutual consent) returns on reinstatement. Fix: add to the idempotency bullet 'a friendship that is not yet removed is removed whatever the friend's account status'; slice 2 U3 test: suspend Y, X DELETEs (204), reinstate Y, the friendship is absent from both lists and no consent rows remain.",
+      "test": "ship/reports/review-artifacts/T-027/s1-opus-suspended-friend.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-027-203",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/friends.ts",
+      "line": 119,
+      "title": "Expiry parenthesis mixes an event type, a push kind and an end reason",
+      "evidence": "'(`call.expired`, `call.missed`, or `ended`)' lists a ServerEvent type, a StandardPushPayload kind (sent only to the callee, calls/routes.ts:77-80) and a CallEndReason in one list, next to 'Unfriend adds no push of its own'. A reader can take call.missed for an event or think it is an unfriend push. Fix wording only: 'a passed ring deadline gives `call.expired` to both and the usual `call.missed` push to the callee; a reached duration limit gives `call.ended` with reason `ended`'.",
+      "test": "ship/reports/review-artifacts/T-027/s1-astra-parity.mjs",
+      "decision": null
+    }
+  ]
+}

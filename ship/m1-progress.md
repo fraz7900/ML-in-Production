@@ -925,3 +925,6 @@ WSL (as your normal user):
   absolute path in the pnpmfile error; then Checker, short Opus check (claude-default or claude3) and one codex-academic
   Astra delta when that seat's 5-hour window is below ~85%. T-022 rejected and restarted. All three fix passes are now
   running: T-023 (0f4c306d, claude3), T-027 (fix pushed 711e0ef; Opus review d01885b9 on claude-default), T-022.
+- 2026-12-19 ~19:55 EST T-027.2 fresh Opus second review of PR #61 (711e0ef, claude-default): PASS; 101-104 fixed;
+  MINOR 201 (profile/discovery also distinguish unfriend from block), 202 (DELETE with a suspended friend unspecified;
+  slice 2), 203 (wording). Round-2 Astra delta: asked as D-085 (PENDING; recommended (a) codex-academic after T-022's).
