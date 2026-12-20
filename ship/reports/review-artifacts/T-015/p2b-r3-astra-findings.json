@@ -1,0 +1,53 @@
+{
+  "summary": "PASS at 04f2bd4 under D-118. All four fixed. 502–504 and 506 remain fixed. No new findings, weakened or deleted tests, or unrelated changes.",
+  "findings": [
+    {
+      "id": "F-T-015-501",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+      "line": 114,
+      "title": "Accept deadline after notification",
+      "evidence": "The post-notification deadline and epoch checks prevent dispatch at 60,000 ms. Removing either check sends one expired Accept.",
+      "test": "ship/reports/review-artifacts/T-015/p2b-r3-astra-checks.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-505",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+      "line": 278,
+      "title": "Retired IDs retained through their own ring expiry",
+      "evidence": "With a 1 s server lead, replay stays suppressed through local +120,999 ms after active teardown and two further retirements. Restoring the fixed 120 s window reopens A.",
+      "test": "ship/reports/review-artifacts/T-015/p2b-r3-astra-checks.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-521",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+      "line": 98,
+      "title": "Independent create and retention tests",
+      "evidence": "Separate mutations produce one superseded create, a third busy decline and a reopened retired ring. Each fails its corresponding 521 assertion.",
+      "test": "ship/reports/review-artifacts/T-015/p2b-r3-astra-checks.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-522",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+      "line": 282,
+      "title": "Media release precedes reentrant Block",
+      "evidence": "The active media release callback completes before abort dispatches same-peer Block. Swapping the calls reproduces the reversed order.",
+      "test": "ship/reports/review-artifacts/T-015/p2b-r3-astra-checks.md",
+      "decision": null
+    }
+  ]
+}
