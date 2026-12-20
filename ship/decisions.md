@@ -3325,3 +3325,27 @@ six are the recommended options"). The operator's message, quoted:
       both reviewers agree on cause and fix, and a lock cycle on a critical path should not land.
   (b) Accept 2121 as a known residual (the sweep is off by default; 1g must fix it before enabling the sweep, like
       2024/2025) and land #123 as is.
+
+## D-173 (PENDING; asked 2026-12-20 ~19:00 EST): T-019 slice 1g, sweep gates (design note PR #128)
+
+- Asked by: the orchestrator, from the design consultant's note (draft PR #128 against agent/T-019-1f, commit 4af193e,
+  `projects/yaarian/services/backend/docs/join-check-1g-sweep.md`); fresh Astra and Opus reviews of the note are
+  starting. Before 1g may turn the sweep on (LIVEKIT_SWEEP_ENABLED) outside dev/test it must close F-T-019-2003, 2132,
+  2024, 2025 (D-169) and the 2121/2131 cycle (D-172). D-001 and D-004 stay intact.
+- Question 1 (2003: a sweep check that cannot finish for a participant the database shows eligible). Database denials
+  are applied in the same pass either way; webhook joins keep failing closed per D-004.
+  (a) Defer that participant to the next pass and fail closed if the next pass also fails (at most two passes, about
+      30 s). RECOMMENDED: one LiveKit blip no longer disconnects eligible callers; the bound stays short.
+  (b) Fail closed at once (as now) and document that every LiveKit error during a pass disconnects eligible callers.
+  (c) Wait without a limit (not recommended).
+- Question 2 (2025: the sweep removal bound).
+  (a) Restate it as one interval + a pass time budget + removal time (about 15 s + 7.5 s + removal at the defaults);
+      the 2025 reproductions are replaced by tests of that bound (as D-160 did for 1921). RECOMMENDED.
+  (b) Keep 15 s by halving the interval to 7.5 s (doubles LiveKit admin RPC load).
+  (c) Keep 15 s with about 25 rooms in flight at once (unmeasured LiveKit load).
+- Question 3 (sequencing: the gates need numbers T-019.2 measures later).
+  (a) Split 1g into 1g-i (rooms: the gates) and 1g-ii (startup rule, scope, override, reachability); land with
+      provisional defaults; add an admin-RPC latency and error-rate measurement (4, 8, 16 concurrent) to T-019.2c; no
+      T-019 code deployed outside dev/test until T-019.2c confirms the defaults. RECOMMENDED.
+  (b) Hold all of 1g until T-019.2 has measured.
+  (c) Land 1g as one slice now with defaults from local measurements only.
