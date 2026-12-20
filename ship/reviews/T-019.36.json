@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "3f6fed9801a1b05fc19f45bf9eac828e7cdd2c6a",
+  "base": "0b8bb428c618cc26ea7a965a04afd21bd4b44d3c",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "71081e97-2f7e-4161-b1d2-456aeac417cf"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/join-phases.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  ],
+  "written_at": "2026-12-20T12:13:18.830326+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for PR #108 at 3f6fed9 against 0b8bb42, reviewed under d39563b section 10.5, D-125, D-128 and D-135. No new or regressed finding in 1d-iii. Locked install, typecheck, lint and all 255 backend tests passed with the local stack. Both saved F-T-019-1231 patch files match the ledger and their added test blocks match df6da90 byte for byte. Replaying them against head passed AT-1231a. Original AT-1231b saw done/remove because removal completed before the intermediate read. Head delays the participant list until that read, preserves every assertion and additionally requires 204, one removal and a blocked cleanup before lock release. No assertion weakened. Reverting production changes in scratch reproduced 1231a/b, 1301 and 1305. AT-1111 already passed on the base implementation. Removing only detachment in place left both callers waiting on one blocked cleanup, with one participant and zero removal calls in AT-1231b. Restored head passed all seven focused tests. Thirteen additional checks passed in pr108-astra.test.ts and pr108-astra-cleanup.patch. Replies exactly at D or Dc are late even without timer delivery. Early wakeups rearm. Late intake never starts a second decision. A silent decision COMMIT triggers fail-closed removal and 503 without dispatch, then a released success dispatches once. Hung or failed cleanup allowed removal and 204, with failed cleanup retained for retry. No timer settlement or D-001/D-004 regression observed. F-T-019-1232 still fails with alerted=true and zero warnings, deferred to 1d-iv.",
+    "findings": []
+  }
+}

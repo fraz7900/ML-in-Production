@@ -1,0 +1,58 @@
+--- a/projects/yaarian/services/backend/src/join-removal.test.ts
++++ b/projects/yaarian/services/backend/src/join-removal.test.ts
+@@ -77,6 +77,55 @@
+     return { w, ...join };
+   }
+ 
++  for (const scenario of ["silent decision", "hung cleanup", "failed cleanup"]) {
++    it("PR108 " + scenario, async () => {
++      const w = await createWorld(db.pool, "ended");
++      const event = joinedEvent(w, "PA_reviews");
++      roomList = [{ name: w.id, sid: w.sid, metadata: w.nonce }];
++      members = [{ room: w.id, identity: w.identity.callee, sid: "PA_reviews" }];
++      let resume!: () => void;
++      const release = new Promise<void>(resolve => { resume = resolve; });
++      let commits = 0, closes = 0;
++      const pool = {
++        query: db.pool.query.bind(db.pool),
++        async connect() {
++          const client = await db.pool.connect();
++          return {
++            release: () => client.release(),
++            async query(sql: string, args: unknown[]) {
++              const result = await client.query(sql, args);
++              if (sql === "COMMIT" && ++commits === 3 && scenario === "silent decision") await release;
++              return result;
++            },
++          };
++        },
++      } as unknown as Pool;
++      const svc = services({ pool, media: { ...media(), close: async () => {
++        closes++;
++        if (scenario === "hung cleanup") await release;
++        throw new Error("unavailable");
++      }} });
++      const listener = buildWebhookApp({ pool, config: db.config, ...joinChecker(svc, controls) });
++      try {
++        await listener.listen({ host: "127.0.0.1", port: 0 });
++        const response = postSigned((listener.server.address() as AddressInfo).port, event);
++        const silent = scenario === "silent decision";
++        const status = await Promise.race([response.then(r => r.status), new Promise(resolve => setTimeout(resolve, silent ? 3200 : 1200))]);
++        expect(status).toBe(silent ? 503 : 204);
++        expect(removals.map(r => r.path)).toEqual([silent ? "fail_closed" : "join"]);
++        expect(members).toEqual([]);
++        if (silent) expect(closes).toBe(0);
++        resume();
++        await expect.poll(() => closes).toBe(1);
++        await drainDetached(svc);
++        expect((await sql("SELECT attempts FROM room_cleanup WHERE call_id=$1", [w.id])).rows).toEqual([{ attempts: 1 }]);
++      } finally {
++        resume();
++        await listener.close();
++        await drainDetached(svc);
++      }
++    });
++  }
+   it("postcommit cleanup cannot hold up a committed denial indefinitely", async () => {
+     const w = await createWorld(db.pool, "ended");
+     const join = joinedEvent(w, "PA_cleanup");

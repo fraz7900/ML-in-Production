@@ -1,39 +1,26 @@
 {
   "schema": 1,
   "task": "T-019",
-  "status": "done",
+  "status": "blocked",
   "agent": {
     "role": "worker",
     "provider": "codex-work/gpt-6.2-sol",
-    "agent_id": "b00bc75a-1d6d-4361-a62f-be7ccbbb1ba1"
+    "agent_id": "4323e318-2848-4d7b-9adf-09d493f49c82"
   },
-  "branch": "agent/T-019-1d-iii",
-  "head_commit": "3f6fed9801a1b05fc19f45bf9eac828e7cdd2c6a",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-iii",
-  "files_changed": [
-    "projects/yaarian/services/backend/src/db.ts",
-    "projects/yaarian/services/backend/src/delivery.ts",
-    "projects/yaarian/services/backend/src/join-check.test.ts",
-    "projects/yaarian/services/backend/src/join-removal.test.ts",
-    "projects/yaarian/services/backend/src/pr105-astra-schedules.test.ts",
-    "projects/yaarian/services/backend/src/rooms/join-check.ts",
-    "projects/yaarian/services/backend/src/rooms/join-phases.ts",
-    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  "branch": "agent/T-019-1d-iv",
+  "head_commit": "13e0f20201f355b967b811f964eabf6c5215cee2",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-iv",
+  "files_changed": [],
+  "commands_run": [],
+  "test_output_tail": "Checks not run; stopped at the specification and verbatim acceptance-test conflict.",
+  "metrics_files": [
+    "slice=1d-iv",
+    "head=13e0f20",
+    "draft PR=none; stopped before commits"
   ],
-  "commands_run": [
-    "npm ci --ignore-scripts",
-    "npm run typecheck",
-    "npm run lint",
-    "VITEST_MAX_WORKERS=1 npm run test:m1",
-    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh",
-    "gh pr checks 108",
-    "agent-scratch-clean data/t019-1d-iii"
+  "assumptions": [],
+  "open_questions": [
+    "Resolve F-T-019-1343 for AT-1302: R10 clears retry timers on app close, but the saved test closes the webhook app before polling for the retry write. Specify an owner that stays alive through the poll or authorize a reviewer-approved setup change. Also resolve section 10.5 listing livekit_removal_unpersisted in 1d-iv and assigning its outage-alert rule to 1d-iv-b."
   ],
-  "test_output_tail": "Draft PR #108, head 3f6fed9801a1b05fc19f45bf9eac828e7cdd2c6a, base agent/T-019-1d-ii. D-125/D-128/D-135. Typecheck and lint passed. M1 passed with 229 shared, 255 backend, 319 mobile (10 TODO). Repo gate passed with 83 tests and one optional GPU skip. CI check (3.11), check (3.12), and yaarian passed. Scratch deleted.",
-  "metrics_files": [],
-  "assumptions": [
-    "F-1231a/b and AT-1301/1305 failed before the fix at df6da90. AT-1111 passed on the base and remains verbatim. AT-1231b was subsequently synchronized for its intermediate pending row and the detached cleanup lock observation, preserving its original assertions. Total PR size is 437 changed lines."
-  ],
-  "open_questions": [],
-  "written_at": "2026-12-20T12:08:09.301312+00:00"
+  "written_at": "2026-12-20T12:18:43.154201+00:00"
 }

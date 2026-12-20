@@ -2721,3 +2721,20 @@ six are the recommended options"). The operator's message, quoted:
       cannot occur in M1, it fails closed, and fixing it properly depends on how multi-session login identifies
       devices.
   (b) Require the T-028 design to bound it now (for example an expiry on unseen turn-offs), before #95/#94 resume.
+
+## D-138 (2026-12-20 ~07:25 EST): orchestrator (architecture spec owner): two clarifications of #105 section 10 for slice 1d-iv
+
+- Basis: the orchestrator writes architecture specs (PROJECT.md roles) and the human's standing instruction. The 1d-iv
+  implementer (codex-work, Sol) stopped on two gaps in #105 section 10 (d39563b) instead of deciding them.
+- (1) R10 timers vs AT-1302 (also F-T-019-1343). Owner of R10 retry timers: the app instance. On app close in
+  production, R10 timers are cleared and the remaining entries are discarded with the R10 close alert. In
+  `DEPLOY_ENV=test` only, the app's close hook first awaits the test-only `drainDetached()` (section 10, "Teardown
+  awaits a test-only drainDetached()"), which runs every pending R10 retry to its end against the test database, and
+  only then clears timers. So AT-1302 runs verbatim with no change to the reviewer's test. `drainDetached()` stays
+  rejected outside `DEPLOY_ENV=test`.
+- (2) The `livekit_removal_unpersisted` split between 1d-iv and 1d-iv-b. 1d-iv implements all three R10 triggers of
+  that alert: admission of an entry, refusal when the set is full, and app close with the number discarded, plus the
+  first three bullets of AT-r10-alerts. 1d-iv-b implements R13 (per-query expiry, pool and session settings, expired
+  clients destroyed), the R10 alert clock carried on save (F-T-019-1363), AT-silent-call and the fourth AT-r10-alerts
+  bullet.
+- Section 10.5's table should be read with this entry; the page text is aligned in slice 1d-v's doc update.

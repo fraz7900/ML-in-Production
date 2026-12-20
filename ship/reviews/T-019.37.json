@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "3f6fed9801a1b05fc19f45bf9eac828e7cdd2c6a",
+  "base": "0b8bb428c618cc26ea7a965a04afd21bd4b44d3c",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "c1b5537a-a64b-412c-a131-a7365599ef98"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/join-phases.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  ],
+  "written_at": "2026-12-20T12:18:32.246648+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus second review, round 1, of PR #108 (T-019 slice 1d-iii) at 3f6fed9, against base agent/T-019-1d-ii (0b8bb42), with section 10 of join-check.md at d39563b and decisions D-125, D-128 and D-135. Verdict: PASS (no open BLOCKER or MAJOR finding of class new or regression).\n\n(1) The code follows the 1d-iii rules. join-phases.ts replaces within(): observed monotonic time decides (`>= deadline` / `>= bound` means late, so a tie is late), and timers only wake the caller (re-armed if delivered early, never expiring a reply already observed in time). Intake runs under D from t_v, and a late intake success starts no decision, because check() is reached only after waitForPhase resolves. The decision deadline D is shared with intake. A synchronous gate in beforeCommit, with no await before COMMIT, guards both writing transactions (snapshot `ignored` and decision allowed/denied); non-writing outcomes get a D check that rolls back. Passing the gate re-arms the caller to Dc = t_gate + 2 s. A COMMIT that never replies expires the caller at Dc and dispatches nothing, leaving the due room_cleanup row for retryRoomCleanup. Post-commit work is dispatched once, from afterCommit, through a detached sink that is never awaited, on time or late; a failure is counted (delivery_dropped). Concurrent dispatch of duplicate cleanRoom actions is safe because cleanRoom serializes on lockCleanup.\n\n(2) The saved reproductions in the main checkout and on origin/ship-ledger are byte-identical (sha256 of s1d-r3-astra-103.patch, s1d-r3-astra-104.patch, s1d-od-opus-probe.patch and pr105-astra-schedules.test.ts match). Every added hunk of the 103, 104 and od-probe patches is in df6da90 verbatim. The AT-1231b change after df6da90 only adds a hold on the fake participant list, released right after the test's intermediate pending/remove read, plus stronger assertions (response 204 and one remove while the holder still holds the call lock, and cleanup polled to be blocked on that lock). Every original assertion is kept. Running the unmodified df6da90 body against the head code fails 3/3 runs, only on the intermediate `pending/remove` read: the fixed removal now completes the row before the test reads it. That read encoded the old blocking behaviour. Judged not a weakening; the change is described in the PR body.\n\n(3) D-001 holds: no timer deletes, completes or settles any record, and waitForPhase timers only end the caller's wait. D-004 holds: fail-closed removal and the join check are unchanged in kind.\n\n(4) No new BLOCKER or MAJOR in the touched code.\n\n(5) Mutation (in place, restored; the tree is clean at head): inline (awaited) cleanup instead of detach is killed by AT-1231a and AT-1231b. No Dc re-arm is killed by AT-late-commit (c) and 1305. No late-reply check is killed by 1305. No D check at the gate is killed by AT-1111. Intake not bounded by D is killed by 1301 and AT-intake-late. Two mutants survive: a tie counted as on time, and a fresh D for the decision (see the MINOR findings). Checks: npm ci --ignore-scripts, typecheck and lint are clean; the backend vitest suite gives 255/255 passed against the local compose stack.",
+    "findings": [
+      {
+        "id": "F-T-019-1421",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/join-phases.ts",
+        "line": 61,
+        "title": "PR #108 — no test pins R1's tie rule (a reply observed exactly at the deadline is late)",
+        "evidence": "The implementation is correct (`>=` at lines 37, 44 and 61). But changing line 61 to `(replyAt ?? clock.now()) > bound` (a reply observed exactly at Dc or D counts as on time) leaves join-check, join-removal, pr105-astra-schedules and webhook tests all green (71/71). 1305 advances the clock by 2001 ms, never exactly 2000. The design's ADV/FIRE boundary families (A0, A) arrive with the 1d-h harness, so this may be accepted as deferred to 1d-h.",
+        "test": "Mutation: in join-phases.ts line 61 replace `>= bound` with `> bound`; run `npx vitest run src/join-removal.test.ts src/join-check.test.ts src/pr105-astra-schedules.test.ts src/webhook.test.ts`: 71 passed. Suggested test: a 1305 variant with `now += 2000` expecting JoinCheckError.",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1422",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/webhook.ts",
+        "line": 180,
+        "title": "PR #108 — no test checks that intake time counts against the shared decision deadline D (R3)",
+        "evidence": "The implementation passes the intake's D to check() correctly. But replacing it with a fresh D (`joinClock.now() + config.JOIN_CHECK_LOCK_WAIT_MS`) at the check call leaves all join and webhook tests green (71/71). AT-intake-late uses a stub check, and 1301 never reaches the check. So R3's 'P1 with the same D' and the 14.5 s response bound in section 10.1 have no regression test.",
+        "test": "Mutation: in webhook.ts line 180 pass `joinClock.now() + config.JOIN_CHECK_LOCK_WAIT_MS` instead of `deadline`; the same four test files: 71 passed. Suggested test: delay the intake COMMIT (deferred trigger) by most of D, then hold a decision lock so the decision would fit a fresh D but not the shared D; expect 503 and the row still pending/check.",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1423",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/pr105-astra-schedules.test.ts",
+        "line": 30,
+        "title": "PR #108 — reviewer file pr105-astra-schedules.test.ts not committed verbatim, and the edits are not listed in the PR body",
+        "evidence": "Section 10.4 says the reviewer acceptance tests are committed first and verbatim. In df6da90 this file differs from the saved artifact (identical in the main checkout and on origin/ship-ledger): the two header comment lines are removed; the unused `insertJoin` import is dropped; `skipDbTests` is imported and guards beforeAll; `it(` becomes `it.skipIf(skipDbTests)(` for 1301 and 1305; and cases 1302, 1303 and 1304 are left out. The 1301 and 1305 bodies are byte-identical, and the left-out cases belong to later slices under section 10.5 (1302 and 1304 to 1d-iv, 1303 to 1d-v), so nothing is weakened. But review-protocol section 4 asks that any change to reviewer tests be listed and justified in the PR body. The body only states that AT-1231a and AT-1231b are verbatim.",
+        "test": "`git show df6da90:projects/yaarian/services/backend/src/pr105-astra-schedules.test.ts | diff <main-checkout>/ship/reports/review-artifacts/T-019/pr105-astra-schedules.test.ts -`",
+        "decision": null
+      }
+    ]
+  }
+}
