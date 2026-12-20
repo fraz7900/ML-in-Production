@@ -2301,3 +2301,41 @@ six are the recommended options"). The operator's message, quoted:
       discarded, "checking" after a lost write).
   (b) Keep D-092's list frozen and park the mobile consent slice and the consent toggle until a revised list is
       approved later. The shared contract and backend slices continue; the app keeps today's hint behaviour.
+
+## D-109 (PENDING; asked 2026-12-19 ~23:55 EST): T-015: how does a callee's phone know it is the one that answered?
+
+- Asked by: the orchestrator. Evidence: T-015 design critique (ship/reviews/T-015.1.json, F-T-015-101 and 102;
+  reproduction ship/reports/review-artifacts/T-015/p1-astra-probes.cjs #101/#102).
+- Background: if the callee is signed in on two phones and both tap Accept, the server today gives BOTH phones the
+  same "accepted" reply (it only knows the account, not the session). So a phone cannot tell whether it won. If it
+  guesses wrong it opens the microphone on the wrong phone, or its clean-up "end" hangs up the call the other phone
+  answered. The T-015 rule (mic only after this phone's own accept) cannot be met safely with today's server. T-014
+  (accepting-session marker, design PR #77, Astra PASS) adds exactly the missing signal (a REST-only
+  acceptedByThisSession flag), but T-014 is filed as M2.
+- Question 1. What should M1 do?
+  (a) Pull T-014 Contract A and backend A into M1, ahead of T-015's callee media. T-015 builds everything now; the
+      callee side joins a call only with that proof and otherwise ends "answered elsewhere" with no mic. Until T-014
+      lands, incoming calls ring and can be declined, but accepting on a phone stays disabled (fails closed).
+      RECOMMENDED: keeps the privacy and mic rule intact; T-014's design is already reviewed.
+  (b) M1 accepts the risk: a phone treats its own matching accept reply as proof. Rare double-accept races can open
+      the mic on the losing phone or hang up the winner; documented as an accepted M1 limitation, fixed by T-014.
+  (c) M1 allows only one signed-in phone per account (a new sign-in signs the other out), so the race cannot happen;
+      T-014 later lifts the limit. Needs a backend change and a product decision.
+
+## D-110 (PENDING; asked 2026-12-19 ~23:55 EST): T-015: the LiveKit SDK can put the room token in an HTTPS URL
+
+- Asked by: the orchestrator. Evidence: T-015 design critique BLOCKER F-T-015-106 (reproduced with the installed
+  livekit-client 2.26.3: ship/reports/review-artifacts/T-015/p1-astra-probes.cjs #106).
+- Background: the human exception (PROJECT.md, LiveKit room-token exception) allows the short-lived (<= 60 s)
+  single-call room token in the wss:// signaling URL only. When the WebSocket upgrade fails, the pinned SDK retries a
+  "validate" request to the same LiveKit host over HTTPS and copies the token into that URL's query string. That is
+  outside the exception, so it is a BLOCKER under the rules.
+- Question 1. How should the app handle it?
+  (a) The app blocks it: a small reviewed adapter refuses any SDK request that would carry the room token outside
+      wss:// (the validate request fails; the call just reports a connection error), with a real-SDK test that a
+      failed upgrade sends no token-bearing HTTP(S) request. No SDK fork, no dependency change; rule unchanged.
+      RECOMMENDED.
+  (b) Widen the exception: also allow the same short-lived room token in LiveKit's HTTPS validate URL to the same
+      host (https only, same TTL), with access_token redacted in LiveKit and backend logs. Requires a PROJECT.md edit
+      (human-merged PR).
+  (c) Patch or fork livekit-client to drop the validate request (dependency change, needs its own supply-chain review).

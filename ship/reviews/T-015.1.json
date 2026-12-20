@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "FAIL",
+  "reviewed_head": "39af480690c6e2cce3e79bb0db2e2760ac5e1621",
+  "base": "a1e7c31eb703b9e201df98c82ee8a6a836170b74",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "38d0a340-7c9d-42bc-b6f5-7bc4647d6a9d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T04:13:46.471811+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "REJECT 39af480 as written. Resolve callee ownership, compensation, native capture and audio ordering, SDK URL exposure, provisioning retries and test observability before implementation.",
+    "findings": [
+      {
+        "id": "F-T-015-101",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+        "line": 109,
+        "title": "Matching accept does not identify the winner",
+        "evidence": "tasks/T-015.md:36–39. auth/routes.ts:36–38 and calls/routes.ts:34–38,310,336–342 return identical accepted views to the losing session.",
+        "test": "ship/reports/review-artifacts/T-015/p1-astra-probes.cjs #101 — Race two sessions and require no token or capture for the loser.",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-102",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+        "line": 99,
+        "title": "Unproved compensation can terminate the winner",
+        "evidence": "Draft 77–80,99,111–112. calls/routes.ts:304–317 permits either participant account to end. A late replay from another session ends the winner.",
+        "test": "ship/reports/review-artifacts/T-015/p1-astra-probes.cjs #102 — Retire the loser before reply. Check no end on replay, accepted hint or decline conflict. Require one end for proven abandoned success.",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-103",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+        "line": 52,
+        "title": "First token 503 defeats dropped-event recovery",
+        "evidence": "Draft 198 and PR 77 accept-marker-design.md:56–61. calls/routes.ts:281–289 can report accepted before rooms/routes.ts:39 allows minting.",
+        "test": "ship/reports/review-artifacts/T-015/p1-astra-probes.cjs #103 — Hold provisioning through first token request, then make ready and require one join. Test exhaustion and retirement.",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-104",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+        "line": 119,
+        "title": "Native capture cancellation remains unproved",
+        "evidence": "WebRTC src/getUserMedia.ts:36–52,108 dispatches after a late grant. This proves bridge entry only. Physical capture timing is unmeasured.",
+        "test": "ship/reports/review-artifacts/T-015/p1-astra-probes.cjs #104 — Delay permission, acquisition, publish and unmute separately across retirement on both platforms.",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-105",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+        "line": 169,
+        "title": "Android audio queue lacks native completion",
+        "evidence": "tasks/T-015.md:48–49. LivekitReactNativeModule.kt:119–139 returns before AudioSwitchManager.java:127–158,184–201 handler work. B start can be skipped before A stop executes.",
+        "test": "ship/reports/review-artifacts/T-015/p1-astra-probes.cjs #105 — Pause the handler with A active, issue stop A then start B, drain and verify B owns the route.",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-106",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+        "line": 182,
+        "title": "Failed upgrade sends room JWT outside WSS exception",
+        "evidence": "PROJECT.md:123–124. livekit-client src/api/SignalClient.ts:487–488,627–639,1332 and src/api/utils.ts:21–23 carry access_token into an HTTPS validation request.",
+        "test": "ship/reports/review-artifacts/T-015/p1-astra-probes.cjs #106 — Reject fake WS upgrade in installed Room and assert no token-bearing HTTP(S) fetch.",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-107",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+        "line": 201,
+        "title": "Final assertions can pass without required guards",
+        "evidence": "tasks/T-015.md:73. Close masks omitted accepting expiry, early stop masks omitted late stop, line 207 never varies room state alone.",
+        "test": "ship/reports/review-artifacts/T-015/p1-astra-matrix.md #107 — Assert expiry before Close, stop counts after late settlement and disconnected room with live publication.",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-108",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+        "line": 152,
+        "title": "Specify post-failure reads and abort wiring",
+        "evidence": "calls/routes.ts:336–338 can emit 503 after commit. apps/mobile/src/api/client.ts:40–49,102–110 has no signal. A pre-failure GET can be stale.",
+        "test": "ship/reports/review-artifacts/T-015/p1-astra-matrix.md #108 — Hold ringing GET across 500 or 503, require one fresh read, no replay, no unproved join.",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-109",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+        "line": 85,
+        "title": "Define start deadline and early-event precedence",
+        "evidence": "Draft 48,86–90,136–139 lacks an explicit accepted-create transition and overflow handling. calls/routes.ts:272–278 re-reads state.",
+        "test": "ship/reports/review-artifacts/T-015/p1-astra-matrix.md #109 — Delay timer, resolve matching start past bound, then test terminal precedence and transfer of room listeners.",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-110",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+        "line": 29,
+        "title": "Specify safety surfaces and closed-session cleanup",
+        "evidence": "ChatScreen.tsx:69–73 and ProfileScreen.tsx:47 omit onBlockStart. sync/sessionScope.ts:99–106 forbids sends after close.",
+        "test": "ship/reports/review-artifacts/T-015/p1-astra-matrix.md #110 — Hold same-peer Block pending on reachable surfaces. Resolve old requests after 401 and assert no new sends.",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -25,25 +25,30 @@ async function server(){
   const now = new Date(10000);
   const row = {id, caller, callee, friendship_id:'fshp_'+'d'.repeat(22), created_at:new Date(0),
     ring_expires_at:new Date(60000), accepted_at:now, state:'accepted', room_ready_at:now, room_provisioned_once:true};
-  const accounts = new Map([caller,callee].map(k=>[k,{status:'active', declared_adult:true}]));
+  const accounts = new Map([caller,callee].map(k=>[k,{status:'active', declared_adult:true, handle:'synthetic'}]));
   const actions = {};
   const app={post:(k,f)=>actions[k]=f,get:(k,f)=>actions[k]=f};
-  const services={config:{CALL_MAX_DURATION_MINUTES:60},rate:{check:async()=>{}}};
+  const services={media:{probe:async()=>({})},config:{CALL_MAX_DURATION_MINUTES:60,LIVEKIT_TOKEN_TTL_SECONDS:30,LIVEKIT_URL:'wss://'+['synthetic','invalid'].join('.')},rate:{check:async()=>{}}};
   class HttpError extends Error {constructor(status){super();this.status=status}}
   const mocks={
     '@yaarian/shared':{...common,...contracts},
     '../auth/routes.js':{viewer:async(_,r)=>r.viewer},
     '../consent/routes.js':{warmUp:async()=>true,consents:async()=>new Set(accounts.keys())},
-    '../db.js':{one:async(_,q)=>q.includes('FROM friendships')?
+    '../db.js':{one:async(_,q)=>q.includes('INSERT INTO call_participants')?{identity:'cp_'+'e'.repeat(22)}:q.includes('FROM friendships')?
       {removed_at:null,account_a:caller,account_b:callee}:row,
       dbNow:async()=>now,lockAccounts:async()=>accounts,blocked:async()=>false},
     '../delivery.js':{change:(_,fn)=>fn({query:async q=>{
-      assert.match(q,/UPDATE calls SET state = 'ended'/);row.state='ended';
+      if(q.includes('latest_token_exp_at'))return;assert.match(q,/UPDATE calls SET state = 'ended'/);row.state='ended';
     }},()=>{})},
     '../friends.js':{otherFriend:()=>callee},
     '../http.js':{HttpError,param:()=>id,parse:(schema,v)=>schema.parse(v),requireSame:assert.equal},
     '../rooms/media.js':{confirmRoomCleanup:async()=>{},queueRoomCleanup:async()=>false},
-    './media.js':{}, 'livekit-server-sdk':{}
+    './media.js':{pendingProvisioning:async()=>null}, 'livekit-server-sdk':{
+      TrackSource:{MICROPHONE:1},AccessToken:class {
+        addGrant(){}
+        async toJwt(){return 'a.'+Buffer.from(JSON.stringify({exp:this.ttl})).toString('base64url')+'.b'}
+      }
+    }
   };
   const calls=load(base+'calls/routes.ts',mocks);
   calls.registerCalls(app,services);
@@ -60,7 +65,12 @@ async function server(){
   const view=await actions['/v1/calls/:callId']({viewer:caller});
   assert.equal(view.state,'accepted');
   await assert.rejects(actions['/v1/calls/:callId/token']({viewer:caller}),{status:503});
-  console.log('103 accepted GET then 503 while initial provisioning pending');
+  Object.assign(row,{room_ready_at:now,room_provisioned_once:true});
+  const status=await actions['/v1/calls/:callId/token']({viewer:caller},{
+    header(){return this},send(v){return v.token?200:0}
+  });
+  assert.equal(status,200);
+  console.log('103 accepted GET then token 503 pending and 200 ready (fake signer)');
 }
 async function acquisition(){
   const prompt=Promise.withResolvers();
