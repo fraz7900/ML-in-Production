@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "PASS",
+  "reviewed_head": "a7edf8134f1589e1bbb93df156b6fd0e463b5c86",
+  "base": "6bc5e81d1fdc14c3ae60d5c4bae5a0e29748c921",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "5334308d-2487-415d-a5b5-0dbb164aef63"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/consent.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/signaling.ts"
+  ],
+  "written_at": "2026-12-20T05:04:50.340774+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at a7edf81 (Opus second review, slice 1c, PR #80). All named exports match the design of record (1b0358e); tests-first holds (37 fail on base); no tests deleted or weakened; npm ci, typecheck, lint and test:m1 pass. Two MINOR test gaps; no gating finding.",
+    "findings": [
+      {
+        "id": "F-T-028-1301",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/contracts.test.ts",
+        "line": 657,
+        "title": "Offer tests accept only (T,T,T) and (F,F,F), so over-strict refinements survive",
+        "evidence": "Changing the second refinement to warmedUp === mine, or mine === mutual, passes all 266 tests; acceptance cases for (F,F,T) and (T,F,T) catch both.",
+        "test": "ship/reports/review-artifacts/T-028/s1c-opus-offer-states.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1302",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/contracts.test.ts",
+        "line": 648,
+        "title": "Receipt alphabet probe uses only '+', so a regex admitting '/' survives",
+        "evidence": "Widening the receipt character set to include '/' passes all 266 tests; the saved test probes '/', '=', '.', '~' and round-trips 2000 random receipts.",
+        "test": "ship/reports/review-artifacts/T-028/s1c-opus-offer-states.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
