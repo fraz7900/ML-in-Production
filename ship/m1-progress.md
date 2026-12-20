@@ -1360,3 +1360,5 @@ WSL (as your normal user):
 - ~14:05 EST Dec 20: #120 (T-019 1e) round 1: Astra FAIL (T-019.86: MAJOR 1921-1925), Opus PASS (T-019.87: MINOR 1941-1943; Opus rates the delayed-DeleteRoom case MINOR availability-only). Under section 5 the Astra findings with reproductions stand: one fix pass for both reviews when a worker slot is free. #119 (T-029 S0b) round 1 Astra FAIL (T-029.11: BLOCKER 401 block deadlock leaving an accepted call active, MAJOR 402, 403); Opus review starting.
 
 - ~14:15 EST Dec 20: #102 chore done: 0c039cd (six conflicts hand-merged; changed lines identical to the reviewed change; typecheck exit 0, no D-152 fix needed; CI green). Restack checks: Astra running (codex-personal), Opus next.
+
+- ~14:35 EST Dec 20: #102 restack checks PASS at 0c039cd (Astra T-015.97, Opus T-015.98): merge-ready; last PR of the T-015 Phase 2 stack. CALL_ACCEPT_ENABLED and CALL_START_ENABLED both false (D-112, D-117).

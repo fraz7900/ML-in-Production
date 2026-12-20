@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "PASS",
+  "reviewed_head": "0c039cd60a136ec3b893c6f57b282522cfa0be70",
+  "base": "ae31e2b67aa84636e84df509b88036755e0312ec",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "5cffdcbe-e5f4-4e9c-bd15-f89fe0aca56e"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T18:30:09.814716+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for PR #102 at 0c039cd. The restack against ae31e2b matches 327ec98 to 257d5f3 across all 26 files, 1549 additions and 18 deletions. CallController.ts and src/api/ match main. The runtime preserves v1 and v2 BusEvent handling (D-152). Call start and callee Accept remain disabled (D-117, D-112). npm ci --ignore-scripts, typecheck and lint exited 0. All 110 tests passed across 13 suites run individually, including callRuntime, callRuntimeFence and callControllerV2Events. All three PR checks passed.",
+    "findings": []
+  }
+}
