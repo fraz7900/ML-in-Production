@@ -25,3 +25,27 @@
 {"case":"configDependencies-plain","guardExit":1,"hookLoadedByGuard":false,"pnpmHonoursIt":false,"guardStderr":"pnpm guard check FAILED: | - pnpm-workspace.yaml sets configDependencies: hooks and config dependencies run code on every pnpm call and are not allowed"}
 {"case":"globalPnpmfile-plain","guardExit":1,"hookLoadedByGuard":false,"pnpmHonoursIt":true,"guardStderr":"pnpm guard check FAILED: | - pnpm-workspace.yaml sets globalPnpmfile: hooks and config dependencies run code on every pnpm call and are not allowed"}
 {"case":"npmrc-pnpmfile","guardExit":1,"hookLoadedByGuard":false,"pnpmHonoursIt":false,"guardStderr":"pnpm guard check FAILED: | - .npmrc sets a pnpmfile: hooks are not allowed"}
+{"case":"npmrc-global-pnpmfile","guardExit":1,"hookLoadedByGuard":false,"pnpmHonoursIt":false,"guardStderr":"pnpm guard check FAILED: | - .npmrc sets a pnpmfile: hooks are not allowed"}
+{"case":"default-pnpmfile-cjs","guardExit":1,"hookLoadedByGuard":false,"pnpmHonoursIt":true,"guardStderr":"pnpm guard check FAILED: | - .pnpmfile.* hooks are not allowed"}
+{"case":"default-pnpmfile-mjs","guardExit":1,"hookLoadedByGuard":false,"pnpmHonoursIt":true,"guardStderr":"pnpm guard check FAILED: | - .pnpmfile.* hooks are not allowed"}
+{"case":"workspace-yml-extension","guardExit":0,"hookLoadedByGuard":false,"pnpmHonoursIt":false,"guardStderr":""}
+{"case":"env-pnpm_config_pnpmfile","guardExit":1,"hookLoadedByGuard":false,"pnpmHonoursIt":true,"guardStderr":"pnpm guard check FAILED: | - the environment sets pnpm_config_pnpmfile: hooks and config dependencies are not allowed"}
+{"case":"env-PNPM_CONFIG_PNPMFILE","guardExit":1,"hookLoadedByGuard":false,"pnpmHonoursIt":true,"guardStderr":"pnpm guard check FAILED: | - the environment sets PNPM_CONFIG_PNPMFILE: hooks and config dependencies are not allowed"}
+{"case":"env-pnpm_config_global_pnpmfile","guardExit":1,"hookLoadedByGuard":false,"pnpmHonoursIt":true,"guardStderr":"pnpm guard check FAILED: | - the environment sets pnpm_config_global_pnpmfile: hooks and config dependencies are not allowed"}
+{"case":"env-Pnpm_Config_GlobalPnpmfile","guardExit":1,"hookLoadedByGuard":false,"pnpmHonoursIt":false,"guardStderr":"pnpm guard check FAILED: | - the environment sets Pnpm_Config_GlobalPnpmfile: hooks and config dependencies are not allowed"}
+{"case":"env-npm_config_pnpmfile","guardExit":1,"hookLoadedByGuard":false,"pnpmHonoursIt":false,"guardStderr":"pnpm guard check FAILED: | - the environment sets npm_config_pnpmfile: hooks and config dependencies are not allowed"}
+{"case":"xdg-global-rc","guardExit":0,"hookLoadedByGuard":false,"pnpmHonoursIt":false,"guardStderr":""}
+{"case":"xdg-global-config-yaml","guardExit":0,"hookLoadedByGuard":false,"pnpmHonoursIt":false,"guardStderr":""}
+# legitimate edits (want guardExit 0)
+{"case":"committed-file","guardExit":0,"guardStderr":""}
+{"case":"negated-package-glob-quoted","guardExit":0,"guardStderr":""}
+{"case":"inline-comment-with-backslash","guardExit":1,"guardStderr":"pnpm guard check FAILED: | - pnpm-workspace.yaml uses a backslash (YAML escape such as \\x66 or \\u0065 in a quoted key or value): only plain keys and values are allowed, because anything else can hide a hook key from the guard"}
+{"case":"inline-comment-with-bang","guardExit":1,"guardStderr":"pnpm guard check FAILED: | - pnpm-workspace.yaml uses a tag (!...): only plain keys and values are allowed, because anything else can hide a hook key from the guard"}
+{"case":"inline-comment-with-star-word","guardExit":1,"guardStderr":"pnpm guard check FAILED: | - pnpm-workspace.yaml uses an alias (*name): only plain keys and values are allowed, because anything else can hide a hook key from the guard"}
+{"case":"inline-comment-with-ampersand","guardExit":1,"guardStderr":"pnpm guard check FAILED: | - pnpm-workspace.yaml uses an anchor (&name): only plain keys and values are allowed, because anything else can hide a hook key from the guard"}
+{"case":"leading-document-marker","guardExit":1,"guardStderr":"pnpm guard check FAILED: | - pnpm-workspace.yaml uses a document marker (--- or ...): only plain keys and values are allowed, because anything else can hide a hook key from the guard"}
+{"case":"glob-star-quoted-value","guardExit":0,"guardStderr":""}
+{"case":"url-with-ampersand","guardExit":0,"guardStderr":""}
+# manual follow-up (global config, outside the repository; same harness, file written by hand into the copy's XDG dir)
+{"case":"xdg-global-config-yaml globalPnpmfile","guardExit":1,"hookLoadedByGuard":true,"pnpmHonoursIt":true,"guardStderr":"pnpm guard check FAILED: | - globalPnpmfile is configured by the user or global pnpm config: hooks are not allowed"}
+# note: `pnpmfile` in the global config.yaml and in the global rc is ignored by pnpm 11.29.0 (config get pnpmfile -> undefined)

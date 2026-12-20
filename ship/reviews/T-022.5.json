@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "task": "T-022",
+  "verdict": "PASS",
+  "reviewed_head": "dd8b4d70e399af3157cc50ef2b46ab38adc36134",
+  "base": "2fce88b1f98c136d8dd32e9afdd426932dbc5ebe",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "0f53b1a1-23d2-4f23-9fe6-703e2c5e2af0"
+  },
+  "critical_files": [
+    ".github/workflows/yaarian.yml"
+  ],
+  "written_at": "2026-12-20T01:19:24.344527+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "T-022 fix pass 3 short fresh Opus check (D-089). PR #58 head dd8b4d7 verified (local HEAD = origin/agent/T-022-pnpm). Diff 2fce88b..dd8b4d7 (test first fb8598c: the reviewer's fix2-opus-601 test, unedited, fails 5/5 at fb8598c and passes at dd8b4d7). Verdict PASS: 402, 601, 602, 603 and 605 are fixed. No open BLOCKER or MAJOR of class new or regression. Two new MINORs (701 false positives from trailing comments; 702 pnpm's own error reason is dropped) and two pre-existing out-of-diff MINORs (703, 704) go to the backlog. ALLOW RULE vs every listed spelling (fix3-opus-hook-probe.log, pnpm 11.29.0): plain, double/single quoted, tab or space before the colon, CR-only line ends, flow, JSON-style flow, explicit `?` key (also with a block-scalar key), tagged, hex/unicode escapes, escaped line fold, alias key, anchored value plus alias, merge key `<<` (flow and block), second YAML document, globalPnpmfile, configDependencies, .npmrc pnpmfile and global-pnpmfile, .pnpmfile.cjs/.mjs, and env pnpm_config_pnpmfile / PNPM_CONFIG_PNPMFILE / pnpm_config_global_pnpmfile / mixed case / npm_config_pnpmfile. Every one exits 1 with hookLoadedByGuard false, and that includes every spelling pnpm really honours. Spellings pnpm cannot parse (multi-line quoted key, NEL line break) fail closed with the fixed message, before any hook could load. Spellings pnpm ignores ('pnpm''file', pnpm-workspace.yml, global rc/config.yaml `pnpmfile`) pass, and that is harmless. NOTHING REJECTED BEFORE NOW PASSES: the key regex only grew (it adds `[` to the prefix), comment dropping and finish() are unchanged, the new feature and env checks only add problems before the first pnpm call, and pnpmJson's catch calls fail()+finish(), which exits 1. Q1: no repo-controlled pnpmfile (workspace key in any form, .npmrc, default file) or env var reaches pnpm before rejection. The only remaining load-before-reject is globalPnpmfile in the user/global config.yaml (704): it sits outside the repo, a PR cannot set it before the guard, and it is documented as 'checked as resolved'. Q2: the committed pnpm-workspace.yaml passes. Quoted '!' negation globs, quoted '*' globs and URLs with '&' pass. But a trailing comment with *word*, !word, &word or a backslash, and a leading `---`, are refused (701), with a message that names a YAML feature the file does not really use. Q3: CI order is guard (line 38) -> node --test (40) -> verify-lock-signatures -> install. Before the guard there is only checkout, install-pinned-pnpm (a node script) and setup-node with no cache. The workflow test catches cache: pnpm/'pnpm'/\"pnpm\", pnpm store path, pnpm config list and tests-before-guard. A failing pnpm call prints one fixed line, with no path or stack. Q4: no check weakened. No dependency, lockfile, workspace-setting or action change (diffstat: workflow step order, scripts, docs). 234 added lines. Reruns: node --test scripts/*.test.mjs 101/101 pass (GUARD_PROBE_SCRATCH in the worktree). Guard passes (1355 locked packages). Frozen install with ignoreScripts true, then `pnpm run lint` exit 0. pnpm store status clean. Full suites not run (the Checker runs them).",
+    "findings": [
+      {
+        "id": "F-T-022-402",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/pnpm-guard-static.mjs",
+        "line": 8,
+        "title": "Escaped or aliased pnpmfile keys are now refused before any pnpm call",
+        "evidence": "yamlFeatureProblems refuses any backslash, alias, anchor, tag, `?` key, directive and document marker before finish(). fix3-opus-hook-probe.log: hex-escape, unicode-escape, quoted-line-fold, alias-key, anchored-value-alias, tag-key, explicit-key, explicit-block-scalar-key and multi-document-second all give guardExit 1 with hookLoadedByGuard false. Plain, quoted, flow, merge-key, tab and CR-only spellings are still caught by setsWorkspaceKey. fix2-opus-601 cases 1-3 fail at fb8598c and pass at dd8b4d7.",
+        "test": "projects/yaarian/scripts/fix2-opus-601-hook-not-loaded.test.mjs, projects/yaarian/scripts/pnpm-guard-static.test.mjs; ship/reports/review-artifacts/T-022/fix3-opus-hook-probe.mjs + .log",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-601",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/pnpm-guard-static.mjs",
+        "line": 39,
+        "title": "pnpm_config_(global_)pnpmfile and config-dependencies env vars are refused before any pnpm call, in any case",
+        "evidence": "hookEnvProblems lower-cases the name and maps '-' to '_'. The probe cases env-pnpm_config_pnpmfile, env-PNPM_CONFIG_PNPMFILE, env-pnpm_config_global_pnpmfile, env-Pnpm_Config_GlobalPnpmfile and env-npm_config_pnpmfile all give guardExit 1 with hookLoadedByGuard false. fix2-opus-601 cases 4-5 now pass. Unrelated env (PATH, pnpm_config_registry) is not refused (unit test).",
+        "test": "projects/yaarian/scripts/fix2-opus-601-hook-not-loaded.test.mjs; projects/yaarian/scripts/pnpm-guard-static.test.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-602",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": ".github/workflows/yaarian.yml",
+        "line": 38,
+        "title": "The guard step now runs before the script tests",
+        "evidence": "Step order: install-pinned-pnpm (29), setup-node with no cache (30), check-pnpm-guards (38), node --test (40), verify-lock-signatures (45), pnpm install (46). No step before the guard runs pnpm in the project. pnpmBeforeGuardProblems asserts that tests come after the guard.",
+        "test": "projects/yaarian/scripts/pnpm-pin.test.mjs ('the workflow check catches the script tests before the guard') passes",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-603",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/pnpm-pin.test.mjs",
+        "line": 56,
+        "title": "The workflow test catches quoted cache: pnpm and any pnpm command before the guard",
+        "evidence": "The regex is now /cache:\\s*[\"']?pnpm/, and /\\bpnpm\\s+\\S/ applies to everything before the guard, with no store-path or --version exception. Mutation tests cover cache: pnpm, 'pnpm', \"pnpm\", pnpm store path, pnpm config list and tests-before-guard (all pass). install-pinned-pnpm.mjs does not match, because 'pnpm.mjs' has no whitespace after 'pnpm'.",
+        "test": "projects/yaarian/scripts/pnpm-pin.test.mjs (6 mutation cases) passes",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-605",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/check-pnpm-guards.mjs",
+        "line": 55,
+        "title": "A failing pnpm call inside the guard fails closed with one fixed line, with no path or stack",
+        "evidence": "pnpmJson catches the error, then calls fail() and finish(), which exits 1. The probe cases multiline-plain-quoted-key and nel-line-break print 'pnpm config list failed: pnpm could not read this project's configuration' and exit 1. The new unit test asserts no stack and no absolute path. Other non-pnpm throws still print paths: see F-T-022-703.",
+        "test": "projects/yaarian/scripts/pnpm-guard-static.test.mjs (F-T-022-605 test) passes",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-701",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/pnpm-guard-static.mjs",
+        "line": 19,
+        "title": "Allow rule false positives: a trailing comment with *word*, !word, &word or a backslash, or a leading ---, is refused as a YAML feature",
+        "evidence": "withoutComments drops only whole-line comments, so the feature regexes also scan trailing comments. The committed file already uses trailing comments on 10 lines. fix3-opus-hook-probe.log (legitimate edits): inline-comment-with-backslash, -bang, -star-word and -ampersand, and leading-document-marker all give guardExit 1. The message says the file 'uses a tag/alias/anchor', which is untrue and confusing and could tempt someone to loosen the guard. No security impact: the rule fails closed, the committed file passes, and the quoted '!**' negation glob, quoted '*' globs and a URL with '&' all pass. Proposed fix: before the feature checks, drop a trailing ' #...' comment only on lines that contain no quote character (a '#' inside quotes is content); keep refusing everything else. Also allow a single leading '---' line. The proposed test also checks that the quoted-hash cases stay refused.",
+        "test": "ship/reports/review-artifacts/T-022/fix3-opus-701-702.test.mjs (4 cases fail at dd8b4d7; the 2 no-regression cases pass)",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-702",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/check-pnpm-guards.mjs",
+        "line": 57,
+        "title": "The guard now discards pnpm's stderr, so a failure gives no reason and pnpm's warnings are hidden",
+        "evidence": "stdio ['ignore','pipe','pipe'] plus a bare catch drops pnpm's message. For an unparsable workspace file pnpm prints '[ERROR] can not read a block mapping entry; a multiline key may not be an implicit key (208:8)', which has no path, but the guard prints only 'pnpm config list failed: pnpm could not read this project's configuration'. pnpm's '[WARN] ... settings ... not recognized' lines, which were visible at 2fce88b, are also no longer shown on success. It fails closed, so no security impact. It is a diagnostics regression against the 'never silently swallow errors' rule. Proposed fix: append pnpm's first stderr line to the fixed message after redacting the root path (or only lines that match /^\\[(ERROR|WARN)\\]/), and pass warnings through on success.",
+        "test": "ship/reports/review-artifacts/T-022/fix3-opus-701-702.test.mjs (F-T-022-702 case fails at dd8b4d7)",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-703",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/scripts/pnpm-guard-exclude.mjs",
+        "line": 29,
+        "title": "Guard failures other than a pnpm call still print absolute paths and a stack trace",
+        "evidence": "fix3-opus-other-throws-probe.log: a tree without .npmrc (readFileSync at check-pnpm-guards.mjs:29) and an edited approved-release-age-exclude.txt (throw at pnpm-guard-exclude.mjs:29, whose message embeds fileURLToPath) both exit 1, but both print the absolute checkout path and a stack. Both fail closed. This is outside the 605 scope (pnpm calls) and was not changed by this diff. Backlog: wrap the guard's top level in one catch that prints a fixed message and uses repo-relative names.",
+        "test": "ship/reports/review-artifacts/T-022/fix3-opus-other-throws-probe.mjs + .log",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-704",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/scripts/check-pnpm-guards.mjs",
+        "line": 68,
+        "title": "A globalPnpmfile in the user/global pnpm config.yaml is loaded by the guard's first pnpm call before it is rejected",
+        "evidence": "With XDG_CONFIG_HOME/pnpm/config.yaml containing globalPnpmfile, pnpm 11.29.0 loads the hook. The guard exits 1 ('globalPnpmfile is configured by the user or global pnpm config'), but hookLoadedByGuard is true (fix3-opus-hook-probe.log, manual follow-up). pnpm ignores `pnpmfile` in the global config.yaml and rc. Line 68 says such hooks 'can only be seen as pnpm resolves them', but $XDG_CONFIG_HOME/pnpm/config.yaml (default ~/.config/pnpm/config.yaml) could be read statically. It is outside the repository and a PR cannot set it before the guard in CI. It is pre-existing and documented as 'checked as resolved' (design note 4). Backlog: read that file statically in section 1, or reword the comment.",
+        "test": "ship/reports/review-artifacts/T-022/fix3-opus-hook-probe.log (xdg-global-config-yaml globalPnpmfile row)",
+        "decision": null
+      }
+    ]
+  }
+}

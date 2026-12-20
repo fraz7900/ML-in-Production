@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-026",
+  "verdict": "PASS",
+  "reviewed_head": "fe0a4208ebb0ba0dff64d73faba4788d83a8adfa",
+  "base": "0ef30f5a1675ac00e37ec474f2e01975bec9d97f",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "ffd7b14b-912a-470d-a445-fe35dc502a38"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T01:19:33.014956+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Fresh Opus check (D-066) of T-026 design fix pass 2, PR #57, git diff 0ef30f5..fe0a420, one file projects/yaarian/docs/revision-design.md (334 lines). Head verified: local HEAD and the PR #57 head are both fe0a420. PR #59 is still open at fb77f01; T-023 is accepted (D-083). (1) F-T-026-101 FIXED. Slice 3 is now its own PR after PR #59 and slice 2 have merged (section 6 lines 137-143, section 7 item 3, H1 lines 267-269). H1 now lists every assertion that changes against fb77f01. I checked this four ways. (a) Every clientSync.acceptance line cited at fb77f01 (188-189, 621-628, 640-648, 645, 661-665, 673-679, 725, 730-731, 752-761) and behaviour 213-236 has exactly the text of the c4e3aea line round 2 traced. (b) sessionScope.test.ts:90/101/104-105 and s2AstraGuards.test.ts:13/22-23/28-29 are correct at fb77f01, and the replacements hold under R1-R6: event r3 applied while detached, reply r2 discarded, no read owed, so gets 1 and {checking false, server (true,true)}; in 307 the echo r2 is applied, so checking is false, and the 401 still closes the scope before the OFF (:28-29). (c) I traced every other PR #59 test: s2R2Opus 68-85, s2Fix1Guards 62-72 and sessionScope 108-118 are kept by R2's finishing/closed exception; sessionScope 9 and tests 5 and 6; s2AstraScope 304-306 and s2AstraUi 305-306 (reads at a higher revision are applied, equal ones are no-ops, no event, no VERIFY_WAIT_MS); A5d-A6d 302-573 (A6b's timers.live(5000) counts only the drain timer, since finish() stops verifies); the storage and cleanup files. None has an assertion that changes, and no PR #59 test reads hints, seq or VERIFY_WAIT_MS. (d) The round-2 script, re-pointed at fe0a420, now exits 0 (all four PR #59 files are named). The changed R2 matches resource.ts:161-162 at fb77f01 and conflicts with nothing: the D-053 probes (delta.test.ts) never finish or close a scope, and R4's 'open, non-finishing' qualifier matches :116. (2) F-T-026-102 FIXED. H2 now names the race (F or V revoking between the mark and the send, or the connection dropping), qualifies the model claim to schedules without the race, and says (b) meets the privacy rule only 'apart from that race'. Section 1 is consistent. My model confirms the race leaks one brief 'both on' period. The phrase 'V's next read shows (1)' is slightly too strong, but in the conservative direction (F-T-026-201, MINOR). (3) READINESS: H1 is READY to put to the human verbatim. It stands alone, the facts are correct at fb77f01, there are two real options with costs, recommendation (a), one decision. H2 is READY verbatim. Facts (1)-(5), both schemes, the costs and the residual are correct; options (a)/(b)/(c) with recommendation (b); one decision. F-T-026-201 is an optional one-word improvement ('can show'). (4) New MINORs: F-T-026-202 (the move of slice 3 out of T-023 slice 2 departs from tasks/T-026.md and is not raised as an orchestrator item) and F-T-026-203 (stale status line; section 6 heading 'stacked on PR #59' against the body 'cut from main'). F-T-026-7 (length 334 against about 260) stays open as a known MINOR. VERDICT: PASS. No open BLOCKER or MAJOR of class new or regression. Nothing in the note or PR was edited; scratch was under data/fix2 in the check worktree only.",
+    "findings": [
+      {
+        "id": "F-T-026-101",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/revision-design.md",
+        "line": 137,
+        "title": "Slice 3 was placed inside T-023 slice 2 (PR #59), and H1's list was incomplete against PR #59",
+        "evidence": "Fixed at fe0a420. Section 6 (lines 137-143) and section 7 item 3 (line 232) make slice 3 its own PR after PR #59 and slice 2 are on main, with mobile code and tests cited at fb77f01. The table (lines 180-187) and H1 (lines 276-280) cite the shifted acceptance lines and add sessionScope.test.ts:90-106 (test 8) and s2AstraGuards.test.ts:13-23 (307). Every cited line has the right text at fb77f01; the shifted acceptance lines match c4e3aea byte for byte. The replacements hold under R1-R6. I traced every other PR #59 test with an event, a 'checking' read or a read count, and each is kept: s2R2Opus 68-85, s2Fix1Guards 62-72 and sessionScope 108-118 (R2 finishing/closed exception, resource.ts:161); sessionScope 9, 5 and 6; s2AstraScope 304-306; s2AstraUi 305-306; A5d-A6d. R2 now has the finish/close exception and matches resource.ts:161-162 at fb77f01. The D-053 probes never finish or close a scope, so R2 does not conflict with them.",
+        "test": "ship/reports/review-artifacts/T-026/fix2-opus-h1-fb77f01-check.sh (exit 0: shifted lines equal, all PR #59 event files named, cited lines printed). The round-2 script r2-opus-h1-pr59-check.sh, re-pointed at fe0a420 as a scratch copy, also exits 0.",
+        "decision": null
+      },
+      {
+        "id": "F-T-026-102",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/revision-design.md",
+        "line": 324,
+        "title": "H2 described scheme B's residual as a transit loss and overclaimed the model and the privacy rule",
+        "evidence": "Fixed at fe0a420. H2 (lines 324-327) now names the race: F or V turning consent off between recording and sending, or the connection dropping then. It says the model's schedules do not include the race. Option (b) (line 332) says 'Apart from that race it meets the spec's privacy rule'. Section 1 (lines 74-78, 82-83, 89-90) is consistent. My independent model confirms the F-revoke and V-revoke cases leak one brief 'both on' period. A wording nit remains as F-T-026-201.",
+        "test": "ship/reports/review-artifacts/T-026/fix2-opus-h2-residual-model.mjs (cases 1 and 3 PASS)",
+        "decision": null
+      },
+      {
+        "id": "F-T-026-201",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/revision-design.md",
+        "line": 326,
+        "title": "H2's 'V's next read shows (1)' is slightly too strong: the leak is possible, not certain, and in the V-revoke case it arrives in V's own PUT reply",
+        "evidence": "Model case 2: F enables, the mark commits, F revokes before authorize, then F re-enables before V reads. The second friend job finds the served pair current again (r+1, mutual) and sends r+1, so nothing reveals the hidden cycle. Model case 3: V revokes in the window, and V's PUT reply jumps by 2 with V's own changed value; that reveals F's brief enable, but not through 'a read' and not with 'nothing changed'. The sentence overstates the cost of the recommended option, which does not bias the human toward it, so H2 stays ready verbatim. Suggested wording (optional): '... so V's next read (or V's own change) can show (1) for that one cycle'.",
+        "test": "ship/reports/review-artifacts/T-026/fix2-opus-h2-residual-model.mjs (case 2 PASS = no leak when F re-enables first; case 3 PASS = leak via the PUT reply)",
+        "decision": null
+      },
+      {
+        "id": "F-T-026-202",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/revision-design.md",
+        "line": 255,
+        "title": "The move of slice 3 out of T-023 slice 2 departs from tasks/T-026.md and is not raised as an orchestrator item",
+        "evidence": "tasks/T-026.md places slice 3 inside T-023 slice 2: the slice list (line 59: 'folded into T-023 slice 2'; line 62: 'its own stacked PR before slice 2') and acceptance 3 (line 77: 'Slice 3 (in T-023 slice 2)'). The note now makes it a separate PR after PR #59 and says 'T-023 slices 3-4 build on it' (line 140), which is a new ordering constraint on T-023. Moving it is unavoidable, since PR #59 was accepted under D-083 without revision work, and it is the fix round 2 asked for. But section 9 (lines 253-258) has no O-item for the orchestrator to record it in the slice-3 brief. That item should cover the new acceptance-3 placement, the T-023 slice 3 dependency, and what happens if the fb77f01 re-check (H1 line 271) finds a new hint-dependent assertion (it is then not covered by the human's H1 answer). Specs do not change after the task starts, so this belongs in the brief.",
+        "test": "ship/reports/review-artifacts/T-026/fix2-opus-h1-fb77f01-check.sh (MINOR notice F-T-026-202)",
+        "decision": null
+      },
+      {
+        "id": "F-T-026-203",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/revision-design.md",
+        "line": 3,
+        "title": "Status line is stale, and the section 6 heading contradicts its body",
+        "evidence": "Line 3 still says 'fix pass 1 (tasks/T-026.fix1.md)' and 'Code is cited on origin/main c4e3aea'; section 6 now cites mobile code and tests at fb77f01. The sources (line 5) list F-T-026-1..7 (T-026.1.json) but not F-T-026-101..102 (T-026.2.json). The section 6 heading (line 137) says 'its own PR stacked on PR #59', but the body (line 140) says it is 'cut from main once PR #59 and slice 2 have merged'. These are different branch bases. Section 7 item 3 agrees with the body.",
+        "test": "ship/reports/review-artifacts/T-026/fix2-opus-h1-fb77f01-check.sh (MINOR notices F-T-026-203)",
+        "decision": null
+      },
+      {
+        "id": "F-T-026-7",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/docs/revision-design.md",
+        "line": 1,
+        "title": "Note length over the brief's limit (known)",
+        "evidence": "334 lines at fe0a420, against about 260 in the brief (312 at 0ef30f5). Known MINOR; does not gate.",
+        "test": "wc -l projects/yaarian/docs/revision-design.md",
+        "decision": null
+      }
+    ]
+  }
+}

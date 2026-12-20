@@ -997,3 +997,13 @@ WSL (as your normal user):
   against fb77f01 incl. sessionScope test 8 and s2AstraGuards 307; R2 ignores events once the scope is finishing or
   closed; 102: H2 leftover-leak wording fixed; length 334 lines, MINOR). One fresh Opus check launched on claude-default
   (ffd7b14b; sampler claude-default 55%, claude3 70%). claude5 still capped (100%) until 21:20.
+- 2026-12-19 20:25 EST T-022.5 short fresh Opus check of fix pass 3 (dd8b4d7, claude-default): PASS. 402, 601, 602,
+  603, 605 fixed; 37 hook spellings tried against real pnpm 11.29.0, all refused before any hook loads, nothing
+  previously rejected now passes; no check weaker. MINOR 701 (trailing comments with *, !, & or \, or a leading ---,
+  wrongly refused), 702 (guard drops pnpm's error text), 703 (out-of-diff: non-pnpm guard failures print paths and a
+  stack trace), 704 (globalPnpmfile in the user's global config, outside the repo): backlog. Next: the ONE Astra delta
+  (D-082/D-089) on codex-academic. Its 5-hour window is at 84% (20:19) and one review used ~10-15 points today, so to
+  avoid a kill mid-run it starts right after the window resets (~21:50 EST); then T-027's delta (D-087).
+  T-026.3 fresh Opus check of the D-066 doc pass (fe0a420, claude-default): PASS; 101 and 102 fixed; H1 and H2 ready
+  verbatim; MINOR 201 (wording), 202 (slice 3 moved out of T-023 slice 2 departs from tasks/T-026.md; orchestrator
+  item), 203 (stale status line, heading/body mismatch), 7 (length). H1 and H2 asked as D-090 and D-091 (PENDING).
