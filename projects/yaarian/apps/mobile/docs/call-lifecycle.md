@@ -464,3 +464,13 @@ reproduction (`p2-astra-<PR>.test.ts`) and by behaviour tests named after the fi
   signed-in app passes none yet, so no Call button appears until the consent UI feeds it (D-117 keeps the switch off).
 - **713 string bodies, 715 origin path.** The egress guard also scans string and `URLSearchParams` bodies (other body
   kinds cannot be read synchronously and are not claimed); the signaling adapter accepts only a path-free origin.
+
+Round 2 (D-123):
+
+- **721 reentry.** `move()` voids its own transition when closing the old slot's reads (an abort listener may call Block
+  or hang up) already moved the controller on.
+- **724 handoff cleanup.** A disconnected handoff retires the call first and only then releases its handle, so a
+  re-entrant event during the release cannot retire a replacement call.
+- **705 stop settlement.** The `stopping` guard is cleared only after ownership and uncertainty were updated.
+- **723 late Block.** A late Block result writes or clears the failure state only for the runtime and ended generation
+  that issued it.
