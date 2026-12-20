@@ -34,6 +34,8 @@ jobs:
           cache-dependency-path: projects/yaarian/pnpm-lock.yaml
       # Unit tests and mutation probes of the supply-chain guards (T-022 fix pass 1); probes use RUNNER_TEMP.
       - run: node --test scripts/*.test.mjs
+        env:
+          GUARD_PROBE_SCRATCH: ${{ runner.temp }}/guard-probes
       - run: node scripts/check-pnpm-guards.mjs
       # Before any install: every locked version's registry signature against the LOCKFILE integrity (F-T-022-407),
       # and every locked package that declares a lifecycle script has a denied-build decision (F-T-022-405).
