@@ -2238,3 +2238,15 @@ six are the recommended options"). The operator's message, quoted:
   (d) Only a REST GET counts as "seen"; events and PUT replies become hints. Less delivery code, but still leaks when a
       GET response is lost (F-T-028-607) and breaks applying events directly. Not recommended.
 - Until answered: PR #71 stays read-only; #70 and the mobile settings PR continue (merge order #70, mobile, #71).
+
+## D-105 (2026-12-19 ~23:00 EST): human: let the T-014 Step 0 designer finish (kill denied)
+
+- Relayed by the operator in Paseo: the human DENIED the orchestrator's kill of agent 6dc3493 (T-014 Step 0 Astra
+  designer, launched with the generic "codex" provider instead of codex-personal). Instruction: "let it finish". Do not
+  kill or relaunch it; ignore the account mismatch for this one agent; record the seat it actually ran on; later T-014
+  agents launch on codex-personal or codex-academic as usual after the sampler and ai-status checks; never re-request
+  the kill (raise a question instead).
+- Seat accounting (orchestrator check, hashed account ids only): the generic "codex" provider's home uses the SAME
+  account as codex-personal. So 6dc3493 ran on the codex-personal account (gpt-6.3-astra), only through a different
+  provider entry; one Astra job on that account, as intended. Also relayed: the human merged PR #61 (T-027 slice 1)
+  at 22:45 EST, main a1e7c31.
