@@ -2,18 +2,20 @@ import Fastify, { LogController, type FastifyInstance, type RawServerDefault, ty
 import { Redis } from "ioredis";
 import { Pool } from "pg";
 
+import { markIngress } from "./auth/deadline.js";
 import { registerAuth } from "./auth/routes.js";
 import { expireRingingCalls, reconcileAcceptedCalls, registerCalls } from "./calls/routes.js";
 import { registerChat } from "./chat.js";
 import { readConfig, type Config } from "./config.js";
 import { registerConsent, warmEligibleFriendships } from "./consent/routes.js";
-import { migrate } from "./db.js";
+import { CLIENT_EXPIRY_MARGIN_MS, DEFAULT_STATEMENT_TIMEOUT_MS, migrate } from "./db.js";
 import { change, Delivery, registerEvents, type Push } from "./delivery.js";
 import { expireRequests, registerFriends } from "./friends.js";
 import { HttpError } from "./http.js";
 import { RateLimiter } from "./limits.js";
 import { createLogging } from "./logging.js";
 import { registerProfiles } from "./profiles.js";
+import { joinChecker } from "./rooms/join-check.js";
 import { liveKitMedia, retryRoomCleanup } from "./rooms/media.js";
 import { registerRooms } from "./rooms/routes.js";
 import { deleteExpiredReports, registerSafety } from "./safety/routes.js";
@@ -39,9 +41,21 @@ function safeStatusCode(error: unknown): number {
   }
 }
 
+export function createAppPool(connectionString: string): Pool {
+  return new Pool({
+    connectionString,
+    connectionTimeoutMillis: 2_500,
+    statement_timeout: DEFAULT_STATEMENT_TIMEOUT_MS,
+    query_timeout: DEFAULT_STATEMENT_TIMEOUT_MS + CLIENT_EXPIRY_MARGIN_MS,
+    idle_in_transaction_session_timeout: 30_000,
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 5_000,
+  });
+}
+
 export function buildApp(options: Options = {}) {
   const config = options.config ?? readConfig();
-  const pool = options.pool ?? new Pool({ connectionString: config.DATABASE_URL, connectionTimeoutMillis: 2500 });
+  const pool = options.pool ?? createAppPool(config.DATABASE_URL);
   const redis = new Redis(config.REDIS_URL, {
     lazyConnect: true, connectTimeout: 1500, commandTimeout: 1500, maxRetriesPerRequest: 1,
     retryStrategy: () => 1000,
@@ -62,6 +76,7 @@ export function buildApp(options: Options = {}) {
   redis.on("error", () => logging.logger.error("cache"));
 
   app.addHook("onRoute", (route) => { logging.routes.add(route.url); });
+  app.addHook("onRequest", async (request) => { markIngress(request); });
   app.addHook("onResponse", async (request, reply) => {
     const route = request.is404 ? "unknown" : request.routeOptions.url ?? "unknown";
     if (route === "/health" || route === "/healthz") return;
@@ -84,6 +99,7 @@ export function buildApp(options: Options = {}) {
     pool, config, delivery: new Delivery(options.push, logging.warnDeliveryDropped), rate: new RateLimiter(redis, options.redisPrefix),
     media: options.media ?? liveKitMedia(config),
     warnRoomCleanup: logging.warnRoomCleanup,
+    warnUnpersistedRemoval: logging.warnUnpersistedRemoval,
   };
   app.get("/health", async () => ({ ok: true }));
   app.get("/healthz", async () => ({ ok: true }));
@@ -97,6 +113,7 @@ export function buildApp(options: Options = {}) {
   registerRooms(app, services);
   registerSafety(app, services);
 
+  const removals = joinChecker(services).createRemovalRetries(logging.warnUnpersistedRemoval);
   let timer: NodeJS.Timeout | undefined;
   let maintenance: Promise<void> | undefined;
   if (options.maintenance) {
@@ -107,6 +124,7 @@ export function buildApp(options: Options = {}) {
         if (maintenance) return;
         maintenance = (async () => {
           await retryRoomCleanup(services);
+          await removals.retryInbox();
           await expireRingingCalls(services);
           await reconcileAcceptedCalls(services);
           await change(pool, (db, deliver) => expireRequests(db, deliver, services.delivery));
@@ -120,6 +138,7 @@ export function buildApp(options: Options = {}) {
   app.addHook("onClose", async () => {
     clearInterval(timer);
     await maintenance;
+    await removals.close();
     redis.disconnect();
     if (!options.pool) await pool.end();
   });

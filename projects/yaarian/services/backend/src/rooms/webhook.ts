@@ -7,6 +7,8 @@ import type { Pool } from "pg";
 import type { Config } from "../config.js";
 import { transact } from "../db.js";
 import { createLogging } from "../logging.js";
+import { requireTestControls, type FailClosedItem, type joinChecker, type JoinOutcome } from "./join-check.js";
+import { joinClock, waitForPhase } from "./join-phases.js";
 
 // T-019.1c (join-check design section 1): the internal LiveKit webhook intake. It verifies the signature over the
 // raw body and stores the event in the inbox, keyed by event id. A separate Fastify instance, never part of the
@@ -82,8 +84,17 @@ function project(event: WebhookEvent): InboxItem | null | undefined {
   return identity && participantSid ? { ...base, identity, participantSid } : undefined;
 }
 
-export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (line: string) => void }): FastifyInstance {
+
+// `check` decides a stored event and `failClosed` removes its participant when no decision could be made (T-019.1d);
+// without them the intake only stores. Production wiring passes `createRemovalRetries`, whose retention set (R10) owns
+// failed upserts. `joinChecker().failClosed` alone raises the alert instead (F-T-019-1523); a hand-written `failClosed`
+// owns that duty itself. `controls` are test-only hooks passed in by code, never read from config.
+export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (line: string) => void;
+  check?: (eventId: string, deadline: number) => Promise<JoinOutcome>; failClosed?: (item: FailClosedItem) => Promise<void>;
+  createRemovalRetries?: ReturnType<typeof joinChecker>["createRemovalRetries"];
+  controls?: { drop?: () => boolean } }): FastifyInstance {
   const { pool, config } = options;
+  requireTestControls(config, options.controls);
   const logging = createLogging(options.log ?? (() => undefined));
   const receiver = new WebhookReceiver(config.LIVEKIT_API_KEY, config.LIVEKIT_API_SECRET);
   const verifier = new TokenVerifier(config.LIVEKIT_API_KEY, config.LIVEKIT_API_SECRET);
@@ -103,6 +114,9 @@ export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (li
     exposeHeadRoutes: false,
     bodyLimit: MAX_WEBHOOK_BODY_BYTES,
   });
+  const retries = options.createRemovalRetries?.(logging.warnUnpersistedRemoval);
+  if (retries) app.addHook("onClose", retries.close);
+  const remove = retries?.failClosed ?? options.failClosed;
   // Empty bodies only: no request, header, token or exception dump reaches a response or a log line.
   const respond = (reply: FastifyReply, status: number) => reply.code(status).send();
   // No per-request records: this app logs fixed-code counts only (F-T-019-1011).
@@ -141,22 +155,40 @@ export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (li
       return respond(reply, 400);
     }
     if (item === null) return respond(reply, 204);
+    const deadline = joinClock.now() + config.JOIN_CHECK_LOCK_WAIT_MS;
+    const firstSeen = Date.now();
+    if (options.controls?.drop?.()) return respond(reply, 204);
+    const failClosed = async () => {
+      if (item.kind === "participant_joined" && item.identity && item.participantSid) {
+        await remove?.({ id: item.id, firstSeen, roomName: item.roomName, roomSid: item.roomSid, identity: item.identity,
+          participantSid: item.participantSid });
+      }
+    };
     // A stale verified event is still processed: the decision is a fresh check at processing time.
-    const nowSeconds = BigInt(Math.floor(Date.now() / 1000));
+    const nowSeconds = BigInt(Math.floor(firstSeen / 1000));
     if (item.createdAt < nowSeconds - STALE_PAST_SECONDS || item.createdAt > nowSeconds + STALE_FUTURE_SECONDS) {
       logging.warnWebhook("livekit_event_stale");
     }
     try {
-      await transact(pool, async (db) => {
-        await db.query(`SET LOCAL statement_timeout = ${INBOX_STATEMENT_TIMEOUT_MS}`);
+      await waitForPhase(deadline, (phase) => transact(pool, async (db) => {
         await db.query(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, room_name, room_sid, identity, participant_sid)
           VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (event_id) DO NOTHING`,
         [item.id, item.kind, item.createdAt.toString(), item.roomName, item.roomSid, item.identity, item.participantSid]);
-      });
+      }, { statementTimeoutMs: INBOX_STATEMENT_TIMEOUT_MS, afterCommit: phase.observeCommit }));
     } catch {
-      // T-019.1d adds the fail-closed removal here; until then a DB error only reports.
+      // Fail closed: the verified target is removed from memory, with no database. Webhook redelivery is not relied on.
       logging.warnWebhook("livekit_inbox_unavailable");
+      await failClosed();
       return respond(reply, 503);
+    }
+    if (options.check) {
+      try {
+        if (await options.check(item.id, deadline) === "ignored") logging.warnWebhook("livekit_event_ignored");
+      } catch {
+        logging.warnWebhook("livekit_check_failed");
+        await failClosed();
+        return respond(reply, 503);
+      }
     }
     return respond(reply, 204);
   });

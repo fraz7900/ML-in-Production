@@ -1,4 +1,4 @@
-import type { ProfileCard } from "@yaarian/shared";
+import type { AccountId, ProfileCard } from "@yaarian/shared";
 import { useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
@@ -22,7 +22,7 @@ import { DISCOVERY_LABELS } from "../viewmodel/labels";
 import { ProfileScreen } from "./ProfileScreen";
 
 /** Filtered browsing only: pick interests and/or languages, then page through the results. */
-export function DiscoveryScreen({ api, catalog, own }: { api: ApiClient; catalog: Catalog; own: ProfileCard }) {
+export function DiscoveryScreen({ api, catalog, own, blockPeer }: { api: ApiClient; catalog: Catalog; own: ProfileCard; blockPeer?: (accountId: AccountId) => Promise<"ok" | "failed"> }) {
   const [filters, setFilters] = useState<DiscoveryFilters>(EMPTY_FILTERS);
   const [list, setList] = useState<DiscoveryListState>(EMPTY_DISCOVERY);
   const [searched, setSearched] = useState(false);
@@ -56,7 +56,7 @@ export function DiscoveryScreen({ api, catalog, own }: { api: ApiClient; catalog
   };
 
   if (selected !== null) {
-    return <ProfileScreen api={api} profile={selected} own={own} onBack={() => setSelected(null)} />;
+    return <ProfileScreen api={api} profile={selected} own={own} onBack={() => setSelected(null)} {...(blockPeer === undefined ? {} : { blockPeer })} />;
   }
 
   return (

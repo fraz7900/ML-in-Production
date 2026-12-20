@@ -20,7 +20,11 @@ const PATTERNS: Array<[LockKind, RegExp]> = [
 const MEMBERSHIP = ["POST /V1/FRIEND-REQUESTS", "POST /V1/FRIEND-REQUESTS/:ID/ACTIONS", "POST /V1/BLOCKS"];
 const ACCOUNT_FU = /\bFROM accounts\b[^`;]*FOR (?:NO KEY )?UPDATE/;
 const A_SHARED = /pg_advisory_xact_lock_shared\s*\(\s*0\s*,/;
-const PAIR_KEY = /pg_advisory_xact_lock(?:_shared)?\s*\(\s*\$1/;
+// The pair key P in each mode: the key function must hold both (shared for pair paths, exclusive for membership).
+const P_SHARED = /pg_advisory_xact_lock_shared\s*\(\s*\$1/;
+const P_EXCLUSIVE = /pg_advisory_xact_lock\s*\(\s*\$1/;
+// A transaction key inside a `pool.query(...)` statement, which may span lines (a statement ends at its `;`).
+const POOL_KEY = /\bpool\s*\.\s*query\b[^;]*?pg_(?:try_)?advisory_xact_lock/g;
 const BOUNDARY = /^(?:export )?(?:async )?function (\w+)|^(?:export )?const (\w+) = (?:async )?\(|^\s+app\.(get|post|put)\("([^"]+)"/;
 
 export function scanSource(file: string, source: string): LockSite[] {
@@ -42,13 +46,87 @@ function segments(file: string, source: string): Segment[] {
     text: lines.slice(start.index, starts[k + 1]?.index ?? lines.length).join("\n") }));
 }
 
+// D-166, refined by F-T-029-461 and 462: what the membership transaction itself runs. Comments are removed first, so a
+// comment never hides or starts a call. Of a deliver( or deliver.required( call only the function-literal arguments are
+// dropped: they are dispatched after COMMIT, in their own transactions (change() in delivery.ts). Every other argument
+// (a recipient list) is evaluated inside the transaction and stays. Brackets are counted textually, like the rest.
+function inTransaction(text: string): string {
+  return keepEvaluated(stripComments(text));
+}
+
+const DELIVER_CALL = /\bdeliver(?:\.required)?\s*\(/;
+const QUOTES = "\"'`";
+
+// Index just past the string literal that starts at `start`.
+function stringEnd(text: string, start: number): number {
+  let index = start + 1;
+  while (index < text.length && text[index] !== text[start]) index += text[index] === "\\" ? 2 : 1;
+  return index + 1;
+}
+
+function stripComments(text: string): string {
+  let out = "";
+  let index = 0;
+  while (index < text.length) {
+    const char = text[index]!;
+    if (QUOTES.includes(char)) {
+      const end = stringEnd(text, index);
+      out += text.slice(index, end);
+      index = end;
+    } else if (text.startsWith("//", index)) {
+      const end = text.indexOf("\n", index);
+      index = end < 0 ? text.length : end;
+    } else if (text.startsWith("/*", index)) {
+      const end = text.indexOf("*/", index + 2);
+      index = end < 0 ? text.length : end + 2;
+      out += " ";
+    } else {
+      out += char;
+      index++;
+    }
+  }
+  return out;
+}
+
+// The top-level commas of `text` and the index where its bracket depth first drops below zero (its closing bracket).
+function topLevel(text: string): { commas: number[]; close: number } {
+  const commas: number[] = [];
+  let depth = 0;
+  for (let index = 0; index < text.length; index++) {
+    const char = text[index]!;
+    if (QUOTES.includes(char)) index = stringEnd(text, index) - 1;
+    else if ("([{".includes(char)) depth++;
+    else if (")]}".includes(char) && --depth < 0) return { commas, close: index };
+    else if (char === "," && depth === 0) commas.push(index);
+  }
+  return { commas, close: text.length };
+}
+
+function isFunctionLiteral(argument: string): boolean {
+  const code = argument.trim().replace(/^async\b\s*/, "");
+  if (/^function\b|^\w+\s*=>/.test(code)) return true;
+  if (!code.startsWith("(")) return false;
+  return /^\s*(?::[^=]*)?=>/.test(code.slice(topLevel(code.slice(1)).close + 2));
+}
+
+function keepEvaluated(code: string): string {
+  const found = DELIVER_CALL.exec(code);
+  if (!found) return code;
+  const argsStart = found.index + found[0].length;
+  const { commas, close } = topLevel(code.slice(argsStart));
+  const bounds = [-1, ...commas, close];
+  const kept = bounds.slice(1).map((end, k) => code.slice(argsStart + bounds[k]! + 1, argsStart + end))
+    .filter((argument) => !isFunctionLiteral(argument));
+  return `${code.slice(0, found.index)}${kept.map(keepEvaluated).join("\n")}\n${keepEvaluated(code.slice(argsStart + close + 1))}`;
+}
+
 export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolation[] {
   const all = [...sources].flatMap(([file, source]) => segments(file, source));
   const byName = new Map(all.map((segment) => [segment.name, segment]));
   const aliases = [...sources.values()].flatMap((source) => [...source.matchAll(/\b(\w+) as (\w+)\b|\bconst (\w+) = (\w+);/g)]
     .flatMap((m) => (OLD_HELPERS.includes(m[1] ?? m[4] ?? "") ? [m[2] ?? m[3]!] : [])));
   const forbidden = new Set([...OLD_HELPERS, ...aliases]);
-  const callees = (segment: Segment) => [...segment.text.matchAll(/\b(\w+)\s*\(/g)].map((m) => m[1]!).filter((n) => n !== segment.name);
+  const callees = (segment: Segment) => [...inTransaction(segment.text).matchAll(/\b(\w+)\s*\(/g)].map((m) => m[1]!).filter((n) => n !== segment.name);
   const reaches = (segment: Segment, direct: (s: Segment) => boolean, seen = new Set<string>()): boolean => {
     if (seen.has(segment.name)) return false;
     seen.add(segment.name);
@@ -64,8 +142,9 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   // S0-1: shared account keys come before any account FOR UPDATE, and A comes before P inside the key function.
   const keyFn = all.find((segment) => A_SHARED.test(segment.text));
   if (!keyFn) out.push(violation("S0-1 no function takes the shared account key A(x) = (0, lock_seq)", undefined, "missing"));
-  else if (PAIR_KEY.exec(keyFn.text) === null || keyFn.text.search(A_SHARED) > keyFn.text.search(PAIR_KEY)) {
-    out.push(violation("S0-1 the key function must take A shared, then the pair key P", keyFn, keyFn.name));
+  else if (!P_SHARED.test(keyFn.text) || !P_EXCLUSIVE.test(keyFn.text)
+    || keyFn.text.search(A_SHARED) > Math.min(keyFn.text.search(P_SHARED), keyFn.text.search(P_EXCLUSIVE))) {
+    out.push(violation("S0-1 the key function must take A shared, then the pair key P in both modes", keyFn, keyFn.name));
   }
   for (const segment of all.filter((candidate) => ACCOUNT_FU.test(candidate.text))) {
     const before = segment.text.slice(0, segment.text.search(ACCOUNT_FU));
@@ -76,10 +155,11 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   }
   // S0-2: membership takes P exclusive and no account FOR UPDATE or old helper, through any alias or callee.
   for (const segment of all.filter((candidate) => MEMBERSHIP.includes(candidate.name))) {
-    if (reaches(segment, (s) => ACCOUNT_FU.test(s.text) || callees(s).some((name) => forbidden.has(name)))) {
+    if (reaches(segment, (s) => ACCOUNT_FU.test(inTransaction(s.text)) || callees(s).some((name) => forbidden.has(name)))) {
       out.push(violation("S0-2 membership route reaches an account FOR UPDATE or the old helper", segment, segment.name));
     }
-    if (!reaches(segment, (s) => /pg_advisory_xact_lock\s*\(/.test(s.text) || /\(\s*[^)]*"exclusive"\s*\)/.test(s.text))) {
+    // The mode is judged at the call site: the key function's own exclusive branch does not count for its callers.
+    if (!reaches(segment, (s) => s !== keyFn && (/pg_advisory_xact_lock\s*\(/.test(s.text) || /\(\s*[^)]*"exclusive"\s*\)/.test(s.text)))) {
       out.push(violation("S0-2 membership route takes no exclusive pair key", segment, segment.name));
     }
   }
@@ -94,8 +174,12 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       out.push({ rule: "S0-5 session-level advisory lock beyond the one media send fence", ...site });
     }
   }
-  for (const site of sites.filter((candidate) => candidate.kind === "advisory-xact" && /\bpool\.query\(/.test(candidate.text))) {
-    out.push({ rule: "S0-5 transaction key taken on the pool, not the transaction's own client", ...site });
+  for (const [file, source] of sources) {
+    const code = source.split("\n").map((text) => (/^\s*(?:\/\/|\*)/.test(text) ? "" : text)).join("\n");
+    for (const found of code.matchAll(POOL_KEY)) {
+      const line = code.slice(0, found.index).split("\n").length;
+      out.push({ rule: "S0-5 transaction key taken on the pool, not the transaction's own client", file, line, text: found[0].replace(/\s+/g, " ").slice(0, 100) });
+    }
   }
   return out;
 }

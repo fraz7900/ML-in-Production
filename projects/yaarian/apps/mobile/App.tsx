@@ -3,7 +3,7 @@ import { ActivityIndicator, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ApiClient } from "./src/api/client";
-import { loadBackendOrigins } from "./src/config";
+import { loadBackendOrigins, resolveAppEnvironment, type AppEnvironment } from "./src/config";
 import { RegisterScreen } from "./src/screens/RegisterScreen";
 import { AuthController, STORAGE_CLEAR_TEXT, STORAGE_READ_TEXT } from "./src/session/authController";
 import { SessionStore } from "./src/session/sessionStore";
@@ -15,10 +15,12 @@ export interface AppRootProps {
   origins: { http: string; ws: string };
   store: SessionStore;
   fetchImpl?: typeof fetch;
+  /** The build environment (null when unknown: call credentials then fail closed). */
+  environment?: AppEnvironment | null;
 }
 
 /** The signed-in or signed-out app for an already validated backend origin. */
-export function AppRoot({ origins, store, fetchImpl }: AppRootProps) {
+export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRootProps) {
   const { auth, api, scopes } = useMemo(() => {
     let controller: AuthController | null = null;
     const rejected = (rejectedToken: string) => void controller?.sessionRejected(rejectedToken);
@@ -84,6 +86,7 @@ export function AppRoot({ origins, store, fetchImpl }: AppRootProps) {
       notice={view.notice}
       noticeTone={view.saveStatus === "pending" ? "info" : "error"}
       onSignOut={() => void auth.signOut()}
+      environment={environment}
       {...(scope === null ? {} : { scope })}
     />
   );
@@ -92,10 +95,11 @@ export function AppRoot({ origins, store, fetchImpl }: AppRootProps) {
 export default function App() {
   const origins = useMemo(loadBackendOrigins, []);
   const store = useMemo(() => new SessionStore(), []);
+  const environment = useMemo(() => resolveAppEnvironment(process.env.EXPO_PUBLIC_APP_ENV, __DEV__), []);
   return (
     <SafeAreaProvider>
       {origins.ok ? (
-        <AppRoot origins={origins} store={store} />
+        <AppRoot origins={origins} store={store} environment={environment} />
       ) : (
         <Screen title="Yaarian">
           <Notice text={`This build can't start: ${origins.reason}.`} tone="error" />

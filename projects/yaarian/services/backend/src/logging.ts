@@ -7,10 +7,11 @@ import { ERROR_CODES } from "./http.js";
 
 const methods = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]);
 const errorCodes = new Set<string>([...ERROR_CODES, ...CallIneligibleReason.options, "room_cleanup_stuck", "delivery_dropped",
-  "livekit_event_stale", "livekit_event_malformed", "livekit_inbox_unavailable"]);
-export type WebhookCount = "livekit_event_stale" | "livekit_event_malformed" | "livekit_inbox_unavailable";
+  "livekit_removal_unpersisted", "livekit_event_stale", "livekit_event_malformed", "livekit_inbox_unavailable", "livekit_event_ignored", "livekit_check_failed"]);
+export type WebhookCount = "livekit_event_stale" | "livekit_event_malformed" | "livekit_inbox_unavailable"
+  | "livekit_event_ignored" | "livekit_check_failed";
 
-type Entry = { method?: string; route?: string; status?: number; duration?: number; error?: string };
+type Entry = { method?: string; route?: string; status?: number; duration?: number; error?: string; count?: number };
 
 export function createLogging(write: (line: string) => void) {
   const routes = new Set<string>(["unknown"]);
@@ -40,6 +41,9 @@ export function createLogging(write: (line: string) => void) {
           clean.duration = Math.round(entry.duration * 100) / 100;
         }
         if (entry.error && errorCodes.has(entry.error)) clean.error = entry.error;
+        if (clean.error === "livekit_removal_unpersisted" && entry.count !== undefined && Number.isSafeInteger(entry.count)) {
+          clean.count = entry.count;
+        }
         if (Object.keys(clean).length) write(`${JSON.stringify(clean)}\n`);
       } catch {
         // A malformed record cannot be forwarded verbatim.
@@ -52,6 +56,7 @@ export function createLogging(write: (line: string) => void) {
     request(entry: Entry) { logger.info({ [key]: entry }); },
     warnDeliveryDropped() { logger.warn({ [key]: { error: "delivery_dropped" } }); },
     warnRoomCleanup() { logger.warn({ [key]: { error: "room_cleanup_stuck" } }); },
+    warnUnpersistedRemoval(count: number) { logger.warn({ [key]: { error: "livekit_removal_unpersisted", count } }); },
     warnWebhook(code: WebhookCount) { logger.warn({ [key]: { error: code } }); },
   };
 }

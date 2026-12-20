@@ -9,7 +9,7 @@ import type { Pool, PoolClient } from "pg";
 import { Revocations } from "./auth/revocations.js";
 import { authenticate, type Session } from "./auth/routes.js";
 import { SOCKET_AUTHORIZE_BUDGET_MS, transactWithin } from "./budget.js";
-import { lockPairKeys, one, transact, type Db } from "./db.js";
+import { lockPairKeys, one, transact, type CommitHooks, type Db } from "./db.js";
 import { HttpError } from "./http.js";
 import type { RateLimiter } from "./limits.js";
 
@@ -30,16 +30,18 @@ export type Deliver = {
 export const EVENT_PROTOCOL = "yaarian.v1";
 export const EVENT_PROTOCOL_V2 = "yaarian.v2";
 type EventProtocol = typeof EVENT_PROTOCOL | typeof EVENT_PROTOCOL_V2;
+// false drops the delivery. An offer replaces the queued consent offer with one minted at dispatch (D-116).
+export type DeliveryVerdict = boolean | { offer: CallConsentOffer };
 // `pair` names the two accounts a keyed authorization checks. The socket send then takes their keys before the session
 // row, the order of design section 3 (keys, then sessions SH). A callback with no pair is a legacy one (S2, S3).
 export interface AuthorizeDelivery {
-  (db: PoolClient, protocol: EventProtocol): Promise<boolean>;
+  (db: PoolClient, protocol: EventProtocol): Promise<DeliveryVerdict>;
   readonly pair?: readonly [string, string];
 }
-export function keyedAuthorize(pair: readonly [string, string], authorize: (db: PoolClient, protocol: EventProtocol) => Promise<boolean>): AuthorizeDelivery {
+export function keyedAuthorize(pair: readonly [string, string], authorize: (db: PoolClient, protocol: EventProtocol) => Promise<DeliveryVerdict>): AuthorizeDelivery {
   return Object.assign(authorize, { pair });
 }
-type Send = (serialize: (protocol: EventProtocol) => string, authorize?: AuthorizeDelivery,
+type Send = (serialize: (protocol: EventProtocol, offer?: CallConsentOffer) => string, authorize?: AuthorizeDelivery,
   ring?: RingingCall) => Promise<void>;
 
 function eventProtocol(protocols: Set<string>): EventProtocol | false {
@@ -131,15 +133,17 @@ export class Delivery {
   async event(accounts: string[], body: EventBody, authorize?: AuthorizeDelivery, offer?: CallConsentOffer): Promise<void> {
     const eventId = newOpaqueId("evt");
     const frames = new Map<EventProtocol, string>();
-    const serialize = (protocol: EventProtocol) => {
-      const cached = frames.get(protocol);
+    const serialize = (protocol: EventProtocol, minted?: CallConsentOffer) => {
+      const cached = minted ? undefined : frames.get(protocol);
       if (cached) return cached;
       const parsed = protocol === EVENT_PROTOCOL
         ? ServerEvent.parse({ ...body, v: SIGNALING_PROTOCOL_VERSION, eventId })
-        : ServerEventV2.parse({ ...(body.type === "consent.updated" ? { type: body.type, offer } : body),
+        : ServerEventV2.parse({
+          ...(body.type === "consent.updated" ? { type: body.type, offer: minted ?? offer } : body),
           v: SIGNALING_PROTOCOL_VERSION_V2, eventId });
       const frame = JSON.stringify(parsed);
-      frames.set(protocol, frame);
+      // A receipt minted at dispatch belongs to one socket's transaction and is never shared.
+      if (!minted) frames.set(protocol, frame);
       return frame;
     };
     const ring = body.type === "call.ringing" ? body.call : undefined;
@@ -228,7 +232,7 @@ export async function friendshipPushEligible(pool: Pool, friendship: string, sen
 export async function change<T>(
   pool: Pool,
   operation: (db: PoolClient, deliver: Deliver) => Promise<T>,
-  budgetMs?: number,
+  options?: CommitHooks<T> & { detach?: (action: DeliveryAction) => void; budgetMs?: number },
 ): Promise<T> {
   const actions: Job[] = [];
   const required: DeliveryAction[] = [];
@@ -238,16 +242,30 @@ export async function change<T>(
     },
     { required: (action: DeliveryAction) => { required.push(action); } },
   );
-  async function dispatch() {
+  function enqueueJobs() {
     for (const job of actions) deliveryQueues.get(pool)?.enqueue(job);
+  }
+  async function dispatch() {
+    enqueueJobs();
     for (const action of required) await action();
+  }
+  const detach = options?.detach;
+  if (detach) {
+    return transact(pool, (db) => operation(db, deliver), {
+      ...options,
+      afterCommit(result) {
+        options?.afterCommit?.(result);
+        if (actions.length) detach(enqueueJobs);
+        for (const action of required) detach(action);
+      },
+    });
   }
 
   let result: T;
   try {
-    result = budgetMs === undefined
-      ? await transact(pool, (db) => operation(db, deliver))
-      : await transactWithin(pool, budgetMs, (db) => operation(db, deliver));
+    result = options?.budgetMs === undefined
+      ? await transact(pool, (db) => operation(db, deliver), options)
+      : await transactWithin(pool, options.budgetMs, (db) => operation(db, deliver));
   } catch (error) {
     if (error instanceof HttpError && error.commit) await dispatch();
     throw error;
@@ -312,9 +330,12 @@ export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Deliv
           if (!await one(client, "SELECT 1 FROM sessions WHERE token_hash = $1 FOR SHARE", [session.tokenHash])) {
             throw new HttpError(401, "unauthorized");
           }
+          let minted: CallConsentOffer | undefined;
           if (authorize) {
             try {
-              if (!await authorize(client, protocol)) return;
+              const verdict = await authorize(client, protocol);
+              if (!verdict) return;
+              if (typeof verdict === "object") minted = verdict.offer;
             } catch (error) {
               if (error instanceof HttpError && error.status < 500) return;
               throw error;
@@ -324,7 +345,7 @@ export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Deliv
           const checked = await current(client);
           if (ring && !ringIsLive(ring, checked.checkedAt)) return;
           if (socket.readyState !== socket.OPEN) return;
-          if (socket.bufferedAmount < 256_000) socket.send(serialize(protocol));
+          if (socket.bufferedAmount < 256_000) socket.send(serialize(protocol, minted));
           else delivery.warnDropped();
         }))).catch((error: unknown) => {
           if (!(error instanceof HttpError && error.status < 500)) delivery.warnDropped();
