@@ -46,9 +46,9 @@ to that session. No screen unmount drives sign-out or media ownership.
 | --- | --- | --- |
 | `idle` | No live slot. | Start from a confirmed eligible friendship → `outgoingStarting`. Valid incoming ring → `incomingRinging`. |
 | `outgoingStarting` | Reserve the slot with peer and friendship before `POST /v1/calls`. The server assigns the ID. | Current matching reply binds the ID and server deadline → `outgoingRinging` if still ringing. Matching early acceptance can subsequently authorize `joining`. Terminal reply, deadline, failure, Close, leave or Block → termination. |
-| `outgoingRinging` | Bound server ID, caller role. | Matching `call.accepted` → `joining`. Terminal event/read, deadline, Close, Cancel, leave or Block → termination. |
+| `outgoingRinging` | Bound server ID, caller role. | Matching `call.accepted` or a current authoritative accepted GET for this outgoing call → `joining`. Terminal event/read, deadline, Close, Cancel, leave or Block → termination. |
 | `incomingRinging` | Valid full `call.ringing`, addressed to this account, with expected peer and friendship and a live deadline. | Accept → `accepting`. Accepted event/read without local intent → `ended(answeredElsewhere)`. Deadline, Close, Decline, leave, Block or terminal event/read → termination. |
-| `accepting` | Record the local intent before sending `accept`. The ring deadline still runs. | Current matching accepted action reply before deadline → `joining`. Mismatch, failed or unconfirmed accept, deadline, Close, leave, Block or terminal event/read → termination. |
+| `accepting` | Record the local intent before sending `accept`. The ring deadline still runs. | Current matching accepted action reply before deadline → `joining`. HTTP 500 or an ambiguous transport failure keeps the intent live for bounded reconcile. Mismatch, definitive failure, deadline, Close, leave, Block or terminal event/read → termination. |
 | `joining` | Own acceptance evidence captured. Fetch a token and connect an audio-only room with capture disabled. | Current, successful room connection → `active` at the publication boundary, then acquire and publish local audio. Token/connect failure, disconnect, terminal event/read or local termination → teardown. |
 | `active` | Connected room and permission to begin capture for this generation. UI can still show connecting while publication is pending. | Current audio operations update the snapshot. Activation failure, disconnect, terminal event/read or local termination → teardown. |
 | `ending` | Invalidate ownership and detach media synchronously. | In the same action → `ended(reason)`. Remote cleanup may still be in flight. |
@@ -110,8 +110,11 @@ Local capture is authorized only in current `active`. For a callee, require the 
 controller's own still-pending accept, with matching ID, ordered caller and callee, and friendship. A bare
 accepted event or GET while `accepting` may record the server's accepted state for reconciliation, but cannot
 authorize capture. An unconfirmed accept that later reconciles to accepted goes to `ended(answeredElsewhere)`.
-For a caller, only a matching server `call.accepted` for its own outgoing attempt authorizes the media path.
-A mismatch tears down before any token or track request. Enter `active` synchronously immediately before the
+For a caller, require matching server acceptance for its own outgoing attempt. The `call.accepted` event is the
+normal path. Per the F-T-014-101 follow-up, an authoritative GET reporting accepted carries the same server
+acceptance evidence for a current, bound outgoing call after verifying ID, ordered participants and friendship.
+The caller still needs a connected room and the `active` transition before it can capture. A mismatch tears
+down before any token or track request. Enter `active` synchronously immediately before the
 first capture operation, with `connected=false` until a qualifying publication exists. Keep the permission,
 track and publication operations separate where supported and guard each handoff. Stop and unpublish any
 track returned after invalidation at the first observable point. The native boundary is question 2 below.
@@ -137,11 +140,21 @@ Use the existing strictly parsed socket and session bus. Each event is a hint ti
 - `block.applied` carries the blocked account ID only. Match it to the slot's peer and tear down without
   waiting for `call.ended`. During `outgoingStarting`, record a matching block against the pending peer so
   teardown happens immediately and the late matching start reply is cleaned up. Ignore other peers.
-- Reconcile a known slot by `GET /v1/calls/:id` on every socket open and on foreground. Coalesce reads,
-  validate ID and participants, and discard a read overtaken by a newer authoritative event/read or slot
-  transition. Terminal state tears down. An accepted read informs hang-up but cannot authorize outgoing
-  media by itself. Main exposes an individual-call GET and has no list/replay endpoint to recover an
-  unknown ID or a ring that was never delivered.
+- Reconcile a known slot by `GET /v1/calls/:id` on every socket open and on foreground. Also run a bounded
+  reconcile in `outgoingRinging` and `accepting`, even while the app is foregrounded and the socket is open.
+  F-T-014-101 showed that a full server delivery queue can drop `call.accepted` without closing the socket.
+  Propose a two-second interval after each settled read, at most one read in flight, with the original ring
+  deadline bounding the poll and each read. Coalesce socket, foreground and timer triggers. Capture the
+  current `gen` and `callId` in both the timer and GET, cancel the timer and abort the GET on state exit or
+  teardown, and discard any late reply. Validate ID, ordered participants and friendship and discard reads
+  overtaken by newer authoritative events or reads. Terminal state tears down. Main exposes an individual-call
+  GET and has no list/replay endpoint to recover an unknown ID or a ring that was never delivered.
+- An accept HTTP 500 or ambiguous transport failure can follow a server commit. Retain the pending intent
+  within its original deadline and request an immediate coalesced GET. A ringing reply keeps the bounded
+  reconcile running. An accepted GET alone cannot identify the accepting callee session. If the direct accept
+  reply is still pending, keep waiting for it within the deadline. If it has failed ambiguously and there is
+  no positive acceptance proof for this session, go to `ended(answeredElsewhere)` without a token or mic.
+  Do not automatically replay `accept`. A future matching T-014 marker can resolve that ambiguity.
 
 ## Media, routing and room access
 
@@ -182,6 +195,8 @@ Record the guard, test and observed failure for each mutation in the Phase 2 rep
 | Spec scenario | Planned test and assertion |
 | --- | --- |
 | Unsolicited acceptance or GET while incoming rings | `incoming accepted without local intent fails closed`, parameterized for socket and GET. Assert `answeredElsewhere`, zero token calls and zero capture. |
+| Dropped caller acceptance on an open socket (F-T-014-101) | `bounded reconcile recovers caller acceptance without a socket reconnect`. Keep the fake socket open and app foregrounded, drop the event, return ringing and then accepted from the poll, and assert the current caller joins with no capture before `active`. Also cover a mismatched GET, teardown with a read in flight, and no polls or joins after the deadline. |
+| HTTP 500 during accept | `ambiguous accept reconciles without granting callee capture`. Fail the POST with 500 after a simulated commit, reconcile while intent is live, then return accepted without a marker. Assert `answeredElsewhere`, zero token or mic calls and no accept replay. Parameterize a ringing read followed by expiry and a read completing after Close. |
 | Mismatched accept response | `accept reply must identify the pending call and participants`, parameterized for a different ID, caller, callee and friendship. Assert teardown with no token, mic or action toward a foreign ID. |
 | Pending accept, expiry, Close, late success | `late accept ends the expired call after Close`. Advance the clock, close the terminal view, resolve the accept, then assert an `end` for the old ID and zero token or mic calls. |
 | Block while active with its response pending | `block stops capture before REST`. Hold Block pending and assert track stop and disconnect initiation precede the POST and the overlay exits. |
@@ -211,6 +226,5 @@ Record the guard, test and observed failure for each mutation in the Phase 2 rep
 3. Approve a provisional 120-second request deadline for `outgoingStarting` until the server supplies
    `ringExpiresAt`, or choose a shorter request timeout? Both use server expiry as soon as the ID is bound
    and clean up confirmed late starts.
-4. If the caller's `call.accepted` event is lost and GET shows accepted, should the overlay prompt hang-up
-   immediately or offer a bounded wait for the matching event? Either behavior keeps the token and mic
-   gated on the required event.
+4. Is two seconds after each settled read the right polling interval for `outgoingRinging` and `accepting`,
+   given backend load and call setup latency? Keep one in-flight read and the original ring deadline in either case.
