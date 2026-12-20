@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "FAIL",
+  "reviewed_head": "9379254d192b4574d165ecaf967db453af55121c",
+  "base": "88df087ccd112842aa9da9479802e34069fea9cd",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-5",
+    "agent_id": "c96dcb87-9f09-45e6-8336-1b9a2036d671"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-20T21:53:33.319867+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-029-481",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 76,
+      "title": "Regex literals can hide subsequent in-transaction locks as comments (stripComments)",
+      "evidence": "Astra ship/reviews/T-029.28. Accepted as a documented text-scan limit by D-170 (D-161 precedent). No production code has this shape: the real scan reports 49 sites and 0 violations.",
+      "test": "ship/reports/review-artifacts/T-029/pr119-r3fix-astra-481.mjs",
+      "decision": "D-170"
+    },
+    {
+      "id": "F-T-029-482",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 107,
+      "title": "A function expression followed by .bind or invocation hides eager arguments (isFunctionLiteral)",
+      "evidence": "Astra ship/reviews/T-029.28. Accepted as a documented text-scan limit by D-170. No production code has this shape.",
+      "test": "ship/reports/review-artifacts/T-029/pr119-r3fix-astra-481.mjs",
+      "decision": "D-170"
+    },
+    {
+      "id": "F-T-029-491",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 76,
+      "title": "stripComments treats // or /* inside a regex literal as a comment (= F-T-029-481)",
+      "evidence": "Opus ship/reviews/T-029.29. The same defect as 481, so it is covered by D-170 (D-170 text: Opus 491 = 481).",
+      "test": "ship/reports/review-artifacts/T-029/pr119-r3fix-opus-probe.ts",
+      "decision": "D-170"
+    },
+    {
+      "id": "F-T-029-492",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 97,
+      "title": "A quote inside a regex literal in a deliver closure extends the dropped closure over later in-transaction code",
+      "evidence": "Opus ship/reviews/T-029.29. Same root cause as 481/491: the text scanner does not recognise regex literals. No production code has the harmful shape (the rooms/webhook.ts:53 regex is still caught; real scan 0 violations). D-171 asks whether D-170 covers it (recommended (a)) and is still PENDING in origin/ship-ledger at c26cdab, so this is the only BLOCKER or MAJOR without a decision.",
+      "test": "ship/reports/review-artifacts/T-029/pr119-r3fix-opus-probe.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-493",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 105,
+      "title": "isFunctionLiteral accepts an invoked or bound function expression (= F-T-029-482)",
+      "evidence": "Opus ship/reviews/T-029.29. The same defect as 482, so it is covered by D-170 (D-170 text: Opus 493 = 482).",
+      "test": "ship/reports/review-artifacts/T-029/pr119-r3fix-opus-probe.ts",
+      "decision": "D-170"
+    },
+    {
+      "id": "F-T-029-494",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.test.ts",
+      "line": 130,
+      "title": "Unrelated whitespace edit in the S0-1 it.each table",
+      "evidence": "Still present at 9379254: '[\"no shared account key\",swap(' has no space after the comma. Cosmetic only, no behaviour change, and lint passes.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-029-473",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/delivery.ts",
+      "line": 258,
+      "title": "A beforeCommit hook that throws an HttpError marked commit makes change() dispatch after ROLLBACK",
+      "evidence": "Opus ship/reviews/T-029.27. Pre-existing (#119 does not change delivery.ts) and there is no production use, so it goes to the backlog.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-029-601",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "PR #119 body",
+      "line": null,
+      "title": "PR body does not list the accepted text-scan limits (481/482/491/492/493) or cite D-170/D-171",
+      "evidence": "I searched gh pr view 119 --json body for 'D-17', '48x/49x', 'limit', 'accepted' and 'backlog' and found no match. The body has the D-166 sections and the 9379254 results, but D-170 requires the PR body to list the limits ('documented limits ... listed in the PR body and the backlog item \"syntax-tree lock-site scan\"'). Non-gating; fix by editing the body.",
+      "test": null,
+      "decision": null
+    }
+  ]
+}
