@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "e6c1246a63a392f3e341f4012e4560ead7c1538a",
+  "base": "63b95ed2de31739fd8457d122b5129021a628572",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "59dba58b-8e11-4b22-8c3b-13adf984d4bc"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  ],
+  "written_at": "2026-12-20T17:13:15.699246+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus restack-only second review of PR #111 (agent/T-019-1d-iv-b) at e6c1246 against origin/main 63b95ed. (1) git diff origin/main...e6c1246 and the two-dot diff origin/main..e6c1246 both equal the reviewed diff git diff 4f9d9d0 4f08226: the same 11 files, 605 insertions and 38 deletions, and identical hunk content. The only textual difference is app.ts blob ids and hunk line offsets (-8/-41 vs -7/-40), from #116's one added import line. (2) The conflicted files db.ts, join-schedule.test.ts, rooms/join-check.ts and rooms/webhook.ts, plus media.ts and test-db.ts, are blob-identical to 4f08226, and main's copies are blob-identical to 4f9d9d0, so resolving them to the branch side loses nothing from main. (3) app.ts combines #116's markIngress import and onRequest hook (line 79) with #111's createAppPool (statement_timeout 12 s, query_timeout 12.5 s, idle_in_transaction 30 s, keepAlive), used as the default pool at line 58. Interaction with the auth lookup: lookupOnPool takes its own pool client outside transact and runs BEGIN READ ONLY followed by SET LOCAL statement_timeout = min(1.5 s, remaining - reserve) and lock_timeout = min(1 s, that value). SET LOCAL overrides the 12 s session default from the startup parameter for that transaction, and ROLLBACK reverts it before the connection goes back to the pool. Each round trip is also bounded client-side by within(min(cap + 250 ms, remaining)), which is far below the pool's 12.5 s query_timeout, so the larger default does not lengthen the auth budget. On any failure the client is released with the error and destroyed, so a stale SET LOCAL or a pending query is never reused. The per-query SET overrides the default as intended. (4) From projects/yaarian: npm ci --ignore-scripts OK; npm run typecheck clean; npm run lint clean. Against the local stack on 127.0.0.1, all 22 backend suites passed, run one at a time (494 tests). That includes auth/session-deadline (9), auth/pr116-astra (6), auth/pr116-opus (4), consent-receipts (32), join-db-expiry (3, including both AT-silent-call cases), r13-caps (6), join-schedule (119) and pr111-opus-cleanroom-lock-wait (1). test-db.ts builds its pool with createAppPool, so the #116 auth deadline suites ran under #111's 12 s pool defaults. (5) gh pr checks 111 at head e6c1246: check (3.11), check (3.12) and yaarian all pass. No findings.",
+    "findings": []
+  }
+}

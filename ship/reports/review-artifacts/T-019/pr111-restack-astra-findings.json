@@ -1,0 +1,4 @@
+{
+  "summary": "PASS for #111 at e6c1246. The diff against origin/main (63b95ed) matches 4f9d9d0 to 4f08226 in all 11 files and every changed line (+605/-38). All four conflict resolutions preserve the reviewed files. app.ts retains #116 ingress timing and #111 createAppPool. Auth uses transaction-local statement and lock caps of at most 1.5 s and 1 s and a client wait of at most 1.75 s per round trip within the request budget, so the D-141 pool defaults of 12 s server and 12.5 s client do not extend auth waits. npm ci --ignore-scripts, typecheck, lint, all 469 serial backend tests across 22 files including auth deadlines and AT-silent-call, and all three PR checks passed.",
+  "findings": []
+}
