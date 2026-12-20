@@ -18,6 +18,7 @@ import { registerProfiles } from "./profiles.js";
 import { joinChecker } from "./rooms/join-check.js";
 import { liveKitMedia, retryRoomCleanup } from "./rooms/media.js";
 import { registerRooms } from "./rooms/routes.js";
+import { startSweep } from "./rooms/sweep.js";
 import { deleteExpiredReports, registerSafety } from "./safety/routes.js";
 import type { Services } from "./services.js";
 
@@ -116,6 +117,7 @@ export function buildApp(options: Options = {}) {
   const removals = joinChecker(services).createRemovalRetries(logging.warnUnpersistedRemoval);
   let timer: NodeJS.Timeout | undefined;
   let maintenance: Promise<void> | undefined;
+  let sweep: ReturnType<typeof startSweep> | undefined;
   if (options.maintenance) {
     app.addHook("onReady", async () => {
       await migrate(pool);
@@ -133,11 +135,15 @@ export function buildApp(options: Options = {}) {
         })().catch(() => logging.logger.error("maintenance")).finally(() => { maintenance = undefined; });
       }, 1000);
       timer.unref();
+      if (config.LIVEKIT_SWEEP_ENABLED) {
+        sweep = startSweep(services, { retain: removals.retain }, () => logging.logger.error("sweep"));
+      }
     });
   }
   app.addHook("onClose", async () => {
     clearInterval(timer);
     await maintenance;
+    await sweep?.close();
     await removals.close();
     redis.disconnect();
     if (!options.pool) await pool.end();

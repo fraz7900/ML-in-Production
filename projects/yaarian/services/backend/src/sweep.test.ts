@@ -8,7 +8,7 @@ import { createWorld, type World } from "./join-fixtures.js";
 import type { RateLimiter } from "./limits.js";
 import { drainDetached } from "./rooms/join-check.js";
 import { liveKitMedia, type Media } from "./rooms/media.js";
-import { sweepPass } from "./rooms/sweep.js";
+import { startSweep, sweepPass } from "./rooms/sweep.js";
 import type { Services } from "./services.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
@@ -124,11 +124,23 @@ describe.skipIf(skipDbTests)("inventory sweep (requires compose; YAARIAN_DB_TEST
   it("treats a failed listing as unknown, never as absence", async () => {
     const w = await world("ended");
     listFails = true;
-    await pass();
+    await expect(pass()).rejects.toThrow("unreachable");
     expect({ closed, rooms: rooms.length }).toEqual({ closed: [], rooms: 1 });
     listFails = false;
     await pass();
     expect(closed).toEqual([{ callId: w.id, onlySid: undefined }]);
+  });
+
+  it("runs at startup and then every interval, and close stops it", async () => {
+    let lists = 0;
+    const counting: Media = { ...media, rooms: async (names) => { lists += 1; return media.rooms(names); } };
+    const sweeping = startSweep({ ...services({ LIVEKIT_INVENTORY_INTERVAL_SECONDS: 1 }), media: counting }, {}, () => undefined);
+    await new Promise((resolve) => setTimeout(resolve, 1_300));
+    await sweeping.close();
+    const stopped = lists;
+    expect(stopped).toBeGreaterThanOrEqual(2);
+    await new Promise((resolve) => setTimeout(resolve, 1_200));
+    expect(lists).toBe(stopped);
   });
 
   it("works through the in-scope rooms in name order from a persisted cursor, wrapping after a full cycle", async () => {

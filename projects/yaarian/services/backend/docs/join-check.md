@@ -633,3 +633,18 @@ above is the design; these notes are the decisions it refers to.
 - **Token route.** It fences on any `room_cleanup` row (503, after the eligibility check), starts the repair for a present
   stale room, and passes the probed SID to `settleRoomProvisioning` (the #87 backlog item: without it a settled call has
   no SID and would read as stale).
+
+## Implementation notes (1f)
+
+- **Sweep (4.5).** `rooms/sweep.ts`: `sweepPass` lists rooms once (a failed listing throws and changes nothing), keeps the
+  rooms that are calls in this database (`own_calls`; orphans and the scope setting are T-019.1g), takes
+  `LIVEKIT_INVENTORY_ROOMS_PER_PASS` of them in name order after the cursor in `livekit_sweep_cursor` (migration 017;
+  a scheduling hint only), and moves the cursor after the batch. `startSweep` runs a pass at startup and every
+  `LIVEKIT_INVENTORY_INTERVAL_SECONDS`, one at a time (`LIVEKIT_SWEEP_ENABLED`, default off; the startup rule is 1g).
+- **Fresh decision per pass (F-T-019-7).** Each room gets a `room_started` inbox row and each listed participant a
+  `participant_joined` check row with a fresh `swp_` id, so a completed earlier decision never stands in for this pass. Only
+  a pending removal item for the same (room SID, participant SID) is skipped. This replaces the design's "keyed by (room
+  SID, participant SID)" for sweep checks; `queueFreshCheck` (replacement after a removal) keeps its key.
+- **Deletes.** The sweep never calls DeleteRoom. It reuses the 1e `room_started` rules, so a stale room of a live call is
+  repaired only through the cleanup bound to the SID probed in that decision, and an ended call's room is closed by
+  `cleanRoom`. It adds no name-addressed delete of a live call's room and does not change the D-154 exposure.

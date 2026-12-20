@@ -31,7 +31,7 @@ async function limitWaits(db: PoolClient, deadline: number): Promise<void> {
   await setStatementTimeout(db, left + STATEMENT_SLACK_MS);
 }
 
-interface InboxRow {
+export interface InboxRow {
   event_id: string;
   kind: string;
   work: string;
@@ -437,6 +437,7 @@ function removalRetries(services: Services, controls: JoinControls | undefined, 
   return {
     failClosed: (item: FailClosedItem) => failClosed(services, item, controls, retain),
     retryInbox: () => retryInbox(services, controls, retain),
+    retain,
     async close() {
       if (services.config.DEPLOY_ENV === "test") await drainDetached(services, async () => {
         closed = true;
@@ -476,12 +477,15 @@ export async function retryInbox(services: Services, controls?: JoinControls,
   const { rows } = await pool.query<InboxRow>(`SELECT event_id, kind, work, room_name, room_sid, identity, participant_sid, received_at
     FROM livekit_inbox WHERE state = 'pending' AND retry_at <= clock_timestamp()
     ORDER BY retry_at LIMIT 10`);
-  for (const row of rows) {
-    await processInboxEvent(services, row.event_id, controls)
-      // A room_started has no participant to remove: it backs off and alerts like any pending item (design 4.3).
-      .catch(() => row.kind === "room_started"
-        ? recordWrite(services, () => recordStep(services, (db) => postpone(db, services, row.event_id)))
-        : failClosed(services, { id: row.event_id, ...targetOf(row),
-          ...(row.received_at ? { firstSeen: row.received_at.getTime() } : {}) }, controls, retain));
-  }
+  for (const row of rows) await decideOrFailClosed(services, row, controls, retain);
+}
+
+// Decides one stored event. A join whose check cannot be made fails closed; a room_started has no participant to
+// remove, so it backs off and alerts like any pending item (design 4.3).
+export function decideOrFailClosed(services: Services, row: InboxRow, controls?: JoinControls,
+  retain: (item: FailClosedItem) => void = alertUnpersisted(services)): Promise<unknown> {
+  return processInboxEvent(services, row.event_id, controls).catch(() => row.kind === "room_started"
+    ? recordWrite(services, () => recordStep(services, (db) => postpone(db, services, row.event_id)))
+    : failClosed(services, { id: row.event_id, ...targetOf(row),
+      ...(row.received_at ? { firstSeen: row.received_at.getTime() } : {}) }, controls, retain));
 }
