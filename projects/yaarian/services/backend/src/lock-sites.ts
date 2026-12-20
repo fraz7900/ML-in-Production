@@ -46,13 +46,33 @@ function segments(file: string, source: string): Segment[] {
     text: lines.slice(start.index, starts[k + 1]?.index ?? lines.length).join("\n") }));
 }
 
+// D-166: a closure passed to deliver( or deliver.required( is dispatched after COMMIT, in its own transaction (change() in
+// delivery.ts), so the membership transaction does not hold its pair key there. The S0-2 walk drops the whole call.
+// Parentheses are counted textually, like the rest of the scan.
+function withoutPostCommit(text: string): string {
+  let out = "";
+  let rest = text;
+  for (let found = /\bdeliver(?:\.required)?\s*\(/.exec(rest); found; found = /\bdeliver(?:\.required)?\s*\(/.exec(rest)) {
+    let depth = 1;
+    let end = found.index + found[0].length;
+    while (end < rest.length && depth > 0) {
+      const char = rest[end++];
+      if (char === "(") depth++;
+      else if (char === ")") depth--;
+    }
+    out += rest.slice(0, found.index);
+    rest = rest.slice(end);
+  }
+  return out + rest;
+}
+
 export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolation[] {
   const all = [...sources].flatMap(([file, source]) => segments(file, source));
   const byName = new Map(all.map((segment) => [segment.name, segment]));
   const aliases = [...sources.values()].flatMap((source) => [...source.matchAll(/\b(\w+) as (\w+)\b|\bconst (\w+) = (\w+);/g)]
     .flatMap((m) => (OLD_HELPERS.includes(m[1] ?? m[4] ?? "") ? [m[2] ?? m[3]!] : [])));
   const forbidden = new Set([...OLD_HELPERS, ...aliases]);
-  const callees = (segment: Segment) => [...segment.text.matchAll(/\b(\w+)\s*\(/g)].map((m) => m[1]!).filter((n) => n !== segment.name);
+  const callees = (segment: Segment) => [...withoutPostCommit(segment.text).matchAll(/\b(\w+)\s*\(/g)].map((m) => m[1]!).filter((n) => n !== segment.name);
   const reaches = (segment: Segment, direct: (s: Segment) => boolean, seen = new Set<string>()): boolean => {
     if (seen.has(segment.name)) return false;
     seen.add(segment.name);
@@ -81,7 +101,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   }
   // S0-2: membership takes P exclusive and no account FOR UPDATE or old helper, through any alias or callee.
   for (const segment of all.filter((candidate) => MEMBERSHIP.includes(candidate.name))) {
-    if (reaches(segment, (s) => ACCOUNT_FU.test(s.text) || callees(s).some((name) => forbidden.has(name)))) {
+    if (reaches(segment, (s) => ACCOUNT_FU.test(withoutPostCommit(s.text)) || callees(s).some((name) => forbidden.has(name)))) {
       out.push(violation("S0-2 membership route reaches an account FOR UPDATE or the old helper", segment, segment.name));
     }
     // The mode is judged at the call site: the key function's own exclusive branch does not count for its callers.

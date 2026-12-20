@@ -72,6 +72,23 @@ describe("T-029 S0a static lock-site scan (P-static)", () => {
     expect(s0Violations(fenced({ "calls/routes.ts": own }))).toEqual([]);
   });
 
+  // D-166: the closures passed to deliver( and deliver.required( run after COMMIT, in their own transactions, so the S0-2
+  // callee walk of a membership route stops there. Anything the route does inside its own transaction is still walked.
+  const cleanup = { "rooms/cleanup.ts": "export async function cleanRoom(db) {\n  await lockAccounts(db, a, b);\n}" };
+  const blockWith = (body: string) =>
+    fenced({ ...cleanup, "safety/routes.ts": `export function register(app) {\n${route("/v1/blocks", `${body}\n${keys}`)}\n}` });
+
+  it("[S0 rules] still flag an account lock taken inside the membership transaction (D-166 positive control)", () => {
+    expect(s0Violations(blockWith("await cleanRoom(db);")).map(({ rule }) => rule.slice(0, 4))).toEqual(["S0-2"]);
+    expect(s0Violations(blockWith("deliver.required(() => audit(db));\nawait cleanRoom(db);")).map(({ rule }) => rule.slice(0, 4))).toEqual(["S0-2"]);
+  });
+
+  it("[S0 rules] do not follow a closure passed to deliver( or deliver.required( (D-166)", () => {
+    expect(s0Violations(blockWith("deliver.required(() => cleanRoom(db));"))).toEqual([]);
+    expect(s0Violations(blockWith("deliver([a], (account) => {\n  void cleanRoom(account);\n});"))).toEqual([]);
+    expect(s0Violations(blockWith("deliver.required(async () => (await lockAccounts(db, a, b)));"))).toEqual([]);
+  });
+
   it.each<[string, Map<string, string>, string]>([
     ["no shared account key", swap("db.ts", "pg_advisory_xact_lock_shared(0, $1)", "pg_advisory_xact_lock_shared(7, $1)"), "S0-1"],
     ["pair key skipped (Opus 323 mutation i)", swap("db.ts", `  await db.query(pair === "shared" ? ${SHARED_P} : ${EXCLUSIVE_P}, seqs);\n`, ""), "S0-1"],
