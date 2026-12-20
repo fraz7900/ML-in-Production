@@ -1,30 +1,26 @@
 {
   "schema": 1,
   "task": "T-019",
-  "status": "done",
+  "status": "blocked",
   "agent": {
     "role": "implementer",
     "provider": "claude-default/claude-sonnet-5-5",
     "agent_id": "468e7965-d827-4820-8d7a-51a0752250fd"
   },
-  "branch": "mu/1d-iv-b-main",
-  "head_commit": "e6c1246a63a392f3e341f4012e4560ead7c1538a",
+  "branch": "mu/1d-v-main",
+  "head_commit": "678cf522da542eb972caeb3e871dbb9643aa70a0",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-105-restack",
-  "files_changed": [
-    "projects/yaarian/services/backend/src/app.ts"
-  ],
+  "files_changed": [],
   "commands_run": [
-    "git merge origin/main into agent/T-019-1d-iv-b (4 conflicts, resolved branch side where main==old base)",
-    "diff origin/main HEAD vs 4f9d9d0 4f08226: files, changed lines, numstat identical",
-    "npm ci --ignore-scripts; typecheck; lint",
-    "npm run test -w @yaarian/backend (22 files, 469 tests pass)",
-    "gh pr checks 111 (all pass)"
+    "git merge origin/main (5 conflicts; aborted)"
   ],
-  "test_output_tail": "backend 469 passed; CI check 3.11, 3.12, yaarian pass",
+  "test_output_tail": "",
   "metrics_files": [],
   "assumptions": [
-    "PR #111 now e6c1246 (was 4f08226): single merge commit, no fix commit needed. Untracked data_unused at worktree root still needs operator removal."
+    "Own change = git diff e7a5a18 bbe10d2 (5 files). Untracked data_unused at worktree root still needs operator removal."
   ],
-  "open_questions": [],
-  "written_at": "2026-12-20T17:07:36.955837+00:00"
+  "open_questions": [
+    "#112 restack stopped: notes appended by #112 to join-check.md now contradict main's section 10 (D-138/D-141 already applied there). Needs orchestrator decision on the notes text. No push, no commit; merge aborted, mu/1d-v-main at 678cf52."
+  ],
+  "written_at": "2026-12-20T17:20:15.377029+00:00"
 }

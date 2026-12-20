@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "PASS",
+  "reviewed_head": "6e6152b0ead6fd14cf8ab78e49398105cd7e026c",
+  "base": "68528fb13e54bfd1bfd1de9cfbc69db2ecf17cb7",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "7b685486-17b9-4b81-a0fa-8e018dfdf372"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T17:20:24.803157+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for #92 at 6e6152b. The full origin/main...6e6152b patch (merge base 68528fb) matches the reviewed 7812aed to 3620180 patch byte for byte across all 14 files (+1433/-18), including all seven CallController.ts hunks and four callTypes.ts hunks. Mobile src/api matches origin/main. npm ci --ignore-scripts, typecheck and lint succeeded. All 117 tests in the eight touched mobile suites passed serially, including F-T-015-724 and F-T-015-709. Both also passed a focused rerun. All three PR checks passed.",
+    "findings": []
+  }
+}

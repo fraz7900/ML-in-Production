@@ -1260,3 +1260,5 @@ WSL (as your normal user):
 - ~14:30 EST Dec 20: #111 restack checks PASS at e6c1246 (Astra T-019.82, Opus T-019.83): merge-ready. #92 chore running (claude3).
 
 - 12:19 EST Dec 20: operator MERGED #111 9b90baf; #112 retargeted, conflicts. #112 chore started (claude-default 468e7965). F-T-019-1681 (#112 test-design MAJOR) status: fixed in the #112 fix pass (bbe10d2), Astra round-2 PASS (T-019.55), and covered again by the stack-level reviews at 678cf52 (T-019.63 Astra, T-019.71 Opus). #92 restack checks running.
+
+- ~14:50 EST Dec 20: #112 chore stopped before pushing: after #105 landed, #112's "Implementation notes (1d stack)" contradict main's section 10 (claims section 10 still says 7 s / 7.5 s and the old split, and lives on another branch). Orchestrator chose option (a): restack as main plus #112's hunks, then one separate docs-only commit making the notes consistent (drop the stale "replaces" claims, point at section 10, add the F-T-019-1831 test-mode close-alert wording, keep the 1394 runbook bullet). The restack checks will review that commit.
