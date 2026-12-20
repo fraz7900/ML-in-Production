@@ -438,3 +438,29 @@ and `p1-astra-results.txt` records the observed counterexamples.
 4. **Reconcile interval.** Use two seconds after state entry and each settled read as the initial cadence.
    Keep one logical read in flight and bound it by the original ring deadline. An accept 409 or ambiguous
    failure owes a fresh read ahead of the normal cadence.
+
+## Phase 2 fix pass (F-T-015-701 to 716)
+
+Implementation decisions taken while closing the Astra review of the slices. Each is covered by the reviewer's saved
+reproduction (`p2-astra-<PR>.test.ts`) and by behaviour tests named after the finding.
+
+- **701 reads per generation.** Every transition closes the slot's reads and gives the next slot its own, so a GET
+  started in one state is aborted and can neither apply nor absorb a refresh in the next. An answer also applies only
+  while its own slot epoch is current.
+- **702 overflow.** `verifyPending` (overflow, until a read is applied) and `acceptedObserved` (any acceptance evidence,
+  decides `end` versus `cancel`) are kept apart. A ringing read never settles known acceptance.
+- **703 deadline.** The bound deadline is checked again after publishing the bound slot, before any join.
+- **704 token.** A successful response is refused when the 10 s budget ended, even if its timer never ran.
+- **705 audio.** A lease with a native stop in flight cannot be transferred. A queued stop that has not reached native
+  yet does not block the transfer and then stops nothing (stale).
+- **706 abort.** The adapter releases at abort, so a pending connect is disconnected at once. A connect that succeeds
+  later is disconnected again (`compensateLateConnect`).
+- **707 late publication.** The track is stopped before anything is awaited.
+- **708 lease.** `beginCapture(activeGen)` first transfers the lease to the active generation; a refusal fails closed.
+- **709 handoff.** A handle whose room is not connected is released and never published as `active`.
+- **710 Block failure.** The call layer keeps the failure for the ended slot's generation and offers Block again.
+- **711 stale Block.** The overlay's Block control refuses unless the displayed generation and call id are current.
+- **712 Call handler.** Needs a server-confirmed consent state for this friendship that is warmed up and mutual. The
+  signed-in app passes none yet, so no Call button appears until the consent UI feeds it (D-117 keeps the switch off).
+- **713 string bodies, 715 origin path.** The egress guard also scans string and `URLSearchParams` bodies (other body
+  kinds cannot be read synchronously and are not claimed); the signaling adapter accepts only a path-free origin.

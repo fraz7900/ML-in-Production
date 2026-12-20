@@ -77,6 +77,20 @@ describe("710 a failed Block keeps its notice on a surviving overlay", () => {
     expect(t.render().model.note).not.toBe(BLOCK_FAILED_TEXT);
   });
 
+  test("the notice does not show on a later call from the same peer that has ended too", async () => {
+    const t = setup();
+    const result = t.render().safety!.props.blockPeer(FRIEND);
+    t.blocks[0]!.reject(new Error("offline"));
+    await result;
+    t.runtime.controller.dismiss(t.runtime.controller.snapshot().gen);
+    t.scope.bus.publish(ringing(incoming(t.clock, { id: CALL_B })));
+    const b = t.runtime.controller.snapshot();
+    t.runtime.controller.hangUp(b.gen, b.callId);
+    const after = t.render();
+    expect(t.runtime.controller.snapshot().phase).toBe("ended");
+    expect(after.model.note).not.toBe(BLOCK_FAILED_TEXT);
+  });
+
   test("a Block that succeeds shows no failure notice", async () => {
     const t = setup();
     const result = t.render().safety!.props.blockPeer(FRIEND);
