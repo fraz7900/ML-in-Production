@@ -3,31 +3,36 @@
   "task": "T-030",
   "status": "done",
   "agent": {
-    "role": "impl-sonnet-claude-default",
-    "provider": "claude-default/claude-sonnet-5-5",
-    "agent_id": "75912c5e-5a5a-4eae-b01f-52ca69da230e"
+    "role": "impl-sol-codex-work",
+    "provider": "codex-work/gpt-6.2-sol",
+    "agent_id": "066b8d75-b37a-4663-907d-5977f5aaafbc"
   },
-  "branch": "agent/T-030-s4b-w3-decision",
-  "head_commit": "cac4f623e5760e706b88cc38f12f8b4054f2ea5e",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s4",
+  "branch": "agent/T-030-s3-pool-isolation",
+  "head_commit": "d59979df08e140695443357e4c01fa24f9c2fbb3",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s3",
   "files_changed": [
-    "projects/yaarian/services/backend/migrations/018_consent_ordering.sql",
-    "projects/yaarian/services/backend/src/consent-ordering-migration.test.ts",
-    "projects/yaarian/services/backend/src/consent/ordering.ts",
-    "projects/yaarian/services/backend/src/consent-ordering.test.ts"
+    "projects/yaarian/services/backend/src/pr134-astra-701.test.ts",
+    "projects/yaarian/services/backend/src/delivery.ts",
+    "projects/yaarian/services/backend/src/pool-isolation.test.ts",
+    "projects/yaarian/services/backend/src/config.ts",
+    "data/pr134-body-addition.md"
   ],
   "commands_run": [
-    "4a bc686b8: VITEST_MAX_WORKERS=1 npm run test:m1 (exit 0), typecheck (exit 0), lint (exit 0), scripts/check.sh (exit 0)",
-    "4b cac4f62: VITEST_MAX_WORKERS=1 npm run test:m1 (exit 1: backend.test.ts F-T-016-201 only; rerun alone exit 0, 86/86), typecheck (exit 0), lint (exit 0), scripts/check.sh (exit 0)"
+    "npm test -w @yaarian/backend -- src/pr134-astra-701.test.ts",
+    "npm test -w @yaarian/backend -- src/pool-isolation.test.ts",
+    "npm test -w @yaarian/backend -- src/admission.test.ts (3b)",
+    "npm run typecheck (3a)",
+    "npm run lint (3a)",
+    "VITEST_MAX_WORKERS=1 npm run test:m1 (both heads)",
+    "bash scripts/check.sh (both heads)",
+    "VITEST_MAX_WORKERS=1 npm test -w @yaarian/backend -- src/stale-room.test.ts (3a isolated retry)"
   ],
-  "test_output_tail": "4b backend: 42 files, 634 passed, 1 failed (backend.test.ts F-T-016-201 poll on provisioning state); rerun alone 86 passed. shared 331 passed; mobile 1057 passed; check.sh 83 passed 1 skipped",
-  "metrics_files": [
-    "slice=4a pr=132 branch=agent/T-030-s4a-migration head=bc686b8 diff_lines=139 backend=608/608",
-    "slice=4b pr=133 branch=agent/T-030-s4b-w3-decision head=cac4f62 diff_lines=440 backend=634/635 (1 flake, passed alone)"
-  ],
+  "test_output_tail": "3a at d59979d: test:m1 exit 1, 331 shared, 611 backend and 1057 mobile passed, 10 mobile TODO. One backend failure: stale-room.test.ts:275 recorded an extra room closure. The single-file retry exited 0, 22 passed. check.sh initially exited 2 on the read-only uv cache and exited 0 with cache access, 83 passed and one optional GPU skip. Reviewer reproduction: red at a64d222 (1008), green with fix, red again on reverting only the checkout, green after restoration. The extended P2 delivery case went red on the same revert. 3b at 191434c: admission file exit 0 (2 passed), test:m1 exit 0 (331 shared, 614 backend, 1057 mobile passed and 10 TODO), check.sh exit 0 (83 passed and one optional GPU skip).",
+  "metrics_files": [],
   "assumptions": [
-    "COMBINED report for slices 4a and 4b (shipctl keeps one file per task, so a second report would overwrite the first; branch/head fields show 4b, 4a head is bc686b8). Both draft PRs, CRITICAL, reviews not yet run. D-178 readings: trigger for owner rows, last_off = new ownVersion, era/warm-up passed in, 2043 restore halves are slice 5/6 tests. NOTE: this write replaced the working-copy report of Sol's slice 3b (agent/T-030-s3b-admission 6f5c8a7); it is still on origin/ship-ledger."
+    "Slice 3a fix pass, PR #134, head d59979df08e140695443357e4c01fa24f9c2fbb3. Saved reproduction committed unchanged at 7091200. Route per-frame socket authorization to foreground. Keep six delivery connections for a maximum of four concurrent standard push eligibility jobs. PR-body addition in the worktree at data/pr134-body-addition.md covers F-T-030-702, F-T-030-722 and F-T-030-723.",
+    "At the user’s updated direction, merged 3a into local 3b (PR #135) at 191434ce948e1c7007b916a0cb3065babbae8fe7. User reported pushing both heads."
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T23:36:14.411132+00:00"
+  "written_at": "2026-12-20T23:47:15.617025+00:00"
 }
