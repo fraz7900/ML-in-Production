@@ -2554,7 +2554,7 @@ six are the recommended options"). The operator's message, quoted:
 - Scheduling note: the D-116 follow-up (claude5, MINOR, non-gating) is paused to keep at most three agents running and
   resumes when a slot frees.
 
-## D-127 (PENDING; asked 2026-12-20 ~06:10 EST): T-015 PR #88 after the D-123 final Astra check
+## D-127 (ANSWERED, see D-134; asked 2026-12-20 ~06:10 EST): T-015 PR #88 after the D-123 final Astra check
 
 - Asked by: the orchestrator. D-123 said: if the final Astra delta fails, stop and ask the human. It failed on one slice.
 - Facts: the D-123 narrow pass fixed all six round-2 findings (705, 721-725); the final Astra delta
@@ -2589,7 +2589,7 @@ six are the recommended options"). The operator's message, quoted:
   "at least once; exactly once per committed claim" (both reviewers agree). (4) F-T-019-1307/1325 (T-016 cleanRoom
   crash window) go to the backlog as out-of-diff.
 
-## D-129 (PENDING; asked 2026-12-20 ~06:45 EST): T-019 1d design page (#105) after its round-2 Astra delta
+## D-129 (ANSWERED, see D-135; asked 2026-12-20 ~06:45 EST): T-019 1d design page (#105) after its round-2 Astra delta
 
 - Asked by: the orchestrator. Review protocol 4.4: after round 2, anything still open goes to the human.
 - Facts: the D-125 design page #105 (round 1 at 3dfa9b8: Astra FAIL T-019.31, Opus PASS T-019.32) was revised once
@@ -2641,7 +2641,7 @@ six are the recommended options"). The operator's message, quoted:
 - This does not change D-129's options or recommendation; option (a)'s narrow revision should also cover 1363 and
   1364, and must add a client-side query expiry to the design.
 
-## D-132 (PENDING; asked 2026-12-20 ~07:30 EST): T-028 consent ordering rule (#106) after its round-2 Astra delta
+## D-132 (ANSWERED, see D-136; asked 2026-12-20 ~07:30 EST): T-028 consent ordering rule (#106) after its round-2 Astra delta
 
 - Asked by: the orchestrator. Review protocol 4.4 and D-126: after round 2, anything still open goes to the human.
 - Facts: the D-126 design page #106 was revised once (ba558b7, D-130). The round-2 Astra delta (ship/reviews/T-028.42)
@@ -2676,3 +2676,31 @@ six are the recommended options"). The operator's message, quoted:
 - Both reviewers locate every remaining gating finding in writes whose outcome the app does not know (1905, 1941-1943,
   1961) plus the explorer budget (1944, 1945, 1962). This supports D-132 option (a); the options and recommendation
   are unchanged.
+
+## D-134 (2026-12-20 06:52 EST, operator message): answer to D-127, T-015 #88 after the D-123 final Astra check
+
+- Channel: relayed by the operator under the human's standing authority ("keep the ship moving, no questions, take your
+  RECOMMENDED options", 2026-12-19 ~23:50). Operator's message, quoted: "D-127 = (a): one fix limited to F-T-015-801 on
+  #88 (commit the reviewer's test first, one owner for room-handle release across cancellation/Block/destroy), restack
+  #92-#102 with no other change, one Astra check of #88 + restack-only check of the rest; if it fails the stack waits
+  for a design consult."
+- Answer: (a). Changes: one fix pass on #88 limited to F-T-015-801, restack of #92-#102 with no other change, one Astra
+  check of #88 plus a restack-only check of the rest.
+
+## D-135 (2026-12-20 06:52 EST, operator message): answer to D-129 (with D-131), T-019 1d design page #105
+
+- Channel: as D-134. Operator's message, quoted: "D-129 (+D-131) = (a): one narrow revision of #105 limited to
+  1341/1342 plus MINOR 1363/1364 (client-side expiry for every database call, durable or explicitly documented
+  outage-alert rule across restart, test harness in its own PR), then one Astra check; slice 1d-iii implementation may
+  start meanwhile (not 1d-iv)."
+- Answer: (a). Changes: one narrow revision of #105 limited to F-T-019-1341/1361, 1342/1362, 1363, 1364, then one Astra
+  check. Slice 1d-iii implementation may start now; 1d-iv waits for the revised page.
+
+## D-136 (2026-12-20 06:52 EST, operator message): answer to D-132 (with D-133), T-028 #106
+
+- Channel: as D-134. Operator's message, quoted: "D-132 (+D-133) = (a): split; unknown-outcome writes get a short design
+  consult (may include a small backend change such as a per-write idempotency key or server-side last-write sequence),
+  reviewed before any code; #95/#94 stay paused; #106 explorer-budget items 1944/1945/1962 in the same pass."
+- Answer: (a). Changes: a design consult for writes with an unknown outcome (F-T-028-1905, 1941-1943, 1961, OQ-6/1963),
+  which may propose a small backend change; Astra and Opus review it before any code. The explorer-budget fixes
+  (1944, 1945, 1962) go into the same pass. #95/#94 stay paused.
