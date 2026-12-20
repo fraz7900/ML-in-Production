@@ -320,6 +320,30 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
     await unchanged(viewer, id, before);
   });
 
+  it("901 sends the original still-current offer after equality rotates the generation", async () => {
+    const { viewer, friend, id } = await setup();
+    const equal = await get(viewer, id);
+    const stream = await watch(viewer);
+    const gate = gateViewer(id, viewer);
+    const fence = queueFence();
+    try {
+      await put(friend, id, true);
+      await gate.entered;
+      expect(await confirm(viewer, equal)).toBe(3);
+    } finally { gate.release(); }
+    await fence(viewer);
+    await expect.poll(() => stream.settings().length).toBe(1);
+    expect(stream.consent()).toHaveLength(1);
+    const queued = stream.consent()[0]!;
+    expect(queued).toMatchObject({ mutual: true });
+    const conflict = await post(viewer, id, queued.receipt);
+    expect(conflict.statusCode).toBe(409);
+    expect(conflict.json()).toEqual({ error: "conflict" });
+    const fresh = await get(viewer, id);
+    expect(fresh.mutual).toBe(true);
+    expect(await confirm(viewer, fresh)).toBe(4);
+  });
+
   it("604 fences both sessions, requires own echoes and races confirmation of distinct offers", async () => {
     const { viewer, friend, id } = await setup();
     const token = "yr1_" + randomBytes(32).toString("base64url");
