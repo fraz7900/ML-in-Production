@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "PASS",
+  "reviewed_head": "616f77f725bc437037c2a1391342799059c7de49",
+  "base": "b78929d1ba56787c260fffd2fb780f452286fdde",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "4ae759a9-d69c-47c0-9796-ebad5d395858"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T10:14:25.368613+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "T-015 Phase 2 Astra review. #88 ce89bb8 FAIL, #92 c60d670 FAIL, #96 dd80ee6 PASS, #97 f2201aa FAIL, #99 d354b96 FAIL, #101 27b670e PASS, #102 665a179 FAIL, #100 616f77f PASS. 14 new MAJOR and 2 MINOR findings. All 18 probes reproduced at the respective heads and at 665a179. The shipped start, accept and native capture switches are off. No physical device claims. See p2-astra-checks.md for clean runs, mutation checks and scope.",
+    "findings": []
+  }
+}

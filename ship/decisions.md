@@ -2441,3 +2441,12 @@ six are the recommended options"). The operator's message, quoted:
 - Options: (a) one more narrow fix pass limited to 501, 505, 521, 522, tests first, then one fresh Astra delta; if that
   fails, stop and ask the human; (b) accept the four as documented M1 limitations behind the off switches; (c) stop
   T-015 Phase 2 until a human review. RECOMMENDED and taken: (a).
+
+## D-119 (2026-12-20 ~05:15 EST): orchestrator, under the human's standing instruction: T-015 Phase 2 slice sizes
+
+- Basis: the human's standing instruction (2026-12-19 ~23:50, "take your RECOMMENDED options"). The Astra review of the
+  T-015 Phase 2 slices (ship/reviews/T-015.30-37) notes that five slices (#88, #92, #96, #99, #102) exceed the review
+  protocol's ~600 changed-line split threshold when tests are counted.
+- Decision: do not re-split them now. Each is one slice in one non-critical area (apps/mobile), tests are the bulk, and
+  every slice already has an Opus PASS at its current head; re-splitting would reset all reviews. Future slices keep to
+  about 400 lines including tests. Revisit if the human prefers a split.

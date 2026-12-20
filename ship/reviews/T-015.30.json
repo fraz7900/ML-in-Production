@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "FAIL",
+  "reviewed_head": "ce89bb8e6906233939c539fd9e967419a3d63790",
+  "base": "04f2bd4418db2830a350f6156d227c2652e7fd0f",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "4ae759a9-d69c-47c0-9796-ebad5d395858"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T10:14:17.683008+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "T-015 Phase 2 Astra review. #88 ce89bb8 FAIL, #92 c60d670 FAIL, #96 dd80ee6 PASS, #97 f2201aa FAIL, #99 d354b96 FAIL, #101 27b670e PASS, #102 665a179 FAIL, #100 616f77f PASS. 14 new MAJOR and 2 MINOR findings. All 18 probes reproduced at the respective heads and at 665a179. The shipped start, accept and native capture switches are off. No physical device claims. See p2-astra-checks.md for clean runs, mutation checks and scope.",
+    "findings": [
+      {
+        "id": "F-T-015-701",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 383,
+        "title": "PR #88 — Reads survive their generation and suppress a fresh refresh",
+        "evidence": "Architecture 2 and Reconciliation ordering require cancellation on state exit. move only stops polling and applyRead uses the current slot. A positive response to an incomingRinging GET delivered after Accept starts a join. Separately, a ringing GET across WS acceptance absorbs the foreground refresh during joining. Only one GET runs and the old signal stays live. Recreate the scheduler per generation and guard apply by the captured slot.",
+        "test": "ship/reports/review-artifacts/T-015/p2-astra-88.test.ts (Jest -t 701)",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-702",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 254,
+        "title": "PR #88 — Overflow loses both the verification requirement and accepted hang-up authority",
+        "evidence": "Deadlines and event precedence requires a fresh GET before joining after overflow and retention of observed acceptance for hang-up. With nine distinct early events and an accepted create, a matching hint joins while the GET is pending. Hanging up instead sends cancel and zero ends. Persist verification and acceptance separately until resolved.",
+        "test": "ship/reports/review-artifacts/T-015/p2-astra-88.test.ts (Jest -t 702)",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-703",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 255,
+        "title": "PR #88 — Buffered acceptance can join at the ring deadline",
+        "evidence": "Architecture 5 and Deadlines and event precedence give expiry priority at equality. With one millisecond remaining a synchronous outgoingRinging subscriber consumes it. The buffered acceptance advances to joining and clears the deadline. Check again after publishing the bound slot and before joining.",
+        "test": "ship/reports/review-artifacts/T-015/p2-astra-88.test.ts (Jest -t 703)",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-714",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 267,
+        "title": "PR #88 — Corrective reads omit the cancel issued for a late create",
+        "evidence": "The retired-action correction in Generations, teardown and compensation must cover a caller who closed before ID binding. A late matching ringing create issues cancel without the retired identity. When the peer has accepted and cancel returns conflict, zero GETs run and the peer can remain accepted. Pass the bound retired identity through the same one-read correction and one-end guard.",
+        "test": "ship/reports/review-artifacts/T-015/p2-astra-88.test.ts (Jest -t 714)",
+        "decision": null
+      }
+    ]
+  }
+}

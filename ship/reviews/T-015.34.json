@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "FAIL",
+  "reviewed_head": "d354b96078337dcdad429487e1cb05497758fa6f",
+  "base": "f2201aae9847cc85c19f639faf2998b855233234",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "4ae759a9-d69c-47c0-9796-ebad5d395858"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T10:14:21.008036+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "T-015 Phase 2 Astra review. #88 ce89bb8 FAIL, #92 c60d670 FAIL, #96 dd80ee6 PASS, #97 f2201aa FAIL, #99 d354b96 FAIL, #101 27b670e PASS, #102 665a179 FAIL, #100 616f77f PASS. 14 new MAJOR and 2 MINOR findings. All 18 probes reproduced at the respective heads and at 665a179. The shipped start, accept and native capture switches are off. No physical device claims. See p2-astra-checks.md for clean runs, mutation checks and scope.",
+    "findings": [
+      {
+        "id": "F-T-015-706",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/liveKitMedia.ts",
+        "line": 235,
+        "title": "PR #99 — Aborting a pending room connect delays disconnect until settlement",
+        "evidence": "Architecture 5 and the late-completion table require disconnect at teardown and compensation on late success. With connect held, abort records zero disconnects. Late success leaves one total instead of two. The abort signal is only checked again after connect settles. Release audio and initiate disconnect on abort, then compensate any subsequent acquisition.",
+        "test": "ship/reports/review-artifacts/T-015/p2-astra-99.test.ts (Jest -t 706)",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-707",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/liveKitMedia.ts",
+        "line": 207,
+        "title": "PR #99 — Late publication waits on unpublish before stopping re-enabled capture",
+        "evidence": "Architecture 2 and Native capture and connectivity require immediate stop of a late or re-enabled handle. With the capture double enabled, release stops the track, late publication re-enables it, and a pending identity unpublish leaves it live. Stop synchronously before awaiting unpublish. This is a bridge-double result with shipped capture off.",
+        "test": "ship/reports/review-artifacts/T-015/p2-astra-99.test.ts (Jest -t 707)",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-708",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/liveKitMedia.ts",
+        "line": 194,
+        "title": "PR #99 — Capture still uses the joining generation’s audio lease",
+        "evidence": "Native audio lease and completion explicitly requires transfer at joining to active. With the actual controller and adapter over fake bridges the original joining lease remains current during active and acquire receives its ID. The adapter never calls transfer. Transfer to the active generation before capture and route work and fail closed if it fails.",
+        "test": "ship/reports/review-artifacts/T-015/p2-astra-99.test.ts (Jest -t 708)",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-716",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/liveKitMedia.ts",
+        "line": 137,
+        "title": "PR #99 — Capture can start after the room reports disconnected",
+        "evidence": "Native capture and connectivity requires a room check after permission and before acquisition. Hold permission, set the SDK state to disconnected before its event, then grant permission. Even though state reports roomConnected false, acquire is called. alive checks the event latch but omits actual room connectivity. Recheck the room at each capture boundary and report lost connectivity.",
+        "test": "ship/reports/review-artifacts/T-015/p2-astra-99.test.ts (Jest -t 716)",
+        "decision": null
+      }
+    ]
+  }
+}
