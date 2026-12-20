@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "task": "T-014",
+  "verdict": "PASS",
+  "reviewed_head": "7ed4b20a939300e9f06aed98a8182639d3912207",
+  "base": "1c39c2c2a57b98d4492c8fc18e062f82987be53a",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "6b1ea257-9b80-4014-8e06-41069f9c9206"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/routes.ts"
+  ],
+  "written_at": "2026-12-20T12:46:35.315638+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 7ed4b20. Range-diff marks both commits unchanged. The two-file diff against 1c39c2c matches 58b9203..8b28109 byte for byte. Main changed room provisioning and cleanup checks and added webhook intake. These leave the accepting-session digest and shared eligibility rules intact. The callee session guard runs before room work on both initial mint and repair retry. Typecheck, lint, all 23 accept-marker tests and all three CI checks passed.",
+    "findings": []
+  }
+}

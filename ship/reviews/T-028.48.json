@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "PASS",
+  "reviewed_head": "602781ad3ded5ca12826450f1273ee19a525e924",
+  "base": "1c39c2c2a57b98d4492c8fc18e062f82987be53a",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "6b1ea257-9b80-4014-8e06-41069f9c9206"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/routes.ts"
+  ],
+  "written_at": "2026-12-20T12:46:35.207678+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 602781a. The merge parents are 19a2bba and 1c39c2c. The four-file diff against main matches the three reviewed commits from c11af5e through 19a2bba byte for byte. The watermark addendum matches the reviewed blob. No extra changes. Typecheck, lint, all 32 consent receipt tests and all three CI checks passed.",
+    "findings": []
+  }
+}

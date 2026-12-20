@@ -1,0 +1,65 @@
+{
+  "summary": "PASS for PR #109 at 2e80e75. Round 2 delta from 13e0f20 against section 10 at d39563b and D-138. All five findings fixed. No new BLOCKER or MAJOR. Only the schedule test and reproduction script changed. Commit 6b94d82 preserved the reproduction before the fix. Three clean runs each passed 68 schedules (7 intake, 23 allowed, 23 denied, 15 ignored). All four mutation counts matched the Fix pass table. Each probe used a separate Vitest process with --no-cache and an in-memory transform. No tracked edits remained. From projects/yaarian, npm ci --ignore-scripts, typecheck and lint passed. Serial backend tests passed 323/323 in 11 files against the local stack. Reproduce with npm test -w @yaarian/backend -- src/join-schedule.test.ts --no-cache --config \"$CONFIG\" using the indicated config and PROBE where applicable. Review scripts are under ship/reports/review-artifacts/T-019/.",
+  "findings": [
+    {
+      "id": "F-T-019-1441",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+      "line": 439,
+      "title": "PR #109 — Lost COMMIT replies exercise fail-closed handling and leave cleanup due",
+      "evidence": "Family A injects a signed event into the webhook, wraps the real failClosed and checks the removal list, one invocation, HTTP 503, no dispatch and the committed store. All four denied unknown schedules rejected both omissions.",
+      "test": "PROBE=closed failed 47/68 and PROBE=due failed 23/68 with pr109-astra-probe.mjs.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1442",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+      "line": 445,
+      "title": "PR #109 — Failed detached work reaches the production delivery warning",
+      "evidence": "The warning spy is passed into Delivery. The oracle requires one warning on failed X and zero otherwise, while independently checking response time.",
+      "test": "PROBE=dropped with pr109-astra-probe.mjs failed 8/68.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1461",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+      "line": 452,
+      "title": "PR #109 — Denied decisions use the production commit gate",
+      "evidence": "The webhook invokes joinChecker.check and its real attempt hooks. Removing denial from the gate left D at 5000 instead of Dc at 6000.",
+      "test": "PROBE=denial with services/backend/docs/pr109-astra-probe.mjs failed 21/68.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1462",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+      "line": 447,
+      "title": "PR #109 — The store oracle observes staged transaction writes",
+      "evidence": "The fixture stages writes from production SQL and applies them on success or lost acknowledgement. Omitting only the cleanup INSERT preserved work registration and still produced a missing retryAt in all four denied lost-reply schedules.",
+      "test": "PROBE=due failed 23/68. Using pr109-r2-astra-insert.mjs as the Vitest config failed 16/68.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1463",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+      "line": 104,
+      "title": "PR #109 — Independent steps, destroyed clients, expiry and simultaneous timers work",
+      "evidence": "Two extra tests exercised held and failed acquisitions, out-of-order ok, fail and unknown commits, normal release and release(error or true). A silent COMMIT stayed pending through clock advancement, then rejected as unknown on explicit expiry. The second timer fired first at the same instant and the first remained armed. Production R13 expiry and destruction remain in 1d-iv-b per D-138.",
+      "test": "Using pr109-r2-astra-helpers.mjs as the Vitest config passed 70/70 including the two extra tests.",
+      "decision": null
+    }
+  ]
+}
