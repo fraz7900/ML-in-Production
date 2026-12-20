@@ -8,7 +8,7 @@
     "agent_id": "fed6e929-7c47-4473-a13c-12e38d3523f1"
   },
   "branch": "docs/T-019-1d-budget-rule",
-  "head_commit": "b11a80bb74fc367d8c15beaa05185bab783641c9",
+  "head_commit": "d39563bac60d07f76a0932b6798c0a55d650adde",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-design",
   "files_changed": [
     "projects/yaarian/services/backend/docs/join-check.md"
@@ -19,14 +19,14 @@
   "test_output_tail": "check.sh: 83 passed, 1 skipped, coverage 100%; docs-only change",
   "metrics_files": [
     "pr=105",
-    "head=b11a80bb74fc367d8c15beaa05185bab783641c9",
-    "section10_lines=174"
+    "head=d39563bac60d07f76a0932b6798c0a55d650adde",
+    "section10_lines=229"
   ],
   "assumptions": [
-    "D-128 round-2 revision of join-check.md section 10 at b11a80b: addresses F-T-019-1301..1306 and 1321..1324 (intake P0 under shared D, observed-time deadlines with ADV/FIRE enumerator, record chain stops at first failure, R10 bounded retention set for unpersisted removals with sweep backstop, late-denial oracle state-at-commit vs eventual, R11 'at least once; exactly once per committed claim', section 5 fail-closed scope qualifier, slices 1d-iii..v stacked on #104). 1307/1325 backlog. Round-2 changes table in the PR body."
+    "D-135 narrow revision of join-check.md section 10 at d39563b, limited to F-T-019-1341/1361 (new R13: per-query client expiry = server cap + 500 ms, pool defaults statement_timeout 7 s / query_timeout 7.5 s, idle_in_transaction_session_timeout 30 s, keepAlive, expired clients destroyed, pool-exhaustion behaviour stated), 1342/1362 (R10 outage-alert rule: livekit_removal_unpersisted at admission, overflow and app close; no durable marker), 1363 (persisted entry keeps first-seen, attempts, alerted), 1364 (harness PR 1d-h; R13 and R10 alerts in new 1d-iv-b; stack iii, h, iv, iv-b, v). 1343/1344 untouched (outside D-135). Round-3 table in the PR body."
   ],
   "open_questions": [
-    "R10 adds a process-local retention set and a new fixed-code count livekit_removal_unpersisted (backend-internal, no shared contract change); reviewers to confirm this is acceptable as the answer to F-T-019-1302."
+    "R10's outage-alert rule raises livekit_removal_unpersisted at admission in place of a threshold room_cleanup_stuck preserved across restart for unpersisted entries; reviewers to confirm this satisfies section 4.5 and D-004 without a durable marker."
   ],
-  "written_at": "2026-12-20T11:16:07.346005+00:00"
+  "written_at": "2026-12-20T11:51:56.566753+00:00"
 }

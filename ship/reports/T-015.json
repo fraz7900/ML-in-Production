@@ -3,35 +3,35 @@
   "task": "T-015",
   "status": "done",
   "agent": {
-    "role": "worker",
+    "role": "claude implementer (D-134 fix pass)",
     "provider": "claude3/claude-sonnet-5-5",
-    "agent_id": "6df5bef7-1e6c-48d1-bf05-328e89ea78ec"
+    "agent_id": "8ac4a254-1aca-4c69-82f8-8bc3f340964b"
   },
   "branch": "agent/T-015-yaarian-calls-p2e2",
-  "head_commit": "8c768eb351040510574061a36982f4abe36cde6d",
+  "head_commit": "257d5f39dd272a7d484c88f2d0143de2b00fc8fb",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-015-yaarian-calls-p2",
   "files_changed": [
-    "projects/yaarian/apps/mobile/src/calls/**",
-    "projects/yaarian/apps/mobile/src/viewmodel/callUi.ts",
-    "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
-    "projects/yaarian/apps/mobile/src/ui/CallOverlay.tsx",
-    "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
-    "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
-    "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
-    "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
-    "projects/yaarian/apps/mobile/__tests__/**"
+    "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+    "projects/yaarian/apps/mobile/__tests__/p2-d123-astra-801.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/callControllerD134Fix801.test.ts"
   ],
   "commands_run": [
+    "npm ci --ignore-scripts",
     "npm run typecheck",
     "npm run lint",
     "npm run test:m1",
-    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
+    "bash scripts/check.sh"
   ],
-  "test_output_tail": "Mobile jest 70 suites, 877 passed, 10 todo at head 8c768eb; typecheck, lint, test:m1, scripts/check.sh exit 0.",
-  "metrics_files": [],
+  "test_output_tail": "at #102 257d5f3: typecheck, lint pass; test:m1 shared 214, backend 146, mobile 993 (+10 todo) pass, run twice, no 5 s timeout; scripts/check.sh exit 0 (83 passed, 1 skipped)",
+  "metrics_files": [
+    "m1_shared_tests=214",
+    "m1_backend_tests=146",
+    "m1_mobile_tests=993",
+    "mutation_801_failing_tests=4"
+  ],
   "assumptions": [
-    "PRs (draft, head): #85 2a f7adca0; #86 2b 4f6f6a5; #88 2c.1 d3b4026; #92 2c.2 4c2bd49; #96 2d.1 789cf5c; #97 2d.2 8cc4c5a; #99 2d.3 4317f56; #101 2e.1 7f848cd; #102 2e.2 8c768eb (stack, each based on the previous); #100 2f 616f77f (independent, base agent/T-015-yaarian-calls). Opus review fix pass applied: F-T-015-601 (#99), F-T-015-602 (#102), MINORs 603, 605, 607 (doc) done. Design-consult decisions: native capture and flag-on native bridges stay disabled behind NATIVE_CAPTURE_ENABLED=false (D-004 device follow-up); callee Accept off CALL_ACCEPT_ENABLED=false (D-112); chat Call button off CALL_START_ENABLED=false (D-117). Follow-ups NOT fixed (need behaviour change): F-T-015-604 process-wide audio queue (hoist with the flag-on native bridges); F-T-015-606 mount CallLayer on profile-setup and profile-wait screens; F-T-015-607 mute, speaker and speaking-indicator controller intents and overlay controls. Equivalent mutants documented in PR bodies."
+    "New heads (D-134): #88 p2c 7812aed; #92 p2c2 3620180; #96 p2d1 082f491; #97 p2d2 ce919dd; #99 p2d3 1df8b72; #101 p2e1 327ec98; #102 p2e2 257d5f3. #88 has the 801 reviewer test (c69b4fe, unchanged, failing at f51a756), behaviour tests (cd93770) and the fix (7812aed): the slot owns the room handle before move() closes reads, and retire() is the single release path. Mutation (remove the install): 4 tests fail. Only restack conflict: CallController.onJoined in #92, merged mechanically, keeping both behaviours; upper branches rebased cleanly and range-diff shows no change. PR bodies updated via gh api PATCH. Scratch deleted with agent-scratch-clean. #100 untouched."
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T08:35:08.829137+00:00"
+  "written_at": "2026-12-20T11:54:34.837983+00:00"
 }
