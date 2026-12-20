@@ -191,7 +191,9 @@ for resolved targets and a clean sweep.
   to `own_calls`. In `own_calls` the backend acts only on rooms whose name is a call id in its own database: other
   rooms are ignored by the webhook (204, count) and skipped by the sweep, and orphan cleanup is off. Call ids are
   random opaque ids, so two databases never share one. No backend can remove another suite's participants or delete
-  its rooms.
+  its rooms, with one exception: the fail-closed path (§1, §10 R6) has no database to check scope, so in
+  `own_calls` it can remove a participant from a room that is not one of its calls. That is why each test project has
+  its own LiveKit (next point). In `exclusive` scope every room belongs to the backend (F-T-019-1324).
 - **One LiveKit per test project.** The shared default stack keeps **no** webhook. T-019's tests run in their own
   Compose project (T-021, PR #28: env-driven host ports, LiveKit behind the `media` profile) with an override file,
   `infra/docker-compose.webhook.yml`, applied only by that project and by the CI job that runs these tests. Never
@@ -288,7 +290,7 @@ The orchestrator confirms this stack in the implementation brief.
 | T-019.1a | rooms | generation migration; §4.1 transport; probe and CreateRoom return SID; reserve clears generation | 250–300 |
 | T-019.1b | calls | §3 settle stores nonce and optional SID; provisioning fence on `room_cleanup` (accept, `prepareRoom`) | 150–200 |
 | T-019.1c | rooms | §1 intake and inbox migration, listener disabled | 300–350 |
-| T-019.1d | rooms | §2 decision with generation snapshot, §4.2 removal items, fail-closed path, lock budget, controls | 350–400 |
+| T-019.1d | rooms | §2 decision with generation snapshot, §4.2 removal items, fail-closed path, lock budget, controls (landed as #103, #104 and 1d-iii to 1d-v, §10.5) | 350–400 each |
 | T-019.1e | rooms | §4.3 due-now cleanup and `room_started`; §3 stale-SID-bound repair in `cleanRoom` and token route | 300–400 |
 | T-019.1f | rooms | §4.5 sweep | 200–250 |
 | T-019.1g | config, infra | §1 startup rule and its test; §5 scope, override, reachability checks (no critical area) | 200–250 |
@@ -352,128 +354,177 @@ every `rooms/` change is in 1a or 1c–1f (F-T-019-202).
 | F-T-019-113 | not a design finding (decision log), ignored per brief | — |
 | F-T-016-104 | closed by `room_started` due-now plus join check; measured | §4.3, §6 T2b, T5 |
 
-## 10. Phases, deadlines and late completions (D-125; F-T-019-1231, F-T-019-1232)
+## 10. Phases, deadlines and late completions (D-125, revised under D-128)
 
-Design consult after three Astra rounds (D-122, answered by D-125). Rounds 1–3 traded one timing bug for another
-because one timer (`within()`) did two jobs: it told the caller when to stop waiting **and** it decided whether a
-transaction may commit. Clearing it before commit (the 1201 fix) removed the bound on everything after commit,
-including the required `cleanRoom` dispatch in `change()` (1231). Racing a record write against it hid the alert of
-a write that committed late (1232). The rules below keep the two jobs apart. No `packages/shared` or config change.
+Design consult after three Astra rounds (D-122 → D-125), revised once after the #105 round-1 reviews (D-128). Rounds
+1–3 traded one timing bug for another because one timer (`within()`) did two jobs: it told the caller when to stop
+waiting and decided whether a transaction may commit. Clearing it before commit unbounded the `cleanRoom` dispatch
+after commit (F-T-019-1231); racing a record write against it hid the alert of a late commit (F-T-019-1232). The
+rules below keep the jobs apart. No `packages/shared` or config change.
 
-### 10.1 Phases of one check (webhook handler, and `retryInbox` per item)
+### 10.1 Phases (webhook handler; `retryInbox` per item, which has no P0 and starts D at the item's start)
 
-| Phase | Work | Bound the caller waits for | When the bound fires |
+t_v is the monotonic time at which the handler holds a verified, projected item (§1). Body reading and JWT
+verification come before t_v and are bounded by the size cap, not by this table. Every deadline is a monotonic
+instant.
+
+| Phase | Work | Caller waits until | If the deadline passes first |
 |---|---|---|---|
-| P1 decide | pool acquire, snapshot read, probe RPC, decision transaction up to the commit gate | D = start + `JOIN_CHECK_LOCK_WAIT_MS` (5 s) | caller stops (check error); the transaction can no longer commit (R2) |
-| P2 commit | COMMIT of a decision that passed the gate | Dc = gate + `COMMIT_WAIT_MS` (2 s, = `STATEMENT_SLACK_MS`) | caller stops (uncertain commit, a check error); the COMMIT may still land (R4) |
-| P3 remove | §4.2 pass from the target in memory | Dr = pass start + `REMOVAL_PASS_BUDGET_MS` (5 s) | pass result "not done"; no further RPC (R6) |
-| P4 record | complete or fresh check, or postpone + alert claim; fail-closed upsert + postpone + claim | Dw = start + `RECORD_WRITE_BUDGET_MS` (2.5 s, today's fallback budget) | caller stops; the write chain runs on (R7) |
-| P5 detached | `deliver.required` work (room cleanup) and delivery jobs registered by the decision | none: the caller never awaits it | not applicable (R5) |
+| P0 intake | acquire, BEGIN, insert, COMMIT of the inbox row | D = t_v + `JOIN_CHECK_LOCK_WAIT_MS` (5 s) | fail closed (P3, P4 from memory), 503; never P1 for this request (R3) |
+| P1 decide | snapshot read, probe RPC, decision transaction up to the gate | the same D | check error: fail closed; the transaction can no longer commit (R4) |
+| P2 commit | COMMIT of a decision that passed the gate | Dc = t_gate + `COMMIT_WAIT_MS` (2 s) | uncertain commit, a check error: fail closed; the COMMIT may still land (R6) |
+| P3 remove | §4.2 pass from the target in memory | Dr = t_P3 + `REMOVAL_PASS_BUDGET_MS` (5 s) | pass is "not done"; no further RPC (R8) |
+| P4 record | bookkeeping, or the fail-closed chain (upsert, postpone, claim) | Dw = t_P4 + `RECORD_WRITE_BUDGET_MS` (2.5 s) | caller stops; the chain runs on (R9) |
+| P5 detached | `deliver.required` work (room cleanup), delivery jobs | never awaited | not applicable (R7) |
 
-Check path: P1, P2, then (denial or resumed removal item) P3, P4, answer 204. Error path (any check error in P1 or
-P2, or an intake failure): fail-closed P3, P4, answer 503. Worst-case response D + Dc + Dr + Dw = 14.5 s at the
-defaults; it never includes P5 or a late write. A shorter LiveKit sender timeout is harmless: redelivery is not
-relied on (§1).
+t_gate, t_P3 and t_P4 are the observed monotonic times at which each phase starts. Check path: P0–P2, then (denial
+or resumed removal item) P3, P4, answer 204. Error path: from any failed or late P0–P2, P3 then P4, answer 503. The
+response is sent by t_v + 5 + 2 + 5 + 2.5 = 14.5 s at the defaults, plus event-loop lag at the four phase starts. It
+never includes P5 or a late write. A shorter LiveKit sender timeout is harmless: redelivery is not relied on (§1).
 
-### 10.2 Rules (each one is asserted in §10.4)
+### 10.2 Rules (each is asserted in §10.4)
 
-- **R1 One armed bound.** Every await of the caller is covered by exactly one armed deadline from the table. A
-  deadline is cleared only by arming the next phase's deadline, or when the caller's wait ends. The caller never
-  awaits work that has no bound (the root of 1231).
-- **R2 Commit gate.** A transaction that can write a decision (the snapshot transaction on the `ignored` path, and
-  the decision transaction) sends COMMIT only if a synchronous gate sees `now < D` and D has not fired. The gate is
-  the operation's last step, with no await after it. Otherwise the operation throws and the transaction rolls back.
-  Lock and statement timeouts are still refreshed to the remaining budget before each lock-taking statement, but the
-  gate is what guarantees that no late decision commits (F-T-019-1201, F-T-019-1111).
-- **R3 Commit wait.** Passing the gate re-arms the caller's timer to Dc; it never just clears it. COMMIT ok: the
-  outcome is returned. COMMIT error, or Dc first: `JoinCheckError`, and the caller fails closed (§1, "uncertain
-  commit").
-- **R4 A late decision commit reconciles itself.** A COMMIT that lands after Dc stands. `allowed` or `ignored`: the
-  row is done, the fail-closed removal was an availability cost only, and the fallback upsert is a no-op on a done
-  row. `denied`: the row is pending/remove with its due `room_cleanup` row, and the upsert is a no-op. The fallback
-  upsert never completes a row and never turns `remove` back into `check`. No outcome is reported for a late commit.
-- **R5 Post-commit work is detached.** Work registered during the decision starts only after a successful COMMIT
-  (on time or late) and never under a caller deadline. It owns its errors: `cleanRoom` postpones and alerts as in
-  T-016; a thrown error is counted and leaves the committed `room_cleanup` row due for `retryRoomCleanup` (D-001). A
-  rolled-back decision dispatches nothing. Removal (P3) never waits for P5, or for any lock that P5 takes (1231).
-- **R6 Removal pass.** P3 starts at once from the target in memory (F-T-019-1208). Before every RPC it checks Dr.
-  After Dr it issues no RPC, ignores the reply of the RPC in flight and returns "not done". A late RemoveParticipant
-  is harmless (the identity-addressed race of §4.2). Only a successful list completes an item (§4.2, unchanged).
-- **R7 Record writes may land late.** P4 writes are idempotent and monotone: they add or keep pending work, back
-  off, set `alerted`, or complete after a successful list. Each statement is capped (lock and statement timeout at
-  most `RECORD_STATEMENT_TIMEOUT_MS`, 2 s). The caller waits at most until Dw; the chain is not abandoned at Dw, and
-  its remaining transactions run and commit. No deadline deletes, completes or settles a record (D-001).
-- **R8 The claimer raises the alert.** The transaction whose claim statement (`UPDATE … SET alerted = true … WHERE
-  NOT alerted … RETURNING`) returns a row calls `warnRoomCleanup()` right after that statement and before its
-  COMMIT, whether or not the caller still waits. So a committed `alerted = true` implies the warning was raised
-  (fixes 1232, and closes the crash window between commit and warning). If that COMMIT fails, `alerted` stays false
-  and the next due attempt raises the alert again: a repeat after a failed commit is allowed, a silent loss is not.
-  Overlapping claimers raise one warning per row-returning claim (F-T-019-1204 unchanged).
-- **R9 Every schedule ends in a record.** After any ordering, the inbox row is done (allowed, ignored, or completed
-  by a successful list) or pending (`check` or `remove`, retried by `retryInbox`), and a denied non-accepted call
-  has its due `room_cleanup` row. Pending rows never age out.
+- **R1 Observed time decides.** A reply counts as within a deadline only if the continuation that receives it reads
+  `clock.now() < deadline` (strict; a tie is late). A timer callback only wakes a caller that is still waiting. It
+  never decides, and the order in which a reply and a callback are delivered does not matter (F-T-019-1305).
+- **R2 One armed bound.** Every caller await is covered by exactly one armed deadline from the table. A deadline is
+  cleared only by arming the next phase's deadline, or when the caller's wait ends (F-T-019-1301, 1321).
+- **R3 Intake shares D.** P0 runs under D. Intake success observed before D leads to P1 with the same D. An intake
+  error, or D first (including a COMMIT whose reply never arrives), means fail closed and 503. A later intake success
+  never starts a decision for this request: its pending/check row is left to the P4 upsert (R9) or to `retryInbox`.
+- **R4 Commit gate.** A transaction that can write a decision (the snapshot transaction on the `ignored` path, and
+  the decision transaction) sends COMMIT only if a synchronous gate, as the last step with no await after it, sees
+  `now < D`. Otherwise it throws and rolls back. Lock and statement timeouts are still refreshed to the remaining
+  budget, but the gate guarantees that no late decision commits (F-T-019-1201, 1111).
+- **R5 Commit wait.** Passing the gate re-arms the caller's timer to Dc and never just clears it. A COMMIT success
+  observed before Dc returns the outcome. An error, a lost reply, or success observed at or after Dc is a
+  `JoinCheckError`, and the caller fails closed (§1, "uncertain commit").
+- **R6 A late decision COMMIT stands.** At its commit, an `allowed` or `ignored` decision leaves the row done. A
+  denial leaves it pending/remove, plus a due `room_cleanup` row if the call is not accepted (an accepted call
+  denied for a bad participant gets none). After that, any removal pass whose list succeeds may complete the row
+  (done), including the fail-closed chain waiting on the row lock. P5 may delete or postpone the cleanup row. The
+  fallback upsert never completes a row and never turns `remove` into `check`. `ignored` with fail closed is the
+  §5 qualifier (F-T-019-1324).
+- **R7 Post-commit work is detached.** `change()` dispatches the registered work once when the client receives the
+  COMMIT success reply, on time or late, and never under a caller deadline. With a lost reply nothing is dispatched,
+  and the committed `room_cleanup` row is left for `retryRoomCleanup` (D-001). P5 owns its errors (T-016 postpone and
+  alert; a thrown error is counted). Its alert keeps T-016's crash window (F-T-019-1307, 1325: backlog). P3 never
+  waits for P5 or for a lock that P5 takes (1231).
+- **R8 Removal pass.** P3 starts at once from the target in memory (F-T-019-1208). It reads the clock before every
+  RPC and on every reply. After Dr it issues no RPC and uses no reply (an "absent room" observed at or after Dr is
+  still "not done"). Only a successful list completes an item (§4.2).
+- **R9 Record chain.** P4 is an ordered chain of steps, one transaction each, every statement capped (lock and
+  statement timeout of `RECORD_STATEMENT_TIMEOUT_MS`, 2 s; pool acquire capped as in `app.ts`). The caller waits
+  until Dw. The chain runs past Dw until its first step that fails or has an unknown outcome (error, timeout, pool
+  error, lost reply). No step runs after that one, and committed steps stand.
+  - Check path (the row is known pending): complete, or fresh check plus complete in ONE transaction, or postpone
+    plus claim. A stopped chain leaves the row pending and due for `retryInbox`.
+  - Fail-closed chain: U (the idempotent upsert of the item as pending/remove), then postpone plus claim. If U fails
+    or is unknown, the target goes to the retention set (R10). If U commits and a later step stops, the pending row
+    is due for `retryInbox`. Example: a late denial holds the row lock past U's cap, U times out, so the target is
+    retained. The retention retry's U then finds pending/remove (a no-op) or done, and drops the entry (F-T-019-1322).
+- **R10 Unpersisted removals are retained (F-T-019-1302).**
+  - What: a process-local set, keyed by event id and capped at `MAX_UNPERSISTED_REMOVALS` (256), of verified targets
+    whose U failed or is unknown.
+  - Retry: each entry retries on its own backoff (1 s, growing to 30 s; timers are cleared on app close): a P3 pass,
+    then U.
+  - Exit: an entry leaves the set only when a pass finishes done or a U commit is observed.
+  - Alert: the entry counts attempts and age in memory and raises `room_cleanup_stuck` at the configured threshold,
+    once per entry.
+  - Full set: when the set is full, the fixed-code count `livekit_removal_unpersisted` is raised and the target is
+    not retained.
+  - Backstop: on overflow, on a restart, or during storage loss (when nothing can be decided or written), the §4.5
+    sweep re-decides every connected participant within one cycle after the database and control plane return. That
+    is within D-004's accepted outage gap.
+  - Duplicates: a late duplicate or intake commit is reconciled by U's conflict rule.
+- **R11 Alert: at least once; exactly once per committed claim.** The transaction whose claim statement (`UPDATE …
+  SET alerted = true … WHERE NOT alerted … RETURNING`) returns a row calls `warnRoomCleanup()` right after that
+  statement and before its COMMIT, whether or not the caller still waits. There are three cases (F-T-019-1306):
+  - K+ (commit): one warning.
+  - K− (confirmed rollback): `alerted` stays false, and the next eligible claim warns again.
+  - K~ (lost reply, server committed): the client sees an error, `alerted` is true, and later claims return no row.
+
+  The guarantee covers the call to `warnRoomCleanup()`, not durable log delivery (F-T-019-1232, 1204).
+- **R12 Every schedule ends somewhere safe.** Each schedule leaves a done row, a pending row retried by
+  `retryInbox`, an R10 entry, or (on overflow, restart or storage loss) the sweep backstop with a fixed-code count.
+  Pending rows never age out. No deadline deletes, completes or settles a record (D-001).
 
 ### 10.3 Late completions in one place
 
 | Late event | Committed? | Accounted for by |
 |---|---|---|
-| decision statement finishing after D | no: the gate throws, ROLLBACK | R2; the caller already failed closed |
-| decision COMMIT after Dc | yes | R4; `change()` still dispatches P5 after COMMIT |
-| RPC reply after Dr | effect at LiveKit only | R6; the next pass lists again |
-| record write after Dw | yes | R7; the alert is raised by the claimer (R8) |
-| detached cleanup, at any time | in its own transaction | R5; T-016 retry and alert |
+| intake COMMIT after D, or never replied | maybe | R3; the U conflict rule or `retryInbox`; no second decision |
+| decision statement after D | no: the gate throws, ROLLBACK | R4 |
+| reply observed at or after a deadline, before the timer callback | treated as late | R1 |
+| decision COMMIT after Dc / lost reply | yes / yes | R6; P5 once (R7) / P5 none, `retryRoomCleanup` |
+| RPC reply after Dr | effect at LiveKit only | R8 |
+| record step after Dw, or failed | yes, or no | R9; R10 when U is not known to be committed |
 
 ### 10.4 Schedule test design
 
-**Harness (no DB, `src/join-schedule.test.ts`).** Move the phase control into `rooms/join-phases.ts`, which takes
-a `Clock` (`now()`, `after(ms, fn)` returning a cancel function); production passes `performance.now` and
-`setTimeout`. The harness uses a fake clock and controllable promises (`Deferred`) for: gate reached, COMMIT result,
-detached work, each RPC reply, claim statement, record COMMIT. An enumerator generates every permutation of a
-family's events, drops those that break the family's causal constraints, fires the rest in order (a `setImmediate`
-flush between events), and compares the observations (when and how the caller settled, COMMIT or ROLLBACK sent,
-dispatch count, RPCs issued, warnings, fake record state) with an oracle written from R1–R9. Firing a timer that
-was cancelled is a no-op event and must change nothing.
+**Harness (no DB, `src/join-schedule.test.ts`).** Phase control lives in `rooms/join-phases.ts`, which takes a
+`Clock`. The fake clock separates `advance(t)` (time passes, no callback runs) from `deliver(timer)` (the callback
+runs). So every boundary X is two events, ADV(X) and then FIRE(X), and a reply event observes whatever time the
+clock shows. Controllable promises (`Deferred`) model: intake COMMIT, gate reached, decision COMMIT, detached work,
+each RPC reply, each record step, and each claim. A step outcome is ok, fail (confirmed error), unknown (lost reply;
+the fake store applies the commit) or hang (ended by its cap). For E, the fake store has a per-row lock: a step on a
+locked row waits for the holder's COMMIT or for its own cap. An enumerator generates every permutation of a family's
+events, drops those that break causal constraints (FIRE after ADV; COMMIT after its step; no event after it is
+impossible), fires them with a `setImmediate` flush in between, and compares the observations with an oracle written
+from R1–R12. The observations are: settle time and value, COMMIT or ROLLBACK sent, registered and dispatched work,
+RPCs, warnings, R10 entries and store state.
 
-| Family | Events (constraints) | Expected (rules) |
+| Family | Events | Expected |
 |---|---|---|
-| A decide and commit (#103) | G gate, D, C+ or C− COMMIT, Dc, X detached work settles or never (C and Dc after G; X after C+; D before G means no C, Dc or X); each for allowed, denied, ignored | D before G: reject at D, ROLLBACK at G, no dispatch (R2). G before D: D is a no-op (R1); settle at the first of C± or Dc (R3); C+ after Dc leaves the record of R4 and dispatches once; never waits for X (R5). G exactly at D counts as D first |
-| B removal (#104) | rooms, participants and remove replies: ok, fail or hang; Dr at every position | settle by Dr; no RPC after Dr; a late reply is ignored; "not done" means postpone; only a successful list completes (R6) |
-| C record chain (#104) | U upsert COMMIT, S claim returns a row or S0 none, K+ or K− claim COMMIT, Dw (U before S before K; Dw anywhere) | settle at the earlier of chain end and Dw; the chain always finishes; one warning iff S, raised at S (R8); `alerted` committed iff S and K+; S with K− then a due retry gives a second warning; S0 gives none |
-| D overlap (#104) | claimers P1 and P2, each S or S0 and K±; P2's claim returns only after P1's K; each caller's Dw anywhere | P1 K+: P2 S0, one warning. P1 K−: P2 S, two warnings. Dw never changes the count |
-| E composition | A outcome × B result × C result | 204 or 503 by path; response within D + Dc + Dr + Dw; never after X |
+| A0 intake | I+, I−, I∞ (never replies); ADV/FIRE(D) | P1 iff I+ is observed before ADV(D); otherwise 503 with one fail-closed run, and a later I+ starts no decision (R3) |
+| A decide | G; ADV/FIRE(D); C+, C−, C~, C∞; ADV/FIRE(Dc); X ok, fail or ∞; for allowed, denied, ignored | an outcome iff C+ is observed before ADV(Dc) (R1, R5); D before G means ROLLBACK and no dispatch (R4); dispatch equals registered work (none for ignored) iff the C+ reply is received, at any time; C~: fail closed, no dispatch, cleanup row due (R7); response time is identical for X ok, failed or ∞ |
+| B removal | list and remove replies (ok, fail, hang); ADV/FIRE(Dr) | no RPC after ADV(Dr); an absent list observed between ADV(Dr) and FIRE(Dr) is "not done" (R8) |
+| C chain | U, S or S0, K, each ok, fail, unknown or hang; ADV/FIRE(Dw) | the chain stops at the first fail or unknown (R9); U fail or unknown creates an R10 entry; warnings per R11 for K+, K− and K~; settle at the earlier of chain end and FIRE(Dw) |
+| D claims | (i) an already eligible, unclaimed row, claimers P1 and P2; (ii) threshold crossing (attempts 0, threshold 2, a young row); (iii) R10 entries | (i) P1 K+ or K~: P2 S0, one warning; P1 K−: P2 S, two. (ii) S0 K+ then S K+: 0 then 1 warning. (iii) one per entry |
+| E cross-phase | ended call; late C+ interleaved with fail-closed lists, U, postpone, claim and X under the row lock | the store state at commit and the eventual store state, per R6, R9 and R10 (below) |
 
-**DB acceptance tests (real Postgres).** Commit these first, verbatim, as failing tests (review protocol fix pass):
-- **AT-1231a**, F-T-019-1231, `s1d-r3-astra-103.patch` (join-check.test.ts): a call lock taken during the denial's
-  update must not hold the caller. **AT-1231b**, `s1d-r3-astra-104.patch` (join-removal.test.ts): the webhook
-  answers and the participant is removed while `cleanRoom` waits on the call lock.
-- **AT-1232**, F-T-019-1232, `s1d-r3-astra-104-alert.patch`: two 1.45 s updates outlast Dw; expect `alerted = true`
-  and exactly one warning.
-- **AT-1111**, the Opus probe `s1d-od-opus-probe.patch`: two lock waits inside the decision cannot commit past D (R2).
-- **AT-late-commit** (new): a `DEFERRABLE INITIALLY DEFERRED` constraint trigger on `livekit_inbox` that sleeps 3 s
-  delays COMMIT past Dc but below the statement timeout. Allowed: 503, row done, one `fail_closed` removal. Denied:
-  503, row pending/remove, cleanup row due (R3, R4).
-- **AT-removal-deadline** (new): `participants()` never resolves; the check settles within Dr + Dw, no `remove` is
-  issued, and the item is pending/remove with one postpone (R6).
+Family E has five cases, each with a separate oracle:
+- E1: a failed list, and C+ lands within U's cap. U is a no-op and postpone runs, so the row ends pending/remove with
+  attempts + 1.
+- E2: the same, but C+ lands after U's cap. U fails, so the target is retained in R10. The retention retry's U is a
+  no-op and drops the entry, and the row stays pending/remove.
+- E3: an absent room. Complete waits on the row lock, then C+ commits, and the row ends done (legal, F-T-019-1303).
+- E4: X confirms absence, so the cleanup row is deleted. With X held, the cleanup row stays.
+- E5: C~ (lost reply). Nothing is dispatched and the cleanup row stays due.
 
-Every existing test stays (1201 twice, 1202, 1204, 1205, 1208, 1221, and the T-009 and T-016 regressions). Tests
-that start P5 work or late writes await them in `afterEach` through a test-only `JoinControls.onDetached(promise)`.
+**DB acceptance tests (real Postgres).** These are committed first and verbatim, and each fails on #104:
+- F-T-019-1231: AT-1231a and AT-1231b, from `s1d-r3-astra-103.patch` and `s1d-r3-astra-104.patch`.
+- F-T-019-1232: AT-1232, from `s1d-r3-astra-104-alert.patch`.
+- F-T-019-1111: AT-1111, from `s1d-od-opus-probe.patch`.
+- AT-1301, AT-1302 and AT-1305, from `pr105-astra-schedules.test.ts`.
 
-### 10.5 What changes in the code (one implementation pass, on both PRs)
+That file's 1303 and 1304 cases pass on #104 and are kept as regression tests for the corrected oracles. New tests:
+- **AT-1231b+.** The response and the removal are both observed while the holder still holds the call lock.
+- **AT-intake-late.** A held intake COMMIT that later succeeds starts no second decision. One that later fails
+  leaves an R10 entry that becomes pending/remove after the database recovers.
+- **AT-late-commit.** A one-shot deferred constraint trigger (a latch row consumed on its first firing, on
+  `livekit_inbox` updates from a pending `check` row only) delays only the decision's COMMIT past Dc. Intake and P4
+  are not delayed. There are three variants:
+  - (a) An ended call, with `rooms()` failing and P5 held by a call-lock holder. At commit, and after the chain, the
+    row is pending/remove with its cleanup row.
+  - (b) An ended call with an absent room. The row eventually ends done.
+  - (c) An allowed decision. The row is done, with one `fail_closed` removal.
+- **AT-removal-deadline.** `participants()` never resolves. The check settles within Dr + Dw, no `remove` is
+  issued, and the row is pending/remove with one postpone.
 
-- **#103** `rooms/join-phases.ts` (new): `Clock`, and `decide(clock, budget, run)` with the gate and the re-arm to
-  Dc (R1–R3). `within()` and `beforeDecisionCommit` go away.
-- **#103** `delivery.ts` `change()`: an optional `{ detach(work: Promise<void>) }`. When given, required actions run
-  after COMMIT as one detached chain and `change()` resolves at COMMIT; the default is unchanged for every other
-  caller. The join check passes a sink that counts errors and reports to `onDetached` (R5).
-- **#104** `removeParticipant`: a Dr check before each RPC and a race on the RPC in flight (R6), with
-  `REMOVAL_PASS_BUDGET_MS = 5_000`.
-- **#104** one `recordWrite(clock, chain)` for `finishRemoval` and `failClosed` (this also bounds today's unbounded
-  `finishRemoval` writes): per-statement caps, the caller's race to Dw, and a chain that continues and reports to
-  `onDetached` (R7).
-- **#104** `postpone` takes `warn` and calls it right after a row-returning claim, inside the transaction (R8); its
-  callers stop warning on its return value.
-- Tests as in §10.4, the round-3 patches first. No `packages/shared`, config or dependency change.
+Every existing test stays. Teardown awaits a test-only `drainDetached()`, which is rejected outside `DEPLOY_ENV=test`.
+It drains P5 work, chains that ran past Dw, and R10 timers, so the verbatim patches need no `JoinControls`.
 
-**Open questions (none blocking).** R8 allows a second warning after a claim whose COMMIT failed; reviewers should
-confirm this reading of §4.5 "once per item". T-016's `postponeCleanup` warns after COMMIT (a crash window there);
-aligning it is outside T-019 (backlog).
+### 10.5 Implementation slices (D-128: stacked on #104, the whole 1d stack is gated and merged together)
+
+#103 and #104 stay as reviewed. Each new PR is about 400 changed lines at most, touches only the `rooms` critical
+area (plus the non-critical `delivery.ts`), and gets fresh Astra and Opus reviews.
+
+| PR | Code | Tests | Est. lines |
+|---|---|---|---|
+| T-019.1d-iii | `join-phases.ts` (`Clock`, observed-time deadlines, gate and commit wait) replaces `within()`; webhook intake under D; `change()` gets an optional `detach` sink so it resolves at COMMIT; `drainDetached()` | A0, A; AT-1231a/b/b+, AT-1111, AT-1301, AT-1305, AT-intake-late (no-second-decision half), AT-late-commit (c) | about 400 |
+| T-019.1d-iv | the R8 deadline (`REMOVAL_PASS_BUDGET_MS`); one `recordWrite` chain for `finishRemoval` and `failClosed` that stops on failure (R9); `postpone` calls `warn` inside the claim (R11); the R10 retention set and `livekit_removal_unpersisted` | B, C, D; AT-1232, AT-1302, AT-1304, AT-removal-deadline, AT-intake-late (R10 half) | about 400 |
+| T-019.1d-v | the fake store with row locks; family E | E; AT-late-commit (a, b), AT-1303 | about 300 |
+
+Out of scope: F-T-019-1307 and F-T-019-1325 (T-016 `cleanRoom` warns after COMMIT, so a crash there loses the
+alert) go to the backlog as out-of-diff (D-128).
