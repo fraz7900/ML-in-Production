@@ -10,7 +10,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { readConfig } from "./config.js";
 import { migrate } from "./db.js";
 import { Delivery } from "./delivery.js";
-import { createWorld, insertJoin, type JoinOverrides, type World } from "./join-fixtures.js";
+import { createWorld, insertJoin, waitForPausedDenial, type JoinOverrides, type World } from "./join-fixtures.js";
 import type { RateLimiter } from "./limits.js";
 import { drainDetached, JoinCheckError, processInboxEvent, type JoinOutcome } from "./rooms/join-check.js";
 import type { Media, RoomInfo } from "./rooms/media.js";
@@ -68,9 +68,11 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
     await sql("CREATE TRIGGER pause_deny BEFORE UPDATE OF work ON livekit_inbox FOR EACH ROW EXECUTE FUNCTION pause_deny()");
     const holder = await db.pool.connect();
     await holder.query("BEGIN");
+    // Simulate a 200 ms successful ListRooms probe, within the 800 ms decision budget.
+    probe = async () => { await sleep(200); return rooms; };
     const reply = processInboxEvent(services(config), id).then(String, () => "error");
     try {
-      await new Promise(resolve => setTimeout(resolve, 150));
+      await waitForPausedDenial(db.pool);
       await holder.query("SELECT id FROM calls WHERE id=$1 FOR UPDATE", [w.id]);
       expect(await row(id)).toMatchObject({ state: "pending", work: "remove" });
       const result = await Promise.race([reply, new Promise(resolve => setTimeout(() => resolve("waiting"), 1350))]);
@@ -116,12 +118,12 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
     expect(await row(id)).toMatchObject({ state: "done", room_name: null });
   });
 
-  it("leaves a room_started row pending: its handler is T-019.1e", async () => {
+  it("completes a room_started row on the current generation: its handler is T-019.1e (stale-room.test.ts)", async () => {
     const w = await world();
     const id = `EV_${randomUUID()}`;
     await sql("INSERT INTO livekit_inbox (event_id, kind, event_created_at, room_name, room_sid) VALUES ($1,'room_started',1,$2,$3)", [id, w.id, w.sid]);
-    expect(await processInboxEvent(services(), id)).toBe("pending");
-    expect(await row(id)).toMatchObject({ state: "pending", work: "check" });
+    expect(await processInboxEvent(services(), id)).toBe("done");
+    expect(await row(id)).toMatchObject({ state: "done" });
   });
 
   const denials: Array<[string, (w: World) => Promise<unknown> | void, { rs?: string; identity?: string }?]> = [
@@ -145,6 +147,7 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
   // committed removal item at once, so its row ends done instead of waiting for a retry. The other denials keep the
   // item pending here because this fake offers no participant list (an uncertain removal is retried).
   const generationGone = new Set(["a room SID of an older generation while the current room matches", "a probed room with another SID", "an absent room"]);
+  const repairs = new Set(["a call with no retained room SID (legacy)", "a probed room with another SID", "a probed room with another nonce"]);
   it.each(denials)("denies %s: commits a removal item bound to the joined generation and keeps the call", async (name, mutate, over) => {
     const w = await world();
     await mutate(w);
@@ -157,7 +160,10 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
       : { state: "pending", work: "remove", room_name: before.room_name, room_sid: before.room_sid,
         identity: before.identity, participant_sid: before.participant_sid });
     expect((await sql("SELECT state FROM calls WHERE id = $1", [w.id])).rows[0].state).toBe("accepted");
-    expect(await cleanupRows(w)).toEqual(cleanupBefore);
+    await drainDetached(db);
+    // T-019.1e (design 2 step 5, 3): a live call whose present room is not its retained generation starts the repair,
+    // bound to the probed SID; a bad participant alone, or an old-generation join, never does.
+    expect(await cleanupRows(w)).toMatchObject(repairs.has(name) ? [{ stale_sid: rooms[0]!.sid }] : cleanupBefore);
     expect(closed).toEqual([]);
   });
 

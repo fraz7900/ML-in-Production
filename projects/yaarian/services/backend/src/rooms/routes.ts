@@ -14,7 +14,7 @@ import { dbNow, one } from "../db.js";
 import { change } from "../delivery.js";
 import { HttpError, param } from "../http.js";
 import type { Services } from "../services.js";
-import { pendingProvisioning, reserveProvisioning } from "./media.js";
+import { isStaleRoom, pendingProvisioning, queueRoomCleanup, reserveProvisioning, roomCleanupExists } from "./media.js";
 
 export function registerRooms(app: FastifyInstance, services: Services): void {
   const { pool, config, rate } = services;
@@ -41,6 +41,8 @@ export function registerRooms(app: FastifyInstance, services: Services): void {
         callState: fresh.state,
       });
       if (!eligibility.eligible) throw new HttpError(403, eligibility.reason, true);
+      // A cleanup row fences provisioning (design 3): no repair create can race its DeleteRoom by name.
+      if (await roomCleanupExists(db, id)) throw new HttpError(503, "internal", true);
       if (!fresh.room_provisioned_once) throw new HttpError(503, "internal");
       const deadline = callDeadline(fresh, config);
       const requireTime = async () => {
@@ -63,11 +65,20 @@ export function registerRooms(app: FastifyInstance, services: Services): void {
       const pending = await pendingProvisioning(db, id);
       if (pending) {
         if (room?.nonce !== pending.nonce) throw new HttpError(503, "internal");
-        const settled = await settleRoomProvisioning(db, deliver, services, fresh, pending, true);
+        // The SID comes from this probe, taken under the call lock for the attempt's own nonce, never from an event.
+        const settled = await settleRoomProvisioning(db, deliver, services, fresh, pending, true, room.sid);
         if (settled.state !== "accepted") throw new HttpError(403, "not_accepted", true);
       } else if (!room) {
         if (!repair) throw new HttpError(503, "internal");
         return { call: fresh, attempt: await reserveProvisioning(db, id, "repair") };
+      } else {
+        const retained = (await one<{ nonce: string | null; sid: string | null }>(db,
+          "SELECT room_nonce AS nonce, room_sid AS sid FROM calls WHERE id = $1", [id]))!;
+        if (isStaleRoom(retained, room)) {
+          // A present room that is not the retained generation: repair it, bound to the probed SID (design 3).
+          await queueRoomCleanup(db, deliver, services, id, room.sid);
+          throw new HttpError(503, "internal", true);
+        }
       }
       const checked = await requireTime();
       const nowSeconds = Math.floor(checked / 1000);
