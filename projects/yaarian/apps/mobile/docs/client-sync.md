@@ -284,3 +284,141 @@ across a dispatch (D-116).
    resource; a 401 closes the scope.
 7. **Refresh triggers.** A socket re-open after a drop and a return to the foreground call `scope.resync()`: each
    attached consent re-reads, each detached one owes the read.
+
+## 11. Ordering rule for receipt-confirmed consent (D-126)
+
+Status: design rule for the one implementation pass on #95 and #94 (D-124, D-126). Where it differs from section 10, this
+section wins. Acceptance: F-T-028-1822 (`s3-r3-astra-95.test.ts`, `s3-r3-astra-ui.test.ts`), F-T-028-1821
+(`s3-r3-astra-94.test.ts`), kept verbatim, plus the schedule test in 11.4. No `packages/shared` change is needed.
+
+### 11.1 Why three rounds regressed in the same place
+
+Two server facts (revision-design addendum, "Backend slice 2 rework"):
+- **S1.** A successful confirmation answers only that offer's revision. Equal revisions carry the same projection; a
+  higher revision was confirmed later.
+- **S2.** Only a successful confirmation rotates the generation; GET, PUT and events do not. An offer issued BEFORE my PUT
+  can therefore be confirmed AFTER it, at a higher revision. Revision order is confirmation order, not my write order.
+
+The code mixed three orders: completion order (which callback ran last), revision order (S1) and my own write order.
+1822: a "settled, not yet applied" hold was released by whichever read completed, not by the read that owned it.
+1821: a higher revision (an OFF read issued before my ON PUT, S2) was taken as newer than my ON reply. The rule gives each
+order one job: **revision decides `C`; send order (`seq`) decides what a read verifies or supersedes; my write order
+decides the reply record; completion order decides nothing.**
+
+### 11.2 State per friendship
+
+| Name | Meaning |
+|---|---|
+| `C` | confirmed projection and revision: the highest revision this session has applied |
+| `Q` | confirmation queue: FIFO, one POST at a time; jobs `read`, `reply` (incl. a promoted echo), `event`; `unresolved` = jobs queued or active, `foreign` = `event` jobs |
+| `seq`, `flying` | every GET takes the next `seq` when SENT; `flying` = reads sent and not completed |
+| `applying` | reads that may still owe the application of a settled read confirmation (a set of `seq`) |
+| `D` | doubt mark (a `seq`) or none: `C` may miss something that happened after it |
+| `desired`, in flight | pending intents per field with `gen`; at most one PUT in flight |
+| `ρ` | my reply record: value, receipt, `at` (the `seq` mark when the reply arrived), or none |
+
+### 11.3 Invariants
+
+- **R1 Revision only.** `C` changes only through a successful confirmation, only to a strictly higher revision (an
+  equal one changes nothing, S1). A GET answer, a PUT reply or an event never writes `C`. Completion order of GETs,
+  PUTs, POSTs and events never decides `C`.
+- **R2 No unapplied verified state (1822).** When a read job's confirmation settles, every read then in `flying` joins
+  `applying`; each read leaves it only when that read completes (applied, failed or discarded). A read's completion
+  never removes another read. Event and reply confirmations are applied in the same synchronous step that settles them.
+- **R3 Each read owns only its outcome.** A read VERIFIES (clears `D`, resets backoff) only if its `seq > D` and its own
+  confirmation succeeded. A lost GET, a failed or overtaken confirmation, or a discard marks doubt at that read's own
+  start mark and changes nothing else (not `C`, not another read, not `ρ`). Overlapping reads are not ordered by
+  completion: each read's value enters only through R1. A verifying read whose revision is below `C` backs off (kept).
+- **R4 Verified.** `checking = D ≠ none ∨ unresolved > 0 ∨ applying ≠ ∅`, a pure function of the current state; no
+  flag set by one read and cleared by another. Only a verified snapshot (`checking` false) shows the mutual note and the
+  call action, computed from `C` alone. Own values (`desired`, `lastWritten`) may show while checking.
+- **R5 Writes.** One PUT in flight. A turn-off is dispatched as soon as nothing is in flight; it never waits for a read,
+  a confirmation, a foreign offer or a timer, and it is **never retired by value**: only the settle of its own `gen`
+  retires it (an extra OFF PUT is harmless; a lost one is not). An enable waits only while `foreign > 0`, and may be
+  retired at idle dispatch only when `D` is none, `foreign = 0` and it equals `K` (`ρ.value` if `ρ` exists, else `C`).
+- **R6 Reply record (1821).** `ρ` is set by each PUT reply whose receipt is not already settled (including the promoted
+  echo) and replaced by a newer reply. It is cleared ONLY by (a) the success of its own receipt's confirmation, or (b) a
+  read with `seq > ρ.at` whose own confirmation succeeded (sent after the reply, so served after my PUT). Nothing else
+  clears it: not `C` rising through an event's or an earlier read's confirmation (S2), not doubt, not a failed write.
+- **R7 Doubt sources.** `D := max(D, mark)` on: an ambiguous PUT failure (mark now); a failed, expired, timed-out or
+  lost confirmation of an event or reply (mark at the offer's arrival); a read's failure (mark at its start); an event
+  or read abandoned while detached (mark now). `D` is cleared only by R3.
+- **R8 Privacy.** Friend-derived output (`mutual`, note, call action) is a function of (`C`, `checking`) only. An
+  unconfirmed offer's `mutual` never reaches a snapshot, a decision or a request. Whether `checking` shows depends only
+  on which requests and offers are pending, never on an offer's content. Verified snapshots never show a revision below
+  the highest one received (no stale "both on", no re-shown revoked state). A friend's silent change alters no snapshot
+  or request before the client receives an offer issued after it.
+- **R9 Convergence.** After a resync and quiescence (every request answered, every timer run): `checking` is false,
+  `C`'s projection equals the server's, and (one session) the server's `mine` equals the user's last intent.
+- **R10 Lifecycle** as section 10 rule 6: detached, finishing, closed, 404 and 401 rules are unchanged.
+
+### 11.4 Exhaustive schedule test (`__tests__/consentSchedules.test.ts`)
+
+**Harness.** `test-support/modelServer.ts`: the `ReceiptServer` rules plus the real toggles (`mine`, friend on,
+warmed up). A GET or PUT takes its snapshot and generation when SERVED; a PUT commits `mine` and issues one receipt for
+its reply and its echo; a friend enable that makes consent mutual issues a friend event offer, a revoke issues nothing
+(silent). `test-support/scheduleExplorer.ts`: every API call returns a controllable promise labelled in send order
+(`G1`, `W1(false)`, `P2<-G1`); `schedule` and `now` are fake. After each choice the explorer drains microtasks
+(`await Promise.resolve()` in a bounded loop, no `setImmediate`, no real timers) until no new request appears.
+
+**Events (the choices).** `serve(x)`; `deliver(x)` (after serve); `lose(x)` (after serve: the reply is lost; a POST
+may also be lost before serve, never committed); `echo(Wn)` (after `serve(Wn)`); `timeout(Pn)`; `fire(backoff)`; the
+scenario's script actions in order (`flip(v)`, `resync`, `load`, `detach`, `attach`, `friend(on|off)`). A **join**
+delivers two completions in one turn with no drain between them (1822 needs one).
+
+**Enumeration.** Stateless replay DFS: a schedule is a list of choice indices; each run builds a fresh harness and
+replays its prefix. Enabled events are sorted by (request send order, kind: serve, deliver, lose, echo, timeout),
+script actions last, so an index names the same event on every run. Modes: **full** (every choice, at most one join);
+**delay-bounded d** (the default choice is the first enabled event; choosing the k-th costs k, a join costs 1; total
+≤ d). Length ≤ 24 choices, then the epilogue: deliver everything in default order, fire timers, `resync`, repeat
+until nothing is pending (≤ 50 rounds, else the schedule fails as non-quiescing). Each scenario asserts its pinned
+schedule count and that no schedule hit the length bound. Budget ≤ 5,000 schedules per scenario, suite ≤ 60 s; a
+scenario over budget is split by script, never sampled. Counting model: two GETs (answer ok or lost) with POSTs (ok,
+reply lost, dropped) give 508 full interleavings before joins; adding one friend event gives 79,081, so S1b is bounded.
+
+| Scenario | Start and script | Mode | Focus | Named schedule |
+|---|---|---|---|---|
+| S1 overlapping reads | `C` = on, mutual, rev 1; friend revoked silently; `resync`, `load` | full | R1-R4, R8 | 1822: `resync serve(G1) deliver(G1) load serve(P1) serve(G2) [deliver(P1)+lose(G2)]` |
+| S1b reads and event | S1 plus `friend(on)` | d = 3 | R1-R4, R8 | |
+| S2 own writes vs older read | `C` = on; `flip(false) resync flip(true) flip(false)` | d = 3 | R5, R6, R9 | 1821: `flip(false) serve(W1) resync serve(G1) deliver(G1) serve(P1) deliver(W1) flip(true) serve(W2) echo(W2) deliver(W2) deliver(P1) flip(false)` |
+| S3 foreign offer vs enable | `C` = off, friend on; `friend(off) friend(on) flip(true) flip(false)` | d = 3 | R5, R8 | |
+| S4 ambiguous write | `C` = on; `flip(false) flip(true)`; W lost after serve, late echo | d = 3 | R3, R7, R9 | |
+| S5 detach | `C` = on; `flip(false) detach friend(on) attach` | d = 2 | R10, R9 | |
+| S6 two sessions | two syncs on one model server; `A.flip(false) B.flip(true) A.resync B.resync` | d = 2 | R1, R5, R9 | |
+
+**Checks.** At every publish (a subscriber): published revisions never decrease (R1); while not checking, `C`'s
+revision equals the highest revision delivered to the client (recorded by the fake API's own `.then`, which runs before
+the client's continuation), no POST is unsettled, no delivered offer is unconfirmed, and every doubt source (R7) was
+followed by a GET sent after it whose confirmation was delivered (R2-R4); note and call action are off while checking
+and equal `f(C)` otherwise (R8). After each choice: a `flip(false)`, or a PUT settle with a pending turn-off, sends
+`PUT false` in that same step, without waiting for any GET, POST or timer to finish (R5); no POST or GET starts while detached except my own
+reply's POST, and one GET follows `attach` when owed (R10). Privacy differential: each schedule with `friend(off)` is
+rerun without it; snapshots and requests are identical up to the first delivery of an offer served after it (R8). At
+the end: R9 (S6: both sessions agree with the server; a turn-off is never lost). Tests first: the suite and both named
+schedules must fail on 8a20bf1 before the fix.
+
+### 11.5 What changes in the code (one pass)
+
+1. `RevisionResource`: `applyingUntil` becomes the set `applying` (R2): `setUnresolved({readSettled})` adds every
+   `flying` seq, `complete(seq)` removes only its own; `build` checks the set.
+2. `RevisionResource`: `ρ` per R6: `noteReply(values, receipt)` records `at = mark()`; `settleReply(receipt)` on its own
+   confirmation success; `applyFresh` clears `ρ` only when `seq > ρ.at`; `offer()` (drop its `replyOf` parameter),
+   `markDoubt` and `settleFailure` stop clearing it.
+3. `RevisionSpec` gains `retiresByValue?(field, value)`; consent answers `value === true`, so `retireSatisfied` never
+   retires a turn-off (R5). The generic default (retire both) is unchanged for other specs.
+4. `ConsentSyncV2`: the confirmation callback calls `settleReply` for a reply (promoted echo included) and `offer`
+   without `replyOf`; nothing else.
+5. Tests: the harness files and `consentSchedules.test.ts` above; the Astra files stay verbatim; section 10 rule 5
+   gets a pointer to R5 and R6.
+
+### 11.6 Open questions for the orchestrator
+
+- **OQ-3.** R6 flips one expectation written in the 1821 fix pass (8a20bf1, not on the D-111 list):
+  `consentFixPass.test.ts` "the stating reply's own confirmation, and an event's, do clear it", the `by: undefined`
+  case, from `[]` to `[false]` (an event's offer may predate my PUT, S2). Record it before the pass changes it.
+- **OQ-4.** Cross-device limit: if another session of the same viewer turns consent OFF and its echo has not arrived, an
+  enable may be retired against `K` (fails closed; the resync shows the server's value). Never retiring enables would
+  change the protected M4 test "quick flips collapse into the newest intent" (human decision). Recommended: accept it
+  as part of the M1 last-writer-wins limit.
+- **OQ-5.** Backend semantics only, not proposed for M1: rotating the generation on every PUT commit would make offers
+  issued before a write conflict, removing S2 at the source.
