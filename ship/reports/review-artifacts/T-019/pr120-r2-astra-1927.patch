@@ -1,0 +1,28 @@
+diff --git a/projects/yaarian/services/backend/src/join-check.test.ts b/projects/yaarian/services/backend/src/join-check.test.ts
+index 4bf9e5a..d3875d8 100644
+--- a/projects/yaarian/services/backend/src/join-check.test.ts
++++ b/projects/yaarian/services/backend/src/join-check.test.ts
+@@ -68,6 +68,14 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
+     await sql("CREATE TRIGGER pause_deny BEFORE UPDATE OF work ON livekit_inbox FOR EACH ROW EXECUTE FUNCTION pause_deny()");
+     const holder = await db.pool.connect();
+     await holder.query("BEGIN");
++    // Mirror join-removal.test.ts running in its own schema under Vitest's default file parallelism.
++    const other = await isolatedDatabase();
++    const otherEvent = await insertJoin(other.pool, await createWorld(other.pool, "ended"));
++    await other.pool.query(`CREATE FUNCTION pause_deny() RETURNS trigger LANGUAGE plpgsql AS $$
++      BEGIN PERFORM pg_sleep(0.35); RETURN NEW; END $$`);
++    await other.pool.query("CREATE TRIGGER pause_deny BEFORE UPDATE OF work ON livekit_inbox FOR EACH ROW EXECUTE FUNCTION pause_deny()");
++    const unrelated = other.pool.query("UPDATE livekit_inbox SET work = 'remove', retry_at = clock_timestamp() WHERE event_id = $1",
++      [otherEvent.id]);
+     // Simulate a 200 ms successful ListRooms probe, within the 800 ms decision budget.
+     probe = async () => { await sleep(200); return rooms; };
+     const reply = processInboxEvent(services(config), id).then(String, () => "error");
+@@ -84,6 +92,8 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
+       await holder.query("ROLLBACK");
+       holder.release();
+       await reply;
++      await unrelated;
++      await other.close();
+       await sql("DROP TRIGGER pause_deny ON livekit_inbox");
+     }
+   });

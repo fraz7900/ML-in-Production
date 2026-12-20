@@ -1,0 +1,125 @@
+{
+  "summary": "FAIL at 0e74cb7ff26e10adc661fb5b7c87c86fe1ef5098. Delta from 3b27c99 through 76422b5 and 0e74cb7. All six saved Astra additions matched both commits. Four affected files ran serially with Postgres and LiveKit, 178 passed and only 1921 failed. Backend typecheck and lint passed. Local reversions produced the expected failures and all edits were restored. Seven IDs fixed, one shared MAJOR under 1921 and 1942, one new MINOR (1927). Under §3 the repair must not race a name-only delete. Recommend option A for one narrowly scoped pass by human decision, accepting loss of media while fenced. Section 4.2 only accepts the participant-removal race. Both round-2 patches apply at this head. Run npm test -w @yaarian/backend -- --no-file-parallelism src/backend.test.ts src/join-check.test.ts -t '1921|postcommit cleanup cannot' from projects/yaarian after building shared.",
+  "findings": [
+    {
+      "id": "F-T-019-1921",
+      "severity": "MAJOR",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 283,
+      "title": "PR #120 — A delayed DeleteRoom can delete the next eligible generation",
+      "evidence": "The saved test failed at backend.test.ts:2195 on real LiveKit. After a 503 and successful cleanup retry, a 200 token response matched the newly created SID. Forwarding the first DeleteRoom once returned 200 and listing the room returned []. The additional round-2 patch redirects only the first DeleteRoom, preserving the production SID recheck and removals, with the same failure. This violates join-check.md §3 step 1.",
+      "test": "ship/reports/review-artifacts/T-019/pr120-astra-1921.patch",
+      "decision": null,
+      "class": "new"
+    },
+    {
+      "id": "F-T-019-1922",
+      "severity": "MAJOR",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 135,
+      "title": "PR #120 — The room SID can change during participant removal",
+      "evidence": "The saved case passed. close probes after RemoveParticipant and rejects a different SID before sending DeleteRoom. Reverting that probe removed the replacement on real LiveKit (empty room list). The distinct post-send race is 1921.",
+      "test": "ship/reports/review-artifacts/T-019/pr120-astra-1922.patch",
+      "decision": null,
+      "class": "new"
+    },
+    {
+      "id": "F-T-019-1923",
+      "severity": "MAJOR",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 203,
+      "title": "PR #120 — room_started decisions wait on the wrong commit deadline",
+      "evidence": "Both saved Dc cases passed under R4–R5. The decision transaction gates done. Reverting the gate returned done instead of error at 2500 ms and error instead of done at 5100 ms.",
+      "test": "ship/reports/review-artifacts/T-019/pr120-astra-1923.patch",
+      "decision": null,
+      "class": "new"
+    },
+    {
+      "id": "F-T-019-1924",
+      "severity": "MAJOR",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 483,
+      "title": "PR #120 — A failed room_started retry blocks the maintenance loop past Dw",
+      "evidence": "The saved R9 case passed, including the eventual attempts=101 and alerted=true. recordWrite limits caller wait and tracks the chain. Restoring direct recordStep took 3318 ms against the test's 3000 ms limit.",
+      "test": "ship/reports/review-artifacts/T-019/pr120-astra-1924.patch",
+      "decision": null,
+      "class": "new"
+    },
+    {
+      "id": "F-T-019-1925",
+      "severity": "MAJOR",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 269,
+      "title": "PR #120 — Inline re-evaluation skips expiration when a different SID appears",
+      "evidence": "A changed SID creates an inbox event and runs processInboxEvent after the cleanup transaction. The saved expired-call case ended the call. Restoring inline comparison left it accepted.",
+      "test": "ship/reports/review-artifacts/T-019/pr120-astra-1925.patch",
+      "decision": null,
+      "class": "new"
+    },
+    {
+      "id": "F-T-019-1926",
+      "severity": "MINOR",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/join-check.test.ts",
+      "line": 75,
+      "title": "PR #120 — The postcommit test can acquire its competing lock before the decision",
+      "evidence": "Both postcommit tests passed serially. Restoring the 150 ms sleep with the saved 200 ms probe failed the pending/remove assertion. The new polling helper has a separate cross-schema issue in 1927.",
+      "test": "ship/reports/review-artifacts/T-019/pr120-astra-1926.patch",
+      "decision": null,
+      "class": "pre-existing"
+    },
+    {
+      "id": "F-T-019-1941",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 273,
+      "title": "PR #120 — inline re-evaluation in cleanRoom skips the expireCall and fresh due-now dispatch of a real room_started, and restarts the alert clock",
+      "evidence": "The same row is postponed, then the fresh decision expires the call or rebinds and makes the row due. SQL retains created_at and alerted. The changed-SID test passed with attempts advancing from 2 to 3 and due=true. Restoring inline replacement failed this assertion and 1925.",
+      "test": "src/stale-room.test.ts -t \"1925|cleanRoom deletes nothing\"",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1942",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 141,
+      "title": "PR #120 — a timed-out DeleteRoom from the stale repair can delete the repaired generation if LiveKit applies it late",
+      "evidence": "Duplicate of 1921. The shared real-LiveKit reproduction now demonstrates that an outstanding name-only delete can remove a new eligible generation, contrary to §3. Round 1 classified this as MINOR without a reproduction. Rated MAJOR here on the shared evidence.",
+      "test": "ship/reports/review-artifacts/T-019/pr120-r2-astra-1921.patch",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1943",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 90,
+      "title": "PR #120 — the room_started branch 'accepted with a cleanup row pending: make it due now' is untested",
+      "evidence": "The new accepted-call case at stale-room.test.ts:245 passed with RM_y, attempts=2 and due=true. Reverting the branch left RM_x. Separately removing only the retry_at update failed the same test.",
+      "test": "src/stale-room.test.ts -t \"repair row is backed off\"",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1927",
+      "severity": "MINOR",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/join-fixtures.ts",
+      "line": 49,
+      "title": "An unrelated denial in a different test schema releases waitForPausedDenial",
+      "evidence": "0e74cb7 polls pg_stat_activity by SQL prefix alone. Both postcommit tests issue that same UPDATE and use distinct schemas in the same database. In one serial test a second schema ran the webhook suite’s paused UPDATE during the target's 200 ms probe. The helper returned early, the holder acquired the target call first, and the assertion saw pending/check instead of pending/remove. Scope the signal to the decision under test. Test reliability only.",
+      "test": "ship/reports/review-artifacts/T-019/pr120-r2-astra-1927.patch",
+      "decision": null,
+      "class": "new"
+    }
+  ]
+}

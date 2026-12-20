@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "FAIL",
+  "reviewed_head": "0e74cb7ff26e10adc661fb5b7c87c86fe1ef5098",
+  "base": "bdb3628eaa06ec5fac24e1ef36b2689cd23b64c4",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-5",
+    "agent_id": "689722c3-9e02-4de0-bb80-eb38441dac65"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts"
+  ],
+  "written_at": "2026-12-20T18:55:13.757993+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-019-1921",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 283,
+      "title": "PR #120 — A delayed DeleteRoom can delete the next eligible generation",
+      "evidence": "Not addressed by the fix commits; the implementer offers options A and B. Reproduced at 0e74cb7: backend.test.ts 'F-T-019-1921 ...' fails with 'expected [] to deeply equal [<fresh sid>]' after the held first DeleteRoom is forwarded. repairStaleRoom (media.ts:283-285) deletes the cleanup row and clears the generation as soon as a later pass confirms absence, so the section 3 step 1 fence ('a repair CreateRoom cannot race the DeleteRoom by name') no longer covers an earlier name-addressed DeleteRoom whose outcome was uncertain. MAJOR (documented behaviour plus reproduction), not BLOCKER (availability only).",
+      "test": "ship/reports/review-artifacts/T-019/pr120-astra-1921.patch (committed in 76422b5 as backend.test.ts 'F-T-019-1921 ...', still failing)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1922",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 135,
+      "title": "PR #120 — The room SID can change during participant removal",
+      "evidence": "close(callId, identities, onlySid) probes again after RemoveParticipant: an absent room returns without a DeleteRoom, and another SID rejects (503), so repairStaleRoom postpones and the next pass re-evaluates. The committed test passes; with the recheck disabled it fails on real LiveKit. The window from that probe to DeleteRoom remains, but it is the same name-addressing limit as 1921, and no backend create can occur in it while the row exists (section 3 fence; pendingProvisioning postpones).",
+      "test": "backend.test.ts 'F-T-019-1922 ...' (from pr120-astra-1922.patch); mutation-checked",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1923",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 203,
+      "title": "PR #120 — room_started decisions wait on the wrong commit deadline",
+      "evidence": "beforeCommit now calls phase.gate() for 'done', so the commit wait is gate + 2 s (R5). Both cases of stale-room.test.ts 'F-T-019-1923' (2500 -> error, 5100 -> done) pass, and both fail when 'done' is removed from the gate. See 1944 for a side effect on no-op 'done' results.",
+      "test": "stale-room.test.ts 'F-T-019-1923 room_started COMMIT observed at %i uses Dc'; mutation-checked",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1924",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 483,
+      "title": "PR #120 — A failed room_started retry blocks the maintenance loop past Dw",
+      "evidence": "The postpone and alert now go through recordWrite (Dw = 2.5 s caller wait, chain tracked for teardown, own statement caps). stale-room.test.ts 'F-T-019-1924' passes (elapsed < 3000 ms, attempts 101, alerted true).",
+      "test": "stale-room.test.ts 'F-T-019-1924 ...'",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1925",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 269,
+      "title": "PR #120 — Inline re-evaluation skips expiration when a different SID appears",
+      "evidence": "A different SID now inserts a synthetic room_started inbox event, postpones the row and, after the cleanup transaction commits (locks released, so lock order is the decision's own: accounts then call), runs processInboxEvent -> decideRoomStarted, which runs expireCall first. A failure leaves a pending inbox row for retryInbox. The test passes (call ends); skipping the re-evaluation fails it.",
+      "test": "stale-room.test.ts 'F-T-019-1925 ...'; mutation-checked",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1926",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/join-check.test.ts",
+      "line": 75,
+      "title": "PR #120 — The postcommit test can acquire its competing lock before the decision",
+      "evidence": "Both postcommit tests now wait on waitForPausedDenial (the denial UPDATE is active, so the call row lock is held) instead of a 150 ms sleep, and join-check now simulates the 200 ms probe. Both files pass serially. Residual cross-schema signal: see Astra's 1927.",
+      "test": "join-check.test.ts and join-removal.test.ts postcommit cases",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1941",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 273,
+      "title": "PR #120 — inline re-evaluation in cleanRoom skips the expireCall and fresh due-now dispatch of a real room_started, and restarts the alert clock",
+      "evidence": "Covered by the 1925 fix: the real decision expires the call. postponeCleanup keeps created_at and alerted and increments attempts, and decideRoomStarted's cleanup branch rebinds stale_sid and makes the row due now without resetting them. The changed existing test asserts attempts 3 (was 0), which matches the design 4.3 due-now rule, so it is not weakened. A SID that keeps changing now reaches room_cleanup_stuck.",
+      "test": "stale-room.test.ts 'cleanRoom deletes nothing when the room has another SID ...'",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1942",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 141,
+      "title": "PR #120 — a timed-out DeleteRoom from the stale repair can delete the repaired generation if LiveKit applies it late",
+      "evidence": "Same defect as 1921. Raised from my round-1 MINOR to MAJOR because there is now a real-LiveKit reproduction and section 3 step 1 names this exact race as what the fence prevents (protocol 5). Options: A (keep the fence after an uncertain delete until the call ends or expires, or an operator releases it) and B (an availability-only residual in sections 3 and 8, with a D-NNN). Both are acceptable on safety; B gives the better availability; this is the human's decision.",
+      "test": "Shared with 1921: backend.test.ts 'F-T-019-1921 ...'",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1943",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 86,
+      "title": "PR #120 — the room_started branch 'accepted with a cleanup row pending: make it due now' is untested",
+      "evidence": "New test 'room_started on an accepted call whose repair row is backed off ...' asserts stale_sid RM_y, attempts 2 kept, due now, nothing closed. It passes. The branch also now drops the row when the probed room is the retained generation; that drop is safe because, while the row exists, no generation can be created.",
+      "test": "stale-room.test.ts 'room_started on an accepted call whose repair row is backed off ...'",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1944",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 203,
+      "title": "PR #120 — the 1923 gate also applies to a no-op 'done' (row already completed elsewhere), which can now fail a participant_joined closed earlier than D",
+      "evidence": "Line 183 returns { outcome: 'done' } when the locked inbox row is no longer pending, which means another processor decided it and this transaction wrote nothing. Since 0e74cb7 that no-op is also gated, so its bound moves from D to gate + 2 s. If the gate is early (e.g. t = 0.1 s with D = 5 s) and the read-only COMMIT is observed after t + 2 s, processInboxEvent now rejects. Before, it returned 'done'. The webhook caller then fails closed and may remove a participant that the other processor allowed. Availability only, and it needs a > 2 s commit of a transaction that wrote nothing. Astra's round-1 text asked to 'distinguish written decisions from no-op done results'. Suggest a separate outcome for the no-op that stays on checkDecisionTime.",
+      "test": "Reasoning from the code; no reproduction saved (MINOR).",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1945",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 324,
+      "title": "PR #120 — cleanRoom now awaits the re-evaluation inside the serial maintenance loop",
+      "evidence": "retryRoomCleanup awaits cleanRoom for up to 10 rows, and app.ts runs retryInbox only after it. Each row whose SID changed now also awaits processInboxEvent, which can take up to JOIN_CHECK_LOCK_WAIT_MS plus the 2 s commit wait. Under contention this delays the inbox retries (denied-participant removals) by about that much per affected row. There is no documented bound for this loop that I can name, so this is not a broken criterion. Suggest dispatching the re-evaluation detached (tracked like detachCleanup), since the pending inbox row already guarantees it runs.",
+      "test": "Reasoning from the code; no reproduction saved (MINOR).",
+      "decision": null
+    }
+  ]
+}

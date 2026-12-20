@@ -2988,3 +2988,25 @@ six are the recommended options"). The operator's message, quoted:
   (b) Accept 303/323 as documented limits of the static scan (the runtime tests catch the same mistakes) and the size
       as an exception; #118 becomes merge-ready on the human's go.
   (c) Drop the static scan from S0 and add it in a later T-029 slice.
+
+## D-154 (PENDING; asked 2026-12-20 ~15:30 EST): T-019 slice 1e (#120), delayed DeleteRoom after round 2
+
+- Asked by: the orchestrator. Review protocol 4.4: after round 2, anything still open goes to the human.
+- Facts: #120 at 0e74cb7. Round 2: Astra FAIL (ship/reviews/T-019.88), Opus FAIL (T-019.89). Both confirm 1922-1926,
+  1941 and 1943 fixed (each with a revert-and-fail check). Still open, rated MAJOR by both: F-T-019-1921 / 1942. LiveKit's
+  DeleteRoom names a room, not a room generation (SID). If a delete is delayed or its outcome is uncertain and the
+  backend then sees the room absent, it drops the provisioning fence; a repair can create a fresh room under the same
+  name, and the late delete then removes that fresh room. A real-LiveKit reproduction is committed and fails (CI
+  `yaarian` red, 513 of 514). Design section 3 step 1 says the fence exists so a repair CreateRoom cannot race the
+  DeleteRoom. Effect: availability only (a live call loses media); no privacy, consent or eligibility rule is broken,
+  and nobody gains access they should not have. New MINORs 1927, 1944, 1945 go to the backlog.
+- Question 1. How should the delayed-DeleteRoom case be handled?
+  (a) Keep the fence after an uncertain delete until the call ends or expires, or an operator releases it (one
+      migration, an operator release statement and README text). A call hit by this has no media until then.
+      Astra recommends this; it follows D-001 (uncertain records are kept until reconciled).
+  (b) Accept it as a documented availability-only residual, like the participant-removal race in design section 4.2:
+      after a late delete the next token request rebuilds the room on its own. One narrow pass amends design sections 3
+      and 8 and the open-risks list, and replaces the 1921 reproduction with a test of the documented outcome (the
+      fresh room may be removed; the next token request rebuilds it). RECOMMENDED: both reviewers say both options are
+      safe, and (b) restores the call sooner; Opus and the implementer prefer it. Revisit with T-019 phase 2 numbers.
+  (c) Defer: land 1e with the reproduction marked as a known failure linked to this entry, and decide in T-019 phase 2.

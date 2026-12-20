@@ -1,0 +1,31 @@
+diff --git a/projects/yaarian/services/backend/src/backend.test.ts b/projects/yaarian/services/backend/src/backend.test.ts
+index 2c2a242..dfbbc77 100644
+--- a/projects/yaarian/services/backend/src/backend.test.ts
++++ b/projects/yaarian/services/backend/src/backend.test.ts
+@@ -2175,8 +2175,15 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
+     await media.open(call.id, "room_late_forward");
+     const proxy = await hop("unavailable");
+     const direct = media.close;
+-    // Forward only the delete to the intermediary. The mapped identities are absent.
+-    media.close = (id) => liveKitMedia({ ...db.config, LIVEKIT_URL: proxy.url }).close(id, []);
++    const upstream = globalThis.fetch;
++    let held = false;
++    const fault = vi.spyOn(globalThis, "fetch").mockImplementation((input, options) => {
++      if (!held && String(input).endsWith("/DeleteRoom")) {
++        held = true;
++        return upstream(new URL(new URL(String(input)).pathname, proxy.url.replace(/^ws/, "http")), options);
++      }
++      return upstream(input, options);
++    });
+     try {
+       expect((await token(b, call.id)).statusCode).toBe(503);
+       expect(await cleanupRows(call.id)).toBe(1);
+@@ -2194,7 +2201,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
+       await forwardHeld(proxy);
+       expect((await liveKit.listRooms([call.id])).map(r => r.sid)).toEqual([fresh.room_sid]);
+     } finally {
+-      media.close = direct;
++      fault.mockRestore();
+       proxy.close();
+     }
+   });
