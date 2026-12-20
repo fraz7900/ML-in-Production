@@ -897,3 +897,11 @@ WSL (as your normal user):
   restore the rejected session after a chain of storage failures); pre-existing MAJOR 303 persists (not gating);
   MINOR 602, 603. D-071 allows no further pass: asked as D-078 (PENDING; recommended (a), one more narrow pass with a
   Checker and a short Opus check). The finding was sent to the implementer as read-only.
+- 2026-12-19 ~20:00 EST Checker on T-022 fix pass 1 (PR #58, 83d2bc0): PASS. Tests first hold (6 new files fail at
+  dac0b7f, 49/49 at 83d2bc0); astra-sc-guards.sh clean 0, six mutations 1; frozen install leaves lockfile,
+  package.json, .npmrc, pnpm-workspace.yaml unchanged; guards and no-script-ran check pass; typecheck, lint, test:m1
+  (shared 213, backend 111, mobile 219 + 20 todo), check.sh, CI green; 19 files, no dependency, pnpm/action-setup
+  removed and no new action, no guard weakened; 406 BLOCKED as briefed (D-076). Notes for round 2: the guard's
+  "pnpmfile is configured" failure message prints the absolute path (home path and username on a failing run, e.g. in
+  CI logs); guard-probes needs GUARD_PROBE_SCRATCH locally (CI sets RUNNER_TEMP). Round-2 Opus delta running
+  (1dcfc73d); Astra delta waits for D-077.
