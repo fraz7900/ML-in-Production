@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "01434f113fe82d46ab299d721338e8b8911ca2d6",
+  "base": "e6ea6d38804a0112fa8b1483794f1ee19e79d7a6",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "9298c957-e1ca-4a76-9071-e68d4f6b6da4"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts"
+  ],
+  "written_at": "2026-12-20T07:58:45.842031+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 01434f113fe82d46ab299d721338e8b8911ca2d6. No new findings or weakened tests. Locked install, typecheck, lint and DB-enabled M1 passed (229 shared, 156 backend, 319 mobile, 10 mobile todos).",
+    "findings": [
+      {
+        "id": "F-T-019-901",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 154,
+        "title": "A rejected CreateRoom can publish a nonce for a nonexistent room",
+        "evidence": "Both 901 tests failed before the fix. Object.hasOwn detects all six tested falsy rejections. Each returned 503 with no room, readiness, nonce or SID and one ambiguous record.",
+        "test": "ship/reports/review-artifacts/T-019/s1b-r2-astra-results.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-902",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 190,
+        "title": "Cleanup can start after reservation and before CreateRoom",
+        "evidence": "The fence still covers fresh reservations only. PR #87 explicitly lists the reservation-to-send race for 1e.",
+        "test": "ship/reports/review-artifacts/T-019/s1b-r2-astra-results.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-903",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/backend.test.ts",
+        "line": 2151,
+        "title": "The six tests miss settlement of an ended call",
+        "evidence": "The original probe and committed test both caught removal of both state guards. The committed test also caught removal of deadline expiry alone.",
+        "test": "ship/reports/review-artifacts/T-019/s1b-r2-astra-results.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-904",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/backend.test.ts",
+        "line": 2014,
+        "title": "Integration tests fall outside the literal calls/ scope",
+        "evidence": "Only integration tests use the shared harness outside calls/. Both fence tests retain all assertions and cover due and backed-off rows. prepareRoom also checks retry backoff. Accepted as noted (test-harness scope; production changes stay in calls/).",
+        "test": "ship/reports/review-artifacts/T-019/s1b-r2-astra-results.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-905",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/routes.ts",
+        "line": 65,
+        "title": "Token repair still bypasses cleanup and stale SID checks",
+        "evidence": "PR #87 assigns the pending-cleanup fence and null-SID token repair to 1e. The token route is unchanged.",
+        "test": "ship/reports/review-artifacts/T-019/s1b-r2-astra-results.txt",
+        "decision": null
+      }
+    ]
+  }
+}
