@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "PASS",
+  "reviewed_head": "f7adca0d338f06d7b5455a40fcebeba3ca1ee34f",
+  "base": "b78929d1ba56787c260fffd2fb780f452286fdde",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "de86b041-f27c-4d59-8a37-db8f750e4b46"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T06:36:29.929620+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at f7adca0d338f06d7b5455a40fcebeba3ca1ee34f. All five findings fixed. No new delta findings or weakened tests. All 19 mutations caught.",
+    "findings": [
+      {
+        "id": "F-T-015-401",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/callApi.ts",
+        "line": 37,
+        "title": "Ownership markers pass on ringing and terminal replies",
+        "evidence": "All ten marked non-accepted cases failed before the fix and now reject as invalid_response. Removing the state check fails all ten.",
+        "test": "ship/reports/review-artifacts/T-015/p2a-r2-astra-checks.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-402",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/callApi.test.ts",
+        "line": 40,
+        "title": "Header tests use the implementation as their expected value",
+        "evidence": "Renaming Call-View and downgrading version 2 each fail eight tests. Removing accept POST proof fails the copied positive control.",
+        "test": "ship/reports/review-artifacts/T-015/p2a-r2-astra-checks.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-403",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/api/client.ts",
+        "line": 68,
+        "title": "Case variants can corrupt pinned request headers",
+        "evidence": "Lowercase collision reproduced before the fix. Normalization now protects all three pinned headers. Case-sensitive filtering alone fails the mixed-case test.",
+        "test": "ship/reports/review-artifacts/T-015/p2a-r2-astra-checks.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-404",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/callApi.ts",
+        "line": 110,
+        "title": "Invalid token request IDs become retryable network failures",
+        "evidence": "Malformed token IDs now reject with RoomTokenError invalid_input before dispatch. Restoring network fails the reproduction.",
+        "test": "ship/reports/review-artifacts/T-015/p2a-r2-astra-checks.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-405",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/callApi.test.ts",
+        "line": 182,
+        "title": "Implementation commit changed the non-token error assertion",
+        "evidence": "Lines 178–184 match 32ba781 byte for byte. Both absence checks pass. Only opted-in requests with a header receive the retry subclass.",
+        "test": "ship/reports/review-artifacts/T-015/p2a-r2-astra-checks.md",
+        "decision": null
+      }
+    ]
+  }
+}
