@@ -573,7 +573,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect(standard).toContainEqual({ account: b.accountId, payload: { kind: "chat.message", friendshipId: id } });
     await Promise.all(Array.from({ length: 3 }, () => chat(a, id)));
     await Promise.all(Array.from({ length: 4 }, () => chat(b, id)));
-    expect((await send("GET", consentPath(id), a)).json()).toEqual({ friendshipId: id, warmedUp: false, mine: false, mutual: false });
+    expect((await send("GET", consentPath(id), a)).json()).toEqual({ friendshipId: id, warmedUp: false, mine: false, mutual: false, revision: 1 });
     const lastMessages = await Promise.all([chat(a, id), chat(b, id)]);
     expect(lastMessages.map((response) => response.statusCode)).toEqual([201, 201]);
     await expect.poll(() => wb.events.filter((event) => event.type === "consent.updated")).toHaveLength(1);
@@ -583,7 +583,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     });
     await db.pool.query("DELETE FROM messages WHERE friendship_id = $1", [id]);
     expect((await send("GET", consentPath(id), a)).json()).toMatchObject({ warmedUp: true });
-    expect((await toggle(a, id, true)).json()).toEqual({ friendshipId: id, warmedUp: true, mine: true, mutual: false });
+    expect((await toggle(a, id, true)).json()).toEqual({ friendshipId: id, warmedUp: true, mine: true, mutual: false, revision: 3 });
     expect((await send("GET", consentPath(id), b)).json()).toMatchObject({ mine: false, mutual: false });
     expect(wb.events.filter((event) => event.type === "consent.updated")).toHaveLength(1);
     expect((await toggle(b, id, true)).json()).toMatchObject({ mutual: true });
@@ -612,7 +612,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const min = now.getUTCHours() * 60 + now.getUTCMinutes();
     const quietHours = { startUtcMinute: (min + 1438) % 1440, endUtcMinute: (min + 2) % 1440 };
     expect((await send("PUT", "/v1/me/call-settings", b, { receiveCalls: true, quietHours })).json())
-      .toEqual({ receiveCalls: true, quietHours });
+      .toEqual({ receiveCalls: true, quietHours, revision: 3 });
     expect((await ring(a, id)).json()).toEqual({ error: "quiet_hours" });
     expect(voip.some((event) => event.payload.friendshipId === id)).toBe(false);
     await send("PUT", "/v1/me/call-settings", b, { receiveCalls: true, quietHours: null });

@@ -1,0 +1,42 @@
+{
+  "consentGet": {
+    "friendshipId": "fshp_AAAAAAAAAAAAAAAAAAAAAAAA",
+    "mine": true,
+    "mutual": false,
+    "warmedUp": true,
+    "revision": 3
+  },
+  "settingsGet": {
+    "receiveCalls": false,
+    "quietHours": {
+      "startUtcMinute": 1320,
+      "endUtcMinute": 360
+    },
+    "revision": 2
+  },
+  "consentUpdatedEvent": {
+    "v": 1,
+    "eventId": "evt_BBBBBBBBBBBBBBBBBBBBBBBB",
+    "type": "consent.updated",
+    "state": {
+      "friendshipId": "fshp_AAAAAAAAAAAAAAAAAAAAAAAA",
+      "mine": true,
+      "mutual": false,
+      "warmedUp": true,
+      "revision": 3
+    }
+  },
+  "callSettingsUpdatedEvent": {
+    "v": 1,
+    "eventId": "evt_CCCCCCCCCCCCCCCCCCCCCCCC",
+    "type": "call_settings.updated",
+    "settings": {
+      "receiveCalls": false,
+      "quietHours": {
+        "startUtcMinute": 1320,
+        "endUtcMinute": 360
+      },
+      "revision": 2
+    }
+  }
+}
