@@ -45,3 +45,10 @@ jobs:
           docker compose -f infra/docker-compose.yml logs --no-color livekit postgres redis > "$RUNNER_TEMP/compose.log" || true
           docker compose -f infra/docker-compose.yml ps -a || true
           docker compose -f infra/docker-compose.yml down -v
+      - name: Upload service logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: compose-logs
+          path: ${{ runner.temp }}/compose.log
+          if-no-files-found: ignore
