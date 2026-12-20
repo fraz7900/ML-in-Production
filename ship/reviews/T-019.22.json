@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "FAIL",
+  "reviewed_head": "02d6c9795f05007fa3e0a92b60827b16bf27491c",
+  "base": "8877df59cddae6dc917774454de200bcf5173574",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "cafa4b65-b16d-42a8-8253-82c6df3683c5"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  ],
+  "written_at": "2026-12-20T09:51:35.977383+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "#103 FAIL and #104 FAIL. Eight reproduced correctness defects (one BLOCKER) and one MINOR test gap; generation and eligibility checks, migration, accept/end interleavings, pruning and the revised denial expectations passed.",
+    "findings": [
+      {
+        "id": "F-T-019-1203",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 172,
+        "title": "#104 Ambiguous participant listing falsely completes removal",
+        "evidence": "Array.find takes the first identity match; a listing with a replacement SID then the denied SID marks the item done without removing the target (design 4.2, PROJECT.md D-004).",
+        "test": "ship/reports/review-artifacts/T-019/s1d-astra-104.patch",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1204",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 195,
+        "title": "#104 Concurrent removal retries emit duplicate stuck alerts",
+        "evidence": "Eligibility and alerted=true are separate autocommits; overlapping retries both warn.",
+        "test": "ship/reports/review-artifacts/T-019/s1d-astra-104.patch",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1205",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 224,
+        "title": "#104 Transient intake failure loses unfinished removal work",
+        "evidence": "Fail-closed persistence only updates an existing inbox row; one insert failure plus a failed listing leaves no retry record.",
+        "test": "ship/reports/review-artifacts/T-019/s1d-astra-104.patch",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1206",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/webhook.ts",
+        "line": 150,
+        "title": "#104 Production configuration accepts the webhook drop control",
+        "evidence": "A validated production config invoked the injected drop callback; design section 6 restricts controls to test.",
+        "test": "ship/reports/review-artifacts/T-019/s1d-astra-104.patch",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1207",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 246,
+        "title": "#104 Retry failure requires another database read before fail-closed removal",
+        "evidence": "retryInbox reloads the target before failClosed; with the DB gone the participant stays.",
+        "test": "ship/reports/review-artifacts/T-019/s1d-astra-104.patch",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1208",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 147,
+        "title": "#104 Swallowed post-commit database error skips immediate removal",
+        "evidence": "A failed read of the committed target is swallowed; the webhook acknowledges while the participant remains.",
+        "test": "ship/reports/review-artifacts/T-019/s1d-astra-104.patch",
+        "decision": null
+      }
+    ]
+  }
+}

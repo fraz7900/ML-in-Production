@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "FAIL",
+  "reviewed_head": "8877df59cddae6dc917774454de200bcf5173574",
+  "base": "4ea2ba1addc3acc5076b20c78fa5fedcd0bdd430",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "cafa4b65-b16d-42a8-8253-82c6df3683c5"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  ],
+  "written_at": "2026-12-20T09:51:35.045699+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "#103 FAIL and #104 FAIL. Eight reproduced correctness defects (one BLOCKER) and one MINOR test gap; generation and eligibility checks, migration, accept/end interleavings, pruning and the revised denial expectations passed.",
+    "findings": [
+      {
+        "id": "F-T-019-1201",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 116,
+        "title": "#103 Successive lock waits exceed the configured total budget",
+        "evidence": "lock_timeout applies per lock; two waits ~900 ms allowed with a 650 ms budget; exhaustion must be a check error.",
+        "test": "ship/reports/review-artifacts/T-019/s1d-astra-103.patch",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1202",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 103,
+        "title": "#103 Initial database reads have no statement timeout",
+        "evidence": "Inbox and generation reads precede the timeout settings; an exclusive inbox lock left the check waiting 2800 ms with a 250 ms budget.",
+        "test": "ship/reports/review-artifacts/T-019/s1d-astra-103.patch",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1209",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/join-check.test.ts",
+        "line": 79,
+        "title": "#103 Migration preservation test creates its fixture after migration",
+        "evidence": "Rewriting existing attempts and event_created_at in migration 015 passes all tests.",
+        "test": "ship/reports/review-artifacts/T-019/s1d-astra-review.md",
+        "decision": null
+      }
+    ]
+  }
+}
