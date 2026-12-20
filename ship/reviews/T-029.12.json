@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "91eed5e198ec58214bddfc860cda9628b8b50cea",
+  "base": "e4a1e26944861068ab8f8affcd431179349355d5",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "ed757c35-e2b7-4046-a4fb-6c88b107a35e"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-20T18:35:15.085866+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus round-1 second review of PR #119 (T-029 S0b block fence) at 91eed5e. I reviewed only #119's own change (git diff e4a1e26 91eed5e, 5 files, +82/-27) against the S0 row and section 3 of the design at 3fdab41, and D-150/D-151. Verdict: PASS, with two MINOR findings and no BLOCKER or MAJOR. (1) Fence vs S0 rules: lockPairKeys takes only pg_advisory_xact_lock(_shared) on the transaction's own PoolClient, in the two-int keyspace. The keys are A(x)=(0,lock_seq), always shared, and P=(lo,hi) with lo>=1, so they cannot collide with each other, with the bigint migration key 786195022 or with media.ts's hashed send fence. A keys come first in lock_seq order, then one P per transaction, all before any row lock. lockAccounts (and so lockFriendship, lockActiveFriendship, lockCall, reports, consent, warm-up) takes A S + P S before its account FU. Block, request create and respond take P X and no account FU. The S0 scan reports 43 lock sites and 0 violations. (2) Deadlock freedom: I traced every wait edge from block, create and respond. After P X, their only new waits are (a) the FK KEY SHARE on account rows from INSERT INTO blocks/friend_requests/friendships, which waits for a third-party lockAccounts FU holder (the D-151 coupling, deferred to S1), and (b) call FU (pre-existing). Every FU holder took its keys first and holds P S on a different pair only. No path takes a pair key after an account or call row lock in the same transaction. expireCall, finishCall and queueRoomCleanup take no keys, and re-acquiring a held key is granted at once. The socket authorize path (sessions FOR SHARE, then keys) waits on P but nothing that holds P waits on sessions, so there is no cycle. (3) Concurrency: the saved probe (pr119-opus-probe.ts) ran 12 + 30 rounds, each firing 8 requests at once: V blocks F with a ringing or accepted V-F call, F's chat, V-G and F-G chats, H blocks V while V accepts H's request, F requests H, and F accepts or ends the call. Result: no 5xx, no deadlock. After every block there was no active V-F friendship, consent, live call or pending request, a later request answered 404, and a repeated block answered 204. (4) Prechecks: READ COMMITTED (db.ts transact), so every locked recheck reads committed state after the P X wait. Block's 204 precheck is stable (no code deletes from blocks). Respond's 409 is stable (a request never returns to pending). Create's 404/400/409 refusals are point-in-time reads that linearize at the read. Refusal order and codes match main exactly (create 401>404>400>409; respond 404>401>409; block 401>404>204). (5) Migration: ADD COLUMN ... GENERATED ALWAYS AS IDENTITY UNIQUE backfills existing rows (checked on a temp table). lock_seq is not part of any client payload: Account rows from SELECT * are used only internally. Checks at 91eed5e: npm ci --ignore-scripts, typecheck and lint clean; pair-lock.test.ts + lock-sites.test.ts 13/13; backend.test.ts 80/80 (the block, friend and report tests are in this file). I did not read other reviews of #119.",
+    "findings": [
+      {
+        "id": "F-T-029-421",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/015_lock_seq.sql",
+        "line": 1,
+        "title": "PR #119 — migration number 015 duplicates main's 015_livekit_inbox_work.sql",
+        "evidence": "`git ls-tree origin/main services/backend/migrations/` (main ae31e2b, after #101) already contains 015_livekit_inbox_work.sql. #119 adds 015_lock_seq.sql. migrate() in db.ts applies unapplied files in filename order, so both run and the result is correct (the two files touch unrelated tables). But two files share the prefix 015, and which one applies first depends on alphabetical order rather than intent. Renumber to 016_lock_seq.sql when #118/#119 are restacked on main. This only becomes visible after the restack; it is not a functional failure at 91eed5e.",
+        "test": "Static: `git ls-tree --name-only origin/main projects/yaarian/services/backend/migrations/ | grep 015` next to the PR's file list.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-422",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/friends.ts",
+        "line": 187,
+        "title": "PR #119 — membership transitions now read account status without a lock, so they no longer serialize with an account-row writer",
+        "evidence": "On main, respond (and create and block) ran lockAccounts, so an UPDATE of an account's status that was in flight forced the transition to wait and re-read the committed row (EvalPlanQual). Now readAccounts is a plain read under P X (friends.ts:187, safety/routes.ts checkBlock, friends.ts checkCreate). Ordering: T1 sets accounts.status='suspended' for F and has not committed yet; T2 (F's request is accepted) takes P X, readAccounts sees 'active', inserts the friendship and commits. Result: a new friendship with a just-suspended account. Today no route or job writes accounts.status, so this cannot be reproduced through the API. The design deliberately leaves suspension to a future A(x) exclusive key (section 3 table, OQ-6). Record it so that the slice that adds suspension or ban takes A X (or the account FU) and makes these readers wait. This finding asks for no change in #119.",
+        "test": "Not reproducible via HTTP at 91eed5e (no status writer). Future test for the suspension slice: hold an uncommitted UPDATE accounts SET status='suspended' on one connection, park the accept on it, commit, and assert 404 and no friendship.",
+        "decision": null
+      }
+    ]
+  }
+}

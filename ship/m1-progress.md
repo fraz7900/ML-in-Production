@@ -1362,3 +1362,5 @@ WSL (as your normal user):
 - ~14:15 EST Dec 20: #102 chore done: 0c039cd (six conflicts hand-merged; changed lines identical to the reviewed change; typecheck exit 0, no D-152 fix needed; CI green). Restack checks: Astra running (codex-personal), Opus next.
 
 - ~14:35 EST Dec 20: #102 restack checks PASS at 0c039cd (Astra T-015.97, Opus T-015.98): merge-ready; last PR of the T-015 Phase 2 stack. CALL_ACCEPT_ENABLED and CALL_START_ENABLED both false (D-112, D-117).
+
+- ~14:50 EST Dec 20: #119 (T-029 S0b) round 1: Opus PASS (T-029.12; MINOR 421 duplicate migration number 015, 422 unlocked account-status read before suspension exists); Astra FAIL (T-029.11; BLOCKER 401 block deadlock leaving an accepted call active, MAJOR 402, 403, with saved tests). Opus's 8-way concurrency probe found no deadlock; under section 5 Astra's reproductions stand. #119 fix pass queued for the next worker slot (the S0b author, claude4), starting with Astra's saved tests.
