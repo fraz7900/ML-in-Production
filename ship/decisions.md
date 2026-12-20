@@ -2968,7 +2968,7 @@ six are the recommended options"). The operator's message, quoted:
   `call.accepted`/`call.ended` (whatever #101 handles) behaves exactly like its v1 twin. Then the restack checks review
   the merge plus that fix. #102 gets the same check in its own chore.
 
-## D-153 (PENDING; asked 2026-12-20 ~13:25 EST): T-029 S0a test harness (#118) after round 2
+## D-153 (ANSWERED, see D-161; asked 2026-12-20 ~13:25 EST): T-029 S0a test harness (#118) after round 2
 
 - Asked by: the orchestrator. Review protocol 4.4: after round 2, anything still open goes to the human.
 - Facts: #118 (tests only) at 4a53312. Round 2: Opus PASS (ship/reviews/T-029.10), Astra FAIL (T-029.9). Both agree
@@ -2989,7 +2989,7 @@ six are the recommended options"). The operator's message, quoted:
       as an exception; #118 becomes merge-ready on the human's go.
   (c) Drop the static scan from S0 and add it in a later T-029 slice.
 
-## D-154 (PENDING; asked 2026-12-20 ~15:30 EST): T-019 slice 1e (#120), delayed DeleteRoom after round 2
+## D-154 (ANSWERED, see D-160; asked 2026-12-20 ~15:30 EST): T-019 slice 1e (#120), delayed DeleteRoom after round 2
 
 - Asked by: the orchestrator. Review protocol 4.4: after round 2, anything still open goes to the human.
 - Facts: #120 at 0e74cb7. Round 2: Astra FAIL (ship/reviews/T-019.88), Opus FAIL (T-019.89). Both confirm 1922-1926,
@@ -3093,7 +3093,7 @@ six are the recommended options"). The operator's message, quoted:
   (b) No: every such block stops the agent until the human approves the allow-once code.
 - Waiting on this: #122 (T-029 S1) fix pass, blocked on 652922.
 
-## D-159 (PENDING; asked 2026-12-20 ~18:50 EST): T-029 S0a (#118) static scan after the narrow fix (follows D-153)
+## D-159 (ANSWERED, see D-161; asked 2026-12-20 ~18:50 EST): T-029 S0a (#118) static scan after the narrow fix (follows D-153)
 
 - Asked by: the orchestrator. New facts since D-153 (still PENDING; this entry updates its options; answer either).
 - On the operator's 14:30 instruction a narrow scan-only fix was made provisionally under D-153 (a): #118 head e05c636
@@ -3112,3 +3112,35 @@ six are the recommended options"). The operator's message, quoted:
       finding new shapes and hold up the critical T-029 chain.
   (b) One more scan fix for 303, 323, 306 and 307, then one Astra check (likely another round of shapes).
   (c) Replace the text scan now with a syntax-tree scan (new work, about a day; delays T-029 S1 and everything after).
+
+## D-160 (2026-12-20 14:57 EST): answer to D-154 (T-019 1e #120, delayed DeleteRoom)
+
+- Channel: relayed by the operator under the human's standing authority (RECOMMENDED options; the human can override).
+  Operator's message: "(1) D-154 -> (b): accept the delayed-DeleteRoom case as a documented availability-only
+  residual; one narrow pass amends design sections 3 and 8 and the open-risks list and replaces the 1921 reproduction
+  with a test of the documented outcome; then restack reviews on #120."
+- Answer: (b).
+- Changes: F-T-019-1921/1942 become an accepted availability-only residual (no privacy, consent or eligibility effect).
+  One narrow pass on #120: amend join-check.md sections 3 and 8 and the open-risks list; replace the committed 1921
+  reproduction with a test of the documented outcome (a late delete may remove the fresh room; the next token request
+  rebuilds it). Then fresh Astra and Opus checks at the new head; CI must be green. Revisit with T-019 phase 2 numbers.
+
+## D-161 (2026-12-20 14:57 EST): answer to D-159 (and D-153) (T-029 S0a #118 static scan)
+
+- Channel: relayed by the operator under the human's standing authority (RECOMMENDED options; the human can override).
+  Operator's message: "(2) D-159 -> (a): accept scan gaps 303/323/306 as documented limits of a text scan, fix only
+  307 in a tiny change, one Astra check, the size is a test-only exception; syntax-tree scan to the backlog."
+- Answer: D-159 (a); this also settles D-153 (the narrow fix of D-153 (a) was done; the split is not required).
+- Changes: F-T-029-303, 323, 306 are accepted as documented limits of the text scan (listed in the PR body and the
+  T-029 backlog; runtime tests remain the guard); F-T-029-361 (size, about 700 lines) is a test-only exception; 325
+  stays with its later slice. One tiny fix for 307 (CI must not skip the ten historical reproduction cases), then one
+  Astra check; then #118 is merge-ready and #119 and #122 restack on it. Backlog: a syntax-tree lock-site scan.
+
+## D-158 status note (2026-12-20 14:57 EST, operator)
+
+- The operator is asking the human directly, because D-158 changes PROJECT.md's dcg rule. Until it is answered, no
+  agent redoes a dcg-blocked edit by another route; each block's code and command is reported. The operator does not
+  run dcg allow-once. (Not a new decision; D-158 stays PENDING.)
+- Recorded at the operator's request: before any answer, two agents already redid a dcg-blocked edit another way:
+  the T-029 S0b implementer (code 675301, `git checkout --` restore redone as a reverse edit; diff verified empty) and
+  the #118 scan-fix implementer (code 793605, heredoc edit redone with the Edit tool; result reviewed in T-029.17).
