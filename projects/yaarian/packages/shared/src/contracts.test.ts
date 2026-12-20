@@ -729,3 +729,30 @@ describe("resource revision (T-028 slice 1, expand; D-039, D-053, D-093)", () =>
     expect(ServerEvent.safeParse({ ...event, settings: { ...settings, revision: 0 } }).success).toBe(false);
   });
 });
+
+describe("revision fix pass 1 (F-T-028-201, 203, 104)", () => {
+  const settings = { receiveCalls: false, quietHours: null };
+
+  it("CallSettings, still the PUT parser in backend and app, rejects a revision until slices 2 and 3 switch", () => {
+    expect(CallSettings.safeParse(settings).success).toBe(true);
+    expect(CallSettings.safeParse({ ...settings, revision: 7 }).success).toBe(false);
+  });
+
+  it("CallSettingsState (replies and the event) takes an optional revision", () => {
+    expect(shared.CallSettingsState.safeParse(settings).success).toBe(true);
+    expect(shared.CallSettingsState.safeParse({ ...settings, revision: 7 }).success).toBe(true);
+    expect(shared.CallSettingsState.safeParse({ ...settings, revision: 0 }).success).toBe(false);
+  });
+
+  it("call_settings.updated requires settings and rejects extra nested keys", () => {
+    const base = { v: 1, eventId: "evt_" + "a".repeat(22), type: "call_settings.updated" };
+    expect(ServerEvent.safeParse(base).success).toBe(false);
+    expect(ServerEvent.safeParse({ ...base, settings: { ...settings, revision: 1, extra: 1 } }).success).toBe(false);
+    expect(ServerEvent.safeParse({ ...base, settings }).success).toBe(true);
+  });
+
+  it("projectConsentState without a revision emits no revision key at all", () => {
+    const view = shared.projectConsentState(friendshipId, true, true, true);
+    expect(Object.keys(view)).not.toContain("revision");
+  });
+});
