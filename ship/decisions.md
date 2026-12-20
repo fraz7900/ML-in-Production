@@ -2417,3 +2417,12 @@ six are the recommended options"). The operator's message, quoted:
   901 schedule to expect a direct confirm (200), update the addendum (lift the "never mint" rule), and record
   F-T-028-1502 (T-028 backend lands before T-014 Contract A, per D-112) in the same doc change. Fresh Astra and Opus
   reviews as usual.
+
+## D-117 (2026-12-20 ~03:30 EST): orchestrator, under the human's standing instruction: T-015 call start button ships off
+
+- Basis: the human's standing instruction (2026-12-19 ~23:50, "take your RECOMMENDED options"). The T-015 implementer asked
+  whether the chat Call button should ship on.
+- Decision: ship the chat Call button OFF (rollout.CALL_START_ENABLED=false), together with callee Accept OFF (D-112).
+  Reason: native capture stays off until the physical-device measurement (D-004 follow-up), so a started call could
+  never connect; offering the button would ring a friend for nothing. Both switches are flipped together after the
+  device measurement and after T-014 Backend A (#91, #93) is merged.
