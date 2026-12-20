@@ -6,6 +6,7 @@ import {
   acceptingCall,
   apiError,
   callEvent,
+  endedEvent,
   incoming,
   makeHarness,
   ringing,
@@ -45,7 +46,7 @@ describe("polling a ringing outgoing call that missed its accepted event (F-T-01
     const h = makeHarness();
     const { call } = await ringingOutgoing(h);
     h.clock.advance(POLL_MS);
-    h.clock.advance(POLL_MS * 3);
+    h.clock.advance(POLL_MS * 2);
     expect(gets(h)).toHaveLength(1);
     gets(h)[0]!.resolve(view(call));
     await settle();
@@ -71,6 +72,15 @@ describe("polling a ringing outgoing call that missed its accepted event (F-T-01
     await settle();
     expect(h.controller.snapshot().phase).toBe("outgoingRinging");
     expect(h.media.joins).toHaveLength(0);
+    h.clock.advance(POLL_MS);
+    expect(gets(h)).toHaveLength(2);
+  });
+
+  it("keeps polling when the transport ignores the abort and never answers", async () => {
+    const h = makeHarness();
+    await ringingOutgoing(h);
+    h.clock.advance(POLL_MS);
+    h.clock.advance(READ_TIMEOUT_MS);
     h.clock.advance(POLL_MS);
     expect(gets(h)).toHaveLength(2);
   });
@@ -115,6 +125,32 @@ describe("polling a ringing outgoing call that missed its accepted event (F-T-01
     await settle();
     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "expired" });
     expect(h.media.joins).toHaveLength(0);
+  });
+});
+
+describe("what does not read", () => {
+  it("does not poll an incoming ring that has not been accepted", () => {
+    const h = makeHarness();
+    h.controller.handleEvent(ringing(incoming(h.clock)));
+    h.clock.advance(POLL_MS * 5);
+    expect(gets(h)).toHaveLength(0);
+  });
+
+  it("checks the deadline on refresh before reading", async () => {
+    const h = makeHarness();
+    await ringingOutgoing(h);
+    h.clock.skip(60_000);
+    h.controller.refresh();
+    expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "expired" });
+    expect(gets(h)).toHaveLength(0);
+  });
+
+  it("does not poll once the call is joining", async () => {
+    const h = makeHarness();
+    await ringingOutgoing(h);
+    h.controller.handleEvent(callEvent("call.accepted"));
+    h.clock.advance(POLL_MS * 5);
+    expect(gets(h)).toHaveLength(0);
   });
 });
 
@@ -265,6 +301,18 @@ describe("positive GET consumes the accept intent (F-T-015-202)", () => {
     expect(h.controller.snapshot().phase).toBe("active");
   });
 
+  it("sends no end for a late POST success after a consumed intent's call was ended remotely", async () => {
+    const h = makeHarness();
+    const { call } = await acceptingCall(h);
+    h.controller.handleEvent(callEvent("call.accepted"));
+    gets(h)[0]!.resolve(view({ ...call, state: "accepted" }, true));
+    await settle();
+    h.controller.handleEvent(endedEvent());
+    h.api.last("accept").resolve(view({ ...call, state: "accepted" }, true));
+    await settle();
+    expect(h.api.of("end")).toHaveLength(0);
+  });
+
   it("still sends one end for a proven abandoned success when Close came before either proof", async () => {
     const h = makeHarness();
     const { call, snapshot } = await acceptingCall(h);
@@ -390,6 +438,40 @@ describe("a conflict on a retired hang-up gets one corrective read", () => {
     gets(h)[0]!.resolve(view({ ...call, state: "accepted" }, true));
     await settle();
     expect(h.api.of("end")).toHaveLength(1);
+  });
+
+  it("sends the compensating end once per retired call, whichever path asks first", async () => {
+    const h = makeHarness();
+    const { call, snapshot } = await acceptingCall(h);
+    h.controller.hangUp(snapshot.gen, CALL_ID);
+    h.api.last("accept").resolve(view({ ...call, state: "accepted" }, true));
+    await settle();
+    expect(h.api.of("end")).toHaveLength(1);
+    h.api.last("decline").reject(apiError("conflict", 409));
+    await settle();
+    gets(h)[0]!.resolve(view({ ...call, state: "accepted" }, true));
+    await settle();
+    expect(h.api.of("end")).toHaveLength(1);
+  });
+
+  it("sends no corrective read for a failure that is not a conflict", async () => {
+    const h = makeHarness();
+    const { snapshot } = await ringingOutgoing(h);
+    h.controller.hangUp(snapshot.gen, CALL_ID);
+    h.api.last("cancel").reject(new ApiError("internal", 503));
+    await settle();
+    expect(gets(h)).toHaveLength(0);
+  });
+
+  it("ignores a corrective read about other participants", async () => {
+    const h = makeHarness();
+    const { call, snapshot } = await ringingOutgoing(h);
+    h.controller.hangUp(snapshot.gen, CALL_ID);
+    h.api.last("cancel").reject(apiError("conflict", 409));
+    await settle();
+    gets(h)[0]!.resolve(view({ ...call, callee: OTHER, state: "accepted" }));
+    await settle();
+    expect(h.api.of("end")).toHaveLength(0);
   });
 
   it("gives a busy decline no correction", async () => {

@@ -75,7 +75,7 @@ describe("early call events while the create is in flight (F-T-015-109)", () => 
 
   it("on overflow with an accepted creation reply still verifies by read before joining", async () => {
     const h = starting();
-    "ABCDEFGHI".split("").forEach((letter) => h.controller.handleEvent(callEvent("call.expired", idOf(letter))));
+    "ABCEFGHIJ".split("").forEach((letter) => h.controller.handleEvent(callEvent("call.expired", idOf(letter))));
     const call = callAt(h.clock, { state: "accepted" });
     h.api.last("create").resolve(view(call));
     await settle();
