@@ -3177,3 +3177,19 @@ six are the recommended options"). The operator's message, quoted:
       reviewers agree on the fix.
   (b) Accept 505 as MINOR (a server-reported COMMIT timeout leaves a clean connection) and amend D-157's wording to
       "a connection whose COMMIT outcome is uncertain is destroyed"; #122 proceeds without a change.
+
+## D-164 (2026-12-20 ~17:20 EST): orchestrator (architecture spec owner): #119 integration break with join-schedule.test.ts
+
+- Asked by: the T-029 S0b implementer after CI `yaarian` failed at 9b70046 (main green). Not a human decision; same
+  class as D-152 (two lines merged independently, caught by the restack).
+- Cause: since S0b, `lockAccounts` first calls `lockPairKeys` (`SELECT lock_seq FROM accounts ...`, then
+  `pg_advisory_xact_lock_shared`). The 1d join check calls `lockAccounts`; `join-schedule.test.ts` (from the T-019 1d
+  stack) replaces the database with a scripted fake that throws on unknown SQL, and the join check fails closed, so 60
+  schedules return 503 or time out.
+- Decision: production SQL stays as designed (the join check must take the pair keys; S3/S4 build on it). The fake
+  learns the new statements faithfully, not by returning nothing: `SELECT lock_seq FROM accounts` returns the two
+  accounts' rows as the fake's account fixture holds them, and the advisory-lock statements are accepted (empty
+  result), so the join check runs the same statement sequence as in production. No assertion, schedule or expected
+  value in join-schedule.test.ts changes; the PR body lists the fixture change under "Existing tests changed" citing
+  this entry. Then the full suite, CI green, and restack-only Astra and Opus checks of the fix commit, which count
+  only with the full suite and CI green (lesson from this break).
