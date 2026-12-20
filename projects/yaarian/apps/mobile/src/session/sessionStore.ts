@@ -42,9 +42,47 @@ export const StoredQuietWindow = z.strictObject({
 });
 export type StoredQuietWindow = z.infer<typeof StoredQuietWindow>;
 
-/** `ownerToken` names the session being ended (null: whatever is stored): a cleanup only erases data still belonging to it. */
-const CleanupIntent = z.strictObject({ sessionKey: z.boolean(), ownerToken: z.string().nullable(), quietAccountId: z.string().regex(KEY_SAFE).nullable() });
-type CleanupIntent = z.infer<typeof CleanupIntent>;
+const KeySafeId = z.string().regex(KEY_SAFE);
+/**
+ * The cleanup record. `ownerTokens` lists the ended session tokens that may still be on disk; `quietAccountId` is the
+ * newest ended account and `earlierQuietAccountIds` the older ones whose quiet window may remain. An earlier build wrote
+ * a singular `ownerToken` (null or absent: no owner), still read here.
+ */
+const CleanupRecord = z.strictObject({
+  sessionKey: z.boolean(),
+  ownerTokens: z.array(z.string()).optional(),
+  ownerToken: z.string().nullable().optional(),
+  quietAccountId: KeySafeId.nullable(),
+  earlierQuietAccountIds: z.array(KeySafeId).optional(),
+});
+
+/** A record in working form: no owner means "whatever is stored"; a record that does not parse erases the session. */
+interface Cleanup {
+  sessionKey: boolean;
+  owners: readonly string[];
+  quietAccountIds: readonly string[];
+}
+
+/** What is known of the session being ended (either may be unknown on the "start over" path). */
+interface EndedIdentity {
+  accountId: string | null;
+  sessionToken: string | null;
+}
+
+const UNREADABLE = Symbol("unreadable cleanup record");
+const ERASE_STORED_SESSION: Cleanup = { sessionKey: true, owners: [], quietAccountIds: [] };
+function parseCleanup(raw: string): Cleanup {
+  const parsed = CleanupRecord.safeParse(parseJson(raw));
+  if (!parsed.success) return ERASE_STORED_SESSION;
+  const { sessionKey, ownerTokens, ownerToken, quietAccountId, earlierQuietAccountIds } = parsed.data;
+  const owners = ownerTokens ?? (ownerToken == null ? [] : [ownerToken]);
+  const quietAccountIds = [...(quietAccountId === null ? [] : [quietAccountId]), ...(earlierQuietAccountIds ?? [])];
+  return { sessionKey, owners, quietAccountIds };
+}
+
+function serializeCleanup({ sessionKey, owners, quietAccountIds }: Cleanup): string {
+  return JSON.stringify({ sessionKey, ownerTokens: owners, quietAccountId: quietAccountIds[0] ?? null, earlierQuietAccountIds: quietAccountIds.slice(1) });
+}
 
 /** Exactly what we persist: no email, phone, name or device data exists to store. */
 export const StoredSession = z.strictObject({
@@ -70,6 +108,8 @@ export class SessionStore {
   private readonly queue = new SerialQueue();
   private installId: Promise<InstallId> | null = null;
   private live: StoredSession | null = null;
+  /** A cleanup record may be on disk (one was started here and not finished): a save pins an owner-less one first. */
+  private recordMayRemain = false;
 
   constructor(storage: SecretStorage = secureStorage, newInstallId: () => InstallId = generateInstallId) {
     this.storage = storage;
@@ -105,7 +145,7 @@ export class SessionStore {
       const parsed = parseJson(raw);
       const session = StoredSession.safeParse(parsed);
       if (!session.success || Date.parse(session.data.expiresAt) <= now.getTime()) {
-        await this.deleteKeys(true, accountIdOf(parsed));
+        await this.deleteKeys(true, unique([accountIdOf(parsed)]));
         return null;
       }
       this.live = session.data;
@@ -121,44 +161,120 @@ export class SessionStore {
       // A save that has not started when its session ends (sign-out, rejection) is dropped: it must never put
       // a token on disk after the user signed out.
       if (this.live?.sessionToken !== valid.sessionToken) return;
+      if (this.recordMayRemain) await this.pinOwnerlessRecord(); // a failure fails the save: the user is told, the new session is never at risk
       await this.storage.setItem(SESSION_KEY, JSON.stringify(valid));
     });
   }
 
   /**
+   * An "erase whatever is stored" record (no owner) must not outlive the session it was written for: before a new
+   * session replaces the stored one, the record is pinned to the token stored NOW (nothing stored: nothing to erase).
+   */
+  private async pinOwnerlessRecord(): Promise<void> {
+    const record = await this.readRecord();
+    if (record === UNREADABLE) throw new Error("the cleanup record cannot be read");
+    if (record === null || !record.sessionKey || record.owners.length > 0) return;
+    const stored = await this.storedToken();
+    if (stored === undefined) throw new Error("the stored session cannot be read");
+    await this.storage.setItem(CLEANUP_KEY, serializeCleanup(stored === null ? { ...record, sessionKey: false } : { ...record, owners: [stored] }));
+  }
+
+  /**
    * Ends `session` (null: whatever is stored, the "start over" path). Always erases that session's own data.
-   * The shared session key is erased only if the session is still the live one.
+   * A cleanup never replaces an unfinished record, it merges into it (F-T-010-6): the record lists every ended token
+   * and account that may still be on disk, and clear and replay apply it with one routine (`applyCleanup`).
    */
   clear(session: StoredSession | null): Promise<void> {
     const live = this.live;
     const owns = session === null || live === null || live.sessionToken === session.sessionToken;
     if (owns) this.live = null;
-    const survivorAccount = owns || live === null ? null : live.accountId;
+    const survivor = this.live; // the session this cleanup must leave alone (null when it ends the live one)
     return this.queue.run(async () => {
-      const { accountId, sessionToken } = session ?? (await this.storedIdentity());
-      const intent: CleanupIntent = { sessionKey: owns, ownerToken: sessionToken, quietAccountId: accountId === survivorAccount ? null : accountId };
-      // Intent first (best effort: a store that cannot write it is reported through the deletes below), so a
+      this.recordMayRemain = true; // until applyCleanup has deleted the record
+      const merged = await this.mergeIntoRecord(session ?? (await this.storedIdentity()), owns, survivor);
+      // Record first (best effort: a store that cannot write it is reported through the deletes below), so a
       // restart at any later point finishes this cleanup instead of restoring the session.
-      await this.storage.setItem(CLEANUP_KEY, JSON.stringify(intent)).catch(() => undefined);
-      await this.deleteKeys(intent.sessionKey, intent.quietAccountId);
-      await this.storage.deleteItem(CLEANUP_KEY); // a failure leaves the intent for the retry or the next start
+      await this.storage.setItem(CLEANUP_KEY, serializeCleanup(merged)).catch(() => undefined);
+      await this.applyCleanup(merged, owns);
     });
   }
 
-  /** Runs inside the queue. An unreadable intent is treated as "erase the stored session". */
+  /** Runs inside the queue. A record that does not parse is treated as "erase the stored session". */
   private async completePendingCleanup(): Promise<void> {
+    this.recordMayRemain = true;
     const raw = await this.storage.getItem(CLEANUP_KEY);
-    if (raw === null) return;
-    const parsed = CleanupIntent.safeParse(parseJson(raw));
-    const intent = parsed.success ? parsed.data : { sessionKey: true, ownerToken: null, quietAccountId: null };
-    // A newer session may have been saved since: the shared key is erased only while it still holds the ending one.
-    const eraseSession = intent.sessionKey && (await this.sessionKeyHeldBy(intent.ownerToken));
-    await this.deleteKeys(eraseSession, intent.quietAccountId);
-    await this.storage.deleteItem(CLEANUP_KEY);
+    if (raw === null) this.recordMayRemain = false;
+    else await this.applyCleanup(parseCleanup(raw), false);
+  }
+
+  /**
+   * The one routine for clear and replay. The shared session key is erased when the cleanup ends the live session, and
+   * otherwise only while it holds a listed token (a newer session may have been saved since) or cannot be parsed.
+   * Every listed quiet window is deleted before the record is.
+   */
+  private async applyCleanup(cleanup: Cleanup, endsLiveSession: boolean): Promise<void> {
+    const eraseSession = cleanup.sessionKey && (endsLiveSession || (await this.sessionKeyHeldBy(cleanup.owners)));
+    await this.deleteKeys(eraseSession, cleanup.quietAccountIds);
+    await this.storage.deleteItem(CLEANUP_KEY); // a failure leaves the record for the retry or the next start
+    this.recordMayRemain = false;
+  }
+
+  /**
+   * The record to write: the old one (if any) plus the ending session. `owners` keeps the ending token and, if the old
+   * record covered it and it is not the survivor's, the stored one: an ended token is never written again (`save` drops
+   * sessions that are not live), so only the stored one can still matter. That bounds the list at two tokens.
+   */
+  private async mergeIntoRecord(ending: EndedIdentity, owns: boolean, survivor: StoredSession | null): Promise<Cleanup> {
+    const old = await this.readRecord();
+    if (old === UNREADABLE) {
+      // What the old record held is unknown, so the new one says "erase whatever is stored" rather than drop that work
+      // (F-T-023-302). It cannot do that while another session is live: the cleanup fails and is retried instead.
+      if (survivor !== null) throw new Error("the cleanup record cannot be read");
+      // With no survivor a readable stored token is an ended one: list it, so a session saved later stays protected
+      // (F-T-023-401). Only when the stored value itself cannot be read is the record left without an owner; `save`
+      // pins such a record to the then-stored token before it writes a new session.
+      const stored = await this.storedToken();
+      const owners = stored === undefined ? [] : unique([ending.sessionToken, stored]);
+      return { sessionKey: true, owners, quietAccountIds: unique([ending.accountId]) };
+    }
+    const stored = await this.storedToken();
+    const covered = old !== null && old.sessionKey && typeof stored === "string" && (old.owners.length === 0 || old.owners.includes(stored));
+    const kept = stored === undefined ? (old?.owners ?? []) : covered && stored !== survivor?.sessionToken ? [stored] : [];
+    // An ending session whose token is unknown (start over with an unreadable store) leaves no owner: erase whatever is stored (F-T-023-301).
+    // So does an old "erase whatever is stored" record while the stored token is still unreadable and no session is live:
+    // narrowing it to the ending token would uncover the session it was written for (F-T-023-601). `save` pins it later.
+    const keepsWildcard = stored === undefined && survivor === null && old !== null && old.sessionKey && old.owners.length === 0;
+    const owners = ending.sessionToken === null || keepsWildcard ? [] : unique([ending.sessionToken, ...kept]);
+    const quietAccountIds = unique([ending.accountId, ...(old?.quietAccountIds ?? [])]).filter((id) => id !== survivor?.accountId);
+    return { sessionKey: owns || (old?.sessionKey ?? false), owners, quietAccountIds };
+  }
+
+  /** The unfinished record, if any; one transient read failure is retried (F-T-023-303), a second one is `UNREADABLE`. */
+  private async readRecord(): Promise<Cleanup | null | typeof UNREADABLE> {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const raw = await this.storage.getItem(CLEANUP_KEY);
+        return raw === null ? null : parseCleanup(raw);
+      } catch {
+        // try once more
+      }
+    }
+    return UNREADABLE;
+  }
+
+  /** The stored token; null when absent or unparseable (the routine erases an unparseable value anyway); undefined when unreadable. */
+  private async storedToken(): Promise<string | null | undefined> {
+    try {
+      const raw = await this.storage.getItem(SESSION_KEY);
+      const stored = raw === null ? null : StoredSession.safeParse(parseJson(raw));
+      return stored?.success ? stored.data.sessionToken : null;
+    } catch {
+      return undefined;
+    }
   }
 
   /** Best effort: "start over" must still delete the session key when the store cannot be READ. */
-  private async storedIdentity(): Promise<{ accountId: string | null; sessionToken: string | null }> {
+  private async storedIdentity(): Promise<EndedIdentity> {
     try {
       const stored = parseJson(await this.storage.getItem(SESSION_KEY));
       const token = (stored as { sessionToken?: unknown } | undefined)?.sessionToken;
@@ -168,16 +284,16 @@ export class SessionStore {
     }
   }
 
-  /** True when the stored session is `ownerToken`'s (or `ownerToken` is null, or the value is unusable anyway). */
-  private async sessionKeyHeldBy(ownerToken: string | null): Promise<boolean> {
+  /** True when the stored session is a listed token's (or no token is listed, or the value is unusable anyway). */
+  private async sessionKeyHeldBy(owners: readonly string[]): Promise<boolean> {
     const raw = await this.storage.getItem(SESSION_KEY);
     if (raw === null) return false;
     const stored = StoredSession.safeParse(parseJson(raw));
-    return ownerToken === null || !stored.success || stored.data.sessionToken === ownerToken;
+    return owners.length === 0 || !stored.success || owners.includes(stored.data.sessionToken);
   }
 
   /** Deletes what was asked for; every delete is attempted, and the first failure is reported. */
-  private async deleteKeys(sessionKey: boolean, quietAccountId: string | null): Promise<void> {
+  private async deleteKeys(sessionKey: boolean, quietAccountIds: readonly string[]): Promise<void> {
     const failures: unknown[] = [];
     const attempt = async (key: () => string) => {
       try {
@@ -187,7 +303,7 @@ export class SessionStore {
       }
     };
     if (sessionKey) await attempt(() => SESSION_KEY);
-    if (quietAccountId !== null) await attempt(() => quietKey(quietAccountId));
+    for (const accountId of quietAccountIds) await attempt(() => quietKey(accountId));
     if (failures.length > 0) throw failures[0];
   }
 
@@ -224,6 +340,11 @@ function parseJson(raw: string | null): unknown {
   } catch {
     return undefined;
   }
+}
+
+/** The values that are not null, each once, in order. */
+function unique(values: readonly (string | null)[]): string[] {
+  return [...new Set(values.filter((value): value is string => value !== null))];
 }
 
 /** The account id inside a stored session, when it still parses well enough to name one. */

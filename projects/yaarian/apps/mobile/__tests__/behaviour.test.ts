@@ -7,6 +7,7 @@
 import * as React from "react";
 
 import { ConsentToggle } from "../src/screens/ConsentToggle";
+import { SessionScope } from "../src/sync/sessionScope";
 import { SettingsScreen } from "../src/screens/SettingsScreen";
 import { AuthController } from "../src/session/authController";
 import { SessionStore } from "../src/session/sessionStore";
@@ -189,7 +190,8 @@ describe("consent switch (M4)", () => {
       }),
     };
     const bus = { subscribe: (listener: (event: unknown) => void) => (listeners.push(listener), () => undefined) };
-    const screen = mountShimmed(ConsentToggle, { api, friendship: { id: FRIENDSHIP, friendHandle: "chai_lover" }, bus } as never);
+    const scope = new SessionScope({ api: api as never, bus: bus as never }); // the scope the screen gets its object from
+    const screen = mountShimmed(ConsentToggle, { scope, friendship: { id: FRIENDSHIP, friendHandle: "chai_lover" } } as never);
     screen.render(); // mount: effects run (subscribe, first load)
     return { api, puts, listeners, screen };
   }
