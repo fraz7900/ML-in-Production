@@ -345,7 +345,9 @@ async function failClosed(services: Services, item: FailClosedItem, controls: Jo
     if (!result.done) {
       try { await upsertRemoval(services, item); } catch { retain(item); return; }
     }
-    await recordStep(services, (db) => finishRemoval(db, services, item.id, item, result));
+    // A replacement whose fresh check cannot be written is retained like a failed upsert (F-T-019-1581, 1591).
+    await recordStep(services, (db) => finishRemoval(db, services, item.id, item, result))
+      .catch((error: unknown) => { if (result.done && result.replacement) retain(item); else throw error; });
   });
 }
 
