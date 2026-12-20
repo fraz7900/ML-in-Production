@@ -15,7 +15,7 @@ import { HttpError } from "./http.js";
 import { RateLimiter } from "./limits.js";
 import { createLogging } from "./logging.js";
 import { registerProfiles } from "./profiles.js";
-import { retryInbox } from "./rooms/join-check.js";
+import { joinChecker } from "./rooms/join-check.js";
 import { liveKitMedia, retryRoomCleanup } from "./rooms/media.js";
 import { registerRooms } from "./rooms/routes.js";
 import { deleteExpiredReports, registerSafety } from "./safety/routes.js";
@@ -87,6 +87,7 @@ export function buildApp(options: Options = {}) {
     pool, config, delivery: new Delivery(options.push, logging.warnDeliveryDropped), rate: new RateLimiter(redis, options.redisPrefix),
     media: options.media ?? liveKitMedia(config),
     warnRoomCleanup: logging.warnRoomCleanup,
+    warnUnpersistedRemoval: logging.warnUnpersistedRemoval,
   };
   app.get("/health", async () => ({ ok: true }));
   app.get("/healthz", async () => ({ ok: true }));
@@ -100,6 +101,7 @@ export function buildApp(options: Options = {}) {
   registerRooms(app, services);
   registerSafety(app, services);
 
+  const removals = joinChecker(services).createRemovalRetries(logging.warnUnpersistedRemoval);
   let timer: NodeJS.Timeout | undefined;
   let maintenance: Promise<void> | undefined;
   if (options.maintenance) {
@@ -110,7 +112,7 @@ export function buildApp(options: Options = {}) {
         if (maintenance) return;
         maintenance = (async () => {
           await retryRoomCleanup(services);
-          await retryInbox(services);
+          await removals.retryInbox();
           await expireRingingCalls(services);
           await reconcileAcceptedCalls(services);
           await change(pool, (db, deliver) => expireRequests(db, deliver, services.delivery, null));
@@ -124,6 +126,7 @@ export function buildApp(options: Options = {}) {
   app.addHook("onClose", async () => {
     clearInterval(timer);
     await maintenance;
+    await removals.close();
     redis.disconnect();
     if (!options.pool) await pool.end();
   });

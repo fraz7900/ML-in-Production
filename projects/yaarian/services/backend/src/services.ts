@@ -12,4 +12,7 @@ export interface Services {
   rate: RateLimiter;
   media: Media;
   warnRoomCleanup(): void;
+  // The fixed-code `livekit_removal_unpersisted` alert with an aggregate count (join-check design R10). buildApp always
+  // sets it; it is optional only so that test doubles need not.
+  warnUnpersistedRemoval?(count: number): void;
 }

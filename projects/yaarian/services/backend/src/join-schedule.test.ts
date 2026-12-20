@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { readConfig } from "./config.js";
 import * as delivery from "./delivery.js";
-import { joinChecker } from "./rooms/join-check.js";
+import { drainDetached, joinChecker } from "./rooms/join-check.js";
 import { joinClock, type Clock } from "./rooms/join-phases.js";
 import type { Media } from "./rooms/media.js";
 import { buildWebhookApp, WEBHOOK_PATH } from "./rooms/webhook.js";
@@ -141,6 +141,8 @@ type Inbox = { event_id: unknown; kind: unknown; room_name: unknown; room_sid: u
 function database(steps: (Transaction | undefined)[], decision?: Decision, work?: Deferred) {
   let inbox: Inbox | undefined;
   let retryAt: number | undefined;
+  let attempts = 0;
+  let alerted = false;
   let nextClient = 0;
   const destroyed: { client: number; error: Error | true }[] = [];
   const unexpected: string[] = [];
@@ -192,7 +194,14 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
     if (sql.startsWith("SELECT account_id FROM call_participants")) return { rows: [{ account_id: call.callee }] };
     if (sql.startsWith("SELECT identity FROM call_participants")) return { rows: [{ identity: IDENTITY }] };
     if (sql === "SELECT clock_timestamp() AS now") return { rows: [{ now: DB_NOW }] };
-    if (/^(SET LOCAL |SELECT (1|id) FROM calls |SELECT 1 FROM blocks |SELECT nonce, kind, state FROM room_provisioning |UPDATE livekit_inbox SET (attempts|alerted))/.test(sql)) {
+    if (sql.startsWith("UPDATE livekit_inbox SET attempts")) return write(() => { attempts++; });
+    if (sql.startsWith("UPDATE livekit_inbox SET alerted")) {
+      const nextAttempts = attempts + (staged?.length ? 1 : 0);
+      if (!inbox || alerted || nextAttempts < Number(args[1])) return { rows: [] };
+      write(() => { alerted = true; });
+      return { rows: [{ event_id: inbox.event_id }] };
+    }
+    if (/^(SET LOCAL |SELECT (1|id) FROM calls |SELECT 1 FROM blocks |SELECT nonce, kind, state FROM room_provisioning)/.test(sql)) {
       return { rows: [] };
     }
     unexpected.push(sql);
@@ -226,7 +235,7 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
       };
     },
   } as unknown as Pool;
-  return { pool, destroyed, unexpected, read: () => ({
+  return { pool, destroyed, unexpected, claimState: () => ({ attempts, alerted }), read: () => ({
     inbox: inbox?.state === "done" ? "done" : inbox && `pending/${inbox.work}`,
     retryAt,
   }) };
@@ -247,8 +256,8 @@ function config() {
   return readConfig({ DEPLOY_ENV: "test", JOIN_CHECK_LOCK_WAIT_MS: String(D) });
 }
 
-async function sendJoin(app: ReturnType<typeof buildWebhookApp>, runtime: ReturnType<typeof config>) {
-  const payload = JSON.stringify({ id: ID, event: "participant_joined", createdAt: Math.floor(Date.now() / 1000),
+async function sendJoin(app: ReturnType<typeof buildWebhookApp>, runtime: ReturnType<typeof config>, id = ID) {
+  const payload = JSON.stringify({ id, event: "participant_joined", createdAt: Math.floor(Date.now() / 1000),
     room: { name: ROOM, sid: SID }, participant: { identity: IDENTITY, sid: PARTICIPANT_SID } });
   const token = new AccessToken(runtime.LIVEKIT_API_KEY, runtime.LIVEKIT_API_SECRET, { ttl: 60 });
   token.sha256 = createHash("sha256").update(payload).digest("base64");
@@ -457,4 +466,164 @@ describe("A decision and detached cleanup", () => {
       await app.close();
     }
   });
+});
+
+const target = { id: ID, roomName: ROOM, roomSid: SID, identity: IDENTITY, participantSid: PARTICIPANT_SID };
+const offline = async () => { throw new Error("unavailable"); };
+
+type Boundary = "ADV" | "FIRE" | "reply";
+
+function boundarySchedules(reply: Reply = "ok") {
+  return schedules<Boundary>([
+    { name: "ADV", ready: (h) => !h.includes("reply") },
+    { name: "FIRE", ready: (h) => h.includes("ADV") && !h.includes("reply") },
+    { name: "reply", ready: () => reply !== "silent" },
+  ]);
+}
+
+describe("B removal", () => {
+  const cases = ["rooms", "participants", "remove"].flatMap((held) =>
+    (["ok", "fail", "silent"] as const).flatMap((reply) =>
+      boundarySchedules(reply).map((schedule) => ({ held, reply, schedule }))));
+  it.each(cases)("$held $reply $schedule", async ({ held, reply, schedule }) => {
+    const clock = new ScheduleClock();
+    const restore = useClock(clock);
+    const rpc = new Deferred();
+    const calls: string[] = [];
+    const store = database([]);
+    const svc = { pool: store.pool, config: config(), warnRoomCleanup() {}, media: {
+      async rooms() {
+        calls.push("rooms");
+        if (held === "rooms") { await rpc.promise; return []; }
+        return calls.length > 3 ? [] : [{ name: ROOM, sid: SID }];
+      },
+      async participants() {
+        calls.push("participants");
+        if (held === "participants") { await rpc.promise; return []; }
+        return [{ identity: IDENTITY, sid: PARTICIPANT_SID }];
+      },
+      async remove() { calls.push("remove"); await rpc.promise; },
+    } } as unknown as Services;
+    try {
+      const settled = observe(clock, joinChecker(svc).failClosed(target));
+      await flush();
+      const initial = [...calls];
+      await replay(schedule, (event) => {
+        if (event === "ADV") clock.advance(5000);
+        if (event === "FIRE" && !settled()) clock.fire(5000);
+        if (event === "reply") rpc.reply(reply, undefined);
+      }, (h) => {
+        const onTime = precedes(h, "reply", "ADV");
+        const done = onTime && (reply === "ok" || held === "remove");
+        const answered = h.includes("reply") || h.includes("FIRE");
+        expect(calls).toEqual(onTime && held === "remove" ? [...initial, "rooms"] : initial);
+        expect(settled()).toEqual(answered ? { at: onTime ? 0 : 5000, value: undefined } : undefined);
+        expect(store.read().inbox).toBe(answered && !done ? "pending/remove" : undefined);
+        expect(store.claimState().attempts).toBe(Number(answered && !done));
+      });
+      expect(store.unexpected).toEqual([]);
+    } finally { restore(); }
+  });
+});
+
+describe("C record chain and D claims", () => {
+  const cases = ["U-", "U~", "S-", "K+", "K-", "K~", "S0"].flatMap((step) =>
+    boundarySchedules().map((schedule) => ({ step, schedule })));
+  it.each(cases)("$step $schedule", async ({ step, schedule }) => {
+    const clock = new ScheduleClock();
+    const restore = useClock(clock);
+    const upsert = new Transaction();
+    const claim = new Transaction(step === "S-" ? /SET attempts/ : undefined);
+    const store = database([upsert, claim]);
+    let warningCalls = 0;
+    const svc = { pool: store.pool, config: { ...config(), ROOM_CLEANUP_ALERT_ATTEMPTS: step === "S0" ? 2 : 1 },
+      media: { rooms: offline }, warnRoomCleanup() { warningCalls++; } } as unknown as Services;
+    const failUpsert = step.startsWith("U");
+    const reachClaim = !failUpsert && step !== "S-";
+    const reply = step.endsWith("~") ? "unknown" : step.endsWith("-") ? "fail" : "ok";
+    try {
+      const settled = observe(clock, joinChecker(svc).failClosed(target));
+      await flush();
+      if (!failUpsert) upsert.reply("ok");
+      await flush();
+      await replay(schedule, (event) => {
+        if (event === "ADV") clock.advance(2500);
+        if (event === "FIRE" && !settled()) clock.fire(2500);
+        if (event === "reply") {
+          if (step === "S-") claim.gate.reply("fail", undefined);
+          else (failUpsert ? upsert : claim).reply(reply);
+        }
+      }, (h) => {
+        const replied = h.includes("reply");
+        const claimCommits = reachClaim && replied && reply !== "fail";
+        expect(upsert.statements).toEqual(["BEGIN", "COMMIT"]);
+        expect(claim.statements).toEqual(failUpsert ? [] : reachClaim ? ["BEGIN", "COMMIT"] :
+          replied ? ["BEGIN", "ROLLBACK"] : ["BEGIN"]);
+        expect(store.read().inbox).toBe(!failUpsert || (replied && reply === "unknown") ? "pending/remove" : undefined);
+        expect(warningCalls).toBe(Number(reachClaim && step !== "S0"));
+        expect(store.claimState()).toEqual({ attempts: Number(claimCommits), alerted: claimCommits && step !== "S0" });
+        expect(settled()).toEqual(replied || h.includes("FIRE") ?
+          { at: h.includes("ADV") ? 2500 : 0, value: undefined } : undefined);
+      });
+      await drainDetached(svc);
+      if (reachClaim) {
+        await joinChecker(svc).failClosed(target);
+        expect(warningCalls).toBe(step === "K-" ? 2 : 1);
+        expect(store.claimState()).toEqual({ attempts: step === "K-" ? 1 : 2, alerted: true });
+      }
+      expect(store.unexpected).toEqual([]);
+    } finally { restore(); }
+  });
+});
+
+it("AT-r10-alerts: admission, overflow and close emit aggregate counts", async () => {
+  const clock = new ScheduleClock();
+  const restore = useClock(clock);
+  const pool = { connect: offline } as unknown as Pool;
+  const runtime = config();
+  const svc = { pool, config: runtime, media: { rooms: offline }, warnRoomCleanup() {} } as unknown as Services;
+  const lines: string[] = [];
+  const app = buildWebhookApp({ pool, config: runtime, ...joinChecker(svc), log: (line) => lines.push(line) });
+  const counts = () => lines.map((line) => JSON.parse(line) as { error: string; count?: number })
+    .filter((line) => line.error === "livekit_removal_unpersisted").map((line) => line.count);
+  try {
+    for (let index = 0; index < 257; index++) expect(await sendJoin(app, runtime, `event_${index}`)).toBe(503);
+    expect(counts()).toEqual(Array<number>(257).fill(1));
+    clock.expectDeadlines(...Array<number>(256).fill(1000));
+  } finally {
+    await app.close();
+    restore();
+  }
+  expect(counts()).toEqual([...Array<number>(257).fill(1), 256]);
+  clock.expectDeadlines();
+});
+
+it("F-T-019-1502 duplicate admission keeps one R10 timer, increasing backoff and one warning", async () => {
+  const clock = new ScheduleClock();
+  const restore = useClock(clock);
+  const warnRoomCleanup = vi.fn();
+  const svc = { pool: { connect: offline }, config: { ...config(), ROOM_CLEANUP_ALERT_ATTEMPTS: 2 },
+    media: { rooms: offline }, warnRoomCleanup } as unknown as Services;
+  const alerts: number[] = [];
+  const retries = joinChecker(svc).createRemovalRetries((n) => alerts.push(n));
+  try {
+    await retries.failClosed(target);
+    await retries.failClosed(target);
+    expect(alerts).toEqual([1]);
+    let at = 0;
+    for (let i = 1; i <= 31; i++) {
+      at += Math.min(i, 30) * 1000;
+      clock.expectDeadline(at);
+      clock.advance(at);
+      clock.fire(at);
+      await flush();
+      expect(warnRoomCleanup).toHaveBeenCalledTimes(Number(i >= 2));
+    }
+  } finally {
+    await retries.close();
+    restore();
+  }
+  clock.expectDeadlines();
+  expect(alerts).toEqual([1, 1]);
+  expect(warnRoomCleanup).toHaveBeenCalledTimes(1);
 });
