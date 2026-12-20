@@ -32,6 +32,9 @@ export async function isolatedDatabase() {
   const owner = new Pool({ connectionString: url.href, connectionTimeoutMillis: 2500 });
   await owner.query(`CREATE SCHEMA ${schema}`);
   url.searchParams.set("options", `-c search_path=${schema}`);
+  // F-T-019-1927: the suite's connections carry its schema as application_name, so a test can watch only its own
+  // sessions in pg_stat_activity (which is database-wide).
+  url.searchParams.set("application_name", schema.slice(0, 63));
   const pool = createAppPool(url.href);
   async function close() {
     await pool.end();
