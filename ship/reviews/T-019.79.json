@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "959eea9abfa85b85e3618a5261b7b1f87f0473da",
+  "base": "95822ba71ee6185f7b5238768f736fbfa6910289",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "f765c89c-f876-4c71-bf11-1d3a72689d4b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T16:45:55.860033+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus second reviewer, restack-only check of PR #109 (agent/T-019-1d-h, T-019 slice 1d-h, test-only schedule harness) at 959eea9. Verdict: PASS, no findings. (1) Diff identity: git diff origin/main...959eea9 (merge-base 95822ba) is byte-identical to git diff 3dd72ec 1c47969: the same two files (services/backend/docs/pr109-astra-probe.mjs +21, services/backend/src/join-schedule.test.ts +460), 481 insertions, no deletions. 95822ba's tree equals d6bb4bd (#108's restacked head). Since dispatch, origin/main has advanced to d1a0221 (#85). That commit changes only apps/mobile files, and git merge-tree of origin/main with 959eea9 is clean. (2) Probe targets: all four source strings that pr109-astra-probe.mjs rewrites (the closed, due, dropped and denial probes) are still present exactly once in rooms/webhook.ts and rooms/join-check.ts on main's code, so the review probes still apply. (3) Local checks from projects/yaarian on 959eea9, with the local stack on 127.0.0.1: npm ci --ignore-scripts OK; npm run typecheck clean; npm run lint clean; src/join-schedule.test.ts run 3 times, 68/68 each time. (4) Full backend suite: first run 393/394, while another reviewer's backend suite was running against the same local Postgres. The failing test was different on each run. After that process exited, the suite still showed 2 failures: join-removal 'postcommit cleanup cannot hold up a committed denial indefinitely' and room-generation F-T-019-452 'migration 010 ...' (a 5 s timeout). The same 2 failures appear with join-schedule.test.ts excluded (324/326). Each file passes alone (26/26 and 6/6), and backend.test.ts passes alone (80/80). These are local load and shared-database timing effects in existing tests, not caused by #109; no finding is raised. (5) gh pr checks 109: check (3.11), check (3.12) and yaarian all pass at head 959eea9. I did not read any other review of 959eea9.",
+    "findings": []
+  }
+}
