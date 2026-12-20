@@ -89,3 +89,32 @@ it("F-T-019-1501 an entry stays while the replacement's write keeps failing", as
   await retries.close();
   expect(alerts).toEqual([1, 1]);
 });
+
+// A pool whose every transaction fails, with a LiveKit that lists the room and shows a replacement participant.
+const replaced = (extra: object = {}) => stubServices({ config: readConfig({ DEPLOY_ENV: "test", ROOM_CLEANUP_ALERT_ATTEMPTS: "1" }),
+  media: { rooms: async () => [{ name: "R", sid: "RM_1" }], participants: async () => [{ identity: "u", sid: "PA_new" }] }, ...extra });
+
+it("F-T-019-1581/1591 a first pass that finds a replacement and cannot write its fresh check retains the target", async () => {
+  const alerts: number[] = [];
+  const retries = joinChecker(replaced()).createRemovalRetries((count) => alerts.push(count));
+  await retries.failClosed(target);
+  expect(alerts).toEqual([1]);
+  await retries.close();
+  expect(alerts).toEqual([1, 1]);
+});
+
+it("F-T-019-1592 a failed replacement write in the retry counts an attempt", async () => {
+  const warnRoomCleanup = vi.fn();
+  let online = false;
+  const media = { rooms: async () => {
+    if (!online) throw new Error("unavailable");
+    return [{ name: "R", sid: "RM_1" }];
+  }, participants: async () => [{ identity: "u", sid: "PA_new" }] };
+  const retries = joinChecker(replaced({ media, warnRoomCleanup })).createRemovalRetries(() => undefined);
+  await retries.failClosed(target);
+  expect(warnRoomCleanup).not.toHaveBeenCalled();
+  online = true;
+  // close() runs the one pending retry: it finds the replacement, the write fails, and the attempt threshold (1) is met.
+  await retries.close();
+  expect(warnRoomCleanup).toHaveBeenCalledOnce();
+});
