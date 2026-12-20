@@ -14,8 +14,8 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    // Plain Node ESM tooling scripts (T-022): declare the three globals they use instead of adding a `globals` package.
+    // Plain Node ESM tooling scripts (T-022): declare the globals they use instead of adding a `globals` package.
     files: ["scripts/**/*.mjs"],
-    languageOptions: { globals: { console: "readonly", process: "readonly", URL: "readonly" } },
+    languageOptions: { globals: { console: "readonly", process: "readonly", URL: "readonly", Buffer: "readonly", fetch: "readonly" } },
   },
 );

@@ -24,10 +24,9 @@ jobs:
         working-directory: projects/yaarian
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      # pnpm version comes from `packageManager` (with its sha512). No corepack in CI.
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          package_json_file: projects/yaarian/package.json
+      # The pnpm that runs is the registry archive whose sha512 equals the one committed in `packageManager`
+      # (F-T-022-404): the usual pnpm setup action strips that digest and self-updates by version, so it is not used.
+      - run: node scripts/install-pinned-pnpm.mjs
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: projects/yaarian/.nvmrc
@@ -36,11 +35,17 @@ jobs:
       # Unit tests and mutation probes of the supply-chain guards (T-022 fix pass 1); probes use RUNNER_TEMP.
       - run: node --test scripts/*.test.mjs
       - run: node scripts/check-pnpm-guards.mjs
+      # Before any install: every locked version's registry signature against the LOCKFILE integrity (F-T-022-407),
+      # and every locked package that declares a lifecycle script has a denied-build decision (F-T-022-405).
+      - run: node scripts/verify-lock-signatures.mjs
       - run: pnpm install --frozen-lockfile
-      # Registry signatures, checked against the lockfile integrity.
+      # D-072: no dependency script ran, and every installed script-declaring package has a denied-build decision.
+      - run: node scripts/check-installed-builds.mjs
+      # Second opinion; it verifies fewer versions than are installed (951 of 1039), so it is NOT the coverage path.
       - run: pnpm audit signatures
-      # Provenance attestations (pnpm has no check): npm audit over a hoisted copy of the same lockfile.
-      - run: bash scripts/npm-signature-parity.sh
+      # Provenance attestations (pnpm has no check) and registry signatures of every installed copy: npm audit over a
+      # hoisted copy of the same lockfile.
+      - run: node scripts/npm-signature-parity.mjs
       - run: docker compose -f infra/docker-compose.yml up -d --wait
       - run: pnpm run typecheck
       - run: pnpm run lint

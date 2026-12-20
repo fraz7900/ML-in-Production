@@ -16,8 +16,8 @@ test("passes when every installed package with a lifecycle script has an explici
 });
 
 test("removing the esbuild decision is reported", () => {
-  const { esbuild: _removed, ...rest } = DECISIONS;
-  assert.deepEqual(findUndecidedBuilds(DECLARED, rest), ["esbuild"]);
+  const withoutEsbuild = Object.fromEntries(Object.entries(DECISIONS).filter(([name]) => name !== "esbuild"));
+  assert.deepEqual(findUndecidedBuilds(DECLARED, withoutEsbuild), ["esbuild"]);
 });
 
 test("a decision that is true is reported (it needs the human)", () => {

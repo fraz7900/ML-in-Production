@@ -5,7 +5,19 @@
 import assert from "node:assert/strict";
 import { createSign, generateKeyPairSync } from "node:crypto";
 import { test } from "node:test";
-import { lockEntries, verifyEntry } from "./verify-lock-signatures.mjs";
+import { declaresBuildScript, lockEntries, lockEntriesByDocument, verifyEntry } from "./verify-lock-signatures.mjs";
+
+test("a manifest with hasInstallScript or a lifecycle script declares a build; one without does not", () => {
+  assert.equal(declaresBuildScript({ hasInstallScript: true }), true);
+  assert.equal(declaresBuildScript({ scripts: { postinstall: "node install.js" } }), true);
+  assert.equal(declaresBuildScript({ scripts: { test: "vitest", prepare: "tsc" } }), false);
+  assert.equal(declaresBuildScript({}), false);
+});
+
+test("lockEntriesByDocument keeps pnpm's own closure (first document) apart from the project's packages", () => {
+  const text = "packages:\n\n  pnpm@11.29.0:\n    resolution: {integrity: sha512-A}\n\n---\npackages:\n\n  zod@4.6.7:\n    resolution: {integrity: sha512-B}\n";
+  assert.deepEqual(lockEntriesByDocument(text).map((entries) => entries.map(({ name }) => name)), [["pnpm"], ["zod"]]);
+});
 
 const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
 const KEY_ID = "SHA256:test-key";

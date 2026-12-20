@@ -329,13 +329,42 @@ of the single merge commit restores `package-lock.json`, the npm CI and the docs
 1. **No `devEngines`.** Measured with pnpm 11.29.0: when `devEngines.packageManager` and `packageManager` are both
    present, pnpm prints `Cannot use both "packageManager" and "devEngines.packageManager" ... "packageManager" will be
    ignored` on every call, so the sha512 pin would not be enforced by pnpm. `devEngines` is dropped. npm is refused
-   instead by `"engines": {"npm": "please-use-pnpm"}` plus `engine-strict=true` in `.npmrc` (tested: `npm install`
-   exits 1 with `EBADENGINE`). `scripts/check-pnpm-guards.mjs` asserts both.
+   instead by `"engines": {"npm": "please-use-pnpm"}` plus `engine-strict=true` in `.npmrc`. Tested: in a minimal
+   project with the same two settings `npm install` exits 1 with `EBADENGINE`; in the real tree `npm ci` exits 1 for
+   lack of a `package-lock.json` (`EUSAGE`) and `npm install` exits 1 on the `workspace:` protocol
+   (`EUNSUPPORTEDPROTOCOL`), before the engines check is reached (F-T-022-307). `scripts/check-pnpm-guards.mjs`
+   asserts both settings.
 2. **`packageManagerDependencies` in `pnpm-lock.yaml`.** pnpm records `pnpm` and `@pnpm/exe` (with its platform
    binaries) under the root importer. They are pnpm itself, not project dependencies, and are not installed
    (`pmOnFail: error`). `lockfile-diff.mjs` lists them separately and does not compare them.
 3. **Age floor and the committed lockfile: see D-045** (the npm lockfile on main pins 101 versions that are younger
    than 14 days today).
+
+## Fix pass 1 decisions (PR #58 round 1; findings F-T-022-401..409, 301..311)
+
+4. **Guards read what pnpm resolves, and the raw files first** (401, 402): scoped registries, `registries`,
+   `pnpmfile`, `globalPnpmfile` and `configDependencies` are rejected before the first pnpm call and again as resolved.
+5. **Age exceptions are an approved set, not lockfile membership** (403): `scripts/approved-release-age-exclude.txt`
+   (sorted, 169 = D-045's 101 plus D-048's 68), digest pinned in `scripts/pnpm-guard-exclude.mjs`.
+6. **CI runs the pnpm archive whose sha512 is committed** (404): `scripts/install-pinned-pnpm.mjs` replaces
+   `pnpm/action-setup`, which strips the digest. Corepack was the alternative; it checks the sha512 only on first
+   download, so the installer (download, compare, `npm install` of that exact file) is the stronger path.
+7. **Signature coverage** (407, 310): `pnpm audit signatures` verifies 951 of the 1039 installed name@version, and npm's
+   own audit takes the integrity from the registry manifest (N2), not from our lockfile. So
+   `scripts/verify-lock-signatures.mjs` verifies every lockfile entry against the LOCKFILE integrity before install
+   (it also fails a locked script-declaring package without a denied-build decision, 405), and the npm parity step
+   audits every installed copy and the attestations after install.
+8. **Build decisions** (405, 306, D-072): the replacement for acceptance 6's "removing an allowed build fails the
+   install" is `scripts/check-installed-builds.mjs` (no installed script-declaring package lacks a `false` decision or
+   has run) in CI on every install, plus the pre-install check above and the guard's fixed list of denied builds.
+9. **Parity counts** (406, BLOCKED for a human decision): the baseline counts are copies in npm's layout (1349 copies,
+   64 versions with several copies); pnpm's hoisted layout of the same 1039 name@version is 1120 copies (39 versions
+   with several copies). The parity script keeps the attested-set comparison and pins the pnpm-layout counts as a
+   regression guard; it does not claim the npm counts.
+10. **Section 5 step 6 cross-check not implemented** (309): `pnpm list -r --depth Infinity --json --lockfile-only`
+    against the parsed set is dropped. Three independent parsers now agree on the 1136 project entries: `lockfile-diff.mjs`,
+    `verify-lock-signatures.mjs` (1154 including pnpm's own closure) and the reviewers' YAML-based verification
+    (`astra-sc-verify.py`, `r1c`), and the installed tree (1039) is a subset of that set (`astra-sc-coverage.py`).
 
 ## Sources
 

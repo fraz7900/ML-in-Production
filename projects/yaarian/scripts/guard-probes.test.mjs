@@ -95,6 +95,14 @@ for (const [label, { expect, apply }] of Object.entries(MUTATIONS)) {
   });
 }
 
+test("the pre-install lock check fails when the esbuild build decision is removed (astra-sc-build.sh scenario, F-T-022-405)", () => {
+  const dir = scratchCopy("lock-build");
+  MUTATIONS.missing.apply(dir);
+  const result = spawnSync("node", ["scripts/verify-lock-signatures.mjs"], { cwd: dir, encoding: "utf8" });
+  assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
+  assert.match(result.stderr, /esbuild@\S+ declares a lifecycle script and has no allowBuilds: false decision/);
+});
+
 test("removing entries from the exclude list is allowed (it must be possible to shrink it)", () => {
   const dir = scratchCopy("shrink");
   const file = join(dir, "pnpm-workspace.yaml");

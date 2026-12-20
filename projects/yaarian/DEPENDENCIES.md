@@ -161,20 +161,45 @@ pnpm 11 reads only auth and registry settings from `.npmrc` and only `pnpm_confi
 `.npmrc` guard lines and the `NPM_CONFIG_*` agent environment no longer guard pnpm. The committed
 `pnpm-workspace.yaml` does, and `node scripts/check-pnpm-guards.mjs` (a CI step) asserts the values pnpm resolves:
 
-- `minimumReleaseAge: 20160` (14 days) with `minimumReleaseAgeStrict`; `saveExact`; registry only
-  (`blockExoticSubdeps`, no `.pnpmfile`, no `overrides`, every lockfile `resolution` is an integrity hash).
-- `ignoreScripts` and `strictDepBuilds`; `allowBuilds` lists `esbuild`, `@parcel/watcher` and `fsevents` as `false`
-  (reviewed, never run). An entry set to `true` needs the human. Measured in T-022: the converted lockfile has no
-  `requiresBuild` markers, so `strictDepBuilds` and `allowBuilds` are inert today (removing an entry does not fail the
-  install). The real block is `ignoreScripts: true` (asserted by the guard script): after an install esbuild's
-  `postinstall` has not run (`bin/esbuild` is still the 9,350-byte JS stub) and `@parcel/watcher` has no `build/`.
+- `minimumReleaseAge: 20160` (14 days) with `minimumReleaseAgeStrict`; `saveExact`; registry only: no `.pnpmfile.*`, no
+  `pnpmfile`, `globalPnpmfile` or `configDependencies` setting (checked in the raw files before pnpm runs and as pnpm
+  resolves them), no `overrides`, no scoped (`@scope:registry`, `registries`, `namedRegistries`) route in project,
+  workspace or user config (pnpm's built-in `@jsr` route is allowed and no locked package uses it), every locked scope
+  resolves to `https://registry.npmjs.org/`, every lockfile `resolution` is an integrity hash. Scripts and CI use pnpm
+  as resolved here, so a hook or a registry route cannot be added unnoticed (F-T-022-401, F-T-022-402).
+- `ignoreScripts: true` is the real block and never changes. `allowBuilds` lists `esbuild`, `@parcel/watcher` and
+  `fsevents` as `false` (reviewed, never run); an entry set to `true` or an unreviewed entry needs the human. Gates
+  (F-T-022-405, D-072): the guard fails if any of the three decisions is removed or not `false`;
+  `scripts/verify-lock-signatures.mjs` fails BEFORE install if any locked project package whose registry manifest
+  declares a lifecycle script has no `false` decision; `scripts/check-installed-builds.mjs` fails AFTER every install if
+  an installed script-declaring package has no decision or is not listed by pnpm as a pending (not run) build.
+  D-072 replaced the spec's "removing an allowed build fails the install" test by this check, which now runs in CI on
+  every install. Why the install itself does not fail: `ignoreScripts: true` short-circuits build handling, so pnpm's
+  own `strictDepBuilds`/`allowBuilds` layer is untested; the explanation in the first version of this file (no
+  `requiresBuild` markers) was probably wrong, since lockfile v9 never records them.
 - `pmOnFail: error` (pnpm never downloads another pnpm), `verifyDepsBeforeRun: error`, `verifyStoreIntegrity`.
 - `trustPolicy: no-downgrade` is left off (D-031 recommendation a); the flagged packages are recorded below.
-- CI also runs `pnpm audit signatures` and `scripts/npm-signature-parity.sh` (npm's attestation check over a hoisted
-  copy of the same lockfile). It compares the SET of attested name@version, not instance counts (npm audits every
-  installed copy: baseline 1350 / 1350 / 370 copies; npm and pnpm place duplicates in different numbers of
-  directories): 306 unique attested in the npm baseline, 305 under pnpm, the difference being exactly `react@19.3.1`
-  (D-048, below).
+- **Which step covers what (F-T-022-407).** `pnpm audit signatures` is a second opinion only: it verifies 951 of the 1039
+  installed name@version. The gating coverage is (1) `scripts/verify-lock-signatures.mjs`, before install: the registry
+  ECDSA signature of EVERY lockfile entry (1154, both lockfile documents) against the LOCKFILE integrity, which ties
+  signature, lockfile and installed bytes for all 1039; and (2) `scripts/npm-signature-parity.mjs`, after install:
+  `npm audit signatures` over a hoisted copy of the same lockfile audits every installed copy (1120, 0 invalid, 0
+  missing) and checks provenance attestations (305 attested name@version, set equal to the npm baseline's 306 minus
+  `react@19.3.1`, D-048; sha256 pinned in the script).
+- **Open (F-T-022-406, BLOCKED for a human decision).** The T-022 acceptance 5 baseline counts (1350 audited / 1350 signed /
+  370 attested) are copies in npm's layout. The same 1039 name@version installed by pnpm's hoisted layout are 1120 / 1120 /
+  323 copies (npm layout measured the same way: 1349 copies, 64 versions with more than one copy; pnpm hoisted: 1120
+  copies, 39 versions with more than one copy), so equal copy counts cannot hold from this lockfile. The parity script
+  keeps the set comparison and also pins the pnpm-layout counts as a regression guard; it does not claim the npm
+  baseline counts. Evidence: `ship/reports/review-artifacts/T-022/23-406-layout-evidence.txt`.
+- **pnpm itself.** `package.json` `packageManager` pins `pnpm@11.29.0+sha512.<hex>`. CI does not use `pnpm/action-setup`
+  (it strips the digest and self-updates by version): `scripts/install-pinned-pnpm.mjs` downloads the registry archive,
+  compares its sha512 with the committed pin and installs THAT archive (F-T-022-404). Locally, either do the same
+  (`PNPM_INSTALL_DIR=<worktree>/data/pinned-pnpm node scripts/install-pinned-pnpm.mjs`, then put
+  `<dir>/node_modules/.bin` first on `PATH`) or use corepack with `COREPACK_HOME=<worktree>/data/corepack` and
+  `COREPACK_DEFAULT_TO_LATEST=0`; corepack checks the sha512 only when it first downloads a version and trusts its cache
+  afterwards, so a cache is verified again by running the installer script (F-T-022-305). Never run `pnpm` outside
+  `projects/yaarian` without these set: corepack would otherwise fetch the latest pnpm.
 
 ### `minimumReleaseAgeExclude` (D-051, expires 2026-12-31)
 
@@ -185,6 +210,19 @@ days at migration time, so `pnpm-workspace.yaml` lists exactly those 169 `name@v
 add or bump. `scripts/check-pnpm-guards.mjs` asserts every entry is an exact `name@version` present in the lockfile and
 FAILS once 2026-12-31 has passed while the list is non-empty (`scripts/pnpm-guard-exclude.test.mjs` proves both with a
 fake date). By then all entries are at least 14 days old: delete the list in a small PR.
+
+Lockfile membership is not approval (F-T-022-403): the entries must also be a duplicate-free SUBSET of the approved set,
+committed sorted in `scripts/approved-release-age-exclude.txt` (the D-045 101 from `02-pnpm-import.txt` plus the D-048 68
+from `12-experiment-extra-68-young-versions.txt`; digest pinned in `scripts/pnpm-guard-exclude.mjs`). An added or
+duplicate entry fails, removing entries passes, and changing the approved list needs a new human decision.
+
+### `trustPolicy: no-downgrade` probe result (D-031, F-T-022-408)
+
+Probed 2026-12-19 in a scratch copy with `trustPolicy: no-downgrade` added to `pnpm-workspace.yaml` and
+`pnpm install --frozen-lockfile`: one lockfile entry is flagged, `pino@9.14.0` ("High-risk trust downgrade ... possible
+package takeover", `ERR_PNPM_TRUST_DOWNGRADE`). The same version is pinned by main's `package-lock.json` and installed
+by npm today. Per D-031 (a) the policy stays off; the flagged list is exactly `pino@9.14.0`. Log:
+`ship/reports/review-artifacts/T-022/24-trustpolicy-probe.txt`.
 
 ### react 19.3.0 and react-dom's unmet peer (D-048, D-052)
 
