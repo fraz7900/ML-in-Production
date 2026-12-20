@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "task": "T-027",
+  "verdict": "PASS",
+  "reviewed_head": "711e0ef0402b775ffab2d058f93e8c51e055b176",
+  "base": "ca71ec1888c0210de065851088c6e6789a82fbef",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "ae2a6464-82f6-4a3c-8899-786e4a4cd8f2"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/friends.ts"
+  ],
+  "written_at": "2026-12-20T03:01:44.912774+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 711e0ef0402b775ffab2d058f93e8c51e055b176, verified against PR #61. The delta from ca71ec1 changes one comment. All four findings fixed against D-080 and the amended U5/U1/U2 in main:tasks/T-027.fix1.md. No new delta defects. No new toggle disclosure or block-specific signal to the peer beyond the approved differences. D-087 carries 201–203 into slice 2 (profile/discovery scope, suspended peer, expiry wording). D-061 allows new requests and excludes that path. Main 4805683 friends.ts:119–130,184–186,195–203 and migration 001_core.sql support the generic 404, fresh friendship, separate chat and consent keys and hidden removed rows. Transactional removal, consent deletion and call termination with response-independent post-commit cleanup are requirements for slice 2 per D-055 and T-025 §1.1. Do not copy the block handler's initiator-only 503 at safety/routes.ts:61–63. Current tokens return 403 not_friends in both fixtures. U1's not_accepted requires T-025.4. npm ci --ignore-scripts, typecheck, lint and shared tests (214 passed) succeeded. Root check.sh passed (83 passed, one optional GPU skip). The unchanged copied reproduction s1-r2-astra-parity.mjs fails only the superseded unconditional U5 assertion. The fix commit contains no failing test under protocol §4.2. D-080 superseded that expectation and the brief requires comment only. The separate s1-r2-astra-d080.mjs passes 16 paired cases. From projects/yaarian after typecheck, redirect each file into node --import tsx --input-type=module. These exercise real handlers with simulated storage and media, substituting the specified ordinary action and removal for the future DELETE. No database or live DELETE integration was tested.",
+    "findings": [
+      {
+        "id": "F-T-027-101",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/friends.ts",
+        "line": 127,
+        "title": "Live calls distinguish unfriend from block even on REST",
+        "evidence": "Lines 114–117 and 127–130 now limit the exception to the live call's end. For both roles, accepted calls give hangup versus ended in call.ended, with identical GET state and 200 ended on retry. Ringing gives cancelled or declined versus ended, matching frames and GET, then 409 conflict versus 200 ended. These are exactly the D-080 exceptions (safety/routes.ts:52–58, calls/routes.ts:281–342). All four prior terminal states matched across fixtures, as did tokens, new call attempts and pushes. No consent field or block reason reached the peer.",
+        "test": "ship/reports/review-artifacts/T-027/s1-r2-astra-d080.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-027-102",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/friends.ts",
+        "line": 114,
+        "title": "Qualify the call event promise when expiry wins",
+        "evidence": "Lines 114–119 apply D-054 only after expiry checks. At the ring deadline both fixtures sent call.expired to both parties and call.missed only to the callee. At the duration deadline both emitted call.ended with reason ended and no push. See calls/routes.ts:77–103,320–329 and T-025 §1.1 steps 2 and 4. Retain the guarded update and recheck in slice 2. Wording clarification is already tracked by 203.",
+        "test": "ship/reports/review-artifacts/T-027/s1-r2-astra-d080.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-027-103",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/friends.ts",
+        "line": 120,
+        "title": "Distinguish silent friendship removal from call delivery to other sessions",
+        "evidence": "Lines 120–122 now separate best-effort call delivery from silent friendship removal. Both initiating listeners and the peer received the same call body. Only the blocker received block.applied in the block fixture. No friendship, request or consent event was generated. See delivery.ts:105–126, calls/routes.ts:91,332 and safety/routes.ts:58. Preserve the extra session assertion in U1/U2.",
+        "test": "ship/reports/review-artifacts/T-027/s1-r2-astra-d080.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-027-104",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/friends.ts",
+        "line": 123,
+        "title": "Name the routes returning 404 and the DELETE exception",
+        "evidence": "Lines 123–130 distinguish party DELETE (204 even after either direction of removal) from active-only access. Copied reproduction confirmed removed party lookup, non-party 404 and suspended caller 401 (friends.ts:59–76, auth/routes.ts:24–38). Valid chat GET/POST, consent GET/PUT for both toggle values and call creation yielded 404 not_found in both fixtures (chat.ts:18,37, consent/routes.ts:71,84, calls/routes.ts:245). U3 should also cover the suspended peer in 202.",
+        "test": "ship/reports/review-artifacts/T-027/s1-r2-astra-parity.mjs",
+        "decision": null
+      }
+    ]
+  }
+}

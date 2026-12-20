@@ -1102,3 +1102,8 @@ WSL (as your normal user):
   would reject slice 2's versioned settings replies until slice 3 lands (the design required the app to tolerate the
   field meanwhile). MINOR 203 partly open (3 consent mutants still survive; no leak in real code). Waiting for the Opus
   round-2 delta (873c21d0); then one question to the human (protocol 4.4: shared contract, D-066 does not apply).
+- 2026-12-19 22:15 EST T-027.3 Astra round-2 delta of slice 1 (PR #61, 711e0ef, codex-academic, D-087): PASS. 101-104
+  fixed; the round-1 parity failure reproduced at ca71ec1 and all 16 D-080 comparisons pass at 711e0ef; no new findings.
+  T-027 slice 1 ACCEPTED (D-087; shipctl task kept open for slices 2-3). PR #61 is READY TO MERGE (human). Slice 2
+  (backend unfriend) still waits for the T-025 helper (endIneligibleCalls) on main; its brief carries Opus MINOR
+  F-T-027-201 (profile/discovery also tell unfriend from block), 202 (DELETE with a suspended friend), 203 (wording).
