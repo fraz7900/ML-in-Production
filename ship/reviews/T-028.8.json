@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "PASS",
+  "reviewed_head": "a7edf8134f1589e1bbb93df156b6fd0e463b5c86",
+  "base": "6bc5e81d1fdc14c3ae60d5c4bae5a0e29748c921",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "0c2acfcb-23a6-4760-9654-b0afb90a4061"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/consent.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/signaling.ts"
+  ],
+  "written_at": "2026-12-20T04:17:53.495231+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at a7edf8134f1589e1bbb93df156b6fd0e463b5c86. No gating defects. All 37 new tests failed at e04ca85 and passed at head. Locked install, typecheck, lint and DB-enabled M1 passed (266 shared, 111 backend, 250 mobile, 15 mobile TODOs).",
+    "findings": [
+      {
+        "id": "F-T-028-801",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/contracts.test.ts",
+        "line": 757,
+        "title": "Six invalid schema changes escape the shared tests",
+        "evidence": "The suite passes with optional v2 eventId or offer, an optional frame revision, an unrestricted friendship ID, mine forced equal to mutual, or an embedded equals sign allowed in a receipt. The padding fixture also changes length. The saved guards pass at head and catch all six mutations.",
+        "test": "ship/reports/review-artifacts/T-028/s1c-astra-mutations.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-802",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/consent.ts",
+        "line": 108,
+        "title": "Confirmation comments omit the revised ordering rule",
+        "evidence": "Removing the old delivery promise also removed the ordering guidance requested by T-026. Document that equal confirmed projections retain their revision, changed projections advance it, and only a higher matching confirmation replaces confirmed state.",
+        "test": "ship/reports/review-artifacts/T-028/s1c-astra-ordering.sh",
+        "decision": null
+      }
+    ]
+  }
+}
