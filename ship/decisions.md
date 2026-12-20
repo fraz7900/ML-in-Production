@@ -3244,3 +3244,21 @@ six are the recommended options"). The operator's message, quoted:
   fresh CI run against main green.
 - dcg for the human: 662487 (`cat > data/...` scratch script, redone with the Write tool: an untracked scratch file,
   outside D-162's tracked-source scope).
+
+## D-167 (PENDING; asked 2026-12-20 ~16:40 EST): #119 (T-029 S0b) scan shapes after the D-166 refinement
+
+- Asked by: the orchestrator. Follows D-161 (text-scan limits accepted for #118) and D-166.
+- Facts: #119 at 9379254. The D-166 refinement fixed 461/462 (= Opus 471/472): comments are stripped and only
+  function-literal arguments of deliver(/deliver.required( are skipped (Astra check ship/reviews/T-029.28: all four
+  fixed; real code 49 sites, 0 violations, enforced). Astra found two more text shapes that the skip logic can be
+  fooled by: F-T-029-481 (a regex literal containing `//` is treated as a comment and can hide later code) and
+  F-T-029-482 (a function expression followed by `.bind(...)` or called immediately hides its eager arguments). No
+  production code has either shape; the runtime tests (deadlock test, H-121) remain the behavioural guard. This is the
+  same class D-161 accepted for 303/323/306 (a text scan, not a syntax tree). The Opus check at 9379254 is still
+  running. Separately, CI `yaarian` at 9379254 failed one test (stale-room.test.ts:231, from #120, not scan code;
+  flaky locally as well); a re-run of the failed job is requested to tell flake from defect.
+- Question 1. How should 481/482 be handled?
+  (a) Accept them as documented limits of the text scan (same as D-161), listed in the PR body and the backlog item
+      "syntax-tree lock-site scan"; #119 proceeds once Opus passes and CI is green. RECOMMENDED: each round of text
+      fixes finds new shapes; none exists in real code; the syntax-tree scan is the real fix.
+  (b) One more narrow scan fix for regex literals and .bind/immediate invocation, then one Astra and one Opus check.

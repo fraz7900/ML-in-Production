@@ -1,0 +1,77 @@
+{
+  "summary": "FAIL at 9379254d192b4574d165ecaf967db453af55121c. Original Astra 461/462 and Opus 471/472 reproductions fixed. Two additional S0-2 false negatives reproduced on in-memory changes to POST /v1/blocks (481 and 482). The real backend has 49 sites, zero violations, FENCE_LANDED true. Only S0-2's transaction text processing and tests changed relative to cf959d6, plus one whitespace edit in a test. Inventory, S0-1, S0-5 and enforcement unchanged. Template URL with //, multiline comment, closure first, distinct named reference with and without eager recipients, nested eager and deferred cases passed. After npm ci --ignore-scripts and build:shared, lock-sites.test.ts passed 25/25 and lock-sites.round2-astra.test.ts passed 10/10 separately. Editing only lock-sites.ts back to cf959d6 failed exactly the two new tests (23 passed). Restored, reran both successfully, git clean. CI check 50681134728 passed. Yaarian 50681134724 failed npm run test:m1 (1 failed, 567 passed, 4 skipped). src/stale-room.test.ts:231:20, cleanRoom deletes nothing when the room has another SID: it decides that room as a room_started, keeping attempts. Expected [] and got one entry with two identities. Outside the delta, cause unassessed.",
+  "findings": [
+    {
+      "id": "F-T-029-461",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 118,
+      "title": "S0-2 now catches the original eager recipient and factory expressions",
+      "evidence": "The saved friend-request reproduction now reports S0-2 both for inline lockAccounts and for precomputed targets. Opus 471's await prepareCleanup(db) and comma expression each report S0-2. Reverting only the scanner returned [] on the first new eager recipient assertion. See 482 for a distinct expression shape.",
+      "test": "ship/reports/review-artifacts/T-029/pr119-d166-astra-461.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-462",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 67,
+      "title": "Comments containing deliver( no longer swallow the following statement",
+      "evidence": "The Astra block mutation reports S0-2 with or without the preceding comment. Opus 472's comment and string controls both report S0-2. The multiline block comment mutation also passes. Reverting only the scanner returned [] for the new line-comment test.",
+      "test": "ship/reports/review-artifacts/T-029/pr119-d166-astra-461.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-471",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 118,
+      "title": "Eager deliver.required factory calls and comma expressions are walked",
+      "evidence": "Both saved Opus cases and the plain-call control return [\"S0-2\"]. Same underlying fix as 461.",
+      "test": "ship/reports/review-artifacts/T-029/pr119-d166-opus-471.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-472",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 67,
+      "title": "The original queued-with-deliver comment is ignored",
+      "evidence": "The saved comment and balanced-string control each return [\"S0-2\"]. Same underlying fix as 462.",
+      "test": "ship/reports/review-artifacts/T-029/pr119-d166-opus-471.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-481",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 76,
+      "title": "Regex literals can hide subsequent in-transaction locks as comments",
+      "evidence": "stripComments treats the last two slashes of /\\// as a line comment. In safety/routes.ts immediately before line 66, if (!/\\//.test(other)) await lockAccounts(db, me, other); yields one S0-2 at cf959d6 and zero at head. A trailing-slash regex /\\/*$/ also starts a phantom block comment and hides even a standalone lock on the next line. Both break the transaction walk documented in lock-sites.test.ts:76. Recognize regex tokens before stripping comments.",
+      "test": "ship/reports/review-artifacts/T-029/pr119-r3fix-astra-481.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-482",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 107,
+      "title": "A function expression followed by .bind or invocation hides eager arguments",
+      "evidence": "isFunctionLiteral accepts anything beginning with function. For deliver.required(function (present: boolean) { if (present) return; }.bind(null, (await lockAccounts(db, me, other)).has(me))); the lock executes before registration. The filter deletes the entire call expression. An immediately invoked function returning an action has the same problem. Both produce zero S0-2 hits on cf959d6 and head versus one each with the pre-D-166 scanner supplied as the reproduction's comparison input. This retains a D-166 regression despite the new guarantee at lock-sites.ts:49-52. Check whether the whole argument is a function literal before excluding it.",
+      "test": "ship/reports/review-artifacts/T-029/pr119-r3fix-astra-481.mjs",
+      "decision": null
+    }
+  ]
+}
