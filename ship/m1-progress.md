@@ -1240,3 +1240,5 @@ WSL (as your normal user):
 - ~12:30 EST Dec 20: #105 checks PASS at 5af100f (Astra T-019.76, Opus T-019.77): merge-ready. Operator merged #108 (95822ba). Backlog: F-T-019-1762 side note (test title in pr111-opus-cleanroom-lock-wait.test.ts still says 7 s) and F-T-019-1831 (R10 close-alert wording also applies in test mode) for the 1d-v doc update. Leftover for the human: /tmp/opus105_a.diff.
 
 - ~12:50 EST Dec 20: #109 restack checks PASS at 959eea9 (Astra T-019.78, Opus T-019.79): merge-ready. Operator merged #85 (d1a0221). #86 chore next. Note: under shared-database load some backend tests flake locally (join-removal cleanup, room-generation migration timeout, F-T-016-201); each passes alone and CI is green; backlog item to isolate test databases per run.
+
+- 11:48 EST Dec 20: operator MERGED #109 210eeb5 (and earlier #105 90abe78, #108 95822ba); #110 retargeted and conflicts -> #110 chore started (claude-default 468e7965). #86 chore running (claude3 eab43053).
