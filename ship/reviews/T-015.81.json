@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "PASS",
+  "reviewed_head": "1ed25683103efe4689d304967cfab2c999a217cd",
+  "base": "ac41a1d7c470ed7f91bf30417252bb35aa4e8ebb",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "d5a3729f-0611-4344-9ad3-36c64fccfcd2"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T16:15:17.867107+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for PR #85 at 1ed2568. Both diffs have identical per-file counts across eight files (+621/-6). The lifecycle document matches f7adca0. The only patch-line differences retain #107's ErrorBodySchema import and spec.errorBody argument. Direct probes verified receipt_expired and bad_request on confirm and offer requests, strict confirm parsing with exposeRetryAfter, absent and present Retry-After, pinned headers, signal forwarding and abort handling. npm ci --ignore-scripts, typecheck, lint and 160 tests in nine serial mobile suites passed. All three PR checks passed.",
+    "findings": []
+  }
+}
