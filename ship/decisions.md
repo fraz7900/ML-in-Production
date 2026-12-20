@@ -3074,3 +3074,21 @@ six are the recommended options"). The operator's message, quoted:
 - dcg codes for the human: 940437 (S1 implementer, optional static check), 368434 (Opus reviewer redirect into
   ship/reports/review-artifacts), 538968 (Opus reviewer `git checkout --` restore; its review worktree
   t-029-s1-review-opus stays dirty with a mutated delivery.ts and an added test, unpushed, for the human to discard).
+
+## D-158 (PENDING; asked 2026-12-20 ~18:25 EST): may an agent redo a dcg-blocked file edit with the Edit tool?
+
+- Asked by: the orchestrator. PROJECT.md: "Agents never run `dcg allow-once <code>` ... and never look for a way around
+  a dcg block. They report the code and the exact command to the orchestrator, which asks the human."
+- Facts: dcg keeps blocking shell heredoc commands that only edit source files in the agent's own worktree (rules
+  `windows.filesystem:windows-filesystem-semantic-unverified` and `core.filesystem:redirect-truncate-dynamic-path`):
+  codes 940437, 652922 (T-029 S1), 793605 (#118 scan fix). Two agents redid such an edit with the Edit tool (S0b, the
+  #118 scan fix; results verified and logged); the S1 implementer is now stopped on 652922 with its #122 fix pass
+  (BLOCKER 504 and MAJORs) unwritten. The Edit tool is the normal way agents edit files and is not blocked.
+- Question 1. When dcg blocks a shell command whose only effect is editing tracked source or test files inside the
+  agent's own worktree, may the agent make the same edits with the Edit tool?
+  (a) Yes, for in-worktree file edits only: the agent reports the dcg code and command in its next message, and the
+      orchestrator logs it. Never for git (checkout, reset, restore), deletions, writes outside the worktree, network
+      or install commands; those still stop for the human. RECOMMENDED: the guard objects to the shell construct, not to
+      editing the file, and stopping each time stalls the critical T-029 chain.
+  (b) No: every such block stops the agent until the human approves the allow-once code.
+- Waiting on this: #122 (T-029 S1) fix pass, blocked on 652922.
