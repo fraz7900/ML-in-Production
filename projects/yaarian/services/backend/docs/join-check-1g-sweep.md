@@ -1,184 +1,277 @@
 # T-019.1g · Sweep gates before `LIVEKIT_SWEEP_ENABLED` outside development and test
 
-Design note only (design consultant, 2026-12-20). Written against #123 at 763d351 (`rooms/sweep.ts`,
-`rooms/join-check.ts`). Companion to `join-check.md` §1, §2, §4.5 (gate for 1g, D-169) and §8. Governing rules:
-D-004 (check every join; accepted outage gap), D-001 (no timer, deadline or alert settles a record), D-169 (2024 and
-2025 are 1g gates), D-172 (pending; this note assumes its option (a): the fail-closed write takes the inbox row
-first by insert-or-lock). Open human questions are in §6; nothing here is decided until they are answered.
+Design note only (design consultant, 2026-12-20; revision 1 after the #128 round-1 reviews T-019.98 and T-019.99,
+which raised F-T-019-2201 to 2211 and 2221 to 2230, each cited where it is addressed). Written against #123 at 763d351
+(`rooms/sweep.ts`, `rooms/join-check.ts`). Companion to `join-check.md` §1, §2, §4.5 (D-169 gate) and §8, and to
+T-029's lock order (`docs/lock-coupling-design.md`, "Global order"). Rules: D-004 (check every join; accepted outage
+gap), D-001 (no timer, deadline or alert settles a record), D-169 (2024 and 2025 are 1g gates), D-172 (pending; §2
+gives the lock form 1g needs either way). The questions for the human are D-173, restated in §6.
 
-**Invariant kept by every option below.** The §2 decision is unchanged: nobody is ever *allowed* on less evidence than
-today, and every participant whom the database shows ineligible is still removed. What changes is only what the
-*sweep* does when it cannot decide, and how fast and how fairly it reaches each room.
+**Invariant.** The §2 decision rules do not change. Nobody is *allowed* on less evidence than today. Every participant
+whose database facts were read and show ineligibility is removed on that visit. Every check error fails closed as
+today, except one narrow case: the database facts were **read** and all showed eligible, and only the LiveKit
+room-generation comparison could not be completed (§1). Webhook joins are unchanged in every case.
 
-## 1. F-T-019-2003 · A sweep check error fails closed every 15 s
+## 1. F-T-019-2003 · Sweep check errors (with 2201, 2202, 2203, 2209, 2210, 2221, 2228, 2230)
 
-**Failure mode.** Each listed participant gets a synthetic `participant_joined` row and `decideOrFailClosed`. Any
-check error (a failed or slow `rooms([R])` probe, a DB error, the 5 s lock budget) removes the participant, or leaves
-a pending/remove item that `retryInbox` executes later *without a new decision*. The webhook path pays this once per
-join; the sweep pays it for every connected participant on every pass, so one control-plane blip drops eligible
-participants of live calls, and the queued removals drop them again after LiveKit recovers.
+**Failure mode.** Every sweep check error fails closed (removal from memory, or a pending/remove item that
+`retryInbox` runs later without a new decision). One LiveKit blip during a visit therefore disconnects eligible
+participants of live calls, and can do so again after recovery.
 
-**Key observation.** The probe is needed only to *allow* (§2 step 4 b, c: current generation, Rs equals it) and to
-start a repair. Every denial ground except the generation match is a database fact: no participant mapping, call not
-accepted, cleanup or provisioning pending, eligibility (blocked, suspended, consent, friendship, warm-up). Removal is
-bound to (Rs, Ps) (§4.2), so a DB denial needs no probe.
+**Grounds (2230).** Every §2 step 4 ground is a database fact except one: (b) "the present room's SID and metadata equal
+the retained `room_sid` and `room_nonce`". Database grounds include the participant mapping, call state,
+`room_ready_at`, a null retained SID or nonce, pending provisioning or cleanup, **Rs ≠ retained `room_sid`** (Rs
+comes from a successful observation probe, below), and eligibility. Any database ground that fails denies, whether or
+not a probe result exists. Removal is bound to (Rs, Ps) (§4.2), so a denial without a probe is safe. Without a probe,
+no repair is started.
 
-**Options.**
-- (A) Keep fail closed; record the availability cost in §8. Simple; turns every blip into dropped calls.
-- (B) Sweep checks only: a check error is *inconclusive*; leave the participant to the next pass. No dropped calls;
-  but a participant whose checks keep failing is never decided (unbounded, and a DB-ineligible one may stay).
-- (C) Recommended: DB denial first, inconclusive only for a DB-eligible participant, bounded escalation.
-  1. Under the call lock, evaluate the DB conditions before the room comparison. If any denies, deny as today, with
-     or without a probe result (sweep and webhook alike; for webhook joins this changes no outcome).
-  2. If all DB conditions pass and the probe failed, the outcome is `inconclusive`. A webhook join turns it into a
-     check error and fails closed exactly as today (§1, D-004 unchanged). A `swp_` row is completed with
-     `UPDATE … WHERE state='pending' AND work='check'` (a late committed denial, R6, is never overwritten) and counts
-     `livekit_sweep_inconclusive`. A check that could not reach the DB facts (lock budget exhausted, DB error, the
-     check-row insert failed: today's `removeUncheckable`, F-T-019-2026) is also `inconclusive` for `swp_` rows.
-  3. Escalation: a process-local map keyed by participant SID counts consecutive inconclusive sweep results. At
-     `LIVEKIT_SWEEP_INCONCLUSIVE_LIMIT` (default 1) the next inconclusive result fails closed as today. A decided
-     outcome or an absent participant clears the entry. A restart clears the map; the startup pass begins a fresh
-     count, so the bound restarts with the process (as the R10 set does).
-  4. `retryInbox` applies the same rule to `swp_` check rows (one shared map), never a blind fail closed.
-  Bound: a DB-ineligible participant is removed on the same pass as today; a DB-eligible participant whose room
-  cannot be confirmed for `limit + 1` consecutive passes is removed. D-001: the completed `swp_` row is a pass-scoped
-  check whose obligation moves to the next pass; no timer settles a cleanup, provisioning or removal record.
+**Observation (2202).** One snapshot read (no lock), then probe P1, `participants(R)`, probe P2. All three run after the
+snapshot read, so both probes are valid §2 step 2 probes.
+- Confirmed: P1 and P2 succeed with the same SID. Then Rs = that SID, and P2 is the decision probe for every listed
+  participant and for the room-level rules.
+- P2 failed (error): the listing is bound to Rs = P1's SID and P1 is the decision probe, in **deny-only** mode. Database
+  denials proceed, bound to (P1 SID, Ps). If the room was replaced in between, §4.2 step 1 completes without touching
+  anyone. Database-eligible participants are *undecided* (below). Nobody is allowed on a P1-only observation.
+- P2 shows another SID: observe once more. If the result is still not confirmed, nobody in the room is decided this
+  visit (`livekit_sweep_unobserved` count). P1 failed: the same, and no listing is taken.
+- Room-level rules never depend on the listing (2209). A call that is not accepted needs no probe: cleanup is made due
+  now. An accepted call uses P1 or P2 for the 1e `room_started` rules. An `exclusive` orphan keeps its pending inbox row
+  as its cleanup record (§4.4). The undecided outcome applies only to sweep `participant_joined` rows, never to
+  `room_started`, orphan or removal work.
+- An unobserved room is no weaker than 1f (whose `observe` skips today). A persistent failure of the LiveKit room
+  service is D-004's control-plane gap, because §4.2 removal also needs a successful list.
 
-**Tests (each red on 763d351, green after).** Real Postgres, fault-injecting transport; the 2003 block of
-`pr123-opus-2002-2003.test.ts` committed unchanged as the first test.
-- One failed decision probe, eligible callee of a live accepted call: not removed, no pending/remove row, one
-  `livekit_sweep_inconclusive`; the next healthy pass allows. *Pair:* same fault, callee suspended: removed in that
-  pass.
-- `limit + 1` consecutive failed probes: removed on that pass (path `fail_closed`).
-- Sweep check with the call lock held 6 s by another session: inconclusive, nothing retained in memory, no
-  `livekit_removal_unpersisted`. *Pair:* the same webhook join still fails closed (existing tests stay).
-- A late committed denial (AT-late-commit style) is not overwritten by the inconclusive completion.
-- Real LiveKit: one admin-RPC fault during a pass leaves a two-party call connected (§6 T3 tone keeps flowing).
+**Recommended rule (Q1 (a)).** A sweep participant check ends **undecided** only if **both** hold:
+1. The database facts were read and all showed eligible. Two ways count as a read:
+   - the decision transaction read them under the call lock;
+   - the 5 s lock budget ran out, and a lock-free read-committed read of the same facts (statement cap 2 s) succeeded.
+     If that read shows ineligible, it is a denial: removal from memory at once, then the fail-closed write (§2). If
+     the read fails, fail closed.
+2. Only ground (b) is unknown: the decision probe failed, or the observation was P1-only.
 
-**Numbers needed.** Admin RPC error rate and blip length on the project's LiveKit (a soak of probes) to confirm
-`limit = 1` (tolerates one blip, bounds a persistent fault at two passes).
+Every other error fails closed exactly as today (2201, 2221):
+- a database error or a failed check-row insert (F-T-019-2026 stays);
+- an uncertain COMMIT of any outcome (a computed denial always runs its removal from memory, R5);
+- an R13 expiry.
 
-## 2. F-T-019-2132 · The fail-closed write waits for a busy call lock
+**Strikes, durable and per visit (2203, 2228).** New table `livekit_sweep_strike(participant_sid PK, room_sid, strikes,
+last_visit)`.
+- Each undecided outcome commits `INSERT … ON CONFLICT DO UPDATE SET strikes = strikes + 1 … WHERE last_visit <
+  EXCLUDED.last_visit`. `last_visit` is the room's visit stamp (§3), so a visit counts at most once.
+- In the same transaction the sweep row is completed `WHERE work = 'check'` (a committed denial, R6, is never
+  overwritten).
+- A decided outcome (allowed or denied) deletes the strike row. If a strike row already shows `strikes ≥
+  LIVEKIT_SWEEP_UNDECIDED_LIMIT` (default 1) from an earlier visit, the next undecided result fails closed instead.
+- The table survives restarts: a new process cannot grant a fresh first miss. If the strike row cannot be read, that is
+  a database error and fails closed.
+- Pruning:
+  - delete strike rows whose `room_sid` is absent from a *successful* full `rooms([])` listing;
+  - delete the rows of a participant absent from a *confirmed* observation of its room;
+  - an unknown listing clears nothing.
+- Cap: when the table holds `MAX_SWEEP_STRIKES` (1024) rows, no new deferral is granted (fail closed).
 
-**Failure mode.** Since D-169, `upsertRemoval` for a `swp_` item runs `removalAlreadyPending` → `lockCall` under the
-2 s `recordStep` lock timeout. A sweep check that failed closed *because* its 5 s budget ran out on a busy call
-usually misses the 2 s wait too and falls to the in-memory R10 set (alert, 256 cap), one new entry per pass.
+**Provenance (2210, 2203).** The webhook accepts any event id up to 128 bytes, so a `swp_` prefix proves nothing.
+- New column `livekit_inbox.origin` (`webhook` default, `sweep`), written only by the inserting code path. The
+  undecided rule and the sweep dedup read it from the locked row. The webhook projection also rejects `swp_` ids
+  (400, fixed count).
+- `retryInbox` never applies the undecided rule. A sweep row is pending only after a late intake or a crash, and it
+  gets a normal decision that fails closed on error. So nothing counts a strike outside a visit.
 
-**Options.**
-- (A) Longer cap for this step. Breaks R9's single record cap; the caller still waits behind the same holder.
-- (B) Insert a duplicate when the lock is busy. Reintroduces F-T-019-2061 row growth under sustained contention.
-- (C) Recommended: dedup on a per-participant lock instead of the call lock. Both writers of a `swp_` removal take
-  `pg_advisory_xact_lock(hashtext('swp_rm:' || participant_sid))` as their *last* lock: the denial (inbox row →
-  accounts → call → advisory) and the fail-closed write (inbox row by insert-or-lock per D-172 (a) → advisory). The
-  fail-closed write never takes accounts or the call, and nobody waits for a row while holding the advisory lock, so
-  no cycle is possible; it holds no RPC and waits only for a short DB-only section. With §1 (C), a busy call already
-  makes the sweep check inconclusive, so this path runs only on escalation.
+**Bound.** A participant whose database facts were read as ineligible is removed on that visit. A database-eligible
+participant whose generation stays unconfirmed is removed at the (limit + 1)th consecutive undecided **visit**: the
+second visit at the default, at most two cycles (§4; 30 s when latency is healthy). Every other case is as today.
 
-**Interaction with F-T-019-2121/2131 (D-172).** If D-172 (a) lands as assumed, 1g keeps its insert-or-lock first step
-and replaces its `lockCall` with the advisory lock; the cycle cannot arise on this path at all. If D-172 is answered
-(b) instead, 1g must make the same change, since it closes 2121 as a side effect. Either way Astra's
-`pr123-d169-astra-2121.test.ts` stays as a regression test (no `40P01`).
+**Tests (2207).** Real Postgres, with faults injected **by RPC role** (P1, list, P2, removal list, remove) and not by
+call index. Every test asserts the fault's hit count ≥ 1 and the resulting rows (strike, inbox state and work, origin).
+- Pair 1: an eligible callee with P2 failing ends undecided with 1 strike and no pending/remove row. Same fault with the
+  callee suspended: denied on that visit and removed. Same fault with the call lock held 6 s by another session:
+  suspended means immediate removal through the lock-free read, eligible means undecided.
+- Pair 2: a failed check-row insert (`src/sweep.test.ts:219-232` replayed) and a lost COMMIT reply of a computed denial:
+  both fail closed at once, as in 1f.
+- Pair 3: with limit 1, a second consecutive undecided visit fails closed. With the removal list also failing, the
+  fail-closed write commits pending/remove (it enters `upsertRemoval`). A backend restarted between the two visits
+  still escalates. A visit plus a concurrent `retryInbox` count one strike, not two. An unknown listing does not clear
+  the strike.
+- Pair 4: P1 and the list succeed, P2 fails, every visit: a suspended B is removed on the first visit (deny-only). A
+  replacement between P1 and the list, then P2 failing: no wrong-generation removal, and B is caught at the next
+  confirmed visit.
+- Pair 5 (2209): only `participants(R)` fails, repeatedly. The ended call's cleanup still runs, the `exclusive` orphan
+  is cleaned, and `own_calls` ignores a foreign room.
+- Pair 6 (2210): a stored webhook `participant_joined` with id `swp_x`, a probe error in `retryInbox`: it fails closed
+  at once.
+- The Opus 2003 block and Astra's R2 2003 file are committed first. Where their call-index triggers no longer hit the
+  changed path (2207), a role-based twin is added next to them, and the originals stay.
+- Existing tests that count RPCs by index (`src/sweep.test.ts:101-112`, the 2081 `blips === 3`) are rewritten to role
+  counts with the same behavioural assertion. They are listed in the PR body for the reviewers, not deleted.
+- Real LiveKit: the fault must be witnessed (hit count); the eligible control stays present and the suspended peer is
+  confirmed absent with webhooks suppressed. Two-way tone continuity comes with the T-019.2a harness (§5).
 
-**Tests.** Call and both accounts held 6 s by another session; an escalated `swp_` fail closed persists
-pending/remove within the 2 s cap, with no R10 entry and no `livekit_removal_unpersisted` (red today). *Pair:* a
-concurrent denial and fail closed for the same (Rs, Ps) leave exactly one pending/remove row (the 2061/2081 tests stay
-green). A `pg_locks` assertion: the fail-closed write holds no `accounts` or `calls` row lock.
+## 2. F-T-019-2132 · The fail-closed write and the per-participant key (with 2121/2131, 2208, 2224, 2225, 2226)
 
-**Numbers needed.** None from LiveKit. Lock hold times of live-call holders (token route, `prepareRoom`) under load,
-from T-019.2, tell how often §1's lock-budget case occurs.
+**Failure mode.** Since D-169 the sweep fail-closed write takes `lockCall` under the 2 s record cap. When the call is
+busy, which is exactly why the check failed closed, the write falls to the in-memory R10 set: one new entry and one
+`livekit_removal_unpersisted` alert per visit.
 
-## 3. F-T-019-2024 · Page turnover breaks the cycle bound
+**Rule (2224).** Deduplicate sweep removals on a per-participant key K(Ps) instead of the call lock.
+- K is a new T-029 **level 11**, a leaf after `room_cleanup`/`room_provisioning` (level 10). Its key class is
+  `(-2147483648, hashtext(Ps))` in the two-int4 keyspace. INT_MIN as the first int cannot equal A `(0, seq)`,
+  P `(lo, hi)`, C `(lo, -hi)` or R `(-lo, hi)` (seq ≥ 1), and it stays out of the bigint fence and migration keys.
+- K is transaction-scoped and exclusive. While holding K, a transaction may only:
+  - run non-locking reads (the dedup lookup);
+  - write rows it already holds;
+  - write its own `livekit_sweep_strike` row, which only K(Ps) holders ever write, so there is no wait.
+  It takes no other lock and waits on no row.
+- A hash collision only serializes two participants for one short DB-only section.
+- T-029 gains a P-deadlock case and a P-static rule for this (nothing after K; keys sorted).
 
-**Failure mode.** The cursor is a room name. A partial tail after it fills a pass with fewer than
-`LIVEKIT_INVENTORY_ROOMS_PER_PASS` rooms and the next pass restarts at the top, so a continuously present room can be
-missed for two passes (Astra R2: four rooms, batch two). A second gap seen in reading `sweepPass`: the cursor moves
-only when the whole batch succeeds, so a room that fails every pass (for example a persistent insert error) pins the
-cursor and starves every later room.
+**Lock form (2225).** The fail-closed write first secures its own inbox row (level 1) with
+`INSERT … ON CONFLICT (event_id) DO UPDATE SET event_id = EXCLUDED.event_id`. That form locks the row whether it was
+just inserted, committed earlier, or committed late by an uncertain intake. `DO NOTHING` takes no row lock and would
+bring back the 2121 cycle through K. Order: own row → K → dedup read → write own row. It never takes A or P keys,
+accounts or calls, so 2121/2131 cannot arise on this path whether D-172 is answered (a) or (b). R10 retries use the
+same write.
 
-**Options.**
-- (A) Fill the batch by wrapping (take the remaining slots from the top). Fixes both saved reproductions and, while
-  in-scope rooms ≤ batch size (M1), every pass covers every room. Above that, rooms arriving just after the cursor
-  can still push a given room back without bound.
-- (B) Recommended: oldest-visit-first queue. In memory (single instance, M1), keyed by room SID: `lastVisited` pass
-  number, with a first-seen pass number for new rooms. Each pass takes the `size` listed in-scope rooms with the
-  oldest (lastVisited ?? firstSeen), ties by name, and stamps them *when started*, whatever their outcome. A
-  continuously present room is then visited within ⌈N_max / size⌉ passes under any arrival and departure pattern, a
-  failing room cannot pin the cycle, and N ≤ size still covers all rooms per pass. A restart begins a fresh cycle at
-  the startup pass. `livekit_sweep_cursor` (a scheduling hint only) becomes unused; it is not a record, so D-001 does
-  not apply.
+**Room decision order (2208, with §4).** A room unit's one decision transaction takes:
+1. all its inbox rows, in `event_id` order;
+2. the A and P keys, then account FU and call FU, as `lockCall` does;
+3. `room_cleanup`;
+4. K for every denied participant, sorted and distinct.
+Then it runs the dedup reads and writes only its own rows. No step after the first K waits on a row.
 
-**Tests.** Real Postgres with a scripted listing (no LiveKit needed): `pr123-astra-2024.test.ts` and
-`pr123-r2-astra-2024.test.ts` committed unchanged and green; a seeded randomized turnover test asserting the
-⌈N_max/size⌉ bound for every continuously present room; a room whose decision fails every pass does not delay others.
-One real-LiveKit test: 3 rooms, size 50, every pass checks all of them.
+**Tests (2226).** Assertions use NOWAIT, not `pg_locks` (row locks live in tuple headers).
+- A test control pauses the fail-closed write after K. From a second session, `SELECT … FOR UPDATE NOWAIT` on both
+  accounts and the call succeeds.
+- Call and accounts held 7 s (beyond the 5 s decision and the 2 s record windows): an escalated fail closed commits
+  pending/remove, with no R10 entry and no unpersisted alert.
+- A concurrent denial and fail closed for one (Rs, Ps) leave exactly one pending/remove row (the 2061/2081 tests stay).
+- Two denied participants listed in reverse order, plus a concurrent `retryInbox` holding one of their rows: no
+  `40P01`.
+- `pr123-d169-astra-2121.test.ts` stays as a regression test. A twin using `DO NOTHING` is a negative control that
+  must deadlock.
 
-**Numbers needed.** None measured; the M1 room estimate (product) decides whether N ≤ 50 holds.
+## 3. F-T-019-2024 · Fair room queue (with 2204, 2223)
 
-## 4. F-T-019-2025 · Slow per-room work misses "≤ 15 s + removal"
+**Failure mode.** The name cursor wastes slots after turnover (a room present throughout is missed for two passes). It
+also moves only when a whole batch succeeds, so one room that fails every pass pins it.
 
-**Failure mode.** Per room the pass runs: a serial `room_started` decision with its own probe, then (four rooms at a
-time) probe, list, probe, and one probe per participant decision. At 1.3-1.75 s per RPC (under the 2 s cap) the last
-of 17-49 rooms is reached after about 20 s, and a pass longer than the interval skips the next tick.
+**Rule.** A persisted FIFO replaces `livekit_sweep_cursor`. The old table is left unused; nothing is dropped.
+- New table `livekit_sweep_queue(room_sid PK, room_name, stamp bigint)` and a persisted sequence `sweep_stamp`.
+- **Arrival:** each successful `rooms([])` listing adds every unseen in-scope SID with `stamp` = the sequence's
+  current `last_value` (no new value is drawn). It prunes rows whose SID is absent. A failed listing changes nothing.
+- **Visit:** a worker takes the eligible row with the smallest (stamp, name) and sets `stamp = nextval` *when the visit
+  starts*, whatever its outcome. Eligible means not in flight and not started within the last revisit period (§4).
+- Why the first page cannot repeat (2204, 2223): every stamp assigned by a visit is larger than every waiting room's
+  stamp. Trace with four rooms (a, b, c, d) all at stamp 0 and room for two per round: a and b become 1 and 2, so c and
+  d (0) go next. A room that keeps failing goes to the back and pins nothing.
+- **Bound:** later arrivals queue behind a present room, and the rooms ahead of it only leave, so it is visited within
+  ⌈N_max / k⌉ rounds, where k is the *effective* number of visits per revisit period (§4), not a configured page size.
+- **Restart:** the queue and the sequence are in Postgres, so progress survives restarts. A crash loses at most the
+  visits that were in flight, which are already re-stamped and go to the back. The queue is a scheduling hint, not a
+  record (D-001 does not apply), and only a successful listing prunes it.
 
-**Arithmetic.** The literal bound needs the pass to reach the target room almost at once after the tick. Even with
-3 RPCs per room, at the 2 s cap 50 rooms need about 25 concurrent rooms to finish within 15 s. So the bound depends on
-measured latency, not only on code.
+**Tests.** Real Postgres, scripted listing:
+- `pr123-astra-2024.test.ts` and `pr123-r2-astra-2024.test.ts` unchanged;
+- the four-room trace above, also with a fresh scheduler after every round (restart);
+- a seeded random turnover test asserting ⌈N_max/k⌉ for every room present throughout;
+- a room that fails every visit does not delay the others;
+- N ≤ k covers every room each round.
 
-**Options (combinable).**
-- (A) Fewer RPCs per room: one snapshot read, probe, list, probe (the second probe both confirms the listing's
-  generation, F-T-019-2021, and serves as the §2 step 2 probe, being taken after the snapshot); then ONE transaction
-  under the call lock decides `room_started` and every listed participant. 3 RPCs and 1 lock per room instead of
-  3 + 1 + one per participant. The outdated-snapshot retry of §2 step 2 applies to the whole room.
-- (B) Bound the whole per-room unit by one limiter, concurrency `LIVEKIT_SWEEP_CONCURRENCY` (default 8; DB use per room
-  is one short transaction, so the pool of 10 is not the limit; LiveKit admin concurrency is).
-- (C) Time-budgeted pass: start no new room after `LIVEKIT_SWEEP_PASS_BUDGET_MS` (default 7.5 s: the interval
-  minus one room's worst case, three 2 s RPCs plus its decision transaction); rooms not started go first next pass
-  (§3 queue). Passes then never skip a tick.
-- (D) Restate the bound in measured terms: a connected participant who needs removal is removed within one interval
-  plus one pass budget plus removal time when all in-scope rooms fit one pass, else within ⌈N / rooms-per-pass⌉
-  passes. At defaults ≤ 15 + 7.5 s + removal; at measured local latency (tens of ms) close to 15 s + removal.
-- (E) Keep "≤ 15 s + removal" literally: interval 7.5 s with (A)-(C), doubling admin RPC load.
+## 4. F-T-019-2025 · Per-room unit and an honest bound (with 2205, 2206, 2209, 2222, 2227)
 
-**Recommendation.** (A) + (B) + (C), and (D) as the documented bound (needs Q2). Under (D), Astra's and Opus's 2025
-reproductions are replaced by tests of the restated bound, as D-160 did for 1921; no existing test is weakened.
-Context: once T-025 (`finish-on-ineligibility.md`) lands, suspension, ban, consent and unfriending end calls at once,
-so this bound then covers only lost or malformed join events.
+**Failure mode.** Serial `room_started` probes, then four participant workers, then removals inside the unit: the last
+of 17-49 rooms is reached after about 20 s at 1.3-1.75 s per RPC, and a long pass makes the single-flight scheduler
+skip the next tick.
 
-**Tests.** Real Postgres, transport with injected latency: 49 rooms at 1.75 s per RPC, suspended callee in the last
-room: removed within the restated bound; the pass starts no room after the budget and the next tick is not skipped;
-RPC recorder shows ≤ 3 RPCs per room plus removals; a room regenerated between the two probes is listed again or
-skipped (the 2021 test stays). Real LiveKit: T6 (sweep backstop) with 50 staged rooms at measured latency.
+**Rule.**
+- **Unit.** Snapshot read; P1, list, P2 (§1; one more observation only when P2 shows a new SID); then ONE decision
+  transaction for the room-level rules and every listed participant (§2 order). Removals leave the unit: the committed
+  pending/remove items start a detached §4.2 pass at once, under their own limiter of 4, with `retryInbox` as the
+  backstop.
+- **Two stages, two caps (2227).** The RPC stage runs under `LIVEKIT_SWEEP_RPC_WORKERS` (R, default 8). The decision
+  stage runs under a sweep DB semaphore `LIVEKIT_SWEEP_DB_SLOTS` (S, default 4, at most 4). So at least 6 of the 10
+  pool connections stay free for webhook intake, `retryInbox`, R10 and the API.
+- **No passes, no skipped ticks (2206).** The scheduler is work-conserving. Workers take the next eligible queue row
+  (§3). A room is eligible again only one revisit period I (`LIVEKIT_INVENTORY_INTERVAL_SECONDS`, 15 s) after its last
+  start. The inventory listing runs on its own I-second timer, single-flight, and feeds the queue. Nothing waits for a
+  "pass" to end, so no tick is skipped. `LIVEKIT_INVENTORY_ROOMS_PER_PASS` is retired.
 
-**Numbers needed (T-019.2).** p50/p99/max of `rooms([R])`, `participants(R)` and `remove` on the project's LiveKit,
-alone and at 4, 8 and 16 concurrent admin RPCs; T6 removal time (path `sweep`, absence confirmed). None of T1-T7
-measures admin latency under concurrency or the error rate (§1); T-019.2c needs one added measurement (Q3).
+**Bound (2205, 2222).** Symbols:
+- r: admin RPC time, capped at 2 s.
+- d: decision transaction time, at most the 5 s lock budget plus the 2 s commit wait, so 7 s.
+- N: in-scope rooms.
+- T_rm: time to confirmed absence, at most the 5 s removal budget when LiveKit is healthy.
 
-## 5. Slices
+Formulas:
+- per-room unit W = 3r + d;
+- cycle T = max(I, N·3r/R, N·d/S);
+- a participant who needs removal and is in a listed room is confirmed absent within **T + W + T_rm**;
+- add I for a room the listing has not yet seen.
 
-The four gates change `rooms/` (critical) while 1g is planned as config and infra with no critical area. Split it:
-**1g-i** (rooms, critical, about 350 lines: §1-§4 with their tests, reproductions committed first) and **1g-ii**
-(config and infra: §1 startup rule matrix, §5 scope, override and reachability checks, as briefed). The new settings
-(`LIVEKIT_SWEEP_INCONCLUSIVE_LIMIT`, `LIVEKIT_SWEEP_CONCURRENCY`, `LIVEKIT_SWEEP_PASS_BUDGET_MS`) are validated in
-1g-ii with provisional defaults that T-019.2c confirms or changes.
+| Case | r | d | T | W | Bound |
+|---|---|---|---|---|---|
+| Local or healthy, N = 50 | 0.05 s | 0.05 s | 15 s (N·3r/R ≈ 0.9 s) | ≈ 0.2 s | ≈ 15.2 s + T_rm |
+| Reviewers' slow LiveKit, N = 49 | 1.75 s | 0.1 s | ≈ 32 s (49·5.25/8) | ≈ 5.4 s | ≈ 37 s + T_rm |
+| Every RPC and lock at its cap, N = 50 | 2 s | 7 s | 87.5 s (50·7/4) | 13 s | ≈ 100 s + T_rm |
 
-## 6. Open questions for the human
+The effective visits per period are k = min(R·I/(3r), S·I/d): about 22 at r = 1.75 s, not 50. The original
+"≤ 15 s + removal" holds only in the first row. That is why the measured r and d (T-019.2c, §5) decide the documented
+number (Q2).
 
-1. **Sweep check errors (F-T-019-2003).** When the sweep cannot finish a check for a participant whom the database
-   shows eligible (a LiveKit probe error, a busy call lock), what should it do? Webhook joins keep failing closed in
-   every option, and a participant the database shows ineligible is always removed.
-   (a) RECOMMENDED: leave that participant to the next pass, and fail closed if the next pass also cannot decide
-   (at most two passes, about 30 s); one control-plane blip no longer drops live calls.
-   (b) Fail closed at once, as now, and document that every blip during a pass disconnects eligible callers.
-   (c) Leave the participant until a check succeeds, with no limit (unbounded; not recommended).
-2. **Sweep removal bound (F-T-019-2025).** The design promises "≤ 15 s + removal" at M1 scale, which at LiveKit's
-   2 s RPC cap no reasonable concurrency meets. Which bound should 1g implement and test?
-   (a) RECOMMENDED: one interval plus a pass time budget plus removal (≤ 15 s + 7.5 s + removal at defaults; near
-   15 s at measured local latency), with the 2025 reproductions replaced by tests of that bound.
-   (b) Keep "≤ 15 s + removal" by halving the interval to 7.5 s (twice the admin RPC load on LiveKit).
-   (c) Keep "≤ 15 s + removal" by raising concurrency to about 25 rooms at a time (unmeasured load on LiveKit).
-3. **Sequencing.** The 1g gates need LiveKit latency and error numbers that only T-019.2 (after 1g) measures.
-   (a) RECOMMENDED: split 1g into 1g-i (rooms, the four gates) and 1g-ii (startup rule, scope, override), land both
-   with provisional defaults, add one admin-latency-and-error measurement to T-019.2c, and deploy no T-019 code
-   outside development and test until T-019.2c confirms the defaults.
-   (b) Hold all of 1g until T-019.2 has measured, then implement with final numbers (T-019.2 then runs on 1f).
-   (c) Land 1g as one slice now with defaults from local measurements only.
+**Tests.** Real Postgres, latency injected by role, with each row of the table as a test. Each one:
+- asserts confirmed absence of a suspended callee in the worst queue position within the formula's bound;
+- asserts that no inventory tick is skipped and the next listing runs on time;
+- asserts ≤ 3 observation RPCs per room (one more only with a new SID);
+- asserts that webhook joins are still decided while 8 sweep rooms wait on a held call lock (2227).
+- The 2025 reproductions are committed unchanged. Under Q2 (a), their 20.1 s assertion is replaced by a twin that
+  asserts the formula's value at their latency (as D-160 did for 1921); the originals are kept, marked as superseded.
+
+## 5. Slices and measurements (2211, 2229)
+
+Each slice is about 400 changed lines or fewer including tests, has one critical area, and commits its tests first.
+
+| Slice | Area | Content |
+|---|---|---|
+| 1g-a | rooms | `origin` column and `swp_` rejection; K(Ps) as level 11 with the `DO UPDATE` row lock (folds in D-172's fix if not landed); NOWAIT and 2121 tests (§2) |
+| 1g-b | rooms | §1 grounds, undecided rule, lock-free read, strike table, pruning; tests (§1) |
+| 1g-c | rooms | §3 persisted queue and inventory feed; turnover and restart tests |
+| 1g-d | rooms | §4 unit, two stages, revisit period, detached removal; latency-table tests |
+| 1g-e | rooms | §5 `exclusive` scope and orphan handling (§4.4) in webhook and sweep |
+| 1g-f | config, infra | §1 startup-rule matrix; validation of the new settings; Compose override; reachability checks |
+
+- 1g real-LiveKit tests assert presence and absence only. Tone continuity and T6 timing need the T-019.2a harness and
+  run there.
+- T-019.2c adds one measurement: admin RPC p50, p99 and max (ListRooms by name, ListParticipants, RemoveParticipant),
+  alone and at 4, 8 and 16 concurrent; the error rate over a soak; decision-transaction p99 under sweep load; and T_rm.
+- The README then states the §4 bound with the measured numbers. Nothing from T-019 is deployed outside development
+  and test until that is recorded and accepted.
+
+## 6. Open questions for the human (D-173, restated)
+
+1. **Sweep check errors (F-T-019-2003).** When the sweep re-checks a connected participant and one LiveKit room probe
+   fails, what should happen? In every option, webhook joins keep failing closed (D-004) and a database error fails
+   closed.
+   - (a) RECOMMENDED: defer only a participant whose database facts were actually read (under the call lock, or by a
+     lock-free read when the lock wait ran out) and all showed eligible, when only the room-generation comparison is
+     missing. A second consecutive undecided visit fails closed. The count is kept in the database, so it survives a
+     restart and counts once per visit. Anyone the database shows ineligible is removed on that visit. One LiveKit blip
+     then no longer disconnects eligible callers. The extra delay for an eligible participant in an unconfirmed room is
+     at most one sweep cycle (15 s when latency is healthy).
+   - (b) Fail closed at once, as now. Every admin-RPC error during a visit disconnects the eligible participants of
+     that room, and the queued removal may disconnect them again after recovery.
+   - (c) Defer with no limit. Not recommended: no bound.
+2. **Sweep removal bound (F-T-019-2025).** The design promised "≤ 15 s + removal" at M1 scale. With per-room work,
+   lock waits and removals counted honestly, the bound depends on LiveKit and database latency.
+   - (a) RECOMMENDED: document the bound as a formula: cycle + per-room unit + removal, where the cycle is the longest
+     of the 15 s revisit period, N·3r/8 and N·d/4. That is about 15 s + removal on healthy local latency, about 37 s at
+     1.75 s RPCs, and about 100 s if every RPC and lock wait hits its cap. Tests assert the formula at those latencies,
+     and the README records the value at the measured latency. The 2025 reproductions gain formula twins (as D-160).
+   - (b) Keep "≤ 15 s + removal" as a guarantee. It is achievable only when measured latencies are near the first case.
+     The sweep could then not be enabled wherever measurements miss it, and it can never hold at the RPC caps.
+   - (c) Promise only a visit bound (every connected participant is re-decided once per cycle), with no time figure.
+3. **Slicing and release.** The 1g gates need LiveKit latency and error numbers that only T-019.2 measures.
+   - (a) RECOMMENDED: six slices, 1g-a to 1g-f (§5). Five are rooms slices of about 400 lines or fewer each, and one is
+     config and infra. Land them with provisional defaults. Add the admin-RPC latency, error-rate and decision-time
+     measurement to T-019.2c. Deploy nothing from T-019 outside development and test until T-019.2c records the
+     measured bound and it is accepted.
+   - (b) Hold all of 1g until T-019.2 has measured. T-019.2 would then run on 1f's sweep code, which 1g changes.
+   - (c) Two larger slices (rooms, then config). Not recommended: breaks the 400-line and one-critical-area rule.
