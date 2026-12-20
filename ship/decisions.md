@@ -2118,7 +2118,7 @@ six are the recommended options"). The operator's message, quoted:
   claude4 stays off Opus.
 - Not covered: merging any PR; any waiver of the PROJECT.md Astra supply-chain PASS rule.
 
-## D-099 (PENDING, asked 2026-12-19 22:20 EST): T-028 slice 1 (revision contract) after round 2
+## D-099 (ANSWERED, see D-103; asked 2026-12-19 22:20 EST): T-028 slice 1 (revision contract) after round 2
 
 - Asked by: the orchestrator (protocol 4.4; shared contract, so D-066 does not apply).
 - Facts: round 1 (T-028.1 Opus PASS; T-028.2 Astra FAIL: BLOCKER F-T-028-201, the settings PUT accepted a reply-only
@@ -2196,3 +2196,14 @@ six are the recommended options"). The operator's message, quoted:
 - What it changes: T-014 starts with Step 0 (an Astra design note). Spec in tasks-only PR #73: T-028 does not cover
   the lost settings update (its design left conditional writes to T-014), so part B is kept as an open question for
   the design step and, if needed, the human.
+
+## D-103 (2026-12-19 ~22:40 EST): human: answer to D-099 (T-028 slice 1 after round 2)
+
+- Answered by the human ("A is fine" = (a)), relayed by the operator in Paseo. Relayed meaning: slice 1 (PR #70) one
+  narrow fix pass keeping CallSettings strict and revision-free and CallSettingsState for replies and the event, adding
+  Astra's three mutation-killing tests (F-T-028-203) and a consent.ts note that replies must be parsed with
+  CallSettingsState, then one short fresh Opus check, accept on PASS; a tiny separate mobile PR (client.ts parses
+  settings replies with CallSettingsState and the PUT body with CallSettingsUpdate, with a test that a versioned reply
+  is accepted) merged after slice 1 and before slice 2, with fresh Astra and Opus reviews; slice 2's fix pass adopts
+  the new names; the design note records the rename (F-T-028-502) and the PR bodies say so; T-014 is told of the
+  rename and does not redo what T-028 does. Merge order (human): #70, then the mobile PR, then #71.

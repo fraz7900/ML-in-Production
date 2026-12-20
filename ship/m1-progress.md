@@ -1156,3 +1156,13 @@ WSL (as your normal user):
   codex-personal (21072744) compares liveness rules vs a client-confirmed watermark vs other options and says whether
   the fix stays within D-093 or needs the human. The T-014 Step 0 designer follows on codex-personal after it.
   Seats at 22:29: claude5 78% (near the 80% stop line), claude4 72%, claude2 64%; no new Claude agents for now.
+- 2026-12-19 22:50 EST D-103 (human, relayed: D-099 (a)). T-028 slice 1 fix pass 2 (orchestrator) pushed to PR #70:
+  c7b80ef (Astra's three mutation-killing tests, F-T-028-203) and df35162 (consent.ts: every consumer parses settings
+  replies and the event with CallSettingsState); shared 229 pass, typecheck and lint pass; PR #70 body updated. The
+  short fresh Opus check of the slice 1 diff is WAITING for a Claude seat below ~70% (sampler 22:29: claude5 78%,
+  claude-default 84%, claude3 77%, claude4 72% and no Opus there; claude2 runs the orchestrator). Mobile PR: Sol
+  implementer on codex-work (bac22e1c; codex-work 7%) on branch agent/T-028-yaarian-settings-reply-parse stacked on
+  slice 1 (tests first; app parses settings replies with CallSettingsState, PUT body CallSettingsUpdate). Design-note
+  rename F-T-028-502: docs PR #74 (human merge). Slice 2 (#71): its fix pass adopts the names after the watermark
+  design consult (21072744). Merge order for the human: #70, then the mobile PR, then #71. T-014's part B builds on
+  CallSettingsState/CallSettingsUpdate and T-028's revision; it does not redo T-028.
