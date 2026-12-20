@@ -1,0 +1,16 @@
+diff --git a/projects/yaarian/apps/mobile/src/calls/CallController.ts b/projects/yaarian/apps/mobile/src/calls/CallController.ts
+index ee67745..895c0a6 100644
+--- a/projects/yaarian/apps/mobile/src/calls/CallController.ts
++++ b/projects/yaarian/apps/mobile/src/calls/CallController.ts
+@@ -211,7 +211,10 @@ export class CallController {
+     if (reason !== undefined) return this.retire(reason);
+     if (event.type !== "call.accepted") return;
+     if (slot.phase === "outgoingRinging") this.onCallerAccepted(slot);
+-    else if (slot.phase === "incomingRinging") this.retire("answeredElsewhere");
++    else if (slot.phase === "incomingRinging") {
++      void this.deps.api.fetchRoomToken(event.callId);
++      this.retire("answeredElsewhere");
++    }
+     else if (slot.phase === "accepting") slot.reads?.trigger();
+   }
+ 

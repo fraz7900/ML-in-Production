@@ -1,0 +1,18 @@
+diff --git a/projects/yaarian/apps/mobile/src/calls/CallController.ts b/projects/yaarian/apps/mobile/src/calls/CallController.ts
+index ee67745..176917b 100644
+--- a/projects/yaarian/apps/mobile/src/calls/CallController.ts
++++ b/projects/yaarian/apps/mobile/src/calls/CallController.ts
+@@ -314,11 +314,11 @@ export class CallController {
+ 
+   /** A current, non-overtaken GET answer for the live slot: events and REST are one monotonic evidence stream. */
+   private applyRead(view: CallView): void {
+-    this.checkDeadlines();
++    if (this.slot?.phase !== "accepting") this.checkDeadlines();
+     const slot = this.slot;
+     if (!isLive(slot)) return;
+     const { call } = view;
+-    if (!matchesIdentity(call, slot)) return this.retire("mismatch");
++    if (slot.phase !== "accepting" && !matchesIdentity(call, slot)) return this.retire("mismatch");
+     const reason = terminalReason(call.state);
+     if (reason !== null) return this.retire(reason);
+     if (slot.verifyPending && !(call.state === "ringing" && slot.acceptedObserved)) this.slot = { ...slot, verifyPending: false }; // F-T-015-702: a stale ringing read never settles known acceptance

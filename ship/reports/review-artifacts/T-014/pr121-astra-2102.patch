@@ -1,0 +1,14 @@
+diff --git a/projects/yaarian/apps/mobile/src/calls/CallController.ts b/projects/yaarian/apps/mobile/src/calls/CallController.ts
+index ee67745..b14eaf3 100644
+--- a/projects/yaarian/apps/mobile/src/calls/CallController.ts
++++ b/projects/yaarian/apps/mobile/src/calls/CallController.ts
+@@ -358,7 +358,8 @@ export class CallController {
+       setTimer: this.deps.setTimer,
+       signal: joining.abort.signal,
+     });
+-    const request = this.deps.media.join({ callId, gen: this.gen, signal: joining.abort.signal, token });
++    const request = this.deps.media.join({ callId, gen: this.gen, signal: joining.abort.signal,
++      token: joining.intent?.post === "failed" ? () => Promise.reject(new Error("unavailable")) : token });
+     void request.then(
+       (join) => this.onJoined(joining, join),
+       (error: unknown) => this.onJoinFailed(joining, error),

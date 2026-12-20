@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "task": "T-014",
+  "verdict": "FAIL",
+  "reviewed_head": "f6c3d09e599a1a9a9d886e8ccd2f90ebd37b50cb",
+  "base": "90ea8eb21342d1c0627476637a81a076b3ed0d91",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "295119b0-0b6f-4349-b6b6-df21d37c3f36"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T19:07:27.955113+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-014-2101",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/__tests__/callControllerAcceptMarker.test.ts",
+      "line": 108,
+      "title": "Losing-session token assertions always pass in automatic mode",
+      "evidence": "The Mobile A design (accept-marker-design.md:272–275, 312–314) requires zero losing-device token requests. Lines 108, 121 and 153 inspect tokenRequests, but makeHarness defaults to auto and FakeApi returns before recording that array (callFakes.ts:81–84,203). The 409 case has no token assertion. With a fetchRoomToken on the losing hint, all 10 still pass. The reviewer test fails because the API log records the request. Assert against the log or use manual tokens for all loser paths, including both taps. Apply ship/reports/review-artifacts/T-014/pr121-astra-2101.patch in isolation and rerun callControllerAcceptMarker.test.ts. The companion test under apps/mobile/__tests__ fails with that mutation and passes on the original head.",
+      "test": "ship/reports/review-artifacts/T-014/pr121-astra-2101.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-014-2102",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/__tests__/callControllerAcceptMarker.test.ts",
+      "line": 36,
+      "title": "The winner test supplies a live publication before capture starts",
+      "evidence": "A5 and accept-marker-design.md:272–275 require exactly one mic publication after a lost reply. FakeMedia never calls the token provider. finishJoin supplies CONNECTED_STATE with a live track and beginCapture only increments a counter. All 10 pass even when the controller gives only recovered joins a rejecting token provider. They also pass with runCapture removed. The reviewer test using createCallRuntime with capture enabled and fake native bridges detects both mutations (zero publications instead of one). Exercise the real adapter and count publications and live tracks. Apply ship/reports/review-artifacts/T-014/pr121-astra-2102.patch in isolation and rerun callControllerAcceptMarker.test.ts. The companion test under apps/mobile/__tests__ fails with that mutation and passes on the original head.",
+      "test": "ship/reports/review-artifacts/T-014/pr121-astra-2102.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-014-2103",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/__tests__/callControllerAcceptMarker.test.ts",
+      "line": 52,
+      "title": "No negative recovery GET for a different call or expired intent",
+      "evidence": "Every marked recovery read uses the current call within its deadline. Skipping identity checks or the delayed-timer deadline check only for accepting reads leaves all 10 new tests and 44 reconciliation tests green, individually for each mutation. Both checks work on the reviewed head. The reviewer cases reject a positive marker for another ID and a positive read at exact expiry after HTTP 500. The combined patch breaks both cases. Apply ship/reports/review-artifacts/T-014/pr121-astra-2103.patch in isolation and rerun callControllerAcceptMarker.test.ts. The companion test under apps/mobile/__tests__ fails with that mutation and passes on the original head.",
+      "test": "ship/reports/review-artifacts/T-014/pr121-astra-2103.test.ts",
+      "decision": null
+    }
+  ]
+}
