@@ -43,11 +43,14 @@ export async function insertJoin(pool: Pool, w: World, over: JoinOverrides = {})
 }
 
 // F-T-019-1926: wait until a decision is inside its paused denial UPDATE (it then holds the call row lock), instead
-// of assuming a sleep was long enough under load.
+// of assuming a sleep was long enough under load. F-T-019-1927: pg_stat_activity is database-wide, so only sessions with
+// this pool's application_name (the suite's schema, set by isolatedDatabase) count; another suite's identical UPDATE
+// must not release the wait early.
 export async function waitForPausedDenial(pool: Pool): Promise<void> {
   for (let attempt = 0; attempt < 500; attempt += 1) {
     const { rowCount } = await pool.query(`SELECT 1 FROM pg_stat_activity WHERE state = 'active' AND pid <> pg_backend_pid()
-      AND query LIKE 'UPDATE livekit_inbox SET work = ''remove''%'`);
+      AND datname = current_database() AND application_name = current_setting('application_name')
+      AND application_name <> '' AND query LIKE 'UPDATE livekit_inbox SET work = ''remove''%'`);
     if (rowCount) return;
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
