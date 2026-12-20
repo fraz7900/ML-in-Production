@@ -92,7 +92,12 @@ export function registerConsent(app: FastifyInstance, services: Services): void 
     const me = await viewer(pool, request);
     const id = param(request, "id", FriendshipId);
     const { receipt } = parse(CallConsentConfirm, request.body);
-    await rate.check("consentConfirm", me);
+    await rate.check("consentConfirm", me).catch((error: unknown) => {
+      if (error instanceof HttpError && error.status === 503 && error.code === "internal") {
+        throw new HttpError(500, "internal");
+      }
+      throw error;
+    });
     return change(pool, async db => {
       await db.query("SET LOCAL lock_timeout = '3s'");
       const friendship = await activeFriendship(db, id, me);
