@@ -25,34 +25,71 @@ describe.skipIf(skipDbTests)("consent receipts migration", () => {
         await pool.query("INSERT INTO schema_migrations VALUES ($1)", [file]);
       }
       await pool.query(`
-        INSERT INTO accounts (id, handle, terms_version, declared_adult, receive_calls, quiet_hours) VALUES
-          ('acct_a', 'migration_a', '2026-12-16', true, true, null),
-          ('acct_b', 'migration_b', '2026-12-16', true, false, '{"startUtcMinute":1,"endUtcMinute":2}'),
-          ('acct_c', 'migration_c', '2026-12-16', true, true, null);
+        INSERT INTO accounts (id, install_id, handle, client_version, terms_version, declared_adult, age_assurance,
+          status, interests, languages, receive_calls, quiet_hours, profile_set) VALUES
+          ('acct_a', '00000000-0000-4000-8000-000000000001', 'migration_a', '1.2.3', '2026-12-16', true, 'estimated',
+            'active', '{music}', '{en,es}', true, null, true),
+          ('acct_b', '00000000-0000-4000-8000-000000000002', 'migration_b', '1.2.4', '2026-12-17', true, 'verified',
+            'active', '{reading}', '{fr}', false, '{"startUtcMinute":1,"endUtcMinute":2}', true),
+          ('acct_c', null, 'migration_c', null, '2026-12-18', false, 'declared',
+            'suspended', '{}', '{en}', true, null, false);
         INSERT INTO friendships (id, account_a, account_b, since, warmed_up_at, removed_at) VALUES
-          ('fshp_mutual', 'acct_a', 'acct_b', clock_timestamp(), clock_timestamp(), null),
-          ('fshp_cold', 'acct_a', 'acct_c', clock_timestamp(), null, null),
-          ('fshp_removed', 'acct_b', 'acct_c', clock_timestamp(), clock_timestamp(), clock_timestamp());
+          ('fshp_mutual', 'acct_a', 'acct_b', '2026-12-01T00:00:00Z', '2026-12-02T00:00:00Z', null),
+          ('fshp_cold', 'acct_a', 'acct_c', '2026-12-01T00:00:00Z', null, null),
+          ('fshp_removed', 'acct_b', 'acct_c', '2026-12-01T00:00:00Z', '2026-12-02T00:00:00Z', '2026-12-03T00:00:00Z');
         INSERT INTO consents VALUES ('fshp_mutual', 'acct_a'), ('fshp_mutual', 'acct_b'), ('fshp_removed', 'acct_c');
       `);
-      const accounts = () => pool.query("SELECT * FROM accounts ORDER BY id").then(result => result.rows);
-      const friendships = () => pool.query("SELECT * FROM friendships ORDER BY id").then(result => result.rows);
-      const consents = () => pool.query("SELECT * FROM consents ORDER BY friendship_id, account_id").then(result => result.rows);
-      const [oldAccounts, oldFriendships, oldConsents] = await Promise.all([accounts(), friendships(), consents()]);
 
       await migrate(pool);
-      // An already-applied later no-op migration cannot change the initialization or replay this migration.
-      await pool.query("SELECT 1");
-      await pool.query("INSERT INTO schema_migrations VALUES ('999_noop.sql')");
-      await migrate(pool);
+      await migrate(pool); // Re-run tracked migrations without reserving any future filename.
 
-      expect(await accounts()).toEqual(oldAccounts.map(row => expect.objectContaining({ ...row, call_settings_revision: "1" })));
-      expect(await friendships()).toEqual(oldFriendships.map(row => expect.objectContaining({
-        ...row, consent_confirmed_revision_a: null, consent_confirmed_revision_b: null,
+      const accounts = await pool.query(`
+        SELECT id, install_id, handle, client_version, terms_version::text, declared_adult, age_assurance,
+          status, interests, languages, receive_calls, quiet_hours, profile_set, call_settings_revision
+        FROM accounts ORDER BY id
+      `);
+      expect(accounts.rows).toEqual([
+        { id: "acct_a", install_id: "00000000-0000-4000-8000-000000000001", handle: "migration_a",
+          client_version: "1.2.3", terms_version: "2026-12-16", declared_adult: true, age_assurance: "estimated",
+          status: "active", interests: ["music"], languages: ["en", "es"], receive_calls: true, quiet_hours: null,
+          profile_set: true, call_settings_revision: "1" },
+        { id: "acct_b", install_id: "00000000-0000-4000-8000-000000000002", handle: "migration_b",
+          client_version: "1.2.4", terms_version: "2026-12-17", declared_adult: true, age_assurance: "verified",
+          status: "active", interests: ["reading"], languages: ["fr"], receive_calls: false,
+          quiet_hours: { startUtcMinute: 1, endUtcMinute: 2 }, profile_set: true, call_settings_revision: "1" },
+        { id: "acct_c", install_id: null, handle: "migration_c", client_version: null, terms_version: "2026-12-18",
+          declared_adult: false, age_assurance: "declared", status: "suspended", interests: [], languages: ["en"],
+          receive_calls: true, quiet_hours: null, profile_set: false, call_settings_revision: "1" },
+      ]);
+
+      const friendships = await pool.query(`
+        SELECT id, account_a, account_b, since, warmed_up_at, removed_at,
+          consent_confirmed_revision_a, consent_confirmed_revision_b, consent_confirmed_value_a, consent_confirmed_value_b,
+          consent_generation_a, consent_generation_b, consent_write_stamp_a, consent_write_stamp_b
+        FROM friendships ORDER BY id
+      `);
+      const unconfirmed = {
+        consent_confirmed_revision_a: null, consent_confirmed_revision_b: null,
         consent_confirmed_value_a: null, consent_confirmed_value_b: null,
         consent_generation_a: "0", consent_generation_b: "0", consent_write_stamp_a: "0", consent_write_stamp_b: "0",
-      })));
-      expect(await consents()).toEqual(oldConsents);
+      };
+      const since = new Date("2026-12-01T00:00:00Z");
+      const warmed = new Date("2026-12-02T00:00:00Z");
+      expect(friendships.rows).toEqual([
+        { id: "fshp_cold", account_a: "acct_a", account_b: "acct_c",
+          since, warmed_up_at: null, removed_at: null, ...unconfirmed },
+        { id: "fshp_mutual", account_a: "acct_a", account_b: "acct_b",
+          since, warmed_up_at: warmed, removed_at: null, ...unconfirmed },
+        { id: "fshp_removed", account_a: "acct_b", account_b: "acct_c",
+          since, warmed_up_at: warmed, removed_at: new Date("2026-12-03T00:00:00Z"), ...unconfirmed },
+      ]);
+
+      const consents = await pool.query("SELECT friendship_id, account_id FROM consents ORDER BY friendship_id, account_id");
+      expect(consents.rows).toEqual([
+        { friendship_id: "fshp_mutual", account_id: "acct_a" },
+        { friendship_id: "fshp_mutual", account_id: "acct_b" },
+        { friendship_id: "fshp_removed", account_id: "acct_c" },
+      ]);
       expect((await pool.query("SELECT filename FROM schema_migrations WHERE filename = $1", [migration])).rowCount).toBe(1);
     } finally {
       await pool.end();

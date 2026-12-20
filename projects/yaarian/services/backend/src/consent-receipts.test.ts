@@ -7,9 +7,11 @@ import {
   RegisterResponse, ServerEvent, ServerEventV2,
 } from "@yaarian/shared";
 import type { HTTPMethods } from "fastify";
+import { Redis } from "ioredis";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp, startServer } from "./app.js";
+import * as receipts from "./consent/receipts.js";
 import { Delivery } from "./delivery.js";
 import * as friends from "./friends.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
@@ -321,12 +323,19 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
     await unchanged(viewer, id, before);
   });
 
-  it("901 sends the original still-current offer after equality rotates the generation", async () => {
+  it("901 / 1002 sends the original still-current receipt and leaves the watermark intact on conflict", async () => {
     const { viewer, friend, id } = await setup();
     const equal = await get(viewer, id);
     const stream = await watch(viewer);
     const gate = gateViewer(id, viewer);
     const fence = queueFence();
+    const issueOffer = receipts.issueOffer;
+    let issuedReceipt: string | undefined;
+    vi.spyOn(receipts, "issueOffer").mockImplementation((state, account, generation) => {
+      const offer = issueOffer(state, account, generation);
+      if (account === viewer.accountId && state.mutual) issuedReceipt ??= offer.receipt;
+      return offer;
+    });
     try {
       await put(friend, id, true);
       await gate.entered;
@@ -337,9 +346,13 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
     expect(stream.consent()).toHaveLength(1);
     const queued = stream.consent()[0]!;
     expect(queued).toMatchObject({ mutual: true });
+    if (!issuedReceipt) throw new Error("Expected a mutual receipt at issuance");
+    expect(queued.receipt === issuedReceipt, "The delivered receipt matches the issued receipt").toBe(true);
+    const beforeConflict = await stored(viewer, id);
     const conflict = await post(viewer, id, queued.receipt);
     expect(conflict.statusCode).toBe(409);
     expect(conflict.json()).toEqual({ error: "conflict" });
+    expect(await stored(viewer, id)).toEqual(beforeConflict);
     const fresh = await get(viewer, id);
     expect(fresh.mutual).toBe(true);
     expect(await confirm(viewer, fresh)).toBe(4);
@@ -612,6 +625,37 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
       mixed.addEventListener("open", () => { mixed.close(); resolve("open"); }, { once: true });
     });
     expect(event).toBe("error");
+  });
+
+  it("1003 returns 500 internal when the confirmation rate store is unavailable", async () => {
+    const { viewer, id } = await setup();
+    const value = await get(viewer, id);
+    const before = await stored(viewer, id);
+    vi.spyOn(Redis.prototype, "eval").mockRejectedValueOnce(new Error("test rate store unavailable"));
+    const result = await post(viewer, id, value.receipt);
+    expect(result.json()).toEqual({ error: "internal" });
+    expect(await stored(viewer, id)).toEqual(before);
+    expect(result.statusCode).toBe(500);
+  });
+
+  it("1003 retains the 429 response when confirmation is rate limited", async () => {
+    const { viewer, id } = await setup();
+    const value = await get(viewer, id);
+    const before = await stored(viewer, id);
+    vi.spyOn(Redis.prototype, "eval").mockResolvedValueOnce(61);
+    const result = await post(viewer, id, value.receipt);
+    expect(result.statusCode).toBe(429);
+    expect(result.json()).toEqual({ error: "rate_limited" });
+    expect(await stored(viewer, id)).toEqual(before);
+  });
+
+  it("1004 rejects a settings PUT carrying revision and preserves the initial settings", async () => {
+    const who = await user();
+    const url = "/v1/me/call-settings";
+    const result = await send("PUT", url, who, { receiveCalls: false, quietHours: null, revision: 9 });
+    expect(result.statusCode).toBe(400);
+    expect(result.json()).toEqual({ error: "invalid_request" });
+    expect((await send("GET", url, who)).json()).toEqual({ receiveCalls: true, quietHours: null, revision: 1 });
   });
 
   it("matches live versioned replies and frames to the shared consumer fixtures", async () => {
