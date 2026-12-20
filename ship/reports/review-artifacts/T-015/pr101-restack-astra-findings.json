@@ -1,0 +1,17 @@
+{
+  "summary": "PASS for #101 at ade3bc1. The restack matches all 8 files and 550 added lines of 1df8b72..327ec98. D-152 changes only types and a comment. No ServerEvent-only call listener remains. Dispatch reads no version-specific fields and ignores a schema-valid v2 consent offer. Dropping v2 failed 8 of 9 new tests. Restored and verified clean. npm ci --ignore-scripts, typecheck (exit 0), lint, all 17 serial suites (255 tests) and all three PR checks passed. One minor fixture issue.",
+  "findings": [
+    {
+      "id": "F-T-015-1081",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/__tests__/callControllerV2Events.test.ts",
+      "line": 15,
+      "title": "The v2 consent fixture omits the required receipt",
+      "evidence": "The as never cast hides the missing CallConsentOffer.receipt. The test exercises the type guard but would miss behavior conditional on a receipt. Add a synthetic canonical receipt and remove the cast.",
+      "test": "Evaluate ServerEventV2.safeParse(consentOfferEvent) on the line 15 literal. It fails at offer.receipt. Adding receipt: 'cr1_' + 'a'.repeat(341) + 'A' passes validation. Independently verified that delivering this valid offer after ringingOutgoing leaves the snapshot, request log and join count unchanged.",
+      "decision": null
+    }
+  ]
+}
