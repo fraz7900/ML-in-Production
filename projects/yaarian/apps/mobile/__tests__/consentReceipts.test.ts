@@ -432,4 +432,13 @@ describe("the v2 opt-in is explicit; v1 stays the default", () => {
     await tick();
     expect(sync.getSnapshot().checking).toBe(false);
   });
+
+  it("a v1 sync ignores a v2 offer event: nothing is read from it, nothing throws", () => {
+    const bus = new EventBus();
+    const api = { getCallConsent: jest.fn(), setCallConsent: jest.fn() } as never;
+    const sync = consentSyncFor(new SessionScope({ api, bus }), FRIENDSHIP)!;
+    const offer = new ReceiptServer().issue(state(true, true));
+    expect(() => bus.publish({ v: 2, eventId: "evt_AAAAAAAAAAAAAAAAAAAAAA", type: "consent.updated", offer } as never)).not.toThrow();
+    expect(sync.getSnapshot()).toMatchObject({ server: null, checking: false });
+  });
 });
