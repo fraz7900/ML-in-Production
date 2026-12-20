@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "PASS",
+  "reviewed_head": "1b0358ea7357f5d61e03819511a91abbfee82033",
+  "base": "38e45e92e1b056d61c05672d35d603fdb651755f",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "afda1b02-acee-4a99-ab64-463459fb89f4"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T04:29:29.741750+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. All five round-1 findings fixed. No new delta findings. D-111 inventory unchanged byte for byte. Model checks passed across 381 hidden histories, 64 dispatch combinations, 2032 post-dispatch and 508 queued histories.",
+    "findings": [
+      {
+        "id": "F-T-028-901",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/revision-design-addendum-watermark.md",
+        "line": 155,
+        "title": "An equal confirmation can suppress the only current mutual update",
+        "evidence": "Fixed at 1b0358e (round-2 delta). Confirmed X3; a GET captures X at generation 7; the friend enables, queuing Y at generation 7; the viewer confirms the GET (equal, revision 3, generation rotates to 8); dispatch drops Y because its base differs although membership, consent, projection and stamp match. The viewer stays at X3 with no conflict or recovery. Delivering the original receipt instead yields 409 and recovers Y4.",
+        "test": "ship/reports/review-artifacts/T-028/d-r2-astra-check.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-902",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/revision-design-addendum-watermark.md",
+        "line": 6,
+        "title": "Two introductory instructions still describe D-111 as pending",
+        "evidence": "Fixed at 1b0358e (round-2 delta). Lines 6-7 and revision-design.md:45 still require another human decision; D-111 already approved the inventory.",
+        "test": "ship/reports/review-artifacts/T-028/d-r2-astra-check.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-903",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/revision-design-addendum-watermark.md",
+        "line": 183,
+        "title": "The named single-guard mutant is equivalent under the required projection check",
+        "evidence": "Fixed at 1b0358e (round-2 delta). Removing only the still-mutual guard in schedule 605 leaves the projection check suppressing the frame; specify a mutant that bypasses the effective authorization, or test each layer at its boundary.",
+        "test": "ship/reports/review-artifacts/T-028/d-r2-astra-check.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-904",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/revision-design-addendum-watermark.md",
+        "line": 125,
+        "title": "The mobile opt-in needs an explicit compatibility plan for unlisted v1 assertions",
+        "evidence": "Fixed at 1b0358e (round-2 delta). misc.test.ts:166 requires the default socket to offer yaarian.v1 and lines 215-216 require update_required on a v2 error frame; D-111 keeps those. Specify version-aware entry points or an explicit production v2 opt-in.",
+        "test": "ship/reports/review-artifacts/T-028/d-r2-astra-check.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-905",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/docs/revision-design-addendum-watermark.md",
+        "line": 121,
+        "title": "Settings rollout assumes old strict clients have upgraded to the #76 parser",
+        "evidence": "Fixed at 1b0358e (round-2 delta). Pre-#76 installed builds reject the settings revision field; state the minimum compatible app version or withdraw older builds before numbered settings replies are enabled.",
+        "test": "ship/reports/review-artifacts/T-028/d-r2-astra-check.py",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+D-111 ['38e45e9', '1b0358e'] b'## Approved test-list change' 12171 bytes identical through EOF 0be5611e1824598765780446b7e81284006bf7e47787026015a4fc5e32ac88e7
+D-111 ['fa063bb', '38e45e9', '1b0358e'] b'Keep the offer paired' 11532 bytes identical through EOF 9f17dc09f8d9ce2dfc602b408b4fd1617e7bd67b12fcc4afe88c95ccd0964a4d
+D-111 inventory and behaviour unchanged from fa063bb
+904 unlisted v1 assertions that need a v1 mode
+166 expect(sockets[0]!.protocols).toEqual(["yaarian.v1", TOKEN]);
+215 const wrongVersion = JSON.stringify({ v: 2, eventId: "evt_HHHHHHHHHHHHHHHHHHHHHH", type: "error", code: "internal" });
+216 expect(parseServerFrame(wrongVersion)).toEqual({ kind: "update_required" });
+905 old strict settings reply consumer
+38e45e9 return await this.request({ method: "GET", path: PATHS.callSettings, response: CallSettings });
+38e45e9 response: CallSettings,
+a7edf81 return await this.request({ method: "GET", path: PATHS.callSettings, response: CallSettingsState });
+a7edf81 response: CallSettingsState,
+The pre-76 strict schema rejects a revision key
+902/904/905 approvals and rollout OK
+901: healthy socket, no further writes, no foreground or reconnect
+queued base 7 current base 8 dispatch False confirmed (True, False, True) server (True, True, True)
+901: healthy socket, no further writes, no foreground or reconnect
+queued base 7 current base 9 dispatch True confirmed (True, True, True) server (True, True, True)
+903: 605 after revoke, baseline and single-guard mutant dispatch (False, False)
+381 hidden histories, equality, cross-session recovery OK
+loss before/after commit, historical confirm, replay, expiry, invalid binding, restart, removal, 603/605 OK
+901 original Y7 delivered, X3/gen8 intact on 409, fresh Y4/gen9
+903/605 effective mutant sends a forbidden frame before any POST, clean recovery X3
+64 dispatch combinations, only generation ignored
+2032 post-dispatch histories, no withdrawal-dependent response or mark
+508 queued histories, hidden cycles unchanged at fixed final projection and delivery
