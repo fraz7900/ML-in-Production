@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "task": "T-014",
+  "verdict": "PASS",
+  "reviewed_head": "58b92034c8da4cc828bd2014596692b1d759b3c7",
+  "base": "9fc96afeea2731a65a379c0040b92d6bdce52505",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "ad30f9d8-69ca-4d75-817e-905e25d64683"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/accept-session.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts"
+  ],
+  "written_at": "2026-12-20T07:32:27.401087+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 58b9203. Digest set in the accepting UPDATE, server-only, cleared by trigger and CHECK on every exit from accepted; same-session retry idempotent; other session or unknown winner 409 before room work; exact Call-View: 2 negotiation with private no-store and Vary; A4 byte-identical caller views; migration 013 additive (legacy rows null); 12 of 12 reviewer mutations caught; checks and CI green. Two MINOR.",
+    "findings": [
+      {
+        "id": "F-T-014-501",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/accept-session.ts",
+        "line": 1,
+        "title": "Bearer pattern copied instead of shared with auth/routes.ts",
+        "evidence": "If the auth rule changes later, calls/ keeps the old one; sharing needs an auth/ change (later auth slice or a parity test).",
+        "test": "none",
+        "decision": null
+      },
+      {
+        "id": "F-T-014-502",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/accept-marker.test.ts",
+        "line": 1,
+        "title": "A test gap noted by the Opus review (see review text)",
+        "evidence": "See ba-opus artifacts in ship/reports/review-artifacts/T-014/.",
+        "test": "none",
+        "decision": null
+      }
+    ]
+  }
+}
