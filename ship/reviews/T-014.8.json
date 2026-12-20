@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "task": "T-014",
+  "verdict": "PASS",
+  "reviewed_head": "58b92034c8da4cc828bd2014596692b1d759b3c7",
+  "base": "9fc96afeea2731a65a379c0040b92d6bdce52505",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "482dff92-8eed-43bb-be36-9f24dbd42c16"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/accept-session.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts"
+  ],
+  "written_at": "2026-12-20T08:09:42.522031+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 58b9203. No gating defects; typecheck, lint, M1 (803 passed) and repo checks pass; atomic digest storage, legacy migration, trigger cleanup, replay ownership, exact negotiation, six concurrent races with one room each, raw caller equality and recovery after committed accept + 500 + dropped delivery verified; 5 of 6 mutations caught.",
+    "findings": [
+      {
+        "id": "F-T-014-511",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/accept-marker.test.ts",
+        "line": 400,
+        "title": "A4 normalization masks digest leakage through existing ID fields",
+        "evidence": "Appending digest characters to the caller call ID survived the marker tests because normalization erases modified IDs; an exact-ID assertion catches it.",
+        "test": "ship/reports/review-artifacts/T-014/ba-astra-probes.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-014-512",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 328,
+        "title": "Accept retry rolls back maximum-duration expiry",
+        "evidence": "An accept retry after max duration returns 409 but rolls back finishCall, leaving the row accepted with digest until another expiry path commits; reproduced on base.",
+        "test": "ship/reports/review-artifacts/T-014/ba-astra-probes.py",
+        "decision": null
+      }
+    ]
+  }
+}

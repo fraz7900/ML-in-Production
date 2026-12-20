@@ -1,0 +1,20 @@
+r2-dispose-no-release: KILLED FAIL __tests__/consentReceipts.test.ts; FAIL __tests__/consentReceipts.test.ts
+r2-dispose-stop-instead: KILLED FAIL __tests__/sessionScope.test.ts; FAIL __tests__/sessionScope.test.ts
+r2-dispose-cause-discarded: SURVIVED
+r2-release-before-last-view: KILLED FAIL __tests__/consentReceipts.test.ts; FAIL __tests__/consentReceipts.test.ts
+r2-release-includes-replies: KILLED FAIL __tests__/confirmQueue.test.ts; FAIL __tests__/confirmQueue.test.ts
+r2-release-only-events: KILLED FAIL __tests__/confirmQueue.test.ts; FAIL __tests__/confirmQueue.test.ts
+r2-release-not-removed: KILLED FAIL __tests__/consentReceipts.test.ts; FAIL __tests__/consentReceipts.test.ts
+r2-release-no-publish: KILLED FAIL __tests__/confirmQueue.test.ts; FAIL __tests__/confirmQueue.test.ts
+r2-release-no-fail: KILLED FAIL __tests__/consentReceipts.test.ts; FAIL __tests__/consentReceipts.test.ts
+r2-release-wrong-cause: KILLED FAIL __tests__/confirmQueue.test.ts; FAIL __tests__/confirmQueue.test.ts
+r2-detached-not-superseded: SURVIVED
+95-lower-read-no-backoff: KILLED FAIL __tests__/resource.test.ts; FAIL __tests__/resource.test.ts
+94-finish-keeps-confirming: KILLED FAIL __tests__/consentReceipts.test.ts; FAIL __tests__/consentReceipts.test.ts
+94-no-superseded: KILLED FAIL __tests__/consentReceipts.test.ts; FAIL __tests__/consentReceipts.test.ts
+95-superseded-unbounded: KILLED FAIL __tests__/consentReceipts.test.ts; FAIL __tests__/consentReceipts.test.ts
+94-app-stays-v1: KILLED FAIL __tests__/consentV2Wiring.test.ts; FAIL __tests__/consentV2Wiring.test.ts
+94-app-reconnect-no-resync: KILLED FAIL __tests__/consentV2Wiring.test.ts; FAIL __tests__/consentV2Wiring.test.ts
+94-app-no-foreground-resync: KILLED FAIL __tests__/consentV2Wiring.test.ts; FAIL __tests__/consentV2Wiring.test.ts
+94-app-v2-uses-v1-socket: KILLED FAIL __tests__/consentV2Wiring.test.ts; FAIL __tests__/consentV2Wiring.test.ts
+94-scope-resync-when-draining: SURVIVED
