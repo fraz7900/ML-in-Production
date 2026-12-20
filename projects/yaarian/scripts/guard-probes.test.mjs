@@ -71,6 +71,13 @@ const MUTATIONS = {
     expect: /not in pnpm-lock\.yaml/i,
     apply: (dir) => appendFileSync(join(dir, "pnpm-workspace.yaml"), '  - "missing@1.0.0"\n'),
   },
+  age_floor: {
+    expect: /minimumReleaseAge is 1440/,
+    apply: (dir) => {
+      const file = join(dir, "pnpm-workspace.yaml");
+      writeFileSync(file, readFileSync(file, "utf8").replace(/^minimumReleaseAge: 20160 /m, "minimumReleaseAge: 1440  "));
+    },
+  },
   missing: {
     expect: /allowBuilds/,
     apply: (dir) => {
