@@ -2664,3 +2664,15 @@ six are the recommended options"). The operator's message, quoted:
   (b) One more narrow revision of #106 limited to 1905 and 1941-1945, then one Astra check.
   (c) Accept 1905 and 1941-1943 as documented limits while the toggle and the Call button stay off; implement #95/#94
       against the rest of #106 now, and fix unknown-outcome writes before either switch is turned on.
+
+## D-133 (2026-12-20 ~07:40 EST): facts update for D-132 (still PENDING)
+
+- The round-2 Opus delta of #106 (ba558b7) has run (ship/reviews/T-028.43, claude5 seat; the claude2 seat was at its
+  Opus limit). It agrees with Astra: 15 of 16 round-1 findings fixed; 1905 not fixed. New BLOCKER F-T-028-1961 (same
+  root as Astra 1942): the automatic re-send of an enable can turn consent back on after the user turned it off on
+  another device, with no user action. New MAJOR 1962 (same as Astra 1944): the 16-choice budget cannot finish the
+  1821 seed. MINOR 1963: 30 s is not a real bound in this backend; the consent update has no statement timeout or
+  request deadline and the mobile client has no request timeout (answers OQ-6: no). MINOR 1964, 1965.
+- Both reviewers locate every remaining gating finding in writes whose outcome the app does not know (1905, 1941-1943,
+  1961) plus the explorer budget (1944, 1945, 1962). This supports D-132 option (a); the options and recommendation
+  are unchanged.
