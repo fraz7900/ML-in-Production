@@ -1,0 +1,11 @@
+--- a/projects/yaarian/services/backend/src/join-check.test.ts
++++ b/projects/yaarian/services/backend/src/join-check.test.ts
+@@ -68,6 +68,8 @@
+     await sql("CREATE TRIGGER pause_deny BEFORE UPDATE OF work ON livekit_inbox FOR EACH ROW EXECUTE FUNCTION pause_deny()");
+     const holder = await db.pool.connect();
+     await holder.query("BEGIN");
++    // Simulate a 200 ms successful ListRooms probe, within the 800 ms decision budget.
++    probe = async () => { await sleep(200); return rooms; };
+     const reply = processInboxEvent(services(config), id).then(String, () => "error");
+     try {
+       await new Promise(resolve => setTimeout(resolve, 150));

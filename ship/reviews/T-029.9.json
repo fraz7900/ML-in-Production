@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "FAIL",
+  "reviewed_head": "4a53312572ac641da44ddadc67253c60c84442d4",
+  "base": "749ae1009c40d6417ac3265085139b24f48fbef0",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "dc238542-8684-421f-9dac-9485bf1272d2"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T18:02:55.912445+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 4a53312. F-T-029-303 remains gating. F-T-029-323 and 325 remain MINOR. Seven fixed. The five test/support files add 629 lines against 75628e9, four more than the PR body reports. This exceeds the approximate 600-line split threshold after the fix pass. Treat size as a process concern for the human, with no independent product failure. No production changes. Locked install, typecheck and lint passed. Three serial runs each gave 24 passing and seven skipped on head. With gates forced, H-121 lacks lock_seq, six orderings detect coupling and the scan flags eight violations. With 91eed5e production changes and S0 enabled, three runs each passed all 27 S0 checks including guards, controls, P-deadlock, H-121, both H-141 roles and the scan. Only the four D-151 cases were skipped, and all four detected coupling when enabled. Their bodies are unchanged. S0b results are informational. Only the requested targeted suites were run.",
+    "findings": [
+      {
+        "id": "F-T-029-301",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/pair-lock-orderings.test.ts",
+        "line": 41,
+        "title": "PR #118 — H-124 and H-101 park after the block insert",
+        "evidence": "Both now hold friendships. The block reaches its UPDATE after inserting into blocks and checking the account foreign keys. The viewer must commit a message while the friend is still blocked and return 201.",
+        "test": "With both flags enabled, both tests report coupled:friend on 4a53312 and on the S0b overlay, as D-151 predicts.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-302",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/pair-lock-orderings.test.ts",
+        "line": 65,
+        "title": "PR #118 — H-141 covers the actual acceptor",
+        "evidence": "The setup records F as sender and V as recipient. The parameterized retry sends the action as each party.",
+        "test": "On 91eed5e both pass. Restricting the terminal precheck to initial.sender === me passes sender and fails recipient with coupled:friend.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-303",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 97,
+        "title": "PR #118 — P-static still accepts transaction keys on the pool and wrong pair modes",
+        "evidence": "Design sections 3 and 5 expressly require the scan to enforce transaction-client ownership. The pool check examines only the SQL line. Splitting pool.query and its advisory SQL across lines yields no violation. Changing the actual block call from exclusive to shared also passes because line 82 follows the helper into its unused exclusive arm. All 16 enforced scan tests passed separately under each mutation. The original partial fence now produces six violations. The original four isolated inputs adapted to the new API still miss the unindented route and lone replacement media lock. The corresponding full-source direct lock and extra media lock are caught.",
+        "test": "ship/reports/review-artifacts/T-029/pr118-r2-astra-repro.test.ts (multiline pool key, block requests shared P). Also reran pr118-astra-repro.sh partial fence and pr118-astra-static.test.ts with the new signature.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-304",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/pair-lock.test.ts",
+        "line": 102,
+        "title": "PR #118 — Rolled-back calls and requests fail the guards",
+        "evidence": "161.1 and 161.4 require 201 and exactly one declined request or ended call. The accept and chat guards check the response and committed effects too.",
+        "test": "Repeated the saved post-INSERT throw for calls and the analogous request throw in scratch. Each failed with 500 instead of 201.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-305",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/pair-lock-harness.ts",
+        "line": 122,
+        "title": "PR #118 — Commit evidence replaces HTTP completion ranks",
+        "evidence": "The oracle polls message visibility while the friend is blocked. Read-only refusals use the response. No relative HTTP rank is recorded.",
+        "test": "On the S0b overlay all four guards and H-121 passed with the block reply delayed 150 ms after commit.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-321",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/pair-lock-orderings.test.ts",
+        "line": 52,
+        "title": "PR #118 — C9 and C8 exercise busy target rows",
+        "evidence": "The two explicit target-row parks supplement the post-insert tests. The Opus file at bdb6431 matches the saved reproduction byte for byte. D-151 changes only registration, labels and related wiring for the four S1 tests.",
+        "test": "Compared 5e35f37 to 4a53312. With S1 enabled all four still detect coupling on 91eed5e.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-322",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/pair-lock-orderings.test.ts",
+        "line": 75,
+        "title": "PR #118 — Sender-only precheck is detected",
+        "evidence": "The recipient retry now requires 409 with the revoke still blocked.",
+        "test": "Repeated the pr118-opus-repro.test.ts sender-only mutation on 91eed5e. Only the recipient case failed.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-323",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 67,
+        "title": "PR #118 — Removing shared P still passes the real fence scan",
+        "evidence": "The pair regex accepts exclusive P alone. The fixture removes the only P statement, whereas the actual helper can retain exclusive P and skip shared P. That isolated round-one mutation passed all 16 enforced tests. Direct account FOR UPDATE in block is now detected. Retained the original MINOR grade for this overlap with 303.",
+        "test": "ship/reports/review-artifacts/T-029/pr118-r2-astra-repro.test.ts (skip P shared, direct account FU).",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-324",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/pair-lock.test.ts",
+        "line": 138,
+        "title": "PR #118 — H-121 and guards no longer rank HTTP responses",
+        "evidence": "H-121 requires both blocking edges followed by 204 and 404. Guards require the block to queue behind the viewer and inspect committed rows.",
+        "test": "All five passed the 150 ms post-commit reply delay on the S0b overlay.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-325",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/pair-lock.test.ts",
+        "line": 110,
+        "title": "PR #118 — P-deadlock added, idle-twin equality remains outstanding",
+        "evidence": "Seven concurrent operations on overlapping pairs rotate through three account orders and reject 5xx. The fix table explicitly leaves section 4 normalized idle-twin comparison outside this slice. D-151 changes scheduling only. This residual coverage gap is MINOR.",
+        "test": "P-deadlock passed three runs each on head and the S0b overlay. pair-lock-orderings.test.ts:37 and 76 compare status and blocking evidence without an idle twin.",
+        "decision": null
+      }
+    ]
+  }
+}

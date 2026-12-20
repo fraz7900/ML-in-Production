@@ -1,0 +1,29 @@
+--- a/projects/yaarian/services/backend/src/stale-room.test.ts
++++ b/projects/yaarian/services/backend/src/stale-room.test.ts
+@@ -91,6 +91,26 @@
+       expect(closed).toEqual([]);
+     });
+ 
++  it("F-T-019-1924 a failed room_started retry stops waiting at Dw during postpone and alert", async () => {
++    const w = await world();
++    const id = await started(w);
++    probeFails = true;
++    await sql("UPDATE livekit_inbox SET attempts=100 WHERE event_id=$1", [id]);
++    await sql(`CREATE FUNCTION delay_record() RETURNS trigger LANGUAGE plpgsql AS $$
++      BEGIN PERFORM pg_sleep(1.65); RETURN NEW; END $$`);
++    await sql("CREATE TRIGGER delay_record BEFORE UPDATE ON livekit_inbox FOR EACH ROW EXECUTE FUNCTION delay_record()");
++    try {
++      const start = performance.now();
++      await retryInbox(services());
++      const elapsed = performance.now() - start;
++      await drainDetached(db);
++      expect(await row(id)).toMatchObject({ attempts: 101, alerted: true });
++      expect(elapsed).toBeLessThan(3000);
++    } finally {
++      await sql("DROP TRIGGER delay_record ON livekit_inbox");
++    }
++  });
++
+   it("room_started with provisioning pending leaves the room and makes the call's room retry due now", async () => {
+     const w = await world();
+     await sql("INSERT INTO room_provisioning (call_id, nonce, kind, state) VALUES ($1, $2, 'repair', 'sending')", [w.id, w.nonce]);

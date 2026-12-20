@@ -1,0 +1,77 @@
+{
+  "summary": "FAIL #120 at 3b27c99. Five new MAJOR findings and one pre-existing MINOR test race. Lockfile install, typecheck, lint and all 507 backend tests across 23 files passed serially with DB and real LiveKit. Restoring the base versions of routes, join-check and media separately caused 3, 17 and 9 targeted failures respectively. All edits restored. The four test files legitimately supply a retained generation, replace pending placeholders with completion, expect bound cleanup only for stale probes and teach the SQL fake the new read. No weakened assertion found. Due-now bookkeeping, legacy null SID repair, ended-call unbinding, probed SID settlement and the token fence work in covered cases. No timer settlement found. Mobile 503 retries are capped at four attempts in ten seconds with 1/2/4 s backoff. Call and cleanup locks serialize backend writes but cannot recall an outstanding remote delete. Inline comparison also omits deadline expiration. Each saved patch applies from the repo root at this head. From projects/yaarian run npm test -w @yaarian/backend -- --no-file-parallelism src/backend.test.ts src/stale-room.test.ts src/join-check.test.ts -t 'F-T-019-192|postcommit cleanup cannot'. The timing patch is diagnostic only.",
+  "findings": [
+    {
+      "id": "F-T-019-1921",
+      "severity": "MAJOR",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 273,
+      "title": "PR #120 — A delayed DeleteRoom can delete the next eligible generation",
+      "evidence": "Section 3 steps 1–3 require a fence between deletion and repair creation. An intermediary holds the first stale-room DeleteRoom and returns 503. Cleanup retries, deletes the old room, confirms absence and drops the fence. A token request returns 200 for a fresh matching generation. Forwarding that first request once deletes the fresh room on real LiveKit. A successful retry proves present absence but cannot prove the earlier name-addressed delete has drained. Preserve uncertainty across retries or isolate generations by room name.",
+      "test": "ship/reports/review-artifacts/T-019/pr120-astra-1921.patch",
+      "decision": null,
+      "class": "new"
+    },
+    {
+      "id": "F-T-019-1922",
+      "severity": "MAJOR",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 268,
+      "title": "PR #120 — The room SID can change during participant removal",
+      "evidence": "Section 3 step 2 requires a fresh decision for another SID. After the locked probe sees stale A, close removes identities. Before it sends DeleteRoom, A disappears and another late create supplies B under the same name. The real transport deletes B without ever observing its SID. The call lock fences local reservation only. The test replaces the room after RemoveParticipant replies. A recheck would catch this ordering, though it alone cannot fence an in-flight delete.",
+      "test": "ship/reports/review-artifacts/T-019/pr120-astra-1922.patch",
+      "decision": null,
+      "class": "new"
+    },
+    {
+      "id": "F-T-019-1923",
+      "severity": "MAJOR",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 195,
+      "title": "PR #120 — room_started decisions wait on the wrong commit deadline",
+      "evidence": "Section 10 R5 requires Dc = gate + 2 s. decideRoomStarted writes done, but beforeCommit only re-arms for allowed and denied. With D at 5 s, a gate at 0 and success at 2.5 s returns done instead of an uncertain commit. A gate at 4.9 s and success at 5.1 s reports an error despite an on-time reply. Distinguish written decisions from no-op done results and gate them.",
+      "test": "ship/reports/review-artifacts/T-019/pr120-astra-1923.patch",
+      "decision": null,
+      "class": "new"
+    },
+    {
+      "id": "F-T-019-1924",
+      "severity": "MAJOR",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 475,
+      "title": "PR #120 — A failed room_started retry blocks the maintenance loop past Dw",
+      "evidence": "Section 10.1 applies per retryInbox item. R9 bounds caller wait for postpone and alert at 2.5 s. After a probe error, the new branch awaits recordStep directly. Two successful 1.65 s statements each fit the 2 s cap but block retryInbox for over 3 s before the next item can run. Use the bounded recordWrite path and track late work for teardown.",
+      "test": "ship/reports/review-artifacts/T-019/pr120-astra-1924.patch",
+      "decision": null,
+      "class": "new"
+    },
+    {
+      "id": "F-T-019-1925",
+      "severity": "MAJOR",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 258,
+      "title": "PR #120 — Inline re-evaluation skips expiration when a different SID appears",
+      "evidence": "Section 3 step 2 specifies a fresh room_started decision. Let the call deadline pass while a stale cleanup backs off, then have a different SID present at retry. The inline branch compares only nonce and SID and inserts another bound row, leaving the call accepted. decideRoomStarted runs expireCall and would end it and queue unbound cleanup. Regular reconciliation can correct this later. Preserve ordered account locking if routing this through the full decision.",
+      "test": "ship/reports/review-artifacts/T-019/pr120-astra-1925.patch",
+      "decision": null,
+      "class": "new"
+    },
+    {
+      "id": "F-T-019-1926",
+      "severity": "MINOR",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/join-check.test.ts",
+      "line": 73,
+      "title": "PR #120 — The postcommit test can acquire its competing lock before the decision",
+      "evidence": "The test sleeps 150 ms before taking the call lock and assumes the decision has already reached its trigger. A successful 200 ms probe within the 800 ms budget lets the test acquire the lock first. It observes pending/check instead of pending/remove before any commit. Synchronize on the decision holding the call row. The webhook variant in join-removal.test.ts uses the same timing assumption. This demonstrates a load-sensitive test race, without establishing the exact cause of the reported run.",
+      "test": "ship/reports/review-artifacts/T-019/pr120-astra-1926.patch",
+      "decision": null,
+      "class": "pre-existing"
+    }
+  ]
+}

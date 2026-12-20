@@ -1,0 +1,33 @@
+--- a/projects/yaarian/services/backend/src/backend.test.ts
++++ b/projects/yaarian/services/backend/src/backend.test.ts
+@@ -2184,6 +2184,30 @@
+     expect(fresh).not.toEqual(retained);
+   });
+ 
++  it("F-T-019-1922 changing SID during participant removal requires a new decision before deletion", async () => {
++    const { b, call } = await acceptedRoom();
++    await liveKit.deleteRoom(call.id);
++    const stale = await media.open(call.id, "room_late_forward");
++    const upstream = globalThis.fetch;
++    let replacement: string | undefined;
++    const fault = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, options) => {
++      const result = await upstream(input, options);
++      if (String(input).endsWith("/RemoveParticipant") && !replacement) {
++        await liveKit.deleteRoom(call.id);
++        replacement = await media.open(call.id, "room_second_forward");
++      }
++      return result;
++    });
++    try {
++      expect((await token(b, call.id)).statusCode).toBe(503);
++      expect(replacement).toBeDefined();
++      expect(replacement).not.toBe(stale);
++      expect((await liveKit.listRooms([call.id])).map(r => r.sid)).toEqual([replacement]);
++    } finally {
++      fault.mockRestore();
++    }
++  });
++
+   it("T-019.1e: a room_cleanup row fences the token route's repair create until it is gone", async () => {
+     const { b, call } = await acceptedRoom();
+     await liveKit.deleteRoom(call.id);

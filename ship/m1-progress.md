@@ -1344,3 +1344,5 @@ WSL (as your normal user):
 - 12:46 EST Dec 20: operator MERGED #97 d0488b8; #99 retargeted, conflicts -> #99 chore started (claude3). Remaining in the T-015 stack: #99, #101, #102.
 
 - 12:55 EST Dec 20: #99 restack checks PASS at 8b597c9 (Astra T-015.93, Opus T-015.94): merge-ready. T-019 1e opened as PR #120 (3b27c99); Astra review running. Operator memory warning (swap full): max 2 workers, one test suite at a time, no new design agents; running: #120 Astra (codex-academic) and the #118 fix pass (claude4).
+
+- 13:04 EST Dec 20: operator MERGED #99 d7524a0; #101 retargeted, conflicts -> #101 chore started (claude3). Max 2 workers: paused the just-started #120 Opus review (counts as not run; relaunched after the chain step) to give the chore the slot. #118 round-2 Astra FAIL (T-029.9: MAJOR 303 scan still accepts pool-held transaction keys split across lines and a block switched to shared; MINOR 323, 325); #118 Opus round-2 delta running (claude5). #120 round-1 Astra FAIL (T-019.86: MAJOR 1921-1925, MINOR 1926).

@@ -1,0 +1,42 @@
+--- a/projects/yaarian/services/backend/src/stale-room.test.ts
++++ b/projects/yaarian/services/backend/src/stale-room.test.ts
+@@ -62,6 +62,39 @@
+   const intact = (w: World) => ({ state: "accepted", ready: true, room_nonce: w.nonce, room_sid: w.sid });
+   const staleRow = (w: World, sid: string, attempts = 0) =>
+     sql("INSERT INTO room_cleanup (call_id, stale_sid, attempts) VALUES ($1,$2,$3)", [w.id, sid, attempts]);
++
++  it.each([[2500, "error"], [5100, "done"]] as const)("F-T-019-1923 room_started COMMIT observed at %i uses Dc", async (at, expected) => {
++    const w = await world();
++    const id = await started(w);
++    const { joinClock } = await import("./rooms/join-phases.js");
++    const now = joinClock.now;
++    let tick = 0;
++    joinClock.now = () => tick;
++    const s = services();
++    let commits = 0;
++    s.pool = Object.assign(Object.create(db.pool), {
++      async connect() {
++        const client = await db.pool.connect();
++        return {
++          release: () => client.release(),
++          async query(text: string, args: unknown[]) {
++            const result = await client.query(text, args);
++            if (text === "COMMIT" && ++commits === 2) tick = at;
++            if (text.includes("UPDATE livekit_inbox SET state") && at === 5100) tick = 4900;
++            return result;
++          },
++        };
++      },
++    });
++    try {
++      const outcome = await processInboxEvent(s, id, undefined, 5000).catch(() => "error");
++      expect(commits).toBe(2);
++      expect(await row(id)).toMatchObject({ state: "done" });
++      expect(outcome).toBe(expected);
++    } finally {
++      joinClock.now = now;
++    }
++  });
+ 
+   it.each(["ended", "expired", "declined", "cancelled", "ringing"])(
+     "room_started for a %s call makes its cleanup due now, keeping attempts, age and alert, and needs no probe", async (state) => {

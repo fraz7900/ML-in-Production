@@ -1,0 +1,18 @@
+--- a/projects/yaarian/services/backend/src/stale-room.test.ts
++++ b/projects/yaarian/services/backend/src/stale-room.test.ts
+@@ -180,6 +180,15 @@
+     expect(await generation(w)).toMatchObject(intact(w));
+   });
+ 
++  it("F-T-019-1925 a new SID after the deadline is handled like fresh room_started", async () => {
++    const w = await world();
++    await staleRow(w, "RM_stale");
++    live = [{ name: w.id, sid: "RM_other", metadata: "room_late" }];
++    await sql("UPDATE calls SET accepted_at=clock_timestamp() - interval '7 days' WHERE id=$1", [w.id]);
++    await retryRoomCleanup(services());
++    expect((await generation(w)).state).toBe("ended");
++  });
++
+   it("cleanRoom postpones, and keeps the generation, on a probe error or a failed close", async () => {
+     const w = await world();
+     live = [{ name: w.id, sid: "RM_stale", metadata: "room_late" }];
