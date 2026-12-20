@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "FAIL",
+  "reviewed_head": "cbb84465ff43da50af38ac9b238ecf390ff90d5e",
+  "base": "665a1799f5ecff2d9101b0d20c2c4fd10c63df63",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "be954ac4-728c-47b9-862a-69038e051f3f"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T10:43:43.012822+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "T-015 Phase 2 Astra round 2 delta. #88 7deebae FAIL, #92 c2e8e28 FAIL, #96 508c1cf PASS, #97 c7e1c07 FAIL, #99 f5f4e6e FAIL, #101 0393d35 PASS, #102 cbb8446 FAIL. 15 fixed, 705 not-fixed, none regressed among the original IDs. Six open MAJOR findings including 721-725. All 18 original probes now pass. See p2-r2-astra-checks.md.",
+    "findings": [
+      {
+        "id": "F-T-015-710",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+        "line": 37,
+        "title": "PR #102 — The call overlay loses the failure notice when Block fails",
+        "evidence": "The layer retains the failure notice after the initiating panel unmounts and restores retry. A separate overlapping completion defect is tracked in 723.",
+        "test": "ship/reports/review-artifacts/T-015/p2-astra-102.test.ts (Jest -t 710)",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-711",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+        "line": 45,
+        "title": "PR #102 — A stale call Block control can terminate a newer call",
+        "evidence": "A retained press checks the displayed generation and call ID before dispatch. Replacing the call with a same-peer ring leaves it untouched.",
+        "test": "ship/reports/review-artifacts/T-015/p2-astra-102.test.ts (Jest -t 711)",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-712",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/callScope.ts",
+        "line": 68,
+        "title": "PR #102 — The enabled chat Call handler skips mutual eligibility confirmation",
+        "evidence": "The handler requires a matching confirmed warmed-up mutual state. The existing positive test supplies it and still checks both start arguments. SignedInApp supplies null while consent wiring is parked.",
+        "test": "ship/reports/review-artifacts/T-015/p2-astra-102.test.ts (Jest -t 712)",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-723",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+        "line": 49,
+        "title": "PR #102 — A late Block result removes a newer peer’s failure notice and retry",
+        "evidence": "T-015 architecture 2 and Safety surfaces. Block A, dismiss, ring B and fail Block B. Its failure and retry are visible. Either outcome of A unconditionally replaces the shared state and B loses both. Check the originating runtime and ended generation before writing or clearing state.",
+        "test": "ship/reports/review-artifacts/T-015/p2-r2-astra-102.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

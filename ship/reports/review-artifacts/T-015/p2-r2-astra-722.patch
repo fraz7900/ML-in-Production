@@ -1,0 +1,13 @@
+diff --git a/projects/yaarian/apps/mobile/src/calls/liveKitMedia.ts b/projects/yaarian/apps/mobile/src/calls/liveKitMedia.ts
+index 879211b..f8509e0 100644
+--- a/projects/yaarian/apps/mobile/src/calls/liveKitMedia.ts
++++ b/projects/yaarian/apps/mobile/src/calls/liveKitMedia.ts
+@@ -222,7 +222,7 @@ class RoomSession implements LiveKitJoin {
+     const permission = await this.deps.capture.requestPermission().catch(() => "denied" as const);
+     if (!this.captureAllowed()) return;
+     if (permission !== "granted") return this.fail();
+-    const track = await this.deps.capture.acquire({ leaseId: this.lease.id, signal: this.aborted.signal }).catch(() => null);
++    const track = await this.deps.capture.acquire({ leaseId: -1, signal: this.aborted.signal }).catch(() => null);
+     if (track === null) return this.alive() ? this.fail() : undefined;
+     this.track = track; // registered before the asynchronous publish, so release can stop it at once
+     if (!this.captureAllowed()) return track.stop();

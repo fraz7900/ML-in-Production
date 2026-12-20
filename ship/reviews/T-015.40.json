@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "PASS",
+  "reviewed_head": "508c1cf48b977a7c8aab5c3e025a0fb854b06e3f",
+  "base": "dd80ee679826bbb3443af38caf545e57331db828",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "be954ac4-728c-47b9-862a-69038e051f3f"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T10:43:39.307234+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "T-015 Phase 2 Astra round 2 delta. #88 7deebae FAIL, #92 c2e8e28 FAIL, #96 508c1cf PASS, #97 c7e1c07 FAIL, #99 f5f4e6e FAIL, #101 0393d35 PASS, #102 cbb8446 FAIL. 15 fixed, 705 not-fixed, none regressed among the original IDs. Six open MAJOR findings including 721-725. All 18 original probes now pass. See p2-r2-astra-checks.md.",
+    "findings": [
+      {
+        "id": "F-T-015-713",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/fetchGuard.ts",
+        "line": 65,
+        "title": "PR #96 — The generic credential guard does not inspect string bodies",
+        "evidence": "The guard inspects string and URLSearchParams init bodies. Other body types remain outside the stated scope. Pinned SDK containment controls pass.",
+        "test": "ship/reports/review-artifacts/T-015/p2-astra-96.test.ts (Jest -t 713)",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-715",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/liveKitSignaling.ts",
+        "line": 39,
+        "title": "PR #96 — The standalone plain-origin check accepts a path",
+        "evidence": "The adapter requires a root pathname before SDK entry. Non-root paths are refused and both canonical root forms pass.",
+        "test": "ship/reports/review-artifacts/T-015/p2-astra-96.test.ts (Jest -t 715)",
+        "decision": null
+      }
+    ]
+  }
+}

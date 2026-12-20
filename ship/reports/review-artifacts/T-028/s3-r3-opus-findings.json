@@ -1,0 +1,41 @@
+{
+  "summary": "Opus round-3 delta review of the T-028 slice 3 mobile stack at #89 be5b8da, #95 7ee7f88, #94 8a20bf1 (deltas since the Opus-passed 365951a, 6e0d8ab, 682c50f). All fixes for F-T-028-1801..1812 and the D-121 regressions 1821/1822 verified correct: receipt-tied reply slot (statedBy/settleReply/offer(replyOf)), readSettled hold (applyingUntil set on a GET settlement, released when that read applies or records doubt), ConfirmQueue.promote, receipt memory held from enqueue until settlement then CONSENT_RECEIPT_TTL_SECONDS (60 s), one-active-plus-one-queued resync coalescing, resync on every socket transition to open including the first, strict CallConsentConfirmError parsing. The four changed existing assertions (confirmQueue 'counts the unresolved offers', consentReceipts 'delayed lower success' and 'always conflicts' counts, consentV2Wiring first-open, clientSync.acceptance 'trace 2b (D-111)') are all in tests introduced by this slice (none on main; trace 2b added in 3dd7558) and each is justified by its finding; no test deleted or weakened. Typecheck, lint, YAARIAN_DB_TESTS=1 test:m1 pass. 9 mutants: 8 killed, 1 survived (F-T-028-1901, a coverage gap, code correct). Three MINOR findings, none gating. Verdicts: #89 PASS, #95 PASS, #94 PASS.",
+  "findings": [
+    {
+      "id": "F-T-028-1901",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/consentSyncV2.ts",
+      "line": 254,
+      "title": "#94: the 1821 rule is untested for a promoted echo as the OLDER confirmation; ignoring settledAs survives the suite",
+      "evidence": "Mutant M3 (replyOf derived from the enqueue kind, ConfirmQueue's settledAs ignored, so a promoted echo's confirmation clears `stated` like an event's) passes all 441 mobile tests. Under it: PUT ON whose echo arrived first (promoted), PUT OFF (newer reply states OFF), the promoted ON confirmation then lands and erases the OFF statement, and the user's next ON is retired as satisfied (puts [true,false] instead of [true,false,true]): a lost reversal. The code at 8a20bf1 is correct; only the regression guard is missing.",
+      "test": "ship/reports/review-artifacts/T-028/s3-r3-opus-94.test.ts (passes on 8a20bf1, fails under M3); ship/reports/review-artifacts/T-028/s3-r3-opus-mutation-results.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1902",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/sync/revisionResource.ts",
+      "line": 139,
+      "title": "#94: a reconnect/foreground resync queued behind a GET that never answers starts no read (no request timeout)",
+      "evidence": "refreshCoalesced joins the single follow-up while any read is flying, and the follow-up starts only when flying empties (complete()). The API client has no request timeout (sync/resource.ts notes it; client.ts has no abort), so a GET stuck on a half-open connection after a network change holds every socket-open and foreground resync back until it answers, deferring the PROJECT.md M1 REST resync. Matches client-sync section 5 (one active plus one queued), and the root cause (no GET timeout) predates the slice, hence MINOR. Suggest a GET timeout like CONFIRM_TIMEOUT_MS, or let a socket-open trigger start a read when the flying one began before the previous socket session.",
+      "test": "ship/reports/review-artifacts/T-028/s3-r3-opus-94-hung.test.ts (documents the behaviour; passes on 8a20bf1)",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1903",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/sync/revisionResource.ts",
+      "line": 117,
+      "title": "#95: the readSettled hold is tied to the newest flying read, not to the read whose confirmation settled",
+      "evidence": "setUnresolved sets applyingUntil = max(flying seqs). If a later read (e.g. an explicit load) is also flying when an earlier read's confirmation settles, the earlier read's completion does not release the hold (seq < applyingUntil), so 'checking' (and canCall false) lasts until the later read answers, indefinitely if it hangs (see 1902). Fail-safe direction (never shows stale state as verified), so hardening only: carrying the read's seq with the job would release exactly.",
+      "test": "none (reasoning from code; fail-safe)",
+      "decision": null
+    }
+  ]
+}

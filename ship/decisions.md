@@ -2495,3 +2495,16 @@ six are the recommended options"). The operator's message, quoted:
   (b) One more narrow fix pass limited to 1231 and 1232, then one Astra check.
   (c) Accept 1231 and 1232 as documented limits (the listener is off until slice 1g), merge #103 and #104, and fix them
       before 1g switches the listener on.
+
+## D-123 (2026-12-20 ~06:30 EST): orchestrator, under the human's standing instruction: T-015 slices after a failed round 2
+
+- Basis: the human's standing instruction (2026-12-19 ~23:50); same pattern as D-118, D-120, D-121.
+- Facts: the round-2 Astra delta of the T-015 Phase 2 slices (ship/reviews/T-015.38-44) fixed 15 of 16 round-1
+  findings; #96 and #101 PASS. Six MAJOR remain: 705 not fixed (#97 lease transfer during native stop), and new 721
+  (#88 GET cancellation can overwrite a synchronous Block and dispatch Accept), 722 (#99 the edited lease assertion
+  accepts an unrelated lease: the edit weakened the test), 723 (#102 a late Block result removes a newer call's failure
+  notice), 724 (#92 disconnected-handoff cleanup can retire a replacement call), 725 (#88 missing mutation coverage).
+  Both call switches ship off (D-112, D-117), so no user can reach these paths.
+- Options: (a) one more narrow fix pass limited to these six, tests first, restore the weakened liveKitMedia assertion,
+  then one Astra delta; if it fails, stop and ask the human; (b) accept them as documented limits behind the off
+  switches; (c) pause T-015 Phase 2 for a human review. RECOMMENDED and taken: (a).

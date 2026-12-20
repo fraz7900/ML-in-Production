@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "FAIL",
+  "reviewed_head": "7deebaec274b28a6bf8307cbea00a30bf4a0b76d",
+  "base": "ce89bb8e6906233939c539fd9e967419a3d63790",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "be954ac4-728c-47b9-862a-69038e051f3f"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T10:43:37.147016+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "T-015 Phase 2 Astra round 2 delta. #88 7deebae FAIL, #92 c2e8e28 FAIL, #96 508c1cf PASS, #97 c7e1c07 FAIL, #99 f5f4e6e FAIL, #101 0393d35 PASS, #102 cbb8446 FAIL. 15 fixed, 705 not-fixed, none regressed among the original IDs. Six open MAJOR findings including 721-725. All 18 original probes now pass. See p2-r2-astra-checks.md.",
+    "findings": [
+      {
+        "id": "F-T-015-701",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 391,
+        "title": "PR #88 — Reads survive their generation and suppress a fresh refresh",
+        "evidence": "Each transition closes the previous scheduler and creates one bound to the new epoch. Both old-read cases pass. Synchronous reentry during close is tracked separately in 721.",
+        "test": "ship/reports/review-artifacts/T-015/p2-astra-88.test.ts (Jest -t 701)",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-702",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 264,
+        "title": "PR #88 — Overflow loses both the verification requirement and accepted hang-up authority",
+        "evidence": "The slot retains acceptance independently of overflow verification. The pending hint cannot join and hang-up sends end. See 725 for missing coverage of a stale verification reply.",
+        "test": "ship/reports/review-artifacts/T-015/p2-astra-88.test.ts (Jest -t 702)",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-703",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 266,
+        "title": "PR #88 — Buffered acceptance can join at the ring deadline",
+        "evidence": "The post-notification deadline and current-slot checks prevent joining at equality for early acceptance and accepted create.",
+        "test": "ship/reports/review-artifacts/T-015/p2-astra-88.test.ts (Jest -t 703)",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-714",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 281,
+        "title": "PR #88 — Corrective reads omit the cancel issued for a late create",
+        "evidence": "The late ringing create passes the bound retired identity into cancel correction. A conflict triggers one GET and an owned accepted reply triggers one end.",
+        "test": "ship/reports/review-artifacts/T-015/p2-astra-88.test.ts (Jest -t 714)",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-721",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 391,
+        "title": "PR #88 — Cancelling a GET can overwrite a synchronous Block and send Accept",
+        "evidence": "T-015 architecture 2 and 5. move closes reads before it installs the next slot. The GET abort listener calls blockPeer and publishes ended. The outer move resumes with its stale base, publishes accepting and sends one POST. Recheck the generation after synchronous cancellation before proceeding.",
+        "test": "ship/reports/review-artifacts/T-015/p2-r2-astra-88.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-725",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 317,
+        "title": "PR #88 — The stale ringing guard after overflow has no distinguishing test",
+        "evidence": "T-015 mutation acceptance and the lifecycle test matrix require independent guard coverage. Removing the exception for ringing after observed acceptance passes all 593 tests. With overflow, a hint during GET, a stale ringing reply and a duplicate hint, the mutant joins before fresh verification. The saved test passes clean and fails with p2-r2-astra-725.patch.",
+        "test": "ship/reports/review-artifacts/T-015/p2-r2-astra-725.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+T-028 slice 3, Opus round-3 delta review (#89 be5b8da, #95 7ee7f88, #94 8a20bf1). Run on the #94 worktree (stack head).
+Baseline: npm ci --ignore-scripts; typecheck PASS; lint PASS; YAARIAN_DB_TESTS=1 npm run test:m1 PASS
+(shared 266, backend 177, mobile 54 suites / 441 passed / 10 todo).
+Each mutant applied with an editor, whole mobile jest suite run, reverted with an editor; git status clean afterwards.
+
+M1  revisionResource.offer always forgets `stated` (1821 reverted)                    KILLED (consentFixPass 1821, s3-r2-astra-94)
+M2  revisionResource.settleReply is a no-op                                          KILLED (consentFixPass 1821 "stating reply's own confirmation")
+M3  consentSyncV2 done(): replyOf from enqueue kind, `settledAs` ignored              SURVIVED (441 pass) -> F-T-028-1901; killed by s3-r3-opus-94.test.ts
+M6  refreshCoalesced never coalesces (1811)                                          KILLED (consentFixPass, s3-astra-94)
+M7  SignedInApp resyncs only on open after closed (1810 reverted)                   KILLED (consentV2Wiring, s3-astra-open)
+M8  ConfirmQueue.promote always false (1806)                                         KILLED (consentFixPass promote x2, s3-astra-94)
+M9  build() ignores applyingUntil (1822)                                             KILLED (readSettlement x2, s3-r2-astra-95, s3-r2-astra-ui)
+M10 confirmCallConsent without errorBody (1809)                                      KILLED (s3-astra-89)
+M11 ConsentSyncV2.close stops the queue before closing the resource (1804)          KILLED (consentFixPass, s3-astra-94)

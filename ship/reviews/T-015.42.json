@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "FAIL",
+  "reviewed_head": "f5f4e6e1a80e7ca9ff4da86d46bfb63e9e125d88",
+  "base": "d354b96078337dcdad429487e1cb05497758fa6f",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "be954ac4-728c-47b9-862a-69038e051f3f"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T10:43:41.197187+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "T-015 Phase 2 Astra round 2 delta. #88 7deebae FAIL, #92 c2e8e28 FAIL, #96 508c1cf PASS, #97 c7e1c07 FAIL, #99 f5f4e6e FAIL, #101 0393d35 PASS, #102 cbb8446 FAIL. 15 fixed, 705 not-fixed, none regressed among the original IDs. Six open MAJOR findings including 721-725. All 18 original probes now pass. See p2-r2-astra-checks.md.",
+    "findings": [
+      {
+        "id": "F-T-015-706",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/liveKitMedia.ts",
+        "line": 261,
+        "title": "PR #99 — Aborting a pending room connect delays disconnect until settlement",
+        "evidence": "Abort releases the pending room immediately. Late success disconnects again and late rejection leaves one disconnect.",
+        "test": "ship/reports/review-artifacts/T-015/p2-astra-99.test.ts (Jest -t 706)",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-707",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/liveKitMedia.ts",
+        "line": 238,
+        "title": "PR #99 — Late publication waits on unpublish before stopping re-enabled capture",
+        "evidence": "The re-enabled track stops before unpublish is invoked, including pending and rejecting unpublish.",
+        "test": "ship/reports/review-artifacts/T-015/p2-astra-99.test.ts (Jest -t 707)",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-708",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/liveKitMedia.ts",
+        "line": 119,
+        "title": "PR #99 — Capture still uses the joining generation’s audio lease",
+        "evidence": "The controller passes the active epoch and capture uses the ID returned by transfer. Refusal prevents capture. The weakened identity assertion is tracked separately in 722.",
+        "test": "ship/reports/review-artifacts/T-015/p2-astra-99.test.ts (Jest -t 708)",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-716",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/liveKitMedia.ts",
+        "line": 223,
+        "title": "PR #99 — Capture can start after the room reports disconnected",
+        "evidence": "The adapter checks current room connectivity after permission, acquisition and publication. The original delayed-event case never acquires and the later cases stop the track.",
+        "test": "ship/reports/review-artifacts/T-015/p2-astra-99.test.ts (Jest -t 716)",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-722",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/liveKitMedia.test.ts",
+        "line": 219,
+        "title": "PR #99 — The revised capture assertion accepts an unrelated lease ID",
+        "evidence": "T-015 mutation acceptance and review protocol section 4. The joining ID had to change, but inequality plus revocation loses the positive identity check. Setting only acquire.leaseId to -1 fails the old test at 93b6f9c and passes all 862 tests at f5f4e6e. Assert equality with the returned active lease. The saved test passes clean and fails with p2-r2-astra-722.patch.",
+        "test": "ship/reports/review-artifacts/T-015/p2-r2-astra-99.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

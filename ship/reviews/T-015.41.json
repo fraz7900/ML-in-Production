@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "FAIL",
+  "reviewed_head": "c7e1c07f23d82f03b76baa40d88db37275144768",
+  "base": "f2201aae9847cc85c19f639faf2998b855233234",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "be954ac4-728c-47b9-862a-69038e051f3f"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T10:43:40.232704+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "T-015 Phase 2 Astra round 2 delta. #88 7deebae FAIL, #92 c2e8e28 FAIL, #96 508c1cf PASS, #97 c7e1c07 FAIL, #99 f5f4e6e FAIL, #101 0393d35 PASS, #102 cbb8446 FAIL. 15 fixed, 705 not-fixed, none regressed among the original IDs. Six open MAJOR findings including 721-725. All 18 original probes now pass. See p2-r2-astra-checks.md.",
+    "findings": [
+      {
+        "id": "F-T-015-705",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/audioQueue.ts",
+        "line": 83,
+        "title": "PR #97 — Transfer grants a new generation a session while native stop is pending",
+        "evidence": "The original pending-stop probe passes, but finally clears stopping before the awaiting continuation updates nativeOwner or uncertain. Probing transfer on successive microtasks after bridge resolution grants lease 2 for both a stopped and an unconfirmed session. This violates Native audio lease and completion. Keep the guard until ownership and uncertainty have been updated synchronously.",
+        "test": "ship/reports/review-artifacts/T-015/p2-r2-astra-97.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

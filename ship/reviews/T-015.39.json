@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "FAIL",
+  "reviewed_head": "c2e8e28fae4a08dc89da5de554e10154b0e9398c",
+  "base": "c60d670e4777971f9e79d6f8663c8821db09c03d",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "be954ac4-728c-47b9-862a-69038e051f3f"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T10:43:38.097573+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "T-015 Phase 2 Astra round 2 delta. #88 7deebae FAIL, #92 c2e8e28 FAIL, #96 508c1cf PASS, #97 c7e1c07 FAIL, #99 f5f4e6e FAIL, #101 0393d35 PASS, #102 cbb8446 FAIL. 15 fixed, 705 not-fixed, none regressed among the original IDs. Six open MAJOR findings including 721-725. All 18 original probes now pass. See p2-r2-astra-checks.md.",
+    "findings": [
+      {
+        "id": "F-T-015-704",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/tokenProvider.ts",
+        "line": 106,
+        "title": "PR #92 — An overdue successful response wins against the token timer",
+        "evidence": "The provider compares the clock to the absolute budget after success. Delayed timer, equality and one millisecond before expiry are covered.",
+        "test": "ship/reports/review-artifacts/T-015/p2-astra-92.test.ts (Jest -t 704)",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-709",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 368,
+        "title": "PR #92 — A disconnected handoff publishes active to subscribers",
+        "evidence": "The initial room state check now precedes publication of active. Disconnected and throwing handles fail closed in the original cases. See 724 for release reentry.",
+        "test": "ship/reports/review-artifacts/T-015/p2-astra-92.test.ts (Jest -t 709)",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-724",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 370,
+        "title": "PR #92 — Disconnected handoff cleanup can retire a replacement call",
+        "evidence": "T-015 architecture 2 and 5. During release of disconnected A the fake delivers A ended then a ring for B. failLocally then retires B with connection_error. B stays ringing at 29271c6 and ends at c2e8e28. Invalidate A before release or recheck ownership after release.",
+        "test": "ship/reports/review-artifacts/T-015/p2-r2-astra-92.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

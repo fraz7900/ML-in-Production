@@ -1,0 +1,13 @@
+diff --git a/projects/yaarian/apps/mobile/src/calls/CallController.ts b/projects/yaarian/apps/mobile/src/calls/CallController.ts
+index 5ceb202..b6a479b 100644
+--- a/projects/yaarian/apps/mobile/src/calls/CallController.ts
++++ b/projects/yaarian/apps/mobile/src/calls/CallController.ts
+@@ -314,7 +314,7 @@ export class CallController {
+     if (!matchesIdentity(call, slot)) return this.retire("mismatch");
+     const reason = terminalReason(call.state);
+     if (reason !== null) return this.retire(reason);
+-    if (slot.verifyPending && !(call.state === "ringing" && slot.acceptedObserved)) this.slot = { ...slot, verifyPending: false }; // F-T-015-702: a stale ringing read never settles known acceptance
++    if (slot.verifyPending) this.slot = { ...slot, verifyPending: false }; // F-T-015-702: a stale ringing read never settles known acceptance
+     if (call.state !== "accepted") return;
+     if (slot.phase === "outgoingRinging") this.beginJoin();
+     else if (slot.phase === "incomingRinging") this.retire("answeredElsewhere");
