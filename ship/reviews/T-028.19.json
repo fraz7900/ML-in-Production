@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "PASS",
+  "reviewed_head": "c7b85215c1bb011bacdfea6f7a945c31b6807973",
+  "base": "31fdb49d4d1defc203281553de57b334983c97b9",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "0cdcc0e7-370d-4eec-8d32-59f51a193739"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T06:10:16.202205+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at c7b8521. Round-2 Opus delta 31fdb49..c7b8521: tests only (+64/-0), no production change; checks green (266 shared, 142 backend, 250 mobile); receipt suite 30/30 three runs; binding and lock-timeout mutants killed. F-T-028-1401 and 1402 fixed; no new findings.",
+    "findings": [
+      {
+        "id": "F-T-028-1401",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-receipts.test.ts",
+        "line": 514,
+        "title": "Receipt viewer and friendship binding untested",
+        "evidence": "Viewer-binding, friendship-binding and no-binding mutants at consent/receipts.ts:47 each killed by the matching 1401 test.",
+        "test": "ship/reports/review-artifacts/T-028/s2b-opus-r2-mutation-results.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1402",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-receipts.test.ts",
+        "line": 547,
+        "title": "Confirm lock timeout untested",
+        "evidence": "Removing the 3 s lock timeout or raising it to 10 s is killed by the 1402 test.",
+        "test": "ship/reports/review-artifacts/T-028/s2b-opus-r2-mutation-results.txt",
+        "decision": null
+      }
+    ]
+  }
+}

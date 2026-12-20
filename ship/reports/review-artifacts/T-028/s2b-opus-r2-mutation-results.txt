@@ -1,0 +1,16 @@
+PR #83 (T-028 slice 2 backend) round-2 delta review, Opus second reviewer, 2026-12-20.
+Delta: 31fdb49..c7b8521 = one file, projects/yaarian/services/backend/src/consent-receipts.test.ts, +64/-0 (3 new tests).
+No production file changed; no existing test changed or deleted.
+Suite: src/consent-receipts.test.ts (30 tests), YAARIAN_DB_TESTS=1, local compose stack (postgres, redis, livekit healthy).
+Script: s2b-opus-r2-mutate.py (each mutant applied alone to a git-archive scratch copy of c7b8521, then restored).
+
+baseline                  c7b8521 unchanged                                   30 passed            PASS
+viewer-binding            receipts.ts:47 -> `if (id === friendship)`          1 failed | 29 passed  KILLED by "1401 rejects a different viewer on the same friendship at equal generations"
+friendship-binding        receipts.ts:47 -> `if (account === viewer)`         1 failed | 29 passed  KILLED by "1401 rejects a different friendship for the same viewer at equal generations"
+no-binding                receipts.ts:47 -> `if (account || id)`              2 failed | 28 passed  KILLED by both 1401 tests
+confirm-no-lock-timeout   routes.ts:102 SET LOCAL lock_timeout removed        1 failed | 29 passed  KILLED by "1402 returns 500 on a held account lock ..." (watchdog at ~7.1 s)
+confirm-lock-timeout-10s  routes.ts:102 '3s' -> '10s'                         1 failed | 29 passed  KILLED by the same 1402 test (~7.1 s)
+
+Determinism: the unmodified suite in the review worktree at c7b8521, three consecutive runs: 30 passed, 30 passed, 30 passed.
+Full checks at c7b8521 (projects/yaarian, after npm ci --ignore-scripts): typecheck 0, lint 0,
+YAARIAN_DB_TESTS=1 npm run test:m1 0 (shared 266, backend 142, mobile 250 passed + 15 todo).
