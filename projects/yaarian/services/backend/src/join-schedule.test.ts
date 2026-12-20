@@ -111,12 +111,15 @@ class Transaction {
   commitTimeout: number | undefined;
   private readonly commit = new Deferred();
   readonly writes: (() => void)[] = [];
+  // Row locks the transaction holds; they end with its COMMIT (ok, unknown or fail) or its ROLLBACK.
+  readonly ends: (() => void)[] = [];
 
   constructor(readonly stopBeforeGate?: RegExp, readonly acquire?: Deferred, readonly clock?: ScheduleClock) {}
 
   reply(outcome: Reply) {
     if (outcome === "ok" || outcome === "unknown") this.writes.forEach((write) => write());
     this.commit.reply(outcome, undefined);
+    this.ends.forEach((end) => end());
   }
 
   expire(error?: Error) {
@@ -137,14 +140,17 @@ const PARTICIPANT_SID = "participant_sid";
 const NONCE = "room_nonce";
 const DB_NOW = new Date(0);
 type Inbox = { event_id: unknown; kind: unknown; room_name: unknown; room_sid: unknown; identity: unknown;
-  participant_sid: unknown; state: "pending" | "done"; work: "check" | "remove" };
+  participant_sid: unknown; state: "pending" | "done"; work: "check" | "remove"; attempts: number; alerted: boolean;
+  receivedAt?: Date };
+interface Session { client: number; step?: Transaction | undefined; lockTimeout: number }
 
-function database(steps: (Transaction | undefined)[], decision?: Decision, work?: Deferred) {
-  let inbox: Inbox | undefined;
+// The inbox holds one row per event id (a fresh check for a replacement adds a second one). With a clock, a write to a
+// row waits for its holder's end or for its own lock_timeout, like a server-side row lock; without one, nothing waits.
+function database(steps: (Transaction | undefined)[], decision?: Decision, work?: Deferred, clock?: ScheduleClock) {
+  const inbox = new Map<string, Inbox>();
+  const holders = new Map<string, { client: number; released: Deferred }>();
+  const primary = () => inbox.get(ID);
   let retryAt: number | undefined;
-  let attempts = 0;
-  let alerted = false;
-  let receivedAt: Date | undefined;
   let nextClient = 0;
   const destroyed: { client: number; error: Error | true }[] = [];
   const unexpected: string[] = [];
@@ -153,8 +159,27 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
     created_at: DB_NOW, ring_expires_at: DB_NOW, accepted_at: DB_NOW, room_ready_at: DB_NOW };
   const accounts = [call.caller, call.callee].map((id) => ({ id, status: "active", declared_adult: true }));
 
-  async function query(raw: string, args: unknown[] = [], staged?: (() => void)[]) {
+  async function waitForRow(id: string, { client, lockTimeout }: Session) {
+    const held = holders.get(id);
+    if (!clock || !held || held.client === client) return;
+    let cancel = () => {};
+    const expired = new Promise<never>((_resolve, reject) => {
+      cancel = clock.schedule(lockTimeout, () => reject(new Error("canceling statement due to lock timeout")));
+    });
+    try { await Promise.race([held.released.promise, expired]); } finally { cancel(); }
+  }
+
+  async function query(raw: string, args: unknown[] = [], staged?: (() => void)[], session?: Session) {
     const sql = raw.trim().replace(/\s+/g, " ");
+    const timeout = /^SET LOCAL lock_timeout = (\d+)$/.exec(sql);
+    if (timeout && session) session.lockTimeout = Number(timeout[1]);
+    if (session && /^(UPDATE livekit_inbox|INSERT INTO livekit_inbox .* DO UPDATE)/.test(sql)) await waitForRow(String(args[0]), session);
+    if (clock && session?.step && /^SELECT event_id, kind, work, .* FOR UPDATE$/.test(sql)) {
+      const id = String(args[0]);
+      const released = new Deferred();
+      holders.set(id, { client: session.client, released });
+      session.step.ends.push(() => { holders.delete(id); released.reply("ok", undefined); });
+    }
     const write = (apply: () => void) => {
       if (staged) staged.push(apply);
       else apply();
@@ -162,24 +187,30 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
     };
     if (sql.startsWith("INSERT INTO livekit_inbox")) {
       const fallback = sql.includes("ON CONFLICT (event_id) DO UPDATE");
+      // Intake has seven values (kind and creation time after the id), a fresh check four, and U eight.
       const [event_id, ...fields] = args;
-      const [room_name, room_sid, identity, participant_sid] = fallback ? fields : fields.slice(2);
+      const [room_name, room_sid, identity, participant_sid] = args.length === 7 ? fields.slice(2) : fields;
       return write(() => {
-        if (!inbox) inbox = { event_id, kind: fallback ? "participant_joined" : fields[0], room_name, room_sid,
-          identity, participant_sid, state: "pending", work: fallback ? "remove" : "check" };
-        else if (fallback && inbox.state === "pending") inbox.work = "remove";
+        const row = inbox.get(String(event_id));
+        if (!row) inbox.set(String(event_id), { event_id, kind: args.length === 7 ? fields[0] : "participant_joined",
+          room_name, room_sid, identity, participant_sid, state: "pending", work: fallback ? "remove" : "check",
+          attempts: 0, alerted: false });
+        else if (fallback && row.state === "pending") row.work = "remove";
+        const saved = inbox.get(String(event_id))!;
         if (fallback && fields[4] instanceof Date) {
-          if (!receivedAt || fields[4] < receivedAt) receivedAt = fields[4];
-          attempts = Math.max(attempts, Number(fields[5]));
-          alerted ||= fields[6] === true;
+          if (!saved.receivedAt || fields[4] < saved.receivedAt) saved.receivedAt = fields[4];
+          saved.attempts = Math.max(saved.attempts, Number(fields[5]));
+          saved.alerted ||= fields[6] === true;
         }
       });
     }
     if (sql.startsWith("UPDATE livekit_inbox SET state = 'done'")) return write(() => {
-      if (inbox?.event_id === args[0] && inbox?.state === "pending") inbox.state = "done";
+      const row = inbox.get(String(args[0]));
+      if (row?.state === "pending") row.state = "done";
     });
     if (sql.startsWith("UPDATE livekit_inbox SET work = 'remove'")) return write(() => {
-      if (inbox && inbox.event_id === args[0]) inbox.work = "remove";
+      const row = inbox.get(String(args[0]));
+      if (row) row.work = "remove";
     });
     if (sql.startsWith("INSERT INTO room_cleanup")) return write(() => { retryAt ??= DB_NOW.getTime(); });
     if (sql.startsWith("UPDATE room_cleanup SET retry_at")) return write(() => { if (retryAt !== undefined) retryAt = 0; });
@@ -188,7 +219,9 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
       await work?.promise;
       return { rows: retryAt === 0 ? [{}] : [] };
     }
-    if (sql.startsWith("SELECT event_id, kind, work,")) return { rows: inbox?.state === "pending" ? [inbox] : [] };
+    if (sql.startsWith("SELECT event_id, kind, work,")) {
+      return { rows: [...inbox.values()].filter((row) => row.state === "pending" && (!args.length || row.event_id === args[0])) };
+    }
     if (sql.startsWith("SELECT c.room_nonce")) {
       return { rows: decision === "ignored" ? [] : [{ sid: SID, nonce: NONCE, provisioning: null, cleanup: retryAt !== undefined }] };
     }
@@ -201,12 +234,16 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
     if (sql.startsWith("SELECT account_id FROM call_participants")) return { rows: [{ account_id: call.callee }] };
     if (sql.startsWith("SELECT identity FROM call_participants")) return { rows: [{ identity: IDENTITY }] };
     if (sql === "SELECT clock_timestamp() AS now") return { rows: [{ now: DB_NOW }] };
-    if (sql.startsWith("UPDATE livekit_inbox SET attempts")) return write(() => { attempts++; });
+    if (sql.startsWith("UPDATE livekit_inbox SET attempts")) return write(() => {
+      const row = inbox.get(String(args[0]));
+      if (row?.state === "pending") row.attempts++;
+    });
     if (sql.startsWith("UPDATE livekit_inbox SET alerted")) {
-      const nextAttempts = attempts + (staged?.length ? 1 : 0);
-      if (!inbox || alerted || nextAttempts < Number(args[1])) return { rows: [] };
-      write(() => { alerted = true; });
-      return { rows: [{ event_id: inbox.event_id }] };
+      const row = inbox.get(String(args[0]));
+      const nextAttempts = (row?.attempts ?? 0) + (staged?.length ? 1 : 0);
+      if (!row || row.alerted || nextAttempts < Number(args[1])) return { rows: [] };
+      write(() => { row.alerted = true; });
+      return { rows: [{ event_id: row.event_id }] };
     }
     if (/^(SET LOCAL |SELECT (1|id) FROM calls |SELECT 1 FROM blocks |SELECT nonce, kind, state FROM room_provisioning)/.test(sql)) {
       return { rows: [] };
@@ -222,6 +259,7 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
       const step = steps.shift();
       if (step?.acquire) await step.acquire.promise;
       const writes = step?.writes ?? [];
+      const session: Session = { client, step, lockTimeout: 0 };
       return Object.assign(Object.create(Client.prototype) as PoolClient, {
         query: async (request: string | (QueryConfig & { query_timeout: number }), args: unknown[]) => {
           const { text: sql, values, query_timeout } = typeof request === "string"
@@ -231,6 +269,7 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
             return pending.finally(() => { if (cancel) cancel(); });
           };
           if (/^(BEGIN|COMMIT|ROLLBACK)$/.test(sql)) step?.statements.push(sql);
+          if (sql === "ROLLBACK") step?.ends.forEach((end) => end());
           if (sql === "BEGIN" || sql === "ROLLBACK") return { rows: [] };
           if (sql === "COMMIT") {
             if (step) {
@@ -240,7 +279,7 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
             else writes.forEach((write) => write());
             return { rows: [] };
           }
-          const result = await query(sql, values, writes);
+          const result = await query(sql, values, writes, session);
           if (step?.stopBeforeGate?.test(sql)) {
             step.gateSent.reply("ok", undefined);
             await expires(step.gate.promise, (error) => step.gate.expire(error));
@@ -251,10 +290,12 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
       });
     },
   } as unknown as Pool;
-  return { pool, destroyed, unexpected, claimState: () => ({ attempts, alerted }), receivedAt: () => receivedAt, read: () => ({
-    inbox: inbox?.state === "done" ? "done" : inbox && `pending/${inbox.work}`,
-    retryAt,
-  }) };
+  return { pool, destroyed, unexpected, receivedAt: () => primary()?.receivedAt,
+    claimState: () => ({ attempts: primary()?.attempts ?? 0, alerted: primary()?.alerted ?? false }),
+    read: (id = ID) => {
+      const row = inbox.get(id);
+      return { inbox: row?.state === "done" ? "done" : row && `pending/${row.work}`, retryAt };
+    } };
 }
 
 function observe<T>(clock: Clock, promise: Promise<T>) {
