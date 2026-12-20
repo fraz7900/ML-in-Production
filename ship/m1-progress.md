@@ -1354,3 +1354,5 @@ WSL (as your normal user):
 - ~13:55 EST Dec 20: #101 restack and D-152 checks PASS at ade3bc1 (Astra T-015.95, Opus T-015.96): merge-ready (human said "Merge 101 when ready"). Backlog MINOR F-T-015-1091: the v2 consent-offer test event lacks the required receipt field behind an `as never` cast.
 
 - 13:20 EST Dec 20: unattended window extended to about 19:15 EST; max 2 workers (swap full). Running: #120 Opus review (claude2), #119 S0b Astra review (codex-personal). Queue in priority order: #102 chore after #101 merges; #120 fix pass; #119 Opus review; T-014 Mobile A after #102 merges; T-019 1f after 1e; T-029 S1 after S0 (D-153 pending on #118); T-030 slices 4-6 after T-029 S1 (slice 3 pool isolation needs re-scoping against the T-029 baseline, which replaced the W5 lock rules).
+
+- 13:22 EST Dec 20: operator MERGED #101 ae31e2b; #102 (last T-015 slice) retargeted, conflicts -> #102 chore started (claude3), with a typecheck check for the BusLike / v2 break before pushing. Memory very tight: one worker besides the running reviewers (#120 Opus, #119 Astra).
