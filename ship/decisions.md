@@ -2953,3 +2953,17 @@ six are the recommended options"). The operator's message, quoted:
 - Decision: the design table's red-to-green slice for C8, C9, H-124 and H-101 is S1, not S0. #118 marks them
   red-until-S1 with this reason; S0 still owns block exclusion (161.x guards, H-121, H-141, the scan and the
   P-deadlock test). The S1 slice must turn all four green. No foreign key is dropped.
+
+## D-152 (2026-12-20 ~13:20 EST): orchestrator (architecture spec owner): T-015 call runtime must accept v2 socket events
+
+- Basis: the orchestrator owns architecture specs; the human's standing instruction. Found by the #101 merge-main chore
+  (T-015 slice 2e.1, head e0dc1e0): main has #89 (T-028 slice 3a), which made the mobile EventBus publish
+  `BusEvent = ServerEvent | ServerEventV2`; #101's call runtime subscribes with a `ServerEvent`-only listener and
+  `CallController.handleEvent(ServerEvent)`, so the merged head fails typecheck (two TS2322 in #101's tests). A session
+  that opts into `yaarian.v2` (D-111) receives every non-consent event with `v: 2` and an otherwise identical payload,
+  so ignoring v2 events would silently drop call events.
+- Decision: option (b): `CallController.handleEvent` (and the runtime's bus type) accept `BusEvent`; the controller
+  dispatches on `type` and ignores the `v` field for call events; `consent.updated` (v1 state or v2 offer) is not a call
+  event and stays ignored by the call controller. One small fix pass on #101, tests first: a v2 `call.ringing`,
+  `call.accepted`/`call.ended` (whatever #101 handles) behaves exactly like its v1 twin. Then the restack checks review
+  the merge plus that fix. #102 gets the same check in its own chore.

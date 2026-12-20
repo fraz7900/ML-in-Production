@@ -1,31 +1,30 @@
 {
   "schema": 1,
   "task": "T-015",
-  "status": "done",
+  "status": "blocked",
   "agent": {
     "role": "implementer",
     "provider": "claude3/claude-sonnet-5-5",
     "agent_id": "eab43053-3622-4c77-b3b3-52d397d0fd16"
   },
-  "branch": "mu/p2d3-main",
-  "head_commit": "8b597c936a679a93d6b3673298db76ff819eb019",
+  "branch": "mu/p2e1-main",
+  "head_commit": "e0dc1e02e052b0a5e1d626b8abce49dd76b0a0c8",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-merge-up",
   "files_changed": [
-    "projects/yaarian/apps/mobile/src/calls/CallController.ts",
-    "projects/yaarian/apps/mobile/src/calls/callTypes.ts",
-    "projects/yaarian/apps/mobile/test-support/callFakes.ts",
-    "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
-    "projects/yaarian/apps/mobile/__tests__/callControllerJoin.test.ts"
+    "projects/yaarian/apps/mobile/src/calls/callRuntime.ts",
+    "projects/yaarian/apps/mobile/__tests__/callRuntime.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/callRuntimeFence.test.ts"
   ],
   "commands_run": [
-    "git merge origin/main into agent/T-015-yaarian-calls-p2d3 (merge commit 8b597c9)",
-    "npm ci --ignore-scripts; npm run typecheck; npm run lint; mobile jest (9 touched suites incl. 601/706/707/708/716/722 tests, then full)"
+    "git merge origin/main into agent/T-015-yaarian-calls-p2e1 (merge commit e0dc1e0, pushed)",
+    "npm run typecheck (FAILS: 2 errors)",
+    "mobile jest callRuntime, callRuntimeFence, sdkMediaRoom (21 tests pass)"
   ],
-  "test_output_tail": "mobile: 86 suites, 923 passed, 10 todo; touched suites 98 passed; typecheck and lint clean; CI check 3.11/3.12/yaarian pass; PR 99 MERGEABLE/CLEAN",
+  "test_output_tail": "typecheck fails on the merged head: TS2322 in __tests__/callRuntime.test.ts(28,5) and __tests__/callRuntimeFence.test.ts(44,7); CI yaarian fails, check 3.11/3.12 pass; PR 101 mergeable but BLOCKED",
   "metrics_files": [],
-  "assumptions": [
-    "7 conflicted files resolved hunk by hunk with the Edit tool: main's side plus PR 99's own lines (client.ts and errors.ts main's side, PR 99 does not change them); no dcg block; files, numstat and changed lines of origin/main...HEAD equal git diff ce919dd 1df8b72; no fix commit needed"
+  "assumptions": [],
+  "open_questions": [
+    "Merge itself is faithful (files, numstat, changed lines equal git diff 1df8b72 327ec98) but main (via #89) made EventBus publish BusEvent = ServerEvent | ServerEventV2, while #101's callRuntime.ts types BusLike.subscribe with listener(event: ServerEvent). Which fix: (a) widen BusLike to BusEvent and narrow or ignore v2 events before controller.handleEvent, (b) accept BusEvent in CallController.handleEvent, or (c) something else? Needs a design choice, so I did not change #101's content."
   ],
-  "open_questions": [],
-  "written_at": "2026-12-20T17:51:20.309708+00:00"
+  "written_at": "2026-12-20T18:07:35.685316+00:00"
 }
