@@ -1808,3 +1808,25 @@ six are the recommended options"). The operator's message, quoted:
   (b) As (a) plus one more Astra delta on codex-academic before accepting.
   (c) Accept slice 2 now and fix 601 in a follow-up task before T-023 slice 3 merges (the failure chain needs several
       storage errors in a row on one device).
+
+## D-079 (PENDING, asked 2026-12-19 ~20:10 EST): T-022 after the round-2 Opus delta: one MAJOR residual
+
+- Asked by: the orchestrator (review protocol 4.4; the guard is a supply-chain gate, so D-066 does not cover it).
+- Facts: T-022 fix pass 1 (83d2bc0): Checker PASS. The fresh round-2 Opus delta (T-022.3) confirms 401, 403, 404,
+  405, 407, 408, 409 and the Opus MINORs fixed, and judges the version-level parity check a sound equivalent (406 is
+  D-076, pending). It FAILS on one residual:
+  - F-T-022-402 (MAJOR, partly fixed): the guard now rejects a configured pnpmfile, but it still calls `pnpm config
+    list` after flagging it, and that call loads the hook code; the brief required rejection before any pnpm call.
+    Reviewer: low real impact (PR code already runs where the guard runs); a one-line fix (stop after the file checks
+    find a problem); failing test r2-opus-402-hook-not-loaded.test.mjs.
+  - New MINOR: 501 (pre-existing: CI's setup-node cache step runs pnpm before the guard), 502 (parity numbers are tied
+    to this lockfile; no update instructions). Checker note: the guard's pnpmfile error message prints the absolute
+    path (home path and username on a failing run, e.g. CI logs).
+  - PROJECT.md "Dependencies" requires an Astra supply-chain PASS before acceptance; the round-2 Astra delta has not
+    run (its seat is D-077).
+- Question 1. How should T-022 proceed?
+  (a) One narrow pass: the 402 one-line fix (reviewer's test first), plus the cheap MINORs (501 ordering, 502 doc, no
+      absolute path in the error message); a Checker re-run and a short fresh Opus check; then ONE Astra delta of the
+      whole fix (eed6bcb..new head) on the seat chosen in D-077; accept if it passes and D-076 is (a). RECOMMENDED.
+  (b) Treat the 402 residual as MINOR (low impact) and run the Astra delta on 83d2bc0 now; fix 402 and the MINORs in a
+      follow-up task.

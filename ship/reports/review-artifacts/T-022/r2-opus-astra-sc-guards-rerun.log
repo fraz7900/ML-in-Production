@@ -1,0 +1,26 @@
+pnpm guard check passed (minimumReleaseAge 20160, 1355 locked packages)
+clean guard exit 0
+resolved scoped override
+pnpm guard check FAILED:
+- .npmrc sets a scoped registry (@babel:registry): only https://registry.npmjs.org/ is allowed
+- scoped registry @babel:registry resolves to "https://invalid/": only https://registry.npmjs.org/ is allowed
+- locked scope @babel would be fetched from https://invalid/, not https://registry.npmjs.org/
+scoped guard exit 1
+resolved custom hook
+pnpm guard check FAILED:
+- pnpm-workspace.yaml sets pnpmfile: hooks and config dependencies run code on every pnpm call and are not allowed
+- pnpmfile is configured (["<worktree>/data/r2opus/astra/guards.AUqryG/hook/custom.cjs"]): hooks are not allowed
+hook guard exit 1
+pnpm guard check FAILED:
+- minimumReleaseAgeExclude entry zod@4.6.7 is not in the approved set (D-045, D-048, D-051)
+extra guard exit 1
+pnpm guard check FAILED:
+- allowBuilds must deny esbuild explicitly (esbuild: false), found undefined
+missing guard exit 1
+pnpm guard check FAILED:
+- .pnpmfile.* hooks are not allowed
+default_hook guard exit 1
+pnpm guard check FAILED:
+- minimumReleaseAgeExclude entry missing@1.0.0 is not in pnpm-lock.yaml
+- minimumReleaseAgeExclude entry missing@1.0.0 is not in the approved set (D-045, D-048, D-051)
+unlocked guard exit 1

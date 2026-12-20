@@ -1,0 +1,28 @@
+head: 83d2bc0ab2171b139a764b5af5efc90680af6274
+pnpm resolves pnpmfile: ]
+pnpm guard check FAILED:
+- pnpmfile is configured (["<worktree>/data/r2opus/bypass/quoted-pnpmfile.5LaOQR/evil.cjs"]): hooks are not allowed
+=== B1 quoted "pnpmfile" key (static check bypassed?)
+guard exit=1 (want 1); hook code executed: yes
+=== B2 `pnpm store path` with a configured pnpmfile: exit=0; hook code executed: yes
+pnpm resolves @babel:registry: https://invalid/
+pnpm guard check FAILED:
+- scoped registry @babel:registry resolves to "https://invalid/": only https://registry.npmjs.org/ is allowed
+- locked scope @babel would be fetched from https://invalid/, not https://registry.npmjs.org/
+=== B3 quoted "registries" map
+guard exit=1 (want 1); hook code executed: no
+pnpm resolves pnpmfile: ]
+pnpm guard check FAILED:
+- pnpmfile is configured (["<worktree>/data/r2opus/bypass/merge-pnpmfile.pqM1iA/evil.cjs"]): hooks are not allowed
+=== B4 YAML merge-key pnpmfile
+guard exit=1 (want 1); hook code executed: yes
+pnpm guard check FAILED:
+- registry is "https://invalid/", expected "https://registry.npmjs.org/"
+=== B5 registry in pnpm-workspace.yaml
+guard exit=1 (want 1); hook code executed: no
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.21.0
+=== B6 approved list edited, digest unchanged
+guard exit=1 (want 1); hook code executed: no

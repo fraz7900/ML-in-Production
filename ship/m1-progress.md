@@ -905,3 +905,9 @@ WSL (as your normal user):
   "pnpmfile is configured" failure message prints the absolute path (home path and username on a failing run, e.g. in
   CI logs); guard-probes needs GUARD_PROBE_SCRATCH locally (CI sets RUNNER_TEMP). Round-2 Opus delta running
   (1dcfc73d); Astra delta waits for D-077.
+- 2026-12-19 ~20:10 EST T-022.3 fresh Opus round-2 delta of PR #58 (83d2bc0, claude-default): FAIL on one residual,
+  F-T-022-402 (the guard still calls `pnpm config list`, which loads a flagged hook; one-line fix). All other round-1
+  findings fixed; the version-level parity check judged a sound equivalent (406 = D-076); the four reproductions that
+  still fail are expected and hide no gap. New MINOR 501 (CI cache step runs pnpm before the guard), 502 (parity
+  numbers update steps). Asked as D-079 (PENDING; recommended (a): narrow pass, Checker, short Opus, then one Astra
+  delta on the D-077 seat). Finding sent to the author as read-only.

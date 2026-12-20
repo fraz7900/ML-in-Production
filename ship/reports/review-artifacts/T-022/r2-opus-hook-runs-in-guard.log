@@ -1,0 +1,8 @@
+head: 83d2bc0ab2171b139a764b5af5efc90680af6274
+pnpm guard check FAILED:
+- pnpm-workspace.yaml sets pnpmfile: hooks and config dependencies run code on every pnpm call and are not allowed
+- pnpmfile is configured (["<worktree>/data/r2opus/hookrun/plain.uIjwNd/evil.cjs"]): hooks are not allowed
+=== plain pnpmfile key: guard exit=1 (want 1); hook code executed during the guard: yes (want no)
+pnpm guard check FAILED:
+- pnpmfile is configured (["<worktree>/data/r2opus/hookrun/quoted.OU0HHi/evil.cjs"]): hooks are not allowed
+=== quoted pnpmfile key: guard exit=1 (want 1); hook code executed during the guard: yes (want no)

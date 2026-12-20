@@ -1,0 +1,29 @@
+=== baseline (unmodified PR head)
+guard exit=0 (expected for a working guard: 0)
+pnpm guard check passed (minimumReleaseAge 20160, 1355 locked packages)
+=== F-T-022-303: scoped registry line in .npmrc
+guard exit=1 (expected for a working guard: 1)
+- .npmrc sets a scoped registry (@babel:registry): only https://registry.npmjs.org/ is allowed
+- scoped registry @babel:registry resolves to "https://registry.example.invalid/": only https://registry.npmjs.org/ is allowed
+- locked scope @babel would be fetched from https://registry.example.invalid/, not https://registry.npmjs.org/
+pnpm config get @babel:registry -> https://registry.example.invalid/
+=== F-T-022-302: pnpmfile key in pnpm-workspace.yaml (not a .pnpmfile.* file)
+guard exit=1 (expected for a working guard: 1)
+pnpm guard check FAILED:
+- pnpm-workspace.yaml sets pnpmfile: hooks and config dependencies run code on every pnpm call and are not allowed
+- pnpmfile is configured (["<worktree>/data/r2opus/variants/pnpmfile-key.bFZEUb/projects/yaarian/tools/hooks.cjs"]): hooks are not allowed
+pnpmfile executions recorded during the guard run: 4
+=== F-T-022-304: a 170th exclude entry (not in the D-045/D-048 lists, but locked)
+guard exit=1 (expected for a working guard: 1)
+pnpm guard check FAILED:
+- minimumReleaseAgeExclude entry zod@4.6.7 is not in the approved set (D-045, D-048, D-051)
+resolved exclude entries: 170
+=== control: allowBuilds esbuild true
+guard exit=1 (expected for a working guard: 1)
+pnpm guard check FAILED:
+- allowBuilds must deny esbuild explicitly (esbuild: false), found true
+- allowBuilds approves esbuild without a human decision
+=== control: dangerouslyAllowAllBuilds true
+guard exit=1 (expected for a working guard: 1)
+pnpm guard check FAILED:
+- dangerouslyAllowAllBuilds must not be true

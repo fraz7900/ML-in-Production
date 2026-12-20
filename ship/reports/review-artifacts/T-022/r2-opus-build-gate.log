@@ -1,0 +1,15 @@
+head: 83d2bc0ab2171b139a764b5af5efc90680af6274
+ignoreScripts: true kept
+pnpm guard check FAILED:
+- allowBuilds must deny esbuild explicitly (esbuild: false), found undefined
+=== guard exit 1 (want 1)
+lockfile signature check FAILED:
+- esbuild@0.28.2 declares a lifecycle script and has no allowBuilds: false decision
+=== pre-install lock check exit 1 (want 1)
+
+Done in 1.6s using pnpm v11.29.0
+=== frozen install exit 0 (D-072: expected 0, replaced criterion)
+installed build check FAILED:
+- esbuild declares an install script and has no allowBuilds: false decision
+=== post-install check exit 1 (want 1)
+esbuild bin: 9350 bytes; first line: #!/usr/bin/env node

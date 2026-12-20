@@ -1,0 +1,46 @@
+T-022 round-2 Opus delta, re-runs at head 83d2bc0ab2171b139a764b5af5efc90680af6274 (PR #58 head, verified with gh), delta eed6bcb..83d2bc0.
+COREPACK_HOME and all scratch under <worktree>/data/<name>; shared pnpm store; ignoreScripts true throughout.
+
+Unchanged: pnpm-lock.yaml, package.json (root and workspaces), pnpm-workspace.yaml (git diff eed6bcb..83d2bc0 empty for them).
+No new dependency. No new third-party action (pnpm/action-setup removed; checkout and setup-node pins unchanged).
+
+Reproductions
+- astra-sc-guards.sh (copy, base path moved to data/<name>): exit 0. clean 0; scoped, hook, extra, missing, default_hook,
+  unlocked each exit 1 with the intended message (r2-opus-astra-sc-guards-rerun.log).
+- r1c-opus-guard-variants.sh: baseline 0; 303, 302, 304, esbuild true, dangerouslyAllowAllBuilds all exit 1 (r2-opus-r1c-guard-variants-rerun.log).
+- astra-sc-build.sh scenario on a real install (r2-opus-build-gate.sh): guard 1, verify-lock-signatures 1, frozen install 0
+  (expected: D-072 replaced that criterion), check-installed-builds 1; esbuild bin still the 9350-byte JS stub.
+  astra-sc-build.sh itself still "fails" because the install succeeds: expected under D-072, no gap.
+- astra-sc-ci.py: stops at "Recheck updated CI installer" because pnpm/action-setup is gone: expected. Replacement
+  evidence: CI run 50557855572 shows install-pinned-pnpm.mjs "pnpm 11.29.0 installed from the archive with the pinned
+  sha512", setup-node's cache step ran <RUNNER_TEMP>/pinned-pnpm/node_modules/.bin/pnpm store path, install "using pnpm v11.29.0".
+  Local run of install-pinned-pnpm.mjs: same result; the archive has no dependencies, so npm installs only the verified file.
+- astra-sc-coverage.py: still fails at "Native audit cannot cover all installed versions" (951 < 1039): expected, pnpm
+  audit is now documented as a second opinion. Its other assertion (every installed name@version is a project lock
+  entry) passes. Coverage path: verify-lock-signatures.mjs (1154 entries, clean 0, tampered zod integrity 1:
+  r2-opus-lock-signatures.log) plus npm-signature-parity.mjs (every copy audited).
+- astra-sc-verify.py: stops where it looks for the digest in npm-signature-parity.sh (moved to the .mjs). Adapted copy
+  r2-opus-astra-sc-verify-adapted.py passes everything (lockfile vs main's package-lock, 101 + 68 exclusions, config,
+  direct declarations, registry metadata, pin) up to the final copy-count assertion, which fails by construction (406, D-076).
+- astra-sc-docs.sh: exit 0 (408 fixed: pino@9.14.0 recorded).
+- Approved exclusions: scripts/approved-release-age-exclude.txt = 101 (02-pnpm-import.txt) + 68
+  (12-experiment-extra-68-young-versions.txt), disjoint, 169 unique, sorted, sha256 a13d0e46...aa1ac3 = pinned digest.
+- Parity digest 9d2d83fe... = sha256 of 13-npm-base-unique-attested.txt minus react@19.3.1 (recomputed); npm baseline vs
+  pnpm hoisted attested sets differ only by react@19.3.1.
+
+New probes
+- r2-opus-hook-runs-in-guard.sh / r2-opus-402-hook-not-loaded.test.mjs: guard exits 1 for plain, quoted and global
+  pnpmfile, but the hook file is loaded by the guard's own `pnpm config list` (marker written) in all three: 3 of 3 fail.
+- r2-opus-guard-bypass.sh: quoted "registries", workspace registry, YAML merge-key pnpmfile and an edited approved list
+  all fail the guard (exit 1); B2: `pnpm store path` (the call setup-node's cache step makes before the guard) loads a
+  configured pnpmfile.
+
+Suites (local, this worktree)
+- pnpm install --frozen-lockfile: exit 0, lockfile unchanged, git status clean; pnpm store status: untouched.
+- check-pnpm-guards 0; check-installed-builds 0 (@parcel/watcher, esbuild pending, none ran); pnpm audit signatures 951.
+- node --test scripts/*.test.mjs: 49 pass, 0 fail. At dac0b7f (tests first): 11 of 21 fail (red as required); later edits to
+  test files only add or narrow assertions.
+- npm-signature-parity.mjs: parity OK, 1120/1120/323, 305 attested, installedDistinct 1039, 0 invalid, 0 missing.
+- typecheck 0; lint 0; YAARIAN_DB_TESTS=1 test:m1: shared 213 passed, backend 111 passed (52 s, none skipped).
+- bash scripts/check.sh: exit 0 (83 passed, 1 skipped gpu, coverage 100%).
+- CI at 83d2bc0: check (3.11), check (3.12), yaarian all pass.
