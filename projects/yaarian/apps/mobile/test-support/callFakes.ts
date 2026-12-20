@@ -97,7 +97,7 @@ export class FakeApi implements CallApi {
   }
 }
 
-export const validToken = (nowMs: number, lifetimeMs = 30_000): RoomToken => ({
+export const validToken =(nowMs: number, lifetimeMs = 30_000): RoomToken => ({
   token: "jwt-fake",
   serverUrl: "wss://rtc.example.test",
   expiresAtMs: nowMs + lifetimeMs,

@@ -33,8 +33,10 @@ export function errorText(code: ApiErrorCode): string {
       return "Too many tries. Please wait a moment.";
     case "network":
       return "Can't reach Yaarian. Check your connection.";
+    case "bad_request":
     case "invalid_request":
     case "invalid_response":
+    case "receipt_expired":
     case "not_found":
     case "conflict":
     case "internal":
