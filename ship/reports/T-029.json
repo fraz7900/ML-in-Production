@@ -1,24 +1,28 @@
 {
   "schema": 1,
   "task": "T-029",
-  "status": "blocked",
+  "status": "done",
   "agent": {
     "role": "impl-sonnet-claude4",
     "provider": "claude4/claude-sonnet-5-5",
     "agent_id": "d6866bdd-8944-4351-92d9-035b0730fe2a"
   },
   "branch": "agent/T-029-s1-keyed",
-  "head_commit": "60198bf4c93cfe5b8a659453410988d2476ad6b1",
+  "head_commit": "2301b95b009f40d060b46983cb17f2dea5f6d588",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s1",
-  "files_changed": [],
+  "files_changed": [
+    "projects/yaarian/services/backend/src/budget.ts",
+    "projects/yaarian/services/backend/src/chat.ts",
+    "projects/yaarian/services/backend/src/delivery.ts",
+    "projects/yaarian/services/backend/src/friends.ts",
+    "projects/yaarian/services/backend/src/app.ts"
+  ],
   "commands_run": [],
-  "test_output_tail": "",
+  "test_output_tail": "275 passed (19 files); check.sh 83 passed, 1 skipped",
   "metrics_files": [],
   "assumptions": [
-    "S1, PR #122, head 60198bf. Backend suite 272 passed, 2 failed, 0 skipped (exit 1); scripts/check.sh exit 0 (83 passed, 1 skipped); typecheck and lint pass."
+    "S1, PR #122 (draft, base agent/T-029-s0b-fence), head 2301b95. Backend suite exit 0: 275 passed, 0 failed, 0 skipped; scripts/check.sh exit 0: 83 passed, 1 skipped; typecheck and lint pass."
   ],
-  "open_questions": [
-    "Two existing backend.test.ts tests fail on S1: (1) 'releases the sender's account locks while waiting to authorize chat delivery': keys-before-sessions-SH makes a delivery that waits on a held session row hold P shared, so the sender's block queues behind it (design section 3 order vs the existing test). (2) 'warms exactly once ...': concurrent last messages of A and B each count only their own, so no warm-up edge (the race is deterministic, not a deferrable gap). Which fix: for (1) keep keys-first and change the test, or take sessions SH first for keyed sends; for (2) post-commit warm-up recheck in chat.ts, or friendship NKU in chat?"
-  ],
-  "written_at": "2026-12-20T19:16:33.846310+00:00"
+  "open_questions": [],
+  "written_at": "2026-12-20T19:23:17.284248+00:00"
 }

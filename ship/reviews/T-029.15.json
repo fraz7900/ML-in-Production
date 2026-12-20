@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "FAIL",
+  "reviewed_head": "2301b95b009f40d060b46983cb17f2dea5f6d588",
+  "base": "a5ea0dda268b8e6eb5344daa6ddd34ecfdabfbb5",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b5384432-1ddf-4d2e-a231-f92b4e4b882f"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T19:29:34.690062+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-029-501",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/budget.ts",
+      "line": 50,
+      "title": "A delayed timeout setup lets an expired transaction issue and commit a write",
+      "evidence": "Design sections 3–4 H-146 and D-155 require abort at the remaining time and no new statement at zero. The helper samples remaining before set_config, gives both queries the extra 500 ms client margin, then commits without another deadline check. With a 300 ms budget and only the configuration acknowledgement delayed, a 180 ms delay plus 190 ms of SQL committed at 394 ms. A 380 ms delay let the INSERT start at 381 ms and commit at 414 ms. PostgreSQL stored both rows. The undelayed control committed in 37 ms. The PR documents round-trip cost, but D-155 retains the margin for client expiry and does not authorize new work after expiry.",
+      "test": "ship/reports/review-artifacts/T-029/pr122-astra-501.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-502",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/budget.ts",
+      "line": 66,
+      "title": "COMMIT lock timeout escapes the required 503 mapping",
+      "evidence": "Section 3 Budgets and D-155 require 55P03 or 57014 at any point to map to 503 internal. Only budgetedClient.query translates these errors. A test-only deferred constraint trigger waits for a held row at COMMIT. The INSERT succeeded, PostgreSQL rolled it back, and transactWithin rejected with raw 55P03 and no status. The app error handler defaults such errors to 500. The control path at line 73 also suppresses errors when committing an HttpError with commit set.",
+      "test": "ship/reports/review-artifacts/T-029/pr122-astra-502.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-503",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/budget.ts",
+      "line": 79,
+      "title": "A driver timeout during COMMIT returns an uncertain connection to the pool",
+      "evidence": "Section 3 requires disposal when the COMMIT outcome is uncertain. Only expiry of the helper's timer marks the normal COMMIT path for destruction. With a real one-client pg pool configured for a 300 ms query_timeout, a 2 s helper budget and an 800 ms deferred trigger, the caller saw rejection, the row committed and the next checkout used the same backend PID 62345. The shorter driver timeout is a test configuration. The default app pool does not set it.",
+      "test": "ship/reports/review-artifacts/T-029/pr122-astra-503.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-504",
+      "severity": "BLOCKER",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/chat.ts",
+      "line": 62,
+      "title": "A parked legacy silent revoke changes chat POST from 201 to 503",
+      "evidence": "PROJECT.md requires private mutual consent and silent revocation. T-029 forbids observable status or error changes. V is OFF and only F is ON. Hold F's consent row in both runs. Idle chat succeeds. Park F's v1 OFF at DELETE for 11 seconds. F holds V's account FOR UPDATE and the message sender FK needs KEY SHARE. pg_blocking_pids showed the INSERT waiting on F. On a5ea0dd the same schedule yielded 201 idle and 201 busy after release. On 2301b95 it yielded 201 idle and 503 internal busy because of the new 10 s transaction budget. The row wait predates S1 and the design schedules v3 H-2081 for S2. The new v1 status difference is independently reproducible with no mutual state change.",
+      "test": "ship/reports/review-artifacts/T-029/pr122-astra-504.test.ts",
+      "decision": null
+    }
+  ]
+}
