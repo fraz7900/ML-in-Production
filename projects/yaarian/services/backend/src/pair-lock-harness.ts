@@ -14,8 +14,8 @@ import type { isolatedDatabase } from "./test-db.js";
 
 export type Suite = Awaited<ReturnType<typeof isolatedDatabase>>;
 export type User = RegisterResponse;
-// Red-to-green tests for the S0 fence run only when the fence is in the tree (set by S0b).
-export const FENCE_LANDED = process.env.YAARIAN_T029_S0_FENCE === "1";
+// Red-to-green tests for the S0 fence run by default since S0b; YAARIAN_T029_S0_FENCE=0 skips them (to see them fail on S0a).
+export const FENCE_LANDED = process.env.YAARIAN_T029_S0_FENCE !== "0";
 // Handles are unique per suite, so the counter outlives each scenario.
 let handleCounter = 0;
 // Red until S1 (D-151): the tests that need chat on the pair keys (no account FOR UPDATE) run with YAARIAN_T029_S1_FENCE=1.

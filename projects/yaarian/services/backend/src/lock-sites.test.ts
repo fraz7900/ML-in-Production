@@ -72,8 +72,62 @@ describe("T-029 S0a static lock-site scan (P-static)", () => {
     expect(s0Violations(fenced({ "calls/routes.ts": own }))).toEqual([]);
   });
 
+  // D-166: the closures passed to deliver( and deliver.required( run after COMMIT, in their own transactions, so the S0-2
+  // callee walk of a membership route stops there. Anything the route does inside its own transaction is still walked.
+  // prepareCleanup runs NOW, inside the caller's transaction, and returns the post-commit action (Opus 471).
+  const cleanup = { "rooms/cleanup.ts": [
+    "export async function cleanRoom(db) {\n  await lockAccounts(db, a, b);\n}",
+    "export async function prepareCleanup(db) {\n  await lockAccounts(db, a, b);\n  return () => undefined;\n}",
+  ].join("\n") };
+  const blockWith = (body: string) =>
+    fenced({ ...cleanup, "safety/routes.ts": `export function register(app) {\n${route("/v1/blocks", `${body}\n${keys}`)}\n}` });
+
+  it("[S0 rules] still flag an account lock taken inside the membership transaction (D-166 positive control)", () => {
+    expect(s0Violations(blockWith("await cleanRoom(db);")).map(({ rule }) => rule.slice(0, 4))).toEqual(["S0-2"]);
+    expect(s0Violations(blockWith("deliver.required(() => audit(db));\nawait cleanRoom(db);")).map(({ rule }) => rule.slice(0, 4))).toEqual(["S0-2"]);
+  });
+
+  it("[S0 rules] do not follow a closure passed to deliver( or deliver.required( (D-166)", () => {
+    expect(s0Violations(blockWith("deliver.required(() => cleanRoom(db));"))).toEqual([]);
+    expect(s0Violations(blockWith("deliver([a], (account) => {\n  void cleanRoom(account);\n});"))).toEqual([]);
+    expect(s0Violations(blockWith("deliver.required(async () => (await lockAccounts(db, a, b)));"))).toEqual([]);
+  });
+
+  // F-T-029-461: only function-literal arguments run after COMMIT; the other arguments (recipient lists) are evaluated
+  // inside the transaction and stay walked.
+  it("[S0 rules] still walk the non-closure arguments of deliver( and deliver.required( (F-T-029-461)", () => {
+    const recipients = "(await lockAccounts(db, a, b)).has(a) ? [a] : []";
+    for (const body of [
+      `deliver(${recipients}, (account) => audit(account));`,
+      `deliver.required(${recipients}, async () => audit(db));`,
+      `const targets = ${recipients};\ndeliver(targets, () => audit(db));`,
+      `deliver(function (account) { return audit(account); }, [await lockAccounts(db, a, b)]);`,
+      `deliver(a, deliver(${recipients}, () => audit(db)));`,
+      "deliver.required(await prepareCleanup(db));",
+      "deliver((await lockAccounts(db, a, b), [a]), (account) => notify(account));",
+    ]) {
+      expect(s0Violations(blockWith(body)).map(({ rule }) => rule.slice(0, 4)), body).toEqual(["S0-2"]);
+    }
+  });
+
+  // F-T-029-462: a comment never hides, and never starts, a deliver( call; a // inside a string is not a comment.
+  it("[S0 rules] ignore comments when walking a membership route (F-T-029-462)", () => {
+    for (const body of [
+      "// deliver( registers work for later\nawait cleanRoom(db);",
+      "/* deliver.required( */\nawait cleanRoom(db);",
+      "// deliver(\nawait cleanRoom(db); // deliver(",
+      'const url = "http://example.test/x"; // deliver(\nawait cleanRoom(db);',
+      "// queued with deliver( later\nawait prepareCleanup(db);\nnotify(a);",
+      // A string containing deliver( is harmless (Opus 472 control): it closes at its own parenthesis.
+      'log("deliver(");\nawait prepareCleanup(db);\nnotify(a);',
+    ]) {
+      expect(s0Violations(blockWith(body)).map(({ rule }) => rule.slice(0, 4)), body).toEqual(["S0-2"]);
+    }
+    expect(s0Violations(blockWith("// await cleanRoom(db);\n/* await lockAccounts(db, a, b); */"))).toEqual([]);
+  });
+
   it.each<[string, Map<string, string>, string]>([
-    ["no shared account key", swap("db.ts", "pg_advisory_xact_lock_shared(0, $1)", "pg_advisory_xact_lock_shared(7, $1)"), "S0-1"],
+    ["no shared account key",swap("db.ts", "pg_advisory_xact_lock_shared(0, $1)", "pg_advisory_xact_lock_shared(7, $1)"), "S0-1"],
     ["pair key skipped (Opus 323 mutation i)", swap("db.ts", `  await db.query(pair === "shared" ? ${SHARED_P} : ${EXCLUSIVE_P}, seqs);\n`, ""), "S0-1"],
     ["shared P removed from the pair helper (Astra 303, 323)", swap("db.ts", `pair === "shared" ? ${SHARED_P} : `, ""), "S0-1"],
     ["exclusive P removed from the pair helper", swap("db.ts", `pair === "shared" ? ${SHARED_P} : ${EXCLUSIVE_P}`, SHARED_P), "S0-1"],
