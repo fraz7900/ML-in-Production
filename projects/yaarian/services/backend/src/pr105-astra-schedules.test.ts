@@ -98,7 +98,7 @@ it.skipIf(skipDbTests)("AT-intake-late: a late successful intake starts no decis
   }
 });
 
-it("1302 failed intake and failed upsert followed by duplicate rollback retain retry work", async () => {
+it.skipIf(skipDbTests)("1302 failed intake and failed upsert followed by duplicate rollback retain retry work", async () => {
   const w = await createWorld(db.pool);
   const event = joinedEvent(w, "PA_pending");
   const holder = await db.pool.connect();
@@ -121,7 +121,7 @@ it("1302 failed intake and failed upsert followed by duplicate rollback retain r
   { timeout: 3500 }).toEqual([{state:"pending",work:"remove"}]);
 }, 15000);
 
-it("1304 S0 K+ can precede a winning S K+ at the attempts threshold", async () => {
+it.skipIf(skipDbTests)("1304 S0 K+ can precede a winning S K+ at the attempts threshold", async () => {
   const w = await createWorld(db.pool);
   const item = await insertJoin(db.pool, w);
   const target = { ...item, roomName: w.id, roomSid: w.sid, identity: w.identity.callee };
