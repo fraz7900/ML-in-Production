@@ -2812,7 +2812,7 @@ six are the recommended options"). The operator's message, quoted:
   human). New task T-030: implement the #106 write rule in the slices of its section 11.5 (backend first). #95/#94
   stay paused until the human says otherwise. #106 is not merged without the human's explicit instruction.
 
-## D-144 (MERGED INTO D-145; asked 2026-12-20 ~10:25 EST): T-029 does a consent OFF end a live call?
+## D-144 (MERGED INTO D-145, ANSWERED, see D-147; asked 2026-12-20 ~10:25 EST): T-029 does a consent OFF end a live call?
 
 - Asked by: the orchestrator, on the T-029 designer's question in the #115 revision (fb66a6e), answering Astra's
   BLOCKER F-T-029-102 (consent withdrawn during token mint and join authorization).
@@ -2829,7 +2829,7 @@ six are the recommended options"). The operator's message, quoted:
   (b) End the live call at once in the same transaction as the OFF (the note as revised). Safer for the user who
       revoked, but the friend sees the call end right after a revoke.
 
-## D-145 (PENDING; asked 2026-12-20 ~11:10 EST): T-029 lock-coupling design (#115) after its round-2 reviews; includes D-144
+## D-145 (ANSWERED, see D-147; asked 2026-12-20 ~11:10 EST): T-029 lock-coupling design (#115) after its round-2 reviews; includes D-144
 
 - Asked by: the orchestrator. Review protocol 4.4: after round 2, anything still open goes to the human. D-144 (does a
   consent OFF end a live call) is folded in here because both reviewers answered it.
@@ -2875,3 +2875,18 @@ six are the recommended options"). The operator's message, quoted:
   keeps the bounded statement and lock timeouts and the client-side expiry on every round trip (BEGIN/SET, SELECT,
   ROLLBACK; F-T-030-101/121), mapping expiry to the existing error responses. A block is never refused because its
   body arrived slowly.
+
+## D-147 (2026-12-20 10:32 EST, operator message): answers to D-145 (and D-144), T-029 design
+
+- Channel: relayed by the operator under the human's standing authority ("keep the ship moving, no questions, take your
+  RECOMMENDED options", 2026-12-19 ~23:50). Operator's message, quoted: "D-144 / Question 1 = (a): a consent OFF
+  during a live call does NOT end the call; the OFF takes a shared lock on the pair's live call plus the call-creation
+  serialization point, refusing new tokens and joins; D-004 removes the participant at their next join; revoking stays
+  silent. D-145 Question 2 = (a): one more design pass on #115 limited to the listed open items (slice order with block
+  taking the new lock first; one serialization point for call creation, replacement, mint, join and OFF; 141; the
+  MAJORs; transaction-scoped advisory locks), then one Astra and one Opus check; T-030 backend slices continue
+  meanwhile."
+- Answer: Question 1 (a), Question 2 (a). Changes: the #115 note must state that a consent OFF never ends a live call;
+  one more limited design pass on #115, then one Astra and one Opus check; T-030 backend slices continue.
+- Also recorded: the operator's unattended window ended 10:30 EST; the orchestrator keeps working through ready work and
+  parks human decisions in this log.
