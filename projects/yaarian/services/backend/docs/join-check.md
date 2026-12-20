@@ -426,9 +426,11 @@ never includes P5 or a late write. A shorter LiveKit sender timeout is harmless:
 - **R10 Unpersisted removals are retained (F-T-019-1302).**
   - What: a process-local set, keyed by event id and capped at `MAX_UNPERSISTED_REMOVALS` (256), of verified targets
     whose U failed or is unknown.
-  - Retry: each entry retries on its own backoff (1 s, growing to 30 s; timers are cleared on app close): a P3 pass,
-    then U. Every retry is bounded by R13. A U that expires counts as unknown, and the entry keeps its backoff and
-    alert progress.
+  - Retry: each entry retries on its own backoff (1 s, growing to 30 s): a P3 pass, then U. The app instance owns the
+    retry timers (D-138). On app close in production the timers are cleared and the remaining entries are
+    discarded with the close alert; with `DEPLOY_ENV=test` only, close first awaits `drainDetached()`, which runs
+    every pending retry to its end, and then clears the timers (so AT-1302 runs verbatim). Every retry is bounded by
+    R13. A U that expires counts as unknown, and the entry keeps its backoff and alert progress.
   - Exit: an entry leaves the set only when a pass finishes done or a U commit is observed.
   - Alert clock: an entry carries its first-seen wall time (taken at t_v) and its attempt count. When U persists it,
     the row gets `received_at = least(existing, first-seen)`, `attempts = greatest(existing, entry attempts)` and
@@ -469,8 +471,9 @@ never includes P5 or a late write. A shorter LiveKit sender timeout is harmless:
   - Expiry rule: every query (including BEGIN, SET, COMMIT and ROLLBACK) carries a node-postgres `query_timeout`
     equal to that query's server cap plus `CLIENT_EXPIRY_MARGIN_MS` (500 ms). Control statements use their own
     transaction's cap: the record-statement cap for intake and record steps, and the decision transaction's
-    statement cap for its COMMIT. So a late decision COMMIT reply (R6, AT-late-commit) is still received. Pool and client defaults in `app.ts`: `statement_timeout` 7 s and `query_timeout` 7.5 s
-    for any query without its own cap. `migrate()` sets its own longer server cap (`SET LOCAL`) and a matching expiry.
+    statement cap for its COMMIT. So a late decision COMMIT reply (R6, AT-late-commit) is still received. Pool and client defaults in `app.ts`: `statement_timeout` 12 s and `query_timeout` 12.5 s
+    for any query without its own cap (D-141: the default must exceed the longest legitimate row-lock hold, T-016
+    `cleanRoom`, about 10 s). `migrate()` sets its own longer server cap (`SET LOCAL`) and a matching expiry.
   - On the server side: `idle_in_transaction_session_timeout` is 30 s (above T-016's longest legitimate holder,
     `cleanRoom`, which holds the call lock across at most about 5 RPCs of 2 s). So a session whose client vanished
     releases its row locks, for example the unique key of a lost intake. `keepAlive: true` with a 5 s initial delay
@@ -482,7 +485,7 @@ never includes P5 or a late write. A shorter LiveKit sender timeout is harmless:
     settles within `connectionTimeoutMillis` (2.5 s). So every step, R10 retry and transaction ends within the sum of
     its calls' expiries, and no await on the database stays pending.
   - Pool exhaustion: the pool keeps node-postgres's default size (10). An expired client frees its slot at once, so
-    exhaustion lasts at most one expiry after the last call was sent (7.5 s at the defaults; longer only for an
+    exhaustion lasts at most one expiry after the last call was sent (12.5 s at the defaults, D-141; longer only for an
     explicitly longer decision cap). While the pool is exhausted, an acquire fails at 2.5 s with nothing sent, which
     counts as a fail:
     - the check path fails closed;
@@ -575,8 +578,8 @@ area (plus the non-critical `delivery.ts`, `db.ts` and `app.ts`), and gets fresh
 |---|---|---|---|
 | T-019.1d-iii | `join-phases.ts` (`Clock`, observed-time deadlines, gate and commit wait) replaces `within()`; webhook intake under D; `change()` gets an optional `detach` sink so it resolves at COMMIT; `drainDetached()` | AT-1231a/b/b+, AT-1111, AT-1301, AT-1305, AT-intake-late (no-second-decision half), AT-late-commit (c) | about 400 |
 | T-019.1d-h | the shared no-DB harness (`join-schedule.test.ts`): fake clock with ADV/FIRE, `Deferred`, the enumerator and the oracle skeleton; test-only, on top of 1d-iii's `Clock` (F-T-019-1364) | A0, A | about 250 |
-| T-019.1d-iv | the R8 deadline (`REMOVAL_PASS_BUDGET_MS`); one `recordWrite` chain for `finishRemoval` and `failClosed` that stops on failure (R9); `postpone` calls `warn` inside the claim (R11); the R10 retention set and `livekit_removal_unpersisted` | B, C, D; AT-1232, AT-1302, AT-1304, AT-removal-deadline, AT-intake-late (R10 half) | about 400 |
-| T-019.1d-iv-b | R13: per-query expiry, the `app.ts` pool and session settings, and `transact()` destroying expired clients (`db.ts`, not a critical path); R10 alert clock and outage-alert rule | C and D rows for silent calls and alerts; AT-silent-call, AT-r10-alerts | about 300 |
+| T-019.1d-iv | the R8 deadline (`REMOVAL_PASS_BUDGET_MS`); one `recordWrite` chain for `finishRemoval` and `failClosed` that stops on failure (R9); `postpone` calls `warn` inside the claim (R11); the R10 retention set and all three `livekit_removal_unpersisted` triggers (admission, refusal when full, app close with the count; D-138) | B, C, D; AT-1232, AT-1302, AT-1304, AT-removal-deadline, AT-intake-late (R10 half), the first three AT-r10-alerts bullets | about 400 |
+| T-019.1d-iv-b | R13: per-query expiry, the `app.ts` pool and session settings, and `transact()` destroying expired clients (`db.ts`, not a critical path); the R10 alert clock carried on save (F-T-019-1363; D-138) | C and D rows for silent calls and alerts; AT-silent-call, the fourth AT-r10-alerts bullet | about 300 |
 | T-019.1d-v | the fake store with row locks; family E | E; AT-late-commit (a, b), AT-1303 | about 300 |
 
 Stack order: iii, h, iv, iv-b, v. Content is not moved between 1d-iii and 1d-iv; only the harness moves out of iii.
