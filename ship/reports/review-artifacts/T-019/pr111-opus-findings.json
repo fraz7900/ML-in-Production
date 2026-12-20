@@ -1,0 +1,53 @@
+{
+  "summary": "Fresh Opus second review (cross-family), round 1, of PR #111 (T-019 slice 1d-iv-b) at 8924e4d, own diff only (b4dc73b..8924e4d). The code follows R13 and the R10 alert clock as written. Every transact() call, including BEGIN, SET, COMMIT and ROLLBACK, carries query_timeout equal to its transaction's cap plus 500 ms. The decision COMMIT uses the decision transaction's last cap. Intake and record steps use 2 s / 2.5 s. app.ts sets 7 s / 7.5 s, idle_in_transaction_session_timeout 30 s and keepAlive with a 5 s delay. migrate() gets 60 s. An expiry destroys the client (release(error)) exactly once and never returns it to the pool; a ROLLBACK is skipped and the finally block does not release it again. sendFenced destroys an expired client instead of unlocking it. upsertRemoval stores least/greatest/OR of first-seen, attempts and alerted. test-db.ts uses createAppPool (F-T-019-1392). No pool slot leak, lock left behind by a destroyed client or D-001 settle-on-timer was found: a destroyed session that is idle in a transaction is ended by the 30 s server timeout. Checks: npm ci --ignore-scripts, typecheck and lint pass; full backend vitest passes (12 files, 381 tests) on the local compose stack. At a786449 (tests only) the 10 new tests fail: 3 DB tests, 6 C-silent cases and the D alert-clock case. No existing test was weakened. 8924e4d only adapts the fake client to Client.prototype and moves backend.test.ts waitPast into a transaction with a 12 s cap. That cap hides nothing: the helper only sleeps, a longer wait fails loudly, and no assertion changed. Mutations (each reverted in place, worktree clean afterwards): (a) dropping destroy-on-expiry fails 8 tests; (b) the decision COMMIT using the default cap instead of its own survives every join suite (F-T-019-1562); (c) the received_at conflict merge reverted survives (F-T-019-1563); (d) the attempts/alerted conflict merge reverted is caught by the existing 1304 test. One MAJOR regression: the 7 s app-wide default that R13 mandates cuts legitimate waits on a call row that T-016 cleanRoom holds for up to about 10 s (the design-stage MINOR F-T-019-1393, now reproduced in code). A second hang-up during a slow cleanup returns 500 after 7.0 s, where the base returns 200. The fix needs an orchestrator design decision, because the 7 s value comes from the spec. Reproduction: ship/reports/review-artifacts/T-019/pr111-opus-cleanroom-lock-wait.test.ts (fails at 8924e4d, passes at b4dc73b).",
+  "findings": [
+    {
+      "id": "F-T-019-1561",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/app.ts",
+      "line": 47,
+      "title": "PR #111 — The 7 s app-wide statement_timeout cancels legitimate waits on a call row held by T-016 cleanRoom (up to about 10 s), so a second hang-up during a slow room cleanup returns 500 instead of the ended call",
+      "evidence": "createAppPool (app.ts:44-53) sets statement_timeout 7000 for every session. test-db.ts now uses the same pool. T-016 cleanRoom (rooms/media.ts:246-268) takes the call row lock in lockCleanup (media.ts:236, SELECT ... FOR UPDATE) and holds it across a probe and media.close: parallel RemoveParticipant, then DeleteRoom, then a confirmedAbsent probe, then a final probe, each with a 2 s RPC timeout. R13 itself names this as the longest legitimate holder (about 5 RPCs of 2 s). Every lockCall waiter on that row (calls/routes.ts:47) now has its lock wait cancelled at 7 s (SQLSTATE 57014) and answers 500 'internal'. Before #111 it waited and got the result. Affected paths: a repeated 'end' action, which the code answers with the ended call (calls/routes.ts:321) and the README documents as idempotent ('Every step is idempotent', README.md:74; only the request that queued the cleanup answers 503); GET /v1/calls/:id, the REST resync the M1 delivery model requires on reconnect and foreground (by code reading); and a retryRoomCleanup pass whose own cleanRoom waits on the same lock, which now throws out of the for-loop and skips the remaining rows of that pass (by code reading, media.ts:278-283). Block is not affected: it locks only ringing or accepted calls, and cleanRoom holds no account lock. Measured with the saved reproduction on the local compose stack: A ends an accepted call, A's cleanRoom enters close(), which takes 8.5 s (several slow RPCs, each under 2 s), and B then ends. At 8924e4d: {firstStatus:200, secondStatus:500, secondBody:{\"error\":\"internal\"}, waitedMs:7007}. At b4dc73b the same test passes (B gets 200 {state:'ended'}). Both friends hanging up together while LiveKit answers slowly is a common case. The implementer followed R13's 7 s value, so the fix needs an orchestrator design decision. Options: a statement cap above cleanRoom's bound for lockCall transactions; cleanRoom not holding the call row across RPCs; or an explicit lock_timeout that maps to a documented retryable 503 instead of 500.",
+      "test": "ship/reports/review-artifacts/T-019/pr111-opus-cleanroom-lock-wait.test.ts: copy it into projects/yaarian/services/backend/src/ and run npx vitest run src/pr111-opus-cleanroom-lock-wait.test.ts from projects/yaarian/services/backend with the compose stack up. It fails at 8924e4d (500 after 7007 ms) and passes at b4dc73b.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1562",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+      "line": 469,
+      "title": "PR #111 — No test distinguishes the decision COMMIT's own cap from the 7 s default; a mutation that drops it survives every join suite",
+      "evidence": "R13 says the decision COMMIT uses the decision transaction's statement cap, so a late COMMIT reply (R6) is still received. In the A schedules, D = 5000 ms and the clock does not move before the last limitWaits, so the decision cap is 5000 + 2000 = 7000. The assertion commitTimeout === 7500 therefore equals the app default. Mutation: limitWaits issues a raw SET LOCAL instead of setStatementTimeout, and the decision transact() loses statementTimeoutMs, so its COMMIT gets query_timeout 7500 whatever the server cap. Result: join-schedule, join-removal, join-check, pr105-astra-schedules, join-db-expiry and webhook-intake all pass (225/225). The rule only matters with a non-default JOIN_CHECK_LOCK_WAIT_MS (config allows up to 60 s), where a late COMMIT beyond 7.5 s would be cut off on the client as unknown and P5 would not be dispatched. No acceptance criterion is broken at the defaults, so this is MINOR.",
+      "test": "Mutation in rooms/join-check.ts as described (reverted in place). Suggested test: a schedule with JOIN_CHECK_LOCK_WAIT_MS of 10 s, or the clock advanced before the last limitWaits, asserting commitTimeout === left + 2000 + 500.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1563",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 329,
+      "title": "PR #111 — The received_at = least(existing, first-seen) conflict branch of the R10 alert clock is untested",
+      "evidence": "AT-r10-alerts (fourth bullet) and the D alert-clock schedule only insert a new row, so the ON CONFLICT merge of received_at is never exercised. Mutation: received_at = livekit_inbox.received_at (keep the existing row's value). join-schedule, join-db-expiry, join-removal and pr105-astra-schedules still pass (155/155). The conflict path is real: a late-committed intake row (R3) or a retryInbox row already exists when the retained entry's U saves it. The attempts/alerted half of the merge is covered (the existing 1304 test fails when it is reverted). The code is correct; only the test is missing.",
+      "test": "Mutation as described (reverted in place). Suggested test: an existing pending row with a later received_at, then a retained entry with an earlier firstSeen saves through U; assert the row keeps the earlier time.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1564",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/db.ts",
+      "line": 50,
+      "title": "PR #111 — transact() silently drops the R13 client expiry for any client that is not a pg Client, a test seam in production code",
+      "evidence": "db.ts:41/50: usesPgQueryConfig = client instanceof Client; otherwise the query goes out as client.query(text, values) with no query_timeout. The comment says this exists for the verbatim schedule reproductions that inject SQL-string-only clients. In production pg-pool always returns a pg Client, so no live path is affected today. But the bound that R13 calls 'every database call' is now conditional on the client's class, and the pr105-astra schedules run without any expiry. A future pool wrapper or pg-native client would lose R13 with no error. Prefer failing loudly, or adapting the test doubles (as 8924e4d already does for join-schedule), over a silent bypass.",
+      "test": "Code reading; the fallback branch is taken by the pr105-astra-schedules fake clients.",
+      "decision": null
+    }
+  ]
+}

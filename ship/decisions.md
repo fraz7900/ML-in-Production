@@ -2773,3 +2773,17 @@ six are the recommended options"). The operator's message, quoted:
   (b) One more narrow revision of #106 limited to 2044, then one Astra check; #95/#94 and the backend slices wait.
   (c) Accept 2044 as a documented limit while the toggle and the Call button stay off; fix before either switch is
       turned on.
+
+## D-141 (2026-12-20 ~08:35 EST): orchestrator (architecture spec owner): R13 default cap vs legitimate lock holds
+
+- Basis: the orchestrator writes architecture specs; the human's standing instruction. Both reviewers of #111 (T-019
+  slice 1d-iv-b, 8924e4d) found the same MAJOR regression (Astra F-T-019-1541, Opus 1561, foreseen as MINOR 1393 on
+  #105): R13's app-wide 7 s default statement cap is shorter than T-016 cleanRoom's legitimate hold on a call row (up to
+  about 10 s: five 2 s LiveKit calls), so a repeated end (and, by reading, GET /v1/calls/:id and the cleanup sweep) now
+  fails with 500 after 7 s instead of waiting. The implementer used the value the design set, so this is a design fix.
+- Decision: the app-wide default must exceed the longest legitimate row-lock hold in the backend. Set the default
+  server statement cap to 12 s and the client timeout to 12.5 s (cap + 500 ms, unchanged rule). The join path keeps
+  its own explicit caps from section 10 (decision, commit, record writes), which are unaffected. Pool exhaustion is then
+  bounded by one 12.5 s expiry. Opus's reproduction (pr111-opus-cleanroom-lock-wait.test.ts) and Astra's 1541
+  reproduction become the acceptance tests. Moving cleanRoom's LiveKit calls out of the call-row lock is the better
+  long-term shape but changes T-016 code: backlog item, not part of T-019.
