@@ -32,7 +32,12 @@ export async function isolatedDatabase() {
   const owner = new Pool({ connectionString: url.href, connectionTimeoutMillis: 2500 });
   await owner.query(`CREATE SCHEMA ${schema}`);
   url.searchParams.set("options", `-c search_path=${schema}`);
-  const pool = createAppPool(url.href);
+  // F-T-019-1927: the suite pool's connections carry the schema as application_name, so a test can watch only its own
+  // sessions in pg_stat_activity (which is database-wide). Only this pool: config.DATABASE_URL stays without it,
+  // because other pools built from it (pair-lock roles) set their own application_name and a URL value would override it.
+  const poolUrl = new URL(url.href);
+  poolUrl.searchParams.set("application_name", schema.slice(0, 63));
+  const pool = createAppPool(poolUrl.href);
   async function close() {
     await pool.end();
     try {
