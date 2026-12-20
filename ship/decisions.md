@@ -3010,3 +3010,23 @@ six are the recommended options"). The operator's message, quoted:
       fresh room may be removed; the next token request rebuilds it). RECOMMENDED: both reviewers say both options are
       safe, and (b) restores the call sooner; Opus and the implementer prefer it. Revisit with T-019 phase 2 numbers.
   (c) Defer: land 1e with the reproduction marked as a known failure linked to this entry, and decide in T-019 phase 2.
+
+## D-155 (2026-12-20 ~16:40 EST): orchestrator (architecture spec owner): T-029 S1 clarifications
+
+- Asked by: the T-029 S1 implementer (claude4, branch agent/T-029-s1-keyed, head 60198bf). Channel: orchestrator, as
+  owner of the design baseline (#115 at 3fdab41, D-150). Not a human decision.
+- 1. Budget helper (F-T-029-146): the paired requirement H-146 ("aborts at the remaining time") governs over the
+  note's "remaining + 2 s" formula. `statement_timeout` and `lock_timeout` are set to exactly the remaining time; the
+  timeout reply is the existing bounded-wait `503 internal`. The 500 ms client-side margin stays, documented in the PR.
+- 2. `pair-lock-deadlock.test.ts`: chat no longer takes account FOR UPDATE, so the two parked chats are swapped for
+  `GET call-consent`, which still takes the account locks until S2. Allowed as a fixture change, not a weakening, on
+  three conditions: the schedule and every assertion except the status code stay the same; the PR body lists it; both
+  reviewers check it. S2 must re-point it again when consent stops taking account locks.
+- 3. Warm-up race: with chat no longer serialised on the account row, two simultaneous final messages can each miss
+  persisting the warm-up edge. Effect fails safe (the pair stays "not warmed up" until the next message, or at most the
+  24-hour path); nobody can call early. Deferred to S2 (the single warm-up function), recorded as a known gap in the S1
+  PR body; S2 adds a paired test for it. The call consent toggle and Call button stay off until T-029 completes (D-143),
+  so no user sees it.
+- 4. dcg block 940437 (rule windows-filesystem-semantic-unverified) on an optional static-check addition: not re-done
+  by another route. The optional S1 static rules are dropped from S1; the code and command go to the human with the
+  next batch. If the human clears it, the check can come in a later slice.
