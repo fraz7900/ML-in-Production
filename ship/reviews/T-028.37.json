@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "FAIL",
+  "reviewed_head": "8a20bf16c1bc66af6f69ee92cf5ff315b327345d",
+  "base": "b2d3638fefb8a6e46fdf2652e2b83dd979f0e90e",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "5f514de3-8c79-48e6-ab2b-97ab10d1d0db"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T10:51:33.934051+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "D-121 delta. #95 7ee7f88 FAIL, 1822 not-fixed. #94 8a20bf1 FAIL, 1821 not-fixed. Original probes and Opus 1901 pass. Overlapping reads still expose stale consent and an older OFF read still erases a disable. 1801–1812 remain fixed. No existing assertions changed. Typecheck, lint and DB-enabled M1 passed. See s3-r3-astra-audit.md.",
+    "findings": [
+      {
+        "id": "F-T-028-1821",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/sync/revisionResource.ts",
+        "line": 234,
+        "title": "#94 An earlier OFF read confirmation still erases the disable after a promoted ON echo",
+        "evidence": "applyFresh clears the newer ON reply when the older OFF GET confirmation arrives. The next disable is retired against cached OFF. PUTs are [false,true] instead of [false,true,false], violating D-111 and client-sync section 10 rule 5. Passes at 682c50f and fails at b2d3638 and 8a20bf1.",
+        "test": "ship/reports/review-artifacts/T-028/s3-r3-astra-94.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

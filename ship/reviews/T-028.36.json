@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "FAIL",
+  "reviewed_head": "7ee7f88ed0665bc84e7397d4cdc1449b08237c53",
+  "base": "246bee4b2e5495811036fa4545d6c0256d0cb62d",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "5f514de3-8c79-48e6-ab2b-97ab10d1d0db"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T10:51:32.938566+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "D-121 delta. #95 7ee7f88 FAIL, 1822 not-fixed. #94 8a20bf1 FAIL, 1821 not-fixed. Original probes and Opus 1901 pass. Overlapping reads still expose stale consent and an older OFF read still erases a disable. 1801–1812 remain fixed. No existing assertions changed. Typecheck, lint and DB-enabled M1 passed. See s3-r3-astra-audit.md.",
+    "findings": [
+      {
+        "id": "F-T-028-1822",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/sync/revisionResource.ts",
+        "line": 158,
+        "title": "#95 A concurrent GET failure still exposes stale mutual consent as verified",
+        "evidence": "Line 73 assigns the hold to the newest read. Its failure clears checking before the older confirmed OFF applies. Verified revisions are [1,2] at 7ee7f88. At 8a20bf1 s3-r3-astra-ui.test.ts records canCall [false,true,false], violating D-111.",
+        "test": "ship/reports/review-artifacts/T-028/s3-r3-astra-95.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

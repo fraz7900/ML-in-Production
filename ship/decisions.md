@@ -2508,3 +2508,23 @@ six are the recommended options"). The operator's message, quoted:
 - Options: (a) one more narrow fix pass limited to these six, tests first, restore the weakened liveKitMedia assertion,
   then one Astra delta; if it fails, stop and ask the human; (b) accept them as documented limits behind the off
   switches; (c) pause T-015 Phase 2 for a human review. RECOMMENDED and taken: (a).
+
+## D-124 (PENDING; asked 2026-12-20 ~06:00 EST): T-028 mobile consent slice after three Astra rounds
+
+- Asked by: the orchestrator. D-121 said: if the narrow pass fails, stop and ask the human. It failed.
+- Facts: T-028 slice 3, mobile receipt-confirmed consent: #89 (transport) PASSES both reviewers and is merge-ready on
+  its own. #95 (7ee7f88) and #94 (8a20bf1): round-3 Astra (ship/reviews/T-028.36-37) found the two round-2 regressions
+  only partly fixed: F-T-028-1822 (when two server reads overlap and the newer one fails, the app briefly shows a stale
+  "both on" as verified) and F-T-028-1821 (an older OFF read confirmation can still cancel the user's next turn-off
+  after an ON echo was promoted). Opus passed these heads; the Astra reproductions stand (review-protocol section 5).
+  Each round has fixed the reported schedule and exposed a neighbouring one in the same place: how confirmations,
+  overlapping reads and the user's own replies are ordered. The consent toggle is still not mounted (D-053) and the
+  Call button ships off (D-117), so no user can reach these paths today.
+- Question 1. How should #95 and #94 proceed?
+  (a) Pause #95/#94 code. A short design consult writes the exact ordering rule for overlapping reads,
+      confirmations and own replies (an addition to docs/client-sync.md, reviewed), with an exhaustive schedule test;
+      then one implementation pass against it and fresh Astra and Opus reviews. #89 can merge now. RECOMMENDED: three
+      rounds in the same area point to a missing rule, not a missing test.
+  (b) One more narrow fix pass limited to 1821 and 1822, then one Astra check.
+  (c) Accept 1821 and 1822 as documented limits while the toggle and Call button stay off, merge #95/#94, and fix
+      them before either switch is turned on.
