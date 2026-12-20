@@ -1,0 +1,81 @@
+// T-029 S1: the transaction budget helper (docs/lock-coupling-design.md section 3 "Budgets"; H-146, F-T-029-146).
+// A transaction class has a lock budget. Before each statement the helper sets lock_timeout and statement_timeout to the
+// time that remains, so one statement that waits several times still ends when the budget does (the note's "plus 2 s of
+// statement slack" is not used: it overran the budget, see budget.test.ts). The client gives up 500 ms after that, on
+// every round trip (BEGIN, SET, the statement, COMMIT, ROLLBACK; D-146), and a connection whose state is then unknown is
+// destroyed, never returned to the pool. At zero remaining no further statement is issued. A lock or statement timeout
+// at any point becomes the class's reply: 503 "internal", the reply every other bounded wait in the backend gives.
+import type { Pool, PoolClient, QueryResult, QueryResultRow } from "pg";
+
+import { HttpError } from "./http.js";
+
+// D-141: no statement runs longer than 12 s, whatever the budget.
+export const STATEMENT_CAP_MS = 12_000;
+export const DEFAULT_LOCK_BUDGET_MS = 10_000;
+// The authorization of one socket delivery; the same 3 s the per-wait lock_timeout had.
+export const SOCKET_AUTHORIZE_BUDGET_MS = 3_000;
+const CLIENT_SLACK_MS = 500;
+const SQLSTATE_LOCK_NOT_AVAILABLE = "55P03";
+const SQLSTATE_QUERY_CANCELED = "57014";
+
+const budgetExpired = () => new HttpError(503, "internal");
+
+// Rejects with the class's 503 when `work` has not settled within `ms`, and runs `onExpiry` so the caller can mark the
+// connection as unusable.
+async function within<T>(work: Promise<T>, ms: number, onExpiry: () => void): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  const clock = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => { onExpiry(); reject(budgetExpired()); }, ms);
+  });
+  work.catch(() => undefined);
+  try {
+    return await Promise.race([work, clock]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function isTimeout(error: unknown): boolean {
+  const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
+  return code === SQLSTATE_LOCK_NOT_AVAILABLE || code === SQLSTATE_QUERY_CANCELED;
+}
+
+// `client` with a query() that spends the budget. Everything else (release, escapeIdentifier, ...) is the client's own.
+function budgetedClient(client: PoolClient, deadline: number, destroy: () => void): PoolClient {
+  const query = async <R extends QueryResultRow>(text: string, values?: unknown[]): Promise<QueryResult<R>> => {
+    const remaining = Math.min(deadline - Date.now(), STATEMENT_CAP_MS);
+    if (remaining <= 0) throw budgetExpired();
+    const run = async () => {
+      await client.query("SELECT set_config('lock_timeout', $1, true), set_config('statement_timeout', $1, true)", [`${remaining}ms`]);
+      return client.query<R>(text, values);
+    };
+    try {
+      return await within(run(), remaining + CLIENT_SLACK_MS, destroy);
+    } catch (error) {
+      throw isTimeout(error) ? budgetExpired() : error;
+    }
+  };
+  return Object.create(client, { query: { value: query } }) as PoolClient;
+}
+
+export async function transactWithin<T>(pool: Pool, budgetMs: number, operation: (client: PoolClient) => Promise<T>): Promise<T> {
+  const deadline = Date.now() + budgetMs;
+  const client = await pool.connect();
+  let destroyed = false;
+  const destroy = () => { destroyed = true; };
+  const control = (sql: string) => within(client.query(sql), Math.max(deadline - Date.now(), 0) + CLIENT_SLACK_MS, destroy);
+  try {
+    await control("BEGIN");
+    let result: T;
+    try {
+      result = await operation(budgetedClient(client, deadline, destroy));
+    } catch (error) {
+      await control(error instanceof HttpError && error.commit ? "COMMIT" : "ROLLBACK").catch(destroy);
+      throw error;
+    }
+    await control("COMMIT");
+    return result;
+  } finally {
+    client.release(destroyed ? true : undefined);
+  }
+}

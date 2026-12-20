@@ -3,9 +3,10 @@ import type { FastifyInstance } from "fastify";
 
 import { viewer } from "./auth/routes.js";
 import { warmUp } from "./consent/routes.js";
+import { DEFAULT_LOCK_BUDGET_MS } from "./budget.js";
 import { dbNow } from "./db.js";
-import { change, friendshipPushEligible, type AuthorizeDelivery } from "./delivery.js";
-import { activeFriendship, otherFriend } from "./friends.js";
+import { change, friendshipPushEligible, keyedAuthorize } from "./delivery.js";
+import { keyedActiveFriendship, otherFriend } from "./friends.js";
 import { LIST_LIMIT, listResponse, param, parse, requireSame } from "./http.js";
 import type { Services } from "./services.js";
 
@@ -15,7 +16,7 @@ export function registerChat(app: FastifyInstance, services: Services): void {
     const me = await viewer(pool, request);
     const id = param(request, "id", FriendshipId);
     return change(pool, async (db, deliver) => {
-      const friendship = await activeFriendship(db, id, me);
+      const friendship = await keyedActiveFriendship(db, id, me);
       await warmUp(db, friendship, await dbNow(db), deliver, services);
       const { rows } = await db.query<Omit<ChatMessage, "sentAt"> & { sentAt: Date }>(`
         SELECT id, friendship_id AS "friendshipId", sender AS "from", text, sent_at AS "sentAt"
@@ -24,7 +25,7 @@ export function registerChat(app: FastifyInstance, services: Services): void {
         ) AS latest ORDER BY sent_at, id
       `, [id, LIST_LIMIT]);
       return listResponse(ChatMessage, rows.map((row) => ({ ...row, sentAt: row.sentAt.toISOString() })));
-    });
+    }, DEFAULT_LOCK_BUDGET_MS);
   });
 
   app.post("/v1/friendships/:id/messages", async (request, reply) => {
@@ -34,23 +35,23 @@ export function registerChat(app: FastifyInstance, services: Services): void {
     requireSame(body.friendshipId, id);
     await rate.check("messages", me);
     const result = await change(pool, async (db, deliver) => {
-      const friendship = await activeFriendship(db, id, me);
+      const friendship = await keyedActiveFriendship(db, id, me);
       const friend = otherFriend(friendship, me);
       const now = await dbNow(db);
       const message = ChatMessage.parse({
         id: newOpaqueId("msg"), friendshipId: id, from: me, text: body.text, sentAt: now.toISOString(),
       });
       await db.query("INSERT INTO messages VALUES ($1,$2,$3,$4,$5)", [message.id, id, me, message.text, now]);
-      const authorize: AuthorizeDelivery = async (fresh) => {
-        await activeFriendship(fresh, id, me);
+      const authorize = keyedAuthorize([me, friend], async (fresh) => {
+        await keyedActiveFriendship(fresh, id, me);
         return true;
-      };
+      });
       deliver([me, friend], (account) => delivery.event([account], { type: "chat.message", message }, authorize));
       deliver([friend], (account) => delivery.standard(account, { kind: "chat.message", friendshipId: id },
         () => friendshipPushEligible(pool, id, me, friend, false)));
       await warmUp(db, friendship, now, deliver, services);
       return message;
-    });
+    }, DEFAULT_LOCK_BUDGET_MS);
     return reply.code(201).send(result);
   });
 }

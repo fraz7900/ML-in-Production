@@ -109,7 +109,7 @@ export function buildApp(options: Options = {}) {
           await retryRoomCleanup(services);
           await expireRingingCalls(services);
           await reconcileAcceptedCalls(services);
-          await change(pool, (db, deliver) => expireRequests(db, deliver, services.delivery, null));
+          await change(pool, (db, deliver) => expireRequests(db, deliver, services.delivery));
           await warmEligibleFriendships(services);
           await deleteExpiredReports(pool);
         })().catch(() => logging.logger.error("maintenance")).finally(() => { maintenance = undefined; });

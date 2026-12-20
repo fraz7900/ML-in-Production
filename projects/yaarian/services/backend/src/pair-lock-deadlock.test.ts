@@ -1,9 +1,15 @@
+// T-029 S1: chat no longer takes account FOR UPDATE (D-151), so the two ascending requests that queue on B are now
+// `GET call-consent`, which keeps the account locks until S2. The schedule and every assertion are otherwise unchanged;
+// chat's own concurrency with block and request is covered by the 7-way P-deadlock in pair-lock.test.ts.
 import { expect, it } from "vitest";
-import { PairLockScenario } from "./pair-lock-harness.js";
+import { PairLockScenario, type Role, type User } from "./pair-lock-harness.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
+const legacyAccountLocks = (s: PairLockScenario, id: string, user: User, role: Role) =>
+  s.send(role, "GET", `/v1/friendships/${id}/call-consent`, user);
+
 for (const operation of ["block", "request"] as const) {
-  it.skipIf(skipDbTests)(`P-deadlock: descending ${operation} vs two ascending chats`, async () => {
+  it.skipIf(skipDbTests)(`P-deadlock: descending ${operation} vs two ascending account-lock requests (chats until S1)`, async () => {
     const suite = await isolatedDatabase();
     const s = new PairLockScenario(suite);
     try {
@@ -24,8 +30,8 @@ for (const operation of ["block", "request"] as const) {
       const third = s.role("ca");
       // Queue B-C first on B. A-B holds A and queues second on B.
       const held = await s.hold(gate, [["SELECT id FROM accounts WHERE id=$1 FOR UPDATE",[b!.accountId]]]);
-      const one = await s.park(first, () => s.chat(bc,b!,first),gate);
-      const two = await s.park(second, () => s.chat(ab,a!,second),first);
+      const one = await s.park(first, () => legacyAccountLocks(s,bc,b!,first),gate);
+      const two = await s.park(second, () => legacyAccountLocks(s,ab,a!,second),first);
       // C-A holds C via FK, then waits on A. On the old helper it waits on A first.
       const three = await s.park(third, () => operation === "block"
         ? s.send(third,"POST","/v1/blocks",c,{accountId:a!.accountId})
@@ -39,7 +45,7 @@ for (const operation of ["block", "request"] as const) {
           (SELECT count(*)::int FROM friendships WHERE removed_at IS NULL) AS friends FROM calls`);
         expect.soft(result.rows).toEqual([{state:"ended",blocks:1,consents:0,friends:2}]);
       }
-      expect(replies.map(r => r.statusCode)).toEqual([201,201,operation === "block" ? 204 : 201]);
+      expect(replies.map(r => r.statusCode)).toEqual([200,200,operation === "block" ? 204 : 201]);
     } finally {
       await s.finish();
       await suite.close();

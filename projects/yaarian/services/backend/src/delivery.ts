@@ -8,7 +8,8 @@ import type { Pool, PoolClient } from "pg";
 
 import { Revocations } from "./auth/revocations.js";
 import { authenticate, type Session } from "./auth/routes.js";
-import { one, transact, type Db } from "./db.js";
+import { SOCKET_AUTHORIZE_BUDGET_MS, transactWithin } from "./budget.js";
+import { lockPairKeys, one, transact, type Db } from "./db.js";
 import { HttpError } from "./http.js";
 import type { RateLimiter } from "./limits.js";
 
@@ -29,7 +30,15 @@ export type Deliver = {
 export const EVENT_PROTOCOL = "yaarian.v1";
 export const EVENT_PROTOCOL_V2 = "yaarian.v2";
 type EventProtocol = typeof EVENT_PROTOCOL | typeof EVENT_PROTOCOL_V2;
-export type AuthorizeDelivery = (db: PoolClient, protocol: EventProtocol) => Promise<boolean>;
+// `pair` names the two accounts a keyed authorization checks. The socket send then takes their keys before the session
+// row, the order of design section 3 (keys, then sessions SH). A callback with no pair is a legacy one (S2, S3).
+export interface AuthorizeDelivery {
+  (db: PoolClient, protocol: EventProtocol): Promise<boolean>;
+  readonly pair?: readonly [string, string];
+}
+export function keyedAuthorize(pair: readonly [string, string], authorize: (db: PoolClient, protocol: EventProtocol) => Promise<boolean>): AuthorizeDelivery {
+  return Object.assign(authorize, { pair });
+}
 type Send = (serialize: (protocol: EventProtocol) => string, authorize?: AuthorizeDelivery,
   ring?: RingingCall) => Promise<void>;
 
@@ -215,9 +224,11 @@ export async function friendshipPushEligible(pool: Pool, friendship: string, sen
   `, [friendship, sender, recipient, requireMutual]));
 }
 
+// With `budgetMs` the transaction runs under the budget helper (every wait bounded by the time that remains).
 export async function change<T>(
   pool: Pool,
   operation: (db: PoolClient, deliver: Deliver) => Promise<T>,
+  budgetMs?: number,
 ): Promise<T> {
   const actions: Job[] = [];
   const required: DeliveryAction[] = [];
@@ -234,7 +245,9 @@ export async function change<T>(
 
   let result: T;
   try {
-    result = await transact(pool, (db) => operation(db, deliver));
+    result = budgetMs === undefined
+      ? await transact(pool, (db) => operation(db, deliver))
+      : await transactWithin(pool, budgetMs, (db) => operation(db, deliver));
   } catch (error) {
     if (error instanceof HttpError && error.commit) await dispatch();
     throw error;
@@ -292,9 +305,10 @@ export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Deliv
         expiryTimer.unref();
       };
       const send: Send = (serialize, authorize, ring) => {
-        sequence = sequence.then(() => authorizations.run(() => transact(pool, async (client) => {
+        sequence = sequence.then(() => authorizations.run(() => transactWithin(pool, SOCKET_AUTHORIZE_BUDGET_MS, async (client) => {
           if (socket.readyState !== socket.OPEN) return;
-          await client.query("SET LOCAL lock_timeout = '3s'");
+          // Keys before the session row (design section 3). The budget bounds every wait of this transaction.
+          if (authorize?.pair) await lockPairKeys(client, [...authorize.pair], "shared");
           if (!await one(client, "SELECT 1 FROM sessions WHERE token_hash = $1 FOR SHARE", [session.tokenHash])) {
             throw new HttpError(401, "unauthorized");
           }
