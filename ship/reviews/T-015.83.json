@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "PASS",
+  "reviewed_head": "5b7215dfe4652ccaa6bcc10d1c52998afa60461c",
+  "base": "90abe78d05af3652651df3c3260f6418a8a3ef6d",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "e2aada3e-019e-4687-8358-c1710ebc23b8"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T16:51:40.821518+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for #86 at 5b7215d. The 11-file diff from merge base 90abe78 is byte-identical to f7adca0..04f2bd4. Mobile src/api matches origin/main at 210eeb5. CallController and evidence retain generic ApiError handling for create and accept. The narrower errorBody applies to consent confirmation and only room-token requests opt into RetryAfterApiError. npm ci --ignore-scripts, typecheck, lint, 194 tests across nine serial mobile suites and all three PR checks passed.",
+    "findings": []
+  }
+}

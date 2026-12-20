@@ -1242,3 +1242,5 @@ WSL (as your normal user):
 - ~12:50 EST Dec 20: #109 restack checks PASS at 959eea9 (Astra T-019.78, Opus T-019.79): merge-ready. Operator merged #85 (d1a0221). #86 chore next. Note: under shared-database load some backend tests flake locally (join-removal cleanup, room-generation migration timeout, F-T-016-201); each passes alone and CI is green; backlog item to isolate test databases per run.
 
 - 11:48 EST Dec 20: operator MERGED #109 210eeb5 (and earlier #105 90abe78, #108 95822ba); #110 retargeted and conflicts -> #110 chore started (claude-default 468e7965). #86 chore running (claude3 eab43053).
+
+- ~13:10 EST Dec 20: #86 restack checks PASS at 5b7215d (Astra T-015.83, Opus T-015.84): merge-ready. #110 chore running (claude-default).

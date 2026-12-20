@@ -7,23 +7,23 @@
     "provider": "claude3/claude-sonnet-5-5",
     "agent_id": "eab43053-3622-4c77-b3b3-52d397d0fd16"
   },
-  "branch": "mu/p2-main",
-  "head_commit": "1ed25683103efe4689d304967cfab2c999a217cd",
+  "branch": "mu/p2b-main",
+  "head_commit": "5b7215dfe4652ccaa6bcc10d1c52998afa60461c",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-merge-up",
   "files_changed": [
+    "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
     "projects/yaarian/apps/mobile/src/api/client.ts",
-    "projects/yaarian/apps/mobile/src/api/errors.ts",
-    "projects/yaarian/apps/mobile/docs/call-lifecycle.md"
+    "projects/yaarian/apps/mobile/src/api/errors.ts"
   ],
   "commands_run": [
-    "git merge origin/main into agent/T-015-yaarian-calls-p2 (merge commit 1ed2568)",
-    "npm ci --ignore-scripts; npm run typecheck; npm run lint; mobile jest (3 touched suites, then full)"
+    "git merge origin/main into agent/T-015-yaarian-calls-p2b (merge commit 5b7215d)",
+    "npm ci --ignore-scripts; npm run typecheck; npm run lint; mobile jest (6 touched suites, then full)"
   ],
-  "test_output_tail": "mobile: 45 suites, 432 passed, 10 todo; touched suites 90 passed; typecheck+lint clean; CI check 3.11/3.12/yaarian pass; PR 85 MERGEABLE/CLEAN",
+  "test_output_tail": "mobile: 52 suites, 559 passed, 10 todo; touched suites 116 passed; typecheck and lint clean; CI check 3.11/3.12/yaarian pass; PR 86 MERGEABLE/CLEAN",
   "metrics_files": [],
   "assumptions": [
-    "client.ts and errors.ts conflicts kept both sides: main's T-028 errorBody/ErrorBodySchema/receipt_expired plus PR 85's RetryAfterApiError/exposeRetryAfter; call-lifecycle.md took branch side (main copy equals b78929d)"
+    "call-lifecycle.md took branch side (carries PR 86's 9/5-line edit); client.ts and errors.ts took main's side because PR 86 does not change them and main holds PR 85's restack combined with PR 107's errorBody; numstat and changed lines of origin/main...HEAD equal git diff f7adca0 04f2bd4"
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T16:13:09.892545+00:00"
+  "written_at": "2026-12-20T16:49:58.778451+00:00"
 }
