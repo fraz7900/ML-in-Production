@@ -1,0 +1,11 @@
+c7b85215c1bb011bacdfea6f7a945c31b6807973
+npm ci --ignore-scripts exit 0
+npm run typecheck exit 0
+npm run lint exit 0
+YAARIAN_DB_TESTS=1 npm run test:m1 exit 0 (shared, backend, mobile)
+ Test Files  2 passed (2)
+      Tests  266 passed (266)
+ Test Files  7 passed (7)
+      Tests  142 passed (142)
+Test Suites: 30 passed, 30 total
+Tests:       15 todo, 250 passed, 265 total

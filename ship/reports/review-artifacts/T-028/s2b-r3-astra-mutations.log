@@ -1,0 +1,42 @@
+T-028 PR #83 delta review 31fdb49..c7b85215c1bb011bacdfea6f7a945c31b6807973
+64	0	projects/yaarian/services/backend/src/consent-receipts.test.ts
+Independent backend scratch copy from git archive c7b8521. Each run starts from original files.
+YAARIAN_DB_TESTS=1 vitest run src/consent-receipts.test.ts -t '1401|1402' --maxWorkers=1 --reporter=verbose
+For 1401 only, replace consent/receipts.ts:47 condition with true, account === viewer, or id === friendship respectively.
+For 1402 only, omit consent/routes.ts:102 (confirmation SET LOCAL lock_timeout).
+
+control1 exit 0
+ ✓ src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 1401 rejects a different viewer on the same friendship at equal generations 72ms
+ ✓ src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 1401 rejects a different friendship for the same viewer at equal generations 56ms
+ ✓ src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 1402 returns 500 on a held account lock and preserves the receipt for retry 3113ms
+      Tests  3 passed | 27 skipped (30)
+
+neither exit 1
+ × src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 1401 rejects a different viewer on the same friendship at equal generations 100ms
+ × src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 1401 rejects a different friendship for the same viewer at equal generations 84ms
+      Tests  2 failed | 28 skipped (30)
+AssertionError: expected 200 to be 409 // Object.is equality
+AssertionError: expected 200 to be 409 // Object.is equality
+
+viewer-only exit 1
+ ✓ src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 1401 rejects a different viewer on the same friendship at equal generations 74ms
+ × src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 1401 rejects a different friendship for the same viewer at equal generations 62ms
+      Tests  1 failed | 1 passed | 28 skipped (30)
+AssertionError: expected 200 to be 409 // Object.is equality
+
+friendship-only exit 1
+ × src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 1401 rejects a different viewer on the same friendship at equal generations 86ms
+ ✓ src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 1401 rejects a different friendship for the same viewer at equal generations 77ms
+      Tests  1 failed | 1 passed | 28 skipped (30)
+AssertionError: expected 200 to be 409 // Object.is equality
+
+no-lock-timeout exit 1
+ × src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 1402 returns 500 on a held account lock and preserves the receipt for retry 7143ms
+      Tests  1 failed | 29 skipped (30)
+Error: Confirmation did not return while the account lock was held
+
+control2 exit 0
+ ✓ src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 1401 rejects a different viewer on the same friendship at equal generations 105ms
+ ✓ src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 1401 rejects a different friendship for the same viewer at equal generations 73ms
+ ✓ src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 1402 returns 500 on a held account lock and preserves the receipt for retry 3098ms
+      Tests  3 passed | 27 skipped (30)
