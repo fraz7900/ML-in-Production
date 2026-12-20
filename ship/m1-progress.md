@@ -1232,3 +1232,5 @@ WSL (as your normal user):
 - 11:14 EST Dec 20: operator MERGED #104 ce30b80 and #100 fc70b8d; #108 and #105 retargeted to main. #108 merge-main chore started (claude3 eab43053); #105 restack plus doc chore when a slot frees. #85 restack checks running (Astra codex-academic d5a3729f, Opus claude5 878677cd).
 
 - ~11:40 EST Dec 20: #85 restack-only checks PASS at 1ed2568 (Astra T-015.81, Opus T-015.82): merge-ready. #105 restack plus doc chore running (claude-default 468e7965); #108 chore running (claude3).
+
+- ~12:05 EST Dec 20: #108 restack-only checks PASS at d6bb4bd (Astra T-019.74, Opus T-019.75): merge-ready. Backlog: F-T-016-201 in backend.test.ts counts every waiting advisory lock in the whole database and can see 2 instead of 1 when other test runs share the local Postgres (passed 80/80 alone; CI green); make it scope to its own sessions.

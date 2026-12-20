@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "d6bb4bde2e288ba953f2cf3e2d9ba893a3daba0c",
+  "base": "ce30b809db70e9b6c36df4f6e3fd7ef623cb68a3",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "0d4a7a68-640b-4c5b-8abe-e02defe94bf9"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/join-phases.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  ],
+  "written_at": "2026-12-20T16:22:05.000394+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Restack-only Opus second review of PR #108 (T-019 slice 1d-iii) at d6bb4bd (base main ce30b80, merge-base ce30b80). Diff equivalence: `git diff origin/main...d6bb4bd` and `git diff 15e9772 3dd72ec` touch the same 8 files (db.ts, delivery.ts, join-check.test.ts, join-removal.test.ts, pr105-astra-schedules.test.ts, rooms/join-check.ts, rooms/join-phases.ts, rooms/webhook.ts), 393 insertions and 44 deletions in both. A textual diff of the two patches differs only in delivery.ts blob hashes and hunk line offsets (+4 lines, from #107 above the change() hunk). Every changed line is identical. Interaction check: since 15e9772, main changed only app.ts (#116: onRequest markIngress hook), auth/* (#116), consent/routes.ts and delivery.ts (#107: DeliveryVerdict and minted offer in Delivery.event and registerEvents), and mobile (#79, #100). Nothing changed in rooms/* or db.ts. #108's delivery.ts change is confined to change(): it adds a CommitHooks plus detach option and passes hooks through to transact. That is disjoint from #107's serialize and authorize path. Detached jobs still go through deliveryQueues and the #107 authorize path unchanged. The transact hooks parameter is optional, so #116's callers are unaffected. Checks at d6bb4bd from projects/yaarian: npm ci --ignore-scripts OK; npm run typecheck OK; npm run lint OK. Backend vitest against the local 127.0.0.1 stack: the full run had 325/326 pass. The one failure was backend.test.ts F-T-016-201 (R3-P1), whose SEND_LOCK_WAITERS poll counts every ungranted advisory lock in the shared database. It saw 2 waiters while 8-10 other agents' vitest processes were using the same Postgres. The file is outside the diff and the cause is environmental: two isolated reruns of backend.test.ts gave 80/80 each. CI on d6bb4bd: check (3.11), check (3.12) and yaarian all pass; PR mergeable into main. No new or regression findings.",
+    "findings": []
+  }
+}

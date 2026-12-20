@@ -7,24 +7,24 @@
     "provider": "claude3/claude-sonnet-5-5",
     "agent_id": "eab43053-3622-4c77-b3b3-52d397d0fd16"
   },
-  "branch": "mu/1d-ii-main",
-  "head_commit": "fa9dafe101b9f98f3451a242c8a84d61c05027c2",
+  "branch": "mu/1d-iii-main",
+  "head_commit": "d6bb4bde2e288ba953f2cf3e2d9ba893a3daba0c",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-merge-up",
   "files_changed": [
-    "projects/yaarian/services/backend/src/app.ts",
     "projects/yaarian/services/backend/src/rooms/join-check.ts",
     "projects/yaarian/services/backend/src/rooms/webhook.ts",
-    "projects/yaarian/services/backend/src/join-check.test.ts"
+    "projects/yaarian/services/backend/src/join-check.test.ts",
+    "projects/yaarian/services/backend/src/join-removal.test.ts"
   ],
   "commands_run": [
-    "git merge origin/main into agent/T-019-1d-ii (merge commit fa9dafe, no content change)",
+    "git merge origin/main into agent/T-019-1d-iii (merge commit d6bb4bd, no content change)",
     "npm ci --ignore-scripts; npm run typecheck; npm run lint; backend vitest"
   ],
-  "test_output_tail": "backend: 15 files, 319 tests passed; typecheck and lint clean; CI: check (3.11), check (3.12), yaarian all pass; PR 104 MERGEABLE/CLEAN",
+  "test_output_tail": "backend: 16 files, 326 tests passed; typecheck and lint clean; CI check 3.11/3.12/yaarian pass; PR 108 MERGEABLE/CLEAN",
   "metrics_files": [],
   "assumptions": [
-    "Chore only: merged origin/main (749ae10) into agent/T-019-1d-ii; 3 add/add or content conflicts resolved to branch side (main's copies were byte-identical to #103's last head 77266f3)"
+    "4 conflicts resolved to branch side; main copies of each equal fa9dafe; numstat origin/main...HEAD equals git diff 15e9772 3dd72ec (15e9772 is an ancestor of 3dd72ec)"
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T16:04:58.174241+00:00"
+  "written_at": "2026-12-20T16:17:02.583126+00:00"
 }
