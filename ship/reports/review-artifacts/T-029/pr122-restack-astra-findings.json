@@ -1,0 +1,4 @@
+{
+  "summary": "PASS at 23da64fe1ab659aa14ac419ee0c8d27e6c073368 for PR #122 restack only. Both diffs cover the same 17 files. Changed lines match in 16. Only delivery.ts adapts main's CommitHooks and DeliveryVerdict types and change() signature. Numeric budgets retain transactWithin. Object and omitted arguments preserve main's transact, hook, detach and dispatch behavior including committed HttpError and failure paths. No main changes lost. Backend typecheck and all 46 requested tests passed serially across nine files. Enforced scan found 47 sites and zero S0 violations. GitHub returned no workflow or check runs for this SHA. CI unverified.",
+  "findings": []
+}

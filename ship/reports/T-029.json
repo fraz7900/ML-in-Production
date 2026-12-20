@@ -3,32 +3,29 @@
   "task": "T-029",
   "status": "done",
   "agent": {
-    "role": "implementer",
+    "role": "worker",
     "provider": "claude4/claude-sonnet-5-5",
-    "agent_id": "f6d457b8-f33b-409a-8153-19a18efcad03"
+    "agent_id": "2d9b5af4-0d85-42f6-b9e2-8a2f00ab1529"
   },
   "branch": "agent/T-029-s1-keyed",
-  "head_commit": "262492ed3c4d9880b75212cb1012433ce5481af2",
+  "head_commit": "23da64fe1ab659aa14ac419ee0c8d27e6c073368",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s1",
   "files_changed": [
-    "projects/yaarian/services/backend/src/budget.ts",
-    "projects/yaarian/services/backend/src/pr122-astra-505.test.ts"
+    "projects/yaarian/services/backend/src/delivery.ts",
+    "projects/yaarian/services/backend/src/chat.ts"
   ],
   "commands_run": [
-    "cd projects/yaarian/services/backend && npx vitest run --no-file-parallelism",
-    "bash scripts/check.sh",
+    "git merge origin/main (f3e1dda)",
     "npm run typecheck",
-    "npm run lint"
+    "npm run lint",
+    "npx vitest run --no-file-parallelism (backend)",
+    "bash scripts/check.sh"
   ],
-  "test_output_tail": "D-168 narrow pass at head 262492ed3c4d9880b75212cb1012433ce5481af2: backend serial exit 0 (282 passed, 24 files); check.sh exit 0 (83 passed, 1 skipped); typecheck, lint exit 0; F-T-029-505 test red at fe9f73d and with fix reverted, green with it",
-  "metrics_files": [
-    "backend_tests_passed=282",
-    "backend_test_files=24",
-    "check_sh_passed=83"
-  ],
+  "test_output_tail": "head 23da64f: backend serial exit 0, 585 passed, 38 files; check.sh exit 0 (83 passed, 1 skipped); typecheck 0; lint 0; lock-site scan 47 sites, 0 violations (enforced); merge-main chore after #119, PR body updated",
+  "metrics_files": [],
   "assumptions": [
-    "Comment above commit in budget.ts reworded (orchestrator approved)"
+    "Earlier non-serial full run had 10 failures in 6 files; each passed alone and the serial run is green"
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T21:29:46.582438+00:00"
+  "written_at": "2026-12-20T22:40:08.004060+00:00"
 }
