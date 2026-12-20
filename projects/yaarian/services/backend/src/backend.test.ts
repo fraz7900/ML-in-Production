@@ -619,7 +619,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const min = now.getUTCHours() * 60 + now.getUTCMinutes();
     const quietHours = { startUtcMinute: (min + 1438) % 1440, endUtcMinute: (min + 2) % 1440 };
     expect((await send("PUT", "/v1/me/call-settings", b, { receiveCalls: true, quietHours })).json())
-      .toEqual({ receiveCalls: true, quietHours });
+      .toEqual({ receiveCalls: true, quietHours, revision: 3 });
     expect((await ring(a, id)).json()).toEqual({ error: "quiet_hours" });
     expect(voip.some((event) => event.payload.friendshipId === id)).toBe(false);
     await send("PUT", "/v1/me/call-settings", b, { receiveCalls: true, quietHours: null });
