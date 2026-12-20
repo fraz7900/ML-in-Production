@@ -62,7 +62,7 @@ describe.skipIf(skipDbTests)("PR #116 Opus round-1 reproductions (requires compo
     try {
       expect(await settle(authenticate(pool, alice.sessionToken, deadlineAfter(2_000)), 4_000)).toBe("503");
     } finally {
-      stalled?.release(true);
+      if (small.totalCount > 0) stalled?.release(true);
       await small.end();
     }
   });
@@ -92,12 +92,19 @@ describe.skipIf(skipDbTests)("PR #116 Opus round-1 reproductions (requires compo
       release: vi.fn(),
       query: vi.fn((sql: unknown) => {
         const text = String((sql as { text?: string }).text ?? sql);
-        if (/^\s*SELECT/i.test(text)) return new Promise((resolve) => { setTimeout(() => resolve({ rows: [sessionRow] }), 400); });
+        if (/^\s*SELECT/i.test(text)) return new Promise((resolve) => { setTimeout(() => resolve({ rows: [sessionRow] }), 304); });
         return Promise.resolve({ rows: [] });
       }),
     };
     const pool = { connect: () => Promise.resolve(client as unknown as PoolClient) } as unknown as Pool;
-    await expect(authenticate(pool, alice.sessionToken, deadlineAfter(300))).rejects.toSatisfy(expired);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+    try {
+      const result = expect(authenticate(pool, alice.sessionToken, deadlineAfter(300))).rejects.toSatisfy(expired);
+      await vi.advanceTimersByTimeAsync(310);
+      await result;
+    } finally {
+      vi.useRealTimers();
+    }
     expect(client.query.mock.calls.map(([sql]) => String(sql))).toContain("ROLLBACK");
     expect(client.release).toHaveBeenCalledWith(undefined);
   });
