@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "FAIL",
+  "reviewed_head": "31fdb49d4d1defc203281553de57b334983c97b9",
+  "base": "a7edf8134f1589e1bbb93df156b6fd0e463b5c86",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "868d539a-00cf-467f-8131-d7189a23ffe2"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/confirmation.ts",
+    "projects/yaarian/services/backend/src/consent/receipts.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts"
+  ],
+  "written_at": "2026-12-20T05:59:06.414224+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "PR #83 (T-028 slice 2 backend, receipt-confirmed consent, D-106), head 31fdb49, base a7edf81 (PR #80). Fresh Opus second review (CRITICAL). Verdict FAIL: one MAJOR test gap (class new) and one MINOR. Checks run at 31fdb49: npm ci --ignore-scripts, typecheck and lint exit 0; YAARIAN_DB_TESTS=1 npm run test:m1 exit 0 (shared 266, backend 139, mobile 250 plus 15 todo) once the local LiveKit container was started (the first run had 41 LiveKit-only failures because that container was down); env -u UV_EXCLUDE_NEWER bash scripts/check.sh exit 0 (83 passed, 1 GPU skip). What holds in the production code: the seal is AES-256-GCM (node:crypto) with a fresh 96-bit nonce, purpose AAD and a zero-padded fixed 228-byte record, so the receipt is always 256 bytes / 346 characters. It binds viewer, friendship, all three projected bits, generation and expiry, and carries no friend bit, session or device data. Receipts appear only in REST bodies and v2 frames, never in URLs, logs or pushes. Confirm authenticates, parses the body, rate-limits (429; store failure now 500), then takes both account locks in T-025 order with a 3 s lock_timeout and re-reads the row. It checks membership (404) before the seal (409), then expiry from the clock after the locks with equality expired (410), then generation (409, no write). It records the offered projection, keeps the revision on equality, rotates the generation on every success and commits before replying. It never compares the current toggle, so confirm cannot probe for a withdrawal. GET, PUT, warm-up and dispatch never advance the watermark. The friend job re-checks membership, the exact projection and the recipient's write stamp at send, and delivers the receipt minted at queue time, unchanged. v1 REST and v1 frames keep their unnumbered shape. The socket needs exactly one version plus the token, rejects a mixed v1+v2 offer and serializes per socket. Block and unfriend retire the resource (404); a re-friend gets a new id that starts at revision 1. Migration 012 is additive and starts every side unconfirmed. The settings counter bumps only on a real change, under the account lock. No existing test was weakened or deleted (backend.test.ts only adds the new revision to one expectation). About 290 production lines, one critical area. All round-1 findings (301-304, 601-607), F-T-028-901 and Astra's 1001-1004 have behavioural tests, and I independently confirmed mutants for 603 (stamp check, stamp bump), 901 (no rotation on equality), the expiry boundary and the settings no-op. Not counted: the v2 own echo's membership check at send is untested, but the spec does not require it. Migration number 012 skips 010/011; harmless because the migrator applies any untracked file.",
+    "findings": [
+      {
+        "id": "F-T-028-1401",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-receipts.test.ts",
+        "line": 484,
+        "title": "Receipt viewer and friendship binding is untested: removing it entirely leaves the whole PR suite green",
+        "evidence": "The design of record requires tests for forged and cross-viewer receipts, and a 409 for wrong-viewer or wrong-friendship receipts (addendum, REST section and 'Also test' list). The test 'binds receipts to both IDs ...' (line 484) posts the viewer's receipt as the friend, and to another friendship. In both cases the target side's generation differs from the receipt's (the friend is at 0 and the viewer at 4; the other friendship is at 0), so the 409 comes from the generation check, not from the binding. Mutants that replace `account === viewer && id === friendship` in consent/receipts.ts:47 with only the friendship check, only the viewer check, or no check at all each pass all 27 tests in consent-receipts.test.ts. With both sides at generation 0, the no-binding mutant returns 200 and writes one viewer's or friendship's projection into another side's confirmed watermark. The production code at 31fdb49 is correct; the gap is that nothing would catch a regression of the seal's core authorization boundary on a critical path. Artifacts: s2b-opus-mutation-results.txt, s2b-opus-mutate.py.",
+        "test": "ship/reports/review-artifacts/T-028/s2b-opus-F1401.test.ts: 2 passed at 31fdb49; 2 failed (200 instead of 409) with the no-binding mutant; each single-binding mutant fails exactly one case. Fix: add both cases (or equivalent equal-generation schedules) to consent-receipts.test.ts.",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1402",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+        "line": 102,
+        "title": "The confirm transaction's bounded lock wait (SET LOCAL lock_timeout = '3s') has no test",
+        "evidence": "The addendum says to bound lock waits, and confirm sets a 3 s lock_timeout before taking both account locks. Removing that line (mutant confirm-no-lock-timeout) passes all 27 receipt tests. No test holds an account lock past the timeout and expects a bounded 500 with no write. Behaviour at 31fdb49 is correct.",
+        "test": "s2b-opus-mutate.py confirm-no-lock-timeout: SURVIVED (27 passed). Suggested test: hold FOR UPDATE on the friend's account row in another connection, POST confirm, and expect 500 internal within about 3-4 s with the stored pair unchanged.",
+        "decision": null
+      }
+    ]
+  }
+}
