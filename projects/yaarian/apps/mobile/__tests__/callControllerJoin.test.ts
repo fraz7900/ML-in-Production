@@ -248,6 +248,35 @@ describe("active: the connected predicate drives the snapshot", () => {
     expect(h.controller.snapshot()).toMatchObject({ phase: "active", connected: true });
   });
 
+  it("begins capture exactly once, after the listener is attached and the room was confirmed connected", async () => {
+    const h = makeHarness();
+    const handle = await activeCaller(h);
+    expect(handle.captureBegins).toBe(1);
+    expect(handle.listenersAtCapture).toBe(1);
+    handle.change(CONNECTED_STATE);
+    expect(handle.captureBegins).toBe(1);
+  });
+
+  it("does not begin capture when the handoff finds the room already disconnected", async () => {
+    const h = makeHarness();
+    const join = await joiningCaller(h);
+    const handle = h.media.handle();
+    handle.setSilently(DISCONNECTED);
+    join.resolve(handle);
+    await settle();
+    expect(handle.captureBegins).toBe(0);
+  });
+
+  it("does not begin capture for a handle that arrives after the call was retired", async () => {
+    const h = makeHarness();
+    const join = await joiningCaller(h);
+    h.controller.handleEvent(endedEvent());
+    const handle = h.media.handle();
+    join.resolve(handle);
+    await settle();
+    expect(handle.captureBegins).toBe(0);
+  });
+
   it("is active but not connected while publication is pending, and notifies when it completes", async () => {
     const h = makeHarness();
     const handle = await activeCaller(h, PENDING_PUBLICATION);
