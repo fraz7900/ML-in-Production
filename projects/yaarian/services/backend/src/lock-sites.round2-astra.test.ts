@@ -1,15 +1,15 @@
 // F-T-029-303, 323. In a scratch checkout of 4a53312, copy this alongside
 // lock-sites.ts as r2.test.ts. Run vitest run src/r2.test.ts from services/backend.
 // Read the real S0b fence as text. No database or changes to production files.
-import { execFileSync } from "node:child_process";
-import { expect, it as vitestIt } from "vitest";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { expect, it } from "vitest";
 import { s0Violations } from "./lock-sites.js";
-// Adapted after the unchanged commit: skipped when 91eed5e is not in the clone (a shallow CI checkout); the same
-// mutations run against in-repo fixtures in lock-sites.test.ts.
-const hasFence = (() => { try { execFileSync("git", ["cat-file", "-e", "91eed5e^{commit}"], { stdio: "ignore" }); return true; } catch { return false; } })();
-const it = hasFence ? vitestIt : vitestIt.skip;
-const src = (file: string) => execFileSync("git", ["show", "91eed5e:projects/yaarian/services/backend/src/"+file], {encoding:"utf8"});
-const base = new Map(hasFence ? ["db.ts","friends.ts","safety/routes.ts","rooms/media.ts"].map(f=>[f,src(f)]) : []);
+// Adapted after the unchanged commit (F-T-029-307): the four files are read from fixture copies of 91eed5e under
+// lock-sites-fixtures/ (stored as .txt, verbatim), not from git history, so the cases also run in a shallow CI checkout.
+const FIXTURES = fileURLToPath(new URL("./lock-sites-fixtures/91eed5e/", import.meta.url));
+const src = (file: string) => readFileSync(`${FIXTURES}${file}.txt`, "utf8");
+const base = new Map(["db.ts", "friends.ts", "safety/routes.ts", "rooms/media.ts"].map((f) => [f, src(f)]));
 it("unmodified fence",()=>expect(s0Violations(base)).toEqual([]));
 function check(name:string,file:string,edit:(text:string)=>string,rule:string) {
   it(name,()=>{
