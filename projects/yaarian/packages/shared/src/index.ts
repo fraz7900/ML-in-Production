@@ -7,6 +7,7 @@ export * from "./calls.js";
 export * from "./chat.js";
 export * from "./common.js";
 export * from "./consent.js";
+export * from "./consent-ordered.js";
 export * from "./friends.js";
 export * from "./notifications.js";
 export * from "./profiles.js";
