@@ -1,0 +1,29 @@
+{
+  "summary": "PASS at c42d3e9 with two non-gating findings. All 269 added lines are confined to shared. W2 wire shapes, GET writer header, GET/PUT high, conflict pairs, strictness and safe bounds match. Verified all eight projection combinations and 13 event variants. Legacy exports, producers and existing tests are unchanged. UUID v4 checks format only. The contract already requires random nonces without device or session data. Producers must generate them independently of identifiers, scope writers per installation/account/friendship/intact journal, never echo or log them, and stamp viewer-only counters. Receipt separation belongs in the backend. Locked install, shared/backend/mobile typechecks, lint and 322 shared tests passed. Scratch mutations removing the mutual refinement and allowing zero positive counters caused 1 and 4 failures respectively. No PR edits.",
+  "findings": [
+    {
+      "id": "F-T-030-201",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/consent-ordered.ts",
+      "line": 9,
+      "title": "PR #117 — The confirm comment directs v3 clients to a legacy route",
+      "evidence": "W2 places /confirm under the v3 consent resource and preserves the v2 body and result. Section 11.5 item 4 disables legacy consent routes at cutover. The comment directs clients to /v2, which would conflict with that rollout. Document POST /v3/friendships/:id/call-consent/confirm with CallConsentConfirm and CallConsentConfirmed and mention separate receipt purpose/key per era and protocol. This slice changes no routes.",
+      "test": "ship/reports/review-artifacts/T-030/F-T-030-201.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-202",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/consent-ordered.test.ts",
+      "line": 38,
+      "title": "PR #117 — Unsafe nonnegative counters can escape the tests",
+      "evidence": "The production z.int() bounds are correct. Replacing only ConsentCounter with a nonnegative integer validator that accepts unsafe integers left all 34 ordered tests green. The unsafe writeSeq test exercises PositiveCount. Add MAX_SAFE_INTEGER + 1 rejection cases for base, ownVersion and high.",
+      "test": "ship/reports/review-artifacts/T-030/F-T-030-202.md",
+      "decision": null
+    }
+  ]
+}
