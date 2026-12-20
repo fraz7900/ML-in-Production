@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "task": "T-014",
+  "verdict": "PASS",
+  "reviewed_head": "8b281092c4125191a312017cd2a58b2c7d1e6e72",
+  "base": "58b92034c8da4cc828bd2014596692b1d759b3c7",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "f197afc4-313f-4bd1-8059-3fe7d3d3ecc7"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/routes.ts"
+  ],
+  "written_at": "2026-12-20T08:17:58.527273+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 8b28109. The sole token issuer checks the authenticated callee session on both mint attempts before eligibility, mapping or room work; different and unknown winners get identical 403 not_accepted; caller behaviour, T-019 safeguards and roomTokenEligibility intact; concurrent requests pass in both orders including repair; legacy draining stated as a merge precondition; no tests weakened; confirms F-T-014-601; two non-gating test gaps; all checks and CI pass.",
+    "findings": [
+      {
+        "id": "F-T-014-611",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/accept-marker.test.ts",
+        "line": 424,
+        "title": "Repair test misses omission of the second session check",
+        "evidence": "Restricting the guard to the initial mint passes all new tests; clearing the digest during repair shows the difference.",
+        "test": "ship/reports/review-artifacts/T-014/rg-astra-93a2.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-014-612",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/accept-marker.test.ts",
+        "line": 416,
+        "title": "Unknown-winner test does not verify absence of room work",
+        "evidence": "An extra media probe for missing digests passes the new tests; an independent side-effect assertion catches it.",
+        "test": "ship/reports/review-artifacts/T-014/rg-astra-93a2.py",
+        "decision": null
+      }
+    ]
+  }
+}

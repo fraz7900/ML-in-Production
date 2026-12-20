@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude3/claude-sonnet-5-5",
+    "agent_id": "6df5bef7-1e6c-48d1-bf05-328e89ea78ec"
+  },
+  "branch": "agent/T-015-yaarian-calls-p2e2",
+  "head_commit": "08aaf3f4f9f34839c8fdaf8096d184dffbf756be",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-015-yaarian-calls-p2",
+  "files_changed": [
+    "projects/yaarian/apps/mobile/src/calls/**",
+    "projects/yaarian/apps/mobile/src/viewmodel/callUi.ts",
+    "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+    "projects/yaarian/apps/mobile/src/ui/CallOverlay.tsx",
+    "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+    "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+    "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+    "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+    "projects/yaarian/apps/mobile/__tests__/**"
+  ],
+  "commands_run": [
+    "npm run typecheck",
+    "npm run lint",
+    "npm run test:m1",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh",
+    "python3 data/t015p2/mutate.py per-slice specs (data/t015p2/mutation-*.txt)"
+  ],
+  "test_output_tail": "Mobile jest 64 suites, 858 passed, 10 todo (head 08aaf3f); typecheck, lint, test:m1, scripts/check.sh exit 0; per-slice mutation evidence all killed (2e.2 40/40, 2e.1 22/23 plus 1 documented equivalent, 2d.3 57/57, 2d.2 28/28, 2d.1 38/38, 2c.2 49/49, 2c.1 43/43, 2f 15/15).",
+  "metrics_files": [],
+  "assumptions": [
+    "PRs (draft, head): #85 2a f7adca0; #86 2b 4f6f6a5; #88 2c.1 d3b4026; #92 2c.2 4c2bd49; #96 2d.1 789cf5c; #97 2d.2 8cc4c5a; #99 2d.3 e43c59e; #101 2e.1 246015f; #102 2e.2 08aaf3f (stack, each based on the previous); #100 2f 616f77f (independent, base agent/T-015-yaarian-calls). Design-consult decisions: native capture and flag-on native bridges stay disabled behind one flag NATIVE_CAPTURE_ENABLED=false (D-004 device follow-up); callee Accept off CALL_ACCEPT_ENABLED=false (D-112); chat Call button off CALL_START_ENABLED=false (D-117, flips with the other two after device measurement and T-014 Backend A); call UI texts are neutral for reasons revealing consent, block, suspension or age; sign-out drain hangs up locally and does not await the REST reply. Known equivalent mutants documented in PR bodies (e.g. audio sessionId label in 2e.1)."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-20T08:13:38.249903+00:00"
+}
