@@ -163,7 +163,7 @@ pnpm 11 reads only auth and registry settings from `.npmrc` and only `pnpm_confi
 
 - `minimumReleaseAge: 20160` (14 days) with `minimumReleaseAgeStrict`; `saveExact`; registry only: no `.pnpmfile.*`, no
   `pnpmfile`, `globalPnpmfile` or `configDependencies` setting (checked in the raw files before pnpm runs and as pnpm
-  resolves them; the raw-file rejection stops the guard BEFORE any pnpm call, so a rejected hook is never loaded, and the
+  resolves them; the raw-file rejection stops the guard BEFORE any pnpm call, so a rejected hook is never loaded (fix pass 3: only plain YAML keys and values are accepted in `pnpm-workspace.yaml`, so escapes, aliases, anchors, tags and complex keys are refused, and so is any `pnpm_config_*pnpmfile` or `*config_dependencies` environment variable in any case; `scripts/pnpm-guard-static.mjs`), and the
   messages name the setting, not a path), no `overrides`, no scoped (`@scope:registry`, `registries`, `namedRegistries`) route in project,
   workspace or user config (pnpm's built-in `@jsr` route is allowed and no locked package uses it), every locked scope
   resolves to `https://registry.npmjs.org/`, every lockfile `resolution` is an integrity hash. Scripts and CI use pnpm

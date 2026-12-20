@@ -52,11 +52,36 @@ test("the workflow installs the pinned pnpm itself, before anything runs pnpm, a
   }
 });
 
-test("no workflow step runs pnpm in the project before the guard (F-T-022-501: no setup-node pnpm cache)", () => {
-  const workflow = read("../../../.github/workflows/yaarian.yml");
+/** @returns {string[]} problems: anything that runs pnpm in the project before the guard has rejected a hook */
+function pnpmBeforeGuardProblems(workflow) {
   const code = workflow.replace(/^\s*#.*$/gm, "");
-  assert.doesNotMatch(code, /cache:\s*pnpm/, "setup-node `cache: pnpm` runs `pnpm store path` before the guard");
+  const problems = [];
+  // setup-node `cache: pnpm` (quoted or not) runs `pnpm store path` before the guard (F-T-022-501, 603).
+  if (/cache:\s*["']?pnpm/.test(code)) problems.push("setup-node pnpm cache");
   const guard = code.indexOf("node scripts/check-pnpm-guards.mjs");
-  assert.ok(guard > 0, "workflow has no guard step");
-  assert.doesNotMatch(code.slice(0, guard), /\bpnpm (?!--version)(?!store path)\w/, "a pnpm command runs before the guard");
+  if (guard < 0) return [...problems, "no guard step"];
+  // No pnpm command at all before the guard (not even `pnpm store path` or `pnpm --version`); the pinned installer is a node script.
+  if (/\bpnpm\s+\S/.test(code.slice(0, guard))) problems.push("a pnpm command runs before the guard");
+  // The script tests run pnpm in copies of the tree (F-T-022-602): they come after the guard.
+  const tests = code.indexOf("node --test");
+  if (tests >= 0 && tests < guard) problems.push("the script tests run before the guard");
+  return problems;
+}
+
+test("no workflow step runs pnpm in the project before the guard (F-T-022-501, 602, 603)", () => {
+  assert.deepEqual(pnpmBeforeGuardProblems(read("../../../.github/workflows/yaarian.yml")), []);
 });
+
+const GUARD_STEP = "      - run: node scripts/check-pnpm-guards.mjs\n";
+for (const [label, before] of [
+  ["cache: pnpm", "        with:\n          cache: pnpm\n"],
+  ["cache: 'pnpm'", "        with:\n          cache: 'pnpm'\n"],
+  ['cache: "pnpm"', '        with:\n          cache: "pnpm"\n'],
+  ["pnpm store path", "      - run: pnpm store path\n"],
+  ["pnpm config list", "      - run: pnpm config list\n"],
+  ["the script tests", "      - run: node --test scripts/*.test.mjs\n"],
+]) {
+  test(`the workflow check catches ${label} before the guard`, () => {
+    assert.ok(pnpmBeforeGuardProblems(`steps:\n${before}${GUARD_STEP}`).length > 0);
+  });
+}

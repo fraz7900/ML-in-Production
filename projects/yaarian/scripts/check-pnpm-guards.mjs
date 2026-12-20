@@ -6,6 +6,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { hookEnvProblems, setsWorkspaceKey, yamlFeatureProblems } from "./pnpm-guard-static.mjs";
 import { checkApprovedExcludes, checkExcludeList, loadApprovedExcludes } from "./pnpm-guard-exclude.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -20,16 +21,18 @@ const problems = [];
 const fail = (message) => problems.push(message);
 
 // 1. Static checks of the raw config files, before pnpm runs at all.
-const workspaceText = readFileSync(`${root}pnpm-workspace.yaml`, "utf8").replace(/^\s*#.*$/gm, ""); // comments dropped
-// A workspace key in any YAML spelling: plain, quoted, indented or inside a flow mapping.
-const setsWorkspaceKey = (key) => new RegExp(`(^|[\\s{,])["']?${key}["']?\\s*:`, "m").test(workspaceText);
+const workspaceText = readFileSync(`${root}pnpm-workspace.yaml`, "utf8");
+const setsKey = (key) => setsWorkspaceKey(workspaceText, key);
+// Only plain YAML keys and values are allowed (escapes, aliases, anchors, tags and complex keys can hide a hook key), and
+// no hook or config dependency may come from the environment: all of this is checked before any pnpm call.
+for (const problem of [...yamlFeatureProblems(workspaceText), ...hookEnvProblems(process.env)]) fail(problem);
 const npmrcText = readFileSync(`${root}.npmrc`, "utf8");
 for (const key of ["pnpmfile", "globalPnpmfile", "configDependencies"]) {
-  if (setsWorkspaceKey(key)) fail(`pnpm-workspace.yaml sets ${key}: hooks and config dependencies run code on every pnpm call and are not allowed`);
+  if (setsKey(key)) fail(`pnpm-workspace.yaml sets ${key}: hooks and config dependencies run code on every pnpm call and are not allowed`);
 }
 if (/^\s*(global-)?pnpmfile\s*=/m.test(npmrcText)) fail(".npmrc sets a pnpmfile: hooks are not allowed");
 for (const key of ["registries", "namedRegistries"]) {
-  if (setsWorkspaceKey(key)) fail(`pnpm-workspace.yaml sets ${key}: a scoped registry route is not allowed (registry only, PROJECT.md Dependencies)`);
+  if (setsKey(key)) fail(`pnpm-workspace.yaml sets ${key}: a scoped registry route is not allowed (registry only, PROJECT.md Dependencies)`);
 }
 for (const line of npmrcText.split("\n")) {
   const key = line.split("=")[0].trim();
@@ -47,9 +50,17 @@ function finish() {
 finish();
 
 // 2. What pnpm resolves (project, workspace, user and global config together).
+// A failing pnpm call (for example a workspace file pnpm cannot parse) fails closed with a fixed message: the thrown
+// error would print absolute paths and a stack trace (F-T-022-605).
 function pnpmJson(args) {
-  const out = execFileSync("pnpm", args, { cwd: root, encoding: "utf8" }).trim();
-  return out === "" ? undefined : JSON.parse(out);
+  try {
+    const out = execFileSync("pnpm", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+    return out === "" ? undefined : JSON.parse(out);
+  } catch {
+    fail(`pnpm ${args.slice(0, 2).join(" ")} failed: pnpm could not read this project's configuration`);
+    finish();
+    return undefined;
+  }
 }
 const resolved = pnpmJson(["config", "list", "--json"]) ?? {};
 const pnpmConfig = (key) => (key in resolved ? resolved[key] : pnpmJson(["config", "get", key, "--json"]));

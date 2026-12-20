@@ -379,6 +379,19 @@ of the single merge commit restores `package-lock.json`, the npm CI and the docs
 13. **Parity expectations are documented and set-checked** (502): DEPENDENCIES.md has the update procedure, and the
     parity step also fails if an installed name@version is not a project entry of the lockfile.
 
+## Fix pass 3 decisions (PR #58 fix-pass-2 check, D-089; findings F-T-022-402 residual, 601, 602, 603, 605)
+
+14. **A plain-key allow rule instead of a list of spellings** (402, 601): pnpm reads `pnpm-workspace.yaml` as real YAML,
+    so `"pnpm\x66ile"`, `"pnpmfil\u0065"` and an alias used as a key all set the hook. Listing spellings cannot be complete,
+    so `scripts/pnpm-guard-static.mjs` refuses the YAML features that can change what a key says (any backslash, aliases,
+    anchors, tags, `?` complex keys, directives and document markers; comments are dropped first) and keeps the earlier
+    plain, quoted, indented and flow key matches. No new dependency. Environment variables `pnpm_config_pnpmfile`,
+    `pnpm_config_global_pnpmfile` and `*config_dependencies` (any case, `-` or `_`) are refused too. All of it runs before
+    the first pnpm call, so nothing rejected earlier can pass now.
+15. **CI order and messages** (602, 603, 605): the guard step runs before the script tests (some tests run pnpm in a tree
+    copy); the workflow test also catches a quoted `cache: 'pnpm'` and any pnpm command before the guard, without a
+    `pnpm store path` exception; a pnpm call that fails inside the guard prints one fixed line, no path or stack trace.
+
 ## Sources
 
 - P1 https://pnpm.io/settings: "Only auth, registry, TLS, proxy, and `local-address` settings are read from `.npmrc` files."
