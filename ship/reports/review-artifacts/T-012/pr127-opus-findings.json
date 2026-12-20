@@ -1,0 +1,29 @@
+{
+  "summary": "FAIL at 2f1bb9ca1ef153d992ec837096ed12d5fd081f6e (Opus second review, round 1, PR #127 T-012.fix1). The diff touches only .github/workflows/yaarian.yml. Spec items 1, 2, 3, 5, 6 and 7 hold: the e2e step runs `npm run test:e2e` directly with no continue-on-error and no probe (the script exists in projects/yaarian/package.json:17); checkout has persist-credentials: false and no later step needs git credentials (no git deps in the lockfile, no push); teardown runs `docker compose ... ps -a || true` before `down -v` under if: always(); action SHAs, triggers (pull_request with no path filter, push to main), permissions (contents: read), concurrency, timeout and job id `yaarian` are unchanged, so the required check still reports on every PR; no secrets or ${{ }} in run blocks; ps -a prints only container names, images, status and ports (the only key-like value, the public LiveKit dev key, is already in the repo). YAML parses; actionlint is not on PATH; scripts/check.sh not re-run (no test runs in this review). CI run 50682608485: attempt 1 failed in test:m1 (F-T-019-2112), e2e skipped, teardown ran (proves teardown runs after an earlier failure); attempt 2 green with the blocking e2e step. Blocking e2e is safe: the known flakes F-T-019-2111/2112 are in test:m1, which was already blocking, and e2e passed on the last main runs. The gating finding: the diff deletes the compose.log artifact upload that human decision D-012 item 2 required, with no D-NNN superseding it (F-T-012-621, MAJOR, regression). The spec's 'No artifact upload' line conflicts with D-012, so this needs one human question: keep the removal (record a new D-NNN superseding D-012 item 2) or restore the upload. Astra (T-012.3) PASSed with no findings, so this is also a reviewer disagreement for the human (review protocol section 5).",
+  "findings": [
+    {
+      "id": "F-T-012-621",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": ".github/workflows/yaarian.yml",
+      "line": 47,
+      "title": "Removes the D-012 compose.log artifact upload without a superseding human decision",
+      "evidence": "origin/main (a4a85bb, T-021 PR #28) has an always() step 'Upload service logs' using actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 for ${{ runner.temp }}/compose.log. That step implements D-012 item 2 (ship/decisions.md, human-approved 2026-12-18): 'Upload $RUNNER_TEMP/compose.log with actions/upload-artifact, pinned to a commit SHA like the other actions, and only on failure (or always; implementer's choice).' The PR deletes it. The fix1 spec's acceptance item 3 says 'No artifact upload (the logs may hold user-like data)', but neither the spec nor the PR body cites a D-NNN, and ship/decisions.md on origin/ship-ledger has no entry superseding D-012 item 2. PROJECT.md: 'A decision that is not in the log does not exist' and 'reviewers treat an uncited human-approved claim as unapproved'; only the human can reverse a human decision. Practical effect: failing CI runs no longer expose LiveKit/Postgres/Redis logs at all (see F-T-012-622) while the F-T-019-2111/2112 flakes are being diagnosed. Reproduction: ship/reports/review-artifacts/T-012/pr127-opus-F-T-012-621-repro.py (exit 0 on origin/main, exit 1 at 2f1bb9c; output in pr127-opus-F-T-012-621-repro.log). Resolution needs one human question, not a code guess: (a) restore the upload step as on main (exact SHA, if: always() or failure()); or (b) record a new D-NNN that supersedes D-012 item 2 on privacy grounds, after which this finding closes with no code change.",
+      "test": "git show 2f1bb9c:.github/workflows/yaarian.yml | python3 -I ship/reports/review-artifacts/T-012/pr127-opus-F-T-012-621-repro.py -   # exits 1; exits 0 on origin/main",
+      "decision": null
+    },
+    {
+      "id": "F-T-012-622",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": ".github/workflows/yaarian.yml",
+      "line": 45,
+      "title": "compose.log is now written to RUNNER_TEMP and never read",
+      "evidence": "With the upload step gone, line 45 writes the three services' logs to $RUNNER_TEMP/compose.log, which is discarded with the runner; nothing prints or uploads it. The line costs nothing but no longer serves a purpose, and its step name 'Collect service logs' implies diagnostics that a failing run will not show. If the human keeps the removal (F-T-012-621 option b), either drop the line or print a bounded, filtered tail (for example `tail -n 200`) to the job log; if the upload is restored, this closes.",
+      "test": "Inspection: grep -n compose.log .github/workflows/yaarian.yml at 2f1bb9c shows one writer and no reader.",
+      "decision": null
+    }
+  ]
+}
