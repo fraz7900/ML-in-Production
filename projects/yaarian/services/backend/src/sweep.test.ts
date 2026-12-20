@@ -266,6 +266,7 @@ describe.skipIf(skipDbTests)("inventory sweep (requires compose; YAARIAN_DB_TEST
     await pass();
     await pass();
     expect(await pending(sid)).toEqual([{ work: "remove" }]);
+    expect((await sql("SELECT 1 FROM livekit_inbox WHERE participant_sid = $1", [sid])).rowCount).toBe(1);
   });
 
   it("F-T-019-2004 a pending check row for the participant does not suppress the sweep's own decision", async () => {

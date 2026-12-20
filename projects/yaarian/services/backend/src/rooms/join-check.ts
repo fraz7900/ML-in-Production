@@ -72,6 +72,13 @@ async function completeRow(db: Db, eventId: string): Promise<void> {
     room_name = NULL, room_sid = NULL, identity = NULL, participant_sid = NULL WHERE event_id = $1 AND state = 'pending'`, [eventId]);
 }
 
+// Whether a removal of the same participant (room SID and participant SID) is already pending under another event id.
+async function otherPendingRemoval(db: Db, eventId: string, roomSid: string | null, participantSid: string | null): Promise<boolean> {
+  return Boolean(await one(db, `SELECT 1 FROM livekit_inbox
+    WHERE state = 'pending' AND work = 'remove' AND event_id <> $1 AND room_sid = $2 AND participant_sid = $3`,
+  [eventId, roomSid, participantSid]));
+}
+
 // A live call whose present room is not its retained generation, with nothing pending, is stale (design 3).
 const differs = (retained: Generation, room: RoomInfo) => isStaleRoom(retained, { nonce: room.metadata, sid: room.sid });
 const needsRepair = (retained: Generation, room: RoomInfo | null): room is RoomInfo =>
@@ -136,9 +143,7 @@ async function decideUnderLock(db: PoolClient, deliver: Deliver, services: Servi
   // A sweep check for a participant whose removal is already pending adds no second item (F-T-019-7, F-T-019-2022).
   // Every decision commits its denial under this call lock, so the lookup cannot race another denial of the same call.
   // The removal itself is still attempted from the target in memory.
-  const duplicate = row.event_id.startsWith(SWEEP_EVENT_PREFIX) && await one(db, `SELECT 1 FROM livekit_inbox
-    WHERE state = 'pending' AND work = 'remove' AND event_id <> $1 AND room_sid = $2 AND participant_sid = $3`,
-  [row.event_id, row.room_sid, row.participant_sid]);
+  const duplicate = row.event_id.startsWith(SWEEP_EVENT_PREFIX) && await otherPendingRemoval(db, row.event_id, row.room_sid, row.participant_sid);
   if (duplicate) await completeRow(db, row.event_id);
   else await db.query("UPDATE livekit_inbox SET work = 'remove', retry_at = clock_timestamp() WHERE event_id = $1", [row.event_id]);
   return "denied";
@@ -355,8 +360,19 @@ async function carryOutRemoval(services: Services, eventId: string, target: Remo
   await recordWrite(services, () => recordStep(services, (db) => finishRemoval(db, services, eventId, target, result)));
 }
 
+// A sweep item whose participant already has a pending removal adds no second row, however it got here: a denial, a
+// check that failed closed, or a check row that could not be written (F-T-019-7, F-T-019-2061, F-T-019-2081). Like a
+// denial it looks under the call lock, taken in the decision's order (inbox row, accounts, call), so it cannot race one.
+async function removalAlreadyPending(db: PoolClient, item: FailClosedItem): Promise<boolean> {
+  if (!item.id.startsWith(SWEEP_EVENT_PREFIX)) return false;
+  await db.query("SELECT 1 FROM livekit_inbox WHERE event_id = $1 FOR UPDATE", [item.id]);
+  await lockCall(db, item.roomName);
+  return otherPendingRemoval(db, item.id, item.roomSid, item.participantSid);
+}
+
 function upsertRemoval(services: Services, item: FailClosedItem, entry?: RetryEntry): Promise<void> {
   return recordStep(services, async (db) => {
+    if (await removalAlreadyPending(db, item)) return completeRow(db, item.id);
     await db.query(`INSERT INTO livekit_inbox
       (event_id, kind, event_created_at, work, room_name, room_sid, identity, participant_sid, received_at, attempts, alerted)
       VALUES ($1, 'participant_joined', floor(extract(epoch FROM clock_timestamp())), 'remove', $2, $3, $4, $5, $6, $7, $8)
