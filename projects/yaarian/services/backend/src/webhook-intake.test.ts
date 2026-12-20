@@ -196,6 +196,51 @@ describe.skipIf(skipDbTests)("webhook intake (requires compose; YAARIAN_DB_TESTS
     expect(lines.filter((line) => line.includes('"livekit_event_stale"'))).toHaveLength(2);
   });
 
+  it("F-T-019-1001 answers a verified but undecodable body with 400 and the malformed count, not 401", async () => {
+    const e = event();
+    const notJson = Buffer.from("this is not json");
+    const wrongType = Buffer.from(JSON.stringify({ ...e, id: 5 }));
+    expect(await signed(notJson)).toEqual({ status: 400, body: "" });
+    expect(await signed(wrongType)).toEqual({ status: 400, body: "" });
+    expect(lines.filter((line) => line.includes('"livekit_event_malformed"'))).toHaveLength(2);
+    // An unverified body stays an authentication failure, whatever it contains.
+    expect((await post(notJson, { authorization: await token(Buffer.from("other"), { hash: Buffer.from("other") }) })).status).toBe(401);
+    expect(await rows(e.id)).toHaveLength(0);
+  });
+
+  it("F-T-019-1002 bounds the inbox insert with a 2 s statement timeout: a blocked insert answers 503 and counts", async () => {
+    const e = event();
+    const holder = await db.pool.connect();
+    try {
+      await holder.query("BEGIN");
+      await holder.query(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, room_name, room_sid, identity, participant_sid)
+        VALUES ($1,'participant_joined',1,'r','s','i','p')`, [e.id]);
+      const started = Date.now();
+      expect(await signed(e)).toEqual({ status: 503, body: "" });
+      expect(Date.now() - started).toBeGreaterThanOrEqual(1900);
+      expect(Date.now() - started).toBeLessThan(4500);
+      expect(lines.some((line) => line.includes('"livekit_inbox_unavailable"'))).toBe(true);
+    } finally {
+      await holder.query("ROLLBACK");
+      holder.release();
+    }
+  }, 15_000);
+
+  it("F-T-019-1002 caps every stored target at 256 bytes: 256 is stored, 257 answers 400 with a count", async () => {
+    const ok = event({ room: { name: "r".repeat(256), sid: "s".repeat(256) }, participant: { identity: "i".repeat(256), sid: "p".repeat(256) } });
+    expect((await signed(ok)).status).toBe(204);
+    expect(await rows(ok.id)).toHaveLength(1);
+    const long = "x".repeat(257);
+    const base = event();
+    const tooLong = [
+      { ...base, room: { ...base.room, name: long } }, { ...base, room: { ...base.room, sid: long } },
+      { ...base, participant: { ...base.participant, identity: long } }, { ...base, participant: { ...base.participant, sid: long } },
+    ];
+    for (const payload of tooLong) expect((await signed(payload)).status).toBe(400);
+    expect(await rows(base.id)).toHaveLength(0);
+    expect(lines.filter((line) => line.includes('"livekit_event_malformed"'))).toHaveLength(tooLong.length);
+  });
+
   it("never logs tokens, bodies, ids, targets or the client address", async () => {
     const e = event();
     const body = Buffer.from(JSON.stringify(e));
