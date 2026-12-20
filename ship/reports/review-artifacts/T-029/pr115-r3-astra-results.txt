@@ -1,0 +1,39 @@
+main 2044=55P03
+161=0|0|0
+accept FK and block completed
+retry=f
+S0chat=55P03
+retry=f
+S2 grant after OFF
+S3 absence=0
+creation=ringing
+replacement=ringing
+mint=accepted|f
+joinS3=accepted|f
+joinS4=accepted|f
+150=accepted
+182 end=55P03
+OQ4=2
+first=accepted
+147 block behind B=55P03
+terminal no-key control
+148=f
+noop=f
+181=3
+fenced=
+144 W3 gen recipients=
+change stamp control={3}
+after commit before dispatch crash replay=
+145=rise,warm
+session leak=55P03
+xact released
+two waits exceeded remainder
+confirm only recipients={2,3}
+181 OFF during ON sees=f
+181 concurrent ON survived=2
+OQ4 sequential drain 2 then 1
+184 S3 report 40P01
+185=accepted|ended
+B sees=accepted
+147 B times out before successful close
+163 rollback then two jobs={3}

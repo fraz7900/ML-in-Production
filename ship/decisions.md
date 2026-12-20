@@ -2902,3 +2902,29 @@ six are the recommended options"). The operator's message, quoted:
   trailers). No revert unless the human asks. Future tasks-only PRs are reported as merge-ready like every other PR.
 - Effect: from now on the orchestrator merges nothing and asks no worker to. PROJECT.md's tasks-only clause is
   superseded by this instruction for this run; a PROJECT.md change to match is for the human.
+
+## D-149 (PENDING; asked 2026-12-20 ~12:15 EST): T-029 lock-coupling design (#115) after the D-147 check
+
+- Asked by: the orchestrator. D-147 allowed one limited pass and one Astra and one Opus check; anything still open goes
+  to the human.
+- Facts: #115 at 3fdab41. Opus check PASS (ship/reviews/T-029.6): every open round-2 BLOCKER and MAJOR resolved in its
+  reduced-SQL replays; only MINORs left (201-204, 125, 146, 166); OQ-4 acceptable; it notes T-030 slices 4-6 must come
+  after T-029 S1 or slice 4 lands on the old account lock and needs rework. Astra check FAIL (T-029.5) with saved
+  PostgreSQL reproductions: S0 restores block exclusion and the call-key protocol orders grants against an OFF without
+  ending a call, but: BLOCKER 102 (call creation takes the call key one slice too late, so S2 still allows a grant
+  after an OFF), new BLOCKER 182 (a silent revoke delays the other party's hang-up), MAJOR 181, 183, 184 (S3 call
+  replacement deadlocks with a transitional report), 144, 146, 147. Under review-protocol section 5, findings with a
+  saved reproduction and a named rule stand, so the gate is FAIL. The reviewers disagree mainly on severity and on
+  staged (between-slice) states. No code exists yet; nothing is reachable until the consent toggle and the Call button
+  are switched on (D-143).
+- Question 1. How should T-029 proceed?
+  (a) Accept #115 at 3fdab41 as the design baseline with Astra's open findings recorded OPEN (not waived). Each
+      implementation slice must commit the matching saved reproductions as failing tests first and close them (102 in
+      S2/S3, 182 and 181 in S2, 183/146 with the budgets, 184 in S3, 144/147 where they land); fresh Astra and Opus
+      reviews per slice. Start S0 (block fence, both reviewers agree it works), split into a test-harness PR and the
+      fence. T-030 consent slices 4-6 wait until after T-029 S1. RECOMMENDED: the design now holds in most places,
+      the open items have concrete reproductions, and further design-only rounds have been finding new staged-state
+      edge cases instead of converging.
+  (b) Split the remaining staged-transition and consent issues into a separate design note reviewed on its own
+      (Astra's suggestion) before any slice except S0 starts.
+  (c) Another full design pass on #115 before any code.

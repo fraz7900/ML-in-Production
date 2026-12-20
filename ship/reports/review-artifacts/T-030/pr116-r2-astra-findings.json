@@ -1,0 +1,101 @@
+{
+  "summary": "PASS for #116 at 296b32e. Seven round-one IDs fixed. F-T-030-141 is pre-existing and goes to backlog. No new or regressed gating finding. Lockfile install with scripts disabled, typecheck, lint, 253 backend tests and a separate run of 19 auth tests passed with local stack access. Both saved test files matched dae8505 byte-for-byte. The complete Opus fixture diff matches the PR body and preserves the behavioral assertions. All four mutants were killed. Pool-owned waits are bounded with a shared 5 ms cleanup grace. No new leak or double release observed. The 542 lines exceed the 400 target but stay below the roughly 600 split threshold. One critical area, one behavior and 382 test lines including 200 reviewer lines justify keeping the slice together.",
+  "findings": [
+    {
+      "id": "F-T-030-101",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/auth/session-lookup.ts",
+      "line": 70,
+      "title": "PR #116 — Stalled BEGIN or ROLLBACK can hold a pool slot indefinitely",
+      "evidence": "The pool wraps setup, optional SET LOCAL refresh and rollback in roundTrip. Both stalled phases return 503 and release once with a discard reason. A2 also confirms the late pool grant is returned.",
+      "test": "projects/yaarian/services/backend/src/auth/pr116-astra.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-102",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/auth/session-lookup.ts",
+      "line": 76,
+      "title": "PR #116 — SELECT can start after expiry and outlive the remaining request budget",
+      "evidence": "Setup consumes the same absolute budget. The refreshed statement and lock caps must fit before SELECT starts. All three timing probes pass, including no SELECT after 350 ms setup on a 300 ms budget. Only SELECT and rollback share the documented 5 ms cleanup allowance.",
+      "test": "projects/yaarian/services/backend/src/auth/pr116-astra.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-103",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/auth/session-lookup.ts",
+      "line": 98,
+      "title": "PR #116 — A late caller-owned lookup can become a 401 after its explicit deadline",
+      "evidence": "The post-lookup deadline check precedes interpretation of the session row. A missing row at 400 ms on a 300 ms deadline gives 503 and no release by auth. See 141 for a query that never completes.",
+      "test": "projects/yaarian/services/backend/src/auth/pr116-astra.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-121",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/auth/session-lookup.ts",
+      "line": 70,
+      "title": "PR #116 — BEGIN/SET LOCAL and ROLLBACK on the auth connection are unbounded, so a stalled connection never reaches the 2 s budget or answers 503",
+      "evidence": "Both the real stalled setup and simulated stalled rollback now end in 503. The latter discards once. The 121a cleanup guard prevents a second release after discard.",
+      "test": "projects/yaarian/services/backend/src/auth/pr116-opus.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-122",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/auth/session-lookup.ts",
+      "line": 85,
+      "title": "PR #116 — an auth that completes and rolls back cleanly but finishes just after the budget destroys a healthy pooled connection",
+      "evidence": "With a 300 ms deadline the SELECT resolves at 304 ms, rollback completes and release(undefined) returns a clean client. The outer deadline check still returns 503. This is correct under the fix brief because the grace permits cleanup only.",
+      "test": "projects/yaarian/services/backend/src/auth/pr116-opus.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-123",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/auth/deadline.ts",
+      "line": 26,
+      "title": "PR #116 — the 2 s ingress budget applies to every viewer() route (chat, friends, profiles, rooms, safety), not only the consent paths section 11 W5 scopes it to",
+      "evidence": "D-146 is implemented by matching the consent route template at ingress. A6 and A7 pass on consent GET and confirm. The block request with a 2.1 s body delay returns 204.",
+      "test": "projects/yaarian/services/backend/src/auth/pr116-opus.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-124",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/auth/session-deadline.test.ts",
+      "line": 70,
+      "title": "PR #116 — four auth-path rules survive mutation: abort at zero after the lookup, READ ONLY, the PoolClient budget check, and the 57014 statement-cap mapping",
+      "evidence": "Individually removing the post-check, READ ONLY, client pre-check and SQLSTATE 57014 mapping failed 122, A3, A8 and the unbudgeted statement-timeout case respectively. All four mutations were isolated in scratch.",
+      "test": "projects/yaarian/services/backend/src/auth/pr116-opus.test.ts and projects/yaarian/services/backend/src/auth/session-deadline.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-141",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/session-lookup.ts",
+      "line": 97,
+      "title": "PR #116 — Caller-owned session SELECT has no client-side expiry",
+      "evidence": "D-146 requires client expiry on every lookup. The changed PoolClient branch awaits one() directly. A never-settling query is still pending at 1760 ms without an ingress budget and at 310 ms with a 300 ms deadline. The post-check only handles settled results. Delivery calls current(client) inside a transaction at delivery.ts:310 with a 3 s lock timeout and no client timer. This can hold a transaction and pool slot. The same unbudgeted case failed against base 75628e9 authenticate, so this production behavior predates the PR. No production caller passes both a transaction client and a deadline. Coordinate cancellation and disposal with the transaction owner.",
+      "test": "ship/reports/review-artifacts/T-030/pr116-r2-astra.test.ts (run in services/backend/src/auth with Vitest, use the undefined case against base authenticate with the head deadline helper)",
+      "decision": null
+    }
+  ]
+}
