@@ -1,6 +1,6 @@
 # Per-resource revision for call settings and consent (T-026 Step 0)
 
-Status: design note, no code; fix pass 1 (`tasks/T-026.fix1.md`). Branch base dd3e87c. Code is cited on `origin/main`
+Status: Design accepted pending orchestrator acceptance; H1 = D-092 (a), H2 = D-093 (b). Design note, no code. Branch base dd3e87c. Code is cited on `origin/main`
 c4e3aea (its `projects/yaarian` equals b6f9903, where T-023 slice 1 landed). Sources: `tasks/T-026.md`, D-039, D-040,
 D-053, D-054, D-061, D-080, F-T-018-303, F-T-023-3/5/101, F-T-026-1..7 (`ship/reviews/T-026.1.json`),
 `apps/mobile/docs/client-sync.md`, `services/backend/docs/finish-on-ineligibility.md` §3 (T-025 lock order).
@@ -39,7 +39,7 @@ per-viewer schemes were evaluated. V is the viewer and F the friend.
 Scheme A is simple (two columns, a bump in each write), but facts 1-3 break the spec constraint ("no revision reveals
 another account's activity") and the intent of "revoking is silent".
 
-**Scheme B (recommended): served watermark.** Per viewer store `served_rev` and `served_value`, the last pair marked
+**Scheme B (decided, D-093): served watermark.** Per viewer store `served_rev` and `served_value`, the last pair marked
 as sent. The current revision is derived, never stored: `rev = served_rev` if the current value equals
 `served_value`, else `served_rev + 1`. Marking (`served := (rev, value)`) commits before the pair is sent:
 
@@ -79,9 +79,9 @@ same. The window is short (mark commit until `authorize` gets the locks; longer 
 account, so one of V's sessions can see a jump for a pair another of its sessions was shown. Spec acceptance 2's
 "bumps exactly once per changed projection" becomes "one above the served revision" (O4).
 
-**Recommendation: B.** Outside that race its revision carries no information (model check 6, which makes mark and send
+**Decision: B (D-093).** Outside that race its revision carries no information (model check 6, which makes mark and send
 one step and so cannot show the race), the mobile side is identical to A, and the extra cost is bounded and
-lock-neutral. The human decides (H2).
+lock-neutral. The human decided B (H2, D-093).
 
 **Model** (scratch copies, results in the PR body). The reviewer's model run as is (it models A): checks 1-4 FAIL.
 The adapted copy for B: checks 1-3 PASS. Round-1 checks 2-3 asserted a jump of exactly 1; B gives 0, which is
@@ -134,7 +134,7 @@ The body is parsed with `CallSettingsUpdate`. Any future path that changes conse
 friendship goes through the same helper. Suspension (T-025.3) changes no consent row; the resource answers 404.
 DB tests port model checks 1, 1b, 2-3, 5-7 and the three mutants, plus spec acceptance 2.
 
-## 6. Mobile ordering (slice 3, its own PR stacked on PR #59)
+## 6. Mobile ordering (slice 3, its own PR cut from main after PR #59 and slice 2 merge)
 
 T-023 slice 2 is PR #59 (session scope, head fb77f01, accepted under D-083, not yet merged); it has no revision work.
 Slice 3 is a separate PR cut from `main` once PR #59 and slice 2 have merged; T-023 slices 3-4 build on it. Mobile
@@ -260,6 +260,7 @@ the friend job could skip the event and push when V's served pair already equals
 ## Questions for the human
 
 **H1. Which existing app tests may change when call consent switches from "events are hints" to revision ordering?**
+Answered: (a), human decision D-092.
 Facts. Today a live consent event is only a hint: the app keeps the old value, shows "checking" and re-reads the
 server; D-040 approved tests that assert exactly that, and a 5-second wait holds a pending write while a check read is
 owed. D-053 started the per-resource revision so the remaining consent work builds on revision ordering instead of more
@@ -293,12 +294,14 @@ guarding their defects with new expected values: a change delivered while the sc
 lost; a disable is sent at once; a detached idle screen starts no request.
 
 Options:
-(a) Recommended: replace exactly the listed assertions with the revision outcome, keep every other assertion, and
+(a) Decided (D-092): replace exactly the listed assertions with the revision outcome, keep every other assertion, and
     count the adapted F-T-023-3/5/101 probes as the tests D-053 made mandatory.
 (b) Keep every listed assertion. Then consent events stay hints (no revision ordering for consent), which reverses
     D-053's direction, and F-T-023-3 and 5 must still be fixed with more hint rules.
 
-**H2. How private must the consent revision number be?** Facts. Each person's view of call consent with one friend
+**H2. How private must the consent revision number be?**
+Answered: (b), human decision D-093.
+Facts. Each person's view of call consent with one friend
 (my toggle, "both on", warmed up) will carry a revision number so the app can order updates. Take a viewer V and a
 friend F. With a simple counter that goes up by 1 whenever V's view changes:
 - (1) V's toggle on, V offline; F turns theirs on, then off. V's next read shows the number up by 2 with nothing
@@ -323,12 +326,12 @@ over the counter: 4 database columns instead of 2; a small write on the first re
 on" live update, one extra short database step under locks the server already takes (no new lock order), taken only if
 V has a live connection. Residual: the server records the "both on" update as shown just before sending it. If F (or
 V) turns consent off in the moment between recording and sending, the update is not sent, but V's number has already
-moved, so V's next read shows (1) for that one cycle; a connection dropping in that moment does the same. Outside that
+moved, so V's next read can show (1) for that one cycle; a connection dropping in that moment does the same. Outside that
 short race it reveals nothing beyond the value (model-checked on random schedules that do not include the race). The
 app-side work is the same for both.
 
 Options:
 (a) Simple counter: accept (1)-(3) and document them in the contract comment.
-(b) Recommended: served watermark. Apart from that race it meets the spec's privacy rule; its extra cost is small.
+(b) Decided (D-093): served watermark. Apart from that race it meets the spec's privacy rule; its extra cost is small.
 (c) No revision for consent: consent keeps today's hint rules (call settings still get a revision), contrary to
     D-053's direction.
