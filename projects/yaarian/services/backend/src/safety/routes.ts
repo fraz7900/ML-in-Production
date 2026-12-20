@@ -5,7 +5,7 @@ import type { Pool } from "pg";
 import { viewer } from "../auth/routes.js";
 import { finishCall, expireCall, type CallRow } from "../calls/routes.js";
 import { DAY_MS } from "../config.js";
-import { dbNow, lockAccounts, lockPairKeys, one, readAccounts, type Db } from "../db.js";
+import { dbNow, lockAccounts, lockMembership, one, readAccounts, snapshot, type Db } from "../db.js";
 import { change } from "../delivery.js";
 import { cancelRequests, orderedPair } from "../friends.js";
 import { HttpError, parse } from "../http.js";
@@ -40,9 +40,9 @@ export function registerSafety(app: FastifyInstance, services: Services): void {
     const { accountId: other } = parse(Block, request.body);
     if (me === other) throw new HttpError(400, "invalid_request");
     // Plain-read fast path: a repeated block takes no pair key and changes nothing (F-T-029-141).
-    if (await checkBlock(pool, me, other)) return reply.code(204).send();
+    if (await snapshot(pool, (db) => checkBlock(db, me, other))) return reply.code(204).send();
     const queued = await change(pool, async (db, deliver) => {
-      await lockPairKeys(db, [me, other], "exclusive");
+      await lockMembership(db, me, other);
       await checkBlock(db, me, other);
       const added = await one(db, "INSERT INTO blocks VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING blocker", [me, other]);
       if (!added) return [];

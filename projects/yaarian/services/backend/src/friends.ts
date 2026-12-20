@@ -8,7 +8,7 @@ import type { PoolClient } from "pg";
 import { viewer } from "./auth/routes.js";
 import { usesCatalog } from "./catalog.js";
 import { DAY_MS } from "./config.js";
-import { blocked, dbNow, lockAccounts, lockPairKeys, one, readAccounts, type Db } from "./db.js";
+import { blocked, dbNow, lockAccounts, lockMembership, one, readAccounts, snapshot, type Db } from "./db.js";
 import { change, type Deliver, type Delivery } from "./delivery.js";
 import { HttpError, LIST_LIMIT, listResponse, param, parse, requireSame } from "./http.js";
 import type { Services } from "./services.js";
@@ -151,9 +151,9 @@ export function registerFriends(app: FastifyInstance, { pool, delivery, rate }: 
     if (me === body.to) throw new HttpError(400, "invalid_request");
     await rate.check("requests", me);
     // Plain-read fast path: a refusal that a snapshot already decides never queues for the pair key (F-T-029-141).
-    await checkCreate(pool, me, body);
+    await snapshot(pool, (db) => checkCreate(db, me, body));
     const result = await change(pool, async (db, deliver) => {
-      await lockPairKeys(db, [me, body.to], "exclusive");
+      await lockMembership(db, me, body.to);
       await checkCreate(db, me, body);
       const now = await dbNow(db);
       const { rows } = await db.query<RequestRow>(`
@@ -181,9 +181,9 @@ export function registerFriends(app: FastifyInstance, { pool, delivery, rate }: 
     const body = parse(FriendRequestAction, http.body);
     requireSame(body.requestId, id);
     // Plain-read fast path: a terminal request answers 409 without the pair key (F-T-029-141).
-    const initial = await checkRespond(pool, id, me);
+    const initial = await snapshot(pool, (db) => checkRespond(db, id, me));
     return change(pool, async (db, deliver) => {
-      await lockPairKeys(db, [initial.sender, initial.recipient], "exclusive");
+      await lockMembership(db, initial.sender, initial.recipient);
       const accounts = await readAccounts(db, initial.sender, initial.recipient);
       if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized");
       const row = (await one<RequestRow>(db, "SELECT * FROM friend_requests WHERE id = $1 FOR UPDATE", [id]))!;

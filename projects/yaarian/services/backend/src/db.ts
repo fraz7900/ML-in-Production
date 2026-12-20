@@ -78,7 +78,31 @@ export async function lockAccounts(db: PoolClient, ...ids: string[]): Promise<Ma
   return new Map(result.rows.map((row) => [row.id, row]));
 }
 
-// Plain read of accounts (no row lock), for membership transitions and their prechecks.
+// Membership transitions (block, request create, request respond): A shared and P exclusive, then KEY SHARE on the two
+// account rows in ID order, the order every legacy path locks them in. The foreign-key checks of the later INSERTs
+// take that same lock in the blocker's or sender's order, which crosses a legacy chat in a three-account cycle when
+// that account has the higher ID (F-T-029-401, 402). KEY SHARE is not FOR UPDATE: S5 removes it with the account locks.
+export async function lockMembership(db: PoolClient, a: string, b: string): Promise<void> {
+  await lockPairKeys(db, [a, b], "exclusive");
+  await db.query('SELECT 1 FROM accounts WHERE id = ANY($1) ORDER BY id COLLATE "C" FOR KEY SHARE', [[a, b]]);
+}
+
+// Runs plain reads in one REPEATABLE READ snapshot, so a precheck's reply is decided by a state that existed, never by
+// reads from different instants (F-T-029-403). The connection is destroyed if the snapshot cannot be closed.
+export async function snapshot<T>(pool: Pool, read: (db: PoolClient) => Promise<T>): Promise<T> {
+  const client = await pool.connect();
+  let healthy = true;
+  try {
+    await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+    return await read(client);
+  } finally {
+    await client.query("ROLLBACK").catch(() => { healthy = false; });
+    client.release(healthy ? undefined : true);
+  }
+}
+
+// Plain read of accounts (no row lock), for membership transitions and their prechecks. Account status is therefore
+// read without a lock: a suspension slice must take A exclusive (OQ-6) so that it serializes with these (F-T-029-422).
 export async function readAccounts(db: Db, ...ids: string[]): Promise<Map<string, Account>> {
   const result = await db.query<Account>("SELECT * FROM accounts WHERE id = ANY($1)", [ids]);
   return new Map(result.rows.map((row) => [row.id, row]));
