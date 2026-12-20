@@ -255,9 +255,13 @@ describe("process-wide audio queue (design: Native audio lease and completion)",
       expect(t.queue.isCurrent(lease)).toBe(true);
     });
 
-    test("transfer of a closed lease yields nothing", () => {
+    test("transfer of a closed lease yields nothing, even though it still owns native audio", async () => {
       const t = setup();
       const lease = t.open();
+      void t.queue.start(lease);
+      await settle();
+      t.calls[0]?.resolve(STARTED);
+      await settle();
       t.queue.close(lease);
       expect(t.queue.transfer(lease, 2)).toBeNull();
     });
@@ -314,6 +318,7 @@ describe("process-wide audio queue (design: Native audio lease and completion)",
       ["rejects", (call: NativeCall | undefined) => call?.reject(new Error("native"))],
       ["is not applied", (call: NativeCall | undefined) => call?.resolve({ applied: false, sessionActive: false, route: "default" })],
       ["leaves the session inactive", (call: NativeCall | undefined) => call?.resolve({ applied: true, sessionActive: false, route: "default" })],
+      ["is not applied although the session reads active", (call: NativeCall | undefined) => call?.resolve({ applied: false, sessionActive: true, route: "default" })],
     ])("a start whose acknowledgment %s fails and the next command still runs", async (_name, answer) => {
       const t = setup();
       const lease = t.open();
@@ -337,6 +342,66 @@ describe("process-wide audio queue (design: Native audio lease and completion)",
       const bStart = result(t.queue.start(b));
       await settle();
       expect(bStart.current).toEqual({ status: "failed" });
+      expect(t.calls.filter((call) => call.op === "start")).toHaveLength(1);
+    });
+
+    test("a stop whose acknowledgment is not applied is failed and keeps the lease held", async () => {
+      const t = setup();
+      const a = t.open();
+      void t.queue.start(a);
+      await settle();
+      t.calls[0]?.resolve(STARTED);
+      await settle();
+      const stop = result(t.queue.stop(a));
+      await settle();
+      t.calls[1]?.resolve({ applied: false, sessionActive: false, route: "default" });
+      await settle();
+      expect(stop.current).toEqual({ status: "failed" });
+      expect(t.queue.transfer(a, 2)).toBeNull(); // uncertain: the session is not confirmed
+    });
+
+    test("a route change whose acknowledgment is not applied is failed", async () => {
+      const t = setup();
+      const lease = t.open();
+      void t.queue.start(lease);
+      await settle();
+      t.calls[0]?.resolve(STARTED);
+      await settle();
+      const route = result(t.queue.setRoute(lease, "speaker"));
+      await settle();
+      t.calls[1]?.resolve({ applied: false, sessionActive: true, route: "default" });
+      await settle();
+      expect(route.current).toEqual({ status: "failed" });
+    });
+
+    test("a route change from a current lease that never owned native audio is stale and sends nothing", async () => {
+      const t = setup();
+      const route = result(t.queue.setRoute(t.open(), "speaker"));
+      await settle();
+      expect(route.current).toEqual({ status: "stale" });
+      expect(t.calls).toHaveLength(0);
+    });
+
+    test("a start whose lease is closed while it waits for the earlier session's stop never reaches native", async () => {
+      const t = setup();
+      const a = t.open("S1", "call_A", 1);
+      void t.queue.start(a);
+      await settle();
+      t.calls[0]?.resolve(STARTED);
+      await settle();
+      t.queue.close(a);
+      const aStop = t.queue.stop(a);
+      await settle();
+      t.calls[1]?.reject(new Error("native")); // uncertain: B's start will first re-check quiescence
+      await aStop;
+      const b = t.open("S1", "call_B", 2);
+      const bStart = result(t.queue.start(b));
+      await settle();
+      expect(t.calls[2]).toMatchObject({ op: "stop" });
+      t.queue.close(b);
+      t.calls[2]?.resolve(STOPPED);
+      await settle();
+      expect(bStart.current).toEqual({ status: "stale" });
       expect(t.calls.filter((call) => call.op === "start")).toHaveLength(1);
     });
 
