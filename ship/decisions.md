@@ -2450,3 +2450,16 @@ six are the recommended options"). The operator's message, quoted:
 - Decision: do not re-split them now. Each is one slice in one non-critical area (apps/mobile), tests are the bulk, and
   every slice already has an Opus PASS at its current head; re-splitting would reset all reviews. Future slices keep to
   about 400 lines including tests. Revisit if the human prefers a split.
+
+## D-120 (2026-12-20 ~05:35 EST): orchestrator, under the human's standing instruction: T-019 slice 1d after a failed round 2
+
+- Basis: the human's standing instruction (2026-12-19 ~23:50, "take your RECOMMENDED options"); the same pattern as
+  D-118. docs/review-protocol.md 4.4 would send open round-2 MAJOR findings to the human.
+- Facts: the round-2 Astra delta of T-019 slice 1d (ship/reviews/T-019.25-26) fixed 1202-1209 including the BLOCKER,
+  but F-T-019-1201 is not fixed (#103: after the total lock budget is exhausted the caller rejects, yet the transaction
+  still commits `done`; on #104 a failed listing then leaves no pending removal) and a new MAJOR regression F-T-019-1221
+  appeared (#104: the fallback insert is unbounded and can stall the 503). Opus passed both PRs at these heads with
+  MINORs. The webhook listener is still unbound, so production behaviour is unchanged.
+- Options: (a) one more narrow fix pass limited to 1201 and 1221, tests first, then one fresh Astra delta; if it fails,
+  stop and ask the human; (b) accept as documented limits until slice 1g binds the listener; (c) stop T-019 at 1c.
+  RECOMMENDED and taken: (a).

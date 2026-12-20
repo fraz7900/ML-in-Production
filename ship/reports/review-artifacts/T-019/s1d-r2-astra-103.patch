@@ -1,0 +1,28 @@
+--- a/projects/yaarian/services/backend/src/join-check.test.ts
++++ b/projects/yaarian/services/backend/src/join-check.test.ts
+@@ -231,6 +231,25 @@
+     expect(await row(id)).toMatchObject({ state: "pending", work: "check" });
+   });
+ 
++  it("F-T-019-1201 no late completion after two waits exhaust the budget", async () => {
++    const w = await world();
++    const id = await event(w);
++    const holder = await db.pool.connect();
++    await holder.query("BEGIN");
++    await holder.query("LOCK TABLE call_participants IN ACCESS EXCLUSIVE MODE");
++    const { released } = await holdCall(w, 450);
++    const unlock = sleep(900).then(async () => { await holder.query("ROLLBACK"); holder.release(); });
++    try {
++      await expect(processInboxEvent(services({ ...db.config, JOIN_CHECK_LOCK_WAIT_MS: 650 }), id))
++        .rejects.toBeInstanceOf(JoinCheckError);
++    } finally {
++      await Promise.all([released, unlock]);
++    }
++    // Wait for the original transaction to release the inbox lock.
++    const saved = await sql("SELECT state, work FROM livekit_inbox WHERE event_id=$1 FOR UPDATE", [id]);
++    expect(saved.rows).toEqual([{ state: "pending", work: "check" }]);
++  });
++
+   it("F-T-019-1201 successive account and call waits share one budget", async () => {
+     const w = await world();
+     const id = await event(w);

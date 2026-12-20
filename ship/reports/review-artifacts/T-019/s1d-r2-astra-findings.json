@@ -1,0 +1,125 @@
+{
+  "summary": "#103 d36a62b FAIL (1201 not-fixed). #104 b252ab4 FAIL (1221 open). 1202–1209 fixed. All requested checks passed on both heads. No tests weakened or deleted in either delta.",
+  "findings": [
+    {
+      "id": "F-T-019-1201",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 156,
+      "title": "#103 Late commit after lock budget exhaustion",
+      "evidence": "The original waits pass. With 450 ms on calls then a second wait until 900 ms, the 650 ms race rejects but decideUnderLock commits done. On #104 a failed listing then leaves no removal despite 503. Violates design §§1–2.",
+      "test": "ship/reports/review-artifacts/T-019/s1d-r2-astra-103.patch",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1202",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 125,
+      "title": "#103 Bound initial reads",
+      "evidence": "The first transaction sets both timeouts. Blocking either inbox or generation reads raised JoinCheckError.",
+      "test": "ship/reports/review-artifacts/T-019/s1d-astra-103.patch",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1203",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 218,
+      "title": "#104 Retain ambiguous removals",
+      "evidence": "Both orders of duplicate identity entries left pending removal with zero removal calls.",
+      "test": "ship/reports/review-artifacts/T-019/s1d-astra-104.patch",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1204",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 246,
+      "title": "#104 Claim one alert per item",
+      "evidence": "Overlapping retries emitted one warning through conditional UPDATE RETURNING.",
+      "test": "ship/reports/review-artifacts/T-019/s1d-astra-104.patch",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1205",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 272,
+      "title": "#104 Persist after transient insert failure",
+      "evidence": "A one-shot insert failure and failed listing returned 503 with a pending removal and the original participant SID.",
+      "test": "ship/reports/review-artifacts/T-019/s1d-astra-104.patch",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1206",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/webhook.ts",
+      "line": 94,
+      "title": "#104 Reject test controls outside test",
+      "evidence": "Webhook, checker, direct processing and retry rejected controls in development, staging and production.",
+      "test": "ship/reports/review-artifacts/T-019/s1d-astra-104.patch",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1207",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 309,
+      "title": "#104 Retry from retained targets",
+      "evidence": "Closing the pool during the probe still led to removal from the retry batch target.",
+      "test": "ship/reports/review-artifacts/T-019/s1d-astra-104.patch",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1208",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 190,
+      "title": "#104 Remove without a post-commit read",
+      "evidence": "The committed step carries the target. Removal succeeded even with all direct pool queries rejected.",
+      "test": "ship/reports/review-artifacts/T-019/s1d-astra-104.patch",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1209",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/join-check.test.ts",
+      "line": 351,
+      "title": "#103 Compare pre-migration rows",
+      "evidence": "Pending and completed rows survived migration and rerun. Rewriting attempts and event_created_at failed the new test.",
+      "test": "ship/reports/review-artifacts/T-019/s1d-r2-astra-review.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1221",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 272,
+      "title": "#104 Unbounded fallback insert stalls 503",
+      "evidence": "After the 2 s intake timeout and failed listing, the new upsert had no statement timeout. At 5.5 s PostgreSQL confirmed it still waited on an uncommitted duplicate. Both prior versions returned 503. Violates design §1.",
+      "test": "ship/reports/review-artifacts/T-019/s1d-r2-astra-104.patch",
+      "decision": null
+    }
+  ]
+}
