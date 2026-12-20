@@ -1248,3 +1248,5 @@ WSL (as your normal user):
 - ~13:20 EST Dec 20: #110 chore done: a2d58a6 (merge dc9ec6c plus a one-file app.ts fix). Lesson: resolving to the branch side when main equals the parent's restacked head can drop main content the old branch predates (here #116's markIngress import and onRequest hook); the changed-line check caught it. Rule for further chores: the result must equal main plus the reviewed change (verify changed lines, not only numstat). #110 restack checks running (Astra codex-personal 0b014228, Opus claude2 cebad221).
 
 - ~13:35 EST Dec 20: #110 restack checks PASS at a2d58a6 (Astra T-019.80, Opus T-019.81): merge-ready.
+
+- 12:01 EST Dec 20: operator MERGED #110 7c87690 and #86 63b95ed. Chains in parallel: #111 chore (claude-default 468e7965) and #88 chore (claude3 eab43053), with the tightened rule (result = main plus the reviewed change, verified on changed lines).
