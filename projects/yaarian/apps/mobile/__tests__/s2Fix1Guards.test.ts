@@ -113,3 +113,24 @@ describe("F-T-023-206 a cleanup that does not end the live session leaves the li
     expect(JSON.parse(storage.data.get(SESSION_KEY)!).accountId).toBe(LIVE.accountId);
   });
 });
+
+describe("F-T-023-401 an owner-less record is pinned to the stored token before a new session replaces it", () => {
+  it("clear(null) with the stored session unreadable leaves no owner; the next save pins it, so a restart keeps the new session", async () => {
+    const OLD = sessionOf("A");
+    const NEW = sessionOf("C");
+    const storage = memoryStorage({ "yaarian.installId": INSTALL_ID, [SESSION_KEY]: JSON.stringify(OLD) });
+    const store = new SessionStore(storage, () => INSTALL_ID);
+    const read = storage.getItem;
+    const remove = storage.deleteItem;
+    storage.getItem = (key) => (key === SESSION_KEY || key === INTENT_KEY ? Promise.reject(new Error("unreadable")) : read(key));
+    storage.deleteItem = (key) => (key === INTENT_KEY || key === SESSION_KEY ? Promise.reject(new Error("transient")) : remove(key));
+    await store.clear(null).catch(() => undefined); // the record is written with no owner; both deletes fail, the old session stays
+    expect(JSON.parse(storage.data.get(INTENT_KEY)!).ownerTokens).toEqual([]);
+    storage.getItem = read;
+    storage.deleteItem = remove;
+    await store.save(NEW);
+    expect(JSON.parse(storage.data.get(INTENT_KEY)!).ownerTokens).toEqual([OLD.sessionToken]); // pinned to what was stored when the save came
+    const restarted = await new SessionStore(memoryStorage(Object.fromEntries(storage.data)), () => INSTALL_ID).load(new Date("2026-12-19"));
+    expect(restarted?.accountId).toBe(NEW.accountId);
+  });
+});

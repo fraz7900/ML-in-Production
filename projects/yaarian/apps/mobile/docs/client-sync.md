@@ -142,7 +142,9 @@ Until contract need 1 lands the key stays in memory (ordering and tests only).
   fields (from an earlier build) keeps its meaning: `sessionKey: false` never touches the session key; `sessionKey: true`
   erases whatever is stored. An ending session whose token is unknown (start over with an unreadable store) leaves no
   owner. A record that cannot be read is retried once; if it still cannot be, the new record erases whatever is stored (the
-  older quiet windows it listed are then unknown), and while another session is live the cleanup fails and is retried.
+  older quiet windows it listed are then unknown), and while another session is live the cleanup fails and is retried. In that case the stored token, when it can be read, is
+  listed as owner (F-T-023-401), and a record that still has no owner is pinned to the token stored at the time by the next
+  save, before the new session is written; a record that cannot be read at that point fails the save (the user is told).
 - **Start over with unreadable storage:** `clear(null)` attempts a best-effort identity read and deletes the key even
   if that read fails (T-010.5 #5).
 - **Save status (F-T-018-8):** `AuthController` tracks the registration save as pending, saved or failed per generation.

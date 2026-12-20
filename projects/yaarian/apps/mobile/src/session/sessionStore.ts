@@ -108,6 +108,8 @@ export class SessionStore {
   private readonly queue = new SerialQueue();
   private installId: Promise<InstallId> | null = null;
   private live: StoredSession | null = null;
+  /** A cleanup record may be on disk (one was started here and not finished): a save pins an owner-less one first. */
+  private recordMayRemain = false;
 
   constructor(storage: SecretStorage = secureStorage, newInstallId: () => InstallId = generateInstallId) {
     this.storage = storage;
@@ -159,8 +161,22 @@ export class SessionStore {
       // A save that has not started when its session ends (sign-out, rejection) is dropped: it must never put
       // a token on disk after the user signed out.
       if (this.live?.sessionToken !== valid.sessionToken) return;
+      if (this.recordMayRemain) await this.pinOwnerlessRecord(); // a failure fails the save: the user is told, the new session is never at risk
       await this.storage.setItem(SESSION_KEY, JSON.stringify(valid));
     });
+  }
+
+  /**
+   * An "erase whatever is stored" record (no owner) must not outlive the session it was written for: before a new
+   * session replaces the stored one, the record is pinned to the token stored NOW (nothing stored: nothing to erase).
+   */
+  private async pinOwnerlessRecord(): Promise<void> {
+    const record = await this.readRecord();
+    if (record === UNREADABLE) throw new Error("the cleanup record cannot be read");
+    if (record === null || !record.sessionKey || record.owners.length > 0) return;
+    const stored = await this.storedToken();
+    if (stored === undefined) throw new Error("the stored session cannot be read");
+    await this.storage.setItem(CLEANUP_KEY, serializeCleanup(stored === null ? { ...record, sessionKey: false } : { ...record, owners: [stored] }));
   }
 
   /**
@@ -174,6 +190,7 @@ export class SessionStore {
     if (owns) this.live = null;
     const survivor = this.live; // the session this cleanup must leave alone (null when it ends the live one)
     return this.queue.run(async () => {
+      this.recordMayRemain = true; // until applyCleanup has deleted the record
       const merged = await this.mergeIntoRecord(session ?? (await this.storedIdentity()), owns, survivor);
       // Record first (best effort: a store that cannot write it is reported through the deletes below), so a
       // restart at any later point finishes this cleanup instead of restoring the session.
@@ -184,8 +201,10 @@ export class SessionStore {
 
   /** Runs inside the queue. A record that does not parse is treated as "erase the stored session". */
   private async completePendingCleanup(): Promise<void> {
+    this.recordMayRemain = true;
     const raw = await this.storage.getItem(CLEANUP_KEY);
-    if (raw !== null) await this.applyCleanup(parseCleanup(raw), false);
+    if (raw === null) this.recordMayRemain = false;
+    else await this.applyCleanup(parseCleanup(raw), false);
   }
 
   /**
@@ -197,6 +216,7 @@ export class SessionStore {
     const eraseSession = cleanup.sessionKey && (endsLiveSession || (await this.sessionKeyHeldBy(cleanup.owners)));
     await this.deleteKeys(eraseSession, cleanup.quietAccountIds);
     await this.storage.deleteItem(CLEANUP_KEY); // a failure leaves the record for the retry or the next start
+    this.recordMayRemain = false;
   }
 
   /**
@@ -210,7 +230,12 @@ export class SessionStore {
       // What the old record held is unknown, so the new one says "erase whatever is stored" rather than drop that work
       // (F-T-023-302). It cannot do that while another session is live: the cleanup fails and is retried instead.
       if (survivor !== null) throw new Error("the cleanup record cannot be read");
-      return { sessionKey: true, owners: [], quietAccountIds: unique([ending.accountId]) };
+      // With no survivor a readable stored token is an ended one: list it, so a session saved later stays protected
+      // (F-T-023-401). Only when the stored value itself cannot be read is the record left without an owner; `save`
+      // pins such a record to the then-stored token before it writes a new session.
+      const stored = await this.storedToken();
+      const owners = stored === undefined ? [] : unique([ending.sessionToken, stored]);
+      return { sessionKey: true, owners, quietAccountIds: unique([ending.accountId]) };
     }
     const stored = await this.storedToken();
     const covered = old !== null && old.sessionKey && typeof stored === "string" && (old.owners.length === 0 || old.owners.includes(stored));
