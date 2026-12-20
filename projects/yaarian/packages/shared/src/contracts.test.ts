@@ -688,16 +688,16 @@ describe("resource revision (T-028 slice 1, expand; D-039, D-053, D-093)", () =>
     for (const r of badRevisions) expect(shared.ResourceRevision.safeParse(r).success, String(r)).toBe(false);
   });
 
-  it("CallConsentState and CallSettings take an optional revision with the same rule", () => {
+  it("CallConsentState and CallSettingsState take an optional revision with the same rule", () => {
     expect(CallConsentState.safeParse(consent).success).toBe(true);
-    expect(CallSettings.safeParse(settings).success).toBe(true);
+    expect(shared.CallSettingsState.safeParse(settings).success).toBe(true);
     for (const revision of goodRevisions) {
       expect(CallConsentState.safeParse({ ...consent, revision }).success).toBe(true);
-      expect(CallSettings.safeParse({ ...settings, revision }).success).toBe(true);
+      expect(shared.CallSettingsState.safeParse({ ...settings, revision }).success).toBe(true);
     }
     for (const revision of badRevisions) {
       expect(CallConsentState.safeParse({ ...consent, revision }).success, String(revision)).toBe(false);
-      expect(CallSettings.safeParse({ ...settings, revision }).success, String(revision)).toBe(false);
+      expect(shared.CallSettingsState.safeParse({ ...settings, revision }).success, String(revision)).toBe(false);
     }
   });
 
@@ -708,7 +708,7 @@ describe("resource revision (T-028 slice 1, expand; D-039, D-053, D-093)", () =>
 
   it("unknown keys stay rejected", () => {
     expect(CallConsentState.safeParse({ ...consent, revision: 1, friendRevision: 1 }).success).toBe(false);
-    expect(CallSettings.safeParse({ ...settings, revision: 1, extra: true }).success).toBe(false);
+    expect(shared.CallSettingsState.safeParse({ ...settings, revision: 1, extra: true }).success).toBe(false);
   });
 
   it("CallSettingsUpdate (the PUT body) rejects a revision", () => {
