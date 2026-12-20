@@ -1,0 +1,460 @@
+import { createHash } from "node:crypto";
+import { setImmediate as flush } from "node:timers/promises";
+
+import { AccessToken } from "livekit-server-sdk";
+import type { Pool, PoolClient } from "pg";
+import { describe, expect, it, vi } from "vitest";
+
+import { readConfig } from "./config.js";
+import * as delivery from "./delivery.js";
+import { joinChecker } from "./rooms/join-check.js";
+import { joinClock, type Clock } from "./rooms/join-phases.js";
+import type { Media } from "./rooms/media.js";
+import { buildWebhookApp, WEBHOOK_PATH } from "./rooms/webhook.js";
+import type { Services } from "./services.js";
+
+type Reply = "ok" | "fail" | "unknown" | "silent";
+
+class Deferred<T = void> {
+  private resolve!: (value: T) => void;
+  private reject!: (error: Error) => void;
+  readonly promise = new Promise<T>((resolve, reject) => {
+    this.resolve = resolve;
+    this.reject = reject;
+  });
+
+  reply(outcome: Reply, value: T) {
+    if (outcome === "ok") this.resolve(value);
+    if (outcome === "fail") this.reject(new Error(outcome));
+    if (outcome === "unknown") this.expire();
+  }
+
+  expire(error = new Error("unknown")) {
+    this.reject(error);
+  }
+}
+
+interface Timer { at: number; wake: () => void }
+
+class ScheduleClock implements Clock {
+  private time = 0;
+  readonly timers = new Set<Timer>();
+
+  now = () => this.time;
+  schedule = (delay: number, wake: () => void) => {
+    const timer = { at: this.time + delay, wake };
+    this.timers.add(timer);
+    return () => { this.timers.delete(timer); };
+  };
+
+  advance(to: number) {
+    expect(to).toBeGreaterThanOrEqual(this.time);
+    this.time = to;
+  }
+
+  deliver(timer: Timer) {
+    expect(this.timers.delete(timer)).toBe(true);
+    expect(this.time).toBeGreaterThanOrEqual(timer.at);
+    timer.wake();
+  }
+
+  fire(at: number, index = 0) {
+    const timer = [...this.timers].filter((candidate) => candidate.at === at)[index];
+    if (!timer) throw new Error(`No armed deadline at ${at}`);
+    this.deliver(timer);
+  }
+
+  expectDeadline(at: number | undefined) {
+    this.expectDeadlines(...(at === undefined ? [] : [at]));
+  }
+
+  expectDeadlines(...times: number[]) {
+    expect([...this.timers].map((timer) => timer.at).sort((a, b) => a - b)).toEqual(times);
+  }
+}
+
+interface Event<E> {
+  name: E;
+  ready?(history: readonly E[]): boolean;
+}
+
+// Enumerate causal permutations by choosing each enabled event in turn. Cancelled callbacks,
+// impossible replies and steps whose prerequisites failed are excluded by the family's predicates.
+function schedules<E>(events: readonly Event<E>[], history: readonly E[] = []): (readonly E[])[] {
+  const next = events.filter(({ name, ready }) => !history.includes(name) && (ready?.(history) ?? true));
+  return next.length ? next.flatMap(({ name }) => schedules(events, [...history, name])) : [history];
+}
+
+// Later §10.4 families can supply their own events, deferred calls and prefix oracles.
+async function replay<E>(schedule: readonly E[], fire: (event: E) => void, oracle: (prefix: readonly E[]) => void) {
+  const prefix: E[] = [];
+  oracle(prefix);
+  for (const event of schedule) {
+    fire(event);
+    prefix.push(event);
+    await flush();
+    oracle(prefix);
+  }
+}
+
+function precedes<E>(history: readonly E[], first: E, second: E) {
+  return history.includes(first) && (!history.includes(second) || history.indexOf(first) < history.indexOf(second));
+}
+
+// Each acquisition can have its own SQL barrier and COMMIT reply. Writes take effect at server
+// commit, even when the client gets an unknown outcome. Row locking is covered by family E.
+class Transaction {
+  readonly statements: string[] = [];
+  readonly commitSent = new Deferred();
+  readonly gateSent = new Deferred();
+  readonly gate = new Deferred();
+  private readonly commit = new Deferred();
+  readonly writes: (() => void)[] = [];
+
+  constructor(readonly stopBeforeGate?: RegExp, readonly acquire?: Deferred) {}
+
+  reply(outcome: Reply) {
+    if (outcome === "ok" || outcome === "unknown") this.writes.forEach((write) => write());
+    this.commit.reply(outcome, undefined);
+  }
+
+  expire(error?: Error) {
+    this.commit.expire(error);
+  }
+
+  async waitForCommit() {
+    this.commitSent.reply("ok", undefined);
+    await this.commit.promise;
+  }
+}
+
+const ID = "event_fixture";
+const ROOM = "room_fixture";
+const SID = "room_sid";
+const IDENTITY = "participant_fixture";
+const PARTICIPANT_SID = "participant_sid";
+const NONCE = "room_nonce";
+const DB_NOW = new Date(0);
+type Inbox = { event_id: unknown; kind: unknown; room_name: unknown; room_sid: unknown; identity: unknown;
+  participant_sid: unknown; state: "pending" | "done"; work: "check" | "remove" };
+
+function database(steps: (Transaction | undefined)[], decision?: Decision, work?: Deferred) {
+  let inbox: Inbox | undefined;
+  let retryAt: number | undefined;
+  let nextClient = 0;
+  const destroyed: { client: number; error: Error | true }[] = [];
+  const unexpected: string[] = [];
+  const call = { id: ROOM, caller: "caller", callee: "callee", friendship_id: "friendship",
+    state: decision === "allowed" ? "accepted" : "ended",
+    created_at: DB_NOW, ring_expires_at: DB_NOW, accepted_at: DB_NOW, room_ready_at: DB_NOW };
+  const accounts = [call.caller, call.callee].map((id) => ({ id, status: "active", declared_adult: true }));
+
+  async function query(raw: string, args: unknown[] = [], staged?: (() => void)[]) {
+    const sql = raw.trim().replace(/\s+/g, " ");
+    const write = (apply: () => void) => {
+      if (staged) staged.push(apply);
+      else apply();
+      return { rows: [] };
+    };
+    if (sql.startsWith("INSERT INTO livekit_inbox")) {
+      const fallback = sql.includes("ON CONFLICT (event_id) DO UPDATE");
+      const [event_id, ...fields] = args;
+      const [room_name, room_sid, identity, participant_sid] = fallback ? fields : fields.slice(2);
+      return write(() => {
+        if (!inbox) inbox = { event_id, kind: fallback ? "participant_joined" : fields[0], room_name, room_sid,
+          identity, participant_sid, state: "pending", work: fallback ? "remove" : "check" };
+        else if (fallback && inbox.state === "pending") inbox.work = "remove";
+      });
+    }
+    if (sql.startsWith("UPDATE livekit_inbox SET state = 'done'")) return write(() => {
+      if (inbox?.event_id === args[0] && inbox?.state === "pending") inbox.state = "done";
+    });
+    if (sql.startsWith("UPDATE livekit_inbox SET work = 'remove'")) return write(() => {
+      if (inbox && inbox.event_id === args[0]) inbox.work = "remove";
+    });
+    if (sql.startsWith("INSERT INTO room_cleanup")) return write(() => { retryAt ??= DB_NOW.getTime(); });
+    if (sql.startsWith("UPDATE room_cleanup SET retry_at")) return write(() => { if (retryAt !== undefined) retryAt = 0; });
+    if (sql.startsWith("DELETE FROM room_cleanup")) return write(() => { retryAt = undefined; });
+    if (sql.startsWith("SELECT 1 FROM room_cleanup")) {
+      await work?.promise;
+      return { rows: retryAt === 0 ? [{}] : [] };
+    }
+    if (sql.startsWith("SELECT event_id, kind, work,")) return { rows: inbox?.state === "pending" ? [inbox] : [] };
+    if (sql.startsWith("SELECT c.room_nonce")) {
+      return { rows: decision === "ignored" ? [] : [{ sid: SID, nonce: NONCE, provisioning: null, cleanup: retryAt !== undefined }] };
+    }
+    if (sql.startsWith("SELECT caller, callee") || sql.startsWith("SELECT * FROM calls")) return { rows: [call] };
+    if (sql.startsWith("SELECT * FROM accounts")) return { rows: accounts };
+    if (sql.startsWith("SELECT * FROM friendships")) return { rows: [{
+      id: call.friendship_id, removed_at: null, warmed_up_at: DB_NOW, account_a: call.caller, account_b: call.callee,
+    }] };
+    if (sql.startsWith("SELECT account_id FROM consents")) return { rows: accounts.map(({ id }) => ({ account_id: id })) };
+    if (sql.startsWith("SELECT account_id FROM call_participants")) return { rows: [{ account_id: call.callee }] };
+    if (sql.startsWith("SELECT identity FROM call_participants")) return { rows: [{ identity: IDENTITY }] };
+    if (sql === "SELECT clock_timestamp() AS now") return { rows: [{ now: DB_NOW }] };
+    if (/^(SET LOCAL |SELECT (1|id) FROM calls |SELECT 1 FROM blocks |SELECT nonce, kind, state FROM room_provisioning |UPDATE livekit_inbox SET (attempts|alerted))/.test(sql)) {
+      return { rows: [] };
+    }
+    unexpected.push(sql);
+    throw new Error(`Unmatched fixture SQL: ${sql}`);
+  }
+
+  const pool = {
+    query,
+    connect: async () => {
+      const client = nextClient++;
+      const step = steps.shift();
+      if (step?.acquire) await step.acquire.promise;
+      const writes = step?.writes ?? [];
+      return {
+        query: async (sql: string, args: unknown[]) => {
+          if (/^(BEGIN|COMMIT|ROLLBACK)$/.test(sql)) step?.statements.push(sql);
+          if (sql === "BEGIN" || sql === "ROLLBACK") return { rows: [] };
+          if (sql === "COMMIT") {
+            if (step) await step.waitForCommit();
+            else writes.forEach((write) => write());
+            return { rows: [] };
+          }
+          const result = await query(sql, args, writes);
+          if (step?.stopBeforeGate?.test(sql)) {
+            step.gateSent.reply("ok", undefined);
+            await step.gate.promise;
+          }
+          return result;
+        },
+        release: (error?: Error | boolean) => { if (error) destroyed.push({ client, error }); },
+      };
+    },
+  } as unknown as Pool;
+  return { pool, destroyed, unexpected, read: () => ({
+    inbox: inbox?.state === "done" ? "done" : inbox && `pending/${inbox.work}`,
+    retryAt,
+  }) };
+}
+
+function observe<T>(clock: Clock, promise: Promise<T>) {
+  let settled: { at: number; value: T } | { at: number; error: unknown } | undefined;
+  void promise.then((value) => { settled = { at: clock.now(), value }; },
+    (error: unknown) => { settled = { at: clock.now(), error }; });
+  return () => settled;
+}
+
+const D = 5_000;
+const EARLY = 4_000;
+const DC = 6_000;
+
+function config() {
+  return readConfig({ DEPLOY_ENV: "test", JOIN_CHECK_LOCK_WAIT_MS: String(D) });
+}
+
+async function sendJoin(app: ReturnType<typeof buildWebhookApp>, runtime: ReturnType<typeof config>) {
+  const payload = JSON.stringify({ id: ID, event: "participant_joined", createdAt: Math.floor(Date.now() / 1000),
+    room: { name: ROOM, sid: SID }, participant: { identity: IDENTITY, sid: PARTICIPANT_SID } });
+  const token = new AccessToken(runtime.LIVEKIT_API_KEY, runtime.LIVEKIT_API_SECRET, { ttl: 60 });
+  token.sha256 = createHash("sha256").update(payload).digest("base64");
+  const authorization = await token.toJwt();
+  return (await app.inject({ method: "POST", url: WEBHOOK_PATH,
+    headers: { authorization, "content-type": "application/webhook+json" }, payload })).statusCode;
+}
+
+function useClock(clock: ScheduleClock) {
+  const now = vi.spyOn(joinClock, "now").mockImplementation(clock.now);
+  const scheduleTimer = vi.spyOn(joinClock, "schedule").mockImplementation(clock.schedule);
+  // Slice 1d-iii's fallback computes its write deadline directly from performance.now().
+  const performanceNow = vi.spyOn(performance, "now").mockImplementation(clock.now);
+  return () => { now.mockRestore(); scheduleTimer.mockRestore(); performanceNow.mockRestore(); };
+}
+
+type IntakeEvent = "ADV(D)" | "FIRE(D)" | "I";
+const intakeCases = (["ok", "fail", "silent"] as const).flatMap((reply) =>
+  schedules<IntakeEvent>([
+    { name: "ADV(D)", ready: (h) => !h.includes("I") },
+    { name: "FIRE(D)", ready: (h) => h.includes("ADV(D)") && !h.includes("I") },
+    { name: "I", ready: () => reply !== "silent" },
+  ]).map((schedule) => ({ reply, schedule })));
+
+describe("A0 intake", () => {
+  it.each(intakeCases)("$reply $schedule", async ({ reply, schedule }) => {
+    const clock = new ScheduleClock();
+    const intake = new Transaction();
+    const { pool } = database([intake]);
+    const runtime = config();
+    const restoreClock = useClock(clock);
+    const decisions: number[] = [];
+    const removals: string[] = [];
+    const app = buildWebhookApp({
+      pool, config: runtime,
+      check: async (_id, deadline) => { decisions.push(deadline); return "allowed"; },
+      failClosed: async ({ id }) => { removals.push(id); },
+    });
+    try {
+      const request = sendJoin(app, runtime);
+      const settled = observe(clock, request);
+      expect(await Promise.race([intake.commitSent.promise, request])).toBeUndefined();
+      await replay(schedule, (event) => {
+        if (event === "I") {
+          if (clock.now() < D) clock.advance(EARLY);
+          intake.reply(reply);
+        }
+        if (event === "ADV(D)") clock.advance(D);
+        if (event === "FIRE(D)") clock.fire(D);
+      }, (history) => {
+        const accepted = reply === "ok" && precedes(history, "I", "ADV(D)");
+        const answered = history.includes("I") || history.includes("FIRE(D)");
+        expect(decisions).toEqual(accepted ? [D] : []);
+        expect(removals).toEqual(answered && !accepted ? [ID] : []);
+        expect(settled()).toEqual(answered ? {
+          at: history.includes("ADV(D)") ? D : EARLY, value: accepted ? 204 : 503,
+        } : undefined);
+        clock.expectDeadline(answered ? undefined : D);
+      });
+    } finally {
+      restoreClock();
+      await app.close();
+    }
+  });
+});
+
+type Decision = "allowed" | "denied" | "ignored";
+type DecisionEvent = "ADV(D)" | "FIRE(D)" | "G" | "ADV(Dc)" | "FIRE(Dc)" | "C" | "X";
+const decisions = ["allowed", "denied", "ignored"] as const;
+
+function decisionSchedules(commit: Reply, cleanup: Reply, decision: Decision) {
+  const passed = (h: readonly DecisionEvent[]) => precedes(h, "G", "ADV(D)");
+  return schedules<DecisionEvent>([
+    { name: "ADV(D)", ready: (h) => !h.includes("C") },
+    { name: "FIRE(D)", ready: (h) => h.includes("ADV(D)") && !h.includes("G") },
+    { name: "G" },
+    { name: "ADV(Dc)", ready: (h) => passed(h) && h.includes("ADV(D)") && !h.includes("C") },
+    { name: "FIRE(Dc)", ready: (h) => h.includes("ADV(Dc)") && !h.includes("C") },
+    { name: "C", ready: (h) => passed(h) && commit !== "silent" },
+    { name: "X", ready: (h) => decision !== "ignored" && h.includes("C") && commit === "ok" && cleanup !== "silent" },
+  ]);
+}
+
+interface DecisionCase {
+  decision: Decision;
+  commit: Reply;
+  cleanup: Reply;
+  schedule: readonly DecisionEvent[];
+}
+
+const decisionCases: DecisionCase[] = [];
+for (const decision of decisions) {
+  for (const commit of ["ok", "fail", "unknown", "silent"] as const) {
+    const cleanups = commit === "ok" && decision !== "ignored" ? ["ok", "fail", "silent"] as const : ["silent"] as const;
+    for (const cleanup of cleanups) {
+      for (const schedule of decisionSchedules(commit, cleanup, decision)) {
+        // Enumerate each rollback once. Neither COMMIT nor X will be sent.
+        if (!precedes(schedule, "G", "ADV(D)") && commit !== "silent") continue;
+        decisionCases.push({ decision, commit, cleanup, schedule });
+      }
+    }
+  }
+}
+
+describe("A decision and detached cleanup", () => {
+  it.each(decisionCases)("$decision $commit $cleanup $schedule", async ({ decision, commit, cleanup, schedule }) => {
+    const clock = new ScheduleClock();
+    const work = new Deferred();
+    const transaction = new Transaction(/^UPDATE livekit_inbox SET (state = 'done'|work = 'remove')/);
+    const db = database(decision === "ignored" ? [undefined, transaction] : [undefined, undefined, transaction], decision, work);
+    const runtime = config();
+    const restoreClock = useClock(clock);
+    const warnings = vi.fn();
+    const close = vi.fn<Media["close"]>().mockResolvedValue(undefined);
+    let listed = false;
+    const rooms = vi.fn<Media["rooms"]>(async () => {
+      if (decision !== "ignored" && !listed) {
+        listed = true;
+        return [{ name: ROOM, sid: SID, metadata: NONCE }];
+      }
+      throw new Error("removal list unavailable");
+    });
+    const services: Services = {
+      pool: db.pool, config: runtime, delivery: new delivery.Delivery(undefined, warnings),
+      media: { rooms, close, open: vi.fn(), occupied: vi.fn(), participants: vi.fn(), probe: vi.fn(), remove: vi.fn() },
+      rate: {} as Services["rate"], warnRoomCleanup: vi.fn(),
+    };
+    const check = joinChecker(services);
+    const failClosed = vi.fn(check.failClosed);
+    const outcomes: string[] = [];
+    const app = buildWebhookApp({
+      pool: db.pool, config: runtime, failClosed,
+      check: async (id, deadline) => {
+        const outcome = await check.check(id, deadline);
+        outcomes.push(outcome);
+        return outcome;
+      },
+    });
+    const registered: number[] = [];
+    let dispatched = 0;
+    const realChange = delivery.change;
+    const observeChange = vi.spyOn(delivery, "change").mockImplementation(function <T>(
+      pool: Pool, operation: (client: PoolClient, deliver: delivery.Deliver) => Promise<T>,
+      options?: Parameters<typeof realChange<T>>[2],
+    ) {
+      return realChange(pool, (client, deliver) => {
+        const required = deliver.required;
+        deliver.required = (action) => {
+          registered.push(clock.now());
+          required(() => { dispatched += 1; return action(); });
+        };
+        // An already-warmed allowed fixture has no cleanup. Keep the original schedules'
+        // required-work latch to exercise the same production sink for that outcome.
+        if (decision === "allowed") deliver.required(() => work.promise);
+        return operation(client, deliver);
+      }, options);
+    });
+    try {
+      const request = sendJoin(app, runtime);
+      const settled = observe(clock, request);
+      expect(await Promise.race([transaction.gateSent.promise, request])).toBeUndefined();
+      await replay(schedule, (event) => {
+        switch (event) {
+          case "G":
+            if (clock.now() < D) clock.advance(EARLY);
+            transaction.gate.reply("ok", undefined);
+            break;
+          case "ADV(D)": clock.advance(D); break;
+          case "FIRE(D)": clock.fire(D); break;
+          case "ADV(Dc)": clock.advance(DC); break;
+          case "FIRE(Dc)": clock.fire(DC); break;
+          case "C": transaction.reply(commit); break;
+          case "X": work.reply(cleanup, undefined); break;
+        }
+      }, (history) => {
+        const gated = history.includes("G");
+        const passed = precedes(history, "G", "ADV(D)");
+        const replied = history.includes("C");
+        const confirmed = replied && commit === "ok";
+        const committed = confirmed || (replied && commit === "unknown");
+        const successful = confirmed && !history.includes("ADV(Dc)");
+        const answered = replied || (gated && !passed) || history.includes("FIRE(D)") || history.includes("FIRE(Dc)");
+        const at = history.includes("ADV(Dc)") ? DC : history.includes("ADV(D)") ? D : EARLY;
+        const failedClosed = answered && !successful;
+        const cleaned = history.includes("X") && cleanup === "ok";
+        expect(db.unexpected).toEqual([]);
+        expect(settled()).toEqual(answered ? { at, value: successful ? 204 : 503 } : undefined);
+        expect(failClosed).toHaveBeenCalledTimes(failedClosed ? 1 : 0);
+        if (failedClosed) expect(failClosed).toHaveBeenCalledWith(expect.objectContaining({ id: ID, roomName: ROOM }));
+        expect(rooms).toHaveBeenCalledTimes(Number(decision !== "ignored") + Number(failedClosed || successful && decision === "denied"));
+        expect(outcomes).toEqual(successful ? [decision] : []);
+        expect(transaction.statements).toEqual(gated ? ["BEGIN", passed ? "COMMIT" : "ROLLBACK"] : ["BEGIN"]);
+        expect(dispatched).toBe(confirmed ? registered.length : 0);
+        expect(warnings).toHaveBeenCalledTimes(history.includes("X") && cleanup === "fail" ? 1 : 0);
+        expect(close).toHaveBeenCalledTimes(decision === "denied" && cleaned ? 1 : 0);
+        expect(db.read()).toEqual({
+          inbox: committed && decision !== "denied" ? "done" : failedClosed || committed ? "pending/remove" : "pending/check",
+          retryAt: committed && decision === "denied" && !cleaned ? 0 : undefined,
+        });
+        if (history.length === schedule.length) expect(registered).toEqual(decision === "ignored" ? [] : [0]);
+        clock.expectDeadline(answered ? undefined : passed ? DC : D);
+      });
+    } finally {
+      observeChange.mockRestore();
+      restoreClock();
+      await app.close();
+    }
+  });
+});
