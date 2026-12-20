@@ -1964,7 +1964,7 @@ six are the recommended options"). The operator's message, quoted:
 - What it changes: T-022 narrow fix pass 3 now; then Checker, short Opus check, one codex-academic Astra delta; accept
   on PASS.
 
-## D-090 (PENDING, asked 2026-12-19 ~20:25 EST): T-026 H1: which existing app tests may change for consent revision ordering?
+## D-090 (ANSWERED, see D-092; asked 2026-12-19 ~20:25 EST): T-026 H1: which existing app tests may change for consent revision ordering?
 
 - Asked by: the orchestrator. The full question, facts and the exact list of assertions are verbatim in
   `projects/yaarian/docs/revision-design.md` section "Questions for the human", H1, on PR #57 at fe0a420 (reviewed: the
@@ -1979,7 +1979,7 @@ six are the recommended options"). The operator's message, quoted:
   (b) Keep every listed assertion: consent events stay hints (no revision ordering for consent), reversing D-053's
   direction, and F-T-023-3 and 5 must be fixed with more hint rules.
 
-## D-091 (PENDING, asked 2026-12-19 ~20:25 EST): T-026 H2: how private must the consent revision number be?
+## D-091 (ANSWERED, see D-093; asked 2026-12-19 ~20:25 EST): T-026 H2: how private must the consent revision number be?
 
 - Asked by: the orchestrator. Full facts (1)-(5), both schemes' costs and the residual race are verbatim in the same
   note, H2 (PR #57 at fe0a420; T-026.3 confirmed it is ready verbatim; one harmless wording nit: in the residual race
@@ -1994,3 +1994,24 @@ six are the recommended options"). The operator's message, quoted:
   (b) Served watermark. RECOMMENDED.
   (c) No revision for consent: consent keeps today's hint rules (call settings still get a revision), contrary to
       D-053.
+
+## D-092 (2026-12-19 ~20:50 EST): human: answer to D-090 (T-026 H1)
+
+- Answered by the human ("Go with your recommendations."), relayed by the operator in Paseo. Relayed text: "D-090 (T-026
+  H1, which existing app tests may change for consent revision ordering): option (a). Replace exactly the listed
+  assertions (D-040 hint tests, acceptance A8, the resource 5-second-wait test, the two PR #59 tests, and the three
+  D-053 reviewer probes with new expected values) with the revision outcome. Keep every other assertion. Count the
+  adapted F-T-023-3, F-T-023-5 and F-T-023-101 probes as the tests D-053 made mandatory. The safety properties stay
+  asserted: final state equals the server's, no user reversal is lost, stale replies are discarded, and 'checking'
+  after a lost write."
+- What it changes: T-026 slice 3 may replace exactly the assertions listed in revision-design.md H1 (PR #57); every
+  other test assertion stays.
+
+## D-093 (2026-12-19 ~20:50 EST): human: answer to D-091 (T-026 H2)
+
+- Answered by the human, relayed by the operator. Relayed text: "D-091 (T-026 H2, how private the consent revision
+  number must be): option (b). Served watermark: the number moves only when the value differs from what the viewer was
+  last shown. Accept the cost (two extra columns, a small write on the first read after a change, one short extra
+  database step per live 'both on' update). Fix the one wording nit the Opus check found in the residual-race text
+  ('V's next read shows' should read 'can show')."
+- What it changes: T-026 uses the served-watermark consent revision; the contract comment documents the residual race.

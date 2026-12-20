@@ -1012,3 +1012,7 @@ WSL (as your normal user):
   finished); Opus stays off claude4; Sonnet/Checker jobs allowed on claude4 or claude-default; read the sampler before
   each launch. Waiting because of seat limits: the T-022 Astra delta (codex-academic 84%; starts after the 5-hour reset
   ~21:50 EST), then the T-027 Astra delta (D-087). No Opus job is waiting.
+- 2026-12-19 20:52 EST D-092 (D-090 (a)) and D-093 (D-091 (b)) recorded. T-026: finalise the design note on PR #57
+  (answers, the "can show" nit, MINOR 203 status line and heading) by a Sonnet doc editor; MINOR 202 (slice 3 moved out
+  of T-023 slice 2) is recorded by the orchestrator here: slice 3 becomes its own PR after PR #59 and backend slice 2,
+  as the reviewed note says. Then the orchestrator verifies the diff and accepts the design.
