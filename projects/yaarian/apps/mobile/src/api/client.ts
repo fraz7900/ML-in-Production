@@ -2,7 +2,8 @@ import {
   AccountId as AccountIdSchema,
   type AccountId,
   Block,
-  CallSettings,
+  CallSettingsState,
+  CallSettingsUpdate,
   CallConsentUpdate,
   DiscoveryPage,
   DiscoveryQuery,
@@ -221,16 +222,16 @@ export class ApiClient {
     });
   }
 
-  async getCallSettings(): Promise<CallSettings> {
-    return await this.request({ method: "GET", path: PATHS.callSettings, response: CallSettings });
+  async getCallSettings(): Promise<CallSettingsState> {
+    return await this.request({ method: "GET", path: PATHS.callSettings, response: CallSettingsState });
   }
 
-  async setCallSettings(input: unknown): Promise<CallSettings> {
+  async setCallSettings(input: unknown): Promise<CallSettingsState> {
     return await this.request({
       method: "PUT",
       path: PATHS.callSettings,
-      body: CallSettings.parse(input),
-      response: CallSettings,
+      body: CallSettingsUpdate.parse(input),
+      response: CallSettingsState,
     });
   }
 
