@@ -5,31 +5,35 @@
   "agent": {
     "role": "worker",
     "provider": "codex-work/gpt-6.2-sol",
-    "agent_id": "4323e318-2848-4d7b-9adf-09d493f49c82"
+    "agent_id": "3374f664-c95f-4731-90eb-1ea48905e80e"
   },
-  "branch": "agent/T-019-1d-iv",
-  "head_commit": "b4dc73b4e599e71bd99d14b7510a84b11741876f",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-iv",
-  "files_changed": [],
+  "branch": "agent/T-019-1d-iv-b",
+  "head_commit": "8924e4d4d23841401c60fd57f823fbdb3c506ecc",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-iv-b",
+  "files_changed": [
+    "projects/yaarian/services/backend/src/app.ts",
+    "projects/yaarian/services/backend/src/backend.test.ts",
+    "projects/yaarian/services/backend/src/db.ts",
+    "projects/yaarian/services/backend/src/join-db-expiry.test.ts",
+    "projects/yaarian/services/backend/src/join-schedule.test.ts",
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts",
+    "projects/yaarian/services/backend/src/test-db.ts"
+  ],
   "commands_run": [
-    "npm ci --ignore-scripts",
+    "npm ci --ignore-scripts --offline",
     "npm run typecheck",
     "npm run lint",
     "npm run test -w @yaarian/backend -- --maxWorkers=1",
-    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
+    "npm run test -w @yaarian/backend -- --maxWorkers=1 src/backend.test.ts",
+    "bash scripts/check.sh"
   ],
-  "test_output_tail": "AT-1232, AT-1302 and AT-1304 match the saved reviewer tests. Rebased failing-first reproduction verified. Final backend, repo gate, and all three CI checks passed. R8–R11 and the D-138 alert and shutdown behavior are in draft PR #110. Critical reviews remain pending.",
-  "metrics_files": [
-    "slice=1d-iv",
-    "draft PR=#110",
-    "head=b4dc73b4e599e71bd99d14b7510a84b11741876f",
-    "base=2e80e7598604ea140f09ae6641a43a143baf7663",
-    "tests-first=009d754",
-    "changed lines=477",
-    "backend tests=371 passed",
-    "schedules=111 passed"
+  "test_output_tail": "Draft PR #111 against agent/T-019-1d-iv, head 8924e4d4d23841401c60fd57f823fbdb3c506ecc, failing-first a786449. Typecheck and lint passed. All 381 backend tests passed across 12 suites, including 80 integration tests with the expected loopback URL. Repository gate: 83 passed, one optional GPU skip. Scratch deleted.",
+  "metrics_files": [],
+  "assumptions": [
+    "Migration statements use a 60 s cap, with 60.5 s client expiry. The shared test wait helper uses a 12 s cap for existing sleeps. F-T-019-1392 included. Spec #105 d39563b, D-125, D-128, D-135 and D-138."
   ],
-  "assumptions": [],
   "open_questions": [],
-  "written_at": "2026-12-20T12:39:27.861618+00:00"
+  "written_at": "2026-12-20T13:00:13.284970+00:00"
 }

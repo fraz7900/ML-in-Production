@@ -1,0 +1,27 @@
+PR #110 Opus second review: in-place mutants of projects/yaarian/services/backend/src/rooms/join-check.ts at b4dc73b.
+Each mutant was applied alone, the listed suites run against the local compose stack, and the original bytes restored
+(git status clean afterwards). "KILLED" = at least one committed test failed.
+
+M1  removal-pass deadline removed (Dr = +1e12)                     KILLED   join-schedule 13 failed; pr105 1 failed (AT-removal-deadline)
+M2  no clock read before each RPC                                  SURVIVED (redundant alone: the reply-side read and waitForPhase's final check cover it)
+M3  no clock read on each reply                                    SURVIVED (redundant alone: the next RPC's pre-read and waitForPhase's final check cover it)
+M2+M3 both reads removed                                           KILLED   join-schedule 4 failed
+M4  chain continues after a failed U                               KILLED   join-schedule 6 failed
+M5  failed U not retained                                          KILLED   join-schedule 1 failed; pr105 2 failed (1302, AT-intake-late R10)
+M6  claim warning moved after COMMIT (setImmediate)                KILLED   join-schedule 12 failed
+M7  no admission alert                                             KILLED   join-schedule 1 failed (AT-r10-alerts)
+M8  overflow refused silently                                      KILLED   join-schedule 1 failed
+M9  cap off by one (257)                                           KILLED   join-schedule 1 failed
+M10 no close alert                                                 KILLED   join-schedule 1 failed
+M11 test close does not drain R10 retries                          KILLED   pr105 2 failed
+M12 caller waits for the whole record chain (no Dw)                KILLED   join-schedule 7 failed
+M13 retry drops the entry when U fails                             KILLED   join-schedule 1 failed
+M14 retry never reschedules                                        SURVIVED -> F-T-019-1521 (killed by pr110-opus-r10-probe.test.ts)
+M15 R10 retry raises no room_cleanup_stuck                         SURVIVED -> F-T-019-1521 (killed by the probe)
+M16 fixed 1 s backoff instead of 1 s growing to 30 s               SURVIVED -> F-T-019-1521 (killed by the probe)
+M17 duplicate retain re-admits and re-alerts                       SURVIVED -> F-T-019-1521 (killed by the probe)
+M18 check path: complete in a separate transaction (db -> pool)    SURVIVED -> F-T-019-1522
+M19 retryInbox's fail-closed path does not retain                  SURVIVED -> F-T-019-1522
+
+Tests-first check: the tests at 009d754 run against 009d754's (base) code: 27 fail (join-schedule 23, pr105 3,
+join-removal 1); 1304 passes on the base as the design expects. At b4dc73b all pass: backend 371/371, shared 229/229.

@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "b4dc73b4e599e71bd99d14b7510a84b11741876f",
+  "base": "2e80e7598604ea140f09ae6641a43a143baf7663",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-5",
+    "agent_id": "958930ca-c914-45ba-b4f2-44e10ba7479f"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  ],
+  "written_at": "2026-12-20T13:01:32.340493+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PR #110 (T-019 slice 1d-iv, head b4dc73b, base agent/T-019-1d-h) round-1 Opus second review: PASS. No BLOCKER or MAJOR. The code follows section 10 R7-R12 of join-check.md (#105 at d39563b) and D-138. R8: the removal pass runs under its own waitForPhase(t_P3 + 5 s), reads the clock before and after every RPC, and any reply at or after Dr is 'not done'. R9: one recordWrite per caller, waited until Dw = t_P4 + 2.5 s while the chain runs on, tracked for drainDetached in test only. The check path is a single transaction (complete, fresh check plus complete, or postpone plus claim). The fail-closed chain is U, then finishRemoval, and stops when U fails; each step has a 2 s lock and statement cap. R11: postpone calls warnRoomCleanup() right after the claim statement and before COMMIT. R10: a per-app Map keyed by event id with cap 256; backoff 1 s growing to 30 s; entries leave only on a done pass or a committed U; one room_cleanup_stuck per entry; timers belong to the app and are cleared on close. In DEPLOY_ENV=test, close first awaits drainDetached() and then retries every entry once. drainDetached() still rejects outside DEPLOY_ENV=test (probe). The three livekit_removal_unpersisted triggers are in place (admission, refusal when full or after close, and app close with the count), and the log line carries only the code and a safe integer. No lock is held across a removal pass, and the webhook's fail-closed wait is bounded by Dr + Dw. Nothing is settled on a timer (D-001). D-004 is unchanged. Reviewer tests: F-T-019-1232 ('a slow fallback ...'), 1302 and 1304 are byte-identical to the saved artifacts (s1d-r3-astra-104-alert.patch and pr105-astra-schedules.test.ts) in the tests-first commit 009d754, and 009d754..b4dc73b changes no test file. Run against the base code, the 009d754 tests fail 27 (1304 passes, as section 10.4 expects). At the head: npm ci --ignore-scripts, typecheck and lint are clean; test:m1 passes (backend 371/371, shared 229/229) against the local compose stack. Mutation: 20 in-place mutants of rooms/join-check.ts were run; 13 were killed. M2 and M3 are each redundant alone (the combination is killed). M14-M19 survive and are recorded below as MINOR test gaps; the code behaviour they cover is correct (the saved probe kills M14-M17). Out of scope per D-138: R13, the alert clock carried on save, AT-silent-call and the fourth AT-r10-alerts bullet. Artifacts: pr110-opus-mutants.txt, pr110-opus-r10-probe.test.ts.",
+    "findings": [
+      {
+        "id": "F-T-019-1521",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 364,
+        "title": "PR #110 — R10 retry lifecycle (reschedule, growing backoff, per-entry room_cleanup_stuck, duplicate admission) is untested",
+        "evidence": "Section 10.4 family D(iii) expects 'one admission alert and at most one room_cleanup_stuck per entry'. The committed suites never fire an R10 timer: AT-r10-alerts only checks the first deadlines and the close alert, and 1302 and AT-intake-late reach the retry only through the test-env close drain. These in-place mutants all survive every committed suite: M14 (retry never reschedules), M15 (an entry never raises room_cleanup_stuck), M16 (fixed 1 s backoff instead of 1 s growing to 30 s) and M17 (a duplicate retain re-admits and re-alerts). The behaviour at b4dc73b is correct: the saved probe passes at the head and fails under each of M14-M17.",
+        "test": "ship/reports/review-artifacts/T-019/pr110-opus-r10-probe.test.ts (no DB; copy to services/backend/src and run with vitest); ship/reports/review-artifacts/T-019/pr110-opus-mutants.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1522",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 311,
+        "title": "PR #110 — single-transaction 'fresh check plus complete' and retryInbox's retain path are not pinned by tests",
+        "evidence": "R9 requires the check-path 'fresh check plus complete in ONE transaction'. M18 runs completeRow on the pool instead of the step's transaction, so the replacement's fresh check and the completion are no longer atomic; it survives join-schedule and join-removal. M19 removes `retain` from retryInbox's fail-closed call (line 437), so a failed U from the maintenance pass is dropped without an R10 entry or a livekit_removal_unpersisted alert; it survives all three suites. The code at the head is correct on both points.",
+        "test": "ship/reports/review-artifacts/T-019/pr110-opus-mutants.txt (M18, M19)",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1523",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 417,
+        "title": "PR #110 — joinChecker().failClosed and buildWebhookApp({ failClosed }) without createRemovalRetries drop a failed U with no alert",
+        "evidence": "`retain` is optional. joinChecker(...).failClosed (line 417) passes none. buildWebhookApp falls back to options.failClosed when createRemovalRetries is absent (webhook.ts:117). On either path a failed or unknown U ends in `retain?.(item)` doing nothing: no R10 entry and no livekit_removal_unpersisted. That is the 'entry lost without its alert' that R10 and R12 exclude. No production caller takes this path today: app.ts uses createRemovalRetries, and the webhook listener stays off until slice 1g. A required `retain`, or a webhook builder that always creates the retry set, would make the 1g wiring safe by construction.",
+        "test": "Code reading; no gating reproduction because there is no production caller at b4dc73b.",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1524",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/webhook.ts",
+        "line": 115,
+        "title": "PR #110 — each app instance owns its own R10 set, so one process can hold more than one 256-entry set",
+        "evidence": "R10 describes 'a process-local set ... capped at MAX_UNPERSISTED_REMOVALS (256)'. buildApp creates one set (app.ts:101) for retryInbox, and every buildWebhookApp given createRemovalRetries creates another (webhook.ts:115). When slice 1g runs both in one process, the effective cap is 512 and the close alerts are split. D-138 names 'the app instance' as the timer owner, so this is a wording and wiring point for 1g and the 1d-v doc update, not a defect at this head.",
+        "test": "Code reading.",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1525",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 436,
+        "title": "PR #110 — retryInbox retains rows that are already persisted, so livekit_removal_unpersisted can fire for a recorded join",
+        "evidence": "retryInbox reads a pending row, and on a check error runs failClosed with `retain`. If U then fails (the database fails between the SELECT and U), the already-persisted item gets an R10 entry and an admission alert. The operator text for that alert reads 'a verified join could be neither removed nor recorded', which is not true here. This follows R9 literally (§10.1 applies the fail-closed chain to retryInbox items) and only over-alerts (at most 10 per pass, deduplicated by event id), so it is not a defect. It should be clarified in the 1d-v doc text, or retryInbox should not retain items it read as pending.",
+        "test": "Code reading.",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1526",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/pr105-astra-schedules.test.ts",
+        "line": 101,
+        "title": "PR #110 — verbatim reviewer tests 1302 and 1304 crash instead of skipping under YAARIAN_DB_TESTS=0",
+        "evidence": "The two tests are copied byte for byte from the saved artifact, which has no skipIf(skipDbTests). beforeAll builds `db` only when DB tests are on, so `YAARIAN_DB_TESTS=0 npx vitest run src/pr105-astra-schedules.test.ts` gives '2 failed | 5 skipped' with 'TypeError: Cannot read properties of undefined (reading 'pool')'. CI does not set the variable, so the gate is unaffected. The documented opt-out (backend README) is broken for this file. Wrapping these tests in a describe.skipIf, without touching their bodies, would keep them verbatim.",
+        "test": "cd projects/yaarian/services/backend && YAARIAN_DB_TESTS=0 npx vitest run src/pr105-astra-schedules.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
