@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "b252ab46bbb7f319c7730c9b6e7e20fd9da6ff56",
+  "base": "d36a62b1e66cfeadc875ee4603f536e645a3a5a8",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "1bd85e46-4c4f-4123-97f7-88c2c1855fb7"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  ],
+  "written_at": "2026-12-20T10:12:14.768749+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus second review round 1 of T-019 slice 1d at the post-fix heads. #103 (d36a62b) PASS, #104 (b252ab4) PASS: no open BLOCKER or MAJOR. All nine Astra round-1 findings are fixed (F-T-019-1201 to 1209). Each fix-pass test fails on the pre-fix code (96d75cd: 1201 and 1202 fail; 92d6a33: 1203 to 1208 fail). Mutation run (s1d-opus-mutations.txt): 27 mutants of join-check.ts, webhook.ts and migration 015. 22 are killed. 5 survive, all MINOR test gaps (F-T-019-1104, 1105). Checked against the design and found matching: the section 2 allow rules with the generation snapshot; one total lock budget plus within(); any check error fails closed; a bad participant never ends a live call; a non-accepted call gets cleanup due now; removal is bound to the exact room and participant SIDs and never completes on a failed or ambiguous list; no timer settles a record; the alert is claimed atomically once per item; unfinished fail-closed work is persisted; the retry fails closed from targets already in memory; test controls throw outside DEPLOY_ENV=test; pruning touches only done rows; migration 015 is additive and the preservation test kills a row-rewriting mutant; the identical-SID limit is documented (sweep 1f); the listener is still unbound. Checks at b252ab4: npm ci --ignore-scripts, typecheck, lint clean; YAARIAN_DB_TESTS=1 npm run test:m1 passes (shared 229, backend 245); CI check (3.11), check (3.12) and yaarian are green on both heads. Seven MINOR findings, none gating.",
+    "findings": [
+      {
+        "id": "F-T-019-1101",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 304,
+        "title": "#104 retryInbox re-runs every in-flight webhook check at once, so a transient error in the duplicate can fail closed on an allowed participant",
+        "evidence": "Migration 015 defaults retry_at to clock_timestamp() at insert. retryInbox selects pending participant_joined rows with retry_at <= now on the 1 s maintenance tick, and that includes rows whose webhook check is still running. This doubles probes and locks for every join. If the duplicate gets a probe or lock-budget error, it calls failClosed and removes the participant, even when the webhook's own check allows them at the same moment. Only availability is affected (the participant rejoins and is checked again). Suggested fix: give a 'check' row a retry_at past the webhook's budget at intake.",
+        "test": "none (MINOR; found by reading code)",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1102",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 111,
+        "title": "#104 retryInbox runs serially in the single maintenance chain and can delay ring expiry during a LiveKit outage",
+        "evidence": "retryInbox handles up to 10 rows one after another between retryRoomCleanup and expireRingingCalls. If LiveKit stops answering, each 'remove' row costs one 2 s ListRooms timeout and each 'check' row costs a 2 s probe plus a 2 s fail-closed listing. One pass can take about 40 s, and expireRingingCalls, reconcileAcceptedCalls and the rest wait behind it. retryRoomCleanup already does this today; this PR makes it worse.",
+        "test": "none (MINOR; found by reading code)",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1103",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/webhook.ts",
+        "line": 173,
+        "title": "#104 The fail-closed path ignores own_calls scope: a DB error removes participants from rooms that are not calls in this database",
+        "evidence": "Design section 5 says that in own_calls no backend can remove another suite's participants. Design section 1 requires the DB-free fail-closed removal. When the intake insert or the first inbox or generation read fails, failClosed removes the verified target before scope is known, including a room that is not a call in this database. This only affects dev and test, because exclusive scope is required elsewhere, and the listener is unbound until 1g. It is a conflict inside the design. Suggested owner: 1g or the design consultant (for example, skip fail-closed removal for rooms whose names are not call ids in own_calls mode).",
+        "test": "none (MINOR; found by reading code)",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1104",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/join-removal.test.ts",
+        "line": 389,
+        "title": "#104 Mutants survive: the F-T-019-1208 regression test matches the old SQL text, and the removal's duplicate-room guard has no test",
+        "evidence": "Mutant m1208 brings back a swallowed post-commit read of the target with different SQL text. All 89 join tests still pass, because the 1208 test only intercepts queries that contain both \"SELECT event_id\" and \"work = 'remove'\". Mutant mRoomsDup makes removeParticipant complete when ListRooms returns two rooms with the target name. All tests still pass. See s1d-opus-mutations.txt and s1d-opus-mutate.py.",
+        "test": "ship/reports/review-artifacts/T-019/s1d-opus-mutations.txt",
+        "decision": null
+      }
+    ]
+  }
+}
