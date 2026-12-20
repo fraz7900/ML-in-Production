@@ -67,7 +67,8 @@ for (const mutant of MUTANTS) {
   }
   writeFileSync(mutant.file, source.replace(mutant.from, mutant.to));
   try {
-    const run = spawnSync("npx", ["vitest", "run", "src/revision.test.ts", "src/backend.test.ts"], {
+    const tests = (process.env.MUTATE_TESTS ?? "src/revision.test.ts src/backend.test.ts").split(" ");
+    const run = spawnSync("npx", ["vitest", "run", ...tests], {
       encoding: "utf8", env: { ...process.env, YAARIAN_DB_TESTS: "1" }, timeout: 600_000,
     });
     const output = `${run.stdout}\n${run.stderr}`;

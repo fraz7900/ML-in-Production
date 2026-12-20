@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "FAIL",
+  "reviewed_head": "c71c45b7c55a1870d63588a184dcff91a20e37b1",
+  "base": "b626fe981e2d21948c8808bca71c81615afc3ecd",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "eff48b2a-23ff-4f1a-a098-4fa8152f7f32"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/revision.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts"
+  ],
+  "written_at": "2026-12-20T03:23:36.567322+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "T-028 slice 2 (PR #71, branch agent/T-028-yaarian-revision-backend-2, head c71c45b verified, stacked on b626fe9), round-1 Opus second review (CRITICAL: services/backend/src/consent/**). Verdict FAIL: two MAJOR, two MINOR, all class new. Reproduced at c71c45b: npm ci --ignore-scripts, typecheck, lint exit 0; YAARIAN_DB_TESTS=1 npm run test:m1 exit 0 (shared 222, backend 133, mobile 246 + 15 todo); env -u UV_EXCLUDE_NEWER bash scripts/check.sh exit 0. What holds: the settings revision is a plain per-account counter, bumped only by a conditional UPDATE under the account lock when a value differs (jsonb comparison, so key order does not matter); the PUT parses CallSettingsUpdate, so F-T-028-101 is closed (probe test present, mutant m08 killed); call_settings.updated goes only to the account's own sessions and only when the revision went up. The consent served watermark matches D-093 and design section 1: the revision is derived (served, or served + 1 when the value differs), every marker (GET, PUT, warm-up, friend job) runs under both account locks (lockActiveFriendship/lockAccounts/lockCall; all warmUp callers hold both), so no new lock order and no RPC under a lock; replies and own events are marked in the write's transaction; the friend event is marked in its own short transaction only when the viewer is subscribed and consent is still mutual with the same value, and still goes through the send-time authorize. The friend's non-mutual toggles never move the viewer's revision, GET or events (privacy test, mutants m05/m06 killed). Block and unfriend remove the resource (404). Migration 011 is new (no applied file edited); it touches only friendships and accounts, while PR #42's 010 touches only calls and room_cleanup, and the runner applies any unrecorded file in name order, so 011 applies cleanly with or without 010, before or after it; the migration test names every pre-existing column of both changed tables and their seeded values. The fixture is checked field by field against a live GET, PUT and both events. backend.test.ts assertions were only extended (revision added to three toEqual). Three expectations in revision.test.ts changed after the failing-first commit (model check 1b made side-specific and stronger; the fixture test's event count and the migration test's profile_set corrected to the real defaults); none is weakened. Mutation run (s2-opus-mutation-results.txt): 10 of 14 killed; two survivors are equivalent or race-only (m12, m14); the other two are exactly the design's named mutants (F-T-028-302). Findings: F-T-028-301 MAJOR, a silently dead socket counts as connected, so the friend job marks and 'sends' into it and a hidden enable-then-revoke shows up as +2 on the viewer's next read, without a time bound (saved failing probe); F-T-028-302 MAJOR, the design's 'send before mark' and 'mark a stale pair' mutants survive the slice's tests (saved tests that kill both); F-T-028-303 MINOR, the friend-job transaction has no lock_timeout; F-T-028-304 MINOR, the concurrency acceptance test has no second session and a conditional final check. Scratch note: an empty git-ignored folder projects/yaarian/services/backend/data/ remains in the review worktree (agent-scratch-clean refuses nested data folders); it holds no files.",
+    "findings": [
+      {
+        "id": "F-T-028-301",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+        "line": 75,
+        "title": "A silently dead WebSocket counts as connected, so a hidden enable-then-revoke shows as +2, with no time bound",
+        "evidence": "markFriendMutual decides that the viewer is connected with delivery.isSubscribed(friend) (routes.ts:75, delivery.ts:116), which is true while any socket of the account is in the listener map. Sockets leave the map only on a close or error event (delivery.ts socket.once('close', unsubscribe)); the server sends no ping and runs no heartbeat, so a peer that vanished without a FIN (network loss, NAT mapping dropped, phone out of coverage) stays subscribed and OPEN until TCP itself fails it (never if nothing is written; minutes of retransmission once something is). In that state the friend job marks (r+1, mutual), authorize passes, socket.send writes into the dead connection, and nothing tells the server. If the friend revokes before the viewer returns, the viewer's resync read (the M1 delivery model) shows the unchanged value at r+2: D-091 fact (1), a hidden mutual period. D-093 and design section 1 accept that only as 'a short race' (mark commit until authorize; 'a connection dropping in that moment'), the contract comment (consent.ts) says 'apart from a short race', and the design states that without the socket check 'an offline V would be marked for every enable and fact 1 would return'. A viewer whose connection died silently is offline for this purpose, and the window is the whole time the dead peer goes undetected, not a moment. It matters most when the consent.mutual push is not delivered (no push permission or token), which is exactly the case where the fact-5 channel does not already tell the viewer. Not a BLOCKER only because PROJECT.md's 'revoking is silent' is already qualified by the residual D-093 accepts; this widens that residual beyond its documented bound. Reproduced: s2-opus-F301.test.ts (a frozen TCP proxy models the dead peer, no push provider) fails at c71c45b with 'expected 5 to be 3' (shown revision 3, resync revision 5, same value).",
+        "test": "ship/reports/review-artifacts/T-028/s2-opus-F301.test.ts (copy to services/backend/src/, run with YAARIAN_DB_TESTS=1 npx vitest run src/s2-opus-F301.test.ts). Fix options, pick one: (a) a server-side heartbeat in registerEvents (ping every N s, terminate a socket without a pong within M s), and make the friend job mark only when one of the viewer's sockets answered a pong within the last N + M s (e.g. delivery.isLive(account, maxAgeMs)), which bounds the residual to about that interval; state the bound in the consent.ts comment and the backend README (the human was told 'a short race'); (b) if no bound is wanted, record the wider residual as a new human decision rather than leaving D-093's text inaccurate. The probe then passes once the frozen socket is older than the liveness window (wait past it in the test or inject a short interval).",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-302",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/revision.test.ts",
+        "line": 246,
+        "title": "The design's two friend-event mutants ('send before mark', 'mark a stale pair') survive the slice's DB tests",
+        "evidence": "T-028's acceptance: 'the served-watermark model checks in the note (including the connected-viewer check 1b) become DB or unit tests in slice 2', and design section 5: 'DB tests port model checks 1, 1b, 2-3, 5-7 and the three mutants'. The note names the mutants that must fail checks 5-7: sending a friend event without marking it, and marking a stale pair (plus 1b's missing socket check). The mutation run (s2-opus-mutate.mjs, revision.test.ts + backend.test.ts) kills m01 (no socket check) but m02 (friend event sent with the derived revision, no UPDATE) and m03 (no still-mutual check before marking) both pass every test. Under m02 a connected viewer holds the event's (r+1, mutual); after the friend's revoke the server answers (r, not mutual), the client discards it as older and keeps showing mutual: uniqueness and convergence break. Under m03 a friend job that runs after the revoke marks (r+1, mutual) and the send is refused, so the next read shows +2 with the same value (fact 1). The random-schedule tests (seeds 11 and 29 connected) are sequential and never place a friend revoke between a delivered friend event and the viewer's next read, or a revoke before the queued job, so they cannot see either mutant. The code at c71c45b is right on both points; only the required regression guard is missing.",
+        "test": "ship/reports/review-artifacts/T-028/s2-opus-F302.test.ts: two deterministic DB tests that pass at c71c45b (three runs) and fail under m02 and m03 respectively (s2-opus-mutation-results.txt). The second holds the four delivery workers on sends whose session rows the test locks (under the 3 s lock_timeout), so the friend job is still queued when the revoke commits. Fix: add both tests to revision.test.ts (adapt names), committed in the fix pass.",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-303",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+        "line": 77,
+        "title": "The friend-job mark transaction takes both account locks with no lock_timeout, unlike the send path",
+        "evidence": "markFriendMutual runs inside a delivery-queue job (4 workers, delivery.ts WORKERS) and opens transact(pool, ...) whose lockActiveFriendship takes FOR UPDATE on both account rows. It sets no lock_timeout, while the per-socket send transaction in the same queue path sets 'SET LOCAL lock_timeout = 3s' (delivery.ts:283) so that a held lock cannot pin a worker. Before this slice no event job waited on account locks without that bound (authorize runs inside the send transaction). A slow or stuck transaction holding either account lock now holds a worker for as long as it lasts; four such waits stop all event delivery for every account. No reproduction (MINOR): rule 'no RPC under a lock' keeps lock holds short today, so the impact is latent.",
+        "test": "Proposed: first statement in the markFriendMutual transaction `await db.query(\"SET LOCAL lock_timeout = '3s'\")`, and treat the lock_timeout error as a drop (return undefined, unmarked; the viewer's resync reads the current pair). Test: hold one account row FOR UPDATE in a test transaction for 5 s, enable from the friend, and assert the viewer's connected socket gets no event and the served revision is unchanged after 4 s, while another account's event still arrives.",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-304",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/revision.test.ts",
+        "line": 303,
+        "title": "The concurrency acceptance test uses one session per account and checks the final pair only conditionally",
+        "evidence": "T-026 acceptance item 2 asks for 'concurrent consent PUTs from both friends and two sessions of one account: revisions strictly increase, the last reply and the last event agree on the final state and revision'. The test 'concurrent PUTs from both friends and two sessions agree on the final value and revision' (revision.test.ts:303-330) sends all of a's PUTs with a single session token and opens one socket per account, so no second session exists. Its final check is conditional ('if (top.revision === final.revision) expect(...)') and it never asserts that final.revision is at most top + 1 or that a +1 carries a different value, so a mutant that bumps by 2 on a silent change would only be caught elsewhere. Behaviour is per account, so the risk is low; the stated acceptance is not exercised as written.",
+        "test": "Proposed: create a second session for a (as the existing auth tests do), send half of a's PUTs with it, open a socket per session, and assert for each account: every reply and event revision maps to one value; final.revision is top or top + 1 and equals top exactly when the values agree; each socket's highest-revision event equals the highest reply at that revision.",
+        "decision": null
+      }
+    ]
+  }
+}

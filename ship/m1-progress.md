@@ -1125,3 +1125,11 @@ WSL (as your normal user):
   space, CR or quoted key on the lockfile's `packages:` line hides pnpm's own 18 entries; mitigated by the pinned pnpm
   in CI). D-098 stop condition reached: T-022 recorded as FAILED TO CONVERGE; no further pass; the Astra delta not run.
   Asked as D-100 (PENDING; recommended (a): close PR #58, stay on npm). Checker had PASSED (185/185, 1154/1154).
+- 2026-12-19 22:35 EST T-028.5 Opus round-1 review of slice 2 (PR #71, c71c45b, claude5): FAIL. MAJOR F-T-028-301 (no
+  WebSocket heartbeat: a dead connection counts as connected, so a friend event is marked but never delivered; a later
+  silent revoke then shows as a 2-revision jump with the same value: the D-093 residual race without a time bound),
+  302 (two named bug variants pass every test; code correct); MINOR 303 (no 3 s lock_timeout on the friend-event step),
+  304 (concurrency test lacks a second session). 101 closed; 011 independent of 010. Routed read-only to the author.
+  Launched the slice 2 Astra round-1 review on codex-personal (f9e1d529). The slice 2 fix pass waits for that review
+  and for D-099 (slice 1 naming). 301's fix (heartbeat or liveness rule) may need a design call; to be decided with the
+  brief.

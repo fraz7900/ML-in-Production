@@ -1,0 +1,29 @@
+T-028 slice 2 round-1 Opus review, head c71c45b. Mutation run: s2-opus-mutate.mjs (run from services/backend,
+YAARIAN_DB_TESTS=1, shared compose stack). Test set per mutant: src/revision.test.ts + src/backend.test.ts.
+Each file restored from its original bytes after every mutant; `git status --porcelain` clean afterwards.
+
+m01 KILLED   friend job ignores the subscribed-socket check (model check 1b)      -> model check 1, model check 1b
+m02 SURVIVED friend event sent without marking (design mutant "send before mark")
+m03 SURVIVED friend job marks a stale pair, no still-mutual check (design mutant "mark a stale pair")
+m04 KILLED   consent GET returns the derived revision without marking               -> revoke falls back; seed 7
+m05 KILLED   markServed bumps on every mark (counter, scheme A-like)                -> 6+ tests incl. privacy, 1, 1b
+m06 KILLED   markServed never falls back to the served value                        -> 6+ tests
+m07 KILLED   settings PUT bumps on an identical write                               -> settings bump test
+m08 KILLED   settings PUT accepts a body with revision (F-T-028-101 reopened)       -> rejects a body with revision
+m09 KILLED   settings event sent on an identical PUT                                -> settings bump test
+m10 KILLED   settings event sent twice                                              -> own sessions only, fixture, ...
+m11 KILLED   warm-up events carry the unmarked projection                           -> warm-up, fixture, ...
+m12 SURVIVED friend event sent without the send-time authorize (only matters in the mark-to-send race; noted, not filed)
+m13 KILLED   consent PUT reply one above the marked revision                         -> 6+ tests
+m14 SURVIVED settings PUT without the account lock (equivalent: the conditional UPDATE is atomic and viewer() already
+             rejects a suspended account; not filed)
+
+Follow-up with s2-opus-F302.test.ts (MUTATE_TESTS=<copy of F302>): passes at c71c45b (3 runs), and
+m02 KILLED  "after a delivered friend event and a revoke, the resync read is above the event and the client converges"
+m03 KILLED  "a friend job that runs after the revoke is dropped unmarked (no gap on the viewer's next read)"
+
+s2-opus-F301.test.ts at c71c45b: FAILS, "expected 5 to be 3" (viewer shown revision 3, resync after the dead-socket
+period returns revision 5 with the same value).
+
+Baseline at c71c45b: npm ci --ignore-scripts exit 0; npm run typecheck exit 0; npm run lint exit 0;
+YAARIAN_DB_TESTS=1 npm run test:m1 exit 0 (shared 222 passed; backend 133 passed in 6 files; mobile 246 passed + 15 todo).
