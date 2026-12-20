@@ -8,7 +8,7 @@ import type { PoolClient } from "pg";
 import { viewer } from "./auth/routes.js";
 import { usesCatalog } from "./catalog.js";
 import { DAY_MS } from "./config.js";
-import { blocked, dbNow, lockAccounts, lockMembership, one, readAccounts, snapshot, type Db } from "./db.js";
+import { blocked, dbNow, lockAccounts, lockMembership, lockPairKeys, one, readAccounts, snapshot, type Account, type Db } from "./db.js";
 import { change, type Deliver, type Delivery } from "./delivery.js";
 import { HttpError, LIST_LIMIT, listResponse, param, parse, requireSame } from "./http.js";
 import type { Services } from "./services.js";
@@ -84,11 +84,37 @@ export async function activeFriendship(db: PoolClient, id: string, me: string): 
   return (await lockActiveFriendship(db, id, me)).friendship;
 }
 
-export async function expireRequests(db: PoolClient, deliver: Deliver, delivery: Delivery, account: string | null) {
+// The keyed pair request of design section 3: A shared and P shared (taken again, at once, if the caller already holds
+// them), then ONE plain statement for the friendship, both account statuses and the block. No account or friendship row
+// lock, so a friend's concurrent write to either never delays it. The membership key excludes block, unfriend, request
+// create and respond for the pair; the account status is read unlocked (a suspension slice takes A exclusive, OQ-6).
+export async function keyedActiveFriendship(db: PoolClient, id: string, me: string): Promise<FriendRow> {
+  const initial = await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [id]);
+  if (!initial || (initial.account_a !== me && initial.account_b !== me)) throw new HttpError(404, "not_found");
+  await lockPairKeys(db, [initial.account_a, initial.account_b], "shared");
+  const row = await one<FriendRow & { status_a: Account["status"]; status_b: Account["status"]; is_blocked: boolean }>(db, `
+    SELECT f.*, a.status AS status_a, b.status AS status_b,
+      EXISTS (SELECT 1 FROM blocks WHERE (blocker = f.account_a AND target = f.account_b)
+        OR (blocker = f.account_b AND target = f.account_a)) AS is_blocked
+    FROM friendships f JOIN accounts a ON a.id = f.account_a JOIN accounts b ON b.id = f.account_b WHERE f.id = $1
+  `, [id]);
+  const { status_a: statusA, status_b: statusB, is_blocked: isBlocked, ...friendship } = row!;
+  const [mine, theirs] = friendship.account_a === me ? [statusA, statusB] : [statusB, statusA];
+  if (mine !== "active") throw new HttpError(401, "unauthorized");
+  if (friendship.removed_at || isBlocked || theirs !== "active") throw new HttpError(404, "not_found");
+  return friendship;
+}
+
+// Maintenance only (design section 3 "Lists and reads"): a pending request past its expiry is projected as `expired` on
+// read, and this sweep persists it. SKIP LOCKED in ID order, so it never waits for a row a party holds and never locks
+// rows in an unordered way; a skipped row is expired by the next sweep.
+export async function expireRequests(db: PoolClient, deliver: Deliver, delivery: Delivery) {
   const { rows } = await db.query<RequestRow>(`
-    UPDATE friend_requests SET status = 'expired' WHERE status = 'pending' AND expires_at <= clock_timestamp()
-    AND ($1::text IS NULL OR sender = $1 OR recipient = $1) RETURNING *
-  `, [account]);
+    WITH due AS (
+      SELECT id FROM friend_requests WHERE status = 'pending' AND expires_at <= clock_timestamp()
+      ORDER BY id FOR UPDATE SKIP LOCKED
+    ) UPDATE friend_requests r SET status = 'expired' FROM due WHERE r.id = due.id RETURNING r.*
+  `);
   for (const row of rows) requestUpdated(deliver, delivery, row);
 }
 
@@ -134,15 +160,15 @@ async function checkRespond(db: Db, id: string, me: string): Promise<RequestRow>
 }
 
 export function registerFriends(app: FastifyInstance, { pool, delivery, rate }: Services): void {
+  // Read-only (H-148): a pending request past its expiry is listed as `expired`; only maintenance writes it.
   app.get("/v1/friend-requests", async (http) => {
     const me = await viewer(pool, http);
-    return change(pool, async (db, deliver) => {
-      await expireRequests(db, deliver, delivery, me);
-      const { rows } = await db.query<RequestRow>(`
-        SELECT * FROM friend_requests WHERE sender = $1 OR recipient = $1 ORDER BY created_at DESC, id LIMIT $2
-      `, [me, LIST_LIMIT]);
-      return listResponse(FriendRequest, rows.map(requestView));
-    });
+    const { rows } = await pool.query<RequestRow & { as_of: Date }>(`
+      SELECT *, clock_timestamp() AS as_of FROM friend_requests WHERE sender = $1 OR recipient = $1
+      ORDER BY created_at DESC, id LIMIT $2
+    `, [me, LIST_LIMIT]);
+    return listResponse(FriendRequest, rows.map((row) =>
+      requestView(row.status === "pending" && row.expires_at <= row.as_of ? { ...row, status: "expired" } : row)));
   });
 
   app.post("/v1/friend-requests", async (http, reply) => {

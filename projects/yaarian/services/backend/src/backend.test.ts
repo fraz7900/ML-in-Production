@@ -15,6 +15,7 @@ import type { PoolClient } from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp, startServer } from "./app.js";
+import { SOCKET_AUTHORIZE_BUDGET_MS } from "./budget.js";
 import { lockCall, settleRoomProvisioning } from "./calls/routes.js";
 import { DAY_MS } from "./config.js";
 import { transact } from "./db.js";
@@ -360,6 +361,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const [a, b] = await Promise.all([user(), user()]);
     const friendship = await friends(a, b);
     const watcher = await watch(b);
+    const c = await user();
     const lock = await lockAndWait("SELECT 1 FROM sessions WHERE account_id = $1 FOR UPDATE", [b.accountId]);
     const pending = chat(a, friendship);
     let blocking: ReturnType<typeof block> | undefined;
@@ -367,8 +369,16 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       await lock.blocked();
       const sender = await Promise.race([pending, new Promise<null>((resolve) => setTimeout(() => resolve(null), 500))]);
       expect(sender?.statusCode).toBe(201);
+      // D-156: the delivery holds the pair key P shared while it waits on b's session row (keys come before sessions SH).
+      // Blocks of a THIRD account by either friend share an account with the stuck pair, so they complete within the
+      // original 1 s only while the delivery holds no account lock or A key of a or b (F-T-029-541) ...
+      const aBlocksC = await Promise.race([block(a, c), new Promise<null>((resolve) => setTimeout(() => resolve(null), 1_000))]);
+      expect(aBlocksC?.statusCode).toBe(204);
+      const cBlocksB = await Promise.race([block(c, b), new Promise<null>((resolve) => setTimeout(() => resolve(null), 1_000))]);
+      expect(cBlocksB?.statusCode).toBe(204);
+      // ... and the sender's block of this very pair completes within the delivery's budget plus 1 s (it was 1 s before D-156).
       blocking = block(a, b);
-      const completed = await Promise.race([blocking, new Promise<null>((resolve) => setTimeout(() => resolve(null), 1_000))]);
+      const completed = await Promise.race([blocking, new Promise<null>((resolve) => setTimeout(() => resolve(null), SOCKET_AUTHORIZE_BUDGET_MS + 1_000))]);
       expect(completed?.statusCode).toBe(204);
       await lock.release();
       expect((await pending).statusCode).toBe(201);
