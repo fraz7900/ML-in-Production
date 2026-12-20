@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "FAIL",
+  "reviewed_head": "e53d958a6435cdec2d08a4ae38509c3a2b203c3b",
+  "base": "b626fe981e2d21948c8808bca71c81615afc3ecd",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "873c21d0-537b-4d65-8c83-94d0139f1edc"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/consent.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/signaling.ts"
+  ],
+  "written_at": "2026-12-20T03:04:40.865598+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "T-028 slice 1, PR #70, round-2 delta Opus review (CRITICAL: packages/shared) of fix pass 1, b626fe9..e53d958. Head e53d958 verified on GitHub. Verdict FAIL: one new MAJOR (F-T-028-501). Reproduced at e53d958: npm ci --ignore-scripts; typecheck exit 0 for shared, backend and mobile; lint exit 0; npm run test:m1 exit 0 (shared 226, backend 111, mobile 246 passed and 15 todo; DB stack up); bash scripts/check.sh exit 0 (83 passed, 1 GPU skip). Tests first holds: the 4ab73b8 tests fail on the b626fe9 sources (2 failed, 224 passed) and pass at e53d958 (226). The fix closes F-T-028-201 and F-T-028-101 in both PUT parsers: the round-1 DB probe s1-opus-F101 now gets 400, and ApiClient.setCallSettings throws a ZodError before fetch when the body has a revision. Mutation run (s1-r2-opus-mutation-results.txt): 23 of 26 mutants killed, including the round-1 m17 and undefined-key survivors and four new mutants for the fix. Three of Astra's round-1 survivors still pass (F-T-028-203 is only partly fixed); Astra's unchanged s1-astra-revision.test.ts kills all three. The watermark comment now matches design section 1 and D-093: the number never decreases, it rolls back on an unmarked excursion, and the over-mark race is stated with 'can show'. It reveals nothing about the friend. Is the rename the right fix for 201? It is right for the request side but it un-expands the response side. The app uses the single name CallSettings both for its PUT body (client.ts:231) and for its settings reply parser (client.ts:224 and 232). Making CallSettings revision-free closes the body hole, but the app now rejects any settings reply that carries a revision. The slice-1 comment and the T-028 spec put the backend in slice 2 and the app in slice 3, cut after slice 2 merges, so main would get a window where every settings GET and PUT in the app fails as invalid_response. CI cannot catch this because mobile tests mock the API. This breaks design section 7 item 3 ('No window remains') and is MAJOR (F-T-028-501). The cheapest fix is planning plus a comment change, not a contract change: the app's reply parsing moves to CallSettingsState before or together with slice 2 (apps/mobile is not a critical path), and consent.ts says so. The naming departure has not reached the design note, slice 1b, the stacked slice-2 branch or the PR body (F-T-028-502, MINOR). Scratch under data/s1-r2-opus was cleaned with agent-scratch-clean. Cleaning projects/yaarian/services/backend/data/s1-r2-opus was refused ('outside allowed scratch locations'). It is git-ignored and holds only F101.test.ts, a copy of the round-1 probe; it is left in the review worktree for the orchestrator.",
+    "findings": [
+      {
+        "id": "F-T-028-501",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/consent.ts",
+        "line": 155,
+        "title": "Making CallSettings revision-free un-expands the app's settings reply parser, so slice 2 merged before slice 3 breaks the app",
+        "evidence": "Slice 1 is the expand step: every consumer must accept revision before any producer sends it. Design section 7 item 3: 'No window remains: until slice 3 merges, the mobile app ignores revision.' The app parses both settings replies with CallSettings (apps/mobile/src/api/client.ts:224 for GET and :232 for the PUT reply). At b626fe9, CallSettings had an optional revision and accepted the slice-2 reply; a probe on the b626fe9 sources prints true. At e53d958 it is CallSettingsUpdate (strict, no revision; consent.ts:155). ApiClient.getCallSettings and setCallSettings therefore reject the slice-2 reply ({receiveCalls:false, quietHours:{1320,360}, revision:2}, the settingsGet entry of the slice-2 fixture services/backend/test-fixtures/revision-replies.json) as ApiError invalid_response. The new comment (consent.ts:144-146) and tasks/T-028.md set the order: the backend moves to CallSettingsState replies in slice 2, and the app in slice 3, 'cut from main after ... slice 2 merge'. In that window on main the app's Settings screen, CallSettingsWriter and quiet-hours sync fail on every settings call, even though the PUT commits on the server. CI cannot catch it: the mobile tests mock ApiClient, and the fixture guard runs only in slice 3. The rename fixes 201 on the request side, but because the app uses one name for both its request body and its reply, the hole moves to the response side.",
+        "test": "ship/reports/review-artifacts/T-028/s1-r2-opus-F501-mobile-reply.test.mts (run from projects/yaarian after npm ci and npm run build -w @yaarian/shared: node --import tsx --test <file>; fails at e53d958 with invalid_response). Fix: keep the contract and amend the plan. Before or together with slice 2, change client.ts:224 and :232 to response: CallSettingsState (2 lines; apps/mobile is not a critical path, so slice 2 stays at one critical area), with this probe committed red first. Change consent.ts:144-146 to say that the app's reply parsing must move to CallSettingsState before any producer sends a settings revision. Alternative: slice 2 does not send the settings revision until slice 3 merges, which changes the design order and needs an orchestrator decision.",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-502",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/consent.ts",
+        "line": 144,
+        "title": "The CallSettings / CallSettingsState naming departure has not reached the design note, slice 1b, the stacked slice-2 branch or the PR body",
+        "evidence": "(1) revision-design.md (on main) sections 3 and 7.1 still define CallSettings = CallSettingsUpdate.extend({revision optional}) as the reply and event shape. Slice 1b ('the fields become required') does not say that the field to tighten is now CallSettingsState.revision. Nothing says who deletes the CallSettings alias after slices 2 and 3, or whether it stays as a second name for the request body. (2) The slice-2 branch (origin/agent/T-028-yaarian-revision-backend, c71c45b, stacked on b626fe9) calls CallSettings.parse on rows that include revision (routes.ts:16 SETTINGS_COLUMNS, :104, :127, :128). git merge-tree onto e53d958 is clean, so the rebase gives no textual conflict, and those parses then throw (500). Only the DB tests in CI (YAARIAN_DB_TESTS defaults on) would catch it. (3) The PR #70 body still describes CallSettings = CallSettingsUpdate.extend({ revision }) and an event carrying CallSettings.",
+        "test": "Documentation and plan only; no executable test in slice 1. Proposed: add a dated note to design section 7, through the orchestrator, recording the rename (CallSettingsState is the reply and event shape; 1b tightens CallSettingsState.revision; CallSettings is removed or kept as an alias of CallSettingsUpdate once its last user moves). Tell the slice-2 implementer to switch the reply parses to CallSettingsState on rebase. Update the PR #70 body.",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-203",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/contracts.test.ts",
+        "line": 733,
+        "title": "Round 1: revision tests miss a hidden-toggle leak and event validation regressions (only partly fixed)",
+        "evidence": "The fix commit claims 203. Of Astra's six round-1 survivors, three are now killed: the explicit undefined revision key, extra nested settings keys, and requiring revision on the settings event early. Three still pass all 226 tests at e53d958 (s1-r2-opus-mutation-results.txt): (a) projectConsentState bumping the supplied revision when the viewer is off and the friend is on, which is the D-093 privacy property; (b) consent.updated stripping state.revision; (c) a non-strict consent.updated envelope. Astra's unchanged s1-astra-revision.test.ts, added beside contracts.test.ts at e53d958, kills all three (229 tests; each mutant fails 1).",
+        "test": "ship/reports/review-artifacts/T-028/s1-astra-revision.test.ts (round 1, applies unchanged at e53d958); mutation driver ship/reports/review-artifacts/T-028/s1-r2-opus-mutate.py.",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-201",
+        "severity": "BLOCKER",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/consent.ts",
+        "line": 155,
+        "title": "Round 1: expanding CallSettings also permits a reply-only revision on the settings PUT",
+        "evidence": "Fixed on the request side. CallSettings is again strict with no revision (consent.ts:155). The round-1 DB probe s1-opus-F101.test.ts (same assertion as s1-astra-db.test.ts) passes at e53d958 with YAARIAN_DB_TESTS=1: PUT {receiveCalls:false, quietHours:null, revision:999} gives 400. ApiClient.setCallSettings({..., revision:7}) throws a ZodError and does not call fetch. The new contract test 'CallSettings ... rejects a revision' kills mutant n1 (CallSettings back to the reply shape). The rename moves the hole to the response side: see F-T-028-501.",
+        "test": "ship/reports/review-artifacts/T-028/s1-opus-F101.test.ts (passes at e53d958); packages/shared/src/contracts.test.ts 'revision fix pass 1' block.",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-101",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+        "line": 117,
+        "title": "Round 1: until slice 2, the call-settings PUT accepts a client-sent revision and drops it",
+        "evidence": "Same root cause as F-T-028-201, and fixed by the same change: the s1-opus-F101 probe passes (400) at e53d958.",
+        "test": "ship/reports/review-artifacts/T-028/s1-opus-F101.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-102",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/consent.ts",
+        "line": 30,
+        "title": "Round 1: the rollout sentence about a missing revision contradicts the planned slice 3 client rule",
+        "evidence": "The comment now says 'how the app treats a reply without one is set by slice 3 (design section 6)'. It no longer claims hint behaviour, so it does not contradict section 6.",
+        "test": "Documentation only.",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-103",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/consent.ts",
+        "line": 33,
+        "title": "Round 1: ResourceRevision says 'only ever increases', and the residual race is documented only by reference",
+        "evidence": "(1) Line 33 now reads 'never decreases for one viewer and one resource'. (2) Lines 23-29 now state the race in the contract itself: a change recorded as shown and then not sent (consent turned off, or the connection drops, in between) 'can show' the number moved for that one change on the viewer's next read. That matches design section 1 (over-mark) and the 'can show' wording of D-093. It cites D-093, and revision-design.md is now on main (7c2d790). The comment reveals nothing about the friend's toggle. One nit, not filed: the trigger list in brackets omits the design's 'a full buffer or a restart', which have the same effect.",
+        "test": "Documentation only.",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-104",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/contracts.test.ts",
+        "line": 747,
+        "title": "Round 1: no test rejects call_settings.updated without its settings payload",
+        "evidence": "The new test 'call_settings.updated requires settings and rejects extra nested keys' kills mutant m17 (settings: CallSettingsState.optional(): 1 failed). The new no-revision-key test also kills the round-1 m08 undefined-key mutant (1 failed).",
+        "test": "ship/reports/review-artifacts/T-028/s1-r2-opus-mutation-results.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-202",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/consent.ts",
+        "line": 23,
+        "title": "Round 1: clarify when a returning projection reuses the watermark",
+        "evidence": "The comment now says the server keeps the last shown pair across all of the viewer's sessions. The number moves only when the value differs from that pair. A change and change-back 'before anything was shown' does not move it (only an unmarked excursion rolls back). A mark committed before a failed send is stated as the race. This matches Astra's s1-astra-watermark.py cases (A at 7, unmarked B, A gives 7; B marked at 8, then A gives 9) and design section 1, proof (i)-(iv).",
+        "test": "Documentation only; ship/reports/review-artifacts/T-028/s1-astra-watermark.py.",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-204",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/contracts.test.ts",
+        "line": 733,
+        "title": "Round 1: the PR lacks the separate failing-test commit",
+        "evidence": "Fix pass 1 follows tests first: 4ab73b8 (tests only) against the b626fe9 sources gives 2 failed and 224 passed (the CallSettings-rejects-revision test and the CallSettingsState test); e53d958 gives 226 passed. The original b626fe9 stays a combined commit, which cannot change without a force push; that is accepted for round 2. No existing assertion was weakened: the three edited round-1 assertions move from CallSettings to CallSettingsState, which the fix requires, and CallSettings strictness is still covered (mutants 'update strip' and 'update has revision' are killed).",
+        "test": "ship/reports/review-artifacts/T-028/s1-r2-opus-tests-first.sh",
+        "decision": null
+      }
+    ]
+  }
+}

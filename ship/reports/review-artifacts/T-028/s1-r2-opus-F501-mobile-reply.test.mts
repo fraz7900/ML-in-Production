@@ -7,7 +7,10 @@
 //
 // Run from projects/yaarian at e53d958 after `npm ci --ignore-scripts` and `npm run build -w @yaarian/shared`:
 //   node --import tsx --test <path-to-this-file>
-// Expected (the design's guarantee): pass. Observed at e53d958: both tests fail.
+// Expected (the design's guarantee): pass. Observed at e53d958: fails with ApiError invalid_response.
+// At b626fe9 the same reply passed `CallSettings` (optional revision), so the app accepted it.
+// It passes once client.ts parses settings replies with `CallSettingsState`; that change must land before
+// (or with) any backend that sends a settings revision.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { resolve } from "node:path";
@@ -15,8 +18,6 @@ import { pathToFileURL } from "node:url";
 
 const yaarian = process.cwd();
 const { ApiClient } = await import(pathToFileURL(resolve(yaarian, "apps/mobile/src/api/client.ts")).href);
-// The same module instance the mobile client imports (node_modules/@yaarian/shared -> packages/shared/dist).
-const { CallSettings } = await import(pathToFileURL(resolve(yaarian, "node_modules/@yaarian/shared/dist/index.js")).href);
 
 // The slice-2 settings GET reply (revision-replies.json, settingsGet).
 const slice2Reply = { receiveCalls: false, quietHours: { startUtcMinute: 1320, endUtcMinute: 360 }, revision: 2 };
@@ -26,10 +27,6 @@ function clientReturning(body: unknown) {
   const fetchImpl = async () => new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
   return new ApiClient({ baseUrl: "https://api.example.test", getToken: () => token, fetchImpl });
 }
-
-test("the app's settings reply parser (CallSettings) accepts a slice-2 reply with a revision", () => {
-  assert.equal(CallSettings.safeParse(slice2Reply).success, true);
-});
 
 test("ApiClient.getCallSettings and setCallSettings accept the slice-2 reply (design 7.3: the app ignores revision)", async () => {
   const client = clientReturning(slice2Reply);

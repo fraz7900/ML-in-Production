@@ -25,3 +25,10 @@ settings event requires revision: KILLED (Tests  1 failed | 225 passed (226))
 settings event optional payload (m17): KILLED (Tests  1 failed | 225 passed (226))
 settings event uses CallSettings: KILLED (Tests  2 failed | 224 passed (226))
 settings event revision stripped: KILLED (Tests  1 failed | 225 passed (226))
+
+# Same three survivors with s1-astra-revision.test.ts (round-1 Astra, unchanged) added beside contracts.test.ts at e53d958:
+control SURVIVED (229 passed)
+hidden toggle leak KILLED (1 failed | 228 passed)
+consent event loses revision KILLED (1 failed | 228 passed)
+consent event extra key KILLED (1 failed | 228 passed)
+# Tests-first (s1-r2-opus-tests-first.sh): 4ab73b8 tests on b626fe9 sources: 2 failed | 224 passed; e53d958: 226 passed.

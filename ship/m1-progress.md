@@ -1107,3 +1107,8 @@ WSL (as your normal user):
   T-027 slice 1 ACCEPTED (D-087; shipctl task kept open for slices 2-3). PR #61 is READY TO MERGE (human). Slice 2
   (backend unfriend) still waits for the T-025 helper (endIneligibleCalls) on main; its brief carries Opus MINOR
   F-T-027-201 (profile/discovery also tell unfriend from block), 202 (DELETE with a suspended friend), 203 (wording).
+- 2026-12-19 22:20 EST T-028.4 Opus round-2 delta of slice 1 (e53d958, claude5): FAIL on the same new MAJOR as Astra
+  (F-T-028-501 = 401: app reply parsing would reject slice 2's versioned replies before slice 3); 101-104, 201, 202, 204
+  fixed; 203 partly; MINOR 502 (rename not propagated). Asked as D-099 (PENDING; recommended (a): keep the fix, a tiny
+  mobile PR between slice 1 and slice 2, 203 tests). Slice 2 (PR #71) waits for D-099 before its fix pass; its round-1
+  Opus review (eff48b2a) is still running.

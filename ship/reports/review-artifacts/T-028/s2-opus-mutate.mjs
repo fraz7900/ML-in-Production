@@ -2,7 +2,7 @@
 // Run from projects/yaarian/services/backend in a clean review worktree:
 //   YAARIAN_DB_TESTS=1 node <path>/s2-opus-mutate.mjs [mutant-id ...]
 // Each mutant edits one source file in place, runs `npx vitest run src/revision.test.ts` (plus backend.test.ts where
-// noted), records killed/survived, and restores the file with `git checkout -- <file>`. The worktree must be clean.
+// noted), records killed/survived, and restores the file from the original bytes it read. The worktree must be clean.
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -73,14 +73,13 @@ for (const mutant of MUTANTS) {
     const output = `${run.stdout}\n${run.stderr}`;
     const failed = [...new Set([...output.matchAll(/^\s*(?:[×✗]|FAIL) (.+)$/gm)].map((match) => match[1].trim()))].slice(0, 6);
     const typeError = /error TS|SyntaxError|Transform failed/.test(output);
-    results.push({ id: mutant.id, what: mutant.what, outcome: run.status === 0 ? "SURVIVED" : "KILLED",
-      exit: run.status, typeError, failed });
+    const result = { id: mutant.id, what: mutant.what, outcome: run.status === 0 ? "SURVIVED" : "KILLED",
+      exit: run.status, typeError, failed };
+    results.push(result);
+    console.log(`${result.id} ${result.outcome} (exit ${result.exit ?? "-"}, typeError ${typeError}) ${result.what}`);
+    for (const name of failed) console.log(`    x ${name}`);
   } finally {
-    git("checkout", "--", mutant.file);
+    writeFileSync(mutant.file, source); // restore the original bytes read above
   }
-}
-if (git("status", "--porcelain", "--", "src").trim()) throw new Error("restore failed");
-for (const result of results) {
-  console.log(`${result.id} ${result.outcome} (exit ${result.exit ?? "-"}) ${result.what}`);
-  for (const name of result.failed ?? []) console.log(`    x ${name}`);
+  if (git("status", "--porcelain", "--", "src").trim()) throw new Error(`restore failed after ${mutant.id}`);
 }

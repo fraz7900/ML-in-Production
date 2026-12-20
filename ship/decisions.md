@@ -2117,3 +2117,28 @@ six are the recommended options"). The operator's message, quoted:
   operator for a ruling instead. (7) Author Sonnet on the lowest-usage seat (claude5 preferred); no Opus above ~70%;
   claude4 stays off Opus.
 - Not covered: merging any PR; any waiver of the PROJECT.md Astra supply-chain PASS rule.
+
+## D-099 (PENDING, asked 2026-12-19 22:20 EST): T-028 slice 1 (revision contract) after round 2
+
+- Asked by: the orchestrator (protocol 4.4; shared contract, so D-066 does not apply).
+- Facts: round 1 (T-028.1 Opus PASS; T-028.2 Astra FAIL: BLOCKER F-T-028-201, the settings PUT accepted a reply-only
+  revision because today's backend and app parse the PUT body with CallSettings). The orchestrator's fix pass
+  (e53d958) kept CallSettings strict and revision-free and added CallSettingsState for replies and the event. Round 2
+  (T-028.3 Astra, T-028.4 Opus) both confirm 201 fixed but both FAIL on one new MAJOR caused by that fix:
+  - F-T-028-401/501: the app also parses settings REPLIES with CallSettings (apps/mobile/src/api/client.ts lines 224,
+    232). Once slice 2's backend sends a revision, every settings call in the app on main fails as invalid_response
+    until slice 3 lands, breaking the design's "no window remains" (section 7.3). The fix is two lines in apps/mobile
+    (not a critical path): parse replies with CallSettingsState and the PUT body with CallSettingsUpdate.
+  - Also: MINOR 203 (3 consent mutants survive; Astra's test file kills them), 502 (the rename is not yet in the design
+    note, slice 1b, the PR body or the stacked slice 2 branch).
+- Question 1. How should T-028 slice 1 proceed?
+  (a) Keep the fix. One narrow pass on slice 1: add Astra's three mutation-killing tests (203) and a consent.ts note
+      that replies must be parsed with CallSettingsState; plus one tiny mobile PR (client.ts: replies with
+      CallSettingsState, PUT body with CallSettingsUpdate, with a test that a versioned reply is accepted) that merges
+      after slice 1 and before slice 2; slice 2 adopts the names in its fix pass; the design note records the rename.
+      Then one short fresh Opus check of the slice 1 diff and a fresh Astra and Opus review of the mobile PR. Accept
+      slice 1 on PASS. RECOMMENDED.
+  (b) Revert to the design's naming (CallSettings carries the optional revision) and close 201 by merge order instead:
+      slice 2 is merged into slice 1's branch and both land on main together, so main never has a backend that parses
+      the PUT with a revision-accepting schema; plus 203's tests.
+  (c) Keep the fix and require slices 2 and 3 to land on main together (by merge order), with no separate mobile PR.
