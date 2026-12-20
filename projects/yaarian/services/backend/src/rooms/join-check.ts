@@ -8,6 +8,7 @@ import { warmUp } from "../consent/routes.js";
 import { dbNow, lockAccounts, one, transact, type Db } from "../db.js";
 import { change, type Deliver } from "../delivery.js";
 import type { Services } from "../services.js";
+import { JoinCheckError, joinClock, waitForPhase, type Phase } from "./join-phases.js";
 import { queueRoomCleanup, type RoomInfo } from "./media.js";
 
 // T-019.1d (join-check design sections 1, 2 and 4.2): the decision for a verified `participant_joined` stored in the
@@ -16,7 +17,7 @@ import { queueRoomCleanup, type RoomInfo } from "./media.js";
 // "outdated" retries within the lock budget and "removal" resumes a committed item; neither leaves this module.
 export type JoinOutcome = "allowed" | "denied" | "ignored" | "done" | "pending";
 // Any failure while checking (database, LiveKit probe, lock budget). Callers treat it as "remove" (fail closed).
-export class JoinCheckError extends Error {}
+export { JoinCheckError } from "./join-phases.js";
 
 // A statement may wait for locks up to the budget, then needs this much to run.
 const STATEMENT_SLACK_MS = 2_000;
@@ -24,28 +25,10 @@ const STATEMENT_SLACK_MS = 2_000;
 // Refresh the lock and statement timeouts against the same deadline between stages (F-T-019-1201).
 // An exhausted deadline is a check error.
 async function limitWaits(db: PoolClient, deadline: number, statementSlackMs = STATEMENT_SLACK_MS): Promise<void> {
-  const left = Math.floor(deadline - performance.now());
+  const left = Math.floor(deadline - joinClock.now());
   if (left < 1) throw new JoinCheckError();
   await db.query(`SET LOCAL lock_timeout = ${left}`);
   await db.query(`SET LOCAL statement_timeout = ${left + statementSlackMs}`);
-}
-
-// The caller can stop waiting while acquiring a connection, probing or deciding. Once a decision is ready to
-// commit, wait for its DB result. A timed-out decision must throw inside the transaction so it rolls back.
-function within<T>(deadline: number, work: (beforeDecisionCommit: () => void) => Promise<T>): Promise<T> {
-  let timer: NodeJS.Timeout | undefined;
-  let timedOut = false;
-  const expired = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(() => {
-      timedOut = true;
-      reject(new JoinCheckError());
-    }, Math.ceil(deadline - performance.now()));
-  });
-  const beforeDecisionCommit = () => {
-    if (timedOut || performance.now() >= deadline) throw new JoinCheckError();
-    clearTimeout(timer);
-  };
-  return Promise.race([work(beforeDecisionCommit), expired]).finally(() => clearTimeout(timer));
 }
 
 interface InboxRow {
@@ -136,8 +119,7 @@ type Step =
 const targetOf = (row: InboxRow): RemovalTarget =>
   ({ roomName: row.room_name, roomSid: row.room_sid, identity: row.identity, participantSid: row.participant_sid });
 
-async function attempt(services: Services, eventId: string, deadline: number,
-  beforeDecisionCommit: () => void): Promise<Step> {
+async function attempt(services: Services, eventId: string, deadline: number, phase: Phase): Promise<Step> {
   const { pool } = services;
   // The first reads are bounded like every later statement (F-T-019-1202).
   const first = await transact(pool, async (db): Promise<{ step: Step } | { row: InboxRow; snapshot: Generation }> => {
@@ -152,14 +134,23 @@ async function attempt(services: Services, eventId: string, deadline: number,
       // Scope own_calls: a room that is no call in this database is none of our business (exclusive scope is T-019.1g).
       await limitWaits(db, deadline);
       await completeRow(db, eventId);
-      beforeDecisionCommit();
       return { step: { outcome: "ignored" } };
     }
     return { row, snapshot };
+  }, {
+    beforeCommit: (result) => {
+      if (!result) throw new JoinCheckError();
+      if ("step" in result && result.step.outcome === "ignored") phase.gate();
+    },
+    afterCommit: (result) => {
+      if (result && "step" in result) phase.observeCommit();
+    },
   });
   if ("step" in first) return first.step;
+  phase.checkDecisionTime();
   const { row, snapshot } = first;
   const room = await probeRoom(services, row.room_name);
+  phase.checkDecisionTime();
   return change(pool, async (db, deliver): Promise<Step> => {
     await limitWaits(db, deadline);
     const locked = await one<InboxRow>(db, `SELECT event_id, kind, work, room_name, room_sid, identity, participant_sid
@@ -177,8 +168,15 @@ async function attempt(services: Services, eventId: string, deadline: number,
     await db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [locked.room_name]);
     await limitWaits(db, deadline);
     const outcome = await decideUnderLock(db, deliver, services, locked, snapshot, room);
-    if (outcome !== "outdated") beforeDecisionCommit();
     return outcome === "denied" ? { outcome, target: targetOf(locked) } : { outcome };
+  }, {
+    beforeCommit: (result) => {
+      if (!result) throw new JoinCheckError();
+      if (result.outcome === "allowed" || result.outcome === "denied") phase.gate();
+      else phase.checkDecisionTime();
+    },
+    afterCommit: phase.observeCommit,
+    detach: (dispatch) => detachCleanup(services, dispatch),
   });
 }
 
@@ -186,13 +184,13 @@ async function attempt(services: Services, eventId: string, deadline: number,
 // Resolves once the decision is committed; a removal that stays uncertain is retried by retryInbox, never dropped.
 // Rejects with JoinCheckError when no decision could be made within the lock budget (including every probe or
 // database error): the caller then fails closed.
-export async function processInboxEvent(services: Services, eventId: string, controls?: JoinControls): Promise<JoinOutcome> {
+export async function processInboxEvent(services: Services, eventId: string, controls?: JoinControls,
+  deadline = joinClock.now() + services.config.JOIN_CHECK_LOCK_WAIT_MS): Promise<JoinOutcome> {
   requireTestControls(services.config, controls);
-  const deadline = performance.now() + services.config.JOIN_CHECK_LOCK_WAIT_MS;
   let step: Step | undefined;
   try {
-    while (performance.now() < deadline && (step === undefined || step.outcome === "outdated")) {
-      step = await within(deadline, (beforeCommit) => attempt(services, eventId, deadline, beforeCommit));
+    while (joinClock.now() < deadline && (step === undefined || step.outcome === "outdated")) {
+      step = await waitForPhase(deadline, (phase) => attempt(services, eventId, deadline, phase));
     }
   } catch {
     // A probe or database error, or the lock wait ran out (lock_timeout equals the remaining budget): not decided.
@@ -201,6 +199,23 @@ export async function processInboxEvent(services: Services, eventId: string, con
   if (!("target" in step)) return step.outcome;
   await carryOutRemoval(services, eventId, step.target, controls).catch(() => undefined);
   return "denied";
+}
+
+const detachedByPool = new WeakMap<Services["pool"], Set<Promise<void>>>();
+
+function detachCleanup(services: Services, dispatch: () => void | Promise<void>): void {
+  const pending = Promise.resolve().then(dispatch).catch(() => services.delivery.warnDropped());
+  if (services.config.DEPLOY_ENV !== "test") return;
+  const work = detachedByPool.get(services.pool) ?? new Set<Promise<void>>();
+  detachedByPool.set(services.pool, work);
+  work.add(pending);
+  void pending.finally(() => work.delete(pending));
+}
+
+export async function drainDetached(services: Pick<Services, "pool" | "config">): Promise<void> {
+  requireTestControls(services.config, {});
+  const work = detachedByPool.get(services.pool);
+  while (work?.size) await Promise.all(work);
 }
 
 // ---- Removal (design 4.2). Everything from here to the retry loop talks to LiveKit only, except the bookkeeping.
@@ -290,7 +305,7 @@ async function failClosed(services: Services, item: FailClosedItem, controls?: J
     // and both writes. Cap each statement so a lock timeout can roll back before the response deadline (F-T-019-1221).
     const deadline = performance.now() + FALLBACK_WRITE_BUDGET_MS;
     const persist = <T>(operation: (db: PoolClient) => Promise<T>) =>
-      within(deadline, () => transact(services.pool, async (db) => {
+      waitForPhase(deadline, () => transact(services.pool, async (db) => {
         await limitWaits(db, Math.min(deadline, performance.now() + FALLBACK_STATEMENT_TIMEOUT_MS), 0);
         return operation(db);
       }));
@@ -317,7 +332,7 @@ export function requireTestControls(config: Pick<Services["config"], "DEPLOY_ENV
 export function joinChecker(services: Services, controls?: JoinControls) {
   requireTestControls(services.config, controls);
   return {
-    check: (eventId: string) => processInboxEvent(services, eventId, controls),
+    check: (eventId: string, deadline?: number) => processInboxEvent(services, eventId, controls, deadline),
     failClosed: (item: FailClosedItem) => failClosed(services, item, controls),
   };
 }

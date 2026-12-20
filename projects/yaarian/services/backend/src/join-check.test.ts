@@ -5,14 +5,14 @@ import type { AddressInfo } from "node:net";
 import type { FastifyInstance } from "fastify";
 import { AccessToken } from "livekit-server-sdk";
 import { Pool } from "pg";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { readConfig } from "./config.js";
 import { migrate } from "./db.js";
 import { Delivery } from "./delivery.js";
 import { createWorld, insertJoin, type JoinOverrides, type World } from "./join-fixtures.js";
 import type { RateLimiter } from "./limits.js";
-import { JoinCheckError, processInboxEvent, type JoinOutcome } from "./rooms/join-check.js";
+import { drainDetached, JoinCheckError, processInboxEvent, type JoinOutcome } from "./rooms/join-check.js";
 import type { Media, RoomInfo } from "./rooms/media.js";
 import { buildWebhookApp } from "./rooms/webhook.js";
 import type { Services } from "./services.js";
@@ -31,6 +31,7 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
   let probe: () => Promise<RoomInfo[]>;
 
   beforeAll(async () => { db = await isolatedDatabase(); }, 15_000);
+  afterEach(async () => { await drainDetached(db); });
   afterAll(async () => { await db?.close(); }, 15_000);
   beforeEach(() => {
     closed = [];
@@ -56,6 +57,34 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
   const row = async (id: string) => (await db.pool.query("SELECT * FROM livekit_inbox WHERE event_id = $1", [id])).rows[0];
   const sql = (text: string, args: unknown[] = []) => db.pool.query(text, args);
   const cleanupRows = async (w: World) => (await sql("SELECT * FROM room_cleanup WHERE call_id = $1", [w.id])).rows;
+
+  it("postcommit cleanup cannot hold up a committed denial indefinitely", async () => {
+    const w = await world("ended");
+    const id = await event(w);
+    const config = { ...db.config, JOIN_CHECK_LOCK_WAIT_MS: 800 };
+    // Give a second transaction time to queue for the call row before decision commit.
+    await sql(`CREATE FUNCTION pause_deny() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN PERFORM pg_sleep(0.35); RETURN NEW; END $$`);
+    await sql("CREATE TRIGGER pause_deny BEFORE UPDATE OF work ON livekit_inbox FOR EACH ROW EXECUTE FUNCTION pause_deny()");
+    const holder = await db.pool.connect();
+    await holder.query("BEGIN");
+    const reply = processInboxEvent(services(config), id).then(String, () => "error");
+    try {
+      await new Promise(resolve => setTimeout(resolve, 150));
+      await holder.query("SELECT id FROM calls WHERE id=$1 FOR UPDATE", [w.id]);
+      expect(await row(id)).toMatchObject({ state: "pending", work: "remove" });
+      const result = await Promise.race([reply, new Promise(resolve => setTimeout(() => resolve("waiting"), 1350))]);
+      const locks = await holder.query(`SELECT count(*)::int AS blocked FROM pg_stat_activity
+        WHERE pg_backend_pid() = ANY(pg_blocking_pids(pid)) AND wait_event_type='Lock'
+        AND query LIKE 'SELECT id FROM calls%FOR UPDATE%'`);
+      expect([result, locks.rows[0].blocked]).not.toEqual(["waiting", 1]);
+    } finally {
+      await holder.query("ROLLBACK");
+      holder.release();
+      await reply;
+      await sql("DROP TRIGGER pause_deny ON livekit_inbox");
+    }
+  });
 
   it("adds the work, retry and alert columns in migration 015 without touching the 1c rows", async () => {
     const w = await world();
@@ -138,6 +167,7 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
     const id = await event(w);
     expect(await processInboxEvent(services(), id)).toBe("denied");
     expect(await row(id)).toMatchObject({ work: "remove", state: "pending" });
+    await drainDetached(db);
     expect(closed).toEqual([w.id]);
     expect((await cleanupRows(w))[0]).toMatchObject({ attempts: 4 });
   });
@@ -230,6 +260,28 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
       await Promise.all([released, unlock]);
     }
     // Wait for the original transaction to release the inbox lock.
+    const saved = await sql("SELECT state, work FROM livekit_inbox WHERE event_id=$1 FOR UPDATE", [id]);
+    expect(saved.rows).toEqual([{ state: "pending", work: "check" }]);
+  });
+
+  it("S1D-OD-OPUS-PROBE two waits inside the decision cannot commit after the budget", async () => {
+    const w = await world();
+    const id = await event(w);
+    const p = await db.pool.connect();
+    const b = await db.pool.connect();
+    await p.query("BEGIN");
+    await b.query("BEGIN");
+    await p.query("LOCK TABLE call_participants IN ACCESS EXCLUSIVE MODE");
+    await b.query("LOCK TABLE blocks IN ACCESS EXCLUSIVE MODE");
+    const unlockP = sleep(550).then(async () => { await p.query("ROLLBACK"); p.release(); });
+    const unlockB = sleep(1100).then(async () => { await b.query("ROLLBACK"); b.release(); });
+    try {
+      await expect(processInboxEvent(services({ ...db.config, JOIN_CHECK_LOCK_WAIT_MS: 650 }), id))
+        .rejects.toBeInstanceOf(JoinCheckError);
+    } finally {
+      await Promise.all([unlockP, unlockB]);
+    }
+    await sleep(300);
     const saved = await sql("SELECT state, work FROM livekit_inbox WHERE event_id=$1 FOR UPDATE", [id]);
     expect(saved.rows).toEqual([{ state: "pending", work: "check" }]);
   });
