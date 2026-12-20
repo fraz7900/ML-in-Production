@@ -3,7 +3,6 @@ import {
   CALL_B,
   CALL_ID,
   FRIEND,
-  FRIENDSHIP,
   ME,
   OTHER,
   OTHER_FRIENDSHIP,
@@ -49,12 +48,26 @@ describe("incoming ring", () => {
     expect(h.controller.snapshot()).toEqual(before);
   });
 
+  it("does not ring again for a ring it declined while busy, once the slot is free", async () => {
+    const h = makeHarness();
+    h.controller.handleEvent(ringing(incoming(h.clock)));
+    const busy = incoming(h.clock, { id: CALL_B });
+    h.controller.handleEvent(ringing(busy));
+    h.controller.hangUp(h.controller.snapshot().gen, CALL_ID);
+    h.controller.dismiss(h.controller.snapshot().gen);
+    h.controller.handleEvent(ringing(busy));
+    await settle();
+    expect(h.controller.snapshot().phase).toBe("idle");
+    expect(h.api.of("decline").map((request) => request.args[0])).toEqual([CALL_B, CALL_ID]);
+  });
+
   it("ignores a repeated ring for the current call and for a retired one", async () => {
     const h = makeHarness();
     const call = incoming(h.clock);
     h.controller.handleEvent(ringing(call));
     h.controller.handleEvent(ringing(call));
     expect(h.controller.snapshot().gen).toBe(1);
+    expect(h.api.requests).toHaveLength(0);
     h.controller.hangUp(1, CALL_ID);
     h.controller.dismiss(h.controller.snapshot().gen);
     h.controller.handleEvent(ringing(call));
@@ -113,7 +126,8 @@ describe("accept gate (D-112)", () => {
     const h = makeHarness();
     h.controller.handleEvent(ringing(incoming(h.clock)));
     const { gen } = h.controller.snapshot();
-    h.controller.accept(...intent(gen));
+    const [intentGen, intentId] = intent(gen);
+    h.controller.accept(intentGen, intentId);
     await settle();
     expect(h.api.of("accept")).toHaveLength(0);
     expect(h.controller.snapshot().phase).toBe("incomingRinging");
@@ -310,5 +324,37 @@ describe("accept in flight, expiry, Close and compensation (F-T-015-102)", () =>
     await settle();
     expect(h.controller.snapshot().phase).toBe("active");
     expect(h.api.of("end")).toHaveLength(0);
+  });
+});
+
+describe("timers and terminal snapshots", () => {
+  it("keeps one deadline timer per live state and none after teardown", async () => {
+    const h = makeHarness();
+    h.controller.handleEvent(ringing(incoming(h.clock)));
+    h.controller.accept(h.controller.snapshot().gen, CALL_ID);
+    await settle();
+    expect(h.clock.pendingTimers()).toBe(1);
+    h.controller.hangUp(h.controller.snapshot().gen, CALL_ID);
+    expect(h.clock.pendingTimers()).toBe(0);
+  });
+
+  it("ignores a stale dismiss and keeps the newer terminal snapshot", () => {
+    const h = makeHarness();
+    h.controller.handleEvent(ringing(incoming(h.clock)));
+    const ringGen = h.controller.snapshot().gen;
+    h.clock.advance(60_000);
+    h.controller.dismiss(ringGen);
+    expect(h.controller.snapshot().phase).toBe("ended");
+    h.controller.dismiss(h.controller.snapshot().gen);
+    expect(h.controller.snapshot().phase).toBe("idle");
+  });
+
+  it("rings for a new call over an undismissed terminal snapshot", () => {
+    const h = makeHarness();
+    h.controller.handleEvent(ringing(incoming(h.clock)));
+    h.controller.handleEvent(callEvent("call.cancelled"));
+    expect(h.controller.snapshot().phase).toBe("ended");
+    h.controller.handleEvent(ringing(incoming(h.clock, { id: CALL_B })));
+    expect(h.controller.snapshot()).toMatchObject({ phase: "incomingRinging", callId: CALL_B });
   });
 });

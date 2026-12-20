@@ -23,25 +23,24 @@ export interface CallControllerDeps {
   blockPeer: (peerId: string) => Promise<void>;
 }
 
-/** The local accept intent. `consumed` once a positive proof advanced the slot; `abandoned` if the slot was retired first. */
-interface AcceptIntent {
-  status: "pending" | "consumed" | "abandoned";
-}
-
 interface Slot extends CallIdentity {
   phase: Exclude<CallPhase, "idle">;
   role: CallRole;
   peerId: string;
   /** Start deadline in outgoingStarting, then the server ring deadline. Null once joining. */
   deadlineMs: number | null;
-  intent: AcceptIntent | null;
   media: MediaJoin | null;
   abort: AbortController;
   cancelTimer: () => void;
   endedReason: EndedReason | null;
 }
 
-const LIVE_DEADLINE_PHASES: readonly CallPhase[] = ["outgoingStarting", "outgoingRinging", "incomingRinging", "accepting"];
+const TERMINAL_EVENTS: Readonly<Record<string, EndedReason>> = {
+  "call.declined": "declined",
+  "call.expired": "expired",
+  "call.cancelled": "cancelled",
+  "call.ended": "ended",
+};
 const noop = (): void => undefined;
 const isLive = (slot: Slot | null): slot is Slot => slot !== null && slot.phase !== "ended";
 
@@ -57,7 +56,6 @@ export class CallController {
   private listeners: readonly ((snapshot: CallSnapshot) => void)[] = [];
   private readonly retired = new Set<string>();
   private readonly declined = new Set<string>();
-  private readonly dispatched = new Set<string>();
 
   constructor(private readonly deps: CallControllerDeps) {}
 
@@ -93,10 +91,11 @@ export class CallController {
     if (this.slot !== null) return;
     const base = this.newSlot({ phase: "outgoingStarting", role: "caller", peerId, callId: null, callerId: this.deps.selfId, calleeId: peerId, friendshipId, deadlineMs: this.deps.now() + OUTGOING_START_DEADLINE_MS });
     const attempt = this.move({}, base);
+    const launchedGen = this.gen;
     const create = this.send(() => this.deps.api.createCall(friendshipId));
     void create?.then(
-      (view) => this.onCreateReply(attempt, this.gen, view),
-      (error: unknown) => this.onCreateFailure(attempt, error),
+      (view) => this.onCreateReply(attempt, launchedGen, view),
+      (error: unknown) => this.onCreateFailure(launchedGen, error),
     );
   }
 
@@ -104,12 +103,11 @@ export class CallController {
   accept(gen: number, callId: string | null): void {
     const slot = this.slot;
     if (!this.deps.acceptEnabled || !this.isDisplayed(gen, callId) || slot?.phase !== "incomingRinging") return;
-    const intent: AcceptIntent = { status: "pending" };
-    const accepting = this.move({ phase: "accepting", intent });
+    const accepting = this.move({ phase: "accepting" });
     const send = this.send(() => this.deps.api.act(accepting.callId as string, "accept"));
     void send?.then(
-      (view) => this.onAcceptReply(accepting, intent, view),
-      (error: unknown) => this.onAcceptFailure(accepting, intent, error),
+      (view) => this.onAcceptReply(accepting, view),
+      (error: unknown) => this.onAcceptFailure(accepting, error),
     );
   }
 
@@ -131,7 +129,7 @@ export class CallController {
   /** Foreground and every entry point: a delayed timer cannot keep a ring alive past its deadline. */
   checkDeadlines(): void {
     const slot = this.slot;
-    if (isLive(slot) && slot.deadlineMs !== null && LIVE_DEADLINE_PHASES.includes(slot.phase) && this.deps.now() >= slot.deadlineMs) this.retire("expired");
+    if (isLive(slot) && slot.deadlineMs !== null && this.deps.now() >= slot.deadlineMs) this.retire("expired");
   }
 
   /** Every Block control goes through here: a same-peer Block stops media before the request is made. */
@@ -153,8 +151,9 @@ export class CallController {
     if (!isLive(slot)) return;
     if (event.type === "block.applied") return event.accountId === slot.peerId ? this.retire("blocked") : undefined;
     if (!("callId" in event) || event.callId !== slot.callId) return;
-    const reason = event.type === "call.accepted" ? null : terminalReason(event.type === "call.ended" ? "ended" : event.type.slice("call.".length) as "declined");
-    if (reason !== null) return this.retire(reason);
+    const reason = TERMINAL_EVENTS[event.type];
+    if (reason !== undefined) return this.retire(reason);
+    if (event.type !== "call.accepted") return;
     if (slot.phase === "outgoingRinging") this.beginJoin();
     else if (slot.phase === "incomingRinging") this.retire("answeredElsewhere");
   }
@@ -197,8 +196,8 @@ export class CallController {
     if (call.state === "accepted") this.beginJoin();
   }
 
-  private onCreateFailure(_attempt: Slot, error: unknown): void {
-    if (this.slot?.phase === "outgoingStarting") this.retire(createFailureReason(error));
+  private onCreateFailure(launchedGen: number, error: unknown): void {
+    if (this.isCurrentAttempt(launchedGen)) this.retire(createFailureReason(error));
   }
 
   /** A reply for a retired attempt can only compensate, and only for a call this attempt itself created. */
@@ -209,8 +208,7 @@ export class CallController {
     else if (call.state === "accepted") this.dispatchAction(call.id, "end");
   }
 
-  private onAcceptReply(accepting: Slot, intent: AcceptIntent, view: CallView): void {
-    if (intent.status === "consumed") return;
+  private onAcceptReply(accepting: Slot, view: CallView): void {
     if (this.isCurrent(accepting)) this.checkDeadlines();
     const { call } = view;
     if (!this.isCurrent(accepting)) return this.compensateAbandoned(accepting, view);
@@ -218,12 +216,11 @@ export class CallController {
     const reason = terminalReason(call.state);
     if (reason !== null) return this.retire(reason);
     if (view.acceptedByThisSession !== true) return this.retire("answeredElsewhere");
-    intent.status = "consumed";
     this.beginJoin();
   }
 
-  private onAcceptFailure(accepting: Slot, intent: AcceptIntent, error: unknown): void {
-    if (!this.isCurrent(accepting) || intent.status !== "pending") return;
+  private onAcceptFailure(accepting: Slot, error: unknown): void {
+    if (!this.isCurrent(accepting)) return;
     this.checkDeadlines();
     if (!this.isCurrent(accepting)) return;
     const failure = classifyAcceptFailure(error);
@@ -232,7 +229,6 @@ export class CallController {
 
   /** An abandoned accept that succeeded with positive proof of this session's win owes the peer one `end`. */
   private compensateAbandoned(accepting: Slot, view: CallView): void {
-    if (accepting.intent?.status !== "abandoned") return;
     if (matchesIdentity(view.call, accepting) && view.call.state === "accepted" && view.acceptedByThisSession === true) {
       this.dispatchAction(view.call.id, "end");
     }
@@ -266,7 +262,6 @@ export class CallController {
     if (!isLive(slot)) return;
     slot.cancelTimer();
     slot.abort.abort();
-    if (slot.intent?.status === "pending") slot.intent.status = "abandoned";
     if (slot.callId !== null) this.remember(this.retired, slot.callId);
     this.releaseMedia(slot.media);
     this.gen += 1;
@@ -280,15 +275,14 @@ export class CallController {
     this.gen += 1;
     const next: Slot = { ...base, ...patch };
     const armGen = this.gen;
-    const armed = next.deadlineMs !== null && LIVE_DEADLINE_PHASES.includes(next.phase);
-    const cancelTimer = armed ? this.deps.setTimer(() => (this.gen === armGen ? this.checkDeadlines() : undefined), Math.max(0, (next.deadlineMs as number) - this.deps.now())) : noop;
+    const cancelTimer = next.deadlineMs !== null ? this.deps.setTimer(() => (this.gen === armGen ? this.checkDeadlines() : undefined), Math.max(0, (next.deadlineMs as number) - this.deps.now())) : noop;
     this.slot = { ...next, cancelTimer };
     this.emit();
     return this.slot;
   }
 
-  private newSlot(fields: Omit<Slot, "intent" | "media" | "abort" | "cancelTimer" | "endedReason">): Slot {
-    return { ...fields, intent: null, media: null, abort: new AbortController(), cancelTimer: noop, endedReason: null };
+  private newSlot(fields: Omit<Slot, "media" | "abort" | "cancelTimer" | "endedReason">): Slot {
+    return { ...fields, media: null, abort: new AbortController(), cancelTimer: noop, endedReason: null };
   }
 
   private clearEnded(): void {
@@ -304,7 +298,7 @@ export class CallController {
   }
 
   private isCurrent(slot: Slot): boolean {
-    return this.slot !== null && this.slot.phase === slot.phase && this.slot.abort === slot.abort && this.slot.intent === slot.intent && this.slot.callId === slot.callId;
+    return this.slot !== null && this.slot.phase === slot.phase && this.slot.abort === slot.abort;
   }
 
   private isCurrentAttempt(launchedGen: number): boolean {
@@ -319,12 +313,9 @@ export class CallController {
     }
   }
 
-  /** One REST action per (call, action); refused after `destroy`. Errors are swallowed: teardown already happened. */
+  /** One best-effort REST action; refused after `destroy`. Errors are swallowed: teardown already happened. */
   private dispatchAction(callId: string | null, action: "cancel" | "decline" | "end"): void {
     if (callId === null) return;
-    const key = `${callId}:${action}`;
-    if (this.dispatched.has(key)) return;
-    this.dispatched.add(key);
     void this.send(() => this.deps.api.act(callId, action))?.catch(() => undefined);
   }
 

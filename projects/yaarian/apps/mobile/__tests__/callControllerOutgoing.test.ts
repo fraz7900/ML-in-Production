@@ -214,3 +214,42 @@ describe("outgoing ringing", () => {
     expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "ended" });
   });
 });
+
+describe("a timely reply that carries an already past server deadline", () => {
+  it("ends expired without binding and without any remote action", async () => {
+    const h = makeHarness();
+    h.controller.start(FRIENDSHIP, FRIEND);
+    h.api.last("create").resolve(view(callAt(h.clock, { createdAt: iso(h.clock.now() - 60_000), ringExpiresAt: iso(h.clock.now()) })));
+    await settle();
+    expect(h.controller.snapshot()).toMatchObject({ phase: "ended", endedReason: "expired", callId: null });
+    expect(h.api.requests.map((request) => request.op)).toEqual(["create"]);
+  });
+});
+
+describe("a stale create settling while the next attempt is starting", () => {
+  it("compensates the old reply and never binds it to the new attempt", async () => {
+    const h = makeHarness();
+    h.controller.start(FRIENDSHIP, FRIEND);
+    h.controller.hangUp(h.controller.snapshot().gen, null);
+    h.controller.dismiss(h.controller.snapshot().gen);
+    h.controller.start(FRIENDSHIP, FRIEND);
+    const second = h.controller.snapshot();
+    h.api.of("create")[0]!.resolve(view(callAt(h.clock, { id: "call_EEEEEEEEEEEEEEEEEEEEEE" })));
+    await settle();
+    expect(h.controller.snapshot()).toEqual(second);
+    expect(h.api.of("cancel")).toHaveLength(1);
+    expect(h.api.last("cancel").args).toEqual(["call_EEEEEEEEEEEEEEEEEEEEEE"]);
+  });
+
+  it("ignores the old attempt's failure", async () => {
+    const h = makeHarness();
+    h.controller.start(FRIENDSHIP, FRIEND);
+    h.controller.hangUp(h.controller.snapshot().gen, null);
+    h.controller.dismiss(h.controller.snapshot().gen);
+    h.controller.start(FRIENDSHIP, FRIEND);
+    const second = h.controller.snapshot();
+    h.api.of("create")[0]!.reject(new ApiError("receiving_off", 409));
+    await settle();
+    expect(h.controller.snapshot()).toEqual(second);
+  });
+});

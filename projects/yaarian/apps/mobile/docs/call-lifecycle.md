@@ -46,7 +46,7 @@ acceptance evidence, deadlines and media handles. Media handles and credentials 
 | `outgoingStarting` | Reserve peer and friendship and stamp a 10 s start deadline before the create POST. | Timely matching reply binds the ID and server deadline. Terminal evidence → teardown. Accepted creation reply or buffered acceptance for that ID → `joining` when authoritative. Buffer overflow → `outgoingRinging` for an immediate GET before any join. Otherwise ring or expire. |
 | `outgoingRinging` | Bound server ID and originating caller ownership. | Matching server acceptance → `joining`. Deadline, terminal evidence or local termination → teardown. |
 | `incomingRinging` | Valid ring addressed to this account with a live deadline. | Accept when the rollout gate is enabled → `accepting`. Accepted hint or read without local intent → `ended(answeredElsewhere)`. Deadline, terminal evidence or local termination → teardown. |
-| `accepting` | Record local intent before sending accept. Keep the original ring deadline. | Matching current proof of callee ownership and acceptance → `joining`. An accepted action reply or a fresh accepted GET after conflict or ambiguous failure, without proof → `ended(answeredElsewhere)`. Accept 409 or ambiguous failure keeps the intent live and requires a fresh GET. A bare accepted hint prompts reconciliation. Mismatch, other definitive failure, deadline or terminal evidence → teardown with its actual reason. |
+| `accepting` | Record local intent before sending accept. Keep the original ring deadline. | Matching current proof of callee ownership and acceptance → `joining`. An accepted action reply or a fresh accepted GET after conflict or ambiguous failure, without proof → `ended(answeredElsewhere)`. Only a `conflict` or `ring_expired` 409, a 5xx, a timeout or a transport failure keeps the intent live and requires a fresh GET; an eligibility 409 (`no_mutual_consent`, `receiving_off`, `quiet_hours`, `not_warmed_up`, `blocked`, `suspended`, `not_friends`, `not_adult`) tears down with that reason (F-T-015-301). A bare accepted hint prompts reconciliation. Mismatch, other definitive failure, deadline or terminal evidence → teardown with its actual reason. |
 | `joining` | Require ownership and server acceptance. Prepare signaling and audio, fetch token with bounded provisioning retries and connect with capture disabled. | Successful current room connection and transfer of room and audio ownership → `active`. Failure, disconnect, terminal evidence or local termination → teardown. |
 | `active` | Connected room, proven acceptance and a current capture lease. UI can show connecting while publication is pending. | Current audio operations update the snapshot. Activation failure, disconnect, terminal evidence or local termination → teardown. |
 | `ending` | Invalidate ownership and detach media synchronously. | In the same action → `ended(reason)`. Remote cleanup may still be in flight. |
@@ -99,13 +99,16 @@ stop all known owned local tracks before initiating room disconnect. If disconne
 explicit second stop on the captured tracks. Unpublish by captured track identity. Keep detached resources
 available for compensation until pending operations settle. Release the live slot without waiting for
 network or native cleanup. Remote actions may start only after local teardown has begun.
-An accept 409 alone does not trigger teardown or cancel the guarded recovery read while the original intent
-and deadline are live.
+An accept 409 with code `conflict` or `ring_expired` alone does not trigger teardown or cancel the guarded recovery
+read while the original intent and deadline are live. A 409 with an eligibility code is a definitive refusal of a
+still-ringing call: it tears down with its real reason and sends no `decline` (F-T-015-301).
 
 Hang-up uses the current authoritative server state and ownership. A proven owner sends `end` for an accepted
 call, including during joining. A ringing caller sends `cancel`. A ringing callee sends `decline`. After a
 conflict on a retired slot, a single fresh GET can correct a ringing cancel or decline to `end` only with
-positive ownership proof for that exact retired call. An accepted hint or state alone never permits a callee
+positive ownership proof for that exact retired call. A local failure teardown of an accepted call (token
+exhaustion, connect failure, permission denial, disconnect) sends one deduplicated `end` for a proven owner, so the
+peer is not left alone in an accepted call (F-T-015-303); a failure of a ringing call sends nothing. An accepted hint or state alone never permits a callee
 to end a winner's call. A busy decline belongs to a separate ring and gets no correction. Deduplicate
 compensating `end` per retired call. A never-bound create cannot send a call action until its matching reply
 identifies the call. A timed-out create without an ID cannot be recovered from the current contract.
@@ -175,7 +178,8 @@ GET and has no replay or list for an unknown ID. Treat events and REST as one mo
 an evidence sequence on read start, apply only a current matching response, and drop reads overtaken by
 newer authoritative evidence. Terminal evidence, once applied, closes the slot.
 
-An accept 409 can mean another callee session won or the call became terminal. Keep `accepting`, as for
+An accept 409 with code `conflict` or `ring_expired` can mean another callee session won or the call became
+terminal. Keep `accepting`, as for
 ambiguous 5xx (including provisioning 503), request timeout or transport failure. Preserve the original
 local intent and deadline. Increment the read sequence and mark one fresh guarded GET owed **after** that
 response or failure. If an older read is in flight, let it settle or time out without satisfying the obligation,

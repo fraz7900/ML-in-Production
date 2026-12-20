@@ -31,6 +31,38 @@ describe("joining and active", () => {
   });
 });
 
+describe("teardown robustness", () => {
+  it("completes the teardown and still sends the remote action when the media release throws", async () => {
+    const h = makeHarness();
+    await ringingOutgoing(h);
+    h.controller.handleEvent(callEvent("call.accepted"));
+    h.media.joins[0]!.resolve({
+      release: () => {
+        throw new Error("native");
+      },
+    });
+    await settle();
+    h.controller.hangUp(h.controller.snapshot().gen, CALL_ID);
+    await settle();
+    expect(h.controller.snapshot().phase).toBe("ended");
+    expect(h.api.of("end")).toHaveLength(1);
+  });
+
+  it("ignores a join failure that settles after the call was retired and another call started", async () => {
+    const h = makeHarness();
+    await ringingOutgoing(h);
+    h.controller.handleEvent(callEvent("call.accepted"));
+    h.controller.hangUp(h.controller.snapshot().gen, CALL_ID);
+    h.controller.dismiss(h.controller.snapshot().gen);
+    h.controller.start(FRIENDSHIP, FRIEND);
+    const second = h.controller.snapshot();
+    h.media.joins[0]!.reject(new Error("late"));
+    await settle();
+    expect(h.controller.snapshot()).toEqual(second);
+    expect(h.api.of("end")).toHaveLength(1);
+  });
+});
+
 describe("hang-up action by authoritative state (F-T-015 hang-up row)", () => {
   it("ends an accepted call, including during joining, after the local teardown started", async () => {
     const joining = makeHarness();
@@ -206,6 +238,14 @@ describe("session destruction", () => {
     h.controller.start(FRIENDSHIP, FRIEND);
     expect(h.api.requests.map((request) => request.op)).toEqual(["create"]);
     expect(h.controller.snapshot().phase).toBe("idle");
+  });
+
+  it("does not ring for an incoming call after destruction", () => {
+    const h = makeHarness();
+    h.controller.destroy();
+    h.controller.handleEvent(ringing(incoming(h.clock)));
+    expect(h.controller.snapshot().phase).toBe("idle");
+    expect(h.api.requests).toHaveLength(0);
   });
 
   it("stops live media at once and sends no end or Block afterwards", async () => {
