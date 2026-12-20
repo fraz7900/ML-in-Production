@@ -7,23 +7,24 @@
     "provider": "claude-default/claude-sonnet-5-5",
     "agent_id": "468e7965-d827-4820-8d7a-51a0752250fd"
   },
-  "branch": "mu/1d-iv-main",
-  "head_commit": "a2d58a6556cc89e54f950d3765086846a6866d25",
+  "branch": "mu/1d-iv-b-main",
+  "head_commit": "e6c1246a63a392f3e341f4012e4560ead7c1538a",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-105-restack",
   "files_changed": [
     "projects/yaarian/services/backend/src/app.ts"
   ],
   "commands_run": [
-    "git merge origin/main into agent/T-019-1d-iv (7 conflicts)",
-    "npm ci --ignore-scripts; npm run typecheck; npm run lint",
-    "npm run test -w @yaarian/backend (19 files, 451 tests pass)",
-    "gh pr checks 110 (all pass)"
+    "git merge origin/main into agent/T-019-1d-iv-b (4 conflicts, resolved branch side where main==old base)",
+    "diff origin/main HEAD vs 4f9d9d0 4f08226: files, changed lines, numstat identical",
+    "npm ci --ignore-scripts; typecheck; lint",
+    "npm run test -w @yaarian/backend (22 files, 469 tests pass)",
+    "gh pr checks 111 (all pass)"
   ],
-  "test_output_tail": "backend 451 passed; CI check 3.11, 3.12, yaarian pass",
+  "test_output_tail": "backend 469 passed; CI check 3.11, 3.12, yaarian pass",
   "metrics_files": [],
   "assumptions": [
-    "PR #110 now a2d58a6 (was 4f9d9d0): merge dc9ec6c + fix a2d58a6 restoring markIngress in app.ts. Untracked data_unused at worktree root still needs operator removal."
+    "PR #111 now e6c1246 (was 4f08226): single merge commit, no fix commit needed. Untracked data_unused at worktree root still needs operator removal."
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T16:54:10.478758+00:00"
+  "written_at": "2026-12-20T17:07:36.955837+00:00"
 }

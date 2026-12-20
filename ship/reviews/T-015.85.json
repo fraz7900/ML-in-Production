@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "PASS",
+  "reviewed_head": "fb2818dc401df928c5f24b61e0db4c1cf8d20a42",
+  "base": "63b95ed2de31739fd8457d122b5129021a628572",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b91bc7ce-b66e-480b-9419-23420cc1c4d5"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T17:07:51.738421+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for PR #88 at fb2818d (restack only). The diff against origin/main (63b95ed) matches 04f2bd4 to 7812aed across all 14 files, 1,312 additions and 32 deletions, including exact changed lines in order. Mobile src/api is identical to main. npm ci --ignore-scripts, typecheck and lint passed. All 133 tests in the 10 touched mobile suites passed serially, including the F-T-015-801 reproduction and room handle release tests. All three PR checks passed (check 3.11, check 3.12 and yaarian).",
+    "findings": []
+  }
+}

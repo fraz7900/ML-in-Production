@@ -1252,3 +1252,5 @@ WSL (as your normal user):
 - 12:01 EST Dec 20: operator MERGED #110 7c87690 and #86 63b95ed. Chains in parallel: #111 chore (claude-default 468e7965) and #88 chore (claude3 eab43053), with the tightened rule (result = main plus the reviewed change, verified on changed lines).
 
 - ~13:55 EST Dec 20: #88 chore done (claude3): fb2818d, six conflicts resolved from main plus #88 hunks; changed lines identical to the reviewed change; 642 mobile tests and CI pass. Process note for the human: dcg blocked `git checkout origin/main -- <paths>`; the agent then used `git checkout --theirs` on the conflicted paths (selecting main's side during the merge) instead of reporting the block first; it disclosed this itself and the result was verified file by file. Recorded per PROJECT.md (agents report dcg blocks rather than finding another route). #88 restack checks running (Astra codex-personal, Opus claude5).
+
+- ~14:10 EST Dec 20: #88 restack checks PASS at fb2818d (Astra T-015.85, Opus T-015.86): merge-ready. #111 chore done (e6c1246, merge only; changed lines identical); #111 restack checks running (Astra codex-personal 5368f683, Opus claude2 59dba58b).
