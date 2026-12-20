@@ -154,10 +154,16 @@ Keep each head green and do not advertise v2 until the full exchange works.
    that changes on own toggle transitions, even without confirmation. Capture it with the queued friend
    job. At dispatch recheck active membership, mutual, exact projection, viewer write stamp and
    per-socket authorization. Drop if any fails. **Generation equality is a confirmation check only.**
-   If only the base changed, deliver the original offer and receipt unchanged. Never silently drop it
-   or mint a new receipt. Confirm returns 409 `conflict` (410 if expired), triggering the existing
-   fresh GET and confirmation path. Bound lock waits, never await network ACKs under locks and never
-   expose internal stamps on the wire.
+   If only the base changed, **mint a fresh receipt at dispatch** (D-116, F-T-028-1501): in the same
+   dispatch transaction, after the checks above pass, issue the offer for the recipient on the
+   generation read there, with a new expiry. Never silently drop a still-current projection and never
+   deliver the receipt minted at queue time, because its POST would 409 and a 409 could date a delayed
+   event before the viewer's own read (a timing hint about a silent revoke). The fresh receipt carries
+   only the mutual projection the check just proved current, so it reveals nothing about the friend's
+   toggle beyond what that projection shows. A projection that is no longer current gets no receipt.
+   Confirm still returns 409 `conflict` (410 if expired) for a receipt on an older base, triggering the
+   existing fresh GET and confirmation path. Bound lock waits, never await network ACKs under locks
+   and never expose internal stamps on the wire.
 3. Confirm atomically under the same locks. Check the receipt as above. On a matching base record the
    **offered** projection. Keep the revision on equality, otherwise add one after initialization.
    Rotate the generation on **every** success, including equality. Commit before replying. One of
@@ -183,11 +189,12 @@ confirm. Inspect stored state before recovery so a read cannot repair a missing 
 | 605 | Gate dispatch, revoke before release, drain. No friend frame, no mark, next confirmed X still 3. Bypass both mutual and exact-projection checks through final send authorization, keeping session, membership and stamp checks. The unexpected frame must fail the test even without a confirm. Removing only the mutual check is equivalent here (903). |
 | 606 | Receive Y, confirm 4 and inspect persistence, revoke before any GET, recover X at 5. Repeat losing the POST before commit (X at 3), then losing only its response (X at 5). |
 | 607 | Abort a real GET and observe HTTP close before releasing account locks. Enable only after close, drain, revoke. First recovery still confirms X at 3. Repeat with response lost after snapshot. |
-| 901 | Hold a GET offer of X at generation 7. Friend enables, queuing Y at 7. Confirm X at 3, rotating to 8. Release Y on a healthy socket before expiry. Assert the original receipt arrives, its POST returns 409 without a write and a fresh GET and confirm yield Y at 4. No push, reconnect, foreground or further toggle. |
+| 901 | Hold a GET offer of X at generation 7. Friend enables, queuing Y at 7. Confirm X at 3, rotating to 8. Release Y on a healthy socket before expiry. Assert a receipt freshly minted at dispatch (not the queued one) arrives and its POST returns 200 directly, Y at 4, with no 409 and no extra GET (D-116). A replay of it then returns 409. No push, reconnect, foreground or further toggle. If the friend revokes before release, no frame and no receipt are produced. |
 
 Port `ship/reports/review-artifacts/T-028/d-astra-model.py 901` as a failing-first backend schedule.
 The old dispatch gate strands the viewer at X at 3. The model's `race(False)` control gives the
-required recovery. Use `mutation()` in the same model for the 605 control (F-T-028-903).
+required recovery (the 901 fix first delivered the original receipt, which stalls on a 409; D-116 mints
+a fresh one at dispatch instead, so the recovery is a direct confirm). Use `mutation()` in the same model for the 605 control (F-T-028-903).
 
 Also test lost PUT plus lost echo, warm-up on both sides, old and new clients together, multiple hidden
 cycles in both directions, mine off, equal confirmations, forged/cross-viewer/replayed receipts, expiry
@@ -344,6 +351,14 @@ Keep the ordered writes, two reads total and final verified value 2 with checkin
 All other H1 exclusions stand. In particular retain delta “4 OFF pending at timeout is sent even when
 it equals cache” and “3 ignored ON while detached can erase the queued OFF”, A2b, A3h, F12, F13,
 all other M4 and sign-out checks. Fixture and timing harness adaptation alone authorizes no weakening.
+
+## Follow-up record (D-116)
+
+- F-T-028-1501 (MINOR, Opus review of #75): delivering the original stale-base receipt let a 409 date a
+  delayed event before the viewer's own read. Fixed by minting a fresh receipt at dispatch for a
+  still-current projection (D-116); the "never mint" rule above is lifted for that case only.
+- F-T-028-1502: T-028 backend lands before T-014 Contract A, per D-112. The receipt and revision work
+  does not depend on the accepting-session marker; the two touch different files and ship in either order.
 
 ## Rejected alternatives
 
