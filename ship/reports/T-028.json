@@ -3,32 +3,25 @@
   "task": "T-028",
   "status": "done",
   "agent": {
-    "role": "worker",
-    "provider": "codex-academic/gpt-6.3-astra",
-    "agent_id": "09ada8d3-0504-4d8d-8f54-b97a2f325761"
+    "role": "implementer",
+    "provider": "claude4/claude-sonnet-5-5",
+    "agent_id": "f568a558-8213-484b-ae59-a083b85839f3"
   },
-  "branch": "docs/T-028-ordering-rule",
-  "head_commit": "1f06999eb3b05b3346202355635904c245dab087",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-028-ordering-design",
-  "files_changed": [
-    "projects/yaarian/apps/mobile/docs/client-sync.md",
-    "projects/yaarian/apps/mobile/docs/consent_schedule_count.py"
-  ],
+  "branch": "restack/C-103",
+  "head_commit": "77266f399d9e1ff0dee5455e9fac73f63e05e150",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/restack-0733",
+  "files_changed": [],
   "commands_run": [
-    "python3 -I projects/yaarian/apps/mobile/docs/consent_schedule_count.py",
-    "bash scripts/check.sh",
-    "git diff --check d5cbce0..HEAD"
+    "git merge origin/main (A, #107 19a2bba->602781a)",
+    "git rebase --onto origin/main origin/agent/T-014-backend-a (B, #93 8b28109->7ed4b20, force-with-lease, base retargeted to main)",
+    "git merge origin/main (C, #103 df54f5d->77266f3, base retargeted to main)",
+    "git merge agent/T-019-1d (C, #104 0b8bb42->15e9772)"
   ],
-  "test_output_tail": "83 passed, 1 optional GPU skip. Replayed both d5cbce0 counterexample scripts, future-base OFF assertion red at ece8f14 then green. No full mobile Jest. Scratch deleted, cleanup log read-only.",
-  "metrics_files": [
-    "S1=426",
-    "max_choices=13",
-    "seed_prefixes=15",
-    "deviation_position_sets=372"
-  ],
+  "test_output_tail": "",
+  "metrics_files": [],
   "assumptions": [
-    "T-028 slice 3 D-136 revision PR #106 head 1f06999eb3b05b3346202355635904c245dab087 pushed and Round-4 body verified. Proposed additive v3 ordered schemas, installation writer, op, era, writeSeq, base, high, ownVersion. Restore resets OFF. Measure isolation and latency in implementation. 1982 pending D-137. Delta review before #95/#94."
+    "Restack chores only, no code or test content changes. Task branches were checked out in other worktrees, so I worked on scratch local branches and pushed HEAD to the remote task branches. #107 addendum conflict resolved to 19a2bba's version (equal to main plus #107's own edits). #103 logging.ts and webhook.ts add/add conflicts resolved to 1d's version (main equals the 1c head for those files). typecheck and lint pass on all four heads; CI check (3.11), check (3.12) and yaarian pass on #107, #93, #103 and #104."
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T12:31:44.315137+00:00"
+  "written_at": "2026-12-20T12:40:04.731583+00:00"
 }

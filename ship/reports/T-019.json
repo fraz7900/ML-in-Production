@@ -1,26 +1,35 @@
 {
   "schema": 1,
   "task": "T-019",
-  "status": "blocked",
+  "status": "done",
   "agent": {
     "role": "worker",
     "provider": "codex-work/gpt-6.2-sol",
     "agent_id": "4323e318-2848-4d7b-9adf-09d493f49c82"
   },
   "branch": "agent/T-019-1d-iv",
-  "head_commit": "13e0f20201f355b967b811f964eabf6c5215cee2",
+  "head_commit": "b4dc73b4e599e71bd99d14b7510a84b11741876f",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-iv",
   "files_changed": [],
-  "commands_run": [],
-  "test_output_tail": "Checks not run; stopped at the specification and verbatim acceptance-test conflict.",
+  "commands_run": [
+    "npm ci --ignore-scripts",
+    "npm run typecheck",
+    "npm run lint",
+    "npm run test -w @yaarian/backend -- --maxWorkers=1",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
+  ],
+  "test_output_tail": "AT-1232, AT-1302 and AT-1304 match the saved reviewer tests. Rebased failing-first reproduction verified. Final backend, repo gate, and all three CI checks passed. R8–R11 and the D-138 alert and shutdown behavior are in draft PR #110. Critical reviews remain pending.",
   "metrics_files": [
     "slice=1d-iv",
-    "head=13e0f20",
-    "draft PR=none; stopped before commits"
+    "draft PR=#110",
+    "head=b4dc73b4e599e71bd99d14b7510a84b11741876f",
+    "base=2e80e7598604ea140f09ae6641a43a143baf7663",
+    "tests-first=009d754",
+    "changed lines=477",
+    "backend tests=371 passed",
+    "schedules=111 passed"
   ],
   "assumptions": [],
-  "open_questions": [
-    "Resolve F-T-019-1343 for AT-1302: R10 clears retry timers on app close, but the saved test closes the webhook app before polling for the retry write. Specify an owner that stays alive through the poll or authorize a reviewer-approved setup change. Also resolve section 10.5 listing livekit_removal_unpersisted in 1d-iv and assigning its outage-alert rule to 1d-iv-b."
-  ],
-  "written_at": "2026-12-20T12:18:43.154201+00:00"
+  "open_questions": [],
+  "written_at": "2026-12-20T12:39:27.861618+00:00"
 }
