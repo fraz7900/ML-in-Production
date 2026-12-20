@@ -108,14 +108,19 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
       expect(await row(id)).toMatchObject({ state: "pending", work: "remove" });
       allowList();
       const result = await Promise.race([reply, new Promise(resolve => setTimeout(() => resolve("waiting"), 1350))]);
-      const locks = await holder.query(`SELECT count(*)::int AS blocked FROM pg_stat_activity
+      const cleanupLocks = () => holder.query(`SELECT count(*)::int AS blocked FROM pg_stat_activity
         WHERE pg_backend_pid() = ANY(pg_blocking_pids(pid)) AND wait_event_type='Lock'
         AND query LIKE 'SELECT id FROM calls%FOR UPDATE%'`);
+      const locks = await cleanupLocks();
       expect([result, locks.rows[0].blocked, members.length, removeCalls.length])
         .not.toEqual(["waiting", 1, 1, 0]);
       expect(members).toEqual([]);
-      // AT-1231b+: require both observations while cleanup is still blocked on the held call lock.
-      expect([result, locks.rows[0].blocked, removeCalls.length]).toEqual([204, 1, 1]);
+      // AT-1231b+: observe the response and removal before releasing the lock.
+      expect([result, removeCalls.length]).toEqual([204, 1]);
+      await expect.poll(async () => {
+        await holder.query("SELECT pg_stat_clear_snapshot()");
+        return (await cleanupLocks()).rows[0].blocked;
+      }).toBe(1);
     } finally {
       allowList();
       await holder.query("ROLLBACK");
