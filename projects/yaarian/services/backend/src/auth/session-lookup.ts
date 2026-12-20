@@ -1,4 +1,4 @@
-import type { Pool, PoolClient } from "pg";
+import type { Pool } from "pg";
 
 import { one, type Db } from "../db.js";
 import {
@@ -33,10 +33,17 @@ function within<T>(pending: Promise<T>, ms: number, onLate?: (value: T) => void)
   });
 }
 
-function capsFor(deadline: Deadline): { statementMs: number; lockMs: number } {
-  const remaining = Math.floor(remainingMs(deadline));
-  if (remaining < 1) throw budgetExpired();
-  return { statementMs: Math.min(AUTH_STATEMENT_CAP_MS, remaining), lockMs: Math.min(AUTH_LOCK_CAP_MS, remaining) };
+// Reserve time for a SET LOCAL reply before dispatching SELECT with its server caps.
+const capsFor = (remaining: number) =>
+  Math.min(AUTH_STATEMENT_CAP_MS, remaining - Math.min(25, Math.floor(remaining / 2)));
+const setCaps = (ms: number) => `SET LOCAL statement_timeout = ${ms}; SET LOCAL lock_timeout = ${Math.min(AUTH_LOCK_CAP_MS, ms)}`;
+
+// A clean SELECT/ROLLBACK can finish up to 5 ms late. Only the connection can be reused after the deadline.
+const CLEANUP_GRACE_MS = 5;
+function roundTrip<T>(query: () => Promise<T>, deadline?: Deadline, grace = 0, cap = AUTH_STATEMENT_CAP_MS): Promise<T> {
+  const ms = Math.min(cap + AUTH_CLIENT_MARGIN_MS, deadline ? Math.floor(remainingMs(deadline) + grace) : Infinity);
+  if (ms < 1) throw budgetExpired();
+  return within(query(), ms);
 }
 
 // A database-side cap firing is the same outcome as the budget: 503 internal.
@@ -44,44 +51,50 @@ const SERVER_CAP_CODES = new Set(["57014", "55P03"]);
 const isServerCap = (error: unknown) => typeof error === "object" && error !== null && "code" in error &&
   SERVER_CAP_CODES.has(String((error as { code: unknown }).code));
 
-/** Pool path: a bounded connection wait, then a read-only transaction whose caps are the remaining budget. */
 async function lookupOnPool(pool: Pool, tokenHash: string, deadline: Deadline | undefined): Promise<Session | undefined> {
-  const waitMs = deadline ? Math.floor(remainingMs(deadline)) : undefined;
-  if (waitMs !== undefined && waitMs < 1) throw budgetExpired();
+  const remaining = () => deadline ? Math.floor(remainingMs(deadline)) : Infinity;
+  const waitMs = remaining();
+  if (waitMs < 1) throw budgetExpired();
   const pending = pool.connect();
-  // A grant that arrives after the budget is released at once, never held or leaked.
-  const client: PoolClient = waitMs === undefined ? await pending : await within(pending, waitMs, (late) => late.release());
-  let caps: ReturnType<typeof capsFor>;
-  try {
-    caps = capsFor(deadline ?? { expiresAt: performance.now() + AUTH_STATEMENT_CAP_MS });
-  } catch (error) {
+  const client = deadline ? await within(pending, waitMs, (late) => late.release()) : await pending;
+  const afterConnect = remaining();
+  if (afterConnect < 1) {
     client.release();
-    throw error;
+    throw budgetExpired();
   }
-  const { statementMs, lockMs } = caps;
+  let statementMs = capsFor(afterConnect);
   let failure: Error | true | undefined;
+  let row: Session | undefined;
+  let selected: boolean;
   try {
-    await client.query(`BEGIN READ ONLY; SET LOCAL statement_timeout = ${statementMs}; SET LOCAL lock_timeout = ${lockMs}`);
-    const row = await within(one<Session>(client, SESSION_SQL, [tokenHash]), statementMs + AUTH_CLIENT_MARGIN_MS);
-    await client.query("ROLLBACK");
-    if (deadline && remainingMs(deadline) <= 0) throw budgetExpired();
-    return row;
+    await roundTrip(() => client.query(`BEGIN READ ONLY; ${setCaps(statementMs)}`), deadline);
+    const left = remaining();
+    if (left >= 1 && statementMs > left) {
+      statementMs = capsFor(left);
+      await roundTrip(() => client.query(setCaps(statementMs)), deadline);
+    }
+    selected = statementMs <= remaining();
+    if (selected) {
+      row = await roundTrip(() => one<Session>(client, SESSION_SQL, [tokenHash]), deadline, CLEANUP_GRACE_MS, statementMs);
+    }
+    await roundTrip(() => client.query("ROLLBACK"), deadline, CLEANUP_GRACE_MS);
   } catch (error) {
-    // Cancel by discarding: a connection with an unknown statement outcome never goes back to the pool.
     failure = error instanceof Error ? error : true;
     throw isServerCap(error) ? budgetExpired() : error;
   } finally {
     client.release(failure);
   }
+  if (!selected) throw budgetExpired();
+  return row;
 }
 
 /**
  * The session row for a token hash. On a `Pool` the lookup runs under the section-11 caps (own connection, statement
- * cap min(1.5 s, remaining budget), lock cap 1 s). On a `PoolClient` the caller's transaction owns its caps, so only
- * the budget is checked before the query.
+ * cap at most 1.5 s and a lock cap at most 1 s). On a `PoolClient` the transaction owner manages caps and cleanup.
  */
 export async function lookupSession(db: Db, tokenHash: string, deadline?: Deadline): Promise<Session | undefined> {
-  if (!("release" in db)) return lookupOnPool(db, tokenHash, deadline);
-  if (deadline && remainingMs(deadline) < 1) throw budgetExpired();
-  return one<Session>(db, SESSION_SQL, [tokenHash]);
+  if ("release" in db && deadline && remainingMs(deadline) < 1) throw budgetExpired();
+  const row = "release" in db ? await one<Session>(db, SESSION_SQL, [tokenHash]) : await lookupOnPool(db, tokenHash, deadline);
+  if (deadline && remainingMs(deadline) <= 0) throw budgetExpired();
+  return row;
 }

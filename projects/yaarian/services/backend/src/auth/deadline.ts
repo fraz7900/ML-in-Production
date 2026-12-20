@@ -2,9 +2,7 @@ import type { FastifyRequest } from "fastify";
 
 import { HttpError } from "../http.js";
 
-// T-030 slice 2 (D-136, D-143; client-sync.md section 11, W5): the request budget and statement caps on the auth path.
-// The budget runs from ingress and covers body, pool wait and auth. Expiry is 503 internal and never a 401, so a slow
-// database never reads as a bad session.
+// W5 and D-146 count body, pool wait and auth against the consent-route budget.
 export const REQUEST_BUDGET_MS = 2_000;
 export const AUTH_STATEMENT_CAP_MS = 1_500;
 export const AUTH_LOCK_CAP_MS = 1_000;
@@ -25,7 +23,9 @@ const ingress = new WeakMap<FastifyRequest, Deadline>();
 
 /** onRequest hook: stamp the budget before the body is read, so body time is spent from the same budget. */
 export function markIngress(request: FastifyRequest): void {
-  ingress.set(request, deadlineAfter(REQUEST_BUDGET_MS));
+  if (/^\/v[123]\/friendships\/:id\/call-consent(?:\/confirm)?$/.test(request.routeOptions.url ?? "")) {
+    ingress.set(request, deadlineAfter(REQUEST_BUDGET_MS));
+  }
 }
 
 export const requestDeadline = (request: FastifyRequest): Deadline | undefined => ingress.get(request);
