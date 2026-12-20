@@ -3,7 +3,7 @@ import { z } from "zod";
 import { CallEndReason, RingingCall } from "./calls.js";
 import { ChatMessage } from "./chat.js";
 import { AccountId, CallId, EventId } from "./common.js";
-import { CallConsentState } from "./consent.js";
+import { CallConsentOffer, CallConsentState, CallSettingsState } from "./consent.js";
 import { FriendRequest } from "./friends.js";
 
 /**
@@ -18,7 +18,9 @@ import { FriendRequest } from "./friends.js";
  * - friend.request.received: to the recipient; friend.request.updated: to both sides.
  * - consent.updated: always to the toggling account's own sessions; to the friend ONLY when the change
  *   makes consent mutual. Revoking is silent for the friend. When a friendship first becomes warmed up,
- *   each side gets its own projected state (`warmedUp: true`, its own `mine`, `mutual: false`).
+ *   each side gets its own projection (`warmedUp: true`, its own `mine`, `mutual: false`).
+ *   v1 carries the state and v2 carries the recipient's offer. Confirmations are REST replies only.
+ * - call_settings.updated: to the account's own sessions only, and only when its settings revision went up (T-028).
  * - call.*: to both participants, except call.ringing which goes to the callee only.
  * - block.applied: to the blocker's sessions only; the blocked side is never told.
  */
@@ -42,11 +44,14 @@ export type SignalingErrorCode = z.infer<typeof SignalingErrorCode>;
 const callEvent = <T extends string>(type: T) =>
   z.strictObject({ ...envelope, type: z.literal(type), callId: CallId });
 
+const consentEvent = z.strictObject({ ...envelope, type: z.literal("consent.updated"), state: CallConsentState });
+
 export const ServerEvent = z.discriminatedUnion("type", [
   z.strictObject({ ...envelope, type: z.literal("friend.request.received"), request: FriendRequest }),
   z.strictObject({ ...envelope, type: z.literal("friend.request.updated"), request: FriendRequest }),
   z.strictObject({ ...envelope, type: z.literal("chat.message"), message: ChatMessage }),
-  z.strictObject({ ...envelope, type: z.literal("consent.updated"), state: CallConsentState }),
+  consentEvent,
+  z.strictObject({ ...envelope, type: z.literal("call_settings.updated"), settings: CallSettingsState }),
   z.strictObject({ ...envelope, type: z.literal("call.ringing"), call: RingingCall }),
   callEvent("call.accepted"),
   callEvent("call.declined"),
@@ -70,6 +75,7 @@ export const SERVER_EVENT_TYPES = [
   "friend.request.updated",
   "chat.message",
   "consent.updated",
+  "call_settings.updated",
   "call.ringing",
   "call.accepted",
   "call.declined",
@@ -80,3 +86,17 @@ export const SERVER_EVENT_TYPES = [
   "error",
 ] as const;
 export type ServerEventType = (typeof SERVER_EVENT_TYPES)[number];
+
+/** Select `yaarian.v2` on `/v1/events` to receive consent offers. */
+export const SIGNALING_PROTOCOL_VERSION_V2 = 2 as const;
+
+const v2 = z.literal(SIGNALING_PROTOCOL_VERSION_V2);
+const nonConsentEventsV2 = ServerEvent.options
+  .filter((event): event is Exclude<typeof event, typeof consentEvent> => event !== consentEvent)
+  .map((event) => event.extend({ v: v2 }));
+
+export const ServerEventV2 = z.discriminatedUnion("type", [
+  z.strictObject({ v: v2, eventId: EventId, type: z.literal("consent.updated"), offer: CallConsentOffer }),
+  ...nonConsentEventsV2,
+]);
+export type ServerEventV2 = z.infer<typeof ServerEventV2>;

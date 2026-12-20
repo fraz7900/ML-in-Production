@@ -2,8 +2,18 @@ import { z } from "zod";
 
 import { FriendshipId } from "./common.js";
 
+/** A resource revision: a positive safe integer that never decreases for one viewer and one resource. */
+export const ResourceRevision = z.int().min(1);
+export type ResourceRevision = z.infer<typeof ResourceRevision>;
+
+export const CallConsentUpdate = z.strictObject({
+  friendshipId: FriendshipId,
+  enabled: z.boolean(),
+});
+export type CallConsentUpdate = z.infer<typeof CallConsentUpdate>;
+
 /**
- * Call consent, private and mutual, per friendship: `PUT /v1/friendships/:friendshipId/call-consent`.
+ * Private, mutual call consent projection for legacy v1 replies and `consent.updated.state`.
  *
  * Each side toggles "calls with this friend" independently. A user only ever sees their own toggle
  * (`mine`) and whether BOTH are on (`mutual`). The friend's own toggle is never sent while it is not
@@ -16,14 +26,11 @@ import { FriendshipId } from "./common.js";
  * the toggle disabled. `warmedUp` is a fact about the friendship that both sides can already infer from
  * their shared chat; it never carries either side's toggle or message count. Warm-up is monotonic: the
  * server records the moment it is reached and never reverts it (e.g. if messages are later deleted).
+ *
+ * The optional `revision` is retained for compatibility. Under D-106, legacy v1 producers send
+ * unnumbered projections. A successful v2 confirmation assigns a revision per viewer and friendship,
+ * shared across that viewer's sessions. Block and unfriend retire the friendship and its revision.
  */
-
-export const CallConsentUpdate = z.strictObject({
-  friendshipId: FriendshipId,
-  enabled: z.boolean(),
-});
-export type CallConsentUpdate = z.infer<typeof CallConsentUpdate>;
-
 export const CallConsentState = z
   .strictObject({
     friendshipId: FriendshipId,
@@ -31,25 +38,92 @@ export const CallConsentState = z
     mutual: z.boolean(),
     /** The friendship is warmed up, so call consent may be turned on (Amendment 2). */
     warmedUp: z.boolean(),
+    /** Compatibility field. v2 returns a revision on confirmation only. */
+    revision: ResourceRevision.optional(),
   })
   .refine((state) => state.mine || !state.mutual, "mutual consent requires my own consent")
   .refine((state) => state.warmedUp || !state.mine, "call consent requires a warmed-up friendship");
 export type CallConsentState = z.infer<typeof CallConsentState>;
 
-/** Builds the viewer's consent view; the friend's raw toggle never leaves this function. */
+/**
+ * Builds the viewer's consent projection while keeping the friend's raw toggle private.
+ * For a v2 offer, omit the revision and add the receipt to the resulting unnumbered projection.
+ */
 export function projectConsentState(
   friendshipId: FriendshipId,
   viewerEnabled: boolean,
   friendEnabled: boolean,
   warmedUp: boolean,
+  revision?: ResourceRevision,
 ): CallConsentState {
   return CallConsentState.parse({
     friendshipId,
     mine: viewerEnabled,
     mutual: viewerEnabled && friendEnabled,
     warmedUp,
+    ...(revision === undefined ? {} : { revision }),
   });
 }
+
+/** Receipt lifetime measured from issuance under the snapshot locks, including queue time. */
+export const CONSENT_RECEIPT_TTL_SECONDS = 60 as const;
+
+/**
+ * Opaque receipt: `cr1_` followed by 342 canonical unpadded base64url characters for 256 bytes.
+ * Use a fresh randomized, authenticated seal over a fixed-size padded record. Bind the purpose and
+ * version, authenticated viewer, immutable friendship ID, all three projected bits, private
+ * confirmation generation and absolute expiry. Exclude the friend's raw toggle and device or
+ * session data. Keep receipts out of URLs, logs, analytics, persistent app storage and pushes.
+ *
+ * Check server time after taking the confirm locks. The receipt expires at issue time plus
+ * `CONSENT_RECEIPT_TTL_SECONDS`, including equality. Retries leave the expiry as issued.
+ * Clients treat receipts as opaque and sync again if a server restart invalidates them.
+ */
+export const ConsentReceipt = z.string().length(346).regex(/^cr1_[A-Za-z0-9_-]{341}[AQgw]$/);
+export type ConsentReceipt = z.infer<typeof ConsentReceipt>;
+
+/**
+ * Response to GET and PUT `/v2/friendships/:id/call-consent`. GET has no body. PUT takes
+ * `CallConsentUpdate` and requires its friendship ID to match the path.
+ */
+export const CallConsentOffer = z
+  .strictObject({
+    friendshipId: FriendshipId,
+    mine: z.boolean(),
+    mutual: z.boolean(),
+    warmedUp: z.boolean(),
+    receipt: ConsentReceipt,
+  })
+  .refine((offer) => offer.mine || !offer.mutual)
+  .refine((offer) => offer.warmedUp || !offer.mine);
+export type CallConsentOffer = z.infer<typeof CallConsentOffer>;
+
+/**
+ * Body for POST `/v2/friendships/:id/call-consent/confirm`. Authenticate and check active
+ * membership in the path friendship before disclosing receipt validity.
+ */
+export const CallConsentConfirm = z.strictObject({ receipt: ConsentReceipt });
+export type CallConsentConfirm = z.infer<typeof CallConsentConfirm>;
+
+/** Successful confirm response. The revision belongs to the submitted offer. */
+export const CallConsentConfirmed = z.strictObject({ revision: ResourceRevision });
+export type CallConsentConfirmed = z.infer<typeof CallConsentConfirmed>;
+
+export const CallConsentConfirmErrorCode = z.enum([
+  "bad_request",
+  "invalid_request",
+  "unauthorized",
+  "not_found",
+  "conflict",
+  "receipt_expired",
+  "rate_limited",
+  "internal",
+]);
+export type CallConsentConfirmErrorCode = z.infer<typeof CallConsentConfirmErrorCode>;
+
+/** Error response from POST `/v2/friendships/:id/call-consent/confirm`. */
+export const CallConsentConfirmError = z.strictObject({ error: CallConsentConfirmErrorCode });
+export type CallConsentConfirmError = z.infer<typeof CallConsentConfirmError>;
 
 /**
  * Server-side warm-up policy. Every threshold is configuration (env `WARMUP_MIN_MESSAGES_EACH`,
@@ -117,13 +191,30 @@ export const QuietHours = z
   .refine((q) => q.startUtcMinute !== q.endUtcMinute, "quiet hours must not start and end at the same minute");
 export type QuietHours = z.infer<typeof QuietHours>;
 
-/** Account-wide call settings: `PUT /v1/me/call-settings`. Visible only to the account itself. */
-export const CallSettings = z.strictObject({
+/**
+ * Account-wide call settings, visible only to the account itself. `PUT /v1/me/call-settings` takes a
+ * `CallSettingsUpdate` (the client never sends a revision). Replies and the `call_settings.updated` event carry
+ * `CallSettingsState`, which adds the account's settings `revision` (a plain counter: it only concerns the account's
+ * own value, so it has no privacy cost). `CallSettings` is the same strict shape as `CallSettingsUpdate` and stays
+ * revision-free, because today's backend and app still parse the PUT body with it; slices 2 and 3 move them to
+ * `CallSettingsUpdate` and `CallSettingsState`. Every consumer MUST parse settings replies and the event with
+ * `CallSettingsState` (never `CallSettings`), or a versioned reply is rejected (F-T-028-401/501, D-103); the app
+ * switches before the backend sends a revision. The revision is optional until slice 1b.
+ */
+export const CallSettingsUpdate = z.strictObject({
   /** Global switch: when false, no friend can ring this account, whatever the per-friend consent. */
   receiveCalls: z.boolean(),
   quietHours: QuietHours.nullable(),
 });
-export type CallSettings = z.infer<typeof CallSettings>;
+export type CallSettingsUpdate = z.infer<typeof CallSettingsUpdate>;
+
+export const CallSettings = CallSettingsUpdate;
+export type CallSettings = CallSettingsUpdate;
+
+export const CallSettingsState = CallSettingsUpdate.extend({
+  revision: ResourceRevision.optional(),
+});
+export type CallSettingsState = z.infer<typeof CallSettingsState>;
 
 /** True when `utcMinute` (0-1439) falls inside the quiet-hours window. */
 export function isWithinQuietHours(quietHours: QuietHours | null, utcMinute: number): boolean {
