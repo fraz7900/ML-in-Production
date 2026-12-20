@@ -3,36 +3,32 @@
   "task": "T-028",
   "status": "done",
   "agent": {
-    "role": "design consultant (Opus), D-126 round 2 per D-130",
-    "provider": "claude-default/claude-opus-5-5",
-    "agent_id": "9e0fdad0-1960-46f9-a9c7-3c629fc815c6"
+    "role": "worker",
+    "provider": "codex-academic/gpt-6.3-astra",
+    "agent_id": "09ada8d3-0504-4d8d-8f54-b97a2f325761"
   },
   "branch": "docs/T-028-ordering-rule",
-  "head_commit": "ba558b7747a91529cb9fbf0fdd011f0ea6018f0d",
+  "head_commit": "d5cbce07aadfbef75807730ae146f2511d1482c6",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-028-ordering-design",
   "files_changed": [
     "projects/yaarian/apps/mobile/docs/client-sync.md",
     "projects/yaarian/apps/mobile/docs/consent_schedule_count.py"
   ],
   "commands_run": [
-    "python3 -I projects/yaarian/apps/mobile/docs/consent_schedule_count.py (S1 schedules: 426, longest: 13 choices)",
-    "uv run --frozen ruff check/format on the count script",
-    "bash scripts/check.sh (exit 0: 83 passed, 1 skipped, coverage 100%)",
-    "gh api PATCH pulls/106 body (Round-2 changes table)"
+    "python3 -I projects/yaarian/apps/mobile/docs/consent_schedule_count.py",
+    "bash scripts/check.sh",
+    "git diff --check ba558b7..HEAD"
   ],
-  "test_output_tail": "",
+  "test_output_tail": "83 passed, 1 optional GPU skip. Design model green. No full mobile Jest. Scratch deleted, cleanup log read-only.",
   "metrics_files": [
-    "pr=106",
-    "head=ba558b7747a91529cb9fbf0fdd011f0ea6018f0d",
-    "section11_lines=179",
-    "s1_model_schedules=426",
-    "s1_longest_choices=13"
+    "S1=426",
+    "max_choices=13",
+    "seed_prefixes=15",
+    "deviation_position_sets=372"
   ],
   "assumptions": [
-    "PR #106 revised once per D-130 at ba558b7 (docs only, new commit, no force-push): R1-R14, finite explorer (fault/join/choice budgets, reliable drain), replays + S1 full + seed neighbourhoods, 11.5 split #95 / #94 / stacked test PRs, Round-2 changes table in the PR body mapping 1901-1910 and 1921-1926. No mobile Jest run (host memory; docs revision). No packages/shared change."
+    "T-028 slice 3 design D-136 PR #106 head d5cbce07aadfbef75807730ae146f2511d1482c6 pushed, PR body verified. Orchestrator proposal: strict OrderedConsentUpdate with writeSeq and base, ownVersion on v2 CallConsentOffer including events, retire legacy PUTs. Causal cross-device order with concurrent OFF priority under D-130 (3). Review before #95/#94. Timing differential and full explorer counts require implementation."
   ],
-  "open_questions": [
-    "OQ-6 (backend): can a PUT whose client gave up commit later than LATE_COMMIT_MS (30 s) after the client's failure? R10's window assumes not."
-  ],
-  "written_at": "2026-12-20T11:35:26.796865+00:00"
+  "open_questions": [],
+  "written_at": "2026-12-20T11:57:01.057872+00:00"
 }
