@@ -1078,3 +1078,17 @@ WSL (as your normal user):
   rebase changes its head and the reviews at dd8b4d7/b05b464 do not carry over (to plan after D-097; no T-022 pass until
   then); T-028 slice 3 is cut from the new main; PR #70/#71 (slices 1-2) were cut before these merges and touch no
   merged file. Migration order now: 010 (T-019, on main), 011 (T-028 slice 2).
+- 2026-12-19 ~22:05 EST D-098 (human, relayed: D-097 (a)). T-022 LAST pass (fix pass 5) started on claude5 (Sonnet
+  d459e0ba): rebase onto main 4805683 (only the package.json test:e2e conflict), the 901 tests first, no comment lines
+  in pnpm-lock.yaml and pnpm's own count must match; 902 documented as out of scope (user global config); 903 in PR
+  #72 (ship/critical_paths.txt, human merge). Stop condition: any new BLOCKER/MAJOR from the Opus check or the Astra
+  delta ends T-022 (put (c) to the human).
+  T-028.2 fresh Astra review of slice 1 (PR #70, b626fe9, codex-personal): FAIL. BLOCKER F-T-028-201 (the settings PUT,
+  still parsed with CallSettings in backend and app, accepted a reply-only revision and saved the change; PROJECT.md
+  strict-contract rule); MINOR 202 (watermark wording), 203 (6/19 mutants survived, incl. a hidden-toggle leak mutant),
+  204 (no separate tests-first commit). Orchestrator fix pass 1 (round 1, normal): tests first 4ab73b8 (2 failing), fix
+  e53d958: CallSettings stays the strict revision-free PUT shape, replies and call_settings.updated use the new
+  CallSettingsState; wording per 102, 103, 202; shared 226 pass. Naming departs from design section 7 (design:
+  CallSettings = reply shape); reviewers asked to judge. Round 2 launched: Astra delta on codex-personal (09329ba5) and
+  Opus delta on claude5 (873c21d0). Slice 2 (PR #71) must then switch replies/events to CallSettingsState and the PUT to
+  CallSettingsUpdate: folded into its fix pass after its running Opus review (eff48b2a).

@@ -2076,7 +2076,7 @@ six are the recommended options"). The operator's message, quoted:
   any sign it will not converge, so (c) in D-095 can be reconsidered."
 - Not covered: merging any PR; any waiver of PROJECT.md's Astra supply-chain PASS rule.
 
-## D-097 (PENDING, asked 2026-12-19 21:50 EST): T-022 after fix pass 4: two MAJOR still open (convergence question)
+## D-097 (ANSWERED, see D-098; asked 2026-12-19 21:50 EST): T-022 after fix pass 4: two MAJOR still open (convergence question)
 
 - Asked by: the orchestrator (D-096: "Tell the operator [...] if you see any sign it will not converge, so (c) in D-095
   can be reconsidered"; D-096 allows no further pass).
@@ -2099,3 +2099,21 @@ six are the recommended options"). The operator's message, quoted:
   (b) Accept the migration now with 901 and 902 in a hardening task before any new dependency (needs your waiver of
       the Astra supply-chain PASS rule for PR #58).
   (c) Stop the pnpm migration for M1: close PR #58 and stay on npm (reverses D-026).
+
+## D-098 (2026-12-19 ~21:55 EST): human: answer to D-097 (T-022 after fix pass 4)
+
+- Answered by the human ("Go with your recommendation" = (a)), relayed by the operator in Paseo. Relayed meaning:
+  (1) F-T-022-902 (user's own global pnpm config) is out of scope for PR #58, outside the repository trust boundary:
+  a documented limit in DEPENDENCIES.md and a MINOR in the backlog. (2) ONE last narrow pass for F-T-022-901 only:
+  pnpm-lock.yaml may contain no comment lines at all, and the verified entry count must equal the count pnpm itself
+  reports after the guard passes; the reviewer's failing tests (fix4-opus-*) committed first, failing at b05b464.
+  (3) F-T-022-903: add the pinned files and guard scripts to ship/critical_paths.txt in its own small human-merged PR.
+  (4) Rebase PR #58 onto main (4805683) first, resolving only the projects/yaarian/package.json test:e2e conflict,
+  noted in the PR table; the head changes, so old review records do not carry over. (5) Then Checker, a short fresh
+  Opus check (claude5 preferred), ONE fresh Astra delta (eed6bcb..new head) on codex-personal (hold above ~70%);
+  accept on PASS. (6) STOP CONDITION: if the Opus check or the Astra delta finds another new BLOCKER or MAJOR in the
+  T-022 diff, NO further pass: record T-022 as failed to converge and put (c) (close PR #58, stay on npm, reverse
+  D-026) to the human as a new decision; a MAJOR clearly outside the repo trust boundary (like 902) may go to the
+  operator for a ruling instead. (7) Author Sonnet on the lowest-usage seat (claude5 preferred); no Opus above ~70%;
+  claude4 stays off Opus.
+- Not covered: merging any PR; any waiver of the PROJECT.md Astra supply-chain PASS rule.

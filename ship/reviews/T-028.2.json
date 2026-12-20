@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "FAIL",
+  "reviewed_head": "b626fe981e2d21948c8808bca71c81615afc3ecd",
+  "base": "1518227e5893fe7e4925b8ef6175a972680f3949",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "f0bce99c-d59e-4352-bfbc-de8bcbd89108"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/consent.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/signaling.ts"
+  ],
+  "written_at": "2026-12-20T02:54:42.639053+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. PR #70 round 1, slice 1, base 1518227, head b626fe981e2d21948c8808bca71c81615afc3ecd verified on GitHub. One strict request regression and three minor findings. The shared shapes match design 6278cf3 section 7, including optional revisions until 1b. No current projection leak observed. The backend supplies no revisions yet, consent delivery remains silent on revoke, and the mobile app parses the new frames without applying revision ordering. D-092 and D-053 ordering work belongs to slice 3. Install, typecheck, lint, DB-enabled M1 (222 shared, 111 backend, 246 mobile, 15 todo), root checks (83 passed, 1 GPU skip), and both CI workflows passed. Local M1 required loopback access. Separate DB regression test failed on head.",
+    "findings": [
+      {
+        "id": "F-T-028-201",
+        "severity": "BLOCKER",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/consent.ts",
+        "line": 150,
+        "title": "Expanding CallSettings also permits a reply-only revision on settings PUT",
+        "evidence": "PROJECT.md yaarian Privacy and TB5 require rejection of unknown keys. Revision is outside the strict CallSettingsUpdate body (lines 138-147 and design section 4). The expanded reply schema is still the input parser at services/backend/src/consent/routes.ts:117 and apps/mobile/src/api/client.ts:231. An authenticated PUT with receiveCalls false, quietHours null and revision 7 returned 400 invalid_request on 1518227 and left receiveCalls true. On b626fe9 it returned 200 and the next GET showed false. The server ignores the number and writes the settings. No forged server revision or cross-account access was observed. Companion s1-astra-settings.test.mts confirms the mobile API now sends the field, though CallSettingsWriter still constructs a clean body. Sections 5 and 7 schedule parser changes later, leaving a real rejection gap at this head. Stage the input split before widening the reply parser, using separate preparatory consumer changes if needed for the critical-area rule. Parse both PUT inputs with CallSettingsUpdate and retain CallSettings for responses.",
+        "test": "ship/reports/review-artifacts/T-028/s1-astra-db.test.ts",
+        "decision": null,
+        "class": "regression"
+      },
+      {
+        "id": "F-T-028-202",
+        "severity": "MINOR",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/consent.ts",
+        "line": 23,
+        "title": "Clarify when a returning projection reuses the watermark",
+        "evidence": "The phrase 'goes back to that number when the value returns' needs the condition that no intervening value was marked. A at 7, unmarked B, A gives 7. Marking B at 8 makes the next A 9. D-093 concerns the last pair marked for this viewer across sessions. Specify that only an unmarked excursion rolls back and that a mark committed before a failed send can expose a missed change on a later read. The current text points to the race without describing it. This slice does not compute the watermark.",
+        "test": "ship/reports/review-artifacts/T-028/s1-astra-watermark.py",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-028-203",
+        "severity": "MINOR",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/contracts.test.ts",
+        "line": 719,
+        "title": "Revision tests miss a hidden-toggle leak and event validation regressions",
+        "evidence": "Six of 19 independent mutations survived all 222 tests. A supplied revision incremented only when the viewer is off and the friend is on went undetected. Other survivors emitted an explicit undefined revision, stripped the consent event revision, accepted extra consent envelope or nested settings keys, or required revision on the settings event early. The actual code passed the stronger tests. Run s1-astra-mutations.py with and without --strong. Adding the three tests in s1-astra-revision.test.ts caught all 19. Use strict equality and check both friend toggle values with a fixed viewer revision.",
+        "test": "ship/reports/review-artifacts/T-028/s1-astra-mutations.py",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-028-204",
+        "severity": "MINOR",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/contracts.test.ts",
+        "line": 681,
+        "title": "The PR lacks the separate failing test commit required by T-026",
+        "evidence": "T-028 carries forward the T-026 tests-first rule. GitHub and git log show a single commit b626fe9 combining all tests and implementation. Applying just the head tests to 1518227 produced seven failures and 215 passes. This verifies a red baseline but cannot establish the required commit order. Commit the regression tests before any fix.",
+        "test": "ship/reports/review-artifacts/T-028/s1-astra-red.sh",
+        "decision": null,
+        "class": "new"
+      }
+    ]
+  }
+}
