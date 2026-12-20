@@ -920,3 +920,8 @@ WSL (as your normal user):
   launched on claude-default (d01885b9). T-022: unblocked on 406 (D-081); its round-2 Astra delta on codex-academic
   (D-082) waits for D-079 (which head) and for that seat's 5-hour window (84% at 19:34) to drop below ~85% or reset.
   T-023 and T-027 rejected and restarted.
+- 2026-12-19 19:48 EST D-084 (human, relayed: D-079 (a), start all three fix passes in parallel). T-022 narrow fix pass
+  2 started on claude4 (author 4b8dd0da; the D-084 text is its brief): 402 residual test-first, plus 501, 502 and no
+  absolute path in the pnpmfile error; then Checker, short Opus check (claude-default or claude3) and one codex-academic
+  Astra delta when that seat's 5-hour window is below ~85%. T-022 rejected and restarted. All three fix passes are now
+  running: T-023 (0f4c306d, claude3), T-027 (fix pushed 711e0ef; Opus review d01885b9 on claude-default), T-022.

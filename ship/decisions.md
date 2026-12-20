@@ -1809,7 +1809,7 @@ six are the recommended options"). The operator's message, quoted:
   (c) Accept slice 2 now and fix 601 in a follow-up task before T-023 slice 3 merges (the failure chain needs several
       storage errors in a row on one device).
 
-## D-079 (PENDING, asked 2026-12-19 ~20:10 EST): T-022 after the round-2 Opus delta: one MAJOR residual
+## D-079 (ANSWERED, see D-084; asked 2026-12-19 ~19:35 EST, logged as ~20:10): T-022 after the round-2 Opus delta: one MAJOR residual
 
 - Asked by: the orchestrator (review protocol 4.4; the guard is a supply-chain gate, so D-066 does not cover it).
 - Facts: T-022 fix pass 1 (83d2bc0): Checker PASS. The fresh round-2 Opus delta (T-022.3) confirms 401, 403, 404,
@@ -1874,3 +1874,16 @@ six are the recommended options"). The operator's message, quoted:
 - What it changes: T-023 slice 2 narrow fix pass 3 (brief tasks/T-023.s2.fix3.md); accept after Checker and short Opus
   check PASS; a pre-beta backlog task gets F-T-023-303, 501, 602, 603 and 310.
 - Not covered (stays open): D-079 (T-022 after the round-2 Opus delta), merges of PR #42, #44, #51, and T-025/T-026.
+
+## D-084 (2026-12-19 ~19:45 EST): human: answer to D-079 (T-022 after the round-2 Opus delta)
+
+- Answered by the human ("Please ensure all three fixes start immediately whenever they can."), relayed by the
+  operator in Paseo with this answer: "Answer to D-079: option (a), as the human's direct instruction to start now.
+  One narrow pass: the F-T-022-402 one-line fix (reviewer's test r2-opus-402-hook-not-loaded.test.mjs committed
+  first), plus the cheap MINORs (501 ordering, 502 doc, no absolute path in the pnpmfile error message). Then a
+  Checker re-run and a short fresh Opus check, then ONE Astra delta of the whole fix (eed6bcb..new head) on the seat
+  chosen in D-077 (D-082: codex-academic, hold if its 5-hour window is above ~85%). Accept if it passes and D-081 is
+  (a)." Also: start the three open fix passes (T-023, T-027, T-022) in parallel, each next check as soon as its author
+  reports; Opus checks on claude-default or claude3, not claude4.
+- What it changes: T-022 narrow fix pass 2 starts now on claude4 (Sonnet author); then Checker, short Opus check, one
+  codex-academic Astra delta; accept on PASS (D-081 is (a)).
