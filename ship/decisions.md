@@ -2281,7 +2281,7 @@ six are the recommended options"). The operator's message, quoted:
   are all on main, so the branch agent/T-015-yaarian-calls is cut from main a1e7c31.
 - What it changes: T-015 starts on codex-work (Sol) instead of a Claude seat; the T-015 spec gets a dated note.
 
-## D-108 (PENDING; asked 2026-12-19 ~23:30 EST): T-028: which app tests change for receipt-confirmed consent?
+## D-108 (ANSWERED, see D-111; asked 2026-12-19 ~23:30 EST): T-028: which app tests change for receipt-confirmed consent?
 
 - Asked by: the orchestrator. Full list: draft docs PR #75 at fa063bb, projects/yaarian/docs/revision-design-addendum-watermark.md,
   section "Proposed D-092 test-list change" (exact H1 inventory by file and test name, plus the new tests).
@@ -2339,3 +2339,20 @@ six are the recommended options"). The operator's message, quoted:
       host (https only, same TTL), with access_token redacted in LiveKit and backend logs. Requires a PROJECT.md edit
       (human-merged PR).
   (c) Patch or fork livekit-client to drop the validate request (dependency change, needs its own supply-chain review).
+
+## D-111 (2026-12-19 ~23:15 EST relayed): human: answer to D-108 (app tests for receipt-confirmed consent)
+
+- Answered by the human ("go with your recommendations" = (a)), relayed by the operator in Paseo. Relayed meaning:
+  approve exactly the replacements and additions in revision-design-addendum-watermark.md, section "Proposed D-092
+  test-list change" (draft PR #75 at fa063bb), and nothing more: a received offer puts consent into "checking"; only a
+  successful, matching confirmation applies it; a conflict, expiry or lost confirmation needs a fresh confirmed read
+  (one recovery per burst, backoff 1-30 s); a pending turn-off is sent at once and never waits for a confirmation; the
+  adapted F-T-023-3/5/101 probes still count as D-053's mandatory tests; about 20 new receipt tests; every assertion not
+  on the list stays unchanged, and D-092's safety properties stay asserted (final state equals the server's, no user
+  reversal lost, stale replies discarded, "checking" after a lost write). D-092's list is superseded by this one for
+  the mobile consent slice only; call settings are not affected. Conditions: (1) if a test not on the list must change
+  while writing the mobile slice, stop and ask a new decision; never widen the list; (2) PR #75's addendum becomes the
+  design of record with the proposal marked approved (cite D-108/D-111) and its description updated; (3) the mobile
+  consent slice may be scheduled but does not start before the contract slice (PR #80) has merged or its interface is
+  frozen.
+- What it changes: the mobile consent slice is unblocked on the decision side; its start waits on PR #80.
