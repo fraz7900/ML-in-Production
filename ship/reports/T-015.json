@@ -7,23 +7,24 @@
     "provider": "claude3/claude-sonnet-5-5",
     "agent_id": "eab43053-3622-4c77-b3b3-52d397d0fd16"
   },
-  "branch": "mu/p2e1-main",
-  "head_commit": "ade3bc106f0235336fa3e1c42161a552302b1744",
+  "branch": "mu/p2e2-main",
+  "head_commit": "0c039cd60a136ec3b893c6f57b282522cfa0be70",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-merge-up",
   "files_changed": [
-    "projects/yaarian/apps/mobile/src/calls/CallController.ts",
     "projects/yaarian/apps/mobile/src/calls/callRuntime.ts",
-    "projects/yaarian/apps/mobile/__tests__/callControllerV2Events.test.ts"
+    "projects/yaarian/apps/mobile/src/calls/rollout.ts",
+    "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+    "projects/yaarian/apps/mobile/docs/call-lifecycle.md"
   ],
   "commands_run": [
-    "D-152 fix pass on agent/T-015-yaarian-calls-p2e1: tests commit 5ddf5aa, fix commit ade3bc1",
-    "npm run typecheck exit 0; npm run lint exit 0; 17 mobile suites one at a time"
+    "git merge origin/main into agent/T-015-yaarian-calls-p2e2 (merge commit 0c039cd)",
+    "npm ci --ignore-scripts exit 0; npm run typecheck exit 0 (before push); npm run lint exit 0; 13 mobile suites one at a time"
   ],
-  "test_output_tail": "typecheck exit 0, lint exit 0; callRuntime 13, callRuntimeFence 1, sdkMediaRoom 7, callControllerV2Events 9, 13 callController suites all pass; CI check 3.11/3.12/yaarian pass; PR 101 MERGEABLE/CLEAN at ade3bc1",
+  "test_output_tail": "typecheck exit 0, lint exit 0; PR 102 suites: callLayer 13, callLayerP2Fix102 15, callLayerP2Fix102b 3, callRefreshWiring 11, callScope 8, callSnapshotStore 12, callUi 18, p2-astra-102 3, p2-opus-repro-602 2, p2-r2-astra-102 2; callRuntime 13, callRuntimeFence 1, callControllerV2Events 9; full mobile suite skipped by instruction; CI check 3.11/3.12/yaarian pass; PR 102 MERGEABLE/CLEAN",
   "metrics_files": [],
   "assumptions": [
-    "Option (b): CallController.handleEvent and runtime BusLike take BusEvent. V2 tests pass at run time before the fix (logic already dispatched on type); they failed at typecheck only. STRAY FILE: projects/yaarian/data-tsc.out (untracked, not committed) is in this worktree; I wrote tsc output there by mistake and agent-scratch-clean refuses it, so the orchestrator or human must delete it"
+    "6 conflicted files resolved hunk by hunk with the Edit tool: CallController.ts, client.ts, errors.ts take main's side (not in PR 102's change); callRuntime.ts main's BusEvent lines plus PR 102's acceptEnabled lines; rollout.ts and call-lifecycle.md main plus PR 102's additions; files, numstat and changed lines equal git diff 327ec98 257d5f3; no D-152 fix needed (typecheck exit 0, PR 102 adds no event-typed code); no dcg block; stray projects/yaarian/data-tsc.out from the earlier chore still untracked in this worktree"
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T18:13:58.860232+00:00"
+  "written_at": "2026-12-20T18:28:19.156607+00:00"
 }
