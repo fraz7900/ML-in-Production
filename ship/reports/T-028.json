@@ -1,37 +1,22 @@
 {
   "schema": 1,
   "task": "T-028",
-  "status": "done",
+  "status": "blocked",
   "agent": {
     "role": "worker",
-    "provider": "codex-work/gpt-6.2-sol",
-    "agent_id": "92527808-7bbc-4cf6-b693-74e69cb2ff62"
+    "provider": "claude4/claude-sonnet-5-5",
+    "agent_id": "897807b5-4994-45ed-9fe4-7d44ec4c0689"
   },
-  "branch": "agent/T-028-yaarian-consent-receipts-backend",
-  "head_commit": "05e9730b438bbf3c9d8be42518af5dff41fd1f37",
-  "worktree": "t-028-consent-receipts-backend",
-  "files_changed": [
-    "projects/yaarian/services/backend/src/consent",
-    "projects/yaarian/services/backend/src/delivery.ts",
-    "projects/yaarian/services/backend/migrations/012_consent_receipts.sql",
-    "projects/yaarian/services/backend/src/consent-receipts.test.ts",
-    "projects/yaarian/services/backend/src/consent-migration.test.ts"
+  "branch": "agent/T-028-yaarian-consent-receipts-mobile",
+  "head_commit": "c7b85215c1bb011bacdfea6f7a945c31b6807973",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-028-consent-receipts-mobile",
+  "files_changed": [],
+  "commands_run": [],
+  "test_output_tail": "",
+  "metrics_files": [],
+  "assumptions": [],
+  "open_questions": [
+    "Slice 3 (mobile) base lacks PR #59 and the rest of main: the D-111 inventory files (delta, sessionScope, s2AstraGuards tests, apps/mobile/src/sync/sessionScope.ts) do not exist at c7b8521. #80 and #83 do not contain main; merging main conflicts in packages/shared (consent.ts, signaling.ts, contracts.test.ts). Need the stack refreshed on main (orchestrator owns shared) before any test or code work."
   ],
-  "commands_run": [
-    "npm ci --ignore-scripts",
-    "npm run typecheck",
-    "npm run lint",
-    "YAARIAN_DB_TESTS=1 npm run test:m1",
-    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
-  ],
-  "test_output_tail": "T-028 slice 2 fix pass 1 (D-106), draft PR #83, head 05e9730b438bbf3c9d8be42518af5dff41fd1f37. Tests first: c90e03a had 19 failures and ac2235e added one independently verified F-T-028-901 failure. Final: 136 backend, 266 shared, 250 mobile passed with 15 existing mobile TODOs. Root: 83 passed and 1 optional GPU skip. All 7 mutants rejected with 13 expected assertion failures across 301, 302, 601\u2013607 and 901.",
-  "metrics_files": [
-    "ship/reports/review-artifacts/T-028/s2-fix1-worker-results.md",
-    "ship/reports/review-artifacts/T-028/s2-fix1-worker-mutations.py"
-  ],
-  "assumptions": [
-    "One PR fits at 290 changed production lines. The unfriend test exercises persisted retirement because the dedicated endpoint is outside this slice."
-  ],
-  "open_questions": [],
-  "written_at": "2026-12-20T04:35:43.411090+00:00"
+  "written_at": "2026-12-20T06:28:46.905002+00:00"
 }
