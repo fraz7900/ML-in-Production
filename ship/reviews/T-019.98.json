@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "FAIL",
+  "reviewed_head": "4af193e55dab9a63f651788c867e3d62ab10d44a",
+  "base": "763d351b2a667f242e1f29659217c83f1fb375f5",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "85ca2ab5-b5c5-45ee-8e2f-5c0d4933cfca"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T21:58:11.099171+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-019-2201",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check-1g-sweep.md",
+      "line": 37,
+      "title": "Unknown database facts are treated as positive eligibility",
+      "evidence": "D-173 Q1 limits deferral to participants the DB shows eligible. Lines 9–11 and 43 promise same-pass enforcement. A failed insert, exhausted lock wait, DB error or uncertain decision commit establishes no such fact. This changes F-T-019-2026 and can leave a suspended caller connected even with fully working LiveKit. The conditional update protects committed remove work but does not start immediate removal on an uncertain commit (§10 R5–R8).",
+      "test": "Replay src/sweep.test.ts:219–232 on real Postgres. Suspend the connected callee, reject only check inserts and leave media removal healthy. 1f removes in pass one. §1C counts one miss and returns with neither removal nor a check row. Also hold the call lock through the decision budget after suspension. Require immediate SID-bound fail closed for both faults and a lost COMMIT reply. Pair with a genuinely positive locked read and the unchanged webhook path.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2202",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check-1g-sweep.md",
+      "line": 129,
+      "title": "The shared second probe removes the fault boundary that Q1 assumes",
+      "evidence": "§1C needs a participant already bound to (Rs, Ps) when only the decision probe fails. §4A uses that very probe to establish Rs for the listing. Under join-check.md §2 and the 1f observation rule, a failed bracket is unknown. Skipping bypasses both denial and escalation, while trusting the first SID can target the wrong generation. Positive relationship facts alone also do not establish a matching retained generation.",
+      "test": "In a stable room suspend B, succeed on the first named probe and participant list, fail just the second named probe on each pass. No confirmed observation reaches §1C. Pair with replacement between first probe and list, then fail the second probe. Binding the new Ps to the old Rs lets §4.2 complete on SID mismatch without removing B. Specify bounded re-observation and handling of unknown observations, preserve known generation denials, and test both schedules with real Postgres and a scripted transport.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2203",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check-1g-sweep.md",
+      "line": 40,
+      "title": "The two-pass escalation promise can reset or fire twice in one pass",
+      "evidence": "D-173 Q1(a) and lines 166–170 promise escalation on the next failed pass. Completing the check leaves only volatile SID state. M1 serializes instances but does not preserve that state. Also retryInbox can select the same pending item during the sweep. Counting results is different from counting distinct visits.",
+      "test": "Use one stable participant, limit 1, the same DB and LiveKit, and a new backend after the first inconclusive completion. Repeat the fault on startup. Each startup grants another first miss indefinitely. Separately pause after inserting a due check, start retryInbox, fail both attempts before either completion and assert only one strike. Persist the obligation or fail closed when prior deferral cannot be excluded. Test that unknown listings do not clear it.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2204",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check-1g-sweep.md",
+      "line": 104,
+      "title": "First-seen ties repeat the first page and restart loses all progress",
+      "evidence": "D-169 and join-check.md §4.5 require a full cycle within ceil(Nmax/size) passes. The specified comparator cannot distinguish a room served on its arrival pass from one still waiting. M1 does not cure this. Restarts also discard the existing persisted scheduling progress.",
+      "test": "List A,B,C,D in every pass with size 2. On pass 1 stamp A,B with 1. C,D have firstSeen 1. On pass 2 all priorities equal 1, so names pick A,B again. C,D miss the entire cycle. Repeat with a fresh scheduler before pass 2 and after every page. Use a FIFO with arrivals ahead of that pass’s requeued visits, persist progress for a cross-restart bound or explicitly qualify it. Check startup, turnover, persistent errors and N<=size.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2205",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check-1g-sweep.md",
+      "line": 138,
+      "title": "The default budget cannot serve the proposed 49-room test",
+      "evidence": "D-169 gate 2025 and lines 137–149 require bounded coverage. At 1.75 s per RPC, even free inventory and SQL give 5.25 s per room. Eight workers start at 0 and 5.25 s, then 10.5 s exceeds the cutoff. At most 16 rooms start per pass. A configured page of 50 is not the effective capacity. Even perfect fairness needs four passes for 49 rooms.",
+      "test": "Place the suspended participant last among 49 stable rooms at startup. Give all three observation RPCs 1.75 s each, with instantaneous removal. Even serving every unstarted room first, room 49 starts no earlier than t=45 s, past 22.5 s plus even 5 s. Test all waves and measure actual guaranteed completions per interval. Halving the interval alone still takes four passes. At 25 workers and 2 s RPCs two waves need 12 s before DB and inventory, so this also cannot guarantee a decision immediately after a 15 s tick.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2206",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check-1g-sweep.md",
+      "line": 135,
+      "title": "A start cutoff bounds neither decision latency nor tick overlap",
+      "evidence": "§4C–D promise no skipped ticks and interval + 7.5 s + removal when rooms fit. The last start still owes three RPCs, lock waits, possible snapshot retry and commit. The 1.5 s left after six seconds of RPCs is below the 5 s lock budget. The single-flight scheduler skips a tick while running. A removal pass also needs separate time for absence confirmation.",
+      "test": "Use one room. At t≈0 a fast startup check allows B, then suspension commits. At t=15 the next pass starts immediately. Three 1.9 s RPCs and a 3 s lock wait after the probes put the decision at t=23.7 even with free inventory and instant removal. Separately use 16 rooms and eight workers. Each wave takes 5.7 s for probes, so all start by 7.5 s. Hold the last decision lock for 4 s after its probes. At t=15.4 the t=15 tick has been skipped. Budget through decision completion, including inventory and retries, and specify removal scheduling. Measure from revocation through confirmed absence.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2207",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check-1g-sweep.md",
+      "line": 48,
+      "title": "The proposed fault tests can pass without exercising the changed path",
+      "evidence": "The note promises red on 763d351 and preservation of 2081. The Opus 2003 block throws on rooms call 3, now the first observation probe. observe catches through decideParticipants and skips, so removed=[] already passes. The R2 Astra trigger is call 5. After §4A neither that decision-only call nor the fourth named probe expected by src/sweep.test.ts:101–112 exists on a healthy observation. The existing 2081 assertion blips===3 will fail.",
+      "test": "Keep the saved cases and add phase-specific fault injection with hit counts, positive decision and pending-work assertions. Pair eligible and suspended targets. Verify escalation really enters upsertRemoval by making removal uncertain, including the 2121 late insert schedule. On real LiveKit require a witnessed fault, continuing two-way tone for the eligible control and confirmed absence for the suspended peer with webhook delivery suppressed. Align T6’s 2 s interval + 5 s test explicitly with any approved bound.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2208",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check-1g-sweep.md",
+      "line": 72,
+      "title": "Specify the lock order for the whole room transaction",
+      "evidence": "The single-item order with D-172(a) removes the 2121 inversion. The one-bigint key is distinct from T-029’s two-integer A/P keys. I found no reverse edge with 1d/1e, cleanRoom or the token route for that order. §4A combines multiple inbox rows and possibly multiple advisory keys. The proof at line 73 only holds if all rows are secured first and no later step waits on a row. hashtext collisions can also serialize unrelated SIDs.",
+      "test": "On real Postgres let retryInbox hold participant B’s inbox row, then let the batch lock A and the call. If the batch next locks B while retry waits for the call there is a cycle. Require all inbox rows first in stable order, then normal account/pair and call order, then sorted distinct advisory keys, then a fresh nonlocking dedup read. Include two denied participants, reversed listing and concurrent retry. Use competing NOWAIT row probes in addition to pg_locks. Test a held call beyond both the 5 s decision and 2 s record windows.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2209",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check-1g-sweep.md",
+      "line": 130,
+      "title": "Keep room cleanup independent of participant listing success",
+      "evidence": "The combined unit does not specify the fallback for a failed participant list. Today an ended call can queue cleanup before observation. In exclusive scope an orphan has no call row to lock and §4.4 makes its pending inbox row the cleanup record. D-037 requires deletion even with no call or record. §1’s check completion must exclude such work.",
+      "test": "Fail only participants(R) repeatedly with rooms and deletion healthy. Assert cleanup for an ended call and for a recordless exclusive orphan, with an own_calls ignore control. Retain pending work across restart until reconciled. Exercise actual deletion on the isolated LiveKit stack.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2210",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check-1g-sweep.md",
+      "line": 42,
+      "title": "Use trusted event provenance for the sweep-only exception",
+      "evidence": "rooms/webhook.ts project accepts any nonempty event id within 128 bytes. A swp_ prefix alone therefore does not prove synthetic origin. §1 promises webhook fail closed even on retry.",
+      "test": "Store a verified participant_joined event with id swp_example, interrupt before decision and run retryInbox with a probe failure. Assert immediate webhook fail closed. Persist source or namespace external IDs separately.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2211",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check-1g-sweep.md",
+      "line": 159,
+      "title": "Split the critical work further and schedule the media harness explicitly",
+      "evidence": "Separating rooms from startup and infrastructure is sensible. The estimate for all four changes plus regressions omits dependencies on the later T3 and T6 harnesses. tasks/T-019.impl.md requires tests first and about 400 lines including tests per slice.",
+      "test": "Stage lock dedup, scheduling, and the decision and timing changes in separately reviewable increments. Provide the necessary media fixture early or explicitly gate release on the later paired T3/T6 runs and T-019.2c measurements. Keep startup, exclusive scope and reachability coverage in 1g-ii.",
+      "decision": null
+    }
+  ]
+}
