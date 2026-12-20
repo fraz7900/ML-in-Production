@@ -388,7 +388,9 @@ export class CallController {
   private move(patch: Partial<Slot>, base: Slot | null = this.slot): Slot | null {
     if (base === null) throw new Error("no call slot");
     base.cancelTimer();
+    const before = this.gen;
     base.reads?.close(); // F-T-015-701: reads belong to their generation; the next slot gets its own
+    if (this.gen !== before) return null; // F-T-015-721: an abort listener re-entered (Block, hang-up) and already moved on: this transition is void
     this.gen += 1;
     const merged: Slot = { ...base, ...patch, epoch: this.gen };
     const next: Slot = { ...merged, reads: merged.callId === null ? null : this.makeReads(merged.callId, merged.epoch) };
