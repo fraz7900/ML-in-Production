@@ -1,0 +1,173 @@
+{
+  "summary": "Opus second reviewer, final delta review of PR #106 section 11 at 1f06999 (diff d5cbce0..1f06999: client-sync.md section 11 and consent_schedule_count.py). (1) All saved round-3 orderings were replayed against the 1f06999 rules (W1-W5, R7, R10, R14) in ship/reports/review-artifacts/T-028/pr106-r4-opus-replay.py (exit 0). Closed: 1981a (fresh writer per installation, and even an undetected clone remints the latest tap once with no extra user taps), 1981b/2042 (a lost journal gives a fresh writer, OFF never compares base), 1981c/2043 (W4 restore era, everything reset OFF, old-era writes rejected before effects), 2041 (another installation's late ON is fenced by last_off, provided R14 gives installations distinct writers), 2044 for consent endpoints (FOR SHARE/MVCC, viewer-only rows, release and receipt expiry tied to ingress), 2045 (parallel v3 schemas, legacy producers untouched, exclusive deployment mode), 1983 (sizing aids disclaimed) and 1984 (auth, pool and consent slices separated; pad scope stated). 1982 stays open, pending D-137, and the page marks it so (W1, R13). (2) No new or regression BLOCKER/MAJOR. D-111: in W3 the only things that can refuse an OFF are era, duplicate (already committed) and sequence, and an OFF is never refused for base or unseen. Era and sequence refusals are re-sent automatically (W4 carry, R10 remint). The only way an OFF is undone is an ON that observed it, or a newer tap from the same writer. Privacy: ownVersion, high and era hold only the viewer's own state or global state. Under W5 a friend's consent OFF takes no lock that conflicts with the viewer's consent GET, PUT or confirm. Release time (t+2 s) and receipt expiry (t+60 s) depend only on the viewer's ingress, and so does the confirm 410 check. All of this is feasible with PostgreSQL READ COMMITTED row locks and matches the existing consent/receipts code once confirm and warm-up writes leave the friendships row. The designer's 'implementation-level verification' is backed by testable requirements: numeric budgets, lock modes, paired traces with a 1.1 s hold and +50/+350 ms issuance, 'replay delta tests against Postgres' and 'measure W5 latency'. A residual coupling outside the consent endpoints is pre-existing: 2081, BLOCKER severity, pre-existing class, so it does not gate and goes to the backlog. The friend's consent transaction still share-locks the viewer's account row, and the viewer's chat, call-settings, friend-request, call and safety paths take FOR UPDATE on it. New MINORs: 2082 (the 2 s PUT pad combined with one active PUT delays an OFF tapped right after an ON by about 2 s, while the friend's mutual hint goes out at commit), 2083 (W4 has no detector for a restore that skipped the barrier), 2084 (per-viewer pool capacity cannot be implemented with one shared pool as written), 2085 (W1 'keep that retry, even for restored installations' contradicts R14 and R10). (3) Staging keeps each PR green: the contract PR is additive, issueOffer and the v2 fixtures are unchanged, and v3 is enabled only as an exclusive deployment mode after #94 with both modes in CI. (4) Counts reproduced: python3 -I docs/consent_schedule_count.py gives 426 S1 schedules (max 13), 15 prefixes and 372 deviation position sets, exit 0, and its regression cases pass. Gate: PASS (no open BLOCKER/MAJOR of class new or regression).",
+  "findings": [
+    {
+      "id": "F-T-028-2041",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 299,
+      "title": "PR #106 — Two installations using one session can undo a committed OFF",
+      "evidence": "W1 gives each installation, account and friendship its own random writer with an intact journal. R14 binds the journal to a non-migrating, backup-excluded installation key, so a second phone that restored the session token gets a fresh writer. Replay: start OFF, delay A's ON (101, base 0), commit B's OFF (base 0, last_off[B]=1), release A's ON: 409 unseen, so OFF stands. Residual, non-gating: the server cannot tell a cloned writer apart, so the closure depends on R14 (pinned as NOTE in the replay). Platform support exists: iOS *_THIS_DEVICE_ONLY keychain items and Android Keystore keys are not migrated by backups. The 11.3 delta test 'clone session and reservations' must clone storage but not the key.",
+      "test": "python3 -I ship/reports/review-artifacts/T-028/pr106-r4-opus-replay.py (CLOSED 2041; NOTE 2041)",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-2044",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 334,
+      "title": "PR #106 — A silent revoke changes observable status despite fixed response timing",
+      "evidence": "W5 replaces the exclusive pair lock with FOR SHARE on accounts and friendship plus FOR UPDATE on the actor's own consent row and writer row, and peer consent is read by MVCC. In PostgreSQL, SHARE does not conflict with SHARE, so the friend's OFF holding its locks for 1.1 s does not delay the viewer's consent GET, PUT or confirm. Confirm and warm-up writes move off the friendships row (W3, W5), and no friend job runs on OFF. Release is at ingress+2 s, receipt expiry at ingress+60 s, and confirm compares its scheduled release with expiry, so the +50/+350 ms issuance pair both give 410 at GET ingress +60.2 s. These are testable requirements: the 11.3 delta test, 11.4 paired traces and 11.5 'replay delta tests against Postgres'. The residual channels outside the consent endpoints are filed separately as F-T-028-2081 (pre-existing) and F-T-028-2084 (MINOR).",
+      "test": "python3 -I ship/reports/review-artifacts/T-028/pr106-r4-opus-replay.py (CLOSED 2044 lines)",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1981",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 299,
+      "title": "PR #106 — A client-allocated sequence per session refuses later turn-offs when the session runs on two installations or its journal is lost",
+      "evidence": "(a) The writer is now per installation (W1, R14). Even with an undetected clone, R10 remints the latest tap once under a rotated writer, so the first turn-off on the new phone commits with no extra taps (replay: CLOSED 1981a and 1981a clone). (b) A missing or unreadable journal gives a fresh writer, and W3 never compares base for OFF. (c) A database restore goes through the W4 era; a future-base OFF in the same era also commits (script case '1981c/2043 future base OFF'). 409 bodies now return the writer's own high and the viewer's own ownVersion.",
+      "test": "python3 -I ship/reports/review-artifacts/T-028/pr106-r4-opus-replay.py; python3 -I projects/yaarian/apps/mobile/docs/consent_schedule_count.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-2042",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 399,
+      "title": "PR #106 — A surviving session cannot recover its sequence after journal loss",
+      "evidence": "R14: missing, unreadable, copied or rolled-back state gets a fresh random writer, never a restarted sequence under the old writer. R10: a 'sequence' 409 means the op was never decided, and only the latest tap of an intact journal is reminted with its frozen base. Replay: ON committed at seq 80, journal lost, the fresh writer's OFF commits (CLOSED 1981b/2042). An ON from the fresh writer waits for 'Reload counters before ON', so it does not trip unseen on its own history.",
+      "test": "python3 -I ship/reports/review-artifacts/T-028/pr106-r4-opus-replay.py (CLOSED 1981b/2042)",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-2043",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 325,
+      "title": "PR #106 — A database restore invalidates both the OFF fence and the client base",
+      "evidence": "W4: restored storage opens only after a strictly larger era is taken from an authority outside the backup. Consent is reset OFF on both sides, fences, confirmations and deliveries are cleared, receipt keys rotate, and old-era writes are rejected before any effect. Clients invalidate C and known on a higher era and carry only the newest pending OFF. Replay: back up ON at v0, no-op ON at v1, restore, tap OFF with base 1: era 409, carried OFF commits, OFF (CLOSED 2043a). Held seq-1 ON released after restore: 409 era (CLOSED 2043b). Closed when the barrier runs. What happens when it does not run is F-T-028-2083 (MINOR).",
+      "test": "python3 -I ship/reports/review-artifacts/T-028/pr106-r4-opus-replay.py (CLOSED 2043a, 2043b)",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-2045",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 507,
+      "title": "PR #106 — The first strict contract slice breaks existing offer producers before integration",
+      "evidence": "W2 adds parallel OrderedConsentUpdate and OrderedConsentOffer schemas under /v3 and leaves CallConsentOffer unchanged. So issueOffer (consent/receipts.ts) and its final CallConsentOffer.parse still succeed after the contract-only PR, and the v2 GET, PUT and event fixtures stay valid. In 11.5, producers ship before consumers, each merge gets a coexistence test (parse every fixture with every reader, typecheck, contracts, DB routes), and v3 is enabled exclusively only after #94 ('Never mix writers'), with both modes tested in CI. Wording nit: 'behind negotiation' (11.5 item 1) should say 'behind the deployment mode'. Per-request negotiation would mix unfenced v2 writers with v3 writers, and item 4 forbids that.",
+      "test": "Read client-sync.md 304-312 and 504-523 against consent/receipts.ts issueOffer; 11.3 '2045' delta test",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1982",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 301,
+      "title": "PR #106 — Cross-session OFF-wins goes beyond D-130 (3): an OFF that was never observed can undo a confirmed enable with no time bound (pending D-137)",
+      "evidence": "Still reproduces at 1f06999 (replay: OPEN 1982): an OFF held before service commits after another writer's committed, confirmed and announced ON. The page now marks it '1982 pending D-137' in W1 and R13 ('Late first OFF service is pending D-137'), as required. It fails closed, cannot be reached in M1 (one session per account), and does not gate. W1 now also extends it to restored installations (see F-T-028-2085).",
+      "test": "python3 -I ship/reports/review-artifacts/T-028/pr106-r4-opus-replay.py (OPEN 1982)",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1983",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 526,
+      "title": "PR #106 — The script's 1943, 1944/1962 and 1945 'reproductions' are tautologies",
+      "evidence": "consent_schedule_count.py:135 and 11.5 item 5 now call them sizing examples only and require real failing timer, prefix and attach probes in the implementation slices. Note: the new cases '2041 shared login' and '2042 fresh journal' pass distinct writer IDs in their inputs (docstring: 'Inputs already have installation writers'), so they test the cross-writer fence, not shared login or journal loss. The 11.3 delta tests remain the real acceptance tests.",
+      "test": "Read projects/yaarian/apps/mobile/docs/consent_schedule_count.py lines 125-166",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1984",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 507,
+      "title": "PR #106 — Deadline slice spans two critical areas; the response pad's scope is unstated",
+      "evidence": "11.5 item 1 now has separate PRs for auth deadlines and session validation, pool isolation, consent migration with W3, the restore barrier, and v3 routes. W5 states the pad covers GET, PUT and confirm including errors, and 11.5 requires measuring the resulting minimum of at least 4 s for GET plus confirm. Its effect on OFF dispatch is F-T-028-2082.",
+      "test": "Read client-sync.md 341-349 and 504-511",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-2081",
+      "severity": "BLOCKER",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 335,
+      "title": "PR #106 — A friend's silent revoke still delays the viewer's chat and settings requests through the viewer's account-row lock",
+      "evidence": "Rule: PROJECT.md 'revoking is silent'; consent is private. W5 keeps the friend's consent transaction taking FOR SHARE on BOTH account rows, the viewer's included. Every non-consent viewer path takes FOR UPDATE on the viewer's own account row through lockAccounts (db.ts:56-60): chat GET and POST via activeFriendship (chat.ts:18, 37 -> friends.ts:70), call-settings PUT (consent/routes.ts:118), friend requests (friends.ts:123), safety and calls. In PostgreSQL, FOR UPDATE conflicts with FOR SHARE, and these paths have no lock_timeout and no fixed release. Ordering: the viewer is OFF toward the friend; the friend taps OFF and its v3 PUT holds its locks for 1.1 s (the same hold as 2044); during that time the viewer sends GET /v1/friendships/:id/messages or PUT /v1/me/call-settings. The response comes about 1.1 s later than in the idle twin. The base backend has the same coupling (exclusive pair locks), so this does not gate. Backlog: before beta, consent transactions should not lock the other party's account row (for example a per-account safety-state row that only safety gates lock exclusively), or the non-consent paths need the same pad. This needs its own task, and it crosses critical areas.",
+      "test": "python3 -I ship/reports/review-artifacts/T-028/pr106-r4-opus-replay.py (FINDING 2081)",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-2082",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 346,
+      "title": "PR #106 — The 2 s PUT pad with one active PUT delays a turn-off tapped right after an enable by about 2 s",
+      "evidence": "W5 releases the viewer's own PUT at t+2 s, and R7 (line 391) keeps one active PUT and sends OFF only on a free slot. Ordering: tap ON at 0 ms; it commits at about 50 ms and the post-commit rising-edge job sends the friend's mutual hint and push at commit. Tap OFF at 100 ms: it waits for the ON's padded reply and is dispatched at 2000 ms. The friend sees mutual for about 2 s instead of about one round trip. D-111 says 'a pending turn-off is sent at once'. R6 still shows OFF locally and the result is OFF, so this is MINOR. W3 now orders same-writer PUTs by writeSeq, so sending the OFF at once while the ON is in flight is safe either way: OFF first means the ON gets a sequence 409; ON first means the OFF commits after it. Suggest letting an OFF bypass the one-active-PUT slot.",
+      "test": "python3 -I ship/reports/review-artifacts/T-028/pr106-r4-opus-replay.py (FINDING 2082)",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-2083",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 326,
+      "title": "PR #106 — W4 'refuse startup without that barrier' has no way to detect a restore",
+      "evidence": "The era changes only when the barrier runs. A restore that skips it (plain pg_restore or managed point-in-time recovery) leaves the DB era equal to the external era, so startup looks normal. Ordering: OFF at seq 1, backup, ON at seq 2 with unknown outcome (retried identically under R10), OFF at seq 3, restore without the barrier. The retried ON at seq 2 is undecided in the backup, so it commits and the user's OFF is undone. Operator error only, and M1 is a single instance, so MINOR. Name the detection (for example a boot or commit high-water mark recorded in both the external authority and the DB and compared at startup), or state that the barrier is a mandatory runbook step and add it to the backend README.",
+      "test": "python3 -I ship/reports/review-artifacts/T-028/pr106-r4-opus-replay.py (FINDING 2083)",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-2084",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 341,
+      "title": "PR #106 — 'Independent per-viewer pool capacity' cannot be implemented with one shared pool as written",
+      "evidence": "With one node-pg pool of P connections, a capacity reservation per viewer would need P to be at least the number of concurrently active viewers. Ordering: P=2, one connection held by unrelated load, and the friend's OFF holds the other for up to its 2 s budget. The viewer's GET exceeds its own budget and gets 503, while the idle twin gets 200. The paired test in 11.3 runs on an idle system and would pass. State the mechanism and the guarantee that can actually be met (for example a separate consent pool with per-account concurrency 1 and admission control, independent of the friend's consent bit given equal friend request traffic), and test under saturation.",
+      "test": "python3 -I ship/reports/review-artifacts/T-028/pr106-r4-opus-replay.py (FINDING 2084)",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-2085",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 302,
+      "title": "PR #106 — W1 keeps unserved OFF retries 'even for restored installations', which contradicts R14 and R10",
+      "evidence": "W1 (line 302) says to keep the unserved-OFF retry 'even for restored installations'. R14 (lines 416-419) makes the journal backup-excluded, resumes an exact retry only with an intact matching journal, and gives copied or rolled-back state a fresh writer. R10 (line 404) says 'Never remint ... restored stale taps'. Orderings: (i) the user taps OFF offline on phone P1 and restores the backup onto P2. Under R14 the journal is unreadable and the OFF is dropped; P2 then shows the server's ON, so the user can see it. Under W1 the OFF is kept. (ii) Same-device restore with a pending OFF at seq 5 while the server high is 6 (a later ON). Under R10's latest-tap remint the OFF commits and undoes the later ON, which falls under D-137. 'Never remint restored stale taps' drops it. Say which rule governs, and keep it inside the D-137 question.",
+      "test": "Read client-sync.md 299-302, 399-405, 415-420",
+      "decision": null
+    }
+  ]
+}
