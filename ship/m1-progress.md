@@ -982,3 +982,10 @@ WSL (as your normal user):
   303 (lock order omits session rows: latent deadlock only if a deactivation ever deletes sessions), 304 (three test
   sketches imprecise; one wrong citation). PR #52 (docs) is READY TO MERGE (human). Phase 2 (code) waits for its
   slice briefs; T-027 slice 2 waits for the T-025 helper on main.
+- 2026-12-19 ~20:35 EST T-022 narrow fix pass 3 done at dd8b4d7 (test first fb8598c, 5/5 failing; report written):
+  plain-key/value allow rule in the guard (escapes, aliases, anchors, tags, `?` keys, directives, document markers
+  refused before any pnpm call), pnpm_config_*pnpmfile and *config_dependencies env vars refused in any case, guard
+  step before the script tests (602), workflow test catches quoted cache spellings and any pnpm before the guard (603),
+  one fixed line on a pnpm failure (605); 101/101 script tests; CI green. Launched: Checker (666c56d2) and a short fresh
+  Opus check on claude-default (0f53b1a1; sampler claude-default 55%, claude3 70%). Then the codex-academic Astra delta
+  (84% at 20:09: held until < ~85% or reset), then T-027's (D-087).

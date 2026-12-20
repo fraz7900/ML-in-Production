@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "task": "T-022",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude4/claude-sonnet-5-5",
+    "agent_id": "4b8dd0da-8d82-4ee6-9328-3223a006d7e4"
+  },
+  "branch": "agent/T-022-pnpm",
+  "head_commit": "dd8b4d70e399af3157cc50ef2b46ab38adc36134",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-022-pnpm",
+  "files_changed": [
+    "projects/yaarian/scripts/pnpm-guard-static.mjs,projects/yaarian/scripts/check-pnpm-guards.mjs,projects/yaarian/scripts/pnpm-guard-static.test.mjs,projects/yaarian/scripts/fix2-opus-601-hook-not-loaded.test.mjs,projects/yaarian/scripts/pnpm-pin.test.mjs,.github/workflows/yaarian.yml"
+  ],
+  "commands_run": [
+    "node --test scripts/*.test.mjs; node scripts/check-pnpm-guards.mjs; pnpm run lint"
+  ],
+  "test_output_tail": "fix pass 3 (D-089): 402 residual (reviewer test 5/5 red at 2fce88b then green), 601, 602, 603, 605; CI check 3.11/3.12/yaarian pass; PR #44 open, no rebase",
+  "metrics_files": [
+    "head=dd8b4d70e399af3157cc50ef2b46ab38adc36134",
+    "tests=101/101",
+    "ci=green"
+  ],
+  "assumptions": [],
+  "open_questions": [],
+  "written_at": "2026-12-20T01:09:47.774133+00:00"
+}
