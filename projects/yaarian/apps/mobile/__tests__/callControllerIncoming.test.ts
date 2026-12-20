@@ -341,12 +341,12 @@ describe("accept in flight, expiry, Close and compensation (F-T-015-102)", () =>
 });
 
 describe("timers and terminal snapshots", () => {
-  it("keeps one deadline timer per live state and none after teardown", async () => {
+  it("keeps only the deadline and poll timers of the live state and none after teardown", async () => {
     const h = makeHarness();
     h.controller.handleEvent(ringing(incoming(h.clock)));
     h.controller.accept(h.controller.snapshot().gen, CALL_ID);
     await settle();
-    expect(h.clock.pendingTimers()).toBe(1);
+    expect(h.clock.pendingTimers()).toBe(2); // the ring deadline and the 2 s poll
     h.controller.hangUp(h.controller.snapshot().gen, CALL_ID);
     expect(h.clock.pendingTimers()).toBe(0);
   });

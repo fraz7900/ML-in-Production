@@ -173,7 +173,8 @@ Also poll while `outgoingRinging` and `accepting`, even on an open foreground so
 can drop an acceptance event without closing the socket. Schedule the first poll two seconds after state
 entry, and the next two seconds after each settled read, including transient failure. Coalesce timer, socket
 and foreground triggers with one read per generation in flight. Requests use a bounded timeout (up to five
-seconds, capped by the remaining state deadline) and are canceled on state exit. Main exposes an individual
+seconds, capped by the remaining state deadline, which the deadline teardown enforces by aborting and closing the
+reads) and are canceled on state exit. Main exposes an individual
 GET and has no replay or list for an unknown ID. Treat events and REST as one monotonic state stream: snapshot
 an evidence sequence on read start, apply only a current matching response, and drop reads overtaken by
 newer authoritative evidence. Terminal evidence, once applied, closes the slot.

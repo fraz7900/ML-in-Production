@@ -187,9 +187,9 @@ export async function acceptingCall(harness: Harness, overrides: Partial<Call> =
 }
 
 /** Drives an outgoing call to `outgoingRinging` (reply bound). */
-export async function ringingOutgoing(harness: Harness, overrides: Partial<Call> = {}) {
+export async function ringingOutgoing(harness: Harness, overrides: Partial<Call> = {}, ringMs = 60_000) {
   harness.controller.start(FRIENDSHIP, FRIEND);
-  const call = callAt(harness.clock, overrides);
+  const call = callAt(harness.clock, overrides, ringMs);
   harness.api.last("create").resolve(view(call));
   await settle();
   return { call, snapshot: harness.controller.snapshot() };
