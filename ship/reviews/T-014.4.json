@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "task": "T-014",
+  "verdict": "PASS",
+  "reviewed_head": "9fc96afeea2731a65a379c0040b92d6bdce52505",
+  "base": "341bcc9de76eb2981d3a6621d72c16c7b96a6c3e",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "29a962d4-6cef-461e-a966-67b2fe5fe34b"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/calls.ts",
+    "projects/yaarian/packages/shared/src/calls.view.test.ts"
+  ],
+  "written_at": "2026-12-20T07:11:09.353527+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 9fc96af. CallView matches accept-marker-design.md Part A and D-112 (strict, every Call field, both refinements, non-coerced optional boolean only on accepted); marker rejected on Call, RingingCall, CallAction, call.ringing, call.accepted and the VoIP push; Call-View / 2 as designed; no new error code; refactor proven type- and runtime-equivalent to main on 161 inputs; 15 of 22 new tests fail on base, 22 pass at head; 20 of 22 own mutations caught. One MINOR test gap.",
+    "findings": [
+      {
+        "id": "F-T-014-401",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/calls.view.test.ts",
+        "line": 1,
+        "title": "A mutant widening CallView state to any string survives",
+        "evidence": "Mutation 22 (state: z.string()) passes all tests; add a test that an unknown state string is rejected by CallView.",
+        "test": "ship/reports/review-artifacts/T-014/ca-opus-mutate.py",
+        "decision": null
+      }
+    ]
+  }
+}
