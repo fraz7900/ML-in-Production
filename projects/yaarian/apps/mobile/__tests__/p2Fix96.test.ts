@@ -7,7 +7,7 @@ const NOW = Date.parse("2026-12-16T12:00:00.000Z");
 const JWT = ["synthetic", "room", "credential", "Z9"].join(".");
 
 function guarded() {
-  const sink = jest.fn(async (..._args: unknown[]) => new Response("{}"));
+  const sink = jest.fn(async () => new Response("{}"));
   const target = { fetch: sink as unknown as typeof fetch };
   installFetchGuard({ target, now: () => NOW }).protect(JWT, NOW + 60_000);
   return { sink, target };

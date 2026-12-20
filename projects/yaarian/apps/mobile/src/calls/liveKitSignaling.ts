@@ -32,11 +32,11 @@ export interface ConnectDeps {
   now: () => number;
 }
 
-/** Only a plain `wss://` origin may carry the room JWT: no credentials, query or fragment, no `ws://` even on loopback. */
+/** Only a plain `wss://` origin may carry the room JWT: no credentials, path, query or fragment, no `ws://` even on loopback (F-T-015-715). */
 function isSecureOrigin(serverUrl: string): boolean {
   try {
     const url = new URL(serverUrl);
-    return url.protocol === "wss:" && url.username === "" && url.password === "" && url.search === "" && url.hash === "";
+    return url.protocol === "wss:" && url.username === "" && url.password === "" && url.search === "" && url.hash === "" && url.pathname === "/";
   } catch {
     return false;
   }

@@ -35,6 +35,7 @@ type FetchInput = Parameters<typeof fetch>[0];
 
 interface Described {
   url: string;
+  /** Header values, then any string or URLSearchParams request body (F-T-015-713): other body kinds cannot be read synchronously. */
   headerValues: string[];
 }
 
@@ -51,11 +52,17 @@ function headerValuesOf(headers: unknown): string[] {
   return Object.values(headers as Record<string, unknown>).map(String);
 }
 
+function bodyTextsOf(body: unknown): string[] {
+  if (typeof body === "string") return [body];
+  if (typeof URLSearchParams !== "undefined" && body instanceof URLSearchParams) return [body.toString()];
+  return [];
+}
+
 function describe(input: FetchInput, init: RequestInit | undefined): Described {
   const isRequest = typeof Request !== "undefined" && input instanceof Request;
   const url = isRequest ? input.url : String(input);
   const fromRequest = isRequest ? headerValuesOf(input.headers) : [];
-  return { url, headerValues: [...fromRequest, ...headerValuesOf(init?.headers)] };
+  return { url, headerValues: [...fromRequest, ...headerValuesOf(init?.headers), ...bodyTextsOf(init?.body)] };
 }
 
 function decoded(text: string): string {
