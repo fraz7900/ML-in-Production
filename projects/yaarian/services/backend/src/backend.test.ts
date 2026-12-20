@@ -1988,10 +1988,11 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     await refused("suspended");
     expect((await token(b, forcedId)).statusCode).toBe(401);
     await db.pool.query("UPDATE accounts SET status = 'active' WHERE id = $1", [b.accountId]);
-    await liveKit.createRoom({ name: forcedId });
+    const forcedRoom = await liveKit.createRoom({ name: forcedId });
     roomsOpened.add(forcedId);
-    await db.pool.query("UPDATE calls SET room_ready_at = clock_timestamp(), room_provisioned_once = true WHERE id = $1",
-      [forcedId]);
+    // T-019.1e: a call without a retained generation reads as stale, so the forced call carries the live room's.
+    await db.pool.query(`UPDATE calls SET room_ready_at = clock_timestamp(), room_provisioned_once = true,
+      room_nonce = $2, room_sid = $3 WHERE id = $1`, [forcedId, forcedRoom.metadata, forcedRoom.sid]);
     expect((await token(a, forcedId)).statusCode).toBe(200);
     await db.pool.query("INSERT INTO blocks VALUES ($1,$2)", [b.accountId, a.accountId]);
     expect((await token(a, forcedId)).json()).toEqual({ error: "blocked" });

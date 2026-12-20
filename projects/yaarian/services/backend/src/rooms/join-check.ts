@@ -9,7 +9,7 @@ import { dbNow, lockAccounts, one, setStatementTimeout, transact, type Db } from
 import { change, type Deliver } from "../delivery.js";
 import type { Services } from "../services.js";
 import { JoinCheckError, joinClock, waitForPhase, type Phase } from "./join-phases.js";
-import { queueRoomCleanup, type RoomInfo } from "./media.js";
+import { isStaleRoom, queueRoomCleanup, type RoomInfo } from "./media.js";
 
 // T-019.1d (join-check design sections 1, 2 and 4.2): the decision for a verified `participant_joined` stored in the
 // inbox, the removal of a denied participant, and the fail-closed path.
@@ -44,11 +44,11 @@ interface InboxRow {
 
 // What the probe is compared against. Read without a lock before the probe and again under the lock; a difference
 // means the probe describes an older generation and must be repeated (F-T-019-203).
-interface Generation { nonce: string | null; sid: string | null; provisioning: string | null; cleanup: boolean }
+interface Generation { nonce: string | null; sid: string | null; provisioning: string | null; cleanup: boolean; state: string }
 
 function readGeneration(db: Db, callId: string): Promise<Generation | undefined> {
   return one<Generation>(db, `
-    SELECT c.room_nonce AS nonce, c.room_sid AS sid,
+    SELECT c.room_nonce AS nonce, c.room_sid AS sid, c.state,
       (SELECT nonce FROM room_provisioning WHERE call_id = c.id) AS provisioning,
       EXISTS (SELECT 1 FROM room_cleanup WHERE call_id = c.id) AS cleanup
     FROM calls c WHERE c.id = $1`, [callId]);
@@ -69,9 +69,24 @@ async function completeRow(db: Db, eventId: string): Promise<void> {
     room_name = NULL, room_sid = NULL, identity = NULL, participant_sid = NULL WHERE event_id = $1 AND state = 'pending'`, [eventId]);
 }
 
-async function cleanupDueNow(db: PoolClient, deliver: Deliver, services: Services, callId: string): Promise<void> {
-  await queueRoomCleanup(db, deliver, services, callId);
-  await db.query("UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id = $1", [callId]);
+// A live call whose present room is not its retained generation, with nothing pending, is stale (design 3).
+const needsRepair = (retained: Generation, room: RoomInfo | null): room is RoomInfo =>
+  room !== null && retained.provisioning === null && !retained.cleanup && isStaleRoom(retained, { nonce: room.metadata, sid: room.sid });
+
+// Design 4.3 for a verified room_started, under the call lock; the probe is the one taken before the lock (never the
+// event's SID alone). No RPC runs here.
+async function decideRoomStarted(db: PoolClient, deliver: Deliver, services: Services, row: InboxRow,
+  snapshot: Generation, room: RoomInfo | null): Promise<JoinOutcome | "outdated"> {
+  const { call, now } = await lockCall(db, row.room_name);
+  const retained = (await readGeneration(db, call.id))!;
+  if (!sameGeneration(snapshot, retained)) return "outdated";
+  const live = await expireCall(db, services, deliver, call, now);
+  if (live.state !== "accepted") await queueRoomCleanup(db, deliver, services, call.id);
+  else if (retained.cleanup) await db.query("UPDATE room_cleanup SET retry_at = clock_timestamp() WHERE call_id = $1", [call.id]);
+  else if (retained.provisioning !== null) await db.query("UPDATE calls SET room_retry_at = clock_timestamp() WHERE id = $1", [call.id]);
+  else if (needsRepair(retained, room)) await queueRoomCleanup(db, deliver, services, call.id, room.sid);
+  await completeRow(db, row.event_id);
+  return "done";
 }
 
 // Step 3 to 5 under the call lock; no RPC runs here. Returns "outdated" when the probe no longer matches.
@@ -105,8 +120,9 @@ async function decideUnderLock(db: PoolClient, deliver: Deliver, services: Servi
     return "allowed";
   }
   // An ended, expired, declined, cancelled or ringing call must have no room; a bad participant of a live call
-  // never destroys it. The stale-room repair of a live call is T-019.1e.
-  if (live.state !== "accepted") await cleanupDueNow(db, deliver, services, call.id);
+  // never destroys it, but a stale room of a live call is repaired, bound to the probed SID (design 3).
+  if (live.state !== "accepted") await queueRoomCleanup(db, deliver, services, call.id);
+  else if (needsRepair(retained, room)) await queueRoomCleanup(db, deliver, services, call.id, room.sid);
   await db.query("UPDATE livekit_inbox SET work = 'remove', retry_at = clock_timestamp() WHERE event_id = $1", [row.event_id]);
   return "denied";
 }
@@ -128,7 +144,6 @@ async function attempt(services: Services, eventId: string, deadline: number, ph
     const row = await one<InboxRow>(db, `SELECT event_id, kind, work, room_name, room_sid, identity, participant_sid
       FROM livekit_inbox WHERE event_id = $1 AND state = 'pending'`, [eventId]);
     if (!row) return { step: { outcome: "done" } };
-    if (row.kind !== "participant_joined") return { step: { outcome: "pending" } };
     if (row.work === "remove") return { step: { outcome: "removal", target: targetOf(row) } };
     const snapshot = await readGeneration(db, row.room_name);
     if (!snapshot) {
@@ -151,7 +166,8 @@ async function attempt(services: Services, eventId: string, deadline: number, ph
   if ("step" in first) return first.step;
   phase.checkDecisionTime();
   const { row, snapshot } = first;
-  const room = await probeRoom(services, row.room_name);
+  // A room_started for a call that is not accepted needs no probe: its room must go whatever it is (design 4.3).
+  const room = row.kind === "room_started" && snapshot.state !== "accepted" ? null : await probeRoom(services, row.room_name);
   phase.checkDecisionTime();
   return change(pool, async (db, deliver): Promise<Step> => {
     await limitWaits(db, deadline);
@@ -169,7 +185,8 @@ async function attempt(services: Services, eventId: string, deadline: number, ph
     await limitWaits(db, deadline);
     await db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [locked.room_name]);
     await limitWaits(db, deadline);
-    const outcome = await decideUnderLock(db, deliver, services, locked, snapshot, room);
+    const decide = locked.kind === "room_started" ? decideRoomStarted : decideUnderLock;
+    const outcome = await decide(db, deliver, services, locked, snapshot, room);
     return outcome === "denied" ? { outcome, target: targetOf(locked) } : { outcome };
   }, {
     statementTimeoutMs: Math.max(0, Math.floor(deadline - joinClock.now())) + STATEMENT_SLACK_MS,
@@ -440,7 +457,7 @@ export function joinChecker(services: Services, controls?: JoinControls) {
   };
 }
 
-// Maintenance pass: prune completed rows after 1 h (pending rows never age out), then retry due pending joins.
+// Maintenance pass: prune completed rows after 1 h (pending rows never age out), then retry due pending items.
 export async function retryInbox(services: Services, controls?: JoinControls,
   retain: (item: FailClosedItem) => void = alertUnpersisted(services)): Promise<void> {
   requireTestControls(services.config, controls);
@@ -449,11 +466,14 @@ export async function retryInbox(services: Services, controls?: JoinControls,
   // The targets are read once, here, and kept: a check that fails removes from them without another read
   // (F-T-019-1207).
   const { rows } = await pool.query<InboxRow>(`SELECT event_id, kind, work, room_name, room_sid, identity, participant_sid, received_at
-    FROM livekit_inbox WHERE state = 'pending' AND kind = 'participant_joined' AND retry_at <= clock_timestamp()
+    FROM livekit_inbox WHERE state = 'pending' AND retry_at <= clock_timestamp()
     ORDER BY retry_at LIMIT 10`);
   for (const row of rows) {
     await processInboxEvent(services, row.event_id, controls)
-      .catch(() => failClosed(services, { id: row.event_id, ...targetOf(row),
-        ...(row.received_at ? { firstSeen: row.received_at.getTime() } : {}) }, controls, retain));
+      // A room_started has no participant to remove: it backs off and alerts like any pending item (design 4.3).
+      .catch(() => row.kind === "room_started"
+        ? recordStep(services, (db) => postpone(db, services, row.event_id)).catch(() => undefined)
+        : failClosed(services, { id: row.event_id, ...targetOf(row),
+          ...(row.received_at ? { firstSeen: row.received_at.getTime() } : {}) }, controls, retain));
   }
 }

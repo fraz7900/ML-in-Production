@@ -237,6 +237,45 @@ async function lockCleanup(db: PoolClient, callId: string) {
   return one(db, "SELECT 1 FROM room_cleanup WHERE call_id = $1 AND retry_at <= clock_timestamp() FOR UPDATE", [callId]);
 }
 
+// A stale SID binds the cleanup to that room only while the call is live; an ended call closes any room.
+async function boundStaleSid(db: PoolClient, callId: string): Promise<string | undefined> {
+  return (await one<{ stale_sid: string }>(db, `SELECT stale_sid FROM room_cleanup WHERE call_id = $1 AND stale_sid IS NOT NULL
+    AND EXISTS (SELECT 1 FROM calls WHERE id = $1 AND state = 'accepted')`, [callId]))?.stale_sid;
+}
+
+// Design 3: a room that is present but is not the call's retained generation (its SID or nonce differ; a null
+// retained value never matches) is stale.
+export const isStaleRoom = (retained: { nonce: string | null; sid: string | null }, room: { nonce: string; sid: string }) =>
+  room.sid !== retained.sid || room.nonce !== retained.nonce;
+
+// The repair of a stale room on a live call (design 3, steps 2 and 3), under the call and cleanup locks. Only the room
+// whose SID is the recorded one is closed; another SID deletes nothing and is decided afresh. Once absence is confirmed
+// the generation is cleared, so the next token request or prepareRoom reserves a repair and creates a new one.
+async function repairStaleRoom(db: PoolClient, services: CleanupServices, callId: string, staleSid: string): Promise<boolean> {
+  if (await pendingProvisioning(db, callId)) return postponeCleanup(db, services, callId);
+  const room = await services.media.probe(callId).catch(() => undefined);
+  if (room === undefined) return postponeCleanup(db, services, callId);
+  if (room && room.sid !== staleSid) {
+    await db.query("DELETE FROM room_cleanup WHERE call_id = $1", [callId]);
+    const retained = (await one<{ nonce: string | null; sid: string | null }>(db,
+      "SELECT room_nonce AS nonce, room_sid AS sid FROM calls WHERE id = $1", [callId]))!;
+    if (isStaleRoom(retained, room)) await db.query("INSERT INTO room_cleanup (call_id, stale_sid) VALUES ($1, $2)", [callId, room.sid]);
+    return false;
+  }
+  if (room) {
+    const { rows } = await db.query<{ identity: string }>("SELECT identity FROM call_participants WHERE call_id = $1", [callId]);
+    try {
+      await services.media.close(callId, rows.map((row) => row.identity));
+    } catch {
+      return postponeCleanup(db, services, callId);
+    }
+  }
+  await db.query("DELETE FROM room_cleanup WHERE call_id = $1", [callId]);
+  await db.query(`UPDATE calls SET room_ready_at = NULL, room_nonce = NULL, room_sid = NULL,
+    room_retry_at = clock_timestamp() WHERE id = $1`, [callId]);
+  return false;
+}
+
 // One reconciliation pass for a terminated call, in a single transaction that holds the call and cleanup locks:
 //  1. A provisioning record is deleted only when a probe shows its nonce (the create arrived) or an operator
 //     released it. A probe error postpones the pass.
@@ -256,6 +295,8 @@ async function cleanRoom(services: CleanupServices, callId: string): Promise<voi
         await db.query("DELETE FROM room_provisioning WHERE call_id = $1", [callId]);
       }
     }
+    const staleSid = await boundStaleSid(db, callId);
+    if (staleSid) return repairStaleRoom(db, services, callId, staleSid);
     const { rows } = await db.query<{ identity: string }>("SELECT identity FROM call_participants WHERE call_id = $1", [callId]);
     try {
       await media.close(callId, rows.map((row) => row.identity));
@@ -269,10 +310,18 @@ async function cleanRoom(services: CleanupServices, callId: string): Promise<voi
   if (warn) services.warnRoomCleanup();
 }
 
-export async function queueRoomCleanup(db: PoolClient, deliver: Deliver, services: Services, callId: string): Promise<boolean> {
-  await db.query("INSERT INTO room_cleanup (call_id) VALUES ($1) ON CONFLICT DO NOTHING", [callId]);
+// New evidence makes the cleanup due now and keeps its attempts, age and alert (design 4.3). A SID binds it to that
+// stale room (design 3); none binds nothing, as for an ended call.
+export async function queueRoomCleanup(db: PoolClient, deliver: Deliver, services: Services, callId: string,
+  staleSid?: string): Promise<boolean> {
+  await db.query(`INSERT INTO room_cleanup (call_id, stale_sid) VALUES ($1, $2)
+    ON CONFLICT (call_id) DO UPDATE SET retry_at = clock_timestamp(), stale_sid = EXCLUDED.stale_sid`, [callId, staleSid ?? null]);
   deliver.required(() => cleanRoom(services, callId));
   return Boolean(await pendingProvisioning(db, callId));
+}
+
+export async function roomCleanupExists(db: PoolClient, callId: string): Promise<boolean> {
+  return Boolean(await one(db, "SELECT 1 FROM room_cleanup WHERE call_id = $1", [callId]));
 }
 
 export async function retryRoomCleanup(services: CleanupServices): Promise<void> {
