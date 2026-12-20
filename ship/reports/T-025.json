@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "task": "T-025",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude-default/claude-opus-5-5",
+    "agent_id": "523b3137-ebab-455b-962f-d15bb2ff795b"
+  },
+  "branch": "agent/T-025-yaarian-finish-design",
+  "head_commit": "db3c70f8d2fa8858b14ae25d6afc8914fb552a2f",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-025-finish-design",
+  "files_changed": [
+    "projects/yaarian/services/backend/docs/finish-on-ineligibility.md"
+  ],
+  "commands_run": [
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh (exit 0)",
+    "gh pr checks 52: check (3.11), check (3.12), yaarian all pass"
+  ],
+  "test_output_tail": "",
+  "metrics_files": [
+    "head=db3c70f8d2fa8858b14ae25d6afc8914fb552a2f",
+    "diff=1 file, doc only"
+  ],
+  "assumptions": [
+    "Fix pass 2 (D-064, D-086), doc only. Table (also PR #52 body and doc §11): 201 fixed §1.1/§2/§3 test A7b(2),A7; 202 fixed §1.1/§5/§6/§9 tests A3b(N=6),A4e(N=6),B2(N=5); 203 fixed §4/§6 A3; 204 fixed §2/§3 A2c; 205 fixed §1/§4/§8 (D-054,D-055,D-061,D-080); 206 fixed §6/§7 A9; 101 fixed §1.2/§6/§9 A4b,A4c,A4d; 102 fixed §6/§7 A9,A6,B1-B7; 103 listed for T-025.3b brief §1.4/§7 A3d; 104 fixed §1.1/§1.2/§1.4 A4f,A3d. Line citations on main c4e3aea (backend src unchanged since e30faaf). Scratch cleaned with agent-scratch-clean."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-20T01:00:08.077283+00:00"
+}

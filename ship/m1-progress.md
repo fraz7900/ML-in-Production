@@ -958,3 +958,8 @@ WSL (as your normal user):
   502 fixed; nothing dropped; MINOR 601-603, 605. D-084 allows no further pass: asked as D-088 (PENDING; recommended
   (a) one more narrow pass with a plain-key allow rule). The T-022 Astra delta is held until D-088 is answered; the
   T-027 delta (D-087) stays queued after it. Finding sent to the author as read-only.
+- 2026-12-19 ~20:20 EST T-025 design fix pass 2 done at db3c70f (PR #52; report filed; check.sh and CI green): 201
+  one ordered multi-call lock statement and the three-suspension test; 202 parallel room cleanup (max 4, shared with the
+  scan) with a stated bound and last-room tests; MINOR 203-206, 101, 102, 104 fixed; 103 written into section 1.4 for
+  T-025.3b; OQ-1/2/4 closed citing D-054, D-055, D-061, D-080. Fresh Opus delta (D-064) launched on claude3 (6494a290;
+  sampler claude3 36%, claude-default 55%). Accept T-025 Phase 1 on its PASS.
