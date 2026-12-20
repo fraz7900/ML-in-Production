@@ -1,0 +1,43 @@
+{
+  "verdict": "PASS",
+  "reviewed_head": "6af6625",
+  "summary": "Slice 1c matches join-check design section 1 for what it owns: the signature is verified over the exact raw bytes with WebhookReceiver.receive(raw, auth, false, 5) and is never skipped; unsigned or invalid requests get 401 with no effect; only application/webhook+json, charset utf-8, no content encoding; 64 KiB cap exact, chunked included (real 413); exactly one non-empty Authorization counted on raw header lines; idempotent per event id, concurrent deliveries included; 2 s statement timeout; only participant_joined and room_started stored; empty responses; fixed-code logs only; listener unbound (public app 404); migration 014 additive. Deferrals to 1d and 1g follow the slice table. typecheck, lint, test:m1 (229 + 170) and check.sh pass; tests unchanged since the tests-first commit; 16 of 20 mutants killed, including signature bypass, idempotency removal and both cap off-by-ones. Three MINOR findings, none gating.",
+  "findings": [
+    {
+      "id": "F-T-019-1001",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/webhook.ts",
+      "line": 110,
+      "title": "A correctly signed but undecodable body answers 401 without the malformed count",
+      "evidence": "receiver.receive() runs JSON.parse and WebhookEvent.fromJson inside the same try as verification, so a body whose signature and SHA-256 verify but which is not JSON, or has a wrongly typed field, is caught as an authentication failure: 401 and no livekit_event_malformed count. Design section 1 sends verified malformed events to 400 plus the fixed-code count. Probe output: 'P1 401 P2 401 malformed counts 0'. Only a holder of the API secret can produce such a body and nothing is stored, so there is no security effect; it misattributes a malformed verified event as an auth failure.",
+      "test": "ship/reports/review-artifacts/T-019/s1c-opus-probe.test.ts (P1/P2)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1002",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/webhook-intake.test.ts",
+      "line": 213,
+      "title": "The inbox statement timeout and the 256-byte target cap have no test",
+      "evidence": "Mutants M06 (remove SET LOCAL statement_timeout) and M12 (remove the 256-byte target cap) both survive the 14 intake tests. Design section 1 requires bounded statements, and the implementation brief asks for a test for each design item of the slice. Both behaviours are present in the code. Suggested: assert that the inbox transaction runs with statement_timeout 2000 (for example, a held row lock on the same event id that makes the insert wait, then 503 and a livekit_inbox_unavailable count), and that a 257-byte room name, room SID, identity or participant SID answers 400 with a count.",
+      "test": "ship/reports/review-artifacts/T-019/s1c-opus-mutate.py (M06, M12), s1c-opus-results.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1003",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/webhook-intake.test.ts",
+      "line": 67,
+      "title": "The test helper turns any ECONNRESET or EPIPE into a 413 reply",
+      "evidence": "post() resolves {status: 413, body: ''} on ECONNRESET or EPIPE, so a future change that resets or crashes the connection for any reason would pass the 413 and empty-body assertions of the size-cap test. Today the server sends a real 413 for over-limit bodies (probe P3: 413 five times out of five, chunked), so nothing is masked yet. Suggested: return the reset as a distinct status and assert 413 explicitly, or allow a reset only in the chunked case after checking no row was stored.",
+      "test": "ship/reports/review-artifacts/T-019/s1c-opus-probe.test.ts (P3)",
+      "decision": null
+    }
+  ]
+}

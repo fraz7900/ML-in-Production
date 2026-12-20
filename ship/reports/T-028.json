@@ -8,7 +8,7 @@
     "agent_id": "2a0b9790-12f6-41ac-83f7-25b740d1007d"
   },
   "branch": "agent/T-028-yaarian-consent-mobile-sync",
-  "head_commit": "f98f01959ae57c73ccea826573707f9a36ac96e7",
+  "head_commit": "3066228c75647d63653bcdefb19a095fd30faab4",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-028-consent-mobile",
   "files_changed": [
     "projects/yaarian/apps/mobile/src/sync/confirmQueue.ts",
@@ -23,19 +23,19 @@
     "YAARIAN_DB_TESTS=1 npm run test:m1",
     "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
   ],
-  "test_output_tail": "Tests: 10 todo, 380 passed, 390 total; typecheck, lint, test:m1 (266+177), scripts/check.sh (83 passed) pass",
+  "test_output_tail": "Tests: 10 todo, 396 passed, 406 total; typecheck, lint, test:m1 (266+177), scripts/check.sh (83 passed) pass",
   "metrics_files": [
-    "slice=3 (3a PR #89, 3b PR #94 draft)",
-    "head_3b=f98f019",
-    "mobile_jest_before=40 suites/319 passed/10 todo",
-    "mobile_jest_after=43 suites/380 passed/10 todo",
-    "mutants_3b=22 (20 killed, 2 survived: finishing-guard equivalent, superseded-counter)",
-    "mutants_3a=10 (10 killed)",
-    "nonTest_src_3b=+674/-66"
+    "slice=3 split: 3a #89, 3b-i #95 (head 7d26701), 3b-ii #94 (head 3066228)",
+    "nonTest_src_3bi=+341/-35",
+    "nonTest_src_3bii=+333/-31 (+34/-1 docs)",
+    "mobile_jest_3bi=42 suites/357 passed/10 todo",
+    "mobile_jest_3bii=44 suites/396 passed/10 todo",
+    "mutants_3bi=21 (21 killed)",
+    "mutants_3bii=21 (16 killed, 5 survived: 3 equivalent, 2 masked by doubt(), killed at resource level in 3bi)"
   ],
   "assumptions": [
-    "3b PR is stacked on 3a branch (base agent/T-028-yaarian-consent-mobile), not main; 3b non-test size exceeds the 400-line target"
+    "stack: #89 <- #95 <- #94; #94 history was rewritten (force-with-lease on my own branch); local branch t028-split-backup keeps the old tip 0013cdb"
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T07:29:17.251075+00:00"
+  "written_at": "2026-12-20T07:40:05.095754+00:00"
 }
