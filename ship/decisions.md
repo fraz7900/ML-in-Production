@@ -3030,3 +3030,25 @@ six are the recommended options"). The operator's message, quoted:
 - 4. dcg block 940437 (rule windows-filesystem-semantic-unverified) on an optional static-check addition: not re-done
   by another route. The optional S1 static rules are dropped from S1; the code and command go to the human with the
   next batch. If the human clears it, the check can come in a later slice.
+
+## D-156 (2026-12-20 ~17:20 EST): orchestrator (architecture spec owner): T-029 S1 full-suite failures
+
+- Asked by: the T-029 S1 implementer (PR #122 at 60198bf; full backend suite 272 passed, 2 failed). Channel:
+  orchestrator, as owner of the design baseline (#115 at 3fdab41, D-150). Not a human decision. Supersedes D-155 item 3.
+- 1. Socket send order (backend.test.ts:369, "releases the sender's account locks while waiting to authorize chat
+  delivery"): keep the design order, pair keys before `sessions FOR SHARE` (option a). Reason: "advisory keys before
+  any row lock" is the global rule S0 established (lockMembership) and that OQ-6's account-wide transitions rely on;
+  taking a session row first would let a future path that holds sessions and then takes pair keys (suspension, session
+  revoke ending calls) deadlock. Cost: a block by the sender can wait behind a delivery stuck on a held session row for
+  at most that delivery's budget (3 s); real session-row holds last milliseconds. The test is re-pointed, not deleted:
+  the sender's block must complete within the delivery budget plus 1 s (not 1 s), and a new assertion requires a block
+  on a DIFFERENT pair to complete within the original 1 s while the delivery is stuck. The PR body lists it under
+  "Existing tests changed", citing this entry.
+- 2. Warm-up (backend.test.ts:583 "warms exactly once ..."): this is deterministic, so D-155 item 3 (defer to S2) is
+  withdrawn; S1 must keep that test green unchanged. Fix with a post-commit warm-up recheck in chat (option c): after
+  the message commits, take the pair keys shared, recount, and set the edge with `UPDATE ... WHERE warmed_up_at IS NULL`
+  (exactly once; whichever of two concurrent senders commits second sees both messages). No friendship row lock in chat
+  (option b' rejected: a consent write that locks the friendship would then change chat timing, the coupling T-029
+  removes). If an existing test (for example consent-receipts.test.ts:785-813) requires the warm event before the chat
+  echo, keep that order (emit the echo after the recheck) rather than change the test; if that is not possible, stop
+  and ask.

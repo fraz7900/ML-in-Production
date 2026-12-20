@@ -1,42 +1,24 @@
 {
   "schema": 1,
   "task": "T-029",
-  "status": "done",
+  "status": "blocked",
   "agent": {
-    "role": "implementer",
+    "role": "impl-sonnet-claude4",
     "provider": "claude4/claude-sonnet-5-5",
-    "agent_id": "670fa0aa-3e55-47a6-83c4-c09965f08bd8"
+    "agent_id": "d6866bdd-8944-4351-92d9-035b0730fe2a"
   },
-  "branch": "agent/T-029-s0b-fence",
-  "head_commit": "a5ea0dda268b8e6eb5344daa6ddd34ecfdabfbb5",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s0b",
-  "files_changed": [
-    "projects/yaarian/services/backend/src/db.ts",
-    "projects/yaarian/services/backend/src/friends.ts",
-    "projects/yaarian/services/backend/src/safety/routes.ts",
-    "projects/yaarian/services/backend/migrations/016_lock_seq.sql",
-    "projects/yaarian/services/backend/src/pair-lock-deadlock.test.ts",
-    "projects/yaarian/services/backend/src/friend-request-precheck.test.ts",
-    "projects/yaarian/services/backend/src/friend-request-snapshot.test.ts"
-  ],
-  "commands_run": [
-    "bash scripts/check.sh (exit 0)",
-    "npm run typecheck",
-    "npm run lint",
-    "npx vitest run --no-file-parallelism (backend)"
-  ],
-  "test_output_tail": "backend 16 files, 265 passed, 4 skipped (S1-gated H-124,H-101,C8,C9 per D-151); scan 0 violations; check.sh exit 0",
-  "metrics_files": [
-    "slice=S0b fix pass 1",
-    "pr=119 (draft, base agent/T-029-s0a-harness)",
-    "head=a5ea0dda268b8e6eb5344daa6ddd34ecfdabfbb5",
-    "fixed=F-T-029-401,402,403,421",
-    "noted=F-T-029-422",
-    "mutation=M1 no ordered KEY SHARE: deadlock tests red; M2 snapshot reads on pool: both 403 tests red"
-  ],
+  "branch": "agent/T-029-s1-keyed",
+  "head_commit": "60198bf4c93cfe5b8a659453410988d2476ad6b1",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s1",
+  "files_changed": [],
+  "commands_run": [],
+  "test_output_tail": "",
+  "metrics_files": [],
   "assumptions": [
-    "Astra's 403 test passes without reaching the race now that the precheck reads on its own connection; friend-request-snapshot.test.ts covers it. The mutation restore by reverse edit after a dcg block on git checkout was a workaround, logged by the orchestrator (code 675301)."
+    "S1, PR #122, head 60198bf. Backend suite 272 passed, 2 failed, 0 skipped (exit 1); scripts/check.sh exit 0 (83 passed, 1 skipped); typecheck and lint pass."
   ],
-  "open_questions": [],
-  "written_at": "2026-12-20T18:56:16.584298+00:00"
+  "open_questions": [
+    "Two existing backend.test.ts tests fail on S1: (1) 'releases the sender's account locks while waiting to authorize chat delivery': keys-before-sessions-SH makes a delivery that waits on a held session row hold P shared, so the sender's block queues behind it (design section 3 order vs the existing test). (2) 'warms exactly once ...': concurrent last messages of A and B each count only their own, so no warm-up edge (the race is deterministic, not a deferrable gap). Which fix: for (1) keep keys-first and change the test, or take sessions SH first for keyed sends; for (2) post-commit warm-up recheck in chat.ts, or friendship NKU in chat?"
+  ],
+  "written_at": "2026-12-20T19:16:33.846310+00:00"
 }
