@@ -868,3 +868,9 @@ WSL (as your normal user):
   (frames, GET state, 409 vs 200), contradicting T-027 U5; MINOR 102-104 (wording). Typecheck, lint, shared 214,
   check.sh pass. Conflict between a human decision and the spec: asked as D-075 (PENDING; recommended (a), D-054 stands
   and U5 is scoped). The comment fix pass (orchestrator-owned) waits for the answer; the T-027 Opus review runs after.
+- 2026-12-19 ~19:10 EST Standing seat rule (operator, relayed from the human; until the T-022 fix pass is accepted):
+  claude4 runs only the Sonnet T-022 author (4b8dd0da) and short Planner jobs, no Opus reviews, deltas or short checks.
+  Opus work for T-022 (fix-diff short check, round-2 Opus delta) goes to claude-default first, claude3 if
+  claude-default is busy or high; check the usage sampler (~/.local/state/paseo-ml-ship/usage-history.jsonl, latest
+  line per provider) before each launch. If claude4 passes ~70% session while the T-022 author still works, tell the
+  operator in the next report. claude5 capped until 21:20 EST; the orchestrator keeps its own turns short.

@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "task": "T-023",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude3/claude-sonnet-5-5",
+    "agent_id": "0f4c306d-3049-421a-a11c-763262caf5d5"
+  },
+  "branch": "agent/T-023-yaarian-sync-impl-s2",
+  "head_commit": "bbcf357894e5ea86c5502d62937a2e523f318f6a",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-023-sync-impl-s2",
+  "files_changed": [
+    "projects/yaarian/apps/mobile"
+  ],
+  "commands_run": [
+    "npm run typecheck",
+    "npm run lint",
+    "YAARIAN_DB_TESTS=1 npm run test:m1",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
+  ],
+  "test_output_tail": "test:m1: 38 suites, 294 passed, 10 todo; check.sh exit 0; CI check(3.11), check(3.12), yaarian green on PR #59 at bbcf357",
+  "metrics_files": [
+    "slice=2 fix pass 2",
+    "head=bbcf357894e5ea86c5502d62937a2e523f318f6a",
+    "pr=59",
+    "F-T-023-401=s2R2Opus.test.ts 401 (fails at 5579246) + s2Fix1Guards.test.ts pinned-to-stored-token",
+    "F-T-023-205 residual=s2R2Opus.test.ts 205"
+  ],
+  "assumptions": [
+    "Fix pass 2 (D-071), F-T-023-401 only. Beyond the reviewer's one-liner, a record that still has no owner (stored session unreadable) is pinned to the stored token by the next save; a flag keeps the extra reads off the normal save path."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-20T00:03:40.292917+00:00"
+}
