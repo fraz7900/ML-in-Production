@@ -1,6 +1,7 @@
-import type { Call, ServerEvent } from "@yaarian/shared";
+import type { Call } from "@yaarian/shared";
 
 import { ApiError } from "../api/errors";
+import type { BusEvent } from "../events/bus";
 import { CallReads } from "./callReads";
 import type { CallApi, CallView } from "./callApi";
 import { classifyAcceptFailure, createFailureReason, matchesIdentity, ringDeadlineMs, terminalReason, type CallIdentity } from "./callEvidence";
@@ -195,7 +196,8 @@ export class CallController {
     );
   }
 
-  handleEvent(event: ServerEvent): void {
+  /** D-152: dispatches on `type` and ignores the envelope version `v`; a v2 `consent.updated` offer matches nothing here. */
+  handleEvent(event: BusEvent): void {
     if (this.destroyed) return;
     this.checkDeadlines();
     if (event.type === "call.ringing") return this.onRing(event.call);
@@ -381,6 +383,12 @@ export class CallController {
     if (active === null) return;
     this.detachMedia = join.subscribe(() => this.onMediaChange(active));
     if (!this.safeState(join)?.roomConnected) this.failLocally(active, "connection_error"); // a disconnect during the handoff
+    if (!this.isCurrent(active)) return;
+    try {
+      join.beginCapture(active.epoch);
+    } catch {
+      // The media adapter owns its own failure handling; it reports a failed capture as a disconnect.
+    }
   }
 
   /** The room, publication, mute or track state changed: a disconnect retires the call, anything else refreshes `connected`. */

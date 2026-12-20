@@ -286,6 +286,27 @@ native quiescence is confirmed, and a start that cannot obtain that confirmation
 ownership after each acknowledgment. This ensures B cannot begin while A's queued stop could still execute.
 Synchronous local track stop remains independent of the audio queue.
 
+Implementation note (slice 2d.2): `audioQueue.ts` is the single process-wide queue. Leases are unique for the life of the
+process (never keyed by the numeric generation); `close` revokes synchronously; `transfer` moves native ownership to a
+new lease only from a confirmed native session; stop runs only for the lease that owns native audio, so a late stop of A
+after B started is a no-op; a start acknowledged after its lease was closed is stopped at once; a start while another
+lease owns a session fails closed, and after an unconfirmed stop the next start first re-checks quiescence and fails
+closed if it cannot confirm. The native bridge (`AudioBridge`) is an app-local seam that must acknowledge from inside
+the native operation; the Android handler-barrier and the iOS audio-queue acknowledgment are follow-ups that need the
+physical-device measurement (D-004), not provable in JS.
+
+Implementation note (slice 2d.3): `liveKitMedia.createLiveKitMedia` is the `MediaPort`. Join order: open a unique audio lease and
+start native audio (earpiece priority), ask for credentials, connect through `connectRoom` (D-113), resolve when the room is
+connected; anything gained before a failure or abort is released. The controller then attaches its listener, confirms the
+room and calls `MediaJoin.beginCapture()` once. Capture is behind ONE explicit switch, `captureConfig.NATIVE_CAPTURE_ENABLED`,
+which ships `false`: the pinned WebRTC permission path cannot be proved to keep the physical microphone closed when a call is
+retired mid-acquisition (probe 104), so until the app-local capture bridge is measured on physical Android and iOS devices
+(D-004) the room connects listen-only and `connected` stays false. With the switch on: permission, then acquisition fenced to
+the lease and cancellable, the track registered before the asynchronous publish, then publication; a denial or failure is a
+disconnect to the controller. `release` stops the local track first, starts the disconnect (a second stop on a throwing or
+rejecting disconnect), unpublishes by identity, closes the lease and queues the audio stop. Startup (`index.ts`) installs the
+egress guard before registering the LiveKit globals (`nativeInit.ts`).
+
 ## Signaling credential containment
 
 D-113 requires a small reviewed app adapter that refuses any SDK request carrying the room JWT outside
@@ -313,6 +334,42 @@ finite timeout; every failure is a fixed `SignalingError` code. The real pinned 
 Pass credentials in memory to the owned join only. Suppress SDK logging before it sees credentials and keep
 app logging, errors, telemetry and request inspection to fixed codes. Never forward raw SDK errors or URLs.
 The REST session credential stays in the authorization header or the app event socket subprotocol.
+
+## Call runtime and session ownership
+
+Implementation note (slice 2e.1): `callRuntime.createCallRuntime` composes the call API, the room adapter and one
+`CallController` for one signed-in session and subscribes it to the session event bus. It implements `ScopeOwned`: a
+scope close (a 401 closes it synchronously) unsubscribes and destroys the controller before anything else can be sent,
+and the sign-out drain hangs up the live call (local teardown first, one REST `end`) and then closes; the drain does not
+await the REST reply, because the scope bounds the drain and local teardown is what matters. `sdkMediaRoom` wraps one
+audio-only SDK `Room` (`connected` mirrors the SDK state, connect options pass through with `autoSubscribe`, the
+disconnect event is surfaced) and its `publishAudio` rejects with `capture_unavailable` while `NATIVE_CAPTURE_ENABLED` is
+false. `nativeBridges.createUnavailableNative` is the shipped native stack for that state: audio start fails (the join
+fails closed with `connection_error` and one `end`), capture permission is denied, no track is acquired. Callee Accept
+ships off through `rollout.CALL_ACCEPT_ENABLED = false` (D-112). The flag-on native bridges are the D-004 device
+follow-up.
+
+Implementation note (slice 2e.2): `viewmodel/callUi.ts` turns a snapshot into the overlay model (title, status, note,
+actions, whether Report and Block show) and ended reasons into fixed texts; reasons that would reveal a friend's
+settings, a block, a suspension or an age check read neutrally. A press goes to the controller with the gen and call
+id that were DISPLAYED (`runCallAction`). `calls/snapshotStore.ts` gives `useSyncExternalStore` a stable snapshot.
+`calls/callScope.ts` creates the one runtime through `scope.owned("calls", ...)` on the scope's pinned client and bus
+(null once the scope is draining or closed). `ui/CallLayer` sits above the main signed-in screens (not the profile-setup and profile-wait screens: follow-up
+F-T-015-606); the room adapter's SDK `Room` is created per join (the `livekit-client` module itself may evaluate at
+startup through `@livekit/react-native`, which issues no request at evaluation, and `connectRoom` refuses without an
+installed egress guard). Block on a call, a chat and a profile goes through `controller.blockPeer`
+(`SafetyPanel.blockPeer`), so a same-peer Block stops media before the request; a failed block says so and does not
+report "blocked". The chat Call button exists only while `rollout.CALL_START_ENABLED` is true (ships false: with the
+unavailable native stack a started call could never connect). Both rollout switches flip with the D-004 device
+measurement.
+
+Fix pass (F-T-015-601, 602): a (un)mute that settles after teardown stops the owned track again and unpublishes the
+owned publication by identity. `refreshTriggers` re-reads the live call (`controller.refresh()`) on every socket
+`open` (the handler in `SignedInApp`) and on every app foreground (`CallLayer` through `AppState`), including during
+joining and active. Known follow-ups, none reachable while the rollout switches are off: mute, speakerphone and
+speaking indicators exist in the room adapter but have no controller intent or overlay control yet (F-T-015-607); the
+native audio queue must be process-wide when the flag-on bridges land (F-T-015-604); the call overlay should also
+mount on the profile-setup and profile-wait screens (F-T-015-606).
 
 ## Phase 2 acceptance and mutation tests
 
@@ -381,3 +438,39 @@ and `p1-astra-results.txt` records the observed counterexamples.
 4. **Reconcile interval.** Use two seconds after state entry and each settled read as the initial cadence.
    Keep one logical read in flight and bound it by the original ring deadline. An accept 409 or ambiguous
    failure owes a fresh read ahead of the normal cadence.
+
+## Phase 2 fix pass (F-T-015-701 to 716)
+
+Implementation decisions taken while closing the Astra review of the slices. Each is covered by the reviewer's saved
+reproduction (`p2-astra-<PR>.test.ts`) and by behaviour tests named after the finding.
+
+- **701 reads per generation.** Every transition closes the slot's reads and gives the next slot its own, so a GET
+  started in one state is aborted and can neither apply nor absorb a refresh in the next. An answer also applies only
+  while its own slot epoch is current.
+- **702 overflow.** `verifyPending` (overflow, until a read is applied) and `acceptedObserved` (any acceptance evidence,
+  decides `end` versus `cancel`) are kept apart. A ringing read never settles known acceptance.
+- **703 deadline.** The bound deadline is checked again after publishing the bound slot, before any join.
+- **704 token.** A successful response is refused when the 10 s budget ended, even if its timer never ran.
+- **705 audio.** A lease with a native stop in flight cannot be transferred. A queued stop that has not reached native
+  yet does not block the transfer and then stops nothing (stale).
+- **706 abort.** The adapter releases at abort, so a pending connect is disconnected at once. A connect that succeeds
+  later is disconnected again (`compensateLateConnect`).
+- **707 late publication.** The track is stopped before anything is awaited.
+- **708 lease.** `beginCapture(activeGen)` first transfers the lease to the active generation; a refusal fails closed.
+- **709 handoff.** A handle whose room is not connected is released and never published as `active`.
+- **710 Block failure.** The call layer keeps the failure for the ended slot's generation and offers Block again.
+- **711 stale Block.** The overlay's Block control refuses unless the displayed generation and call id are current.
+- **712 Call handler.** Needs a server-confirmed consent state for this friendship that is warmed up and mutual. The
+  signed-in app passes none yet, so no Call button appears until the consent UI feeds it (D-117 keeps the switch off).
+- **713 string bodies, 715 origin path.** The egress guard also scans string and `URLSearchParams` bodies (other body
+  kinds cannot be read synchronously and are not claimed); the signaling adapter accepts only a path-free origin.
+
+Round 2 (D-123):
+
+- **721 reentry.** `move()` voids its own transition when closing the old slot's reads (an abort listener may call Block
+  or hang up) already moved the controller on.
+- **724 handoff cleanup.** A disconnected handoff retires the call first and only then releases its handle, so a
+  re-entrant event during the release cannot retire a replacement call.
+- **705 stop settlement.** The `stopping` guard is cleared only after ownership and uncertainty were updated.
+- **723 late Block.** A late Block result writes or clears the failure state only for the runtime and ended generation
+  that issued it.

@@ -1,9 +1,13 @@
-import type { Friendship } from "@yaarian/shared";
-import { useEffect, useMemo, useState } from "react";
+import type { AccountId, Friendship } from "@yaarian/shared";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import type { ApiClient } from "./api/client";
 import { PATHS } from "./api/endpoints";
+import { callRuntimeFor, startCallHandler } from "./calls/callScope";
+import { refreshOnSocketStatus } from "./calls/refreshTriggers";
+import { CALL_START_ENABLED } from "./calls/rollout";
+import type { AppEnvironment } from "./config";
 import { EventBus } from "./events/bus";
 import { connectEvents, type SocketStatus } from "./events/eventSocket";
 import { eventsUrl } from "./events/serverEvents";
@@ -16,6 +20,7 @@ import { RequestsScreen } from "./screens/RequestsScreen";
 import { SettingsHome } from "./screens/NotYet";
 import type { StoredSession } from "./session/sessionStore";
 import type { SessionScope } from "./sync/sessionScope";
+import { CallLayer } from "./ui/CallLayer";
 import { Button, Notice, Row, Screen } from "./ui/kit";
 
 type Tab = "friends" | "discover" | "requests" | "settings";
@@ -38,6 +43,8 @@ export interface SignedInAppProps {
   noticeTone?: "info" | "error";
   /** The session scope `AppRoot` owns (its pinned client and event bus); without one the app pins its own. */
   scope?: SessionScope;
+  /** The build environment for call credentials (null or absent: they fail closed). */
+  environment?: AppEnvironment | null;
 }
 
 function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Loaded<unknown>, "error" | "reload">; onSignOut: () => void }) {
@@ -51,7 +58,7 @@ function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Lo
 }
 
 /** Simple state-based navigation (the pinned dependencies have no navigation library). */
-export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice = null, noticeTone = "error", scope }: SignedInAppProps) {
+export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice = null, noticeTone = "error", scope, environment = null }: SignedInAppProps) {
   // Everything this session starts is pinned to ITS token: work still running after a sign-out and a new
   // registration can only ever reach the old (now invalid) account, never the new one.
   const api = useMemo(() => scope?.api ?? rootApi.forSession(session.sessionToken), [scope, rootApi, session.sessionToken]);
@@ -63,6 +70,14 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   const catalog = useLoader(() => api.getCatalog());
   const profile = useLoader(() => api.getMyProfile());
   const { reload: reloadFriends } = friends;
+  // Calls exist only inside a scope (its 401 and sign-out fences own the call); without one there are none.
+  const callOptions = { selfId: session.accountId, environment };
+  const runtime = scope === undefined ? null : callRuntimeFor(scope, callOptions);
+  const runtimeRef = useRef(runtime);
+  runtimeRef.current = runtime;
+  const blockPeer = runtime === null ? undefined : (accountId: AccountId) => runtime.controller.blockPeer(accountId);
+  const callLayer =
+    scope === undefined ? null : <CallLayer scope={scope} api={api} friends={friends.data?.items ?? []} {...callOptions} />;
 
   useEffect(
     () =>
@@ -75,7 +90,10 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
           const accepted = event.type === "friend.request.updated" && event.request.status === "accepted";
           if (accepted || event.type === "block.applied") reloadFriends();
         },
-        onStatus: setSocketStatus,
+        onStatus: (status) => {
+          setSocketStatus(status);
+          refreshOnSocketStatus(runtimeRef.current, status); // a cancel or end lost in a socket gap is re-read over REST
+        },
       }),
     [bus, session.sessionToken, wsOrigin, reloadFriends],
   );
@@ -110,6 +128,8 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
     );
   }
 
+  // No confirmed consent state reaches this screen yet (the consent UI is parked), so no Call button is offered until it does.
+  const onCall = chatWith === null ? undefined : startCallHandler(runtime, chatWith, CALL_START_ENABLED, null);
   if (chatWith !== null) {
     return (
       <View style={styles.root}>
@@ -120,8 +140,11 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
           bus={bus}
           onBack={leaveChat}
           onBlocked={leaveChat}
+          {...(blockPeer === undefined ? {} : { blockPeer })}
+          {...(onCall === undefined ? {} : { onCall })}
         />
         {banner}
+        {callLayer}
       </View>
     );
   }
@@ -134,7 +157,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
           catalog.data === null ? (
             <WaitScreen title="Find friends" state={catalog} onSignOut={onSignOut} />
           ) : (
-            <DiscoveryScreen api={api} catalog={catalog.data} own={profile.data} />
+            <DiscoveryScreen api={api} catalog={catalog.data} own={profile.data} {...(blockPeer === undefined ? {} : { blockPeer })} />
           )
         ) : null}
         {tab === "requests" ? <RequestsScreen api={api} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} /> : null}
@@ -147,6 +170,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
           <Button key={item.key} label={item.label} kind={tab === item.key ? "primary" : "secondary"} onPress={() => setTab(item.key)} />
         ))}
       </Row>
+      {callLayer}
     </View>
   );
 }

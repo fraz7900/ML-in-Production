@@ -1,4 +1,4 @@
-import type { ProfileCard } from "@yaarian/shared";
+import type { AccountId, ProfileCard } from "@yaarian/shared";
 import { useState } from "react";
 import { Text } from "react-native";
 
@@ -15,9 +15,10 @@ export interface ProfileScreenProps {
   /** The signed-in user's own languages and interests (null when unknown). */
   own: Pick<ProfileCard, "languages" | "interests"> | null;
   onBack: () => void;
+  blockPeer?: (accountId: AccountId) => Promise<"ok" | "failed">;
 }
 
-export function ProfileScreen({ api, profile, own, onBack }: ProfileScreenProps) {
+export function ProfileScreen({ api, profile, own, onBack, blockPeer }: ProfileScreenProps) {
   const choices = introChoices(own);
   const [choiceKey, setChoiceKey] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -44,7 +45,7 @@ export function ProfileScreen({ api, profile, own, onBack }: ProfileScreenProps)
       </Row>
       <Button label={DISCOVERY_LABELS.sendRequest} disabled={choice === null} onPress={() => void send()} />
       <Notice text={notice} />
-      <SafetyPanel api={api} target={{ accountId: profile.accountId, context: "profile" }} onBlocked={onBack} />
+      <SafetyPanel api={api} target={{ accountId: profile.accountId, context: "profile" }} onBlocked={onBack} {...(blockPeer === undefined ? {} : { blockPeer })} />
     </Screen>
   );
 }
