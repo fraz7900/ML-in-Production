@@ -2032,7 +2032,7 @@ six are the recommended options"). The operator's message, quoted:
   EST, next reset in about 6 days 19 hours), so "waits for the codex-personal weekly reset Tue 2026-12-22" is out of
   date.
 
-## D-095 (PENDING, asked 2026-12-19 21:10 EST): T-022 after the round-2 Astra delta (D-094)
+## D-095 (ANSWERED, see D-096; asked 2026-12-19 21:10 EST): T-022 after the round-2 Astra delta (D-094)
 
 - Asked by: the orchestrator (protocol 4.4; D-089 allowed one more narrow pass and no further one; the guard is a
   supply-chain gate, so D-066 does not apply).
@@ -2060,3 +2060,18 @@ six are the recommended options"). The operator's message, quoted:
       MINORs into a follow-up hardening task that must merge before any new dependency is added. Needs your explicit
       waiver of PROJECT.md's "Astra supply-chain PASS" for PR #58.
   (c) Stop the pnpm migration for M1: close PR #58 and stay on npm (reverses D-026).
+
+## D-096 (2026-12-19 ~21:15 EST): human: answer to D-095 (T-022 after the round-2 Astra delta)
+
+- Answered by the human ("Go ahead" on option (a)), relayed by the operator in Paseo. Relayed meaning: one more narrow
+  pass on PR #58 (from dd8b4d7) with a fail-closed approach: pin the exact bytes of pnpm-workspace.yaml and .npmrc (any
+  change fails CI until a reviewed hash update); forbid lockfileDir and the pnpmfile-related settings outright;
+  propagate both npm audit exit statuses and require zero before interpreting output (F-802); run the D-072 check after
+  the hoisted install too (F-801); parse lockfile entries strictly, failing on any unparsed or commented header (F-804;
+  1154 of 1154); MINOR 803 and 805 if small; the saved Astra and Opus marker tests committed first, failing at dd8b4d7.
+  Then a Checker re-run, a short fresh Opus check (tested against the previous reviewer's 37 spellings AND the Astra
+  routes: lockfileDir, env-fallback key, comment on a lockfile header, failing audit with matching counts; nothing
+  rejected before may pass), then ONE fresh Astra delta (eed6bcb..new head) on codex-personal (hold above ~70% of its
+  5-hour window); accept on PASS. "This is the fourth T-022 fix pass. Tell the operator in your next report if you see
+  any sign it will not converge, so (c) in D-095 can be reconsidered."
+- Not covered: merging any PR; any waiver of PROJECT.md's Astra supply-chain PASS rule.

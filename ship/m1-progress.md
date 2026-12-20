@@ -1033,3 +1033,9 @@ WSL (as your normal user):
   signature verification); MINOR 803, 805. D-089 allows no further pass: asked as D-095 (PENDING; recommended (a), a
   fail-closed narrow pass: byte-pinned config files, forbidden settings, strict lockfile parsing, exit codes). Finding
   sent to the author as read-only. Next on codex-academic (reset ~21:50): the T-027 Astra delta (D-087).
+- 2026-12-19 21:17 EST D-096 (human, relayed: D-095 (a)). T-022 fix pass 4 (fail-closed) started on claude4 (author
+  4b8dd0da, Sonnet; sampler claude4 48%): byte-pinned pnpm-workspace.yaml and .npmrc, lockfileDir and pnpmfile settings
+  forbidden, audit exit codes propagated, D-072 check after the hoisted install, strict lockfile parsing (1154/1154);
+  marker tests first. Then Checker, a short Opus check (37 spellings plus the Astra routes) on the lower of
+  claude3/claude-default below ~70% (or claude5 after 21:20), and one Astra delta on codex-personal. Convergence watch
+  for the operator: this is the 4th pass; the approach now pins bytes instead of listing spellings.
