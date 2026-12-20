@@ -285,12 +285,12 @@ across a dispatch (D-116).
 7. **Refresh triggers.** A socket re-open after a drop and a return to the foreground call `scope.resync()`: each
    attached consent re-reads, each detached one owes the read.
 
-## 11. Ordering rule for receipt-confirmed consent (D-126, D-130)
+## 11. Ordering rule for receipt-confirmed consent (D-126, D-130, D-136)
 
-Status: design rule for the one implementation pass on #95 and #94 (D-124, D-126), revised once for the round-1
-reviews (D-130). Where it differs from section 10, this section wins. No `packages/shared` change is needed.
+Proposal for review before #95/#94 resume. This section supersedes conflicting consent rules above. CallSettings
+is unchanged. A read cannot prove an earlier PUT has stopped. Fence writes in the same transaction as consent.
 
-### 11.1 Why three rounds regressed in the same place
+### 11.1 Three independent orders
 
 Two server facts (revision-design addendum, "Backend slice 2 rework"):
 - **S1.** A successful confirmation answers only that offer's revision. Equal revisions carry the same projection; a
@@ -298,10 +298,44 @@ Two server facts (revision-design addendum, "Backend slice 2 rework"):
 - **S2.** Only a successful confirmation rotates the generation; GET, PUT and events do not. An offer issued BEFORE my PUT
   can be confirmed AFTER it, at a higher revision: revision order is confirmation order, not my write order.
 
-The code mixed three orders: completion (which callback ran last), revision, and my own writes. 1822: a hold released
-by whichever read completed. 1821: a higher revision (an OFF read issued before my ON PUT) taken as newer than my ON
-reply. The rule gives each order one job: **revision decides `C`; send order (`seq`) decides what a read verifies or
-supersedes; my write order decides the reply record and what "mine" shows; completion order decides nothing.**
+1822 released a hold by completion order. 1821 let an older OFF snapshot erase a newer ON reply. Revision orders
+confirmed projections, GET send order controls verification, and the following write order decides server state.
+
+**Newest across devices.** One writer per authenticated session, one history per (account, immutable friendship).
+Order local taps by increasing sequence. Across sessions, a tap follows everything observed by that session at
+the tap. Serialize accepted writes under the existing account locks. Concurrent opposite writes resolve OFF in
+either service order. ON must follow observation of the other session's OFF. This needs D-130 (3) only for an
+enable made before the other OFF reached this session (including a missed echo). No protocol can reconstruct
+wall-clock tap order from two disconnected devices delivering the same messages in opposite tap histories.
+
+**Proposed interface lock (orchestrator).** For `PUT /v2/friendships/:id/call-consent` use
+`OrderedConsentUpdate = CallConsentUpdate.extend({writeSeq: z.int().positive(), base: z.int().nonnegative()})`
+(strict, safe integers, same path ID). Add required `ownVersion: z.int().nonnegative()` to strict `CallConsentOffer`
+including GET, PUT and `ServerEventV2`. Stamp the recipient's own counter at snapshot, never the sender's.
+It conveys no projection or confirmation authority. Leave receipts, confirm, v1 reads and settings unchanged.
+Coordinated M1 cutover before mounting the toggle. Drain old handlers, close old sockets, require upgraded writers,
+reject v1 PUT and unsequenced v2 PUT with 400 invalid_request. No fallback path. This breaks legacy writes.
+
+**Storage and transition** (`consent/routes.ts`, inside `change`, after authentication, ID and activeFriendship
+checks, ordered account locks and fresh session validation, before releasing locks through COMMIT):
+1. Add `consent_own_version_{a,b} bigint NOT NULL DEFAULT 0` to friendships. Add a table keyed by friendship,
+   account and server-only authenticated session hash with bigint `high` and `last_off` initially zero.
+   Retain rows until friendship retirement, across expiry and restart. Never reuse IDs.
+   All counters checked in [0, 2^53−1], fail closed on exhaustion. Keep write_stamp for delivery unchanged.
+2. If writeSeq ≤ this writer's high or base > ownVersion, return 409 conflict without effects. Else set high = writeSeq.
+   For ON, if **any other writer** for this account here has last_off > base, commit high alone and return
+   409 conflict (use the commit flag). This also fences older requests. Same-writer reversals need only seq.
+3. Keep warmUp and 409 not_warmed_up for an ineligible ON (commit high only). For a valid set, increment ownVersion
+   even on a no-op, record it as this writer's last_off on OFF, and insert/delete consent atomically. Return 200
+   with the new own offer and enqueue its echo once after commit. Keep the mutual rising-edge check and send-time
+   authorization for friend delivery. A duplicate never reissues an event. No generation rotation on PUT (OQ-5).
+4. 1963/OQ-6: pool wait 2.5 s and per-lock 3 s alone leave a handler paused 31 s free to commit. For consent use
+   a 2 s monotonic request deadline from ingress including body, auth and pool, cap pool waits at remaining time,
+   set transaction-local statement_timeout to min(1.5 s, remaining), lock_timeout to min(1 s, remaining) per query.
+   Cover auth queries too. Round positive waits up to ms, abort at zero, recheck before mutation and COMMIT.
+   Cancel and roll back or discard the connection on expiry, return 503 internal if possible. Client aborts and
+   settles GET/PUT/confirm once at 10 s including body, checks elapsed time on resume and ignores late callbacks.
+   Pre-ingress delay and uncertain COMMIT remain possible indefinitely. Safety uses step 2 even after timeout.
 
 ### 11.2 State per friendship
 
@@ -315,7 +349,8 @@ supersedes; my write order decides the reply record and what "mine" shows; compl
 | `desired`, in flight | pending intents per field with `gen`; at most one PUT in flight |
 | `ρ` | my reply record: value, receipt, `at` (the mark when the receipt's FIRST offer, echo or reply, arrived), or none |
 | `seen` | receipts of offers received since the current PUT was dispatched (R8) |
-| `armed` | after an ambiguous PUT failure: the newest intent must be re-checked by the next verified read (R10) |
+| `retry` | unresolved immutable PUT (seq, base, enabled) awaiting another attempt, or none |
+| `known` | maximum ownVersion received for this account and friendship, initially zero |
 
 ### 11.3 Invariants
 
@@ -334,76 +369,98 @@ supersedes; my write order decides the reply record and what "mine" shows; compl
   at its own start; a 409 or 410 repeats it at once up to `SUPERSEDED_LIMIT` (3), then backs off.
 - **R5 Doubt sources (complete list).** `D := max(D, mark)` on: a `resync` trigger (mark at the trigger, before its
   read: events may have been missed; a coalesced queued resync read counts as covering, so no extra GET); an ambiguous
-  PUT failure (mark now); a failed, expired, timed-out or lost confirmation of an event or reply (mark = the receipt's
+  PUT or write conflict (mark now); a failed, expired, timed-out or lost confirmation of an event or reply (mark = the receipt's
   first arrival, also for a promoted echo); a read's failed confirmation (R4); an event or read abandoned while
-  detached (mark now).
-- **R6 What is shown (1902, 1921).** `checking = D ≠ none ∨ unresolved > 0 ∨ applying ≠ ∅`. `ownPending = desired ≠ ∅
-  ∨ a PUT in flight ∨ ρ ≠ none ∨ armed`. "Mine" shows the newest own value (`desired`, else the PUT in flight, else
-  `ρ` or the armed intent) while `ownPending`, else `C.mine`. The mutual note and the call action show only when
-  `¬checking ∧ ¬ownPending` and `C` is mine, mutual and warmed up; otherwise both are hidden. So a confirmed "both on"
-  never shows while any own turn-off or turn-on is unresolved, including a queued reversal behind an in-flight PUT.
-- **R7 Turn-offs.** One PUT in flight. A turn-off is dispatched as soon as the slot is free; it never waits for a read,
-  a confirmation, a foreign offer or a timer, and it is never retired by value, only by the settle of its own `gen`.
-- **R8 Enables (1903, 1908).** An enable waits only while `foreign > 0`. It is retired at idle dispatch only when `D`
-  is none, `foreign = 0`, `ρ` exists with value on, and every receipt in `seen` is `ρ`'s own (nothing else arrived
-  since that PUT was dispatched: the uncontested M4 collapse). Otherwise it is sent. The one accepted loss is D-130 (3):
-  an enable may be lost when another session of the same user turned consent off and its echo has not arrived; it fails
-  closed, and it is a consent limit of its own, not the CallSettings last-writer-wins clause.
+  detached (mark now). Before publishing idle, if the latest applied confirmation snapshot trails known,
+  mark now and verify. Track its ownVersion even on equal revision, separately from C. Ignore lower revisions.
+- **R6 Display (1902, 1921).** `checking = D ≠ none ∨ unresolved > 0 ∨ applying ≠ ∅ ∨ retry ≠ none`.
+  `ownPending` holds for desired, flight, retry or ρ. Show mine in that priority, else C.mine. Show the mutual
+  note and Call only for confirmed mine, mutual and warmed with neither checking nor ownPending. Publish changes
+  atomically, including handoff to a queued reversal. No optimistic mutual.
+- **R7 Intents.** At each flip freeze base = known and allocate a fresh writeSeq in tap order. Advance known by
+  max on every valid own-version envelope, including echoes, independently of confirmation (never use offer bits).
+  Reserve disjoint sequence ranges durably before enabling input, never reset within a session. Keep only the
+  newest queued tap. One active PUT. Send OFF immediately on a free slot regardless of reads, jobs or timers,
+  even if already OFF. Replacing a retry never waits for its backoff.
+- **R8 Enables (1903, 1908).** Wait only for foreign jobs. Collapse a queued ON only against a successful ON
+  reply ρ with D absent, no retry and only that receipt in seen since dispatch (M4). Otherwise send it.
+  Never refresh base on dispatch, recovery or confirmation. A new tap after an observed OFF can enable again.
 - **R9 Reply record.** `ρ` is set by a PUT reply whose receipt is not already settled (incl. a promoted echo), with `at`
   per 11.2. It is cleared ONLY by (a) its own confirmation's success, (b) a read with `seq > ρ.at` whose confirmation
   succeeded, or (c) the dispatch of my next PUT, even if that PUT's reply installs no record (1908). Never by `C`
   rising through another confirmation (S2), doubt or a failed write.
-- **R10 Ambiguous PUTs and late commits (1905).** An ambiguous PUT (network error before or after service, timeout,
-  5xx, malformed reply) may commit now, never, or later than a newer PUT: client serialization does not fix server
-  order. Its `gen` retires as in section 4, the resource enters `armed` and doubt (R5). While `armed`, every verified
-  read (R3) that disagrees with the newest own intent re-sends that intent once (absolute set; the user's newest choice
-  wins over a possibly late own commit), and one more verified read follows it. `armed` ends at the first verified read
-  that agrees, or after `LATE_COMMIT_MS` (30 s) from the last ambiguous failure with no disagreement since. The user sees
-  the newest own value with "checking" meanwhile (R6). Limit: a commit later than `LATE_COMMIT_MS` (OQ-6) shows as the
-  server's value on the next read; it is never hidden.
-- **R11 Detached (1904).** A detached resource starts only the PUTs of pending entries and the POSTs of my own replies:
-  no GET, even with a pending write or doubt. Doubt raised while detached is owed; attach starts exactly one read.
-- **R12 Privacy.** Friend-derived output follows R6 only. An unconfirmed offer's `mutual` never reaches a snapshot, a
-  decision or a request; whether `checking` shows depends only on what is pending, never on an offer's content; a
-  verified snapshot never shows a revision below the highest received; a friend's silent change alters no snapshot
-  or request before an offer served after it arrives.
-- **R13 Convergence.** After the reliable drain and a final resync: `¬checking`, `¬ownPending`, `C` equals the server's
-  projection, and the server's `mine` equals the newest own intent, except the D-130 (3) case (S6 then asserts only
-  that no turn-off is lost).
-- **R14 Lifecycle** as section 10 rule 6 (finishing, closed, 404, 401), with R11 for detached.
+- **R10 PUT outcomes.** On matching 200 retire that gen, promote or queue the reply per R9. On network loss,
+  timeout, malformed/mismatched success, 5xx or 429 mark D now, request verification per R3-R5 and retain the
+  exact tuple. Retry after 1 s doubling to 30 s until definitive, also on reconnect. Never mint a new seq or
+  infer success from a read. A newer tap supersedes this retry immediately and owns recovery even if queued.
+  409 conflict retires only the attempted gen, marks D now and verifies (duplicate, superseded or unseen OFF).
+  Never rebase. Show a change notice if needed. For 400 invalid_request or 409 not_warmed_up roll back with notice,
+  no automatic retry or extra read for a clean refusal. Preserve any earlier debt. Treat unknown errors as
+  ambiguous. On 400 during recovery retain unsynced status and require upgrade or repair before retrying.
+- **R11 Detached (1904).** Only pending writes (including retries) and own reply POSTs start. No GET. Keep debt
+  without expiry. Attach starts one owed read, joined by same-turn load. Retry and verification timers are separate.
+- **R12 Privacy.** R6 only. No friend bits from unconfirmed offers in decisions, requests or display. Keep D-106
+  confirmation based solely on receipt binding, expiry and generation. Keep D-116 fresh dispatch receipts for
+  eligible friend hints. OFF sends nothing to the friend and changes none of their counters. Use identical SQL
+  shape, lock order, error mapping and retry policy for either hidden friend value. Release consent responses
+  at ingress + 2 s for success and failure alike. Keep delivery off the response path, after commit.
+  Gate rollout on paired contention tests including timeout rates. Log no writer, session, sequence or receipt.
+- **R13 Convergence.** After finite valid taps, eventual reliable service and final resync of each live session,
+  no checking or ownPending, C equals its projection. Assert one global result across sessions. Each writer's
+  maximal seq fences every smaller one. A foreign OFF either commits after ON or prevents that unseen ON from
+  committing. Later explicit ON observing it wins. Same-value writes also fence. No retry can undo a newer set.
+- **R14 Lifecycle.** Section 10 rule 6 and section 6 drain. 401 closes, 404 retires before queue release.
+  Journal known, pending taps and sequence reservations in session-scoped secure storage before sending, restore the
+  latest tuple and known on same-session restart before new input. No receipts. Clear with session cleanup. Report
+  unsynced writes on storage failure or exhausted sign-out drain. No delivery guarantee after authorization ends.
+
+**Required failing-first orderings (F-T-028).**
+
+| Finding | Old order and required result |
+|---|---|
+| 1905 | OFF start, lose ON before service, agreeing GET before or after W2 OFF, late ON at +2 s or detached +5 s. W2 high rejects W1 even with no echo. |
+| 1941 | Mutual, lose OFF, confirm newer ON, snapshot G1, late OFF, confirm G1. OFF conflicts so verified mutual cannot mask that late commit. |
+| 1942, 1961 | A ON committed, reply lost, B OFF, echo confirmed at A or dropped, A reconnects. Exact retry conflicts even without echo. Also reverse both bits. If A ON never served, B last_off still fences it. |
+| 1943 | Lose OFF before service, detach past 30 s, attach at +31 s. Identical OFF is still owed until settled even if the first read says ON. |
 
 ### 11.4 Schedule test (stacked PRs after #94; D-130 (5))
 
-**Harness.** `test-support/modelServer.ts`: the `ReceiptServer` rules plus the real toggles (`mine`, friend on, warmed
-up). A GET or PUT takes its snapshot and generation when SERVED; a PUT commits `mine` and issues one receipt for its
-reply and its echo; a friend enable that makes consent mutual issues a friend event offer, a revoke issues nothing.
-`test-support/scheduleExplorer.ts`: every API call returns a controllable promise labelled in send order (`G1`,
-`W1(false)`, `P2<-G1`); `schedule` and `now` are fake; after each choice it drains microtasks only (bounded
-`await Promise.resolve()` loop).
+**Harness.** Extend ReceiptServer with real toggles, warm-up, two sessions and 11.1. At service take snapshots,
+execute locked transitions and issue offers. Friend enable emits only on rising mutual, revoke stays silent.
+Label controllable promises in send order. Fake schedule and clock, flush microtasks after each choice with a
+bounded loop. Choices are serve, deliver, lose before or after service (including late service or permanent
+drop), echo, POST timeout, script input and a join of two enabled completions in one turn (both orders).
 
-**Choices.** `serve(x)`; `deliver(x)`; `lose(x)` (before or after serve; a PUT or POST lost before serve may still be
-served later: a late commit); `echo(Wn)`; `timeout(Pn)`; script actions (`flip(v)`, `resync`, `load`, `detach`,
-`attach`, `friend(on|off)`); a **join** (two completions in one turn).
+**Finite DFS (1907, 1922, 1944, 1962).** Replay prefixes from scratch. Phase A freezes timers. S1 branches over
+all enabled choices to exhaustion with one fault and one join at most. Two initial reads, one fault, FIFO POSTs
+and bounded conflict repeats suffice (only successful competing POSTs can invalidate another snapshot).
+Seeds use the script in `consent_schedule_count.py`. Branch over all enabled alternatives within d deviations
+for exactly trace length + d choices or until idle. Default to the next trace choice, otherwise oldest enabled
+(nonfault first, tie by label). Skip displaced transport steps when impossible, preserve script input order.
+Assert every zero-cost trace reaches its last step. Allow scripted faults and joins (1808 needs two losses)
+plus at most one extra fault and one extra join. A pre-service loss branches into dropped or late at loss.
+Use dropped for h1 and late for h2. Start e ON, f and k1/k4 OFF, k2/k3 as S1 without load.
+End of budget always transfers outstanding work to phase B.
 
-**Finite by construction (1907, 1922).** Phase A takes choices with budgets per schedule: at most 1 fault (`lose` or
-`timeout`), 1 join and 16 choices; timers are frozen (a `fire` is never a choice). New requests in phase A come only
-from script actions, at most `SUPERSEDED_LIMIT` conflict repeats and one fault recovery, so phase A ends. Phase B, the
-reliable drain, starts when no choice is enabled: fire timers, serve and deliver everything in default order with no
-fault, `resync`, repeat until nothing is pending (at most 50 rounds, else the schedule fails as non-quiescing). A
-schedule that reaches the 16-choice limit fails.
+**Reliable drain (1945).** Finish remaining script inputs in order, resolve late service, deliver pending replies,
+echoes and confirmations FIFO, advance timers when idle, with no further loss. While detached first check R11
+and settle pending writes, then attach each detached live session once and verify one read if owed. Drain all
+debt, then resync each live session once **serially**, draining before the next. Fail on non-quiescence (50
+rounds of draining all ready work then advancing to the next timer, with a 1,000-step runaway guard).
+Never resync in a loop. Retired/closed scopes assert silence instead.
 
 **Three layers (1906, 1923).**
-1. **Replays**, independent of any bound, verbatim: 1701, 1801-1808, 1810-1812; 1821 (rounds 2 and 3); 1822 (rounds 2
-   and 3, isolated and UI); the round-3 Opus probes (T-028.34-35 IDs 1901-1903); the #106 round-1 reproductions
-   1901-1905, 1908, 1909 (both controls), 1910 and 1921. 1802's 64-offer burst is a replay only.
-2. **S1, full**: `C` = on, mutual, rev 1; the server holds mine off (another session, echo lost); `resync` at start,
-   `load` free. The counting model `docs/consent_schedule_count.py` gives 426 schedules, the longest 13 choices,
-   without joins (with one `fire` allowed it gives 70,989, hence frozen timers). The round-1 figures 508 and 79,081
-   came from an earlier model with no budgets and no conflicts (79,081 = the event before, between or after the two
-   GETs); both are withdrawn. The explorer pins its own measured count, joins included.
-3. **Seed neighbourhoods**: the default choice is the seed's next event when enabled, else the oldest enabled one; any
-   other choice costs 1. d = 2 for seeds a-d, d = 1 for the rest. Each seed is reached at cost 0, so its neighbours are
-   explored whatever their sort order.
+1. **Replays**, independent of budgets, preserve saved event orders: 1701, 1801-1808, 1810-1812, both rounds
+   of 1821 and 1822 (isolated and UI), T-028.34-35 1901-1903, #106 1901-1905, 1908, both 1909 controls,
+   1910, 1921 and all 11.3 traces. Keep 1802's 64 offers here only. For 1921 assert R6 false during OFF,
+   omit the contradictory diagnostic equality to unmasked f(C) (1946).
+2. **S1 full** starts C on, mutual, revision 1, server mine OFF (missed echo), resync sent and load free.
+   Run `python3 -I docs/consent_schedule_count.py` from mobile. S1 sizing model without joins, GET loss after
+   service only, gives 426 schedules, max 13. Explorer pins its own counts including joins and pre-service loss.
+3. **Seed neighbourhoods** use d=2 for a-d, otherwise 1. Script counts 15 prefixes and 372 possible sets of
+   deviation positions (sum of binomial coefficients through d, before enabled-choice filtering or branching).
+   Phase A maxima in script order are 15,12,8,7,12,10,18,3,9,10,6,7,5,4,11. Seed a has 13 steps plus at
+   least nine completions under the old rule. Its suffix now drains reliably even with W3 outstanding.
 
 | Seed | Start and trace (abridged) | Focus |
 |---|---|---|
@@ -414,53 +471,37 @@ schedule that reaches the 16-choice limit fails.
 | e 1803 | two sessions: confirmed OFF echo, the other session's ON, the delayed OFF reply, `flip(false)` | R9, R7 |
 | f 1903 | two sessions: A `flip(true)` reply late, B `flip(false)` confirmed at A, A `flip(false) flip(true)` | R8 |
 | g 1908 | off; ON echo, `resync`, promoted reply, its POST dropped, `flip(false)` echo first, `flip(true)` | R8, R9 |
-| h 1905 | on; `flip(false)` lost before serve; and on: `flip(true)` timed out, `flip(false)` confirmed, late commit of W1 | R10 |
+| h1,h2 1905 | on, OFF lost before service. Separately off, ON, queue OFF, lose W1, confirm W2, serve W1 late | R10 |
 | i 1904 | off; `flip(true) flip(false) detach`, W1 reply lost | R11 |
 | j foreign | on, friend off; `friend(on)` (event issued), `flip(false) flip(true)` while its POST is held, `friend(off)` | R8, R12 |
-| k 1808, 1822 r2, T-028.35 1901 | their recorded traces | R3, R4, R9 |
+| k1-k4 | 1808, 1822 r2 success/loss, T-028.35 1901 in order | R3, R4, R9 |
 
-**Checks.** At every publish: revisions never decrease (R1); "mine", the note and the call action follow R6 exactly
-(friend output off whenever `checking` or `ownPending`; equal to `f(C)` otherwise); while not checking, `C` is the
-highest revision delivered (recorded by the fake API's own `.then`, which runs before the client's continuation), no
-POST is in flight, and no doubt source (R5) occurred after the last verifying read. An offer that failed and was
-covered by a later verifying read is not outstanding (1909). After each choice: when the newest intent is OFF, the
-slot is free and that OFF is unsent, `PUT false` was sent in that step (an OFF queued behind a PUT in flight is not
-required, so M4's one-PUT collapse stays legal, 1909); no GET while detached, no POST while detached except my own
-reply's, one GET on attach when owed (R11). Privacy differential: each schedule with `friend(off)` reruns without
-it; snapshots and requests match up to the first delivery of an offer served after it (R12). At the end: R13. Tests
-first: seeds a, c, d, f, g, h, i and their replays fail at 8a20bf1.
+**Independent oracle.** Record confirmations at the transport before client continuation. At every publish check
+R1, R2 and exact R6 including pending mine. When verified require highest delivered revision, no POST or
+uncovered doubt (a later successful covering read discharges failure, 1909). Check immediate free-slot OFF,
+R8 collapse, R11 and immutable retries per step. Compare each commit with an independent tap/observation log.
+Run paired silent-revoke histories with identical clocks, faults and dispatch slots. Compare snapshots, requests,
+statuses, timing and opaque receipt shapes until the first authorized differing mutual projection. Include
+delayed delivery, lock contention, expiry and conflict. End at R13.
 
-### 11.5 What changes in the code (one pass; D-130 (5))
+### 11.5 Ordered PRs (D-130, D-136)
 
-**#95** (`revisionResource.ts`, generic):
-1. `applyingUntil` becomes the set `applying` (R2).
-2. R3-R5: a lost GET is not a doubt source; a failed read with `seq > D` backs off whatever `verifying` is (today only
-   verifying reads back off, so a lost `resync` read would loop); `covered()` also counts a queued coalesced refresh.
-3. R11: `drain` starts no read while detached, even with pending entries.
-4. R9: `noteReply(values, receipt, at)`; `settleReply(receipt)`; `applyFresh` clears `ρ` only when `seq > ρ.at`;
-   `dispatchWrite` clears `ρ` and `seen`; `offer(state)` loses `replyOf` and, like `markDoubt`, `settleFailure` and
-   `applyReply`, stops clearing `ρ`.
-5. R7, R8: `RevisionSpec.retiresByValue?(field, value)` (consent: enables only) and `noteOffer(receipt)` for `seen`.
-6. R10: `armed` with `LATE_COMMIT_MS`, set by `settleFailure` on an ambiguous failure; `applyFresh` re-sends the newest
-   intent once on disagreement.
+Review this proposal before code. Each slice targets ≤400 changed lines including tests, one critical area.
+Commit saved failing probes first in the affected slice. Split fixtures or coverage into stacked PRs as needed.
 
-**#94** (`consentSyncV2.ts`):
-7. R5: `resync` marks doubt before `refreshCoalesced`.
-8. R6: `build` hides the note and the call action while `checking` or `ownPending` (the resource exposes `ownPending`).
-9. The confirmation callback calls `settleReply` for a reply job, then `offer(confirmed)`; every arriving offer calls
-   `noteOffer`; a promoted echo keeps its arrival mark.
-10. Tests (D-130 (2), OQ-3): in `consentFixPass.test.ts` "the stating reply's own confirmation, and an event's, do clear
-    it", the helper changes arity: `by: "newer"` becomes `settleReply("newer")` then `offer(state)` (still `[]`),
-    `by: "older"` stays `[false]`, and the event case `by: undefined` changes from `[]` to `[false]` (S2: an event's
-    offer may predate my PUT). No other existing expectation changes; if one must (D-111 condition 1, e.g. through R5's
-    resync doubt or R10's re-send), the pass stops and asks.
-
-**Stacked after #94** (about 400 changed lines each): PR A `modelServer.ts` and `scheduleExplorer.ts`; PR B
-`consentSchedules.test.ts` (replays, S1, seeds) and the section 10 rule 5 pointer to R7-R9.
-
-### 11.6 Open questions
-
-- OQ-3 accepted as a correction (D-130 (2)); OQ-4 accepted only as the narrow limit in R8 (D-130 (3)); OQ-5 not for M1
-  (D-130 (4)).
-- **OQ-6** (backend): confirm that a PUT whose client gave up cannot commit later than `LATE_COMMIT_MS` (30 s) after
-  the client's failure (request handling and lock-wait budgets, T-025). If it can, R10's window grows to that bound.
+1. Orchestrator contract and strict parsing tests, then backend migration and locked transition tests, then route
+   integration and cutover, then deadline handling. Replay 11.3 against Postgres with both service orders,
+   duplicate no-ops, restart, rollback, concurrent devices, legacy bypass and 1963 paused before change and COMMIT.
+   Keep rollout gated until the client is ready. Require privacy differential and D-106/D-116 delivery probes.
+2. **#95** generic resource. Start with 1822, 1901, 1904, 1909, 1910 and R10 failure probes. Replace applyingUntil
+   with applying, implement R3-R5 including queued coalesced coverage and backoff independent of verifying flag,
+   expose ownPending, prevent detached reads, add consent-only intent/retry hooks. Track seen, ρ and first mark,
+   clear ρ per R9 and reset seen only at dispatch. Drop replyOf from offer. Keep settings behaviour.
+3. **#94** consent adapter. Start with 1821/1822 UI, 1902/1921, 1903, 1905, 1908, 1941-1943 and 1961.
+   Stack transport/deadlines and secure journal separately if needed. Mark doubt before resync, wire R6-R10,
+   promote with original mark, settleReply before offer. In consentFixPass (OQ-3, D-130 (2)) replace
+   `by: "newer"` with settleReply("newer") then offer (still []), older stays [false], event undefined
+   changes [] to [false]. Stop for a D-111 decision before any other expectation change.
+4. After #94 stack modelServer, scheduleExplorer and drain tests (1944/1945/1962), replay groups, then S1 and
+   seed groups as separate PRs. Demonstrate applicable regressions against 8a20bf1 with a transport adapter.
+   Pin actual schedule counts and mutation failures. Keep all earlier reviewer tests.

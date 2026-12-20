@@ -9,17 +9,18 @@ Choices, one per step:
   rotates it; else 409 conflict) and may happen after the client gave up (late commit). pdeliver hands the
   result to the client; pfail (a fault) is a lost or timed-out POST, before or after pserve.
 - fire starts the backed-off read; it is a choice only while the fire budget lasts.
-Budgets per schedule (R12): at most 1 fault, no fire; joins are not modelled (the explorer pins those).
-Client reactions follow R3 and R7: success clears doubt when the read was sent after it; a conflict marks
+Budgets per schedule (11.4): at most 1 fault, no fire; joins are not modelled (the explorer pins those).
+Client reactions follow R3 and R4: success clears doubt when the read was sent after it; a conflict marks
 doubt at the read's start and repeats at once up to SUPERSEDED_LIMIT; a fault on a read that covers the
 doubt (or on a POST) backs off, which freezes a timer once the fire budget is spent.
 """
 
 from functools import cache
+from math import comb
 
 SUPERSEDED_LIMIT = 3
 FAULTS = 1
-FIRES = 0  # timers stay frozen until the reliable drain (R12); FIRES = 1 gives 70,989
+FIRES = 0  # timers stay frozen until the reliable drain (11.4); FIRES = 1 gives 70,989
 
 NAMES = ("gen", "reads", "queue", "post", "zombies", "doubt", "run", "faults", "fires", "timer", "load_left")
 
@@ -132,26 +133,77 @@ def regression_cases():
         other = ("B", 1, 1, initial)
         yield "1942/1961", run(initial, [first, other, first]) == initial
     yield "1943", run(True, [("A", 1, 0, False)], detached=True) is False
-    yield "1944/1962", phase_end(13, 2, 9) < 13 + 9
-    yield "1945", drain_attached(False)
+    yield "1944/1962", phase_end(len(SEEDS["a"].split()), 2) == 15
+    yield "1945", drain(False, True) == (True, False, 1)
+    off = ("B", 1, 0, False)
+    stale = ("A", 1, 0, True)
+    yield "unseen OFF", not run(False, [off, stale])
+    yield "observed OFF", run(False, [off, stale, ("A", 2, 1, True)])
+    yield "same writer", run(True, [off, ("B", 2, 0, True), off])
 
 
 def run(mine, writes, detached=False):
-    if detached:  # old armed timer expires before attach at 31 seconds
-        return mine
-    for _, _, _, value in writes:
+    """Model one locked transition per service, including identical retries after attach."""
+    high, last_off, version = {}, {}, 0
+    if detached:
+        assert drain(False, True)[0]
+    for writer, seq, base, value in writes:
+        if seq <= high.get(writer, 0) or base > version:
+            continue
+        high[writer] = seq
+        if value and any(w != writer and v > base for w, v in last_off.items()):
+            continue
+        version += 1
         mine = value
+        if not mine:
+            last_off[writer] = version
     return mine
 
 
-def phase_end(length, deviations, pending):
-    return length + pending  # old phase A must exhaust enabled choices
+def drain(attached, doubt):
+    """Isolated 1945 tail after W2 and POST settle. Count reads before final resync."""
+    reads = 0
+    if not attached:
+        attached = True
+        if doubt:
+            reads += 1
+            doubt = False  # reliable attach read and confirmation
+    return attached, doubt, reads
 
 
-def drain_attached(attached):
-    return attached  # resync alone cannot clear detached doubt
+def phase_end(length, deviations):
+    return length + deviations
+
+
+# Canonical prefixes. +/- flip, s/d serve/deliver, e echo, x loss, r resync, l load.
+# B+/- is one external committed write, E its echo, p a POST, [] a join.
+SEEDS = {
+    "a": "- sW1 r sG1 dG1 sp1 dW1 + sW2 e2 dW2 dp1 -",
+    "b": "- sW1 dW1 sp1 + sW2 e2 dW2 dp1 -",
+    "c": "sG1 dG1 l sp1 sG2 [dp1+xG2]",
+    "d": "- sW1 + e1 dW1",
+    "e": "- sW1 e1 sp1 dp1 B+ E sp2 dp2 dW1 -",
+    "f": "+ sW1 B- E sp1 dp1 - + dW1",
+    "g": "+ sW1 e1 r dW1 xp1 sG1 dG1 sp2 dp2 - sW2 e2 sp3 dp3 dW2 +",
+    "h1": "- xW1",
+    "h2": "+ - xW1 sW2 dW2 sp1 dp1 sW1",
+    "i": "+ - detach sW1 xW1 sW2 dW2 sp1 dp1",
+    "j": "friendOn E - + friendOff",
+    "k1": "B+ E xp1 sG1 dG1 xp2",
+    "k2": "sG1 dG1 sp1 dp1",
+    "k3": "sG1 dG1 xp1",
+    "k4": "+ sW1 e1 dW1 sp1 - sW2 dW2 dp1 +",
+}
 
 
 if __name__ == "__main__":
     failures = [label for label, ok in regression_cases() if not ok]
     assert not failures, failures
+    slots = 0
+    for name, trace in SEEDS.items():
+        d = 2 if name in ("a", "b", "c", "d") else 1
+        end = phase_end(len(trace.split()), d)
+        slots += sum(comb(end, i) for i in range(d + 1))
+        print(name, end)
+    assert (schedules, longest, len(SEEDS), slots) == (426, 13, 15, 372)
+    print(f"{len(SEEDS)} seeds, {slots} deviation position sets")
