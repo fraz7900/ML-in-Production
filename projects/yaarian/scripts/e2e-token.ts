@@ -11,6 +11,7 @@ import type { MediaPeer } from "./e2e-media.js";
 
 // PROJECT.md limits LiveKit room JWTs to 60 seconds independently of the shared schema.
 const maxRoomTokenTtlSeconds = 60;
+const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const protectedHeader = z.strictObject({ alg: z.literal("HS256"), typ: z.literal("JWT").optional() });
 const payload = z.strictObject({
   iss: z.string().min(1),
@@ -42,6 +43,7 @@ export function inspectToken(
   callId: CallId,
   handle: DisplayHandle,
   accountIds: readonly string[],
+  stableValues: readonly string[] = accountIds,
 ): MediaPeer {
   const [header, body] = access.token.split(".");
   assert(header && body, "LiveKit JWT is missing a required segment");
@@ -49,6 +51,12 @@ export function inspectToken(
   const decoded = decode(body);
   assert(accountIds.every((id) => !JSON.stringify(decoded).includes(id)), "LiveKit JWT contains an account ID");
   const claims = parsePrivate(payload, decoded, "LiveKit JWT payload");
+  const identity = claims.sub.toLowerCase();
+  assert(stableValues.every((value) => {
+    const canonical = value.toLowerCase();
+    return !identity.includes(canonical) && (!uuid.test(canonical) || !identity.includes(canonical.replaceAll("-", "")));
+  }),
+    "LiveKit participant identity contains a stable user value");
   const expectedIssuer = process.env.LIVEKIT_API_KEY ?? "devkey";
   assert(claims.iss === expectedIssuer, "LiveKit JWT issuer differs from the configured key");
   assert(claims.video.room === callId, "LiveKit JWT grants access to the wrong room");

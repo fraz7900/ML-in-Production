@@ -14,7 +14,7 @@
     "build:shared": "npm run build -w @yaarian/shared",
     "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
-    "test:e2e": "npm run build:shared && tsc -p scripts/tsconfig.json && tsx scripts/e2e-smoke.ts",
+    "test:e2e": "npm run build:shared && tsc -p scripts/tsconfig.json && tsx scripts/e2e-smoke.ts && tsx scripts/e2e-consent-call.ts",
     "test:m1": "npm run build:shared && npm run test --workspaces --if-present",
     "seed:m1": "npm run seed -w @yaarian/backend"
   },
