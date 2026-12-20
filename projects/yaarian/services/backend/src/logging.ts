@@ -7,8 +7,9 @@ import { ERROR_CODES } from "./http.js";
 
 const methods = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]);
 const errorCodes = new Set<string>([...ERROR_CODES, ...CallIneligibleReason.options, "room_cleanup_stuck", "delivery_dropped",
-  "livekit_event_stale", "livekit_event_malformed", "livekit_inbox_unavailable"]);
-export type WebhookCount = "livekit_event_stale" | "livekit_event_malformed" | "livekit_inbox_unavailable";
+  "livekit_event_stale", "livekit_event_malformed", "livekit_inbox_unavailable", "livekit_event_ignored", "livekit_check_failed"]);
+export type WebhookCount = "livekit_event_stale" | "livekit_event_malformed" | "livekit_inbox_unavailable"
+  | "livekit_event_ignored" | "livekit_check_failed";
 
 type Entry = { method?: string; route?: string; status?: number; duration?: number; error?: string };
 

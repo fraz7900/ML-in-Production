@@ -233,13 +233,13 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
     await holder.query("BEGIN");
     await holder.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [w.id]);
     const released = sleep(ms).then(async () => { await holder.query("COMMIT"); holder.release(); });
-    return released;
+    return { released };
   }
 
   it("waits for a lock holder within the budget (a token mint holding lockCall across a 1.9 s probe, F-T-019-107)", async () => {
     const w = await world();
     const id = await event(w);
-    const released = await holdCall(w, 1900);
+    const { released } = await holdCall(w, 1900);
     const started = Date.now();
     expect(await processInboxEvent(services(), id)).toBe("allowed");
     expect(Date.now() - started).toBeGreaterThanOrEqual(1800);
@@ -249,7 +249,7 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
   it("treats an exhausted lock budget as a check error, deciding nothing", async () => {
     const w = await world();
     const id = await event(w);
-    const released = await holdCall(w, 1500);
+    const { released } = await holdCall(w, 1500);
     const started = Date.now();
     await expect(processInboxEvent(services({ ...db.config, JOIN_CHECK_LOCK_WAIT_MS: 400 }), id)).rejects.toBeInstanceOf(JoinCheckError);
     expect(Date.now() - started).toBeLessThan(1400);
@@ -259,10 +259,10 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
 
   it("serializes duplicate processing of one event id: one decision, the other acknowledges", async () => {
     const w = await world();
-    const id = await event(w, { identity: "cp_stranger" });
+    const id = await event(w);
     const outcomes = await Promise.all([processInboxEvent(services(), id), processInboxEvent(services(), id)]);
-    expect(outcomes.sort()).toEqual(["denied", "done"].sort());
-    expect(await row(id)).toMatchObject({ work: "remove", state: "pending" });
+    expect(outcomes.sort()).toEqual(["allowed", "done"]);
+    expect(await row(id)).toMatchObject({ state: "done", room_name: null });
   });
 });
 
