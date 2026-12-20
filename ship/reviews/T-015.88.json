@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "PASS",
+  "reviewed_head": "6e6152b0ead6fd14cf8ab78e49398105cd7e026c",
+  "base": "68528fb13e54bfd1bfd1de9cfbc69db2ecf17cb7",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "c2060e9b-43cc-43d2-99a9-62058b2ef547"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T17:21:22.848727+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus restack second review of PR #92 (T-015 Phase 2 slice 2c.2, apps/mobile) at 6e6152b. Verdict: PASS, no findings. 6e6152b is the merge 7def0c9 (parents 3620180 and 68528fb, the #88 squash on main) plus one commit that only restores a space in callFakes.ts ('validToken =('). Diff equality: git diff origin/main...6e6152b (merge base 68528fb) and git diff 7812aed 3620180 cover the same 14 files with the same stat (+1433/-18). The changed lines are byte-identical. With 3- and 25-line context the hunks are identical, including line numbers, in the hand-merged CallController.ts and callTypes.ts. Every one of the 14 files at 6e6152b has the same git blob as at 3620180, and 6e6152b differs from 68528fb in exactly those 14 files. src/api/ at 6e6152b equals both 68528fb and the current origin/main (9b90baf, which adds only #111's backend files). None of the files main changed between 7812aed and 68528fb overlaps #92's files. #92's dependency on main's src/api/errors.ts is limited to ApiError and code === 'conflict', and main's change to that file is additive (the bad_request and receipt_expired codes, plus an optional schema parameter on errorCodeFromBody), so it has no semantic effect on #92. Checks from projects/yaarian at 6e6152b: npm ci --ignore-scripts OK; npm run typecheck exit 0; npm run lint exit 0; build:shared OK. Each jest suite was run on its own with --runInBand. The 8 suites #92 touches all passed: callControllerJoin 27/27, callControllerP2Fix92 7/7 (includes 709), callControllerP2Fix92b 4/4 (724), callControllerTeardown 21/21, connectedPredicate 12/12, p2-astra-92 2/2 (709 repro), p2-r2-astra-92 1/1 (724 repro), tokenProvider 43/43. The other 17 call suites that share callFakes and CallController also all passed (callApi, callApiAstraRepro, callControllerAstraRepro, callControllerD134Fix801, callControllerEarly, callControllerIncoming, callControllerOutgoing, callControllerP2Fix88, callControllerP2Fix88b, callControllerReconcile, callControllerRetention, p2-astra-88, p2-d123-astra-801, p2-r2-astra-725, p2-r2-astra-88, p2b-r2-astra-repro, roomTokenPolicy). gh pr checks 92: check (3.11) pass, check (3.12) pass, yaarian pass. The PR head is 6e6152b, mergeStateStatus CLEAN, mergeable MERGEABLE, and the PR is still a draft.",
+    "findings": []
+  }
+}
