@@ -21,7 +21,7 @@ import {
 } from "@yaarian/shared";
 import { z } from "zod";
 
-import { ApiError, errorCodeFromBody } from "./errors";
+import { ApiError, RetryAfterApiError, errorCodeFromBody } from "./errors";
 import { Catalog, ProfileUpdate } from "../catalog";
 import { FriendRequestList, FriendshipList, MessageList, PATHS } from "./endpoints";
 
@@ -56,6 +56,19 @@ export interface RequestSpec<T> {
 
 const NO_CONTENT = 204;
 const HTTP_UNAUTHORIZED = 401;
+
+/** Headers the client itself pins; a caller's header of the same name, in any letter case, is dropped. */
+const PINNED_HEADERS: ReadonlySet<string> = new Set(["accept", "content-type", "authorization"]);
+
+/** The caller's extra headers without pinned names, one value per case-insensitive name (the last wins). */
+function extraHeaders(headers: Readonly<Record<string, string>> | undefined): Record<string, string> {
+  const byName = new Map<string, [string, string]>();
+  for (const [name, value] of Object.entries(headers ?? {})) {
+    const key = name.toLowerCase();
+    if (!PINNED_HEADERS.has(key)) byName.set(key, [name, value]);
+  }
+  return Object.fromEntries(byName.values());
+}
 
 function withQuery(path: string, query: Readonly<Record<string, string>> | undefined): string {
   if (query === undefined || Object.keys(query).length === 0) return path;
@@ -96,7 +109,7 @@ export class ApiClient {
 
   private async request<T>(spec: RequestSpec<T>): Promise<T> {
     const fetchImpl = this.options.fetchImpl ?? fetch;
-    const headers: Record<string, string> = { ...spec.headers, Accept: "application/json" };
+    const headers: Record<string, string> = { ...extraHeaders(spec.headers), Accept: "application/json" };
     if (spec.body !== undefined) headers["Content-Type"] = "application/json";
     const token = this.options.getToken();
     if (spec.authenticated !== false) {
@@ -117,7 +130,8 @@ export class ApiClient {
     if (response.status === HTTP_UNAUTHORIZED && spec.authenticated !== false && token !== null) this.options.onUnauthorized?.(token);
     if (!response.ok) {
       const retryAfter = spec.exposeRetryAfter === true ? response.headers.get("Retry-After") : null;
-      throw new ApiError(errorCodeFromBody(await readJson(response)), response.status, retryAfter);
+      const code = errorCodeFromBody(await readJson(response));
+      throw retryAfter === null ? new ApiError(code, response.status) : new RetryAfterApiError(code, response.status, retryAfter);
     }
     if (spec.response === null) {
       if (response.status !== NO_CONTENT) throw new ApiError("invalid_response", response.status);

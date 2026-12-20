@@ -194,3 +194,22 @@ describe("call REST adapter: Retry-After only on the token request", () => {
     await expect(bad.api.fetchRoomToken(CALL_ID)).rejects.toMatchObject({ kind: "invalid_response" });
   });
 });
+
+describe("pinned request headers stay authoritative (F-T-015-403)", () => {
+  it("drops mixed-case and upper-case spellings of the pinned names and folds duplicate extras", async () => {
+    const seen: Headers[] = [];
+    const fetchImpl = (async (_url: string, init: RequestInit) => (seen.push(new Headers(init.headers)), new Response(null, { status: 204 }))) as unknown as typeof fetch;
+    const client = new ApiClient({ baseUrl: BASE, getToken: () => TOKEN, fetchImpl });
+    await client.send({
+      method: "POST",
+      path: "/probe",
+      body: {},
+      response: null,
+      headers: { Authorization: "other", ACCEPT: "text/plain", "Content-TYPE": "text/plain", "X-Extra": "1", "x-extra": "2" },
+    });
+    expect(seen[0]!.get("authorization")).toBe(`Bearer ${TOKEN}`);
+    expect(seen[0]!.get("accept")).toBe("application/json");
+    expect(seen[0]!.get("content-type")).toBe("application/json");
+    expect(seen[0]!.get("x-extra")).toBe("2");
+  });
+});

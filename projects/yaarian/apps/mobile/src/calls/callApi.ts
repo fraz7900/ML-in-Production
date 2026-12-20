@@ -2,7 +2,7 @@ import { Call, CallId, CallRequest, FriendshipId, utcMillis, type CallAction } f
 import { z } from "zod";
 
 import type { ApiClient } from "../api/client";
-import { ApiError, type ApiErrorCode } from "../api/errors";
+import { ApiError, RetryAfterApiError, type ApiErrorCode } from "../api/errors";
 import type { AppEnvironment } from "../config";
 import { roomTokenLifetimeOk, roomTokenSchemaFor } from "./roomTokenPolicy";
 
@@ -31,7 +31,10 @@ function parseCallView(raw: unknown): CallView | null {
   const { [MARKER_KEY]: marker, ...rest } = raw as Record<string, unknown>;
   if (MARKER_KEY in raw && typeof marker !== "boolean") return null;
   const call = Call.safeParse(rest);
-  return call.success ? { call: call.data, acceptedByThisSession: MARKER_KEY in raw ? (marker as boolean) : undefined } : null;
+  if (!call.success) return null;
+  if (!(MARKER_KEY in raw)) return { call: call.data, acceptedByThisSession: undefined };
+  // PR #77: the marker exists only on an accepted call; on any other state it is a malformed reply.
+  return call.data.state === "accepted" ? { call: call.data, acceptedByThisSession: marker as boolean } : null;
 }
 
 const CallViewResponse = z.unknown().transform((raw, ctx): CallView => {
@@ -41,7 +44,7 @@ const CallViewResponse = z.unknown().transform((raw, ctx): CallView => {
   return z.NEVER;
 });
 
-export type RoomTokenErrorKind = "http" | "network" | "invalid_response" | "lifetime" | "policy";
+export type RoomTokenErrorKind = "http" | "network" | "invalid_response" | "invalid_input" | "lifetime" | "policy";
 
 /** The only error the room-token adapter throws: fixed codes, never a body, URL or JWT. */
 export class RoomTokenError extends Error {
@@ -93,7 +96,7 @@ function asTokenError(error: unknown): RoomTokenError {
   if (!(error instanceof ApiError)) return new RoomTokenError("network");
   if (error.code === "network") return new RoomTokenError("network");
   if (error.code === "invalid_response" && error.status < 400) return new RoomTokenError("invalid_response", error.status, error.code);
-  return new RoomTokenError("http", error.status, error.code, retryAfterSeconds(error.retryAfter));
+  return new RoomTokenError("http", error.status, error.code, retryAfterSeconds(error instanceof RetryAfterApiError ? error.retryAfter : null));
 }
 
 /**
@@ -103,6 +106,10 @@ function asTokenError(error: unknown): RoomTokenError {
 export function createCallApi(client: ApiClient, options: CallApiOptions): CallApi {
   const now = options.now ?? Date.now;
   const callPath = (callId: string): string => `/v1/calls/${CallId.parse(callId)}`;
+  const tokenPath = (callId: string): string => {
+    if (!CallId.safeParse(callId).success) throw new RoomTokenError("invalid_input"); // local input: nothing was sent, no retry
+    return `${callPath(callId)}/token`;
+  };
   const withSignal = (signal: AbortSignal | undefined) => (signal === undefined ? {} : { signal });
 
   return {
@@ -129,10 +136,11 @@ export function createCallApi(client: ApiClient, options: CallApiOptions): CallA
     fetchRoomToken: async (callId, signal) => {
       const schema = roomTokenSchemaFor(options.environment);
       if (schema === null) throw new RoomTokenError("policy");
+      const path = tokenPath(callId);
       try {
         const reply = await client.send({
           method: "POST",
-          path: `${callPath(callId)}/token`,
+          path,
           response: schema,
           headers: CALL_VIEW_HEADERS,
           exposeRetryAfter: true,

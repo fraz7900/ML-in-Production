@@ -26,14 +26,21 @@ export type ApiErrorCode =
 export class ApiError extends Error {
   readonly code: ApiErrorCode;
   readonly status: number;
-  /** The raw `Retry-After` header, only when the request asked for it (`exposeRetryAfter`); otherwise null. */
-  readonly retryAfter: string | null;
 
-  constructor(code: ApiErrorCode, status: number, retryAfter: string | null = null) {
+  constructor(code: ApiErrorCode, status: number) {
     super(code);
     this.name = "ApiError";
     this.code = code;
     this.status = status;
+  }
+}
+
+/** The error of a request that asked for the raw `Retry-After` header and got one; every other error has no such field. */
+export class RetryAfterApiError extends ApiError {
+  readonly retryAfter: string;
+
+  constructor(code: ApiErrorCode, status: number, retryAfter: string) {
+    super(code, status);
     this.retryAfter = retryAfter;
   }
 }
