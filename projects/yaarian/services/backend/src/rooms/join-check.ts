@@ -23,11 +23,11 @@ const STATEMENT_SLACK_MS = 2_000;
 
 // Refresh the lock and statement timeouts against the same deadline between stages (F-T-019-1201).
 // An exhausted deadline is a check error.
-async function limitWaits(db: PoolClient, deadline: number): Promise<void> {
+async function limitWaits(db: PoolClient, deadline: number, statementSlackMs = STATEMENT_SLACK_MS): Promise<void> {
   const left = Math.floor(deadline - performance.now());
   if (left < 1) throw new JoinCheckError();
   await db.query(`SET LOCAL lock_timeout = ${left}`);
-  await db.query(`SET LOCAL statement_timeout = ${left + STATEMENT_SLACK_MS}`);
+  await db.query(`SET LOCAL statement_timeout = ${left + statementSlackMs}`);
 }
 
 // The caller can stop waiting while acquiring a connection, probing or deciding. Once a decision is ready to
@@ -214,6 +214,8 @@ export type FailClosedItem = RemovalTarget & { id: string };
 type Removal = { done: false } | { done: true; replacement?: string | undefined };
 const MAX_REMOVALS_PER_PASS = 2;
 const COMPLETED_RETENTION = "1 hour";
+const FALLBACK_WRITE_BUDGET_MS = 2_500;
+const FALLBACK_STATEMENT_TIMEOUT_MS = 2_000;
 
 // Only a successful list completes the item; a failed or ambiguous list, or a remove that has no visible effect,
 // leaves it open. RemoveParticipant addresses an identity, so every step is bound to the room and participant SIDs.
@@ -249,20 +251,22 @@ async function queueFreshCheck(db: Db, target: RemovalTarget, participantSid: st
 }
 
 // Back off (1 s growing to 30 s) and raise the fixed-code alert once per item at the configured attempts or age.
-async function postpone(services: Services, eventId: string): Promise<void> {
-  const { pool, config } = services;
-  await pool.query(`UPDATE livekit_inbox SET attempts = attempts + 1,
+async function postpone(db: Db, config: Services["config"], eventId: string): Promise<boolean> {
+  await db.query(`UPDATE livekit_inbox SET attempts = attempts + 1,
     retry_at = clock_timestamp() + least(attempts + 1, 30) * interval '1 second' WHERE event_id = $1 AND state = 'pending'`, [eventId]);
   // One conditional statement claims the alert: of any number of overlapping attempts only the one that flips
   // `alerted` gets a row back (F-T-019-1204).
-  const claimed = await one(pool, `UPDATE livekit_inbox SET alerted = true WHERE event_id = $1 AND state = 'pending' AND NOT alerted
+  const claimed = await one(db, `UPDATE livekit_inbox SET alerted = true WHERE event_id = $1 AND state = 'pending' AND NOT alerted
     AND (attempts >= $2 OR received_at <= clock_timestamp() - $3 * interval '1 second') RETURNING event_id`,
   [eventId, config.ROOM_CLEANUP_ALERT_ATTEMPTS, config.ROOM_CLEANUP_ALERT_AGE_SECONDS]);
-  if (claimed) services.warnRoomCleanup();
+  return Boolean(claimed);
 }
 
 async function finishRemoval(services: Services, eventId: string, target: RemovalTarget, result: Removal): Promise<void> {
-  if (!result.done) return postpone(services, eventId);
+  if (!result.done) {
+    if (await postpone(services.pool, services.config, eventId)) services.warnRoomCleanup();
+    return;
+  }
   if (result.replacement) await queueFreshCheck(services.pool, target, result.replacement);
   await completeRow(services.pool, eventId);
 }
@@ -278,15 +282,27 @@ async function carryOutRemoval(services: Services, eventId: string, target: Remo
 async function failClosed(services: Services, item: FailClosedItem, controls?: JoinControls): Promise<void> {
   const result = await removeParticipant(services, item, "fail_closed", controls);
   try {
+    if (result.done) {
+      await finishRemoval(services, item.id, item, result);
+      return;
+    }
+    // The decision budget may already be exhausted. Give persistence its own deadline covering pool acquisition
+    // and both writes. Cap each statement so a lock timeout can roll back before the response deadline (F-T-019-1221).
+    const deadline = performance.now() + FALLBACK_WRITE_BUDGET_MS;
+    const persist = <T>(operation: (db: PoolClient) => Promise<T>) =>
+      within(deadline, () => transact(services.pool, async (db) => {
+        await limitWaits(db, Math.min(deadline, performance.now() + FALLBACK_STATEMENT_TIMEOUT_MS), 0);
+        return operation(db);
+      }));
     // An unfinished removal must survive as a retry record even when the intake insert itself failed: write the item
     // (or turn the stored check into one), not only update a row that may not exist (F-T-019-1205).
-    if (!result.done) {
-      await services.pool.query(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, work, room_name, room_sid, identity, participant_sid)
+    await persist((db) => db.query(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, work, room_name, room_sid, identity, participant_sid)
         VALUES ($1, 'participant_joined', floor(extract(epoch FROM clock_timestamp())), 'remove', $2, $3, $4, $5)
         ON CONFLICT (event_id) DO UPDATE SET work = 'remove' WHERE livekit_inbox.state = 'pending'`,
-      [item.id, item.roomName, item.roomSid, item.identity, item.participantSid]);
-    }
-    await finishRemoval(services, item.id, item, result);
+      [item.id, item.roomName, item.roomSid, item.identity, item.participantSid]));
+    // Commit the pending item before trying to update backoff and alert state.
+    const claimed = await persist((db) => postpone(db, services.config, item.id));
+    if (claimed) services.warnRoomCleanup();
   } catch {
     // The database is unavailable: the removal above did not depend on it.
   }
