@@ -356,6 +356,14 @@ function removalRetries(services: Services, controls: JoinControls | undefined, 
     entry.cancel = joinClock.schedule(1_000 * Math.min(entry.attempts + 1, 30), () => { void retry(entry); });
   }
 
+  function noteAttempt(entry: RetryEntry) {
+    entry.attempts += 1;
+    if (entry.alerted || (entry.attempts < services.config.ROOM_CLEANUP_ALERT_ATTEMPTS &&
+      Date.now() - entry.firstSeen < services.config.ROOM_CLEANUP_ALERT_AGE_SECONDS * 1_000)) return;
+    entry.alerted = true;
+    services.warnRoomCleanup();
+  }
+
   function retry(entry: RetryEntry): Promise<void> {
     if (entry.running) return entry.running;
     entry.cancel?.();
@@ -363,13 +371,14 @@ function removalRetries(services: Services, controls: JoinControls | undefined, 
       const result = await removeParticipant(services, entry.item, "fail_closed", controls);
       if (!entries.has(entry.item.id)) return;
       if (!result.done) {
-        entry.attempts += 1;
-        if (!entry.alerted && (entry.attempts >= services.config.ROOM_CLEANUP_ALERT_ATTEMPTS ||
-          Date.now() - entry.firstSeen >= services.config.ROOM_CLEANUP_ALERT_AGE_SECONDS * 1_000)) {
-          entry.alerted = true;
-          services.warnRoomCleanup();
-        }
+        noteAttempt(entry);
         try { await upsertRemoval(services, entry.item); } catch { return; }
+      } else if (result.replacement) {
+        // Design 4.2 step 2: the replacement participant needs its own check. The entry stays until that write commits
+        // (F-T-019-1501).
+        try {
+          await recordStep(services, (db) => finishRemoval(db, services, entry.item.id, entry.item, result));
+        } catch { noteAttempt(entry); return; }
       }
       entries.delete(entry.item.id);
     })().finally(() => {
