@@ -2811,3 +2811,20 @@ six are the recommended options"). The operator's message, quoted:
   the consent toggle is mounted or the Call button is switched on (also proposed for PROJECT.md in a PR for the
   human). New task T-030: implement the #106 write rule in the slices of its section 11.5 (backend first). #95/#94
   stay paused until the human says otherwise. #106 is not merged without the human's explicit instruction.
+
+## D-144 (PENDING; asked 2026-12-20 ~10:25 EST): T-029 does a consent OFF end a live call?
+
+- Asked by: the orchestrator, on the T-029 designer's question in the #115 revision (fb66a6e), answering Astra's
+  BLOCKER F-T-029-102 (consent withdrawn during token mint and join authorization).
+- Facts: PROJECT.md says call consent is private and revoking is silent; D-004 says the backend removes a participant
+  who is no longer eligible (including consent withdrawn) when LiveKit reports a join, and deletes rooms of ended or
+  blocked calls. The revised note makes a consent OFF lock the pair's live call and END it in the same transaction, so
+  a withdrawal is ordered either before a token grant (the mint gets 403) or after it (the call ends). Ending the call
+  makes the revoke visible to the friend during a live call, sooner than D-004's join-time removal would.
+- Question 1. When a user turns call consent OFF for a friend during a live call with that friend, what happens?
+  (a) Nothing visible in the current call: the call continues; the revoke refuses new tokens and joins, and D-004
+      removes the participant at their next join (reconnect). The mint/join race is closed by rechecking consent under
+      the call lock at mint and at the join check (a withdrawal after a grant is caught at the join). RECOMMENDED: it
+      keeps revoking silent, matches D-004 as written, and a user who wants to stop the call can hang up.
+  (b) End the live call at once in the same transaction as the OFF (the note as revised). Safer for the user who
+      revoked, but the friend sees the call end right after a revoke.

@@ -8,7 +8,7 @@
     "agent_id": "af2b2620-f5ec-45a4-a46c-cce5c5679b31"
   },
   "branch": "docs/T-029-lock-coupling-design",
-  "head_commit": "be0fd6b8fdf8433feda2e9a0aca42a3d8d23d8ab",
+  "head_commit": "fb66a6eea9202e9e22fabe4cbbec556afda599b4",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-design",
   "files_changed": [
     "projects/yaarian/docs/lock-coupling-design.md"
@@ -16,18 +16,18 @@
   "commands_run": [
     "bash scripts/check.sh (pass: 83 passed, 1 skipped)"
   ],
-  "test_output_tail": "83 passed, 1 skipped; coverage 100%",
+  "test_output_tail": "83 passed, 1 skipped",
   "metrics_files": [
-    "step=1 design note",
+    "step=1 round-2 revision",
     "pr=#115 (draft)",
-    "head=be0fd6b",
-    "lines=222"
+    "head=fb66a6e",
+    "lines=280"
   ],
   "assumptions": [
-    "S2 (consent) depends on T-030 W3 moving per-side consent columns off friendships"
+    "Fair two-int4 advisory account/pair keys replace account row locks; S2 after T-030 W3"
   ],
   "open_questions": [
-    "OQ-1..OQ-7 in section 6 of the note (T-030 ordering, RPCs under call lock, block residual, legacy routes, padding, suspend writers, no contract change)"
+    "OQ-3 (human): should a consent OFF end a live V-F call in the same transaction, or only refuse new grants?"
   ],
-  "written_at": "2026-12-20T14:03:17.757400+00:00"
+  "written_at": "2026-12-20T15:05:26.671751+00:00"
 }
