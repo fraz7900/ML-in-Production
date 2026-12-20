@@ -4,25 +4,26 @@
   "status": "done",
   "agent": {
     "role": "implementer",
-    "provider": "claude3/claude-sonnet-5-5",
-    "agent_id": "eab43053-3622-4c77-b3b3-52d397d0fd16"
+    "provider": "claude-default/claude-sonnet-5-5",
+    "agent_id": "468e7965-d827-4820-8d7a-51a0752250fd"
   },
-  "branch": "mu/1d-h-main",
-  "head_commit": "959eea9abfa85b85e3618a5261b7b1f87f0473da",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-merge-up",
+  "branch": "mu/1d-iv-main",
+  "head_commit": "a2d58a6556cc89e54f950d3765086846a6866d25",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-105-restack",
   "files_changed": [
-    "projects/yaarian/services/backend/src/join-schedule.test.ts",
-    "projects/yaarian/services/backend/docs/pr109-astra-probe.mjs"
+    "projects/yaarian/services/backend/src/app.ts"
   ],
   "commands_run": [
-    "git merge origin/main into agent/T-019-1d-h (merge commit 959eea9, no conflicts)",
-    "npm ci --ignore-scripts; npm run typecheck; npm run lint; backend vitest"
+    "git merge origin/main into agent/T-019-1d-iv (7 conflicts)",
+    "npm ci --ignore-scripts; npm run typecheck; npm run lint",
+    "npm run test -w @yaarian/backend (19 files, 451 tests pass)",
+    "gh pr checks 110 (all pass)"
   ],
-  "test_output_tail": "backend: 17 files, 394 tests passed; typecheck and lint clean; CI check 3.11/3.12/yaarian pass; PR 109 MERGEABLE/CLEAN",
+  "test_output_tail": "backend 451 passed; CI check 3.11, 3.12, yaarian pass",
   "metrics_files": [],
   "assumptions": [
-    "No conflicts; numstat and changed lines of origin/main...HEAD equal git diff 3dd72ec 1c47969; main tree equals d6bb4bd"
+    "PR #110 now a2d58a6 (was 4f9d9d0): merge dc9ec6c + fix a2d58a6 restoring markIngress in app.ts. Untracked data_unused at worktree root still needs operator removal."
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T16:37:31.079139+00:00"
+  "written_at": "2026-12-20T16:54:10.478758+00:00"
 }
