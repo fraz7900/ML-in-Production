@@ -1228,3 +1228,5 @@ WSL (as your normal user):
 - 11:05 EST Dec 20: operator MERGED #79 ac41a1d; #100 rerunning CI. T-015 stack restack chain (#85, #86, #88, #92, #96, #97, #99, #101, #102) queued behind the T-019 chain (#104 checks running). Memory tight (4.4 GB): only chore and restack-check agents; T-029 S0b (claude4 670fa0aa) paused by the orchestrator to free a slot (resumes when the chains allow); #118 reviews and the #117 Opus delta wait. Archived 19 finished review agents in one batch.
 
 - ~11:20 EST Dec 20: #104 restack-only checks PASS at fa9dafe (Opus T-019.72, Astra T-019.73): merge-ready. #85 merge-main chore started (claude3 eab43053). S0b WIP pushed at 91eed5e (13/13 targeted tests, scan enforcing with 0 violations; full checks and PR pending a slot).
+
+- 11:14 EST Dec 20: operator MERGED #104 ce30b80 and #100 fc70b8d; #108 and #105 retargeted to main. #108 merge-main chore started (claude3 eab43053); #105 restack plus doc chore when a slot frees. #85 restack checks running (Astra codex-academic d5a3729f, Opus claude5 878677cd).
