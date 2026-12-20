@@ -435,12 +435,13 @@ describe.skipIf(skipDbTests)("T-014 accepting-session marker (requires compose; 
 
     it("answers the loser like any other refusal and issues nothing for a call that is not accepted", async () => {
       const { s1, s2, callId } = await ringing();
-      expect(await mint(s2, callId)).toMatchObject(denied); // ringing: unchanged behaviour
+      const ringingDenial = await mint(s2, callId); // ringing: unchanged behaviour
+      expect(ringingDenial).toMatchObject(denied);
       expect(await mint(s1, callId)).toMatchObject(denied);
       expect((await accept(s1, callId)).status).toBe(200);
       const loser = await mint(s2, callId);
       expect(loser.raw).toBe(JSON.stringify(denied.body));
-      expect(loser.headers["cache-control"]).not.toContain("max-age");
+      expect(Object.keys(loser.headers).sort()).toEqual(Object.keys(ringingDenial.headers).sort());
     });
   });
 

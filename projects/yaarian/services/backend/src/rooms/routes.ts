@@ -5,7 +5,7 @@ import {
 import type { FastifyInstance } from "fastify";
 import { AccessToken, TrackSource } from "livekit-server-sdk";
 
-import { viewer } from "../auth/routes.js";
+import { bearerSession, isAcceptingSession } from "../calls/accept-session.js";
 import {
   callDeadline, expireCall, lockCall, relationship, sendRoomProvisioning, settleRoomProvisioning,
 } from "../calls/routes.js";
@@ -21,13 +21,18 @@ export function registerRooms(app: FastifyInstance, services: Services): void {
   const response = roomTokenResponseSchema({ allowLocalDev: config.allowLocalDev });
 
   app.post("/v1/calls/:callId/token", async (request, reply) => {
-    const me = await viewer(pool, request);
+    const session = await bearerSession(pool, request);
+    const me = session.accountId;
     const id = param(request, "callId", CallId);
     if (request.body !== undefined) throw new HttpError(400, "invalid_request");
     await rate.check("tokens", me);
     const mint = (repair: boolean) => change(pool, async (db, deliver) => {
       const { call, accounts, friendship, now } = await lockCall(db, id, me);
       const fresh = await expireCall(db, services, deliver, call, now);
+      // Only the callee session that won the accept may mint, on every attempt including a repair retry (D-112,
+      // accept-marker-design.md). A different session or an unknown winner gets the generic refusal before any room work.
+      if (fresh.state === "accepted" && me === call.callee &&
+        !isAcceptingSession(fresh.accept_session_digest, id, session.tokenHash)) throw new HttpError(403, "not_accepted", true);
       if (fresh.cleanupPending) throw new HttpError(503, "internal", true);
       const warmed = await warmUp(db, friendship, now, deliver, services);
       const eligibility = roomTokenEligibility({
