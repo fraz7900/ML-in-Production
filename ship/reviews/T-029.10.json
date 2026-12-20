@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "4a53312572ac641da44ddadc67253c60c84442d4",
+  "base": "749ae1009c40d6417ac3265085139b24f48fbef0",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "ad7d655e-deb2-451f-be2d-0351c60e07d6"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T18:10:30.531203+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus second reviewer, round-2 delta review of PR #118 (T-029 S0a) at 4a53312 against the round-1 findings at e4a1e26. Verdict: PASS. No open BLOCKER or MAJOR of class new or regression. Two MINOR findings are open: F-T-029-323 (partly fixed) and the new F-T-029-361 (size). Scope: e4a1e26..4a53312 is 3 commits and touches only the 5 test-only files under services/backend/src. No production, shared, migration or dependency change, the lockfile is unchanged, and no production file imports the harness or the scan. Checks: `npm ci --ignore-scripts`, typecheck and lint pass. bdb6431 adds pr118-opus-repro.test.ts byte-identical to the round-1 artifact. 5e35f37 renames it to pair-lock-orderings.test.ts: F-321a is C9, F-321b is C8, F-321c is H-124 parked on `friendships`, and F-322 is the H-141 recipient case. The setup and assertions are the same, judged at the viewer's commit. The D-151 commit (4a53312) changes only the gate (fenceIt to s1It), the titles and comments; the four test bodies are byte-identical to 5e35f37. That gating is the D-151 decision as written, not a weakening: the four tests stay strict, run with YAARIAN_T029_S1_FENCE=1, and fail 'coupled:friend' both on the PR head and on #119. Runs on the PR head, one suite at a time. Default flags, 3 runs: pair-lock 8 passed, 1 skipped; scan 16 passed (44 sites, 8 violations, report only). With both flags: 6 orderings tests and H-121 fail for the right reasons ('coupled:friend'; H-121 on the missing lock_seq column). With #119 (91eed5e) production files plus the PR-head tests, S0 flag only, 3 sequential runs: pair-lock 9 of 9 passed, orderings 2 passed (H-141 sender and recipient) with 4 skipped (S1-gated), scan 16 of 16 passed with 0 violations (enforced). The same results came in all 3 runs. With the S1 flag too, C8, C9, H-124 and H-101 fail 'coupled:friend', as D-151 expects. On a tree merging the PR into current origin/main d7524a0 (clean merge, lockfile unchanged): pair-lock 8 passed, 1 skipped; scan 16 passed (48 sites, report only). No t029 connections, idle-in-transaction sessions or lock waits were left afterwards. The sender-only precheck mutation from F-322 is now caught: the recipient case fails 'coupled:friend'. P-deadlock is effective: it returned a 500 under each of the three fence mutations below. Scan: the round-1 mutation (ii) is now rejected (S0-1 and S0-2). Astra's four F-303 cases, ported to the new API, are rejected. Three real-shape fence mutations still pass the enforced scan with 0 violations, but the runtime tests catch all three: the pair helper skipping the shared pair key, a block key taken on the pool across two lines, and a block taking the key 'shared'. See F-T-029-323. Size: 629 added lines, over the protocol's 600-line split line. Scratch was deleted with agent-scratch-clean, and the review worktree is clean.",
+    "findings": [
+      {
+        "id": "F-T-029-301",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/pair-lock-orderings.test.ts",
+        "line": 41,
+        "title": "PR #118 — Parking before the block insert hides third-party waits",
+        "evidence": "Fixed per D-151. H-124 and H-101 now park F on a `friendships` table lock, after the blocks INSERT and its foreign-key checks, and C9 and C8 add the busy-row orderings. All four assert 'completed:201:1' at the viewer's commit (a message row). They fail 'coupled:friend' on the PR head and on the #119 fence, so they cannot pass while the coupling remains. D-151 moves their green slice to S1, and they are gated by YAARIAN_T029_S1_FENCE with bodies unchanged.",
+        "test": "From services/backend: `YAARIAN_T029_S0_FENCE=1 YAARIAN_T029_S1_FENCE=1 npx vitest run src/pair-lock-orderings.test.ts`, on the PR head and on 4a53312 tests plus 91eed5e production: 4 failed 'coupled:friend' each time",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-302",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/pair-lock-orderings.test.ts",
+        "line": 65,
+        "title": "PR #118 — H-141 retries accept as the sender",
+        "evidence": "H-141 now runs for the sender and for the recipient (describe.each). Both fail 'coupled:friend' on the PR head with the flag and pass on #119. With the sender-only precheck mutation (friends.ts checkRespond: `initial.status !== \"pending\" && initial.sender === me`) on #119, the sender case passes and the recipient case fails 'coupled:friend'.",
+        "test": "pair-lock-orderings.test.ts 'H-141 retry by the recipient' with the mutation above on 91eed5e",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-303",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 45,
+        "title": "PR #118 — P-static accepts prohibited lock sites",
+        "evidence": "The scan is rewritten. Astra's four saved cases (pr118-astra-static.test.ts) are rejected when ported to the new s0Violations(sources) API over a complete fence: a late shared key on the pool, a direct membership account lock, a second session fence in media.ts, and a session lock with whitespace before '('. The alias and local-wrapper cases are in the PR's table and rejected too. The original file no longer compiles against the new API, which is why it was ported. The residual weakness against fence mutations shaped like the real helper is MINOR, tracked as F-T-029-323, because the runtime tests catch every one tried.",
+        "test": "Ported cases in reviewer scratch (deleted), with the same fixture shape as lock-sites.test.ts `fenced()`: all four rejected",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-304",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/pair-lock.test.ts",
+        "line": 100,
+        "title": "PR #118 — The ringing guard passes when call creation rolls back",
+        "evidence": "161.4 now asserts the viewer's 201 and exactly one call row for the pair in state 'ended'. A rolled-back create (500, no row) fails both assertions. 161.1 asserts 201 and the request row 'declined', which proves it was created and then cancelled by the block. 161.2 and 161.3 assert the reply and the surviving rows. Serialization still comes from park(friend, block, viewer), a pg_blocking_pids edge on V's backend.",
+        "test": "Inspection of pair-lock.test.ts:72-105; guards pass 3 of 3 on the head and on #119",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-305",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/pair-lock-harness.ts",
+        "line": 122,
+        "title": "PR #118 — HTTP completion rank can reverse valid database ordering",
+        "evidence": "The HTTP completion rank (`order`) is gone. The guards rely on the database edge and the committed rows. H-121 relies on the edge (the later chat is parked behind the waiting block) plus 204 and 404: a 404 chat proves the block committed first. observe() decides 'completed' from a committed-row predicate, so post-commit reply work no longer counts.",
+        "test": "Inspection; H-121 passes 3 of 3 on #119",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-321",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/pair-lock-orderings.test.ts",
+        "line": 41,
+        "title": "PR #118 — H-124/H-101 park the block before its FK row locks, so they pass a fence that leaves the C9/C8 couplings open",
+        "evidence": "Resolved per D-151. bdb6431 commits the reproductions byte-identical to the round-1 artifact. 5e35f37 moves them into pair-lock-orderings.test.ts with the same setup and assertions, judging completion at the viewer's commit. The pre-FK-park H-124 and H-101 were replaced, not kept as passing tests. 4a53312 changes only the gate and titles; the bodies are byte-identical. All four (C9 = F-321a, C8 = F-321b, H-124 = F-321c, H-101) fail 'coupled:friend' on #119 with the S1 flag. D-151 requires S1 to turn all four green and drops no foreign key. No S0 test now claims the C8 or C9 non-coupling.",
+        "test": "pair-lock-orderings.test.ts with YAARIAN_T029_S0_FENCE=1 YAARIAN_T029_S1_FENCE=1 on 91eed5e production: 4 failed 'coupled:friend'",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-322",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/pair-lock-orderings.test.ts",
+        "line": 65,
+        "title": "PR #118 — H-141 retries only as the request sender, so a terminal-request precheck limited to the sender passes",
+        "evidence": "F-322 is now the recipient case of H-141, gated with the S0 flag (green in S0 per the design table). It passes on #119 in 3 of 3 runs and fails 'coupled:friend' under the sender-only precheck mutation; the sender case alone would have passed.",
+        "test": "As F-T-029-302",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-323",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 23,
+        "title": "PR #118 — the S0 scan still accepts fence mutations shaped like the real pair helper; runtime tests catch them",
+        "evidence": "Improved: round-1 mutation (ii), a raw account FOR UPDATE in the block route, is now rejected under S0-1 and S0-2. Astra's cases are rejected too. Still accepted with 0 violations (enforced) on 91eed5e production plus the PR-head scan, each applied alone: (M-b) db.ts lockPairKeys takes P only when exclusive: `if (pair === \"exclusive\") await db.query(\"SELECT pg_advisory_xact_lock($1, $2)\", seqs);`. PAIR_KEY (line 23) matches the exclusive call, so 'A shared then P' passes although the pair helper no longer takes P shared. (M-c) the block route takes its key on the pool across two lines: `await pool.query(\\n \"SELECT pg_advisory_xact_lock($1, $2)\", seqs);`. The pool rule (line 97) is per-line, and S0-2's exclusive-key check (line 82) passes on the text. (M-d) the block calls `lockPairKeys(db, [me, other], \"shared\")`. S0-2's exclusive check is satisfied because the callee's text contains `pg_advisory_xact_lock(` in its exclusive branch. The PR table's 'pair key skipped (Opus 323 mutation i)' and 'membership with a shared pair key only' cases use a fixture helper with no exclusive branch, so they do not model the real lockPairKeys ternary. The runtime suite caught all three: P-deadlock returned [500] each time, and H-121 failed ('viewer request resolved before it blocked', '201 to be 404', 'friend request resolved before it blocked'). That is why this stays MINOR, but the scan alone is not yet a per-slice P-static gate for these shapes.",
+        "test": "Reviewer scratch (deleted, embedded here): over the lock-sites.test.ts fenced() base with db.ts lockPairKeys written as the real ternary, run `s0Violations(...)` with (M-b) the shared branch removed, (M-c) the routes.ts `keys` line replaced by `await pool.query(\\n      \"SELECT pg_advisory_xact_lock($1, $2)\", seqs);`, and (M-d) '\"exclusive\"' replaced by '\"shared\"' in safety/routes.ts. Each returns []. The same three edits on 91eed5e src give '0 S0 violations (enforced)' from `YAARIAN_T029_S0_FENCE=1 npx vitest run src/lock-sites.test.ts`, and 2 failures each in src/pair-lock.test.ts.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-324",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/pair-lock-harness.ts",
+        "line": 128,
+        "title": "PR #118 — guard and H-121 completion order is HTTP response order, not transaction end",
+        "evidence": "observe() now takes a `committed` database predicate and reports 'completed' only when it holds while the friend is still blocked. The orderings tests use a committed message row. The default (the reply) is used only for refusals that write nothing (H-141's 409). The `order` rank was removed from the harness, the guards and H-121.",
+        "test": "Inspection; the negative control asserts completed at commit, and 3 of 3 runs pass",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-325",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/pair-lock.test.ts",
+        "line": 111,
+        "title": "PR #118 — S0 test items of the design are missing without a note: P-deadlock and the equality oracle",
+        "evidence": "A P-deadlock test was added: 7 concurrent block, accept, request and chat requests on overlapping pairs, with 3 id rotations and no 5xx allowed. It passes on main, on #119 and on the merged tree, 3 of 3 runs. It has teeth: it returned [500] under each of the three fence mutations in F-T-029-323. The PR body now explicitly defers the equality-with-idle-twin oracle and H-102/103/108/122/123.",
+        "test": "src/pair-lock.test.ts '[S0-5][P-deadlock]' under the F-T-029-323 mutations: fails with `expected [ 500 ] to deeply equal []`",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-361",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.test.ts",
+        "line": 1,
+        "title": "PR #118 — the fix pass grew the PR to 629 changed lines, past the protocol's 600-line split line",
+        "evidence": "`git diff --shortstat 75628e9 4a53312`: 5 files, 629 insertions (449 at round 1). docs/review-protocol.md section 1 sets a target of about 400 and says a PR past about 600 is split before review. The PR body acknowledges 625 lines. It is test-only and one critical area. The scan (lock-sites.ts plus its test, 206 lines) is a natural separate slice. This is a process deviation, not a defect: the human can accept it as a test-only exception or ask for the scan to be split out.",
+        "test": "git diff --shortstat 75628e9 4a53312",
+        "decision": null
+      }
+    ]
+  }
+}

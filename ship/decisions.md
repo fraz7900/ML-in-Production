@@ -2967,3 +2967,24 @@ six are the recommended options"). The operator's message, quoted:
   event and stays ignored by the call controller. One small fix pass on #101, tests first: a v2 `call.ringing`,
   `call.accepted`/`call.ended` (whatever #101 handles) behaves exactly like its v1 twin. Then the restack checks review
   the merge plus that fix. #102 gets the same check in its own chore.
+
+## D-153 (PENDING; asked 2026-12-20 ~13:25 EST): T-029 S0a test harness (#118) after round 2
+
+- Asked by: the orchestrator. Review protocol 4.4: after round 2, anything still open goes to the human.
+- Facts: #118 (tests only) at 4a53312. Round 2: Opus PASS (ship/reviews/T-029.10), Astra FAIL (T-029.9). Both agree
+  every runtime finding is fixed (park point, C8/C9 orderings, H-141 for both roles, guards assert real rows,
+  completion judged from database evidence, the deadlock test) and that the D-151 gating does not weaken anything. On
+  the S0b fence (#119) every S0 test passes. Still open: F-T-029-303 / 323, the static lock-site scan can still be
+  fooled by three mutations (an advisory key taken on the pool across two lines, a pair helper that skips the shared
+  pair key, a block call switched from exclusive to shared). Astra rates it MAJOR (design sections 3 and 5 require the
+  scan to enforce these rules, with a saved reproduction); Opus rates it MINOR because the runtime tests (deadlock test,
+  H-121) catch all three. Under review-protocol section 5 the Astra finding stands, so the gate is FAIL. Both also
+  note the size: 629 lines, over the 600-line split guideline (test-only, one area).
+- Question 1. How should #118 proceed?
+  (a) One narrow fix limited to the scan (handle multi-line pool calls, require the shared pair key, follow the
+      actual call site's mode, using the real helper in its fixtures), and move the scan into its own small stacked PR
+      to fix the size; then one Astra check of each. RECOMMENDED: the fix is small and mechanical, and the split also
+      settles the size concern.
+  (b) Accept 303/323 as documented limits of the static scan (the runtime tests catch the same mistakes) and the size
+      as an exception; #118 becomes merge-ready on the human's go.
+  (c) Drop the static scan from S0 and add it in a later T-029 slice.
