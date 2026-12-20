@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "FAIL",
+  "reviewed_head": "cf959d6aa688a58d4bfc693949a19a539c9da315",
+  "base": "88df087ccd112842aa9da9479802e34069fea9cd",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "beb864c4-cf3f-4da3-97e6-5737de3c2f3e"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-20T21:11:56.409548+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-029-471",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 52,
+      "title": "S0-2 walk drops eagerly evaluated deliver arguments, not only the post-commit closure",
+      "test": "ship/reports/review-artifacts/T-029/pr119-d166-opus-471.ts",
+      "evidence": "withoutPostCommit (lock-sites.ts:52-67) removes everything from 'deliver(' or 'deliver.required(' to the matching ')'. That includes the recipient list of deliver(accounts, action) and any expression passed to deliver.required(...), and both are evaluated now, inside the membership transaction. Only the closure body runs after COMMIT. This breaks D-166's stated scope ('stops at closures passed to deliver(') and the documented guarantee at lock-sites.test.ts:76 ('Anything the route does inside its own transaction is still walked'). Reproduction (run with npx tsx from services/backend, passing the absolute path of src/lock-sites.ts), in a POST /v1/blocks fixture that already takes the exclusive pair key. At cf959d6, 'deliver.required(await prepareCleanup(db));' (prepareCleanup calls lockAccounts, then returns a closure) and 'deliver((await lockAccounts(db, a, b), [a]), (account) => notify(account));' both print []. The control 'await prepareCleanup(db);' prints [\"S0-2\"], and the 7ff75cb scanner prints [\"S0-2\"] for all three. No production deliver call has such an argument today: every recipient list is a plain id array, and the only deliver.required argument is an arrow function. Astra's F-T-029-461 is the same defect.",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-472",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 55,
+      "title": "A comment containing 'deliver(' makes the S0-2 walk swallow the code after it",
+      "test": "ship/reports/review-artifacts/T-029/pr119-d166-opus-471.ts",
+      "evidence": "The match /\\bdeliver(?:\\.required)?\\s*\\(/ also runs on comment text. The parenthesis count then never closes on that line, so the following statements are dropped until the depth returns to zero, or up to the end of the segment. Reproduction (same file): the block route body '// queued with deliver( later\\nawait prepareCleanup(db);\\nnotify(a);' prints [] at cf959d6 and [\"S0-2\"] with the 7ff75cb scanner, so an in-transaction account lock is hidden. Control: a balanced string literal such as log(\"deliver(\") closes at its own ')' and hides nothing (prints [\"S0-2\"]). Today no production comment contains 'deliver('; the only hit is lock-sites.ts:49, which the scan excludes. This is the same broken guarantee as F-T-029-471. Astra's F-T-029-462 is the same defect.",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-473",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/delivery.ts",
+      "line": 258,
+      "title": "A beforeCommit hook that throws an HttpError marked commit makes change() dispatch after ROLLBACK",
+      "evidence": "transact's commit() (db.ts:75-85) runs ROLLBACK and rethrows when beforeCommit throws. On the non-detached path, change() (delivery.ts:257-259) then dispatches if that error is an HttpError with commit set, so the actions run against state that was rolled back. 'After COMMIT' is therefore not universal, although the actions still run after the transaction has ended and no lock is held, so the D-166 lock-order premise is unaffected. No production use exists: the only beforeCommit users are in join-check, they throw JoinCheckError (extends Error, not HttpError), and the decision change() is detached. delivery.ts is unchanged by #119, so this goes to the backlog. Code reading only; Astra's summary describes the same caveat from a synthetic run.",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "FAIL",
+  "reviewed_head": "cf959d6aa688a58d4bfc693949a19a539c9da315",
+  "base": "88df087ccd112842aa9da9479802e34069fea9cd",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "546427d9-278a-413a-b734-8838cfd9a38f"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-20T21:10:29.176349+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-029-461",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "test": "ship/reports/review-artifacts/T-029/pr119-d166-astra-461.mjs",
+      "decision": null,
+      "line": 63,
+      "title": "S0-2 skips locks taken while computing delivery recipients",
+      "evidence": "D-166 requires checking everything evaluated inside the membership transaction. withoutPostCommit removes the entire call. In friends.ts:171, replacing [body.to] with (await lockAccounts(db, me, body.to)).has(body.to) ? [body.to] : [] acquires account FOR UPDATE before deliver is called. 7ff75cb reports S0-2 for POST /v1/friend-requests. Head reports none unless the identical expression is assigned to a variable immediately before deliver. Skip only deferred callback bodies and retain argument evaluation in the walk."
+    },
+    {
+      "id": "F-T-029-462",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "test": "ship/reports/review-artifacts/T-029/pr119-d166-astra-461.mjs",
+      "decision": null,
+      "line": 55,
+      "title": "A comment mentioning deliver( hides subsequent membership statements",
+      "evidence": "The matcher starts a call inside a comment and consumes subsequent code while counting parentheses. In the four-file scan, an ordinary await lockAccounts(db, me, other) before safety/routes.ts:66 is flagged. Adding only the preceding comment // deliver( registers work for later makes the violation disappear at head. 7ff75cb still reports it. This breaks D-166 even for a standalone in-transaction statement. Ignore comments when identifying calls and retain code when the callback boundary is uncertain."
+    }
+  ]
+}
