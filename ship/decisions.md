@@ -2640,3 +2640,27 @@ six are the recommended options"). The operator's message, quoted:
   (slice 1d-iii is about 550-650 lines, not 400; give the test harness its own PR).
 - This does not change D-129's options or recommendation; option (a)'s narrow revision should also cover 1363 and
   1364, and must add a client-side query expiry to the design.
+
+## D-132 (PENDING; asked 2026-12-20 ~07:30 EST): T-028 consent ordering rule (#106) after its round-2 Astra delta
+
+- Asked by: the orchestrator. Review protocol 4.4 and D-126: after round 2, anything still open goes to the human.
+- Facts: the D-126 design page #106 was revised once (ba558b7, D-130). The round-2 Astra delta (ship/reviews/T-028.42)
+  confirms 15 of 16 round-1 findings fixed, including the display BLOCKER (a pending own turn-off now hides "both on"
+  and the Call button) and the 1822/1821 cases. Still open: MAJOR F-T-028-1905 (a delayed ON that commits late can beat
+  a newer OFF), new BLOCKER 1941 (an OFF that timed out but later commits on the server, after a newer ON, can leave
+  the app showing "both on" and the Call button while the server holds OFF), new MAJOR 1942 (the automatic enable
+  retry can undo a later confirmed turn-off from another device), 1943 (a never-served OFF can be dropped when the
+  30 s re-send window expires while detached), 1944 and 1945 (two schedule-explorer termination gaps), MINOR 1946.
+  1905 and 1941-1943 are all about one thing: a write whose outcome the app does not know, which the server may still
+  commit later and out of order. The client cannot know when that stops (OQ-6). 1944-1945 are test-design only. The
+  Opus round-2 delta is still running; its result will be added as a facts update. Nobody can reach these paths today:
+  the consent toggle is not mounted (D-053) and the Call button ships off (D-117).
+- Question 1. How should T-028 #106 (and #95/#94 behind it) proceed?
+  (a) Split, as the reviewer recommends. Unknown-outcome writes get their own short design consult that may use a
+      small backend change (for example a per-write idempotency key or a server-side "last write" sequence so a late
+      commit of an older write is refused), reviewed on its own; the explorer termination fixes (1944, 1945) go into
+      the explorer PR. #95/#94 stay paused until the write rule passes. RECOMMENDED: the remaining failures share one
+      root cause that the client cannot close alone, and a server-side order removes it at the source.
+  (b) One more narrow revision of #106 limited to 1905 and 1941-1945, then one Astra check.
+  (c) Accept 1905 and 1941-1943 as documented limits while the toggle and the Call button stay off; implement #95/#94
+      against the rest of #106 now, and fix unknown-outcome writes before either switch is turned on.
