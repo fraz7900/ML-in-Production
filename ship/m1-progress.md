@@ -1047,3 +1047,11 @@ WSL (as your normal user):
   reviewer files; checkers asked to judge). Sampler 21:34: claude3 77%, claude-default 84%, claude5 0% (reset),
   claude4 48%, codex-personal 30%. Launched: a fresh Sonnet Checker on claude4 (e2210acc; the standing Checker's seat
   claude-default is at 84%) and the short Opus check on claude5 (55ed8ebd). Then one Astra delta on codex-personal.
+- 2026-12-19 21:50 EST Operator (human "Claude5 needs to run now"): claude5 is the preferred Claude seat until ~70%
+  session (stop and report at ~80%), max two Opus agents there at once. T-028 spec merged (PR #69). Orchestrator wrote
+  T-028 slice 1 (contract, expand): PR #70 at b626fe9 (ResourceRevision; optional revision on CallConsentState and
+  CallSettings; CallSettingsUpdate PUT body; call_settings.updated; typecheck, lint, shared 222 pass). Launched on
+  claude5: slice 2 backend implementer (0ee6d107, Sonnet, stacked on slice 1) and the slice 1 fresh Opus review
+  (08ee9209); also on claude5: the T-022 fix-4 Opus check (55ed8ebd), so two Opus there now. Slice 1's Astra review
+  queues on codex-personal after the T-022 delta (one per seat). Slice 3 waits for PR #59 and slice 2 on main. T-014,
+  T-015, T-017 listed for the human (not started).
