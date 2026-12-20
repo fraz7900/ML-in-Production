@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "3b27c991c82c96dde682ab66aa367391fa321272",
+  "base": "d0488b83c29084d27dda57aae5429945418531fc",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "079f93e1-5734-4090-9c7d-eb3723cd0d13"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts"
+  ],
+  "written_at": "2026-12-20T18:26:26.775107+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus second reviewer, round 1, PR #120 (T-019 slice 1e) at 3b27c99. npm ci --ignore-scripts, typecheck and lint are clean. These suites pass one at a time against the local Postgres and the real LiveKit: stale-room + join-check (59), join-removal + join-schedule (162), backend.test.ts (84). Every 1e design item is implemented as written in join-check.md sections 2 step 5, 3 and 4.3. That covers: due-now upsert keeping attempts, created_at and alerted; stale_sid binding and unbinding; room_started under the snapshot/probe/lock/outdated pattern, with the not-accepted probe skip safe because accept always changes the provisioning column of the generation; cleanRoom closing only the recorded SID, re-binding another SID, and resetting the generation on confirmed absence; the token-route fence, stale repair and #87 SID-on-settle. The four changed existing tests are what the design requires, and none is weakened. Wrong-room analysis: while a cleanup row exists, no backend path can create a generation (token route, prepareRoom and accept are fenced). So any room seen between the probe and DeleteRoom is itself stale: a late forward has a fresh SID and can never equal the retained one. A legacy null SID always reads as stale, as the design accepts. An ended call unbinds through queueRoomCleanup, and boundStaleSid also requires state 'accepted' under the call lock. A failed room_started retry is bounded by D plus one recordStep (capped statements, R13 expiry), which is under the participant path's D + Dr + Dw. Each piece was reverted in place and the tests caught it: due-now retry_at (M1), unbinding (M1B), the accepted-only binding (M2), SID binding in repairStaleRoom (M3), re-binding (M7), the token fence (M4), SID on settle (M5), token stale repair (M6). One branch is untested (F-1943). No BLOCKER or MAJOR; three MINOR findings for the backlog.",
+    "findings": [
+      {
+        "id": "F-T-019-1941",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 258,
+        "title": "PR #120 — inline re-evaluation in cleanRoom skips the expireCall and fresh due-now dispatch of a real room_started, and restarts the alert clock",
+        "evidence": "Design 3 step 2 says a room with another SID is re-evaluated 'as a fresh room_started'. Section 4.3 runs expireCall under the lock before deciding, and the due-now rule keeps attempts, created_at and alerted. repairStaleRoom (media.ts:258-263) does neither. (1) Ordering: an accepted call is past its deadline but not yet expired in the DB. It has a bound row for RM_1, and LiveKit now shows RM_2. cleanRoom calls boundStaleSid, which checks state = 'accepted' only and not the deadline. It deletes the row and inserts a new row bound to RM_2. A real room_started would have expired the call and queued an unbound cleanup that closes any room. The outcome is safe: minting and joins are refused past the deadline, and RM_2 is closed on the next pass. But that is one more maintenance tick, and step 3 then clears the generation and sets room_retry_at on a call that should already be ended. (2) The re-inserted row starts at attempts 0 with a new created_at (the stale-room test asserts attempts: 0). So if the SID keeps changing, room_cleanup_stuck never fires. The 1e implementation note discloses that attempts restart, but section 4.3 says due-now keeps them. No safety impact (D-001 holds: nothing is settled on a timer) and no acceptance criterion breaks.",
+        "test": "Reasoning from the code; no reproduction saved (MINOR). Suggested test: an accepted call with deadline in the past, a bound row for RM_stale, and a live room RM_newer. After retryRoomCleanup, expect the call to be expired with an unbound cleanup, or the room closed in the same pass. Also expect attempts and created_at to carry over.",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1942",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 268,
+        "title": "PR #120 — a timed-out DeleteRoom from the stale repair can delete the repaired generation if LiveKit applies it late",
+        "evidence": "The ordering: (1) repairStaleRoom probes RM_stale, which matches the bound SID, and calls media.close. Its DeleteRoom times out at 2 s on the client, but LiveKit has queued it. postponeCleanup runs and the row stays. (2) The stale room empties or closes, and the next pass probes it absent. Step 3 deletes the row, clears room_nonce and room_sid, and sets room_retry_at. (3) A token request reserves a repair, and CreateRoom makes RM_new, which is settled with its SID. (4) LiveKit now applies the earlier DeleteRoom by name and deletes RM_new, the legitimate generation. This is the name-addressing residual that design 4.2 accepts for RemoveParticipant, but on a live call it can now also hit DeleteRoom. The impact is availability only: the participants drop, a rejoin is refused (auto_create=false), and the token route repairs the absent room. No ineligible access results. Before 1e, cleanRoom ran only for ended calls, where no new generation can follow. Worth a line in design section 8 open risks, or a short wait before step 3 after an uncertain DeleteRoom.",
+        "test": "Analysis only; reproducing it needs a delayed LiveKit DeleteRoom (T-019.2 harness). No artifact (MINOR).",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1943",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 85,
+        "title": "PR #120 — the room_started branch 'accepted with a cleanup row pending: make it due now' is untested",
+        "evidence": "Mutation: decideRoomStarted's retained.cleanup branch (join-check.ts:85) was replaced with a no-op SELECT. stale-room.test.ts, join-check.test.ts and join-removal.test.ts still pass (88/88). Without the branch, an accepted call whose stale-repair row is backing off (up to 30 s) gets no due-now from a verified room_started for a new stale room, which delays the repair or re-bind by up to the backoff. The section 4.3 room_started list does not name this case explicitly, so this is a coverage gap and not a broken criterion. Restored afterwards; the worktree is clean at 3b27c99.",
+        "test": "Mutation run above. Suggested test: an accepted world with a room_cleanup row (stale_sid RM_x, retry_at now + 30 s) and a live room RM_y. After processInboxEvent(room_started), expect the row to be due.",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "summary": "FAIL at 91eed5e against e4a1e26. One BLOCKER and two MAJOR regressions. Typecheck, lint and all 261 enabled backend tests passed using the five files from 4a53312 with S0 enabled. Separately enabling S1 failed only C8, C9, H-124 and H-101 as expected under D-151. Migration 015 backfilled 100 rows, generated the next unique ID, rejected a duplicate and rolled back without changing the original rows. All three additional cases passed on the base and failed on the head. Copy both saved test files into projects/yaarian/services/backend/src and run each separately with Vitest.",
+  "findings": [
+    {
+      "id": "F-T-029-401",
+      "severity": "BLOCKER",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/routes.ts",
+      "line": 47,
+      "title": "PR #119 — Block can deadlock and leave an accepted call active",
+      "evidence": "For account IDs A < B < C, hold B FOR UPDATE, queue chat B–C first on B, then chat A–B holding A behind it. With A and C in an accepted call, C blocks A. The blocks insert takes foreign-key KEY SHARE on C before waiting on A. Release B. B–C now holds B and waits for C, A–B waits for B, and C–A waits for A. Each pair key is distinct. The base locks A before C and completes. D-151 retains P-deadlock in S0. Both chats returned 201. Block returned 500 instead of 204. The database retained the active friendship, two consents and accepted call, with zero blocks. This breaks PROJECT.md block availability and termination and threat-model TB4. See the descending block case.",
+      "test": "ship/reports/review-artifacts/T-029/F-T-029-401-402.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-402",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/friends.ts",
+      "line": 166,
+      "title": "PR #119 — Request creation can deadlock with two chats",
+      "evidence": "For account IDs A < B < C, hold B FOR UPDATE, queue chat B–C first on B, then chat A–B holding A behind it. C requests A. The friend_requests insert takes foreign-key KEY SHARE on sender C before waiting on recipient A. Release B. B–C now holds B and waits for C, A–B waits for B, and C–A waits for A. Each pair key is distinct. The base locks A before C and completes. D-151 retains P-deadlock in S0. Both chats returned 201 and request creation returned 500 instead of 201, violating S0-5 and client compatibility. See the descending request case.",
+      "test": "ship/reports/review-artifacts/T-029/F-T-029-401-402.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-403",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/friends.ts",
+      "line": 120,
+      "title": "PR #119 — Create precheck combines stale profile and new friendship into a wrong 409",
+      "evidence": "A requests B with a valid shared-interest intro and no existing request or friendship. Pause after the pool block check. A removes the interest via profile PUT, then B sends a plain request and A accepts it. Resume the friendship SELECT. It sees the new friendship but validates against the old profile, returning 409 before the locked recheck. Before the edit main would create (201), and after it invalid_request (400) takes precedence throughout. No snapshot permits 409. This breaks section 3 precheck reply parity. The test pauses only the pool precheck, which the base lacks.",
+      "test": "ship/reports/review-artifacts/T-029/F-T-029-403.test.ts",
+      "decision": null
+    }
+  ]
+}
