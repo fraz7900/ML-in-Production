@@ -1,0 +1,65 @@
+{
+  "summary": "Fresh Opus second reviewer, round 2 (delta), PR #111 (T-019 slice 1d-iv-b) at e91193b against round 1 at 8924e4d (git diff 8924e4d e91193b: 5333997, d475f2e, e91193b; 5 files, +233/-6). Reviewed only #111's own delta, not the #110 fix pass or the later #110 merge described in the PR body. (1) Reproductions: pr111-opus-cleanroom-lock-wait.test.ts in 5333997 and at e91193b is byte-identical to the saved artifact (diff empty). The backend.test.ts hunk in 5333997 is byte-identical to pr111-astra-1541.patch. Neither file changes between 5333997 and e91193b. Both pass at the head. With the default set back to 7_000 (mutant), both fail again: Opus 500 vs 200; Astra [200,500] vs [200,200] at 7.6 s. (2) Existing tests: only one existing assertion changed, join-db-expiry.test.ts SHOW statement_timeout '7s' -> '12s'. D-141 requires this, and it is not a weakening: the 7 s mutant fails it. Everything else in backend.test.ts is an addition. (3) No new BLOCKER/MAJOR. D-141 is implemented as decided: DEFAULT_STATEMENT_TIMEOUT_MS = 12_000 feeds app.ts statement_timeout 12 s, pool query_timeout 12.5 s and the transact() default cap+500. Lock-hold audit by reading every LiveKit RPC call site (rooms/media.ts, rooms/routes.ts, calls/routes.ts, rooms/join-check.ts): the longest legitimate row-lock hold is T-016 cleanRoom. It runs at most 5 sequential RPCs (a pending-provisioning probe; then close(): parallel RemoveParticipant, DeleteRoom, a confirmedAbsent probe and a final probe), each bounded by AbortSignal.timeout(2 s), and the timer starts before authHeader, so about 10 s. Other holders: POST /v1/calls holds the accounts and the previous call across occupied() (<= 4 s); mint and prepareRoom hold the call row across one probe (<= 2 s). The join decision probes before its transaction and holds the call row only for DB work under its own deadline cap. sendFenced holds an advisory lock on its own connection, not a row. Required cleanups run after commit (delivery.ts change()), so no request holds its locks across cleanRoom. Chained cleanRooms do not add up: a second cleanRoom finds the record deleted or its retry_at in the future and returns at once. Chained lockCall waiters on a terminal call do only short DB work. Margin measured with temporary edits of the Opus reproduction: a 10.5 s cleanRoom hold lets the repeated end return 200; a 12.5 s hold cuts it at about 12 s (500). This confirms the waiter's bound is the 12 s cap and the margin over the about 10 s worst case is about 2 s. Join-path deadlines are unchanged: intake (2 s), the first and decision transactions (deadline-derived statementTimeoutMs, set before BEGIN, so even BEGIN carries its own client expiry) and record writes (2 s) all set explicit caps. Only background sweeps (retryInbox, retention DELETE) and T-016 cleanup use the default. Pool exhaustion: every transact() statement client-expires at cap+500 (default 12.5 s), and pool.query/sendFenced use the pool-level query_timeout of 12.5 s, so a silent connection is destroyed within one expiry. The repeated end (both reproductions), GET /v1/calls/:id (temporary edit of the Opus reproduction: 200 after waiting behind an 8.5 s cleanRoom) and the cleanup sweep (by reading: lockCleanup waits at most about 10 s, then finds the record handled) now wait instead of failing. F-T-019-1564: expireAfter rejects with the same 'Query read timeout' error, without a code property, so isQueryExpiry is true and the client is released with the error exactly once, with no ROLLBACK. A late reply or rejection after expiry is handled, so there is no unhandled rejection. Production pg-pool clients still take the pg query_timeout branch. (4) Mutants, each reverted in place with the Edit tool; git status was clean afterwards. M1, default back to 7 s: both reproductions and join-db-expiry fail. M2, the non-pg branch without expireAfter: both silent-client cases in r13-caps fail (5 s test timeout). M3, the round-1 decision COMMIT mutation (limitWaits with a raw SET LOCAL, decision transact without statementTimeoutMs): r13-caps 1562 fails (12500 > 5500), and join-schedule now fails 42 cases (12500 vs 7500) because the default no longer equals 7.5 s. M4a, received_at = livekit_inbox.received_at: the earlier-entry case fails. M4b, received_at = EXCLUDED.received_at: the later-entry case fails. M5 (own), app.ts pool query_timeout removed: the full suite still passes (389/389). This is a test gap in round-1 code outside this delta (pool-level client expiry for direct pool.query and sendFenced is unasserted), so per review-protocol section 4 it is not raised as a finding; suggested backlog: assert createAppPool's query_timeout. Note for the backlog: the 12 s default is safe only while cleanRoom stays at 5 RPCs of 2 s. Adding an RPC under the call lock would silently remove the margin; D-141's backlog item (move cleanRoom's RPCs out of the call-row lock) removes that coupling. Checks at e91193b: npm ci --ignore-scripts, npm run typecheck (0), npm run lint (0), full backend vitest 14 files / 389 tests on the local compose stack, npm run test:m1 (shared/mobile 229, backend 389). The PR body's fix-pass table matches these results. Not run: bash scripts/check.sh.",
+  "findings": [
+    {
+      "id": "F-T-019-1541",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/db.ts",
+      "line": 9,
+      "title": "PR #111 — Repeated end returns 500 while a legitimate cleanup holds the call row",
+      "evidence": "d475f2e sets DEFAULT_STATEMENT_TIMEOUT_MS = 12_000 (D-141); app.ts derives statement_timeout 12 s and query_timeout 12.5 s from it. Astra's reproduction (backend.test.ts 'F-T-019-1541 ...', byte-identical to pr111-astra-1541.patch, committed in 5333997) passes at e91193b and fails again with the default set back to 7_000 ([200,500] vs [200,200]). The longest legitimate call-row hold (cleanRoom, at most 5 sequential RPCs of 2 s, about 10 s) is below the 12 s cap. Measured: a 10.5 s hold still returns 200 and a 12.5 s hold is cut at about 12 s.",
+      "test": "projects/yaarian/services/backend/src/backend.test.ts 'F-T-019-1541 repeated end waits for a legitimate cleanup to confirm absence' (passes at e91193b; fails under the 7 s mutant)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1561",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/db.ts",
+      "line": 9,
+      "title": "PR #111 — The 7 s app-wide statement_timeout cancels legitimate waits on a call row held by T-016 cleanRoom (up to about 10 s), so a second hang-up during a slow room cleanup returns 500 instead of the ended call",
+      "evidence": "Same fix as F-T-019-1541 (D-141). pr111-opus-cleanroom-lock-wait.test.ts at 5333997 and at e91193b is byte-identical to the saved artifact. It passes at e91193b and fails with the default set back to 7_000 (500 vs 200). The other affected paths named in round 1 now also wait: GET /v1/calls/:id returns 200 behind an 8.5 s cleanRoom (temporary edit of the reproduction, reverted), and the retryRoomCleanup sweep's lockCleanup waits at most about 10 s under a 12 s cap (by reading media.ts:235-283).",
+      "test": "projects/yaarian/services/backend/src/pr111-opus-cleanroom-lock-wait.test.ts (passes at e91193b; fails under the 7 s mutant)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1562",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/r13-caps.test.ts",
+      "line": 54,
+      "title": "PR #111 — No test distinguishes the decision COMMIT's own cap from the 7 s default; a mutation that drops it survives every join suite",
+      "evidence": "The new test uses JOIN_CHECK_LOCK_WAIT_MS = 3000 and asserts that the decision COMMIT's query_timeout is in (4000, 5500] and is not 12500. The round-1 mutation (limitWaits issuing a raw SET LOCAL and the decision transact without statementTimeoutMs) now fails it (12500 > 5500), and also fails 42 join-schedule cases, since the 7500 expectation no longer equals the default.",
+      "test": "projects/yaarian/services/backend/src/r13-caps.test.ts 'F-T-019-1562 the decision COMMIT uses the decision transaction's own cap, not the app default'",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1563",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/r13-caps.test.ts",
+      "line": 88,
+      "title": "PR #111 — The received_at = least(existing, first-seen) conflict branch of the R10 alert clock is untested",
+      "evidence": "Two cases go through joinChecker.failClosed with LiveKit offline: an existing row 1 h old with an entry first seen 2 h ago, and the reverse. Both assert received_at equals the earlier time and work = 'remove'. Mutant received_at = livekit_inbox.received_at fails the first case; mutant received_at = EXCLUDED.received_at fails the second. Both mutants were reverted.",
+      "test": "projects/yaarian/services/backend/src/r13-caps.test.ts 'F-T-019-1563 received_at keeps the earlier first-seen time when the row already exists'",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1564",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/db.ts",
+      "line": 43,
+      "title": "PR #111 — transact() silently drops the R13 client expiry for any client that is not a pg Client, a test seam in production code",
+      "evidence": "A non-pg client's query is now wrapped in expireAfter(pending, cap + 500). On expiry it rejects with Error('Query read timeout') with no code, so isQueryExpiry holds, the client is released with the error exactly once and no ROLLBACK is sent. The timer is cleared when the reply arrives in time, and a later settle is absorbed. pg Clients keep the native query_timeout branch. Mutant without expireAfter: both silent-client cases (SELECT and COMMIT) fail.",
+      "test": "projects/yaarian/services/backend/src/r13-caps.test.ts 'transact() bounds every client, not only pg Clients (F-T-019-1564)'",
+      "decision": null
+    }
+  ]
+}

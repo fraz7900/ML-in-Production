@@ -1202,3 +1202,5 @@ WSL (as your normal user):
 - ~08:55 EST Dec 20: #110 (T-019 1d-iv) round-2 Astra PASS at ddea96a (T-019.47). Backlog before slice 1g switches the listener on: F-T-019-1581 (pre-existing MAJOR, non-gating: a first-pass failClosed replacement write that fails leaves recovery to the sweep without the R12 alert); add to slice 1d-v or 1g scope. #111 fix pass done (e91193b, D-141 12 s default cap); round-2 Astra running.
 
 - ~09:05 EST Dec 20: #110 round-2 Opus PASS at ddea96a (T-019.49); #111 round-2 Astra PASS at e91193b (T-019.48). The first-pass replacement gap: Astra rated it MAJOR pre-existing (1581), Opus MINOR pre-existing (1591); both non-gating; the one-line fix (retain(item) as in the 1501 retry) goes into slice 1d-v. Leftover for the human: /tmp/x1502.diff (1.6 KB, from the #110 Opus reviewer).
+
+- ~09:15 EST Dec 20: #111 round-2 Opus PASS at e91193b (T-019.50). Backlog: a test that pins the pool-level client timeout in app.ts (surviving mutant); the 12 s default relies on cleanRoom staying at five 2 s LiveKit calls (D-141 backlog item removes the dependency). 1d-v started (claude4 de0e07d4); #111 merge of fixed #110 running (claude3).
