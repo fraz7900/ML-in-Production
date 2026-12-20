@@ -4,33 +4,32 @@
   "status": "done",
   "agent": {
     "role": "worker",
-    "provider": "claude-default/claude-sonnet-5-5",
-    "agent_id": "23199bad-1c91-49eb-b2d4-170338746976"
+    "provider": "claude5/claude-sonnet-5-5",
+    "agent_id": "3a4bd2e4-0890-4e37-8fd7-9dc9aad43578"
   },
-  "branch": "agent/T-019-1f",
-  "head_commit": "0c763b655c1dde0f2c63e691fcfea5c2a97986bf",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1f",
+  "branch": "agent/T-019-1e",
+  "head_commit": "b3335fe24f9def6470c0e97a75634ad94e86ba1a",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1e",
   "files_changed": [
-    "projects/yaarian/services/backend/src/rooms/sweep.ts",
-    "projects/yaarian/services/backend/src/rooms/join-check.ts",
-    "projects/yaarian/services/backend/src/app.ts",
-    "projects/yaarian/services/backend/src/config.ts",
-    "projects/yaarian/services/backend/migrations/017_livekit_sweep_cursor.sql",
-    "projects/yaarian/services/backend/src/sweep.test.ts",
-    "projects/yaarian/services/backend/docs/join-check.md"
+    "projects/yaarian/services/backend/docs/join-check.md",
+    "projects/yaarian/services/backend/src/backend.test.ts"
   ],
   "commands_run": [
     "npm run typecheck",
     "npm run lint",
-    "npx vitest run src/sweep.test.ts",
-    "npm run test:m1 (x3)",
+    "npm run test -w @yaarian/backend -- --no-file-parallelism",
     "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
   ],
-  "test_output_tail": "slice 1f head 0c763b6 (PR #123, draft, base agent/T-019-1e). check.sh exit 0 (83 passed, 1 skipped); typecheck and lint clean; sweep.test.ts 10/10 (D-037 real LiveKit, F-T-019-7). Full suite run three times serially: only F-T-019-1921 (D-154) failed every time; other failures varied per run and pass alone (concurrent shared-DB load, F-T-019-1927). ",
-  "metrics_files": [],
+  "test_output_tail": "Test Files 23 passed (23); Tests 518 passed (518); check.sh exit 0 (83 passed, 1 skipped)",
+  "metrics_files": [
+    "slice=1e D-160 pass",
+    "pr=#120 (draft)",
+    "head=b3335fe",
+    "tests=518/518 passed (23 files)"
+  ],
   "assumptions": [
-    "Design deviation: sweep checks use fresh swp_ event ids instead of the design's (room SID, participant SID) key, so every pass decides afresh (F-T-019-7); pending removal items are still deduplicated. Recorded in docs/join-check.md. The sweep never calls DeleteRoom itself and reuses the 1e SID-bound rules (D-154 exposure unchanged). Migration 017 (016 is taken by T-029). Scratch cleaned with agent-scratch-clean. PR #123 body update (Design deviations, results) is BLOCKED on dcg 044112; the body on the PR is the older one."
+    "Slice 1e D-160 pass on #120, head b3335fe: F-T-019-1921/1942 accepted as an availability-only residual (design sections 3 and 8 amended, 1921 reproduction replaced by the D-160 test, PR body row updated). The rebuild occurred on the current code, so no defect."
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T19:59:24.495808+00:00"
+  "written_at": "2026-12-20T20:12:19.587734+00:00"
 }

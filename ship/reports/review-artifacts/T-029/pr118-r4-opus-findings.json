@@ -1,0 +1,29 @@
+{
+  "summary": "Opus second reviewer (second-review-opus-claude5), delta review of PR #118 (T-029 S0a, tests only), 4a53312..68a9ba5 (1584163, 4e1f2c6, e05c636, 68a9ba5). Verdict: PASS at 68a9ba54a20c326343dc0c06037af96da663cbae. No open BLOCKER or MAJOR of class new or regression. Two new MINOR findings (381, 382), neither gating. Not re-raised per D-161: 303, 323, 306. Checks: (1) No earlier rule or test is weakened. P_SHARED and P_EXCLUSIVE are both required where the old PAIR_KEY needed either one, and A must still come before both. The S0-2 call-site mode check only excludes keyFn from satisfying the predicate, so it can only add violations. The S0-5 pool check now scans every source after blanking comment lines. Compared with the old line-based check, it loses only the in-string ';' case accepted under 303. Every 4a53312 test case is still present: 13 to 17 it.each rows plus one new accept case. The only rewritten row ('pair key skipped') targets the new real-shape helper line, and swap() on an unchanged fence would fail rather than pass silently, because fenced() is clean. (2) The scan does not reject valid code on the S0b or S1 heads. The 68a9ba5 scan run on the production sources of a5ea0dd (S0b) and fe9f73d (agent/T-029-s1-keyed) gives 0 violations, the same as the 4a53312 scan. On 4a53312 both scans report the same 8 violations. (3) The fixtures are verbatim. Each of the four src/lock-sites-fixtures/91eed5e/*.ts.txt files is byte-identical (cmp) to `git show 91eed5e:projects/yaarian/services/backend/src/<file>`. They have no trailing whitespace and end with a newline, so the pre-commit end-of-file-fixer will not rewrite them. productionSources() skips them (.txt). They are a frozen snapshot, so any later edit would appear in a diff and would have to keep the 'unmodified fence' case passing. (4) The reproduction's assertions are unchanged. 1584163 is byte-identical to pr118-r2-astra-repro.test.ts. At 68a9ba5 the file differs only in how sources are loaded (readFileSync of the fixtures instead of git show) and in `/  for/` becoming `/ {2}for/`, which is the same regex. All ten check() and it() assertions are identical. (5) The PR body documents D-161 accurately: 303, 323 and 306 are listed as accepted limits, the 307 fix is described correctly, and D-161 in ship/decisions.md matches. The exception is that the size is not restated (F-T-029-382). Runs, one file at a time, after `npm ci --ignore-scripts` and `npm run build:shared`, with CI=true: lock-sites.test.ts 21/21 passed (44 sites, 8 report-only violations); lock-sites.round2-astra.test.ts 10/10 passed, none skipped. dcg: two blocks while preparing scratch (code 135919, heredoc writing data/opus118/scan/run.mts, redone with the Write tool; code 833457, redirect to a $S-variable path, rerun with literal data/opus118 paths as dcg suggests). Both affected only git-ignored scratch, not tracked source, so the first redo may fall outside D-162's literal scope. Reported for the operator to log.",
+  "findings": [
+    {
+      "id": "F-T-029-381",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 27,
+      "title": "PR #118 — The S0-5 pool matcher runs across a block opening and flags a key taken on the transaction's own client",
+      "evidence": "POOL_KEY = /\\bpool\\s*\\.\\s*query\\b[^;]*?pg_(?:try_)?advisory_xact_lock/g treats ';' as the only statement end. A pool read in an if/for/while header is followed by '{', not ';', so the match runs on into the next statement. Valid code `if ((await pool.query(\"SELECT 1 FROM calls WHERE id = $1\", [a])).rowCount === 0) {\\n  await client.query(\"SELECT pg_advisory_xact_lock_shared(0, $1)\", [b]);\\n}` added as calls/extra.ts to the a5ea0dd production sources gives 0 violations with the 4a53312 scan. The 68a9ba5 scan reports 'S0-5 transaction key taken on the pool' at calls/extra.ts:2. This is a false positive in S0-5. It is the converse of the accepted 303 false negatives, and similar in kind to 306 (an S0-2 false positive). Neither real head contains this shape: a5ea0dd and fe9f73d both give 0 violations. Once enforced, the result is a loud test failure, not a silent pass. Rated MINOR. It is a text-scan limit of the D-161 kind, so the operator may log it under D-161 or in the syntax-tree-scan backlog instead of fixing it.",
+      "test": "ship/reports/review-artifacts/T-029/pr118-r4-opus-repro.test.ts (copy alongside lock-sites.ts as r4.test.ts, run `vitest run src/r4.test.ts`: expected to fail at 68a9ba5). The same input was run through s0Violations with node strip-types on the a5ea0dd sources: 4a53312 scan 0 violations, 68a9ba5 scan 1 S0-5 violation.",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-382",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "PR #118 body",
+      "line": 0,
+      "title": "PR #118 — The PR body's size figures omit the 715 fixture lines added for 307",
+      "evidence": "The PR body's 'Size' section says 625 changed lines, and the narrow-fix section adds 'about 80'. D-161 grants the test-only size exception for 'about 700 lines'. The 307 fix (68a9ba5) adds 715 verbatim fixture lines (db 95, friends 233, rooms/media 284, safety/routes 103). GitHub reports +1402/-0 across 10 files, and the D-161 section does not restate the size. Inlining the fixtures was the option D-159 (a) offered, and the files are verbatim copies, not hand-written code. So this is a documentation accuracy point for the human merging under D-161, not a reason to split the PR. Suggested fix: one line in the D-161 section, e.g. '1402 lines, of which 715 are verbatim 91eed5e fixtures'.",
+      "test": "`gh pr view 118 --json additions,deletions,changedFiles` → 1402 0 10; `git diff --numstat 4a53312..68a9ba5`.",
+      "decision": null
+    }
+  ]
+}

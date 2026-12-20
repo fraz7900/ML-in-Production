@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "68a9ba54a20c326343dc0c06037af96da663cbae",
+  "base": "ce734b25efe1754907f62ea2c19de3bcffdb7626",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "49e25749-033c-4269-878d-66c1999c0646"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T20:14:24.791391+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-029-381",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 27,
+      "title": "PR #118 — The S0-5 pool matcher runs across a block opening and flags a key taken on the transaction's own client",
+      "evidence": "POOL_KEY = /\\bpool\\s*\\.\\s*query\\b[^;]*?pg_(?:try_)?advisory_xact_lock/g treats ';' as the only statement end. A pool read in an if/for/while header is followed by '{', not ';', so the match runs on into the next statement. Valid code `if ((await pool.query(\"SELECT 1 FROM calls WHERE id = $1\", [a])).rowCount === 0) {\\n  await client.query(\"SELECT pg_advisory_xact_lock_shared(0, $1)\", [b]);\\n}` added as calls/extra.ts to the a5ea0dd production sources gives 0 violations with the 4a53312 scan. The 68a9ba5 scan reports 'S0-5 transaction key taken on the pool' at calls/extra.ts:2. This is a false positive in S0-5. It is the converse of the accepted 303 false negatives, and similar in kind to 306 (an S0-2 false positive). Neither real head contains this shape: a5ea0dd and fe9f73d both give 0 violations. Once enforced, the result is a loud test failure, not a silent pass. Rated MINOR. It is a text-scan limit of the D-161 kind, so the operator may log it under D-161 or in the syntax-tree-scan backlog instead of fixing it.",
+      "test": "ship/reports/review-artifacts/T-029/pr118-r4-opus-repro.test.ts (copy alongside lock-sites.ts as r4.test.ts, run `vitest run src/r4.test.ts`: expected to fail at 68a9ba5). The same input was run through s0Violations with node strip-types on the a5ea0dd sources: 4a53312 scan 0 violations, 68a9ba5 scan 1 S0-5 violation.",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-382",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "PR #118 body",
+      "line": 0,
+      "title": "PR #118 — The PR body's size figures omit the 715 fixture lines added for 307",
+      "evidence": "The PR body's 'Size' section says 625 changed lines, and the narrow-fix section adds 'about 80'. D-161 grants the test-only size exception for 'about 700 lines'. The 307 fix (68a9ba5) adds 715 verbatim fixture lines (db 95, friends 233, rooms/media 284, safety/routes 103). GitHub reports +1402/-0 across 10 files, and the D-161 section does not restate the size. Inlining the fixtures was the option D-159 (a) offered, and the files are verbatim copies, not hand-written code. So this is a documentation accuracy point for the human merging under D-161, not a reason to split the PR. Suggested fix: one line in the D-161 section, e.g. '1402 lines, of which 715 are verbatim 91eed5e fixtures'.",
+      "test": "`gh pr view 118 --json additions,deletions,changedFiles` → 1402 0 10; `git diff --numstat 4a53312..68a9ba5`.",
+      "decision": null
+    }
+  ]
+}
