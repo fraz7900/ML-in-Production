@@ -1888,7 +1888,7 @@ six are the recommended options"). The operator's message, quoted:
 - What it changes: T-022 narrow fix pass 2 starts now on claude4 (Sonnet author); then Checker, short Opus check, one
   codex-academic Astra delta; accept on PASS (D-081 is (a)).
 
-## D-085 (PENDING, asked 2026-12-19 ~19:55 EST): T-027 slice 1 (PR #61): a second Astra review?
+## D-085 (ANSWERED, see D-087; asked 2026-12-19 ~19:55 EST): T-027 slice 1 (PR #61): a second Astra review?
 
 - Asked by: the orchestrator. Facts: round 1 Astra (T-027.1, D-074) FAILED the comment-only contract (MAJOR 101,
   MINOR 102-104). The orchestrator's fix pass (711e0ef) applied D-080. The fresh Opus second review (T-027.2, PASS)
@@ -1918,3 +1918,13 @@ six are the recommended options"). The operator's message, quoted:
   with a recommendation. Do not assume approval."
 - What it changes: T-025 fix pass 2 and the T-026 fix-pass-1 completion run now as fresh Opus design agents on claude3
   and claude-default (one each), from pushed state.
+
+## D-087 (2026-12-19 ~19:52 EST, TEMPORARY): human: answer to D-085 (T-027 slice 1 second Astra review)
+
+- Answered by the human, relayed by the operator in Paseo. The human's words: "Also go with (a) on the fresh Astra
+  delta after T-022." Relayed meaning: "Run ONE fresh Astra delta of the T-027 slice 1 fix (PR #61, 711e0ef) on
+  codex-academic, on the D-059 terms [...]. Order: after the T-022 round-2 Astra delta (D-082) and once codex-academic
+  has room. [...] if the window is above about 85% start it after the window resets [...]. Accept T-027 slice 1 if
+  that Astra delta passes. MINOR 201, 202 and 203 go into the slice 2 brief."
+- What it changes: one more codex-academic Astra review (T-027 slice 1 delta, ca71ec1..711e0ef), queued after the
+  T-022 delta; T-027 slice 1 accepted on its PASS; F-T-027-201..203 into the slice 2 brief.

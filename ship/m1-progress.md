@@ -936,3 +936,6 @@ WSL (as your normal user):
   the note states the complete facts. Checker on T-023 fix pass 3 (fb77f01): PASS (601 test fails at bbcf357, passes
   at fb77f01; all 23 reproduction tests; test:m1 shared 214, backend 111, mobile 295 + 10 todo; check.sh; CI; 3 files,
   nothing weakened). T-023 now waits only for the short Opus check (c7d661f7).
+- 2026-12-19 ~20:02 EST D-087 (human, relayed: D-085 (a)). Queue on codex-academic, in order: T-022 round-2 Astra
+  delta (D-082, after its narrow pass, Checker and short Opus check), then the T-027 slice 1 Astra delta (D-087);
+  each starts only when that seat's 5-hour window is below ~85% or after it resets.
