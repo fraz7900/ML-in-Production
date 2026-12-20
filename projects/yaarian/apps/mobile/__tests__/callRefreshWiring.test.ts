@@ -13,13 +13,27 @@ import { CallLayer } from "../src/ui/CallLayer";
 import { CALL_ID, ME } from "../test-support/fixtures";
 import { FakeApi, FakeClock, callEvent, incoming, ringing, settle, view } from "../test-support/callFakes";
 import { FakeAudioBridge, FakeCapture, FakeRoom, flush, type Log } from "../test-support/mediaFakes";
+import { SignedInApp } from "../src/SignedInApp";
 import { mountShimmed } from "../test-support/reactShim";
+import { loaderOf, setLoaders } from "../test-support/uiHarness";
+import { sessionOf } from "../test-support/storageFakes";
 
 jest.mock("react", () =>
   (jest.requireActual("../test-support/reactShim") as typeof import("../test-support/reactShim")).shimmedReact(jest.requireActual("react")),
 );
 jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
 jest.mock("expo-secure-store", () => ({}));
+jest.mock("../src/hooks/useLoader", () => ({
+  useLoader: () => (jest.requireActual("../test-support/uiHarness") as typeof import("../test-support/uiHarness")).nextLoader(),
+  messageFor: () => "failed",
+}));
+const socket: { onStatus: ((status: string) => void) | null } = { onStatus: null };
+jest.mock("../src/events/eventSocket", () => ({
+  connectEvents: (options: { onStatus: (status: string) => void }) => {
+    socket.onStatus = options.onStatus;
+    return () => undefined;
+  },
+}));
 
 function setup() {
   const log: Log = [];
@@ -136,5 +150,39 @@ describe("foreground refreshes the live call", () => {
     const fake = fakeAppState();
     mountShimmed(CallLayer, { scope, api: {} as never, friends: [], selfId: ME, environment: "test", appState: fake.appState } as never).render();
     expect(fake.count()).toBe(0);
+  });
+});
+
+describe("SignedInApp wires the socket status to the call refresh", () => {
+  function mountApp() {
+    const t = setup();
+    const scope = new SessionScope({ api: {} as never, bus: t.bus });
+    scope.owned("calls", () => t.runtime);
+    setLoaders([loaderOf({ items: [] }), loaderOf({ interests: [], languages: [] }), loaderOf({ handle: "me" })]);
+    socket.onStatus = null;
+    const session = { ...sessionOf("A"), accountId: ME };
+    const app = mountShimmed(SignedInApp, { api: {} as never, session, wsOrigin: "wss://x.example.test", onSignOut: jest.fn(), scope } as never);
+    app.render();
+    return { ...t, app };
+  }
+
+  const text = (tree: unknown): string => JSON.stringify(tree, (_key, value) => (typeof value === "function" ? undefined : value));
+
+  test("the socket status is still shown (update_required notice) after the wiring change", () => {
+    const t = mountApp();
+    expect(text(t.app.render())).not.toContain("Please update Yaarian");
+    socket.onStatus!("update_required");
+    expect(text(t.app.render())).toContain("Please update Yaarian");
+  });
+
+  test("the app's real socket handler re-reads the live call when the socket opens, and only then", () => {
+    const t = mountApp();
+    t.bus.publish(ringing(incoming(t.clock)));
+    expect(socket.onStatus).not.toBeNull();
+    socket.onStatus!("connecting");
+    socket.onStatus!("closed");
+    expect(gets(t)).toHaveLength(0);
+    socket.onStatus!("open");
+    expect(gets(t)).toHaveLength(1);
   });
 });

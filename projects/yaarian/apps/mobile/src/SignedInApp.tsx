@@ -1,10 +1,11 @@
 import type { AccountId, Friendship } from "@yaarian/shared";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import type { ApiClient } from "./api/client";
 import { PATHS } from "./api/endpoints";
 import { callRuntimeFor, startCallHandler } from "./calls/callScope";
+import { refreshOnSocketStatus } from "./calls/refreshTriggers";
 import { CALL_START_ENABLED } from "./calls/rollout";
 import type { AppEnvironment } from "./config";
 import { EventBus } from "./events/bus";
@@ -72,6 +73,8 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   // Calls exist only inside a scope (its 401 and sign-out fences own the call); without one there are none.
   const callOptions = { selfId: session.accountId, environment };
   const runtime = scope === undefined ? null : callRuntimeFor(scope, callOptions);
+  const runtimeRef = useRef(runtime);
+  runtimeRef.current = runtime;
   const blockPeer = runtime === null ? undefined : (accountId: AccountId) => runtime.controller.blockPeer(accountId);
   const callLayer =
     scope === undefined ? null : <CallLayer scope={scope} api={api} friends={friends.data?.items ?? []} {...callOptions} />;
@@ -87,7 +90,10 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
           const accepted = event.type === "friend.request.updated" && event.request.status === "accepted";
           if (accepted || event.type === "block.applied") reloadFriends();
         },
-        onStatus: setSocketStatus,
+        onStatus: (status) => {
+          setSocketStatus(status);
+          refreshOnSocketStatus(runtimeRef.current, status); // a cancel or end lost in a socket gap is re-read over REST
+        },
       }),
     [bus, session.sessionToken, wsOrigin, reloadFriends],
   );

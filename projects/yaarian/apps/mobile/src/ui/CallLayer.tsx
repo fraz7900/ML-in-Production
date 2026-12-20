@@ -1,7 +1,9 @@
 import type { CallId, Friendship } from "@yaarian/shared";
-import { useMemo, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { AppState } from "react-native";
 
 import { callRuntimeFor, type CallScopeOptions } from "../calls/callScope";
+import { watchForeground, type AppStateLike } from "../calls/refreshTriggers";
 import { createSnapshotStore } from "../calls/snapshotStore";
 import type { ApiClient } from "../api/client";
 import type { SessionScope } from "../sync/sessionScope";
@@ -16,12 +18,15 @@ export interface CallLayerProps extends CallScopeOptions {
   scope: SessionScope;
   api: ApiClient;
   friends: readonly Pick<Friendship, "friend" | "friendHandle">[];
+  /** Tests inject it; the app uses React Native's. */
+  appState?: AppStateLike;
 }
 
 /** Sits above every screen: shows the call overlay for the session's one call runtime, or nothing. */
-export function CallLayer({ scope, api, friends, ...options }: CallLayerProps) {
+export function CallLayer({ scope, api, friends, appState = AppState, ...options }: CallLayerProps) {
   const runtime = callRuntimeFor(scope, options);
   const store = useMemo(() => (runtime === null ? null : createSnapshotStore(runtime.controller)), [runtime]);
+  useEffect(() => (runtime === null ? undefined : watchForeground(appState, () => runtime.controller.refresh())), [runtime, appState]);
   const snapshot = useSyncExternalStore(store?.subscribe ?? (() => noop), store?.getSnapshot ?? (() => null));
   if (runtime === null || snapshot === null) return null;
 

@@ -354,12 +354,22 @@ actions, whether Report and Block show) and ended reasons into fixed texts; reas
 settings, a block, a suspension or an age check read neutrally. A press goes to the controller with the gen and call
 id that were DISPLAYED (`runCallAction`). `calls/snapshotStore.ts` gives `useSyncExternalStore` a stable snapshot.
 `calls/callScope.ts` creates the one runtime through `scope.owned("calls", ...)` on the scope's pinned client and bus
-(null once the scope is draining or closed). `ui/CallLayer` sits above every signed-in screen; the SDK is only
-loaded when a join creates a room. Block on a call, a chat and a profile goes through `controller.blockPeer`
+(null once the scope is draining or closed). `ui/CallLayer` sits above the main signed-in screens (not the profile-setup and profile-wait screens: follow-up
+F-T-015-606); the room adapter's SDK `Room` is created per join (the `livekit-client` module itself may evaluate at
+startup through `@livekit/react-native`, which issues no request at evaluation, and `connectRoom` refuses without an
+installed egress guard). Block on a call, a chat and a profile goes through `controller.blockPeer`
 (`SafetyPanel.blockPeer`), so a same-peer Block stops media before the request; a failed block says so and does not
 report "blocked". The chat Call button exists only while `rollout.CALL_START_ENABLED` is true (ships false: with the
 unavailable native stack a started call could never connect). Both rollout switches flip with the D-004 device
 measurement.
+
+Fix pass (F-T-015-601, 602): a (un)mute that settles after teardown stops the owned track again and unpublishes the
+owned publication by identity. `refreshTriggers` re-reads the live call (`controller.refresh()`) on every socket
+`open` (the handler in `SignedInApp`) and on every app foreground (`CallLayer` through `AppState`), including during
+joining and active. Known follow-ups, none reachable while the rollout switches are off: mute, speakerphone and
+speaking indicators exist in the room adapter but have no controller intent or overlay control yet (F-T-015-607); the
+native audio queue must be process-wide when the flag-on bridges land (F-T-015-604); the call overlay should also
+mount on the profile-setup and profile-wait screens (F-T-015-606).
 
 ## Phase 2 acceptance and mutation tests
 
