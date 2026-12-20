@@ -35,6 +35,16 @@ describe("v3 ordered consent update", () => {
     expect(shared.OrderedConsentUpdate.safeParse({ ...update, ...changes }).success).toBe(false);
   });
 
+  it.each(["base", "era"])("rejects an unsafe %s", (key) => {
+    expect(shared.OrderedConsentUpdate.safeParse({ ...update, [key]: Number.MAX_SAFE_INTEGER + 1 }).success).toBe(false);
+  });
+
+  it("extends the v2 update shape", () => {
+    for (const key of Object.keys(shared.CallConsentUpdate.shape)) {
+      expect(Object.keys(shared.OrderedConsentUpdate.shape)).toContain(key);
+    }
+  });
+
   it("accepts the largest safe counters", () => {
     const max = { ...update, writeSeq: Number.MAX_SAFE_INTEGER, base: Number.MAX_SAFE_INTEGER };
     expect(shared.OrderedConsentUpdate.parse(max)).toEqual(max);
@@ -58,6 +68,7 @@ describe("v3 ordered consent offer and reply", () => {
   it.each([
     ["era 0", { era: 0 }],
     ["negative ownVersion", { ownVersion: -1 }],
+    ["unsafe ownVersion", { ownVersion: Number.MAX_SAFE_INTEGER + 1 }],
     ["fractional ownVersion", { ownVersion: 0.5 }],
     ["a revision", { revision: 1 }],
     ["an echoed writer", { writer }],
@@ -70,6 +81,7 @@ describe("v3 ordered consent offer and reply", () => {
     const reply = { offer, high: 0 };
     expect(shared.OrderedConsentReply.parse(reply)).toEqual(reply);
     expect(shared.OrderedConsentReply.safeParse({ offer, high: -1 }).success).toBe(false);
+    expect(shared.OrderedConsentReply.safeParse({ offer, high: Number.MAX_SAFE_INTEGER + 1 }).success).toBe(false);
     expect(shared.OrderedConsentReply.safeParse({ offer: v2Offer, high: 0 }).success).toBe(false);
     expect(shared.OrderedConsentReply.safeParse({ offer }).success).toBe(false);
   });
@@ -94,6 +106,8 @@ describe("v3 ordered consent conflict", () => {
     ["an unknown reason", { reason: "stale" }],
     ["an unknown error", { error: "invalid_request" }],
     ["negative high", { high: -1 }],
+    ["unsafe high", { high: Number.MAX_SAFE_INTEGER + 1 }],
+    ["unsafe ownVersion", { ownVersion: Number.MAX_SAFE_INTEGER + 1 }],
     ["era 0", { era: 0 }],
     ["an echoed writer", { writer }],
   ])("rejects a conflict with %s", (_reason, changes) => {
@@ -142,10 +156,34 @@ describe("yaarian.v3 events", () => {
     expect(shared.ServerEventV2.safeParse(event).success).toBe(false);
   });
 
+  it("rejects a consent frame with v missing or set to 1", () => {
+    const event = { v: 3, eventId, type: "consent.updated", offer };
+    expect(shared.ServerEventV3.safeParse({ ...event, v: 1 }).success).toBe(false);
+    const unversioned = Object.fromEntries(Object.entries(event).filter(([key]) => key !== "v"));
+    expect(shared.ServerEventV3.safeParse(unversioned).success).toBe(false);
+  });
+
   it("re-versions a non-consent event", () => {
     const v2 = { v: 2, eventId, type: "block.applied", accountId: `acct_${"b".repeat(22)}` };
     expect(shared.ServerEventV2.parse(v2)).toEqual(v2);
     expect(shared.ServerEventV3.parse({ ...v2, v: 3 })).toEqual({ ...v2, v: 3 });
     expect(shared.ServerEventV3.safeParse(v2).success).toBe(false);
+  });
+});
+
+describe("versioned fixtures", () => {
+  it("parses every fixture with its schema", () => {
+    const f = shared.orderedConsentFixtures;
+    expect(f.version).toBe(shared.ORDERED_CONSENT_FIXTURES_VERSION);
+    expect(shared.OrderedConsentUpdate.parse(f.update)).toEqual(f.update);
+    expect(shared.OrderedConsentOffer.parse(f.offer)).toEqual(f.offer);
+    expect(shared.OrderedConsentReply.parse(f.reply)).toEqual(f.reply);
+    expect(shared.OrderedConsentConflict.parse(f.conflict)).toEqual(f.conflict);
+    expect(shared.ServerEventV3.parse(f.event)).toEqual(f.event);
+  });
+
+  it("is frozen", () => {
+    expect(Object.isFrozen(shared.orderedConsentFixtures)).toBe(true);
+    expect(Object.isFrozen(shared.orderedConsentFixtures.offer)).toBe(true);
   });
 });

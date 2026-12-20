@@ -1,14 +1,19 @@
 import { z } from "zod";
 
 import { FriendshipId } from "./common.js";
-import { ConsentReceipt } from "./consent.js";
+import { CallConsentUpdate, ConsentReceipt } from "./consent.js";
 
 /**
  * Ordered call consent (v3), additive to v2 (T-030 slice 1; design #106 section 11 W2 at 1f06999; D-136, D-143).
  *
- * Routes: GET and PUT `/v3/friendships/:id/call-consent`. POST `/v2/friendships/:id/call-consent/confirm` keeps its
- * v2 body and result for v3 offers. The v1 and v2 schemas stay unchanged; nothing here replaces them until the v3
- * cutover described in section 11.5 item 4.
+ * Routes: GET and PUT `/v3/friendships/:id/call-consent`, and POST `/v3/friendships/:id/call-consent/confirm`, which
+ * takes the v2 body (`CallConsentConfirm`) and returns the v2 result (`CallConsentConfirmed` or
+ * `CallConsentConfirmError`). The v1 and v2 schemas and routes stay unchanged until the v3 cutover described in
+ * section 11.5 item 4, which then disables the legacy consent routes.
+ *
+ * Receipts on v3 offers use the v2 `ConsentReceipt` format, but the server seals them with a receipt purpose and key
+ * separate per era and per protocol version, so a v2 receipt never confirms a v3 offer, and a receipt from one era
+ * never confirms in another (W2, W4).
  *
  * Privacy (PROJECT.md): the writer and op values are random per-resource nonces chosen by one app installation. They
  * carry no device, session or install data, are never echoed back in any response or event, and are never logged.
@@ -34,9 +39,7 @@ export type ConsentNonce = z.infer<typeof ConsentNonce>;
 export const CONSENT_WRITER_HEADER = "consent-writer" as const;
 
 /** Body for PUT `/v3/friendships/:id/call-consent`. Its friendship ID must match the path. */
-export const OrderedConsentUpdate = z.strictObject({
-  friendshipId: FriendshipId,
-  enabled: z.boolean(),
+export const OrderedConsentUpdate = CallConsentUpdate.extend({
   /** The installation's writer nonce for this friendship. */
   writer: ConsentNonce,
   /** A fresh nonce per user tap; retries of the same tap reuse it. */
@@ -97,3 +100,36 @@ export const OrderedConsentConflict = z
     "only the warmup reason uses not_warmed_up",
   );
 export type OrderedConsentConflict = z.infer<typeof OrderedConsentConflict>;
+
+/**
+ * Versioned example payloads for backend and mobile tests (T-030 slice 1). Low-entropy values on purpose. Every entry
+ * parses with its schema (checked in consent-ordered.test.ts); treat them as read-only.
+ */
+export const ORDERED_CONSENT_FIXTURES_VERSION = 1 as const;
+const fixtureFriendshipId = `fshp_${"s".repeat(22)}`;
+const fixtureReceipt = `cr1_${"a".repeat(341)}A`;
+const fixtureOffer = {
+  friendshipId: fixtureFriendshipId,
+  mine: true,
+  mutual: false,
+  warmedUp: true,
+  receipt: fixtureReceipt,
+  era: 1,
+  ownVersion: 1,
+} as const;
+export const orderedConsentFixtures = Object.freeze({
+  version: ORDERED_CONSENT_FIXTURES_VERSION,
+  update: Object.freeze({
+    friendshipId: fixtureFriendshipId,
+    enabled: true,
+    writer: "00000000-0000-4000-8000-000000000001",
+    op: "00000000-0000-4000-8000-000000000002",
+    writeSeq: 1,
+    base: 0,
+    era: 1,
+  }),
+  offer: Object.freeze(fixtureOffer),
+  reply: Object.freeze({ offer: fixtureOffer, high: 1 }),
+  conflict: Object.freeze({ error: "conflict", reason: "sequence", high: 2, ownVersion: 1, era: 1 }),
+  event: Object.freeze({ v: 3, eventId: `evt_${"e".repeat(22)}`, type: "consent.updated", offer: fixtureOffer }),
+});
