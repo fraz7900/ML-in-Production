@@ -3428,3 +3428,22 @@ six are the recommended options"). The operator's message, quoted:
       and only then decide the three questions previously in D-173 (deferral on probe failure; the stated removal
       bound; slicing 1g into six slices). Likely to add a day or more to the T-019 chain.
   (c) Accept #128 as is, record the open MAJORs as known gaps, and implement the six slices with them as gates.
+
+## D-180 (2026-12-21 ~01:30 EST): orchestrator (architecture spec owner): T-030 slice 5 era authority and split
+
+- Asked by: the T-030 slice 5 implementer (Step 0 of tasks/T-030.s5.md). Not a human decision; it adds an operator
+  step on restore, listed for the human below.
+- Era authority: option (a): an operator-set `CONSENT_ERA` in configuration (the deploy system, outside the database
+  backup), checked at startup against a singleton `consent_era` row in Postgres inside one locked transaction:
+  config < stored -> refuse to start; equal -> serve; config > stored -> run the W4 barrier, store the new era,
+  commit, then serve. Migration seeds era 1 (W4 bootstrap). Required in staging and production; defaults to 1 in
+  development and test (config validation per environment, with a test). Runtime fence: the consent transaction reads
+  the stored era; a process whose config era differs refuses consent writes with 503. Rejected: (b) a state file
+  outside the backup (a VM/disk snapshot rewinds it with the database), (c) Redis (not durable here).
+- Known limit, stated in the README and PR: no software can detect a restore into the same era; bumping the era on a
+  restore is a deliberate operator step, eras are never reused, and the operator keeps a record of eras used.
+- Split: 5a = the slice 4 MINORs F-T-030-841, 842, 861, 862 (tests plus small changes in consent/ordering.ts);
+  5b = the barrier, migration 019, startup check, per-era receipt key, runbook. Each about 400 lines or less,
+  stacked; fresh Astra + Opus reviews each.
+- For the human (FYI, no answer needed unless you object): restoring the database from a backup will require the
+  operator to raise CONSENT_ERA before starting the service.
