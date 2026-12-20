@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "task": "T-026",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude3/claude-opus-5-5",
+    "agent_id": "d5981e64-e795-48f1-8772-2185a85a90c5"
+  },
+  "branch": "agent/T-026-revision-design",
+  "head_commit": "fe0a4208ebb0ba0dff64d73faba4788d83a8adfa",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-026-revision-design",
+  "files_changed": [
+    "projects/yaarian/docs/revision-design.md"
+  ],
+  "commands_run": [
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh",
+    "bash r2-opus-h1-pr59-check.sh (scratch copy, NOTE_REV=fe0a420)",
+    "gh pr checks 57"
+  ],
+  "test_output_tail": "check.sh: 83 passed, 1 skipped, exit 0; reviewer PR59 check copy exit 0 (all four PR #59 tests named); PR #57 CI at fe0a420: check (3.11), check (3.12), yaarian pass",
+  "metrics_files": [
+    "head=fe0a4208ebb0ba0dff64d73faba4788d83a8adfa",
+    "fixpass=2 (D-066, round 2 T-026.2)",
+    "pr=57",
+    "note_lines=334"
+  ],
+  "assumptions": [
+    "F-T-026-101 fixed (sec 6, 7 item 3, H1): slice 3 is its own PR cut from main after PR #59 (T-023 slice 2, fb77f01) and backend slice 2 merge; table and H1 re-based on fb77f01 (acceptance A8 :188-189, F14a :621-628, F14b :645, 303 :661-663/:673-679, doc quotes :725/:730-731/:752-761, behaviour :213-236); new rows sessionScope.test.ts:90-106 (:104-105) and s2AstraGuards.test.ts:13-23 (:23); R2 ignores events while finishing/closed (resource.ts:161 at fb77f01), so s2R2Opus:67-85, s2Fix1Guards:62-72, sessionScope:108-118 are kept; lines re-checked if PR #59 changes before merge",
+    "F-T-026-102 fixed (sec 1, H2): B residual = F or V revoking between mark commit and send-time authorize (delivery.ts:282-289) or a socket dropping then; '2000 schedules'/'zero information' qualified (author model makes mark+send atomic); 'only option' replaced by 'apart from that race'. F-T-026-7 length explained, not cut (334 lines)"
+  ],
+  "open_questions": [
+    "H1 (final, note end): Which existing app tests may change when call consent switches from hints to revision ordering? Facts: hint rules + D-040 tests + 5 s wait; D-053 set the revision direction and made F-T-023-3/5/101 probes mandatory; app change lands as its own PR after PR #59 (fb77f01), whose sign-out drain keeps ignoring events. Changing assertions (lines at fb77f01): consentSync 115-120,146,164,172-186; D040Stronger 48,52 (+53-56 non-ambiguous); Round1 129; acceptance 189,621-628,645,661-663,673-679, doc quotes 725,730-731,752-761; PR #59 sessionScope 104-105 (test 8) and s2AstraGuards 23; resource.test 104-127; T-023 probes 38-39,58,68-75,88-89,94-95,105-109,116-121,129-135,160,164,167 (sent-request changes at 129 [false]->[] and 160 [true]->[true,false]). Kept invariants incl. drain takes no events. Options: (a) RECOMMENDED replace exactly these, adapted probes count as D-053's mandatory tests; (b) keep them, consent stays on hint rules (reverses D-053).",
+    "H2 (final, note end): How private must the consent revision number be? Facts (1) missed brief mutual period shows +2; (2) silent revoke+re-enable shows +2 on an ordinary update; (3) cycles countable; (4) while V on, V sees F's current toggle, mid-call withdrawal = hang-up (D-054/D-080), nothing while V off; (5) today the live update and push already reveal delivered re-enables, same under all options. Spec forbids revealing another account's activity; counter breaks it. Served watermark: cost 4 cols vs 2, small write on first read after change, one short DB step per mutual live update (no new lock order, only if V connected); residual: if F or V turns consent off between recording and sending, or the connection drops then, (1) shows for that cycle; otherwise nothing beyond the value. Options: (a) simple counter, accept and document; (b) RECOMMENDED served watermark (apart from that race it meets the rule); (c) no consent revision (hint rules stay, contrary to D-053)."
+  ],
+  "written_at": "2026-12-20T01:13:49.614768+00:00"
+}

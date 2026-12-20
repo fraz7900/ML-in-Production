@@ -989,3 +989,11 @@ WSL (as your normal user):
   one fixed line on a pnpm failure (605); 101/101 script tests; CI green. Launched: Checker (666c56d2) and a short fresh
   Opus check on claude-default (0f53b1a1; sampler claude-default 55%, claude3 70%). Then the codex-academic Astra delta
   (84% at 20:09: held until < ~85% or reset), then T-027's (D-087).
+- 2026-12-19 20:15 EST (real clock) T-022 fix pass 3 Checker: PASS (601 test fails 5/5 at 2fce88b, passes at dd8b4d7;
+  402 test passes; astra-sc-guards clean 0, six mutations 1; frozen install unchanged files; 101/101 script tests;
+  test:m1, check.sh, CI green; guard before script tests and install; nothing weakened; no paths or traces). Short Opus
+  check 0f53b1a1 (claude-default) still running.
+  T-026 narrow doc pass (D-066) done at fe0a420 (101: slice 3 is its own PR after PR #59 and backend slice 2; H1 redone
+  against fb77f01 incl. sessionScope test 8 and s2AstraGuards 307; R2 ignores events once the scope is finishing or
+  closed; 102: H2 leftover-leak wording fixed; length 334 lines, MINOR). One fresh Opus check launched on claude-default
+  (ffd7b14b; sampler claude-default 55%, claude3 70%). claude5 still capped (100%) until 21:20.
