@@ -2,12 +2,12 @@ import { CALL_ID, FRIEND, FRIENDSHIP, apiError, callAt, callEvent, incoming, mak
 
 /** T-015 phase 2 fix pass, slice 2c (F-T-015-701, 702, 703, 714): behaviour beyond the reviewer's reproductions. */
 
-async function overflowing() {
+async function overflowing(state: "ringing" | "accepted" = "accepted") {
   const h = makeHarness();
   h.controller.start(FRIENDSHIP, FRIEND);
   for (const letter of "EFGHIJKLM") h.controller.handleEvent(callEvent("call.expired", "call_" + letter.repeat(22)));
   const call = callAt(h.clock);
-  h.api.last("create").resolve(view({ ...call, state: "accepted" }));
+  h.api.last("create").resolve(view({ ...call, state }));
   await settle();
   return { h, call };
 }
@@ -70,7 +70,7 @@ describe("702 overflow keeps its verification requirement and the accepted hang-
   });
 
   test("once a read verified a ringing call, a later accepted hint joins as usual", async () => {
-    const { h, call } = await overflowing();
+    const { h, call } = await overflowing("ringing");
     h.api.last("get").resolve(view({ ...call, state: "ringing" }));
     await settle();
     h.controller.handleEvent(callEvent("call.accepted"));

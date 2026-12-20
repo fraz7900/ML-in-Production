@@ -51,6 +51,10 @@ interface Slot extends CallIdentity {
   intent: AcceptIntent | null;
   reads: CallReads | null;
   early: EarlyEvents | null;
+  /** F-T-015-702: set when the early-event buffer overflowed: no join until a fresh GET after binding was applied. */
+  verifyPending: boolean;
+  /** F-T-015-702: acceptance seen (create reply, early or live hint, read) but not yet joined: decides the hang-up action. */
+  acceptedObserved: boolean;
   media: MediaJoin | null;
   abort: AbortController;
   cancelTimer: () => void;
@@ -151,7 +155,7 @@ export class CallController {
     if (!isLive(slot) || !this.isDisplayed(gen, callId)) return;
     const { phase } = slot;
     if (phase === "outgoingStarting") return this.retire("cancelled");
-    const action = phase === "outgoingRinging" ? "cancel" : phase === "incomingRinging" || phase === "accepting" ? "decline" : "end";
+    const action = phase === "outgoingRinging" ? (slot.acceptedObserved ? "end" : "cancel") : phase === "incomingRinging" || phase === "accepting" ? "decline" : "end";
     this.retire(action === "cancel" ? "cancelled" : action === "decline" ? "declined" : "hangup");
     const correctable = action === "cancel" || (action === "decline" && slot.intent !== null);
     this.dispatchAction(slot.callId, action, correctable ? slot : undefined);
@@ -199,9 +203,16 @@ export class CallController {
     const reason = TERMINAL_EVENTS[event.type];
     if (reason !== undefined) return this.retire(reason);
     if (event.type !== "call.accepted") return;
-    if (slot.phase === "outgoingRinging") this.beginJoin();
+    if (slot.phase === "outgoingRinging") this.onCallerAccepted(slot);
     else if (slot.phase === "incomingRinging") this.retire("answeredElsewhere");
     else if (slot.phase === "accepting") slot.reads?.trigger();
+  }
+
+  /** An accepted hint or read for the caller: remembered for hang-up, and joins only once no verification is owed. */
+  private onCallerAccepted(slot: Slot): void {
+    if (!slot.acceptedObserved) this.slot = { ...slot, acceptedObserved: true };
+    if (slot.verifyPending) slot.reads?.trigger();
+    else this.beginJoin();
   }
 
   private bufferEarly(slot: Slot, type: string, callId: string): void {
@@ -231,7 +242,7 @@ export class CallController {
       this.dispatchAction(call.id, "decline");
       return;
     }
-    const base = this.newSlot({ phase: "incomingRinging", role: "callee", peerId: call.caller, callId: call.id, callerId: call.caller, calleeId: call.callee, friendshipId: call.friendshipId, deadlineMs: ringDeadlineMs(call), ringEndMs: ringDeadlineMs(call), reads: this.makeReads(call.id) });
+    const base = this.newSlot({ phase: "incomingRinging", role: "callee", peerId: call.caller, callId: call.id, callerId: call.caller, calleeId: call.callee, friendshipId: call.friendshipId, deadlineMs: ringDeadlineMs(call), ringEndMs: ringDeadlineMs(call) });
     this.move({}, base);
   }
 
@@ -239,7 +250,7 @@ export class CallController {
     if (this.isCurrentAttempt(launchedGen)) this.checkDeadlines();
     const { call } = view;
     const matched = matchesIdentity(call, attempt);
-    if (!this.isCurrentAttempt(launchedGen)) return this.compensateCreate(call, matched);
+    if (!this.isCurrentAttempt(launchedGen)) return this.compensateCreate(attempt, call, matched);
     if (!matched) return this.retire("mismatch");
     const reason = terminalReason(call.state);
     if (reason !== null) return this.retire(reason);
@@ -249,10 +260,13 @@ export class CallController {
     const deadlineMs = ringDeadlineMs(call);
     if (this.deps.now() >= deadlineMs) return this.retire("expired");
     const overflow = attempt.early?.overflow === true;
-    const bound = this.move({ phase: "outgoingRinging", callId: call.id, deadlineMs, ringEndMs: deadlineMs, early: null, reads: this.makeReads(call.id) });
+    const accepted = call.state === "accepted" || early.some((item) => item.type === "call.accepted");
+    const bound = this.move({ phase: "outgoingRinging", callId: call.id, deadlineMs, ringEndMs: deadlineMs, early: null, verifyPending: overflow, acceptedObserved: accepted });
     if (bound === null) return;
+    this.checkDeadlines(); // F-T-015-703: a subscriber may have consumed the last millisecond: never join at or past the deadline
+    if (!this.isCurrent(bound)) return;
     if (overflow) bound.reads?.trigger();
-    else if (call.state === "accepted" || early.some((item) => item.type === "call.accepted")) this.beginJoin();
+    else if (accepted) this.beginJoin();
   }
 
   private onCreateFailure(launchedGen: number, error: unknown): void {
@@ -261,10 +275,10 @@ export class CallController {
   }
 
   /** A reply for a retired attempt can only compensate, and only for a call this attempt itself created. */
-  private compensateCreate(call: Call, matched: boolean): void {
+  private compensateCreate(attempt: Slot, call: Call, matched: boolean): void {
     if (!matched) return;
     this.remember(this.retired, call.id, ringDeadlineMs(call));
-    if (call.state === "ringing") this.dispatchAction(call.id, "cancel");
+    if (call.state === "ringing") this.dispatchAction(call.id, "cancel", { ...attempt, callId: call.id });
     else if (call.state === "accepted") this.dispatchAction(call.id, "end");
   }
 
@@ -300,6 +314,7 @@ export class CallController {
     if (!matchesIdentity(call, slot)) return this.retire("mismatch");
     const reason = terminalReason(call.state);
     if (reason !== null) return this.retire(reason);
+    if (slot.verifyPending && !(call.state === "ringing" && slot.acceptedObserved)) this.slot = { ...slot, verifyPending: false }; // F-T-015-702: a stale ringing read never settles known acceptance
     if (call.state !== "accepted") return;
     if (slot.phase === "outgoingRinging") this.beginJoin();
     else if (slot.phase === "incomingRinging") this.retire("answeredElsewhere");
@@ -373,8 +388,10 @@ export class CallController {
   private move(patch: Partial<Slot>, base: Slot | null = this.slot): Slot | null {
     if (base === null) throw new Error("no call slot");
     base.cancelTimer();
+    base.reads?.close(); // F-T-015-701: reads belong to their generation; the next slot gets its own
     this.gen += 1;
-    const next: Slot = { ...base, ...patch, epoch: this.gen };
+    const merged: Slot = { ...base, ...patch, epoch: this.gen };
+    const next: Slot = { ...merged, reads: merged.callId === null ? null : this.makeReads(merged.callId, merged.epoch) };
     const armGen = this.gen;
     const cancelTimer = next.deadlineMs !== null ? this.deps.setTimer(() => (this.gen === armGen ? this.checkDeadlines() : undefined), Math.max(0, (next.deadlineMs as number) - this.deps.now())) : noop;
     const stored: Slot = { ...next, cancelTimer };
@@ -385,8 +402,8 @@ export class CallController {
     return this.slot === stored ? stored : null;
   }
 
-  private newSlot(fields: Omit<Slot, "intent" | "reads" | "early" | "media" | "abort" | "cancelTimer" | "endedReason" | "epoch"> & Partial<Pick<Slot, "reads" | "early">>): Slot {
-    return { reads: null, early: null, ...fields, intent: null, media: null, abort: new AbortController(), cancelTimer: noop, endedReason: null, epoch: this.gen };
+  private newSlot(fields: Omit<Slot, "intent" | "reads" | "early" | "verifyPending" | "acceptedObserved" | "media" | "abort" | "cancelTimer" | "endedReason" | "epoch"> & Partial<Pick<Slot, "early">>): Slot {
+    return { reads: null, early: null, verifyPending: false, acceptedObserved: false, ...fields, intent: null, media: null, abort: new AbortController(), cancelTimer: noop, endedReason: null, epoch: this.gen };
   }
 
   private clearEnded(): void {
@@ -441,10 +458,11 @@ export class CallController {
     );
   }
 
-  private makeReads(callId: string): CallReads {
+  /** The reads of one slot generation: an answer applies only while that exact slot is still current. */
+  private makeReads(callId: string, epoch: number): CallReads {
     return new CallReads({
       fetch: (signal) => this.send(() => this.deps.api.getCall(callId, signal)) ?? Promise.reject(new Error("destroyed")),
-      apply: (view) => this.applyRead(view),
+      apply: (view) => (this.slot?.epoch === epoch ? this.applyRead(view) : undefined),
       setTimer: this.deps.setTimer,
     });
   }
