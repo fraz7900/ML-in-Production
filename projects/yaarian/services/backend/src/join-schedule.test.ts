@@ -146,6 +146,8 @@ interface Session { client: number; step?: Transaction | undefined; lockTimeout:
 
 // The inbox holds one row per event id (a fresh check for a replacement adds a second one). With a clock, a write to a
 // row waits for its holder's end or for its own lock_timeout, like a server-side row lock; without one, nothing waits.
+// Limit: only UPDATE and INSERT ... DO UPDATE wait. A second SELECT ... FOR UPDATE on a held row replaces the holder
+// instead of waiting, as Postgres would make it wait; no family reaches that path yet (E's R10 retry runs after C).
 function database(steps: (Transaction | undefined)[], decision?: Decision, work?: Deferred, clock?: ScheduleClock) {
   const inbox = new Map<string, Inbox>();
   const holders = new Map<string, { client: number; released: Deferred }>();
@@ -806,6 +808,7 @@ describe("E cross-phase: a late decision COMMIT under the row lock", () => {
     const transaction = new Transaction(/^UPDATE livekit_inbox SET work = 'remove'/);
     const db = database([undefined, undefined, transaction], "denied", work, clock);
     const runtime = config();
+    const warnRoomCleanup = vi.fn();
     const close = vi.fn<Media["close"]>().mockResolvedValue(undefined);
     let listed = false;
     const rooms = vi.fn<Media["rooms"]>(async () => {
@@ -816,12 +819,14 @@ describe("E cross-phase: a late decision COMMIT under the row lock", () => {
     const services: Services = {
       pool: db.pool, config: runtime, delivery: new delivery.Delivery(undefined, vi.fn()),
       media: { rooms, close, open: vi.fn(), occupied: vi.fn(), participants: vi.fn(), probe: vi.fn(), remove: vi.fn() },
-      rate: {} as Services["rate"], warnRoomCleanup: vi.fn(),
+      rate: {} as Services["rate"], warnRoomCleanup,
     };
     const admitted = vi.fn();
     const retries = joinChecker(services).createRemovalRetries(admitted);
     const app = buildWebhookApp({ pool: db.pool, config: runtime, check: joinChecker(services).check, failClosed: retries.failClosed });
     let dispatched = 0;
+    // R6 at commit: the store as it is when the COMMIT lands, before any writer waiting on the row resumes.
+    const atCommit: { store: ReturnType<typeof db.read>; attempts: number; dispatched: number; warned: number }[] = [];
     const realChange = delivery.change;
     const observeChange = vi.spyOn(delivery, "change").mockImplementation(function <T>(
       pool: Pool, operation: (client: PoolClient, deliver: delivery.Deliver) => Promise<T>,
@@ -845,7 +850,12 @@ describe("E cross-phase: a late decision COMMIT under the row lock", () => {
       await replay(schedule, (event) => {
         if (event === "ADV(L)") clock.advance(LOCK_CAP);
         if (event === "FIRE(L)") clock.fire(LOCK_CAP);
-        if (event === "C") transaction.reply(commit);
+        if (event === "C") {
+          // reply() applies the COMMIT's writes and releases the row in one synchronous step; the writers that waited on
+          // it resume on a later tick. So this read is the state AT COMMIT, which U, postpone and complete cannot repair.
+          transaction.reply(commit);
+          atCommit.push({ store: db.read(), attempts: db.claimState().attempts, dispatched, warned: warnRoomCleanup.mock.calls.length });
+        }
         if (event === "X") work.reply("ok", undefined);
       }, (h) => {
         const capped = h.includes("FIRE(L)");
@@ -853,7 +863,10 @@ describe("E cross-phase: a late decision COMMIT under the row lock", () => {
         const inCap = landed && !capped;
         // The chain ends at its cap, or when C releases the row: at the time then shown by the clock.
         const at = precedes(h, "ADV(L)", "C") ? LOCK_CAP : DC;
-        // R6: the late COMMIT stands. R9: U or complete stops at its cap; with an absent room a complete inside the cap ends done.
+        // R6 at commit: the denial stands as pending/remove with its cleanup row due, whatever later writes repair, and
+        // nothing is dispatched, claimed or warned before the COMMIT reply and the writers behind the lock are processed.
+        expect(atCommit).toEqual(landed ? [{ store: { inbox: "pending/remove", retryAt: 0 }, attempts: 0, dispatched: 0, warned: 0 }] : []);
+        // The eventual state. R9: U or complete stops at its cap; with an absent room a complete inside the cap ends done.
         expect(db.read()).toEqual({ retryAt: landed && !h.includes("X") ? 0 : undefined,
           inbox: listing === "absent" && inCap ? "done" : landed ? "pending/remove" : "pending/check" });
         expect(db.claimState().attempts).toBe(Number(listing === "fails" && inCap));
@@ -861,6 +874,10 @@ describe("E cross-phase: a late decision COMMIT under the row lock", () => {
         expect(admitted).toHaveBeenCalledTimes(Number(listing === "fails" && capped));
         expect(dispatched).toBe(Number(landed && commit === "ok"));
         expect(close).toHaveBeenCalledTimes(Number(h.includes("X")));
+        // The claim under the lock never reaches its threshold (default attempts), so it never warns.
+        expect(warnRoomCleanup).not.toHaveBeenCalled();
+        // R13: only a client-side expiry destroys a client; a lock timeout or a late COMMIT reply is an ordinary failure.
+        expect(db.destroyed).toEqual([]);
         expect(settled()).toEqual(capped || inCap ? { at, value: 503 } : undefined);
         expect(db.unexpected).toEqual([]);
       });
