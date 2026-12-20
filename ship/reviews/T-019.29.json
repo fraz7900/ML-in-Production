@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "df54f5d98e7b92f8f63d522ca825c40e58c22e5a",
+  "base": "d36a62b1e66cfeadc875ee4603f536e645a3a5a8",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "8ed182ff-1bd8-4997-b6af-80447d8fb0a7"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts"
+  ],
+  "written_at": "2026-12-20T10:39:20.844830+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus delta review (round 2 delta after D-120 narrow fix pass) of T-019 slice 1d. #103 (df54f5d) PASS, #104 (0b8bb42) PASS: no open BLOCKER or MAJOR. F-T-019-1201 fixed: a decision past the deadline now throws inside its transaction before COMMIT (beforeDecisionCommit in within()), so it rolls back and no hint is sent (change() dispatches only after COMMIT). The lock and statement timeouts are refreshed once more before decideUnderLock, and the deadline uses the monotonic performance.now(). On #104, a late decision no longer leaves done/check: the fallback writes pending/remove. F-T-019-1221 fixed: fallback persistence shares one 2.5 s deadline through within(). Each transaction sets lock_timeout and statement_timeout to at most 2 s with no slack, and the pending item commits before backoff and alert. No test was weakened or deleted. The committed tests f9e5530 and 93e3ea5 match the Astra round-2 patches line for line. The deltas touch only join-check.ts and the two test files. 1202 to 1209 and the round-1 design properties are unchanged. Mutations (s1d-od-opus-mutations.txt): removing both the rollback guard and the refresh before decideUnderLock fails both 1201 tests; removing the fallback statement bound fails the 1221 test. Three mutants survive, recorded as two MINOR test gaps (1111, 1112). Checks at 0b8bb42: npm ci --ignore-scripts, typecheck and lint are clean; YAARIAN_DB_TESTS=1 npm run test:m1 passes (shared 229, backend 248). CI check (3.11), check (3.12) and yaarian are green on both heads. Out of scope, unchanged: failClosed's finished-removal path (finishRemoval on services.pool) still runs unbounded statements, bounded only by the pool's connection timeout and by other holders' own timeouts.",
+    "findings": [
+      {
+        "id": "F-T-019-1111",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 45,
+        "title": "#103 The rollback guard that fixes 1201 has no test that fails without it",
+        "evidence": "With beforeDecisionCommit made a no-op, all 64 join tests still pass. The extra limitWaits before decideUnderLock (line 178) on its own stops the single in-decision wait in the committed 1201 test. Only removing both fails it. Inside decideUnderLock no timeout is refreshed, so two lock waits there can each use the last lock_timeout and finish past the deadline. Only the guard then prevents a late COMMIT. Probe: call_participants locked until 550 ms and blocks until 1100 ms, with a 650 ms budget. It passes at HEAD and fails with the guard disabled (state done instead of pending). The guard on the ignored path (line 155) is also never exercised: removing it leaves 65/65 passing.",
+        "test": "ship/reports/review-artifacts/T-019/s1d-od-opus-probe.patch",
+        "decision": null
+      }
+    ]
+  }
+}

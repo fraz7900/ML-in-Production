@@ -1,0 +1,33 @@
+diff --git a/projects/yaarian/services/backend/src/join-check.test.ts b/projects/yaarian/services/backend/src/join-check.test.ts
+index c8f35b6..258b4cc 100644
+--- a/projects/yaarian/services/backend/src/join-check.test.ts
++++ b/projects/yaarian/services/backend/src/join-check.test.ts
+@@ -234,6 +234,28 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
+     expect(saved.rows).toEqual([{ state: "pending", work: "check" }]);
+   });
+ 
++  it("S1D-OD-OPUS-PROBE two waits inside the decision cannot commit after the budget", async () => {
++    const w = await world();
++    const id = await event(w);
++    const p = await db.pool.connect();
++    const b = await db.pool.connect();
++    await p.query("BEGIN");
++    await b.query("BEGIN");
++    await p.query("LOCK TABLE call_participants IN ACCESS EXCLUSIVE MODE");
++    await b.query("LOCK TABLE blocks IN ACCESS EXCLUSIVE MODE");
++    const unlockP = sleep(550).then(async () => { await p.query("ROLLBACK"); p.release(); });
++    const unlockB = sleep(1100).then(async () => { await b.query("ROLLBACK"); b.release(); });
++    try {
++      await expect(processInboxEvent(services({ ...db.config, JOIN_CHECK_LOCK_WAIT_MS: 650 }), id))
++        .rejects.toBeInstanceOf(JoinCheckError);
++    } finally {
++      await Promise.all([unlockP, unlockB]);
++    }
++    await sleep(300);
++    const saved = await sql("SELECT state, work FROM livekit_inbox WHERE event_id=$1 FOR UPDATE", [id]);
++    expect(saved.rows).toEqual([{ state: "pending", work: "check" }]);
++  });
++
+   it("F-T-019-1201 successive account and call waits share one budget", async () => {
+     const w = await world();
+     const id = await event(w);

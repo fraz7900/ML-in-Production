@@ -1,0 +1,14 @@
+T-019 slice 1d Opus delta: mutations at 0b8bb42 (#104, contains #103 df54f5d).
+Each mutation was applied with an editor, then the join tests were run from projects/yaarian with:
+  YAARIAN_DB_TESTS=1 npx -w @yaarian/backend vitest run src/join-check.test.ts src/join-removal.test.ts
+The file was then restored, and git status was confirmed clean.
+
+mRollbackOff   beforeDecisionCommit never throws                         SURVIVES (64/64)  -> F-T-019-1111
+mRefreshOff    no limitWaits before decideUnderLock (line 178)           SURVIVES (64/64)
+mBothOff       both of the above                                         KILLED: 1201 "no late completion", "timeout with an uncertain listing"
+mRollbackOff + s1d-od-opus-probe.patch (two waits inside the decision)   KILLED by probe (state done); probe passes at HEAD
+mIgnoredOff    no beforeDecisionCommit on the ignored path (line 155)    SURVIVES (65/65 with probe)  -> F-T-019-1111
+mFallbackStmt  no limitWaits in failClosed persist                       KILLED: F-T-019-1221 test
+mFallbackPool  persist without within() (statement bound kept)           SURVIVES (24/24)  -> F-T-019-1112
+
+Baseline at 0b8bb42: npm ci --ignore-scripts, typecheck and lint are clean; YAARIAN_DB_TESTS=1 npm run test:m1 has shared 229 and backend 248, all passing.
