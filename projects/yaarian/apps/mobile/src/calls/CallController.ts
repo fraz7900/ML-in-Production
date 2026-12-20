@@ -1,4 +1,4 @@
-import type { Call, ServerEvent } from "@yaarian/shared";
+import { MAX_CALL_RING_TIMEOUT_SECONDS, type Call, type ServerEvent } from "@yaarian/shared";
 
 import { ApiError } from "../api/errors";
 import type { CallApi, CallView } from "./callApi";
@@ -7,7 +7,8 @@ import type { CallPhase, CallRole, CallSnapshot, EndedReason, MediaJoin, MediaPo
 
 /** Provisional deadline for the create POST to return an id (design: "Deadlines and event precedence"). */
 export const OUTGOING_START_DEADLINE_MS = 10_000;
-const REMEMBERED_IDS = 32;
+/** A retired id stays remembered for the longest ring window the contract allows. */
+const RETIRED_ID_WINDOW_MS = MAX_CALL_RING_TIMEOUT_SECONDS * 1000;
 
 type Schedule = (run: () => void, delayMs: number) => () => void;
 
@@ -33,6 +34,8 @@ interface Slot extends CallIdentity {
   abort: AbortController;
   cancelTimer: () => void;
   endedReason: EndedReason | null;
+  /** The controller generation at which this slot object was created: equal to `gen` iff no transition happened since. */
+  epoch: number;
 }
 
 const TERMINAL_EVENTS: Readonly<Record<string, EndedReason>> = {
@@ -54,8 +57,9 @@ export class CallController {
   private slot: Slot | null = null;
   private destroyed = false;
   private listeners: readonly ((snapshot: CallSnapshot) => void)[] = [];
-  private readonly retired = new Set<string>();
-  private readonly declined = new Set<string>();
+  /** Call ids remembered until their ring window is over (id -> epoch ms), so a replayed ring cannot re-enter. */
+  private readonly retired = new Map<string, number>();
+  private readonly declined = new Map<string, number>();
 
   constructor(private readonly deps: CallControllerDeps) {}
 
@@ -91,6 +95,7 @@ export class CallController {
     if (this.slot !== null) return;
     const base = this.newSlot({ phase: "outgoingStarting", role: "caller", peerId, callId: null, callerId: this.deps.selfId, calleeId: peerId, friendshipId, deadlineMs: this.deps.now() + OUTGOING_START_DEADLINE_MS });
     const attempt = this.move({}, base);
+    if (attempt === null) return;
     const launchedGen = this.gen;
     const create = this.send(() => this.deps.api.createCall(friendshipId));
     void create?.then(
@@ -101,9 +106,11 @@ export class CallController {
 
   /** The user pressed Accept on the displayed ring. Fails closed while the rollout switch is off. */
   accept(gen: number, callId: string | null): void {
+    this.checkDeadlines();
     const slot = this.slot;
     if (!this.deps.acceptEnabled || !this.isDisplayed(gen, callId) || slot?.phase !== "incomingRinging") return;
     const accepting = this.move({ phase: "accepting" });
+    if (accepting === null) return;
     const send = this.send(() => this.deps.api.act(accepting.callId as string, "accept"));
     void send?.then(
       (view) => this.onAcceptReply(accepting, view),
@@ -113,6 +120,7 @@ export class CallController {
 
   /** Close, Decline or Cancel: local teardown first, then the one REST action the authoritative state calls for. */
   hangUp(gen: number, callId: string | null): void {
+    this.checkDeadlines();
     const slot = this.slot;
     if (!isLive(slot) || !this.isDisplayed(gen, callId)) return;
     const { phase } = slot;
@@ -160,8 +168,8 @@ export class CallController {
 
   /** Sign-out or a 401: stop all media now, cancel timers, and refuse every later send. */
   destroy(): void {
-    this.retire("ended");
     this.destroyed = true;
+    this.retire("ended");
     this.slot?.cancelTimer();
     this.slot = null;
     this.gen += 1;
@@ -170,11 +178,11 @@ export class CallController {
 
   private onRing(call: Call): void {
     const { selfId, now } = this.deps;
-    const known = this.retired.has(call.id) || this.declined.has(call.id) || this.slot?.callId === call.id;
+    const known = this.isRemembered(this.retired, call.id) || this.isRemembered(this.declined, call.id) || this.slot?.callId === call.id;
     if (call.callee !== selfId || now() >= ringDeadlineMs(call) || known) return;
     this.clearEnded();
     if (this.slot !== null) {
-      this.remember(this.declined, call.id);
+      this.remember(this.declined, call.id, ringDeadlineMs(call));
       this.dispatchAction(call.id, "decline");
       return;
     }
@@ -192,18 +200,19 @@ export class CallController {
     if (reason !== null) return this.retire(reason);
     const deadlineMs = ringDeadlineMs(call);
     if (this.deps.now() >= deadlineMs) return this.retire("expired");
-    this.move({ phase: "outgoingRinging", callId: call.id, deadlineMs });
-    if (call.state === "accepted") this.beginJoin();
+    const bound = this.move({ phase: "outgoingRinging", callId: call.id, deadlineMs });
+    if (bound !== null && call.state === "accepted") this.beginJoin();
   }
 
   private onCreateFailure(launchedGen: number, error: unknown): void {
+    if (this.isCurrentAttempt(launchedGen)) this.checkDeadlines();
     if (this.isCurrentAttempt(launchedGen)) this.retire(createFailureReason(error));
   }
 
   /** A reply for a retired attempt can only compensate, and only for a call this attempt itself created. */
   private compensateCreate(call: Call, matched: boolean): void {
     if (!matched) return;
-    this.remember(this.retired, call.id);
+    this.remember(this.retired, call.id, this.deps.now() + RETIRED_ID_WINDOW_MS);
     if (call.state === "ringing") this.dispatchAction(call.id, "cancel");
     else if (call.state === "accepted") this.dispatchAction(call.id, "end");
   }
@@ -236,6 +245,7 @@ export class CallController {
 
   private beginJoin(): void {
     const joining = this.move({ phase: "joining", deadlineMs: null });
+    if (joining === null) return;
     const { callId } = joining;
     const request = this.deps.media.join({ callId: callId as string, gen: this.gen, signal: joining.abort.signal });
     void request.then(
@@ -256,33 +266,41 @@ export class CallController {
     this.dispatchAction(joining.callId, "end");
   }
 
-  /** Synchronous local teardown: bump `gen`, stop media, cancel timers and aborts, release the slot. No REST here. */
+  /**
+   * Synchronous local teardown. The slot is invalidated (`gen` bumped, ended slot installed, dispatch refused to stale
+   * callers) BEFORE anything that can call back: timers, the abort signal, the media release and subscribers.
+   */
   private retire(reason: EndedReason): void {
     const slot = this.slot;
     if (!isLive(slot)) return;
+    if (slot.callId !== null) this.remember(this.retired, slot.callId, this.deps.now() + RETIRED_ID_WINDOW_MS);
+    this.gen += 1;
+    this.slot = { ...slot, phase: "ended", endedReason: reason, media: null, cancelTimer: noop, epoch: this.gen };
     slot.cancelTimer();
     slot.abort.abort();
-    if (slot.callId !== null) this.remember(this.retired, slot.callId);
     this.releaseMedia(slot.media);
-    this.gen += 1;
-    this.slot = { ...slot, phase: "ended", endedReason: reason, media: null, cancelTimer: noop };
     this.emit();
   }
 
-  private move(patch: Partial<Slot>, base: Slot | null = this.slot): Slot {
+  /**
+   * Replaces the slot and notifies subscribers. A subscriber runs synchronously and may replace the slot again, so this
+   * returns null when the transition it made was superseded: the caller must not dispatch anything for it.
+   */
+  private move(patch: Partial<Slot>, base: Slot | null = this.slot): Slot | null {
     if (base === null) throw new Error("no call slot");
     base.cancelTimer();
     this.gen += 1;
-    const next: Slot = { ...base, ...patch };
+    const next: Slot = { ...base, ...patch, epoch: this.gen };
     const armGen = this.gen;
     const cancelTimer = next.deadlineMs !== null ? this.deps.setTimer(() => (this.gen === armGen ? this.checkDeadlines() : undefined), Math.max(0, (next.deadlineMs as number) - this.deps.now())) : noop;
-    this.slot = { ...next, cancelTimer };
+    const stored: Slot = { ...next, cancelTimer };
+    this.slot = stored;
     this.emit();
-    return this.slot;
+    return this.slot === stored ? stored : null;
   }
 
-  private newSlot(fields: Omit<Slot, "media" | "abort" | "cancelTimer" | "endedReason">): Slot {
-    return { ...fields, media: null, abort: new AbortController(), cancelTimer: noop, endedReason: null };
+  private newSlot(fields: Omit<Slot, "media" | "abort" | "cancelTimer" | "endedReason" | "epoch">): Slot {
+    return { ...fields, media: null, abort: new AbortController(), cancelTimer: noop, endedReason: null, epoch: this.gen };
   }
 
   private clearEnded(): void {
@@ -298,7 +316,7 @@ export class CallController {
   }
 
   private isCurrent(slot: Slot): boolean {
-    return this.slot !== null && this.slot.phase === slot.phase && this.slot.abort === slot.abort;
+    return this.slot?.epoch === slot.epoch;
   }
 
   private isCurrentAttempt(launchedGen: number): boolean {
@@ -328,9 +346,14 @@ export class CallController {
     }
   }
 
-  private remember(into: Set<string>, id: string): void {
-    into.add(id);
-    if (into.size > REMEMBERED_IDS) into.delete(into.values().next().value as string);
+  private isRemembered(from: Map<string, number>, id: string): boolean {
+    return from.has(id);
+  }
+
+  /** Remembers `id` until `untilMs` (the end of its ring window); entries past their window are pruned (memory only). */
+  private remember(into: Map<string, number>, id: string, untilMs: number): void {
+    for (const [key, until] of into) if (until <= this.deps.now()) into.delete(key);
+    into.set(id, untilMs);
   }
 
   private emit(): void {

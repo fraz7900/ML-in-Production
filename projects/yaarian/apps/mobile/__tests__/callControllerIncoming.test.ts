@@ -61,6 +61,19 @@ describe("incoming ring", () => {
     expect(h.api.of("decline").map((request) => request.args[0])).toEqual([CALL_B, CALL_ID]);
   });
 
+  it("remembers more than 32 retired calls for the whole ring window", () => {
+    const h = makeHarness();
+    const first = incoming(h.clock, { id: "call_" + "0".repeat(22) });
+    for (let n = 0; n < 40; n += 1) {
+      const ring = n === 0 ? first : incoming(h.clock, { id: `call_${String(n).padStart(22, "0")}` });
+      h.controller.handleEvent(ringing(ring));
+      h.controller.hangUp(h.controller.snapshot().gen, ring.id);
+      h.controller.dismiss(h.controller.snapshot().gen);
+    }
+    h.controller.handleEvent(ringing(first));
+    expect(h.controller.snapshot().phase).toBe("idle");
+  });
+
   it("ignores a repeated ring for the current call and for a retired one", async () => {
     const h = makeHarness();
     const call = incoming(h.clock);
