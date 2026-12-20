@@ -1,0 +1,121 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+import { describe, expect, it } from "vitest";
+
+import { FENCE_LANDED } from "./pair-lock-harness.js";
+import { s0Violations, scanSource } from "./lock-sites.js";
+
+const SRC = fileURLToPath(new URL(".", import.meta.url));
+
+function productionSources(): Map<string, string> {
+  const sources = new Map<string, string>();
+  for (const entry of readdirSync(SRC, { recursive: true, encoding: "utf8" })) {
+    if (!entry.endsWith(".ts") || /\.test\.ts$|test-|pair-lock-harness|lock-sites\.ts$/.test(entry)) continue;
+    sources.set(entry, readFileSync(`${SRC}${entry}`, "utf8"));
+  }
+  return sources;
+}
+
+// A fence that satisfies every S0 rule, and the mutations the round-1 reviews showed the old scan accepted.
+const route = (path: string, body: string) => `  app.post("${path}", async () => {\n${body}\n  });`;
+const keys = 'await lockPairKeys(db, [a, b], "exclusive");';
+const SHARED_P = '"SELECT pg_advisory_xact_lock_shared($1, $2)"';
+const EXCLUSIVE_P = '"SELECT pg_advisory_xact_lock($1, $2)"';
+const fenced = (overrides: Record<string, string> = {}) => new Map(Object.entries({
+  // The key function has the shape of the real S0b helper (91eed5e db.ts): A per account, then P in the caller's mode.
+  "db.ts": [
+    "export async function lockPairKeys(db: PoolClient, ids: string[], pair: PairKeyMode): Promise<void> {",
+    "  const seqs = (await db.query<{ lock_seq: number }>(",
+    '    "SELECT lock_seq FROM accounts WHERE id = ANY($1) ORDER BY lock_seq", [[...new Set(ids)]],',
+    "  )).rows.map((row) => row.lock_seq);",
+    '  for (const seq of seqs) await db.query("SELECT pg_advisory_xact_lock_shared(0, $1)", [seq]);',
+    "  if (seqs.length !== 2) return;",
+    `  await db.query(pair === "shared" ? ${SHARED_P} : ${EXCLUSIVE_P}, seqs);`,
+    "}",
+    "export async function lockAccounts(db, ...ids) {",
+    '  await lockPairKeys(db, ids, "shared");',
+    '  await db.query("SELECT * FROM accounts WHERE id = ANY($1) FOR UPDATE", [ids]);',
+    "}",
+  ].join("\n"),
+  "friends.ts": `export function register(app) {\n${route("/v1/friend-requests", keys)}\n${route("/v1/friend-requests/:id/actions", keys)}\n}`,
+  "safety/routes.ts": `export function register(app) {\n${route("/v1/blocks", keys)}\n}`,
+  "rooms/media.ts": 'await client.query(`SELECT pg_advisory_lock(${SEND_LOCK})`);\nawait client.query(`SELECT pg_advisory_unlock(${SEND_LOCK})`);',
+  ...overrides,
+}));
+const swap = (file: string, from: string, to: string) => {
+  const base = fenced();
+  return fenced({ [file]: base.get(file)!.replace(from, to) });
+};
+
+describe("T-029 S0a static lock-site scan (P-static)", () => {
+  it("[scanner] finds explicit locks, advisory forms, helper calls and implicit shared-row updates", () => {
+    const sites = scanSource("x.ts", [
+      "// FOR UPDATE in a comment is ignored",
+      "export async function lockAccounts(db) {",
+      'await db.query("SELECT 1 FROM accounts FOR NO KEY UPDATE")',
+      "await db.query(`UPDATE friendships SET warmed_up_at = now()`)",
+      'await db.query("SELECT pg_advisory_lock (1), pg_advisory_xact_lock_shared(0, 2)")',
+      "await lockAccounts(db, a, b)",
+    ].join("\n"));
+    expect(sites.map((site) => [site.line, site.kind])).toEqual([
+      [3, "row-lock"], [4, "implicit-update"], [5, "advisory-session"], [5, "advisory-xact"], [6, "helper-call"],
+    ]);
+  });
+
+  it("[S0 rules] accept a complete fence", () => {
+    expect(s0Violations(fenced())).toEqual([]);
+  });
+
+  it("[S0 rules] accept a multi-line key on the transaction's own client and a plain pool read", () => {
+    const own = 'await client.query(\n  "SELECT pg_advisory_xact_lock_shared(0, $1)", [1]);\nawait pool.query("SELECT 1");\n// pool.query(pg_advisory_xact_lock in a comment)';
+    expect(s0Violations(fenced({ "calls/routes.ts": own }))).toEqual([]);
+  });
+
+  it.each<[string, Map<string, string>, string]>([
+    ["no shared account key", swap("db.ts", "pg_advisory_xact_lock_shared(0, $1)", "pg_advisory_xact_lock_shared(7, $1)"), "S0-1"],
+    ["pair key skipped (Opus 323 mutation i)", swap("db.ts", `  await db.query(pair === "shared" ? ${SHARED_P} : ${EXCLUSIVE_P}, seqs);\n`, ""), "S0-1"],
+    ["shared P removed from the pair helper (Astra 303, 323)", swap("db.ts", `pair === "shared" ? ${SHARED_P} : `, ""), "S0-1"],
+    ["exclusive P removed from the pair helper", swap("db.ts", `pair === "shared" ? ${SHARED_P} : ${EXCLUSIVE_P}`, SHARED_P), "S0-1"],
+    ["a transaction key on the pool across lines (Astra 303)", fenced({ "calls/routes.ts": 'await pool.query(\n  "SELECT pg_advisory_xact_lock_shared(0, $1)", [1]);' }), "S0-5"],
+    ["a transaction key on the pool in a template literal", fenced({ "calls/routes.ts": "await services.pool.query(`\n  SELECT pg_advisory_xact_lock($1, $2)\n`, ids);" }), "S0-5"],
+    ["P taken before A", fenced({ "db.ts": [
+      "export async function lockPairKeys(db) {",
+      '  await db.query("SELECT pg_advisory_xact_lock_shared($1, $2)");',
+      '  await db.query("SELECT pg_advisory_xact_lock_shared(0, $1)");',
+      "}",
+      "export async function lockAccounts(db) {",
+      "  await lockPairKeys(db);",
+      '  await db.query("SELECT * FROM accounts FOR UPDATE");',
+      "}",
+    ].join("\n") }), "S0-1"],
+    ["account FOR UPDATE before the keys", swap("db.ts", '  await lockPairKeys(db, ids, "shared");\n', ""), "S0-1"],
+    ["direct account FOR UPDATE in block (Opus 323 mutation ii)", swap("safety/routes.ts", keys, 'await db.query("SELECT 1 FROM accounts WHERE id = ANY($1) FOR UPDATE");' + keys), "S0-1"],
+    ["direct account FOR UPDATE in a membership route", swap("friends.ts", keys, 'await db.query("SELECT 1 FROM accounts FOR UPDATE");' + keys), "S0-2"],
+    ["old helper through an alias", fenced({ "friends.ts": `import { lockAccounts as lockPair } from "./db.js";\nexport function register(app) {\n${route("/v1/friend-requests", "await lockPair(db, a, b);")}\n${route("/v1/friend-requests/:id/actions", keys)}\n}` }), "S0-2"],
+    ["old helper through a local wrapper", fenced({ "safety/routes.ts": `async function guard(db) {\n  await lockAccounts(db, a, b);\n}\nexport function register(app) {\n${route("/v1/blocks", "await guard(db);" + keys)}\n}` }), "S0-2"],
+    ["membership with a shared pair key only", swap("safety/routes.ts", '"exclusive"', '"shared"'), "S0-2"],
+    ["a second session lock", fenced({ "friends.ts": 'await db.query("SELECT pg_advisory_lock (1, 2)");' }), "S0-5"],
+    ["a second session lock in media.ts", swap("rooms/media.ts", "pg_advisory_unlock", "pg_advisory_lock"), "S0-5"],
+    ["pg_advisory_unlock_all", swap("rooms/media.ts", "pg_advisory_unlock(", "pg_advisory_unlock_all("), "S0-5"],
+    ["a transaction key on the pool", fenced({ "calls/routes.ts": 'await pool.query("SELECT pg_advisory_xact_lock($1, $2)");' }), "S0-5"],
+  ])("[S0 rules] reject %s", (_name, sources, rule) => {
+    expect(s0Violations(sources).map((found) => found.rule.slice(0, 4))).toContain(rule);
+  });
+
+  it("reports the S0 rules against the backend sources (enforced once the fence lands)", () => {
+    // Arrange
+    const sources = productionSources();
+    const sites = [...sources].flatMap(([file, source]) => scanSource(file, source));
+    // Act
+    const violations = s0Violations(sources);
+    // Assert: the scan is meaningful on every head; S0b sets YAARIAN_T029_S0_FENCE=1 and makes the list empty.
+    expect(sites.some((site) => site.file === "db.ts" && site.kind === "row-lock")).toBe(true);
+    expect(sites.some((site) => site.file === "rooms/media.ts" && site.kind === "advisory-session")).toBe(true);
+    const lines = violations.map(({ rule, file, line }) => `${rule}: ${file}:${line}`);
+    process.stdout.write(`\n[T-029 S0 scan] ${sites.length} lock sites, ${lines.length} S0 violations (` +
+      `${FENCE_LANDED ? "enforced" : "report only"})\n${lines.join("\n")}\n` +
+      `${process.env.YAARIAN_LOCK_SCAN_REPORT === "1" ? `${sites.map((s) => `${s.file}:${s.line} ${s.kind} ${s.text}`).join("\n")}\n` : ""}`);
+    if (FENCE_LANDED) expect(lines).toEqual([]);
+  });
+});
