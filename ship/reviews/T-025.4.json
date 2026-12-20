@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "task": "T-025",
+  "verdict": "PASS",
+  "reviewed_head": "db3c70f8d2fa8858b14ae25d6afc8914fb552a2f",
+  "base": "b3064cb26d60ba63804ccc36f9b3345074d4c62f",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "6494a290-2302-40db-a481-26e8f975f6e1"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T01:08:37.465147+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Fresh Opus delta review (D-064) of T-025 Phase 1 fix pass 2. PR #52, b3064cb..db3c70f, one file: projects/yaarian/services/backend/docs/finish-on-ineligibility.md. The head is db3c70f, matching origin and the PR head. CI is green at db3c70f: check (3.11), check (3.12) and yaarian. Backend src and migrations on the branch are identical to origin/main c4e3aea; only shared/calls.ts differs, and the doc does not cite it in the delta. The added citations I checked all hold on main: db.ts:58; 001_core.sql:69, 78-79; calls/routes.ts:41-50, 46-47, 106-119 (111, 115), 208-221, 245, 249-250; safety/routes.ts:47-56; rooms/media.ts:16, 97-106, 197-199, 210-230, 234-236; delivery.ts:213-216, 263-266, 291, 296-299; auth/routes.ts:27-32; friends.ts:64, 69-71; logging.ts:9, 33; app.ts:44, 64, 120-122; config.ts:30; limits.ts:6; backend.test.ts:674-680, 729-734, 1927-1961; threat-model.md:12, 38; join-check.md §1 lines 16-17 and 19-26. One exception is in F-T-025-304. F-T-025-201 is fixed. §1.1 step 1 makes a single statement, ORDER BY id COLLATE \"C\" FOR UPDATE, mandatory for every multi-call lock. PostgreSQL applies FOR UPDATE after ORDER BY, so rows are locked in sorted order, as lockAccounts already relies on. setAccountStatus is the only new multi-call waiter. The scan, consent withdrawal, unfriend (T-027 spec: lockFriendship, then the helper with scope = pair) and block each lock at most one live call per pair (active_call_pair). The ring-expiry worker uses SKIP LOCKED and never waits on a call row. cleanRoom locks one call, then that call's rows. I enumerated every FOR UPDATE, FOR SHARE and lockAccounts/lockCall site on main, plus the FK key-share interactions (UPDATE calls does not change FK columns; the room_cleanup insert references a call that is already locked), and found no wait for an earlier lock. The deadlock argument therefore holds for concurrent moderators together with lockCall, block, consent, cleanRoom and the worker. A7b(2) (four accounts, A-B, B-C, C-A and A-D, all six release orders) plus the NOWAIT ordered-acquisition probe is a sound test. One latent gap in the total order, session rows, is filed as MINOR F-T-025-303. F-T-025-202 is fixed. One collected cleanup action per transition, a shared limiter of 4, an explicit per-room bound in which the last room is i = N, and tests that check the last room: A3b (N = 6, all six rooms, 4.6 s versus 10.8 s serial), A4e (N = 6, at most 4 in flight) and B2 (N = 5, the second-wave room included). The bound is honest for the stated test conditions. It leaves out concurrent moderations sharing the limiter, pool connect waits during an outage, the limiter hand-off rule and the retryRoomCleanup race; these are filed as MINOR F-T-025-301, because rooms are never skipped, the commit stands and no acceptance test is broken. F-T-025-203 to 206 are fixed. Of the carried items, 101, 102 and 104 are fixed, and 103 is listed: its six requirements are recorded in §1.4 items 1-6, the §7 T-025.3b row and A3d. The doc lets items 5 and 6 split to T-025.3c, which conflicts with the brief (MINOR F-T-025-302). The doc stays consistent with join-check.md, D-001, D-004, D-054 (a), D-055 (a), D-061 and D-080. New findings: four, all MINOR and class new (301-304); sketches are in fix2-opus-30x.md. No open BLOCKER or MAJOR of class new or regression. Verdict: PASS.",
+    "findings": [
+      {
+        "id": "F-T-025-201",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 46,
+        "title": "Concurrent moderation deadlock: one global call-lock order",
+        "evidence": "§1.1 step 1 (lines 46-51) locks the scope's live calls in one statement, ORDER BY id COLLATE \"C\" FOR UPDATE, and makes this mandatory for every statement that locks more than one call row and may wait. PostgreSQL sorts before it locks (LockRows runs above Sort), the same pattern as lockAccounts at db.ts:58. call ids are text (001_core.sql:69). §3 (lines 207-230) restates the argument with one total order: accounts, then friendship, consent and block rows, then calls by id, then each call's own cleanup and provisioning rows. Every holder I found on main follows it. lockCall (calls/routes.ts:46-47), block (safety/routes.ts:35, 47-50), the consent PUT and the T-027 unfriend (friends.ts:59-73; T-027 spec 'Lock order per T-025 §3') take their accounts first, then at most one live call, because the active_call_pair index (001_core.sql:78-79) allows one per pair. cleanRoom locks the call, then room_cleanup (rooms/media.ts:197-199). The expiry worker uses SKIP LOCKED (calls/routes.ts:111) and afterwards only inserts its own calls' room_cleanup rows. FK checks add no backward waits: UPDATE calls changes no FK column, and the room_cleanup insert references a call row this transaction already holds. A7b(2) has four accounts with A-B, B-C, C-A and A-D, six release orders, no 40P01, and every call ended once. Its NOWAIT probe directly tests the sorted acquisition. The two-account case is replaced as the brief asked.",
+        "test": "A7b(2), A7 as written; see F-T-025-304 item 2 for the outside-holder detail.",
+        "decision": null
+      },
+      {
+        "id": "F-T-025-202",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 298,
+        "title": "Serial moderation cleanup: bounded parallel cleanup with a per-room bound, and the last room tested",
+        "evidence": "§1.1 (lines 69-80): a collecting deliver gathers each cleanRoom into one deliver.required action. This replaces the serial await at delivery.ts:215. The action runs at most INELIGIBLE_CLEANUP_CONCURRENCY = 4 cleanRooms through one limiter shared with the scan. §5 (lines 298-309): room i is done by commit + ceil(i/k) x T_close + W, and the last room is i = N. With B2's injected 600 ms per round, T_close is 1.8 s and the bound covers N <= 8. For an outage the doc gives the 204 time, says a client timeout is harmless, and explains why serial cleanup was rejected. §6 (lines 317-321) requires the bound in every room, the last included, for a stated N. A3b (N = 6): all six rooms are in roomsDeleted at the 204, within 4.6 s against 10.8 s for serial cleanup. A4e (N = 6): never more than 4 in flight, all six deleted. B2 (N = 5): the fifth, second-wave room is checked. The arithmetic matches media.ts:97-106 (RemoveParticipant in parallel, DeleteRoom, a confirming ListRooms; plus a probe only when provisioning is pending). The remaining accuracy gaps (other moderations sharing the limiter, pool waits, hand-off, the retry race) are in F-T-025-301 (MINOR).",
+        "test": "A3b, A4e, B2 as written; plus A4g and A8c in fix2-opus-301.md.",
+        "decision": null
+      },
+      {
+        "id": "F-T-025-203",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 262,
+        "title": "End event scoped to the remaining authorised sessions",
+        "evidence": "Lines 256 and 262-265, and §6 lines 318-319, 339-341. The deactivated account's sockets close instead, which matches delivery.ts:291 and 296-299 and the active-only check in auth/routes.ts:30.",
+        "test": "A3 as written.",
+        "decision": null
+      },
+      {
+        "id": "F-T-025-204",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 213,
+        "title": "Ring-expiry worker added to the lock analysis, with a race test",
+        "evidence": "§3 lines 213-215 and §2 lines 196-198 cite calls/routes.ts:106-119, 111 and 115, which are correct. A2c covers both orders: the worker skips a call the withdrawal holds, and a withdrawal that waited finds the call expired and skips it.",
+        "test": "A2c as written.",
+        "decision": null
+      },
+      {
+        "id": "F-T-025-205",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 465,
+        "title": "Open questions closed with D-054, D-055, D-061 and D-080",
+        "evidence": "§8 lines 465-479 close OQ-1 and OQ-4 with D-054 (a), and OQ-2 with D-055 (a), D-061 and D-080. All agree with the ledger text: hangup for an accepted call; cancelled or declined by role for a ringing call; ended for moderation and the scan; no event to the ex-friend beyond the call end; T-027 slice 2 waits for T-025.1.",
+        "test": "n/a (doc).",
+        "decision": null
+      },
+      {
+        "id": "F-T-025-206",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 406,
+        "title": "Existing token tests named, fresh block fixture, accepted-state checks kept",
+        "evidence": "Lines 406-414 cite backend.test.ts:674-680, 729-734 and 1927-1961, and I checked them on main. T-025.2 rings a fresh call after line 676, so the block still ends a live call in both directions. The 1927-1961 checks keep reaching the relationship reasons with the scan off.",
+        "test": "A9 and the named existing tests.",
+        "decision": null
+      },
+      {
+        "id": "F-T-025-101",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 100,
+        "title": "Scan bound restated as best effort, with order and rotation",
+        "evidence": "§1.2 lines 87-108: calls are taken in id order after an in-memory cursor that wraps. The bound now names head-of-line lock timeouts, the 2.5 s pool timeout and holders on another call of the same account. A4b's second case now uses a call that shares no account, and A4c and A4d were added. A precision gap in A4b's sketch is in F-T-025-304 item 1.",
+        "test": "A4b, A4c, A4d.",
+        "decision": null
+      },
+      {
+        "id": "F-T-025-102",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 399,
+        "title": "A9 fixtures, Tier B path inferred, A6 orders pinned",
+        "evidence": "A9 (lines 399-405) builds each case from SQL fixtures in T-025.4 and re-runs it on the real path in T-025.1, T-025.2 and T-025.3b. Tier B infers the removal path with no tag (lines 418-420). A6 pins both suspend-and-withdraw orders (lines 374-377). One citation is wrong (F-T-025-304 item 3).",
+        "test": "A9, A6.",
+        "decision": null
+      },
+      {
+        "id": "F-T-025-103",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 147,
+        "title": "Admin trust boundary: six requirements listed for T-025.3b (listed, as the brief allows)",
+        "evidence": "§1.4 items 1-6 (lines 147-162) list TLS, the startup rule (the 'refuses a public bind' wording is dropped), the secret source, rotation and curl from a file, the rawHeaders check, a DB audit row and the threat-model entry. The §7 T-025.3b row and A3d (lines 347-350) carry them. It is listed, not fixed, which is the intended disposition. The permitted split of items 5 and 6 to T-025.3c is F-T-025-302.",
+        "test": "A3d (a)-(d) as written.",
+        "decision": null
+      },
+      {
+        "id": "F-T-025-104",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 114,
+        "title": "Log codes named, with allowlist and route registration",
+        "evidence": "Lines 65-66 and 114-117 name the codes and require the allowlist entry (logging.ts:9) and onRoute registration (app.ts:64, logging.ts:33). Both citations are correct.",
+        "test": "A4f, A3d.",
+        "decision": null
+      },
+      {
+        "id": "F-T-025-301",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 299,
+        "title": "The N-call cleanup bound leaves out other moderations sharing the limiter, pool waits, the hand-off rule and the retry race",
+        "evidence": "W is defined only as slots held by scan cleanups, but the limiter is process-wide (lines 76-77), so concurrent moderations add their rooms to the same queue. The outage bound '(ceil(N/k) + 1) x 8 s at most' leaves out the 2.5 s pool connect wait (app.ts:44; cleanRoom's transact at rooms/media.ts:210). During an outage the 10-connection pool also serves the 4 slots, the serial retryRoomCleanup, up to 4 socket-authorisation transactions (delivery.ts:33, 276) and token mints that clients retry. N = 24 can exceed --max-time 60. W <= T_close also needs a direct hand-off to waiters plus a scan try-acquire, which the doc does not state (Gate at delivery.ts:39-56 hands off but cannot try-acquire). New room_cleanup rows are due at once (004_call_media.sql:12), so maintenance retryRoomCleanup can take a call lock ahead of a slot. The impact is the bound's wording only: rooms are never skipped, the commit stands, and the tests run under stated conditions where the bound holds.",
+        "test": "ship/reports/review-artifacts/T-025/fix2-opus-301.md (A4g two concurrent moderations; A8c pool budget during an outage)",
+        "decision": null
+      },
+      {
+        "id": "F-T-025-302",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 162,
+        "title": "Audit row and threat-model entry may split from T-025.3b, against the brief",
+        "evidence": "The brief says 103 must land with T-025.3b, including the threat-model entry. Line 162 and §7 line 455 let items 5 (audit row) and 6 (threat-model entry) move to T-025.3c, so the admin route could deploy with no record of status changes and no entry in the threat model (docs/threat-model.md:3-5, 12).",
+        "test": "ship/reports/review-artifacts/T-025/fix2-opus-302.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-025-303",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 217,
+        "title": "The 'one total order' leaves out session rows that ring delivery locks before accounts",
+        "evidence": "Socket delivery holds the session row FOR SHARE (delivery.ts:279) and then runs eligibleRing (calls/routes.ts:192, 201), which goes through lockCall to lockAccounts. So that holder's order is sessions, then accounts. There is no deadlock on main, because the deactivation trigger only notifies (005_session_revocation.sql:15-23). But §1 lines 36-37 send account deletion through setAccountStatus or §1.1. A deactivation that deletes the target's sessions under its account lock would deadlock with a ring delivery to that account. §3 claims the order holds for any requests and does not forbid this.",
+        "test": "ship/reports/review-artifacts/T-025/fix2-opus-303.md (A7b(4))",
+        "decision": null
+      },
+      {
+        "id": "F-T-025-304",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+        "line": 356,
+        "title": "Test sketch precision: A4b held call, A7b(2) outside holder, A6 citation",
+        "evidence": "(1) A token mint checks eligibility before its probe (rooms/routes.ts:33-38 come before 55), so A4b's held call must be made ineligible during the probe by an edit that takes no account lock. Otherwise the scan never selects it and the case passes without testing anything. (2) The A7b(2) outside holder must lock the call row with a raw FOR UPDATE, not lockCall. Otherwise it holds account A and the NOWAIT probes prove nothing. (3) A6: a suspended B gets 401 from viewer() (consent/routes.ts:79, auth/routes.ts:30-32), not from friends.ts:64.",
+        "test": "ship/reports/review-artifacts/T-025/fix2-opus-304.md",
+        "decision": null
+      }
+    ]
+  }
+}

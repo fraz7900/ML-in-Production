@@ -974,3 +974,11 @@ WSL (as your normal user):
   findings are in the design note, no BLOCKER, no Astra cost: under D-066 the orchestrator runs ONE narrow doc-only pass
   (author d5981e64, claude3; message brief) plus one fresh Opus check, then informs the human; H1/H2 are asked only
   after that. T-026 rejected and restarted.
+- 2026-12-19 ~20:30 EST T-025 Phase 1 design ACCEPTED (D-064). Fix pass 2 at db3c70f; T-025.4 fresh Opus delta
+  (claude3): PASS; 201 (one ordered multi-call lock; no backward wait at any lock site on main) and 202 (per-room bound,
+  max 4 parallel, last-room tests) fixed; 203-206, 101, 102, 104 fixed; 103's six requirements recorded for T-025.3b.
+  MINOR for the Phase 2 slice briefs: F-T-025-301 (bound wording omits concurrent moderations, pool waits during an
+  outage, the retry race), 302 (the audit row and threat-model entry must land with T-025.3b, not 3c, per the brief),
+  303 (lock order omits session rows: latent deadlock only if a deactivation ever deletes sessions), 304 (three test
+  sketches imprecise; one wrong citation). PR #52 (docs) is READY TO MERGE (human). Phase 2 (code) waits for its
+  slice briefs; T-027 slice 2 waits for the T-025 helper on main.
