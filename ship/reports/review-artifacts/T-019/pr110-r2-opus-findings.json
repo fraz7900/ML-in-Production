@@ -1,0 +1,125 @@
+{
+  "summary": "PR #110 (T-019 slice 1d-iv) round-2 Opus delta review of b4dc73b..ddea96a: PASS. All round-1 gating findings are fixed, and no new BLOCKER or MAJOR was found. F-T-019-1501 (MAJOR) is fixed. When an R10 retry's pass finishes done with a replacement SID, it now runs finishRemoval in one recordStep transaction (queueFreshCheck plus completeRow on the same client). The entry is deleted only after that commits; a failed write counts an attempt and the entry is rescheduled. Both writes are idempotent (ON CONFLICT DO NOTHING; completeRow only touches pending rows), so a lost COMMIT reply followed by a retry is safe. The implementer's R10 reading is that 'finishes done' includes the replacement's fresh-check write. I agree: section 4.2 step 2 makes the fresh-check commit part of completing the item, R9 puts 'fresh check plus complete' in one transaction, and under R12 a done pass that drops the entry before that write commits would end with no row, no entry and no alert. Implementer's reported gap: failClosed's first pass with a done replacement whose write fails. It is reproduced by a DB-less probe: no R10 entry, no livekit_removal_unpersisted, either through createRemovalRetries or through the bare joinChecker().failClosed. The branch is byte-for-byte unchanged in behaviour since the base agent/T-019-1d-h (where its catch also swallowed the error), so it is recorded as F-T-019-1591: MINOR, pre-existing, does not gate. Reviewer tests: pr110-astra-1501.patch and pr110-astra-1502.patch reverse-apply cleanly at ddea96a (present verbatim). pr110-opus-r10-probe.test.ts is byte-identical to the saved artifact. Across the delta, the only removed test lines are the openers of 1302 and 1304, changed from it( to it.skipIf(skipDbTests)( with bodies unchanged; no test was weakened. Checks at ddea96a: npm ci --ignore-scripts, typecheck and lint are clean, and test:m1 passes against the local compose stack (backend 380/380, shared 229/229). YAARIAN_DB_TESTS=0 skips all 8 tests in pr105-astra-schedules. Mutation testing: each mutant of rooms/join-check.ts was applied alone and run against pr105-astra-schedules, join-schedule, join-retention, pr110-opus-r10-probe and join-removal, then restored (tree clean afterwards). The killed mutants: retry ignores the replacement (killed by Astra 1501 and the write-failure test), a failed replacement write drops the entry (write-failure test), M14, M15 and M16 (1502 and the probe), M17 (1502 and the probe's close test), M18 completion on the pool (atomic test and Astra 1501), M19 retryInbox not retaining (join-retention, 2 tests), and the 1523 fallback alert made a no-op (join-retention, 2 tests). One mutant survived: a failed replacement write that does not count an attempt. That is a new MINOR test gap inside the delta (F-T-019-1592); the code is correct. 1524 and 1525 are accepted with no change; they are MINOR and do not gate. warnUnpersistedRemoval is optional in Services, but the only Services construction in production code is buildApp, which sets it, and webhook.ts uses logging directly, so no production path at this head lacks the alert. scripts/check.sh was not re-run by this reviewer.",
+  "findings": [
+    {
+      "id": "F-T-019-1501",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 380,
+      "title": "PR #110 — R10 discards a replacement participant without scheduling its fresh check",
+      "evidence": "At ddea96a, retry() has an `else if (result.replacement)` branch that runs recordStep(finishRemoval): queueFreshCheck and completeRow in one transaction on the step's client. It returns before entries.delete when the write fails (noteAttempt, then reschedule from finally). The Astra reproduction was committed first (8fc2399, reverse-applies cleanly at ddea96a) and now passes. Mutant 'retry ignores the replacement' fails Astra 1501 and the join-retention write-failure test. Mutant 'a failed replacement write falls through to entries.delete' fails the write-failure test. Retries are idempotent: queueFreshCheck uses ON CONFLICT DO NOTHING on a key derived from the room SID and participant SID, and completeRow updates only pending rows.",
+      "test": "src/pr105-astra-schedules.test.ts 'F-T-019-1501 R10 retry queues a fresh check for a replacement SID'; src/join-retention.test.ts 'F-T-019-1501 an entry stays while the replacement's write keeps failing'",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1502",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+      "line": 579,
+      "title": "PR #110 — Schedule tests miss regressions in R10 backoff and the per-entry warning",
+      "evidence": "pr110-astra-1502.patch reverse-applies cleanly at ddea96a (present verbatim, 3890c89). Its test fails under M14 (no reschedule), M15 (no room_cleanup_stuck), M16 (fixed 1 s backoff) and M17 (duplicate retain re-admits).",
+      "test": "src/join-schedule.test.ts 'F-T-019-1502 duplicate admission keeps one R10 timer, increasing backoff and one warning'",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1521",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 371,
+      "title": "PR #110 — R10 retry lifecycle (reschedule, growing backoff, per-entry room_cleanup_stuck, duplicate admission) is untested",
+      "evidence": "The saved probe is committed byte-identical as src/pr110-opus-r10-probe.test.ts. Re-run at ddea96a: M14, M15 and M16 are each killed by the 1502 test and the probe's backoff test, and M17 by the 1502 test and the probe's close test.",
+      "test": "src/pr110-opus-r10-probe.test.ts; src/join-schedule.test.ts (1502)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1522",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 313,
+      "title": "PR #110 — single-transaction 'fresh check plus complete' and retryInbox's retain path are not pinned by tests",
+      "evidence": "M18 (completeRow on services.pool instead of the step's db) is now killed by join-retention 'the fresh check and the completion commit or roll back together' and by Astra 1501. M19 (retryInbox's fail-closed call gets a no-op retain) is now killed by join-retention 'retryInbox passes a failed fail-closed upsert to the retention set' and by the 1523 retryInbox test.",
+      "test": "src/join-retention.test.ts (F-T-019-1522 describe)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1523",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 333,
+      "title": "PR #110 — joinChecker().failClosed and buildWebhookApp({ failClosed }) without createRemovalRetries drop a failed U with no alert",
+      "evidence": "failClosed now takes a required retain. joinChecker().failClosed and retryInbox's default pass alertUnpersisted, which calls warnUnpersistedRemoval(1), the R10 overflow outcome. Making that fallback a no-op fails both join-retention 1523 tests. Every path for a failed U, at the head: the R10 set (retain), or the alert. On whether the optional Services.warnUnpersistedRemoval leaves a production path without it: no. The only Services object built in production code is buildApp (app.ts:88), which sets it. The R10 set in app.ts and webhook.ts gets logging.warnUnpersistedRemoval directly. Residual: the type would accept a future production Services without it, and a hand-written buildWebhookApp failClosed still owns the duty itself (documented in webhook.ts). This is covered by the 1g wiring review and does not gate.",
+      "test": "src/join-retention.test.ts (F-T-019-1523 describe)",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1524",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/webhook.ts",
+      "line": 117,
+      "title": "PR #110 — each app instance owns its own R10 set, so one process can hold more than one 256-entry set",
+      "evidence": "Accepted by the implementer with no change, citing D-138 (the app instance owns the timers). Unchanged at ddea96a. MINOR, does not gate; carry it to the 1g wiring and the 1d-v doc text.",
+      "test": "Code reading.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1525",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 449,
+      "title": "PR #110 — retryInbox retains rows that are already persisted, so livekit_removal_unpersisted can fire for a recorded join",
+      "evidence": "Accepted by the implementer with no change (over-alerting is allowed by the design wording). Unchanged at ddea96a. MINOR, does not gate; carry it to the 1d-v doc text.",
+      "test": "Code reading.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1526",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pr105-astra-schedules.test.ts",
+      "line": 101,
+      "title": "PR #110 — verbatim reviewer tests 1302 and 1304 crash instead of skipping under YAARIAN_DB_TESTS=0",
+      "evidence": "Only the two openers changed (it( to it.skipIf(skipDbTests)( ); the bodies are unchanged; this is the skip guard only. With YAARIAN_DB_TESTS=0, 'npx vitest run src/pr105-astra-schedules.test.ts' reports 8 skipped, 0 failed.",
+      "test": "cd projects/yaarian/services/backend && YAARIAN_DB_TESTS=0 npx vitest run src/pr105-astra-schedules.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1591",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 342,
+      "title": "PR #110 — failClosed's first pass drops a done-with-replacement item whose fresh-check write fails, with no R10 entry and no alert",
+      "evidence": "Ordering: (1) PA_1 (identity u, room R, RM_1) joins and webhook W1 is verified, but the database is down, so the intake insert and the check fail and failClosed(W1) runs. No inbox row exists. (2) PA_1 drops and the same account rejoins as PA_new; its own webhook W2 is lost (or arrives while the process restarts). (3) The failClosed pass lists RM_1 present, with identity u held by PA_new, not PA_1, and returns done with replacement PA_new. (4) The not-done branch is skipped, recordStep(finishRemoval) fails because the database is still down, and recordWrite's chain swallows the error. The result is no row, no R10 entry, no livekit_removal_unpersisted and no room_cleanup_stuck. PA_new stays undecided until the section 4.5 sweep (slice 1f, not yet built) runs after the database returns. R12 says this storage-loss case ends at the sweep backstop 'with the R10 alert already raised'; here no alert is raised. Severity is MINOR, not MAJOR. No acceptance test breaks. The design defines R10 admission only for a failed or unknown U, and this chain has no U. An unchecked participant needs a second independent failure: in the usual ordering, W2's own intake fails closed and removes PA_new with no database dependency, and if W1's row exists it stays pending, so retryInbox later re-runs the pass and queues the fresh check. The access window is the D-004 or storage-loss window the design already accepts; only the operator alert is missing. Class: pre-existing. The base agent/T-019-1d-h already swallowed a failed finishRemoval on a done pass (its catch: 'The database is unavailable'), b4dc73b had the same behaviour, and the fix pass changed only the retain parameter's type. Suggested fix (backlog or 1d-v, not gating): mirror the 1501 retry fix, so a failed replacement write in failClosed's first pass calls retain(item). The retry already treats that write as part of 'done'.",
+      "test": "Reviewer probe run from scratch (DB-less, deleted with agent-scratch-clean after the run). The services stub has pool.query and pool.connect throwing; media.rooms returns [{name:'R',sid:'RM_1'}] and media.participants returns [{identity:'u',sid:'PA_new'}]. Running joinChecker(svc).createRemovalRetries(push).failClosed(target), then close(), leaves the alerts at []. joinChecker(svc).failClosed(target) never calls warnUnpersistedRemoval. Control: with participants returning PA_1 (a not-done pass), the alerts are [1]. Both cases pass at ddea96a.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1592",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 385,
+      "title": "PR #110 — no test pins that a failed replacement write in an R10 retry counts an attempt",
+      "evidence": "One mutant survives every suite that touches join-check.ts (pr105-astra-schedules, join-schedule, join-retention, pr110-opus-r10-probe, join-removal: 154/154 pass): replacing `catch { noteAttempt(entry); return; }` with `catch { return; }` in the 1501 branch. Under that mutant, an entry whose replacement write keeps failing retries every 1 s forever and never raises room_cleanup_stuck. That breaks R10 ('while an entry lives, it also raises room_cleanup_stuck at the configured attempts or age') and section 4.5's growing backoff for this branch. The code at ddea96a is correct. The join-retention write-failure test only checks that the entry survives to close, not its attempts, backoff or alert.",
+      "test": "Mutant: join-check.ts:385 'catch { noteAttempt(entry); return; }' replaced by 'catch { return; }'; all five suites pass (154/154). A test like the 1502 timer test, with media returning a replacement and the pool failing, would kill it.",
+      "decision": null
+    }
+  ]
+}

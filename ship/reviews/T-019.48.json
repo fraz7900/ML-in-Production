@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "e91193b6feebf7a08e292f78e9158515d4c462e8",
+  "base": "ddea96a3b6e64b5e0620322994fcdefe34d5bb92",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "13b9cd89-d05d-4554-82df-79f2ba55d883"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  ],
+  "written_at": "2026-12-20T13:31:39.310254+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for PR #111 at e91193b. Round 2 covered 8924e4d..e91193b only. All five IDs fixed, no new findings. The only edit to an existing assertion is join-db-expiry.test.ts:87, which still requires exact equality for SHOW statement_timeout and now expects 12s per D-141. No longer individual RPC lock hold found in calls, rooms or safety. The 12 s cap covers the designed cleanup sequence, without guaranteeing arbitrary queues of holders. Section 10 intake and record caps, decision refresh and COMMIT, and caller deadlines remain unchanged. Maintenance queries outside the item deadline and detached cleanup inherit the new default. With ten silent default queries, a queued acquire failed at 2508 ms and all slots were freed at 12504 ms from the last send. A fresh connection succeeded. Explicit longer caps remain separate. npm ci --ignore-scripts, typecheck, lint and all 389 backend tests in 14 files passed with local stack access. Both reproductions failed at 5333997 and passed at head. All three isolated mutants were caught.",
+    "findings": [
+      {
+        "id": "F-T-019-1541",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 47,
+        "title": "PR #111 — Repeated end waits for cleanup to confirm absence",
+        "evidence": "The saved patch matches the backend.test.ts diff byte for byte at 5333997 and e91193b. Four 1.85 s RPC stages caused [200, 500] at 5333997. At head both requests returned 200 and cleanup left no row. D-141 raises the shared server/client caps to 12 s and 12.5 s.",
+        "test": "projects/yaarian/services/backend/src/backend.test.ts:1420",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1561",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 48,
+        "title": "PR #111 — A second hang-up survives the slow cleanRoom lock hold",
+        "evidence": "The saved test matches both commits byte for byte. The second end returned 500 at 5333997 and 200 with state ended at e91193b during an 8.5 s close. T-016 can probe provisioning, remove participants in parallel, delete, confirm absence and probe again. Those five 2 s stages fit under 12 s.",
+        "test": "projects/yaarian/services/backend/src/pr111-opus-cleanroom-lock-wait.test.ts:77",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1562",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/r13-caps.test.ts",
+        "line": 54,
+        "title": "PR #111 — Decision COMMIT is distinguishable from the pool default",
+        "evidence": "The real database test identifies the transaction by its call-row lock. A 3 s lock budget gives a client cap of at most 5.5 s. Forcing the default on COMMIT failed this assertion with 12500 ms.",
+        "test": "projects/yaarian/services/backend/src/r13-caps.test.ts:54",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1563",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/r13-caps.test.ts",
+        "line": 90,
+        "title": "PR #111 — Existing inbox rows preserve the earliest received_at",
+        "evidence": "Both time orderings exercise ON CONFLICT and check the exact saved timestamp and remove work. Keeping only the existing timestamp failed the earlier retained entry case.",
+        "test": "projects/yaarian/services/backend/src/r13-caps.test.ts:90",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1564",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/db.ts",
+        "line": 63,
+        "title": "PR #111 — SQL-string clients expire and are destroyed on timeout",
+        "evidence": "expireAfter uses the same cap plus 500 ms and expiry handler as pg. Independent clock checks verified BEGIN at 540 ms for a 40 ms cap and SET, SELECT, COMMIT and ROLLBACK at 590 ms after changing to 90 ms. Returning an expired client with release() failed both silent cases. Head releases once with the error and skips rollback on expiry.",
+        "test": "projects/yaarian/services/backend/src/r13-caps.test.ts:32",
+        "decision": null
+      }
+    ]
+  }
+}
