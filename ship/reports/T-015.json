@@ -1,30 +1,29 @@
 {
   "schema": 1,
   "task": "T-015",
-  "status": "blocked",
+  "status": "done",
   "agent": {
     "role": "implementer",
     "provider": "claude3/claude-sonnet-5-5",
     "agent_id": "eab43053-3622-4c77-b3b3-52d397d0fd16"
   },
   "branch": "mu/p2e1-main",
-  "head_commit": "e0dc1e02e052b0a5e1d626b8abce49dd76b0a0c8",
+  "head_commit": "ade3bc106f0235336fa3e1c42161a552302b1744",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-merge-up",
   "files_changed": [
+    "projects/yaarian/apps/mobile/src/calls/CallController.ts",
     "projects/yaarian/apps/mobile/src/calls/callRuntime.ts",
-    "projects/yaarian/apps/mobile/__tests__/callRuntime.test.ts",
-    "projects/yaarian/apps/mobile/__tests__/callRuntimeFence.test.ts"
+    "projects/yaarian/apps/mobile/__tests__/callControllerV2Events.test.ts"
   ],
   "commands_run": [
-    "git merge origin/main into agent/T-015-yaarian-calls-p2e1 (merge commit e0dc1e0, pushed)",
-    "npm run typecheck (FAILS: 2 errors)",
-    "mobile jest callRuntime, callRuntimeFence, sdkMediaRoom (21 tests pass)"
+    "D-152 fix pass on agent/T-015-yaarian-calls-p2e1: tests commit 5ddf5aa, fix commit ade3bc1",
+    "npm run typecheck exit 0; npm run lint exit 0; 17 mobile suites one at a time"
   ],
-  "test_output_tail": "typecheck fails on the merged head: TS2322 in __tests__/callRuntime.test.ts(28,5) and __tests__/callRuntimeFence.test.ts(44,7); CI yaarian fails, check 3.11/3.12 pass; PR 101 mergeable but BLOCKED",
+  "test_output_tail": "typecheck exit 0, lint exit 0; callRuntime 13, callRuntimeFence 1, sdkMediaRoom 7, callControllerV2Events 9, 13 callController suites all pass; CI check 3.11/3.12/yaarian pass; PR 101 MERGEABLE/CLEAN at ade3bc1",
   "metrics_files": [],
-  "assumptions": [],
-  "open_questions": [
-    "Merge itself is faithful (files, numstat, changed lines equal git diff 1df8b72 327ec98) but main (via #89) made EventBus publish BusEvent = ServerEvent | ServerEventV2, while #101's callRuntime.ts types BusLike.subscribe with listener(event: ServerEvent). Which fix: (a) widen BusLike to BusEvent and narrow or ignore v2 events before controller.handleEvent, (b) accept BusEvent in CallController.handleEvent, or (c) something else? Needs a design choice, so I did not change #101's content."
+  "assumptions": [
+    "Option (b): CallController.handleEvent and runtime BusLike take BusEvent. V2 tests pass at run time before the fix (logic already dispatched on type); they failed at typecheck only. STRAY FILE: projects/yaarian/data-tsc.out (untracked, not committed) is in this worktree; I wrote tsc output there by mistake and agent-scratch-clean refuses it, so the orchestrator or human must delete it"
   ],
-  "written_at": "2026-12-20T18:07:35.685316+00:00"
+  "open_questions": [],
+  "written_at": "2026-12-20T18:13:58.860232+00:00"
 }
