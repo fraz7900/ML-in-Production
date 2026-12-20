@@ -1,0 +1,77 @@
+{
+  "summary": "Opus second review of PR #106 (docs only, client-sync.md section 11, D-126) at 89327fd. Rules: an implementer following R2 closes F-T-028-1822 (overlapping reads: applying = {1,2}, G2's failure removes only 2) and R5 plus R6 close F-T-028-1821 (the turn-off is never retired by value; rho kept because G1's seq is not above rho.at); the Opus 1901 probe also holds. Gaps found: (1921, MAJOR) R4/R8 and the 11.4 check compute the mutual note and call action from C alone and do not count a PUT in flight as checking, so a pending turn-off from C = on+mutual must show 'you can both call' and Call; 8a20bf1 correctly hides it and fails the page's own check; (1922, MAJOR) S1 in full mode never satisfies its own length bound (lose/fire backoff loop) and the 508 model (reproduced exactly) omits timeouts, conflict repeats, backoff fires and joins; 79,081 not reproducible (29,717 or 269,076 under the two natural event models); (1923, MAJOR) S2's d = 3 cannot reach the 1821 class (the named schedule costs >= 6) and S3 can never produce a foreign offer, so the enumeration does not cover the schedules that regressed in rounds 1-3; only the named replays do. MINOR: 11.5 omits the R7 change for a lost non-verifying GET and understates OQ-3 (dropping offer's replyOf breaks the test helper's typecheck); OQ-4 cites the CallSettings-only M1 last-writer-wins clause; 11.5 does not assign items to #95 vs #94, both already over the 600-line split line. Judgements: OQ-3 is a correction (it strengthens 'no user reversal lost'), acceptable as a listed, justified change to a test introduced by this slice; OQ-4 acceptable as fail-closed but needs its own D-entry; OQ-5 agreed, not M1. Size: #95 +946/-49 (about 430 non-test lines), #94 +2103/-245; the code edits in 11.5 are small (about 100 lines) but the explorer, model server and schedule suite are not counted. Reproductions: pr106-opus.test.ts (1921 fails by design on its last assertion = the page's check; 1922 passes, showing the unbounded loop), pr106-opus-count.py, pr106-opus-schedules.md. Verdict: FAIL.",
+  "findings": [
+    {
+      "id": "F-T-028-1921",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 332,
+      "title": "PR #106 — R4/R8 and the 11.4 check show a stale 'both on' with the Call action while the user's turn-off is in flight",
+      "evidence": "Schedule: C = on, mutual, rev 1; flip(false); W1 unanswered. Q empty, D none, applying empty, so R4 gives checking = false; R4 ('computed from C alone'), R8 ('a function of (C, checking) only') and the 11.4 check ('equal f(C) otherwise') require note 'you can both call' and canCall true while the toggle shows OFF and (after serve(W1)) the server holds mine = off. 8a20bf1 hides both through optimisticConsent in ConsentSyncV2.build; the saved test asserts that behaviour and then the page's check, which fails (canCall false, f(C) true). So the page's acceptance check rejects the correct behaviour, and an implementation that passes it shows a stale both-on with a Call action after a turn-off (consent ladder: call-enabled needs mutual consent; D-111 no user reversal lost). The S2 variant (friend event served before my PUT OFF, confirmed after it) reaches the same verified both-on. Fix: friend-derived output = f(C, desired/lastWritten, checking), with the pending own value overriding mine and mutual (optimisticConsent), and the 11.4 check changed to match.",
+      "test": "ship/reports/review-artifacts/T-028/pr106-opus.test.ts (F-T-028-1921: the last assertion is the page's check and fails on 8a20bf1); ship/reports/review-artifacts/T-028/pr106-opus-schedules.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1922",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 376,
+      "title": "PR #106 — S1 'full' mode cannot meet its own length bound or budget; the 508 / 79,081 counts do not describe the enumeration",
+      "evidence": "R3/R7 make a lost read mark doubt and back off; fire(backoff) is a choice and sends another GET. In full mode `resync serve(G1) lose(G1) fire serve(G2) lose(G2) fire ...` reaches 24 choices with a GET pending, so 'no schedule hit the length bound' fails by construction and the budget cannot hold. S1 cannot be split further (two script actions), and 'never sampled' forbids the other way out, so the D-126 acceptance test as written cannot pass. The saved test runs the loop on 8a20bf1: one more GET per round, still checking after 24 choices. 508 is reproduced exactly by the saved script (two GETs, FIFO POSTs ok / reply lost / dropped, script interleaved), but that model has no timeouts, no conflict repeats (two overlapping reads: the second POST conflicts and R3 repeats at once), no backoff fires and no joins, so it is not S1's count. 79,081 is not reproducible: 29,717 with the event as a third script action that queues one POST, 269,076 with the event as its own chain; the event sub-model is not defined. Fix: run S1 delay-bounded (or cap failures per schedule, e.g. at most one lose and one timeout) and pin counts measured by the explorer itself.",
+      "test": "ship/reports/review-artifacts/T-028/pr106-opus.test.ts (F-T-028-1922, passes: shows the unbounded loop); ship/reports/review-artifacts/T-028/pr106-opus-count.py; ship/reports/review-artifacts/T-028/pr106-opus-schedules.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1923",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 383,
+      "title": "PR #106 — S2's delay bound excludes the 1821 class and S3 never produces a foreign offer: the enumeration misses the schedules that regressed",
+      "evidence": "Under the page's cost model (the k-th enabled event costs k; W1's deliver and lose sort ahead of later requests and script actions), the named 1821 schedule costs >= 2 at each of `resync`, `serve(G1)`, `deliver(G1)`: >= 6 before counting echo, so S2 at d = 3 explores none of the 1821 class (a read served after my write, confirmed before my next write, delivered after its echo is promoted). Only the replayed named schedule covers it. D-124/D-126 ask for an exhaustive test because rounds 1-3 each failed on a neighbour of the previous schedule. S3 (C = off, friend on; friend(off) friend(on) flip(true) flip(false)): script order puts both friend actions before flip(true); with mine = off friend(on) does not make consent mutual, so by the 11.4 harness rule no friend event is ever issued, foreign stays 0, and R5's enable-waits-for-foreign and R8 for a foreign offer are never exercised: any implementation passes S3. Fix: raise S2 to a bound that contains the named schedule (or define a delay cost that counts only reorderings within one request chain), and reorder S3 to `flip(true) friend(off) friend(on) flip(false)` (or start with mine on) so friend(on) issues an offer while an enable is pending.",
+      "test": "ship/reports/review-artifacts/T-028/pr106-opus-schedules.md (cost trace of the named 1821 schedule; S3 trace)",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1924",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 400,
+      "title": "PR #106 — 11.5 omits the R7 change for a lost non-verifying GET and understates OQ-3's test change",
+      "evidence": "R7 makes every read failure a doubt source (mark at its start); on 8a20bf1 a lost non-verifying GET (resync, load) only sets a notice (Resource.readFailed backs off only when verifying; readConfirmed marks doubt only for a ConfirmFailure). 11.5 lists no change for this, so the 11.4 check 'every doubt source was followed by a GET...' and S1 would fail on an implementation that follows 11.5 to the letter. OQ-3 says one expectation flips; dropping offer()'s replyOf parameter (11.5 item 2) breaks the typecheck of the consentFixPass helper (TS2554 at consentFixPass.test.ts:123, checked on a scratch mutant), which serves the by:'older', by:'newer' and by:undefined cases; by:'newer' keeps its meaning only if rewritten as settleReply('newer') plus offer(). The PR body must list and justify the helper change too.",
+      "test": "Scratch mutant of 8a20bf1 dropping offer()'s second parameter: tsc reports consentFixPass.test.ts(123,55) and consentSyncV2.ts(256,61) TS2554.",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1925",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 419,
+      "title": "PR #106 — OQ-4 rests on the M1 last-writer-wins clause, which PROJECT.md states for CallSettings only",
+      "evidence": "PROJECT.md: 'Cross-device CallSettings writes are last-writer-wins until T-014'. Consent is not covered. Schedule: A flips true (W1 in flight), then false, then true; B turns consent off and is served after W1; W1's reply ON gives rho = on; A's newest intent ON is retired against K = on although the server is off. That is a lost newest intent, not last-writer-wins. It fails closed (consent off, no call possible), so accepting it is reasonable, but it needs its own D-entry ('a decision that is not in the log does not exist'), and S6 then asserts only that a turn-off is never lost.",
+      "test": "Trace in this finding (same mechanism as the protected M4 test 'quick flips collapse into the newest intent').",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1926",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 400,
+      "title": "PR #106 — the one-pass plan does not assign items to #95 and #94 or count the test harness against already oversized PRs",
+      "evidence": "#95 is +946/-49 (about 430 non-test lines) and #94 is +2103/-245, both past review-protocol section 1's 600-line split line. 11.5 item 1 (applying set) belongs in #95 (revisionResource.ts is introduced there); items 2-4 and the explorer, model server and schedule suite need ConsentSyncV2 and belong in #94. The code edits are about 100 lines; the harness and suite are likely several hundred more. The page should say which PR each item lands in and whether the schedule suite is a separate stacked PR.",
+      "test": "gh pr view 95/94 --json additions,deletions; git diff --numstat of each PR's base..head.",
+      "decision": null
+    }
+  ]
+}

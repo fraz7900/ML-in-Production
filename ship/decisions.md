@@ -2611,3 +2611,20 @@ six are the recommended options"). The operator's message, quoted:
       sweep is the backstop) and start the whole implementation pass now.
   (c) Drop the retry set: a failed fallback insert fails closed (503, LiveKit retries the webhook) with no in-memory
       state, and revise the page once for that.
+
+## D-130 (2026-12-20 ~06:55 EST): orchestrator, under the human's standing instruction: T-028 #106 revision scope and open questions
+
+- Basis: the human's standing instruction (2026-12-19 ~23:50, "take your RECOMMENDED options"); D-126.
+- Facts: the D-126 ordering-rule page, PR #106 (89327fd), got round-1 Astra FAIL (ship/reviews/T-028.38: BLOCKER
+  F-T-028-1902, MAJOR 1901, 1903-1910) and Opus FAIL (T-028.39: MAJOR 1921-1923, MINOR 1924-1926). Both reviewers agree
+  the page closes 1821 and 1822 as written, but that an in-flight own turn-off can let the page show a stale "both on"
+  (1902, 1921), the schedule bounds and counts do not cover the named failures (1906, 1907, 1922, 1923), and several
+  orderings are undefined (1901, 1903-1905, 1908, 1909).
+- Decision: (1) the consultant revises #106 once against all round-1 findings, then one Astra and one Opus delta
+  (review protocol round 2; anything still open then goes to the human). (2) OQ-3: accepted as a correction, not a
+  weakening (both reviewers), provided the revision lists the changed expectation and the test-helper change
+  (1910, 1924). (3) OQ-4: accepted only as a narrow M1 limit that fails closed: an enable may be lost when another
+  session of the same user turned consent off and its echo has not arrived; this is its own consent limit, not the
+  CallSettings last-writer-wins clause (1925). Any lost enable outside that case (1903, 1908) must be fixed. (4) OQ-5
+  (backend generation rotation per PUT): not for M1. (5) Slicing: the code edits land as one pass on #95/#94; the
+  schedule explorer, model server and suite land as their own stacked PR(s), about 400 changed lines each (1926).
