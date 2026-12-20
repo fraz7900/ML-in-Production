@@ -2266,3 +2266,17 @@ six are the recommended options"). The operator's message, quoted:
   collide with T-028's; their sequence is to be written down.
 - What it changes: D-093 is implemented as receipt-confirmed watermarks (not mark-on-send); D-092's app behaviour will
   change only after the new decision; T-028 gains a contract slice (1c) before slice 2.
+
+## D-107 (2026-12-19 ~23:00 EST): human: start T-015 now on an idle account (seat override)
+
+- Relayed by the operator in Paseo. The human said: "pick up on T-015 now on an idle account". Relayed instructions:
+  start Phase 1 (projects/yaarian/apps/mobile/docs/call-lifecycle.md as the first commit) now; the human's idle-account
+  instruction overrides the spec's seat line ("Claude implementer, fresh seat"): the worker is a fresh Sol agent on
+  codex-work (T-010 was authored on Claude seats only, checked in the ledger); the design-consultant critique is Opus on
+  the first Claude seat below ~70% session, or, if the draft is ready first, a fresh Astra on codex-academic or
+  codex-personal (the design does not wait for a Claude seat); implementation starts only after the orchestrator
+  acknowledges the design commit; one Astra and one Opus review per phase; T-015 mic invariant item 4 holds with or
+  without T-014; T-017 stays not started.
+- Base (orchestrator check): T-009 and T-016 (#23), T-010 (#9) and T-018 (#25, implemented through T-023 #46 and #59)
+  are all on main, so the branch agent/T-015-yaarian-calls is cut from main a1e7c31.
+- What it changes: T-015 starts on codex-work (Sol) instead of a Claude seat; the T-015 spec gets a dated note.
