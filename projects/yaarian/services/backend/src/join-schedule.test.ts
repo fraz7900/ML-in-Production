@@ -247,7 +247,7 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
       write(() => { row.alerted = true; });
       return { rows: [{ event_id: row.event_id }] };
     }
-    if (/^(SET LOCAL |DELETE FROM livekit_inbox WHERE state |SELECT (1|id) FROM calls|SELECT 1 FROM blocks |SELECT nonce, kind, state FROM room_provisioning)/.test(sql)) {
+    if (/^(SET LOCAL |DELETE FROM livekit_inbox WHERE state |SELECT (1|id) FROM calls|SELECT 1 FROM blocks |SELECT stale_sid FROM room_cleanup |SELECT nonce, kind, state FROM room_provisioning)/.test(sql)) {
       return { rows: [] };
     }
     unexpected.push(sql);

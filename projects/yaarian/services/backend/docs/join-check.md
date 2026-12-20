@@ -116,6 +116,13 @@ restart may emit none. Every delivered join is checked; block and end never wait
   Triggers: the token route's probe (it now compares SID and metadata, not only presence), a `room_started` for R, a
   denied join into R, and the inventory sweep. Every path ends in a matching generation or an ended call; a live call
   cannot lock itself out. Legacy calls need no drain: they take this path on first use.
+- **Limit of the fence (D-160, F-T-019-1921, 1942).** LiveKit's DeleteRoom names a room, not a generation, so the fence
+  cannot fully order a name-addressed delete against a repair CreateRoom. A delete that was delayed or whose outcome was
+  uncertain (a timeout, an intermediary) may be applied after absence was confirmed and a fresh generation was minted, and
+  then removes the fresh room. This is an accepted availability-only residual: the participants drop, a rejoin is refused
+  (`auto_create=false`), and the next token request for the still-live call finds the room absent and rebuilds it (§3,
+  "Room absent while the call is live"). Eligibility, consent and privacy rules are unchanged. Revisit with the T-019
+  phase 2 numbers (§8).
 - **Ringing call with a room** (no backend path creates one; an operator or foreign creator could): queue cleanup;
   accept is fenced by the row (503 retryable) until absence is confirmed.
 
@@ -313,6 +320,11 @@ every `rooms/` change is in 1a or 1c–1f (F-T-019-202).
   concurrent-mint control catches a regression.
 - **Identity-addressed removal** (§4.2): a replacement joining between list and remove can be disconnected
   (availability only).
+- **Name-addressed DeleteRoom** (§3, D-160; F-T-019-1921, 1942): a delayed or uncertain delete of a stale room can be
+  applied after a repair created the fresh generation, and remove it. Like the removal race above, it costs availability
+  only (media drops, the next token request rebuilds the room) and breaks no eligibility, consent or privacy rule. The
+  fence cannot prevent it because DeleteRoom cannot be bound to a SID. Revisit with T-019 phase 2 numbers, together with
+  the self-hosting versus LiveKit Cloud question.
 - **Double-late create**: a late duplicate of an older generation landing between a repair's reservation and its
   CreateRoom leaves the repair ambiguous (T-016 `open()` rejects the foreign metadata). It fails closed (no join is
   allowed) until operator reconciliation (§4.6) or the call deadline.
@@ -613,3 +625,23 @@ above is the design; these notes are the decisions it refers to.
   connectivity, then confirm that the §4.5 sweep has run a full cycle; it re-decides every connected participant and
   removes the ineligible ones. No timer or alert settles an entry. A later `room_cleanup_stuck` for the same target is
   the same incident, not a second one.
+
+## Implementation notes (1e)
+
+- **Due now (4.3).** `queueRoomCleanup(…, staleSid?)` inserts or sets `retry_at = clock_timestamp()` and keeps `attempts`,
+  `created_at` and `alerted`. It sets `stale_sid` to the argument, so a call that ends or is blocked unbinds a repair row
+  and any room is closed. `cleanRoom` also treats a stale SID on a call that is no longer accepted as unbound.
+- **`room_started`.** Handled by the same inbox processing as a join (snapshot, probe, lock, retry when outdated). A call
+  that is not accepted skips the probe. A probe error is a check error: the row stays pending and `retryInbox` retries it
+  (backoff and alert as for any pending item), there being no participant to remove.
+- **"Deletes nothing, re-evaluates that room as a fresh `room_started`" (3, step 2).** `cleanRoom` writes a `room_started`
+  inbox event for the probed SID, backs the row off (attempts, age and alert are kept) and, once its locks are released,
+  runs the real decision, so expiry and lock order are the decision's. That decision binds the row to the probed room and
+  makes it due now, or drops it when the room is the retained generation. An event that cannot run now stays a pending
+  inbox row for `retryInbox`. The delete is bound to the recorded SID: after the removals `close(…, onlySid)` probes again
+  and rejects if the room was replaced (F-T-019-1922).
+- **`room_started` commit (R4, R5).** A decision that writes (`done`) is gated like a join decision (F-T-019-1923). A failed
+  retry's postpone and alert go through the bounded `recordWrite` chain (F-T-019-1924).
+- **Token route.** It fences on any `room_cleanup` row (503, after the eligibility check), starts the repair for a present
+  stale room, and passes the probed SID to `settleRoomProvisioning` (the #87 backlog item: without it a settled call has
+  no SID and would read as stale).
