@@ -953,3 +953,8 @@ WSL (as your normal user):
   re-enable); H1 (test changes vs D-053) and H2 (consent-revision privacy) rewritten to stand alone. Note 311 lines.
   Fresh Opus round-2 delta launched on claude3 (6cb564d2; sampler claude3 27%, claude-default 55%); H1/H2 go to the
   human as new D entries only if it confirms the facts. T-022 Checker on fix pass 2 (2fce88b): PASS.
+- 2026-12-19 ~20:15 EST T-022.4 short fresh Opus check of fix pass 2 (2fce88b, claude3): FAIL. F-T-022-402 still open
+  via escaped or aliased pnpmfile keys in pnpm-workspace.yaml (the guard then calls pnpm, which loads the hook); 501,
+  502 fixed; nothing dropped; MINOR 601-603, 605. D-084 allows no further pass: asked as D-088 (PENDING; recommended
+  (a) one more narrow pass with a plain-key allow rule). The T-022 Astra delta is held until D-088 is answered; the
+  T-027 delta (D-087) stays queued after it. Finding sent to the author as read-only.

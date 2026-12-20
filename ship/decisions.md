@@ -1928,3 +1928,24 @@ six are the recommended options"). The operator's message, quoted:
   that Astra delta passes. MINOR 201, 202 and 203 go into the slice 2 brief."
 - What it changes: one more codex-academic Astra review (T-027 slice 1 delta, ca71ec1..711e0ef), queued after the
   T-022 delta; T-027 slice 1 accepted on its PASS; F-T-027-201..203 into the slice 2 brief.
+
+## D-088 (PENDING, asked 2026-12-19 ~20:15 EST): T-022 after fix pass 2: the 402 residual is still open
+
+- Asked by: the orchestrator (D-084 said "accept if it passes"; the short Opus check did not pass, and D-084 allows no
+  further pass).
+- Facts: fix pass 2 (2fce88b): Checker PASS. The short fresh Opus check (T-022.4) FAILS: F-T-022-402 (MAJOR) is still
+  open by another route. An escaped or aliased `pnpmfile` key in pnpm-workspace.yaml (YAML escapes such as
+  `"pnpm\x66ile"`, `"pnpmfil\u0065"`, or an alias `*k`) gets past the guard's static check; the guard then calls
+  `pnpm config list`, which loads the hook, and only afterwards exits 1. Failing test fix2-opus-601-hook-not-loaded
+  (5/5 fail). Every plain spelling is rejected first; nothing else was dropped; 501 and 502 are fixed. Reviewer: low
+  practical impact (anyone who can edit that file in a PR already runs code in CI). New MINOR 601 (pnpm_config_*
+  pnpmfile env vars load first), 602 (a CI test step loads a PR hook in a scratch copy before the guard), 603 (the
+  workflow test misses `cache: 'pnpm'`), 605 (an old path prints a stack trace with absolute paths on a pnpm failure).
+  The round-2 Astra delta (D-082) has not run yet; codex-academic's 5-hour window was at 84% at 19:54.
+- Question 1. How should T-022 proceed?
+  (a) One more narrow pass: make the guard refuse any pnpm-workspace.yaml key that uses YAML escapes, aliases, anchors
+      or tags (a plain-key allow rule, no new dependency), with the 5 failing tests committed first, plus the cheap
+      MINORs (601 env vars, 603, 605); a Checker re-run and a short fresh Opus check; then the one Astra delta (D-082);
+      accept if it passes. RECOMMENDED.
+  (b) Treat the escaped-key route as MINOR (low impact) and run the Astra delta on 2fce88b now; the 402 residual and
+      MINOR 601-605 go to a follow-up task.

@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "task": "T-022",
+  "verdict": "FAIL",
+  "reviewed_head": "2fce88b1f98c136d8dd32e9afdd426932dbc5ebe",
+  "base": "83d2bc0ab2171b139a764b5af5efc90680af6274",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "7b439933-0e25-43af-bdcd-cf398a634fca"
+  },
+  "critical_files": [
+    ".github/workflows/yaarian.yml"
+  ],
+  "written_at": "2026-12-20T00:59:52.901670+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "T-022 fix pass 2 short Opus check (D-084), PR #58 head 2fce88b verified, diff 83d2bc0..2fce88b (test first b5ad0e1). Verdict FAIL by the computed gate: F-T-022-402 is still open (MAJOR, class new). Escaped or aliased pnpmfile keys in pnpm-workspace.yaml (\"pnpm\\x66ile\", \"pnpmfil\\u0065\", alias *k) are honoured by pnpm 11.29.0. The new static regex misses them, so the guard calls `pnpm config list`, which loads the hook, and only then exits 1 (with a message blaming user or global config). So the documented property 'it never loads a hook it rejects' (design note 11; fix brief 402: reject 'before the guard invokes any other pnpm command') is still false. The guard still exits 1 in every case, and practical impact stays low: anyone who can edit that file in a PR already runs code in CI. Q1: blocked before any pnpm call: plain, quoted, indented, flow, explicit-key (?), tagged, workspace globalPnpmfile, .npmrc pnpmfile, .pnpmfile.cjs and .pnpmfile.mjs. pnpm itself ignores these spellings: kebab global-pnpmfile, pnpmFile, .npmrc globalPnpmfile, a package.json pnpm field and npm_config_pnpmfile. Still loaded first: escaped or aliased keys (402) and the pnpm_config_pnpmfile / pnpm_config_global_pnpmfile env vars (601). Q2: the early exit runs only when problems is non-empty, and the guard then exits 1 anyway. No input that used to fail now passes; only the later diagnostics are skipped. Q3: setup-node `cache: pnpm` is removed (501 fixed as reported). But the CI test step, which runs before the guard, runs verify-lock-signatures.mjs in a scratch copy of the PR tree, and that runs `pnpm config get allowBuilds`, which loads a plain PR pnpmfile (602). The new workflow test misses `cache: 'pnpm'`/`cache: \"pnpm\"` and whitelists `pnpm store path` (603). Q4: the pnpmfile message no longer prints a path. Pre-existing: if pnpm fails inside the guard, the uncaught stack trace prints absolute paths (605). No check weakened; the static key regex is broader and the early exit fails closed. No dependency, lockfile, workspace or action change; only `cache: pnpm` was removed. 502 is fixed: the procedure is in DEPENDENCIES.md, and installedNotLocked checks the set and is unit-tested. Proposed fix for 402/601: before any pnpm call, also fail if pnpm-workspace.yaml contains a backslash escape inside a quoted scalar, an anchor, alias or merge key (none occur today), or if process.env has a (pnpm|npm)_config_(global_)?pnpmfile or pnpm_config_config_dependencies key. `pnpm --ignore-pnpmfile config list` is not an option (pnpm exits 1). Reruns: node --test scripts/*.test.mjs 54/54 pass (GUARD_PROBE_SCRATCH in the worktree); guard passes; frozen install, lint (exit 0) and check-installed-builds pass; pnpm store status clean. The proposed test fix2-opus-601-hook-not-loaded.test.mjs fails 5/5 at 2fce88b. Parity was not rerun (Checker runs it); the implementer's 32-fixpass2-parity.log shows parity OK. No tasks/T-022.fix2.md exists on main or the ledger; 402 is judged against the fix-1 brief text cited in round 2 and design note 11.",
+    "findings": [
+      {
+        "id": "F-T-022-402",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/scripts/check-pnpm-guards.mjs",
+        "line": 25,
+        "title": "Residual: an escaped or aliased pnpmfile key in pnpm-workspace.yaml is loaded by the guard before it is rejected",
+        "evidence": "Fixed for the round-2 reproduction (r2-opus-402-hook-not-loaded.test.mjs 3/3 pass) and for indented, flow, explicit-key, tagged and default-file spellings (fix2-opus-hook-probe.log: guardExit 1, hookLoadedByGuard false). Not fixed: `\"pnpm\\x66ile\": ./evil.cjs`, `\"pnpmfil\\u0065\": ./evil.cjs` and `x-k: &k pnpmfile` + `*k : ./evil.cjs` are all honoured by pnpm 11.29.0 (pnpmHonoursIt true). setsWorkspaceKey (line 25) does not match them, so finish() (line 47) does not stop, and `pnpm config list --json` (line 54) loads the hook (hookLoadedByGuard true). Only then do lines 59-60 reject it, with the message 'configured by the user or global pnpm config', which is wrong for a repo file. Contradicts design note 11 ('it never loads a hook it rejects') and the 402 brief ('before the guard invokes any other pnpm command'). The guard still exits 1. Low practical impact: a PR that can edit pnpm-workspace.yaml already runs code in CI.",
+        "test": "ship/reports/review-artifacts/T-022/fix2-opus-601-hook-not-loaded.test.mjs (cases 1-3 fail at 2fce88b); ship/reports/review-artifacts/T-022/fix2-opus-hook-probe.mjs + .log",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-601",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/check-pnpm-guards.mjs",
+        "line": 57,
+        "title": "A hook set through pnpm_config_pnpmfile / pnpm_config_global_pnpmfile is loaded by the guard; the new comment says it can only be seen that way",
+        "evidence": "With env pnpm_config_pnpmfile=./evil.cjs or pnpm_config_global_pnpmfile=./evil.cjs the guard exits 1 but hookLoadedByGuard is true (fix2-opus-hook-probe.log). The new comment (lines 57-58) says hooks set outside the repository 'can only be seen as pnpm resolves them'. Environment variables are visible to the guard in process.env before any pnpm call. Only user or global config files really need pnpm (or a file read). This is outside repo config and design note 4 documents it as checked 'as resolved', so MINOR. Fix: reject /^(pnpm|npm)_config_(global_)?pnpmfile$/i and pnpm_config_config_dependencies in process.env in section 1.",
+        "test": "ship/reports/review-artifacts/T-022/fix2-opus-601-hook-not-loaded.test.mjs (cases 4-5 fail at 2fce88b)",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-501",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": ".github/workflows/yaarian.yml",
+        "line": 33,
+        "title": "setup-node `cache: pnpm` removed: no pnpm store path before the guard",
+        "evidence": "The workflow at 2fce88b has no `cache:` key under setup-node. install-pinned-pnpm.mjs runs `pnpm --version` with cwd set to its own temp parent, not the project, and `npm install --prefix` does not read pnpmfiles. No new action. The residual through the test step is F-T-022-602.",
+        "test": "projects/yaarian/scripts/pnpm-pin.test.mjs (no workflow step runs pnpm ... F-T-022-501) passes",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-602",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/scripts/guard-probes.test.mjs",
+        "line": 108,
+        "title": "CI's pre-guard test step runs pnpm against a copy of the PR's config and loads a configured hook",
+        "evidence": "`node --test scripts/*.test.mjs` runs before `node scripts/check-pnpm-guards.mjs`. guard-probes.test.mjs line 108 runs verify-lock-signatures.mjs in a scratch copy of the tree. Its line 115 runs `pnpm config get allowBuilds` with no static check first. With a plain `pnpmfile: ./evil.cjs` in the tree, the hook loaded once during that step (fix2-opus-ci-test-step-probe.log: <SCRATCH>/probes/guard-lock-build-*). The workflow comment added in this diff (lines 33-35: 'The first pnpm call in the job that reads this repo's config is inside the guard') is therefore not accurate. The test is from fix pass 1, so the class is pre-existing. No boundary is crossed, because that step already runs PR code. Fix: run the guard step before the script tests, or have verify-lock-signatures.mjs run the guard's static section first.",
+        "test": "ship/reports/review-artifacts/T-022/fix2-opus-ci-test-step-probe.mjs + .log",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-603",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/pnpm-pin.test.mjs",
+        "line": 61,
+        "title": "The new 'no pnpm before the guard' test passes with cache: 'pnpm' quoted or a `pnpm store path` step",
+        "evidence": "The test's assertions, applied to mutated workflows (fix2-opus-pin-test-mutations.log): `cache: pnpm` and `run: pnpm config list` fail as intended. But `cache: 'pnpm'`, `cache: \"pnpm\"` and `run: pnpm store path` before the guard all pass, and these are exactly the 501 behaviour. Line 58's regex does not allow quotes, and line 61's negative lookahead `(?!store path)` explicitly allows the command that 501 is about. Fix: /cache:\\s*[\"']?pnpm/ and drop the `store path` exception.",
+        "test": "ship/reports/review-artifacts/T-022/fix2-opus-pin-test-mutations.mjs + .log",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-605",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/scripts/check-pnpm-guards.mjs",
+        "line": 51,
+        "title": "When a pnpm call inside the guard fails, the uncaught stack trace prints absolute paths",
+        "evidence": "A pnpm-workspace.yaml that pnpm cannot parse (case quoted-line-fold) makes execFileSync throw in pnpmJson. The guard exits non-zero (it fails closed) but prints `at pnpmJson (file:///<absolute checkout path>/scripts/check-pnpm-guards.mjs:51:15)`. pnpmJson is unchanged by this diff. The fix-2 note on absolute paths covered only the pnpmfile message. Fix: catch around pnpmJson and print a fixed message without the stack.",
+        "test": "ship/reports/review-artifacts/T-022/fix2-opus-hook-probe.mjs (case quoted-line-fold; rerun the guard in that copy to see the trace)",
+        "decision": null
+      },
+      {
+        "id": "F-T-022-502",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/DEPENDENCIES.md",
+        "line": 211,
+        "title": "Parity update procedure documented; installed set checked against the project lock entries",
+        "evidence": "DEPENDENCIES.md 'Updating the recorded parity numbers' gives a 5-step procedure that keeps the delta in the Dependency report. It states plainly that after the first update the npm-baseline meaning lapses. npm-signature-parity.mjs adds installedNotLocked against the last (project) lockfile document, and a unit test covers duplicates and an extra name@version (passes). The parity script prints a pointer to the procedure on failure. Not rerun here (no full suites); the implementer's 32-fixpass2-parity.log ends 'parity OK'.",
+        "test": "projects/yaarian/scripts/npm-signature-parity.test.mjs (F-T-022-502 test) passes",
+        "decision": null
+      }
+    ]
+  }
+}
