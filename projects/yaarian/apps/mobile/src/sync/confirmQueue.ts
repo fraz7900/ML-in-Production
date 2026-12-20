@@ -3,13 +3,18 @@
  * its own POST succeeds; each job is paired with its own offer, so a confirmation can never be applied to another value.
  * - Serialized: one POST in flight, the next offer waits for its own turn (it keeps its place, it is not merged).
  * - Deduplicated by receipt, including a PUT reply and its identical echo, in either order. A receipt is held only in
- *   memory and only as long as it can be replayed (a bounded window of the latest ones).
+ *   memory: from its enqueue until it settles (or is dropped), then for as long as the server could still accept it
+ *   (`CONSENT_RECEIPT_TTL_SECONDS`). It is never evicted by the number of later offers (F-T-028-1802).
  * - A POST that does not answer in `CONFIRM_TIMEOUT_MS` is given up on (it can still commit): its late callback is
  *   ignored and the failure is reported like any other.
  */
 
+import { CONSENT_RECEIPT_TTL_SECONDS } from "@yaarian/shared";
+
 export const CONFIRM_TIMEOUT_MS = 10_000;
-const SEEN_LIMIT = 64;
+const MS_PER_SECOND = 1000;
+/** How long a settled or dropped receipt is still recognised: past it the server refuses the receipt anyway. */
+export const RECEIPT_MEMORY_MS = CONSENT_RECEIPT_TTL_SECONDS * MS_PER_SECOND;
 /** The cause of a queued read that a newer recovery read replaced (it ends quietly, with no backoff). */
 export const DISCARDED = "discarded";
 /** The cause of a queued offer given up because the view detached: it becomes an owed read, never a detached POST. */
@@ -34,7 +39,10 @@ interface Job<O> {
 
 export type OfferKind = "read" | "reply" | "event";
 
-/** Offers awaiting confirmation, as the view sees them: all of them (`total`) and those not from my own PUT (`foreign`). */
+/**
+ * Offers awaiting confirmation, as the view sees them: all of them (`total`, a GET's offer included: it is not applied
+ * until its own POST succeeds) and those that came from another session (`foreign`).
+ */
 export interface Unresolved {
   total: number;
   foreign: number;
@@ -46,12 +54,15 @@ export interface ConfirmQueueDeps<O> {
   later(run: () => void, delayMs: number): () => void;
   /** Called after every change to the offers awaiting confirmation. */
   onUnresolved(unresolved: Unresolved): void;
+  /** Milliseconds clock for the receipt memory (defaults to `Date.now`). */
+  now?(): number;
 }
 
 export class ConfirmQueue<O> {
   private queued: Job<O>[] = [];
   private active: Job<O> | null = null;
-  private seen: string[] = [];
+  /** Receipt -> null while its job is queued or active, else the time its memory ends. */
+  private seen = new Map<string, number | null>();
   private stopped = false;
 
   constructor(private readonly deps: ConfirmQueueDeps<O>) {}
@@ -59,8 +70,9 @@ export class ConfirmQueue<O> {
   /** Queues an offer. False when its receipt was already seen (the PUT echo, a replayed event): nothing is queued. */
   enqueue(offer: O, kind: OfferKind, handlers: Pick<Job<O>, "done" | "failed">): boolean {
     const receipt = this.deps.receiptOf(offer);
-    if (this.stopped || this.seen.includes(receipt)) return false;
-    this.seen = [...this.seen, receipt].slice(-SEEN_LIMIT);
+    this.forgetExpired();
+    if (this.stopped || this.seen.has(receipt)) return false;
+    this.seen.set(receipt, null);
     this.queued = [...this.queued, { offer, receipt, kind, ...handlers }];
     this.publish();
     this.pump();
@@ -71,6 +83,7 @@ export class ConfirmQueue<O> {
   discardQueued(): void {
     if (this.queued.length === 0) return;
     const reads = this.queued.filter((job) => job.kind === "read");
+    for (const job of this.queued) this.remember(job);
     this.queued = [];
     this.publish();
     for (const job of reads) job.failed(new ConfirmFailure(DISCARDED)); // the newer read covers it: it must not hang
@@ -84,6 +97,7 @@ export class ConfirmQueue<O> {
     const released = this.queued.filter((job) => job.kind !== "reply");
     if (released.length === 0) return;
     this.queued = this.queued.filter((job) => job.kind === "reply");
+    for (const job of released) this.remember(job);
     this.publish();
     for (const job of released) job.failed(new ConfirmFailure(cause));
   }
@@ -94,13 +108,23 @@ export class ConfirmQueue<O> {
     this.stopped = true;
     this.queued = [];
     this.active = null;
-    this.seen = [];
+    this.seen = new Map();
     this.publish();
     for (const job of reads) job.failed(new ConfirmFailure("stopped")); // a read that waits must not hang
   }
 
+  /** The job has left the queue: its receipt is still recognised for the receipt's remaining life. */
+  private remember(job: Job<O>): void {
+    this.seen.set(job.receipt, (this.deps.now ?? Date.now)() + RECEIPT_MEMORY_MS);
+  }
+
+  private forgetExpired(): void {
+    const now = (this.deps.now ?? Date.now)();
+    for (const [receipt, until] of this.seen) if (until !== null && until <= now) this.seen.delete(receipt);
+  }
+
   private publish(): void {
-    const jobs = [...this.queued, ...(this.active === null ? [] : [this.active])].filter((job) => job.kind !== "read");
+    const jobs = [...this.queued, ...(this.active === null ? [] : [this.active])];
     this.deps.onUnresolved({ total: jobs.length, foreign: jobs.filter((job) => job.kind === "event").length });
   }
 
@@ -121,6 +145,7 @@ export class ConfirmQueue<O> {
   private settle(job: Job<O>, outcome: number | ConfirmFailure): void {
     if (this.active !== job) return;
     this.active = null;
+    this.remember(job);
     if (typeof outcome === "number") job.done(outcome);
     else job.failed(outcome);
     this.publish();

@@ -1,4 +1,13 @@
-import { CONFIRM_TIMEOUT_MS, ConfirmFailure, ConfirmQueue, DETACHED, DISCARDED, type OfferKind, type Unresolved } from "../src/sync/confirmQueue";
+import {
+  CONFIRM_TIMEOUT_MS,
+  ConfirmFailure,
+  ConfirmQueue,
+  DETACHED,
+  DISCARDED,
+  RECEIPT_MEMORY_MS,
+  type OfferKind,
+  type Unresolved,
+} from "../src/sync/confirmQueue";
 import { deferred } from "../test-support/storageFakes";
 
 // T-028 slice 3b-i (D-106): the confirm queue alone. An offer is only received until its own POST succeeds; offers are
@@ -16,7 +25,9 @@ function queueHarness() {
   const posts: { receipt: string; answer: ReturnType<typeof deferred<number>> }[] = [];
   const timers: { delay: number; run: () => void; cancelled: boolean }[] = [];
   const unresolved: Unresolved[] = [];
+  let nowMs = 0;
   const queue = new ConfirmQueue<Offer>({
+    now: () => nowMs,
     receiptOf: (item) => item.receipt,
     confirm: (item) => {
       const answer = deferred<number>();
@@ -36,7 +47,8 @@ function queueHarness() {
       done: (revision) => outcomes.push(`${receipt}:done:${revision}`),
       failed: (failure) => outcomes.push(`${receipt}:failed:${String(failure.cause)}`),
     });
-  return { queue, posts, timers, unresolved, outcomes, add };
+  const advance = (ms: number) => void (nowMs += ms);
+  return { queue, posts, timers, unresolved, outcomes, add, advance };
 }
 
 describe("ConfirmQueue", () => {
@@ -66,6 +78,44 @@ describe("ConfirmQueue", () => {
     expect(t.posts).toHaveLength(1);
   });
 
+  // F-T-028-1802: the receipt memory is not a FIFO by enqueue count.
+  it("recognises an active or queued receipt however many offers follow it", () => {
+    const t = queueHarness();
+    t.add("active", "reply");
+    t.add("queued", "event");
+    for (let i = 0; i < 200; i += 1) t.add(`burst-${i}`, "event");
+    expect(t.add("active", "event")).toBe(false);
+    expect(t.add("queued", "event")).toBe(false);
+  });
+
+  it("recognises a confirmed receipt after a burst, until the receipt itself can no longer be accepted", async () => {
+    const t = queueHarness();
+    t.add("mine", "reply");
+    t.posts[0]!.answer.resolve(1);
+    await settle();
+    for (let i = 0; i < 200; i += 1) t.add(`burst-${i}`, "event");
+    t.queue.discardQueued();
+    expect(t.add("mine", "event")).toBe(false); // the older identical PUT echo: no second POST
+    t.advance(RECEIPT_MEMORY_MS - 1);
+    expect(t.add("mine", "event")).toBe(false);
+    t.advance(1);
+    expect(t.add("mine", "event")).toBe(true); // past its lifetime the server would refuse it anyway
+  });
+
+  it("also recognises a receipt that was discarded, released or failed, for the same time", async () => {
+    const t = queueHarness();
+    t.add("active", "event");
+    t.add("discarded", "event");
+    t.queue.discardQueued();
+    t.add("released", "event");
+    t.queue.releaseQueued(DETACHED);
+    t.posts[0]!.answer.reject(new Error("offline"));
+    await settle();
+    for (const receipt of ["active", "discarded", "released"]) expect(t.add(receipt, "event")).toBe(false);
+    t.advance(RECEIPT_MEMORY_MS);
+    expect(t.add("discarded", "event")).toBe(true);
+  });
+
   it("gives up on a POST that does not answer and ignores its late callback", async () => {
     const t = queueHarness();
     t.add("a");
@@ -90,15 +140,17 @@ describe("ConfirmQueue", () => {
     expect(t.timers[0]!.cancelled).toBe(true); // the timeout of a settled POST is cancelled
   });
 
-  it("counts the unresolved offers: all of them, and those that are not my own PUT reply; reads are not counted", async () => {
+  // F-T-028-1801: the first version excluded reads ("reads are not counted"); a GET offer awaiting its POST is as
+  // unresolved as any other, so the view must show "checking" (the assertion was wrong, not the finding).
+  it("counts the unresolved offers: all of them (a GET's included), and those that came from another session", async () => {
     const t = queueHarness();
     t.add("a", "event");
     t.add("b", "reply");
     t.add("c", "read");
-    expect(t.unresolved.at(-1)).toEqual({ total: 2, foreign: 1 });
+    expect(t.unresolved.at(-1)).toEqual({ total: 3, foreign: 1 });
     t.posts[0]!.answer.resolve(1);
     await settle();
-    expect(t.unresolved.at(-1)).toEqual({ total: 1, foreign: 0 });
+    expect(t.unresolved.at(-1)).toEqual({ total: 2, foreign: 0 });
   });
 
   it("discards the queued offers of a recovery read, failing the queued reads quietly and keeping the one in flight", async () => {
