@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "task": "T-026",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude3/claude-opus-5-5",
+    "agent_id": "d5981e64-e795-48f1-8772-2185a85a90c5"
+  },
+  "branch": "agent/T-026-revision-design",
+  "head_commit": "0ef30f5a1675ac00e37ec474f2e01975bec9d97f",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-026-revision-design",
+  "files_changed": [
+    "projects/yaarian/docs/revision-design.md"
+  ],
+  "commands_run": [
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh",
+    "node watermark-repro.mjs / watermark-socket.mjs / mutant-*.mjs / design-round1-opus-repro.mjs",
+    "gh pr checks 57"
+  ],
+  "test_output_tail": "check.sh: 83 passed, 1 skipped, coverage 100%, exit 0; PR #57 CI at 0ef30f5: check (3.11) pass, check (3.12) pass, yaarian pass",
+  "metrics_files": [
+    "head=0ef30f5a1675ac00e37ec474f2e01975bec9d97f",
+    "fixpass=1 (735c6f0 author + 0ef30f5 completion, D-086)",
+    "pr=57",
+    "note_lines=311",
+    "models: round-1 repro (scheme A) checks 1-4 FAIL as expected; watermark-repro exit 0 (1-7 PASS); watermark-socket exit 0 (adds 1b: gap 0 with socket check, mutant gap 2); mutant-unmarked and mutant-stale exit 1 (fail 5-7); copies in ship/reports/review-artifacts/T-026/fix1-author/"
+  ],
+  "assumptions": [
+    "F-T-026-1 fixed (sec 1, 2, 5, 9 O5, H2): facts 1-4 plus new fact 5 (today the consent.updated event and consent.mutual push on each mutual-making enable already reveal delivered re-enables; consent/routes.ts:94-103, delivery.ts:184-198); scheme B served watermark with proof, cost, residual; 0ef30f5 adds: friend job marks only if V has a subscribed socket (delivery.ts:302), else fact 1 returns (model check 1b); B recommended",
+    "F-T-026-2 fixed (sec 6, H1): every changed assertion file:line with replacement and reason incl. delta :129 [false]->[] and :160 [true]->[true,false]; 'PUTs verbatim' dropped; invariants and keeping tests listed; 0ef30f5 re-checked the rest of __tests__ (behaviour 211-234 kept, settings tests fixtures only) and R4 now states explicit refresh() always sends its own read",
+    "F-T-026-3 fixed (sec 6: 101 probe adapted, GET count kept); F-T-026-4 fixed (sec 8 lost reversal, not a regression, contract need 1/T-014); F-T-026-5 fixed (sec 5 settings PUT in change(), event only on bump); F-T-026-6 fixed (sec 7 order 1->2->3->1b, fixture guard, no window); F-T-026-7 fixed (base dd3e87c, cites origin/main c4e3aea == b6f9903 for projects/yaarian, O1 closed); length 311 explained (standalone H1/H2 with complete facts)"
+  ],
+  "open_questions": [
+    "H1 (final text in note 'Questions for the human'): which app tests may change when consent switches from hints to revision ordering? Facts: hint rules + D-040 tests; D-053 made F-T-023-3/5/101 probes mandatory and set revision direction; full list: consentSync 115-120,146,164,172-186; D040Stronger 48,52 (+53-56 non-ambiguous); Round1 129; acceptance 187,451-458,475,491-493,503-509, doc quotes 555,560-561,582-591; resource.test 104-127; T-023 delta probes 38-39,58,68-75,88-89,94-95,105-109,116-121,129-135,160,164,167 (sent-request changes at 129 [false]->[] and 160 [true]->[true,false]). Invariants kept. Options: (a) RECOMMENDED replace exactly these, adapted probes count as D-053's mandatory tests; (b) keep them, consent stays on hint rules (reverses D-053 direction).",
+    "H2 (final text in note): how private must the consent revision be? Facts: (1) missed brief mutual period shows as +2; (2) silent revoke+re-enable shows as +2 on an ordinary event; (3) cycles countable; (4) while V on, V sees F's current toggle by design, mid-call withdrawal = hang-up (D-054/D-080), nothing while V off; (5) today the event and consent.mutual push already reveal delivered re-enables, counter adds undelivered cycles and exact count; channel (5) same under all options. Spec forbids revisions revealing another account's activity. Served watermark: zero information beyond value, cost 4 cols vs 2, small write on first read after change, one short DB step per mutual live update (no new lock order, only if V connected), residual: update recorded then lost can re-show (1). Options: (a) simple counter, accept and document; (b) RECOMMENDED served watermark; (c) no consent revision (hint rules stay, contrary to D-053).",
+    "O5 (orchestrator, backlog, pre-existing): fact 5's event/push channel; under B the friend job could skip both when V's served pair already equals the new pair (changes the push)."
+  ],
+  "written_at": "2026-12-20T00:58:29.360226+00:00"
+}

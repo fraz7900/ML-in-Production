@@ -947,3 +947,9 @@ WSL (as your normal user):
   501 cache step removed with a test; 502 docs; no path in messages; 54/54 script tests; CI green; report filed 19:50).
   Launched: Checker (666c56d2) and a short fresh Opus check on claude3 (7b439933; sampler claude3 10%). Then the T-022
   Astra delta on codex-academic (84% at 19:49; waits for < ~85% or reset), then the T-027 delta (D-087).
+- 2026-12-19 ~20:10 EST T-026 design fix pass 1 completed at 0ef30f5 (PR #57; report filed; check.sh and CI green):
+  735c6f0 covered all seven findings; two gaps under F-T-026-1 fixed (served-watermark marks a friend event only for a
+  connected viewer, with model check 1b; new fact 5: today's consent.mutual push already reveals each delivered
+  re-enable); H1 (test changes vs D-053) and H2 (consent-revision privacy) rewritten to stand alone. Note 311 lines.
+  Fresh Opus round-2 delta launched on claude3 (6cb564d2; sampler claude3 27%, claude-default 55%); H1/H2 go to the
+  human as new D entries only if it confirms the facts. T-022 Checker on fix pass 2 (2fce88b): PASS.

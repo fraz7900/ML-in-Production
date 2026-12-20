@@ -1,0 +1,6 @@
+test PASSES  unchanged (must pass)
+test FAILS   cache: pnpm (must fail)
+test PASSES  cache: 'pnpm' quoted (must fail)
+test PASSES  cache: "pnpm" quoted (must fail)
+test PASSES  run: pnpm store path before the guard (must fail)
+test FAILS   run: pnpm config list before the guard (must fail)

@@ -1,0 +1,18 @@
+{"case":"hex-escape","args":"config list --json","exit":0,"hookLoaded":true,"reported":"{\"pnpmfile\":[\"<SCRATCH>/hex-escape-159372/evil.cjs\"],\"globalPnpmfile\":null}"}
+{"case":"hex-escape","args":"--ignore-pnpmfile config list --json","exit":1,"hookLoaded":false,"reported":"unparsed"}
+{"case":"hex-escape","args":"config list --json --ignore-pnpmfile","exit":1,"hookLoaded":false,"reported":"unparsed"}
+{"case":"alias-key","args":"config list --json","exit":0,"hookLoaded":true,"reported":"{\"pnpmfile\":[\"<SCRATCH>/alias-key-S2Mcdd/evil.cjs\"],\"globalPnpmfile\":null}"}
+{"case":"alias-key","args":"--ignore-pnpmfile config list --json","exit":1,"hookLoaded":false,"reported":"unparsed"}
+{"case":"alias-key","args":"config list --json --ignore-pnpmfile","exit":1,"hookLoaded":false,"reported":"unparsed"}
+{"case":"global-hex","args":"config list --json","exit":0,"hookLoaded":true,"reported":"{\"pnpmfile\":null,\"globalPnpmfile\":\"./evil.cjs\"}"}
+{"case":"global-hex","args":"--ignore-pnpmfile config list --json","exit":1,"hookLoaded":false,"reported":"unparsed"}
+{"case":"global-hex","args":"config list --json --ignore-pnpmfile","exit":1,"hookLoaded":false,"reported":"unparsed"}
+{"case":"env-pnpm_config_pnpmfile","args":"config list --json","exit":0,"hookLoaded":true,"reported":"{\"pnpmfile\":[\"<SCRATCH>/env-pnpm_config_pnpmfile-Nmoo0A/evil.cjs\"],\"globalPnpmfile\":null}"}
+{"case":"env-pnpm_config_pnpmfile","args":"--ignore-pnpmfile config list --json","exit":1,"hookLoaded":false,"reported":"unparsed"}
+{"case":"env-pnpm_config_pnpmfile","args":"config list --json --ignore-pnpmfile","exit":1,"hookLoaded":false,"reported":"unparsed"}
+{"case":"env-pnpm_config_global_pnpmfile","args":"config list --json","exit":0,"hookLoaded":true,"reported":"{\"pnpmfile\":null,\"globalPnpmfile\":\"./evil.cjs\"}"}
+{"case":"env-pnpm_config_global_pnpmfile","args":"--ignore-pnpmfile config list --json","exit":1,"hookLoaded":false,"reported":"unparsed"}
+{"case":"env-pnpm_config_global_pnpmfile","args":"config list --json --ignore-pnpmfile","exit":1,"hookLoaded":false,"reported":"unparsed"}
+{"case":"default-pnpmfile-cjs","args":"config list --json","exit":0,"hookLoaded":true,"reported":"{\"pnpmfile\":null,\"globalPnpmfile\":null}"}
+{"case":"default-pnpmfile-cjs","args":"--ignore-pnpmfile config list --json","exit":1,"hookLoaded":false,"reported":"unparsed"}
+{"case":"default-pnpmfile-cjs","args":"config list --json --ignore-pnpmfile","exit":1,"hookLoaded":false,"reported":"unparsed"}

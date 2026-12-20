@@ -1,0 +1,18 @@
+{"case":"control-plain","guardExit":1,"hookLoadedByGuard":false,"pnpmHonoursIt":true,"guardStderr":"pnpm guard check FAILED: | - pnpm-workspace.yaml sets pnpmfile: hooks and config dependencies run code on every pnpm call and are not allowed"}
+{"case":"alias-key","guardExit":1,"hookLoadedByGuard":true,"pnpmHonoursIt":true,"guardStderr":"[WARN] The following settings in pnpm-workspace.yaml are not recognized by this version of pnpm and were ignored: \"x-k\". | pnpm guard check FAILED: | - pnpmfile is configured by the user or global pnpm config: hooks are not allowed"}
+{"case":"hex-escape","guardExit":1,"hookLoadedByGuard":true,"pnpmHonoursIt":true,"guardStderr":"pnpm guard check FAILED: | - pnpmfile is configured by the user or global pnpm config: hooks are not allowed"}
+{"case":"unicode-escape","guardExit":1,"hookLoadedByGuard":true,"pnpmHonoursIt":true,"guardStderr":"pnpm guard check FAILED: | - pnpmfile is configured by the user or global pnpm config: hooks are not allowed"}
+{"case":"quoted-line-fold","guardExit":1,"hookLoadedByGuard":false,"pnpmHonoursIt":false,"guardStderr":"[ERROR] can not read a block mapping entry; a multiline key may not be an implicit key (208:8) |  |  205 |   - \"ws@8.23.3\""}
+{"case":"explicit-key","guardExit":1,"hookLoadedByGuard":false,"pnpmHonoursIt":true,"guardStderr":"pnpm guard check FAILED: | - pnpm-workspace.yaml sets pnpmfile: hooks and config dependencies run code on every pnpm call and are not allowed"}
+{"case":"kebab-global","guardExit":0,"hookLoadedByGuard":false,"pnpmHonoursIt":false,"guardStderr":"[WARN] The following settings in pnpm-workspace.yaml were ignored because they are not written in camelCase: \"global-pnpmfile\" (use \"globalPnpmfile\")."}
+{"case":"camel-pnpmFile","guardExit":0,"hookLoadedByGuard":false,"pnpmHonoursIt":false,"guardStderr":"[WARN] The following settings in pnpm-workspace.yaml are not recognized by this version of pnpm and were ignored: \"pnpmFile\" (did you mean \"pnpmfile\"?)."}
+{"case":"tag-key","guardExit":1,"hookLoadedByGuard":false,"pnpmHonoursIt":true,"guardStderr":"pnpm guard check FAILED: | - pnpm-workspace.yaml sets pnpmfile: hooks and config dependencies run code on every pnpm call and are not allowed"}
+{"case":"npmrc-pnpmfile","guardExit":1,"hookLoadedByGuard":false,"pnpmHonoursIt":false,"guardStderr":"pnpm guard check FAILED: | - .npmrc sets a pnpmfile: hooks are not allowed"}
+{"case":"npmrc-globalPnpmfile","guardExit":0,"hookLoadedByGuard":false,"pnpmHonoursIt":false,"guardStderr":""}
+{"case":"package-json-pnpm-field","guardExit":0,"hookLoadedByGuard":false,"pnpmHonoursIt":false,"guardStderr":""}
+{"case":"default-pnpmfile-cjs","guardExit":1,"hookLoadedByGuard":false,"pnpmHonoursIt":true,"guardStderr":"pnpm guard check FAILED: | - .pnpmfile.* hooks are not allowed"}
+{"case":"default-pnpmfile-mjs","guardExit":1,"hookLoadedByGuard":false,"pnpmHonoursIt":true,"guardStderr":"pnpm guard check FAILED: | - .pnpmfile.* hooks are not allowed"}
+{"case":"env-pnpm_config_pnpmfile","guardExit":1,"hookLoadedByGuard":true,"pnpmHonoursIt":true,"guardStderr":"pnpm guard check FAILED: | - pnpmfile is configured by the user or global pnpm config: hooks are not allowed"}
+{"case":"env-PNPM_CONFIG_PNPMFILE","guardExit":1,"hookLoadedByGuard":true,"pnpmHonoursIt":true,"guardStderr":"pnpm guard check FAILED: | - pnpmfile is configured by the user or global pnpm config: hooks are not allowed"}
+{"case":"env-pnpm_config_global_pnpmfile","guardExit":1,"hookLoadedByGuard":true,"pnpmHonoursIt":true,"guardStderr":"pnpm guard check FAILED: | - globalPnpmfile is configured by the user or global pnpm config: hooks are not allowed"}
+{"case":"env-npm_config_pnpmfile","guardExit":0,"hookLoadedByGuard":false,"pnpmHonoursIt":false,"guardStderr":""}
