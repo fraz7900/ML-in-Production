@@ -423,6 +423,16 @@ checks, ordered account locks and fresh session validation, before releasing loc
 | 1942, 1961 | A ON committed, reply lost, B OFF, echo confirmed at A or dropped, A reconnects. Exact retry conflicts even without echo. Also reverse both bits. If A ON never served, B last_off still fences it. |
 | 1943 | Lose OFF before service, detach past 30 s, attach at +31 s. Identical OFF is still owed until settled even if the first read says ON. |
 
+**Delta acceptance tests at d5cbce0** (T-028.44/45, pr106-r3-opus-repro and pr106-r3-astra-replay).
+- 2041/1981: clone session and reservations. Delay A ON 101 base 0, commit B OFF 1, release A. Require OFF.
+  At A high 141, B OFF 101 must succeed without 41 more taps. Repeat with lost journal at high 80 (2042).
+- 2043: back up ON v0, write v1, restore, tap OFF with base 1. Require OFF and finite verification.
+  Back up OFF, delay ON 1, commit OFF 2, restore, release ON 1. Require OFF even if the backup instead held ON.
+- 2044: viewer OFF, compare idle with friend OFF held 1.1 s. Require identical 200 GET at +2 s. Vary snapshot
+  +50/+350 ms, confirm at GET ingress +60.2 s. Require identical 410. Repeat at expiry boundaries and on PUT.
+- 2045: after each merge parse GET, PUT and event fixtures with every supported reader. Making ownVersion
+  required first fails issueOffer. Run typecheck, contracts and DB routes at each step.
+
 ### 11.4 Schedule test (stacked PRs after #94; D-130 (5))
 
 **Harness.** Extend ReceiptServer with real toggles, warm-up, two sessions and 11.1. At service take snapshots,

@@ -135,6 +135,7 @@ def regression_cases():
     yield "1943", run(True, [("A", 1, 0, False)], detached=True) is False
     yield "1944/1962", phase_end(len(SEEDS["a"].split()), 2) == 15
     yield "1945", drain(False, True) == (True, False, 1)
+    yield "1981c/2043 future base OFF", not run(True, [("A", 2, 1, False)])
     off = ("B", 1, 0, False)
     stale = ("A", 1, 0, True)
     yield "unseen OFF", not run(False, [off, stale])
