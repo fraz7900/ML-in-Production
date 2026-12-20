@@ -7,6 +7,7 @@ import type { Pool } from "pg";
 import type { Config } from "../config.js";
 import { transact } from "../db.js";
 import { createLogging } from "../logging.js";
+import type { JoinOutcome } from "./join-check.js";
 
 // T-019.1c (join-check design section 1): the internal LiveKit webhook intake. It verifies the signature over the
 // raw body and stores the event in the inbox, keyed by event id. A separate Fastify instance, never part of the
@@ -82,7 +83,9 @@ function project(event: WebhookEvent): InboxItem | null | undefined {
   return identity && participantSid ? { ...base, identity, participantSid } : undefined;
 }
 
-export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (line: string) => void }): FastifyInstance {
+// `check` decides a stored event (T-019.1d); without it the intake only stores.
+export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (line: string) => void;
+  check?: (eventId: string) => Promise<JoinOutcome> }): FastifyInstance {
   const { pool, config } = options;
   const logging = createLogging(options.log ?? (() => undefined));
   const receiver = new WebhookReceiver(config.LIVEKIT_API_KEY, config.LIVEKIT_API_SECRET);
@@ -154,9 +157,17 @@ export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (li
         [item.id, item.kind, item.createdAt.toString(), item.roomName, item.roomSid, item.identity, item.participantSid]);
       });
     } catch {
-      // T-019.1d adds the fail-closed removal here; until then a DB error only reports.
+      // T-019.1d-ii adds the fail-closed removal here; until then a DB error only reports.
       logging.warnWebhook("livekit_inbox_unavailable");
       return respond(reply, 503);
+    }
+    if (options.check) {
+      try {
+        if (await options.check(item.id) === "ignored") logging.warnWebhook("livekit_event_ignored");
+      } catch {
+        logging.warnWebhook("livekit_check_failed");
+        return respond(reply, 503);
+      }
     }
     return respond(reply, 204);
   });
