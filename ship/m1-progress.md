@@ -1092,3 +1092,7 @@ WSL (as your normal user):
   CallSettings = reply shape); reviewers asked to judge. Round 2 launched: Astra delta on codex-personal (09329ba5) and
   Opus delta on claude5 (873c21d0). Slice 2 (PR #71) must then switch replies/events to CallSettingsState and the PUT to
   CallSettingsUpdate: folded into its fix pass after its running Opus review (eff48b2a).
+- 2026-12-19 22:00 EST codex-academic's 5-hour window had reset (~21:54; ai-status "window reset since"; the sampler
+  keeps the last reported 84% until the account is used). Launched under D-087: the T-027 slice 1 Astra round-2 delta
+  on codex-academic (ae2a6464, ca71ec1..711e0ef); it stops at once if the seat reports > ~85%. Seat logic note: after
+  a reset, read ai-status as well as the sampler.
