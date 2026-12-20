@@ -1,0 +1,125 @@
+{
+  "summary": "Fresh Opus second reviewer, round-3 delta (D-135) of PR #105 at d39563b against b11a80b. The diff only changes section 10 of join-check.md (+71/-16) and stays within the four D-135 findings. All four are fixed. F-T-019-1341/1361: new rule R13 gives every query a client expiry of its server cap + 500 ms, with defaults of 7 s / 7.5 s. It also adds idle_in_transaction_session_timeout 30 s and keepAlive, and transact() destroys an expired client. Replaying O-1361: the silent P1 client c2 expires by D + 2.5 s and is freed. The silent U on c3 is unknown at 2.5 s, so R9 stops, the target is admitted to R10 and the admission alert is raised. Pool exhaustion now ends within one expiry, and every R10 retry is bounded. F-T-019-1342/1362: replaying O-1362, the restart at 25 s happens after admission, so livekit_removal_unpersisted has already been raised. The long-residence variant now ends because the server kills the idle intake session at 30 s. R12's false 'fixed-code count on restart' wording is corrected. F-T-019-1363: U carries least(received_at), greatest(attempts) and alerted OR entry, and AT-r10-alerts tests it. F-T-019-1364: the harness is its own PR (1d-h). #108 at 3f6fed9 is 437 changed lines and has no harness, which matches. Gating checks: (1) A decision COMMIT is not cut off before Dc. At 3f6fed9, limitWaits sets the statement cap to the remaining budget + 2000 ms, so the COMMIT expiry is at least 2.5 s after it is sent, and Dc is 2 s after the gate. AT-late-commit (c), with a 2.4 s deferred-trigger COMMIT, is still received. A reply later than D + 2.5 s becomes a lost reply under R7: nothing is dispatched and the cleanup row stays for retryRoomCleanup. That is safe. (2) A destroyed client leaves locks for at most its cap + 30 s. The server ends a running statement at its statement_timeout, then ends the idle-in-transaction session at 30 s. T-016's longest legitimate idle gap is cleanRoom's media.close, at most about 8 s, so 30 s does not kill legitimate work. Session-level advisory locks (sendFenced) are outside the idle timeout, but that is pre-existing T-016 behaviour and not in this diff. (3) Alerts: livekit_removal_unpersisted is a separate per-admission code, not a claim. room_cleanup_stuck stays at least once, once per entry in memory, and the carried alerted flag prevents a second claim. A lost-reply U can yield one extra warning, which 'at least once' allows. R11 is unchanged. (4) D-001: an expiry marks a call 'unknown' and keeps the work; the idle timeout only rolls back uncommitted work; nothing settles a record on a timer. (5) D-004: the gap is unchanged, and the sweep is easier to keep available. Q3 (admission alert instead of section 4.5 'preserved across restart'): acceptable under D-135, which allows an 'explicitly documented outage-alert rule across restart'. The alert fires earlier than the threshold alert, a later restart cannot lose it, it is aggregate with no identifiers, and the section 4.5 sweep stays the removal backstop inside D-004. It is a different code, though, and it does not cover a target that is still in flight before admission. So it should be listed in the operator runbook (1394) and the pre-admission window should be closed or stated (1391). Neither gates. New findings: four MINOR (1391-1394), no BLOCKER or MAJOR. Notes, not findings: (a) transact() should skip ROLLBACK on an expired client and destroy it at once; otherwise the ROLLBACK queues behind the timed-out query and adds one more expiry. That is still bounded. (b) first-seen uses the app wall clock while the claim uses the database clock_timestamp(), so clock skew shifts the alert slightly. Out of D-135 scope, not gating: MINOR 1343 is unchanged (R10 timers are still cleared on app close, and AT-1302's ownership is still unspecified). MINOR 1344 is unchanged (line 538 still says each listed test 'fails on #104', including AT-1111). No code was run (node_modules is not installed); pg 8.23.1 / pg-pool 3.14.0 support per-query query_timeout, release(err) removal and the keepAlive and idle_in_transaction_session_timeout client options as documented.",
+  "findings": [
+    {
+      "id": "F-T-019-1341",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 467,
+      "title": "PR #105 — A silent U can bypass retention indefinitely",
+      "evidence": "R13 (lines 467-491): every query, including BEGIN, SET, COMMIT and ROLLBACK, gets query_timeout = its server cap + CLIENT_EXPIRY_MARGIN_MS (500 ms). An expiry counts as 'unknown' (R9) and the client is destroyed. R10's retry is 'bounded by R13', and an expired retry U keeps its backoff and alert progress (lines 430-431). Family C and D(iii) model 'silent', and AT-silent-call tests it.",
+      "test": "Replay of the Astra test: BEGIN or U is withheld. U expires at 2.5 s and counts as unknown, so the target goes into an R10 entry and the admission livekit_removal_unpersisted is raised. Retries advance their attempts and reach room_cleanup_stuck at the threshold.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1361",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 467,
+      "title": "PR #105 — A database call that never replies has no client-side expiry, so R9/R10/R12 can end nowhere and leak pool clients",
+      "evidence": "O-1361 replayed against R13. The silent P1 call on c2 expires by D + 2.5 s (decision cap = remaining budget + 2000 ms per limitWaits at 3f6fed9, + 500 ms) and is destroyed, which frees its slot. The silent U on c3 is unknown at 2.5 s: R9 stops, R10 admits and raises the alert. Dw answers 503. Pool exhaustion lasts at most one expiry (7.5 s at the defaults), during which acquires fail at 2.5 s and count as fails (lines 484-491). The keepAlive and idle_in_transaction_session_timeout settings cover idle sockets and orphaned sessions.",
+      "test": "O-1361 in pr105-r2-opus-orderings.md, replayed: every await settles within its cap + 0.5 s, or 2.5 s for an acquire; R12 holds. AT-silent-call ('after max such clients, a fresh acquire still succeeds') checks it.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1342",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 436,
+      "title": "PR #105 — Restart loses the stuck alert before inventory can identify the target",
+      "evidence": "The outage-alert rule (lines 436-450) raises livekit_removal_unpersisted at admission, on overflow refusal and at app close with the discarded count. An entry discarded by a restart was therefore already signalled. R12 (lines 463-466) now states this. D-135 allows an 'explicitly documented outage-alert rule across restart'. A target still in flight before admission is not covered; see F-T-019-1391 (MINOR).",
+      "test": "Astra test replayed: one admitted target, then a restart before its first retry. The admission alert is in the warning history before the restart. Overflow at 257 raises it for the refused target.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1362",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 436,
+      "title": "PR #105 — R10's owed room_cleanup_stuck alerts are lost silently on restart; R12 claims a fixed-code count that does not exist on that path",
+      "evidence": "O-1362 restart variant: E is admitted at t = 0, so livekit_removal_unpersisted is raised before the restart at 25 s. In a restart loop, every admission raises it. R12's 'fixed-code count' on restart now matches an alert that exists. Long-residence variant: idle_in_transaction_session_timeout 30 s ends the orphaned intake session, so later R10 U steps commit and entries are no longer held for hours. Fix option (a)/(b) style: the rule is explicitly documented, with no durable marker needed because the alert is raised before the restart can happen. No timer settles an entry (line 453, D-001).",
+      "test": "O-1362 restart and long-residence variants in pr105-r2-opus-orderings.md, replayed against R10 and R13. AT-r10-alerts checks the three alert triggers.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1363",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 433,
+      "title": "PR #105 — When an R10 entry persists, its alert clock resets (attempts 0, received_at = now)",
+      "evidence": "U now writes received_at = least(existing, first-seen at t_v), attempts = greatest(existing, entry attempts) and alerted = existing OR entry alerted (lines 433-435). D(iv) and AT-r10-alerts ('4 attempts and 59 s ... room_cleanup_stuck comes at the threshold') test it. Note: first-seen uses the app wall clock, while the claim compares with the database clock_timestamp(); skew shifts the alert time slightly. Not a finding.",
+      "test": "O-1362 reset variant replayed: the row starts at age 59 s and 4 attempts, and the next claim alerts at 60 s or 5 attempts.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1364",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 577,
+      "title": "PR #105 — The 1d-iii estimate of 'about 400' looks low: the shared harness plus seven DB tests plus the code is closer to 600",
+      "evidence": "Section 10.5 moves the no-DB harness (fake clock, Deferred, enumerator, oracle skeleton, families A0 and A) into its own PR, T-019.1d-h (about 250 lines). The stack order is iii, h, iv, iv-b, v. #108 (1d-iii) at 3f6fed9 is 437 changed lines across 8 files, with no harness, which matches.",
+      "test": "git diff --shortstat 0b8bb42 3f6fed9 -- projects/yaarian gives 393 insertions and 44 deletions; git grep for ADV, Deferred or the enumerator at 3f6fed9 finds none.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1391",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 463,
+      "title": "PR #105 — R12 says the outage alert 'has already been raised' on restart, but a fail-closed target with no row is in flight up to about 10 s before admission",
+      "evidence": "R12 (lines 463-466, new): 'on overflow, restart or storage loss ... the sweep backstop. In the last case the R10 livekit_removal_unpersisted alert has already been raised.' R10 (line 443) guarantees this only 'after admission'. A target enters R10 only when U fails or is unknown, so on the fail-closed path with no committed intake, the target exists only in the handler from the intake failure until admission: P3 up to Dr (5 s), then U (acquire up to 2.5 s, or call expiry 2.5 s). A restart in that window loses the target and any alert. The sweep still removes the participant within D-004's gap, and any other admission during the outage still signals the operator, so this is MINOR. It is an overclaim in new text.",
+      "test": "Ordering: the database is down and LiveKit lists return 503. At t = 0 a verified join arrives; the intake acquire fails at 2.5 s, so the request fails closed. P3 runs until about 7.5 s ('not done'). U's acquire is pending when the process restarts at t = 8 s. No R10 entry was admitted, no livekit_removal_unpersisted was raised and no row exists. Fix: admit the target to R10 (and raise the alert) when a fail-closed chain starts without a row known to be committed, or narrow R12 to 'after admission' and state the in-flight window.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1392",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 557,
+      "title": "PR #105 — R13's pool and session settings live only in app.ts, but the DB acceptance tests inject their own pool, so AT-silent-call does not test the production settings",
+      "evidence": "R13 (line 472) and slice 1d-iv-b (line 579) put the default statement_timeout and query_timeout, keepAlive and idle_in_transaction_session_timeout in app.ts. At 3f6fed9, app.ts:45 builds the pool only when options.pool is absent. The DB tests pass db.pool from test-db.ts:34 (new Pool({ connectionString, connectionTimeoutMillis: 2500 })), as AT-late-commit (c) does in join-removal.test.ts. So AT-silent-call's 'idle-in-transaction intake session is ended by the server' and the default-expiry paths need the test pool configured separately, and can drift from production.",
+      "test": "git show 3f6fed9:projects/yaarian/services/backend/src/app.ts | sed -n 45p, and git show 3f6fed9:projects/yaarian/services/backend/src/test-db.ts | sed -n 34p. Suggest one exported pool-options constant used by both, and an assertion that the test pool's SHOW idle_in_transaction_session_timeout returns 30s.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1393",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 472,
+      "title": "PR #105 — The app-wide 7 s default statement cap reaches every critical area and is shorter than cleanRoom's call-row lock hold of up to about 10 s",
+      "evidence": "R13 sets statement_timeout to 7 s for any query without its own cap, for the whole app (calls, consent, safety, auth). Slice 1d-iv-b (line 579) and the section 10.5 preamble describe it as touching only rooms plus non-critical db.ts and app.ts. At 3f6fed9, T-016 cleanRoom (media.ts:241) holds the ended call's row lock (FOR UPDATE) across a probe (2 s RPC) and then media.close: parallel removes, DeleteRoom, confirmedAbsent probe and a final probe, each with a 2 s RPC timeout. That is up to about 10 s. Any lockCall on that ended call, for example the second party's end request, now fails at 7 s with an error instead of waiting. Block (safety/routes.ts:47-50) locks only ringing or accepted calls, and lockAccounts is not held by cleanRoom, so no safety action is affected. Impact is a spurious error on an already-ended call, so this is MINOR.",
+      "test": "Ordering: A ends the call, and cleanRoom starts with LiveKit answering each RPC at about 1.9 s. At t = 0.2 s, B's end request calls lockCall on the same call; the call-row FOR UPDATE waits. At t = 7.2 s the statement is cancelled by the 7 s default, so B gets an error. Before R13 it got the ended-call answer at about 10 s. Fix: set the default above the longest legitimate lock hold (for example 12 s, which keeps the client expiry at 12.5 s), or state the reach and the affected routes in 1d-iv-b.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1394",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 448,
+      "title": "PR #105 — The admission alert replaces section 4.5's 'preserved across restart', but the runbook does not list it, and its stated meaning does not fit the healthy-database case",
+      "evidence": "Line 448 makes livekit_removal_unpersisted the substitute for room_cleanup_stuck on unpersisted entries. Section 4.5 (line 168) still says 'preserved across restart' without a cross-reference. The operator runbook (section 4.6, lines 180-185) and the 1d-iv-b slice (line 579) do not list the new code or say that it must page like room_cleanup_stuck. The operator reading (lines 449-450: 'after the database recovers, confirm that the section 4.5 sweep has run') assumes an outage. R9's own example (lines 424-425: a late denial holds the row lock past U's 2 s cap) raises it on a healthy database under lock contention.",
+      "test": "R9 example, replayed: the late decision COMMIT holds the inbox row lock longer than 2 s while the fail-closed U waits. U times out, the target is admitted to R10 and livekit_removal_unpersisted is raised with no outage. The next retry's U is a no-op and drops the entry. Fix: add the code, its meaning ('a verified join was neither removed nor recorded at that moment') and the action to section 4.6 and to the README in 1d-iv-b, and cross-reference R10 from section 4.5.",
+      "decision": null
+    }
+  ]
+}
