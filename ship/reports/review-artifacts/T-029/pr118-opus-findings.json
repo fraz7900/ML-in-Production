@@ -1,0 +1,65 @@
+{
+  "summary": "Opus second review, round 1, PR #118 (T-029 S0a) at e4a1e26. Verdict: FAIL (2 open MAJOR, class new). What I checked and found: the PR is test-only (4 new files under services/backend/src, no production, shared or dependency change). npm ci --ignore-scripts, typecheck and lint pass. On the PR head, pair-lock.test.ts with YAARIAN_T029_S0_FENCE=1 gave the same result in 3 of 3 runs: 7 passed; H-124, H-101 and H-141 failed as 'coupled'; H-121 failed with 'column lock_seq does not exist'. No t029_* connections were left in pg_stat_activity afterwards. The PR merges cleanly onto origin/main 66fdd23 (merge-tree, no lockfile change). On the merged tree the full backend suite passes (24 files, 496 passed, 4 skipped) and the 4 red tests fail for the same reasons. With the S0b fence (#119, 91eed5e) all 13 tests pass and the scan reports 0 violations. The guards serialize correctly: each one requires the block to be blocked behind V's backend, not just ordered after it by HTTP response. The oracle decides 'completed' only after V's response, which is sent after its COMMIT, while F is still blocked. The 'coupled' wait it detects is persistent, so the oracle is deterministic. Gaps: (1) H-124 and H-101 park the block before its INSERT's foreign-key KEY SHARE locks on the account rows. On the S0b fence, the design's real C9 and C8 orderings, and the PR's own H-124 parked after the block's rows, still couple, yet the PR's tests pass. (2) H-141 retries only as the request's sender, so a fence whose terminal shortcut covers only the sender passes it. (3) The scan's S0 rules are weaker than the design's P-static (presence and textual checks); the runtime tests caught both scan mutations I tried. Reproductions: ship/reports/review-artifacts/T-029/pr118-opus-repro.test.ts.",
+  "findings": [
+    {
+      "id": "F-T-029-321",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/pair-lock.test.ts",
+      "line": 111,
+      "title": "PR #118 — H-124/H-101 park the block before its FK row locks, so they pass a fence that leaves the C9/C8 couplings open",
+      "evidence": "parkedBlock() holds `LOCK TABLE blocks IN SHARE ROW EXCLUSIVE MODE`, so F's POST /v1/blocks waits when it opens `INSERT INTO blocks`, before the foreign keys blocks.blocker and blocks.target take FOR KEY SHARE on both account rows. Design section 4 'Park' says the park lock must be one 'F's request reaches only after its own keys and rows'. Design C9 (Opus 124) is 'F blocks G while G's row is busy' and C8 is 'X's block of F waits on F'; H-101/H-124 must be red on main and green in S0. On the S0b fence (91eed5e) the block no longer takes account FU but still takes KEY SHARE on the blocker's row through the FK check. Pair paths keep the transitional lockAccounts FOR UPDATE, which conflicts with KEY SHARE. Measured on 91eed5e, 3 of 3 runs, verdict 'coupled' each time: (a) the holder takes FOR UPDATE on G's row, F's block of G waits on it, and V's chat with F waits on F's backend; (b) X<F<V, the holder takes FOR UPDATE on F's row, X's block of F waits on it, and V's chat with X waits on X; (c) the PR's own H-124 with the park moved to the `friendships` table (after the INSERT and its FK checks) also gives 'coupled'. Meanwhile the PR's H-124 and H-101 pass on 91eed5e. So the tests mark S0 green for H-124/H-101 while the orderings they name still let F's block delay V. The park point is the only window in the block's transaction where the fence holds no lock that conflicts with V's chat.",
+      "test": "ship/reports/review-artifacts/T-029/pr118-opus-repro.test.ts: F-321a, F-321b, F-321c (copy to services/backend/src on 91eed5e; they fail with kind 'coupled')",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-322",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/pair-lock.test.ts",
+      "line": 142,
+      "title": "PR #118 — H-141 retries only as the request sender, so a terminal-request precheck limited to the sender passes",
+      "evidence": "In H-141, callEnabled(f, v) makes F the sender and V the recipient (befriend: a sends, b accepts), and the redundant 'accept' is sent by F, the sender. Design section 3 (S0-3) says that for every membership transition, a terminal request answers 409 from a plain-read precheck without taking P X. Mutation on 91eed5e: friends.ts checkRespond changed to `if (initial.status !== \"pending\" && initial.sender === me) throw new HttpError(409, \"conflict\")`. The PR's H-141 still passes. The reviewer test, in which V (the recipient, the only party who can accept) retries 'accept' while F's revoke is parked, returns 'coupled': the retry queues P X behind F's P S. On the unmodified 91eed5e the reviewer test passes, so it is a valid green test.",
+      "test": "ship/reports/review-artifacts/T-029/pr118-opus-repro.test.ts: F-322 (passes on 91eed5e; fails with 'coupled' under the sender-only precheck mutation described in the file header)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-323",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 26,
+      "title": "PR #118 — the S0 scan rules are presence and textual checks, weaker than the design's S0 rules and P-static",
+      "evidence": "S0-1 only checks that the string `pg_advisory_xact_lock_shared(` appears somewhere in db.ts. It does not check that the pair helper takes P shared, or that it takes it before the account FU. S0-2 only flags a textual `lockAccounts(` call under the nearest `app.post(...)` line. A raw `SELECT ... FROM accounts ... FOR UPDATE` in a membership route, or a wrapper defined outside the route, is not flagged, although the design says membership takes 'no account FU at all'. S0-5 exempts the whole of rooms/media.ts rather than its one send fence. It also misses `pg_advisory_unlock_all()` and a space before '(', and the design's 'on the transaction's own client' rule is not checked. Mutations on 91eed5e, both at once: (i) lockPairKeys skips P when pair === 'shared'; (ii) the block route adds `SELECT 1 FROM accounts WHERE id = ANY($1) ORDER BY id COLLATE \"C\" FOR UPDATE`. The scan prints '44 lock sites, 0 S0 violations (enforced)'. The runtime tests did catch both: H-124, H-101 and H-121 failed. So this is at most MINOR, but the scan cannot serve as the per-slice P-static gate the design describes.",
+      "test": "Mutations (i) and (ii) as described, applied on 91eed5e: `npx vitest run src/lock-sites.test.ts` passes with 0 violations",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-324",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/pair-lock.test.ts",
+      "line": 68,
+      "title": "PR #118 — guard and H-121 completion order is HTTP response order, not transaction end",
+      "evidence": "PairLockScenario.start() (pair-lock-harness.ts:87) records `order` when the inject() promise settles, and the guards (`first.order < second.order`) and H-121 (`blocking.order < later.order`) compare those ranks. HTTP settle order is not commit order: the PR itself disables the check for 161.4 because POST /v1/calls answers after a second transaction. Serialization is still proven independently: park(friend, block, viewer) requires the block to be blocked behind V's backend, and H-121 asserts that the chat gets 404. So this is a flake risk, not a false pass. A fix: judge order by commit, for example with xact_commit_timestamp or by polling which backend goes idle first.",
+      "test": "Inspection; see the 161.4 adaptation in the PR body",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-325",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/pair-lock.test.ts",
+      "line": 106,
+      "title": "PR #118 — S0 test items of the design are missing without a note: P-deadlock and the equality oracle",
+      "evidence": "Design section 5, slice 0 lists 'the harness, the regression guards, H-101, H-121, H-124, H-141, P-static and P-deadlock', and design section 4 oracle 2 requires equality with the idle twin. The PR body defers the equality oracle and H-102/103/108/122/123, but never mentions P-deadlock, and no S0 deadlock case is in the diff. On main, H-121 is red because of a schema error (lock_seq is missing), not because of the S0-4 ordering. That is acceptable for a skip-until-fence test, but it shows nothing about fairness on main.",
+      "test": "Inspection of the diff against design 3fdab41 sections 4 and 5",
+      "decision": null
+    }
+  ]
+}
