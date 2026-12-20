@@ -3,7 +3,7 @@ import type { PoolClient } from "pg";
 
 import { callDeadline, expireCall, lockCall, relationship } from "../calls/routes.js";
 import { warmUp } from "../consent/routes.js";
-import { dbNow, one, type Db } from "../db.js";
+import { dbNow, lockAccounts, one, transact, type Db } from "../db.js";
 import { change, type Deliver } from "../delivery.js";
 import type { Services } from "../services.js";
 import { queueRoomCleanup, type RoomInfo } from "./media.js";
@@ -18,6 +18,26 @@ export class JoinCheckError extends Error {}
 
 // A statement may wait for locks up to the budget, then needs this much to run.
 const STATEMENT_SLACK_MS = 2_000;
+
+// One total budget for everything the check waits on (F-T-019-1201). Before each statement that can wait, the lock
+// and statement timeouts are reset to what is left of the deadline; none is left means a check error.
+async function limitWaits(db: PoolClient, deadline: number): Promise<void> {
+  const left = Math.floor(deadline - Date.now());
+  if (left < 1) throw new JoinCheckError();
+  await db.query(`SET LOCAL lock_timeout = ${left}`);
+  await db.query(`SET LOCAL statement_timeout = ${left + STATEMENT_SLACK_MS}`);
+}
+
+// Pool acquisition has its own, longer timeout: the caller still stops waiting at the deadline. The abandoned work
+// ends on its own because every statement it runs is bounded.
+function within<T>(deadline: number, work: Promise<T>): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  const expired = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new JoinCheckError()), Math.max(0, deadline - Date.now()));
+  });
+  work.catch(() => undefined);
+  return Promise.race([work, expired]).finally(() => clearTimeout(timer));
+}
 
 interface InboxRow {
   event_id: string;
@@ -100,25 +120,39 @@ async function decideUnderLock(db: PoolClient, deliver: Deliver, services: Servi
 
 async function attempt(services: Services, eventId: string, deadline: number): Promise<JoinOutcome | "outdated"> {
   const { pool } = services;
-  const row = await one<InboxRow>(pool, `SELECT event_id, kind, work, room_name, room_sid, identity, participant_sid
-    FROM livekit_inbox WHERE event_id = $1 AND state = 'pending'`, [eventId]);
-  if (!row) return "done";
-  if (row.kind !== "participant_joined" || row.work !== "check") return "pending";
-  const snapshot = await readGeneration(pool, row.room_name);
-  if (!snapshot) {
-    // Scope own_calls: a room that is no call in this database is none of our business (exclusive scope is T-019.1g).
-    await completeRow(pool, eventId);
-    return "ignored";
-  }
+  // The first reads are bounded like every later statement (F-T-019-1202).
+  const first = await transact(pool, async (db) => {
+    await limitWaits(db, deadline);
+    const row = await one<InboxRow>(db, `SELECT event_id, kind, work, room_name, room_sid, identity, participant_sid
+      FROM livekit_inbox WHERE event_id = $1 AND state = 'pending'`, [eventId]);
+    if (!row) return "done" as const;
+    if (row.kind !== "participant_joined" || row.work !== "check") return "pending" as const;
+    const snapshot = await readGeneration(db, row.room_name);
+    if (!snapshot) {
+      // Scope own_calls: a room that is no call in this database is none of our business (exclusive scope is T-019.1g).
+      await completeRow(db, eventId);
+      return "ignored" as const;
+    }
+    return { row, snapshot };
+  });
+  if (typeof first === "string") return first;
+  const { row, snapshot } = first;
   const room = await probeRoom(services, row.room_name);
-  const wait = Math.max(1, Math.floor(deadline - Date.now()));
   return change(pool, async (db, deliver) => {
-    await db.query(`SET LOCAL lock_timeout = ${wait}`);
-    await db.query(`SET LOCAL statement_timeout = ${wait + STATEMENT_SLACK_MS}`);
+    await limitWaits(db, deadline);
     const locked = await one<InboxRow>(db, `SELECT event_id, kind, work, room_name, room_sid, identity, participant_sid
       FROM livekit_inbox WHERE event_id = $1 AND state = 'pending' FOR UPDATE`, [eventId]);
     if (!locked) return "done";
     if (locked.work !== "check") return "pending";
+    // lockCall takes these locks in this order with no budget of its own, and a wait per statement could add up to
+    // more than the budget (F-T-019-1201). Take them here, each wait limited to what is left; lockCall then finds
+    // them already held.
+    const parties = await one<{ caller: string; callee: string }>(db, "SELECT caller, callee FROM calls WHERE id = $1", [locked.room_name]);
+    if (!parties) throw new JoinCheckError();
+    await limitWaits(db, deadline);
+    await lockAccounts(db, parties.caller, parties.callee);
+    await limitWaits(db, deadline);
+    await db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [locked.room_name]);
     return decideUnderLock(db, deliver, services, locked, snapshot, room);
   });
 }
@@ -129,7 +163,7 @@ export async function processInboxEvent(services: Services, eventId: string): Pr
   const deadline = Date.now() + services.config.JOIN_CHECK_LOCK_WAIT_MS;
   try {
     while (Date.now() < deadline) {
-      const outcome = await attempt(services, eventId, deadline);
+      const outcome = await within(deadline, attempt(services, eventId, deadline));
       if (outcome !== "outdated") return outcome;
     }
   } catch {
