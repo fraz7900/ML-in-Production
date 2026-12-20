@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "PASS",
+  "reviewed_head": "d880fdf82a442a529db8cbf566ba8b464f94a419",
+  "base": "87c1595b5d9285dc33a9579b77cab004032502e1",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-5",
+    "agent_id": "8520d70c-93bf-466e-b68b-02ec32f2d2ab"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T23:53:19.208901+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-030-721",
+      "same_as": "F-T-030-701",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/delivery.ts",
+      "line": 334,
+      "evidence": "Per-frame socket authorization now runs transactWithin(pools.foreground, SOCKET_AUTHORIZE_BUDGET_MS, ...). The structural bound is unchanged: Gate(WORKERS=4) holds it to at most 4 of the 10 default foreground connections. The saved reproduction pr134-astra-701.test.ts passes at head and fails with 'closed 1008' when the checkout alone is reverted. P2 in pool-isolation.test.ts now opens a socket and requires consent.updated within the budget, with the socket still OPEN, both idle and while the saturated partition (maintenance or delivery) holds its only connection. The delivery case also fails on the revert, so P2 genuinely guards the socket path. The PR body's routing table records that socket authorization uses foreground.",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-722",
+      "same_as": "F-T-030-702",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/app.ts",
+      "line": 131,
+      "evidence": "The PR body now has 'Routing follow-ups under D-176 item 3'. I checked every reference at d880fdf: app.ts:131 registerCalls and app.ts:132 registerRooms receive foreground services; calls/routes.ts:298 is deliverRing in the change() path; calls/routes.ts:221 is the initial ring eligibility transact(pool, ...) and 224-229 is the VoIP eligibility one(pool, ...) on foreground; rooms/routes.ts:19-29 is the token route on services.pool; rooms/webhook.ts:92-96 is buildWebhookApp's caller-supplied pool and 173-177 the inbox INSERT; app.ts:135-148 shows retryInbox on maintenanceServices. The list is complete. A grep for pools./maintenancePool outside app.ts and delivery.ts finds no other site. Standard-push eligibility from chat.ts:64 and consent/routes.ts:190 goes through pushPools, which maps both foreground and maintenance to delivery. The routing table covers each partition's work.",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-723",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/config.ts",
+      "line": 32,
+      "evidence": "The default of 6 is kept, with its reasoning in config.ts:31 and the PR body. I accept the reasoning. With socket authorization on foreground, the only delivery-pool user is friendshipPushEligible (delivery.ts:215-217 via pushPools). Its calls happen inside a push job: Delivery.enqueuePush admits a job only while outstanding.size < WORKERS (4). The outstanding entry is held until the send promise really settles, including any eligibility query still running after the 1.5 s timeout abort. Within one job, canSend is awaited sequentially (delivery.ts:164); no in-repo Push provider calls it in parallel. So at most 4 delivery checkouts can be in flight against 6. VoIP eligibility uses the foreground pool (listed under 722), not delivery. The defaults total 22, and config.ts:55-57 enforces the sum against DB_MAX_CONNECTIONS minus the reserve.",
+      "decision": null
+    }
+  ]
+}
