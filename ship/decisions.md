@@ -2903,7 +2903,7 @@ six are the recommended options"). The operator's message, quoted:
 - Effect: from now on the orchestrator merges nothing and asks no worker to. PROJECT.md's tasks-only clause is
   superseded by this instruction for this run; a PROJECT.md change to match is for the human.
 
-## D-149 (PENDING; asked 2026-12-20 ~12:15 EST): T-029 lock-coupling design (#115) after the D-147 check
+## D-149 (ANSWERED, see D-150; asked 2026-12-20 ~12:15 EST): T-029 lock-coupling design (#115) after the D-147 check
 
 - Asked by: the orchestrator. D-147 allowed one limited pass and one Astra and one Opus check; anything still open goes
   to the human.
@@ -2928,3 +2928,16 @@ six are the recommended options"). The operator's message, quoted:
   (b) Split the remaining staged-transition and consent issues into a separate design note reviewed on its own
       (Astra's suggestion) before any slice except S0 starts.
   (c) Another full design pass on #115 before any code.
+
+## D-150 (2026-12-20 10:54 EST, operator message): answer to D-149, T-029 design baseline
+
+- Channel: relayed by the operator under the human's standing authority (RECOMMENDED option). Operator's message,
+  quoted: "D-149 = (a) under the human's standing authority (RECOMMENDED; relayed): accept #115 at 3fdab41 as the T-029
+  design baseline with Astra's findings (102, 181-184, 144, 146, 147) recorded OPEN, not waived; every implementation
+  slice commits the matching saved reproductions as failing tests first and closes them; fresh Astra + Opus per slice;
+  start S0 (block fence) as a test-harness PR plus the fence; T-030 consent slices 4-6 wait until after T-029 S1.
+  T-030 slice 1 (the contract) is your own interface-lock work: start it now, no OK needed. PR #114 (PROJECT.md gate)
+  stays for the human."
+- Answer: (a). Changes: #115 at 3fdab41 is the T-029 design baseline (not merged; F-T-029-102, 144, 146, 147, 181-184
+  OPEN); S0 starts as two stacked PRs (test harness, then the fence); T-030 slices 4-6 wait for T-029 S1; the
+  orchestrator writes T-030 slice 1 (contract) now. The operator's loop runs until about 13:55 EST; at most 3 workers.
