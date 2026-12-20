@@ -28,6 +28,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
     DB_MAX_CONNECTIONS: integer(1).default(100),
     DB_FOREGROUND_POOL_SIZE: integer(1).default(10),
     DB_MAINTENANCE_POOL_SIZE: integer(1).default(3),
+    // Standard push eligibility has up to four in-flight jobs, leaving two connections of headroom.
     DB_DELIVERY_POOL_SIZE: integer(1).default(6),
     // One connection stays checked out for session revocation notifications.
     DB_PRE_AUTH_POOL_SIZE: integer(2).default(3),

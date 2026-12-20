@@ -3,21 +3,22 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { Pool } from "pg";
 import { expect, it } from "vitest";
 
-import { buildApp } from "./app.js";
-import { transactWithin } from "./budget.js";
+import { buildApp, startServer } from "./app.js";
+import { SOCKET_AUTHORIZE_BUDGET_MS, transactWithin } from "./budget.js";
 import { readConfig } from "./config.js";
 import { PairLockScenario } from "./pair-lock-harness.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 it.skipIf(skipDbTests).each(["maintenance", "delivery"] as const)(
-  "P2 foreground consent stays within budget while %s has no connection to grant", async (partition) => {
+  "P2 foreground consent and socket authorization stay within budget while %s has no connection to grant", async (partition) => {
     const suite = await isolatedDatabase();
     const scenario = new PairLockScenario(suite);
-    const openPool = () => new Pool({ connectionString: suite.config.DATABASE_URL, max: 1, connectionTimeoutMillis: 2_500 });
-    const pools = { foreground: openPool(), maintenance: openPool(), delivery: openPool(), preAuth: openPool() };
+    const openPool = (max = 1) => new Pool({ connectionString: suite.config.DATABASE_URL, max, connectionTimeoutMillis: 2_500 });
+    const pools = { foreground: openPool(), maintenance: openPool(), delivery: openPool(), preAuth: openPool(2) };
     // The legacy single-pool app uses the saturated pool. The partitioned app uses the named pools.
     const options = { ...suite, pool: pools[partition], pools };
     const app = buildApp(options);
+    let socket: WebSocket | undefined;
     try {
       const [viewer, friend] = await scenario.users(2);
       const id = await scenario.callEnabled(viewer!, friend!);
@@ -25,6 +26,20 @@ it.skipIf(skipDbTests).each(["maintenance", "delivery"] as const)(
         headers: { authorization: `Bearer ${viewer!.sessionToken}` } });
       const idle = await request();
       expect(idle.statusCode).toBe(200);
+      const port = await startServer(app, 0);
+      const ws = new WebSocket(`ws://127.0.0.1:${port}/v1/events`, ["yaarian.v1", viewer!.sessionToken]);
+      socket = ws;
+      await expect.poll(() => ws.readyState).toBe(WebSocket.OPEN);
+      const expectConsentEcho = async () => {
+        let eventType: string | undefined;
+        ws.onmessage = (event) => { eventType = (JSON.parse(String(event.data)) as { type: string }).type; };
+        const response = await app.inject({ method: "PUT", url: `/v1/friendships/${id}/call-consent`,
+          headers: { authorization: `Bearer ${viewer!.sessionToken}` }, payload: { friendshipId: id, enabled: true } });
+        expect(response.statusCode).toBe(200);
+        await expect.poll(() => eventType, { timeout: SOCKET_AUTHORIZE_BUDGET_MS }).toBe("consent.updated");
+        expect(ws.readyState).toBe(WebSocket.OPEN);
+      };
+      await expectConsentEcho();
       const holder = await pools[partition].connect();
       let queued: Promise<unknown> | undefined;
       try {
@@ -36,11 +51,13 @@ it.skipIf(skipDbTests).each(["maintenance", "delivery"] as const)(
         expect(busy.json()).toEqual(idle.json());
         expect(performance.now() - started).toBeLessThan(2_000);
         expect(pools[partition].waitingCount).toBe(1);
+        await expectConsentEcho();
       } finally {
         holder.release();
         await queued;
       }
     } finally {
+      socket?.close();
       await app.close();
       await Promise.all(Object.values(pools).map((pool) => pool.end()));
       await scenario.finish();
