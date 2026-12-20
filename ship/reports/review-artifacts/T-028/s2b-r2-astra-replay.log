@@ -1,0 +1,142 @@
+05e9730
+Original suites
+exit 0
+ ✓ src/consent-migration.test.ts > consent receipts migration > preserves every old column and starts old mutual friendships unconfirmed
+ ✓ src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 901 sends the original still-current offer after equality rotates the generation
+      Tests  25 passed (25)
+Authorization-time reseal
+['src/consent-receipts.test.ts'] 0
+      Tests  24 passed (24)
+['src/identity.test.ts', '-t', '1002'] 1
+      Tests  1 failed | 26 skipped (27)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected false to be true // Object.is equality
+Restored source plus saved probes
+exit 1
+ × src/identity.test.ts > T-028 receipt-confirmed consent > 1003 confirm reports internal at 500 when the rate store is unavailable
+ ✓ src/identity.test.ts > T-028 receipt-confirmed consent > 1002 queued receipt is identical and conflict leaves generation intact
+ ✓ src/identity.test.ts > T-028 receipt-confirmed consent > 1004 settings PUT rejects revision and keeps the initial pair
+ FAIL  src/identity.test.ts > T-028 receipt-confirmed consent > 1003 confirm reports internal at 500 when the rate store is unavailable
+AssertionError: expected 503 to be 500 // Object.is equality
+      Tests  1 failed | 2 passed | 24 skipped (27)
+Other mutations and later migrations
+1001 reset non-default account fields 0
+      Tests  1 passed (1)
+1002 reissue queued offer with captured generation on dispatch 0
+      Tests  1 passed | 23 skipped (24)
+settings revision input accepted 0
+      Tests  94 passed (94)
+013_later.sql 0
+      Tests  1 passed (1)
+999_noop.sql 1
+      Tests  1 failed (1)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/consent-migration.test.ts > consent receipts migration > preserves every old column and starts old mutual friendships unconfirmed
+error: duplicate key value violates unique constraint "schema_migrations_pkey"
+2a59651
+Original suites
+exit 1
+ ✓ src/consent-migration.test.ts > consent receipts migration > preserves every old column and starts old mutual friendships unconfirmed
+ ✓ src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 901 / 1002 sends the original still-current receipt and leaves the watermark intact on confl
+ × src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 1003 returns 500 internal when the confirmation rate store is unavailable
+ ✓ src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 1003 retains the 429 response when confirmation is rate limited
+ ✓ src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 1004 rejects a settings PUT carrying revision and preserves the initial settings
+ FAIL  src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 1003 returns 500 internal when the confirmation rate store is unavailable
+AssertionError: expected 503 to be 500 // Object.is equality
+      Tests  1 failed | 27 passed (28)
+Authorization-time reseal
+['src/consent-receipts.test.ts'] 1
+      Tests  2 failed | 25 passed (27)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: The delivered receipt matches the issued receipt: expected false to be true // Object.is equality
+AssertionError: expected 503 to be 500 // Object.is equality
+['src/identity.test.ts', '-t', '1002'] 1
+      Tests  2 failed | 28 skipped (30)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: The delivered receipt matches the issued receipt: expected false to be true // Object.is equality
+AssertionError: expected false to be true // Object.is equality
+Restored source plus saved probes
+exit 1
+ ✓ src/identity.test.ts > T-028 receipt-confirmed consent > 901 / 1002 sends the original still-current receipt and leaves the watermark intact on conflict
+ × src/identity.test.ts > T-028 receipt-confirmed consent > 1003 returns 500 internal when the confirmation rate store is unavailable
+ ✓ src/identity.test.ts > T-028 receipt-confirmed consent > 1003 retains the 429 response when confirmation is rate limited
+ ✓ src/identity.test.ts > T-028 receipt-confirmed consent > 1004 rejects a settings PUT carrying revision and preserves the initial settings
+ × src/identity.test.ts > T-028 receipt-confirmed consent > 1003 confirm reports internal at 500 when the rate store is unavailable
+ ✓ src/identity.test.ts > T-028 receipt-confirmed consent > 1002 queued receipt is identical and conflict leaves generation intact
+ ✓ src/identity.test.ts > T-028 receipt-confirmed consent > 1004 settings PUT rejects revision and keeps the initial pair
+ FAIL  src/identity.test.ts > T-028 receipt-confirmed consent > 1003 returns 500 internal when the confirmation rate store is unavailable
+AssertionError: expected 503 to be 500 // Object.is equality
+ FAIL  src/identity.test.ts > T-028 receipt-confirmed consent > 1003 confirm reports internal at 500 when the rate store is unavailable
+AssertionError: expected 503 to be 500 // Object.is equality
+      Tests  2 failed | 5 passed | 23 skipped (30)
+Other mutations and later migrations
+1001 reset non-default account fields 1
+      Tests  1 failed (1)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/consent-migration.test.ts > consent receipts migration > preserves every old column and starts old mutual friendships unconfirmed
+AssertionError: expected [ { id: 'acct_a', …(13) }, …(2) ] to deeply equal [ { id: 'acct_a', …(13) }, …(2) ]
+1002 reissue queued offer with captured generation on dispatch 1
+      Tests  1 failed | 26 skipped (27)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 901 / 1002 sends the original still-current receipt and leaves the watermark i
+AssertionError: The delivered receipt matches the issued receipt: expected false to be true // Object.is equality
+settings revision input accepted 1
+      Tests  2 failed | 95 passed (97)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 1003 returns 500 internal when the confirmation rate store is unavailable
+AssertionError: expected 503 to be 500 // Object.is equality
+ FAIL  src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 1004 rejects a settings PUT carrying revision and preserves the initial settin
+AssertionError: expected 200 to be 400 // Object.is equality
+013_later.sql 0
+      Tests  1 passed (1)
+999_noop.sql 0
+      Tests  1 passed (1)
+31fdb49
+Original suites
+exit 0
+ ✓ src/consent-migration.test.ts > consent receipts migration > preserves every old column and starts old mutual friendships unconfirmed
+ ✓ src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 901 / 1002 sends the original still-current receipt and leaves the watermark intact on confl
+ ✓ src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 1003 returns 500 internal when the confirmation rate store is unavailable
+ ✓ src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 1003 retains the 429 response when confirmation is rate limited
+ ✓ src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 1004 rejects a settings PUT carrying revision and preserves the initial settings
+      Tests  28 passed (28)
+Authorization-time reseal
+['src/consent-receipts.test.ts'] 1
+      Tests  1 failed | 26 passed (27)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: The delivered receipt matches the issued receipt: expected false to be true // Object.is equality
+['src/identity.test.ts', '-t', '1002'] 1
+      Tests  2 failed | 28 skipped (30)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: The delivered receipt matches the issued receipt: expected false to be true // Object.is equality
+AssertionError: expected false to be true // Object.is equality
+Restored source plus saved probes
+exit 0
+ ✓ src/identity.test.ts > T-028 receipt-confirmed consent > 901 / 1002 sends the original still-current receipt and leaves the watermark intact on conflict
+ ✓ src/identity.test.ts > T-028 receipt-confirmed consent > 1003 returns 500 internal when the confirmation rate store is unavailable
+ ✓ src/identity.test.ts > T-028 receipt-confirmed consent > 1003 retains the 429 response when confirmation is rate limited
+ ✓ src/identity.test.ts > T-028 receipt-confirmed consent > 1004 rejects a settings PUT carrying revision and preserves the initial settings
+ ✓ src/identity.test.ts > T-028 receipt-confirmed consent > 1003 confirm reports internal at 500 when the rate store is unavailable
+ ✓ src/identity.test.ts > T-028 receipt-confirmed consent > 1002 queued receipt is identical and conflict leaves generation intact
+ ✓ src/identity.test.ts > T-028 receipt-confirmed consent > 1004 settings PUT rejects revision and keeps the initial pair
+      Tests  7 passed | 23 skipped (30)
+Other mutations and later migrations
+1001 reset non-default account fields 1
+      Tests  1 failed (1)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/consent-migration.test.ts > consent receipts migration > preserves every old column and starts old mutual friendships unconfirmed
+AssertionError: expected [ { id: 'acct_a', …(13) }, …(2) ] to deeply equal [ { id: 'acct_a', …(13) }, …(2) ]
+1002 reissue queued offer with captured generation on dispatch 1
+      Tests  1 failed | 26 skipped (27)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 901 / 1002 sends the original still-current receipt and leaves the watermark i
+AssertionError: The delivered receipt matches the issued receipt: expected false to be true // Object.is equality
+settings revision input accepted 1
+      Tests  1 failed | 96 passed (97)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/consent-receipts.test.ts > T-028 receipt-confirmed consent > 1004 rejects a settings PUT carrying revision and preserves the initial settin
+AssertionError: expected 200 to be 400 // Object.is equality
+013_later.sql 0
+      Tests  1 passed (1)
+999_noop.sql 0
+      Tests  1 passed (1)

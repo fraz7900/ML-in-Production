@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "PASS",
+  "reviewed_head": "31fdb49d4d1defc203281553de57b334983c97b9",
+  "base": "05e9730b438bbf3c9d8be42518af5dff41fd1f37",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "f8fa7a23-0b0c-414c-bf9c-a58e2e217a49"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/routes.ts"
+  ],
+  "written_at": "2026-12-20T04:56:41.876871+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 31fdb49. All four round-1 findings fixed. Saved mutation probes verified. No new delta findings or weakened tests. Typecheck, lint and DB-backed M1 passed (266 shared, 139 backend, 250 mobile, 15 todo).",
+    "findings": [
+      {
+        "id": "F-T-028-1001",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-migration.test.ts",
+        "line": 28,
+        "title": "Migration preservation coverage",
+        "evidence": "Explicit seeded values cover every existing column; field-reset mutation detected at 2a59651 and 31fdb49; both later-migration controls passed.",
+        "test": "ship/reports/review-artifacts/T-028/s2b-r2-astra-replay.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1002",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-receipts.test.ts",
+        "line": 326,
+        "title": "Original receipt identity and unchanged persistence on conflict",
+        "evidence": "Schedule 901 captures the issued receipt and compares persisted revision, value and generation around the 409; both resealing mutations detected.",
+        "test": "ship/reports/review-artifacts/T-028/s2b-r2-astra-replay.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1003",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+        "line": 95,
+        "title": "Confirmation rate-store failure response",
+        "evidence": "Tests-only commit failed with 503 vs expected 500; head returns 500 internal and keeps 429 rate_limited; both preserve the watermark.",
+        "test": "ship/reports/review-artifacts/T-028/s2b-r2-astra-replay.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1004",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-receipts.test.ts",
+        "line": 652,
+        "title": "Settings request revision rejection guard",
+        "evidence": "Revision-bearing PUT returns 400 and preserves settings; permissive-parser mutation fails the test.",
+        "test": "ship/reports/review-artifacts/T-028/s2b-r2-astra-replay.log",
+        "decision": null
+      }
+    ]
+  }
+}
