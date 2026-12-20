@@ -40,11 +40,13 @@ it.each([{ acceptedByThisSession: "true" }, { extra: true }, { state: "ringing",
 it("notifies the pinned scope of a 401 before body parsing", async () => {
   const rejected = jest.fn();
   const response = new Response(null, { status: 401 });
+  let wasRejectedBeforeParsing = false;
   const body = jest.spyOn(response, "json").mockImplementation(async () => {
-    expect(rejected).toHaveBeenCalledWith(TOKEN);
+    wasRejectedBeforeParsing = rejected.mock.calls.some(([token]) => token === TOKEN);
     return { error: "unauthorized" };
   });
   const { api } = transport(() => response, rejected);
   await expect(api.get(CALL_ID)).rejects.toMatchObject({ status: 401 });
   expect(body).toHaveBeenCalled();
+  expect(wasRejectedBeforeParsing).toBe(true);
 });

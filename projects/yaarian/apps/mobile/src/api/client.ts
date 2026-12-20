@@ -88,9 +88,14 @@ export class ApiClient {
     return new ApiClient({ ...this.options, getToken: () => token, ...handlers });
   }
 
-  private async request<T>(spec: RequestSpec<T>): Promise<T> {
+  callRequest<T>(spec: Omit<RequestSpec<T>, "authenticated">, signal?: AbortSignal): Promise<T> {
+    return this.request(spec, { callView: true, ...(signal === undefined ? {} : { signal }) });
+  }
+
+  private async request<T>(spec: RequestSpec<T>, options?: { callView: true; signal?: AbortSignal }): Promise<T> {
     const fetchImpl = this.options.fetchImpl ?? fetch;
     const headers: Record<string, string> = { Accept: "application/json" };
+    if (options?.callView === true) headers["Call-View"] = "2";
     if (spec.body !== undefined) headers["Content-Type"] = "application/json";
     const token = this.options.getToken();
     if (spec.authenticated !== false) {
@@ -102,6 +107,7 @@ export class ApiClient {
       response = await fetchImpl(`${this.options.baseUrl}${withQuery(spec.path, spec.query)}`, {
         method: spec.method,
         headers,
+        ...(options?.signal === undefined ? {} : { signal: options.signal }),
         ...(spec.body === undefined ? {} : { body: JSON.stringify(spec.body) }),
       });
     } catch {

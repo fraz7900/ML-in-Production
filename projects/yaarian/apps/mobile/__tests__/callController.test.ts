@@ -270,11 +270,13 @@ it("stops media before blocking and fences a stale Block result", async () => {
   h.start();
   await tick();
   h.c.event({ ...event, type: "call.accepted", callId: CALL_ID });
+  let stopsAtDispatch = 0;
   h.api.block.mockImplementationOnce(async () => {
-    expect(h.media.stop).toHaveBeenCalledTimes(1);
+    stopsAtDispatch = h.media.stop.mock.calls.length;
     return block.promise;
   });
   const result = h.c.block(FRIEND);
+  expect(stopsAtDispatch).toBe(1);
   h.expectEnd("blocked");
   const newer = makeCall({ id: otherId });
   h.api.create.mockResolvedValueOnce(newer);
