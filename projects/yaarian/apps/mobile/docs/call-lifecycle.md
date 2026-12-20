@@ -5,226 +5,337 @@
 The design targets main at `a1e7c31`. T-010's `SignedInApp` owns navigation and the event socket, and `ChatScreen`
 opens from a server-listed friendship. T-018's sync design and T-023's shipped session scope put the pinned
 `ApiClient`, `EventBus` and session-owned objects under `AppRoot` and `ScopeOwner`. The shipped tree still parks
-the consent toggle and settings UI. The call button will read existing call consent for the current friendship
-and require confirmed mutual eligibility. The backend remains the authority for starting, accepting and joining.
-There is no call entry point from discovery or a stranger profile.
+the consent toggle and settings UI. The call button reads existing consent for the current friendship and requires
+confirmed mutual eligibility. The backend remains the authority for starting, accepting and joining.
 
 Open PR #70 adds shared settings types `CallSettingsUpdate` and `CallSettingsState`. Open PR #76, stacked on #70,
 changes mobile `src/api/client.ts` to parse settings replies with `CallSettingsState`. Open PR #71 is the backend
 consent revision slice being reworked under D-106. All three are off main at this base. T-015 is independent of
-them and makes changes only under `apps/mobile/`, with the existing dependencies and shared contracts. Call
-paths, schemas and methods live in a separate call adapter. Reuse the pinned client's generic request transport
-through a small transport-only seam outside the imports and settings methods touched by #76.
+them. All changes stay under `apps/mobile/`, using the existing dependencies and shared contracts. Call paths,
+schemas and methods live in a separate adapter. A generic request seam for the pinned transport, including
+optional cancellation, stays outside the imports and settings methods touched by #76.
+
+D-112 moves T-014 Contract A and backend A into M1 ahead of T-015 callee media. Sequence the shared interface
+locks as #70, then T-014 Contract A, then T-014 backend A. Draft PR #77 is the marker design. T-015's controller,
+caller media, safety surfaces and tests can be built independently of that rollout. T-014's CallSettings
+conditional-write work stays in its existing scope.
 
 Expected Phase 2 files, grouped by implementation slice, relative to `apps/mobile/`:
 
-1. Controller and wire contract in `src/calls/CallController.ts` and `src/calls/callApi.ts`, with the transport seam
-   in `src/api/client.ts` and deployment policy from `src/config.ts`.
-2. Media and audio queue in `src/calls/liveKitMedia.ts` and `src/calls/audioQueue.ts`, plus native initialization
-   in `index.ts` as needed. The controller and adapter tests go in `__tests__/callController.test.ts`,
-   `__tests__/callApi.test.ts` and `__tests__/liveKitMedia.test.ts`, with fakes in `test-support/callFakes.ts`.
-3. Lifetime and UI wiring in `App.tsx`, `src/sync/sessionScope.ts`, `src/SignedInApp.tsx`, `src/screens/ChatScreen.tsx`,
-   `src/screens/CallOverlay.tsx` and `src/ui/ReportPanel.tsx`, with integration coverage in
-   `__tests__/callSession.test.ts` and `__tests__/callSurface.test.ts`. Reuse the safety panel's report form and
-   route call Block through the controller. Keep the overlay at the signed-in root across chat and tab navigation.
+1. `src/calls/CallController.ts`, `src/calls/callApi.ts`, the transport seam in `src/api/client.ts`, and tests in
+   `__tests__/callController.test.ts`, `__tests__/callApi.test.ts` and `test-support/callFakes.ts`. Reuse
+   `src/config.ts` for deployment policy.
+2. `src/calls/liveKitMedia.ts`, `src/calls/audioQueue.ts`, `src/calls/liveKitSignaling.ts`, native initialization
+   in `index.ts`, and app-local Android and iOS capture and audio completion bridges under `apps/mobile/` if the
+   installed native entry points lack the required fences. Adapter coverage goes in `__tests__/liveKitMedia.test.ts`
+   and `__tests__/liveKitSignaling.test.ts`, with native race cases on both platforms.
+3. `App.tsx`, `src/sync/sessionScope.ts`, `src/SignedInApp.tsx`, `src/screens/ChatScreen.tsx`,
+   `src/screens/ProfileScreen.tsx`, `src/screens/CallOverlay.tsx` and `src/ui/ReportPanel.tsx`, covered by
+   `__tests__/callSession.test.ts` and `__tests__/callSurface.test.ts`. Keep the overlay at the signed-in root.
 
 ## Controller ownership and state
 
 One plain TypeScript `CallController` per signed-in session is owned by the session scope and uses its pinned
-transport and bus. React subscribes to snapshots and sends intents tied to the displayed `gen` and `callId`.
-The controller keeps the slot, authoritative server state, role, peer, friendship, deadline, local acceptance
-evidence and media handles. UI state contains display-safe call information, controls and speaking indicators.
-It contains no credentials or SDK objects.
-
-At sign-out the controller's scope `finish()` destroys it synchronously before waiting on other scope resources.
-At a 401 to any authenticated request for that session, including an older call request, the pinned transport
-closes the scope before delivering the failure. Scope `close()` also destroys the controller synchronously.
-Destruction revokes ownership, unsubscribes and tears down media. A 401 carrying an older session token is scoped
-to that session. No screen unmount drives sign-out or media ownership.
+transport and bus. React subscribes to display-safe snapshots and sends intents tied to the displayed `gen`
+and `callId`, including null IDs. The slot retains role, ordered participants, friendship, authoritative state,
+acceptance evidence, deadlines and media handles. Media handles and credentials stay outside the UI snapshot.
 
 | State | Entry and authority | Transitions |
 | --- | --- | --- |
 | `idle` | No live slot. | Start from a confirmed eligible friendship → `outgoingStarting`. Valid incoming ring → `incomingRinging`. |
-| `outgoingStarting` | Reserve the slot with peer and friendship before `POST /v1/calls`. The server assigns the ID. | Current matching reply binds the ID and server deadline → `outgoingRinging` if still ringing. Matching early acceptance can subsequently authorize `joining`. Terminal reply, deadline, failure, Close, leave or Block → termination. |
-| `outgoingRinging` | Bound server ID, caller role. | Matching `call.accepted` or a current authoritative accepted GET for this outgoing call → `joining`. Terminal event/read, deadline, Close, Cancel, leave or Block → termination. |
-| `incomingRinging` | Valid full `call.ringing`, addressed to this account, with expected peer and friendship and a live deadline. | Accept → `accepting`. Accepted event/read without local intent → `ended(answeredElsewhere)`. Deadline, Close, Decline, leave, Block or terminal event/read → termination. |
-| `accepting` | Record the local intent before sending `accept`. The ring deadline still runs. | Current matching accepted action reply before deadline → `joining`. HTTP 500 or an ambiguous transport failure keeps the intent live for bounded reconcile. Mismatch, definitive failure, deadline, Close, leave, Block or terminal event/read → termination. |
-| `joining` | Own acceptance evidence captured. Fetch a token and connect an audio-only room with capture disabled. | Current, successful room connection → `active` at the publication boundary, then acquire and publish local audio. Token/connect failure, disconnect, terminal event/read or local termination → teardown. |
-| `active` | Connected room and permission to begin capture for this generation. UI can still show connecting while publication is pending. | Current audio operations update the snapshot. Activation failure, disconnect, terminal event/read or local termination → teardown. |
+| `outgoingStarting` | Reserve peer and friendship and stamp a 10 s start deadline before the create POST. | Timely matching reply binds the ID and server deadline. Terminal evidence → teardown. Accepted creation reply or buffered acceptance for that ID → `joining` when authoritative. Buffer overflow → `outgoingRinging` for an immediate GET before any join. Otherwise ring or expire. |
+| `outgoingRinging` | Bound server ID and originating caller ownership. | Matching server acceptance → `joining`. Deadline, terminal evidence or local termination → teardown. |
+| `incomingRinging` | Valid ring addressed to this account with a live deadline. | Accept when the rollout gate is enabled → `accepting`. Accepted hint or read without local intent → `ended(answeredElsewhere)`. Deadline, terminal evidence or local termination → teardown. |
+| `accepting` | Record local intent before sending accept. Keep the original ring deadline. | Matching current proof of callee ownership and acceptance → `joining`. An accepted action reply or a fresh accepted GET after ambiguous failure, without proof → `ended(answeredElsewhere)`. A bare accepted hint prompts reconciliation. Ambiguous failure keeps the intent live for bounded reconciliation. Mismatch, definitive failure, deadline or terminal evidence → teardown. |
+| `joining` | Require ownership and server acceptance. Prepare signaling and audio, fetch token with bounded provisioning retries and connect with capture disabled. | Successful current room connection and transfer of room and audio ownership → `active`. Failure, disconnect, terminal evidence or local termination → teardown. |
+| `active` | Connected room, proven acceptance and a current capture lease. UI can show connecting while publication is pending. | Current audio operations update the snapshot. Activation failure, disconnect, terminal evidence or local termination → teardown. |
 | `ending` | Invalidate ownership and detach media synchronously. | In the same action → `ended(reason)`. Remote cleanup may still be in flight. |
-| `ended(reason)` | No live media. Expiry immediately releases the overlay. | Dismiss → `idle`. A fresh eligible call can first dismiss the terminal snapshot. Destruction clears it. |
+| `ended(reason)` | No live slot. Expiry releases the overlay immediately. | Dismiss → `idle`. A fresh eligible call can first dismiss the terminal snapshot. Session destruction clears it. |
 
-## Generation, deadlines and teardown
+## Acceptance and ownership
 
-Every state transition increments `gen`, including ID binding and entering `ending`, `ended` and `idle`. Each
-async operation captures the session identity and generation, slot `gen` and `callId` at launch, plus the
-specific peer, role and media handles it needs. An outgoing start captures a null ID and the pending peer and
-friendship. Only its current matching reply can bind the assigned ID. After any transition, new work uses the
-new generation. At `joining → active`, explicitly transfer the connected room and replace or rebind its
-event listeners to the new generation before starting publication. Recheck captured ownership before work
-starts, after each await, and in callbacks. Mute, route and speaking updates do not change the lifecycle state.
-Serialize mute commands per room and route commands through the audio queue below.
+Use three separate predicates. An accepted state, even from authenticated REST, is not evidence of callee
+session ownership.
 
-On Close, Decline, Cancel, Block, leave, expiry, terminal signaling or session destruction, first bump `gen`,
-cancel timers, detach the room and listeners, clear `connected`, synchronously stop all known owned local
-tracks, and initiate room disconnect. If disconnect throws or rejects, explicitly stop the detached room's
-owned tracks again. Unpublish by captured track identity. Retain the old room's cleanup handles until its
-pending operations settle. Finish the local transition and release the live slot without waiting for network
-or native cleanup. Only then send applicable REST, with the original ID, role and peer. Block uses the pinned
-client to block that peer, even while start is pending. A failed Block can show a fixed-code notice for its own
-terminal view. The call stays closed.
+| Predicate | Evidence and scope |
+| --- | --- |
+| Originating caller owns the call | The authenticated create POST issued by this controller returned the same ID, ordered caller and callee, and friendship as the attempted call. Bind the ID only from that reply. An event or GET cannot claim an ID on its own. For cleanup, retain this correlation for the retired attempt. |
+| Accepting callee owns the call | A matched authenticated accepted REST projection confirms `acceptedByThisSession === true` for this session and call, and this controller issued the original accept intent. Require ID, ordered participants and friendship. A late positive projection can prove ownership for cleanup of the retired intent only. |
+| Server acceptance observed | Valid accepted create/accept response, matching `call.accepted`, or authoritative matching GET after the ID is bound. Only a current originating caller may use observed acceptance alone in combination with its caller ownership. A callee additionally needs its positive session proof. |
 
-Hang-up chooses from last authoritative server state. Accepted uses `end`, ringing caller uses `cancel`, and
-ringing callee uses `decline`. For an action conflict on the retired call, one guarded GET can select a
-corrective action on the same ID. Never end a call known to have been answered elsewhere. Accept success
-arriving after teardown has its own compensation below. Server terminal events and local ring timeout need
-no redundant action. A pending start with no assigned ID cannot send a call action until its reply identifies
-the original call.
+Under D-112, the build's callee Accept capability defaults off. Rings and Decline remain available. The controller
+refuses Accept intents before dispatch, even through stale or bypassed UI. Switch the gate on per deployment
+only after the build uses T-014 Contract A's strict REST parser and T-014 backend A has rolled out and been
+verified to project `acceptedByThisSession` for the authenticated viewer. Do not infer deployment support from
+a socket hint. A call itself still needs a positive marker and the original local intent to join. A matching
+accept success on main can be identical for the winning session and a concurrent loser. With absent, false
+or unusable ownership evidence, an observed inbound acceptance resolves to `ended(answeredElsewhere)` as
+specified by the state table, with zero token, room, permission or capture calls. It grants no cleanup authority.
+A positive marker can resolve a lost reply within the original intent, generation and deadline. It never
+resurrects a retired slot.
 
-Run the ring timer in `outgoingStarting`, `outgoingRinging`, `incomingRinging` and `accepting`. During start
-use a provisional request deadline (proposed 120 seconds, the current maximum ring window, see question 3).
-Main has no server `ringExpiresAt` until the start reply binds it. Once known, compare the absolute server
-`ringExpiresAt` with the injected clock, re-arm on each ringing-state transition and check it before
-processing acceptance and on foreground. At or beyond the deadline, transition to `ended(expired)` and
-release the overlay immediately even if the socket or REST is stalled. Preserve the original deadline
-while accepting. No late reply can extend it or restore the overlay.
+For the caller, an authoritative accepted GET matching its bound outgoing call is equivalent to receipt of the
+server event for media authorization (F-T-014-101). The controller enters `active` only after the owned room
+is connected and before initiating permission or capture work. Terminal evidence and local deadlines win over
+acceptance. Native capture requires the active lease described below.
 
-Stale completions perform only the following cleanup, using captured resources. Rejected operations also
-dispose of any partial resources they created. Session 401 is handled by the pinned transport independently
-of call freshness.
+## Generations, teardown and compensation
+
+Every state transition increments `gen`, including ID binding and entering `ending`, `ended` and `idle`.
+Every async operation, timer and callback captures the session identity and generation, slot `gen`, `callId`
+and relevant handles at launch. The pending create captures a null ID plus the attempted ordered participants
+and friendship. Guard before send, after each await and at every callback. Stale UI intents fail even if both
+IDs are null. Mute, route and speaking updates leave the lifecycle state unchanged.
+
+On Close, Decline, Cancel, Block, leave, expiry, terminal signaling or destruction, bump `gen` synchronously,
+revoke the capture lease, detach the room and listeners, clear `connected`, cancel timers, abort reads and
+stop all known owned local tracks before initiating room disconnect. If disconnect throws or rejects, make an
+explicit second stop on the captured tracks. Unpublish by captured track identity. Keep detached resources
+available for compensation until pending operations settle. Release the live slot without waiting for
+network or native cleanup. Remote actions may start only after local teardown has begun.
+
+Hang-up uses the current authoritative server state and ownership. A proven owner sends `end` for an accepted
+call, including during joining. A ringing caller sends `cancel`. A ringing callee sends `decline`. After a
+conflict on a retired slot, a single fresh GET can correct a ringing cancel or decline to `end` only with
+positive ownership proof for that exact retired call. An accepted hint or state alone never permits a callee
+to end a winner's call. A busy decline belongs to a separate ring and gets no correction. Deduplicate
+compensating `end` per retired call. A never-bound create cannot send a call action until its matching reply
+identifies the call. A timed-out create without an ID cannot be recovered from the current contract.
 
 | Late completion | Compensation for the retired operation |
 | --- | --- |
-| Start POST | If the returned call matches the original caller, callee and friendship, cancel that ringing ID or end that accepted ID. Terminal or mismatched replies and transport failures supply no cleanup target. |
-| Accept POST | If it succeeded with the original ID, ordered participants, friendship and accepted state, send best-effort `end` for that ID through the original pinned transport. Terminal replies have no cleanup target. Never act on an ID supplied by a mismatched reply. |
-| Reconcile GET or terminal action (including busy decline) | Discard. A conflict correction, if needed, belongs only to the original retirement operation and cannot publish state. |
-| Token response | Drop the JWT and origin. No connect or media work. |
-| Room connect or room callback | Stop tracks and disconnect the captured room if it gained resources. Ignore queued callbacks from detached listeners, with the explicit listener transfer at activation. A late connect to a retired room is disconnected again. |
-| Track acquisition, publication, mute or unmute | Stop any returned or affected local track and unpublish it from the captured old room. A partial publication is cleaned by its captured track identity. No effect on the current room. |
-| Audio start, route or stop | Discard the stale route result. Skip stale queued starts/routes. A superseded start that acquired the native audio session releases it in the queue before the next generation starts. Stops act only on their lease owner. |
-| Block or report | Ignore the result for call state and notices after ownership changes. No media restart or teardown of another slot. |
+| Create POST | For a matching reply to the original POST, cancel a still-ringing call or end an accepted call owned by that create. Terminal or mismatched replies and transport failures supply no action. |
+| Accept POST | Send one best-effort `end` only for an accepted response that proves the retired session's ownership of the original accept. A matching replay without proof, terminal reply, or mismatched reply sends nothing. |
+| Reconcile GET or terminal action | Discard ordinary late results. A deliberate post-conflict read for a retired action can only clean the original ID under the ownership rules above, with no state publication. |
+| Token response or retry timer | Drop credentials, cancel further attempts and admit no SDK entry. |
+| Room connect or callback | Stop tracks and disconnect the captured room if it is retired and gained resources. Ignore queued callbacks from a listener whose room was transferred to active. Compensate a late connect to a detached room with another disconnect. |
+| Permission, acquisition, publication, mute or unmute | A late permission result cannot initiate acquisition. Stop any newly available or re-enabled track and unpublish from the old room by its identity, including partial rejection. |
+| Audio start, route or stop | Drop stale route results and skip stale queued commands. An obsolete start that acquired a lease completes native stop before the queue advances. Stop runs only for its exact lease. |
+| Block or report | Drop stale results for call state, navigation and notices. Never act on another call. |
 
-## Mic invariant and server events
+## Safety surfaces and session close
 
-Local capture is authorized only in current `active`. For a callee, require the accepted reply to this
-controller's own still-pending accept, with matching ID, ordered caller and callee, and friendship. A bare
-accepted event or GET while `accepting` may record the server's accepted state for reconciliation, but cannot
-authorize capture. An unconfirmed accept that later reconciles to accepted goes to `ended(answeredElsewhere)`.
-For a caller, require matching server acceptance for its own outgoing attempt. The `call.accepted` event is the
-normal path. Per the F-T-014-101 follow-up, an authoritative GET reporting accepted carries the same server
-acceptance evidence for a current, bound outgoing call after verifying ID, ordered participants and friendship.
-The caller still needs a connected room and the `active` transition before it can capture. A mismatch tears
-down before any token or track request. Enter `active` synchronously immediately before the
-first capture operation, with `connected=false` until a qualifying publication exists. Keep the permission,
-track and publication operations separate where supported and guard each handoff. Stop and unpublish any
-track returned after invalidation at the first observable point. The native boundary is question 2 below.
+Route every reachable Block control through the same session-owned controller before the REST request,
+including call overlay, chat and profile. Reuse `SafetyPanel` for report and Block. It receives a single Block
+action instead of making a separate request through `onBlockStart`. A same-peer Block tears down even during
+`outgoingStarting`, before REST entry. A different-peer Block leaves the call alone. Hold Block pending or let
+it fail without restoring capture or the overlay. A failure notice is scoped to the initiating view and peer.
+Offer report and Block in every visible call state, including report with the pending peer and no call ID
+during start. Matching `block.applied` alone tears down and requires no `call.ended`.
 
-T-014 is in design on `agent/T-014-accept-marker-design`. T-015 proceeds on the current contracts. An incoming
-call accepted elsewhere, or reconciled as accepted without local intent, fails closed to
-`ended(answeredElsewhere)` with zero token requests and zero mic operations. Later a positive viewer-scoped
-T-014 marker could supply acceptance evidence during reconciliation of a still-current local accept intent,
-including a lost reply. It must match the original call and participants and pass the same generation,
-deadline and terminal checks. Missing, negative or ambiguous evidence, or absent local intent, cannot open
-the media path. The current direct-reply ambiguity is question 1 below.
+On sign-out, scope `finish()` destroys the controller synchronously at drain entry, before other resources
+finish draining. A same-session 401 to any authenticated request closes the scope before parsing the response
+body, even if that request belongs to call A and call B is now active. An older session's 401 cannot close its
+replacement. On destruction, revoke permission to dispatch all call REST, including corrective reads and
+compensation. Check that the original scope is still open at the actual dispatch boundary. Pinning the
+credential prevents account swaps and does not authorize a send after close. Already dispatched work may
+settle and clean up local handles only. Existing scope drains for other resources stay independent.
 
-Use the existing strictly parsed socket and session bus. Each event is a hint tied to the current slot:
+## Deadlines and event precedence
 
-- `call.ringing` carries the full call. Check recipient, peer/friendship and live deadline before presenting.
-  Ignore a duplicate of the existing ring. While busy, decline a distinct valid incoming ring once using
-  that ring's ID, with no slot transition. The wire action is `decline`. Keep retired and declined ring IDs
-  through their ring windows so queued duplicates stay ignored after dismissal.
-- Other `call.*` events carry only the ID. Match it to the validated slot, which fixes the peer. During
-  `outgoingStarting`, hold early call events in a bounded buffer for that start generation and apply only
-  the entries for the ID in the validated creation reply. Drop the buffer at teardown. A terminal event
-  wins over acceptance. Duplicate events and events for superseded slots cannot reopen them.
-- `block.applied` carries the blocked account ID only. Match it to the slot's peer and tear down without
-  waiting for `call.ended`. During `outgoingStarting`, record a matching block against the pending peer so
-  teardown happens immediately and the late matching start reply is cleaned up. Ignore other peers.
-- Reconcile a known slot by `GET /v1/calls/:id` on every socket open and on foreground. Also run a bounded
-  reconcile in `outgoingRinging` and `accepting`, even while the app is foregrounded and the socket is open.
-  F-T-014-101 showed that a full server delivery queue can drop `call.accepted` without closing the socket.
-  Propose a two-second interval after each settled read, at most one read in flight, with the original ring
-  deadline bounding the poll and each read. Coalesce socket, foreground and timer triggers. Capture the
-  current `gen` and `callId` in both the timer and GET, cancel the timer and abort the GET on state exit or
-  teardown, and discard any late reply. Validate ID, ordered participants and friendship and discard reads
-  overtaken by newer authoritative events or reads. Terminal state tears down. Main exposes an individual-call
-  GET and has no list/replay endpoint to recover an unknown ID or a ring that was never delivered.
-- An accept HTTP 500 or ambiguous transport failure can follow a server commit. Retain the pending intent
-  within its original deadline and request an immediate coalesced GET. A ringing reply keeps the bounded
-  reconcile running. An accepted GET alone cannot identify the accepting callee session. If the direct accept
-  reply is still pending, keep waiting for it within the deadline. If it has failed ambiguously and there is
-  no positive acceptance proof for this session, go to `ended(answeredElsewhere)` without a token or mic.
-  Do not automatically replay `accept`. A future matching T-014 marker can resolve that ambiguity.
+The provisional outgoing start deadline is 10 seconds from the start intent. Check it at timer, foreground
+and completion, including when the timer is delayed. At equality expire before inspecting any server deadline
+for binding. Keep the stale create reply available for authorized remote compensation. Once a timely reply
+binds the ID, use the absolute `ringExpiresAt` for outgoing/incoming ringing and accepting. At equality expire
+locally before applying acceptance, even in an event or REST handler that runs before its timer. Arm timers
+with the captured generation when entering each state. Inspect them again on foreground.
 
-## Media, routing and room access
+Validate rings against recipient, peer, friendship and deadline using the existing strict socket parser.
+Deduplicate current, retired and declined ring IDs through the ring window. A distinct valid incoming ring
+while busy gets one decline by its own ID, with no slot transition. Other `call.*` events have ID only, so
+match them against a validated slot which fixes the peer. A block carries the peer only and can tear down
+pending start before an ID exists.
 
-`connected` is true exactly when the owned room is connected and the owned local audio publication has a
-track whose media track is live and whose publication and track are unmuted. An absent publication, an
-absent or ended track, or a muted publication or track yields false. Recompute from room, publication, mute
-and track-end callbacks. Display mute and transport status independently so a deliberate mute is clear.
-A room disconnect or loss of the connected state during join invalidates it and blocks pending publication.
-Use current-room speaking events for indicators only. Media is audio only, with no camera access or recording.
+During create, buffer a bounded set of early call events for that attempt. Buffer overflow sets a flag
+requiring a fresh GET after ID binding and before joining. Coalesce duplicate events. On a timely matching
+reply, apply a terminal reply or buffered matching terminal event first, then check the bound server ring
+deadline, then consider acceptance. Only exact-ID evidence applies. Without overflow, an accepted creation
+reply can supply acceptance directly and an early matching accepted event can advance a still-live outgoing
+slot. With overflow, retain observed acceptance for hang-up authority, verify by GET and use the normal
+deadline checks before joining. A stale ringing reply never downgrades known acceptance. An expired attempt
+never consumes its buffer. Terminal accepted-call signaling after join still tears down the current media.
 
-Audio routing is earpiece-first and respects attached wired and Bluetooth headsets. Register LiveKit globals
-once. Use the pinned SDK's `AudioSession` under one process-wide serialized queue, shared across controller
-replacements. Keep native configuration under that ownership policy, including opting out of competing automatic
-session management where needed. Every command records the
-controller/session owner, `gen` and `callId`. Start/route work rechecks ownership at execution. A stop releases
-only its exact lease and cannot stop a newer call. Keep stale in-flight route work ahead of newer starts in
-the queue, then apply the new call's default route. Explicit speaker selection and headset changes go through
-this queue. The track stop on teardown is synchronous and independent of queue progress.
+## Reconciliation ordering
 
-Fetch the token only with a bodyless `POST /v1/calls/:id/token` through the pinned transport. Validate the
-strict `roomTokenResponseSchema` with the existing build policy (`resolveAppEnvironment` and `allowsLoopback`).
-Require `0 < expiresAt - now <= 60 seconds` on receipt and an unexpired response immediately before connect.
-Staging and production require a canonical `wss://` DNS origin. A `ws://` origin is allowed only on
-loopback in development and test builds. Unknown or inconsistent deployment policy fails closed. Hold the
-JWT only in the join operation and pass it only to LiveKit. The SDK's signaling transport uses the narrowly
-scoped PROJECT.md room JWT exception and the local development rule. The app never constructs a token URL
-or logs the JWT, origin with credentials, SDK signaling errors or session token. The session credential stays
-in the REST authorization header or socket subprotocol. The backend enforces room eligibility and D-004
-governs server-side removal during outages. Local track stop does not wait on the backend.
+On each socket open and on foreground, refresh every known live ID, including during joining and active.
+Also poll while `outgoingRinging` and `accepting`, even on an open foreground socket. A full delivery queue
+can drop an acceptance event without closing the socket. Schedule the first poll two seconds after state
+entry, and the next two seconds after each settled read, including transient failure. Coalesce timer, socket
+and foreground triggers with one read per generation in flight. Requests use a bounded timeout (up to five
+seconds, capped by the remaining state deadline) and are canceled on state exit. Main exposes an individual
+GET and has no replay or list for an unknown ID. Treat events and REST as one monotonic state stream: snapshot
+an evidence sequence on read start, apply only a current matching response, and drop reads overtaken by
+newer authoritative evidence. Terminal evidence, once applied, closes the slot.
 
-## Phase 2 acceptance tests
+Treat accept 5xx (including a provisioning 503), request timeout and transport failure as ambiguous. Preserve
+the original local intent and deadline. Increment the read sequence and mark one fresh read owed **after**
+that failure. If an older read is in flight, let it settle or time out without satisfying the obligation, then
+dispatch the owed read exactly once before scheduling the normal interval. If none is in flight, dispatch
+immediately. An accepted read already observed before failure remains observed acceptance but cannot settle
+the failed attempt's outcome without current positive ownership proof. While POST is unresolved, record
+accepted hints and unmarked accepted reads without ending the pending intent or granting media. A fresh ringing
+read keeps polling. A fresh accepted read after ambiguous failure can join with positive proof, otherwise ends
+`answeredElsewhere`.
+Never replay the accept. A decisive accepted action reply with no positive proof also ends `answeredElsewhere`.
+Teardown cancels both the timer and the owed read.
 
-Use a plain controller harness with a fake clock, explicitly deferred API and room/media promises, and an
-ordered log of teardown and REST. Also run the applicable media cases with LiveKit adapter doubles through
-the installed native SDK boundary. Each named case or parameter row must fail when its guard is removed.
-Record the guard, test and observed failure for each mutation in the Phase 2 report, then rerun the clean suite.
+Thread optional `AbortSignal` from the controller through the call adapter and pinned `ApiClient` request spec
+into `fetch` for reconcile and token requests. Timeout aborts and invalidates the read sequence and frees the
+logical request slot even if transport ignores abort. Retain the session/slot/ID and sequence fences before
+application or reschedule. A late same-session 401 still goes through scope close. Do not rely on aborting
+create or accept to undo the server action, and keep results available for authorized compensation.
 
-| Spec scenario | Planned test and assertion |
+## Token acquisition and provisioning retries
+
+Fetch only with bodyless `POST /v1/calls/:id/token`. Accepted GET can precede room readiness. Budget 10 seconds
+from entry to `joining` for token acquisition, including time in flight and sleeping, at most four attempts,
+with delays of one, two and four seconds after each retryable failure. First attempt is immediate. Retry a
+transient 5xx, including provisioning 503, or a transport failure/timeout while budget remains. Bound each
+request by the remaining budget. A 429 may retry only with a valid `Retry-After` that fits in budget, using
+the greater of that delay and the scheduled backoff. An absent or invalid hint, or one beyond budget,
+ends the attempt with a fixed rate-limit notice. Expose the header only through the token adapter's typed
+error. Other 4xx are terminal, including missing call, invalid request, conflict, ended/expired or no longer
+eligible responses (including `not_accepted`). A 401 destroys the scope. Schema, URL, lifetime and signaling
+policy failures are terminal. Exhaustion tears down once. No retry can start at or beyond the budget, after
+a terminal event or for a retired generation. At most one accepted token advances the room to connect.
+
+Validate the strict `roomTokenResponseSchema` with `resolveAppEnvironment` and `allowsLoopback`. Require
+`0 < expiresAt - now <= 60 seconds` at receipt and require unexpired credentials again after audio setup
+immediately before connect. Staging and production require a canonical `wss://` DNS origin. Only development
+and test permit loopback `ws://` in origin validation. D-113 separately requires `wss://` whenever the SDK
+would send the room JWT. A development `ws://` origin can pass validation but cannot carry a room JWT.
+Unknown or inconsistent policy fails closed. Use one authorized join attempt and bound connect by a finite
+timeout. Drop expired or stale credentials without SDK entry.
+The backend continues to enforce room eligibility. D-004 governs server-side removal during outages.
+
+## Native capture and connectivity
+
+Use an audio-only Room with microphone and camera disabled at connect. Configure no automatic publication.
+On connected resolution, transfer the room and listeners from joining to the new active generation in a
+single synchronous transition, then enter the following sequence:
+
+1. Request mic permission separately from acquisition. Recheck session, active generation, ID and room after
+   the permission settles. A denial tears down, and a late grant makes no native acquisition call.
+2. Acquire a single audio track via an adapter with no hidden permission request or automatic reacquisition.
+   Recheck the lease at native dispatch and at track creation. Register the handle before asynchronous
+   publish. If revoked, stop immediately and return no track for publication.
+3. Publish that exact owned track only after another ownership check. Serialize mute/unmute for that room,
+   target the known track and avoid an SDK unmute path that implicitly creates a new track. Check permission,
+   session, room and capture lease before native acquisition, publication and unmute, and after each await.
+4. On teardown synchronously invalidate the native capture lease and stop its existing handles. Keep cleanup
+   for newly returned handles and partial or late publication/unmute. Stop and unpublish by identity even
+   when teardown already stopped a prior handle. Never operate on the new call's handles.
+
+The pinned WebRTC permission path can dispatch acquisition after a late grant. A plain JS promise guard at
+its return cannot establish physical mic behavior during in-flight native acquisition. The app-local adapter
+must fence native acquisition and revocation at the same serialized boundary, own cancellation or stopping
+of any pending source, and prevent it from starting once revoked. Prove that boundary on Android and iOS.
+If the pinned stack or app-local bridge cannot provide it, leave capture disabled on that path. A bridge
+double establishes dispatch ordering. Native tests must also observe actual mic/source stop and no late
+capture after cancellation. No runtime camera access or recording.
+
+`connected` is true exactly when the owned room is connected and its owned local audio publication has the
+expected track, the native track is live and enabled and neither native, SDK track nor publication reports
+mute. Recompute on room, publication, mute and track-end changes. Show transport and mute independently.
+A disconnect during join, listener transfer or publication retires the slot. Attach current listeners on
+transfer and synchronously recheck connection to catch a disconnect in the handoff. A queued old callback
+cannot disconnect the room successfully transferred to active. Use current-room speaking events for display.
+
+## Native audio lease and completion
+
+Register LiveKit globals once and avoid competing automatic native audio session management. Configure
+earpiece priority before Room connect, respecting an attached wired or Bluetooth headset. Handle speaker
+selection and device changes through one process-wide serialized queue. Every command checks its session
+identity, `gen`, `callId` and unique lease. Transfer the lease explicitly with the room at joining → active
+in the same synchronous ownership transition. Old-generation commands lose eligibility after transfer.
+Session replacement cannot reuse the old lease even if the numeric generation is reused.
+
+Advance the queue only after acknowledgments that native start, stop and routing/configuration actually
+completed. On Android the stock promise can resolve after posting to the handler. Use a completion barrier
+on the same native handler, acknowledged from inside the operation after applying it, with resulting
+session/route state. On iOS await applied audio-session state on its audio queue. A timed delay or JS
+promise resolution alone cannot serve as the barrier. A failed or uncertain stop holds the lease until
+native quiescence is confirmed, and a start that cannot obtain that confirmation fails closed. Recheck
+ownership after each acknowledgment. This ensures B cannot begin while A's queued stop could still execute.
+Synchronous local track stop remains independent of the audio queue.
+
+## Signaling credential containment
+
+D-113 requires a small reviewed app adapter that refuses any SDK request carrying the room JWT outside
+validated `wss://` signaling. The PROJECT.md exception remains unchanged, with no SDK fork or dependency
+change. Pinned `livekit-client` 2.26.3 generates an HTTPS `/rtc/validate` fallback carrying `access_token`
+after a failed WS upgrade. The adapter checks the signaling scheme before SDK entry and installs a fetch
+guard for the life of the process. The pinned SDK uses global fetch for validation. Normalize string,
+URL and Request inputs. Refuse HTTP(S) validation and any HTTP(S) request with the room-token query parameter
+before delegating to native fetch. Refuse the SDK's region-discovery HTTP path, which can carry the room JWT
+as a bearer header, and keep SDK Cloud region discovery and SDK token sources off the approved self-hosted
+path. Verify the pinned SDK's credential-bearing egress against the guard, including URL and header forms.
+If a credential-bearing path cannot be guarded, withhold Room connect. Refuse validation with a fixed error,
+report a connection error for the failed call and disable automatic connect retries after failed upgrade.
+Keep the guard installed through abort, teardown and any delayed SDK work.
+
+Pass credentials in memory to the owned join only. Suppress SDK logging before it sees credentials and keep
+app logging, errors, telemetry and request inspection to fixed codes. Never forward raw SDK errors or URLs.
+The REST session credential stays in the authorization header or the app event socket subprotocol.
+
+## Phase 2 acceptance and mutation tests
+
+Start Phase 2 with failing tests adapted from the review artifacts cited below. Use a fake clock, deferred API,
+Room and native promises, and an ordered call log. Run the signaling containment test against the actual
+pinned JS SDK with a synthetic failed WebSocket upgrade and an intercepted **underlying** fetch and log sinks.
+The strict case asserts no JWT reaches HTTP(S), error/log sinks or telemetry, including after retirement.
+A signaling positive control observes the synthetic JWT only in the allowed WS upgrade. Removing the fetch
+guard must expose the fallback to the underlying spy. All tests below use synthetic credentials and intercepted
+transports.
+
+For each row and each independent guard, keep other predicates true, assert the protected effect at the
+decision point, and include a matching success control. Introduce one mutation at a time, record the exact
+test and failing assertion in the Phase 2 report, then restore the guard and rerun the clean suite. If a later
+action could mask a missing guard, assert before that action. Treat the matrix as required coverage.
+
+| Planned Phase 2 test | Distinguishing cases and assertions |
 | --- | --- |
-| Unsolicited acceptance or GET while incoming rings | `incoming accepted without local intent fails closed`, parameterized for socket and GET. Assert `answeredElsewhere`, zero token calls and zero capture. |
-| Dropped caller acceptance on an open socket (F-T-014-101) | `bounded reconcile recovers caller acceptance without a socket reconnect`. Keep the fake socket open and app foregrounded, drop the event, return ringing and then accepted from the poll, and assert the current caller joins with no capture before `active`. Also cover a mismatched GET, teardown with a read in flight, and no polls or joins after the deadline. |
-| HTTP 500 during accept | `ambiguous accept reconciles without granting callee capture`. Fail the POST with 500 after a simulated commit, reconcile while intent is live, then return accepted without a marker. Assert `answeredElsewhere`, zero token or mic calls and no accept replay. Parameterize a ringing read followed by expiry and a read completing after Close. |
-| Mismatched accept response | `accept reply must identify the pending call and participants`, parameterized for a different ID, caller, callee and friendship. Assert teardown with no token, mic or action toward a foreign ID. |
-| Pending accept, expiry, Close, late success | `late accept ends the expired call after Close`. Advance the clock, close the terminal view, resolve the accept, then assert an `end` for the old ID and zero token or mic calls. |
-| Block while active with its response pending | `block stops capture before REST`. Hold Block pending and assert track stop and disconnect initiation precede the POST and the overlay exits. |
-| Block event without ended event | `matching block event stops the room`. Emit only `block.applied` and assert teardown. Exercise an unrelated peer and a matching block during pending start in companion cases. |
-| Block reply during next call | `late block result cannot change the next call`. Enter call B while Block A is pending and assert B's state and media remain owned by B when A resolves. |
-| Disconnect rejects | `disconnect rejection explicitly stops owned tracks`. Reject disconnect and assert the explicit stop fallback on the detached room. |
-| Late mic publication and late unmute | `retired publication is stopped and unpublished`, parameterized for publish and unmute across teardown. Release a deferred result after B starts and assert A's track stops and is unpublished from A only. |
-| Undefined, muted or ended publication | `connected requires connected room and live unmuted local audio`, parameterized for a missing publication/track, a muted track/publication, and an ended track, with a live/unmuted positive case. |
-| Disconnect during join | `disconnect invalidates outstanding join`. Disconnect before deferred connect resolves and assert retired-room cleanup, no activation and no mic. |
-| Stale mute or speaker results | `old mute and speaker completions cannot update the next call`, separate deferred cases asserting B's snapshot, native route and track ownership. |
-| Old audio session stop | `stale audio stop cannot release a newer lease`. Queue an old stop behind B's acquisition and assert no native stop of B, including across session replacement. |
-| Hang-up chooses authoritative action | `hang-up sends the server-state action`, parameterized for accepted → end (including joining), ringing caller → cancel, and ringing callee → decline. |
-| Locally expired incoming and outgoing rings | `ring expiry clears overlay without socket delivery`, parameterized for both roles with no WS events. Drive the clock to the server deadline and assert no live overlay or media. |
-| Delayed 401 or sign-out | `session termination tears down media synchronously`, parameterized for a delayed same-session 401 and sign-out during another resource's drain. Resolve old media work after teardown and assert no live tracks, plus a new-session isolation case. |
-| Token expiry exceeds 60 seconds | `room token lifetime is bounded`. Use 60 seconds, 60 seconds + 1 ms and an expired token. Assert rejected replies never reach room connect. |
-| Insecure room URL by build | `room URL follows build environment`, parameterized for loopback `ws://` rejected in staging and production, accepted in development and test, and non-loopback `ws://` rejected in every build. Assert a secure DNS positive case. |
+| Incoming acceptance fails closed | With rollout off, ring and Decline work but an Accept UI or controller intent sends no POST. Exercise unsolicited WS and GET separately with no local intent. Assert `answeredElsewhere`, zero token, Room, permission and capture calls. Wrong-ID hint leaves the ring intact. Simulate identical legacy replies with the rollout enabled and assert neither session can join. With the marked contract, only the proven winner progresses. |
+| Mismatched accept reply | With positive proof otherwise present, vary ID, caller, callee, role reversal, friendship and accepted state one at a time. Assert teardown and no media or action toward a foreign ID. A fully matching proven reply joins. |
+| Accept expiry, Close and compensation | Assert expired state, incremented `gen` and overlay release **before** Close, then resolve accept while B is live. Also run at exact deadline with timer held, and Close before deadline. A proven abandoned success sends one end for A. An unproved reply, hint or callee decline conflict never ends the winner. |
+| Dropped acceptance and provisioning | With the socket still open, a matching accepted poll advances only the original caller and joins once after a token 503 then success. Vary caller ownership, ID, retry timing, four-attempt and 10 s caps, transient failure, 429 with valid/invalid/excessive hints, terminal 4xx and teardown during delay/request. Check no token retry, Room or capture past the applicable gate. |
+| Ambiguous accept and owed read | Hold a pre-failure GET across 500, 503 or timeout, vary ringing/accepted snapshot and resolution vs timeout, and require exactly one post-failure GET despite coalescing. Test duplicate hints, abort reaches fetch, ignored abort cannot apply/reschedule, no replay, positive marker vs absent marker, late reply after Close, and socket/foreground refresh for every known live state. |
+| Block before REST and event-only Block | At Block API entry assert track stopped and disconnect started, then hold pending and fail the request. Run overlay, chat and profile paths, same and different peer, report/Block on each surface and report during start without ID. Matching block event alone tears down. Block during pending start forces late create compensation. Resolve Block A with B active and assert identical B generation, notices, room and track. |
+| Disconnect fallback and late native work | Distinguish stop before disconnect from the second fallback invocation on throw or rejection. Delay permission, acquisition, publication and unmute independently across retirement on both platforms. Assert no acquisition on late grant. Record stop count before late settlement, then require a new stop and identity-specific unpublish for a fresh or re-enabled handle, including partial rejection. |
+| Connected and join invalidation | Start true, then vary room connectivity alone, publication presence, ownership and audio kind, track presence, ready state, enabled, native mute, SDK mute and publication mute independently. Check callback updates and mute recovery. Disconnect before connect settles, during transfer and while publishing. Invoke a queued joining callback after valid transfer and verify the new owner stays intact. |
+| Stale mute, route and audio stop | Keep B's desired mute/route opposite to A's late result. Assert native command order plus snapshots. Pause the native handler after A stop is enqueued and require B waits for acknowledgment. Test stale stop after B, stale start, route failure, transferred lease, and session replacement with reused numeric gen. Exercise headset precedence and earpiece configuration before connect. |
+| Hang-up actions | Test ringing caller cancel, ringing callee decline and proven accepted end including joining. Test stale ringing GET after acceptance, caller cancel conflict then accepted GET, callee decline conflict without proof, proven correction once, and no correction of a busy decline. |
+| Deadline and early delivery | For both ring directions assert live at deadline minus 1 ms and gone at equality without WS, including foreground with delayed timer. For pending create, hold timer past 10 s and resolve with a later server deadline. Vary late ringing, accepted, terminal and wrong participants, repeated start to same peer, accepted creation, early acceptance plus terminal, overflow requiring fresh GET, duplicate retired rings, and a distinct busy ring. Check stale null-ID UI intent is ignored. |
+| 401 and sign-out fences | Deliver delayed 401 through the real pinned transport for A while B is active. Assert synchronous destruction before body parsing. Sign out while another resource drains and assert the same before its completion. Resolve old start/accept/token and conflict work after close and assert zero additional sends. Old-session 401 leaves replacement active. |
+| Token TTL and build policy | Test zero, negative, exactly 60 s and +1 ms. Let valid credentials expire behind audio setup and retire a separate join before token resolves. Forbid SDK entry in both cases. Test loopback by build, release claiming dev/test, unknown environment, nonloopback ws, wss IP, malformed origins and valid DNS. |
+| SDK credential containment | Force failed WS upgrade in the installed 2.26.3 Room and intercept underlying fetch and all log sinks. Assert a connection error and no token-bearing HTTP(S), including a late fallback after teardown. Check bearer-token region lookup is refused and a locally valid loopback `ws://` origin still cannot send a token. Verify an unrelated authenticated app REST request and allowed `wss://` signaling as positive controls. |
 
-## Open questions for the design consultant
+### Saved reproductions to port first
 
-1. Main can return an already-accepted call to another callee session's concurrent accept POST. IDs and
-   participants match in that case, and the response carries no accepting-session proof. Is that direct
-   matching reply the intended M1 evidence under item 4, or must M1 fail closed when exclusive ownership
-   cannot be established? Unsolicited events and GET results alone already fail closed.
-2. Does the pinned native stack expose a cancellable capture boundary or a way to synchronously stop
-   a track while acquisition/publication is unresolved? Confirm the adapter sequence that guarantees the mic
-   invariant across a permission prompt, and the native test needed to validate it.
-3. Approve a provisional 120-second request deadline for `outgoingStarting` until the server supplies
-   `ringExpiresAt`, or choose a shorter request timeout? Both use server expiry as soon as the ID is bound
-   and clean up confirmed late starts.
-4. Is two seconds after each settled read the right polling interval for `outgoingRinging` and `accepting`,
-   given backend load and call setup latency? Keep one in-flight read and the original ring deadline in either case.
+All references are under `ship/reports/review-artifacts/T-015/`. `p1-astra-findings.json` records the findings,
+and `p1-astra-results.txt` records the observed counterexamples.
+
+| Finding | First failing test source |
+| --- | --- |
+| F-T-015-101 | `p1-astra-probes.cjs` #101, identical accepted reply in two sessions → incoming acceptance fails closed. |
+| F-T-015-102 | `p1-astra-probes.cjs` #102, loser can end winner → accept expiry and proven compensation only. |
+| F-T-015-103 | `p1-astra-probes.cjs` #103, accepted before provisioning → dropped acceptance and bounded retries. |
+| F-T-015-104 | `p1-astra-probes.cjs` #104, late permission grant invokes native bridge → delayed permission and capture stop. |
+| F-T-015-105 | `p1-astra-probes.cjs` #105, handler start overtakes pending stop → native completion barrier. |
+| F-T-015-106 | `p1-astra-probes.cjs` #106, real SDK HTTPS validation on failed upgrade → credential containment. |
+| F-T-015-107 | `p1-astra-matrix.md` #107, masked expiry, stop and connectivity mutations → decision-point assertions. |
+| F-T-015-108 | `p1-astra-matrix.md` #108, stale ringing read across accept failure → owed fresh read and abort fence. |
+| F-T-015-109 | `p1-astra-matrix.md` #109, delayed start timer, terminal precedence and listener transfer → deadline and early delivery. |
+| F-T-015-110 | `p1-astra-matrix.md` #110, chat/profile Block and post-close REST → safety surface and session tests. |
+
+## Design critique answers
+
+1. **Callee ownership.** D-112 requires a positive T-014 marker for this session plus the local accept intent.
+   Keep inbound Accept disabled until the contract and backend are deployed and verified.
+2. **Native capture.** The installed combined permission/acquisition call cannot prove cancellation. Separate
+   permission, acquisition and publication, fence native source creation and revoke its lease on teardown.
+   Require Android and iOS native evidence before enabling capture.
+3. **Starting deadline.** Use 10 seconds from intent, checked at equality and before adopting the server deadline.
+4. **Reconcile interval.** Use two seconds after state entry and each settled read as the initial cadence.
+   Keep one logical read in flight and bound it by the original ring deadline. Ambiguous accept failure owes a
+   fresh read ahead of the normal cadence.
