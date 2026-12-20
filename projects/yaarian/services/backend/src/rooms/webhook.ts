@@ -171,11 +171,10 @@ export function buildWebhookApp(options: { pool: Pool; config: Config; log?: (li
     }
     try {
       await waitForPhase(deadline, (phase) => transact(pool, async (db) => {
-        await db.query(`SET LOCAL statement_timeout = ${INBOX_STATEMENT_TIMEOUT_MS}`);
         await db.query(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, room_name, room_sid, identity, participant_sid)
           VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (event_id) DO NOTHING`,
         [item.id, item.kind, item.createdAt.toString(), item.roomName, item.roomSid, item.identity, item.participantSid]);
-      }, { afterCommit: phase.observeCommit }));
+      }, { statementTimeoutMs: INBOX_STATEMENT_TIMEOUT_MS, afterCommit: phase.observeCommit }));
     } catch {
       // Fail closed: the verified target is removed from memory, with no database. Webhook redelivery is not relied on.
       logging.warnWebhook("livekit_inbox_unavailable");

@@ -17,6 +17,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { buildApp, startServer } from "./app.js";
 import { lockCall, settleRoomProvisioning } from "./calls/routes.js";
 import { DAY_MS } from "./config.js";
+import { transact } from "./db.js";
 import { change, Delivery, EVENT_PROTOCOL } from "./delivery.js";
 import { liveKitMedia, retryRoomCleanup, RoomCreateNotSent, type Media } from "./rooms/media.js";
 import { deleteExpiredReports, preserveReport } from "./safety/routes.js";
@@ -247,8 +248,10 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
   }
 
   async function waitPast(deadline: Date) {
-    await db.pool.query(`SELECT pg_sleep(greatest(0, extract(epoch from ($1::timestamptz - clock_timestamp()))) + 0.02)`,
-      [deadline]);
+    await transact(db.pool, async (client) => {
+      await client.query(`SELECT pg_sleep(greatest(0, extract(epoch from ($1::timestamptz - clock_timestamp()))) + 0.02)`,
+        [deadline]);
+    }, { statementTimeoutMs: 12_000 });
   }
 
   it("registers an adult pseudonymous account, hashes the session, and authenticates via headers", async () => {
@@ -1413,6 +1416,35 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       await media.close(call.id, []);
     }
   }, 20_000);
+
+  it("F-T-019-1541 repeated end waits for a legitimate cleanup to confirm absence", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const call = await registeredCall(a, await callEnabled(a, b));
+    expect((await action(b, call.id, "accept")).statusCode).toBe(200);
+    expect((await token(a, call.id)).statusCode).toBe(200);
+    await liveKit.deleteRoom(call.id);
+    let signal!: () => void;
+    const entered = new Promise<void>((resolve) => { signal = resolve; });
+    const upstream = globalThis.fetch;
+    const fault = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, options) => {
+      const method = String(input).split("/").pop();
+      if (!["RemoveParticipant", "DeleteRoom", "ListRooms"].includes(method ?? "")) return upstream(input, options);
+      if (method === "RemoveParticipant") signal();
+      await new Promise<void>((resolve) => setTimeout(resolve, 1850));
+      options?.signal?.throwIfAborted();
+      return method === "ListRooms" ? Response.json({ rooms: [] }) :
+        Response.json({ code: "not_found" }, { status: 404 });
+    });
+    try {
+      const first = Promise.resolve(action(a, call.id, "end"));
+      await entered;
+      const [original, repeated] = await Promise.all([first, action(b, call.id, "end")]);
+      expect(await cleanupRows(call.id)).toBe(0);
+      expect([original.statusCode, repeated.statusCode]).toEqual([200, 200]);
+    } finally {
+      fault.mockRestore();
+    }
+  }, 15_000);
 
   it("returns 204 for a block with only historical pending cleanup", async () => {
     const [a, b] = await Promise.all([deliveryUser(), deliveryUser()]);

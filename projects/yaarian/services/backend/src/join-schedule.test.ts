@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { setImmediate as flush } from "node:timers/promises";
 
 import { AccessToken } from "livekit-server-sdk";
-import type { Pool, PoolClient } from "pg";
+import { Client, type Pool, type PoolClient, type QueryConfig } from "pg";
 import { describe, expect, it, vi } from "vitest";
 
 import { readConfig } from "./config.js";
@@ -108,10 +108,11 @@ class Transaction {
   readonly commitSent = new Deferred();
   readonly gateSent = new Deferred();
   readonly gate = new Deferred();
+  commitTimeout: number | undefined;
   private readonly commit = new Deferred();
   readonly writes: (() => void)[] = [];
 
-  constructor(readonly stopBeforeGate?: RegExp, readonly acquire?: Deferred) {}
+  constructor(readonly stopBeforeGate?: RegExp, readonly acquire?: Deferred, readonly clock?: ScheduleClock) {}
 
   reply(outcome: Reply) {
     if (outcome === "ok" || outcome === "unknown") this.writes.forEach((write) => write());
@@ -143,6 +144,7 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
   let retryAt: number | undefined;
   let attempts = 0;
   let alerted = false;
+  let receivedAt: Date | undefined;
   let nextClient = 0;
   const destroyed: { client: number; error: Error | true }[] = [];
   const unexpected: string[] = [];
@@ -166,6 +168,11 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
         if (!inbox) inbox = { event_id, kind: fallback ? "participant_joined" : fields[0], room_name, room_sid,
           identity, participant_sid, state: "pending", work: fallback ? "remove" : "check" };
         else if (fallback && inbox.state === "pending") inbox.work = "remove";
+        if (fallback && fields[4] instanceof Date) {
+          if (!receivedAt || fields[4] < receivedAt) receivedAt = fields[4];
+          attempts = Math.max(attempts, Number(fields[5]));
+          alerted ||= fields[6] === true;
+        }
       });
     }
     if (sql.startsWith("UPDATE livekit_inbox SET state = 'done'")) return write(() => {
@@ -215,27 +222,36 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
       const step = steps.shift();
       if (step?.acquire) await step.acquire.promise;
       const writes = step?.writes ?? [];
-      return {
-        query: async (sql: string, args: unknown[]) => {
+      return Object.assign(Object.create(Client.prototype) as PoolClient, {
+        query: async (request: string | (QueryConfig & { query_timeout: number }), args: unknown[]) => {
+          const { text: sql, values, query_timeout } = typeof request === "string"
+            ? { text: request, values: args, query_timeout: undefined } : request;
+          const expires = (pending: Promise<void>, expire: (error: Error) => void) => {
+            const cancel = query_timeout && step?.clock?.schedule(query_timeout, () => expire(new Error("Query read timeout")));
+            return pending.finally(() => { if (cancel) cancel(); });
+          };
           if (/^(BEGIN|COMMIT|ROLLBACK)$/.test(sql)) step?.statements.push(sql);
           if (sql === "BEGIN" || sql === "ROLLBACK") return { rows: [] };
           if (sql === "COMMIT") {
-            if (step) await step.waitForCommit();
+            if (step) {
+              step.commitTimeout = query_timeout;
+              await expires(step.waitForCommit(), (error) => step.expire(error));
+            }
             else writes.forEach((write) => write());
             return { rows: [] };
           }
-          const result = await query(sql, args, writes);
+          const result = await query(sql, values, writes);
           if (step?.stopBeforeGate?.test(sql)) {
             step.gateSent.reply("ok", undefined);
-            await step.gate.promise;
+            await expires(step.gate.promise, (error) => step.gate.expire(error));
           }
           return result;
         },
         release: (error?: Error | boolean) => { if (error) destroyed.push({ client, error }); },
-      };
+      });
     },
   } as unknown as Pool;
-  return { pool, destroyed, unexpected, claimState: () => ({ attempts, alerted }), read: () => ({
+  return { pool, destroyed, unexpected, claimState: () => ({ attempts, alerted }), receivedAt: () => receivedAt, read: () => ({
     inbox: inbox?.state === "done" ? "done" : inbox && `pending/${inbox.work}`,
     retryAt,
   }) };
@@ -450,6 +466,7 @@ describe("A decision and detached cleanup", () => {
         expect(rooms).toHaveBeenCalledTimes(Number(decision !== "ignored") + Number(failedClosed || successful && decision === "denied"));
         expect(outcomes).toEqual(successful ? [decision] : []);
         expect(transaction.statements).toEqual(gated ? ["BEGIN", passed ? "COMMIT" : "ROLLBACK"] : ["BEGIN"]);
+        expect(transaction.commitTimeout).toBe(passed ? 7500 : undefined);
         expect(dispatched).toBe(confirmed ? registered.length : 0);
         expect(warnings).toHaveBeenCalledTimes(history.includes("X") && cleanup === "fail" ? 1 : 0);
         expect(close).toHaveBeenCalledTimes(decision === "denied" && cleaned ? 1 : 0);
@@ -596,6 +613,105 @@ it("AT-r10-alerts: admission, overflow and close emit aggregate counts", async (
   }
   expect(counts()).toEqual([...Array<number>(257).fill(1), 256]);
   clock.expectDeadlines();
+});
+
+describe("C silent calls", () => {
+  const cases = ["U", "S", "K"].flatMap((held) => schedules<"ADV" | "FIRE" | "expiry">([
+    { name: "ADV" },
+    { name: "FIRE", ready: (h) => h.includes("ADV") && !h.includes("expiry") },
+    { name: "expiry", ready: (h) => h.includes("ADV") },
+  ]).map((schedule) => ({ held, schedule })));
+
+  it.each(cases)("$held $schedule", async ({ held, schedule }) => {
+    const clock = new ScheduleClock();
+    const restore = useClock(clock);
+    const u = new Transaction(/INSERT INTO livekit_inbox/, undefined, clock);
+    const sk = new Transaction(held === "S" ? /SET attempts/ : undefined, undefined, clock);
+    const store = database([u, sk]);
+    const warn = vi.fn();
+    const admit = vi.fn();
+    const svc = { pool: store.pool, config: { ...config(), ROOM_CLEANUP_ALERT_ATTEMPTS: 1 },
+      media: { rooms: offline }, warnRoomCleanup: warn } as unknown as Services;
+    const retries = joinChecker(svc).createRemovalRetries(admit);
+    try {
+      const settled = observe(clock, retries.failClosed(target));
+      await flush();
+      if (held !== "U") {
+        u.gate.reply("ok", undefined);
+        await flush();
+        u.reply("ok");
+        await flush();
+      }
+      await replay(schedule, (event) => {
+        if (event === "ADV") clock.advance(2500);
+        if (event === "FIRE") clock.fire(2500);
+        if (event === "expiry") {
+          const atExpiry = [...clock.timers].filter(({ at }) => at === 2500);
+          clock.deliver(atExpiry.at(-1)!);
+        }
+      }, (h) => {
+        const expired = h.includes("expiry");
+        expect(store.destroyed.map(({ client }) => client)).toEqual(expired ? [held === "U" ? 0 : 1] : []);
+        expect(admit).toHaveBeenCalledTimes(Number(expired && held === "U"));
+        expect(warn).toHaveBeenCalledTimes(Number(held === "K"));
+        expect(store.read().inbox).toBe(held === "U" ? undefined : "pending/remove");
+        expect(store.claimState()).toEqual({ attempts: 0, alerted: false });
+        expect(u.statements).toEqual(held === "U" ? ["BEGIN"] : ["BEGIN", "COMMIT"]);
+        expect(sk.statements).toEqual(held === "U" ? [] : held === "S" ? ["BEGIN"] : ["BEGIN", "COMMIT"]);
+        expect(settled()).toEqual(expired || h.includes("FIRE") ? { at: 2500, value: undefined } : undefined);
+      });
+    } finally {
+      if (held === "U") u.gate.reply("fail", undefined);
+      if (held === "S") sk.gate.reply("fail", undefined);
+      if (held === "K") sk.reply("fail");
+      await flush();
+      restore();
+    }
+  });
+});
+
+it("D retained claims advance across a silent retry and save the alert clock", async () => {
+  const clock = new ScheduleClock();
+  const restore = useClock(clock);
+  const firstSeen = Date.now() - 59_000;
+  const failed = new Transaction(/INSERT INTO livekit_inbox/);
+  const silent = new Transaction(/INSERT INTO livekit_inbox/, undefined, clock);
+  const store = database([failed, silent]);
+  const warn = vi.fn();
+  const admit = vi.fn();
+  const svc = { pool: store.pool, config: { ...config(), ROOM_CLEANUP_ALERT_ATTEMPTS: 2 },
+    media: { rooms: offline }, warnRoomCleanup: warn } as unknown as Services;
+  const retries = joinChecker(svc).createRemovalRetries(admit);
+  try {
+    const initial = retries.failClosed({ ...target, firstSeen });
+    await flush();
+    failed.gate.reply("fail", undefined);
+    await initial;
+    clock.advance(1000);
+    clock.fire(1000);
+    await flush();
+    expect(warn).not.toHaveBeenCalled();
+    clock.advance(3500);
+    clock.fire(3500);
+    await flush();
+    expect(store.destroyed.map(({ client }) => client)).toEqual([1]);
+    clock.expectDeadline(5500);
+    clock.advance(5500);
+    clock.fire(5500);
+    await flush();
+    expect(admit).toHaveBeenCalledExactlyOnceWith(1);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(store.receivedAt()).toEqual(new Date(firstSeen));
+    expect(store.claimState()).toEqual({ attempts: 2, alerted: true });
+    await joinChecker(svc).failClosed(target);
+    expect(warn).toHaveBeenCalledTimes(1);
+    clock.expectDeadline(undefined);
+  } finally {
+    silent.gate.reply("fail", undefined);
+    await flush();
+    await retries.close();
+    restore();
+  }
 });
 
 it("F-T-019-1502 duplicate admission keeps one R10 timer, increasing backoff and one warning", async () => {
