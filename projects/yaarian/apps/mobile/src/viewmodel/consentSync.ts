@@ -1,11 +1,12 @@
-import type { CallConsentState, FriendshipId } from "@yaarian/shared";
+import type { CallConsentOffer, CallConsentState, FriendshipId } from "@yaarian/shared";
 
-import { ApiError } from "../api/errors";
+import { isAmbiguousFailure } from "../api/errors";
 import type { BusEvent } from "../events/bus";
 import { messageFor } from "../hooks/loaderStore";
 import { Resource, type ResourceSnapshot } from "../sync/resource";
 import type { ScopeOwned, SessionScope } from "../sync/sessionScope";
 import { consentToggleView, optimisticConsent, type ConsentToggleView } from "./consent";
+import { ConsentSyncV2 } from "./consentSyncV2";
 
 export interface ConsentApi {
   getCallConsent(friendshipId: FriendshipId): Promise<CallConsentState>;
@@ -30,15 +31,6 @@ export interface ConsentSyncSnapshot {
   notice: string | null;
   /** The first load failed. */
   loadError: string | null;
-}
-
-const HTTP_SERVER_ERROR = 500;
-const AMBIGUOUS_CODES: ReadonlySet<string> = new Set(["network", "internal", "invalid_response"]);
-
-/** After these the server may or may not have applied the change, so the truth must be re-read. */
-function isAmbiguous(failure: unknown): boolean {
-  if (!(failure instanceof ApiError)) return true;
-  return failure.status === 0 || failure.status >= HTTP_SERVER_ERROR || AMBIGUOUS_CODES.has(failure.code);
 }
 
 const sameState = (a: CallConsentState, b: CallConsentState): boolean =>
@@ -72,7 +64,7 @@ export class ConsentSync implements ScopeOwned {
       write: (values) => api.setCallConsent({ friendshipId, enabled: values.enabled! }),
       fields: { enabled: (state) => state.mine },
       same: sameState,
-      isAmbiguous,
+      isAmbiguous: isAmbiguousFailure,
       describe: messageFor,
     });
     this.source = this.resource.getSnapshot();
@@ -143,7 +135,21 @@ export class ConsentSync implements ScopeOwned {
   }
 }
 
+/** What `ConsentToggle` needs from a consent object, whichever protocol it speaks. */
+export interface ConsentView {
+  getSnapshot(): ConsentSyncSnapshot;
+  subscribe(listener: () => void): () => void;
+  attach(): void;
+  load(): Promise<void>;
+  flip(enabled: boolean): void;
+  /** A live event for this friendship: a v1 state or a v2 offer (each implementation takes its own; methods are bivariant). */
+  onEvent(event: CallConsentState | CallConsentOffer): void;
+  dispose(): void;
+}
+
 /** The scope's consent object for a friendship (one per friendship), or null once the scope is draining or closed. */
-export function consentSyncFor(scope: SessionScope, friendshipId: FriendshipId): ConsentSync | null {
-  return scope.owned(`consent:${friendshipId}`, ({ api, bus }) => new ConsentSync(api, friendshipId, bus));
+export function consentSyncFor(scope: SessionScope, friendshipId: FriendshipId): (ConsentView & ScopeOwned) | null {
+  return scope.owned(`consent:${friendshipId}`, ({ api, bus, schedule, consentProtocol }) =>
+    consentProtocol === 2 ? new ConsentSyncV2(api, friendshipId, bus, { schedule }) : new ConsentSync(api, friendshipId, bus),
+  );
 }

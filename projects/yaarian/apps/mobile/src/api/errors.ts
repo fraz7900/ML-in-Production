@@ -44,3 +44,12 @@ export function errorCodeFromBody(body: unknown, schema: ErrorBodySchema = Error
   const parsed = schema.safeParse(body);
   return parsed.success ? parsed.data.error : "internal";
 }
+
+const HTTP_SERVER_ERROR = 500;
+const AMBIGUOUS_CODES: ReadonlySet<string> = new Set(["network", "internal", "invalid_response"]);
+
+/** After these failures the server may or may not have applied the change, so the truth must be re-read. */
+export function isAmbiguousFailure(failure: unknown): boolean {
+  if (!(failure instanceof ApiError)) return true;
+  return failure.status === 0 || failure.status >= HTTP_SERVER_ERROR || AMBIGUOUS_CODES.has(failure.code);
+}

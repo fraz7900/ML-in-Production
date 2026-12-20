@@ -1,11 +1,11 @@
 import type { Friendship } from "@yaarian/shared";
 import { useEffect, useMemo, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { AppState, StyleSheet, View } from "react-native";
 
 import type { ApiClient } from "./api/client";
 import { PATHS } from "./api/endpoints";
 import { EventBus } from "./events/bus";
-import { connectEvents, type SocketStatus } from "./events/eventSocket";
+import { connectEvents, connectEventsV2, type SocketStatus } from "./events/eventSocket";
 import { eventsUrl } from "./events/serverEvents";
 import { useLoader, type Loaded } from "./hooks/useLoader";
 import { ChatScreen } from "./screens/ChatScreen";
@@ -64,21 +64,49 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   const profile = useLoader(() => api.getMyProfile());
   const { reload: reloadFriends } = friends;
 
-  useEffect(
-    () =>
-      connectEvents({
-        url: eventsUrl(wsOrigin, PATHS.events),
+  const consentV2 = scope?.consentProtocol === 2;
+
+  useEffect(() => {
+    let wasClosed = false;
+    const onStatus = (status: SocketStatus) => {
+      setSocketStatus(status);
+      // v2 only: an event may have been dropped while the socket was down, so each consent re-reads (design section 10).
+      if (status === "closed") wasClosed = true;
+      if (status === "open" && wasClosed) {
+        wasClosed = false;
+        scope?.resync();
+      }
+    };
+    // Friendship changes are handled here, not by whichever screen happens to be mounted.
+    const friendsChanged = (event: { type: string; request?: { status: string } }) =>
+      (event.type === "friend.request.updated" && event.request?.status === "accepted") || event.type === "block.applied";
+    const url = eventsUrl(wsOrigin, PATHS.events);
+    if (!consentV2) {
+      return connectEvents({
+        url,
         token: session.sessionToken,
         onEvent: (event) => {
           bus.publish(event);
-          // Friendship changes are handled here, not by whichever screen happens to be mounted.
-          const accepted = event.type === "friend.request.updated" && event.request.status === "accepted";
-          if (accepted || event.type === "block.applied") reloadFriends();
+          if (friendsChanged(event)) reloadFriends();
         },
         onStatus: setSocketStatus,
-      }),
-    [bus, session.sessionToken, wsOrigin, reloadFriends],
-  );
+      });
+    }
+    const closeSocket = connectEventsV2({
+      url,
+      token: session.sessionToken,
+      onEvent: (event) => {
+        bus.publish(event);
+        if (friendsChanged(event)) reloadFriends();
+      },
+      onStatus,
+    });
+    const foreground = AppState.addEventListener("change", (next) => next === "active" && scope?.resync());
+    return () => {
+      foreground.remove();
+      closeSocket();
+    };
+  }, [bus, scope, consentV2, session.sessionToken, wsOrigin, reloadFriends]);
 
   const leaveChat = () => {
     setChatWith(null);

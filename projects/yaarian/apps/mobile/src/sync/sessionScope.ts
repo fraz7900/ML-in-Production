@@ -17,18 +17,28 @@ export const SIGN_OUT_DRAIN_MS = 5_000;
 export interface ScopeOwned {
   finish(): Promise<void>;
   close(): void;
+  /** The socket re-opened or the app came back to the foreground: an event may have been dropped (design section 5). */
+  resync?(): void;
 }
+
+/** The consent protocol this session speaks. 1 is the default; 2 is the explicit opt-in to receipt-confirmed offers (T-028). */
+export type ConsentProtocol = 1 | 2;
 
 export interface ScopeContext {
   api: ApiClient;
   bus: EventBus;
+  schedule: Schedule;
+  consentProtocol: ConsentProtocol;
 }
 
 export type ScopeState = "open" | "draining" | "closed";
 type Schedule = (run: () => void, delayMs: number) => () => void;
 
-export interface SessionScopeOptions extends ScopeContext {
+export interface SessionScopeOptions {
+  api: ApiClient;
+  bus: EventBus;
   schedule?: Schedule | undefined;
+  consentProtocol?: ConsentProtocol | undefined;
   /** Called once when the scope closes, so its owner can let go of it. */
   onClose?: (() => void) | undefined;
 }
@@ -36,6 +46,7 @@ export interface SessionScopeOptions extends ScopeContext {
 export class SessionScope {
   readonly api: ApiClient;
   readonly bus: EventBus;
+  readonly consentProtocol: ConsentProtocol;
   private phase: ScopeState = "open";
   private count = 1;
   private readonly objects = new Map<string, ScopeOwned>();
@@ -43,9 +54,10 @@ export class SessionScope {
   private readonly schedule: Schedule;
   private readonly onClose: (() => void) | undefined;
 
-  constructor({ api, bus, schedule, onClose }: SessionScopeOptions) {
+  constructor({ api, bus, schedule, onClose, consentProtocol }: SessionScopeOptions) {
     this.api = api;
     this.bus = bus;
+    this.consentProtocol = consentProtocol ?? 1;
     this.schedule = schedule ?? defaultSchedule;
     this.onClose = onClose;
   }
@@ -69,9 +81,15 @@ export class SessionScope {
     if (this.phase !== "open") return null;
     const existing = this.objects.get(key);
     if (existing !== undefined) return existing as T;
-    const created = create({ api: this.api, bus: this.bus });
+    const created = create({ api: this.api, bus: this.bus, schedule: this.schedule, consentProtocol: this.consentProtocol });
     this.objects.set(key, created);
     return created;
+  }
+
+  /** A reconnect or a return to the foreground: every owned object re-reads what an event may have missed. */
+  resync(): void {
+    if (this.phase !== "open") return;
+    for (const item of this.objects.values()) item.resync?.();
   }
 
   /** Sign-out: each owned object finishes its queue, bounded by SIGN_OUT_DRAIN_MS; then the scope closes. */
@@ -117,6 +135,7 @@ export function openScope(options: {
   onRejected: (token: string) => void;
   schedule?: Schedule | undefined;
   onClose?: (() => void) | undefined;
+  consentProtocol?: ConsentProtocol | undefined;
 }): SessionScope {
   let scope: SessionScope | null = null;
   const api = options.rootApi.forSession(options.session.sessionToken, {
@@ -125,7 +144,7 @@ export function openScope(options: {
       options.onRejected(token);
     },
   });
-  scope = new SessionScope({ api, bus: new EventBus(), schedule: options.schedule, onClose: options.onClose });
+  scope = new SessionScope({ api, bus: new EventBus(), schedule: options.schedule, onClose: options.onClose, consentProtocol: options.consentProtocol });
   return scope;
 }
 
@@ -137,6 +156,7 @@ export class ScopeOwner implements SessionHooks {
     private readonly rootApi: ApiClient,
     private readonly onRejected: (token: string) => void,
     private readonly schedule?: Schedule,
+    private readonly options: { consentProtocol?: ConsentProtocol } = {},
   ) {}
 
   current(): SessionScope | null {
@@ -150,6 +170,7 @@ export class ScopeOwner implements SessionHooks {
       session,
       onRejected: this.onRejected,
       schedule: this.schedule,
+      consentProtocol: this.options.consentProtocol,
       onClose: () => {
         if (this.scope === opened) this.scope = null; // let go of the closed scope and its pinned client (F-T-023-309)
       },

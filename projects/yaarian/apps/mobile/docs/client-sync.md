@@ -49,7 +49,8 @@ Rules:
    returns OFF: ON is kept). A read the resource owes (verification after an ambiguous write, or a held hint) is sent
    before any pending write. The write waits for it at most `VERIFY_WAIT_MS` (5 s); after that, or when the read fails,
    the pending entries are sent, the late read is discarded by this rule, and one fresh read follows the write.
-4. **Events are hints.** Without a server revision (section 8), a live event is never written into `confirmed`.
+4. **Events are hints.** (Receipt-confirmed consent, section 10, replaces rules 3 and 4 for the v2 protocol; the text
+   here is the v1 default.) Without a server revision (section 8), a live event is never written into `confirmed`.
    - Idle: an event equal to `confirmed` is dropped; a differing one is held as a hint and queues one coalesced read.
    - Hints are a set: every distinct event since the last accepted read is held. A reply stands in for a read only if it
      equals every held hint; otherwise one read is queued. An event equal to `confirmed` is dropped only when nothing is
@@ -243,3 +244,35 @@ strengthened `signOutPersistence.test.ts` (F-T-018-7).
 5. Chat send status ("may not have been sent", no replay). Adds A7a. POST retries wait for contract need 1.
 
 Not in T-018: cross-device CallSettings conflicts (T-014); durable outbox and cursor replay (T-017); calls (T-015).
+
+## 10. Receipt-confirmed consent (T-028 slice 3, D-106, D-111)
+
+The v2 protocol is an explicit opt-in (`SessionScope` option `consentProtocol: 2`, the v2 socket subprotocol
+`yaarian.v2`, `/v2/friendships/:id/call-consent`). The v1 default keeps rules 3 and 4 as written. Receipts are held in
+memory only: never stored persistently, never in a URL or a log line, and nothing depends on a receipt's identity
+across a dispatch (D-116).
+
+1. **An offer is not a state.** A GET reply, a PUT reply and a live event are each an offer
+   (`CallConsentOffer`: the projection plus a receipt). Rule: an offer is never written into `confirmed` before its own
+   successful confirmation (`POST .../confirm`, which answers a revision). Offers are confirmed one at a time per
+   friendship, in order of arrival; an identical receipt (the PUT reply and its echo, in either order) is confirmed once.
+2. **Revision orders everything.** A confirmation is applied only if its revision is greater than the confirmed
+   revision. An equal revision can verify a read; a lower or late one never rolls anything back.
+3. **Reads are confirmed too.** Rule: the initial load and every refresh read are confirmed by their own POST, and the value
+   applied is the confirmed one. Rule: a read whose receipt names a stale base conflicts and one fresh read decides: a 409
+   `conflict` or a 410 `receipt_expired` (another confirmation overtook the receipt) owes one coalesced fresh confirmed
+   read, repeated at once at most three times in a row; any other failure (including a lost POST or its timeout)
+   backs off 1 s doubling to 30 s.
+4. **Events.** Rule: an uncontested event needs exactly one POST and no read. A conflicting one is settled by the one fresh
+   read. Before the fresh read is confirmed, `confirmed` is the last confirmed value; the mutual note and the call action
+   are not shown while any offer or recovery is unresolved ("checking").
+5. **A write never waits.** The PUT goes out as soon as nothing is in flight, and a turn-off is never held for a read,
+   a confirmation or a timer. Only an enable is held while an offer from elsewhere is being confirmed, so an enable never
+   rides on a state that is about to change. A newer equal intent is retired against the unconfirmed PUT reply only when
+   there is no doubt and no foreign offer is unresolved.
+6. **Detached and closing.** A resource with no view starts no idle request (D-053): a detached event becomes a refresh
+   owed until a view returns (no POST), and a detached read answer is abandoned. The confirmation of my own PUT reply
+   still proceeds. A draining or closed scope accepts no event and starts no read or confirmation. A 404 retires the
+   resource; a 401 closes the scope.
+7. **Refresh triggers.** A socket re-open after a drop and a return to the foreground call `scope.resync()`: each
+   attached consent re-reads, each detached one owes the read.

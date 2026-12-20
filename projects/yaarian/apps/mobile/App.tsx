@@ -30,7 +30,8 @@ export function AppRoot({ origins, store, fetchImpl }: AppRootProps) {
       ...(fetchImpl === undefined ? {} : { fetchImpl }),
     });
     // The session scope lives here, next to the controller, not in the SignedInApp tree (design section 1).
-    const owner = new ScopeOwner(client, rejected);
+    // Production opts into receipt-confirmed consent (T-028, D-106); the ScopeOwner default stays v1.
+    const owner = new ScopeOwner(client, rejected, undefined, { consentProtocol: 2 });
     controller = new AuthController(store, (request) => client.register(request), undefined, owner);
     return { auth: controller, api: client, scopes: owner };
   }, [origins.http, store, fetchImpl]);
