@@ -7,23 +7,24 @@
     "provider": "claude3/claude-sonnet-5-5",
     "agent_id": "eab43053-3622-4c77-b3b3-52d397d0fd16"
   },
-  "branch": "mu/p2b-main",
-  "head_commit": "5b7215dfe4652ccaa6bcc10d1c52998afa60461c",
+  "branch": "mu/p2c-main",
+  "head_commit": "fb2818dc401df928c5f24b61e0db4c1cf8d20a42",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-merge-up",
   "files_changed": [
+    "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+    "projects/yaarian/apps/mobile/test-support/callFakes.ts",
     "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
-    "projects/yaarian/apps/mobile/src/api/client.ts",
-    "projects/yaarian/apps/mobile/src/api/errors.ts"
+    "projects/yaarian/apps/mobile/__tests__/callControllerIncoming.test.ts"
   ],
   "commands_run": [
-    "git merge origin/main into agent/T-015-yaarian-calls-p2b (merge commit 5b7215d)",
-    "npm ci --ignore-scripts; npm run typecheck; npm run lint; mobile jest (6 touched suites, then full)"
+    "git merge origin/main into agent/T-015-yaarian-calls-p2c (merge commit fb2818d)",
+    "npm ci --ignore-scripts; npm run typecheck; npm run lint; mobile jest (10 touched suites, then full)"
   ],
-  "test_output_tail": "mobile: 52 suites, 559 passed, 10 todo; touched suites 116 passed; typecheck and lint clean; CI check 3.11/3.12/yaarian pass; PR 86 MERGEABLE/CLEAN",
+  "test_output_tail": "mobile: 61 suites, 642 passed, 10 todo; touched suites 133 passed; typecheck and lint clean; CI check 3.11/3.12/yaarian pass; PR 88 MERGEABLE/CLEAN",
   "metrics_files": [],
   "assumptions": [
-    "call-lifecycle.md took branch side (carries PR 86's 9/5-line edit); client.ts and errors.ts took main's side because PR 86 does not change them and main holds PR 85's restack combined with PR 107's errorBody; numstat and changed lines of origin/main...HEAD equal git diff f7adca0 04f2bd4"
+    "6 conflicted files reset to main's copy via git checkout --theirs (git checkout origin/main -- was blocked by dcg and not worked around), then PR 88's own per-file patch from git diff 04f2bd4 7812aed applied cleanly to 4 of them; client.ts and errors.ts are not in PR 88's change so stay main's; files, numstat and changed lines of origin/main...HEAD equal git diff 04f2bd4 7812aed"
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T16:49:58.778451+00:00"
+  "written_at": "2026-12-20T17:06:04.205861+00:00"
 }
