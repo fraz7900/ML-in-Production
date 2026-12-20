@@ -2476,7 +2476,7 @@ six are the recommended options"). The operator's message, quoted:
   delta; if it fails, stop and ask the human; (b) accept as documented limits behind the D-053 toggle gate; (c) stop.
   RECOMMENDED and taken: (a).
 
-## D-122 (PENDING; asked 2026-12-20 ~06:10 EST): T-019 slice 1d after three Astra rounds
+## D-122 (ANSWERED, see D-125; asked 2026-12-20 ~06:10 EST): T-019 slice 1d after three Astra rounds
 
 - Asked by: the orchestrator. D-120 said: if the narrow pass fails, stop and ask the human. It failed.
 - Facts: T-019 slice 1d (PRs #103 at df54f5d and #104 at 0b8bb42; join-check decision and removal for the LiveKit
@@ -2509,7 +2509,7 @@ six are the recommended options"). The operator's message, quoted:
   then one Astra delta; if it fails, stop and ask the human; (b) accept them as documented limits behind the off
   switches; (c) pause T-015 Phase 2 for a human review. RECOMMENDED and taken: (a).
 
-## D-124 (PENDING; asked 2026-12-20 ~06:00 EST): T-028 mobile consent slice after three Astra rounds
+## D-124 (ANSWERED, see D-126; asked 2026-12-20 ~06:00 EST): T-028 mobile consent slice after three Astra rounds
 
 - Asked by: the orchestrator. D-121 said: if the narrow pass fails, stop and ask the human. It failed.
 - Facts: T-028 slice 3, mobile receipt-confirmed consent: #89 (transport) PASSES both reviewers and is merge-ready on
@@ -2528,3 +2528,28 @@ six are the recommended options"). The operator's message, quoted:
   (b) One more narrow fix pass limited to 1821 and 1822, then one Astra check.
   (c) Accept 1821 and 1822 as documented limits while the toggle and Call button stay off, merge #95/#94, and fix
       them before either switch is turned on.
+
+## D-125 (2026-12-20 05:58 EST): answer to D-122, T-019 slice 1d after three Astra rounds
+
+- Channel: relayed by the operator under the human's standing authority ("keep the ship moving, no questions, take your
+  RECOMMENDED options", 2026-12-19 ~23:50). Operator's message, quoted: "D-122 = (a): pause T-019 slice 1d code, short
+  design consult adds one reviewed page to join-check.md on how the lock/time budget, the commit and post-commit work
+  interact (1231/1232 as acceptance tests), then ONE implementation pass, then fresh Astra + Opus; #103/#104 stay
+  unmerged; 1e-1g wait."
+- Answer: (a).
+- Changes: #103 and #104 code paused and unmerged. A design consult adds one page to services/backend/docs/join-check.md
+  (reviewed by Astra and Opus) with F-T-019-1231 and F-T-019-1232 as acceptance tests; then one implementation pass and
+  fresh Astra and Opus reviews. T-019 slices 1e-1g wait.
+
+## D-126 (2026-12-20 05:58 EST): answer to D-124, T-028 #95/#94 after three Astra rounds
+
+- Channel: relayed by the operator under the human's standing authority (as D-125). Operator's message, quoted:
+  "D-124 = (a): pause #95/#94 code, short design consult writes the exact ordering rule for overlapping reads,
+  confirmations and own replies into docs/client-sync.md (reviewed) with an exhaustive schedule test (1821/1822 as
+  acceptance tests), then ONE implementation pass and fresh Astra + Opus; #89 is merge-ready on its own."
+- Answer: (a).
+- Changes: #95 and #94 code paused. A design consult writes the ordering rule into apps/mobile/docs/client-sync.md
+  (reviewed by Astra and Opus) with an exhaustive schedule test design, F-T-028-1821 and F-T-028-1822 as acceptance
+  tests; then one implementation pass and fresh Astra and Opus reviews. #89 may merge on its own.
+- Scheduling note: the D-116 follow-up (claude5, MINOR, non-gating) is paused to keep at most three agents running and
+  resumes when a slot frees.
