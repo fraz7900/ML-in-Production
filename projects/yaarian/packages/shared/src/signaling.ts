@@ -3,7 +3,7 @@ import { z } from "zod";
 import { CallEndReason, RingingCall } from "./calls.js";
 import { ChatMessage } from "./chat.js";
 import { AccountId, CallId, EventId } from "./common.js";
-import { CallConsentState } from "./consent.js";
+import { CallConsentState, CallSettings } from "./consent.js";
 import { FriendRequest } from "./friends.js";
 
 /**
@@ -19,6 +19,7 @@ import { FriendRequest } from "./friends.js";
  * - consent.updated: always to the toggling account's own sessions; to the friend ONLY when the change
  *   makes consent mutual. Revoking is silent for the friend. When a friendship first becomes warmed up,
  *   each side gets its own projected state (`warmedUp: true`, its own `mine`, `mutual: false`).
+ * - call_settings.updated: to the account's own sessions only, and only when its settings revision went up (T-028).
  * - call.*: to both participants, except call.ringing which goes to the callee only.
  * - block.applied: to the blocker's sessions only; the blocked side is never told.
  */
@@ -47,6 +48,7 @@ export const ServerEvent = z.discriminatedUnion("type", [
   z.strictObject({ ...envelope, type: z.literal("friend.request.updated"), request: FriendRequest }),
   z.strictObject({ ...envelope, type: z.literal("chat.message"), message: ChatMessage }),
   z.strictObject({ ...envelope, type: z.literal("consent.updated"), state: CallConsentState }),
+  z.strictObject({ ...envelope, type: z.literal("call_settings.updated"), settings: CallSettings }),
   z.strictObject({ ...envelope, type: z.literal("call.ringing"), call: RingingCall }),
   callEvent("call.accepted"),
   callEvent("call.declined"),
@@ -70,6 +72,7 @@ export const SERVER_EVENT_TYPES = [
   "friend.request.updated",
   "chat.message",
   "consent.updated",
+  "call_settings.updated",
   "call.ringing",
   "call.accepted",
   "call.declined",

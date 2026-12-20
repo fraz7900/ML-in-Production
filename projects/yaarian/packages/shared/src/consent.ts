@@ -16,7 +16,20 @@ import { FriendshipId } from "./common.js";
  * the toggle disabled. `warmedUp` is a fact about the friendship that both sides can already infer from
  * their shared chat; it never carries either side's toggle or message count. Warm-up is monotonic: the
  * server records the moment it is reached and never reverts it (e.g. if messages are later deleted).
+ *
+ * Revision (T-026 design, T-028; D-039, D-053, D-093): every consent reply and `consent.updated` event carries the
+ * viewer's own `revision` of this resource, so the app can order updates: a higher revision replaces a lower one, an
+ * equal or lower one is discarded. It is per viewer and per friendship, and it uses the "served watermark" rule
+ * (D-093): the number goes up by 1 only when the value differs from what this viewer was last shown, and goes back to
+ * that number when the value returns, so it carries no information beyond the value itself (apart from a short race
+ * documented in projects/yaarian/docs/revision-design.md section 1). Block and unfriend remove the friendship, and with
+ * it this resource and its revision. During the rollout (expand, then tighten in slice 1b) `revision` is optional; a
+ * client that sees no revision treats the value as a hint, as before.
  */
+
+/** A resource revision: a positive safe integer that only ever increases for one viewer and one resource. */
+export const ResourceRevision = z.int().min(1);
+export type ResourceRevision = z.infer<typeof ResourceRevision>;
 
 export const CallConsentUpdate = z.strictObject({
   friendshipId: FriendshipId,
@@ -31,6 +44,8 @@ export const CallConsentState = z
     mutual: z.boolean(),
     /** The friendship is warmed up, so call consent may be turned on (Amendment 2). */
     warmedUp: z.boolean(),
+    /** The viewer's served-watermark revision of this resource (D-093); optional until slice 1b. */
+    revision: ResourceRevision.optional(),
   })
   .refine((state) => state.mine || !state.mutual, "mutual consent requires my own consent")
   .refine((state) => state.warmedUp || !state.mine, "call consent requires a warmed-up friendship");
@@ -42,12 +57,14 @@ export function projectConsentState(
   viewerEnabled: boolean,
   friendEnabled: boolean,
   warmedUp: boolean,
+  revision?: ResourceRevision,
 ): CallConsentState {
   return CallConsentState.parse({
     friendshipId,
     mine: viewerEnabled,
     mutual: viewerEnabled && friendEnabled,
     warmedUp,
+    ...(revision === undefined ? {} : { revision }),
   });
 }
 
@@ -117,11 +134,21 @@ export const QuietHours = z
   .refine((q) => q.startUtcMinute !== q.endUtcMinute, "quiet hours must not start and end at the same minute");
 export type QuietHours = z.infer<typeof QuietHours>;
 
-/** Account-wide call settings: `PUT /v1/me/call-settings`. Visible only to the account itself. */
-export const CallSettings = z.strictObject({
+/**
+ * Account-wide call settings, visible only to the account itself. `PUT /v1/me/call-settings` takes a
+ * `CallSettingsUpdate` (no revision: the client never sends one). Replies and the `call_settings.updated` event carry
+ * `CallSettings`, which adds the account's settings `revision` (a plain counter: it only concerns the account's own
+ * value, so it has no privacy cost). Optional until slice 1b.
+ */
+export const CallSettingsUpdate = z.strictObject({
   /** Global switch: when false, no friend can ring this account, whatever the per-friend consent. */
   receiveCalls: z.boolean(),
   quietHours: QuietHours.nullable(),
+});
+export type CallSettingsUpdate = z.infer<typeof CallSettingsUpdate>;
+
+export const CallSettings = CallSettingsUpdate.extend({
+  revision: ResourceRevision.optional(),
 });
 export type CallSettings = z.infer<typeof CallSettings>;
 
