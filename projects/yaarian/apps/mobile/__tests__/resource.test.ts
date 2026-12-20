@@ -183,4 +183,112 @@ describe("Resource", () => {
     await settle();
     expect(t.reads).toHaveLength(6);
   });
+
+  describe("revision resource guards (mutation evidence for slice 3b-i)", () => {
+    const at = (a: number, rev: number): Revised => ({ a, b: 0, q: null, rev });
+    const enablesWait: Partial<RevisionSpec<Revised, Settings>> = { waitsForOffers: (_field, value) => value === 1 };
+
+    it("an offered state applies only with a higher revision: a lower or an equal one is ignored", async () => {
+      const t = revisionHarness(at(0, 5));
+      await t.ready();
+      t.resource.offer(at(9, 4));
+      t.resource.offer(at(9, 5));
+      expect(t.resource.getSnapshot().confirmed).toEqual(at(0, 5));
+      t.resource.offer(at(9, 6));
+      expect(t.resource.getSnapshot().confirmed).toEqual(at(9, 6));
+    });
+
+    it("a write reply with a lower revision never replaces the confirmed state", async () => {
+      const t = revisionHarness(at(0, 5));
+      await t.ready();
+      t.resource.intend("a", 1);
+      t.writes[0]!.answer.resolve(at(1, 4));
+      await settle();
+      expect(t.resource.getSnapshot().confirmed).toEqual(at(0, 5));
+    });
+
+    it("a read that started before a doubt cannot clear it", async () => {
+      const t = revisionHarness(at(0, 1));
+      await t.ready();
+      const old = t.resource.refresh(); // read A in flight
+      t.resource.doubt(); // raised after A started: a verifying read B goes out
+      await settle();
+      expect(t.reads).toHaveLength(3);
+      t.reads[1]!.resolve(at(0, 1));
+      await old;
+      expect(t.resource.getSnapshot().checking).toBe(true);
+      t.reads[2]!.resolve(at(0, 1));
+      await settle();
+      expect(t.resource.getSnapshot().checking).toBe(false);
+    });
+
+    it("an enable waits while an offer from elsewhere is unresolved; a turn-off never does", async () => {
+      const enable = revisionHarness(at(0, 1), undefined, enablesWait);
+      await enable.ready();
+      enable.resource.setUnresolved({ total: 1, foreign: 1 });
+      enable.resource.intend("a", 1);
+      expect(enable.writes).toHaveLength(0);
+      enable.resource.setUnresolved({ total: 0, foreign: 0 });
+      expect(enable.writes).toHaveLength(1);
+
+      const turnOff = revisionHarness(at(1, 1), undefined, enablesWait);
+      await turnOff.ready();
+      turnOff.resource.setUnresolved({ total: 1, foreign: 1 });
+      turnOff.resource.intend("a", 0);
+      expect(turnOff.writes).toHaveLength(1);
+    });
+
+    it("a detached resource starts no verification read while its write is in flight, and none once the write settles", async () => {
+      const t = revisionHarness(at(0, 1));
+      await t.ready();
+      t.resource.intend("a", 1);
+      t.resource.detach();
+      t.resource.doubt();
+      await settle();
+      expect(t.reads).toHaveLength(1);
+      t.writes[0]!.answer.resolve(at(1, 2));
+      await settle();
+      expect(t.reads).toHaveLength(1); // owed until a view is back
+      t.resource.attach();
+      await settle();
+      expect(t.reads).toHaveLength(2);
+    });
+
+    describe("an equal newer intent against an unconfirmed reply", () => {
+      function repliedHarness() {
+        const sent: Partial<Settings>[] = [];
+        const holder: { resource?: RevisionResource<Revised, Settings> } = {};
+        const t = revisionHarness(at(0, 1), undefined, {
+          write: async (values) => {
+            sent.push(values);
+            holder.resource!.noteReply({ a: values.a! }); // the reply says what I asked for, unconfirmed
+            return null;
+          },
+        });
+        holder.resource = t.resource;
+        return { t, sent };
+      }
+
+      it("is retired against the reply when nothing is in doubt", async () => {
+        const { t, sent } = repliedHarness();
+        await t.ready();
+        t.resource.intend("a", 1);
+        await settle();
+        t.resource.intend("a", 1);
+        await settle();
+        expect(sent).toEqual([{ a: 1 }]);
+      });
+
+      it("is sent again while an offer from elsewhere is unresolved", async () => {
+        const { t, sent } = repliedHarness();
+        await t.ready();
+        t.resource.intend("a", 1);
+        await settle();
+        t.resource.setUnresolved({ total: 1, foreign: 1 });
+        t.resource.intend("a", 1);
+        await settle();
+        expect(sent).toEqual([{ a: 1 }, { a: 1 }]);
+      });
+    });
+  });
 });
