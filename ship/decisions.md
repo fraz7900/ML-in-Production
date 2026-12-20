@@ -1429,7 +1429,7 @@ six are the recommended options"). The operator's message, quoted:
   `@yaarian/shared` update.
 - D-055: "(a)". New pre-beta task: unfriend (spec by the orchestrator), using the T-025 helper.
 
-## D-056 (PENDING, asked 2026-12-19 18:50): T-026: revision ordering conflicts with the D-040 M4 test assertions
+## D-056 (WITHDRAWN unasked, see the correction below; asked 2026-12-19 18:50): T-026: revision ordering conflicts with the D-040 M4 test assertions
 
 - Asked by: the T-026 design consultant, routed by the orchestrator (design note PR #57, H1). Need by: before T-026
   slice 3 (the mobile ordering work).
@@ -1445,7 +1445,7 @@ six are the recommended options"). The operator's message, quoted:
   - (b) Keep all M4 assertions; drop revision ordering for consent events (hint rules stay).
 - Answer: pending (asked after the design note's Opus review).
 
-## D-057 (PENDING, asked 2026-12-19 18:50): T-026: a revision jump can reveal that a brief mutual period happened
+## D-057 (WITHDRAWN unasked, see the correction below; asked 2026-12-19 18:50): T-026: a revision jump can reveal that a brief mutual period happened
 
 - Asked by: the T-026 design consultant, routed by the orchestrator (design note PR #57, H2). Need by: before T-026
   slice 1 (the contract).
@@ -3159,7 +3159,7 @@ six are the recommended options"). The operator's message, quoted:
   Still for the human: 368434 (redirect into ship/reports/review-artifacts, outside the worktree) and 538968
   (`git checkout --`), plus the dirty review worktree t-029-s1-review-opus.
 
-## D-163 (PENDING; asked 2026-12-20 ~16:45 EST): T-029 S1 (#122) after round 2, one open finding F-T-029-505
+## D-163 (ANSWERED, see D-168; asked 2026-12-20 ~16:45 EST): T-029 S1 (#122) after round 2, one open finding F-T-029-505
 
 - Asked by: the orchestrator. Review protocol 4.4: after round 2, anything still open goes to the human.
 - Facts: #122 at fe9f73d. Round 2: Astra FAIL (ship/reviews/T-029.20), Opus PASS (T-029.21). Both confirm every
@@ -3194,7 +3194,7 @@ six are the recommended options"). The operator's message, quoted:
   this entry. Then the full suite, CI green, and restack-only Astra and Opus checks of the fix commit, which count
   only with the full suite and CI green (lesson from this break).
 
-## D-165 (PENDING; asked 2026-12-20 ~17:55 EST): T-019 slice 1f (#123, rooms sweep) after round 2
+## D-165 (ANSWERED, see D-169; asked 2026-12-20 ~17:55 EST): T-019 slice 1f (#123, rooms sweep) after round 2
 
 - Asked by: the orchestrator. Review protocol 4.4: after round 2, anything still open goes to the human.
 - Facts: #123 at 53e7fbd (stacked on 1e, now merged as 88df087; a merge-main chore is still needed). Round 1: Astra
@@ -3245,7 +3245,7 @@ six are the recommended options"). The operator's message, quoted:
 - dcg for the human: 662487 (`cat > data/...` scratch script, redone with the Write tool: an untracked scratch file,
   outside D-162's tracked-source scope).
 
-## D-167 (PENDING; asked 2026-12-20 ~16:40 EST): #119 (T-029 S0b) scan shapes after the D-166 refinement
+## D-167 (ANSWERED, see D-170; asked 2026-12-20 ~16:40 EST): #119 (T-029 S0b) scan shapes after the D-166 refinement
 
 - Asked by: the orchestrator. Follows D-161 (text-scan limits accepted for #118) and D-166.
 - Facts: #119 at 9379254. The D-166 refinement fixed 461/462 (= Opus 471/472): comments are stripped and only
@@ -3262,3 +3262,29 @@ six are the recommended options"). The operator's message, quoted:
       "syntax-tree lock-site scan"; #119 proceeds once Opus passes and CI is green. RECOMMENDED: each round of text
       fixes finds new shapes; none exists in real code; the syntax-tree scan is the real fix.
   (b) One more narrow scan fix for regex literals and .bind/immediate invocation, then one Astra and one Opus check.
+
+## D-168 (2026-12-20 16:24 EST): answer to D-163 (#122 T-029 S1, F-T-029-505)
+
+- Channel: relayed by the operator under the human's standing authority (RECOMMENDED options; the human can override).
+  Operator's message: "D-163 -> (a): one narrow pass on #122: commit Astra's 505 test unchanged, apply the one-line fix
+  (destroy the connection when the error has no SQLSTATE or is a timeout), confirm red when reverted, then one Astra
+  check of the delta."
+- Answer: (a). Changes: one narrow pass on #122, then one Astra check of the delta.
+
+## D-169 (2026-12-20 16:24 EST): answer to D-165 (#123 T-019 1f sweep)
+
+- Channel: relayed by the operator under the human's standing authority. Operator's message: "D-165 -> (a): one narrow
+  pass on #123 after the merge-main chore: fix 2061/2081 (same pending-removal dedup under the call lock), restore the
+  2082 row-count check, record 2024 and 2025 as gates that slice 1g must close before it enables the sweep (design text
+  + open-risk entry), then one Astra and one Opus check of the delta."
+- Answer: (a). Changes: one narrow pass on #123 (merge-main chore already done at 35e47e1); F-T-019-2024 and 2025 become
+  gates for slice 1g; then one Astra and one Opus check.
+
+## D-170 (2026-12-20 16:24 EST): answer to D-167 (#119 scan shapes 481/482)
+
+- Channel: relayed by the operator under the human's standing authority. Operator's message: "D-167 -> (a): accept 481
+  and 482 as documented limits of the text scan (D-161 precedent), syntax-tree scan stays in the backlog; #119 then
+  needs only the green CI re-run."
+- Answer: (a). Changes: F-T-029-481/482 accepted as documented text-scan limits (PR body and backlog); #119 needs the
+  green CI re-run (and the pending Opus check at 9379254). Also from the operator: if the stale-room.test.ts:231 failure
+  is a flake, log it as a finding with the observed rate and queue a fix.
