@@ -291,6 +291,64 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
     });
   });
 
+  it("timeout with an uncertain listing retains removal work despite a late decision", async () => {
+    const w = await createWorld(db.pool);
+    roomList = [{ name: w.id, sid: w.sid, metadata: w.nonce }];
+    listFails = true;
+    const event = joinedEvent(w, "PA_late");
+    const config = { ...db.config, JOIN_CHECK_LOCK_WAIT_MS: 650 };
+    const listener = buildWebhookApp({ pool: db.pool, config, ...joinChecker(services({ config })) });
+    await listener.listen({ host: "127.0.0.1", port: 0 });
+    const a = await db.pool.connect();
+    const b = await db.pool.connect();
+    await a.query("BEGIN");
+    await b.query("BEGIN");
+    await a.query("SELECT 1 FROM calls WHERE id=$1 FOR UPDATE", [w.id]);
+    await b.query("LOCK TABLE call_participants IN ACCESS EXCLUSIVE MODE");
+    const release = async (client: typeof a, ms: number) => {
+      await new Promise(resolve => setTimeout(resolve, ms));
+      await client.query("ROLLBACK");
+      client.release();
+    };
+    const released = Promise.all([release(a, 450), release(b, 900)]);
+    try {
+      expect((await postSigned((listener.server.address() as AddressInfo).port, event)).status).toBe(503);
+      await released;
+      const { state, work } = await row(event.id);
+      expect({ state, work }).toEqual({ state: "pending", work: "remove" });
+    } finally {
+      await released;
+      await listener.close();
+    }
+  });
+
+  it("F-T-019-1221 fallback insert is bounded when intake times out on an uncommitted duplicate", async () => {
+    const w = await createWorld(db.pool);
+    roomList = [{ name: w.id, sid: w.sid, metadata: w.nonce }];
+    listFails = true;
+    const event = joinedEvent(w, "PA_wait");
+    const listener = buildWebhookApp({ pool: db.pool, config: db.config, ...joinChecker(services()) });
+    await listener.listen({ host: "127.0.0.1", port: 0 });
+    const holder = await db.pool.connect();
+    await holder.query("BEGIN");
+    await holder.query(`INSERT INTO livekit_inbox (event_id,kind,event_created_at,room_name,room_sid,identity,participant_sid)
+      VALUES ($1,'participant_joined',1,$2,$3,$4,$5)`, [event.id,w.id,w.sid,w.identity.callee,"PA_wait"]);
+    const response = postSigned((listener.server.address() as AddressInfo).port, event);
+    try {
+      const observed = await Promise.race([response.then(r => r.status), new Promise(resolve => setTimeout(() => resolve("waiting"), 5500))]);
+      const waiting = await sql(`SELECT count(*)::int AS unbounded FROM pg_stat_activity
+        WHERE pg_backend_pid() <> pid AND $1::int = ANY(pg_blocking_pids(pid))
+          AND query LIKE '%ON CONFLICT (event_id) DO UPDATE SET work%' AND wait_event_type='Lock'`,
+      [(await holder.query("SELECT pg_backend_pid() AS pid")).rows[0].pid]);
+      expect([observed, waiting.rows[0].unbounded]).toEqual([503, 0]);
+    } finally {
+      await holder.query("ROLLBACK");
+      holder.release();
+      await response;
+      await listener.close();
+    }
+  }, 12000);
+
   it("F-T-019-1203 an ambiguous participant list cannot settle removal", async () => {
     const { id } = await denied();
     members.unshift({ ...members[0]!, sid: "PA_other" });
