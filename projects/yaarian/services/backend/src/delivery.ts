@@ -228,12 +228,15 @@ export async function friendshipPushEligible(pool: Pool, friendship: string, sen
   `, [friendship, sender, recipient, requireMutual]));
 }
 
-// With `budgetMs` the transaction runs under the budget helper (every wait bounded by the time that remains).
+// A number as the third argument is `budgetMs`: the transaction then runs under the budget helper (every wait bounded by
+// the time that remains). Main's commit hooks and `detach` are passed as an options object, as before.
 export async function change<T>(
   pool: Pool,
   operation: (db: PoolClient, deliver: Deliver) => Promise<T>,
-  options?: CommitHooks<T> & { detach?: (action: DeliveryAction) => void; budgetMs?: number },
+  budgetOrOptions?: number | (CommitHooks<T> & { detach?: (action: DeliveryAction) => void }),
 ): Promise<T> {
+  const budgetMs = typeof budgetOrOptions === "number" ? budgetOrOptions : undefined;
+  const options = typeof budgetOrOptions === "number" ? undefined : budgetOrOptions;
   const actions: Job[] = [];
   const required: DeliveryAction[] = [];
   const deliver: Deliver = Object.assign(
@@ -263,9 +266,9 @@ export async function change<T>(
 
   let result: T;
   try {
-    result = options?.budgetMs === undefined
+    result = budgetMs === undefined
       ? await transact(pool, (db) => operation(db, deliver), options)
-      : await transactWithin(pool, options.budgetMs, (db) => operation(db, deliver));
+      : await transactWithin(pool, budgetMs, (db) => operation(db, deliver));
   } catch (error) {
     if (error instanceof HttpError && error.commit) await dispatch();
     throw error;

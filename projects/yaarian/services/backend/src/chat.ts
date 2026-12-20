@@ -21,7 +21,7 @@ export function registerChat(app: FastifyInstance, services: Services): void {
   // while legacy consent can hold the viewer's account row (F-T-029-504, D-157); S2 gives them the budget back.
   const warmUpAfterCommit = (id: string, me: string) => change(pool, async (db, deliver) => {
     await warmUp(db, await keyedActiveFriendship(db, id, me), await dbNow(db), deliver, services);
-  }, { budgetMs: DEFAULT_LOCK_BUDGET_MS }).catch((error: unknown) => {
+  }, DEFAULT_LOCK_BUDGET_MS).catch((error: unknown) => {
     if (!(error instanceof HttpError && error.status < 500)) delivery.warnDropped();
   });
   app.get("/v1/friendships/:id/messages", async (request) => {
