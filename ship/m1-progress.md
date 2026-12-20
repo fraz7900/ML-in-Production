@@ -1021,3 +1021,8 @@ WSL (as your normal user):
   MERGE (human). Implementation registered as T-028 (spec in tasks-only PR #69): slice 1 contract (orchestrator), slice
   2 backend (stacked on 1), slice 3 mobile as its own PR after PR #59 and slice 2 merge (MINOR F-T-026-202 recorded).
   Queue: slice 1 is next for the orchestrator once PR #69 merges.
+- 2026-12-19 21:03 EST D-094 (human, relayed): the T-022 round-2 Astra delta runs on codex-personal now (5-hour 5%,
+  weekly 1% at 20:54). Launched a96f4093 (eed6bcb..dd8b4d7, PR #58, full supply-chain delta incl. the hook spelling
+  matrix). Correction: codex-personal's weekly window has already rolled over (next reset in about 6 days 19 hours);
+  earlier notes saying Astra reviews wait for "the codex-personal weekly reset Tue 2026-12-22" are out of date. The
+  T-027 delta (D-087) stays on codex-academic after its reset (~21:50 EST). Accept T-022 if this delta passes.

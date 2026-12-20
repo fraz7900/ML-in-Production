@@ -2015,3 +2015,19 @@ six are the recommended options"). The operator's message, quoted:
   database step per live 'both on' update). Fix the one wording nit the Opus check found in the residual-race text
   ('V's next read shows' should read 'can show')."
 - What it changes: T-026 uses the served-watermark consent revision; the contract comment documents the residual race.
+
+## D-094 (2026-12-19 ~21:00 EST): human: run the T-022 round-2 Astra delta on codex-personal now
+
+- Answered by the human ("Yes"), relayed by the operator in Paseo. Relayed text: "run the T-022 round-2 Astra delta on
+  codex-personal NOW instead of waiting for the codex-academic reset (~21:50 EST). [...] It replaces the seat choice
+  in D-082 for the T-022 delta only; D-082's other terms stand. Evidence (usage sampler 20:54 EST and ai-status):
+  codex-personal: 5-hour window 5%, weekly 1%, weekly resets in about 6d19h. The ledger's 'codex-personal weekly reset
+  Tue 2026-12-22 22:50 EST (D-058)' is out of date: the weekly window has already rolled over. [...] Launch ONE fresh
+  Astra reviewer on codex-personal now [...] Record via profile review-astra-codex-personal. Stop and report on a
+  usage limit. [...] If codex-personal's 5-hour window is above about 70%, tell the operator and hold instead. The
+  T-027 PR #61 Astra delta (D-087) stays on codex-academic [...] one Astra review per seat at a time. If the T-022
+  Astra delta passes at dd8b4d7, record it, tell the operator, and accept T-022 under protocol."
+- What it changes: the T-022 round-2 Astra delta runs on codex-personal; T-027's stays on codex-academic after its
+  reset. Correction to D-058 and later notes: codex-personal's weekly window has already rolled over (1% used at 20:54
+  EST, next reset in about 6 days 19 hours), so "waits for the codex-personal weekly reset Tue 2026-12-22" is out of
+  date.
