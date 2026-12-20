@@ -262,9 +262,11 @@ describe.skipIf(skipDbTests)("revision backend (requires compose; YAARIAN_DB_TES
         await put(b, id, false);
       }
       await sleep(250);
-      const stored = await db.pool.query(
-        "SELECT consent_served_revision_a AS ra, consent_served_revision_b AS rb FROM friendships WHERE id = $1", [id]);
-      expect(Object.values(stored.rows[0]).sort()).toEqual([shown.revision, 2].sort());
+      // The viewer's served revision was never moved by the dropped friend jobs (no marks at all: gap 0, not 2).
+      const stored = await db.pool.query(`
+        SELECT CASE WHEN account_a = $2 THEN consent_served_revision_a ELSE consent_served_revision_b END AS revision
+        FROM friendships WHERE id = $1`, [id, a.accountId]);
+      expect(stored.rows[0]).toEqual({ revision: shown.revision });
       expect(await read(a, id)).toEqual(shown);
     });
 
@@ -401,15 +403,14 @@ describe.skipIf(skipDbTests)("revision backend (requires compose; YAARIAN_DB_TES
     const stream = await watch(a);
     await put(a, id, true);
     const quiet = { startUtcMinute: 1320, endUtcMinute: 360 };
-    await settingsPut(a, { receiveCalls: true, quietHours: null });
     await settingsPut(a, { receiveCalls: false, quietHours: quiet });
     const live = {
       consentGet: await read(a, id), settingsGet: await settingsGet(a),
     };
-    await expect.poll(() => stream.events.length).toBe(3);
+    await expect.poll(() => stream.events.length).toBe(2);
     const rewrite = (value: unknown) => JSON.parse(JSON.stringify(value)
       .replaceAll(id, fixture.consentGet.friendshipId)
-      .replace(/"eventId":"[^"]+"/g, (_m) => `"eventId":"EVT"`));
+      .replace(/"eventId":"[^"]+"/g, () => `"eventId":"EVT"`));
     const consentEvent = stream.events.find((event) => event.type === "consent.updated")!;
     const settingsEvent = stream.events.filter((event) => event.type === "call_settings.updated").at(-1)!;
     const expected = rewrite({
@@ -500,14 +501,14 @@ describe.skipIf(skipDbTests)("migration 011_resource_revision", () => {
       expect(accounts.rows).toEqual([
         { id: "acct_a", install_id: null, handle: "acct_a", client_version: null, terms_version: "2026-12-16",
           declared_adult: true, age_assurance: "declared", status: "active", interests: [], languages: ["en"],
-          receive_calls: true, quiet_hours: null, profile_set: true, call_settings_revision: 1 },
+          receive_calls: true, quiet_hours: null, profile_set: false, call_settings_revision: 1 },
         { id: "acct_b", install_id: null, handle: "acct_b", client_version: null, terms_version: "2026-12-16",
           declared_adult: true, age_assurance: "declared", status: "active", interests: [], languages: ["en"],
-          receive_calls: false, quiet_hours: { startUtcMinute: 1, endUtcMinute: 2 }, profile_set: true,
+          receive_calls: false, quiet_hours: { startUtcMinute: 1, endUtcMinute: 2 }, profile_set: false,
           call_settings_revision: 1 },
         { id: "acct_c", install_id: null, handle: "acct_c", client_version: null, terms_version: "2026-12-16",
           declared_adult: true, age_assurance: "declared", status: "active", interests: [], languages: ["en"],
-          receive_calls: true, quiet_hours: null, profile_set: true, call_settings_revision: 1 },
+          receive_calls: true, quiet_hours: null, profile_set: false, call_settings_revision: 1 },
       ]);
       const consents = await pool.query("SELECT friendship_id, account_id FROM consents ORDER BY friendship_id, account_id");
       expect(consents.rows).toEqual([

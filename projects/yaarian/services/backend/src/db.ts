@@ -51,6 +51,7 @@ export interface Account {
   profile_set: boolean;
   receive_calls: boolean;
   quiet_hours: import("@yaarian/shared").QuietHours | null;
+  call_settings_revision: number;
 }
 
 export async function lockAccounts(db: PoolClient, ...ids: string[]): Promise<Map<string, Account>> {

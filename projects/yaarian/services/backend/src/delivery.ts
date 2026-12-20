@@ -112,6 +112,11 @@ export class Delivery {
     };
   }
 
+  /** True when the account has a subscribed socket on this instance (M1 runs one instance). */
+  isSubscribed(account: string): boolean {
+    return this.listeners.has(account);
+  }
+
   async event(accounts: string[], body: EventBody, authorize?: AuthorizeDelivery): Promise<void> {
     const frame = JSON.stringify(ServerEvent.parse({
       ...body, v: SIGNALING_PROTOCOL_VERSION, eventId: newOpaqueId("evt"),
