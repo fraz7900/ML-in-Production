@@ -1,4 +1,5 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import net from "node:net";
 
 import {
@@ -50,13 +51,13 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
   let port: number;
   let counter = 0;
   let fenceNumber = 0;
-  let holdResponse: { url: string; entered: ReturnType<typeof latch>; release: ReturnType<typeof latch> } | undefined;
+  let holdResponse: { url: string; method: string; entered: ReturnType<typeof latch>; release: ReturnType<typeof latch> } | undefined;
   const logs: string[] = [];
 
   async function start() {
     app = buildApp({ ...db, log: line => logs.push(line) });
     app.addHook("onSend", async (req) => {
-      if (req.url === holdResponse?.url) {
+      if (req.url === holdResponse?.url && req.method === holdResponse.method) {
         const hold = holdResponse;
         hold.entered.resolve();
         await hold.release.promise;
@@ -381,19 +382,19 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
     expect(finalSettings.json()).toEqual(replies.find(s => s.revision === 3));
   });
 
-  function holdNextResponse(url: string) {
-    const hold = { url, entered: latch(), release: latch() };
+  function holdNextResponse(url: string, method: string) {
+    const hold = { url, method, entered: latch(), release: latch() };
     holdResponse = hold;
     return hold;
   }
 
-  function realRequest(method: string, url: string, who: RegisterResponse, receipt?: string) {
+  function realRequest(method: string, url: string, who: RegisterResponse, payload?: object) {
     const closed = latch();
     app.server.once("request", (_, res) => res.once("close", closed.resolve));
     const controller = new AbortController();
     const response = fetch(`http://127.0.0.1:${port}${url}`, {
-      method, headers: { ...headers(who), ...(receipt && { "content-type": "application/json" }) },
-      ...(receipt && { body: JSON.stringify({ receipt }) }), signal: controller.signal,
+      method, headers: { ...headers(who), ...(payload && { "content-type": "application/json" }) },
+      ...(payload && { body: JSON.stringify(payload) }), signal: controller.signal,
     }).then(() => "response", () => "aborted");
     return async () => {
       controller.abort();
@@ -414,8 +415,8 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
     const url = path(id) + "/confirm";
     if (loss === "success") expect(await confirm(viewer, mutual)).toBe(4);
     if (loss === "lost response") {
-      const hold = holdNextResponse(url);
-      const abort = realRequest("POST", url, viewer, mutual.receipt);
+      const hold = holdNextResponse(url, "POST");
+      const abort = realRequest("POST", url, viewer, { receipt: mutual.receipt });
       try {
         await hold.entered.promise;
         await abort();
@@ -452,7 +453,7 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
   it.each(["before locks", "after snapshot"])("607 a real GET abort %s leaves no confirmed observation", async phase => {
     const { viewer, friend, id } = await setup();
     const before = await stored(viewer, id);
-    const hold = holdNextResponse(path(id));
+    const hold = holdNextResponse(path(id), "GET");
     if (phase === "after snapshot") await put(friend, id, true);
     const gate = phase === "before locks" ? gateViewer(id, viewer) : undefined;
     const abort = realRequest("GET", path(id), viewer);
@@ -542,6 +543,135 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
       expect(fresh).not.toBe(id);
       expect(await confirm(viewer, await get(viewer, fresh))).toBe(1);
     }
+  });
+
+  it("assigns the same revisions to the same confirmed history with or without unobserved cycles", async () => {
+    const histories = [];
+    for (const noisy of [false, true]) {
+      const [viewer, friend] = await Promise.all([user(), user()]);
+      const id = await friendship(viewer, friend);
+      const observed: Array<Pick<CallConsentOffer, "mine" | "mutual" | "warmedUp"> & CallConsentConfirmed> = [];
+      async function observe(value: CallConsentOffer) {
+        const revision = await confirm(viewer, value);
+        observed.push({ mine: value.mine, mutual: value.mutual, warmedUp: value.warmedUp, revision });
+      }
+      await observe(await get(viewer, id)); // Mine off.
+      if (noisy) {
+        await put(friend, id, true);
+        const hidden = await get(viewer, id);
+        expect(hidden).toMatchObject({ mine: false, mutual: false });
+        await put(friend, id, false);
+      }
+      await observe(await put(viewer, id, true)); // X.
+      if (noisy) {
+        await put(friend, id, true);
+        const lost = await get(viewer, id);
+        expect(lost.mutual).toBe(true);
+        await put(friend, id, false);
+      }
+      await observe(await get(viewer, id)); // Equal X.
+      await put(friend, id, true);
+      await observe(await get(viewer, id)); // Y.
+      if (noisy) {
+        await put(friend, id, false);
+        const lost = await get(viewer, id);
+        expect(lost.mutual).toBe(false);
+        await put(friend, id, true);
+      }
+      await observe(await get(viewer, id)); // Equal Y.
+      await put(friend, id, false);
+      await observe(await get(viewer, id)); // X after a confirmed Y.
+      expect(observed.map(value => value.revision)).toEqual([1, 2, 2, 3, 3, 4]);
+      histories.push(observed);
+    }
+    expect(histories[1]).toEqual(histories[0]);
+  });
+
+  it("distinguishes confirm input errors and rejects mixed-version upgrades", async () => {
+    const { viewer, id } = await setup();
+    const value = await get(viewer, id);
+    const url = path(id) + "/confirm";
+    const unauthorized = await send("POST", url, undefined, { receipt: value.receipt });
+    expect(unauthorized.statusCode).toBe(401);
+    expect(unauthorized.json()).toEqual({ error: "unauthorized" });
+    const malformed = await app.inject({
+      method: "POST", url, headers: { ...headers(viewer), "content-type": "application/json" }, payload: "{",
+    });
+    expect(malformed.statusCode).toBe(400);
+    expect(malformed.json()).toEqual({ error: "bad_request" });
+    const invalid = await send("POST", url, viewer, { receipt: value.receipt, revision: 3 });
+    expect(invalid.statusCode).toBe(400);
+    expect(invalid.json()).toEqual({ error: "invalid_request" });
+    const stranger = await post(await user(), id, value.receipt);
+    expect(stranger.statusCode).toBe(404);
+    expect(stranger.json()).toEqual({ error: "not_found" });
+    const mixed = new WebSocket(`ws://127.0.0.1:${port}/v1/events`,
+      ["yaarian.v1", "yaarian.v2", viewer.sessionToken]);
+    const event = await new Promise<string>(resolve => {
+      mixed.addEventListener("error", () => resolve("error"), { once: true });
+      mixed.addEventListener("open", () => { mixed.close(); resolve("open"); }, { once: true });
+    });
+    expect(event).toBe("error");
+  });
+
+  it("matches live versioned replies and frames to the shared consumer fixtures", async () => {
+    const [a, b] = await Promise.all([user(), user()]);
+    const id = await friendship(a, b);
+    const stream = await watch(a);
+    await put(a, id, true);
+    const live = await get(a, id);
+    const revision = await confirm(a, live);
+    await settings(a, 700);
+    await expect.poll(() => stream.settings().length).toBe(1);
+    expect(stream.consent()).toHaveLength(1);
+    const fixture = JSON.parse(await readFile(new URL("../test-fixtures/consent-receipt-replies.json", import.meta.url), "utf8"));
+    const sample = CallConsentOffer.parse(fixture.consentGet);
+    const normalize = (value: CallConsentOffer) => ({
+      ...value, friendshipId: sample.friendshipId, receipt: sample.receipt,
+    });
+    expect(normalize(live)).toEqual(sample);
+    expect({ revision }).toEqual(CallConsentConfirmed.parse(fixture.consentConfirmed));
+    const [consentEvent, settingsEvent] = stream.raw.map(e => ServerEventV2.parse(e))
+      .filter(e => e.type === "consent.updated" || e.type === "call_settings.updated");
+    if (consentEvent?.type !== "consent.updated" || settingsEvent?.type !== "call_settings.updated") {
+      throw new Error("Expected consent then settings");
+    }
+    const expectedConsent = ServerEventV2.parse(fixture.consentUpdatedEvent);
+    const expectedSettings = ServerEventV2.parse(fixture.callSettingsUpdatedEvent);
+    expect({ ...consentEvent, eventId: expectedConsent.eventId, offer: normalize(consentEvent.offer) }).toEqual(expectedConsent);
+    expect({ ...settingsEvent, eventId: expectedSettings.eventId }).toEqual(expectedSettings);
+    expect((await send("GET", "/v1/me/call-settings", a)).json()).toEqual(CallSettingsState.parse(fixture.settingsGet));
+    expect(await settings(a, 700)).toEqual(fixture.settingsGet);
+  });
+
+  it("lost PUT and echo preserve the watermark across hidden withdrawal cycles", async () => {
+    const { viewer, friend, id } = await setup();
+    await put(friend, id, true);
+    expect(await confirm(viewer, await get(viewer, id))).toBe(4);
+    const before = await stored(viewer, id);
+    const proxy = await frozenProxy(port);
+    try {
+      const stream = await watch(viewer, 2, proxy.port);
+      proxy.freeze();
+      const fence = queueFence();
+      const hold = holdNextResponse(path(id), "PUT");
+      const abort = realRequest("PUT", path(id), viewer, { friendshipId: id, enabled: false });
+      try {
+        await hold.entered.promise;
+        await abort();
+      } finally { hold.release.resolve(); holdResponse = undefined; }
+      for (let i = 0; i < 3; i++) {
+        await put(friend, id, false);
+        await put(friend, id, true);
+      }
+      await put(viewer, id, true);
+      await fence(viewer);
+      expect(stream.raw).toEqual([]);
+      expect(await stored(viewer, id)).toEqual(before);
+      const current = await get(viewer, id);
+      expect(current.mutual).toBe(true);
+      expect(await confirm(viewer, current)).toBe(4);
+    } finally { await proxy.close(); }
   });
 
   it("sends warm-up offers and same-receipt own echoes alongside legacy projections", async () => {
