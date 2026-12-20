@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "FAIL",
+  "reviewed_head": "08aaf3f4f9f34839c8fdaf8096d184dffbf756be",
+  "base": "246015f5dc961517226aeb23b94b9c18403e358f",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "4a9c7329-65ee-43c9-be0b-6e20a8d64158"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T08:26:26.179459+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "T-015 Phase 2 whole-stack Opus second review at 08aaf3f (#85 f7adca0, #86 4f6f6a5, #88 d3b4026, #92 4c2bd49, #96 789cf5c, #97 8cc4c5a, #99 e43c59e, #101 246015f, #102 08aaf3f) plus #100 616f77f. Checks at 08aaf3f from projects/yaarian: npm ci --ignore-scripts, typecheck, lint exit 0; test:m1 exit 0 (shared 214, backend 146, mobile 64 suites / 858 passed / 10 todo). #100 head mobile jest: 41 suites, 326 passed, 10 todo. The controller invariants hold across slices: one slot, gen plus epoch fences, compensation only with proven ownership, deadlines at equality, mic only via beginCapture in active for the current slot after own proven accept or server acceptance, answeredElsewhere without media. D-113: guard installed at startup and again lazily by callScope; connectRoom refuses before SDK entry without an installed guard, wss, unexpired token; validate, region and token-bearing URL or header are refused. Capture flag, accept and start switches all fail closed (three independent closures for capture). Block on call, chat and profile goes through controller.blockPeer. 401 and sign-out destroy the controller through the scope. No token in logs, URLs or storage; ended texts are neutral. 2f stores device-only (the expo-secure-store 58.0.4 iOS update path applies kSecAttrAccessible, so the migration takes effect; Android allowBackup false). Reviewer mutation spot-check, independent of the PR runs: 13 mutations, 12 killed; the survivor (index.ts guard-vs-globals order) is backed up by the lazy install and the isInstalled refusal (F-T-015-605). Gating: two MAJOR findings, class new: F-T-015-601 (#99) and F-T-015-602 (#102). Computed gate: #99 FAIL, #102 FAIL, all others PASS. Process: tests-first commits precede implementation in every slice; #97 says the implementation was drafted locally before the red commit was pushed (disclosed, MINOR F-T-015-608).",
+    "findings": [
+      {
+        "id": "F-T-015-602",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 90,
+        "title": "PR #102: socket-open and foreground refresh of the live call is never wired (controller.refresh has no caller)",
+        "evidence": "docs/call-lifecycle.md 'Reconciliation ordering': 'On each socket open and on foreground, refresh every known live ID, including during joining and active', and the deadlines section asks for a recheck on foreground. CallController.refresh() exists and is unit-tested, but no app code calls it: SignedInApp passes onStatus: setSocketStatus only, the runtime from #101 exposes no socket-open or foreground hook, and nothing subscribes to AppState. incomingRinging has no poll (POLLING_PHASES is outgoingRinging and accepting), so a call.cancelled or call.ended lost in a socket gap leaves the ring up until its deadline, and joining/active are never reconciled over REST. Low impact while both rollout switches are off; it is a documented behaviour of the wiring slice.",
+        "test": "ship/reports/review-artifacts/T-015/p2-opus-repro-602.test.ts (both cases fail at 08aaf3f: no refresh caller in src, and the socket status handler only stores the status)",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-606",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 104,
+        "title": "PR #102: CallLayer is not mounted on the profile-setup and profile-wait branches",
+        "evidence": "The runtime is created before the early returns, but the not_found and profile-loading branches render no {callLayer}. A ring that arrives there rings invisibly, with no Decline, Report or Block, until its deadline. Unlikely in M1 (a new account has no friends) but it contradicts 'the overlay at the signed-in root'.",
+        "test": "",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-607",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/callUi.ts",
+        "line": 153,
+        "title": "PR #102: mute, speakerphone and speaking indicators from the task goal are not reachable from the controller or UI, and the deferral is not stated",
+        "evidence": "LiveKitJoin.setMuted and setSpeaker exist in the adapter, but CallController exposes no mute or route intent and the overlay offers only End call. 'Stale mute ... from call A never affect call B' is covered only structurally (per-RoomSession state) and by the route test in audioQueue. Meaningless while capture is off, but the PR bodies do not list it as a follow-up.",
+        "test": "",
+        "decision": null
+      }
+    ]
+  }
+}

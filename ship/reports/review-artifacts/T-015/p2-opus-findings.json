@@ -1,0 +1,101 @@
+{
+  "summary": "T-015 Phase 2 whole-stack Opus second review at 08aaf3f (#85 f7adca0, #86 4f6f6a5, #88 d3b4026, #92 4c2bd49, #96 789cf5c, #97 8cc4c5a, #99 e43c59e, #101 246015f, #102 08aaf3f) plus #100 616f77f. Checks at 08aaf3f from projects/yaarian: npm ci --ignore-scripts, typecheck, lint exit 0; test:m1 exit 0 (shared 214, backend 146, mobile 64 suites / 858 passed / 10 todo). #100 head mobile jest: 41 suites, 326 passed, 10 todo. The controller invariants hold across slices: one slot, gen plus epoch fences, compensation only with proven ownership, deadlines at equality, mic only via beginCapture in active for the current slot after own proven accept or server acceptance, answeredElsewhere without media. D-113: guard installed at startup and again lazily by callScope; connectRoom refuses before SDK entry without an installed guard, wss, unexpired token; validate, region and token-bearing URL or header are refused. Capture flag, accept and start switches all fail closed (three independent closures for capture). Block on call, chat and profile goes through controller.blockPeer. 401 and sign-out destroy the controller through the scope. No token in logs, URLs or storage; ended texts are neutral. 2f stores device-only (the expo-secure-store 58.0.4 iOS update path applies kSecAttrAccessible, so the migration takes effect; Android allowBackup false). Reviewer mutation spot-check, independent of the PR runs: 13 mutations, 12 killed; the survivor (index.ts guard-vs-globals order) is backed up by the lazy install and the isInstalled refusal (F-T-015-605). Gating: two MAJOR findings, class new: F-T-015-601 (#99) and F-T-015-602 (#102). Computed gate: #99 FAIL, #102 FAIL, all others PASS. Process: tests-first commits precede implementation in every slice; #97 says the implementation was drafted locally before the red commit was pushed (disclosed, MINOR F-T-015-608).",
+  "findings": [
+    {
+      "id": "F-T-015-601",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/calls/liveKitMedia.ts",
+      "line": 176,
+      "title": "PR #99: an unmute that resolves after teardown is neither stopped nor unpublished, and the listed scenario has no test",
+      "evidence": "T-015 Phase 2 scenario: 'An unmute that resolves after teardown is stopped and unpublished.' The design's late-completion table and 'Disconnect fallback and late native work' row require a NEW stop and an identity unpublish for a re-enabled handle after late settlement. RoomSession.applyMute awaits publication.setMuted(muted) with no check afterwards, so a late unmute that re-enables the native source after release() leaves it running. No test in liveKitMedia.test.ts covers an unmute in flight across release; 'after release setMuted and setSpeaker do nothing' only covers a call made after release. Code is flag-on only today (NATIVE_CAPTURE_ENABLED=false), but the acceptance criterion requires the scenario test with mutation evidence.",
+      "test": "ship/reports/review-artifacts/T-015/p2-opus-repro-601.test.ts (fails at e43c59e and 08aaf3f: track.stops stays 1, no new unpublish; the control passes)",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-602",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 90,
+      "title": "PR #102: socket-open and foreground refresh of the live call is never wired (controller.refresh has no caller)",
+      "evidence": "docs/call-lifecycle.md 'Reconciliation ordering': 'On each socket open and on foreground, refresh every known live ID, including during joining and active', and the deadlines section asks for a recheck on foreground. CallController.refresh() exists and is unit-tested, but no app code calls it: SignedInApp passes onStatus: setSocketStatus only, the runtime from #101 exposes no socket-open or foreground hook, and nothing subscribes to AppState. incomingRinging has no poll (POLLING_PHASES is outgoingRinging and accepting), so a call.cancelled or call.ended lost in a socket gap leaves the ring up until its deadline, and joining/active are never reconciled over REST. Low impact while both rollout switches are off; it is a documented behaviour of the wiring slice.",
+      "test": "ship/reports/review-artifacts/T-015/p2-opus-repro-602.test.ts (both cases fail at 08aaf3f: no refresh caller in src, and the socket status handler only stores the status)",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-603",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/__tests__/callRuntime.test.ts",
+      "line": 169,
+      "title": "PR #101: the 401 fence is tested by calling scope.close() directly, not by a delayed 401 through the real pinned transport while another call is active",
+      "evidence": "The design matrix row '401 and sign-out fences' asks for a delayed 401 delivered through the real pinned transport for call A while B is active, with destruction before body parsing. The pieces are tested separately: the ApiClient 401-before-body test (2a) and the pre-existing openScope onUnauthorized -> scope.close wiring. The end-to-end composition (callApi on scope.api -> 401 -> runtime destroyed, media released) is not.",
+      "test": "",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-604",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/calls/callScope.ts",
+      "line": 111,
+      "title": "PR #101/#102: the audio queue is created per session runtime, not process-wide",
+      "evidence": "shippedNative() runs per scope and createUnavailableNative() calls createAudioQueue() each time, so a replacement session gets a fresh queue. The 2d.2 design note and architecture item 8 require ONE process-wide queue so that a stop for an old session or gen cannot overlap a newer start on the global native audio session. Inert today (the shipped bridge always fails), but the flag-on device follow-up must hoist the queue to process scope.",
+      "test": "",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-605",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/index.ts",
+      "line": 1,
+      "title": "PR #99/#102: the startup ordering is untested at the entry point, and the 'SDK loaded only on join' note is inaccurate",
+      "evidence": "index.ts statically imports @livekit/react-native, whose entry transitively imports livekit-client, so the SDK module evaluates before installFetchGuard runs. That is harmless: the module issues no fetch at evaluation, the bundle calls the global fetch at call time, callScope installs the guard again lazily, and connectRoom refuses without an installed guard. But call-lifecycle.md (2e.2 note: 'the SDK is only loaded when a join creates a room') and the nativeInit comment overstate it. A reviewer mutation that registers globals before the guard in index.ts survives (nativeInit.test.ts tests createCallNativeInit only).",
+      "test": "",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-606",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 104,
+      "title": "PR #102: CallLayer is not mounted on the profile-setup and profile-wait branches",
+      "evidence": "The runtime is created before the early returns, but the not_found and profile-loading branches render no {callLayer}. A ring that arrives there rings invisibly, with no Decline, Report or Block, until its deadline. Unlikely in M1 (a new account has no friends) but it contradicts 'the overlay at the signed-in root'.",
+      "test": "",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-607",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/callUi.ts",
+      "line": 153,
+      "title": "PR #102: mute, speakerphone and speaking indicators from the task goal are not reachable from the controller or UI, and the deferral is not stated",
+      "evidence": "LiveKitJoin.setMuted and setSpeaker exist in the adapter, but CallController exposes no mute or route intent and the overlay offers only End call. 'Stale mute ... from call A never affect call B' is covered only structurally (per-RoomSession state) and by the route test in audioQueue. Meaningless while capture is off, but the PR bodies do not list it as a follow-up.",
+      "test": "",
+      "decision": null
+    },
+    {
+      "id": "F-T-015-608",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/calls/audioQueue.ts",
+      "line": 1,
+      "title": "PR #97 and #88: process notes (code drafted before the red commit; stale WIP head commit message)",
+      "evidence": "In every slice the red test commit precedes the implementation commit (32ba781, b94238a, ee7e4e4, 2bf2f81, 47a4b2a, 9abd94a, 184f43d, 2f7c729, 6601492; #100 656be26). #97's body says the implementation was drafted locally before the failing tests were pushed. #88's head d3b4026 is titled 'wip ... (pre-restack, 2b fix pass pending)', although its content is the restacked implementation on 4f6f6a5. #86 carries an intermediate 'untested draft' WIP commit after its red tests. No gate impact; record for the merge notes.",
+      "test": "",
+      "decision": null
+    }
+  ]
+}

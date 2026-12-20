@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "PASS",
+  "reviewed_head": "246015f5dc961517226aeb23b94b9c18403e358f",
+  "base": "e43c59e37d5bbc356c1cd8cc4f163cda75b10e40",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "4a9c7329-65ee-43c9-be0b-6e20a8d64158"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T08:26:25.640786+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "T-015 Phase 2 whole-stack Opus second review at 08aaf3f (#85 f7adca0, #86 4f6f6a5, #88 d3b4026, #92 4c2bd49, #96 789cf5c, #97 8cc4c5a, #99 e43c59e, #101 246015f, #102 08aaf3f) plus #100 616f77f. Checks at 08aaf3f from projects/yaarian: npm ci --ignore-scripts, typecheck, lint exit 0; test:m1 exit 0 (shared 214, backend 146, mobile 64 suites / 858 passed / 10 todo). #100 head mobile jest: 41 suites, 326 passed, 10 todo. The controller invariants hold across slices: one slot, gen plus epoch fences, compensation only with proven ownership, deadlines at equality, mic only via beginCapture in active for the current slot after own proven accept or server acceptance, answeredElsewhere without media. D-113: guard installed at startup and again lazily by callScope; connectRoom refuses before SDK entry without an installed guard, wss, unexpired token; validate, region and token-bearing URL or header are refused. Capture flag, accept and start switches all fail closed (three independent closures for capture). Block on call, chat and profile goes through controller.blockPeer. 401 and sign-out destroy the controller through the scope. No token in logs, URLs or storage; ended texts are neutral. 2f stores device-only (the expo-secure-store 58.0.4 iOS update path applies kSecAttrAccessible, so the migration takes effect; Android allowBackup false). Reviewer mutation spot-check, independent of the PR runs: 13 mutations, 12 killed; the survivor (index.ts guard-vs-globals order) is backed up by the lazy install and the isInstalled refusal (F-T-015-605). Gating: two MAJOR findings, class new: F-T-015-601 (#99) and F-T-015-602 (#102). Computed gate: #99 FAIL, #102 FAIL, all others PASS. Process: tests-first commits precede implementation in every slice; #97 says the implementation was drafted locally before the red commit was pushed (disclosed, MINOR F-T-015-608).",
+    "findings": [
+      {
+        "id": "F-T-015-603",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/callRuntime.test.ts",
+        "line": 169,
+        "title": "PR #101: the 401 fence is tested by calling scope.close() directly, not by a delayed 401 through the real pinned transport while another call is active",
+        "evidence": "The design matrix row '401 and sign-out fences' asks for a delayed 401 delivered through the real pinned transport for call A while B is active, with destruction before body parsing. The pieces are tested separately: the ApiClient 401-before-body test (2a) and the pre-existing openScope onUnauthorized -> scope.close wiring. The end-to-end composition (callApi on scope.api -> 401 -> runtime destroyed, media released) is not.",
+        "test": "",
+        "decision": null
+      },
+      {
+        "id": "F-T-015-604",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/callScope.ts",
+        "line": 111,
+        "title": "PR #101/#102: the audio queue is created per session runtime, not process-wide",
+        "evidence": "shippedNative() runs per scope and createUnavailableNative() calls createAudioQueue() each time, so a replacement session gets a fresh queue. The 2d.2 design note and architecture item 8 require ONE process-wide queue so that a stop for an old session or gen cannot overlap a newer start on the global native audio session. Inert today (the shipped bridge always fails), but the flag-on device follow-up must hoist the queue to process scope.",
+        "test": "",
+        "decision": null
+      }
+    ]
+  }
+}

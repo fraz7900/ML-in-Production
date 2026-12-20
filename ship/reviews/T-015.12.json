@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-015",
+  "verdict": "PASS",
+  "reviewed_head": "8cc4c5ae9de80ce45986746ab6bef1e321459206",
+  "base": "789cf5cca3053d0c5f1ad703f1ea18e7532562e9",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "4a9c7329-65ee-43c9-be0b-6e20a8d64158"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T08:26:24.606420+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "T-015 Phase 2 whole-stack Opus second review at 08aaf3f (#85 f7adca0, #86 4f6f6a5, #88 d3b4026, #92 4c2bd49, #96 789cf5c, #97 8cc4c5a, #99 e43c59e, #101 246015f, #102 08aaf3f) plus #100 616f77f. Checks at 08aaf3f from projects/yaarian: npm ci --ignore-scripts, typecheck, lint exit 0; test:m1 exit 0 (shared 214, backend 146, mobile 64 suites / 858 passed / 10 todo). #100 head mobile jest: 41 suites, 326 passed, 10 todo. The controller invariants hold across slices: one slot, gen plus epoch fences, compensation only with proven ownership, deadlines at equality, mic only via beginCapture in active for the current slot after own proven accept or server acceptance, answeredElsewhere without media. D-113: guard installed at startup and again lazily by callScope; connectRoom refuses before SDK entry without an installed guard, wss, unexpired token; validate, region and token-bearing URL or header are refused. Capture flag, accept and start switches all fail closed (three independent closures for capture). Block on call, chat and profile goes through controller.blockPeer. 401 and sign-out destroy the controller through the scope. No token in logs, URLs or storage; ended texts are neutral. 2f stores device-only (the expo-secure-store 58.0.4 iOS update path applies kSecAttrAccessible, so the migration takes effect; Android allowBackup false). Reviewer mutation spot-check, independent of the PR runs: 13 mutations, 12 killed; the survivor (index.ts guard-vs-globals order) is backed up by the lazy install and the isInstalled refusal (F-T-015-605). Gating: two MAJOR findings, class new: F-T-015-601 (#99) and F-T-015-602 (#102). Computed gate: #99 FAIL, #102 FAIL, all others PASS. Process: tests-first commits precede implementation in every slice; #97 says the implementation was drafted locally before the red commit was pushed (disclosed, MINOR F-T-015-608).",
+    "findings": [
+      {
+        "id": "F-T-015-608",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/audioQueue.ts",
+        "line": 1,
+        "title": "PR #97 and #88: process notes (code drafted before the red commit; stale WIP head commit message)",
+        "evidence": "In every slice the red test commit precedes the implementation commit (32ba781, b94238a, ee7e4e4, 2bf2f81, 47a4b2a, 9abd94a, 184f43d, 2f7c729, 6601492; #100 656be26). #97's body says the implementation was drafted locally before the failing tests were pushed. #88's head d3b4026 is titled 'wip ... (pre-restack, 2b fix pass pending)', although its content is the restacked implementation on 4f6f6a5. #86 carries an intermediate 'untested draft' WIP commit after its red tests. No gate impact; record for the merge notes.",
+        "test": "",
+        "decision": null
+      }
+    ]
+  }
+}
