@@ -42,7 +42,7 @@ and `Cache-Control: private, no-store`. Never cache or share a projected respons
 account, including in app state surviving a session change.
 
 Keep `call.accepted` exactly `{ v, eventId, type, callId }` for both accounts and all their
-sockets. Dispatch at the existing room-ready transition. No new event on replay, no
+sockets. Dispatch at the existing room-ready transition. No new event on accept retry, no
 per-session fanout and no accept push. Rings, pushes, errors and other events stay
 unchanged. The caller sees the same values and delivery rules whoever answered.
 No session, device or install identifier, derivative, or indication of which device won
@@ -50,6 +50,33 @@ may reach the friend. Never expose identifiers or their hashes even to the winni
 client. Keep the bit out of logs, telemetry, push, signaling and media. Log fixed codes
 only, including on validation and database failures. Keep the existing random per-call
 participant identity, display handle and room claims. No new JWT claim or metadata.
+
+### Recovering a dropped caller event (F-T-014-101)
+
+The M1 queue can drop a job without closing a socket (`delivery.ts:67–70`).
+**Server contract.** Authenticated `GET /v1/calls/:callId` returns the current
+participant projection after expiry checks, independently of socket delivery.
+For the originating caller, a matching accepted GET supplies the same server
+acceptance evidence as `call.accepted`. It can precede room readiness. Keep
+the token checks and bounded retries for transient provisioning failures.
+No event replay, new endpoint or caller marker is needed.
+
+**Controller responsibility.** Follow T-015's draft
+`apps/mobile/docs/call-lifecycle.md`. Its controller owns bounded polling in
+`outgoingRinging` and `accepting`, even on an open socket in the foreground.
+Start the timer on state entry. The proposed interval is two seconds after
+entry and after each settled read, including transient failures. Coalesce
+timer, socket and foreground triggers with at most one read in flight.
+Bound each request and the entire loop by the original ring deadline.
+
+Capture the session generation, slot `gen` and `callId` in both timer and GET.
+Check them, role, state and deadline before dispatch and after each await.
+Validate ID, ordered participants and friendship. Discard superseded reads.
+Cancel the timer and abort the GET on any state exit or teardown. Ignore
+late completions. Terminal state wins. Only the current originating outgoing
+slot can advance to joining once on matching server acceptance. Capture
+still requires a connected room and the transition to `active`. A callee
+needs the separate positive ownership proof below.
 
 ### Backend transaction and retention
 
@@ -97,9 +124,12 @@ in memory from the tap, scoped to the signed-in session generation, slot generat
 call ID, friendship and ordered participants. Check them and current state at every
 async completion. Never restore a tap from a push, a stored call or the boolean.
 
-- **Lost reply (T-010).** Stay in `accepting` on timeout, transport loss or 503.
-  GET the call immediately. If still ringing, retry the same accept while intent is
-  live. Back off transient failures within the local ring deadline. A matching
+- **Lost reply (T-010, F-T-014-103).** While local intent is live, stay in
+  `accepting` on any ambiguous failure, including timeout, transport loss
+  and HTTP 5xx. Room preparation can return 500 or 503 after accept commits.
+  Request an immediate coalesced GET. If still ringing, continue bounded
+  reconciliation while intent is live. Do not automatically resend accept.
+  The server handles duplicate submissions idempotently. A matching
   accepted reply or GET with `true` consumes the pending intent once and moves to
   joining. Coalesce concurrent confirmations. If the room is still being prepared,
   retry transient token failures with bounded backoff and recheck state. Only enable
@@ -110,13 +140,12 @@ async completion. Never restore a tap from a push, a stored call or the boolean.
   never start capture and never end the winner's call. Missing proof, invalid
   replies or mismatched participants cannot authorize joining. An accepted call
   without local intent cannot start media even with `true` after a cold restart.
-- **Hints and recovery.** A matching `call.accepted` triggers REST reconciliation.
+- **Hints and recovery.** On the callee a matching `call.accepted` triggers REST reconciliation.
   It neither proves ownership nor cancels a pending local accept. Resync known
   calls over REST on connect, reconnect and foreground even without a hint.
-  Ignore stale ringing snapshots after advancement. A dropped event, duplicate
-  event or event preceding the action reply must give the same outcome.
-  Only the originating outgoing slot follows the caller path on confirmed
-  acceptance. It ignores the callee bit. Other caller sessions never autojoin.
+  Ignore stale ringing snapshots after advancement. The originating caller
+  follows the polling and event rules above and ignores the callee bit.
+  Other caller sessions never autojoin.
 - **Teardown wins.** Keep the local expiry timer while accepting. Close, expiry,
   block, terminal state, sign-out or 401 invalidates pending work and stops local
   media immediately. A late success cannot restore it. For a locally abandoned
@@ -143,8 +172,8 @@ Follow [T-026 sections 4–7](revision-design.md) with the T-028 slice 1 names
 (PR #70). `CallSettingsUpdate` is the strict PUT body with just `receiveCalls` and
 `quietHours`. `CallSettings` stays revision-free. `CallSettingsState` adds optional
 `revision` during expansion for GET and PUT replies and `call_settings.updated`.
-Use T-028's plain per-account settings counter in all cases. No dependency on the
-consent decision (D-104).
+Use T-028's plain per-account settings counter in all cases. Receipt-confirmed
+consent (D-106) stays outside T-014.
 
 - Return a strong ETag on settings GET, for example `"7"` at revision 7. Keep one
   stable JSON representation per revision for this resource. Use private, no-store
@@ -178,14 +207,28 @@ Offer discard or explicit reapply of the selected edits over that displayed
 snapshot with its tag. Recheck on another conflict. Never silently replay the
 full stale body. Detached screens must surface the notice on return.
 
-Apply this rule to background quiet-hours repair too. Re-run `planQuietResync`
-on fresh state, forget a disabled or changed window, and only recompute an
-upload if its remembered baseline still matches. Never re-enable a window
-that another device disabled.
 A timeout is ambiguous, unlike 412. Keep T-028 verification and ordering,
 including resync on reconnect and foreground. Conditional writes prevent
 stale replacements after a revision change. They cannot order a delayed write
 against a later no-op that left the same revision (T-026 section 8).
+
+### Automatic quiet-hours repair (F-T-014-102)
+
+Save the local window, account, confirmed UTC window and settings revision
+together from a confirmed explicit save. Discard legacy baselines without
+a revision. Never infer their revision from matching minutes. Before any
+automatic upload, require a fresh GET matching the account, exact UTC window
+and saved revision, with no newer confirmed state or pending user edit.
+Only then may `planQuietResync` compute the shift. Send the saved revision
+in `If-Match` to close the race between that read and the PUT.
+
+On 412, discard the baseline and queued repair immediately, then refresh.
+Any intervening revision invalidates automatic repair even if only the
+receive switch changed or the same window reappeared. Never rebase a repair
+onto a newer tag. Require explicit user confirmation to establish a new
+baseline. Only a matching successful repair reply still current for that
+account and edit may advance its own baseline. On ambiguity suppress further
+automatic writes and verify without assuming a matching value proves ownership.
 
 ### OQ-B for the human
 
@@ -203,8 +246,15 @@ One PR per slice, tests first for implementation, about 400 changed non-test
 lines at most and one critical area per PR. Keep each head green. Run the
 [T-014 checks and reviews](../../../tasks/T-014.md) for each slice.
 
-1. **A expand, shared contract.** Orchestrator only, from main after #61 and
-   #70 merge. Add the strict REST view with optional boolean on accepted only.
+**Contract order (F-T-014-104, D-103 and D-106).** Merge #70, then #76, then
+T-028 contract slice 1c (consent offer and receipt in `consent.ts` and
+`signaling.ts`), then T-014 Contract A (`calls.ts`, also after #61).
+Serialize A tightening after its migration and before the Part B header
+contract. Start B only if kept and once T-028 slices 1 and 2 are on main.
+Check this order against the published decisions before cutting each shared PR.
+
+1. **A expand, shared contract.** Orchestrator only, from main in the order above.
+   Add the strict REST view with optional boolean on accepted only.
    A1 tests reject strings (including identifier-shaped strings), numbers,
    objects, null, unknown keys and marker injection into actions or events.
    Keep the existing time and participant refinements tested.
@@ -239,6 +289,29 @@ lines at most and one critical area per PR. Keep each head green. Run the
    simultaneous PUTs at one revision (one change, one 412, one event),
    same-field and disjoint conflicts, missed events, delayed replies, queued
    edits, reapply, discard and quiet-hours disable during automatic repair.
+
+### Round 1 acceptance tests
+
+Before implementing each affected slice, first commit a failing test adapted
+from the corresponding saved reproduction in `ship/reports/review-artifacts/T-014/`.
+Keep the original probes unchanged.
+
+- **F-T-014-101 · `s0-r1-astra-drop.mjs`** (backend A and T-015 controller).
+  Fill the queue, drop the acceptance at 3 s, then drain without reconnect
+  or foreground changes. With a 60 s ring, return ringing then accepted
+  from polling GETs. Assert exactly one caller join before expiry without
+  another event, no capture before active, no polls after teardown and
+  no join from a mismatched or late read after cancellation or slot replacement.
+- **F-T-014-102 · `s0-r1-astra-quiet.mjs`** (mobile B). Remember 20:00–06:00
+  at r7, miss disable at r8 and recreation of that window at r9. Reject the
+  r7 shift with 412. After refresh assert no automatic retry, no r10 and no
+  shift to 21:00–07:00. Repeat with r9 observed before dispatch and with
+  legacy storage lacking a revision. Both send zero automatic PUTs.
+- **F-T-014-103 · `s0-r1-astra-accept.mjs`** (backend and mobile A). Commit
+  accept, fault the next room-preparation transaction to produce HTTP 500,
+  settle the room in the background and drop the event. Assert immediate
+  reconciliation and one join with live intent and positive proof. Another
+  session, absent proof or expired intent must produce zero token requests.
 
 **A4 across slices.** Run the same scripted call twice with fixed IDs, clock
 and event IDs, swapping only the winning session. Compare serialized caller
