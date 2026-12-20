@@ -34,7 +34,7 @@ function setup(options: { acceptEnabled?: boolean; native?: "fake" | "unavailabl
     ...(options.acceptEnabled === undefined ? {} : { acceptEnabled: options.acceptEnabled }),
   };
   const runtime = createCallRuntime(deps);
-  return { log, clock, api, bus, room, capture, bridge, blocks, runtime, controller: runtime.controller };
+  return { log, clock, api, bus, room, capture, bridge, blocks, deps, runtime, controller: runtime.controller };
 }
 
 async function ringAndAccept(t: ReturnType<typeof setup>) {
@@ -96,6 +96,17 @@ describe("call runtime: composition owned by the session scope", () => {
     expect(t.api.of("end")).toHaveLength(0);
   });
 
+  test("close() unsubscribes from the bus exactly once, even when called twice", () => {
+    const t = setup();
+    let subscribed = 0;
+    let unsubscribed = 0;
+    const counting = { subscribe: () => { subscribed += 1; return () => void (unsubscribed += 1); } };
+    const runtime = createCallRuntime({ ...t.deps, bus: counting });
+    runtime.close();
+    runtime.close();
+    expect([subscribed, unsubscribed]).toEqual([1, 1]);
+  });
+
   test("close() during joining aborts the join: no connect, audio stopped", async () => {
     const t = setup({ acceptEnabled: true });
     t.room.holdConnect = true;
@@ -117,6 +128,7 @@ describe("call runtime: composition owned by the session scope", () => {
     const t = setup({ acceptEnabled: true });
     await ringAndAccept(t);
     await t.runtime.finish();
+    expect(t.api.of("end")).toHaveLength(1); // the live call is hung up (one REST end) before the runtime closes
     expect(t.room.disconnects).toBe(1);
     t.bus.publish(ringing(incoming(t.clock, { id: "call_BBBBBBBBBBBBBBBBBBBBBB" })));
     expect(t.controller.snapshot().phase).toBe("idle");

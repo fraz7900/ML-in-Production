@@ -7,16 +7,19 @@ import { createUnavailableNative } from "../src/calls/nativeBridges";
 function fakeRoom() {
   const handlers = new Map<string, (() => void)[]>();
   const calls: string[] = [];
+  let state = "disconnected";
   const room: SdkRoomLike = {
-    state: "disconnected",
+    get state() {
+      return state;
+    },
     connect: async (url, token, options) => {
       calls.push(`connect ${url} ${JSON.stringify(options)}`);
       void token;
-      room.state = "connected";
+      state = "connected";
     },
     disconnect: async () => {
       calls.push("disconnect");
-      room.state = "disconnected";
+      state = "disconnected";
     },
     on: (event, handler) => void handlers.set(event, [...(handlers.get(event) ?? []), handler]),
     off: (event, handler) => void handlers.set(event, (handlers.get(event) ?? []).filter((item) => item !== handler)),
