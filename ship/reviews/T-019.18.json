@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "FAIL",
+  "reviewed_head": "6af6625d276a1a8047a350e722adce65577eaf00",
+  "base": "01434f113fe82d46ab299d721338e8b8911ca2d6",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "fc9c2d2f-f49a-489d-9900-10396f52c9f8"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  ],
+  "written_at": "2026-12-20T08:23:14.750618+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 6af6625. Signature verification, raw-body handling, authorization count, idempotency, statement timeout, additive migration and listener isolation verified. Two documented section 1 requirements fail (logging, int64 timestamps). Three MINOR (MIME handling, test helper, test gaps). No tests weakened; deferrals match the slice table.",
+    "findings": [
+      {
+        "id": "F-T-019-1011",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/webhook.ts",
+        "line": 82,
+        "title": "Webhook logging emits individual request records despite the aggregate-only requirement",
+        "evidence": "Design section 1 line 53 requires fixed codes and aggregate counts only; the onResponse hook emits method, route, status and per-request duration.",
+        "test": "ship/reports/review-artifacts/T-019/s1c-astra-intake.patch",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1012",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/webhook.ts",
+        "line": 55,
+        "title": "Valid signed int64 timestamps are rejected instead of processed as stale",
+        "evidence": "Design requires int64 seconds and only a stale count outside the window; createdAt -1 and 9007199254740993 get 400 instead of 204.",
+        "test": "ship/reports/review-artifacts/T-019/s1c-astra-intake.patch",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1013",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/webhook.ts",
+        "line": 95,
+        "title": "Content-Type validation mishandles conflicting headers and quoted UTF-8",
+        "evidence": "Conflicting Content-Type lines accepted; quoted utf-8 charset rejected with 415.",
+        "test": "ship/reports/review-artifacts/T-019/s1c-astra-intake.patch",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1014",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/webhook-intake.test.ts",
+        "line": 67,
+        "title": "HTTP test helper fabricates successful 413 assertions on connection errors",
+        "evidence": "Replacing the 413 with connection destruction still passes all 14 tests.",
+        "test": "ship/reports/review-artifacts/T-019/s1c-astra-review.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1015",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/webhook-intake.test.ts",
+        "line": 123,
+        "title": "Committed tests miss raw-body normalization, timeout removal and byte-length mutations",
+        "evidence": "Three independent mutations survive the committed tests.",
+        "test": "ship/reports/review-artifacts/T-019/s1c-astra-review.md",
+        "decision": null
+      }
+    ]
+  }
+}
