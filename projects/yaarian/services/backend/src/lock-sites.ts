@@ -46,24 +46,78 @@ function segments(file: string, source: string): Segment[] {
     text: lines.slice(start.index, starts[k + 1]?.index ?? lines.length).join("\n") }));
 }
 
-// D-166: a closure passed to deliver( or deliver.required( is dispatched after COMMIT, in its own transaction (change() in
-// delivery.ts), so the membership transaction does not hold its pair key there. The S0-2 walk drops the whole call.
-// Parentheses are counted textually, like the rest of the scan.
-function withoutPostCommit(text: string): string {
+// D-166, refined by F-T-029-461 and 462: what the membership transaction itself runs. Comments are removed first, so a
+// comment never hides or starts a call. Of a deliver( or deliver.required( call only the function-literal arguments are
+// dropped: they are dispatched after COMMIT, in their own transactions (change() in delivery.ts). Every other argument
+// (a recipient list) is evaluated inside the transaction and stays. Brackets are counted textually, like the rest.
+function inTransaction(text: string): string {
+  return keepEvaluated(stripComments(text));
+}
+
+const DELIVER_CALL = /\bdeliver(?:\.required)?\s*\(/;
+const QUOTES = "\"'`";
+
+// Index just past the string literal that starts at `start`.
+function stringEnd(text: string, start: number): number {
+  let index = start + 1;
+  while (index < text.length && text[index] !== text[start]) index += text[index] === "\\" ? 2 : 1;
+  return index + 1;
+}
+
+function stripComments(text: string): string {
   let out = "";
-  let rest = text;
-  for (let found = /\bdeliver(?:\.required)?\s*\(/.exec(rest); found; found = /\bdeliver(?:\.required)?\s*\(/.exec(rest)) {
-    let depth = 1;
-    let end = found.index + found[0].length;
-    while (end < rest.length && depth > 0) {
-      const char = rest[end++];
-      if (char === "(") depth++;
-      else if (char === ")") depth--;
+  let index = 0;
+  while (index < text.length) {
+    const char = text[index]!;
+    if (QUOTES.includes(char)) {
+      const end = stringEnd(text, index);
+      out += text.slice(index, end);
+      index = end;
+    } else if (text.startsWith("//", index)) {
+      const end = text.indexOf("\n", index);
+      index = end < 0 ? text.length : end;
+    } else if (text.startsWith("/*", index)) {
+      const end = text.indexOf("*/", index + 2);
+      index = end < 0 ? text.length : end + 2;
+      out += " ";
+    } else {
+      out += char;
+      index++;
     }
-    out += rest.slice(0, found.index);
-    rest = rest.slice(end);
   }
-  return out + rest;
+  return out;
+}
+
+// The top-level commas of `text` and the index where its bracket depth first drops below zero (its closing bracket).
+function topLevel(text: string): { commas: number[]; close: number } {
+  const commas: number[] = [];
+  let depth = 0;
+  for (let index = 0; index < text.length; index++) {
+    const char = text[index]!;
+    if (QUOTES.includes(char)) index = stringEnd(text, index) - 1;
+    else if ("([{".includes(char)) depth++;
+    else if (")]}".includes(char) && --depth < 0) return { commas, close: index };
+    else if (char === "," && depth === 0) commas.push(index);
+  }
+  return { commas, close: text.length };
+}
+
+function isFunctionLiteral(argument: string): boolean {
+  const code = argument.trim().replace(/^async\b\s*/, "");
+  if (/^function\b|^\w+\s*=>/.test(code)) return true;
+  if (!code.startsWith("(")) return false;
+  return /^\s*(?::[^=]*)?=>/.test(code.slice(topLevel(code.slice(1)).close + 2));
+}
+
+function keepEvaluated(code: string): string {
+  const found = DELIVER_CALL.exec(code);
+  if (!found) return code;
+  const argsStart = found.index + found[0].length;
+  const { commas, close } = topLevel(code.slice(argsStart));
+  const bounds = [-1, ...commas, close];
+  const kept = bounds.slice(1).map((end, k) => code.slice(argsStart + bounds[k]! + 1, argsStart + end))
+    .filter((argument) => !isFunctionLiteral(argument));
+  return `${code.slice(0, found.index)}${kept.map(keepEvaluated).join("\n")}\n${keepEvaluated(code.slice(argsStart + close + 1))}`;
 }
 
 export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolation[] {
@@ -72,7 +126,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   const aliases = [...sources.values()].flatMap((source) => [...source.matchAll(/\b(\w+) as (\w+)\b|\bconst (\w+) = (\w+);/g)]
     .flatMap((m) => (OLD_HELPERS.includes(m[1] ?? m[4] ?? "") ? [m[2] ?? m[3]!] : [])));
   const forbidden = new Set([...OLD_HELPERS, ...aliases]);
-  const callees = (segment: Segment) => [...withoutPostCommit(segment.text).matchAll(/\b(\w+)\s*\(/g)].map((m) => m[1]!).filter((n) => n !== segment.name);
+  const callees = (segment: Segment) => [...inTransaction(segment.text).matchAll(/\b(\w+)\s*\(/g)].map((m) => m[1]!).filter((n) => n !== segment.name);
   const reaches = (segment: Segment, direct: (s: Segment) => boolean, seen = new Set<string>()): boolean => {
     if (seen.has(segment.name)) return false;
     seen.add(segment.name);
@@ -101,7 +155,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   }
   // S0-2: membership takes P exclusive and no account FOR UPDATE or old helper, through any alias or callee.
   for (const segment of all.filter((candidate) => MEMBERSHIP.includes(candidate.name))) {
-    if (reaches(segment, (s) => ACCOUNT_FU.test(withoutPostCommit(s.text)) || callees(s).some((name) => forbidden.has(name)))) {
+    if (reaches(segment, (s) => ACCOUNT_FU.test(inTransaction(s.text)) || callees(s).some((name) => forbidden.has(name)))) {
       out.push(violation("S0-2 membership route reaches an account FOR UPDATE or the old helper", segment, segment.name));
     }
     // The mode is judged at the call site: the key function's own exclusive branch does not count for its callers.
