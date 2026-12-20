@@ -2,7 +2,9 @@
 // The function is reached only from here in this slice (no route yet, slice 6). Each W3 refusal has a paired accept path.
 import { randomUUID } from "node:crypto";
 
-import { OrderedConsentConflict, type OrderedConsentUpdate } from "@yaarian/shared";
+import {
+  newOpaqueId, OrderedConsentConflict, OrderedConsentReply, OrderedConsentUpdate, orderedConsentFixtures,
+} from "@yaarian/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { lockPairKeys, transact } from "./db.js";
@@ -21,8 +23,8 @@ describe.skipIf(skipDbTests)("T-030 slice 4 W3 ordering decision (requires compo
   const nonce = () => randomUUID();
 
   async function pair(warmed = true) {
-    const [a, b] = [`acct_${nonce().slice(0, 8)}`, `acct_${nonce().slice(0, 8)}`].sort();
-    const friendshipId = `fshp_${nonce().slice(0, 8)}`;
+    const [a, b] = [newOpaqueId("acct"), newOpaqueId("acct")].sort();
+    const friendshipId = newOpaqueId("fshp");
     await suite.pool.query(`INSERT INTO accounts (id, handle, terms_version, declared_adult) VALUES
       ($1, $1, '2026-12-16', true), ($2, $2, '2026-12-16', true)`, [a, b]);
     await suite.pool.query("INSERT INTO friendships (id, account_a, account_b, since, warmed_up_at) VALUES ($1, $2, $3, now(), $4)",
@@ -33,8 +35,10 @@ describe.skipIf(skipDbTests)("T-030 slice 4 W3 ordering decision (requires compo
   type Pair = Awaited<ReturnType<typeof pair>>;
   type Scope = Pair["forA"];
 
+  // F-T-030-841: every body is parsed by the contract, so a fixture with an invalid id or field fails here.
   const update = (scope: Scope, writer: string, fields: Partial<OrderedConsentUpdate> = {}): OrderedConsentUpdate =>
-    ({ friendshipId: scope.friendshipId, enabled: true, writer, op: nonce(), writeSeq: 1, base: 0, era: ERA, ...fields });
+    OrderedConsentUpdate.parse({ friendshipId: scope.friendshipId, enabled: true, writer, op: nonce(), writeSeq: 1, base: 0,
+      era: ERA, ...fields });
 
   // An existing locked consent transaction: the caller holds the pair keys, then the decision runs.
   const submit = (scope: Scope, body: OrderedConsentUpdate): Promise<OrderedConsentDecision> =>
@@ -66,6 +70,12 @@ describe.skipIf(skipDbTests)("T-030 slice 4 W3 ordering decision (requires compo
   }
   function applied(decision: OrderedConsentDecision) {
     if (decision.kind !== "applied") throw new Error(`expected accept, got ${JSON.stringify(decision)}`);
+    // F-T-030-841: with the slice 6 receipt added, the strict reply contract accepts exactly this shape and no extra field.
+    const { kind: _kind, ...reply } = decision;
+    const receipt = orderedConsentFixtures.offer.receipt;
+    expect(decision.offer).not.toHaveProperty("receipt");
+    expect(OrderedConsentReply.safeParse({ ...reply, offer: { ...reply.offer, receipt } }).success).toBe(true);
+    expect(OrderedConsentReply.safeParse({ ...reply, offer: { ...reply.offer, receipt, writer: nonce() } }).success).toBe(false);
     return decision;
   }
 
@@ -139,7 +149,8 @@ describe.skipIf(skipDbTests)("T-030 slice 4 W3 ordering decision (requires compo
       const w = nonce();
       const body = update(p.forA, w, { writeSeq: 7, era: 2 });
       expect(refused(await submit(p.forA, body))).toEqual({ error: "conflict", reason: "era", high: 0, ownVersion: 0, era: ERA });
-      expect(await stored(p, p.a)).toMatchObject({ v: 0, ops: 0, on: false, writers: [{ writer: w, high: 0, last_off: 0 }] });
+      // F-T-030-861: an era refusal from a writer never seen before creates no writer row either.
+      expect(await stored(p, p.a)).toMatchObject({ v: 0, ops: 0, on: false, writers: [] });
       applied(await submit(p.forA, { ...body, era: ERA }));
     });
 
@@ -149,6 +160,84 @@ describe.skipIf(skipDbTests)("T-030 slice 4 W3 ordering decision (requires compo
       const first = update(p.forA, w);
       applied(await submit(p.forA, first));
       expect(refused(await submit(p.forA, { ...first, era: 2 })).reason).toBe("era");
+    });
+  });
+
+  describe("a refusal leaves a new writer no row (F-T-030-861)", () => {
+    it("creates the writer row only when the write is decided, not on era, duplicate or sequence refusals", async () => {
+      const p = await pair();
+      const w = nonce();
+      refused(await submit(p.forA, update(p.forA, w, { era: 2 })));
+      expect((await stored(p, p.a)).writers).toEqual([]);
+      applied(await submit(p.forA, update(p.forA, w, { writeSeq: 3 })));
+      expect((await stored(p, p.a)).writers).toEqual([{ writer: w, high: 3, last_off: 0 }]);
+    });
+
+    it("still creates the row, with the new high, on the unseen and warm-up refusals that commit it", async () => {
+      const p = await pair(false);
+      const [wu, ww] = [nonce(), nonce()];
+      refused(await submit(p.forA, update(p.forA, wu, { writeSeq: 2, base: 5 })));
+      refused(await submit(p.forA, update(p.forA, ww, { writeSeq: 4 })));
+      expect((await stored(p, p.a)).writers).toEqual(expect.arrayContaining([
+        { writer: wu, high: 2, last_off: 0 }, { writer: ww, high: 4, last_off: 0 }]));
+    });
+  });
+
+  describe("rows are bound to the writer and the friendship (F-T-030-862)", () => {
+    const decideWith = (scope: Scope, loadedFor: string, body: OrderedConsentUpdate, loadedScope: Scope = scope) =>
+      transact(suite.pool, async db => {
+        await lockPairKeys(db, [scope.account, scope.friend], "shared");
+        const rows = await loadOrderedConsent(db, loadedScope, loadedFor);
+        return decideOrderedConsent(db, scope, rows, body);
+      });
+
+    it("throws instead of comparing writeSeq with another writer's high", async () => {
+      const p = await pair();
+      const [wa, wb] = [nonce(), nonce()];
+      applied(await submit(p.forA, update(p.forA, wa, { writeSeq: 9 })));
+      await expect(decideWith(p.forA, wa, update(p.forA, wb, { writeSeq: 1 }))).rejects.toThrow("consent_rows_mismatch");
+      expect((await stored(p, p.a)).writers).toEqual([{ writer: wa, high: 9, last_off: 0 }]);
+    });
+
+    it("throws when the body names another friendship than the scope, or the rows were loaded for another one", async () => {
+      const p = await pair();
+      const q = await pair();
+      const w = nonce();
+      await expect(decideWith(p.forA, w, update(q.forA, w))).rejects.toThrow("consent_rows_mismatch");
+      await expect(decideWith(p.forA, w, update(p.forA, w), q.forA)).rejects.toThrow("consent_rows_mismatch");
+      expect(await stored(p, p.a)).toMatchObject({ ops: 0, writers: [], on: false });
+      expect(await stored(q, q.a)).toMatchObject({ ops: 0, writers: [], on: false });
+    });
+  });
+
+  describe("the owner row serializes writers (level 8 lock, F-T-030-842)", () => {
+    it("makes a second writer on the same owner wait while another owner stays free", async () => {
+      const p = await pair();
+      const other = await pair();
+      const probe = (scope: Scope, writer: string) => transact(suite.pool, async db => {
+        await lockPairKeys(db, [scope.account, scope.friend], "shared");
+        await db.query("SET LOCAL lock_timeout = '200ms'");
+        return loadOrderedConsent(db, scope, writer);
+      });
+      await transact(suite.pool, async first => {
+        await lockPairKeys(first, [p.forA.account, p.forA.friend], "shared");
+        await loadOrderedConsent(first, p.forA, nonce());
+        await expect(probe(other.forA, nonce())).resolves.toMatchObject({ ownVersion: 0, high: 0 });
+        await expect(probe(p.forA, nonce())).rejects.toMatchObject({ code: "55P03" });
+      });
+    });
+
+    it("gives two concurrent writers on one owner distinct versions, never a lost increment", async () => {
+      for (let round = 0; round < 10; round++) {
+        const p = await pair();
+        const [on, off] = await Promise.all([
+          submit(p.forA, update(p.forA, nonce(), { writeSeq: 101 })), submit(p.forA, update(p.forA, nonce(), { enabled: false })),
+        ]);
+        const versions = [on, off].filter(d => d.kind === "applied").map(d => d.kind === "applied" ? d.offer.ownVersion : 0);
+        expect(versions.toSorted()).toEqual(versions.map((_, i) => i + 1));
+        expect((await stored(p, p.a)).v).toBe(versions.length);
+        expect((await stored(p, p.a)).on).toBe(false);
+      }
     });
   });
 
