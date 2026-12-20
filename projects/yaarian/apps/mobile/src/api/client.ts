@@ -2,7 +2,12 @@ import {
   AccountId as AccountIdSchema,
   type AccountId,
   Block,
-  CallSettings,
+  CallConsentConfirm,
+  CallConsentConfirmed,
+  CallConsentConfirmError,
+  CallConsentOffer,
+  CallSettingsState,
+  CallSettingsUpdate,
   CallConsentUpdate,
   DiscoveryPage,
   DiscoveryQuery,
@@ -16,12 +21,13 @@ import {
   ChatMessage,
   ProfileCard,
   CallConsentState,
+  type ConsentReceipt,
   type DiscoveryQueryInput,
   type FriendshipId,
 } from "@yaarian/shared";
 import { z } from "zod";
 
-import { ApiError, RetryAfterApiError, errorCodeFromBody } from "./errors";
+import { ApiError, RetryAfterApiError, errorCodeFromBody, type ErrorBodySchema } from "./errors";
 import { Catalog, ProfileUpdate } from "../catalog";
 import { FriendRequestList, FriendshipList, MessageList, PATHS } from "./endpoints";
 
@@ -52,6 +58,8 @@ export interface RequestSpec<T> {
   signal?: AbortSignal;
   /** Copy the raw `Retry-After` header onto the error of a failed reply (the room-token adapter validates it). */
   exposeRetryAfter?: boolean;
+  /** Strict schema for this endpoint's error body when it is narrower than the generic one. */
+  errorBody?: ErrorBodySchema;
 }
 
 const NO_CONTENT = 204;
@@ -77,6 +85,8 @@ function withQuery(path: string, query: Readonly<Record<string, string>> | undef
     .join("&");
   return `${path}?${search}`;
 }
+
+const offerFor = (friendshipId: FriendshipId) => CallConsentOffer.refine((offer) => offer.friendshipId === friendshipId);
 
 async function readJson(response: Response): Promise<unknown> {
   try {
@@ -130,7 +140,7 @@ export class ApiClient {
     if (response.status === HTTP_UNAUTHORIZED && spec.authenticated !== false && token !== null) this.options.onUnauthorized?.(token);
     if (!response.ok) {
       const retryAfter = spec.exposeRetryAfter === true ? response.headers.get("Retry-After") : null;
-      const code = errorCodeFromBody(await readJson(response));
+      const code = errorCodeFromBody(await readJson(response), spec.errorBody);
       throw retryAfter === null ? new ApiError(code, response.status) : new RetryAfterApiError(code, response.status, retryAfter);
     }
     if (spec.response === null) {
@@ -250,16 +260,43 @@ export class ApiClient {
     });
   }
 
-  async getCallSettings(): Promise<CallSettings> {
-    return await this.request({ method: "GET", path: PATHS.callSettings, response: CallSettings });
+  /** v2 consent read: an unconfirmed offer for THIS friendship (another friendship's offer is `invalid_response`). */
+  async getCallConsentOffer(friendshipId: FriendshipId): Promise<CallConsentOffer> {
+    return await this.request({ method: "GET", path: PATHS.callConsentOffer(friendshipId), response: offerFor(friendshipId) });
   }
 
-  async setCallSettings(input: unknown): Promise<CallSettings> {
+  /** v2 consent write: the reply is an offer, not a confirmation. */
+  async setCallConsentOffer(input: unknown): Promise<CallConsentOffer> {
+    const update = CallConsentUpdate.parse(input);
+    return await this.request({
+      method: "PUT",
+      path: PATHS.callConsentOffer(update.friendshipId),
+      body: update,
+      response: offerFor(update.friendshipId),
+    });
+  }
+
+  /** Returns the receipt of an offer over REST (never in a URL); the revision is the confirmation. */
+  async confirmCallConsent(friendshipId: FriendshipId, receipt: ConsentReceipt): Promise<CallConsentConfirmed> {
+    return await this.request({
+      method: "POST",
+      path: PATHS.callConsentConfirm(friendshipId),
+      body: CallConsentConfirm.parse({ receipt }),
+      response: CallConsentConfirmed,
+      errorBody: CallConsentConfirmError,
+    });
+  }
+
+  async getCallSettings(): Promise<CallSettingsState> {
+    return await this.request({ method: "GET", path: PATHS.callSettings, response: CallSettingsState });
+  }
+
+  async setCallSettings(input: unknown): Promise<CallSettingsState> {
     return await this.request({
       method: "PUT",
       path: PATHS.callSettings,
-      body: CallSettings.parse(input),
-      response: CallSettings,
+      body: CallSettingsUpdate.parse(input),
+      response: CallSettingsState,
     });
   }
 

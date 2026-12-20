@@ -2,6 +2,7 @@ import Fastify, { LogController, type FastifyInstance, type RawServerDefault, ty
 import { Redis } from "ioredis";
 import { Pool } from "pg";
 
+import { markIngress } from "./auth/deadline.js";
 import { registerAuth } from "./auth/routes.js";
 import { expireRingingCalls, reconcileAcceptedCalls, registerCalls } from "./calls/routes.js";
 import { registerChat } from "./chat.js";
@@ -62,6 +63,7 @@ export function buildApp(options: Options = {}) {
   redis.on("error", () => logging.logger.error("cache"));
 
   app.addHook("onRoute", (route) => { logging.routes.add(route.url); });
+  app.addHook("onRequest", async (request) => { markIngress(request); });
   app.addHook("onResponse", async (request, reply) => {
     const route = request.is404 ? "unknown" : request.routeOptions.url ?? "unknown";
     if (route === "/health" || route === "/healthz") return;

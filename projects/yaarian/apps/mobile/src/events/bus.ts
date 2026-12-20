@@ -1,6 +1,8 @@
-import type { ServerEvent } from "@yaarian/shared";
+import type { ServerEvent, ServerEventV2 } from "@yaarian/shared";
 
-export type EventListener = (event: ServerEvent) => void;
+/** A v1 session publishes `ServerEvent`s and a v2 session `ServerEventV2`s (T-028); the non-consent members differ only in `v`. */
+export type BusEvent = ServerEvent | ServerEventV2;
+export type EventListener = (event: BusEvent) => void;
 
 /** Fans one WebSocket stream out to the screens that care (chat, requests, consent, calls). */
 export class EventBus {
@@ -13,7 +15,7 @@ export class EventBus {
     };
   }
 
-  publish(event: ServerEvent): void {
+  publish(event: BusEvent): void {
     for (const listener of this.listeners) listener(event);
   }
 }
