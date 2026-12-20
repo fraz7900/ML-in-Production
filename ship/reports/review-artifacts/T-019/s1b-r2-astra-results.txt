@@ -1,0 +1,30 @@
+PR #87 Astra round 2, e6ea6d3..01434f113fe82d46ab299d721338e8b8911ca2d6
+52	4	projects/yaarian/services/backend/src/backend.test.ts
+4	2	projects/yaarian/services/backend/src/calls/routes.ts
+npm ci --ignore-scripts, npm run typecheck, npm run lint, YAARIAN_DB_TESTS=1 npm run test:m1 exited 0.
+ Test Files  2 passed (2)
+      Tests  229 passed (229)
+ Test Files  6 passed (6)
+      Tests  156 passed (156)
+Test Suites: 40 passed, 40 total
+Tests:       10 todo, 319 passed, 329 total
+Run from repository root after locked install. Set TMPDIR to the absolute worktree data/t019-1b-ar2 directory and run python3 on s1b-r2-astra-replay.py alongside s1b-astra-probes.inc.
+old 1 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra: falsy rejected CreateRoom must not settle FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-901: a CreateRoom fetch rejecting with undefined is not a success: no room, no generation, record kept Tests  2 failed | 85 skipped (87)
+rejected {"status":200,"ready":true,"nonce":true,"sid":false,"rooms":0,"pending":[]}
+fixed 0 Tests  12 passed | 75 skipped (87)
+ended-mutant 1 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > Astra: direct settle cannot publish an ended generation FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-903: an ended call, and a call that passed its deadline, is never settled with a generation Tests  2 failed | 85 skipped (87)
+deadline-mutant 1 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-903: an ended call, and a call that passed its deadline, is never settled with a generation Tests  1 failed | 86 skipped (87)
+other-falsy 0 Tests  5 passed | 86 skipped (91)
+Fixed and other-falsy probes asserted 503, ready false, nonce and SID absent, zero rooms and one ambiguous record for undefined, null, false, 0, empty string and NaN.
+The ended mutant published the following fields in the direct probe and the committed test.
++   "room_nonce": "room_t1b_end",
++   "room_sid": "RM_end",
++   "ready": true,
++   "room_nonce": "room_t1b_end",
++   "room_sid": "RM_t1b_end",
+The deadline mutant raised the following mismatch.
++   "ready": true,
++   "room_nonce": "room_t1b_end",
++   "room_sid": "RM_t1b_end",
++   "state": "accepted",
+PR #87 Notes for later slices explicitly lists 902 and 905 for 1e and accepts 904. The four removed test lines are two titles and two fixture inserts. The due variant keeps the clock_timestamp() default from migration 004. The backed-off variant and retry assertion add coverage.
