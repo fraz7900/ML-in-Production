@@ -1112,3 +1112,11 @@ WSL (as your normal user):
   fixed; 203 partly; MINOR 502 (rename not propagated). Asked as D-099 (PENDING; recommended (a): keep the fix, a tiny
   mobile PR between slice 1 and slice 2, 203 tests). Slice 2 (PR #71) waits for D-099 before its fix pass; its round-1
   Opus review (eff48b2a) is still running.
+- 2026-12-19 22:08 EST T-022 fix pass 5 (last) done at c175e2b (rebased onto main 4805683; only the package.json
+  test:e2e conflict, main's content adapted to pnpm; lockfile unchanged): 901 fixed (any comment line in pnpm-lock.yaml
+  fails with a line number; `pnpm ls --lockfile-only` must equal the 1136 verified project entries; the 18 pnpm-own
+  entries are covered by the no-comment rule, strict parser and header count; runs in CI before install, after the
+  guard); 902 documented as out of scope in DEPENDENCIES.md; 185/185 script tests; CI green; report written. The author
+  left ~1.4 MB in /tmp (ls-lock.json, ls-err.txt) it cannot delete: for the human, with /tmp/x.json. Launched: Checker
+  (claude4, 52a38355; claude4 68%) and the short Opus check (claude5, 8540d1ac; claude5 58%). Then the one Astra delta on
+  codex-personal (8% at 22:04). Stop condition D-098 applies.

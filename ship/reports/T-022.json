@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "task": "T-022",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude5/claude-sonnet-5-5",
+    "agent_id": "d459e0ba-f418-409a-976d-389bb7874168"
+  },
+  "branch": "agent/T-022-pnpm",
+  "head_commit": "c175e2b617a6353652af28d784872da3259cdfd8",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-022-pnpm",
+  "files_changed": [
+    "projects/yaarian/scripts/verify-lock-signatures.mjs",
+    "projects/yaarian/scripts/lock-comment-count.test.mjs",
+    "projects/yaarian/scripts/fix4-opus-901.test.mjs",
+    "projects/yaarian/DEPENDENCIES.md"
+  ],
+  "commands_run": [
+    "node --test scripts/*.test.mjs",
+    "node scripts/verify-lock-signatures.mjs",
+    "pnpm run typecheck",
+    "pnpm run lint",
+    "YAARIAN_DB_TESTS=1 pnpm run test:m1",
+    "bash scripts/check.sh"
+  ],
+  "test_output_tail": "fix pass 5: F-T-022-901 fixed; 902 documented limit; CI green at c175e2b",
+  "metrics_files": [
+    "head=c175e2b617a6353652af28d784872da3259cdfd8",
+    "script_tests=185/185",
+    "lock_entries=1154/1154"
+  ],
+  "assumptions": [],
+  "open_questions": [],
+  "written_at": "2026-12-20T03:05:54.423292+00:00"
+}
