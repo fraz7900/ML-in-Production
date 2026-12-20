@@ -2404,3 +2404,16 @@ six are the recommended options"). The operator's message, quoted:
 - Orchestrator launch checklist (updated): (1) sampler and ai-status; (2) seat rules (no Opus on claude4, max two Opus
   per seat, one Astra review per Codex seat, Opus only below ~70% unless directed); (3) Codex modeId "auto-review";
   (4) scratch and every cache under <worktree>/data/<name>; (5) record the verdict with shipctl review record.
+
+## D-116 (2026-12-20 ~00:55 EST): orchestrator, under the human's standing instruction: F-T-028-1501 follow-up
+
+- Basis: the human's standing instruction (2026-12-19 ~23:50, "take your RECOMMENDED options"). Finding: Opus review of
+  PR #75 (ship/reviews/T-028.16.json) MINOR F-T-028-1501: delivering the original stale-base receipt (the 901 fix) lets
+  a 409 date a delayed event before the viewer's own read, a timing inference of a silent revoke in a rare schedule
+  (dispatch delay over two friend toggles plus a lost frame). The reviewer's model shows minting a fresh receipt at
+  dispatch gives neither the 901 stall nor the timing leak.
+- Decision: do not hold the merge queue (#83 and #75 stay as reviewed; the finding is MINOR and non-gating). Schedule a
+  small follow-up PR right after #83 merges: mint a fresh receipt at dispatch for a still-current projection, update the
+  901 schedule to expect a direct confirm (200), update the addendum (lift the "never mint" rule), and record
+  F-T-028-1502 (T-028 backend lands before T-014 Contract A, per D-112) in the same doc change. Fresh Astra and Opus
+  reviews as usual.
