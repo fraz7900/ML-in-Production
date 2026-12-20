@@ -3,10 +3,12 @@ import { z } from "zod";
 
 /** Fixed error codes the backend may return in `{ "error": <code> }` (T-009), plus two client-side ones. */
 const SERVER_ERROR_CODES = z.enum([
+  "bad_request",
   "invalid_request",
   "unauthorized",
   "not_found",
   "conflict",
+  "receipt_expired",
   "rate_limited",
   "internal",
 ]);
@@ -45,7 +47,10 @@ export class RetryAfterApiError extends ApiError {
   }
 }
 
-export function errorCodeFromBody(body: unknown): ApiErrorCode {
-  const parsed = ErrorBody.safeParse(body);
+/** An endpoint-specific strict error schema (e.g. the confirm endpoint's); any body outside it is `internal`. */
+export type ErrorBodySchema = z.ZodType<{ error: ApiErrorCode }>;
+
+export function errorCodeFromBody(body: unknown, schema: ErrorBodySchema = ErrorBody): ApiErrorCode {
+  const parsed = schema.safeParse(body);
   return parsed.success ? parsed.data.error : "internal";
 }

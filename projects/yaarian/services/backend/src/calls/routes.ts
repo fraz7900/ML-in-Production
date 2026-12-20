@@ -1,10 +1,10 @@
 import {
-  Call, CallAction, CallId, CallRequest, callRingEligibility, isWithinQuietHours, newOpaqueId, ringIsLive,
+  CALL_VIEW_HEADER, Call, CallAction, CallId, CallRequest, callRingEligibility, isWithinQuietHours, newOpaqueId, ringIsLive,
 } from "@yaarian/shared";
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { PoolClient } from "pg";
 
-import { viewer } from "../auth/routes.js";
+import type { Session } from "../auth/routes.js";
 import type { Config } from "../config.js";
 import { consents, warmUp } from "../consent/routes.js";
 import { blocked, dbNow, lockAccounts, one, transact, type Account } from "../db.js";
@@ -16,6 +16,7 @@ import {
   reserveProvisioning, RoomCreateNotSent, sendFenced, type Provisioning,
 } from "../rooms/media.js";
 import type { Services } from "../services.js";
+import { acceptDigest, bearerSession, isAcceptingSession, wantsCallView, withMarker } from "./accept-session.js";
 
 export interface CallRow {
   id: string;
@@ -28,6 +29,7 @@ export interface CallRow {
   accepted_at: Date | null;
   room_ready_at: Date | null;
   room_provisioned_once: boolean;
+  accept_session_digest: string | null;
   cleanupPending?: boolean;
 }
 
@@ -36,6 +38,12 @@ export function callView(row: CallRow): Call {
     id: row.id, friendshipId: row.friendship_id, caller: row.caller, callee: row.callee,
     state: row.state, createdAt: row.created_at.toISOString(), ringExpiresAt: row.ring_expires_at.toISOString(),
   });
+}
+
+/** A REST call reply for one authenticated requester: `Call`, or `CallView` when the request sent `Call-View: 2`. */
+function callReply(request: FastifyRequest, reply: FastifyReply, session: Session, row: CallRow) {
+  reply.header("cache-control", "private, no-store").header("vary", CALL_VIEW_HEADER);
+  return withMarker(callView(row), row, session, wantsCallView(request));
 }
 
 export async function lockCall(db: PoolClient, id: string, viewerId?: string) {
@@ -118,8 +126,16 @@ export async function expireRingingCalls(services: Services): Promise<void> {
   });
 }
 
+// A room_cleanup row means a room of this call may still exist and is being closed (join-check design 3). While it
+// exists nothing may reserve provisioning or accept the call, so a new CreateRoom cannot race the DeleteRoom by name.
+async function roomCleanupPending(db: PoolClient, callId: string): Promise<boolean> {
+  return Boolean(await one(db, "SELECT 1 FROM room_cleanup WHERE call_id = $1", [callId]));
+}
+
+// Settling stores the generation (the attempt's nonce and, when the caller learned it, the room SID) in the same
+// statement that marks the room ready. A caller without a SID leaves room_sid null, which reads as stale.
 export async function settleRoomProvisioning(db: PoolClient, deliver: Deliver, services: Services,
-  call: CallRow, attempt: Provisioning, created: boolean): Promise<CallRow> {
+  call: CallRow, attempt: Provisioning, created: boolean, sid?: string): Promise<CallRow> {
   if (!await one(db, "DELETE FROM room_provisioning WHERE call_id = $1 AND nonce = $2 RETURNING call_id",
     [call.id, attempt.nonce])) return call;
   if (call.state !== "accepted") {
@@ -129,9 +145,9 @@ export async function settleRoomProvisioning(db: PoolClient, deliver: Deliver, s
   }
   const fresh = await expireCall(db, services, deliver, call, await dbNow(db));
   if (fresh.state !== "accepted" || !created) return fresh;
-  const ready = (await one<CallRow>(db, `UPDATE calls SET room_ready_at = clock_timestamp(), room_provisioned_once = true
-    WHERE id = $1 RETURNING *`,
-    [call.id]))!;
+  const ready = (await one<CallRow>(db, `UPDATE calls SET room_ready_at = clock_timestamp(), room_provisioned_once = true,
+    room_nonce = $2, room_sid = $3 WHERE id = $1 RETURNING *`,
+    [call.id, attempt.nonce, sid ?? null]))!;
   if (attempt.kind === "accept") {
     deliver([call.caller, call.callee], (account) => services.delivery.event([account], { type: "call.accepted", callId: call.id }));
   }
@@ -142,14 +158,16 @@ export async function sendRoomProvisioning(services: Services, call: CallRow, at
   // A released or settled record is never sent (see sendFenced).
   const sent = await sendFenced(services, call.id, attempt.nonce);
   if (sent === "refused") return call;
-  if (sent.error && !(sent.error instanceof RoomCreateNotSent)) {
+  // Test that an error is present, not that it is truthy: a request can reject with undefined (F-T-016-15).
+  const failed = Object.hasOwn(sent, "error");
+  if (failed && !(sent.error instanceof RoomCreateNotSent)) {
     await markProvisioningAmbiguous(services, call.id, attempt.nonce);
     return call;
   }
-  const created = !sent.error;
+  const created = !failed;
   return change(services.pool, async (db, deliver) => {
     const { call: current } = await lockCall(db, call.id);
-    return settleRoomProvisioning(db, deliver, services, current, attempt, created);
+    return settleRoomProvisioning(db, deliver, services, current, attempt, created, sent.sid);
   });
 }
 
@@ -163,11 +181,15 @@ async function prepareRoom(services: Services, id: string): Promise<CallRow> {
       await db.query("UPDATE calls SET room_retry_at = clock_timestamp() + interval '2 seconds' WHERE id = $1", [id]);
       const room = await services.media.probe(id).catch(() => undefined);
       if (room?.nonce === pending.nonce) {
-        return { call: await settleRoomProvisioning(db, deliver, services, fresh, pending, true) };
+        return { call: await settleRoomProvisioning(db, deliver, services, fresh, pending, true, room.sid) };
       }
       // An operator released the record: nothing can still arrive, so a fresh attempt is safe.
       if (pending.state !== "released") return { call: fresh, warn: await noteUncertainProvisioning(db, services, id) };
       await db.query("DELETE FROM room_provisioning WHERE call_id = $1", [id]);
+    }
+    if (await roomCleanupPending(db, id)) {
+      await db.query("UPDATE calls SET room_retry_at = clock_timestamp() + interval '2 seconds' WHERE id = $1", [id]);
+      return { call: fresh };
     }
     return { call: fresh, attempt: await reserveProvisioning(db, id, fresh.room_provisioned_once ? "repair" : "accept") };
   });
@@ -238,7 +260,8 @@ async function deliverRing(services: Services, callId: string) {
 export function registerCalls(app: FastifyInstance, services: Services): void {
   const { pool, config, rate, delivery } = services;
   app.post("/v1/calls", async (request, reply) => {
-    const me = await viewer(pool, request);
+    const session = await bearerSession(pool, request);
+    const me = session.accountId;
     const { friendshipId } = parse(CallRequest, request.body);
     await rate.check("calls", me);
     const result = await change(pool, async (db, deliver) => {
@@ -273,25 +296,28 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
       const { call, now } = await lockCall(db, result, me);
       const fresh = await expireCall(db, services, deliver, call, now);
       if (fresh.state === "ringing") deliver([fresh.callee], () => deliverRing(services, result));
-      return callView(fresh);
+      return fresh;
     });
-    return reply.code(201).send(current);
+    return reply.code(201).send(callReply(request, reply, session, current));
   });
 
-  app.get("/v1/calls/:callId", async (request) => {
-    const me = await viewer(pool, request);
+  app.get("/v1/calls/:callId", async (request, reply) => {
+    const session = await bearerSession(pool, request);
+    const me = session.accountId;
     const id = param(request, "callId", CallId);
-    return change(pool, async (db, deliver) => {
+    const current = await change(pool, async (db, deliver) => {
       const { call, now, accounts } = await lockCall(db, id, me);
       const fresh = await expireCall(db, services, deliver, call, now);
       if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized", true);
       if (fresh.cleanupPending) throw new HttpError(503, "internal", true);
-      return callView(fresh);
+      return fresh;
     });
+    return callReply(request, reply, session, current);
   });
 
-  app.post("/v1/calls/:callId/actions", async (request) => {
-    const me = await viewer(pool, request);
+  app.post("/v1/calls/:callId/actions", async (request, reply) => {
+    const session = await bearerSession(pool, request);
+    const me = session.accountId;
     const id = param(request, "callId", CallId);
     const { callId, action } = parse(CallAction, request.body);
     requireSame(callId, id);
@@ -307,9 +333,15 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
       if (action === "end" && fresh.state === "ended") {
         return { ...fresh, cleanupPending: Boolean(await pendingProvisioning(db, id)) };
       }
-      if (action === "accept" && fresh.state === "accepted") return fresh;
+      if (action === "accept" && fresh.state === "accepted") {
+        // Only the winning session may repeat the accept; any other session, or an unknown winner, is refused
+        // before any room work. The caller was already refused above.
+        if (!isAcceptingSession(fresh.accept_session_digest, id, session.tokenHash)) throw new HttpError(409, "conflict");
+        return fresh;
+      }
       if ((action === "end" ? "accepted" : "ringing") !== fresh.state) throw new HttpError(409, "conflict");
       if (action === "accept") {
+        if (await roomCleanupPending(db, id)) throw new HttpError(503, "internal", true);
         const warmed = await warmUp(db, friendship, now, deliver, services);
         const eligibility = await ringEligibility(db, friendship, accounts, call.caller, call.callee, now, warmed);
         if (!eligibility.eligible) throw new HttpError(409, eligibility.reason, true);
@@ -318,11 +350,12 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
       const state = { accept: "accepted", decline: "declined", cancel: "cancelled" } as const;
       const next = state[action];
       const changed = await one<CallRow>(db, `
-        UPDATE calls SET state = $2, accepted_at = CASE WHEN $2 = 'accepted' THEN clock_timestamp() ELSE accepted_at END
+        UPDATE calls SET state = $2, accepted_at = CASE WHEN $2 = 'accepted' THEN clock_timestamp() ELSE accepted_at END,
+          accept_session_digest = CASE WHEN $2 = 'accepted' THEN $3::text END
         WHERE id = $1
           AND (state <> 'ringing' OR ring_expires_at > clock_timestamp())
         RETURNING *
-      `, [id, next]);
+      `, [id, next, next === "accepted" ? acceptDigest(id, session.tokenHash) : null]);
       if (!changed) {
         await expireCall(db, services, deliver, fresh, await dbNow(db));
         throw new HttpError(409, "ring_expired", true);
@@ -339,6 +372,6 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
     }
     if (result.cleanupPending) throw new HttpError(503, "internal");
     if (action === "end") await confirmRoomCleanup(services, id);
-    return callView(result);
+    return callReply(request, reply, session, result);
   });
 }
