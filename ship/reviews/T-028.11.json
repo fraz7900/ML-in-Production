@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "task": "T-028",
+  "verdict": "FAIL",
+  "reviewed_head": "05e9730b438bbf3c9d8be42518af5dff41fd1f37",
+  "base": "a7edf8134f1589e1bbb93df156b6fd0e463b5c86",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "3e050633-d7e2-4772-b9a3-58b4d1984c6e"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/confirmation.ts",
+    "projects/yaarian/services/backend/src/consent/receipts.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts"
+  ],
+  "written_at": "2026-12-20T04:43:07.079657+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 05e9730. Three new MAJOR and one MINOR. All npm checks passed (266 shared, 136 backend, 250 mobile); both tests-only commits failed as expected; all seven supplied mutations detected. Gaps: migration preservation coverage, original receipt identity, confirm 503 vs 500.",
+    "findings": [
+      {
+        "id": "F-T-028-1001",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-migration.test.ts",
+        "line": 38,
+        "title": "Migration preservation test violates the explicit column and seeded-value acceptance criterion",
+        "evidence": "T-026 acceptance item 2 requires named pre-existing columns and seeded values and excludes whole-row snapshots; the test uses SELECT * and objectContaining. A mutation clearing client_version, interests and profile_set passed. The synthetic migration marker at line 46 collides with a real 999_noop.sql.",
+        "test": "ship/reports/review-artifacts/T-028/s2b-astra-check.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1002",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-receipts.test.ts",
+        "line": 338,
+        "title": "Schedule 901 does not establish original receipt identity or unchanged persistence on conflict",
+        "evidence": "The test takes the receipt from the delivered frame; resealing the projection with the original generation at dispatch passed all 24 receipt tests. The saved probe captures the receipt at issuance, compares it with delivery and checks stored state around the 409; it fails on the resealing mutant.",
+        "test": "ship/reports/review-artifacts/T-028/s2b-astra-identity.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1003",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+        "line": 95,
+        "title": "Confirm returns HTTP 503 for an internal rate-store failure",
+        "evidence": "The design specifies 500 internal; the endpoint propagates RateLimiter.check's 503 (limits.ts:22). Probe: rate-store rejects once, HTTP 503 with internal body. Keep 429 for real rate limiting.",
+        "test": "ship/reports/review-artifacts/T-028/s2b-astra-probes.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-028-1004",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-receipts.test.ts",
+        "line": 617,
+        "title": "Replacement backend suite loses the settings request revision rejection guard",
+        "evidence": "Closed PR #71 tested rejection of a settings PUT carrying a revision; the replacement suite has no such test.",
+        "test": "ship/reports/review-artifacts/T-028/s2b-astra-check.py",
+        "decision": null
+      }
+    ]
+  }
+}
