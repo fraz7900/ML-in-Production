@@ -3,30 +3,37 @@
   "task": "T-019",
   "status": "done",
   "agent": {
-    "role": "design-consultant",
-    "provider": "claude5/claude-opus-5-5",
-    "agent_id": "fed6e929-7c47-4473-a13c-12e38d3523f1"
+    "role": "worker",
+    "provider": "codex-work/gpt-6.2-sol",
+    "agent_id": "b00bc75a-1d6d-4361-a62f-be7ccbbb1ba1"
   },
-  "branch": "docs/T-019-1d-budget-rule",
-  "head_commit": "d39563bac60d07f76a0932b6798c0a55d650adde",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-design",
+  "branch": "agent/T-019-1d-iii",
+  "head_commit": "3f6fed9801a1b05fc19f45bf9eac828e7cdd2c6a",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-iii",
   "files_changed": [
-    "projects/yaarian/services/backend/docs/join-check.md"
+    "projects/yaarian/services/backend/src/db.ts",
+    "projects/yaarian/services/backend/src/delivery.ts",
+    "projects/yaarian/services/backend/src/join-check.test.ts",
+    "projects/yaarian/services/backend/src/join-removal.test.ts",
+    "projects/yaarian/services/backend/src/pr105-astra-schedules.test.ts",
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/join-phases.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
   ],
   "commands_run": [
-    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh"
+    "npm ci --ignore-scripts",
+    "npm run typecheck",
+    "npm run lint",
+    "VITEST_MAX_WORKERS=1 npm run test:m1",
+    "env -u UV_EXCLUDE_NEWER bash scripts/check.sh",
+    "gh pr checks 108",
+    "agent-scratch-clean data/t019-1d-iii"
   ],
-  "test_output_tail": "check.sh: 83 passed, 1 skipped, coverage 100%; docs-only change",
-  "metrics_files": [
-    "pr=105",
-    "head=d39563bac60d07f76a0932b6798c0a55d650adde",
-    "section10_lines=229"
-  ],
+  "test_output_tail": "Draft PR #108, head 3f6fed9801a1b05fc19f45bf9eac828e7cdd2c6a, base agent/T-019-1d-ii. D-125/D-128/D-135. Typecheck and lint passed. M1 passed with 229 shared, 255 backend, 319 mobile (10 TODO). Repo gate passed with 83 tests and one optional GPU skip. CI check (3.11), check (3.12), and yaarian passed. Scratch deleted.",
+  "metrics_files": [],
   "assumptions": [
-    "D-135 narrow revision of join-check.md section 10 at d39563b, limited to F-T-019-1341/1361 (new R13: per-query client expiry = server cap + 500 ms, pool defaults statement_timeout 7 s / query_timeout 7.5 s, idle_in_transaction_session_timeout 30 s, keepAlive, expired clients destroyed, pool-exhaustion behaviour stated), 1342/1362 (R10 outage-alert rule: livekit_removal_unpersisted at admission, overflow and app close; no durable marker), 1363 (persisted entry keeps first-seen, attempts, alerted), 1364 (harness PR 1d-h; R13 and R10 alerts in new 1d-iv-b; stack iii, h, iv, iv-b, v). 1343/1344 untouched (outside D-135). Round-3 table in the PR body."
+    "F-1231a/b and AT-1301/1305 failed before the fix at df6da90. AT-1111 passed on the base and remains verbatim. AT-1231b was subsequently synchronized for its intermediate pending row and the detached cleanup lock observation, preserving its original assertions. Total PR size is 437 changed lines."
   ],
-  "open_questions": [
-    "R10's outage-alert rule raises livekit_removal_unpersisted at admission in place of a threshold room_cleanup_stuck preserved across restart for unpersisted entries; reviewers to confirm this satisfies section 4.5 and D-004 without a durable marker."
-  ],
-  "written_at": "2026-12-20T11:51:56.566753+00:00"
+  "open_questions": [],
+  "written_at": "2026-12-20T12:08:09.301312+00:00"
 }

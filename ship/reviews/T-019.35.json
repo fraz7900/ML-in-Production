@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "d39563bac60d07f76a0932b6798c0a55d650adde",
+  "base": "0b8bb428c618cc26ea7a965a04afd21bd4b44d3c",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "5514d33f-d7e6-4c33-ad41-11a82ecb2734"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T12:08:45.837181+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS #105 at d39563b. D-135 static delta from b11a80b against #104 at 0b8bb42. All six IDs fixed across four issues. No new BLOCKER or MAJOR. D-135 permits the explicit admission warning for unpersisted work. It preserves an operator signal, not a durable threshold claim. D-004 still requires stuck alerts for pending records. No timeout or warning settles work under D-001. MINOR 1343 (AT-1302 timer ownership) and 1344 (AT-1111 already passes) remain open outside scope. Saved orderings replayed on paper, no implementation tests run.",
+    "findings": [
+      {
+        "id": "F-T-019-1341",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 467,
+        "title": "PR #105 — Silent fallback calls now expire independently of Dw",
+        "evidence": "R13 covers BEGIN, SET, data statements, COMMIT and ROLLBACK. A record query has a 2 s cap and 2.5 s client expiry from send. Expiry destroys the client, stops R9 as unknown and transfers an unresolved U to R10. Dw only ends the caller's wait.",
+        "test": "Replay 1341 from pr105-r2-astra-findings.json. Fail intake and listing, suppress the U BEGIN reply. At send + 2.5 s expect destruction, no INSERT on that client and one admission alert, even if Dw fired first. Repeat on retry. The entry remains, attempts advance and backoff continues through threshold.",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1342",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 436,
+        "title": "PR #105 — Admission and overflow now signal unresolved work before restart",
+        "evidence": "D-135 expressly allows a documented outage-alert rule. R10 invokes livekit_removal_unpersisted at admission, without relying on shutdown, and again for each refusal or as an aggregate on close. This covers the operator signal for unpersisted work under D-004. It does not literally preserve the §4.5 threshold warning or its clock across a crash. Persisted pending records still owe room_cleanup_stuck. R12 relies on the sweep for recovery, never on the alert as proof of removal.",
+        "test": "Replay 1342 from pr105-r2-astra-findings.json. Crash before the first retry, recover storage and fail listing past 60 s. The admission warning already occurred, with no reconstructed threshold warning. On recovery the sweep rechecks connected participants. Fill 256 slots and refuse target 257. Expect 256 admission signals, one refusal and a count of 256 on orderly close.",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1361",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 474,
+        "title": "PR #105 — Silent clients and an abandoned intake lock now have separate bounds",
+        "evidence": "Every query uses its own cap plus 500 ms, default 7 s / 7.5 s. Expired clients leave the pool. The 30 s server idle-in-transaction limit clears a stranded idle transaction even if disconnect is invisible. Keepalive supplements these limits. At #104 join-check.ts:22–30 the decision cap includes 2 s slack plus remaining time, so its COMMIT expiry is beyond Dc. A reply beyond client expiry is lost under R7, with durable cleanup retried.",
+        "test": "Replay O-1361 in pr105-r2-opus-orderings.md. Withhold c2 and c3 replies. U sent at 5.1 s expires at 7.6 s, admits once and returns no client to the pool. Repeat with silent intake, silent retry and ten silent clients. Acquires fail after 2.5 s while full, then slots reopen as clients expire. With 3 s remaining at last refresh, COMMIT has 5 s server and 5.5 s client caps. Success at +2.1 s dispatches once after fail-closed. Suppress the reply through expiry and expect no dispatch.",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1362",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 443,
+        "title": "PR #105 — Restart loops no longer erase all evidence of an admitted target",
+        "evidence": "The admission call precedes all subsequent retry work. A restart cannot undo that call. Durable log delivery is outside the alert contract. A surviving entry warns once at threshold. An unknown U can leave both a row and an entry, so independent warnings can coexist. R11 guarantees one per committed claim, without requiring global deduplication by event.",
+        "test": "Replay O-1362 restart and long-residence variants in pr105-r2-opus-orderings.md. Fail listing and writes, retry at 1, 3, 7 and 15 s, crash at 25 s and repeat. Each new admission already signalled. Drop intake COMMIT before it reaches the server. U may time out repeatedly until the idle session ends at 30 s of inactivity. Retry after release. For a committed U with lost reply, race two eligible claimers. K+ and committed K~ suppress the second claim, K− permits another warning.",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1363",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 433,
+        "title": "PR #105 — Saving a retry preserves alert progress",
+        "evidence": "R10 takes the earlier received_at, greater attempt count and logical OR of alerted. Only a threshold warning sets the entry's stuck-alert flag. An admission warning cannot discharge the durable threshold obligation.",
+        "test": "Replay O-1362 reset variant in pr105-r2-opus-orderings.md. Persist at 59 s with four attempts. The next eligible claim at attempt five or age 60 s can warn. Conflict with an older row at six attempts already alerted must preserve all three values and suppress a new claim.",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1364",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 577,
+        "title": "PR #105 — The schedule harness has a separate stacked PR",
+        "evidence": "Section 10.5 puts the shared clock harness, Deferred, enumerator, oracle skeleton and A0/A in 1d-h after iii. The estimated 250 harness lines are outside iii. R13 and alert tests have a separate iv-b slice.",
+        "test": "Replay the 1364 size breakdown in pr105-r2-opus-findings.json against lines 576–580. The code and DB tests remain in iii, the shared harness appears only in h. Actual sizes remain for implementation review.",
+        "decision": null
+      }
+    ]
+  }
+}
