@@ -136,3 +136,13 @@ Decision texts are in `ship/decisions.md` on `origin/ship-ledger`.
 12. Merge M1-F.2 to M1-F.7 as each passes: needed 2026-12-23 to 2026-12-28.
 13. Close PR #6 as superseded once #9 is merged (stub deletion already approved): needed 2026-12-20.
 14. A two-phone device session for M1-P.2 (human or operator): needed 2026-12-21.
+
+## Carry-forward requirements and gates (2026-12-20)
+
+- T-029 (account-row lock coupling between friends, D-143) MUST land before the consent toggle is mounted (D-053)
+  or the Call button is switched on (D-117).
+- T-030 implements the T-028 write rule (#106 at 1f06999, D-143), backend first; #95/#94 stay paused until the human
+  says otherwise.
+- Multi-session login (no task yet): its spec must require bounding or redesigning the cross-device turn-off rule
+  (F-T-028-1982) before that task ships (D-142). Until then one session per account is the accepted M1 limit.
+- T-014 Mobile A waits for the T-015 Phase 2 stack to merge, then is re-cut from main (D-139).

@@ -27,7 +27,7 @@ import {
 } from "@yaarian/shared";
 import { z } from "zod";
 
-import { ApiError, errorCodeFromBody, type ErrorBodySchema } from "./errors";
+import { ApiError, RetryAfterApiError, errorCodeFromBody, type ErrorBodySchema } from "./errors";
 import { Catalog, ProfileUpdate } from "../catalog";
 import { FriendRequestList, FriendshipList, MessageList, PATHS } from "./endpoints";
 
@@ -43,7 +43,7 @@ export interface ApiClientOptions {
   onUnauthorized?: (rejectedToken: string) => void;
 }
 
-interface RequestSpec<T> {
+export interface RequestSpec<T> {
   method: "GET" | "POST" | "PUT";
   path: string;
   /** Already validated with the shared request schema. */
@@ -52,12 +52,31 @@ interface RequestSpec<T> {
   /** Strict response schema; null means the endpoint answers 204 No Content (anything else is invalid). */
   response: z.ZodType<T> | null;
   authenticated?: boolean;
+  /** Extra request headers (a call adapter's `Call-View`); never overrides Accept, Content-Type or Authorization. */
+  headers?: Readonly<Record<string, string>>;
+  /** Cancels the request in `fetch`; an abort surfaces as the `network` error. */
+  signal?: AbortSignal;
+  /** Copy the raw `Retry-After` header onto the error of a failed reply (the room-token adapter validates it). */
+  exposeRetryAfter?: boolean;
   /** Strict schema for this endpoint's error body when it is narrower than the generic one. */
   errorBody?: ErrorBodySchema;
 }
 
 const NO_CONTENT = 204;
 const HTTP_UNAUTHORIZED = 401;
+
+/** Headers the client itself pins; a caller's header of the same name, in any letter case, is dropped. */
+const PINNED_HEADERS: ReadonlySet<string> = new Set(["accept", "content-type", "authorization"]);
+
+/** The caller's extra headers without pinned names, one value per case-insensitive name (the last wins). */
+function extraHeaders(headers: Readonly<Record<string, string>> | undefined): Record<string, string> {
+  const byName = new Map<string, [string, string]>();
+  for (const [name, value] of Object.entries(headers ?? {})) {
+    const key = name.toLowerCase();
+    if (!PINNED_HEADERS.has(key)) byName.set(key, [name, value]);
+  }
+  return Object.fromEntries(byName.values());
+}
 
 function withQuery(path: string, query: Readonly<Record<string, string>> | undefined): string {
   if (query === undefined || Object.keys(query).length === 0) return path;
@@ -100,7 +119,7 @@ export class ApiClient {
 
   private async request<T>(spec: RequestSpec<T>): Promise<T> {
     const fetchImpl = this.options.fetchImpl ?? fetch;
-    const headers: Record<string, string> = { Accept: "application/json" };
+    const headers: Record<string, string> = { ...extraHeaders(spec.headers), Accept: "application/json" };
     if (spec.body !== undefined) headers["Content-Type"] = "application/json";
     const token = this.options.getToken();
     if (spec.authenticated !== false) {
@@ -113,12 +132,17 @@ export class ApiClient {
         method: spec.method,
         headers,
         ...(spec.body === undefined ? {} : { body: JSON.stringify(spec.body) }),
+        ...(spec.signal === undefined ? {} : { signal: spec.signal }),
       });
     } catch {
       throw new ApiError("network", 0);
     }
     if (response.status === HTTP_UNAUTHORIZED && spec.authenticated !== false && token !== null) this.options.onUnauthorized?.(token);
-    if (!response.ok) throw new ApiError(errorCodeFromBody(await readJson(response), spec.errorBody), response.status);
+    if (!response.ok) {
+      const retryAfter = spec.exposeRetryAfter === true ? response.headers.get("Retry-After") : null;
+      const code = errorCodeFromBody(await readJson(response), spec.errorBody);
+      throw retryAfter === null ? new ApiError(code, response.status) : new RetryAfterApiError(code, response.status, retryAfter);
+    }
     if (spec.response === null) {
       if (response.status !== NO_CONTENT) throw new ApiError("invalid_response", response.status);
       return undefined as T;
@@ -126,6 +150,11 @@ export class ApiClient {
     const parsed = spec.response.safeParse(await readJson(response));
     if (!parsed.success) throw new ApiError("invalid_response", response.status);
     return parsed.data;
+  }
+
+  /** The generic pinned transport for adapters that own their own paths and schemas (the call adapter). */
+  async send<T>(spec: RequestSpec<T>): Promise<T> {
+    return await this.request(spec);
   }
 
   async register(input: unknown): Promise<RegisterResponse> {
