@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "a2d58a6556cc89e54f950d3765086846a6866d25",
+  "base": "210eeb576367827e6f58d071ec90b348715aa0e9",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "0b014228-be40-48c6-ac4e-5f42ad3fbf42"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  ],
+  "written_at": "2026-12-20T16:58:33.642688+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for #110 at a2d58a6 against origin/main 210eeb5. All 10 files and changed lines (+670, -70) match 1c47969 to 4f9d9d0. The six non-app conflict files match both corresponding bases and tips byte for byte. Replaying the reviewed app.ts hunks on main reproduced the final file exactly. The manual fix restores only #116’s markIngress import and onRequest hook, preserving #110’s warning, retry and shutdown wiring. npm ci --ignore-scripts, typecheck, lint and all 451 backend tests across 19 serial suites passed, including all nine auth deadline tests covering the two-second consent budget and pre-auth delay. All three PR checks passed.",
+    "findings": []
+  }
+}
