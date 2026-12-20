@@ -8,30 +8,31 @@
     "agent_id": "670fa0aa-3e55-47a6-83c4-c09965f08bd8"
   },
   "branch": "agent/T-029-s0b-fence",
-  "head_commit": "d7480a703d5bd73c97cb46f7633a00da591f758b",
+  "head_commit": "cf959d6aa688a58d4bfc693949a19a539c9da315",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s0b",
   "files_changed": [
-    "projects/yaarian/services/backend/src/join-schedule.test.ts"
+    "projects/yaarian/services/backend/src/lock-sites.ts",
+    "projects/yaarian/services/backend/src/lock-sites.test.ts"
   ],
   "commands_run": [
-    "bash scripts/check.sh (exit 0)",
+    "npx vitest run src/lock-sites.test.ts src/lock-sites.round2-astra.test.ts (single files, exit 0)",
     "npm run typecheck (exit 0)",
     "npm run lint (exit 0)",
     "npx vitest run --no-file-parallelism (backend, exit 0)",
-    "npx vitest run src/join-schedule.test.ts (exit 0)"
+    "bash scripts/check.sh (exit 0)"
   ],
-  "test_output_tail": "backend 29/29 files, 537 passed, 4 skipped (S1-gated); check.sh 83 passed, 1 skipped; typecheck 0; lint 0",
+  "test_output_tail": "backend 30/30 files, 566 passed, 4 skipped (S1-gated); lock-sites 23 + round2-astra 10 passed; check.sh exit 0; typecheck 0; lint 0",
   "metrics_files": [
-    "slice=S0b merge-main chore + D-164 join-schedule fixture fix",
-    "pr=119 (draft)",
-    "head=d7480a703d5bd73c97cb46f7633a00da591f758b",
-    "merge=9b70046 (origin/main bea3990), changed lines identical to 4a53312..a5ea0dd",
-    "join-schedule alone: 133 passed; without the two new match lines: 60 failed",
-    "backend: 29 files, 537 passed, 4 skipped"
+    "slice=S0b merge-main 88df087 + D-166 scan precision fix",
+    "pr=119",
+    "head=cf959d6aa688a58d4bfc693949a19a539c9da315",
+    "merge=7ff75cb",
+    "scan: 49 lock sites, 0 S0 violations, enforced",
+    "backend: 30 files, 566 passed, 4 skipped"
   ],
   "assumptions": [
-    "join-schedule.test.ts fixture taught the S0b pair-key statements per D-164 (fixture only, no assertion changed). The earlier mutation restores were by reverse Edit; the one after the dcg block on git checkout was logged by the orchestrator, the join-schedule restore was permitted by D-164 instructions (edit tool, verified empty diff)."
+    "Scan false positive: block -> expireCall -> finishCall -> queueRoomCleanup -> deliver.required(cleanRoom) -> processInboxEvent -> lockAccounts runs after COMMIT in its own transaction. D-166: S0-2 walk stops at deliver(/deliver.required( closures. Scratch file created outside D-162 (dcg 662487) was deleted; logged."
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T20:39:42.331929+00:00"
+  "written_at": "2026-12-20T21:02:27.325416+00:00"
 }
