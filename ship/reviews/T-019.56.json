@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "77266f399d9e1ff0dee5455e9fac73f63e05e150",
+  "base": "1c39c2c2a57b98d4492c8fc18e062f82987be53a",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "f45f1f29-94bb-41d3-b632-93f22f3f2ab0"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  ],
+  "written_at": "2026-12-20T15:06:27.941343+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "D-128 combined stack PASS at 678cf52. No open gating findings. Merge #105 separately and preserve both documentation additions when resolving F-T-019-1741. #103's merge resolved logging.ts and webhook.ts without changing the six-file patch from 4ea2ba1 to df54f5d. #104, #105, #109, #110 and #112 have byte-identical PR diffs. #108 and #111 differ only in blob IDs or hunk positions. Applying the reviewed patches to the new bases reproduced all 8 and 11 files respectively. No earlier tests disabled. npm ci --ignore-scripts, typecheck, lint and test:m1 passed with local services (288 shared, 466 backend, 342 mobile passed, 10 mobile todo). All three required checks passed on each of the eight PRs. The two regressions are fixed at the combined tip only. The original #104 cleanup probe races successful completion as detailed below.",
+    "findings": [
+      {
+        "id": "F-T-019-1231",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 182,
+        "title": "PR #103 — Detached cleanup no longer delays a denial or removal",
+        "evidence": "At 678cf52 the original #103 probe passed. The verbatim s1d-r3-astra-104.patch passed once in four runs. Three runs observed done/remove instead of transient pending/remove, a legal completion under section 10 R6. The committed synchronized AT-1231b+ holds listing until pending/remove is observed, then verifies HTTP 204, one removal, no remaining member and cleanup blocked on the still-held lock. It passed both in M1 and in the targeted rerun.",
+        "test": "ship/reports/review-artifacts/T-019/s1d-r3-astra-103.patch",
+        "decision": null
+      }
+    ]
+  }
+}

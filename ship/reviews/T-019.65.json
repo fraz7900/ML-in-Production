@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "15e9772103ea3c2145388b55603b5377b473acec",
+  "base": "77266f399d9e1ff0dee5455e9fac73f63e05e150",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-5",
+    "agent_id": "7e83c2b4-2e1f-4efe-8528-842712c6d54f"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  ],
+  "written_at": "2026-12-20T15:09:10.058060+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Fresh Opus second reviewer, final stack-level check of the T-019 slice 1d stack (D-128), top 678cf52, after git fetch origin. (1) Restack only: for #104, #105, #109, #110, #111 and #112 the three-dot diff against the current base is byte-identical (ignoring index lines) to the diff at the reviewed head (#104 0b8bb42, #105 d39563b, #109 2e80e75, #110 ddea96a, #111 e7a5a18, #112 bbe10d2). #108's diff differs only in two hunk-header line offsets in delivery.ts (main added lines above the change), with the same content and the same 393/44 stat. #103's reviewed base was agent/T-019-1c (4ea2ba1). git diff 4ea2ba1..df54f5d is identical to the current origin/main...77266f3 (6 files, +639/-4), and 1b/1c are now squash-merged on main (#87, #98). Every merge commit (77266f3, 15e9772, 21b1967, 3dd72ec, 1c47969, 4f9d9d0, 4f08226, 678cf52) has an empty combined diff (git show --cc), so none has a manual conflict resolution. The main merges into #103/#104 are mechanical. (2) #112 fix pass 161e109..bbe10d2 is test- and docs-only. AT-late-commit now records the inbox and cleanup row inside the deferred commit trigger (state at commit: pending/remove with a due cleanup row) and adds attempts=1, alerted=false and no unpersisted alert for (a). Family E captures the store synchronously in Transaction.reply (writes and lock release in one step, waiters resume later) and adds no-warning and no-destroyed-client assertions. No assertion was removed or loosened: the only removed lines are an import and a reworded comment. The join-check.md notes now say they replace section 10's R13 values (7 s/7.5 s) and the 10.5 alert split, and the runbook covers the replacement case (F-T-019-1581). This is correct and weakens nothing. (3) Whole stack: F-T-019-1231 (AT-1231a verbatim in join-check.test.ts; AT-1231b in join-removal.test.ts with all original assertions plus a list gate and the stronger AT-1231b+ check) and F-T-019-1232 (AT-1232 verbatim) pass at 678cf52, three repeated runs each, together with AT-late-commit (a, b, c). The code matches R1-R13: waitForPhase decides by observed time; the gate is synchronous in beforeCommit with no await before COMMIT is sent; the caller's bound moves to Dc; post-commit work is detached through change({detach}) and dispatched only on a received COMMIT reply; R8 uses a 5 s pass with a clock check around every RPC; the R9 record chain runs on past Dw and stops at the first failure; the R10 set (256 entries, admission, overflow and close alerts, merged alert clock); R11 warns inside the claim; R13 adds per-query client expiry, destroys an expired client and sets pool and session settings. D-138 (drainDetached runs R10 retries at test close only) and D-141 (12 s / 12.5 s defaults) are implemented. No later slice skips a test, adds .only or .todo, or removes an assertion. The only removed expect line in the stack is in #104's own reviewed diff. (4) From projects/yaarian at 678cf52 (local stack on 127.0.0.1): npm ci --ignore-scripts OK, typecheck OK, lint OK, test:m1 OK (shared 288/288; backend 19 files, 466/466 with database tests running, none skipped; mobile 42 suites, 342 passed, 10 todo). gh pr checks: check (3.11), check (3.12) and yaarian pass on every PR head. New: two MINOR, non-gating findings. Sibling branches #105 and #112 conflict in join-check.md, and the section 10 text stays partly stale after merge. Gate: PASS for all eight PRs.",
+    "findings": [
+      {
+        "id": "F-T-019-1231",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 182,
+        "title": "PR #103 — Cleanup can block the caller and delay removal on #104 (fixed in slice 1d-iii, #108)",
+        "evidence": "At 678cf52 the decision transaction passes detach to change(), so room cleanup is dispatched as detached P5 work after the COMMIT reply and never under the caller's deadline (R7). waitForPhase re-arms the caller's bound to Dc at the gate instead of clearing it (R5). AT-1231a (verbatim from s1d-r3-astra-103.patch) and AT-1231b/b+ (s1d-r3-astra-104.patch with every original assertion kept, plus a list gate and an assertion that the 204 response and the removal happen while the holder still blocks cleanup on the call lock) pass in three repeated runs and in the full suite.",
+        "test": "projects/yaarian/services/backend/src/join-check.test.ts:61; projects/yaarian/services/backend/src/join-removal.test.ts:80 (from ship/reports/review-artifacts/T-019/s1d-r3-astra-103.patch and s1d-r3-astra-104.patch)",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1232",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 289,
+        "title": "PR #104 — Timed-out fallback silently consumes the cleanup alert (fixed in slice 1d-iv, #110)",
+        "evidence": "At 678cf52 postpone() calls warnRoomCleanup() inside the claim statement's transaction whenever the claim returns a row (R11). recordWrite lets the chain run past Dw instead of racing it, and tracks it as detached work. AT-1232, verbatim from s1d-r3-astra-104-alert.patch (two 1.45 s updates against the 2.5 s budget, then expect alerted=true and one warning), passes in three repeated runs and in the full suite.",
+        "test": "projects/yaarian/services/backend/src/join-removal.test.ts:525 (from ship/reports/review-artifacts/T-019/s1d-r3-astra-104-alert.patch)",
+        "decision": null
+      }
+    ]
+  }
+}

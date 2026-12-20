@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "21b1967d383fcfaa5a6bb1223a51a601bd4c4fcf",
+  "base": "15e9772103ea3c2145388b55603b5377b473acec",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "f45f1f29-94bb-41d3-b632-93f22f3f2ab0"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T15:06:30.311764+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "D-128 combined stack PASS at 678cf52. No open gating findings. Merge #105 separately and preserve both documentation additions when resolving F-T-019-1741. #103's merge resolved logging.ts and webhook.ts without changing the six-file patch from 4ea2ba1 to df54f5d. #104, #105, #109, #110 and #112 have byte-identical PR diffs. #108 and #111 differ only in blob IDs or hunk positions. Applying the reviewed patches to the new bases reproduced all 8 and 11 files respectively. No earlier tests disabled. npm ci --ignore-scripts, typecheck, lint and test:m1 passed with local services (288 shared, 466 backend, 342 mobile passed, 10 mobile todo). All three required checks passed on each of the eight PRs. The two regressions are fixed at the combined tip only. The original #104 cleanup probe races successful completion as detailed below.",
+    "findings": [
+      {
+        "id": "F-T-019-1741",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 355,
+        "title": "PR #112 — Implementation notes conflict with the separate #105 design page",
+        "evidence": "The two branches append at the same end of file. Git reports one content conflict. Keep section 10 from #105 followed by the implementation notes from #112, including the D-138 and D-141 overrides. No runtime files conflict.",
+        "test": "git merge-tree --write-tree 21b1967 678cf52",
+        "decision": null
+      }
+    ]
+  }
+}
