@@ -3092,3 +3092,23 @@ six are the recommended options"). The operator's message, quoted:
       editing the file, and stopping each time stalls the critical T-029 chain.
   (b) No: every such block stops the agent until the human approves the allow-once code.
 - Waiting on this: #122 (T-029 S1) fix pass, blocked on 652922.
+
+## D-159 (PENDING; asked 2026-12-20 ~18:50 EST): T-029 S0a (#118) static scan after the narrow fix (follows D-153)
+
+- Asked by: the orchestrator. New facts since D-153 (still PENDING; this entry updates its options; answer either).
+- On the operator's 14:30 instruction a narrow scan-only fix was made provisionally under D-153 (a): #118 head e05c636
+  (lock-sites.ts and its tests only; full backend suite 273 passed, 7 S1-gated skips; check.sh 0). Astra delta check
+  (ship/reviews/T-029.17): all three round-2 mutations are now caught, but FAIL on new shapes: 303 MAJOR still open (a
+  pool query containing a semicolon ends the scan's statement early, so a transaction key after it is missed), 323
+  MINOR (an early return in the pair helper can skip the shared pair key), 306 MINOR regression (a trailing comma makes
+  a valid call fail enforcement), 307 MINOR (CI's shallow checkout skips the ten historical reproduction cases).
+  The runtime tests (deadlock test, H-121) still catch the real mistakes the scan is meant to prevent; every round of
+  scan fixes has found new text shapes, because the scan matches source text, not code structure. Size about 700 lines.
+- Question 1. How should #118 proceed?
+  (a) Accept the remaining scan gaps (303, 323, 306) as documented limits of a text scan, fix only 307 (make CI fetch
+      the history the reproduction needs, or inline its fixture) in a tiny change with one Astra check, and accept the
+      size as a test-only exception; #118 then becomes merge-ready and #119/#122 can follow. A structural (syntax-tree)
+      scan goes to the backlog. RECOMMENDED: the runtime tests guard the behaviour; more text-matching rounds keep
+      finding new shapes and hold up the critical T-029 chain.
+  (b) One more scan fix for 303, 323, 306 and 307, then one Astra check (likely another round of shapes).
+  (c) Replace the text scan now with a syntax-tree scan (new work, about a day; delays T-029 S1 and everything after).

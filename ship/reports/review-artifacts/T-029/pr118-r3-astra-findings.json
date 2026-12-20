@@ -1,0 +1,53 @@
+{
+  "summary": "FAIL at e05c636, PR #118 delta 4a53312..e05c636 only. All three exact round-2 mutations now fail enforcement individually on 91eed5e. F-T-029-303 remains MAJOR because the replacement pool matcher loses an existing detection and misses a real typed multiline query. F-T-029-323 remains MINOR for a guard-only skip. Locked npm ci --ignore-scripts and build:shared succeeded. Serial lock-sites.test.ts runs passed 16/16 on 4a53312 and 21/21 on e05c636 with identical 44 sites and eight report-only violations (db.ts 0 and 56, friends.ts 117 and 159 twice each, safety/routes.ts 30 twice). With the e05c636 scanner and S0 enforcement, a5ea0dd had 44 sites and zero violations, agent/T-029-s1-keyed at 205d690 had 42 and zero, and 91eed5e had 43 and zero. Each passed 21/21. The historical suite passed 10/10 locally and skipped 10/10 in a depth-one simulation. D-153 remains pending.",
+  "findings": [
+    {
+      "id": "F-T-029-303",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 27,
+      "title": "PR #118 — The pool check stops inside a query and misses transaction keys",
+      "evidence": "Design §3 requires P-static to enforce transaction-client ownership. The exact multiline pool insertion now triggers S0-5 at safety/routes.ts:46 and switching block to shared triggers S0-2 at :38. Changing a5ea0dd lockMembership to shared also flags all three routes. However, [^;]* stops at any semicolon. Adding await pool.query(\"SELECT 1; SELECT pg_advisory_xact_lock_shared(0, 1)\"); after lockMembership in a5ea0dd safety/routes.ts is a regression within 303. The old scanner flagged S0-5 at :46 and the new scanner reports zero. The same delimiter stops at the TypeScript field separator in the real pool.query<{ id: string; ... }> at friends.ts:225. Adding pg_advisory_xact_lock_shared(0, a.lock_seq) to that SELECT passes. The scanner needs to distinguish statement boundaries from punctuation in SQL and type arguments.",
+      "test": "ship/reports/review-artifacts/T-029/pr118-r3-astra-lock-sites.test.ts (multiple sql, typed pool). Separate full-source YAARIAN_T029_S0_FENCE=1 runs of lock-sites.test.ts passed 21/21 for each bad query. With 4a53312 the multiple-statement case failed 1/16. Original cases in lock-sites.round2-astra.test.ts passed.",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-323",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 71,
+      "title": "PR #118 — The real helper can still return before shared P",
+      "evidence": "The fixture now models the real ternary. The saved two-edit mutation triggers S0-1 at db.ts:62. Apply only its first edit to a5ea0dd db.ts:67, changing the guard to if (seqs.length !== 2 || pair === \"shared\") return;. Shared callers never reach P. Lines 71–72 still see both SQL strings and report zero. Inverting the ternary condition also passes. These are residual cases of the §5 shared-P requirement, not separate new findings.",
+      "test": "ship/reports/review-artifacts/T-029/pr118-r3-astra-lock-sites.test.ts (skip shared guard only, inverted modes). Each also passed 21/21 separately on the enforced full a5ea0dd tree. The saved combined mutation failed 1/21 on 91eed5e.",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-306",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 88,
+      "title": "PR #118 — A trailing comma makes valid membership calls fail enforcement",
+      "evidence": "Reformatting the a5ea0dd db.ts:86 lockPairKeys call across lines with a trailing comma after \"exclusive\" leaves its mode unchanged. The new check excludes the helper and requires a closing parenthesis immediately after whitespace. It falsely flags friends.ts:148, friends.ts:178 and safety/routes.ts:38. Allow the optional comma when recognizing the mode argument.",
+      "test": "ship/reports/review-artifacts/T-029/pr118-r3-astra-lock-sites.test.ts (trailing comma). With the same reformatted a5ea0dd sources the old scan passed 16/16 and the new scan failed 1/21 with three S0-2 violations.",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-307",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.round2-astra.test.ts",
+      "line": 9,
+      "title": "PR #118 — The required Yaarian job skips all ten historical cases",
+      "evidence": "1584163 matches pr118-r2-astra-repro.test.ts byte for byte. The assertions at e05c636 are unchanged and the two-space regex is equivalent. Registration now skips on any git cat-file failure. .github/workflows/yaarian.yml:26 uses the actions/checkout v4 default depth of 1. The depth-zero checkout in check.yml belongs to a different job. Vitest reports skipped counts but exits successfully without testing 91eed5e. The ordinary fixture cases still run and cover the three main shapes, so this is a coverage gap. A checked-in source fixture would remove the dependency on a sibling commit.",
+      "test": "From the worktree root create a depth-one bare copy with git clone --bare --depth=1 \"file://$PWD\" data/astra118/shallow.git. From projects/yaarian/services/backend run GIT_DIR=\"$PWD/../../../../data/astra118/shallow.git\" CI=true ../../node_modules/.bin/vitest run src/lock-sites.round2-astra.test.ts. Observed exit 0, 10 skipped. The same environment passed lock-sites.test.ts 21/21 separately. With 91eed5e available all 10 ran and passed.",
+      "decision": null
+    }
+  ]
+}
