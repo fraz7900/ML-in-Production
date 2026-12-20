@@ -1,0 +1,41 @@
+{
+  "summary": "PR #109 at 13e0f20, Opus second review, round 1. Verdict: PASS (no open BLOCKER or MAJOR of class new or regression). The diff is one new test file (projects/yaarian/services/backend/src/join-schedule.test.ts, 304 lines). No production code changed. Checks: npm ci --ignore-scripts, typecheck and lint are clean. The harness passes 68/68 on 13 runs (about 0.4 s each). The full backend suite passes 323/323 with the local stack on 127.0.0.1. (1) Real code: A0 drives the real webhook intake (buildWebhookApp, inject, signed JWT) with the global joinClock replaced by the fake clock. Family A drives the real waitForPhase, change() with its detach sink, and transact(), but builds its own hook wiring instead of calling join-check.ts attempt() (F-T-019-1461). The oracles match R1 (a tie is late, and reply-versus-callback order does not matter), R2 (exactly one armed bound, D then Dc), R3 (no decision after a late intake; one fail-closed run; 503), R4 (D before G means ROLLBACK), R5 (outcome iff C+ is observed before ADV(Dc)) and R7 (dispatch equals registered work iff the C+ reply is received, at any time; none for ignored or C~; response independent of X). The store assertions are tautological (F-T-019-1462). (2) Coverage: every A0 and A row of section 10.4 is enumerated: I+/I-/I-never; G before or after ADV(D) with and without FIRE(D); C+/C-/C~/C-never before ADV(Dc), between ADV and FIRE(Dc) and after FIRE(Dc); X ok/fail/never; allowed/denied/ignored. Mutations applied in place, run and restored (tree verified clean afterwards): F-T-019-1421 (join-phases.ts:61 `>=` to `>`) is caught by 8 schedules (A0 ok [ADV(D), I] and the A schedules [G, ADV(D), ADV(Dc), C, ...]). F-T-019-1422 (webhook.ts:180 fresh D for check) is caught by A0 ok [I] (the stub check sees 9000, not 5000). Extra mutations: the timer tie at join-phases.ts:37 is caught (22 fail), and dispatching the required work at beforeCommit in delivery.ts is caught (42 fail). Dropping `denied` from the gate in join-check.ts:175 is NOT caught by the harness or the DB suites (F-T-019-1461). (3) Count: A0 = 3 (ok) + 3 (fail) + 1 (silent) = 7. A = 23 (allowed) + 23 (denied) + 15 (ignored) = 61. Total 68, matching the run. Rollbacks are enumerated once per decision, under commit=silent, which is correct because neither COMMIT nor X is sent. (4) Determinism: no real timers, sleeps or fake-timer APIs. The flush is setImmediate. The only wall-clock read is the event's createdAt for the JWT and the stale check. 13 runs gave identical results. (5) No production code changed. (6) Extension points (generic schedules/replay/precedes, ScheduleClock implementing Clock, Reply with unknown and silent) fit B, C and D. Some helpers need work before 1d-iv/iv-b (F-T-019-1463). No reproduction files were saved: every finding is MINOR and its mutation is given inline. No scratch directory was created.",
+  "findings": [
+    {
+      "id": "F-T-019-1461",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+      "line": 249,
+      "title": "PR #109 — family A copies the decision's hook wiring instead of driving join-check.ts attempt(), so the real conditional gate is unobserved",
+      "evidence": "Family A wires `beforeCommit: phase.gate, afterCommit: phase.observeCommit` itself (line 249) around a test-local decide(). The real decision transaction in rooms/join-check.ts:173-178 gates conditionally: `allowed || denied` calls phase.gate() (re-arms to Dc), and anything else calls phase.checkDecisionTime(). It also wires the real detachCleanup sink. That production wiring is never run by the harness. Mutation: in join-check.ts:175 change the condition to `result.outcome === \"allowed\"` (a denial keeps bound D and is never re-armed to Dc, breaking R2 and R5 for denials). Result: join-schedule 68/68 pass, and join-check, join-removal, pr105-astra-schedules and webhook-intake 99/99 pass. For contrast, removing the gate for `allowed` is caught by the DB suites (S1D-OD-OPUS-PROBE, AT-late-commit (c)) but still not by the harness. Section 10.4 does not require the harness to call attempt(), so this is a coverage gap, not a broken acceptance criterion.",
+      "test": "Mutation (apply, run, restore): projects/yaarian/services/backend/src/rooms/join-check.ts:175 `if (result.outcome === \"allowed\" || result.outcome === \"denied\") phase.gate();` -> `if (result.outcome === \"allowed\") phase.gate();`; then from services/backend `npx vitest run src/join-schedule.test.ts src/join-check.test.ts src/join-removal.test.ts src/pr105-astra-schedules.test.ts src/webhook-intake.test.ts`: 167 passed. Suggested fix, either: (a) a DB test in which a denial's COMMIT reply is delayed into [D, Dc), expecting outcome `denied`; or (b) export the decision hooks from join-check.ts (one function that returns {beforeCommit, afterCommit, detach} for a Phase) and have family A use them.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1462",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+      "line": 271,
+      "title": "PR #109 — the family A `store` oracle checks state that the test itself writes, so R6 and the C~ 'cleanup row due' (R7) are not observed",
+      "evidence": "The C event handler (lines 271-276) sets store.inbox and store.cleanupDue from `commit` and `decision`. The oracle (lines 297-300) then asserts the same function of the same inputs. No code under test reads or writes `store`, so the assertion cannot fail for any change to production code. For example, change() dispatching on C~ would be caught by `dispatched`, not by `store`. Section 10.4 lists 'C~: ... cleanup row due (R7)' as an expected observation for family A. The code comment defers the real store to family E (1d-v), so the expectation is not yet covered by an observation.",
+      "test": "Inspection: delete the `store.inbox = ...; store.cleanupDue = ...` lines (273-274) together with the oracle lines 297-300, and nothing else in the file changes behaviour. Suggested fix: drop the store assertion or label it as a placeholder until family E's fake store with row locks exists, and do not count it as R6/R7 coverage.",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-1463",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+      "line": 96,
+      "title": "PR #109 — several harness helpers must be generalised before families B, C and D of 1d-iv and iv-b (D-138)",
+      "evidence": "The generic parts fit D-138's split: schedules() with readiness predicates, replay() with a prefix oracle, precedes(), ScheduleClock as a Clock, and a Reply type that already has unknown and silent. Four helpers do not yet fit. (a) transaction() (line 96) holds only COMMIT, and every connect() shares one `commit` Deferred. Family C needs a separate outcome for each step (U, S or S0, K), each in its own transaction, and needs pool-acquire control. (b) The fake release() ignores its argument, so iv-b's R13 observation 'destroyed clients' (transact calling release(error)) cannot be recorded. (c) Deferred.reply('silent') does nothing, and despite the comment at line 27 there is no expire method that later rejects it as unknown, which C's 'silent is unknown exactly at its expiry' needs. (d) ScheduleClock.fire(at) takes the first timer with an equal instant, and expectDeadline() assumes exactly one armed timer. Neither holds once R10 backoff timers (1d-iv) share the clock with Dr or Dw. Each event fires at most once, so repeated R10 retries need distinct event names.",
+      "test": "Inspection of lines 16-29, 31-64 and 96-112 against section 10.4 rows B, C and D and D-138 (1d-iv: R10 set and timers, livekit_removal_unpersisted; 1d-iv-b: R13 expiry, destroyed clients, AT-silent-call). Suggested fix: in 1d-iv, add a per-transaction Deferred queue, record release(error) as `destroyed`, add Deferred.expire(), and make fire() and expectDeadline() take a timer label.",
+      "decision": null
+    }
+  ]
+}

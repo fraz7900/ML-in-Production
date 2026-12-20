@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "FAIL",
+  "reviewed_head": "13e0f20201f355b967b811f964eabf6c5215cee2",
+  "base": "3f6fed9801a1b05fc19f45bf9eac828e7cdd2c6a",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b9d09be1-f511-410a-87d3-0afa702fc873"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-20T12:22:22.777934+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "Round 1 of PR #109 at 13e0f20 against 3f6fed9, reviewed under D-125 and D-135 against §10 at d39563b. Only join-schedule.test.ts was added (304 lines). A0 exercises real webhook intake. A exercises waitForPhase, transact and change, including rollback, timer replacement, silent COMMIT and delayed dispatch. The count is correct for the stated event set (7 intake, 23 allowed, 23 denied, 15 ignored). All 68 passed three consecutive runs. The clock separates advancement from callback delivery, with setImmediate flushes and no sleeps. JWT creation uses wall time outside the simulated deadlines. The exact #108 mutations failed 8 tests for a tie and 1 for a fresh deadline (9000 vs 5000). Both edits were restored. npm ci --ignore-scripts, typecheck and lint passed. All 323 backend tests passed across 11 files against the local Compose stack. FAIL for the missing family A lost-reply observations. The findings concern test coverage only.",
+    "findings": [
+      {
+        "id": "F-T-019-1441",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+        "line": 273,
+        "title": "PR #109 — Lost COMMIT replies never exercise the required fail-closed and cleanup checks",
+        "evidence": "Section 10.4 family A explicitly requires C~ to fail closed, dispatch nothing and leave cleanup due for an ended call. Only dispatch is independently observed. Lines 237–258 stop at waitForPhase, so the oracle accepts the raw unknown error without observing the webhook's fail-closed run. Lines 272–275 set cleanupDue directly from the scripted decision and lines 297–300 recompute the same value. Removing either the production fail-closed call on check error or the ended-call cleanup write still passes all 68 cases. Drive the lost-reply case through the decision and webhook error path, observe one fail-closed invocation and 503, and apply staged writes from the actual transaction to the fake store on unknown.",
+        "test": "ship/reports/review-artifacts/T-019/pr109-astra-probe.mjs (PROBE=closed and PROBE=due separately, each applied and 68/68 passed)",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-1442",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+        "line": 255,
+        "title": "PR #109 — The cleanup failure counter belongs to the test double",
+        "evidence": "The X failure schedules establish that change dispatches work and the caller settles independently. The test supplies its own catch handler and checks its own workErrors at line 296. Removing warnDropped from production detachCleanup leaves all 68 cases green. To cover R7 error counting, observe the delivery warning from the production sink in a failed X case.",
+        "test": "ship/reports/review-artifacts/T-019/pr109-astra-probe.mjs (PROBE=dropped, applied and 68/68 passed)",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "summary": "FAIL #106 d5cbce0. All nine original traces close under intact, independently sequenced sessions. New gating failures cover shared sessions, lost reservations, database rollback, silent-revoke status differences and intermediate contract compatibility. For distinct writers with continuous history, unseen opposite writes end OFF in either service order and an observed OFF permits a later ON, consistent with D-130 (3). R6 masks pending local changes. The proposed fields carry recipient history only. Count script reproduced 426 S1 schedules (max 13), 15 prefixes and 372 position sets, excluding full explorer branching. Backend before #95, #94 and stacked explorer PRs matches D-136 and D-130. The 400-line target including tests and one critical area need staged contract migration. Design-level replay only. No backend implementation or full mobile suite run. Seed e treats B+ as an external committed write per the script, which implies B observed A’s OFF.",
+  "findings": [
+    {
+      "id": "F-T-028-1905",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 325,
+      "title": "PR #106 — First agreeing read still loses the newer OFF to a delayed ON",
+      "evidence": "A delayed ON seq 1 conflicts after OFF seq 2 even when OFF was a no-op. Moving the agreeing GET before or after W2, detaching and waiting beyond 30 s do not erase high.",
+      "test": "ship/reports/review-artifacts/T-028/pr106-r3-astra-replay.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1941",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 422,
+      "title": "PR #106 — An agreeing GET can restore Call after a timed-out OFF actually commits",
+      "evidence": "With the friend ON, W2 ON commits and confirms, G1 snapshots mutual, then late W1 OFF conflicts. G1 can confirm without masking an intervening OFF in this trace.",
+      "test": "ship/reports/review-artifacts/T-028/pr106-r3-astra-replay.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1942",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 326,
+      "title": "PR #106 — An automatic enable retry can undo a later confirmed turn-off on another device",
+      "evidence": "A ON commits with reply lost, B OFF commits, A retries the same tuple. A.high rejects it irrespective of echo. If A never reached service, B.last_off exceeds its frozen base.",
+      "test": "ship/reports/review-artifacts/T-028/pr106-r3-astra-replay.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1943",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 394,
+      "title": "PR #106 — The deadline can discard a never-served OFF before any verification",
+      "evidence": "Drop OFF before service, detach through +31 s, then read ON. Neither elapsed time nor an agreeing read retires retry. Identical OFF can commit on reliable service.",
+      "test": "ship/reports/review-artifacts/T-028/pr106-r3-astra-replay.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1944",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 438,
+      "title": "PR #106 — The explorer fails on the zero-cost 1821 seed itself",
+      "evidence": "Seed a reaches W3 at step 13. At 15 phase A transfers the outstanding suffix to B, so the old step-16 failure is gone.",
+      "test": "ship/reports/review-artifacts/T-028/pr106-r3-astra-replay.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1945",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 446,
+      "title": "PR #106 — The reliable drain cannot clear detached seed i",
+      "evidence": "Seed i loses W1 reply and settles W2 detached. R11 keeps doubt without a GET. Phase B attaches once, verifies the owed read and serially resyncs.",
+      "test": "ship/reports/review-artifacts/T-028/pr106-r3-astra-replay.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1961",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 423,
+      "title": "PR #106 — R10's re-send overwrites another session's later turn-off and re-enables call consent without user action",
+      "evidence": "O3 and O4 both reject A’s duplicate after B reverses. In O4 B observes A’s OFF before enabling. Without observation B’s enable itself conflicts under D-130 (3).",
+      "test": "ship/reports/review-artifacts/T-028/pr106-r3-astra-replay.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1962",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 463,
+      "title": "PR #106 — Seed a cannot finish inside phase A's 16-choice cap, so the suite fails by construction",
+      "evidence": "The 13-step prefix plus at least nine completions can exceed 16. Only the prefix and two deviation slots count against phase A.",
+      "test": "ship/reports/review-artifacts/T-028/pr106-r3-astra-replay.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-1963",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 338,
+      "title": "PR #106 — OQ-6: nothing in this backend bounds a late PUT commit, so 30 s is not a bound",
+      "evidence": "A handler delayed 31 s or a COMMIT with unknown outcome no longer depends on a real-time safety bound. The design admits unbounded delay and uses durable ordering instead. Deadlines remain proposed.",
+      "test": "ship/reports/review-artifacts/T-028/pr106-r3-astra-replay.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-2041",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 327,
+      "title": "PR #106 — Two installations using one session can undo a committed OFF",
+      "evidence": "PROJECT.md requires private mutual call consent. D-111 preserves reversals. auth/routes.ts:24-38 identifies the session by token hash alone. Two installations with the same session S can even have disjoint ranges. Start OFF, delay the first installation’s ON (101, base 0), then accept the second’s OFF (1, base 0). The old ON arrives, passes high=1 and ignores S.last_off because S is the same writer. Consent becomes ON without a new tap. Neither locking nor session revalidation establishes a single sequencer. D-130 (3) permits only lost enables.",
+      "test": "ship/reports/review-artifacts/T-028/pr106-r3-astra-replay.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-2042",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 382,
+      "title": "PR #106 — A surviving session cannot recover its sequence after journal loss",
+      "evidence": "Commit ON at seq 80 and ownVersion 1. Restore the saved session with missing or rolled-back reservations. Even a fresh GET returns only version 1. Restarting at seq 1 with base 1 gets 409 for a new OFF. R10 retires it and verification reads ON. Refusing to allocate instead leaves OFF unavailable. R14 specifies intact restart only. No recovery procedure distinguishes a new reversal from a duplicate or fences still-outstanding reservations. This breaks D-111 and R13.",
+      "test": "ship/reports/review-artifacts/T-028/pr106-r3-astra-replay.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-2043",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 325,
+      "title": "PR #106 — A database restore invalidates both the OFF fence and the client base",
+      "evidence": "Back up an active ON friendship at version 0. Accept a no-op ON at version 1, then restore the backup with session valid. The client’s next OFF carries base 1 > 0 and is retired on 409. R7 max cannot decrease known, so even reliable verification loops under R5. Conversely, back up OFF, hold seq 1 ON, commit seq 2 OFF, restore and serve seq 1. It now succeeds. R13 and D-111 require a restore boundary that prevents reuse of rolled-back history.",
+      "test": "ship/reports/review-artifacts/T-028/pr106-r3-astra-replay.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-2044",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 405,
+      "title": "PR #106 — A silent revoke changes observable status despite fixed response timing",
+      "evidence": "PROJECT.md requires silent revocation and hides friend consent unless mutual. Keep viewer OFF, friend initially ON, warmed, no other traffic. Compare idle with a friend OFF holding the common account lock for 1.1 s after viewer GET starts, within the 2 s budget. The 1 s lock limit makes the latter GET fail while idle returns 200. Both release at 2 s. Even with only 300 ms contention, receipts issued at +50 versus +350 ms expire at different times (consent/receipts.ts:19-21, confirmation.ts:12-16). Check both at GET ingress + TTL + 200 ms with generation unchanged. One returns 410, the other 200. No differing mutual projection ever exists. Viewer-only ownVersion is unchanged. The rollout test gate detects this difference but supplies no rule preventing it.",
+      "test": "ship/reports/review-artifacts/T-028/pr106-r3-astra-replay.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-2045",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+      "line": 492,
+      "title": "PR #106 — The first strict contract slice breaks existing offer producers before integration",
+      "evidence": "Apply the required ownVersion change in step 1, leaving backend integration for its later PR. A v2 GET reaches consent/routes.ts:22-24 and consent/receipts.ts:19-33, which parses an object without ownVersion against CallConsentOffer. Strict required-field parsing fails before any offer returns. The same producer supplies PUT and events. A rollout gate cannot keep intermediate PR checks green. Stage an additive ordered schema alongside the existing schema until producers and consumers migrate, preserving separate critical areas.",
+      "test": "At the proposed contract-only commit run the existing v2 consent GET against a warmed active friendship and assert 200 with a valid offer. Inspect issueOffer’s final parse with the new required field absent.",
+      "decision": null
+    }
+  ]
+}
