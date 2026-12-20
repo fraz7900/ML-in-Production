@@ -25,7 +25,14 @@ describe.skipIf(skipDbTests)("stale room repair and room_started (requires compo
   beforeAll(async () => { db = await isolatedDatabase(); }, 15_000);
   afterEach(async () => { await drainDetached(db); });
   afterAll(async () => { await db?.close(); }, 15_000);
-  beforeEach(() => { live = []; closed = []; probeFails = false; closeFails = false; });
+  // F-T-019-2111: retryRoomCleanup and retryInbox sweep the whole schema, and every test shares it. A record an earlier
+  // test left behind (postponed 1 to 5 s by a failed close) becomes due on wall-clock time and is then closed or decided
+  // by a later test's pass, changing `closed` and the rows it asserts. Each test starts with no records but its own.
+  beforeEach(async () => {
+    live = []; closed = []; probeFails = false; closeFails = false;
+    await db.pool.query("DELETE FROM room_cleanup");
+    await db.pool.query("DELETE FROM livekit_inbox");
+  });
 
   const find = async (name: string) => {
     if (probeFails) throw new Error("LiveKit unreachable");
