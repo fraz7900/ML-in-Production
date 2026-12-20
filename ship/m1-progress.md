@@ -1342,3 +1342,5 @@ WSL (as your normal user):
 - ~16:20 EST Dec 20: #97 restack checks PASS at 83b33de (Astra T-015.91, Opus T-015.92): merge-ready. #118 round-1 Astra FAIL (T-029.7: MAJOR 301-304, MINOR 305), Opus review running.
 
 - 12:46 EST Dec 20: operator MERGED #97 d0488b8; #99 retargeted, conflicts -> #99 chore started (claude3). Remaining in the T-015 stack: #99, #101, #102.
+
+- 12:55 EST Dec 20: #99 restack checks PASS at 8b597c9 (Astra T-015.93, Opus T-015.94): merge-ready. T-019 1e opened as PR #120 (3b27c99); Astra review running. Operator memory warning (swap full): max 2 workers, one test suite at a time, no new design agents; running: #120 Astra (codex-academic) and the #118 fix pass (claude4).

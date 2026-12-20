@@ -7,23 +7,25 @@
     "provider": "claude3/claude-sonnet-5-5",
     "agent_id": "eab43053-3622-4c77-b3b3-52d397d0fd16"
   },
-  "branch": "mu/p2d2-main",
-  "head_commit": "83b33debaba8ac94d3a48a9aa8f78f5947ed2f65",
+  "branch": "mu/p2d3-main",
+  "head_commit": "8b597c936a679a93d6b3673298db76ff819eb019",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1d-merge-up",
   "files_changed": [
+    "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+    "projects/yaarian/apps/mobile/src/calls/callTypes.ts",
+    "projects/yaarian/apps/mobile/test-support/callFakes.ts",
     "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
-    "projects/yaarian/apps/mobile/src/api/client.ts",
-    "projects/yaarian/apps/mobile/src/api/errors.ts"
+    "projects/yaarian/apps/mobile/__tests__/callControllerJoin.test.ts"
   ],
   "commands_run": [
-    "git merge origin/main into agent/T-015-yaarian-calls-p2d2 (merge commit 83b33de)",
-    "npm ci --ignore-scripts; npm run typecheck; npm run lint; mobile jest (5 touched suites, then full)"
+    "git merge origin/main into agent/T-015-yaarian-calls-p2d3 (merge commit 8b597c9)",
+    "npm ci --ignore-scripts; npm run typecheck; npm run lint; mobile jest (9 touched suites incl. 601/706/707/708/716/722 tests, then full)"
   ],
-  "test_output_tail": "mobile: 78 suites, 852 passed, 10 todo; touched suites 36 passed; typecheck and lint clean; CI check 3.11/3.12/yaarian pass; PR 97 MERGEABLE/CLEAN",
+  "test_output_tail": "mobile: 86 suites, 923 passed, 10 todo; touched suites 98 passed; typecheck and lint clean; CI check 3.11/3.12/yaarian pass; PR 99 MERGEABLE/CLEAN",
   "metrics_files": [],
   "assumptions": [
-    "3 conflicted files resolved hunk by hunk with the Edit tool: call-lifecycle.md main's text plus PR 97's 9-line note; client.ts and errors.ts main's side (PR 97 does not change them); no dcg block; files, numstat and changed lines of origin/main...HEAD equal git diff 082f491 ce919dd; no fix commit needed"
+    "7 conflicted files resolved hunk by hunk with the Edit tool: main's side plus PR 99's own lines (client.ts and errors.ts main's side, PR 99 does not change them); no dcg block; files, numstat and changed lines of origin/main...HEAD equal git diff ce919dd 1df8b72; no fix commit needed"
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T17:42:09.554406+00:00"
+  "written_at": "2026-12-20T17:51:20.309708+00:00"
 }
