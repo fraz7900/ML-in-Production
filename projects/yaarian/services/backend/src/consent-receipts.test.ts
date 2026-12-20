@@ -324,17 +324,17 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
     await unchanged(viewer, id, before);
   });
 
-  it("901 / 1002 sends the original still-current receipt and leaves the watermark intact on conflict", async () => {
+  it("901 / 1002 / D-116 mints a fresh receipt at dispatch and confirms directly", async () => {
     const { viewer, friend, id } = await setup();
     const equal = await get(viewer, id);
     const stream = await watch(viewer);
     const gate = gateViewer(id, viewer);
     const fence = queueFence();
     const issueOffer = receipts.issueOffer;
-    let issuedReceipt: string | undefined;
+    const queuedReceipts: string[] = [];
     vi.spyOn(receipts, "issueOffer").mockImplementation((state, account, generation) => {
       const offer = issueOffer(state, account, generation);
-      if (account === viewer.accountId && state.mutual) issuedReceipt ??= offer.receipt;
+      if (account === viewer.accountId && state.mutual) queuedReceipts.push(offer.receipt);
       return offer;
     });
     try {
@@ -345,18 +345,79 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
     await fence(viewer);
     await expect.poll(() => stream.settings().length).toBe(1);
     expect(stream.consent()).toHaveLength(1);
-    const queued = stream.consent()[0]!;
-    expect(queued).toMatchObject({ mutual: true });
-    if (!issuedReceipt) throw new Error("Expected a mutual receipt at issuance");
-    expect(queued.receipt === issuedReceipt, "The delivered receipt matches the issued receipt").toBe(true);
-    const beforeConflict = await stored(viewer, id);
-    const conflict = await post(viewer, id, queued.receipt);
-    expect(conflict.statusCode).toBe(409);
-    expect(conflict.json()).toEqual({ error: "conflict" });
-    expect(await stored(viewer, id)).toEqual(beforeConflict);
-    const fresh = await get(viewer, id);
-    expect(fresh.mutual).toBe(true);
-    expect(await confirm(viewer, fresh)).toBe(4);
+    const delivered = stream.consent()[0]!;
+    expect(delivered).toMatchObject({ friendshipId: id, mine: true, mutual: true, warmedUp: true });
+    // The receipt minted on the stale base is never delivered; the one the client holds was minted at dispatch.
+    expect(queuedReceipts.length).toBeGreaterThanOrEqual(2);
+    expect(queuedReceipts.slice(0, -1)).not.toContain(delivered.receipt);
+    expect(queuedReceipts.at(-1)).toBe(delivered.receipt);
+    const beforeConfirm = await stored(viewer, id);
+    expect(await confirm(viewer, delivered)).toBe(4);
+    expect(await stored(viewer, id)).toMatchObject({ revision: "4", value: 7 });
+    expect(beforeConfirm).toMatchObject({ revision: "3" });
+    const replay = await post(viewer, id, delivered.receipt);
+    expect(replay.statusCode).toBe(409);
+  });
+
+  it("D-116 a projection that is no longer current at dispatch gets no receipt", async () => {
+    const { viewer, friend, id } = await setup();
+    const equal = await get(viewer, id);
+    const stream = await watch(viewer);
+    const gate = gateViewer(id, viewer);
+    const fence = queueFence();
+    const issueOffer = receipts.issueOffer;
+    const mutualMints: string[] = [];
+    vi.spyOn(receipts, "issueOffer").mockImplementation((state, account, generation) => {
+      const offer = issueOffer(state, account, generation);
+      if (account === viewer.accountId && state.mutual) mutualMints.push(offer.receipt);
+      return offer;
+    });
+    try {
+      await put(friend, id, true);
+      await gate.entered;
+      expect(await confirm(viewer, equal)).toBe(3);
+      await put(friend, id, false);
+    } finally { gate.release(); }
+    await fence(viewer);
+    await expect.poll(() => stream.settings().length).toBe(1);
+    expect(stream.consent()).toEqual([]);
+    // Only the receipt minted when the job was queued exists. No fresh one was minted for the revoked projection.
+    expect(mutualMints).toHaveLength(1);
+    expect(await confirm(viewer, await get(viewer, id))).toBe(3);
+  });
+
+  it("D-116 the fresh receipt shows only the mutual projection and keeps the friend's toggle private", async () => {
+    const { viewer, friend, id } = await setup();
+    const equal = await get(viewer, id);
+    expect(equal).toMatchObject({ mine: true, mutual: false });
+    const stream = await watch(viewer);
+    const v1 = await watch(viewer, 1);
+    const gate = gateViewer(id, viewer);
+    const fence = queueFence();
+    try {
+      await put(friend, id, true);
+      await gate.entered;
+      expect(await confirm(viewer, equal)).toBe(3);
+    } finally { gate.release(); }
+    await fence(viewer);
+    await expect.poll(() => stream.settings().length).toBe(1);
+    const [delivered] = stream.consent();
+    // Exactly the keys of the mutual projection plus the opaque receipt; nothing about when or whether the friend toggled.
+    expect(Object.keys(delivered!).sort()).toEqual(["friendshipId", "mine", "mutual", "receipt", "warmedUp"]);
+    expect(delivered).toMatchObject({ mine: true, mutual: true, warmedUp: true });
+    expect(delivered!.receipt).not.toContain(friend.accountId);
+    // A v1 socket still gets the unnumbered projection event, with no receipt field.
+    const legacy = ServerEvent.parse(v1.raw.find(frame => (frame as { type?: string }).type === "consent.updated"));
+    expect(JSON.stringify(legacy)).not.toContain("receipt");
+    // Without a mutual offer the friend's toggle does not change the response to the viewer's own receipt.
+    await put(friend, id, false);
+    const outcomes: number[] = [];
+    for (const on of [true, false]) {
+      await put(friend, id, on);
+      const own = await get(viewer, id);
+      outcomes.push((await post(viewer, id, own.receipt)).statusCode);
+    }
+    expect(outcomes).toEqual([200, 200]);
   });
 
   it("604 fences both sessions, requires own echoes and races confirmation of distinct offers", async () => {
