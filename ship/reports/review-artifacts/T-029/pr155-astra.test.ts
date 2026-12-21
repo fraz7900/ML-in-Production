@@ -4,7 +4,7 @@ import { newOpaqueId, RegisterResponse } from "@yaarian/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { buildApp, startServer } from "./app.js";
-import { enforceEraBarrier } from "./consent/era.js";
+import { NoticeQueue } from "./consent/notice.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 const path = (id: string, version = 3) => `/v${version}/friendships/${id}/call-consent`;
@@ -19,12 +19,12 @@ describe.skipIf(skipDbTests)("T-029 S2b notice job (requires compose; YAARIAN_DB
   let app: ReturnType<typeof buildApp>;
   let port: number;
   let counter = 0;
-  let check: (() => Promise<boolean>) | undefined;
+  let inspect: ((check: () => Promise<boolean>) => Promise<void>) | undefined;
   const pushes: Array<{ account: string; kind: string }> = [];
   beforeAll(async () => {
     suite = await isolatedDatabase();
     app = buildApp({ ...suite, config: { ...suite.config, CONSENT_V3_ENABLED: true }, push: {
-      standard: async (account, payload, _signal, canSend) => { check = canSend; pushes.push({ account, kind: payload.kind }); },
+      standard: async (account, payload, _signal, canSend) => { if (inspect) return inspect(canSend); pushes.push({ account, kind: payload.kind }); },
       voip: async () => undefined,
     } });
     port = await startServer(app, 0);
@@ -65,8 +65,6 @@ describe.skipIf(skipDbTests)("T-029 S2b notice job (requires compose; YAARIAN_DB
     return { frames, mutualHints: () => frames.filter(frame => frame.type === "consent.updated" && JSON.stringify(frame).includes('"mutual":true')) };
   }
   const mutualPushes = (who: RegisterResponse) => pushes.filter(push => push.account === who.accountId && push.kind === "consent.mutual").length;
-  const notice = async (f: Friends) => (await suite.pool.query<{ announced_a: string; announced_b: string }>(
-    "SELECT announced_a::text, announced_b::text FROM pair_notice WHERE friendship_id = $1", [f.id])).rows[0]!;
   const stamps = async (f: Friends) => (await suite.pool.query<{ write_stamp: string }>(
     `SELECT o.write_stamp::text FROM consent_owners o JOIN friendships fr ON fr.id = o.friendship_id
      WHERE o.friendship_id = $1 ORDER BY (o.account_id = fr.account_a) DESC`, [f.id])).rows.map(row => row.write_stamp);
@@ -89,15 +87,18 @@ describe.skipIf(skipDbTests)("T-029 S2b notice job (requires compose; YAARIAN_DB
 
   it("1542 old push must fail reauthorization after OFF/ON before final eligibility query", async () => {
     const f = await friends();
-    for (const who of [f.a,f.b]) expect((await v3(f,who,true)).statusCode).toBe(200);
-    await until(()=>mutualPushes(f.a)===1);
-    const old = check!;
+    let allowed: boolean | undefined;
+    inspect = async (canSend) => {
+      inspect = undefined;
+      allowed = await canSend();
+    };
     const query = suite.pool.query;
     let changed=false;
     // Advance stamps immediately before the final push eligibility statement.
+    let eligibilityReads = 0;
     suite.pool.query = function (...args: unknown[]) {
       const execute = () => Reflect.apply(query,suite.pool,args);
-      if (!changed && String(args[0]).includes("SELECT clock_timestamp()") && String(args[0]).includes("FROM friendships f")) {
+      if (!changed && String(args[0]).includes("SELECT clock_timestamp()") && String(args[0]).includes("FROM friendships f") && ++eligibilityReads === 2) {
         changed=true;
         return (async()=>{
           for (const enabled of [false,true]) expect((await legacy(f,f.b,enabled)).statusCode).toBe(200);
@@ -107,15 +108,16 @@ describe.skipIf(skipDbTests)("T-029 S2b notice job (requires compose; YAARIAN_DB
       return execute();
     } as typeof query;
     try {
-      const allowed = await old();
+      for (const who of [f.a,f.b]) expect((await v3(f,who,true)).statusCode).toBe(200);
+      await until(()=>allowed!==undefined);
       expect(changed).toBe(true);
       expect(await stamps(f)).toEqual(["1","3"]);
       expect(allowed).toBe(false);
-    } finally { suite.pool.query=query; }
+    } finally { inspect=undefined; suite.pool.query=query; }
   });
 
   it("1543 pending work must have a finite capacity under sustained distinct-pair arrivals", async () => {
-    const {NoticeQueue} = await import("./consent/notice.js");
+
     let release!:()=>void;
     const hold = new Promise<void>(resolve=>{release=resolve});
     const queue = new NoticeQueue({run:()=>hold,find:async()=>[],onError:()=>{}});
