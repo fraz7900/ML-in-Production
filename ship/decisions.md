@@ -3579,7 +3579,7 @@ six are the recommended options"). The operator's message, quoted:
   tasks/T-019.1g.md). #128 and the open findings 2003, 2132, 2024, 2025, 2204, 2206, 2241-2245, 2261 move to a post-M1
   task. #128 is not merged for M1.
 
-## D-189 (PENDING; asked 2026-12-20 21:30 EST): T-030 slice 5b (#139) after the D-187 narrow pass
+## D-189 (ANSWERED, see D-190; asked 2026-12-20 21:30 EST): T-030 slice 5b (#139) after the D-187 narrow pass
 
 - Asked by: the orchestrator. The D-187 narrow pass was the last fix pass (review protocol 4.4), so the human decides.
 - Facts:
@@ -3612,3 +3612,19 @@ six are the recommended options"). The operator's message, quoted:
       still writing or the table is locked; stop it", and record 1141 and 1401 as known limits of the diagnostic.
       This still needs one Astra + Opus confirmation pair at 73185e0 recording PASS with the limits cited (merge rule:
       no merge over a FAIL record).
+
+## D-190 (2026-12-20 21:26 EST): answer to D-189 Q1 (#139 after the D-187 narrow pass)
+
+- Channel: relayed by the operator under the human's standing instruction "take your RECOMMENDED options" (the human
+  can override).
+- Operator, verbatim: "D-189 Q1 = (a) RECOMMENDED, under the human's standing instruction 'take your RECOMMENDED
+  options' (the human can override): one more narrow pass on #139 by the slice-5 implementer, limited to exactly the
+  tried fix: statement_timeout = remaining budget + 250 ms next to lock_timeout in lockWithin (map 57014 to
+  EraBarrierBlocked, restore statement_timeout before the reset statements); run the plain era read inside the error
+  mapper in a one-statement transaction with lock_timeout = remaining budget; reword README:120 to 'no row lock';
+  commit Astra's multi-writer probe and the 1401 probe as tests FIRST; 1422/1423 to the backlog. Then ONE Astra and ONE
+  Opus check of that delta only; no merge over a FAIL record at the head (the standing rule enforces it)."
+- Changes:
+  - Brief data/T-030.s5b.fix3.md.
+  - F-T-030-1422 and 1423 go to the backlog.
+  - After #139 merges: merge-main chores and restack checks for #141 and #142.
