@@ -21,11 +21,14 @@ export async function runDocker(
 }
 
 export function parseDockerInspect(stdout: string): unknown[] {
+  let inspected: unknown;
   try {
-    return JSON.parse(stdout) as unknown[];
+    inspected = JSON.parse(stdout);
   } catch {
     throw new Error("webhook_stack_inspect_invalid_json");
   }
+  if (!Array.isArray(inspected)) throw new Error("webhook_stack_inspect_invalid_json");
+  return inspected;
 }
 
 export interface Stack {
