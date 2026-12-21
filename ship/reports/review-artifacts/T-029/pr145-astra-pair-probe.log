@@ -1,0 +1,63 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-review-astra/data/pr145fresh/head/projects/yaarian/services/backend
+
+ ❯ src/pr145-astra-pair.test.ts (2 tests | 2 failed) 5486ms
+   ❯ T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) (2)
+     × H-2081c cannot count a still blocked GET as committed 4601ms
+     × legacy OFF must hold P exclusive and C shared 125ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr145-astra-pair.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081c cannot count a still blocked GET as committed
+AssertionError: expected [ 125460 ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/pr145-astra-pair.test.ts:96:23
+     94|       await held.release();
+     95|       if (verdict.kind === "completed") expect(shape(await verdict.res…
+     96|       expect(pending).toHaveLength(0);
+       |                       ^
+     97|     });
+     98|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/pr145-astra-pair.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > legacy OFF must hold P exclusive and C shared
+AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+@@ -2,9 +2,9 @@
+    {
+      "mode": "ShareLock",
+      "pair": false,
+    },
+    {
+-     "mode": "ExclusiveLock",
++     "mode": "ShareLock",
+      "pair": true,
+    },
+  ]
+
+ ❯ src/pr145-astra-pair.test.ts:112:23
+    110|       AND l.classid::bigint=k.lo AND l.objid::bigint IN (k.hi,42949672…
+    111|       ORDER BY pair`, [[f.accountId,v.accountId], friend.appName]);
+    112|     expect(rows.rows).toEqual([{mode:"ShareLock",pair:false},{mode:"Ex…
+       |                       ^
+    113|   });
+    114| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  23:08:28
+   Duration  5.98s (tests 93%, transform 4%, import 3%)
+

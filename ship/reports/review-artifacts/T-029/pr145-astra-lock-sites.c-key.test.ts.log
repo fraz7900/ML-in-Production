@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-review-astra/projects/yaarian/services/backend
+
+ ❯ src/lock-sites.c-key.test.ts (8 tests | 1 skipped) 115ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lock-sites.c-key.test.ts > C key space (requires compose)
+Error: connect EPERM 127.0.0.1:5432 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ isolatedDatabase src/test-db.ts:17:11
+     15|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     16|   try {
+     17|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     18|       try {
+     19|         await admin.query(`CREATE DATABASE ${TEST_DATABASE}`);
+ ❯ src/lock-sites.c-key.test.ts:21:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 passed | 1 skipped (8)
+   Start at  23:06:29
+   Duration  466ms (import 49%, tests 29%, transform 22%, worker 1%)
+

@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-review-astra/data/pr145fresh/head/projects/yaarian/services/backend
+
+ ❯ src/pr145-astra-ended.test.ts (2 tests | 1 failed) 1705ms
+   ❯ T-029 S2a lockLiveCalls (requires compose; YAARIAN_DB_TESTS=0 skips) (2)
+     × locks no ended call 156ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr145-astra-ended.test.ts > T-029 S2a lockLiveCalls (requires compose; YAARIAN_DB_TESTS=0 skips) > locks no ended call
+error: could not obtain lock on row in relation "calls"
+ ❯ ../../../../../../../projects/yaarian/node_modules/pg/lib/client.js:694:17
+ ❯ src/pr145-astra-ended.test.ts:58:19
+     56|         try {
+     57|           await other.query("BEGIN");
+     58|           expect((await other.query("SELECT 1 FROM calls WHERE id = $1…
+       |                   ^
+     59|         } finally {
+     60|           await other.query("ROLLBACK");
+ ❯ transact src/db.ts:99:16
+ ❯ src/pr145-astra-ended.test.ts:53:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  23:08:58
+   Duration  2.45s (tests 72%, import 18%, transform 10%)
+

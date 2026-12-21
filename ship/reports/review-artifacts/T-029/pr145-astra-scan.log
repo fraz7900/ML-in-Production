@@ -1,37 +1,36 @@
 
- RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-review-astra/data/pr145-astra/head/projects/yaarian/services/backend
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-review-astra/data/pr145fresh/projects/yaarian/services/backend
 
- ❯ src/pr145-astra-scan.test.ts (3 tests | 3 failed) 103ms
-   × S0-1 rejects second account lock is FOR UPDATE 95ms
-   × S0-1 rejects unkeyed rows 3ms
-   × S0-1 rejects key only in a comment 3ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  23:07:29
+   Duration  210ms (transform 62%, import 19%, tests 14%, worker 4%)
 
- FAIL  src/pr145-astra-scan.test.ts > S0-1 rejects second account lock is FOR UPDATE
- FAIL  src/pr145-astra-scan.test.ts > S0-1 rejects unkeyed rows
- FAIL  src/pr145-astra-scan.test.ts > S0-1 rejects key only in a comment
-AssertionError: expected false to be true // Object.is equality
 
-- Expected
-+ Received
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-review-astra/data/pr145fresh/head/projects/yaarian/services/backend
 
-- true
-+ false
+ ❯ src/pr145-astra-scan.test.ts (4 tests | 2 failed) 12ms
+   × rejects non-owner NKU 7ms
+   × rejects FU following allowed own NKU 2ms
 
- ❯ src/pr145-astra-scan.test.ts:16:54
-     14|   expect(mutated).not.toBe(source);
-     15|   const results = s0Violations(new Map([["db.ts", read("db.ts")], ["co…
-     16|   expect(results.some(v=>v.rule.startsWith("S0-1"))).toBe(true);
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr145-astra-scan.test.ts > rejects non-owner NKU
+ FAIL  src/pr145-astra-scan.test.ts > rejects FU following allowed own NKU
+AssertionError: expected [] to not have a length of +0
+ ❯ src/pr145-astra-scan.test.ts:21:54
+     19|   ["FU alone (control)", keyed + fu],
+     20|   ["unkeyed own NKU (control)", own],
+     21| ])("rejects %s", (_, body) => expect(scan(body)).not.toHaveLength(0));
        |                                                      ^
-     17| });
-     18|
+     22|
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 
 
  Test Files  1 failed (1)
-      Tests  3 failed (3)
-   Start at  23:01:09
-   Duration  406ms (transform 55%, tests 37%, import 6%, worker 1%)
+      Tests  2 failed | 2 passed (4)
+   Start at  23:07:30
+   Duration  159ms (transform 58%, import 19%, tests 17%, worker 6%)
 

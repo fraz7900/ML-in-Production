@@ -1774,3 +1774,9 @@ WSL (as your normal user):
     2522 and 2523 are fixed. 258 tests pass.
   - #145 Astra round 1 relaunched fresh on codex-academic (the earlier attempt on codex-personal hit its limit).
   - Running: #145 suite, #143 Opus delta, #145 Astra.
+- 23:12 Dec 20: #145 serial suite at 6cd3367 gave 767/768.
+  - The one red was the new consent-off-locks "locks no ended call": a NOWAIT probe met a background worker's row lock.
+  - Test-only fix at 10b73e4 (+4 lines; the file passed 3 of 3 reruns). check.sh 0 at 10b73e4.
+  - Orchestrator decision: no full rerun. The rest of the suite is unchanged, and CI runs the full suite on 10b73e4.
+  - The Astra reviewer was told to review the delta read-only and record at 10b73e4.
+  - The implementer hit a dcg block (redirect to a variable path) and reran with a literal path. Logged.

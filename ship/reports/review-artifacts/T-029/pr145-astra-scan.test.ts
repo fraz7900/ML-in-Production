@@ -1,17 +1,21 @@
-import { readFileSync } from "node:fs";
+// Copy to services/backend/src and run with vitest on either revision.
 import { expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import { s0Violations } from "./lock-sites.js";
-const read = (path:string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
+const db = readFileSync(new URL("./db.ts", import.meta.url), "utf8");
+const keyed = 'await lockPairKeys(db, [me], "shared");';
+const own = 'await db.query("SELECT status FROM accounts WHERE id = $1 FOR NO KEY UPDATE", [me]);';
+const other = 'await db.query("SELECT status FROM accounts WHERE id <> $1 FOR NO KEY UPDATE", [me]);';
+const fu = 'await db.query("SELECT status FROM accounts WHERE id = $1 FOR UPDATE", [me]);';
+function scan(body: string) {
+  const fixture = 'async function settings(db, me) {\n' + body + '\n}';
+  return s0Violations(new Map([["db.ts", db], ["fixture.ts", fixture]]))
+    .filter(v => v.file === "fixture.ts" && v.rule.startsWith("S0-1"));
+}
 it.each([
-  ["second account lock is FOR UPDATE", 'await db.query("SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [me]);'],
-  ["unkeyed rows", 'await db.query("SELECT 1 FROM accounts WHERE id <> $1 FOR NO KEY UPDATE", [me]);'],
-  ["key only in a comment", ""],
-])("S0-1 rejects %s", (_, extra) => {
-  const source = read("consent/routes.ts");
-  const mutated = extra ? source.replace("if (own?.status", extra + "\n      if (own?.status")
-    : source.replace("await lockPairKeys(db, [me]", "// await lockPairKeys(db, [me]");
-  expect(mutated).not.toBe(source);
-  const results = s0Violations(new Map([["db.ts", read("db.ts")], ["consent/routes.ts", mutated]]));
-  expect(results.some(v=>v.rule.startsWith("S0-1"))).toBe(true);
-});
+  ["non-owner NKU", keyed + other],
+  ["FU following allowed own NKU", keyed + own + fu],
+  ["FU alone (control)", keyed + fu],
+  ["unkeyed own NKU (control)", own],
+])("rejects %s", (_, body) => expect(scan(body)).not.toHaveLength(0));
