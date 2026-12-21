@@ -1,14 +1,29 @@
 import { readFileSync } from "node:fs";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { containerProblems, leakCodes, nonLoopbackSockets, parseOwnedSockets, stackFromEnv } from "./webhook-stack-env.js";
+import { containerProblems, leakCodes, nonLoopbackSockets, parseDockerInspect, parseOwnedSockets, runDocker, stackFromEnv } from "./webhook-stack-env.js";
 
 // T-019.1g-ii fix 1 (PR #144 round 1): the stack-gated checks need a real Compose project, but their guards do not.
 // F-T-019-2405/2407 (fail fast), 2401 (no addresses in docs), 2406 and 2422 (override files), 2402/2424 (socket rules).
 
 const ports = { YAARIAN_LK_PORT: "27880", YAARIAN_LK_UDP: "27882", YAARIAN_WEBHOOK_PORT: "28081" };
 const project = "yaarian-t019-1g";
+
+it("reports only the fixed Docker failure code and exit status (F-T-019-2481, 2601)", async () => {
+  const address = "127.0.0.1:2376";
+  const stderr = `dial tcp ${address}: connect: connection refused`;
+  const run = vi.fn().mockRejectedValue(Object.assign(new Error(`Command failed: docker ps\n${stderr}`), { code: 1, stderr }));
+
+  const result = runDocker(["ps"], run);
+  await expect(result).rejects.not.toThrow(address);
+  await expect(result).rejects.toThrow(/^webhook_stack_docker_failed:1$/);
+  expect(run).toHaveBeenCalledWith("docker", ["ps"]);
+});
+
+it("reports a fixed code for malformed Docker inspect output (F-T-019-2621)", () => {
+  expect(() => parseDockerInspect("dial 127.0.0.1:2376")).toThrow(/^webhook_stack_inspect_invalid_json$/);
+});
 
 describe("stackFromEnv (F-T-019-2405, 2407)", () => {
   it("skips only when YAARIAN_WEBHOOK_STACK is completely unset", () => {
@@ -101,15 +116,13 @@ describe("socket parsing (F-T-019-2402, 2424)", () => {
       .toEqual(["tcp:0A:27881", "tcp:01:27880", "udp:07:27882"]);
   });
 
-  it("reports leaking sockets without addresses in the failure message (F-T-019-2461)", () => {
+  it("reports leaking sockets without addresses in their codes (F-T-019-2461, 2491)", () => {
     const sockets = parseOwnedSockets(dump(
       [row("0100007F:6CE8", "AC1301A0:AAAA", "01", "11")],
       [row("0400A8C0:6CEA", "00000000:0000", "07", "12")], ["11", "12"]));
     const codes = leakCodes(sockets);
+    expect(codes.join(",")).not.toMatch(/[0-9A-F]{8}/i);
     expect(codes).toEqual(["tcp:01:27880", "udp:07:27882"]);
-    const assertNoLeaks = () => expect(codes).toEqual([]);
-    expect(assertNoLeaks).toThrow();
-    expect(assertNoLeaks).not.toThrow(/0100007F|AC1301A0|0400A8C0|00000000/);
   });
 });
 
