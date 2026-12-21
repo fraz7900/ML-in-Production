@@ -14,6 +14,7 @@ import { activeFriendship, otherFriend, type FriendRow } from "../friends.js";
 import { HttpError, param, parse, requireSame } from "../http.js";
 import type { Services } from "../services.js";
 import { confirmOffer, viewerSide } from "./confirmation.js";
+import { readServingEra } from "./era.js";
 import { consentValue, issueOffer } from "./receipts.js";
 
 const SETTINGS_COLUMNS = `receive_calls AS "receiveCalls", quiet_hours AS "quietHours",
@@ -85,7 +86,7 @@ export async function warmEligibleFriendships(services: Services): Promise<void>
 }
 
 export function registerConsent(app: FastifyInstance, services: Services): void {
-  const { pool, delivery, rate } = services;
+  const { pool, delivery, rate, config } = services;
   for (const version of ["v1", "v2"] as const) registerOffers(version, app, services);
 
   app.post("/v2/friendships/:id/call-consent/confirm", async request => {
@@ -100,6 +101,7 @@ export function registerConsent(app: FastifyInstance, services: Services): void 
     });
     return change(pool, async db => {
       await db.query("SET LOCAL lock_timeout = '3s'");
+      await readServingEra(db, config.CONSENT_ERA); // D-180 fence: first, so the barrier and consent writers share one lock order
       const friendship = await activeFriendship(db, id, me);
       return CallConsentConfirmed.parse(await confirmOffer(db, friendship, me, receipt));
     });
@@ -133,7 +135,7 @@ export function registerConsent(app: FastifyInstance, services: Services): void 
 }
 
 function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Services): void {
-  const { pool, delivery } = services;
+  const { pool, delivery, config } = services;
   const v2 = version === "v2";
   const path = `/${version}/friendships/:id/call-consent`;
   app.get(path, async request => {
@@ -156,6 +158,7 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
     requireSame(body.friendshipId, id);
     return change(pool, async (db, deliver) => {
       if (v2) await db.query("SET LOCAL lock_timeout = '3s'");
+      await readServingEra(db, config.CONSENT_ERA); // D-180 fence: first, so the barrier and consent writers share one lock order
       const friendship = await activeFriendship(db, id, me);
       const friend = otherFriend(friendship, me);
       const warmed = await warmUp(db, friendship, await dbNow(db), deliver, services);

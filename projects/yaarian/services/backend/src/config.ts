@@ -60,6 +60,8 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
     LIVEKIT_INVENTORY_INTERVAL_SECONDS: integer(1, 3_600).default(15),
     LIVEKIT_INVENTORY_ROOMS_PER_PASS: integer(1, 1_000).default(50),
     DISCOVERY_CURSOR_SECRET: allowLocalDev ? cursorKey.default("yaarian-local-cursor-signing-only") : cursorKey, // pragma: allowlist secret
+    // The consent era authority (T-030 slice 5b, D-180): raised by the operator at every restore, never reused.
+    CONSENT_ERA: allowLocalDev ? integer(1).default(1) : integer(1),
     WARMUP_MIN_MESSAGES_EACH: integer(0).default(DEFAULT_WARMUP_POLICY.minMessagesEach),
     WARMUP_MIN_AGE_HOURS: integer(0).default(DEFAULT_WARMUP_POLICY.minAgeHours),
     REPORT_RETENTION_DAYS: integer(1, 365_000).default(30),
