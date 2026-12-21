@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "FAIL",
+  "reviewed_head": "6c61949d6a676d042cd8c264094da846658321c3",
+  "base": "55e63dce01955ce1ddbaeda3dc98b2eebb095df3",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-5",
+    "agent_id": "5cdc3ac3-ca6f-470a-8663-9be824716645"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/era.ts",
+    "projects/yaarian/services/backend/src/consent/receipts.ts"
+  ],
+  "written_at": "2026-12-21T00:38:17.536419+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-030-1122",
+      "severity": "MAJOR",
+      "class": "new",
+      "title": "The D-180 runtime fence is not wired into any consent write; a process on a different era keeps serving consent writes",
+      "location": "projects/yaarian/services/backend/src/consent/era.ts:59-70 (readServingEra has no caller outside tests); src/consent/routes.ts PUT /v1|v2/friendships/:id/call-consent and POST /v2/.../confirm",
+      "rule": "D-180: 'Runtime fence: the consent transaction reads the stored era; a process whose config era differs refuses consent writes with 503.' W4: 'fence stale primaries'. era.ts docstring: a process whose configured era differs (a stale primary, or a database restored beneath a running process) 'is fenced with 503 and serves nothing'.",
+      "evidence": "readServingEra is called only from consent-era.test.ts. The PR body says 'No route calls it yet (slice 6)'. But every consent write that exists today (v1/v2 PUT, v2 confirm) runs without it. Probe 1122: buildApp with CONSENT_ERA 1, stored era set to 2, PUT /v2/friendships/:id/call-consent {enabled:true} returns 200 and inserts the consents row (expected 503, no row). The same process also keeps serving GET, mint, join and ring from whatever is in the database. So a database restored beneath a running process (stored era below the process era) serves the restored ON until a restart, which is the case era.ts says is fenced.",
+      "reproduction": "ship/reports/review-artifacts/T-030/pr139-opus-probe.test.ts, test '1122' (copy to services/backend/data/pr139-opus/ and run: npx vitest run data/pr139-opus/pr139-opus-probe.test.ts -t 1122). Result at 6c61949: expected {served:503,on:0}, received {served:200,on:1}.",
+      "fix": "Either (a) call readServingEra(db, config.CONSENT_ERA) first in the v1/v2 consent PUT and confirm transactions. That gives 503 on mismatch and also orders them behind the barrier's era FOR UPDATE, which removes 1123. Or (b) the orchestrator records that D-180's fence covers only the slice 6 v3 transaction. Then this becomes a documentation MINOR: correct the era.ts docstring ('serves nothing') and the PR and README text, and state that a mismatched v1/v2 process is guarded only by runbook step 1.",
+      "decision": null,
+      "status": "open",
+      "file": "",
+      "test": "",
+      "line": 0
+    },
+    {
+      "id": "F-T-030-1121",
+      "severity": "MAJOR",
+      "class": "new",
+      "duplicate_of": "F-T-030-1101 (Astra)",
+      "title": "README restore step 4 tells the operator to look for consent_era_behind, but the executable prints only startup_failed",
+      "location": "projects/yaarian/services/backend/README.md 'Restoring from a backup (consent era)' step 4 and the 'CONSENT_ERA lower' bullet; src/index.ts catch block; src/logging.ts errorCodes allowlist",
+      "rule": "Documented behaviour (the new runbook) plus the brief's 'README restore runbook' acceptance item.",
+      "evidence": "EraBehind's message is consent_era_behind, but index.ts writes only 'startup_failed' to stderr. The logger emits only allowlisted codes and never logs the onReady error. An operator who sets too low an era gets the same output as a database outage or a lock timeout, and cannot follow step 4. The barrier's lock-timeout (55P03) and deadlock (40P01, see 1123) startup failures are also indistinguishable, and the README does not mention them.",
+      "reproduction": "pr139-opus-probe.test.ts test '1121': spawns tsx src/index.ts with DEPLOY_ENV=development, CONSENT_ERA=4, stored era 5. Exit code 1, output 'startup_failed\\n', no consent_era_behind.",
+      "fix": "Emit a fixed code for the era refusal (for example add consent_era_behind to the logging allowlist and log it, or print it from index.ts). Optionally also print a fixed code for a barrier lock timeout. Otherwise reword step 4.",
+      "decision": null,
+      "status": "open",
+      "file": "",
+      "test": "",
+      "line": 0
+    },
+    {
+      "id": "F-T-030-1123",
+      "severity": "MINOR",
+      "class": "new",
+      "title": "LOCK TABLE takes consents before friendships, the reverse of the v1/v2 writer order, so the barrier deadlocks instead of waiting",
+      "location": "projects/yaarian/services/backend/src/consent/era.ts resetConsent: LOCK TABLE consents, consent_owners, consent_writers, consent_ops, friendships IN EXCLUSIVE MODE",
+      "evidence": "A v1/v2 PUT holds the friendship row (activeFriendship -> lockFriendship FOR UPDATE, ROW SHARE on friendships) and then inserts into consents. The barrier gets consents EXCLUSIVE, then waits for friendships, and the writer then waits for consents: 40P01. In 3 of 3 runs Postgres aborted the barrier. That is safe, because everything rolls back, the era is not stored and the server does not start. But startup fails ('startup_failed') instead of waiting the documented 10 s. The PR body's claim that 'v1/v2 writes are excluded by the table lock' really means one side is killed. This only happens while another process is still writing (runbook step 1), hence MINOR.",
+      "reproduction": "pr139-opus-probe.test.ts test '1123': expected {barrier:'reset=true', writer:'committed', left:0}; received {barrier:'failed 40P01', writer:'committed', left:1} (3/3).",
+      "fix": "Lock friendships first, or take the era fence first in the v1/v2 transactions (1122 option a). Then add 1123 as a regression test.",
+      "decision": null,
+      "status": "open",
+      "file": "",
+      "test": "",
+      "line": 0
+    },
+    {
+      "id": "F-T-030-1124",
+      "severity": "MINOR",
+      "class": "new",
+      "title": "No test bites if the barrier's table lock is removed",
+      "location": "projects/yaarian/services/backend/src/consent-era.test.ts",
+      "evidence": "Mutation (Edit tool, restored): deleting the LOCK TABLE line from resetConsent leaves consent-era.test.ts 17/17 green. No test runs a v1/v2-style consent write concurrently with the barrier. Without the lock, an in-flight legacy ON whose row did not exist yet commits after the DELETE and survives into the new era.",
+      "reproduction": "Mutation result above. Probe 1123 is the missing test; once 1123 is fixed it should pass with the lock and fail without it.",
+      "fix": "Add a concurrency test like probe 1123 (legacy writer holding the friendship row while the barrier starts) asserting the barrier waits, resets, and no ON survives.",
+      "decision": null,
+      "status": "open",
+      "file": "",
+      "test": "",
+      "line": 0
+    }
+  ]
+}
