@@ -3949,7 +3949,7 @@ six are the recommended options"). The operator's message, quoted:
   Do not widen it to every glob in ship/critical_paths.txt. Base moves in `.github/**` are covered by rule 4 (CI must
   be green at new_head). Widening the list is a question for the human after the shadow period.
 
-## D-205 (PENDING; asked 2026-12-21 ~02:20 EST): T-029 S2a (#145) after the D-203 narrow pass
+## D-205 (ANSWERED, see D-207; asked 2026-12-21 ~02:20 EST): T-029 S2a (#145) after the D-203 narrow pass
 
 - Asked by: the orchestrator. D-203 was the human-approved last pass.
 - Facts:
@@ -3981,7 +3981,7 @@ six are the recommended options"). The operator's message, quoted:
   (b) One more narrow pass to cover the listed evasions (comma joins, schema prefix, ONLY, concatenation, binding
       checks), then one Astra and one Opus check. Likely to surface the next evasion; no production impact.
 
-## D-206 (PENDING; asked 2026-12-21 ~02:45 EST): T-031 (#150) after round 2
+## D-206 (ANSWERED, see D-208; asked 2026-12-21 ~02:45 EST): T-031 (#150) after round 2
 
 - Asked by: the orchestrator, under review protocol 4.4.
 - Facts:
@@ -4012,3 +4012,26 @@ six are the recommended options"). The operator's message, quoted:
       the shadow period. The shadow compares every result with the reviewers, and promotion needs zero
       disagreements.
       Faster, but the shadow would start with a known false ELIGIBLE.
+
+## D-207 (2026-12-21 01:52 EST): answer to D-205 Q1 (#145)
+
+- Channel: relayed by the operator under the human's standing instruction "take your RECOMMENDED options" (the human
+  can override). Operator, verbatim: "D-205 Q1 = (a) RECOMMENDED ...: accept the remaining regex lock-site scan
+  evasions (1001/1002/1202/1241, 1261-1263) as a known limit, backlog 'syntax-tree lock-site scan before beta' plus
+  the 1242/1264 nits, code stays at 2a6e417, then ONE fresh Astra confirmation at 2a6e417 recording PASS and citing
+  D-205 (Opus already PASS at this head, T-029.48)."
+- Note from the operator: a FAIL record (T-029.47) exists at that head, so the standing rule will not merge #145.
+  The operator asks the human for an explicit yes once the confirmation PASS is recorded.
+- Changes: F-T-029-1001/1002/1202/1241/1261/1262/1263/1242/1264 go to the backlog task "syntax-tree lock-site scan
+  before beta".
+
+## D-208 (2026-12-21 01:52 EST): answer to D-206 Q1 (#150)
+
+- Channel: relayed by the operator under the same standing instruction. Operator, verbatim: "D-206 Q1 = (a)
+  RECOMMENDED, same standing instruction: one narrow Sol pass on #150 (141 merge-history rules, 161 stricter rule-3
+  reading, Astra's three repros + the 162 test committed FIRST as failing tests), then ONE Astra + ONE Opus check of
+  that delta. Use codex-personal for the Astra delta (not the implementer's seat codex-work) and Opus on claude5 or
+  claude4 at medium."
+- Changes:
+  - Brief data/T-031.fix2.md.
+  - #150 stays human-merged (scripts/**).
