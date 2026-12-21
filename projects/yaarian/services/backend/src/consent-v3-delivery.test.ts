@@ -1,0 +1,142 @@
+// T-030 slice 6b (design #106 section 11 W2 "Event protocol yaarian.v3", 11.5 item 4; D-182): the v3 socket protocol is
+// negotiated by subprotocol only when CONSENT_V3_ENABLED is on, mirrors v2 with `v: 3`, and mints the ordered offer for
+// every consent.updated at dispatch. v1 and v2 sockets are unchanged and never see v3 frames. Real Postgres and sockets.
+import { randomUUID } from "node:crypto";
+
+import {
+  newOpaqueId, OrderedConsentReply, RegisterResponse, ServerEvent, ServerEventV2, ServerEventV3,
+} from "@yaarian/shared";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { buildApp, startServer } from "./app.js";
+import { isolatedDatabase, skipDbTests } from "./test-db.js";
+
+const path = (id: string, version = 3) => `/v${version}/friendships/${id}/call-consent`;
+const until = async (condition: () => boolean, ms = 4_000) => {
+  for (const start = Date.now(); !condition(); await new Promise<void>(resolve => setTimeout(resolve, 20))) {
+    if (Date.now() - start > ms) throw new Error("timed out");
+  }
+};
+
+describe.skipIf(skipDbTests)("T-030 slice 6b v3 socket protocol (requires compose; YAARIAN_DB_TESTS=0 skips)", { timeout: 30_000 }, () => {
+  let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
+  let app: ReturnType<typeof buildApp>;
+  let port: number;
+  let counter = 0;
+  const build = (enabled: boolean) => buildApp({ ...suite, config: { ...suite.config, CONSENT_V3_ENABLED: enabled } });
+  beforeAll(async () => { suite = await isolatedDatabase(); app = build(true); port = await startServer(app, 0); }, 15_000);
+  afterAll(async () => { for (const socket of app?.websocketServer.clients ?? []) socket.terminate(); await app?.close(); await suite?.close(); }, 15_000);
+
+  const send = (method: "GET" | "PUT" | "POST", url: string, who: RegisterResponse, payload?: object, headers: Record<string, string> = {}) =>
+    app.inject({ method, url, headers: { authorization: `Bearer ${who.sessionToken}`, ...headers }, ...(payload && { payload }) });
+  async function user() {
+    const response = await app.inject({ method: "POST", url: "/v1/accounts", payload: { installId: randomUUID(),
+      handle: `v3_sock_${++counter}`, clientVersion: "1.0.0", acceptedTermsVersion: "2026-12-16", declaredAdult: true } });
+    return RegisterResponse.parse(response.json());
+  }
+  async function friends() {
+    const [a, b] = (await Promise.all([user(), user()])).sort((x, y) => (x.accountId < y.accountId ? -1 : 1));
+    const id = newOpaqueId("fshp");
+    await suite.pool.query("INSERT INTO friendships (id, account_a, account_b, since, warmed_up_at) VALUES ($1, $2, $3, now(), now())",
+      [id, a!.accountId, b!.accountId]);
+    return { id, a: a!, b: b! };
+  }
+  type Friends = Awaited<ReturnType<typeof friends>>;
+
+  async function watch(who: RegisterResponse, protocol: string) {
+    const socket = new WebSocket(`ws://127.0.0.1:${port}/v1/events`, [protocol, who.sessionToken]);
+    const frames: Array<Record<string, unknown>> = [];
+    socket.addEventListener("message", event => frames.push(JSON.parse(String(event.data)) as Record<string, unknown>));
+    await new Promise<void>((resolve, reject) => {
+      socket.addEventListener("open", () => resolve(), { once: true });
+      socket.addEventListener("error", () => reject(new Error("upgrade failed")), { once: true });
+    });
+    const closed = new Promise<void>(resolve => socket.addEventListener("close", () => resolve(), { once: true }));
+    return { socket, frames, closed, consent: () => frames.filter(frame => frame.type === "consent.updated") };
+  }
+  type Watch = Awaited<ReturnType<typeof watch>>;
+  const upgrade = (target: number, protocols: string[]) => new Promise<boolean>(resolve => {
+    const socket = new WebSocket(`ws://127.0.0.1:${target}/v1/events`, protocols);
+    socket.addEventListener("open", () => { socket.close(); resolve(true); }, { once: true });
+    socket.addEventListener("error", () => resolve(false), { once: true });
+  });
+
+  // Events of one account are delivered in order, so a settings event proves every earlier event was delivered or dropped.
+  async function fence(who: RegisterResponse, ...watchers: Watch[]) {
+    const minute = 1 + (++counter % 1000);
+    expect((await send("PUT", "/v1/me/call-settings", who, { receiveCalls: false, quietHours: { startUtcMinute: minute, endUtcMinute: 1439 } })).statusCode).toBe(200);
+    for (const w of watchers) await until(() => w.frames.some(f => f.type === "call_settings.updated" && JSON.stringify(f).includes(`"startUtcMinute":${minute}`)));
+  }
+  const write = (f: Friends, who: RegisterResponse, fields: object = {}) => send("PUT", path(f.id), who,
+    { friendshipId: f.id, enabled: true, writer: randomUUID(), op: randomUUID(), writeSeq: 1, base: 0, era: 1, ...fields });
+
+  it("negotiates yaarian.v3 by subprotocol only when the switch is on; v1 and v2 stay, and two protocols are refused", async () => {
+    const who = await user();
+    expect(await upgrade(port, ["yaarian.v3", who.sessionToken])).toBe(true);
+    expect(await upgrade(port, ["yaarian.v2", who.sessionToken])).toBe(true);
+    expect(await upgrade(port, ["yaarian.v1", who.sessionToken])).toBe(true);
+    expect(await upgrade(port, ["yaarian.v3", "yaarian.v2", who.sessionToken])).toBe(false);
+    const off = build(false);
+    const offPort = await startServer(off, 0);
+    try {
+      expect(await upgrade(offPort, ["yaarian.v3", who.sessionToken])).toBe(false);
+      expect(await upgrade(offPort, ["yaarian.v2", who.sessionToken])).toBe(true);
+    } finally {
+      for (const socket of off.websocketServer.clients) socket.terminate();
+      await off.close();
+    }
+    expect((await watch(who, "yaarian.v3")).socket.protocol).toBe("yaarian.v3");
+  });
+
+  it("echoes a v3 write once to the writer's v3 sockets with an offer minted at dispatch, and to no v2 socket or friend", async () => {
+    const f = await friends();
+    const [mine3, mine2, theirs3] = [await watch(f.a, "yaarian.v3"), await watch(f.a, "yaarian.v2"), await watch(f.b, "yaarian.v3")];
+    const on = OrderedConsentReply.parse((await write(f, f.a)).json());
+    await until(() => mine3.consent().length === 1); // an offer is minted from the state at dispatch, so wait before the next write
+    await write(f, f.a, { enabled: false, writeSeq: 2 });
+    await until(() => mine3.consent().length === 2);
+    const [first, second] = mine3.consent().map(frame => ServerEventV3.parse(frame));
+    expect(first).toMatchObject({ v: 3, type: "consent.updated", offer: { mine: true, era: 1, ownVersion: on.offer.ownVersion } });
+    expect(second).toMatchObject({ offer: { mine: false, ownVersion: on.offer.ownVersion + 1 } });
+    const receipt = first!.type === "consent.updated" ? first!.offer.receipt : "";
+    expect((await send("POST", `${path(f.id)}/confirm`, f.a, { receipt })).statusCode).toBe(200);
+    await fence(f.a, mine3, mine2);
+    await fence(f.b, theirs3);
+    expect(mine3.consent()).toHaveLength(2);
+    expect(mine2.consent()).toHaveLength(0);
+    expect(theirs3.consent()).toHaveLength(0);
+  });
+
+  it("mints an ordered offer for a legacy producer's consent.updated on a v3 socket, and a v2 offer on a v2 socket", async () => {
+    const f = await friends();
+    const [v3, v2] = [await watch(f.a, "yaarian.v3"), await watch(f.a, "yaarian.v2")];
+    expect((await send("PUT", path(f.id, 2), f.a, { friendshipId: f.id, enabled: true })).statusCode).toBe(200);
+    await until(() => v3.consent().length === 1 && v2.consent().length === 1);
+    expect(ServerEventV3.parse(v3.consent()[0])).toMatchObject({ v: 3, offer: { mine: true, mutual: false, warmedUp: true, era: 1, ownVersion: 0 } });
+    expect(ServerEventV2.parse(v2.consent()[0])).toMatchObject({ v: 2, offer: { mine: true } });
+    expect(v2.consent()[0]!.offer).not.toHaveProperty("era");
+  });
+
+  it("mirrors non-consent events with v: 3 and gives every socket only frames of its own protocol", async () => {
+    const who = await user();
+    const [v3, v2, v1] = [await watch(who, "yaarian.v3"), await watch(who, "yaarian.v2"), await watch(who, "yaarian.v1")];
+    await fence(who, v3, v2, v1);
+    expect(ServerEventV3.parse(v3.frames[0])).toMatchObject({ v: 3, type: "call_settings.updated" });
+    expect(ServerEventV2.parse(v2.frames[0])).toMatchObject({ v: 2 });
+    expect(ServerEvent.parse(v1.frames[0])).toMatchObject({ v: 1 });
+    for (const [socket, version] of [[v3, 3], [v2, 2], [v1, 1]] as const) expect(socket.frames.every(frame => frame.v === version)).toBe(true);
+  });
+
+  it("closes a v3 socket instead of sending an unminted consent event when the era fence refuses the mint", async () => {
+    const f = await friends();
+    const v3 = await watch(f.a, "yaarian.v3");
+    await suite.pool.query("UPDATE consent_era SET era = 2");
+    try {
+      expect((await send("PUT", path(f.id, 2), f.a, { friendshipId: f.id, enabled: true })).statusCode).toBe(200);
+      await v3.closed;
+      expect(v3.consent()).toHaveLength(0);
+    } finally {
+      await suite.pool.query("UPDATE consent_era SET era = 1");
+    }
+  });
+});
