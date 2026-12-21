@@ -3762,7 +3762,7 @@ six are the recommended options"). The operator's message, quoted:
   barrier, TB2/D-180) is not negotiable for staging/prod; (b) would change the reviewed design."
 - Changes: brief data/T-019.1g-i.int1.md. #144 stays stacked on #143.
 
-## D-198 (PENDING; asked 2026-12-21 ~00:45 EST): T-019 slice 1g-i (#143) after the D-197 integration pass
+## D-198 (ANSWERED, see D-199; asked 2026-12-21 ~00:45 EST): T-019 slice 1g-i (#143) after the D-197 integration pass
 
 - Asked by: the orchestrator. The D-197 pass was the human-approved last pass.
 - Facts:
@@ -3792,3 +3792,21 @@ six are the recommended options"). The operator's message, quoted:
       - Classify 2501 as pre-existing (= F-T-030-1423, backlog, cleanup before beta).
   (b) Same as (a), plus give the migration and the barrier separate startup deadlines (2501). This is a bigger
       restructure of the startup plugins, with more risk of new findings.
+
+## D-199 (2026-12-20 22:54 EST): answer to D-198 Q1 (#143 after the D-197 pass)
+
+- Channel: relayed by the operator under the human's standing instruction "take your RECOMMENDED options" (the human
+  can override). Operator, verbatim: "D-198 Q1 = (a) RECOMMENDED, under the human's standing instruction 'take your
+  RECOMMENDED options' (the human can override): one tiny pass on #143 by the 1g implementer: add 'if (closing)
+  return;' right after the migration (2502/2521) and commit Opus's repro (pr143-int-opus-close.test.ts) FIRST as a
+  failing test; make the 2522 test drive the 10 s timeout; add the 2523 join-check.md sentence; leave era.ts comments
+  to a follow-up (main's barrier code stays unchanged); classify 2501 as pre-existing (= F-T-030-1423, backlog, cleanup
+  before beta; fails closed). Then ONE Astra + ONE Opus check of that delta. NOTE #143 is also DIRTY against main
+  (5f3f5dc): fold the merge-main chore into the same pass (or run it first) so the delta checks run on a CLEAN head,
+  and the standing rule can merge it with no FAIL at that head."
+- Changes:
+  - The merge-main chore runs first, then the tiny pass, on #143.
+  - F-T-019-2501 becomes pre-existing (= F-T-030-1423, backlog).
+  - #144 follows after #143 merges.
+- Note: the operator's message is timestamped 22:54 EST Dec 20, which is the real clock. The orchestrator's own "~00:45
+  Dec 21" stamps on D-198 and nearby m1-progress entries ran ahead again; a correction follows in m1-progress.

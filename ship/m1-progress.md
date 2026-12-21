@@ -1743,3 +1743,8 @@ WSL (as your normal user):
   - #143 Opus delta check FAIL at 28f1bbb, recorded as T-019.115 (89b55715). 2381 is fixed; MAJOR 2521 (= 2502) is
     the dropped closing check; 2501 is judged pre-existing (= 1423); new MINORs 2522 and 2523.
   - D-198 PENDING is asked; #143 is blocked on it.
+- 22:55 Dec 20 (real clock, checked with `date`):
+  - CORRECTION: the entries above stamped "~23:05 Dec 20" through "~00:45 Dec 21" ran ahead of the real clock. They
+    all happened between about 21:50 and 22:54 Dec 20.
+  - D-199 (the answer to D-198) is recorded. #143 merge-main chore plus the tiny pass were assigned to 81ee07fe.
+  - Running: T-029 S2a, #143 chore and pass.
