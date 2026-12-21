@@ -1617,3 +1617,10 @@ WSL (as your normal user):
   - #141 now has PASS records at dc59749 (Opus T-030.42, Astra T-030.44); the older FAIL is T-030.39. CI is green.
   - #141's base is still #139's branch. After #139 merges: retarget #141 to main and run its merge-main chore. The
     head then changes, so restack checks are needed before any merge.
+- ~22:30 Dec 20:
+  - #144 Opus round 1 PASS, recorded as T-019.111 (dd156ce5, at 56c5ed6). Opus ran the stack live: 5/5 tests
+    passed, only two loopback sockets including during media, and a bad config is caught.
+  - It grades all of Astra's MAJORs MINOR. It notes the public-repo rule is not in PROJECT.md (it comes from the
+    operator and orchestrator briefs), and that the repo already has 192.168.1.20 in tests (backlog check).
+  - New MINORs: 2421-2424.
+  - #144 fix pass 1 covers all 11 findings (brief data/T-019.1g-ii.fix1.md), to 81ee07fe.

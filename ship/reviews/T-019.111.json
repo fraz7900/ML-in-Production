@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "56c5ed618752f1e30f21be633f6cbb6b66d8bac8",
+  "base": "8de9871bf78b01c0fb91f111b37140cfd122832b",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-5",
+    "agent_id": "dd156ce5-7487-4195-bdc1-d1a76f6f923b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-21T03:02:52.538072+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PR #144 (T-019 slice 1g-ii) Opus second review, round 1, diff 8de9871...56c5ed618752f1e30f21be633f6cbb6b66d8bac8. Verdict PASS: no new or regression BLOCKER or MAJOR. Verified live on an own Compose project (yaarian-r144o, LiveKit v1.14.1, host networking): webhook-stack.test.ts 5/5 (four repeats), exactly two LiveKit sockets 127.0.0.1:<LK_PORT>/tcp and 127.0.0.1:<LK_UDP>/udp at idle AND during two-way media, absent-room join refused with 404, signature verification load-bearing (wrong backend secret fails the test). A mutated override (auto_create true, no rtc.interfaces/ips, tcp_port set) reproduces the documented leak (UDP on every interface, RTC TCP on *) and fails the socket and absent-room tests. Four new MINORs below (2421-2424). On Astra's round 1: the defects in 2401, 2402, 2403 and 2405 are real but I grade all four MINOR (no named PROJECT.md rule for 2401; for 2402, 2403 and 2405 no reproduction where the file passes while a claim is false); agree 2404 and 2406 MINOR; agree 2407 MINOR except its cleanup point (the PR body's teardown works on Compose v5.8.0). Evidence: pr144-opus-results.txt, pr144-opus-probe.mjs.",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "id": "F-T-019-2421",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/webhook-stack.test.ts",
+        "line": 169,
+        "title": "The signed-event test is flaky: LiveKit's ~15 s webhook retries from earlier tests or runs land in its exact inbox assertion",
+        "evidence": "LiveKit v1.14.1 retries each webhook 5 times over about 15 s (resource_url_notifier.go: 'giving up after 5 attempt(s)', queueDuration 14.8 s). participant_joined events from the previous run's media test, and room_finished from afterEach deleteRoom, are delivered to whichever listener next binds YAARIAN_WEBHOOK_PORT. The backend test asserts rows toEqual exactly [room_started done]. Live: 2 of about 14 back-to-back runs on one stack failed (rows [room_started, participant_joined, participant_joined], and once 3 rows). It is a false failure, never a false pass. Fix: assert that a done room_started row exists (count room_started rows = 1) instead of exact equality, or correlate it with this test's room.",
+        "test": "ship/reports/review-artifacts/T-019/pr144-opus-results.txt section 7",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2422",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/infra/docker-compose.webhook.yml",
+        "line": 12,
+        "title": "Nothing stops the override from being applied to the shared default project",
+        "evidence": "Without -p, 'docker compose -f infra/docker-compose.yml -f infra/docker-compose.webhook.yml config' resolves to name 'yaarian' (the shared project, whose postgres/redis/livekit containers are running) with livekit network_mode host. An 'up' without -p would recreate the shared LiveKit with host networking and the webhook, which design section 5 says must never happen. Only the comment guards against it. Hardening: add a top-level 'name: ${YAARIAN_WEBHOOK_STACK:?set a yaarian-t019-* project}' to the override (-p still wins), so a run without a project name fails.",
+        "test": "ship/reports/review-artifacts/T-019/pr144-opus-results.txt section 10",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2423",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/webhook-stack.test.ts",
+        "line": 118,
+        "title": "The non-loopback negative check probes only the signaling port, the one port bind_addresses already confines",
+        "evidence": "Supplements Astra 2402. In the mutated override, signaling stayed on 127.0.0.1:37980 while RTC TCP listened on *:37981 and RTC UDP on every interface. The probe connects only to YAARIAN_LK_PORT, so it would report 'refused' for exactly that leaky configuration. Only the socket inspection catches the leak; it did catch it. Also probe YAARIAN_LK_TCP (TCP) on the non-loopback address, and require ECONNREFUSED as in 2402.",
+        "test": "ship/reports/review-artifacts/T-019/pr144-opus-results.txt section 4",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2424",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/webhook-stack.test.ts",
+        "line": 111,
+        "title": "Socket inspection runs only at idle, before any participant or media exists",
+        "evidence": "The loopback assertion runs in the first test, before any join, so sockets created per session (ICE, TURN or TCP fallback) are never inspected. Live, during two-way media, LiveKit owned 5 sockets, all loopback (pr144-opus-probe.mjs active-sockets, exit 0), so the claim holds today. The test does not prove it. Re-run containerSockets inside the two-way media test while both peers are connected, allowing ESTABLISHED TCP on 127.0.0.1.",
+        "test": "ship/reports/review-artifacts/T-019/pr144-opus-probe.mjs (active-sockets)",
+        "decision": null
+      }
+    ],
+    "astra_round1_positions": {
+      "F-T-019-2401": "Agree the literal is there and should go (one-line fix). Severity MINOR, not MAJOR. The 'no non-loopback addresses' line is in the orchestrator's review brief, not in PROJECT.md, docs/threat-model.md or tasks/T-019*.md. The value is the generic WSL2 DNS-tunnel address, the same on every WSL2 host and not user-identifying, and the repo already has private-range literals in tests (192.168.1.20 in mobile and shared tests). If the orchestrator treats its brief as the written acceptance criterion, MAJOR is defensible; that is the orchestrator's call.",
+      "F-T-019-2402": "Agree with the weakness, MINOR. Live on this host the probe ran (2 non-internal IPv4 interfaces) and got a real ECONNREFUSED. The skip, timeout and other-error paths cannot turn a leaky configuration into a pass, because the socket inspection's first assertion fails first (mutation, results section 4). See also 2423: the probe targets the wrong port.",
+      "F-T-019-2403": "Agree in kind, MINOR. Live: an absent room gives '404 ... requested room does not exist'; a wrong-secret token gives 401, and both pass rejects.toThrow(). A false pass needs auto_create true AND a broken token at once. A broken token also fails the media test, which uses the same token helper, and the auto_create:true mutation fails this test. Fix: match /room does not exist|404/.",
+      "F-T-019-2404": "Agree, MINOR. The PR body says 'gets a 204', but the test never observes the status. The fresh isolated schema and the fresh log array rule out pre-existing rows or counts. Delayed deliveries are real (2421).",
+      "F-T-019-2405": "Defect real but MINOR, not MAJOR. Live with a wrong project name: test 1 fails ('docker exec' with an empty id) and the file exits 1 every time (5/5). The exact-port socket assertion ties the LiveKit on YAARIAN_LK_PORT to the named project, so a passing file proves the other tests ran against it. What remains: side effects (random-name room create, join, delete) against whatever LiveKit is on the port before the failure, and filtered runs. A beforeAll project check is a good hardening.",
+      "F-T-019-2406": "Agree, MINOR.",
+      "F-T-019-2407": "Agree MINOR on build:shared (reproduced: vitest cannot resolve @yaarian/shared without it) and on requiring a nonempty project name (reproduced: an empty name skips all 5 and exits 0). Disagree on cleanup: 'docker compose -p <name> down' with no -f files and no profile removed the media-profile LiveKit container on Compose v5.8.0 (results section 9)."
+    }
+  }
+}

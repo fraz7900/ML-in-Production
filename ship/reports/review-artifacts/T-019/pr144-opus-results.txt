@@ -1,0 +1,67 @@
+PR #144 (T-019 slice 1g-ii) Opus round-1 live results. Head 56c5ed618752f1e30f21be633f6cbb6b66d8bac8, diff 8de9871...HEAD.
+Own Compose projects only: yaarian-r144o (ports 37880/37881/37882, webhook 38081) and yaarian-r144o-mut
+(37980/37981/37982, webhook 38181). Both torn down without -v. Shared project "yaarian" not touched (still Up 21 h).
+Docker Compose v5.8.0, LiveKit v1.14.1, Linux (WSL2 kernel), host networking.
+Setup: npm ci --ignore-scripts; npm run build:shared (needed: without it vitest fails to resolve @yaarian/shared).
+
+1. PR test file against the unmodified override (yaarian-r144o)
+   YAARIAN_WEBHOOK_STACK=yaarian-r144o YAARIAN_LK_PORT=37880 YAARIAN_LK_UDP=37882 YAARIAN_WEBHOOK_PORT=38081 \
+     npx vitest run src/webhook-stack.test.ts
+   -> Tests 5 passed (5). Repeated 3 more times: 5/5 each.
+   Host view (ss -ltnup): exactly "udp 127.0.0.1:37882" and "tcp LISTEN 127.0.0.1:37880".
+   LiveKit log: nodeIP 127.0.0.1, bindAddresses ["127.0.0.1"], rtc.portUDP 37882, "starting in development mode".
+
+2. Sockets during active two-way media (not only at idle; the PR checks idle only)
+   node pr144-opus-probe.mjs active-sockets
+   -> 5 sockets owned by LiveKit PID 1, all families/all states: tcp LISTEN 127.0.0.1:37880, 3 established
+      127.0.0.1:37880<->127.0.0.1:*, udp 127.0.0.1:37882. nonLoopbackLocal: []  (exit 0). Claim holds under media.
+
+3. Absent-room refusal: what the PR assertion accepts
+   node pr144-opus-probe.mjs absent-room
+   absent room, valid token        -> rejected: "404 Not Found - requested room does not exist"   prTestWouldPass=true
+   absent room, wrong-secret token -> rejected: "401 Unauthorized - ... token signature is invalid" prTestWouldPass=true
+   existing room, wrong-secret     -> rejected 401, room listed                                    prTestWouldPass=false
+   => `rejects.toThrow()` does not distinguish the 404 admission refusal from a 401 (agrees with Astra 2403 in kind).
+
+4. Mutation: override with auto_create true, rtc.interfaces/ips removed, rtc.tcp_port = YAARIAN_LK_TCP
+   (Edit-tool mutation, override restored immediately after `up`; git status clean afterwards)
+   ss -ltnup on the mutated project:
+     udp <docker bridge 1>:37982 / <docker bridge 2>:37982 / <docker bridge 3>:37982 / <WSL eth0>:37982 /
+         <WSL lo secondary>:37982 / 127.0.0.1:37982   (addresses redacted; public repo)
+     tcp LISTEN 127.0.0.1:37980      <- signaling stays loopback (bind_addresses)
+     tcp LISTEN *:37981              <- RTC TCP on every address
+   PR test file: "binds every ... loopback" FAILED (tcp6 + non-loopback udp found); "refuses a join to a room that does
+   not exist" FAILED (promise resolved instead of rejecting); other 3 passed.
+   => the doc's measurement claim is reproduced, and the socket inspection and absent-room test both catch the regression.
+   => note: the non-loopback TCP probe targets only YAARIAN_LK_PORT (37980), which stayed loopback in the mutation; the
+      leaking RTC TCP port (37981) and UDP are never probed (F-T-019-2423).
+
+5. Signature verification is load-bearing in the "real signed event" test
+   Edit mutation: LIVEKIT_API_SECRET "r144o-wrong" in that test's readConfig; run with -t "real signed"
+   -> FAILED "expected 0 to be greater than 0" (no livekit_event_ignored: the receiver rejected the signature). Restored.
+
+6. Wrong / empty project name (Astra 2405, 2407)
+   YAARIAN_WEBHOOK_STACK=yaarian-r144o-absent (good stack on the ports): test 1 fails ("docker exec  sh ..." with empty id),
+   tests 2-5 still run against the port; file exit 1. Repeated 5x: always exit 1. A wrong name never yields a passing file.
+   YAARIAN_WEBHOOK_STACK= (empty): "Test Files 1 skipped, Tests 5 skipped", exit 0.
+
+7. Flaky "real signed event" test: stale LiveKit webhook retries land in its exact-equality inbox assertion (F-T-019-2421)
+   Instrumented (temporary stderr line of the inbox rows, restored afterwards; git diff clean), 8 back-to-back runs on
+   the same stack plus 4 earlier + 1 uninstrumented:
+     run 7 (correct project): rows = [room_started done, participant_joined done, participant_joined done] -> FAILED
+     earlier uninstrumented run (wrong project name): "expected [ Array(3) ] to deeply equal [ { kind: 'room_started' } ]"
+     all other runs: [room_started done]
+   LiveKit log shows why: webhook/resource_url_notifier.go "failed to send webhook ... participant_joined ... queueDuration
+   14.8s ... giving up after 5 attempt(s) ... sendDuration 15.0s" - events from the previous run's media test (and
+   room_finished from each afterEach deleteRoom) keep retrying for ~15 s after their listener closed and are delivered to
+   whichever listener next binds YAARIAN_WEBHOOK_PORT. 2 of ~14 runs failed.
+
+8. Non-loopback probe outcome on this host: 2 non-internal IPv4 interfaces; connect to the first one on 37880/37881/37882
+   -> ECONNREFUSED for each (the probe path ran and was a genuine refusal here).
+
+9. PR body CI teardown `docker compose -p <name> down` (no -f files, no COMPOSE_PROFILES) run from projects/yaarian:
+   removed yaarian-r144o-livekit-1, exit 0, no containers left. Works on Compose v5.8.0.
+
+10. Override applied without -p (read-only `docker compose ... config`):
+    name: yaarian | livekit network_mode: host  -> resolves to the SHARED project, whose containers
+    yaarian-postgres-1, yaarian-redis-1, yaarian-livekit-1 exist. Nothing in the file prevents that (F-T-019-2422).
