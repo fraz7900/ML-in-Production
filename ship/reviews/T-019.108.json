@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "FAIL",
+  "reviewed_head": "56c5ed618752f1e30f21be633f6cbb6b66d8bac8",
+  "base": "8de9871bf78b01c0fb91f111b37140cfd122832b",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "fefd233b-6974-465e-88ae-bc5067a8c212"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-21T02:38:49.654068+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "PR #144 round 1, 8de9871...56c5ed618752f1e30f21be633f6cbb6b66d8bac8. FAIL. Four new MAJOR and three MINOR findings. Docker daemon denied access. No live socket or media results. Compose rendering, backend typecheck and detect-secrets passed for defaults. Run node pr144-astra-checks.cjs by path from repo root for isolated callback reproductions.",
+    "findings": [
+      {
+        "id": "F-T-019-2401",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 702,
+        "title": "Implementation notes publish a non-loopback IPv4 literal",
+        "evidence": "The new WSL2 example contains one non-loopback IPv4 address. This violates the explicit public-repository restriction. Describe the secondary address without its value.",
+        "test": "ship/reports/review-artifacts/T-019/pr144-astra-checks.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2402",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/webhook-stack.test.ts",
+        "line": 116,
+        "title": "The required non-loopback refusal can pass without a probe",
+        "evidence": "Section 5 requires socket inspection plus a negative check. With valid fixture socket tables, the actual callback succeeds with no external IPv4 interface, on timeout, and on EACCES. A successful connection correctly fails. Require a usable address and ECONNREFUSED, and fail inconclusive probes with a fixed message.",
+        "test": "ship/reports/review-artifacts/T-019/pr144-astra-checks.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2403",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/webhook-stack.test.ts",
+        "line": 129,
+        "title": "An SDK failure counts as an absent-room admission refusal",
+        "evidence": "The section 5 test passes when connect fails locally before signaling and listRooms returns empty. The media test uses other clients and rooms. Check an admission-specific response from v1.14.1 or exercise a validated signaling request with a matching positive control. Keep raw errors out of logs.",
+        "test": "ship/reports/review-artifacts/T-019/pr144-astra-checks.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2404",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/webhook-stack.test.ts",
+        "line": 165,
+        "title": "The signed-event test cannot substantiate the claimed 204",
+        "evidence": "The callback passes with a prior ignored count and done row and no new delivery. It never observes the HTTP status. The real isolated database reduces cross-run state, but delayed callbacks and a response regression remain indistinguishable. Observe the response for the matching room_started and correlate its event ID to the completed row without logging payloads.",
+        "test": "ship/reports/review-artifacts/T-019/pr144-astra-checks.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2405",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/webhook-stack.test.ts",
+        "line": 104,
+        "title": "A missing or mismatched Compose project does not stop later room operations",
+        "evidence": "Section 5 requires a dedicated LiveKit. Project lookup occurs only in the first test. After simulating no container, that test fails but the next callback still calls join and list. Creation and deletion also use the independent port. A filtered run can omit the lookup entirely. Verify one matching dedicated host-network container, its ports and override in the outer beforeAll before permitting any client operations. Reject the shared project.",
+        "test": "ship/reports/review-artifacts/T-019/pr144-astra-checks.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2406",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/infra/docker-compose.webhook.yml",
+        "line": 24,
+        "title": "The configurable webhook key name can diverge from the only installed key",
+        "evidence": "Compose rendering with YAARIAN_LK_KEY_NAME=fixture changes only the webhook signer. The command and receiver still use devkey. Defaults match and the secrets hook passed. Keep the development signer fixed, for example by putting the pragma on a single-line YAML value outside its quotes.",
+        "test": "ship/reports/review-artifacts/T-019/pr144-astra-config.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2407",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/webhook-stack.test.ts",
+        "line": 93,
+        "title": "CI needs a shared build and an explicit nonempty project check",
+        "evidence": "The PR body omits the shared build for a fresh standalone job. After npm ci discovery failed resolving @yaarian/shared. npm run build:shared fixed discovery. With ports set and an empty project Vitest exited zero with all five skipped. The existing typecheck step builds shared. Require a nonempty name in the opt-in job, set DATABASE_URL and REDIS_URL for custom ports, and repeat the Compose files and media profile for cleanup.",
+        "test": "ship/reports/review-artifacts/T-019/pr144-astra-ci.sh",
+        "decision": null
+      }
+    ]
+  }
+}

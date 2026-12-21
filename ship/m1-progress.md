@@ -1561,3 +1561,16 @@ WSL (as your normal user):
   - #139 Opus delta check started on claude-default (2b5295df), after the seat came back.
   - The #139 Astra check (codex-personal) is next in line.
   - Running: #141 Opus, #144 Astra, #139 Opus.
+- ~22:20 Dec 20: #144 Astra round 1 FAIL, recorded as T-019.108 (fefd233b, at 56c5ed6). It reviewed statically,
+  because docker access was denied in its sandbox.
+  - MAJOR findings:
+    - 2401: join-check.md:702 names the generic WSL2 loopback-alias address 10.255.255.254. Public-repo rule: no
+      non-loopback addresses. The fix removes the literal. The branch history keeps it, but the squash merge keeps
+      it out of main.
+    - 2402: the non-loopback refusal test can pass without a probe.
+    - 2403: an SDK failure counts as an absent-room refusal.
+    - 2405: a missing or mismatched Compose project does not stop later steps.
+  - MINOR findings: 2404, 2406, 2407.
+  - #144's fix pass waits for its Opus round 1.
+  - #139 Astra delta check started (1bc21e5b, codex-personal).
+  - Running: #141 Opus, #139 Opus, #139 Astra.
