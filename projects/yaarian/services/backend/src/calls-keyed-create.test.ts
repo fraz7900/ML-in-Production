@@ -104,6 +104,52 @@ describe.skipIf(skipDbTests)("T-029 S3b keyed call creation (requires compose; Y
     });
   });
 
+  describe("recheck under the locks and the POST warm-up edge (D-215 flag)", () => {
+    const callKeyExclusive = (a: User, b: User): Array<string | [string, unknown[]]> => [[
+      "SELECT pg_advisory_xact_lock(lo, -hi) FROM (SELECT min(lock_seq) AS lo, max(lock_seq) AS hi FROM accounts WHERE id = ANY($1)) AS seq",
+      [[a.accountId, b.accountId]]]];
+
+    it("a previous call that turned accepted after the decision's probe is refused 409 conflict and left untouched", async () => {
+      const [f, v] = await s.users(2);
+      const id = await s.callEnabled(f!, v!);
+      const setup = s.role("setup");
+      const first = await post(setup, v!, id);
+      expect(first.statusCode).toBe(201);
+      const callId = first.json<{ id: string }>().id;
+      const [holder, poster] = [s.role("holder"), s.role("poster")];
+      const gate = await s.hold(holder, callKeyExclusive(f!, v!));
+      const replacing = await s.park(poster, () => post(poster, f!, id), holder);
+      await suite.pool.query("UPDATE calls SET state = 'accepted', accepted_at = clock_timestamp() WHERE id = $1", [callId]);
+      await gate.release();
+      const reply = await replacing.promise;
+      expect(reply.statusCode).toBe(409);
+      expect(reply.json()).toMatchObject({ error: "conflict" });
+      expect(await stateOf(callId)).toBe("accepted");
+    });
+
+    // The post-lock warm-up edge of POST (friendship NKU after the keys) must not couple an accept of the pair's ringing call to the
+    // POST: accept only reads warm-up. Fixture: an age-warm pair whose edge is not persisted yet, so POST's warmUp writes it.
+    it("an accept of the pair's ringing call completes while F's POST waits on the warm-up edge write", async () => {
+      const [f, v] = await s.users(2);
+      const id = await s.callEnabled(f!, v!);
+      const setup = s.role("setup");
+      const first = await post(setup, v!, id);
+      expect(first.statusCode).toBe(201);
+      const callId = first.json<{ id: string }>().id;
+      await suite.pool.query("UPDATE friendships SET warmed_up_at = NULL WHERE id = $1", [id]);
+      const [holder, poster, accepter] = [s.role("holder"), s.role("poster"), s.role("accepter")];
+      const gate = await s.hold(holder, [["SELECT 1 FROM friendships WHERE id = $1 FOR UPDATE", [id]]]);
+      const replacing = await s.park(poster, () => post(poster, f!, id), holder);
+      const verdict = await s.observe(accepter, poster, () =>
+        s.send(accepter, "POST", `/v1/calls/${callId}/actions`, f, { callId, action: "accept" }));
+      await gate.release();
+      expect(verdict.kind).toBe("completed");
+      if (verdict.kind === "completed") expect((await verdict.response).statusCode).toBe(200);
+      const reply = await replacing.promise;
+      expect(reply.statusCode).toBe(409);
+    });
+  });
+
   describe("H-102a: creation holds C X and F's OFF is parked behind it", () => {
     it("the OFF commits after the call row exists, and the call stays live (an OFF never ends a call)", async () => {
       const [f, v] = await s.users(2);
