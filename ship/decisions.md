@@ -3878,7 +3878,7 @@ six are the recommended options"). The operator's message, quoted:
   - The real-path v3 bound is relaxed from "within 1 s" to "within 3 s", because every v3 reply is held to t+2 s (W5).
     That is consistent with D-200's intent.
 
-## D-202 (PENDING; asked 2026-12-21 ~01:50 EST): T-029 S2a (#145) after round 2
+## D-202 (ANSWERED, see D-203; asked 2026-12-21 ~01:50 EST): T-029 S2a (#145) after round 2
 
 - Asked by: the orchestrator. #145 has had round 1, one fix pass and round 2, so anything still open goes to the human
   (review protocol 4.4).
@@ -3917,3 +3917,18 @@ six are the recommended options"). The operator's message, quoted:
       a known limit of the regex scan (no production code hits them), with a backlog task for a syntax-tree lock-site
       scan before beta.
       Faster, but it leaves a weaker guard for S2b-S5.
+
+## D-203 (2026-12-21 01:14 EST): answer to D-202 Q1 (#145 after round 2)
+
+- Channel: relayed by the operator under the human's standing instruction "take your RECOMMENDED options" (the human
+  can override). Operator, verbatim: "D-202 Q1 = (a) RECOMMENDED, under the human's standing instruction 'take your
+  RECOMMENDED options' (the human can override): one narrow pass on #145 by the S2 implementer: restore the 1003
+  assertion for all three request kinds; guard the 1201 zero-row DELETE with realOff with Astra's no-op repro committed
+  FIRST as a failing test; harden both scans (collapse whitespace, strip identifier quotes, check every statement
+  naming accounts/calls in FROM or JOIN incl. aliases and 'OF x', limit the own-row exception to a named list of
+  reviewed functions: fixes 1001/1002/1202) and commit each reviewer's scan mutation as a test. Then ONE Astra + ONE
+  Opus check of that delta only. Opus 1221 (no-op OFF stamping via warmUp) goes to the backlog unless it falls out of
+  the 1201 fix for free; do not widen the scope."
+- Changes:
+  - Brief: data/T-029.s2a.fix2.md.
+  - Seats: the implementer is on claude4, the Opus delta on claude5 (medium), the Astra delta on codex-work.
