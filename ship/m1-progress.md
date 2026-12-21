@@ -2083,3 +2083,9 @@ WSL (as your normal user):
   - The #145 question will be D-205 (D-204 is now T-031).
 - ~02:30 Dec 21: #150 fix pass 1 by Sol (15 tests red first, then 61 green; 97% coverage). check.sh now runs the verifier suite explicitly (61 collected). Committed by the orchestrator as b070f2e. Round 2 started: Astra on codex-personal, Opus on claude5. #145 is blocked on D-205.
 - ~02:45 Dec 21: #150 Opus r2 PASS, recorded as T-031.4. D-206 PENDING (#150, 141). Pending human answers: D-205 (#145) and D-206 (#150).
+- 01:55 Dec 21 (real clock): the operator answered D-205 and D-206, recorded as D-207 and D-208.
+  - #145 Astra confirmation started at 2a6e417 on codex-work (lower weekly than codex-personal). When it records PASS,
+    tell the operator at once; they need the human's yes because of the FAIL record T-029.47.
+  - #150 narrow pass 2 sent to Sol (b6b693c6), brief data/T-031.fix2.md.
+  - Memory headroom: up to 4 concurrent agents while memory stays above 8 GB.
+  - Running: Sol 2481/2491, Sol #150 pass, #145 Astra confirmation.
