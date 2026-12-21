@@ -3720,3 +3720,32 @@ six are the recommended options"). The operator's message, quoted:
 - Changes:
   - F-T-030-1461 and 1462 go to the backlog.
   - A later docs PR adds the W5 note to client-sync.md.
+
+## D-196 (PENDING; asked 2026-12-20 ~23:25 EST): T-019 slice 1g-i (#143) restack BLOCKER F-T-019-2381
+
+- Asked by: the orchestrator. #143 already had round 1, one fix pass and round 2. The merge-main restack found a new
+  BLOCKER, so a further code change needs the human (review protocol 4.4).
+- Facts:
+  - #143 passed round 2 at 8de9871 (T-019.109 and T-019.110). After #139 merged (0c9bce8, the D-180/D-190 consent-era
+    barrier), the merge-main chore produced 4682874. The diff equals the reviewed diff plus two expected fixture edits.
+  - Astra's restack check FAILs (ship/reviews/T-019.112) with BLOCKER F-T-019-2381: the 1g-i webhook listener binds
+    during plugin registration (app.ts:167), BEFORE onReady runs main's era barrier (app.ts:192).
+    - Reproduced: staging config, era 1 stored, era 2 configured, and the barrier's reset held by a lock.
+    - A signed participant_joined for an accepted call got 204, decided on the pre-reset (restored) consents, and its
+      inbox row was marked done.
+    - After the barrier cleared consent, nothing re-checked it.
+  - This breaks threat-model TB2 (current mutual consent) and D-180 (the reset commits before serving).
+  - Neither PR alone has the bug; it comes from combining 1g-i's early bind with 5b's barrier in onReady.
+  - The Opus restack check is still running.
+  - Repro: ship/reports/review-artifacts/T-019/pr143-restack-astra-era.mjs.
+- Question 1. How should 2381 be handled?
+  (a) RECOMMENDED. One narrow integration pass on #143 by the 1g implementer:
+      - run the migration and main's era barrier ONCE, before the webhook listener binds; this includes the
+        webhook-disabled path, so the barrier still runs exactly once;
+      - keep 1g-i's closing checks, and keep the bind before call/token route registration;
+      - commit Astra's repro as a failing test first;
+      - then ONE Astra + ONE Opus check of that delta.
+      It is a small, clear ordering fix, and the rule it restores (no serving before the barrier) is not negotiable
+      for staging/prod.
+  (b) Revert #143's early bind to bind after onReady. This changes the reviewed 1g-i design (routes after the bind)
+      and needs a full re-review. Not recommended.

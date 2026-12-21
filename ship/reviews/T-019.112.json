@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "FAIL",
+  "reviewed_head": "46828745ccafa157272881d3bf8806a9216ed9de",
+  "base": "0c9bce8367a319e2b39c889bf32a8c670b06c7e2",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "24157dd2-14dc-41de-a619-8da1c016bfa2"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts"
+  ],
+  "written_at": "2026-12-21T03:24:31.408613+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. PR #143 restack 46828745ccafa157272881d3bf8806a9216ed9de vs 0c9bce8, reviewed 5c6617f..8de9871. Seven files have identical changed lines. Only deployment() in config-livekit.test.ts, deployed() in config.test.ts and the CONSENT_ERA union in join-removal.test.ts differ. No weakened assertions. All 54 staging/production combinations gave the expected LiveKit codes with era 1 and only CONSENT_ERA when missing. Invalid era 0 precedes LiveKit refinements when both fail. Individual file passes {'join-check-doc': 2, 'join-removal': 29, 'webhook-startup': 5, 'webhook-close': 2, 'join-check': 42, 'consent-era': 26, 'config': 31, 'app': 12, 'config-livekit': 74}. Uncached in-memory mutation failures {'port': 2, 'sweep': 4, 'era': 2, 'scope': 10, 'webhook': 12, 'live': 56}. The signed staging regression independently fails TB2. Two prior MINORs remain open.",
+    "findings": [
+      {
+        "id": "F-T-019-2381",
+        "severity": "BLOCKER",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 167,
+        "title": "Webhook admits a join using restored consent before the era barrier commits",
+        "evidence": "docs/threat-model.md TB2 requires current mutual consent. D-180 and backend README lines 120–133 require the higher-era reset to commit before serving. The new listener binds at app.ts:167 during plugin registration, before onReady runs enforceEraBarrier at line 192. With staging config, exclusive scope, sweep off, an isolated era-1 database and configured era 2, a shared lock held the reset while a signed participant_joined for the accepted fixture call returned 204. With two restored consents the inbox was already done/check (join-check.ts:135–137). After release, era 2 had zero consents and the same done/check row, leaving no pending recheck. LiveKit media was stubbed. Run migration and the era barrier once before binding the webhook, including the barrier on the webhook-disabled maintenance path. Keep the closing checks and bind before call/token registration.",
+        "test": "From projects/yaarian/services/backend run node --import tsx --test /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-019/pr143-restack-astra-era.mjs (red at line 55, see sibling pr143-restack-astra-era.log).",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-019-2361",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 70,
+        "title": "Sections 2 (step 1) and 5 still say exclusive scope removes the participants of orphan rooms, with no M1 qualifier",
+        "evidence": "Section 2 step 1 (line 70-71): '`exclusive` mode treats R as an orphan room (§4.4) and removes the participant'. Section 5 (line 219): 'In `exclusive` scope every room belongs to the backend'. Under D-188 and at this head, exclusive changes no behaviour (join-check.ts:170-176 ignores non-call rooms in both scopes). The new section 1 note says so, but it is labelled as superseding 'the rule above' (the startup rule), so a reader of sections 2 or 5 alone gets the old design. The text predates this PR and is not in the diff, so the class is out-of-diff: backlog, not gate. Suggested fix (one line each): add '(post-M1; for M1 exclusive is ignored like own_calls, D-188, §1)' to section 2 step 1 and section 5.",
+        "test": "ship/reports/review-artifacts/T-019/pr143-r2-opus-port-and-docs.test.ts (the two F-T-019-2361 assertions fail at the head)",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2362",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/webhook-close.test.ts",
+        "line": 69,
+        "title": "The committed close tests do not pin 'close waits for the webhook startup to settle'; test 1 cannot fail",
+        "evidence": "Mutation, restored afterwards with Edit: removing `await webhookStartup?.catch(() => undefined)` from onClose (app.ts:212) leaves both committed tests green (2 passed). The post-migrate `closing` check alone stops the late bind in their scenario, and test 2 checks the port only after an extra 300 ms delay. Removing both `closing` checks but keeping the await also stays green. So the commit's headline claim (fix title 'close waits for the webhook startup'; test comment 'close must wait for the plugin') is asserted by no committed test. Test 1 passes with all three guards removed: avvio defers close until boot ends, which the implementer acknowledged. That makes it a control, although its name and header present it as a reproduction. The production code is correct: each guard is redundant for 'no listener after close', so this is coverage, not a defect. Suggested fix: adopt the first and fourth tests of pr143-r2-opus-close.test.ts. The first asserts close is still pending while the migration is held, and the port is closed the instant close resolves. The fourth delays the webhook bind past the plugin timeout and asserts close resolves only after the bind and with the listener closed. Both fail with the onClose await removed (2 of 4 red: 'expected true to be false', 'expected false to be true').",
+        "test": "ship/reports/review-artifacts/T-019/pr143-r2-opus-close.test.ts (passes at the head; 2 of 4 fail with app.ts:212 removed)",
+        "decision": null
+      }
+    ]
+  }
+}

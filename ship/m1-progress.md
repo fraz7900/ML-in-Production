@@ -1676,3 +1676,8 @@ WSL (as your normal user):
   - MERGE-READY #141 at cff8a16: PASS pair at the head (Astra T-030.45, Opus T-030.46), no FAIL records at cff8a16.
     The accepted 1242 (D-195) remains open, so shipctl's computed gate field says FAIL.
   - The Opus reviewer hit a dcg block (redirect to a variable path) and reran it with pipes. Logged.
+- ~23:25 Dec 20:
+  - #143 Astra restack FAIL at 4682874, recorded as T-019.112 (24157dd2): BLOCKER 2381, the webhook binds before
+    main's era barrier and admits a join on restored consent.
+  - D-196 PENDING asked. #143 is blocked; the Opus restack (0924e4f9) and the #143 suite are still running.
+  - Astra's .review-scratch was refused by agent-scratch-clean (not git-ignored); left for the human.
