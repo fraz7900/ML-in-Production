@@ -4128,3 +4128,16 @@ six are the recommended options"). The operator's message, quoted:
     Backlog it.
   - **(c)** Accept all three as known limits and backlog them. #156 still needs a PASS from both reviewers to
     auto-merge, so this means a human merge despite Astra's FAIL at the head.
+
+## D-212 (2026-12-21 04:21 EST): orchestrator (spec owner): size of the #155 round-1 fix pass
+
+- Asked by: the S2 implementer (71c9f5b0). This is not a human decision.
+- Facts: #155 at efc8032 is 871 lines added and 11 removed against main, with no lockfiles.
+  - About 600 of the added lines are tests: the committed Astra repros, plus the tests D-210 and the fix brief asked
+    for.
+  - The non-test code is about 275 lines.
+  - D-209 already accepted S2b-3 at about 450 lines as a test-heavy exception.
+- Decision: accept it with no split, as a test-heavy fix-pass exception.
+  - Splitting the tests from their code would leave a code PR without its tests.
+  - The tests exist because review protocol section 4 makes repros-first mandatory.
+  - The round-2 reviewers get the delta 16e16bc..efc8032 and this entry, and the size goes in the PR body.
