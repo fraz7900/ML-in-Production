@@ -169,6 +169,15 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
       expect(stored.rows).toEqual([{ state: "ringing" }]);
     });
 
+    it("projects ended for an accepted call past its deadline and writes nothing (the sweep persists it)", async () => {
+      const { f, v, id } = await pair();
+      const callId = await liveCall(v, f, id);
+      await suite.pool.query("UPDATE calls SET accepted_at = clock_timestamp() - interval '3 days' WHERE id = $1", [callId]);
+      expect((await getCall(s.role("viewer"), callId, f)).json()).toMatchObject({ state: "ended" });
+      const stored = await suite.pool.query("SELECT state, (SELECT count(*) FROM room_cleanup WHERE call_id = $1)::int AS cleanups FROM calls WHERE id = $1", [callId]);
+      expect(stored.rows).toEqual([{ state: "accepted", cleanups: 0 }]);
+    });
+
     it("positive control: a mutation of the same call (V's hang-up) waits for F's mint", async () => {
       const { f, v, id } = await pair();
       const callId = await liveCall(v, f, id);

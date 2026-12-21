@@ -199,6 +199,8 @@ describe.skipIf(skipDbTests)("T-014 accepting-session marker (requires compose; 
         if (exit === "duration") {
           await db.pool.query("UPDATE calls SET accepted_at = clock_timestamp() - interval '3 days' WHERE id = $1", [callId]);
           expect((await getCall(caller, callId)).body).toMatchObject({ state: "ended" });
+          // T-029 S3a: the GET is a projection and writes nothing; the next mutation (a repeated end) persists the deadline end.
+          expect((await request("POST", `/v1/calls/${callId}/actions`, caller, { callId, action: "end" })).status).toBe(200);
         }
         expect(await digestOf(callId)).toBeNull();
       }

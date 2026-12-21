@@ -56,8 +56,8 @@ export async function lockCall(db: PoolClient, id: string, viewerId?: string) {
     throw new HttpError(404, "not_found");
   }
   await lockPairKeys(db, [initial.caller, initial.callee], "shared");
-  const accounts = await readAccounts(db, initial.caller, initial.callee);
   const call = (await one<CallRow>(db, "SELECT * FROM calls WHERE id = $1 FOR UPDATE", [id]))!;
+  const accounts = await readAccounts(db, initial.caller, initial.callee);
   const friendship = (await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [call.friendship_id]))!;
   return { call, accounts, friendship, now: await dbNow(db) };
 }
@@ -76,8 +76,7 @@ export async function readCall(db: Db, id: string, requester: string, maxDuratio
   `, [id, requester, maxDurationMinutes]);
   if (!row || (requester !== row.caller && requester !== row.callee)) throw new HttpError(404, "not_found");
   if (row.requester_status !== "active") throw new HttpError(401, "unauthorized");
-  const { projected_state: state, requester_status: _status, ...call } = row;
-  return { ...call, state };
+  return { ...row, state: row.projected_state } satisfies CallRow;
 }
 
 export async function relationship(db: PoolClient, friendship: FriendRow, accounts: Map<string, Account>,

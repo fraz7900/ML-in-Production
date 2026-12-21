@@ -294,14 +294,14 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   if (lockCall && (!keyFn || !direct(lockCall).includes(keyFn.name) || direct(lockCall).some((name) => accountHelpers.has(name)))) {
     out.push(violation("S0-9 lockCall takes the pair keys through the key function and no account-lock helper", lockCall, lockCall.name));
   }
-  const judged = ["readCall", "GET /V1/CALLS/:CALLID", "lockTerminalCall"].map((name) => byName.get(name))
+  const terminalPath = ["lockTerminalCall", "terminalAction"];
+  const judged = ["readCall", "GET /V1/CALLS/:CALLID", ...terminalPath].map((name) => byName.get(name))
     .filter((segment): segment is Segment => segment !== undefined);
   for (const segment of judged) {
-    const terminal = segment.name === "lockTerminalCall";
-    const names = direct(segment);
-    const rows = segmentLocks(segment).locks;
-    if (names.some((name) => forbidden.has(name) || keyTakers.has(name) || name === "lockTerminalCall" && !terminal)
-      || rows.some((lock) => !terminal || lock.tables.some((table) => table !== "calls"))) {
+    const terminal = terminalPath.includes(segment.name);
+    const takesLock = direct(segment).some((name) => forbidden.has(name) || keyTakers.has(name) || (!terminal && name === "lockTerminalCall"))
+      || segmentLocks(segment).locks.some((lock) => !terminal || lock.tables.some((table) => table !== "calls"));
+    if (takesLock) {
       out.push(violation("S0-9 a call read or terminal path takes no key, account helper or foreign row lock", segment, segment.name));
     }
   }
