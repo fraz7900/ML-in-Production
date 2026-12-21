@@ -1832,3 +1832,10 @@ WSL (as your normal user):
   - The S2a fix pass (brief data/T-029.s2a.fix1.md) went to 71c9f5b0, with a required design-consultant step for
     1023/1024/1025. S2b is paused with its WIP pushed.
   - Running: S2a fix pass, #144 Opus r2.
+- ~23:45 Dec 20:
+  - #144 Opus round 2 PASS at 88041b5, recorded as T-019.119 (35fbf5a1). Verified live: 8 runs at 7/7, fail-fast
+    and the name guard hold, a bad config goes red, and 404/200/401 behave as expected.
+  - New MINOR backlog item 2461: the socket-check failure message prints host addresses; a fix test is saved.
+  - MERGE-READY #144 at 88041b5: Astra T-019.118 + Opus T-019.119 PASS at the head; no FAIL records at the head.
+  - Leftover for the human: the docker volume yaarian-t019-r2o_yaarian_postgres_data (the reviewer's own project;
+    it was brought down without -v).
