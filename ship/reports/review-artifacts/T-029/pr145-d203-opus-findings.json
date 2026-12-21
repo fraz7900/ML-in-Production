@@ -1,0 +1,61 @@
+{
+  "summary": "PR #145 (T-029 S2a) D-203 Opus delta check at head 2a6e417, diff dbb99ab..2a6e417 only. Verdict: PASS. Ran all 11 in-scope files after npm ci --ignore-scripts and build:shared, against the live compose DB: 11 files passed, 74 tests passed, 3 skipped (the existing conditional controls in consent-s2a-locks). F-T-029-1003 FIXED: H-2081c now asserts kind=completed and friendBlocked=1 for chat, settings and v3Get. Mutation check: when the v3 GET takes C exclusive (openPairRequest), H-2081c fails with kind=coupled. Astra's park schedule in pr145-r2-astra-park.test.ts is a separate schedule test (V is released only after F's 1 s cap) that expects 0. It acts as a negative control on the friendBlocked oracle, so it cannot mask a regression in the main test. F-T-029-1201 FIXED: the DELETE is guarded by realOff (consent/routes.ts:186). Mutation check: removing the guard makes both repros fail, pr145-r2-astra-noop with {blocked:1,status:503} and the park-file 1201 test with status 500. The repros came first in 3fc83a3. F-T-029-1001/1022, 1002/1021 and 1202 FIXED for every committed reproduction. The scan now normalizes quotes and whitespace and judges every statement, and the own-row exception is limited to PUT /V1/ME/CALL-SETTINGS with an `await viewer(` binding plus lockPairKeys shared on that binding. Evasions I tried that are caught: a CTE, a subquery, NOWAIT, SKIP LOCKED with OF. The real sources have 0 violations. Remaining gaps, all of which the dbb99ab scanner also had (class pre-existing): FROM-list forms that are not FROM/JOIN <word>, i.e. comma joins, schema-qualified names and ONLY (1261); string concatenation and interpolation (1262); and a shadowed requester binding (1263). 1261 sits inside D-203's wording ('every statement naming accounts/calls in FROM ... incl. aliases'), so the orchestrator or human should decide whether it is in or out of scope. Under the protocol it is pre-existing and does not fail the gate. No NEW or REGRESSION BLOCKER/MAJOR. 1221 not reviewed (backlog). Tree left clean (git diff empty). Probe script and log: pr145-d203-opus-evasions.mts / .log.",
+  "verdict": "PASS",
+  "scope_items": {
+    "F-T-029-1003": "fixed",
+    "F-T-029-1201": "fixed",
+    "F-T-029-1001/1022": "fixed",
+    "F-T-029-1002/1021": "fixed",
+    "F-T-029-1202": "fixed"
+  },
+  "findings": [
+    {
+      "id": "F-T-029-1261",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 28,
+      "title": "S0-1/S0-8 miss tables named in a FROM list other than as `FROM|JOIN <word>`: comma joins, schema-qualified names and FROM ONLY",
+      "evidence": "TABLE_REFERENCE only matches `(FROM|JOIN)\\s+(\\w+)`. Each of these real-source mutations produces no violation: `SELECT c.* FROM friendships f, calls c WHERE c.id = $1 FOR SHARE OF c` (calls/routes.ts grant), `FROM public.calls ... FOR SHARE`, `FROM ONLY calls ... FOR SHARE`, `FROM friendships f, accounts a ... FOR UPDATE OF a` and `FROM public.accounts ... FOR UPDATE` (consent/off.ts after the pair keys). The comma join with alias resolution is inside D-203 item 3's wording ('every statement naming accounts/calls in FROM or JOIN incl. aliases and OF x'). The dbb99ab regexes also missed all of these, so the class is pre-existing. Suggested fix: parse the comma-separated FROM list, accept an optional `schema.` prefix and the ONLY keyword, and add the mutations as tests.",
+      "test": "node ship/reports/review-artifacts/T-029/pr145-d203-opus-evasions.mts <worktree>/projects/yaarian/services/backend/src -> MISSED lines in pr145-d203-opus-evasions.log",
+      "decision": "D-203"
+    },
+    {
+      "id": "F-T-029-1262",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 142,
+      "title": "SQL built by concatenation or template interpolation is scanned literal by literal, so the table and lock clause can be split apart",
+      "evidence": "`\"SELECT * FROM \" + \"calls WHERE id = $1 FOR SHARE\"` and `` `SELECT * FROM ${\"calls\"} WHERE id = $1 FOR SHARE` `` are both MISSED by S0-8, and the concatenated accounts form is MISSED by S0-1. This is a limitation of any literal-level regex scan. A cheap backstop is to reject a FOR <lock> clause in a literal that has no FROM table of its own.",
+      "test": "pr145-d203-opus-evasions.mts probes 'split by + concatenation' and 'template interpolation of the table name'",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1263",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 206,
+      "title": "The own-row exception checks the binding's name textually, so a shadowed `me` passes",
+      "evidence": "In PUT /v1/me/call-settings, `for (const me of [settings.targetAccount]) own = await one(db, \"SELECT status FROM accounts WHERE id = $1 FOR NO KEY UPDATE\", [me]);` is not flagged: requester='me' comes from `const me = await viewer(` and the `[me]` argument matches by name. The control with `[friend]` is caught. The real source is correct; this is a scan-robustness gap only. A fix could reject any other declaration of the requester's name in the segment.",
+      "test": "pr145-d203-opus-evasions.mts probe 'own row with `me` shadowed by a block-scoped rebinding'",
+      "decision": "D-203"
+    },
+    {
+      "id": "F-T-029-1264",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/pr145-r2-astra-park.test.ts",
+      "line": 92,
+      "title": "A committed reproduction leaves a debug console.log(await s.activity()) in the test",
+      "evidence": "The 1201 test in pr145-r2-astra-park.test.ts prints pg_stat_activity on every run (visible as stdout in vitest). The test is still discriminating: with the realOff guard removed it fails with status 500. This is only noise and a checklist item (no debug statements).",
+      "test": "npx vitest run src/pr145-r2-astra-park.test.ts -t 1201 --reporter=verbose",
+      "decision": null
+    }
+  ]
+}

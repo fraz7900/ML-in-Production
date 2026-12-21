@@ -44,4 +44,8 @@ probe("schema-qualified public.accounts", "consent/off.ts", KEYS, `${KEYS}\n  aw
 probe("split by + concatenation (accounts)", "consent/off.ts", KEYS, `${KEYS}\n  await db.query("SELECT 1 FROM " + "accounts WHERE id = $1 FOR UPDATE", [friendship.account_b]);`, "S0-1");
 probe("comma join accounts a ... OF a", "consent/off.ts", KEYS, `${KEYS}\n  await db.query("SELECT 1 FROM friendships f, accounts a WHERE a.id = f.account_b AND f.id = $1 FOR UPDATE OF a", [friendship.id]);`, "S0-1");
 probe("CTE FOR UPDATE inside (accounts)", "consent/off.ts", KEYS, `${KEYS}\n  await db.query("WITH a AS (SELECT id FROM accounts WHERE id = $1 FOR UPDATE) SELECT 1 FROM a", [friendship.account_b]);`, "S0-1");
-probe("UPDATE accounts (implicit row lock) outside lockAccounts", "consent/off.ts", KEYS, `${KEYS}\n  await db.query("UPDATE accounts SET receive_calls = receive_calls WHERE id = $1", [friendship.account_b]);`, "S0-1");
+// Own-row exception in PUT /v1/me/call-settings: is the lock really bound to the requester?
+const OWN = 'const own = await one<{ status: string }>(db, "SELECT status FROM accounts WHERE id = $1 FOR NO KEY UPDATE", [me]);';
+probe("own row bound to [friend] (control)", "consent/routes.ts", OWN, OWN.replace("[me]", "[friend]"), "S0-1");
+probe("own row with `me` shadowed by a block-scoped rebinding", "consent/routes.ts", OWN,
+  `let own: { status: string } | undefined;\n      for (const me of [settings.targetAccount]) own = await one<{ status: string }>(db, "SELECT status FROM accounts WHERE id = $1 FOR NO KEY UPDATE", [me]);`, "S0-1");

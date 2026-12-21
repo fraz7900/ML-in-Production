@@ -3948,3 +3948,35 @@ six are the recommended options"). The operator's message, quoted:
   - ship/critical_paths.txt.
   Do not widen it to every glob in ship/critical_paths.txt. Base moves in `.github/**` are covered by rule 4 (CI must
   be green at new_head). Widening the list is a question for the human after the shadow period.
+
+## D-205 (PENDING; asked 2026-12-21 ~02:20 EST): T-029 S2a (#145) after the D-203 narrow pass
+
+- Asked by: the orchestrator. D-203 was the human-approved last pass.
+- Facts:
+  - #145 is at 2a6e417, with CI green.
+  - Delta checks: Astra FAIL (ship/reviews/T-029.47), Opus PASS (T-029.48).
+  - Both confirm 1003 (H-2081c assertion restored; a mutation proves it bites) and 1201 (the no-op OFF runs no
+    DELETE) are fixed.
+  - Both confirm every committed reviewer scan mutation is now caught. Opus also confirmed that a CTE, a subquery,
+    NOWAIT and SKIP LOCKED are caught.
+  - Astra still finds evasions of the regex lock-site scans and keeps 1001/1002/1202 not fixed, plus new MAJOR 1241:
+    - shadowed viewer bindings;
+    - joins after unaliased tables;
+    - SQL built by string concatenation.
+  - Opus rates the same class pre-existing, since the scanner at dbb99ab missed them too:
+    - 1261 (MAJOR): comma joins, schema-qualified names, FROM ONLY;
+    - 1262 (MINOR): concatenation and interpolation;
+    - 1263 (MINOR): rebinding `me`.
+  - None of these evasions exists in production code. They are limits of a text-based scan, and each pass invites
+    the next evasion.
+  - New MINORs: 1242 (the no-op test ignores YAARIAN_DB_TESTS=0) and 1264 (a leftover debug console.log in a test).
+- Question 1. How should #145 proceed?
+  (a) RECOMMENDED. Accept the remaining evasions as a known limit of the regex lock-site scan:
+      - 1001/1002/1202/1241 and 1261-1263 go to the backlog as "syntax-tree lock-site scan before beta".
+      - The 1242 and 1264 test nits go to the same backlog.
+      - Then ONE fresh Astra confirmation at 2a6e417 (codex-work) that records PASS citing D-205. Opus already has
+        PASS at this head (T-029.48).
+      - Code stays as is. This ends the scan arms race. The guard still catches every committed pattern and all real
+        code.
+  (b) One more narrow pass to cover the listed evasions (comma joins, schema prefix, ONLY, concatenation, binding
+      checks), then one Astra and one Opus check. Likely to surface the next evasion; no production impact.

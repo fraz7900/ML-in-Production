@@ -13,4 +13,5 @@ MISSED  S0-1  schema-qualified public.accounts
 MISSED  S0-1  split by + concatenation (accounts)
 MISSED  S0-1  comma join accounts a ... OF a
 caught  S0-1  CTE FOR UPDATE inside (accounts)
-MISSED  S0-1  UPDATE accounts (implicit row lock) outside lockAccounts
+caught  S0-1  own row bound to [friend] (control)
+MISSED  S0-1  own row with `me` shadowed by a block-scoped rebinding
