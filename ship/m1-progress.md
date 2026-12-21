@@ -1512,3 +1512,13 @@ WSL (as your normal user):
   - #139 Opus delta check 813a2977 (claude-default) hit the 5-hour cap (resets 21:20) before reporting. It counts as
     not run.
   - Relaunched fresh on claude5 Opus (051a3921) in the same clean worktree, with a relaunch note.
+- 21:21 Dec 20:
+  - #143 (1g-i) serial suite 735/735 and check.sh 0 at 2e94218. #143 Opus round 1 started (953020b9, claude-default,
+    after its 21:20 reset).
+  - #141 narrow pass pushed at dc59749 (repros first in 916aa99); single files green; serial suite started.
+  - 503 root cause, per the implementer: the 1203 test's global Date.now mock (F-T-030-1261), not a 6b lock
+    regression. Evidence: the failing CI test took about 4.1 s in both runs. It was not reproduced locally (0/10 at
+    both heads); after the fix the file passed 10 runs in a row.
+  - New flake note: running a single lock-sites file while another serial suite uses the same Postgres can give a
+    false lock-timeout red (advisory keys are database-wide). Seen once in lock-sites.c-key, which passed on rerun.
+  - Running: #139 Opus delta (claude5), #141 suite, #143 Opus.
