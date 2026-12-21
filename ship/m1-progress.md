@@ -1582,3 +1582,10 @@ WSL (as your normal user):
   - D-192 waits for the #139 Opus check (2b5295df) so it is one batch.
   - The #143 suite was started (81ee07fe).
   - Running: #141 Opus, #139 Opus, #143 suite.
+- ~22:40 Dec 20:
+  - #139 Opus pass-3 delta PASS, recorded as T-030.41 (2b5295df). D-192 PENDING asked; #139 is blocked on it.
+  - #143 at 8de9871: serial suite 741/741, check.sh 0, CI green.
+  - #143 round-2 deltas started: Astra 9cf206a3 (codex-personal) and Opus cd4e4534 (claude-default).
+  - Running: #141 Opus, #143 Astra r2, #143 Opus r2. #144 Opus r1 is next.
+  - The #139 Opus reviewer hit a dcg block (redirect to a variable path; no code given) and redid it with the Write
+    tool. Logged for the human.
