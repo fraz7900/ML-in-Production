@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import restack_verify
 
 VERIFIER = Path(__file__).with_name("restack_verify.py")
 RULES = ["same_pr_content", "clean_merge", "disjoint_areas", "ci", "originals_valid"]
@@ -272,3 +273,297 @@ def test_invalid_commit_is_tool_error(tmp_path: Path, monkeypatch: pytest.Monkey
     heads = restack(tmp_path, monkeypatch)
 
     assert verify(tmp_path, monkeypatch, ("0" * 40, heads[1])) == 2
+
+
+def point_at(repo: Path, monkeypatch: pytest.MonkeyPatch, old_head: str, new_head: str) -> tuple[str, str]:
+    review(repo, old_head, 9, "gpt-6.3-astra", "PASS")
+    write_file(repo, "gh-pr.json", json.dumps({"headRefOid": new_head, "baseRefName": "main"}))
+    write_file(repo, "gh-head", new_head)
+    stub_gh(
+        repo,
+        monkeypatch,
+        [run_record(new_head, "check", 2, "success"), run_record(new_head, "yaarian", 3, "success")],
+    )
+    return old_head, new_head
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "final", "same_net_diff"),
+    [
+        ('x = "a b"\n', 'x = "ab"\n', 'x = "done"\n', True),
+        ("if x:\n    a()\nb()\n", "if x:\n    a()\n    b()\n", None, False),
+        ("reviewed\n", "re viewed\n", None, False),
+    ],
+)
+def test_equal_patch_ids_do_not_hide_byte_changes(
+    tmp_path, monkeypatch, capsys, before, after, final, same_net_diff
+):
+    old, _ = restack(tmp_path, monkeypatch)
+    heads = []
+    for branch, value in [("before", before), ("after", after)]:
+        git(tmp_path, "switch", "-qc", branch, f"{old}^")
+        head = commit(tmp_path, "feature/value.py", value)
+        heads.append(commit(tmp_path, "feature/value.py", final) if final else head)
+    git(tmp_path, "merge", "--no-ff", "-qm", "merge main", "main")
+    heads = point_at(tmp_path, monkeypatch, heads[0], git(tmp_path, "rev-parse", "HEAD"))
+
+    code = verify(tmp_path, monkeypatch, heads)
+    inputs = evidence(tmp_path, heads[1])["checks"]["same_pr_content"]["inputs"]
+    assert inputs["same_patch_ids"]
+    assert inputs["same_diff_bytes"] is same_net_diff
+    assert code == 1
+    assert capsys.readouterr().out == "NOT_ELIGIBLE: same_pr_content\n"
+
+
+@pytest.mark.parametrize("rewrite_message", [False, True])
+def test_commit_messages_are_part_of_range_diff(tmp_path, monkeypatch, capsys, rewrite_message):
+    old, _ = restack(tmp_path, monkeypatch)
+    git(tmp_path, "switch", "-qc", "message", old)
+    git(tmp_path, "commit", "--amend", "-qm", "Subject with ! < > markers")
+    reviewed = git(tmp_path, "rev-parse", "HEAD")
+    if rewrite_message:
+        git(tmp_path, "commit", "--amend", "-qm", "Same patch, different message")
+    git(tmp_path, "merge", "--no-ff", "-qm", "merge main", "main")
+    heads = point_at(tmp_path, monkeypatch, reviewed, git(tmp_path, "rev-parse", "HEAD"))
+
+    assert verify(tmp_path, monkeypatch, heads) == int(rewrite_message)
+    assert capsys.readouterr().out == ("NOT_ELIGIBLE: same_pr_content\n" if rewrite_message else "ELIGIBLE\n")
+
+
+def test_reordered_commits_are_not_eligible(tmp_path, monkeypatch, capsys):
+    old, _ = restack(tmp_path, monkeypatch)
+    heads = []
+    for branch, paths in [("before", ("a", "b")), ("after", ("b", "a"))]:
+        git(tmp_path, "switch", "-qc", branch, f"{old}^")
+        for path in paths:
+            commit(tmp_path, f"feature/{path}", "content\n")
+        heads.append(git(tmp_path, "rev-parse", "HEAD"))
+    git(tmp_path, "merge", "--no-ff", "-qm", "merge main", "main")
+    heads = point_at(tmp_path, monkeypatch, heads[0], git(tmp_path, "rev-parse", "HEAD"))
+
+    assert verify(tmp_path, monkeypatch, heads) == 1
+    assert capsys.readouterr().out == "NOT_ELIGIBLE: same_pr_content\n"
+
+
+@pytest.mark.parametrize("preserve", [False, True])
+def test_original_merge_must_remain_reachable(tmp_path, monkeypatch, capsys, preserve):
+    old, new = restack(tmp_path, monkeypatch)
+    reviewed = git(tmp_path, "commit-tree", f"{old}^{{tree}}", "-p", old, "-p", f"{old}^", "-m", "old merge")
+    if preserve:
+        git(tmp_path, "switch", "-q", "--detach", reviewed)
+        git(tmp_path, "merge", "--no-ff", "-qm", "merge main", "main")
+        new = git(tmp_path, "rev-parse", "HEAD")
+
+    assert verify(tmp_path, monkeypatch, point_at(tmp_path, monkeypatch, reviewed, new)) == int(not preserve)
+    assert capsys.readouterr().out == ("ELIGIBLE\n" if preserve else "NOT_ELIGIBLE: same_pr_content\n")
+
+
+@pytest.mark.parametrize("area", ["ship", "schemas", ".github"])
+def test_sibling_directories_in_same_critical_area_overlap(tmp_path, monkeypatch, capsys, area):
+    heads = restack(tmp_path, monkeypatch, pr_file=f"{area}/one/x", base_file=f"{area}/two/y")
+    write_file(tmp_path, "ship/critical_paths.txt", f"{area}/**\n")
+    review(tmp_path, heads[0], 2, "opus", "PASS")
+
+    assert verify(tmp_path, monkeypatch, heads) == 1
+    assert evidence(tmp_path, heads[1])["checks"]["originals_valid"]["passed"]
+    assert capsys.readouterr().out == "NOT_ELIGIBLE: disjoint_areas\n"
+
+
+@pytest.mark.parametrize(
+    "base_file",
+    [
+        "projects/yaarian/package-lock.json",
+        ".github/workflows/yaarian.yml",
+        "scripts/check_ship.py",
+        "schemas/x.json",
+    ],
+)
+def test_parent_directory_and_unrelated_critical_globs_are_disjoint(tmp_path, monkeypatch, capsys, base_file):
+    heads = restack(tmp_path, monkeypatch, pr_file="projects/yaarian/apps/mobile/x.ts", base_file=base_file)
+    write_file(tmp_path, "ship/critical_paths.txt", "schemas/**\n.github/**\nscripts/check*.py\n")
+
+    assert verify(tmp_path, monkeypatch, heads) == 0
+    assert capsys.readouterr().out == "ELIGIBLE\n"
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("reviewer", {"profile": None}),
+        ("reviewer", {"profile": 1}),
+        ("reviewer", {}),
+        ("reviewed_head", None),
+        ("verdict", []),
+        ("verdict", "unknown"),
+        ("written_at", "2026-12-21"),
+        ("gate", False),
+    ],
+)
+def test_malformed_reviews_are_tool_errors(tmp_path, monkeypatch, capsys, field, value):
+    heads = restack(tmp_path, monkeypatch)
+    path = tmp_path / "ship/reviews/T-031.1.json"
+    record = json.loads(path.read_text())
+    write_file(tmp_path, "ship/reviews/T-031.7.json", json.dumps({**record, field: value}))
+
+    assert verify(tmp_path, monkeypatch, heads) == 2
+    output = capsys.readouterr()
+    assert output.out.startswith("NOT_ELIGIBLE: tool error")
+    assert len(output.out.splitlines()) == 1
+    assert not output.err
+
+
+def test_unexpected_exception_is_tool_error(tmp_path, monkeypatch, capsys):
+    heads = restack(tmp_path, monkeypatch)
+
+    def crash(*args, **kwargs):
+        raise RuntimeError("unexpected\nerror")
+
+    monkeypatch.setattr(subprocess, "run", crash)
+    assert verify(tmp_path, monkeypatch, heads) == 2
+    assert capsys.readouterr().out == "NOT_ELIGIBLE: tool error (unexpected error)\n"
+
+
+@pytest.mark.parametrize(
+    ("verdict", "gate", "expected"),
+    [("PASS", None, 0), ("PASS", "FAIL", 1), ("FAIL", "PASS", 1), ("INCONCLUSIVE", "PASS", 1)],
+)
+def test_review_verdict_and_gate(tmp_path, monkeypatch, capsys, verdict, gate, expected):
+    heads = restack(tmp_path, monkeypatch)
+    path = tmp_path / "ship/reviews/T-031.1.json"
+    record = json.loads(path.read_text())
+    path.write_text(json.dumps({**record, "verdict": verdict, "gate": gate}))
+
+    assert verify(tmp_path, monkeypatch, heads) == expected
+    assert capsys.readouterr().out == ("NOT_ELIGIBLE: originals_valid\n" if expected else "ELIGIBLE\n")
+    assert (
+        evidence(tmp_path, heads[1])["checks"]["originals_valid"]["inputs"]["matching_records"][0]["gate"]
+        == gate
+    )
+
+
+@pytest.mark.parametrize(
+    "state", ["missing", "in_progress", "queued", "rerun", "extra", "status_without_completion"]
+)
+def test_ci_requires_all_workflows_to_be_completed(tmp_path, monkeypatch, capsys, state):
+    heads = restack(tmp_path, monkeypatch)
+    new = heads[1]
+    runs = [run_record(new, "check", 1, "success")]
+    if state != "missing":
+        runs.append(run_record(new, "yaarian", 2, "success"))
+        if state == "extra":
+            runs.append(dict(run_record(new, "third", 3, "failure"), workflowDatabaseId=3))
+        elif state == "rerun":
+            runs.append(dict(run_record(new, "yaarian", 3, ""), status="in_progress"))
+        elif state == "status_without_completion":
+            # Deliberately contradictory to isolate the status check from conclusion.
+            runs.append(dict(run_record(new, "check", 3, "success"), status="in_progress"))
+        else:
+            runs.append(dict(run_record(new, "check", 3, ""), status=state))
+    stub_gh(tmp_path, monkeypatch, runs)
+
+    assert verify(tmp_path, monkeypatch, heads) == 1
+    assert capsys.readouterr().out == "NOT_ELIGIBLE: ci\n"
+
+
+def test_merge_free_rebase_fails_clean_merge(tmp_path, monkeypatch, capsys):
+    old, _ = restack(tmp_path, monkeypatch)
+    git(tmp_path, "switch", "-q", "--detach", "refs/remotes/origin/main")
+    git(tmp_path, "cherry-pick", old)
+    heads = point_at(tmp_path, monkeypatch, old, git(tmp_path, "rev-parse", "HEAD"))
+
+    assert verify(tmp_path, monkeypatch, heads) == 1
+    assert capsys.readouterr().out == "NOT_ELIGIBLE: clean_merge\n"
+
+
+@pytest.mark.parametrize("kind", ["octopus", "conflict", "conflict_tree", "extra_edit"])
+def test_merge_shape_and_recomputed_tree(tmp_path, monkeypatch, kind):
+    old, new = restack(tmp_path, monkeypatch)
+    tree = f"{new}^{{tree}}"
+    parents = ["-p", old, "-p", "main"]
+    if kind == "octopus":
+        parents += ["-p", f"{old}^"]
+    elif kind.startswith("conflict"):
+        git(tmp_path, "switch", "-qc", "conflicting", "main")
+        other = commit(tmp_path, "feature/change.txt", "other\n")
+        parents[-1] = other
+        if kind == "conflict_tree":
+            result = subprocess.run(
+                ["git", "merge-tree", "--write-tree", old, other],
+                cwd=tmp_path,
+                capture_output=True,
+                text=True,
+            )
+            assert result.returncode == 1
+            tree = result.stdout.splitlines()[0]
+    else:
+        git(tmp_path, "switch", "-q", "--detach", new)
+        edited = commit(tmp_path, BASE_FILE, "extra edit\n")
+        tree = f"{edited}^{{tree}}"
+    merge = git(tmp_path, "commit-tree", tree, *parents, "-m", kind)
+
+    assert verify(tmp_path, monkeypatch, point_at(tmp_path, monkeypatch, old, merge)) == 1
+    checks = evidence(tmp_path, merge)["checks"]
+    clean = checks["clean_merge"]
+    assert not clean["passed"]
+    merge_info = clean["inputs"]["merges"][0]
+    if kind.startswith("conflict"):
+        assert merge_info["exit_code"] == 1
+    if kind == "conflict_tree":
+        assert merge_info["tree"] == merge_info["automatic_tree"]
+    if kind == "extra_edit":
+        content = checks["same_pr_content"]
+        assert content["inputs"]["same_patch_ids"] and not content["inputs"]["same_diff_bytes"]
+        assert not content["passed"]
+
+
+def test_clean_merge_requires_forward_base_movement(tmp_path, monkeypatch):
+    _, new = restack(tmp_path, monkeypatch)
+    base = git(tmp_path, "rev-parse", "main")
+    monkeypatch.chdir(tmp_path)
+
+    result = restack_verify.clean_merges([new], tmp_path, base, base)
+
+    assert result["inputs"]["merges"][0]["matches"]
+    assert not result["passed"]
+
+
+def test_patch_id_check_is_independent(tmp_path, monkeypatch):
+    old, new = restack(tmp_path, monkeypatch)
+    old_base = git(tmp_path, "rev-parse", f"{old}^")
+    new_base = git(tmp_path, "rev-parse", "main")
+    monkeypatch.chdir(tmp_path)
+    run_git = restack_verify.git
+    patch_ids = iter([b"a 000\n", b"b 000\n"])
+
+    def different_patch_ids(*args, **kwargs):
+        return next(patch_ids) if args[0] == "patch-id" else run_git(*args, **kwargs)
+
+    monkeypatch.setattr(restack_verify, "git", different_patch_ids)
+
+    content = restack_verify.same_content(f"{old_base}..{old}", f"{new_base}..{new}", [new])
+
+    assert content["inputs"]["same_diff_bytes"]
+    assert not content["inputs"]["same_patch_ids"]
+    assert not content["passed"]
+
+
+def test_rename_checks_both_base_paths(tmp_path, monkeypatch):
+    old, _ = restack(tmp_path, monkeypatch)
+    git(tmp_path, "switch", "-qc", "renamed", f"{old}^")
+    git(tmp_path, "mv", "README.md", "lock-sites.ts")
+    git(tmp_path, "commit", "-qm", "rename")
+    monkeypatch.chdir(tmp_path)
+
+    result = restack_verify.disjoint(
+        f"{old}^", "HEAD", ["feature/change.txt"], restack_verify.critical_globs()
+    )
+
+    assert not result["passed"]
+    assert set(result["inputs"]["base_paths"]) == {"README.md", "lock-sites.ts"}
+
+
+def test_gh_error_is_tool_error(tmp_path, monkeypatch):
+    heads = restack(tmp_path, monkeypatch)
+    write_file(tmp_path, "bin/gh", "#!/bin/sh\nexit 1\n")
+
+    assert verify(tmp_path, monkeypatch, heads) == 2

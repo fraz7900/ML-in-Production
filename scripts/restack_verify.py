@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 import subprocess
 from datetime import datetime
 from fnmatch import fnmatchcase
@@ -16,6 +17,8 @@ CRITICAL_AREAS = ("packages/shared/",) + tuple(
 CI_LIMIT = 1000
 # The yaarian workflow runs the backend suite, including lock-sites.test.ts.
 REQUIRED_WORKFLOWS = {"check", "yaarian"}
+UNCHANGED_RANGE_ROW = re.compile(r"\s*(\d+):\s+[0-9a-f]+\s+=\s+(\d+):\s+[0-9a-f]+(?:\s.*)?")
+REVIEW_VERDICTS = ("PASS", "FAIL", "INCONCLUSIVE")
 
 
 def run(
@@ -50,18 +53,26 @@ def paths_changed(revisions: str) -> list[str]:
     ]
 
 
-def patches(commit_range: str) -> list[dict[str, str]]:
-    return [
-        {
-            "commit": commit,
-            "patch_id": git("patch-id", "--stable", data=git("show", "--format=", *DIFF, commit))
-            .decode()
-            .split(" ", 1)[0],
-        }
-        for commit in git_text(
-            "rev-list", "--no-merges", "--reverse", "--topo-order", commit_range
-        ).splitlines()
-    ]
+def patches(commit_range: str) -> tuple[list[dict[str, str]], list[bytes]]:
+    entries, diffs = [], []
+    commits = git_text("rev-list", "--no-merges", "--reverse", "--topo-order", commit_range)
+    for commit in commits.splitlines():
+        diff = git("show", "--format=", *DIFF, commit)
+        patch_id = git("patch-id", "--stable", data=diff).decode().split(" ", 1)[0]
+        entries.append({"commit": commit, "patch_id": patch_id})
+        diffs.append(diff)
+    return entries, diffs
+
+
+def unchanged_range(comparison: str, count: int) -> bool:
+    rows = comparison.splitlines()
+    if len(rows) != count:
+        return False
+    for position, row in enumerate(rows, start=1):
+        match = UNCHANGED_RANGE_ROW.fullmatch(row)
+        if match is None or (int(match[1]), int(match[2])) != (position, position):
+            return False
+    return True
 
 
 def check(passed: bool, **inputs: object) -> dict[str, object]:
@@ -70,23 +81,31 @@ def check(passed: bool, **inputs: object) -> dict[str, object]:
 
 def same_content(old_range: str, new_range: str, merges: list[str]) -> dict[str, object]:
     comparison = git_text("range-diff", "--no-color", old_range, new_range)
-    old_patches, new_patches = patches(old_range), patches(new_range)
+    old_patches, old_diffs = patches(old_range)
+    new_patches, new_diffs = patches(new_range)
     same_patches = [entry["patch_id"] for entry in old_patches] == [
         entry["patch_id"] for entry in new_patches
     ]
+    same_commit_diffs = old_diffs == new_diffs
     same_diff = git("diff", *DIFF, old_range.replace("..", "...")) == git(
         "diff", *DIFF, new_range.replace("..", "...")
     )
+    new_head = new_range.partition("..")[2]
+    dropped_merges = git_text("rev-list", "--merges", old_range, f"^{new_head}").splitlines()
+    range_unchanged = unchanged_range(comparison, len(old_patches))
     return check(
-        same_patches and same_diff,
+        same_patches and same_commit_diffs and same_diff and range_unchanged and not dropped_merges,
         old_range=old_range,
         new_range=new_range,
         range_diff=comparison,
         old_patches=old_patches,
         new_patches=new_patches,
         added_merges=merges,
+        dropped_merges=dropped_merges,
         same_patch_ids=same_patches,
+        same_commit_diff_bytes=same_commit_diffs,
         same_diff_bytes=same_diff,
+        unchanged_range_diff=range_unchanged,
     )
 
 
@@ -147,27 +166,29 @@ def protected(path: str) -> bool:
     )
 
 
-def disjoint(old_base: str, new_base: str, pr_paths: list[str]) -> dict[str, object]:
+def critical_globs() -> list[str]:
+    return [
+        line
+        for raw in Path("ship/critical_paths.txt").read_text(encoding="utf-8").splitlines()
+        if (line := raw.strip()) and not line.startswith("#")
+    ]
+
+
+def disjoint(old_base: str, new_base: str, pr_paths: list[str], globs: list[str]) -> dict[str, object]:
     base_paths = paths_changed(f"{old_base}..{new_base}")
-    pr_dirs = {PurePosixPath(path).parent.parts for path in pr_paths}
-    overlaps = []
-    for path in base_paths:
-        directory = PurePosixPath(path).parent.parts
-        if any(
-            directory == pr_dir
-            or (
-                directory
-                and pr_dir
-                and (directory[: len(pr_dir)] == pr_dir or pr_dir[: len(directory)] == directory)
-            )
-            for pr_dir in pr_dirs
-        ):
-            overlaps.append(path)
+    pr_dirs = {PurePosixPath(path).parent for path in pr_paths}
+    pr_areas = [pattern for pattern in globs if any(fnmatchcase(path, pattern) for path in pr_paths)]
+    overlaps = [
+        path
+        for path in base_paths
+        if PurePosixPath(path).parent in pr_dirs or any(fnmatchcase(path, pattern) for pattern in pr_areas)
+    ]
     protected_paths = [path for path in base_paths if protected(path)]
     return check(
         not overlaps and not protected_paths,
         base_paths=base_paths,
         pr_paths=pr_paths,
+        pr_critical_globs=pr_areas,
         overlapping_paths=overlaps,
         protected_paths=protected_paths,
     )
@@ -204,28 +225,39 @@ def ci(new_head: str, repo_args: list[str]) -> dict[str, object]:
     )
 
 
-def originals(old_head: str, pr_paths: list[str]) -> dict[str, object]:
-    globs = [
-        line
-        for raw in Path("ship/critical_paths.txt").read_text(encoding="utf-8").splitlines()
-        if (line := raw.strip()) and not line.startswith("#")
-    ]
+def originals(old_head: str, pr_paths: list[str], globs: list[str]) -> dict[str, object]:
     critical = [path for path in pr_paths if any(fnmatchcase(path, pattern) for pattern in globs)]
     matching = []
-    newest: dict[str, tuple[tuple[datetime, str], dict[str, str]]] = {}
+    newest: dict[str, tuple[tuple[datetime, str], dict[str, str | None]]] = {}
     for path in sorted(Path("ship/reviews").glob("*.json")):
         record = json.loads(path.read_text(encoding="utf-8"))
-        if record["reviewed_head"] != old_head:
-            continue
+        reviewed_head = record["reviewed_head"]
         profile = record["reviewer"]["profile"]
         stamp = record["written_at"]
-        key = (datetime.fromisoformat(stamp), path.name)
+        verdict = record["verdict"]
+        gate = record.get("gate")
+        if (
+            not isinstance(reviewed_head, str)
+            or not re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", reviewed_head)
+            or not isinstance(profile, str)
+            or not profile.strip()
+            or not isinstance(stamp, str)
+            or verdict not in REVIEW_VERDICTS
+            or gate not in (*REVIEW_VERDICTS, None)
+        ):
+            raise ValueError(f"{path}: invalid review record")
+        written_at = datetime.fromisoformat(stamp)
+        if written_at.tzinfo is None:
+            raise ValueError(f"{path}: review timestamp has no timezone")
+        if reviewed_head != old_head:
+            continue
+        key = (written_at, path.name)
         entry = {
             "path": path.as_posix(),
             "profile": profile,
             "written_at": stamp,
-            "verdict": record["verdict"],
-            "gate": record.get("gate", record["verdict"]),
+            "verdict": verdict,
+            "gate": gate,
         }
         matching.append(entry)
         for role in ("review-astra-", "second-review-opus-"):
@@ -235,7 +267,10 @@ def originals(old_head: str, pr_paths: list[str]) -> dict[str, object]:
     required = ["review-astra-", "second-review-opus-"] if critical else ["review-astra-"]
     latest = {role: entry for role, (_, entry) in newest.items()}
     return check(
-        all(role in latest and latest[role]["verdict"] == latest[role]["gate"] == "PASS" for role in required)
+        all(
+            role in latest and latest[role]["verdict"] == "PASS" and latest[role]["gate"] in ("PASS", None)
+            for role in required
+        )
         and not any("FAIL" in (entry["verdict"], entry["gate"]) for entry in matching),
         head=old_head,
         critical_paths=critical,
@@ -263,6 +298,7 @@ def verify(args: argparse.Namespace) -> int:
     old_range, new_range = f"{old_base}..{old_head}", f"{new_base}..{new_head}"
     merges = git_text("rev-list", "--merges", new_range, f"^{old_head}").splitlines()
     pr_paths = sorted(set(paths_changed(old_range)) | set(paths_changed(new_range)))
+    globs = critical_globs()
 
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -271,9 +307,9 @@ def verify(args: argparse.Namespace) -> int:
         checks = {
             "same_pr_content": same_content(old_range, new_range, merges),
             "clean_merge": clean_merges(merges, scratch, old_base, new_base),
-            "disjoint_areas": disjoint(old_base, new_base, pr_paths),
+            "disjoint_areas": disjoint(old_base, new_base, pr_paths, globs),
             "ci": ci(new_head, repo_args),
-            "originals_valid": originals(old_head, pr_paths),
+            "originals_valid": originals(old_head, pr_paths, globs),
         }
         first = next((name for name, result in checks.items() if not result["passed"]), None)
         evidence = {
@@ -310,7 +346,7 @@ def main() -> int:
         parser.error("pr must be a positive integer")
     try:
         return verify(args)
-    except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+    except Exception as exc:
         print(f"NOT_ELIGIBLE: tool error ({' '.join(str(exc).splitlines())})")
         return 2
 
