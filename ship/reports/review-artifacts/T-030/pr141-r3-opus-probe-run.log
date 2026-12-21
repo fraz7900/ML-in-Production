@@ -1,0 +1,56 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s6a-r3-opus/data/r3-opus
+
+stdout | probe.test.ts > r3 onSend hold and 1242 race > non-v3 routes are not held: v1/v2 consent and a non-consent route answer a malformed body at once
+[r3] PUT /v1/friendships/:id/call-consent malformed -> 400 in 1.6 ms
+
+stdout | probe.test.ts > r3 onSend hold and 1242 race > non-v3 routes are not held: v1/v2 consent and a non-consent route answer a malformed body at once
+[r3] PUT /v2/friendships/:id/call-consent malformed -> 400 in 1.2 ms
+
+stdout | probe.test.ts > r3 onSend hold and 1242 race > non-v3 routes are not held: v1/v2 consent and a non-consent route answer a malformed body at once
+[r3] POST /v2/friendships/:id/call-consent/confirm malformed -> 400 in 0.8 ms
+
+stdout | probe.test.ts > r3 onSend hold and 1242 race > non-v3 routes are not held: v1/v2 consent and a non-consent route answer a malformed body at once
+[r3] POST /v1/accounts malformed -> 400 in 0.8 ms
+
+ ✓ probe.test.ts > r3 onSend hold and 1242 race > non-v3 routes are not held: v1/v2 consent and a non-consent route answer a malformed body at once 70ms
+stdout | probe.test.ts > r3 onSend hold and 1242 race > v3 early errors (400 malformed, 415, 413, 401 no auth) are held to t+2 s, sent once, and no double-send warning
+[r3] 400 malformed PUT -> 400 {"error":"bad_request"} in 2002.3 ms
+
+stdout | probe.test.ts > r3 onSend hold and 1242 race > v3 early errors (400 malformed, 415, 413, 401 no auth) are held to t+2 s, sent once, and no double-send warning
+[r3] 400 malformed confirm -> 400 {"error":"bad_request"} in 2002.4 ms
+
+stdout | probe.test.ts > r3 onSend hold and 1242 race > v3 early errors (400 malformed, 415, 413, 401 no auth) are held to t+2 s, sent once, and no double-send warning
+[r3] 415 text/plain -> 400 {"error":"invalid_request"} in 2002.7 ms
+
+stdout | probe.test.ts > r3 onSend hold and 1242 race > v3 early errors (400 malformed, 415, 413, 401 no auth) are held to t+2 s, sent once, and no double-send warning
+[r3] 413 2 MiB -> 413 {"error":"bad_request"} in 2002.7 ms
+
+stdout | probe.test.ts > r3 onSend hold and 1242 race > v3 early errors (400 malformed, 415, 413, 401 no auth) are held to t+2 s, sent once, and no double-send warning
+[r3] GET ok -> 200 in 2002.0 ms
+
+ ✓ probe.test.ts > r3 onSend hold and 1242 race > v3 early errors (400 malformed, 415, 413, 401 no auth) are held to t+2 s, sent once, and no double-send warning 10037ms
+stdout | probe.test.ts > r3 onSend hold and 1242 race > 1242 race: after the 503, no pool checkout or transaction starts; only the dropped rate check is still pending
+[r3] 1242 race: 503 at 2002 ms; rate check settled at 2707 ms; pool.connect calls after reply: 0; generation 0 -> 0
+
+ ✓ probe.test.ts > r3 onSend hold and 1242 race > 1242 race: after the 503, no pool checkout or transaction starts; only the dropped rate check is still pending 5551ms
+stdout | probe.test.ts > r3 onSend hold and 1242 race > a slow body alone (2.5 s) answers after the body, not at t+2 s (informational)
+[r3] slow body 2.5 s -> 503 {"error":"internal"} in 2502 ms
+
+ ✓ probe.test.ts > r3 onSend hold and 1242 race > a slow body alone (2.5 s) answers after the body, not at t+2 s (informational) 2539ms
+ ✓ probe.test.ts > r3 vitest grouping: a plain it never overlaps an it.concurrent > c1 301ms
+ ✓ probe.test.ts > r3 vitest grouping: a plain it never overlaps an it.concurrent > s1 301ms
+ ✓ probe.test.ts > r3 vitest grouping: a plain it never overlaps an it.concurrent > c2 300ms
+ ✓ probe.test.ts > r3 vitest grouping: a plain it never overlaps an it.concurrent > c3 300ms
+ ✓ probe.test.ts > r3 vitest grouping: a plain it never overlaps an it.concurrent > s2 300ms
+ ✓ probe.test.ts > r3 vitest grouping: a plain it never overlaps an it.concurrent > c4 301ms
+stdout | probe.test.ts > r3 vitest grouping: a plain it never overlaps an it.concurrent > check
+[r3] grouping c2/c3 overlap=true; serial overlaps=false,false,false,false,false,false,false,false
+
+ ✓ probe.test.ts > r3 vitest grouping: a plain it never overlaps an it.concurrent > check 1ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  21:32:26
+   Duration  20.73s (tests 99%, import 1%)
+

@@ -1,0 +1,23 @@
+# PR #141 round-3 Opus mutations (env-gated so they can run in parallel; applied with the Edit tool, restored afterwards).
+# Apply at the repo root at dc59749, then from projects/yaarian/services/backend:
+#   R3_MUT=1241 npx vitest run src/consent-v3-routes.test.ts -t "1241 W5"                 -> FAIL (400 in ~2 ms)
+#   R3_MUT=1242 npx vitest run src/consent-v3-routes.test.ts -t "1242 W5"                 -> FAIL (503 at 2714 ms)
+#   R3_MUT=1243 npx vitest run src/consent-v3-routes.test.ts -t "OFF takes the call key"  -> FAIL ('ended' != 'ringing')
+#   R3_MUT=1262 npx vitest run src/consent-v3-routes.test.ts -t "1262 the cumulative"     -> FAIL (200 != 503)
+# Output: pr141-r3-opus-mutants.log. Without R3_MUT the file is identical in behaviour to the head.
+--- a/projects/yaarian/services/backend/src/consent/v3.ts
++++ b/projects/yaarian/services/backend/src/consent/v3.ts
+@@ -72,2 +72,2 @@
+ const inBudget = <T>(pool: Pool, { deadline }: Arrival, operation: (db: PoolClient) => Promise<T>) =>
+-  transactWithin(pool, Math.floor(remainingMs(deadline)), operation, CONSENT_CAPS);
++  transactWithin(pool, process.env.R3_MUT === "1262" ? 12_000 : Math.floor(remainingMs(deadline)), operation, CONSENT_CAPS);
+@@ -137,1 +137,2 @@
+   if (!update.enabled) await lockLiveCalls(db, id);
++  if (!update.enabled && process.env.R3_MUT === "1243") await db.query("UPDATE calls SET state = 'ended' WHERE friendship_id = $1 AND state = 'ringing'", [id]);
+@@ -174,1 +175,1 @@
+-    if (timing) await untilRelease({ deadline: timing });
++    if (timing && process.env.R3_MUT !== "1241") await untilRelease({ deadline: timing });
+@@ -207,1 +208,2 @@
+-      await beforeDeadline(timing, rate.check("consentConfirm", me));
++      if (process.env.R3_MUT === "1242") await rate.check("consentConfirm", me); else
++      await beforeDeadline(timing, rate.check("consentConfirm", me));

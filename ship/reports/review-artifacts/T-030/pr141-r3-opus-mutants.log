@@ -1,0 +1,119 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s6a-r3-opus/projects/yaarian/services/backend
+
+ ❯ src/consent-v3-routes.test.ts (17 tests | 1 failed | 16 skipped) 3853ms
+   ❯ T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) (17)
+     × 1241 W5 holds malformed JSON errors to release 82ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1241 W5 holds malformed JSON errors to release
+AssertionError: expected 1.9692039999999906 to be greater than or equal to 1950
+ ❯ src/consent-v3-routes.test.ts:68:39
+     66|       authorization: `Bearer ${f.a.sessionToken}`, "content-type": "ap…
+     67|     expect(result.statusCode).toBe(400);
+     68|     expect(performance.now() - start).toBeGreaterThanOrEqual(1950);
+       |                                       ^
+     69|   });
+     70|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 skipped (17)
+   Start at  21:30:36
+   Duration  4.35s (tests 90%, transform 5%, import 5%)
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s6a-r3-opus/projects/yaarian/services/backend
+
+ ❯ src/consent-v3-routes.test.ts (17 tests | 1 failed | 16 skipped) 5653ms
+   ❯ T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) (17)
+     × 1242 W5 bounds confirm rate check after slow body 4783ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1242 W5 bounds confirm rate check after slow body
+AssertionError: expected 2714.192049 to be less than 2250
+ ❯ src/consent-v3-routes.test.ts:84:41
+     82|       expect(rate).toHaveBeenCalled();
+     83|       expect(result.statusCode).toBe(503);
+     84|       expect(performance.now() - start).toBeLessThan(2250);
+       |                                         ^
+     85|     } finally { rate.mockRestore(); }
+     86|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 skipped (17)
+   Start at  21:30:36
+   Duration  6.17s (tests 93%, transform 4%, import 3%)
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s6a-r3-opus/projects/yaarian/services/backend
+
+ ❯ src/consent-v3-routes.test.ts (17 tests | 1 failed | 16 skipped) 12198ms
+   ❯ T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) (17)
+     × OFF takes the call key shared and the live calls FOR SHARE; ON takes neither, and OFF never ends a call 10111ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > OFF takes the call key shared and the live calls FOR SHARE; ON takes neither, and OFF never ends a call
+AssertionError: expected 'ended' to be 'ringing' // Object.is equality
+
+Expected: "ringing"
+Received: "ended"
+
+ ❯ src/consent-v3-routes.test.ts:318:103
+    316|     expect((await counts(f)).version).toBe(2);
+    317|     expect(reply(await put(f, f.a, randomUUID(), { enabled: false, bas…
+    318|     expect((await suite.pool.query("SELECT state FROM calls WHERE id =…
+       |                                                                                                       ^
+    319|   });
+    320|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 skipped (17)
+   Start at  21:30:36
+   Duration  12.71s (tests 97%, transform 2%, import 2%)
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s6a-r3-opus/projects/yaarian/services/backend
+
+ ❯ src/consent-v3-routes.test.ts (17 tests | 1 failed | 16 skipped) 7767ms
+   ❯ T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) (17)
+     × 1262 the cumulative 2 s budget ends a PUT whose chained waits are each under the 1 s cap, and it rolls back 4816ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1262 the cumulative 2 s budget ends a PUT whose chained waits are each under the 1 s cap, and it rolls back
+AssertionError: expected 200 to be 503 // Object.is equality
+
+- Expected
++ Received
+
+- 503
++ 200
+
+ ❯ src/consent-v3-routes.test.ts:364:31
+    362|     const elapsed = performance.now() - start;
+    363|     await Promise.all([era.tx, owner.tx, row.tx]);
+    364|     expect(result.statusCode).toBe(503);
+       |                               ^
+    365|     expect(elapsed).toBeGreaterThanOrEqual(1_950);
+    366|     expect(elapsed).toBeLessThan(2_500);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 skipped (17)
+   Start at  21:30:36
+   Duration  8.28s (tests 95%, transform 3%, import 2%)
+

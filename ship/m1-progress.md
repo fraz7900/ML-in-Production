@@ -1548,3 +1548,11 @@ WSL (as your normal user):
   - D-191 for the human waits for the #141 Opus check, so it is one batch.
   - #143 fix pass 1 started (81ee07fe).
   - Running: #139 suite, #141 Opus, #143 fix pass.
+- ~22:10 Dec 20:
+  - #143 fix pass 1 pushed at 8de9871 (repros first in 615e3c5).
+  - #144 merged the new 1g-i head at 56c5ed6 (plain merge).
+  - Opus's close-during-migrate repro already passed on 2e94218; it is kept as a regression test.
+  - The existing port-conflict test now sets WEBHOOK_ENABLED, because the rule is narrower per 2302.
+  - #144 Astra round 1 started (fefd233b, codex-academic, medium thinking).
+  - The #143 suite and round 2 wait for the suite slot.
+  - Running: #139 suite, #141 Opus, #144 Astra.

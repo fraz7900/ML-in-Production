@@ -3,35 +3,28 @@
   "task": "T-019",
   "status": "done",
   "agent": {
-    "role": "impl-sonnet-claude4",
-    "provider": "claude4/claude-sonnet-5-5",
-    "agent_id": "d9d5f3c7-c8ec-4a61-afb2-fe20e8f20a1f"
+    "role": "worker",
+    "provider": "claude5/claude-sonnet-5-5",
+    "agent_id": "81ee07fe-b52f-4e81-89c2-57a9c02563cc"
   },
-  "branch": "agent/T-019-flake-fix",
-  "head_commit": "aefc2c4d2bf9f22040844e8eeaaf04c5fa3a281e",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-flake-fix",
+  "branch": "agent/T-019-1g-infra",
+  "head_commit": "56c5ed618752f1e30f21be633f6cbb6b66d8bac8",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1g",
   "files_changed": [
-    "projects/yaarian/services/backend/src/stale-room.test.ts",
-    "projects/yaarian/services/backend/src/test-db.ts",
-    "projects/yaarian/services/backend/src/join-fixtures.ts"
+    "projects/yaarian/services/backend/src/app.ts",
+    "projects/yaarian/services/backend/src/config.ts",
+    "projects/yaarian/services/backend/docs/join-check.md"
   ],
   "commands_run": [
-    "npx vitest run --no-file-parallelism (backend, serial)",
-    "bash scripts/check.sh",
-    "npx vitest run (backend, default parallelism)",
-    "npm run typecheck",
-    "npm run lint"
+    "npx vitest run src/webhook-close.test.ts (2 passed)",
+    "npx vitest run src/config-livekit.test.ts (74 passed)",
+    "npx vitest run src/join-check-doc.test.ts (2 passed)"
   ],
-  "test_output_tail": "flake fix PR #130 (draft), head aefc2c4d2bf9f22040844e8eeaaf04c5fa3a281e; F-T-019-1924 left open, unreproduced",
-  "metrics_files": [
-    "serial suite exit 0: 557 passed, 7 skipped, 26 files + 1 skipped",
-    "parallel suite exit 0: 557 passed, 7 skipped, no failing files",
-    "check.sh exit 0",
-    "1d67b49 serial suite failed 6 pair-lock tests (my application_name in config URL), fixed in aefc2c4"
-  ],
+  "test_output_tail": "1g-i fix1 head 8de9871bf78b01c0fb91f111b37140cfd122832b; 1g-ii (merged) head 56c5ed618752f1e30f21be633f6cbb6b66d8bac8; no full suite run",
+  "metrics_files": [],
   "assumptions": [
-    "both flakes are test races, no product race"
+    "Fix 1: closing flag plus onClose waits for webhook startup (design consultant's option A kept); exclusive is a deployment assertion in M1, behaves like own_calls (D-188); the dcg code 607134 was earlier reported"
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T23:04:50.424249+00:00"
+  "written_at": "2026-12-21T02:34:47.746731+00:00"
 }
