@@ -179,6 +179,7 @@ export function buildApp(options: Options = {}) {
   const start = async (): Promise<void> => {
     if (options.maintenance) {
       await migrate(maintenancePool);
+      if (closing) return; // a closed app must not go on to the irreversible consent reset (F-T-019-2502)
       await enforceEraBarrier(maintenancePool, config.CONSENT_ERA);
     }
     if (closing || !config.LIVEKIT_WEBHOOK_ENABLED) return;

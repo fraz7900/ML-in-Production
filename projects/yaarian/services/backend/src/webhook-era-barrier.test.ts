@@ -9,6 +9,7 @@ import { buildApp } from "./app.js";
 import { readConfig } from "./config.js";
 import * as era from "./consent/era.js";
 import { createWorld, joinedEvent } from "./join-fixtures.js";
+import { buildWebhookApp } from "./rooms/webhook.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 // F-T-019-2381 (PR #143 restack, Astra; D-197): the webhook listener must not accept a join before main's consent era
@@ -20,9 +21,15 @@ vi.mock("./consent/era.js", async (importOriginal) => {
   return { ...real, enforceEraBarrier: vi.fn(real.enforceEraBarrier) };
 });
 
+vi.mock("./rooms/webhook.js", async (importOriginal) => {
+  const real = await importOriginal<typeof import("./rooms/webhook.js")>();
+  return { ...real, buildWebhookApp: vi.fn(real.buildWebhookApp) };
+});
+
 const barrier = vi.mocked(era.enforceEraBarrier);
+const webhookBuilt = vi.mocked(buildWebhookApp);
 const cleanups: Array<() => Promise<unknown>> = [];
-afterEach(async () => { barrier.mockClear(); while (cleanups.length) await cleanups.pop()!(); });
+afterEach(async () => { barrier.mockClear(); webhookBuilt.mockClear(); while (cleanups.length) await cleanups.pop()!(); });
 
 const secret = "x".repeat(32);
 const API_KEY = "example"; // pragma: allowlist secret (synthetic test fixture)
@@ -125,21 +132,27 @@ describe.skipIf(skipDbTests)("webhook startup and the consent era barrier (requi
     expect(barrier).not.toHaveBeenCalled();
   }, 30_000);
 
-  it("leaves no listener when close() arrives while the barrier waits", async () => {
+  // F-T-019-2522: avvio queues a close() until boot ends, so only a close() after the 10 s plugin timeout reaches the
+  // startup while it is still inside the barrier. The barrier is held in memory until then (no database lock).
+  it("never binds, and leaves no listener, when close() follows the plugin timeout while the barrier is pending", async () => {
     const { db, port, config, media } = await restoredDeployment();
-    const holder = await db.pool.connect();
-    cleanups.push(async () => { await holder.query("ROLLBACK").catch(() => undefined); holder.release(); });
-    await holder.query("BEGIN");
-    await holder.query("SELECT era FROM consent_era FOR SHARE");
+    const real = await vi.importActual<typeof import("./consent/era.js")>("./consent/era.js");
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => { release = resolve; });
+    barrier.mockImplementationOnce(async (...args: Parameters<typeof real.enforceEraBarrier>) => {
+      await held;
+      return real.enforceEraBarrier(...args);
+    });
     const app = buildApp({ config, pool: db.pool, media: media as never, maintenance: true, redisPrefix: db.redisPrefix });
-    const ready = app.ready().then(() => null, (error: unknown) => error);
-    await delay(500);
+    const readyResult = await app.ready().then(() => "ready", (error: unknown) => (error as { code?: string }).code ?? String(error));
+    expect(readyResult).toMatch(/TIMEOUT/);
     const closing = app.close();
-    await holder.query("COMMIT");
-    await closing;
-    await ready;
     await delay(200);
+    release();
+    await closing;
+    await delay(200);
+    expect(webhookBuilt).not.toHaveBeenCalled();
     expect(await refused(port)).toBe(true);
     expect(app.webhookAddress()).toBeUndefined();
-  }, 30_000);
+  }, 40_000);
 });

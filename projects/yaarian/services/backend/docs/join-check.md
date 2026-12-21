@@ -29,7 +29,8 @@ and leaves at once.
   and production start only with `LIVEKIT_WEBHOOK_ENABLED=true`, `LIVEKIT_ROOM_SCOPE=exclusive`, a fixed nonzero
   `LIVEKIT_WEBHOOK_PORT` and the sweep off; there is no "sweep is scheduled" condition. The sweep gates (§4.5) are a
   post-M1 task. The listener binds `127.0.0.1` inside a plugin of `buildApp` that registers the call and token routes
-  after the bind (T-019.1g-i). The webhook port is reserved only while the webhook is enabled.
+  after the bind (T-019.1g-i). The migrations and the consent era barrier run once and commit before the webhook binds, so
+  no join is ever checked against restored consents (D-197). The webhook port is reserved only while the webhook is enabled.
   For M1 `LIVEKIT_ROOM_SCOPE=exclusive` is a deployment assertion (one dedicated LiveKit per environment, §5) and no
   code reads it: rooms that are not calls are ignored with a count, exactly as in `own_calls`, and orphan cleanup (§4.4) is
   post-M1.
