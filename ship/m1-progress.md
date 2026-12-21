@@ -1643,3 +1643,9 @@ WSL (as your normal user):
   - The PR body now has the fix notes and the updated CI needs. #144's serial suite is running (81ee07fe).
   - The orchestrator hit dcg 883208 (redirect-truncate-dynamic-path) on its own heredoc while editing the PR body.
     It redid the edit with the Write tool and literal paths. Logged for the human.
+- ~22:40 Dec 20:
+  - #141 merge-main chore pushed: new head cff8a16, a plain merge of origin/main 0c9bce8 into dc59749.
+  - Orchestrator check: the changed lines of `diff origin/main cff8a16` are identical to `diff 8610050 dc59749`.
+  - era.ts, consent-era.test.ts and the README are main's copies.
+  - Restack checks started: Astra 3527e9ad (codex-personal) and Opus 44b77999 (claude-default).
+  - The #141 serial suite waits for the suite slot, which #144's suite currently holds.
