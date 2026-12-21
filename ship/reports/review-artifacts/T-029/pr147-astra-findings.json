@@ -1,0 +1,29 @@
+{
+  "summary": "PASS. PR #147 f2b570b against f053079 changes only rooms/media.ts and cleanup-call-lock-mode.test.ts. No gating findings. NKU excludes grants, join checks, previous-call creation, terminal writes and other cleanup passes. Ring expiry skips the locked row. Repair changes only room_ready_at, room_nonce, room_sid and room_retry_at, leaving the primary key and partial active_call_pair index inputs untouched. No call_refs table exists at this head. Participant, provisioning and cleanup inserts retain call serialization. A reports FK insert succeeded during repair and remained open through generation clearing and cleanup deletion, with no effect on party checks or D-001 evidence. Individual tests passed on HEAD (cleanup-call-lock-mode 1, stale-room 22, sweep 21, join-check 42, accept-marker 23, lock-sites 25). accept-marker:497 initially failed once, passed on full-file retry and passed five isolated main runs. Cause unresolved. New test failed on main as expected with KEY SHARE 55P03. Two minor findings.",
+  "findings": [
+    {
+      "id": "F-T-029-1101",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/cleanup-call-lock-mode.test.ts",
+      "line": 52,
+      "title": "The final probe can pass after repair releases the call",
+      "evidence": "The unmodified test fails on main at line 52 with 55P03. With only a 3.5 s scheduling delay between the NKU and KEY SHARE probes, the same main implementation passed all assertions. The 3 s timer lets repair commit before the final probe. Hold media.probe on a promise and release it in finally after all three assertions.",
+      "test": "ship/reports/review-artifacts/T-029/F-T-029-1101.sh",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1102",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+      "line": 244,
+      "title": "The comment overstates the consent guarantee at this head",
+      "evidence": "consent/v3.ts:156 still uses FOR SHARE, which conflicts with NO KEY UPDATE. D-201 puts KEY SHARE in #145. D-200 also allows waits on RPC-holding grants until S3/S4. Describe compatibility specifically with the planned KEY SHARE lock during cleanup.",
+      "test": "ship/reports/review-artifacts/T-029/F-T-029-1102.sh",
+      "decision": null
+    }
+  ]
+}

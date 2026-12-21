@@ -1908,3 +1908,10 @@ WSL (as your normal user):
   - #147 Astra round 1 started (codex-academic).
   - Running: #146 fix pass, S2a suite, #147 Astra.
   - Queued: #147 Opus r1, then #145 round 2 (Astra + Opus).
+- ~00:50 Dec 21:
+  - #147 Astra round 1 PASS at f2b570b, recorded as T-029.41 (da846ac1).
+  - Backlog MINORs: 1101 (the timed probe could falsely pass under delay) and 1102 (a comment overstates consent
+    compatibility before #145).
+  - The accept-marker test failed once and passed on retry; the cause is unresolved and noted as a flake candidate.
+  - #147 Opus round 1 started (claude3).
+  - Running: #146 fix pass, S2a suite, #147 Opus.
