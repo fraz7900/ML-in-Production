@@ -3721,7 +3721,7 @@ six are the recommended options"). The operator's message, quoted:
   - F-T-030-1461 and 1462 go to the backlog.
   - A later docs PR adds the W5 note to client-sync.md.
 
-## D-196 (PENDING; asked 2026-12-20 ~23:25 EST): T-019 slice 1g-i (#143) restack BLOCKER F-T-019-2381
+## D-196 (ANSWERED, see D-197; asked 2026-12-20 ~23:25 EST): T-019 slice 1g-i (#143) restack BLOCKER F-T-019-2381
 
 - Asked by: the orchestrator. #143 already had round 1, one fix pass and round 2. The merge-main restack found a new
   BLOCKER, so a further code change needs the human (review protocol 4.4).
@@ -3749,3 +3749,15 @@ six are the recommended options"). The operator's message, quoted:
       for staging/prod.
   (b) Revert #143's early bind to bind after onReady. This changes the reviewed 1g-i design (routes after the bind)
       and needs a full re-review. Not recommended.
+
+## D-197 (2026-12-20 22:29 EST): answer to D-196 Q1 (#143 restack BLOCKER 2381)
+
+- Channel: relayed by the operator under the human's standing instruction "take your RECOMMENDED options" (the human
+  can override). Operator, verbatim: "D-196 Q1 = (a) RECOMMENDED, under the human's standing instruction 'take your
+  RECOMMENDED options' (the human can override): one narrow integration pass on #143 by the 1g implementer: run the
+  migration and main's era barrier ONCE before the webhook listener binds (this includes the webhook-disabled path, so
+  the barrier still runs exactly once); keep 1g-i's closing checks and keep the bind before call/token route
+  registration; commit Astra's repro (ship/reports/review-artifacts/T-019/pr143-restack-astra-era.mjs) as a FAILING
+  test first; then ONE Astra + ONE Opus check of that delta. Reason: the rule it restores (no serving before the
+  barrier, TB2/D-180) is not negotiable for staging/prod; (b) would change the reviewed design."
+- Changes: brief data/T-019.1g-i.int1.md. #144 stays stacked on #143.
