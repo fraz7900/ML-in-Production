@@ -2098,3 +2098,4 @@ WSL (as your normal user):
   - Round-1 fix pass sent to Sol e47f68dc: a loopback address in the test (2601), and the JSON.parse fixed code
     (2621, folded in).
 - ~02:35 Dec 21: #150 Astra D-208 delta PASS at ce9f25d, recorded as T-031.5.
+- ~02:40 Dec 21: #151 fix pass committed as ef4ec8f (loopback test address; invalid inspect JSON gives a fixed code; 32 passed, 7 skipped). Round 2 started: Astra on codex-personal, Opus on claude5. Running: #150 Opus delta, #151 Astra r2, #151 Opus r2.

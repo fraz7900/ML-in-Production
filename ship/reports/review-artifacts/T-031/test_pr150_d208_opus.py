@@ -14,7 +14,7 @@ def test_single_merge_main_unrelated_file_still_eligible(tmp_path: Path, monkeyp
 
 
 def test_two_sequential_main_merges_still_eligible(tmp_path: Path, monkeypatch, capsys) -> None:
-    old, first = restack(tmp_path, monkeypatch)
+    old, _ = restack(tmp_path, monkeypatch)
     git(tmp_path, "switch", "-q", "main")
     tip = commit(tmp_path, "base/second.txt", "moved again\n")
     git(tmp_path, "update-ref", "refs/remotes/origin/main", tip)
@@ -26,7 +26,7 @@ def test_two_sequential_main_merges_still_eligible(tmp_path: Path, monkeypatch, 
 
 
 def test_valid_merge_then_side_branch_merge_is_not_eligible(tmp_path: Path, monkeypatch, capsys) -> None:
-    old, first = restack(tmp_path, monkeypatch)
+    old, _ = restack(tmp_path, monkeypatch)
     git(tmp_path, "switch", "-q", "--detach", "main")
     side = commit(tmp_path, "elsewhere/x.txt", "off-main\n")
     git(tmp_path, "switch", "-q", "topic")
@@ -50,7 +50,11 @@ def test_rebased_then_merged_main_again_is_not_eligible(tmp_path: Path, monkeypa
     """Rebase onto main, then a real (non-empty) merge of a later main commit: old_head is not preserved."""
     old, _ = restack(tmp_path, monkeypatch)
     git(tmp_path, "switch", "-q", "--detach", "main~1")
+    monkeypatch.setenv("GIT_COMMITTER_DATE", "2001-01-01T00:00:00+0000")
     git(tmp_path, "cherry-pick", old)
+    monkeypatch.delenv("GIT_COMMITTER_DATE")
+    rebased = git(tmp_path, "rev-parse", "HEAD")
+    assert rebased != old
     git(tmp_path, "merge", "--no-ff", "-q", "-m", "Merge base", "main")
     new = git(tmp_path, "rev-parse", "HEAD")
     assert verify(tmp_path, monkeypatch, point_at(tmp_path, monkeypatch, old, new)) == 1
