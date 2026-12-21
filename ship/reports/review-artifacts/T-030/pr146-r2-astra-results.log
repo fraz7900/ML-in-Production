@@ -1,0 +1,228 @@
+head 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+ ❯ src/pr141-opus-1221-1223.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr141-opus-1221-1223.test.ts [ src/pr141-opus-1221-1223.test.ts ]
+Error: Failed to resolve entry for package "@yaarian/shared". The package may have incorrect main/module/exports specified in its package.json.
+ ❯ src/pr141-opus-1221-1223.test.ts:10:1
+      8| import { randomUUID } from "node:crypto";
+      9|
+     10| import { newOpaqueId, OrderedConsentReply, RegisterResponse } from "@y…
+       | ^
+     11| import type { HTTPMethods } from "fastify";
+     12| import { Client, type PoolClient } from "pg";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  00:05:53
+   Duration  234ms (worker 90%, environment 10%)
+
+head 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+ ❯ src/pr141-opus-1221-1223.test.ts (5 tests | 5 skipped) 20ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro
+Error: connect EPERM 127.0.0.1:5432 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ isolatedDatabase src/test-db.ts:17:11
+     15|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     16|   try {
+     17|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     18|       try {
+     19|         await admin.query(`CREATE DATABASE ${TEST_DATABASE}`);
+ ❯ src/pr141-opus-1221-1223.test.ts:28:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 skipped (5)
+   Start at  00:06:03
+   Duration  1.29s (transform 70%, import 28%, tests 2%)
+
+head 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  00:06:21
+   Duration  14.79s (tests 95%, transform 3%, import 2%)
+
+head 2
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  00:06:36
+   Duration  16.45s (tests 98%, import 1%)
+
+head 3
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  00:06:53
+   Duration  14.69s (tests 97%, import 2%, transform 1%)
+
+head 4
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  00:07:08
+   Duration  15.32s (tests 98%, import 2%)
+
+head 5
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  00:07:23
+   Duration  14.78s (tests 97%, import 2%, transform 1%)
+
+head 6
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  00:07:38
+   Duration  15.06s (tests 98%, import 1%)
+
+head 7
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  00:07:54
+   Duration  15.36s (tests 97%, import 2%, transform 1%)
+
+head 8
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  00:08:10
+   Duration  15.39s (tests 97%, import 2%, transform 1%)
+
+head 9
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  00:08:25
+   Duration  15.01s (tests 98%, import 1%)
+
+head 10
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  00:08:40
+   Duration  15.35s (tests 97%, import 2%, transform 1%)
+
+head 11
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  00:08:56
+   Duration  15.57s (tests 97%, import 2%, transform 1%)
+
+head 12
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  00:09:12
+   Duration  15.61s (tests 97%, import 2%, transform 1%)
+
+head 13
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  00:09:28
+   Duration  15.12s (tests 98%, import 2%, transform 1%)
+
+head 14
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  00:09:43
+   Duration  15.18s (tests 98%, import 1%)
+
+head 15
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  00:09:59
+   Duration  14.98s (tests 98%, import 1%)
+
+head 16
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  00:10:14
+   Duration  16.30s (tests 98%, import 1%)
+
+head 17
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  00:10:30
+   Duration  15.45s (tests 98%, import 1%)
+
+head 18
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+

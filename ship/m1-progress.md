@@ -1923,3 +1923,16 @@ WSL (as your normal user):
   - The implementer hit dcg blocks on two loop redirects and changed the commands. Logged.
   - Leftover for the human: /tmp/t030-1621/ (interferer log and PR body file).
   - Running: S2a suite, #147 Opus r1, #146 Astra r2.
+- 00:10 Dec 21 (operator): CI is red on #147 (f2b570b) and #145 (a62534c): join-removal "postcommit cleanup cannot
+  hold up a committed denial indefinitely". Main is green.
+  - Orchestrator diagnosis: the test counts cleanup waiters with `query LIKE 'SELECT id FROM calls%FOR UPDATE%'`.
+    After D-200, lockCleanup runs FOR NO KEY UPDATE, which no longer matches, so the count is 0. The lock semantics
+    are unchanged: the holder's FU still blocks the NKU.
+  - Fix: a test-only filter change on S2a0, with a mutation check (a non-conflicting mode must go red). The change is
+    then merged into S2a. Assigned to 71c9f5b0.
+  - Process gap: the #147 reviewers' single-file list left out join-removal. Future restack/lock-mode review briefs
+    will include every test file that names the changed statement (grep for it).
+  - The Astra PASS T-029.41 at f2b570b stands for its scope. The head will change, so #147 needs a delta Astra + Opus
+    check anyway.
+  - /tmp/t030-1621/: deletion needs the human (PROJECT.md), and agent-scratch-clean only covers worktree paths. Listed
+    for the human.
