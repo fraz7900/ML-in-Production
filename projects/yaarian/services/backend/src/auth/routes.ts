@@ -6,6 +6,7 @@ import {
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Pool } from "pg";
 
+import { admitAuthenticated } from "../admission.js";
 import { containsObviousNameOrPlace } from "../catalog.js";
 import { DAY_MS } from "../config.js";
 import { dbNow, one, transact, type Db } from "../db.js";
@@ -21,9 +22,11 @@ const digest = (token: string) => createHash("sha256").update(token).digest("hex
 export async function authenticate(db: Db, token: unknown, deadline?: Deadline): Promise<Session> {
   const parsed = SessionToken.safeParse(token);
   if (!parsed.success) throw new HttpError(401, "unauthorized");
-  const session = await lookupSession(db, digest(parsed.data), deadline);
-  if (!session || session.expiresAt <= session.checkedAt) throw new HttpError(401, "unauthorized");
-  return session;
+  return admitAuthenticated(db, deadline, async (lookupDb) => {
+    const session = await lookupSession(lookupDb, digest(parsed.data), deadline);
+    if (!session || session.expiresAt <= session.checkedAt) throw new HttpError(401, "unauthorized");
+    return session;
+  });
 }
 
 export function viewer(pool: Pool, request: FastifyRequest): Promise<string> {
