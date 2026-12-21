@@ -1839,3 +1839,10 @@ WSL (as your normal user):
   - MERGE-READY #144 at 88041b5: Astra T-019.118 + Opus T-019.119 PASS at the head; no FAIL records at the head.
   - Leftover for the human: the docker volume yaarian-t019-r2o_yaarian_postgres_data (the reviewer's own project;
     it was brought down without -v).
+- 23:30 Dec 20 (operator):
+  - #144 MERGED by the standing rule as f053079; T-019 1g is complete on main.
+  - Main CI flake #2 at 68a9e88: pr141-opus-1221-1223 "1221" returned 503 instead of 200 at 2079 ms. It passed on
+    rerun (run 50726277197).
+  - Queued as F-T-030-1601 (MINOR, flake): a small test-only fix by Sonnet after the S2 work, brief
+    data/T-030.flake-1221.md. It drives the test by events rather than the 2 s deadline, adds no sleeps, and has a
+    mutation-red check.
