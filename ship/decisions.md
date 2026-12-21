@@ -4059,3 +4059,35 @@ six are the recommended options"). The operator's message, quoted:
     - About 450 lines, of which 209 are tests. Accepted as a test-heavy exception, and listed in the PR body.
 - Build each branch from the S2b work by checking out files, or with new commits. Do not rewrite or force-push
   `agent/T-029-s2b-notice-job`; it stays as the archive of the combined work.
+
+## D-210 (2026-12-21 03:54 EST): orchestrator (spec owner), on a design-consultant answer: T-029 S2b-3 (#155) F-T-029-1541
+
+- Asked by the S2 implementer (71c9f5b0), during the #155 round-1 fix pass. This is not a human decision.
+- Question: a pair is computed-warm, but `warmed_up_at` is still NULL. The notice job sends the rise, and a later
+  `warmUp()` sends the warm event (`mutual:false`), so the client sees mutual drop while both toggles are ON. Two
+  options:
+  - (A) the job persists the edge itself;
+  - (B) the job waits until the edge is persisted, and every persist enqueues the job.
+- Consultant: `design-opus-claude5` (agent 83bc804b, read-only). Full answer is in the main checkout at
+  `data/T-029.s2b3.1541-consult.md`.
+- Decision: **(B)**, with three additions:
+  1. `mutualAndLive` requires the persisted edge, and the dispatch reauthorization reuses that check.
+  2. The enqueue lives inside `warmUp()`, after its warm events. It is a `deliver.required` action, so it runs after
+     `enqueueJobs`.
+  3. `findNoticePairs` requires the persisted edge.
+  The job's lock set (R X, notice row NKU, plain reads) and S0-7 stay unchanged.
+- Why not (A):
+  - Design section 3 says the producer is "the request or sweep that persists `warmed_up_at`", and that the job "writes
+    only the `pair_notice` row".
+  - (A) would deadlock with the era barrier: the job holds `pair_notice` and needs ROW EXCLUSIVE on `friendships`,
+    while the barrier holds a granted EXCLUSIVE on `friendships`.
+- No lost-rise path: `announced` moves only once the edge is persisted, and the sweep finds "mutual, stamps ≠
+  announced, edge persisted" again.
+- Job vs era barrier today: no deadlock. The barrier takes EXCLUSIVE mode, which plain reads do not conflict with. There
+  is no fix in this PR. Backlog MINOR: a comment in `notice.ts` stating the lock modes.
+- Accepted under the M1 delivery model, and noted in the PR body:
+  - a computed-warm pair whose edge is not yet persisted rises after the next maintenance-loop pass (about 1 s, not a
+    hard bound);
+  - a residual cross-trigger ordering window. Backlog: skip the warm event at dispatch if the pair is already
+    announced for the current stamps.
+- Changes: the #155 fix pass (data/T-029.s2b3.fix1.md item 1). The round-2 reviewers get this entry.
