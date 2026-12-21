@@ -4178,3 +4178,39 @@ six are the recommended options"). The operator's message, quoted:
     (D-155 item 2). They are listed in the PR body, and both reviewers check them.
 - Consultant: the implementer consulted claude5 Opus in plan mode (the profile tool did not show
   `design-opus-claude5`), and it agreed that GET writes nothing. Accepted.
+
+## D-215 (2026-12-21 09:44 EST): orchestrator (spec owner), on a design-consultant answer: T-029 S3a (#158) F-T-029-1641
+
+- Asked by the orchestrator, after Astra round 1 (T-029.67). This is not a human decision. The answer stays inside
+  design section 3's level 6.
+- Facts: S3a removed the account FU from `lockCall`. A mint that holds the call FU then needs implicit FK KEY SHARE on
+  the account (the `call_participants` insert). POST call, report and the join check hold account FU (level 6) and wait
+  on that call row. The result is a deadlock and a 500. Before S5, accounts still have FU takers, so the FK KS is a real
+  wait edge.
+- Consultant: `design-opus-claude5` (agent 74331354, read-only). Full text is in the main checkout at
+  `data/T-029.s3a.1641-consult.md`.
+- Decision: in `lockCall`, take FOR KEY SHARE on both call accounts at level 6, in `id COLLATE "C"` order, after
+  A S and P S and before the call FU. Never take account FU there.
+  - Lock list:
+    1. a plain probe of the call row;
+    2. `lockPairKeys` shared;
+    3. accounts FOR KEY SHARE (a new helper, `shareAccountRows`, also used by `lockMembership`);
+    4. call FOR UPDATE;
+    5. plain reads of the accounts and the friendship.
+  - It is transitional, and S5 removes it together with `lockMembership`'s KS.
+  - Why: KS conflicts only with FOR UPDATE. V's v3 GET, chat, settings PUT and socket authorize take no lock it blocks,
+    so H-2044 and item 1 hold. After the call FU, no holder waits on an account row.
+  - Rejected: inserting the mapping before the call FU (a row-lock upgrade), a separate transaction, and KS only in the
+    mint.
+- What it changes:
+  - The #158 fix pass: `lockCall` step 3, the `db.ts` helper, and S0-9 checking the order key-shared ->
+    `shareAccountRows` -> call FU. That also closes Opus 1662.
+  - Tests:
+    - 1641 with three competitors plus a control;
+    - H-2044 rows (V blocks F; F's settings PUT) red with main's `lockCall`;
+    - a positive control that the KS is held;
+    - the join-check re-entrant variant.
+  - Owed on docs PR #115 (human-only): section 3 "Call mutation" gets "+ account KS (level 6, transitional, removed in
+    S5)".
+  - Flag for S3b: once POST drops its account FU, the post-lock `warmUp` (friendship NKU after the call FU) must stay
+    serialized (keep step 3 in POST, or make that `warmUp` read-only for a live call).
