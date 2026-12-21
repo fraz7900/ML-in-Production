@@ -7,22 +7,27 @@
     "provider": "claude4/claude-sonnet-5-5",
     "agent_id": "71c9f5b0-c9f2-4d6d-9bf8-04351ff68701"
   },
-  "branch": "agent/T-029-s2a-consent-locks",
-  "head_commit": "2a6e417ff1437ff5f966a6a2a59518295c0b3777",
+  "branch": "agent/T-029-s2b-notice-job",
+  "head_commit": "f8d3a8083479f03b6e191829e7aecf5c0932c745",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2",
   "files_changed": [
+    "projects/yaarian/services/backend/src/consent/notice.ts",
     "projects/yaarian/services/backend/src/consent/routes.ts",
-    "projects/yaarian/services/backend/src/lock-sites.ts",
-    "projects/yaarian/services/backend/src/consent-s2a-locks.test.ts"
+    "projects/yaarian/services/backend/src/consent/warmup.ts",
+    "projects/yaarian/services/backend/migrations/020_warmup_projection.sql",
+    "projects/yaarian/services/backend/migrations/021_pair_notice.sql",
+    "projects/yaarian/services/backend/src/lock-sites.ts"
   ],
   "commands_run": [
     "cd projects/yaarian/services/backend && npx vitest run src/<file>.test.ts (single files only)"
   ],
-  "test_output_tail": "S2a narrow pass 2 (D-203), branch agent/T-029-s2a-consent-locks. Repros first at 3fc83a3 (red), fixes after. 1201: DELETE guarded by realOff (noop repro passes). 1003: friendBlocked=1 restored for chat/settings/GET (3/3 runs); Astra's park schedule is kept as a test that reports friendBlocked 0 (the restored assertion rejects it). 1001/1002/1202: S0-1 and S0-8 use normalized SQL statements (quotes stripped, whitespace collapsed), judge every statement naming accounts/calls in FROM/JOIN incl. aliases and OF x; own-row NKU only in the named function PUT /V1/ME/CALL-SETTINGS with the viewer() binding and A(own) shared before; Astra's 10 scan cases and Opus's quoted calls pass, production passes the scan. Single files green: consent-s2a-locks, consent-off-locks, consent-v3-delivery, consent-receipts, chat-warmup, consent-v3-routes, consent-era, consent-ordering, pair-lock*, join-check, join-removal, cleanup-*, pr145-* repros, lock-sites*. tsc and eslint clean. No full suite run.",
+  "test_output_tail": "S2b head f8d3a80 on agent/T-029-s2b-notice-job (merge of origin/main 9c357d3 at 84a11d1; S2a files equal main; conflicts only in routes.ts and lock-sites.ts, resolved by hand keeping S2b hunks). Single files green: lock-sites(+notice,.s2a,.calls-modes,.c-key,.round2-astra), consent-notice 8 (new P-deadlock guard, 3/3 runs), warmup-projection 6, consent-s2a-locks, consent-off-locks, consent-v3-routes/-delivery, consent-era, consent-ordering, consent-receipts, chat-warmup, backend, delivery, app, pair-lock*, join-check, join-removal, stale-room, sweep, accept-marker, pr145 repros; tsc/eslint clean. No full suite.",
   "metrics_files": [],
   "assumptions": [
-    "Scope kept to D-203. Opus 1221 (warmUp stamp on a no-op OFF) did not fall out of the realOff guard (warmUp still runs before it): left in the backlog. The own-row exception checks the requester variable bound by 'const X = await viewer(' and A(X) shared, not the spelling [me]; Astra's [friend] and empty-key mutations are still rejected. Reviewer scan files committed as pr145-r2-*.test.ts; the Astra park file's unused imports/helper were removed for lint."
+    "Legacy ON now also takes P exclusive and no account FOR UPDATE (same offFriendship as the OFF; D-200: ON moves to P X in S2b), then the pair_notice row FOR NO KEY UPDATE (level 7, ON only: a redundant or real OFF writes no announced). The legacy dual-write of consent_owners.write_stamp and the in-request announced write are as in the WIP. S2b diff vs main is 824 changed lines, over the 400 cap."
   ],
-  "open_questions": [],
-  "written_at": "2026-12-21T06:25:09.771813+00:00"
+  "open_questions": [
+    "S2b is 824 changed lines (notice.ts 186, consent-notice.test 209, warmup-projection.test 122, rest small). Proposed split into three stacked PRs: S2b-1 warm-up function (migration 020, warmup.ts, consumers in routes/v3/chat/delivery/calls, warmup-projection test; about 210 lines); S2b-2 pair_notice schema, reply_seen in ordering.ts, era reset, lockNoticeKey and scan rule S0-7 with lock-sites.notice test (about 160 lines); S2b-3 the notice queue and job, app wiring, the routes/v3 hooks and consent-notice tests (about 450 lines, tests being 209 of it). OK to split this way, or do you want S2b as one PR?"
+  ],
+  "written_at": "2026-12-21T07:21:36.276097+00:00"
 }

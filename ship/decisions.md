@@ -4035,3 +4035,27 @@ six are the recommended options"). The operator's message, quoted:
 - Changes:
   - Brief data/T-031.fix2.md.
   - #150 stays human-merged (scripts/**).
+
+## D-209 (2026-12-21 ~02:25 EST): orchestrator (spec owner): split of T-029 S2b
+
+- Asked by: the S2 implementer. S2b at f8d3a80 is about 820 lines against main, over the ~400 cap. Not a human
+  decision.
+- The split is accepted, with one change: each PR must touch at most ONE critical area. S2b-1 as proposed touches
+  both `consent/**` and `calls/routes.ts`. The calls consumer of the single warm-up function moves to T-029 S3 (the
+  `calls/**` slice), which completes "every consumer uses one function". Until then the ring path keeps its current
+  warm-up computation; its behaviour is identical (`friendshipWarmedUp` semantics).
+- Stacked PRs, each with fresh Astra + Opus reviews:
+  - S2b-1, branch `agent/T-029-s2b1-warmup` from origin/main:
+    - migration 020 (`friendship_warmed`) and `consent/warmup.ts`;
+    - the consent consumers (routes, v3), plus non-critical chat and delivery;
+    - `warmup-projection.test.ts`.
+    - No `calls/**` change.
+  - S2b-2, `agent/T-029-s2b2-notice-schema`, stacked on S2b-1:
+    - migration 021 (`pair_notice`) and `reply_seen` in `ordering.ts`;
+    - the era reset, `lockNoticeKey`, and scan rule S0-7 with its test.
+  - S2b-3, `agent/T-029-s2b3-notice-job`, stacked on S2b-2:
+    - `consent/notice.ts` (queue and job), the app and services wiring, the routes/v3 hooks;
+    - `consent-notice.test.ts`, including the H-144 test and the P-deadlock guard.
+    - About 450 lines, of which 209 are tests. Accepted as a test-heavy exception, and listed in the PR body.
+- Build each branch from the S2b work by checking out files, or with new commits. Do not rewrite or force-push
+  `agent/T-029-s2b-notice-job`; it stays as the archive of the combined work.
