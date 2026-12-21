@@ -2120,3 +2120,13 @@ WSL (as your normal user):
 - ~02:40 Dec 21: Sol's backlog fixes (2661, 1631) committed as 6b8b0d9 and opened as PR #152. Reviews: Astra on codex-personal, Opus on claude-default. Running: S2b split, #152 Astra, #152 Opus.
 - ~02:50 Dec 21: #152 Opus PASS, recorded as T-030.53. Backlog: 1721 (DROP SCHEMA without IF EXISTS hides the original error). Leftover for the human: services/backend/data/opus152 in the backlog-152-opus worktree.
 - ~02:55 Dec 21: #152 Astra PASS, recorded as T-030.54. #152 has a PASS pair at 6b8b0d9 and merges by the standing rule once CI is green.
+- ~02:47 Dec 21: #152 MERGED by the standing rule as 9cf99bf.
+- 02:50 Dec 21:
+  - S2b split pushed and opened as stacked PRs:
+    - #153 S2b-1 at a031e2d (222 lines);
+    - #154 S2b-2 at b93cc99 (229 lines);
+    - #155 S2b-3 at 52906ff (443 lines, test-heavy exception per D-209).
+  - The suite started at 52906ff (71c9f5b0).
+  - #153 round 1 started: Astra on codex-work, Opus on claude5.
+  - #154 and #155 reviews follow, in order.
+  - Running (3): S2 suite, #153 Astra, #153 Opus. MemAvailable about 9.3 GB.
