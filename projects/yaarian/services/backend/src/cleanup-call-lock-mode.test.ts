@@ -1,14 +1,14 @@
 // T-029 S2a0 (D-200 item 2, D-201): the mode of cleanRoom's call lock. A stale-room repair holds the live call's row across media
 // RPCs (T-016 backlog, design OQ-2). It takes FOR NO KEY UPDATE: it still conflicts with every grant (call FOR UPDATE) and with
-// another cleanup pass, but not with FOR KEY SHARE, the mode the consent OFF's live-call lock takes (S2a), so a revoke never waits
-// behind LiveKit. Probes use NOWAIT on their own connection while the repair is blocked inside its probe RPC.
+// another cleanup pass, but not with FOR KEY SHARE, the mode the consent OFF's live-call lock takes once S2a (#145) lands, so a
+// revoke never waits behind LiveKit. FOR SHARE is refused too (a FOR SHARE mutant of lockCleanup must fail). Probes use NOWAIT on
+// their own connection while the repair is blocked inside its probe RPC, released by the test after the probes (no timer).
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { idleMedia, PairLockScenario, type Suite } from "./pair-lock-harness.js";
 import { retryRoomCleanup, type Media } from "./rooms/media.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
-const PROBE_BLOCK_MS = 3_000;
 
 describe.skipIf(skipDbTests)("T-029 S2a0 cleanRoom's call lock mode (requires compose; YAARIAN_DB_TESTS=0 skips)", { timeout: 30_000 }, () => {
   let suite: Suite;
@@ -38,18 +38,25 @@ describe.skipIf(skipDbTests)("T-029 S2a0 cleanRoom's call lock mode (requires co
     const callId = created.json<{ id: string }>().id;
     expect((await s.send(setup, "POST", `/v1/calls/${callId}/actions`, f, { callId, action: "accept" })).statusCode).toBe(200);
     let probing = false;
+    let releaseProbe!: () => void;
+    const gate = new Promise<void>((resolve) => { releaseProbe = resolve; });
     const media: Media = { ...idleMedia, probe: async () => {
       probing = true;
-      await new Promise((resolve) => setTimeout(resolve, PROBE_BLOCK_MS));
+      await gate; // event-driven: held until the probes below are done, however long they take
       return null;
     } };
     await suite.pool.query("INSERT INTO room_cleanup (call_id, stale_sid, attempts) VALUES ($1, 'RM_stale', 0)", [callId]);
     const cleaner = s.role("cleaner");
     const repair = s.start(() => retryRoomCleanup({ pool: cleaner.pool, media, config: suite.config, warnRoomCleanup: () => undefined }));
     await s.until("cleanRoom blocked in its probe", async () => probing);
-    expect(await attempt(callId, "UPDATE")).toBe("55P03");
-    expect(await attempt(callId, "NO KEY UPDATE")).toBe("55P03");
-    expect(await attempt(callId, "KEY SHARE")).toBe("granted");
-    await repair.promise;
+    try {
+      expect(await attempt(callId, "UPDATE")).toBe("55P03");
+      expect(await attempt(callId, "NO KEY UPDATE")).toBe("55P03");
+      expect(await attempt(callId, "SHARE")).toBe("55P03");
+      expect(await attempt(callId, "KEY SHARE")).toBe("granted");
+    } finally {
+      releaseProbe();
+      await repair.promise;
+    }
   });
 });
