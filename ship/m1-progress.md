@@ -2160,3 +2160,4 @@ WSL (as your normal user):
 - ~03:25 Dec 21: #153 Opus round 2 PASS, recorded as T-029.56. MERGE-READY #153 at 99c9381 once CI is green (Astra T-029.54 + Opus T-029.56 PASS at the head; the earlier FAIL T-029.50 is at a031e2d only).
 - ~03:28 Dec 21: #154 Opus round 2 PASS, recorded as T-029.57. #154 has a PASS pair at b8789fe; after #153 merges it needs a retarget, a merge-main chore and restack checks. Backlog: 1521 (R with a bracketed negation; add to the syntax-tree scan item). dcg 194830 (heredoc) was logged; the reviewer used the Write tool instead.
 - ~03:30 Dec 21: #153 MERGED by the standing rule as 138610b. #154 retargeted to main; its merge-main chore is next.
+- ~03:31 Dec 21: #154 merge-main chore assigned to a new Sonnet agent on claude-default (worktree t-029-s2b2-chore), because 71c9f5b0's worktree is busy with the suite. Then the restack checks.
