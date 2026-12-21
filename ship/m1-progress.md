@@ -1943,3 +1943,12 @@ WSL (as your normal user):
     "non-conflicting mode" mutation does not exist, because every row lock conflicts with FU.
   - The S2a suite was restarted on c670eff.
   - The #147 Opus r1 reviewer was told to cover the 1ba3dba delta.
+- ~00:40 Dec 21:
+  - #147 Opus round 1 FAIL at 1ba3dba, recorded as T-029.42 (19f221e7).
+    - MAJOR 1121: join-check.test.ts:81 has the same stale waiter filter, so the test can no longer fail; an
+      inline-cleanup mutant passes.
+    - MINORs: 1122 (no FOR SHARE probe), 1123 (= 1101, timer), 1124 (= 1102, comment and body wording).
+    - The lock semantics were verified sound.
+    - One correction to the consult: POST /v1/reports inserts reports.call_id with no call lock. This is harmless.
+  - The #147 fix pass was sent to 71c9f5b0. The PR body is corrected for 1124.
+  - The reviewer hit a dcg block (redirect) and did not override it. Logged.

@@ -284,3 +284,933 @@ probe isolation 1221: GET answers
 
  RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
 
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+count before local GET 0
+
+ ✓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 4033ms
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked before the GET does not release the holder early
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1222: a v3 PUT waits past t+2 s on a lock and still commits (W5: abort at zero, 503, roll back)
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1223: confirm accepts a receipt that expires before the scheduled release
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 4 skipped (5)
+   Start at  00:13:23
+   Duration  6.56s (tests 91%, transform 4%, import 4%)
+
+probe exit 0
+probe foreign 1221: GET answers
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+count before local GET 0
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+pre-lock warm-up false
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+post-lock mine true
+
+ × src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 3420ms
+   → expected 500 to be 200 // Object.is equality
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked before the GET does not release the holder early
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1222: a v3 PUT waits past t+2 s on a lock and still commits (W5: abort at zero, 503, roll back)
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1223: confirm accepts a receipt that expires before the scheduled release
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ onCommitsWhileGetWaits src/pr141-opus-1221-1223.test.ts:157:35
+    156|   it("1221: an unrelated owner-row waiter parked while the GET waits d…
+    157|
+    158|   // F-T-030-1222 (W5): no 2 s budget after authentication, no 1 s loc…
+       |                                  ^
+    159|   it("1222: a v3 PUT waits past t+2 s on a lock and still commits (W5:…
+    160|     const f = await friends(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  00:13:30
+   Duration  5.62s (tests 92%, transform 5%, import 3%)
+
+probe exit 1
+probe miss 1221: GET answers
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro
+idle transactions at teardown 0
+
+ × src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 11520ms
+   → the GET was never observed waiting behind holder backend 133970
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked before the GET does not release the holder early
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1222: a v3 PUT waits past t+2 s on a lock and still commits (W5: abort at zero, 503, roll back)
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1223: confirm accepts a receipt that expires before the scheduled release
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+Error: the GET was never observed waiting behind holder backend 133970
+ ❯ awaitBlockedBy src/pr141-opus-1221-1223.test.ts:79:13
+     77|   }
+     78|
+     79|   // F-T-030-1621: every backend test file shares this database (one s…
+       |             ^
+     80|   // file's request can be parked on ITS OWN consent_owners row with t…
+     81|   // schema, its own holder, one parked waiter.
+ ❯ onCommitsWhileGetWaits src/pr141-opus-1221-1223.test.ts:142:26
+
+Caused by: AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ vi.waitFor.timeout src/pr141-opus-1221-1223.test.ts:77:67
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  00:13:36
+   Duration  13.98s (tests 95%, transform 3%, import 2%)
+
+probe exit 1
+probe mutant 1221: GET answers
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+pre-lock warm-up false
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+post-lock mine true
+
+ × src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 2107ms
+   → expected 500 to be 200 // Object.is equality
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked before the GET does not release the holder early
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1222: a v3 PUT waits past t+2 s on a lock and still commits (W5: abort at zero, 503, roll back)
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1223: confirm accepts a receipt that expires before the scheduled release
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ onCommitsWhileGetWaits src/pr141-opus-1221-1223.test.ts:143:35
+    141|       await hold.tx;
+    142|       const response = await pending;
+    143|       expect(response.statusCode).toBe(200); // a coherent reply: the …
+       |                                   ^
+    144|       const reply = OrderedConsentReply.parse(response.json());
+    145|       expect(reply.offer).toMatchObject({ mine: true, warmedUp: true }…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  00:13:50
+   Duration  4.57s (tests 83%, transform 9%, import 8%)
+
+probe exit 1
+probe slowbase 1221: GET answers
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+ × src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 2152ms
+   → expected 503 to be 200 // Object.is equality
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1222: a v3 PUT waits past t+2 s on a lock and still commits (W5: abort at zero, 503, roll back)
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1223: confirm accepts a receipt that expires before the scheduled release
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+AssertionError: expected 503 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 503
+
+ ❯ src/pr141-opus-1221-1223.test.ts:81:33
+     79|   // F-T-030-1621: every backend test file shares this database (one s…
+     80|   // file's request can be parked on ITS OWN consent_owners row with t…
+     81|   // schema, its own holder, one parked waiter.
+       |                                 ^
+     82|   async function parkForeignWaiter() {
+     83|     const schema = `pr146_interferer_${randomUUID().replaceAll("-", ""…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  00:13:55
+   Duration  4.23s (tests 81%, transform 10%, import 8%)
+
+probe exit 1
+astra 3
+probe isolation 1221: GET answers
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+count before local GET 0
+
+ ✓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 3503ms
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked before the GET does not release the holder early
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1222: a v3 PUT waits past t+2 s on a lock and still commits (W5: abort at zero, 503, roll back)
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1223: confirm accepts a receipt that expires before the scheduled release
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 4 skipped (5)
+   Start at  00:14:00
+   Duration  5.62s (tests 88%, transform 6%, import 6%)
+
+probe exit 0
+probe foreign 1221: GET answers
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+count before local GET 0
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+pre-lock warm-up false
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+post-lock mine true
+
+ × src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 2967ms
+   → expected 500 to be 200 // Object.is equality
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked before the GET does not release the holder early
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1222: a v3 PUT waits past t+2 s on a lock and still commits (W5: abort at zero, 503, roll back)
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1223: confirm accepts a receipt that expires before the scheduled release
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ onCommitsWhileGetWaits src/pr141-opus-1221-1223.test.ts:157:35
+    156|   it("1221: an unrelated owner-row waiter parked while the GET waits d…
+    157|
+    158|   // F-T-030-1222 (W5): no 2 s budget after authentication, no 1 s loc…
+       |                                  ^
+    159|   it("1222: a v3 PUT waits past t+2 s on a lock and still commits (W5:…
+    160|     const f = await friends(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  00:14:06
+   Duration  4.74s (tests 86%, transform 7%, import 7%)
+
+probe exit 1
+probe miss 1221: GET answers
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro
+idle transactions at teardown 0
+
+ × src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 11394ms
+   → the GET was never observed waiting behind holder backend 134044
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked before the GET does not release the holder early
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1222: a v3 PUT waits past t+2 s on a lock and still commits (W5: abort at zero, 503, roll back)
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1223: confirm accepts a receipt that expires before the scheduled release
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+Error: the GET was never observed waiting behind holder backend 134044
+ ❯ awaitBlockedBy src/pr141-opus-1221-1223.test.ts:79:13
+     77|   }
+     78|
+     79|   // F-T-030-1621: every backend test file shares this database (one s…
+       |             ^
+     80|   // file's request can be parked on ITS OWN consent_owners row with t…
+     81|   // schema, its own holder, one parked waiter.
+ ❯ onCommitsWhileGetWaits src/pr141-opus-1221-1223.test.ts:142:26
+
+Caused by: AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ vi.waitFor.timeout src/pr141-opus-1221-1223.test.ts:77:67
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  00:14:11
+   Duration  12.85s (tests 97%, transform 2%, import 1%)
+
+probe exit 1
+probe mutant 1221: GET answers
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+pre-lock warm-up false
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+post-lock mine true
+
+ × src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 2092ms
+   → expected 500 to be 200 // Object.is equality
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked before the GET does not release the holder early
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1222: a v3 PUT waits past t+2 s on a lock and still commits (W5: abort at zero, 503, roll back)
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1223: confirm accepts a receipt that expires before the scheduled release
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ onCommitsWhileGetWaits src/pr141-opus-1221-1223.test.ts:143:35
+    141|       await hold.tx;
+    142|       const response = await pending;
+    143|       expect(response.statusCode).toBe(200); // a coherent reply: the …
+       |                                   ^
+    144|       const reply = OrderedConsentReply.parse(response.json());
+    145|       expect(reply.offer).toMatchObject({ mine: true, warmedUp: true }…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  00:14:24
+   Duration  3.27s (tests 87%, transform 7%, import 6%)
+
+probe exit 1
+probe slowbase 1221: GET answers
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+ × src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 2097ms
+   → expected 503 to be 200 // Object.is equality
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1222: a v3 PUT waits past t+2 s on a lock and still commits (W5: abort at zero, 503, roll back)
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1223: confirm accepts a receipt that expires before the scheduled release
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+AssertionError: expected 503 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 503
+
+ ❯ src/pr141-opus-1221-1223.test.ts:81:33
+     79|   // F-T-030-1621: every backend test file shares this database (one s…
+     80|   // file's request can be parked on ITS OWN consent_owners row with t…
+     81|   // schema, its own holder, one parked waiter.
+       |                                 ^
+     82|   async function parkForeignWaiter() {
+     83|     const schema = `pr146_interferer_${randomUUID().replaceAll("-", ""…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  00:14:27
+   Duration  3.52s (tests 83%, transform 9%, import 8%)
+
+probe exit 1
+astra 4
+probe isolation 1221: GET answers
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+count before local GET 0
+
+ ✓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 2758ms
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked before the GET does not release the holder early
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1222: a v3 PUT waits past t+2 s on a lock and still commits (W5: abort at zero, 503, roll back)
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1223: confirm accepts a receipt that expires before the scheduled release
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 4 skipped (5)
+   Start at  00:14:31
+   Duration  4.34s (tests 84%, import 8%, transform 8%)
+
+probe exit 0
+probe foreign 1221: GET answers
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+count before local GET 0
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+pre-lock warm-up false
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+post-lock mine true
+
+ × src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 2751ms
+   → expected 500 to be 200 // Object.is equality
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked before the GET does not release the holder early
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1222: a v3 PUT waits past t+2 s on a lock and still commits (W5: abort at zero, 503, roll back)
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1223: confirm accepts a receipt that expires before the scheduled release
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ onCommitsWhileGetWaits src/pr141-opus-1221-1223.test.ts:157:35
+    156|   it("1221: an unrelated owner-row waiter parked while the GET waits d…
+    157|
+    158|   // F-T-030-1222 (W5): no 2 s budget after authentication, no 1 s loc…
+       |                                  ^
+    159|   it("1222: a v3 PUT waits past t+2 s on a lock and still commits (W5:…
+    160|     const f = await friends(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  00:14:36
+   Duration  4.33s (tests 84%, transform 8%, import 8%)
+
+probe exit 1
+probe miss 1221: GET answers
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro
+idle transactions at teardown 0
+
+ × src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 11389ms
+   → the GET was never observed waiting behind holder backend 134135
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked before the GET does not release the holder early
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1222: a v3 PUT waits past t+2 s on a lock and still commits (W5: abort at zero, 503, roll back)
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1223: confirm accepts a receipt that expires before the scheduled release
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+Error: the GET was never observed waiting behind holder backend 134135
+ ❯ awaitBlockedBy src/pr141-opus-1221-1223.test.ts:79:13
+     77|   }
+     78|
+     79|   // F-T-030-1621: every backend test file shares this database (one s…
+       |             ^
+     80|   // file's request can be parked on ITS OWN consent_owners row with t…
+     81|   // schema, its own holder, one parked waiter.
+ ❯ onCommitsWhileGetWaits src/pr141-opus-1221-1223.test.ts:142:26
+
+Caused by: AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ vi.waitFor.timeout src/pr141-opus-1221-1223.test.ts:77:67
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  00:14:41
+   Duration  12.84s (tests 96%, import 2%, transform 2%)
+
+probe exit 1
+probe mutant 1221: GET answers
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+pre-lock warm-up false
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+post-lock mine true
+
+ × src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 2117ms
+   → expected 500 to be 200 // Object.is equality
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked before the GET does not release the holder early
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1222: a v3 PUT waits past t+2 s on a lock and still commits (W5: abort at zero, 503, roll back)
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1223: confirm accepts a receipt that expires before the scheduled release
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ onCommitsWhileGetWaits src/pr141-opus-1221-1223.test.ts:143:35
+    141|       await hold.tx;
+    142|       const response = await pending;
+    143|       expect(response.statusCode).toBe(200); // a coherent reply: the …
+       |                                   ^
+    144|       const reply = OrderedConsentReply.parse(response.json());
+    145|       expect(reply.offer).toMatchObject({ mine: true, warmedUp: true }…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  00:14:54
+   Duration  3.76s (tests 82%, transform 9%, import 9%)
+
+probe exit 1
+probe slowbase 1221: GET answers
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+ × src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 2094ms
+   → expected 503 to be 200 // Object.is equality
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1222: a v3 PUT waits past t+2 s on a lock and still commits (W5: abort at zero, 503, roll back)
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1223: confirm accepts a receipt that expires before the scheduled release
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+AssertionError: expected 503 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 503
+
+ ❯ src/pr141-opus-1221-1223.test.ts:81:33
+     79|   // F-T-030-1621: every backend test file shares this database (one s…
+     80|   // file's request can be parked on ITS OWN consent_owners row with t…
+     81|   // schema, its own holder, one parked waiter.
+       |                                 ^
+     82|   async function parkForeignWaiter() {
+     83|     const schema = `pr146_interferer_${randomUUID().replaceAll("-", ""…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  00:14:58
+   Duration  3.70s (tests 81%, transform 9%, import 9%)
+
+probe exit 1
+astra 5
+probe isolation 1221: GET answers
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+count before local GET 0
+
+ ✓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 2951ms
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked before the GET does not release the holder early
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1222: a v3 PUT waits past t+2 s on a lock and still commits (W5: abort at zero, 503, roll back)
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1223: confirm accepts a receipt that expires before the scheduled release
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 4 skipped (5)
+   Start at  00:15:02
+   Duration  4.52s (tests 89%, transform 7%, import 4%)
+
+probe exit 0
+probe foreign 1221: GET answers
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+count before local GET 0
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+pre-lock warm-up false
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+post-lock mine true
+
+ × src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 2955ms
+   → expected 500 to be 200 // Object.is equality
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked before the GET does not release the holder early
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1222: a v3 PUT waits past t+2 s on a lock and still commits (W5: abort at zero, 503, roll back)
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1223: confirm accepts a receipt that expires before the scheduled release
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ onCommitsWhileGetWaits src/pr141-opus-1221-1223.test.ts:157:35
+    156|   it("1221: an unrelated owner-row waiter parked while the GET waits d…
+    157|
+    158|   // F-T-030-1222 (W5): no 2 s budget after authentication, no 1 s loc…
+       |                                  ^
+    159|   it("1222: a v3 PUT waits past t+2 s on a lock and still commits (W5:…
+    160|     const f = await friends(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  00:15:07
+   Duration  4.73s (tests 85%, transform 7%, import 7%)
+
+probe exit 1
+probe miss 1221: GET answers
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro
+idle transactions at teardown 0
+
+ × src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 11366ms
+   → the GET was never observed waiting behind holder backend 134201
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked before the GET does not release the holder early
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1222: a v3 PUT waits past t+2 s on a lock and still commits (W5: abort at zero, 503, roll back)
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1223: confirm accepts a receipt that expires before the scheduled release
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+Error: the GET was never observed waiting behind holder backend 134201
+ ❯ awaitBlockedBy src/pr141-opus-1221-1223.test.ts:79:13
+     77|   }
+     78|
+     79|   // F-T-030-1621: every backend test file shares this database (one s…
+       |             ^
+     80|   // file's request can be parked on ITS OWN consent_owners row with t…
+     81|   // schema, its own holder, one parked waiter.
+ ❯ onCommitsWhileGetWaits src/pr141-opus-1221-1223.test.ts:142:26
+
+Caused by: AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ vi.waitFor.timeout src/pr141-opus-1221-1223.test.ts:77:67
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  00:15:12
+   Duration  12.65s (tests 96%, transform 2%, import 2%)
+
+probe exit 1
+probe mutant 1221: GET answers
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+pre-lock warm-up false
+
+stdout | src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+post-lock mine true
+
+ × src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 2182ms
+   → expected 500 to be 200 // Object.is equality
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked before the GET does not release the holder early
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1222: a v3 PUT waits past t+2 s on a lock and still commits (W5: abort at zero, 503, roll back)
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1223: confirm accepts a receipt that expires before the scheduled release
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ onCommitsWhileGetWaits src/pr141-opus-1221-1223.test.ts:143:35
+    141|       await hold.tx;
+    142|       const response = await pending;
+    143|       expect(response.statusCode).toBe(200); // a coherent reply: the …
+       |                                   ^
+    144|       const reply = OrderedConsentReply.parse(response.json());
+    145|       expect(reply.offer).toMatchObject({ mine: true, warmedUp: true }…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  00:15:25
+   Duration  4.40s (tests 85%, transform 8%, import 7%)
+
+probe exit 1
+probe slowbase 1221: GET answers
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+ × src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 2142ms
+   → expected 503 to be 200 // Object.is equality
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1222: a v3 PUT waits past t+2 s on a lock and still commits (W5: abort at zero, 503, roll back)
+ ↓ src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1223: confirm accepts a receipt that expires before the scheduled release
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+AssertionError: expected 503 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 503
+
+ ❯ src/pr141-opus-1221-1223.test.ts:81:33
+     79|   // F-T-030-1621: every backend test file shares this database (one s…
+     80|   // file's request can be parked on ITS OWN consent_owners row with t…
+     81|   // schema, its own holder, one parked waiter.
+       |                                 ^
+     82|   async function parkForeignWaiter() {
+     83|     const schema = `pr146_interferer_${randomUUID().replaceAll("-", ""…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  00:15:30
+   Duration  3.94s (tests 82%, transform 9%, import 9%)
+
+probe exit 1
+external now 1
+parked (mode now, schema pr146_opus_1621_15251901adc0, 9000 ms)
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 2 skipped (5)
+   Start at  00:15:34
+   Duration  7.98s (tests 97%, import 2%, transform 1%)
+
+vitest exit 0
+released
+interferer exit 0
+external now 2
+parked (mode now, schema pr146_opus_1621_1b92856f0f16, 9000 ms)
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 2 skipped (5)
+   Start at  00:15:43
+   Duration  8.12s (tests 95%, import 4%, transform 1%)
+
+vitest exit 0
+released
+interferer exit 0
+external now 3
+parked (mode now, schema pr146_opus_1621_260b8b7ae065, 9000 ms)
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 2 skipped (5)
+   Start at  00:15:52
+   Duration  8.25s (tests 95%, import 4%, transform 1%)
+
+vitest exit 0
+released
+interferer exit 0
+external now 4
+parked (mode now, schema pr146_opus_1621_49b2ed8dc150, 9000 ms)
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+released
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 2 skipped (5)
+   Start at  00:16:02
+   Duration  9.40s (tests 96%, import 3%, transform 1%)
+
+vitest exit 0
+interferer exit 0
+external now 5
+parked (mode now, schema pr146_opus_1621_ec30954a289d, 9000 ms)
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 2 skipped (5)
+   Start at  00:16:11
+   Duration  8.16s (tests 94%, import 4%, transform 2%)
+
+vitest exit 0
+released
+interferer exit 0
+external after 1
+watching for a parked owner-row waiter
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+parked (mode after, schema pr146_opus_1621_20eca344089d, 9000 ms)
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 2 skipped (5)
+   Start at  00:16:20
+   Duration  7.77s (tests 97%, import 3%, transform 1%)
+
+vitest exit 0
+released
+interferer exit 0
+external after 2
+watching for a parked owner-row waiter
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+parked (mode after, schema pr146_opus_1621_8984467003f9, 9000 ms)
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 2 skipped (5)
+   Start at  00:16:31
+   Duration  7.67s (tests 97%, import 2%, transform 1%)
+
+vitest exit 0
+released
+interferer exit 0
+external after 3
+watching for a parked owner-row waiter
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+parked (mode after, schema pr146_opus_1621_93bb7de6df30, 9000 ms)
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 2 skipped (5)
+   Start at  00:16:42
+   Duration  7.73s (tests 95%, import 4%, transform 1%)
+
+vitest exit 0
+released
+interferer exit 0
+external after 4
+watching for a parked owner-row waiter
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+parked (mode after, schema pr146_opus_1621_f3e34eeb1ed6, 9000 ms)
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 2 skipped (5)
+   Start at  00:16:53
+   Duration  7.73s (tests 97%, import 2%, transform 1%)
+
+vitest exit 0
+released
+interferer exit 0
+external after 5
+watching for a parked owner-row waiter
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+
+parked (mode after, schema pr146_opus_1621_8cb69a9b1b39, 9000 ms)
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 2 skipped (5)
+   Start at  00:17:03
+   Duration  7.35s (tests 96%, import 3%, transform 1%)
+
+vitest exit 0
+released
+interferer exit 0
+external now mutant
+probe mutant 1221:
+parked (mode now, schema pr146_opus_1621_0b989709c0dc, 9000 ms)
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-1601-r2-astra/projects/yaarian/services/backend
+

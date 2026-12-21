@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "FAIL",
+  "reviewed_head": "1ba3dba28a2c3dae03915e00465b6cb2c53ea66d",
+  "base": "f05307952ec22839403d2fdac498e67a2ff41f68",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-5",
+    "agent_id": "19f221e7-0c36-4a60-a987-d1e0d746c524"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/media.ts"
+  ],
+  "written_at": "2026-12-21T05:16:57.670382+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "Opus second reviewer, round 1 full review of PR #147 (T-029 S2a0, CRITICAL rooms/**). Reviewed f2b570bf4bebfbc6ecba157ff534b19d5a3122c5 in full and the delta to 1ba3dba28a2c3dae03915e00465b6cb2c53ea66d (test-only join-removal filter). Not recorded as reviewed_head, because F-T-029-1121 is still open at 1ba3dba. VERDICT: FAIL. One MAJOR regression (F-T-029-1121); three MINORs. The production change itself is correct.\n\nLOCK SEMANTICS (no defect found).\n(1) Serialization. I listed every statement that locks or writes a calls row, and each still conflicts with cleanRoom's FOR NO KEY UPDATE:\n- lockCall FU (calls/routes.ts:55): mint, accept, actions, token, prepareRoom, the join decision and every terminal path.\n- The join check's FU (join-check.ts:209).\n- Creation's previous-call FU (calls/routes.ts:276) and block's live-call FU (safety/routes.ts:57).\n- The ring sweep, FU SKIP LOCKED (calls/routes.ts:119): it skips an NKU-held row as it skipped an FU-held one, and it only touches ringing calls.\n- Every plain UPDATE calls (implicit NKU or stronger), and another cleanRoom pass (NKU vs NKU, plus the room_cleanup FU).\n- The v3 OFF's FOR SHARE (consent/v3.ts:156) still conflicts with NKU. At this head the OFF therefore still waits behind cleanRoom, and F-T-029-1024/1026 are fixed only once #145 switches it to KEY SHARE (see F-T-029-1124).\n- The only mode newly compatible with cleanRoom is FOR KEY SHARE. No production code takes it explicitly at this head; FK checks do.\n(2) Key columns. PostgreSQL's key set comes only from unique indexes with no expressions and no predicate. active_call_pair is both an expression index and a partial one, so the key set is just calls.id. cleanRoom's UPDATE sets only room_ready_at, room_nonce, room_sid and room_retry_at; the calls_clear_accept_session_digest trigger fires only on UPDATE OF state. Repro pr147-opus-update-key-mode.test.ts passes in both orders:\n- With cleanRoom's NKU and UPDATE held, KEY SHARE and an FK insert are granted, while FOR SHARE and FOR UPDATE are refused.\n- With a KEY SHARE holder already present, cleanRoom's NKU and UPDATE commit within a 300 ms lock_timeout.\n(3) FK inserts. The tables that reference calls(id) are call_participants, reports, room_cleanup and room_provisioning.\n- call_participants, room_cleanup and room_provisioning are written only under call FU: lockCall, the join check, or the sweep's UPDATE.\n- POST /v1/reports (safety/routes.ts:96) inserts reports.call_id with NO call lock, which contradicts the consult's 'expected: none'. It used to wait behind cleanRoom's FU and now proceeds. That is harmless: no T-016, T-019 or D-001 invariant depends on report ordering.\n(4) The test is real. It fails at main's FOR UPDATE (expected '55P03' to be 'granted'), passes at the head, and fails a KEY SHARE mutant. It does not pin NKU against FOR SHARE (F-T-029-1122), and its 3 s timer hold can falsely pass on main (F-T-029-1123; same as Astra's F-T-029-1101).\n\nCI FAILURE AT f2b570b. join-removal.test.ts:113 counts cleanup's waiter with a filter that matches only the FOR UPDATE text, so its positive poll got 0 (reproduced: 1 failed / 28 passed). 1ba3dba fixes it correctly:\n- It changes the filter only. The holder stays FU, which still blocks NKU, so the assertion keeps its strength.\n- 1ba3dba's file passes 29/29 here, and its 'postcommit cleanup' test fails a KEY SHARE mutant of lockCleanup, as the implementer reported.\n- But 1ba3dba missed the identical filter at join-check.test.ts:81, which is F-T-029-1121.\n- Proposed patch for both filters: pr147-opus-waiter-filter-fix.patch (made against f2b570b; its join-check hunk is the part still needed).\n- Grep of every test for the old cleanup statement: only join-check.test.ts:81 and join-removal.test.ts:113 match. The lock-sites-fixtures/91eed5e copies are frozen snapshots and need no change.\n\nRUNS at f2b570b:\n- Passed: cleanup-call-lock-mode 1/1, stale-room 22/22, sweep 21/21, join-check 42/42, accept-marker 23/23, lock-sites 25/25.\n- Failed: join-removal, 28/29.\n\nCOMPARISON WITH ASTRA. Astra's F-T-029-1101 (timer false pass) and F-T-029-1102 (comment and PR body versus v3's FOR SHARE) match my F-T-029-1123 and F-T-029-1124; I agree they are MINOR. Astra's round 1 missed the join-removal CI failure and F-T-029-1121.\n\nSCRATCH. data/opus147 was cleaned with agent-scratch-clean. projects/yaarian/services/backend/data/opus147 (an empty probe file, git-ignored) was created by mistake; agent-scratch-clean refuses nested data/ paths (exit 1), so it is left for the operator. No commits, pushes or comments were made, and the worktree is clean at f2b570b.",
+    "findings": [
+      {
+        "id": "F-T-029-1121",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/join-check.test.ts",
+        "line": 81,
+        "title": "The F-T-019 guard 'postcommit cleanup cannot hold up a committed denial indefinitely' became vacuous: its waiter filter still matches only FOR UPDATE (not fixed by 1ba3dba)",
+        "evidence": "The guard counts blocked backends with query LIKE 'SELECT id FROM calls%FOR UPDATE%' and asserts that [result, blocked] is not ['waiting', 1].\n- Cleanup's statement is now 'SELECT id FROM calls WHERE id = $1 FOR NO KEY UPDATE', which does not contain 'FOR UPDATE', so blocked is always 0 and the assertion can never fail.\n- Mutant used: delete the join check's `detach:` option (rooms/join-check.ts:223), so the postcommit cleanup runs inline and holds up the denial's reply.\n- At the PR head (f2b570b and 1ba3dba alike) the test PASSES with the mutant.\n- With main's FOR UPDATE it FAILS ('expected [ waiting, 1 ] to not deeply equal [ waiting, 1 ]').\n- With the one-line NKU filter fix it FAILS again, so the guard is restored.\n- PR #147 silently makes an existing regression test unable to fail, does not list it in the PR body, and cites join-check passing as evidence. That is the weakening review protocol 4.2 forbids, and it is the same defect 1ba3dba fixed only in join-removal.test.ts:113.",
+        "test": "ship/reports/review-artifacts/T-029/F-T-029-1121.sh (run from the review worktree root; it exits 0 when A=PASS, B=FAIL and C=FAIL, as observed at 1ba3dba). Fix: change join-check.test.ts:81 to query LIKE 'SELECT id FROM calls%FOR NO KEY UPDATE%' (or an exact match), as in the join-check hunk of pr147-opus-waiter-filter-fix.patch. Changing the filter only, with no assertion change, passes at the head.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1122",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/cleanup-call-lock-mode.test.ts",
+        "line": 52,
+        "title": "The mode test does not tell FOR NO KEY UPDATE from FOR SHARE: a FOR SHARE mutant of lockCleanup passes every requested file",
+        "evidence": "The test probes only UPDATE, NO KEY UPDATE and KEY SHARE. A FOR SHARE holder answers all three exactly as NKU does.\n- With lockCleanup mutated to FOR SHARE, cleanup-call-lock-mode, lock-sites, stale-room, sweep and join-check all pass.\n- FOR SHARE would make two cleanRoom passes, or a pass and the v3 OFF, compatible on the call row. Their later UPDATE calls would then need an upgrade under a shared lock, which risks deadlock.\n- S2a's scan rule S0-8 would reject that mode only once #145 lands.\n- Adding a FOR SHARE probe that expects 55P03 pins the mode exactly.",
+        "test": "ship/reports/review-artifacts/T-029/F-T-029-1122.share-probe.test.ts. Place it under <worktree>/data/<name>/ and run `npx vitest run --dir ../../../../data/<name> share-probe` from services/backend. It passes at the head and fails the FOR SHARE mutant ('expected granted to be 55P03').",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1123",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/cleanup-call-lock-mode.test.ts",
+        "line": 42,
+        "title": "The hold is timer-based (3 s): a scheduling delay before the KEY SHARE probe gives a false PASS on main (same as Astra's F-T-029-1101)",
+        "evidence": "The probe stub sleeps PROBE_BLOCK_MS and nothing confirms the repair still holds the lock when the KEY SHARE probe runs.\n- The test copy sleeps PROBE_BLOCK_MS + 300 ms before the KEY SHARE probe.\n- With lockCleanup set to main's FOR UPDATE, that copy PASSES: the repair has committed, so KEY SHARE is granted.\n- Fix: block media.probe on a promise the test releases after all probes, and check the repair is still pending (or its backend still idle in transaction) after the last probe.",
+        "test": "ship/reports/review-artifacts/T-029/F-T-029-1123.delayed-ks-probe.test.ts (same run method as F-T-029-1122). It passes with lockCleanup mutated to FOR UPDATE.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1124",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 242,
+        "title": "The comment (and the PR body's '1024/1026 fixed') describes the consent OFF as FOR KEY SHARE, but at this head v3's live-call lock is FOR SHARE, which still waits behind cleanRoom (same as Astra's F-T-029-1102)",
+        "evidence": "media.ts:242-244 says the OFF's live-call lock is FOR KEY SHARE, 'so a revoke never waits behind LiveKit'. On this head and on main, consent/v3.ts:156 takes FOR SHARE, which conflicts with NKU (pr147-opus-update-key-mode.test.ts shows FOR SHARE refused while cleanRoom holds). The v3.ts:25 doc comment also still says FOR SHARE. So the comment and the fix claim are true only once #145 lands. If #145 is dropped or reverted, they are false.",
+        "test": "ship/reports/review-artifacts/T-029/pr147-opus-update-key-mode.test.ts (FOR SHARE is refused with 55P03 while cleanRoom's NKU and UPDATE are held), plus `git show f2b570b:projects/yaarian/services/backend/src/consent/v3.ts | sed -n 154,157p`.",
+        "decision": null
+      }
+    ]
+  }
+}
