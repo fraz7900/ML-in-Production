@@ -20,6 +20,7 @@ describe.skipIf(skipDbTests)("T-029 S2a lockLiveCalls (requires compose; YAARIAN
       const id = await s.callEnabled(f!, v!);
       const created = await s.send(s.role("setup"), "POST", "/v1/calls", v, { friendshipId: id });
       const callId = created.json<{ id: string }>().id;
+      await s.finish(); // stop the app roles' background workers, so the probes below can only meet the lock under test
       await transact(suite.pool, async (db) => {
         await lockLiveCalls(db, id);
         const attempt = async (mode: string) => {
@@ -50,6 +51,9 @@ describe.skipIf(skipDbTests)("T-029 S2a lockLiveCalls (requires compose; YAARIAN
       const created = await s.send(s.role("setup"), "POST", "/v1/calls", v, { friendshipId: id });
       const callId = created.json<{ id: string }>().id;
       await suite.pool.query("UPDATE calls SET state = 'ended' WHERE id = $1", [callId]);
+      // The app roles run background workers (sweeps, cleanup) that may briefly hold a call row; stop them first, so the
+      // NOWAIT probe below can only meet the lock under test.
+      await s.finish();
       await transact(suite.pool, async (db) => {
         await lockLiveCalls(db, id);
         const other = await suite.pool.connect();
