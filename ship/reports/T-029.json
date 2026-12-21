@@ -3,33 +3,36 @@
   "task": "T-029",
   "status": "done",
   "agent": {
-    "role": "implementer",
-    "provider": "claude4/claude-sonnet-5-5",
-    "agent_id": "acd9da2f-f492-48f5-a9d2-6484146c7f80"
+    "role": "claude-implementer-s3a-fix1",
+    "provider": "claude5/claude-sonnet-5-5",
+    "agent_id": "3d5bd0ba-a9c3-45a3-b1de-2b1871f161a6"
   },
-  "branch": "agent/T-029-notice-backlog",
-  "head_commit": "437ef6f176821c92a57366231d3a74c7846cb2d3",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-notice-backlog",
+  "branch": "agent/T-029-s3a-keyed-lockcall",
+  "head_commit": "51ef701eab3eeee4a48bfc7b1cc74f4389e0601e",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s3a",
   "files_changed": [
-    "projects/yaarian/services/backend/src/test-db.test.ts",
-    "projects/yaarian/services/backend/src/consent-notice.test.ts",
-    "projects/yaarian/services/backend/src/notice-log.test.ts"
+    "projects/yaarian/services/backend/src/db.ts",
+    "projects/yaarian/services/backend/src/lock-sites.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/calls-s3a-round1.test.ts",
+    "projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts",
+    "projects/yaarian/services/backend/src/lock-sites.calls-lockcall.test.ts"
   ],
   "commands_run": [
-    "vitest run src/{test-db,consent-notice,notice-log}.test.ts",
-    "npm run typecheck",
-    "eslint on the 3 files",
-    "Astra probes (head-duplicate, head-race, head-skip, noop, error, stale) rerun on 437ef6f"
+    "vitest run src/calls-keyed-lockcall.test.ts (16 pass)",
+    "vitest run src/calls-s3a-round1.test.ts (5 pass)",
+    "vitest run src/lock-sites* (75 pass)",
+    "vitest run src/pair-lock-deadlock.test.ts, pair-lock.test.ts, pr111-opus-cleanroom-lock-wait.test.ts (pass)",
+    "tsc --noEmit, eslint on touched files: clean"
   ],
-  "test_output_tail": "1601: head-duplicate fails ('expected [{block:4},{block:5}] to have a length of 1 but got 2'; passed at b9df518). 1602: head-race passes; head-skip fails ('the retry starts at the freed block: expected 5 to be 4'). 1603/1621: noop probe fails (announced differs), error probe fails (51 failures), stale probe fails; normal run passes. 1622: notice-log 3/3 (new sweep test). test-db 8/8, consent-notice 8/8, notice-log 3/3, typecheck 0, eslint 0. No full suite. The sweep-warning test was not mutation-checked.",
+  "test_output_tail": "1661 red with account FU in lockCall: (i) block-of-F and (ii) F settings PUT fail; green at head. 1662 red 2 tests before, green after; plus KS-removed and KS-after-call-FU mutants. 1641 red at deed9da (500/500/join cycle), green at 51ef701; KS removed turns 1641 red; KS after call FU turns the new legacy-FU-holder test red (500). 1643 red (0 of 3 keys held at session wait) then green.",
   "metrics_files": [
-    "branch=agent/T-029-notice-backlog",
-    "head=437ef6f",
-    "fix1_delta=+63/-15 (3 test files)"
+    "head=51ef701 (pushed)",
+    "fix-pass delta vs deed9da: +277/-7 over 6 files; PR vs origin/main: +735/-20 over 11 files"
   ],
   "assumptions": [
-    "Test files only; no app.ts seam needed (fake setInterval only + vi.spyOn(app.notice,'sweep')). 1602: the query spy records each candidate (block, live owner) and claim outcome; reuse is required only when the freed block was the candidate and nothing contested it, and the retry's first candidate must be the freed block. dcg codes: 025148 (python heredoc edit, rule windows.filesystem:windows-filesystem-semantic-unverified), 788868 (bash -c loop, rule heredoc.posix:inline-launcher-unverified). Neither bypassed; redone with the Edit tool and literal commands."
+    "D-215 implemented as written: shareAccountRows in db.ts (lockMembership uses it), KS between keys and call FU in lockCall, S0-9 order keys-shared, shareAccountRows, calls FOR UPDATE. Deviations: (a) the report-of-F positive control is coupled by P (legacy lockAccounts takes P X), so it does not discriminate KS; the discriminating tests are 1641 (KS removed) and the new 'legacy account FU holder then call row' test (KS after call FU). The 1641 test, because the KS-after-FU mutant leaves it green (mint parks after both locks). (b) 1641/1643 tests live in calls-s3a-round1.test.ts, not calls-lockcall-fk.test.ts (it also holds 1643; I did not rename a committed file). (c) Opus pr158-opus-s09-scan-mutants.mts anchor no longer matches (KS line between keys and row); the same mutants are committed in lock-sites.calls-lockcall.test.ts. (d) dcg blocked one python heredoc edit, code 829980, redone with the Edit tool; also a denied rm of the untracked reviewer-repro copy src/pr158-astra.test.ts: it is left untracked and never added, delete it or tell me. 1642 not in this pass. Design doc section 3 and tasks/T-029.fix1.md amendment not done (docs are on the orchestrator's side). Full suite not run."
   ],
   "open_questions": [],
-  "written_at": "2026-12-21T09:58:56.788108+00:00"
+  "written_at": "2026-12-21T14:51:44.018896+00:00"
 }

@@ -1,0 +1,66 @@
+{
+  "summary": "PR #157 round-2 Opus delta review, head 437ef6f, round 1 at b9df518, base a6aa352. The delta has only 3 test files (consent-notice, notice-log, test-db), with no production change and nothing under packages/. All round-1 IDs are fixed. Each round-1 probe or mutation that passed at b9df518 now fails at head, and each control passes. No assertion from a6aa352 was dropped: both toHaveLength(1) checks are back and the conditional stamp check is now unconditional. The three changed files pass at head (19/19, run twice). Backend tsc --noEmit and eslint on the 3 files are clean. Probes are in pr157-r2-opus-probes.py (run from the worktree root; it writes data/r2o/cmds.tsv). Two survivors are not findings. (a) An allocator whose first claim fails with no competitor (alloc-lose-claim) passes, because the brief defines a lost claim as 'contested'. A real INSERT ON CONFLICT DO NOTHING returns 0 rows only if a row exists. (b) A sweep catch that also logs e.message (sw-leak) is an equivalent mutant: the sanitizing writer turns any unkeyed warn into {\"error\":\"internal\"}. No new defects in the delta. dcg blocked two runner forms (codes 309985 for a loop over bash -c \"$cmd\", and 371168 for a redirect to $W/$n.log). Neither was worked around: the probes ran as literal per-file vitest commands piped to grep.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-029-1601",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/test-db.test.ts",
+      "line": 122,
+      "title": "The release test accepts multiple leased blocks for one suite",
+      "evidence": "At head, toHaveLength(1) runs on each owner's lease rows before the block is read (lines 122 and 145). Astra's duplicate probe PASSED at b9df518 (1 passed) and FAILS at head: 'expected [ { block: 4 }, { block: 5 } ] to have a length of 1 but got 2'. A new first-owner duplicate probe (head-dup-first) also fails at head: 'expected [ { block: 4 }, { block: +0 } ] to have a length of 1'. The reuse check is kept.",
+      "test": "pr157-r2-opus-probes.py: r1-duplicate (pass = weakness), head-duplicate (fail), head-dup-first (fail); vitest src/test-db.test.ts -t 'releases a block'",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1602",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/test-db.test.ts",
+      "line": 146,
+      "title": "The reuse assertion can fail after a legitimate competing lease closes",
+      "evidence": "The Pool.prototype.query spy now records each candidate read (block plus owner_exists) and marks the result of the matching INSERT/UPDATE claim. Reuse is required only when no attempt on the freed block saw a live owner or lost its claim. Astra's race probe FAILED at b9df518 ('block 4 was free to reuse but the next suite got 5') and PASSES at head ('live competitor held [ { block: 4 } ]', 1 passed). The test still catches allocator bugs: the original 1881 skip mutation (sequence advanced before open) fails with 'the retry starts at the freed block: expected 5 to be 4'. An allocator that skips an uncontested free candidate (test-db.ts: owner_exists || attempt === 0) fails with 'an uncontested freed block is leased again: expected 5 to be 4'.",
+      "test": "pr157-r2-opus-probes.py: r1-race (fail), head-race (pass), head-skip (fail), alloc-skip-free (fail)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1603",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent-notice.test.ts",
+      "line": 98,
+      "title": "The final legacy rise can satisfy the stamp check even with a no-op job",
+      "evidence": "The race now ends with legacy(a, ON), v3(b, OFF), v3(b, ON), as in pr157-opus-1621.patch, so only the job can announce the last rise. Astra's noop probe (runNoticeJob as a successful no-op) PASSED at b9df518 and FAILS at head on the announced-versus-stamps comparison. Controls at head: the throwing job fails the zero-failures guard ('expected 51 to be +0'), and a stale announced_a fails the comparison ('{ announced_a: \"0\", announced_b: \"17\" }'). All other guard assertions are kept: all 200, failures 0, runs > 0, mutual true.",
+      "test": "pr157-r2-opus-probes.py: r1-noop (pass = weakness), head-noop (fail), r1-error/head-error (fail), head-stale (fail); vitest src/consent-notice.test.ts -t P-deadlock",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1621",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent-notice.test.ts",
+      "line": 98,
+      "title": "1582 stamp assertion is satisfied by the legacy route, not the job (same as F-T-029-1603)",
+      "evidence": "The round-1 mutation (notice.ts:196, the job's UPDATE pair_notice SET announced_a... never runs) SURVIVED at b9df518. At head it FAILS P-deadlock on the announced-versus-stamps toEqual. The head file passes unmodified (8/8, run 3 times).",
+      "test": "pr157-r2-opus-probes.py: head-no-announce (fail)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1622",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/notice-log.test.ts",
+      "line": 41,
+      "title": "New notice_sweep_failed warning path is untested",
+      "evidence": "New test: only setInterval and clearInterval are faked, app.notice.sweep is made to reject with an identifier-like message, and two intervals are advanced. It asserts 2 sweep calls, exactly one '{\"error\":\"notice_sweep_failed\"}' line, and no acct or fshp text. The control passes. Mutation check (the implementer did not run one), all at head: catch swallows the error -> FAIL ([] length 0); code dropped from the errorCodes allow-list -> FAIL; rate-limit line removed -> FAIL (2 lines); wrong code notice_job_failed -> FAIL; reverted to logger.error('notice_sweep') -> FAIL. Only one mutant survives, an extra logger.warn(e.message), and it is equivalent: the writer emits only {\"error\":\"internal\"} for unkeyed records, so nothing can leak.",
+      "test": "pr157-r2-opus-probes.py: sw-control (pass), sw-no-warn, sw-allowlist, sw-no-ratelimit, sw-wrong-code, sw-error-log (all fail), sw-leak (pass, equivalent); vitest src/notice-log.test.ts -t 'sweep failure'",
+      "decision": null
+    }
+  ]
+}
