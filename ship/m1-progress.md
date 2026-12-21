@@ -2070,3 +2070,14 @@ WSL (as your normal user):
     new MAJOR 1241 is that concatenated SQL literals evade S0-8.
   - New MINOR 1242: the no-op test ignores YAARIAN_DB_TESTS=0.
   - This is a regex arms race. D-204 waits for the Opus delta (c0a0364b).
+- ~02:10 Dec 21:
+  - #150 Opus round 1 FAIL, recorded as T-031.2 (0923845d).
+    - MAJOR 122: a null reviewer.profile crashes with exit 1 instead of 2.
+    - MINORs 121, 123 and 126.
+    - 124 and 125 are scope points, settled by D-204 (orchestrator): verdict PASS with gate PASS or null; the rule-3
+      list is kept.
+    - Opus found no false ELIGIBLE; Astra reproduced 5 (101-103). Under section 5 the repro'd findings stand.
+  - Fix pass 1 sent to Sol (b6b693c6), brief data/T-031.fix1.md.
+  - The reviewer's command included an rm -rf. dcg blocked it; nothing was deleted and no allow-once was used. Logged.
+  - Leftovers in t-031-review-opus: .venv, .coverage, caches.
+  - The #145 question will be D-205 (D-204 is now T-031).
