@@ -39,7 +39,7 @@ const ADVISORY_CALL = /pg_advisory_xact_lock(?:_shared)?\s*\(/g;
 // The notice key R (S0-7): a negated FIRST int, exclusive only, so it shares no key space with A, P or C.
 const NOTICE_KEY = "lockNoticeKey";
 const NOTICE_KEY_CALL = /\blockNoticeKey\s*\(/;
-const NEGATED_FIRST = /pg_advisory_xact_lock(?:_shared)?\s*\(\s*-\s*\$1/;
+const NEGATED_FIRST = /pg_advisory_xact_lock(?:_shared)?\s*\(\s*-\s*\$\d/;
 const NEGATED_FIRST_ALL = new RegExp(NEGATED_FIRST.source, "g");
 // A transaction key inside a `pool.query(...)` statement, which may span lines (a statement ends at its `;`).
 const POOL_KEY = /\bpool\s*\.\s*query\b[^;]*?pg_(?:try_)?advisory_xact_lock/g;
@@ -254,9 +254,10 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       out.push(violation("S0-6 lockCallKey taken before the pair keys A and P", segment, segment.name));
     }
   }
-  // S0-7 (S2b): the notice key R(x, y) = (-lo, hi) is taken only by lockNoticeKey, exclusive, with a negated first int and no A
-  // key; a function that calls lockNoticeKey takes no pair key, call key or old account helper itself (textual, direct): the
-  // job takes R and the pair_notice row only. Absent from a source set that has no lockNoticeKey.
+  // S0-7 (S2b): the notice key R(x, y) = (-lo, hi) is taken only by lockNoticeKey, exclusive, with a negated first int (any
+  // placeholder) and no A key; lockNoticeKey and every function that calls it take no pair key, call key or old account helper
+  // themselves (textual, direct): the job takes R and the pair_notice row only, and a key taken inside the helper would be taken
+  // before R by every job (F-T-029-1441). Absent from a source set that has no lockNoticeKey.
   for (const segment of all.filter((candidate) => candidate.name !== NOTICE_KEY && NEGATED_FIRST.test(stripComments(candidate.text)))) {
     out.push(violation("S0-7 the notice key (-lo, hi) outside lockNoticeKey", segment, segment.name));
   }
@@ -267,9 +268,8 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     || /pg_advisory_xact_lock_shared/.test(noticeText) || A_SHARED.test(noticeText))) {
     out.push(violation("S0-7 lockNoticeKey must be exclusive, negate the first int in every call and take no A key", noticeKey, noticeKey.name));
   }
-  for (const segment of all.filter((candidate) => candidate.name !== NOTICE_KEY)) {
-    const text = stripComments(segment.text);
-    if (!NOTICE_KEY_CALL.test(text)) continue;
+  for (const segment of all) {
+    if (segment.name !== NOTICE_KEY && !NOTICE_KEY_CALL.test(stripComments(segment.text))) continue;
     const taken = [...inTransaction(segment.text).matchAll(/\b(\w+)\s*\(/g)].map((m) => m[1]!)
       .filter((name) => name === keyFn?.name || name === CALL_KEY || forbidden.has(name));
     if (taken.length > 0) out.push(violation("S0-7 a notice job takes only R and the pair_notice row", segment, segment.name));
