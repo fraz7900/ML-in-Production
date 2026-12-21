@@ -3,7 +3,7 @@
 // `decideOrderedConsent`), and the era reset clearing what was announced and seen.
 import { randomUUID } from "node:crypto";
 
-import { newOpaqueId, type OrderedConsentUpdate } from "@yaarian/shared";
+import { newOpaqueId } from "@yaarian/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { enforceEraBarrier, readServingEra } from "./consent/era.js";
@@ -29,7 +29,7 @@ describe.skipIf(skipDbTests)("T-029 S2b-2 notice schema (requires compose; YAARI
   }
   type Friends = Awaited<ReturnType<typeof friends>>;
 
-  async function write(f: Friends, account: string, friend: string, enabled: boolean, fields: Partial<OrderedConsentUpdate> = {}) {
+  async function write(f: Friends, account: string, friend: string, enabled: boolean) {
     return transact(db(), async (tx) => {
       await lockPairKeys(tx, [f.a, f.b], "shared");
       const era = await readServingEra(tx, 1);
@@ -37,7 +37,7 @@ describe.skipIf(skipDbTests)("T-029 S2b-2 notice schema (requires compose; YAARI
       const writer = randomUUID();
       const rows = await loadOrderedConsent(tx, scope, writer);
       return decideOrderedConsent(tx, scope, rows,
-        { friendshipId: f.id, enabled, writer, op: randomUUID(), writeSeq: 1, base: 0, ...fields });
+        { friendshipId: f.id, enabled, writer, op: randomUUID(), writeSeq: 1, base: 0, era });
     });
   }
   const owners = async (f: Friends) => (await db().query(

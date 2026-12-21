@@ -50,7 +50,7 @@ export const ERA_BARRIER_LOCK_TIMEOUT_MS = 5_000;
 const ERA_BARRIER_STATEMENT_TIMEOUT_MS = 60_000;
 
 // Friendships first (F-T-030-1123): the order a v1/v2 writer locks in, then the ordered consent tables.
-const LOCKED_TABLES = ["friendships", "consent_owners", "consent_writers", "consent_ops", "consents"] as const;
+const LOCKED_TABLES = ["friendships", "pair_notice", "consent_owners", "consent_writers", "consent_ops", "consents"] as const;
 
 // ONE lock budget for the whole barrier (F-T-030-1141): before each lock statement the timeout is what is left of it, so
 // successive waits can never add up past the budget and past Fastify's startup deadline. A spent budget is the same
@@ -78,8 +78,10 @@ async function resetConsent(db: PoolClient, deadline: number): Promise<void> {
   // Generations move forward on both tables, so every outstanding v1 and v2 receipt is refused.
   await db.query(`
     UPDATE consent_owners SET own_version = 0, write_stamp = 0, confirmed_revision = NULL, confirmed_value = NULL,
-      generation = generation + 1
+      generation = generation + 1, reply_seen_a = NULL, reply_seen_b = NULL
   `);
+  // The stamp pairs restart at zero, so what was announced and seen must too (S2b): no new pair can equal an old one.
+  await db.query("UPDATE pair_notice SET announced_a = 0, announced_b = 0");
   await db.query(`
     UPDATE friendships SET consent_confirmed_revision_a = NULL, consent_confirmed_value_a = NULL,
       consent_generation_a = consent_generation_a + 1, consent_confirmed_revision_b = NULL,
