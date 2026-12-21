@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "ef4ec8f4139269eac89d24ff6140ea5496897ba9",
+  "base": "d485d99bc6170208629b6c78e21c95440a120425",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "761d4105-379d-4842-9be7-c8209d4c0274"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-21T07:00:28.241262+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus round-2 delta review of PR #151, head ef4ec8f4139269eac89d24ff6140ea5496897ba9, diff 217b2db..ef4ec8f only. F-T-019-2601 FIXED: the runDocker test now uses the loopback stderr '127.0.0.1:2376' and asserts both rejects.not.toThrow(address) and the anchored fixed code /^webhook_stack_docker_failed:1$/. Mutation (append record(error).stderr to the thrown message) turned the test red: 'expected [Function] to throw error not including 127.0.0.1:2376'. F-T-019-2621 FIXED: the new parseDockerInspect catches JSON.parse failures and throws exactly 'webhook_stack_inspect_invalid_json', with no cause and no output. The live caller in webhook-stack.test.ts now uses it, and the new test asserts the anchored code on input 'dial 127.0.0.1:2376'. Mutation (append String(error) to the message) turned the test red. A plain Node rethrow would quote the input: 'Unexpected token 'd', \"dial 127.0.0.1:2376\" is not valid JSON'. Both mutations were restored and git diff is empty. Runs: npm ci --ignore-scripts exit 0; vitest src/webhook-stack-env.test.ts 32/32 passed at the original head; eslint on the 3 changed files exit 0; tsc --noEmit shows 72 errors, none in webhook-stack* files (an unbuilt @yaarian/shared under --ignore-scripts, not caused by this diff). The repo-wide CI gate was not run. No new findings at MAJOR or above. Verdict: PASS.",
+    "findings": [
+      {
+        "id": "F-T-019-2661",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/webhook-stack-env.ts",
+        "line": 23,
+        "title": "parseDockerInspect casts to unknown[] without checking Array.isArray",
+        "evidence": "parseDockerInspect('{}') returns an object typed as unknown[]. The caller's `const [inspected] = ...` then throws a TypeError ('... is not iterable') instead of a fixed code. The TypeError message does not quote Docker output, so nothing leaks. Docker inspect always returns an array, so this is robustness only.",
+        "test": "expect(() => parseDockerInspect('{}')).toThrow(/^webhook_stack_inspect_invalid_json$/) (fails at ef4ec8f; proposed, not committed)",
+        "decision": null
+      }
+    ]
+  }
+}
