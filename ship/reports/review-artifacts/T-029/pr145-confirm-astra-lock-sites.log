@@ -1,0 +1,38 @@
+
+> test
+> vitest run src/lock-sites.test.ts --reporter=verbose
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-confirm-astra/projects/yaarian/services/backend
+
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [scanner] finds explicit locks, advisory forms, helper calls and implicit shared-row updates 3ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] accept a complete fence 4ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] accept a multi-line key on the transaction's own client and a plain pool read 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] still flag an account lock taken inside the membership transaction (D-166 positive control) 3ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] do not follow a closure passed to deliver( or deliver.required( (D-166) 3ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] still walk the non-closure arguments of deliver( and deliver.required( (F-T-029-461) 4ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] ignore comments when walking a membership route (F-T-029-462) 6ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject no shared account key 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject pair key skipped (Opus 323 mutation i) 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject shared P removed from the pair helper (Astra 303, 323) 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject exclusive P removed from the pair helper 5ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a transaction key on the pool across lines (Astra 303) 0ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a transaction key on the pool in a template literal 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject P taken before A 0ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject account FOR UPDATE before the keys 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject direct account FOR UPDATE in block (Opus 323 mutation ii) 0ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject direct account FOR UPDATE in a membership route 0ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject old helper through an alias 0ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject old helper through a local wrapper 0ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject membership with a shared pair key only 0ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a second session lock 0ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a second session lock in media.ts 0ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject pg_advisory_unlock_all 0ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a transaction key on the pool 0ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > reports the S0 rules against the backend sources (enforced once the fence lands) 52ms
+
+ Test Files  1 passed (1)
+      Tests  25 passed (25)
+   Start at  01:53:47
+   Duration  662ms (import 60%, transform 21%, tests 17%, worker 1%)
+

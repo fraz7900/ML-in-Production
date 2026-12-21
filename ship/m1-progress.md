@@ -2089,3 +2089,4 @@ WSL (as your normal user):
   - #150 narrow pass 2 sent to Sol (b6b693c6), brief data/T-031.fix2.md.
   - Memory headroom: up to 4 concurrent agents while memory stays above 8 GB.
   - Running: Sol 2481/2491, Sol #150 pass, #145 Astra confirmation.
+- ~02:05 Dec 21: Sol's 2481/2491 fix was committed by the orchestrator as 217b2db and opened as PR #151 (test helpers). Round 1 started: Astra on codex-personal, Opus on claude5. The reviewers judge the RFC 5737 address 192.0.2.17 in the test against the public-repo rule. Leftover: projects/yaarian/data/t019-npm-cache in Sol's worktree. Running (4): Sol #150 pass, #145 Astra confirmation, #151 Astra, #151 Opus.

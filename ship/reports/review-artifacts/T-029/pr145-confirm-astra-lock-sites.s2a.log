@@ -1,0 +1,16 @@
+
+> test
+> vitest run src/lock-sites.s2a.test.ts --reporter=verbose
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-confirm-astra/projects/yaarian/services/backend
+
+ ✓ src/lock-sites.s2a.test.ts > own-row class in the lock-site scan (S0-1) > accepts the real sources 68ms
+ ✓ src/lock-sites.s2a.test.ts > own-row class in the lock-site scan (S0-1) > rejects the own row taken FOR UPDATE 37ms
+ ✓ src/lock-sites.s2a.test.ts > own-row class in the lock-site scan (S0-1) > rejects the own row locked before the keys 34ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  01:53:46
+   Duration  288ms (tests 84%, import 8%, transform 5%, worker 3%)
+

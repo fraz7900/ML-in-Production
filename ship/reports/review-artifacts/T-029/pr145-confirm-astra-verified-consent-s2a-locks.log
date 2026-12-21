@@ -1,0 +1,33 @@
+
+> test
+> vitest run src/consent-s2a-locks.test.ts --reporter=verbose
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-confirm-astra/projects/yaarian/services/backend
+
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081a: V's chat while F's v3 revoke is parked > completes at its own commit, equal to its idle twin 2846ms
+ ↓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081a: V's chat while F's v3 revoke is parked > negative control: a GET blocked on a third connection differs from its idle twin
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081a: V's chat while F's v3 revoke is parked > positive control: a conflicting lock held by F's side makes V wait 362ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081b: V's settings while F's v3 revoke is parked > completes at its own commit, equal to its idle twin 2478ms
+ ↓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081b: V's settings while F's v3 revoke is parked > negative control: a GET blocked on a third connection differs from its idle twin
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081b: V's settings while F's v3 revoke is parked > positive control: a conflicting lock held by F's side makes V wait 245ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081c: V's v3Get while F's v3 revoke is parked > completes at its own commit, equal to its idle twin 4487ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081c: V's v3Get while F's v3 revoke is parked > negative control: a GET blocked on a third connection differs from its idle twin 4438ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081c: V's v3Get while F's v3 revoke is parked > positive control: a conflicting lock held by F's side makes V wait 2315ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > settings: a friend's key share on V's account row does not delay V's call-settings PUT 749ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > V's call-settings PUT completes while F's legacy OFF waits at the live call behind a grant 555ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > legacy: a redundant OFF takes nothing at C; a real OFF waits for the call key 843ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's v3 OFF holds the call key C > makes an exclusive taker of C wait, and the taker then sees the OFF 2310ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's v3 OFF holds the call key C > waits for a FOR UPDATE holder of the live call (a grant), commits after it, and a mint then is refused 2432ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's v3 OFF holds the call key C > lets another taker of C shared through while F's OFF is parked (C S, not C X) 2189ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's v3 OFF holds the call key C > waits for a holder of the live call's row, then commits, and the call stays accepted (D-147) 2307ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's legacy OFF holds the call key C > makes an exclusive taker of C wait, and the taker then sees the OFF 400ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's legacy OFF holds the call key C > waits for a FOR UPDATE holder of the live call (a grant), commits after it, and a mint then is refused 1921ms
+ ↓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's legacy OFF holds the call key C > lets another taker of C shared through while F's OFF is parked (C S, not C X)
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's legacy OFF holds the call key C > waits for a holder of the live call's row, then commits, and the call stays accepted (D-147) 374ms
+
+ Test Files  1 passed (1)
+      Tests  17 passed | 3 skipped (20)
+   Start at  01:53:56
+   Duration  34.04s (tests 99%, import 1%)
+

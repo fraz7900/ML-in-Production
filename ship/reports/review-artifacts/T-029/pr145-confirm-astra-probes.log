@@ -1,0 +1,10 @@
+PASS real sources
+PASS CTE S0-8 ["S0-8 calls row lock FOR SHARE outside its function (grants FOR UPDATE, lockCleanup NKU, lockLiveCalls KEY SHARE, consent/off.ts)"]
+PASS subquery S0-8 ["S0-8 calls row lock FOR SHARE outside its function (grants FOR UPDATE, lockCleanup NKU, lockLiveCalls KEY SHARE, consent/off.ts)"]
+FAIL split S0-8 []
+FAIL plain JOIN calls S0-8 []
+PASS aliased JOIN calls S0-8 ["S0-8 calls row lock FOR SHARE outside its function (grants FOR UPDATE, lockCleanup NKU, lockLiveCalls KEY SHARE, consent/off.ts)"]
+FAIL plain JOIN accounts S0-1 []
+PASS UPDATE NOWAIT S0-1 ["S0-1 account FOR UPDATE outside lockAccounts, or not after the shared keys"]
+PASS UPDATE SKIP LOCKED S0-1 ["S0-1 account FOR UPDATE outside lockAccounts, or not after the shared keys"]
+FAIL shadow viewer S0-1 []
