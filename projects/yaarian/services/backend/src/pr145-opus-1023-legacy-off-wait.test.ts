@@ -1,3 +1,5 @@
+// FIXTURE CHANGE (D-200 item 3, D-155 item 2): the holder below takes FOR NO KEY UPDATE, exactly the statement of cleanRoom's
+// lockCleanup after S2a0 (the reviewer used FOR UPDATE as a stand-in for cleanRoom). Schedule and assertions are unchanged.
 // PR #145 Opus round-1 reproduction for F-T-029-1023 (drop-in for projects/yaarian/services/backend/src/).
 // S2a makes the legacy consent OFF wait FOR SHARE on the pair's live call rows (consent/routes.ts:182) while it still holds the
 // transitional account-row FOR UPDATE on BOTH accounts (activeFriendship -> lockAccounts, routes.ts:167). A holder of the live
@@ -38,7 +40,7 @@ describe.skipIf(skipDbTests)("PR #145 Opus F-T-029-1023: legacy OFF waits on a l
     // A holder of the live call row (as cleanRoom's stale-room repair or a mint holds it), then F's legacy v1 OFF. Returns once
     // F's OFF has finished (base) or is blocked (head), so the same test runs on both heads.
     async function offDuringCallHold(p: LiveCall, holder: Role, friend: Role) {
-      await s.hold(holder, [["SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [p.callId]]]);
+      await s.hold(holder, [["SELECT 1 FROM calls WHERE id = $1 FOR NO KEY UPDATE", [p.callId]]]);
       const off = s.start(() => s.send(friend, "PUT", `/v1/friendships/${p.id}/call-consent`, p.f, { friendshipId: p.id, enabled: false }));
       await s.until("F's OFF finished or blocked", async () => off.done || (await s.blockedBackends(friend)).length > 0);
       return off;

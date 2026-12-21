@@ -141,6 +141,24 @@ describe.skipIf(skipDbTests)("T-029 S2a consent locks (requires compose; YAARIAN
     if (verdict.kind === "completed") expect(shape(await verdict.response)).toEqual(twin);
   });
 
+  // F-T-029-1006 (the OFF part), D-200: F's legacy OFF parked at its live-call lock behind a FOR UPDATE holder holds no account row,
+  // so V's call-settings PUT (its own row FOR NO KEY UPDATE) and V's v2 GET complete at once.
+  it("V's call-settings PUT and v2 GET complete while F's legacy OFF waits at the live call behind a grant", async () => {
+    const { f, v, id } = await pair();
+    const [setup, holder, friend, viewer] = [s.role("setup"), s.role("holder"), s.role("friend"), s.role("viewer")];
+    const created = await s.send(setup, "POST", "/v1/calls", v, { friendshipId: id });
+    const callId = created.json<{ id: string }>().id;
+    expect((await s.send(setup, "POST", `/v1/calls/${callId}/actions`, f, { callId, action: "accept" })).statusCode).toBe(200);
+    await s.hold(holder, [["SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [callId]]]);
+    await s.park(friend, legacyOff(friend, id, f), holder);
+    const put = await s.observe(viewer, friend, () => s.send(viewer, "PUT", "/v1/me/call-settings", v, { receiveCalls: false, quietHours: null }),
+      () => settingsOff(v), 2_000);
+    expect(put.kind).toBe("completed");
+    const get = await s.observe(viewer, friend, () => s.send(viewer, "GET", `/v2/friendships/${id}/call-consent`, v), undefined, 2_000);
+    expect(get.kind).toBe("completed");
+    if (get.kind === "completed") expect((await get.response).statusCode).toBe(200);
+  });
+
   // H-102b, the OFF side. F's OFF takes C shared; an exclusive taker of C (call creation, S3) waits behind it, then sees the OFF.
   describe.each([["v3", v3Off, ownerRow], ["legacy", legacyOff, () => [tableLock("consents")]]] as const)(
     "H-102b: F's %s OFF holds the call key C", (_name, off, parkAt) => {
@@ -160,9 +178,32 @@ describe.skipIf(skipDbTests)("T-029 S2a consent locks (requires compose; YAARIAN
         expect((await creation.promise).map((row) => row.account_id)).toEqual([v.accountId]);
       });
 
+      // H-102c negative control (D-200): a grant holds the call row FOR UPDATE; the OFF's live-call lock (FOR KEY SHARE) conflicts
+      // with that and only with that, so the OFF waits for the grant's holder and commits after it, and a mint afterwards is
+      // refused. (cleanRoom's FOR NO KEY UPDATE is the case where it does NOT wait: cleanup-lock-mode.test.ts.)
+      it("waits for a FOR UPDATE holder of the live call (a grant), commits after it, and a mint then is refused", async () => {
+        const { f, v, id } = await pair();
+        const setup = s.role("setup");
+        const created = await s.send(setup, "POST", "/v1/calls", v, { friendshipId: id });
+        const callId = created.json<{ id: string }>().id;
+        expect((await s.send(setup, "POST", `/v1/calls/${callId}/actions`, f, { callId, action: "accept" })).statusCode).toBe(200);
+        const [holder, friend] = [s.role("holder"), s.role("friend")];
+        const held = await s.hold(holder, [["SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [callId]]]);
+        const parked = await s.park(friend, off(friend, id, f), holder);
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        expect(parked.done).toBe(false);
+        expect((await suite.pool.query("SELECT 1 FROM consents WHERE friendship_id = $1 AND account_id = $2", [id, f.accountId])).rowCount).toBe(1);
+        await held.release();
+        expect((await parked.promise).statusCode).toBeLessThan(300);
+        expect((await suite.pool.query("SELECT 1 FROM consents WHERE friendship_id = $1 AND account_id = $2", [id, f.accountId])).rowCount).toBe(0);
+        expect((await s.send(setup, "POST", `/v1/calls/${callId}/token`, v)).statusCode).toBe(403);
+      });
+
       // F-T-029-1005: C shared, not C exclusive. A second OFF (another taker of C shared) must not wait behind F's parked OFF;
       // an OFF that held C exclusive would block it, and the exclusive taker above could not tell the two apart.
-      it("lets another taker of C shared through while F's OFF is parked (C S, not C X)", async () => {
+      // The legacy OFF holds P exclusive (D-200), so a second taker would wait on P, not C: its C mode is asserted from pg_locks in
+      // pr145-astra-pair.test.ts ("legacy OFF must hold P exclusive and C shared").
+      it.runIf(_name === "v3")("lets another taker of C shared through while F's OFF is parked (C S, not C X)", async () => {
         const { f, v, id } = await pair();
         const [holder, friend, other] = [s.role("holder"), s.role("friend"), s.role("other")];
         await s.hold(holder, parkAt(id, f) as Statements);

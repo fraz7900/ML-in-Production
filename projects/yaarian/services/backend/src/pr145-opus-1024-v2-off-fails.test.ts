@@ -1,3 +1,5 @@
+// FIXTURE CHANGE (D-200 item 3, D-155 item 2): the holder below takes FOR NO KEY UPDATE, exactly the statement of cleanRoom's
+// lockCleanup after S2a0 (the reviewer used FOR UPDATE as a stand-in for cleanRoom). Schedule and assertions are unchanged.
 // PR #145 Opus round-1 reproduction for F-T-029-1024 (drop-in for projects/yaarian/services/backend/src/).
 // The legacy v2 OFF runs under `SET LOCAL lock_timeout = '3s'` (consent/routes.ts:164) and now waits FOR SHARE on the pair's
 // live call rows (routes.ts:182). cleanRoom's stale-room repair holds a live call's row FOR UPDATE across media RPCs (R13: about
@@ -28,7 +30,7 @@ describe.skipIf(skipDbTests)("PR #145 Opus F-T-029-1024: a legacy v2 OFF during 
       const callId = created.json<{ id: string }>().id;
       expect((await s.send(setup, "POST", `/v1/calls/${callId}/actions`, f, { callId, action: "accept" })).statusCode).toBe(200);
       const [holder, friend] = [s.role("holder"), s.role("friend")];
-      const held = await s.hold(holder, [["SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [callId]]]);
+      const held = await s.hold(holder, [["SELECT 1 FROM calls WHERE id = $1 FOR NO KEY UPDATE", [callId]]]);
       const releaseLater = new Promise((resolve) => setTimeout(resolve, 4_000)).then(() => held.release());
       const reply = await s.send(friend, "PUT", `/v2/friendships/${id}/call-consent`, f, { friendshipId: id, enabled: false });
       await releaseLater;
