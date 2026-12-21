@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "FAIL",
+  "reviewed_head": "989bd8a37c6e2579d53982175362a540bd888077",
+  "base": "70eae848e621900a47eecc32d0f0e3f3935a968a",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "487b34c9-ee5d-44b6-9d09-4c00f60e7cac"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/ordering.ts"
+  ],
+  "written_at": "2026-12-21T00:10:10.568038+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-030-841",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/consent-ordering.test.ts",
+      "line": 74,
+      "title": "Valid fixtures and strict success-shape validation",
+      "evidence": "Fixed: pair() uses newOpaqueId('acct'/'fshp') and update() runs OrderedConsentUpdate.parse. An extra field inside the offer is still caught: the mutant offer+writer fails 25 tests. Not fixed: the success shape is no longer validated strictly at the top level, because 989bd8a validates only the picked {high, offer} (see F-T-030-941). The open part is tracked as 941.",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-842",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent-ordering.test.ts",
+      "line": 214,
+      "title": "Concurrent test fails without the owner-row FOR UPDATE",
+      "evidence": "Mutant (Edit tool): removed FOR UPDATE from the consent_owners SELECT in loadOrderedConsent. Result: 2 failed. The lock_timeout probe 'promise resolved instead of rejecting', and the concurrent rounds show 'expected [1,1] to deeply equal [1,2]', a lost increment. Restored: 33/33. The tests pass on the base too, which is expected for a missing-test finding.",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-861",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/ordering.ts",
+      "line": 44,
+      "title": "An era-refused write from a new writer no longer creates its writer row",
+      "evidence": "loadOrderedConsent now only SELECTs the owner row FOR UPDATE and then the writer row FOR UPDATE (missing reads as high 0). The row is upserted with the new high only after the era, duplicate and sequence checks (line 80). The unseen and warm-up refusals come after the upsert and the consent_ops insert, so they still commit the new high and the decided op, as W3 requires; the new test 'still creates the row ... on the unseen and warm-up refusals' asserts this. Era, duplicate and sequence refusals write nothing. A new writer cannot hit duplicate or sequence anyway (no ops; writeSeq >= 1 > 0). The OFF last_off UPDATE runs after the upsert, so the row exists. Two first writes by the same new writer are serialized by the owner lock, and the writer SELECT runs after that lock, so under READ COMMITTED it sees the committed row. The era test change to writers: [] is the intended effect of 861, not a weakening. On the origin/main code the 9c15ba8 tests for 861 fail (RED confirmed).",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-862",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/ordering.ts",
+      "line": 72,
+      "title": "decideOrderedConsent binds the loaded rows to update.writer and the friendship id",
+      "evidence": "OrderedConsentRows now carries friendshipId and writer, set by loadOrderedConsent. decide throws consent_rows_mismatch before any read or write if rows.writer != update.writer, rows.friendshipId != scope.friendshipId, or update.friendshipId != scope.friendshipId. Both new tests fail on origin/main (RED) and pass at head, and they assert that nothing was written. No other callers exist yet (grep: only the test file).",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-941",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent-ordering.test.ts",
+      "line": 74,
+      "title": "The fix commit loosened the test-first strict reply assertion, so an extra top-level field passes (agree with Astra)",
+      "evidence": "9c15ba8 validated every top-level field except kind ({ kind: _kind, ...reply }). 989bd8a validates only { high, offer }. Reproduction: mutant `kind: \"applied\", high: writeSeq, ...{ writer }` gives 33/33 with the head test and 25 failed with the 9c15ba8 test. Without the mutant, the 9c15ba8 test passes 33/33 on the head code; its only problem was an eslint no-unused-vars error on _kind. A lint-clean strict form exists, e.g. `const { kind, ...reply } = decision; expect(kind).toBe('applied')`. This breaks the 841 acceptance (strict success-shape validation that rejects an extra field) and docs/review-protocol.md section 4 step 2 (no weakening of tests; every change listed and justified). Formed independently, then compared: I agree with Astra's MAJOR in ship/reviews/T-030.19.",
+      "test": "ship/reports/review-artifacts/T-030/pr137-opus-941.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-961",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "PR #137 body",
+      "line": 0,
+      "title": "The PR body says no test was loosened and does not list the applied() change",
+      "evidence": "The 841 row says applied() 'rejects an extra field', and the 861 row says 'no test deleted or loosened'. The changed applied() line from 9c15ba8 is not listed or justified, as docs/review-protocol.md section 4 step 2 requires. Fixing 941 resolves this; otherwise the body must list the change.",
+      "test": "ship/reports/review-artifacts/T-030/pr137-opus-941.md",
+      "decision": null
+    }
+  ]
+}

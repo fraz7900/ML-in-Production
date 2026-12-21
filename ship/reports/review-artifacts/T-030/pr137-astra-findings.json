@@ -1,0 +1,65 @@
+{
+  "summary": "FAIL at 989bd8a37c6e2579d53982175362a540bd888077, PR #137 Astra round 1. D-180 slice 5a only. All four original MINOR reproductions addressed. New F-T-030-941 violates T-030's no-weakening criterion. No other W3 behavior change found for valid callers. Only ordering.ts and its test changed. Tests first at 9c15ba8. Single Postgres ordering file passed 33/33 before and after mutations. Worktree clean. Branch CI check 50697819866 and yaarian 50697819794 succeeded.",
+  "findings": [
+    {
+      "id": "F-T-030-841",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent-ordering.test.ts",
+      "line": 77,
+      "title": "Valid IDs and strict offer validation cover the original mutation",
+      "evidence": "pair uses newOpaqueId for both accounts and friendship. The update factory parses through OrderedConsentUpdate. The test checks receipt absence, adds the fixture receipt and validates the offer with OrderedConsentReply. Adding writer inside the offer failed 25 tests. Separate outer-field gap tracked as 941.",
+      "test": "projects/yaarian/services/backend/src/consent-ordering.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-842",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent-ordering.test.ts",
+      "line": 226,
+      "title": "Owner serialization test detects loss of FOR UPDATE",
+      "evidence": "With only the owner FOR UPDATE removed at ordering.ts:47, the same-owner probe resolved instead of timing out with 55P03 and the race returned versions [1,1] instead of [1,2] at line 237. Both failed. The control uses another friendship. Restored lock and both passed.",
+      "test": "projects/yaarian/services/backend/src/consent-ordering.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-861",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/ordering.ts",
+      "line": 81,
+      "title": "Only a decided write creates or advances the writer row",
+      "evidence": "Owner lock precedes writer lookup. Missing writer reads as high zero. Era, duplicate and sequence return before either insert. The writers: [] assertion at test line 153 requires absence of the stray row and retains version, ops, membership and corrected-era retry checks. Upsert changes only high on conflict, preserving last_off. Op insertion precedes unseen and warmup, whose tests check high, one op, duplicate replay and unchanged consent, stamp and version. Acceptance still increments even on no-op, stamps OFF with next version, changes write_stamp only on membership change and leaves generation alone.",
+      "test": "projects/yaarian/services/backend/src/consent-ordering.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-862",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/ordering.ts",
+      "line": 72,
+      "title": "Reject mismatched writer or friendship before W3 decisions",
+      "evidence": "Loaded rows carry writer and friendshipId. The guard compares writer to update.writer and both friendship IDs to scope before any refusal or mutation. Tests cover wrong writer, wrong body friendship and wrong loaded friendship with consent_rows_mismatch and persisted-state checks.",
+      "test": "projects/yaarian/services/backend/src/consent-ordering.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-941",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent-ordering.test.ts",
+      "line": 74,
+      "title": "The fix commit weakened the test-first strict reply assertion",
+      "evidence": "tasks/T-030.md:32 forbids weakening existing tests. Commit 9c15ba8 removed only kind before strict parsing. HEAD selects high and offer, discarding all other top-level fields before OrderedConsentReply can reject them. With an extra top-level writer, HEAD passed 33/33 while the 9c15ba8 helper failed 25/33 on the identical mutant. No extra field currently ships. Preserve all fields except kind, e.g. destructure kind and assert its value, then parse the rest with the fixture receipt.",
+      "test": "ship/reports/review-artifacts/T-030/pr137-astra-941.md",
+      "decision": null
+    }
+  ]
+}
