@@ -53,13 +53,17 @@ describe.skipIf(skipDbTests)("T-030 slice 6b v3 socket protocol (requires compos
   async function watch(who: RegisterResponse, protocol: string) {
     const socket = new WebSocket(`ws://127.0.0.1:${port}/v1/events`, [protocol, who.sessionToken]);
     const frames: Array<Record<string, unknown>> = [];
-    socket.addEventListener("message", event => frames.push(JSON.parse(String(event.data)) as Record<string, unknown>));
+    const arrived: number[] = [];
+    socket.addEventListener("message", event => {
+      arrived.push(performance.now());
+      frames.push(JSON.parse(String(event.data)) as Record<string, unknown>);
+    });
     await new Promise<void>((resolve, reject) => {
       socket.addEventListener("open", () => resolve(), { once: true });
       socket.addEventListener("error", () => reject(new Error("upgrade failed")), { once: true });
     });
     const closed = new Promise<void>(resolve => socket.addEventListener("close", () => resolve(), { once: true }));
-    return { socket, frames, closed, consent: () => frames.filter(frame => frame.type === "consent.updated") };
+    return { socket, frames, arrived, closed, consent: () => frames.filter(frame => frame.type === "consent.updated") };
   }
   type Watch = Awaited<ReturnType<typeof watch>>;
   const upgrade = (target: number, protocols: string[]) => new Promise<boolean>(resolve => {
@@ -98,8 +102,10 @@ describe.skipIf(skipDbTests)("T-030 slice 6b v3 socket protocol (requires compos
   it("echoes a v3 write once to the writer's v3 sockets with an offer minted at dispatch, and to no v2 socket or friend", async () => {
     const f = await friends();
     const [mine3, mine2, theirs3] = [await watch(f.a, "yaarian.v3"), await watch(f.a, "yaarian.v2"), await watch(f.b, "yaarian.v3")];
+    const started = performance.now();
     const on = OrderedConsentReply.parse((await write(f, f.a)).json());
-    await until(() => mine3.consent().length === 1); // an offer is minted from the state at dispatch, so wait before the next write
+    await until(() => mine3.consent().length === 1);
+    expect(mine3.arrived[0]! - started).toBeGreaterThanOrEqual(1_950); // the echo is held to the t+2 s release, never ahead of the reply // an offer is minted from the state at dispatch, so wait before the next write
     await write(f, f.a, { enabled: false, writeSeq: 2 });
     await until(() => mine3.consent().length === 2);
     const [first, second] = mine3.consent().map(frame => ServerEventV3.parse(frame));

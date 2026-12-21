@@ -11,7 +11,7 @@ import { Admission, type AdmissionScope } from "./admission.js";
 import { deadlineAfter, remainingMs } from "./auth/deadline.js";
 import { Revocations } from "./auth/revocations.js";
 import { authenticate, type Session } from "./auth/routes.js";
-import { SOCKET_AUTHORIZE_BUDGET_MS, transactWithin } from "./budget.js";
+import { SOCKET_AUTHORIZE_BUDGET_MS, transactWithin, type BudgetCaps } from "./budget.js";
 import { SOCKET_AUTHORIZATION_SLOTS } from "./config.js";
 import { lockPairKeys, one, transact, type AppPools, type CommitHooks, type Db } from "./db.js";
 import { HttpError } from "./http.js";
@@ -257,13 +257,8 @@ export async function friendshipPushEligible(pool: Pool, friendship: string, sen
 
 // A number as the third argument is `budgetMs`: the transaction then runs under the budget helper (every wait bounded by
 // the time that remains). Main's commit hooks and `detach` are passed as an options object, as before.
-export async function change<T>(
-  pool: Pool,
-  operation: (db: PoolClient, deliver: Deliver) => Promise<T>,
-  budgetOrOptions?: number | (CommitHooks<T> & { detach?: (action: DeliveryAction) => void }),
-): Promise<T> {
-  const budgetMs = typeof budgetOrOptions === "number" ? budgetOrOptions : undefined;
-  const options = typeof budgetOrOptions === "number" ? undefined : budgetOrOptions;
+// The post-commit delivery queue of one transaction: `deliver` collects, `dispatch` enqueues after COMMIT.
+function deliveryCollector(pool: Pool) {
   const actions: Job[] = [];
   const required: DeliveryAction[] = [];
   const deliver: Deliver = Object.assign(
@@ -279,6 +274,17 @@ export async function change<T>(
     enqueueJobs();
     for (const action of required) await action();
   }
+  return { actions, required, deliver, enqueueJobs, dispatch };
+}
+
+export async function change<T>(
+  pool: Pool,
+  operation: (db: PoolClient, deliver: Deliver) => Promise<T>,
+  budgetOrOptions?: number | (CommitHooks<T> & { detach?: (action: DeliveryAction) => void }),
+): Promise<T> {
+  const budgetMs = typeof budgetOrOptions === "number" ? budgetOrOptions : undefined;
+  const options = typeof budgetOrOptions === "number" ? undefined : budgetOrOptions;
+  const { actions, required, deliver, enqueueJobs, dispatch } = deliveryCollector(pool);
   const detach = options?.detach;
   if (detach) {
     return transact(pool, (db) => operation(db, deliver), {
@@ -300,6 +306,17 @@ export async function change<T>(
     if (error instanceof HttpError && error.commit) await dispatch();
     throw error;
   }
+  await dispatch();
+  return result;
+}
+
+// A consent write under a W5 budget with caps: its deliveries are queued only after COMMIT and after `release` settles
+// (the t+2 s release), so an echo never overtakes the reply it describes. A transaction that aborts queues nothing.
+export async function changeWithin<T>(pool: Pool, budget: { ms: number; caps: BudgetCaps; release: () => Promise<void> },
+  operation: (db: PoolClient, deliver: Deliver) => Promise<T>): Promise<T> {
+  const { deliver, dispatch } = deliveryCollector(pool);
+  const result = await transactWithin(pool, budget.ms, (db) => operation(db, deliver), budget.caps);
+  await budget.release();
   await dispatch();
   return result;
 }

@@ -22,9 +22,12 @@ export function consentValue({ mine, mutual, warmedUp }: CallConsentState): numb
   return Number(mine) + 2 * Number(mutual) + 4 * Number(warmedUp);
 }
 
-export function issueOffer(state: CallConsentState, viewer: string, generation: string, era?: number): CallConsentOffer {
+// `issuedAt` is the wall-clock time the TTL counts from: the route passes the request's arrival (W5: expiry t+60 s regardless
+// of lock wait), a dispatch passes none and counts from now.
+export function issueOffer(state: CallConsentState, viewer: string, generation: string, era?: number,
+  issuedAt = Date.now()): CallConsentOffer {
   const record: ReceiptRecord = [viewer, state.friendshipId, consentValue(state), generation,
-    Date.now() + CONSENT_RECEIPT_TTL_SECONDS * 1000];
+    issuedAt + CONSENT_RECEIPT_TTL_SECONDS * 1000];
   const serialized = Buffer.from(JSON.stringify(record));
   if (serialized.length > recordLength) throw new Error("consent_receipt_record_too_large");
   const padded = Buffer.alloc(recordLength);

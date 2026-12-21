@@ -27,6 +27,8 @@ const P_EXCLUSIVE = /pg_advisory_xact_lock\s*\(\s*\$1/;
 const CALL_KEY = "lockCallKey";
 const CALL_KEY_CALL = /\blockCallKey\s*\(/;
 const NEGATED_PAIR = /pg_advisory_xact_lock(?:_shared)?\s*\(\s*\$1(?:::int)?\s*,\s*-\s*\$2/;
+const NEGATED_PAIR_ALL = new RegExp(NEGATED_PAIR.source, "g");
+const ADVISORY_CALL = /pg_advisory_xact_lock(?:_shared)?\s*\(/g;
 // A transaction key inside a `pool.query(...)` statement, which may span lines (a statement ends at its `;`).
 const POOL_KEY = /\bpool\s*\.\s*query\b[^;]*?pg_(?:try_)?advisory_xact_lock/g;
 const BOUNDARY = /^(?:export )?(?:async )?function (\w+)|^(?:export )?const (\w+) = (?:async )?\(|^\s+app\.(get|post|put)\("([^"]+)"/;
@@ -172,9 +174,13 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   for (const segment of all.filter((candidate) => candidate.name !== CALL_KEY && NEGATED_PAIR.test(stripComments(candidate.text)))) {
     out.push(violation("S0-6 the call key (lo, -hi) outside lockCallKey", segment, segment.name));
   }
+  // Every advisory call in lockCallKey, in each lock mode, must negate the object (F-T-030-1204): one correct mode must not hide
+  // another that collides with P.
   const callKey = byName.get(CALL_KEY);
-  if (callKey && (!NEGATED_PAIR.test(stripComments(callKey.text)) || A_SHARED.test(stripComments(callKey.text)))) {
-    out.push(violation("S0-6 lockCallKey must negate the object and take no A key", callKey, callKey.name));
+  const callKeyText = callKey ? stripComments(callKey.text) : "";
+  const advisoryCalls = (callKeyText.match(ADVISORY_CALL) ?? []).length;
+  if (callKey && (advisoryCalls === 0 || advisoryCalls !== (callKeyText.match(NEGATED_PAIR_ALL) ?? []).length || A_SHARED.test(callKeyText))) {
+    out.push(violation("S0-6 lockCallKey must negate the object in every lock mode and take no A key", callKey, callKey.name));
   }
   for (const segment of all.filter((candidate) => candidate.name !== CALL_KEY)) {
     const text = stripComments(segment.text);
