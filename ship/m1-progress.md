@@ -1915,3 +1915,11 @@ WSL (as your normal user):
   - The accept-marker test failed once and passed on retry; the cause is unresolved and noted as a flake candidate.
   - #147 Opus round 1 started (claude3).
   - Running: #146 fix pass, S2a suite, #147 Opus.
+- ~00:55 Dec 21:
+  - #146 fix pass 1 pushed at 50fdd7c (interferer test first in f0446b1). Scoped pg_blocking_pids wait, bounded wait
+    with finally-rollback, corrected root-cause note, SQL tied to routes.
+  - Results: 20 runs with 0 failures, 10 interferer runs with 0 failures, and the mutation goes red.
+  - #146 Astra round 2 started (codex-academic). The Opus round 2 follows.
+  - The implementer hit dcg blocks on two loop redirects and changed the commands. Logged.
+  - Leftover for the human: /tmp/t030-1621/ (interferer log and PR body file).
+  - Running: S2a suite, #147 Opus r1, #146 Astra r2.
