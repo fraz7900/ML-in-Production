@@ -69,15 +69,25 @@ export async function isolatedDatabase() {
 
     // Advisory locks span schemas. Reserve the low block for suites that still use the default identity start.
     for (let attempt = 0; attempt < SUITE_LOCK_BLOCKS; attempt++) {
-      const { rows } = await pool.query<{ block: number }>(`
-        INSERT INTO public.suite_lock_block (block, schema_name)
-        VALUES ((nextval('public.suite_lock_seq_block') % ${SUITE_LOCK_BLOCKS} + 1)::int, $1)
-        ON CONFLICT (block) DO UPDATE SET schema_name = EXCLUDED.schema_name
-        WHERE NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = suite_lock_block.schema_name)
-        RETURNING block
-      `, [schema]);
-      if (rows[0]) {
-        leasedBlock = rows[0].block;
+      const { rows } = await pool.query<{ block: number; owner: string | null; owner_exists: boolean }>(`
+        WITH candidate AS (SELECT (nextval('public.suite_lock_seq_block') % ${SUITE_LOCK_BLOCKS} + 1)::int AS block)
+        SELECT candidate.block, lease.schema_name AS owner,
+          EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = lease.schema_name) AS owner_exists
+        FROM candidate LEFT JOIN public.suite_lock_block AS lease USING (block)
+      `);
+      const { block, owner, owner_exists } = rows[0]!;
+      if (owner_exists) continue;
+
+      // Use a fresh snapshot and match the owner we observed so a concurrent winner keeps its lease.
+      const claim = owner === null
+        ? await pool.query("INSERT INTO public.suite_lock_block (block, schema_name) VALUES ($1, $2) ON CONFLICT (block) DO NOTHING",
+          [block, schema])
+        : await pool.query(`
+          UPDATE public.suite_lock_block SET schema_name = $2 WHERE block = $1 AND schema_name = $3
+            AND NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = $3)
+        `, [block, schema, owner]);
+      if (claim.rowCount === 1) {
+        leasedBlock = block;
         break;
       }
     }
