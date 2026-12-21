@@ -1705,3 +1705,10 @@ WSL (as your normal user):
     1301/1302 fixes hold; no new findings.
   - #142 serial suite started.
   - Running: #143 integration pass, #142 Opus restack, #142 suite.
+- ~23:55 Dec 20:
+  - #143 D-197 integration pass pushed at 28f1bbb (repro first in 19dd179; the fix is in app.ts only): the migration
+    and barrier run once before the bind, and onReady no longer runs them. The 5-case test passes; moving the barrier
+    back makes it red.
+  - The stale 4682874 suite was killed with no result.
+  - #143 Astra delta check started (b13bc223, codex-academic). The Opus delta check and the #143 suite wait.
+  - Running: #142 Opus restack, #142 suite, #143 Astra delta.
