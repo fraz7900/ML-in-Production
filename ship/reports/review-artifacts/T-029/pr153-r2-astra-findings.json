@@ -1,0 +1,17 @@
+{
+  "summary": "PASS. Reviewed a031e2d..99c9381 only. F-T-029-1401 is fixed. No new findings or regressions. PR #153 now explicitly states the intended F-T-029-1421 change allowing an ordinary consent.mutual push when the predicate is satisfied before edge persistence. npm ci --ignore-scripts and npm run build:shared succeeded. All 27 tests in the four requested files passed against local PostgreSQL.",
+  "findings": [
+    {
+      "id": "F-T-029-1401",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/migrations/020_warmup_projection.sql",
+      "line": 9,
+      "title": "Valid warm-up thresholds above int4 could break chat or overflow interval arithmetic",
+      "evidence": "Both arguments now accept bigint, covering all configured safe integers. Casting hours to numeric before multiplication avoids integer and interval overflow. The shared-predicate comparison passed with min_each=0, exact age, independent 2147483648 thresholds and both thresholds at Number.MAX_SAFE_INTEGER. Persisted, removed and unknown friendship cases passed. A separate PostgreSQL probe of the changed age expression at 2147483648 hours minus one microsecond, exactly, and plus one microsecond returned false, true, true. The maximum safe integer threshold returned false for all three.",
+      "test": "npx vitest run warmup-projection pr153-astra-1401 chat-warmup consent-v3-routes --reporter=verbose (27/27 passed, including both HTTP 201 reproductions in src/pr153-astra-1401.test.ts).",
+      "decision": null
+    }
+  ]
+}
