@@ -1712,3 +1712,12 @@ WSL (as your normal user):
   - The stale 4682874 suite was killed with no result.
   - #143 Astra delta check started (b13bc223, codex-academic). The Opus delta check and the #143 suite wait.
   - Running: #142 Opus restack, #142 suite, #143 Astra delta.
+- ~00:05 Dec 21: #143 Astra delta check of the D-197 pass FAIL at 28f1bbb, recorded as T-019.114 (b13bc223).
+  - 2381 fixed.
+  - New MAJOR regression 2501: the 10 s plugin deadline now covers migration plus barrier, so a slow migration turns
+    consent_era_blocked into startup_failed. It fails closed.
+  - New MAJOR regression 2502: the post-migration closing check moved past the barrier, so a close during a timed-out
+    migration can still run the consent reset (factory shutdown only; the executable exits).
+  - Both fixes are small: separate deadlines (two sequential plugins), and restore `if (closing) return` after
+    migrate.
+  - The Opus delta check was started (89b55715, claude3). D-198 for the human follows after it, as one batch.

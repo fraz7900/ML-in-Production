@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "FAIL",
+  "reviewed_head": "28f1bbb2e21cd5bf9ac8281598fb978bd12e00a1",
+  "base": "0c9bce8367a319e2b39c889bf32a8c670b06c7e2",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b13bc223-1a00-4764-af9f-bde23fbbe5a4"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts"
+  ],
+  "written_at": "2026-12-21T03:39:22.656683+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. PR #143 4682874..28f1bbb2e21cd5bf9ac8281598fb978bd12e00a1. TB2 ordering fixed. Two open MAJOR regressions. All 203 tests passed individually by file (webhook-era-barrier 5, webhook-close 2, webhook-startup 5, consent-era 26, pr139-r2-repro 2, pr139-r3-repro 4, config-livekit 74, config 31, app 12, join-check 42), plus the original Astra repro. 19dd179 added the red test first. 28f1bbb also corrected the media stub to use remove and reflect absence after removal, with unchanged assertions. The maintenance condition matches merge base 0c9bce8 and origin/main. consent/era.ts, README and index.ts are unchanged from main. Redis ping is independent of schema. The timer and optional sweep use migrated tables and still start only after successful plugin completion and ping. D-188 disables the sweep in staging and production. Three MINOR backlog items carried forward.",
+    "findings": [
+      {
+        "id": "F-T-019-2381",
+        "severity": "BLOCKER",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 180,
+        "title": "Webhook now waits for the consent era commit (also F-T-019-2391)",
+        "evidence": "At 4682874 the signed staging join returned 204 and persisted done/check with era 1 and two consents. It remained done after reset. Both 19dd179 and final test versions failed the refused-port assertion against that app.ts. On 28f1bbb the same signed probe observed no listener or inbox row before commit, then era 2 with zero consents. The committed test also verifies removal on a signed post-reset join. With maintenance enabled, the single startup plugin awaits migration then the barrier even with webhook disabled. Binding precedes calls and token registration. The executable always sets maintenance true. The exported factory still permits a staging-configured test instance to skip both by omitting maintenance, exactly as main gated the barrier. No deployed entry point using that bypass was found.",
+        "test": "ship/reports/review-artifacts/T-019/pr143-restack-astra-era.mjs and src/webhook-era-barrier.test.ts",
+        "decision": "D-197",
+        "class": "new"
+      },
+      {
+        "id": "F-T-019-2501",
+        "severity": "MAJOR",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 180,
+        "title": "A slow first migration consumes the barrier deadline and masks consent_era_blocked",
+        "evidence": "README.md:123,134 promise consent_era_blocked for a persistent consent lock. In the staging executable, delay only the first migration advisory-lock query by 6100 ms and hold the era row FOR SHARE. With 4682874 app.ts the enabled webhook plugin completed its migration and the separate onReady deadline allowed the full 5013 ms wait, printing consent_era_blocked. At head the 10000 ms plugin deadline covers both operations. Exit 1 printed startup_failed after only 3890 ms waiting for the lock, repeated alone at 3873 ms (pr143-int-astra-timeout.log). This fails closed. D-190 backlogged the general migration budget concern F-T-030-1423 on main. This specific enabled-path regression is reproducible across this delta. Give migration and barrier separate startup deadlines, e.g. sequential plugins with closing guards, keeping both before bind and each running once.",
+        "test": "From projects/yaarian/services/backend run node --import tsx --test /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-019/pr143-int-astra-timeout.mjs",
+        "decision": null,
+        "class": "regression"
+      },
+      {
+        "id": "F-T-019-2502",
+        "severity": "MAJOR",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 179,
+        "title": "A timed-out migration can start a fresh consent reset after shutdown begins",
+        "evidence": "D-197 requires keeping the closing checks. The old post-migration check moved past enforceEraBarrier despite app.ts:158 promising a check after every await. Hold the first checkout through FST_ERR_PLUGIN_TIMEOUT, call close twice, then release. Base made one checkout and left era 1. Head made three and committed era 2, including the reset, while closing. Both closes fulfilled and no listener survived. This is a factory shutdown regression. The executable exits on startup failure. Restore if (closing) return immediately after migrate and retain the post-barrier guard. Controls during an ordinary reset and an 11 s reset that outlasted ready both settled both closes with no remaining listener.",
+        "test": "From projects/yaarian/services/backend run node --import tsx --test /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-019/pr143-int-astra-close.mjs",
+        "decision": "D-197",
+        "class": "regression"
+      },
+      {
+        "id": "F-T-019-2361",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 70,
+        "title": "Sections 2 (step 1) and 5 still say exclusive scope removes the participants of orphan rooms, with no M1 qualifier",
+        "evidence": "Section 2 step 1 (line 70-71): '`exclusive` mode treats R as an orphan room (§4.4) and removes the participant'. Section 5 (line 219): 'In `exclusive` scope every room belongs to the backend'. Under D-188 and at this head, exclusive changes no behaviour (join-check.ts:170-176 ignores non-call rooms in both scopes). The new section 1 note says so, but it is labelled as superseding 'the rule above' (the startup rule), so a reader of sections 2 or 5 alone gets the old design. The text predates this PR and is not in the diff, so the class is out-of-diff: backlog, not gate. Suggested fix (one line each): add '(post-M1; for M1 exclusive is ignored like own_calls, D-188, §1)' to section 2 step 1 and section 5.",
+        "test": "ship/reports/review-artifacts/T-019/pr143-r2-opus-port-and-docs.test.ts (the two F-T-019-2361 assertions fail at the head)",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2362",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/webhook-close.test.ts",
+        "line": 69,
+        "title": "The committed close tests do not pin 'close waits for the webhook startup to settle'; test 1 cannot fail",
+        "evidence": "Prior coverage gap remains. The unchanged tests check the port after a delay and do not assert close stays pending until startup settles. The awaited promise is now startup at app.ts:219. The prior mutation results apply to the earlier revision.",
+        "test": "ship/reports/review-artifacts/T-019/pr143-r2-opus-close.test.ts (passes at the head; 2 of 4 fail with app.ts:212 removed)",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2392",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/config.ts",
+        "line": 64,
+        "title": "A missing CONSENT_ERA aborts parsing before the D-188 refinement, so a default staging/production config reports only the era issue, never livekit_webhook_required",
+        "evidence": "Probe (ship/reports/review-artifacts/T-019/pr143-restack-opus-precedence.mts via tsx, arg = absolute path of src/config.ts): staging or production with neither CONSENT_ERA nor LiveKit flags gives only 'CONSENT_ERA: expected number, received NaN'. With era=1 and no flags it gives livekit_webhook_required and livekit_scope_exclusive_required. With era=0 and no flags it gives all three, because a too-small value is not fatal and the superRefine still runs. Both rules still refuse every bad config (the 54-combination matrix and the mutations confirm this). config-livekit 'fails the default configuration (no LiveKit flags at all)' now runs on a fixture that has CONSENT_ERA, so the truly default config is refused by the era rule. That is the correct outcome, but for a different reason than the test name says. No operator impact today: index.ts prints only startup_failed for config errors. An operator fixes one rule per restart.",
+        "test": "ship/reports/review-artifacts/T-019/pr143-restack-opus-precedence.mts (prior diagnostic probe)",
+        "decision": null
+      }
+    ]
+  }
+}
