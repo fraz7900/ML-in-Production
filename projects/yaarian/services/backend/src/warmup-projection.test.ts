@@ -8,7 +8,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 
 import { buildApp } from "./app.js";
 import { friendshipPushEligible } from "./delivery.js";
-import { PairLockScenario, type Suite } from "./pair-lock-harness.js";
+import { PairLockScenario, tableLock, type Suite } from "./pair-lock-harness.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 const HOUR_MS = 3_600_000;
@@ -102,5 +102,21 @@ describe.skipIf(skipDbTests)("T-029 S2b-1 warm-up projection (requires compose; 
         await app.close();
       }
     });
+  });
+
+  // Paired race (D-156): chat takes no friendship lock, so two friends' final messages commit together and each counts only
+  // its own. The recount after COMMIT, through the projection, must still persist the edge, and both sends succeed.
+  it("race: both friends' fifth messages commit together and the edge is persisted", async () => {
+    const [a, b] = await s.users(2);
+    const id = await s.befriend(a!, b!);
+    await setMessages(id, a!.accountId, b!.accountId, [4, 4]);
+    const [holder, roleA, roleB] = [s.role("holder"), s.role("a"), s.role("b")];
+    const held = await s.hold(holder, [tableLock("messages")]);
+    const first = await s.park(roleA, () => s.chat(id, a!, roleA), holder);
+    const second = await s.park(roleB, () => s.chat(id, b!, roleB), holder);
+    await held.release();
+    expect((await Promise.all([first.promise, second.promise])).map((reply) => reply.statusCode)).toEqual([201, 201]);
+    await s.until("the edge persisted", async () => (await suite.pool.query(
+      "SELECT 1 FROM friendships WHERE id = $1 AND warmed_up_at IS NOT NULL", [id])).rowCount === 1);
   });
 });

@@ -7,6 +7,7 @@ import type { PoolClient } from "pg";
 import type { Session } from "../auth/routes.js";
 import type { Config } from "../config.js";
 import { consents, warmUp } from "../consent/routes.js";
+import { warmedProjection, warmedSql, warmupArgs } from "../consent/warmup.js";
 import { blocked, dbNow, lockAccounts, one, transact, type Account } from "../db.js";
 import { change, type Deliver, type Delivery } from "../delivery.js";
 import { lockActiveFriendship, otherFriend, type FriendRow } from "../friends.js";
@@ -214,7 +215,8 @@ async function deliverRing(services: Services, callId: string) {
     const { call, accounts, friendship, now } = await lockCall(db, callId);
     const view = callView(call);
     if (!ringIsLive(view, now)) return;
-    const eligibility = await ringEligibility(db, friendship, accounts, call.caller, call.callee, now, !!friendship.warmed_up_at);
+    const warmed = await warmedProjection(db, friendship.id, services.config.warmup, now);
+    const eligibility = await ringEligibility(db, friendship, accounts, call.caller, call.callee, now, warmed);
     if (!eligibility.eligible || !ringIsLive(view, await dbNow(db))) return;
     return view;
   };
@@ -228,7 +230,7 @@ async function deliverRing(services: Services, callId: string) {
       callerHandle: string;
     }>(pool, `
       SELECT c.*, clock_timestamp() AS "checkedAt", a.handle AS "callerHandle", b.quiet_hours AS "quietHours",
-        f.removed_at IS NULL AS "areFriends", f.warmed_up_at IS NOT NULL AS "warmedUp",
+        f.removed_at IS NULL AS "areFriends", ${warmedSql("f.id", 2)} AS "warmedUp",
         a.declared_adult AS "callerDeclaredAdult", b.declared_adult AS "calleeDeclaredAdult",
         (a.status <> 'active' OR b.status <> 'active') AS "eitherSuspended", b.receive_calls AS "calleeReceivesCalls",
         EXISTS (SELECT 1 FROM consents WHERE friendship_id = f.id AND account_id = c.caller)
@@ -241,7 +243,7 @@ async function deliverRing(services: Services, callId: string) {
       JOIN friendships f ON f.id = c.friendship_id
         AND ((f.account_a = c.caller AND f.account_b = c.callee) OR (f.account_a = c.callee AND f.account_b = c.caller))
       WHERE c.id = $1
-    `, [callId]);
+    `, [callId, ...warmupArgs(services.config.warmup)]);
     if (!latest || !ringIsLive(callView(latest), latest.checkedAt)) return;
     const minute = latest.checkedAt.getUTCHours() * 60 + latest.checkedAt.getUTCMinutes();
     const { areFriends, warmedUp, callerDeclaredAdult, calleeDeclaredAdult, eitherSuspended,
