@@ -9,7 +9,7 @@ import { randomUUID } from "node:crypto";
 
 import { newOpaqueId, OrderedConsentReply, RegisterResponse } from "@yaarian/shared";
 import type { HTTPMethods } from "fastify";
-import type { PoolClient } from "pg";
+import { Client, type PoolClient } from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "./app.js";
@@ -48,38 +48,112 @@ describe.skipIf(skipDbTests)("pr141 opus repro", { timeout: 30_000 }, () => {
   const message = (id: string, sender: string) => suite.pool.query(
     "INSERT INTO messages (id, friendship_id, sender, text, sent_at) VALUES ($1, $2, $3, 'hi', now())", [newOpaqueId("msg"), id, sender]);
   // Hold the viewer's consent_owners row FOR UPDATE (what any concurrent v3 write or confirm of that viewer holds).
+  // `ready` resolves with the holder's backend pid. `release` commits (after `during`); `abort` rolls the holder back and
+  // makes `tx` reject, and does nothing once released.
   function holdOwner(friendship: string, account: string, during: (db: PoolClient) => Promise<void> = async () => undefined) {
-    let release!: () => void;
-    const done = new Promise<void>(resolve => { release = resolve; });
-    let held!: () => void;
-    const ready = new Promise<void>(resolve => { held = resolve; });
+    let settle!: (commit: boolean) => void;
+    const done = new Promise<boolean>(resolve => { settle = resolve; });
+    let held!: (pid: number) => void;
+    const ready = new Promise<number>(resolve => { held = resolve; });
     const tx = transact(suite.pool, async db => {
       await db.query("SELECT 1 FROM consent_owners WHERE friendship_id = $1 AND account_id = $2 FOR UPDATE", [friendship, account]);
-      held();
-      await done;
+      held(Number((await db.query("SELECT pg_backend_pid() AS pid")).rows[0].pid));
+      if (!(await done)) throw new Error("holder aborted before release");
       await during(db);
     });
-    return { ready, release, tx };
+    return { ready, release: () => settle(true), abort: () => settle(false), tx };
+  }
+  // Backends currently blocked by the given backend (F-T-030-1611, 1621): only this test's own holder counts, so another test
+  // file's waiter in the same database is never mistaken for the GET.
+  const blockedBy = async (pid: number) => Number((await suite.pool.query(
+    "SELECT count(*)::int AS n FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))", [pid])).rows[0].n);
+  // Bounded wait (F-T-030-1612): fails with a clear message if the GET never parks behind the holder.
+  async function awaitBlockedBy(pid: number, who: string) {
+    try {
+      await vi.waitFor(async () => { expect(await blockedBy(pid)).toBe(1); }, { timeout: 10_000, interval: 5 });
+    } catch (error) {
+      throw new Error(`${who} was never observed waiting behind holder backend ${pid}`, { cause: error });
+    }
+  }
+
+  // F-T-030-1621: every backend test file shares this database (one schema per suite) and the files run in parallel, so another
+  // file's request can be parked on ITS OWN consent_owners row with the same statement text. This plays that file: its own
+  // schema, its own holder, one parked waiter.
+  async function parkForeignWaiter() {
+    const schema = `pr146_interferer_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
+    const holder = new Client({ connectionString: suite.config.DATABASE_URL });
+    const waiter = new Client({ connectionString: suite.config.DATABASE_URL });
+    await Promise.all([holder.connect(), waiter.connect()]);
+    let parked: Promise<unknown> = Promise.resolve();
+    try {
+      await holder.query(`CREATE SCHEMA ${schema}`);
+      for (const client of [holder, waiter]) await client.query(`SET search_path = ${schema}`);
+      await holder.query("CREATE TABLE consent_owners (friendship_id text, account_id text, own_version bigint)");
+      await holder.query("INSERT INTO consent_owners VALUES ('f', 'a', 0)");
+      await holder.query("BEGIN");
+      await holder.query("SELECT 1 FROM consent_owners WHERE friendship_id = $1 AND account_id = $2 FOR UPDATE", ["f", "a"]);
+      const holderPid = Number((await holder.query("SELECT pg_backend_pid() AS pid")).rows[0].pid);
+      parked = waiter.query("SELECT own_version::text FROM consent_owners WHERE friendship_id = $1 AND account_id = $2 FOR UPDATE", ["f", "a"]);
+      await awaitBlockedBy(holderPid, "the foreign waiter");
+    } catch (error) {
+      await stopForeignWaiter({ holder, waiter, schema, parked });
+      throw error;
+    }
+    return { stop: () => stopForeignWaiter({ holder, waiter, schema, parked }) };
+  }
+  async function stopForeignWaiter({ holder, waiter, schema, parked }: { holder: Client; waiter: Client; schema: string; parked: Promise<unknown> }) {
+    try {
+      await holder.query("ROLLBACK").catch(() => undefined);
+      await parked.catch(() => undefined);
+      await holder.query(`DROP SCHEMA ${schema} CASCADE`);
+    } finally {
+      await Promise.all([holder.end(), waiter.end()]);
+    }
   }
 
   // F-T-030-1221 (W5): the warm-up snapshot is taken BEFORE the owner-row wait, so a consent ON that commits during the
   // wait yields mine=true with warmedUp=false; OrderedConsentOffer's refinement throws and GET answers 500.
-  it("1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot", async () => {
+  // Event-driven (F-T-030-1601): the parked GET has a 1 s lock cap (CONSENT_CAPS.lockCapMs) inside a 2 s ingress budget, so
+  // nothing here may spend wall time while it waits. The ON is made inside the holder's own transaction and commits in the same
+  // instant as the lock release; the test releases once Postgres reports the GET blocked by THIS holder (pg_blocking_pids).
+  // The ON's rows mirror what the legacy PUT /v2 writes for an ON of a not-yet-warm friendship: warmUp()'s
+  // `UPDATE friendships SET warmed_up_at` (consent/routes.ts:58) and `INSERT INTO consents` (consent/routes.ts:168), plus the
+  // two messages that make it eligible. (The legacy route's own write-stamp bump, routes.ts:175, is not read by a v3 GET.)
+  async function onCommitsWhileGetWaits(interference: "none" | "before the GET" | "while the GET waits") {
     const f = await friends(false, 4); // one message each short of the default 5
-    const hold = holdOwner(f.id, f.a.accountId);
-    await hold.ready;
-    const pending = send("GET", path(f.id), f.a, undefined, { "Consent-Writer": randomUUID() });
-    await sleep(300); // GET has read the friendship and counted 4+4, and now waits on the owner row
-    await message(f.id, f.a.accountId);
-    await message(f.id, f.b.accountId);
-    // A real legacy ON (allowed in dev/test alongside v3, which is where v3 runs): it warms the friendship and enables A.
-    const legacy = await send("PUT", path(f.id, 2), f.a, { friendshipId: f.id, enabled: true });
-    expect(legacy.statusCode).toBe(200);
-    hold.release();
-    await hold.tx;
-    const response = await pending;
-    expect(response.statusCode).toBe(200); // a coherent reply: the warm-up is read after the owner-row wait
-  });
+    const hold = holdOwner(f.id, f.a.accountId, async db => {
+      // Guard: the GET must be waiting behind THIS holder at the moment of release, or the test would pass without waiting.
+      expect(await blockedBy(Number((await db.query("SELECT pg_backend_pid() AS pid")).rows[0].pid))).toBe(1);
+      await db.query("INSERT INTO messages (id, friendship_id, sender, text, sent_at) VALUES ($1, $3, $4, 'hi', now()), ($2, $3, $5, 'hi', now())",
+        [newOpaqueId("msg"), newOpaqueId("msg"), f.id, f.a.accountId, f.b.accountId]);
+      await db.query("UPDATE friendships SET warmed_up_at = now() WHERE id = $1", [f.id]);
+      await db.query("INSERT INTO consents VALUES ($1, $2) ON CONFLICT DO NOTHING", [f.id, f.a.accountId]);
+    });
+    let interferer: Awaited<ReturnType<typeof parkForeignWaiter>> | undefined;
+    let pending: ReturnType<typeof send> | undefined;
+    try {
+      const holderPid = await hold.ready;
+      if (interference === "before the GET") interferer = await parkForeignWaiter();
+      pending = send("GET", path(f.id), f.a, undefined, { "Consent-Writer": randomUUID() });
+      await awaitBlockedBy(holderPid, "the GET");
+      if (interference === "while the GET waits") interferer = await parkForeignWaiter();
+      hold.release();
+      await hold.tx;
+      const response = await pending;
+      expect(response.statusCode).toBe(200); // a coherent reply: the warm-up is read after the owner-row wait
+      const reply = OrderedConsentReply.parse(response.json());
+      expect(reply.offer).toMatchObject({ mine: true, warmedUp: true }); // the ON that committed during the wait is what it read
+    } finally {
+      hold.abort(); // a no-op once released; otherwise the holder must not stay open and stall teardown
+      await hold.tx.catch(() => undefined);
+      await pending?.catch(() => undefined);
+      await interferer?.stop();
+    }
+  }
+  it("1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot", () => onCommitsWhileGetWaits("none"));
+  // F-T-030-1621: an unrelated owner-row waiter in the same database must neither release the holder early nor hold it late.
+  it("1221: an unrelated owner-row waiter parked before the GET does not release the holder early", () => onCommitsWhileGetWaits("before the GET"));
+  it("1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back", () => onCommitsWhileGetWaits("while the GET waits"));
 
   // F-T-030-1222 (W5): no 2 s budget after authentication, no 1 s lock cap: a PUT that waited 3 s still commits and answers 200.
   it("1222: a v3 PUT waits past t+2 s on a lock and still commits (W5: abort at zero, 503, roll back)", async () => {
