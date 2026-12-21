@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "PASS",
+  "reviewed_head": "913f256d88b3d61262cf77d0925283be4a827179",
+  "base": "0bb4e263837de2457e0e2d59e3c7becf38ba561e",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "fdc6caa9-8a9c-4696-bad5-bb2aa087f991"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-21T09:32:11.885843+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "D-213 narrow check of PR #156 at 913f256d88b3d61262cf77d0925283be4a827179. The supplied delta matches git diff 9d05bee..HEAD. All three requested fixes verified. One MINOR test coverage regression. Head passed 8/8 test-db tests and 3/3 selected 1221 cases during the 25-second pair holder. Two saved harnesses depend on the old implementation as detailed below.",
+    "findings": [
+      {
+        "id": "F-T-030-1841",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/test-db.test.ts",
+        "line": 49,
+        "title": "Rotation fixtures share live leases (also F-T-030-1861)",
+        "evidence": "The proxy now redirects only the sequence. With the public lease on block 2002 and pair (2002000001, 2002000002) held, the unchanged Astra rotation repro passed. The unchanged Opus test failed on keys 118000001 and 118000002 because its own lines 36–42 recreate the removed private lease redirect. It never calls the head helper. Commit c3258ad bundled the fixture fix and test. Transplanting only that test onto 9d05bee reproduced overlap [109000001,109000002] and acquired=false. At head the same test requires empty overlap and acquired=true and passed.",
+        "test": "pr156-r2-astra-1841.cjs, pr156-r2-opus-1861.test.ts and src/test-db.test.ts:80 (forced candidate).",
+        "decision": "D-213"
+      },
+      {
+        "id": "F-T-030-1842",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/test-db.ts",
+        "line": 86,
+        "title": "A delayed allocator preserves the winning lease",
+        "evidence": "On 7b2a173 the original script gave only B block 2 in control and both A and B block 2 in the race. Both unchanged invocations at head stop at script line 17 because INSERT ... RETURNING block was removed. The committed deterministic race failed on 7b2a173 with winnerStillOwnsBlock=false and lateTookBlock=true and passed at head with the reverse. Lines 72–89 read the owner, skip live owners, insert free rows with ON CONFLICT DO NOTHING and recheck the observed owner and namespace in a fresh UPDATE. Only one affected row wins.",
+        "test": "pr156-r2-astra-1842.cjs with and without --control, then src/test-db.test.ts:92 (winning lease) on 7b2a173 and 913f256.",
+        "decision": "D-213"
+      },
+      {
+        "id": "F-T-030-1862",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/test-db.ts",
+        "line": 95,
+        "title": "Exhaustion explains safe manual cleanup and automatic lease takeover",
+        "evidence": "On c3258ad the occupied-candidates test received only 'all suite lock blocks are leased'. At head the error identifies leftover suite_* schemas from killed runs, says to confirm those runs have stopped before dropping the schemas, and explains automatic takeover. No automatic deletion was added. The mock follows the changed candidate query in 7b2a173, with the same error assertion.",
+        "test": "src/test-db.test.ts (explains how to recover) using the committed mocks on c3258ad and 913f256:144.",
+        "decision": "D-213"
+      },
+      {
+        "id": "F-T-030-1881",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/test-db.test.ts",
+        "line": 194,
+        "title": "Release test lost coverage of reuse when the retry candidate is free",
+        "evidence": "c3258ad replaced the first and second key comparison with a count of the second owner's rows. The narrow brief asks to preserve assertion strength while allowing competing leases. In scratch copies I advanced the private sequence once immediately before the retry, simulating a skipped free candidate. On both revisions block 2 had zero holders before and after and the second suite got block 3. The 9d05bee test rejected [3000001,3000002] versus [2000001,2000002]. Head passed. This is a loss of test sensitivity only. The unmodified allocator showed no release failure. Record the first retry candidate and its claim outcome, allowing a different lease on observed contention and checking key reuse on an uncontested claim.",
+        "test": "ship/reports/review-artifacts/T-030/pr156-d213-astra-1881.py (scratch mutation, original assertions intact).",
+        "decision": "D-213"
+      }
+    ]
+  }
+}
