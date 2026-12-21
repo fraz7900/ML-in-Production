@@ -14,7 +14,10 @@ import { isolatedDatabase, skipDbTests } from "./test-db.js";
 const HOUR_MS = 3_600_000;
 const COUNTS = [0, 1, 4, 5, 6];
 const AGES_HOURS = [0, 23.9, 24, 25];
-const POLICIES: WarmupPolicy[] = [{ minMessagesEach: 5, minAgeHours: 24 }, { minMessagesEach: 0, minAgeHours: 24 }, { minMessagesEach: 3, minAgeHours: 0 }];
+const POLICIES: WarmupPolicy[] = [{ minMessagesEach: 5, minAgeHours: 24 }, { minMessagesEach: 0, minAgeHours: 24 }, { minMessagesEach: 3, minAgeHours: 0 },
+  // Above int4 and at the config ceiling (a safe integer): the function takes bigint thresholds and never overflows (F-T-029-1401).
+  { minMessagesEach: 2_147_483_648, minAgeHours: 24 }, { minMessagesEach: 5, minAgeHours: 2_147_483_648 },
+  { minMessagesEach: Number.MAX_SAFE_INTEGER, minAgeHours: Number.MAX_SAFE_INTEGER }];
 
 describe.skipIf(skipDbTests)("T-029 S2b-1 warm-up projection (requires compose; YAARIAN_DB_TESTS=0 skips)", { timeout: 60_000 }, () => {
   let suite: Suite;
