@@ -1481,3 +1481,11 @@ WSL (as your normal user):
   - Logged for the human: dcg code 607134 (a heredoc test rewrite, redone with Edit/Write under D-162), and one
     `git stash` (tagged, applied by SHA, dropped). The stash ref is shared across worktrees; agents were told to use
     WIP commits instead.
+- ~21:30 Dec 20:
+  - #139 at 73185e0: serial suite 699/699, check.sh 0, CI green; implementer report filed. Astra delta check started
+    (63656281, codex-academic, medium thinking); the Opus delta check follows when a slot frees.
+  - 1g-ii pushed at aceb3df and opened as PR #144 (stacked on #143). CI wiring for the gated webhook-stack tests is
+    listed in the PR for the human (.github).
+  - #143 Astra round 1 started (3b75ac53, codex-personal, medium thinking).
+  - Running: #141 pass, #143 Astra, #139 Astra (3). Waiting: the 1g suite slot, then the #139 Opus check and #143 Opus.
+  - Denied for the 1g agent: a command ending in `rm` on a temp file. It was told to pipe instead.
