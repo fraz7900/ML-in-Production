@@ -2,7 +2,7 @@ import websocket from "@fastify/websocket";
 import {
   newOpaqueId, ringIsLive, ServerEvent, ServerEventV2, ServerEventV3, SessionToken, SIGNALING_PROTOCOL_VERSION,
   SIGNALING_PROTOCOL_VERSION_V2, SIGNALING_PROTOCOL_VERSION_V3, StandardPushPayload, VoipPushPayload,
-  type CallConsentOffer, type OrderedConsentOffer, type RingingCall,
+  type CallConsentOffer, type OrderedConsentOffer, type RingingCall, type WarmupPolicy,
 } from "@yaarian/shared";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Pool, PoolClient } from "pg";
@@ -13,6 +13,7 @@ import { Revocations } from "./auth/revocations.js";
 import { authenticate, type Session } from "./auth/routes.js";
 import { SOCKET_AUTHORIZE_BUDGET_MS, transactWithin, type BudgetCaps } from "./budget.js";
 import { SOCKET_AUTHORIZATION_SLOTS } from "./config.js";
+import { warmedSql, warmupArgs } from "./consent/warmup.js";
 import { lockPairKeys, one, transact, type AppPools, type CommitHooks, type Db } from "./db.js";
 import { HttpError } from "./http.js";
 import type { RateLimiter } from "./limits.js";
@@ -243,7 +244,7 @@ const deliveryQueues = new WeakMap<Pool, DeliveryQueue>();
 const pushPools = new WeakMap<Pool, Pool>();
 
 export async function friendshipPushEligible(pool: Pool, friendship: string, sender: string, recipient: string,
-  requireMutual: boolean): Promise<boolean> {
+  requireMutual: boolean, warmup: WarmupPolicy): Promise<boolean> {
   return Boolean(await one(pushPools.get(pool) ?? pool, `
     SELECT clock_timestamp()
     FROM friendships f
@@ -253,10 +254,10 @@ export async function friendshipPushEligible(pool: Pool, friendship: string, sen
       AND ((f.account_a = $2 AND f.account_b = $3) OR (f.account_a = $3 AND f.account_b = $2))
       AND NOT EXISTS (SELECT 1 FROM blocks
         WHERE (blocker = $2 AND target = $3) OR (blocker = $3 AND target = $2))
-      AND (NOT $4::boolean OR (f.warmed_up_at IS NOT NULL
+      AND (NOT $4::boolean OR (${warmedSql("f.id", 5)}
         AND EXISTS (SELECT 1 FROM consents WHERE friendship_id = f.id AND account_id = $2)
         AND EXISTS (SELECT 1 FROM consents WHERE friendship_id = f.id AND account_id = $3)))
-  `, [friendship, sender, recipient, requireMutual]));
+  `, [friendship, sender, recipient, requireMutual, ...warmupArgs(warmup)]));
 }
 
 // A number as the third argument is `budgetMs`: the transaction then runs under the budget helper (every wait bounded by

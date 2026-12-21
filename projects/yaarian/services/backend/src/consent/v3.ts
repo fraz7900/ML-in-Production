@@ -1,5 +1,5 @@
 import {
-  CallConsentConfirm, CallConsentConfirmed, CONSENT_WRITER_HEADER, ConsentNonce, friendshipWarmedUp, FriendshipId,
+  CallConsentConfirm, CallConsentConfirmed, CONSENT_WRITER_HEADER, ConsentNonce, FriendshipId,
   OrderedConsentOffer, OrderedConsentReply, OrderedConsentUpdate, projectConsentState, ResourceRevision, type CallConsentState,
 } from "@yaarian/shared";
 import type { FastifyInstance, FastifyRequest } from "fastify";
@@ -18,6 +18,7 @@ import { readServingEra } from "./era.js";
 import { lockLiveCalls } from "./off.js";
 import { decideOrderedConsent, loadOrderedConsent, type OrderedConsentScope } from "./ordering.js";
 import { issueOffer, openReceipt } from "./receipts.js";
+import { warmedProjection } from "./warmup.js";
 
 /**
  * The v3 consent routes (T-030 slice 6a; design #106 section 11 W2/W3; lock-coupling-design section 3; D-182). Mounted only
@@ -76,23 +77,17 @@ async function beforeDeadline<T>({ deadline }: Arrival, wait: Promise<T>): Promi
 const inBudget = <T>(pool: Pool, { deadline }: Arrival, operation: (db: PoolClient) => Promise<T>) =>
   transactWithin(pool, Math.floor(remainingMs(deadline)), operation, CONSENT_CAPS);
 
-// Fresh read, called after the owner-row lock (F-T-030-1201): `warmed_up_at` and the counts come from the same wait.
-async function warmedUpNow(db: PoolClient, friendship: FriendRow, { config }: Services): Promise<boolean> {
-  const { id, account_a, account_b } = friendship;
-  const fresh = (await one<{ warmed: boolean; since: Date }>(db, "SELECT warmed_up_at IS NOT NULL AS warmed, since FROM friendships WHERE id = $1", [id]))!;
-  if (fresh.warmed) return true;
-  const counts = (await one<{ a: number; b: number }>(db, `
-    SELECT count(*) FILTER (WHERE sender = $2)::int AS a, count(*) FILTER (WHERE sender = $3)::int AS b
-    FROM messages WHERE friendship_id = $1
-  `, [id, account_a, account_b]))!;
-  return friendshipWarmedUp({ messagesFromA: counts.a, messagesFromB: counts.b, friendsSince: fresh.since }, config.warmup, await dbNow(db));
+// Fresh read, called after the owner-row lock (F-T-030-1201): the persisted edge and the counts come from the same wait, through
+// the single warm-up projection (T-029 S2b-1).
+async function warmedUpNow(db: PoolClient, friendshipId: string, { config }: Services): Promise<boolean> {
+  return warmedProjection(db, friendshipId, config.warmup, await dbNow(db));
 }
 
 // Locks the viewer's owner and writer rows (this is the wait), then reads the warm-up for the decision (a write's own toggle
 // is decided under that lock). `loadOrderedConsent` reads only the friendship and account ids of the scope.
-async function loadThenWarm(db: PoolClient, services: Services, { friendship, scope }: PairRequest, writer: string) {
+async function loadThenWarm(db: PoolClient, services: Services, { scope }: PairRequest, writer: string) {
   const rows = await loadOrderedConsent(db, { ...scope, warmedUp: false }, writer);
-  return { rows, scope: { ...scope, warmedUp: await warmedUpNow(db, friendship, services) } };
+  return { rows, scope: { ...scope, warmedUp: await warmedUpNow(db, scope.friendshipId, services) } };
 }
 
 // The era fence first, as the legacy routes do (D-180, F-T-030-1121): a process whose configured era is not the stored era
@@ -124,9 +119,9 @@ async function sealOffer(db: PoolClient, { scope, arrivedAt }: PairRequest, stat
 
 // The toggle is read BEFORE the warm-up: warm-up only moves from false to true, so a reply with mine=true always has
 // warmedUp=true, whichever writer (a v3 write, or a legacy ON in development) commits in between (F-T-030-1201, 1221).
-async function ownState(db: PoolClient, services: Services, { friendship, scope }: PairRequest) {
+async function ownState(db: PoolClient, services: Services, { scope }: PairRequest) {
   const { mine, friend } = await bothToggles(db, scope);
-  const warmedUp = await warmedUpNow(db, friendship, services);
+  const warmedUp = await warmedUpNow(db, scope.friendshipId, services);
   const mutual = mine && friend;
   return { friendshipId: scope.friendshipId, mine, mutual, warmedUp };
 }
