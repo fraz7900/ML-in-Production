@@ -2022,3 +2022,13 @@ WSL (as your normal user):
     consent/v3.ts (git-ignored scratch aside). They are left for cleanup and must not be reused.
   - #145 Opus r2 goes to claude5 after its 01:00 reset, or to claude4 after #146.
   - Handover to the new claude3 orchestrator is at 03:45 ET.
+- 01:05 Dec 21, operator CODEX PLACEMENT rules (copied into the handover note):
+  (1) Astra reviews go on the Codex seat with the lowest WEEKLY % that has 5h < 80%. Today that is codex-work first,
+      then codex-personal. codex-academic only as spill-over when both are above 85%, and not at all once its weekly
+      passes 95%. Name the profile after the seat used, e.g. review-astra-codex-work.
+  (2) No long review on a seat above 85% of its 5-hour window.
+  (3) Token cost is ~13x input vs output, so give reviewers precomputed diffs and artifact paths and tell them not to
+      re-read whole files or dump full logs. Restack-only checks need only the tree-identity check.
+  (4) Sol on codex-work takes ready non-lock implementation and test-only tasks. Lock/deadlock work stays off Sol.
+  - Applied: F-T-019-2461 (socket-check message leaking host addresses, test-only) started on Sol/codex-work, branch
+    agent/T-019-2461-socket-codes, brief data/T-019.2461.sol.md. The orchestrator commits for Sol.
