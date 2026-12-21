@@ -694,13 +694,23 @@ above is the design; these notes are the decisions it refers to.
   `cleanRoom`. It adds no name-addressed delete of a live call's room and does not change the D-154 exposure.
 
 ## Implementation notes (1g-ii)
-- `infra/docker-compose.webhook.yml` is applied only by T-019's own Compose project (`docker compose -p yaarian-t019-<name>
-  -f infra/docker-compose.yml -f infra/docker-compose.webhook.yml`); `services/backend/src/webhook-stack.test.ts` runs
-  against it when `YAARIAN_WEBHOOK_STACK=<project>` (and the T-021 port variables) are set, and is skipped otherwise.
+- `infra/docker-compose.webhook.yml` is applied only by T-019's own Compose project: it declares `name:
+  ${YAARIAN_WEBHOOK_STACK:?...}`, so Compose refuses to render it without a project name (it can never reach the shared
+  default project). Use `docker compose -p "$YAARIAN_WEBHOOK_STACK" -f infra/docker-compose.yml -f
+  infra/docker-compose.webhook.yml`, the media profile and the T-021 port variables.
+- `services/backend/src/webhook-stack.test.ts` runs against that project. It is skipped only when `YAARIAN_WEBHOOK_STACK`
+  is completely unset. If it is set it must name a `yaarian-t019-*` project with its three port variables
+  (`YAARIAN_LK_PORT`, `YAARIAN_LK_UDP`, `YAARIAN_WEBHOOK_PORT`), and the one LiveKit container is checked (host network,
+  no published ports, the merged config, `auto_create` false) before any room operation; anything else fails fast.
 - Measured on LiveKit v1.14.1, Linux host networking: `bind_addresses` and `--bind` only govern signaling. With only
-  those, RTC UDP bound every interface address (docker bridges, the WSL eth0 address) and RTC TCP bound `[::]`. Loopback
-  needs `rtc.interfaces.includes: ["lo"]` and `rtc.ips.includes: ["127.0.0.0/8"]` (`lo` also carries 10.255.255.254 on
-  WSL2), and RTC TCP is off (`rtc.tcp_port: 0`), so media is UDP only. The result is exactly two sockets,
-  `127.0.0.1:<YAARIAN_LK_PORT>` (TCP) and `127.0.0.1:<YAARIAN_LK_UDP>` (UDP); `YAARIAN_LK_TCP` is unused in this project.
+  those, RTC UDP bound every interface address (the docker bridges and the host's own network interface) and RTC TCP
+  bound `[::]`. Loopback needs `rtc.interfaces.includes: ["lo"]` and `rtc.ips.includes: ["127.0.0.0/8"]` (on WSL2 `lo`
+  also carries a non-loopback alias address, which is why the second filter is needed), and RTC TCP is off
+  (`rtc.tcp_port: 0`), so media is UDP only. The result is exactly two listening sockets, `127.0.0.1:<YAARIAN_LK_PORT>`
+  (TCP) and `127.0.0.1:<YAARIAN_LK_UDP>` (UDP); `YAARIAN_LK_TCP` is unused in this project. The test inspects the
+  container's sockets at idle and again while two participants exchange audio, then probes the signaling TCP port and
+  the RTC UDP port on a non-loopback address of the host and requires them to be refused.
 - The §1 header and media type check passes on v1.14.1: one `Authorization` header (no `Authorize`) and
   `Content-Type: application/webhook+json`.
+- Delivery: LiveKit retries each webhook about 5 times over about 15 s, so a listener that binds this port can receive
+  stale events from earlier rooms. The tests assert on the event of the room they created, never on exact inbox contents.

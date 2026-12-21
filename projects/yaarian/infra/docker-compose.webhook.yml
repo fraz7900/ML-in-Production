@@ -1,27 +1,25 @@
 # T-019 override (join-check design section 5): a LiveKit that delivers signed webhooks to the backend.
-# Applied ONLY by T-019's own Compose project and its CI job, never by the shared default stack:
+# Applied ONLY by T-019's own Compose project and its CI job, never by the shared default stack. The project name is
+# required: without YAARIAN_WEBHOOK_STACK, Compose refuses to render this file, so it cannot reach the shared project.
 #
-#   export COMPOSE_PROFILES=media YAARIAN_LK_PORT=27880 YAARIAN_LK_TCP=27881 YAARIAN_LK_UDP=27882 YAARIAN_WEBHOOK_PORT=28081
-#   docker compose -p yaarian-t019-<name> -f infra/docker-compose.yml -f infra/docker-compose.webhook.yml up -d --wait livekit
-#   docker compose -p yaarian-t019-<name> -f infra/docker-compose.yml -f infra/docker-compose.webhook.yml down -v
+#   export COMPOSE_PROFILES=media YAARIAN_WEBHOOK_STACK=yaarian-t019-<name>
+#   export YAARIAN_LK_PORT=27880 YAARIAN_LK_TCP=27881 YAARIAN_LK_UDP=27882 YAARIAN_WEBHOOK_PORT=28081
+#   docker compose -p "$YAARIAN_WEBHOOK_STACK" -f infra/docker-compose.yml -f infra/docker-compose.webhook.yml up -d --wait livekit
+#   docker compose -p "$YAARIAN_WEBHOOK_STACK" -f infra/docker-compose.yml -f infra/docker-compose.webhook.yml down
 #
 # Host networking keeps LiveKit's 127.0.0.1 the host's loopback, so the webhook reaches a backend listening on
-# 127.0.0.1:${YAARIAN_WEBHOOK_PORT}, and every LiveKit socket (signaling, RTC TCP, RTC UDP) binds loopback only.
-# Linux only. One merged LIVEKIT_CONFIG (no second config source): auto_create stays false, so a join to an absent
-# room is refused. DEVELOPMENT ONLY: the well-known LiveKit dev key; never use outside local dev.
+# 127.0.0.1:${YAARIAN_WEBHOOK_PORT}, and every LiveKit socket binds loopback only: signaling on YAARIAN_LK_PORT (TCP) and
+# RTC on YAARIAN_LK_UDP (UDP); RTC over TCP is off, so YAARIAN_LK_TCP is unused here. Linux only. One merged LIVEKIT_CONFIG
+# (no second config source): auto_create stays false, so a join to an absent room is refused. DEVELOPMENT ONLY: the
+# well-known LiveKit dev key, the same name as in --keys below; never use outside local dev.
+name: ${YAARIAN_WEBHOOK_STACK:?set YAARIAN_WEBHOOK_STACK to a yaarian-t019-<name> project}
+
 services:
   livekit:
     network_mode: host
     ports: !reset []
     environment:
-      LIVEKIT_CONFIG: >-
-        {"port":${YAARIAN_LK_PORT:-27880},
-        "bind_addresses":["127.0.0.1"],
-        "rtc":{"tcp_port":0,"udp_port":${YAARIAN_LK_UDP:-27882},"use_external_ip":false,
-        "node_ip":"127.0.0.1","enable_loopback_candidate":true,"interfaces":{"includes":["lo"]},
-        "ips":{"includes":["127.0.0.0/8"]}},
-        "room":{"auto_create":false},
-        "webhook":{"api_key":"${YAARIAN_LK_KEY_NAME:-devkey}","urls":["http://127.0.0.1:${YAARIAN_WEBHOOK_PORT:-28081}/internal/livekit"]}}
+      LIVEKIT_CONFIG: '{"port":${YAARIAN_LK_PORT:-27880},"bind_addresses":["127.0.0.1"],"rtc":{"tcp_port":0,"udp_port":${YAARIAN_LK_UDP:-27882},"use_external_ip":false,"node_ip":"127.0.0.1","enable_loopback_candidate":true,"interfaces":{"includes":["lo"]},"ips":{"includes":["127.0.0.0/8"]}},"room":{"auto_create":false},"webhook":{"api_key":"devkey","urls":["http://127.0.0.1:${YAARIAN_WEBHOOK_PORT:-28081}/internal/livekit"]}}' # pragma: allowlist secret
     command: ["--dev", "--bind", "127.0.0.1", "--keys", "devkey: secret"] # pragma: allowlist secret
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:${YAARIAN_LK_PORT:-27880} || exit 1"]
