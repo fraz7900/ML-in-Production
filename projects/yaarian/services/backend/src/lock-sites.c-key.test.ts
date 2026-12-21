@@ -23,7 +23,7 @@ describe.skipIf(skipDbTests)("C key space (requires compose)", { timeout: 30_000
 
   async function accounts() {
     const ids = [`acct_${Math.random().toString(36).slice(2)}`, `acct_${Math.random().toString(36).slice(2)}`];
-    for (const id of ids) await suite.pool.query("INSERT INTO accounts (id, handle, terms_version, declared_adult) VALUES ($1, $1, 'x', true)", [id]);
+    for (const id of ids) await suite.pool.query("INSERT INTO accounts (id, handle, terms_version, declared_adult) VALUES ($1, $1, '2026-12-16', true)", [id]);
     return ids;
   }
 

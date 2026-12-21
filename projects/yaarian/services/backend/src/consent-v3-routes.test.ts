@@ -37,7 +37,7 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
     return RegisterResponse.parse(response.json());
   }
   async function friends(warmed: boolean | "computed" = true) {
-    const [a, b] = await Promise.all([user(), user()]);
+    const [a, b] = (await Promise.all([user(), user()])).sort((x, y) => (x.accountId < y.accountId ? -1 : 1));
     const id = newOpaqueId("fshp");
     const since = warmed === "computed" ? "now() - interval '25 hours'" : "now()";
     await suite.pool.query(`INSERT INTO friendships (id, account_a, account_b, since, warmed_up_at) VALUES ($1, $2, $3, ${since}, $4)`,
@@ -187,6 +187,7 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
       expect(reply(await put(f, f.a, randomUUID(), { era: 2 }, restored)).offer).toMatchObject({ mine: true, era: 2, ownVersion: 1 });
     } finally {
       await restored.close();
+      await suite.pool.query("UPDATE consent_era SET era = 1"); // the other tests share this database
     }
   });
 

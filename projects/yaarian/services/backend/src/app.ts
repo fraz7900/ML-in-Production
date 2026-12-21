@@ -9,6 +9,7 @@ import { registerChat } from "./chat.js";
 import { readConfig, type Config } from "./config.js";
 import { registerConsent, warmEligibleFriendships } from "./consent/routes.js";
 import { enforceEraBarrier } from "./consent/era.js";
+import { registerConsentV3 } from "./consent/v3.js";
 import { CLIENT_EXPIRY_MARGIN_MS, DEFAULT_STATEMENT_TIMEOUT_MS, migrate } from "./db.js";
 import { change, Delivery, registerEvents, type Push } from "./delivery.js";
 import { expireRequests, registerFriends } from "./friends.js";
@@ -111,6 +112,7 @@ export function buildApp(options: Options = {}) {
   registerFriends(app, services);
   registerChat(app, services);
   registerConsent(app, services);
+  if (config.CONSENT_V3_ENABLED) registerConsentV3(app, services);
   registerCalls(app, services);
   registerRooms(app, services);
   registerSafety(app, services);

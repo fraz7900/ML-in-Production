@@ -23,6 +23,10 @@ const A_SHARED = /pg_advisory_xact_lock_shared\s*\(\s*0\s*,/;
 // The pair key P in each mode: the key function must hold both (shared for pair paths, exclusive for membership).
 const P_SHARED = /pg_advisory_xact_lock_shared\s*\(\s*\$1/;
 const P_EXCLUSIVE = /pg_advisory_xact_lock\s*\(\s*\$1/;
+// The call key C: a negated second int, so it shares no key space with A or P (S0-6).
+const CALL_KEY = "lockCallKey";
+const CALL_KEY_CALL = /\blockCallKey\s*\(/;
+const NEGATED_PAIR = /pg_advisory_xact_lock(?:_shared)?\s*\(\s*\$1(?:::int)?\s*,\s*-\s*\$2/;
 // A transaction key inside a `pool.query(...)` statement, which may span lines (a statement ends at its `;`).
 const POOL_KEY = /\bpool\s*\.\s*query\b[^;]*?pg_(?:try_)?advisory_xact_lock/g;
 const BOUNDARY = /^(?:export )?(?:async )?function (\w+)|^(?:export )?const (\w+) = (?:async )?\(|^\s+app\.(get|post|put)\("([^"]+)"/;
@@ -161,6 +165,24 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     // The mode is judged at the call site: the key function's own exclusive branch does not count for its callers.
     if (!reaches(segment, (s) => s !== keyFn && (/pg_advisory_xact_lock\s*\(/.test(s.text) || /\(\s*[^)]*"exclusive"\s*\)/.test(s.text)))) {
       out.push(violation("S0-2 membership route takes no exclusive pair key", segment, segment.name));
+    }
+  }
+  // S0-6 (D-182): the call key C(x, y) = (lo, -hi) is taken only by lockCallKey, which takes no A key and negates the object,
+  // and every caller takes the pair keys (A, then P) first. Absent from a source set that has no lockCallKey.
+  for (const segment of all.filter((candidate) => candidate.name !== CALL_KEY && NEGATED_PAIR.test(stripComments(candidate.text)))) {
+    out.push(violation("S0-6 the call key (lo, -hi) outside lockCallKey", segment, segment.name));
+  }
+  const callKey = byName.get(CALL_KEY);
+  if (callKey && (!NEGATED_PAIR.test(stripComments(callKey.text)) || A_SHARED.test(stripComments(callKey.text)))) {
+    out.push(violation("S0-6 lockCallKey must negate the object and take no A key", callKey, callKey.name));
+  }
+  for (const segment of all.filter((candidate) => candidate.name !== CALL_KEY)) {
+    const text = stripComments(segment.text);
+    const call = text.search(CALL_KEY_CALL);
+    if (call < 0) continue;
+    const before = { ...segment, text: text.slice(0, call) };
+    if (!keyFn || !reaches(before, (s) => s.name === keyFn.name)) {
+      out.push(violation("S0-6 lockCallKey taken before the pair keys A and P", segment, segment.name));
     }
   }
   // S0-5 (P-static): no session-level advisory lock except the one send fence (one lock, one unlock) in media.ts;
