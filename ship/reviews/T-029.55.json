@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "b8789fe788f43a00e6a751b7dd3f2d630ab7334a",
+  "base": "9cf99bfa2d893425b0b3352f6eb319938e1bfe8d",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "0a0118f3-3a47-4c63-ad79-9c0eea1e27aa"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/era.ts",
+    "projects/yaarian/services/backend/src/consent/ordering.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts",
+    "projects/yaarian/services/backend/src/consent/v3.ts",
+    "projects/yaarian/services/backend/src/consent/warmup.ts"
+  ],
+  "written_at": "2026-12-21T08:14:34.146200+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at b8789fe. All four IDs fixed. Tests landed in 4c9bcce before the scanner fix. The earlier scanner failed four of 13 notice cases. All 41 requested tests passed at head, with 57 sites and zero S0 violations. Both round-one scan probes and new post-R variants passed. No new delta findings. Excluded #153, 1442 and 1463.",
+    "findings": [
+      {
+        "id": "F-T-029-1441",
+        "severity": "MAJOR",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 273,
+        "title": "S0-7 rejects pair locks inside lockNoticeKey",
+        "evidence": "Adding lockPairKeys before R now triggers S0-7. Both inline comment and newline variants after R also trigger it. Unmodified sources pass.",
+        "test": "From projects/yaarian/services/backend, use Node 24 with artifacts under ship/reports/review-artifacts/T-029/ and Vitest for test files. pr154-astra-1441.mjs and pr154-r2-astra-probe.mjs",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-029-1461",
+        "severity": "MAJOR",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 274,
+        "title": "S0-7 checks all three forbidden calls inside lockNoticeKey",
+        "evidence": "Same defect as 1441. Each separate insertion of lockPairKeys, lockCallKey or lockAccounts triggered S0-7. All three tests failed with the scanner from 4c9bcce and pass at head.",
+        "test": "From projects/yaarian/services/backend, use Node 24 with artifacts under ship/reports/review-artifacts/T-029/ and Vitest for test files. pr154-opus-1461.mjs probes 1461a–c and lock-sites.notice.test.ts lines 37–39",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-029-1462",
+        "severity": "MINOR",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 42,
+        "title": "R detection accepts any positional placeholder order",
+        "evidence": "NEGATED_FIRST now matches a digit after the dollar sign. The swapped (-$2, $1) outside the helper triggered S0-7. The regression test failed at 4c9bcce and passed at head.",
+        "test": "From projects/yaarian/services/backend, use Node 24 with artifacts under ship/reports/review-artifacts/T-029/ and Vitest for test files. pr154-opus-1461.mjs probe 1462 and lock-sites.notice.test.ts line 46",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-029-1464",
+        "severity": "MINOR",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.notice.test.ts",
+        "line": 44,
+        "title": "A job taking R and C alone has independent coverage",
+        "evidence": "Probe 1461d triggered S0-7 without pair locks. Removing the CALL_KEY comparison in a scratch copy failed exactly the helper C and job C-alone tests, while the combined pair and call case stayed green.",
+        "test": "From projects/yaarian/services/backend, use Node 24 with artifacts under ship/reports/review-artifacts/T-029/ and Vitest for test files. pr154-opus-1461.mjs probe 1461d and lock-sites.notice.test.ts line 44",
+        "decision": null,
+        "class": "new"
+      }
+    ]
+  }
+}
