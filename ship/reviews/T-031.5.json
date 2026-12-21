@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-031",
+  "verdict": "PASS",
+  "reviewed_head": "ce9f25d0d0794aa4f6304e76e0106ed0f05b658d",
+  "base": "d485d99bc6170208629b6c78e21c95440a120425",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "ddd3ddf0-be88-4816-a393-e14f3df75d1c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-21T06:58:10.068172+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PR #150 D-208 delta b070f2e..ce9f25d0d0794aa4f6304e76e0106ed0f05b658d. F-T-031-141, F-T-031-161 and F-T-031-162 fixed. 69 suite tests, 6 saved round-2 repro cases and 5 independent controls passed with stubbed GitHub. No new false ELIGIBLE or regression observed. PASS",
+    "findings": [
+      {
+        "id": "F-T-031-141",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "scripts/restack_verify.py",
+        "line": 156,
+        "title": "Added merges must preserve the reviewed branch and advance it from main",
+        "evidence": "Rebase plus empty merge, reversed parents and outside-main side merge each exited 1 with only clean_merge failing. The normal single merge exited 0. See astra-d208-repros.txt and astra-d208-direct.txt.",
+        "test": "test_pr150_astra_r2.py::test_additional[rebase_empty, reverse, side] and test_pr150_d208_astra.py::test_delta[single]",
+        "decision": "D-208"
+      },
+      {
+        "id": "F-T-031-161",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "scripts/restack_verify.py",
+        "line": 218,
+        "title": "Rule 3 counts both parent and child directories",
+        "evidence": "With src/app/x.txt on the PR, src/file.txt and src/app/sub/file.txt each failed only disjoint_areas. src/app2/file.txt stayed eligible. See astra-d208-direct.txt.",
+        "test": "scripts/test_restack_verify.py::test_directory_overlap_respects_ancestry and test_pr150_d208_astra.py::test_delta",
+        "decision": "D-208"
+      },
+      {
+        "id": "F-T-031-162",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "scripts/test_restack_verify.py",
+        "line": 635,
+        "title": "Regression coverage for PASS with an INCONCLUSIVE gate",
+        "evidence": "The new test covers the existing block. Independently changing only the gate on a verified PASS record produced exit 1 with only originals_valid failing. See astra-d208-direct.txt.",
+        "test": "scripts/test_restack_verify.py::test_pass_verdict_with_inconclusive_gate_blocks and test_pr150_d208_astra.py::test_delta",
+        "decision": "D-208"
+      }
+    ]
+  }
+}

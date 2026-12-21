@@ -1,0 +1,19 @@
+NOT_ELIGIBLE: clean_merge
+rebase_empty 1 e1d65f592be11c7f057d3a492ac083602d2ed836 160fe601a2cb47101c05cc5f917e3005a161a107 df28bd43afb65672f0b99d4c1eb622c43897bad5 main df28bd43afb65672f0b99d4c1eb622c43897bad5
+{'same_pr_content': True, 'clean_merge': False, 'disjoint_areas': True, 'ci': True, 'originals_valid': True}
+.NOT_ELIGIBLE: clean_merge
+reverse 1 729fa690ebc4fba8bd4a55bbf2286c918b13220b df28bd43afb65672f0b99d4c1eb622c43897bad5 a6dad4a5ee142bf11a5a95b1acb45170a69007fe main df28bd43afb65672f0b99d4c1eb622c43897bad5
+{'same_pr_content': True, 'clean_merge': False, 'disjoint_areas': True, 'ci': True, 'originals_valid': True}
+.NOT_ELIGIBLE: clean_merge
+side 1 1f03c88cab83da370066a58c5a71c87d4053fe82 a6dad4a5ee142bf11a5a95b1acb45170a69007fe e22f54bd4b938be98851f35eb36e25095ba6b049 main df28bd43afb65672f0b99d4c1eb622c43897bad5
+{'same_pr_content': True, 'clean_merge': False, 'disjoint_areas': True, 'ci': True, 'originals_valid': True}
+.NOT_ELIGIBLE: same_pr_content
+duplicate 1 f233cdd31d45094c6cc5800d86a6c035d0f41587 f799576981f7c948251d055713af8e4ee8f88b6a main df28bd43afb65672f0b99d4c1eb622c43897bad5
+{'same_pr_content': False, 'clean_merge': True, 'disjoint_areas': True, 'ci': True, 'originals_valid': True}
+.NOT_ELIGIBLE: disjoint_areas
+rename 1 d776a2334a6a180219bfa5e17757fb39f3eb5382 e521e2cd55d2927bca82122759631dcfdb947461 70e08981a65f29202fe97d742ca08fbc5eaada85 main 70e08981a65f29202fe97d742ca08fbc5eaada85
+{'same_pr_content': True, 'clean_merge': True, 'disjoint_areas': False, 'ci': True, 'originals_valid': True}
+.NOT_ELIGIBLE: tool error (gh run list returned a different head)
+wrong_sha 2 c6851a87d79e2de6ab214fc3e5e0690367e25f12 e521e2cd55d2927bca82122759631dcfdb947461 e5d92a325759424a9037dcc0c41f7b39b5807aed main e5d92a325759424a9037dcc0c41f7b39b5807aed
+.
+6 passed in 0.74s
