@@ -1976,3 +1976,10 @@ WSL (as your normal user):
   - #145 Opus round 2 started (claude3).
   - Running: #146 Opus r2, #145 Astra r2, #145 Opus r2.
   - After #147 merges, #145 gets a retarget to main plus a merge-main chore (expected trivial), then restack checks.
+- 00:35 Dec 21 (real clock):
+  - #147 MERGED by the standing rule as 6dd8f1b.
+  - #145 retargeted to main; its merge-main chore was assigned to 71c9f5b0.
+  - #145 Opus round 2 (d6426a4d, claude3) hit claude3's 5-hour cap (resets 02:50) before reporting. It counts as not
+    run and will be relaunched at #145's new head on claude-default.
+  - #146 Opus r2 (8b5cf7f0, claude3) still shows running; it may also be capped.
+  - CORRECTION: the m1-progress entries stamped ~00:40 to ~01:15 above happened between about 00:15 and 00:33.

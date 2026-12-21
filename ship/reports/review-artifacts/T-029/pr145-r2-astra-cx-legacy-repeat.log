@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-r2-astra/data/r2astra/head/projects/yaarian/services/backend
+
+ ❯ src/pr145-r2-astra-cx-legacy.test.ts (2 tests | 1 failed | 1 skipped) 1605ms
+   ❯ T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) (2)
+     × legacy OFF must hold P exclusive and C shared 449ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr145-r2-astra-cx-legacy.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > legacy OFF must hold P exclusive and C shared
+AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+@@ -1,8 +1,8 @@
+  [
+    {
+-     "mode": "ShareLock",
++     "mode": "ExclusiveLock",
+      "pair": false,
+    },
+    {
+      "mode": "ExclusiveLock",
+      "pair": true,
+
+ ❯ src/pr145-r2-astra-cx-legacy.test.ts:113:23
+    111|       AND l.classid::bigint=k.lo AND l.objid::bigint IN (k.hi,42949672…
+    112|       ORDER BY pair`, [[f.accountId,v.accountId], friend.appName]);
+    113|     expect(rows.rows).toEqual([{mode:"ShareLock",pair:false},{mode:"Ex…
+       |                       ^
+    114|   });
+    115| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  00:33:25
+   Duration  2.14s (tests 79%, import 15%, transform 6%)
+

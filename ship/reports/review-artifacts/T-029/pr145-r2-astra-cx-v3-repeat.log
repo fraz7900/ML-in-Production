@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-r2-astra/data/r2astra/head/projects/yaarian/services/backend
+
+ ❯ src/pr145-r2-astra-cx-v3.test.ts (20 tests | 1 failed | 19 skipped) 3462ms
+   ❯ T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) (20)
+     ❯ H-102b: F's v3 OFF holds the call key C (4)
+       × lets another taker of C shared through while F's OFF is parked (C S, not C X) 2424ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr145-r2-astra-cx-v3.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's v3 OFF holds the call key C > lets another taker of C shared through while F's OFF is parked (C S, not C X)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/pr145-r2-astra-cx-v3.test.ts:239:24
+    237|         while (!taking.done) { waited ||= (await s.blockedBackends(oth…
+    238|         await taking.promise;
+    239|         expect(waited).toBe(false);
+       |                        ^
+    240|       });
+    241|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 skipped (20)
+   Start at  00:33:21
+   Duration  4.07s (tests 88%, import 8%, transform 5%)
+
