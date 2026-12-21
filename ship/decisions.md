@@ -3629,7 +3629,7 @@ six are the recommended options"). The operator's message, quoted:
   - F-T-030-1422 and 1423 go to the backlog.
   - After #139 merges: merge-main chores and restack checks for #141 and #142.
 
-## D-192 (PENDING; asked 2026-12-20 ~22:35 EST): T-030 slice 5b (#139) after the D-190 narrow pass
+## D-192 (ANSWERED, see D-194; asked 2026-12-20 ~22:35 EST): T-030 slice 5b (#139) after the D-190 narrow pass
 
 - Asked by: the orchestrator. The D-190 pass was the human-approved last pass, so anything still open goes to the
   human.
@@ -3665,7 +3665,7 @@ six are the recommended options"). The operator's message, quoted:
       - This unblocks #139 -> #141 -> #142 -> T-029 S2 about 30 minutes sooner and ends the review loop on a
         diagnostic-only edge.
 
-## D-193 (PENDING; asked 2026-12-20 ~22:55 EST): T-030 slice 6a (#141) after the D-186 narrow pass
+## D-193 (ANSWERED, see D-195; asked 2026-12-20 ~22:55 EST): T-030 slice 6a (#141) after the D-186 narrow pass
 
 - Asked by: the orchestrator. The D-186 pass was the human-approved last pass. Earlier messages to the operator called
   this question "D-191"; that number was never used.
@@ -3696,3 +3696,27 @@ six are the recommended options"). The operator's message, quoted:
       - Then ONE fresh Astra confirmation at dc59749 that records PASS citing D-193. Opus already has PASS at this
         head.
       - Unblocks #141, then #142, sooner.
+
+## D-194 (2026-12-20 21:55 EST): answer to D-192 Q1 (#139)
+
+- Channel: relayed by the operator under the human's standing instruction "take your RECOMMENDED options" (the human
+  can override). Operator, verbatim: "D-192 Q1 = (b) RECOMMENDED: accept F-T-030-1471 as a known limit of the startup
+  diagnostic (a deliberate cancel reports consent_era_blocked instead of startup_failed; fails closed, nothing
+  stored); code and README stay; 1471 + 1481 to the backlog (cleanup before beta)."
+- Conditions (operator, as for D-170/D-171): ONE fresh Astra confirmation at 1741ab1 that records PASS citing D-194,
+  with 1471 listed as open-but-accepted. Opus already has PASS at that head (T-030.41). No agent merges. FAIL records
+  remain at the head, so the operator asks the human for an explicit yes before the merge.
+- Changes: F-T-030-1471 and 1481 go to the pre-beta backlog.
+
+## D-195 (2026-12-20 21:55 EST): answer to D-193 Q1 (#141)
+
+- Channel: relayed by the operator under the same standing instruction. Operator, verbatim: "D-193 Q1 = (b)
+  RECOMMENDED: accept the slow-client-body case of 1242 as a known limit of W5 (the reply can be later than t+2 s only
+  by the client's own upload time; it leaks nothing about the friend's toggle or server state); record it in
+  client-sync.md W5 notes in a later docs PR; 1461 + 1462 to the backlog."
+- Conditions: ONE fresh Astra confirmation at dc59749 that records PASS citing D-195, with 1242's slow-body case
+  listed as open-but-accepted. Opus already has PASS at that head (T-030.42). No agent merges; the human gives an
+  explicit yes.
+- Changes:
+  - F-T-030-1461 and 1462 go to the backlog.
+  - A later docs PR adds the W5 note to client-sync.md.
