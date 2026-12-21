@@ -1891,3 +1891,12 @@ WSL (as your normal user):
   - Fix pass 1 sent to 1b47a673 (brief data/T-030.flake-1221.fix1.md).
   - The reviewer hit a dcg block (log-directory redirect) and created the directory first, as dcg suggests. Logged.
   - Running: S2a fix pass, #146 fix pass.
+- ~00:25 Dec 21:
+  - The S2a fix pass pushed S2a0 at 41bb784 and S2a at c4d26b2, and reported blocked on the 1301 test (the legacy
+    OFF's P X waits on a paused v3 mint).
+  - D-201 (orchestrator):
+    - 1301 gets a schedule fixture change: start the OFF, then release the pause; assertions unchanged.
+    - S2a0 must be rooms/** only. The v3 KEY SHARE change, S0-8 and the real-path test move to S2a, because a PR may
+      touch only one critical area.
+  - The implementer was warned about the revert-merge trap.
+  - Running: S2a restructure, #146 fix pass.
