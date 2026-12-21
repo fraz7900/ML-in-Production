@@ -1522,3 +1522,10 @@ WSL (as your normal user):
   - New flake note: running a single lock-sites file while another serial suite uses the same Postgres can give a
     false lock-timeout red (advisory keys are database-wide). Seen once in lock-sites.c-key, which passed on rerun.
   - Running: #139 Opus delta (claude5), #141 suite, #143 Opus.
+- ~21:35 Dec 20:
+  - #139 Opus delta FAIL recorded as T-030.38 (051a3921). It agrees with Astra: 1141 not fixed, 1401 (=1421) is a
+    regression; backlog MINORs 1422 and 1423.
+  - D-189 PENDING asked and published. #139 is blocked on it.
+  - #141 at dc59749: serial suite 734/734, check.sh 0, CI green, implementer report filed.
+  - #141 delta checks started: Astra 0123f1c2 (codex-personal, medium thinking) and Opus 324ec4f1 (claude5).
+  - Running: #143 Opus r1, #141 Astra, #141 Opus.
