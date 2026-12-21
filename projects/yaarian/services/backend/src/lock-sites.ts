@@ -153,9 +153,13 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     out.push(violation("S0-1 the key function must take A shared, then the pair key P in both modes", keyFn, keyFn.name));
   }
   for (const segment of all.filter((candidate) => ACCOUNT_FU.test(candidate.text))) {
-    const before = segment.text.slice(0, segment.text.search(ACCOUNT_FU));
+    const found = ACCOUNT_FU.exec(segment.text)!;
+    const before = segment.text.slice(0, found.index);
     const keyed = A_SHARED.test(before) || (keyFn !== undefined && new RegExp(`\\b${keyFn.name}\\(`).test(before));
-    if (segment.name !== "lockAccounts" || !keyed) {
+    // The own-row class (S2a, design section 3 "Own settings"): FOR NO KEY UPDATE on one's own account row after the keys is
+    // allowed anywhere; FOR UPDATE stays reserved to lockAccounts.
+    const ownRow = /FOR NO KEY UPDATE/.test(found[0]);
+    if (!keyed || (segment.name !== "lockAccounts" && !ownRow)) {
       out.push(violation("S0-1 account FOR UPDATE outside lockAccounts, or not after the shared keys", segment, segment.name));
     }
   }

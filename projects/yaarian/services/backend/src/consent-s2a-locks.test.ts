@@ -112,7 +112,7 @@ describe.skipIf(skipDbTests)("T-029 S2a consent locks (requires compose; YAARIAN
   });
 
   // H-102b, the OFF side. F's OFF takes C shared; an exclusive taker of C (call creation, S3) waits behind it, then sees the OFF.
-  describe.each([["v3", v3Off, ownerRow], ["legacy", legacyOff, (id: string) => [tableLock("consents")]]] as const)(
+  describe.each([["v3", v3Off, ownerRow], ["legacy", legacyOff, () => [tableLock("consents")]]] as const)(
     "H-102b: F's %s OFF holds the call key C", (_name, off, parkAt) => {
       it("makes an exclusive taker of C wait, and the taker then sees the OFF", async () => {
         const { f, v, id } = await pair();

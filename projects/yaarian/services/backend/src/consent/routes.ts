@@ -6,7 +6,7 @@ import type { FastifyInstance } from "fastify";
 import type { PoolClient } from "pg";
 
 import { viewer } from "../auth/routes.js";
-import { dbNow, lockAccounts, one } from "../db.js";
+import { dbNow, lockAccounts, lockPairKeys, one } from "../db.js";
 import {
   change, EVENT_PROTOCOL, friendshipPushEligible, type AuthorizeDelivery, type Deliver, type Delivery,
 } from "../delivery.js";
@@ -15,6 +15,7 @@ import { HttpError, param, parse, requireSame } from "../http.js";
 import type { Services } from "../services.js";
 import { confirmOffer, viewerSide } from "./confirmation.js";
 import { readServingEra } from "./era.js";
+import { lockLiveCalls, lockOffKeys } from "./off.js";
 import { consentValue, issueOffer } from "./receipts.js";
 
 const SETTINGS_COLUMNS = `receive_calls AS "receiveCalls", quiet_hours AS "quietHours",
@@ -117,8 +118,11 @@ export function registerConsent(app: FastifyInstance, services: Services): void 
     const me = await viewer(pool, request);
     const settings = parse(CallSettingsUpdate, request.body);
     return change(pool, async (db, deliver) => {
-      const accounts = await lockAccounts(db, me);
-      if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized");
+      // Own-row class (design section 3): A(me) shared, then the own row FOR NO KEY UPDATE, so a friend's key share on it
+      // (a foreign-key check) never delays this write. The status is read under that lock.
+      await lockPairKeys(db, [me], "shared");
+      const own = await one<{ status: string }>(db, "SELECT status FROM accounts WHERE id = $1 FOR NO KEY UPDATE", [me]);
+      if (own?.status !== "active") throw new HttpError(401, "unauthorized");
       const quietHours = settings.quietHours === null ? null : JSON.stringify(settings.quietHours);
       const changed = await one(db, `
         UPDATE accounts SET receive_calls = $2, quiet_hours = $3::jsonb, call_settings_revision = call_settings_revision + 1
@@ -159,6 +163,7 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
     return change(pool, async (db, deliver) => {
       if (v2) await db.query("SET LOCAL lock_timeout = '3s'");
       await readServingEra(db, config.CONSENT_ERA); // D-180 fence: first, so the barrier and consent writers share one lock order
+      if (!body.enabled) await lockOffKeys(db, id, me); // D-147: C shared at its level, before the transitional account locks
       const friendship = await activeFriendship(db, id, me);
       const friend = otherFriend(friendship, me);
       const warmed = await warmUp(db, friendship, await dbNow(db), deliver, services);
@@ -174,6 +179,7 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
         const stamp = `consent_write_stamp_${mine}`;
         await db.query(`UPDATE friendships SET ${stamp} = ${stamp} + 1 WHERE id = $1`, [id]);
       }
+      if (!body.enabled) await lockLiveCalls(db, id); // level 9; an OFF never ends a call (D-147)
       const ownOffer = queueConsent(deliver, delivery, friendship, me, state);
       if (state.mutual && !wasEnabled) {
         const friendState = projectConsentState(id, true, true, warmed);
