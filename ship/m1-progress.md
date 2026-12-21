@@ -2002,3 +2002,9 @@ WSL (as your normal user):
       the viewer's GET gets 503. Fix: guard the DELETE with realOff.
     - 1202: the S0-8 regex misses quoted identifiers and joined or aliased call locks.
   - After round 2 this goes to the human. D-202 waits for the Opus round 2 (65947f65) so it is one batch.
+- ~01:10 Dec 21: #145 serial suite at dbb99ab: 907 passed, 6 failed (all timeouts: accept-marker x5 at 5 s, admission
+  P4 at 15 s), 10 skipped. Both files pass alone (23/23 and 3/3), and check.sh exits 0.
+  - The likely cause is contention from two concurrent Opus reviewers on the shared Postgres. accept-marker also
+    flaked once in #147's Astra run.
+  - Flake candidate F-T-029-1301 (accept-marker under load), for the backlog. The inconclusive gate is noted; CI on
+    dbb99ab is the authority.
