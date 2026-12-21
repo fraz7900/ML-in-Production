@@ -1,0 +1,113 @@
+{
+  "summary": "FAIL. PR #145 D-203 delta dbb99ab..2a6e417ff1437ff5f966a6a2a59518295c0b3777. Fixed 1003 and 1201. Not fixed 1001/1022, 1002/1021 and 1202. New 1241 and 1242. No additional production regression found. 1221 excluded. After npm ci --ignore-scripts and shared build, the nine requested files passed individually (61 passed, 3 skipped). Both committed R2 scan files passed too (13 more passes). Initial DB attempts hit sandbox EPERM. Local DB reruns passed, see pr145-d203-astra-db-*.log. No lock timeout reds. No Docker or full suite. From services/backend run node on pr145-d203-astra-scan.mjs. Output in pr145-d203-astra-probes.log shows clean real sources, successful CTE, subquery, aliased JOIN, NOWAIT and SKIP LOCKED controls and four missed mutations. These are static enforcement gaps. FAIL",
+  "findings": [
+    {
+      "id": "F-T-029-1003",
+      "severity": "MAJOR",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent-s2a-locks.test.ts",
+      "line": 97,
+      "title": "H-2081 again requires F to remain blocked for all three requests",
+      "evidence": "The unconditional completed + friendBlocked=1 check precedes the reply comparison. Chat and settings use commit predicates, GET uses the idle twin pool release count. The separate park control waits for F to stop blocking before releasing V and asserts exactly 0. That verdict fails the main assertion. Both schedules passed independently.",
+      "test": "consent-s2a-locks.test.ts and pr145-r2-astra-park.test.ts (db logs)",
+      "decision": "D-203",
+      "class": "new"
+    },
+    {
+      "id": "F-T-029-1201",
+      "severity": "MAJOR",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+      "line": 186,
+      "title": "Redundant legacy OFF skips DELETE",
+      "evidence": "3fc83a3 introduced the byte-identical no-op repro before 2a6e417 guarded DELETE with realOff in the shared v1/v2 handler. The fenced v2 OFF and concurrent GET both returned 200 with zero viewer blockers. The longer hold in the park file passed too.",
+      "test": "projects/yaarian/services/backend/src/pr145-r2-astra-noop.test.ts",
+      "decision": "D-203",
+      "class": "regression"
+    },
+    {
+      "id": "F-T-029-1001",
+      "severity": "MAJOR",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 210,
+      "title": "Own-row exception accepts shadowed viewer in settings",
+      "evidence": "The allowlist blocks the original off.ts loop and empty keys are rejected. In the allowed handler, after A(me), the shadow viewer probe binds a different account to an inner loop variable me. The extra NKU on [me] yields zero violations. Matching names does not establish the same binding. Reject shadowing or restrict the exception to one reviewed query tied to the viewer declaration.",
+      "test": "ship/reports/review-artifacts/T-029/pr145-d203-astra-scan.mjs",
+      "decision": "D-203",
+      "class": "regression"
+    },
+    {
+      "id": "F-T-029-1022",
+      "severity": "MAJOR",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 210,
+      "title": "Own-row exception accepts shadowed viewer in settings (duplicate of 1001)",
+      "evidence": "The allowlist blocks the original off.ts loop and empty keys are rejected. In the allowed handler, after A(me), the shadow viewer probe binds a different account to an inner loop variable me. The extra NKU on [me] yields zero violations. Matching names does not establish the same binding. Reject shadowing or restrict the exception to one reviewed query tied to the viewer declaration.",
+      "test": "ship/reports/review-artifacts/T-029/pr145-d203-astra-scan.mjs",
+      "decision": "D-203",
+      "class": "new"
+    },
+    {
+      "id": "F-T-029-1002",
+      "severity": "MAJOR",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 28,
+      "title": "S0-1 misses JOIN accounts after an unaliased table",
+      "evidence": "FROM friendships JOIN accounts a ... FOR UPDATE OF a produces zero violations. TABLE_REFERENCE consumes JOIN as the optional alias of friendships. The keyword filter runs too late to rescan JOIN. Adding alias f to friendships catches the calls control. Exclude reserved keywords before consuming aliases or tokenize FROM and JOIN separately.",
+      "test": "ship/reports/review-artifacts/T-029/pr145-d203-astra-scan.mjs",
+      "decision": "D-203",
+      "class": "regression"
+    },
+    {
+      "id": "F-T-029-1021",
+      "severity": "MAJOR",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 28,
+      "title": "S0-1 misses JOIN accounts after an unaliased table (duplicate of 1002)",
+      "evidence": "FROM friendships JOIN accounts a ... FOR UPDATE OF a produces zero violations. TABLE_REFERENCE consumes JOIN as the optional alias of friendships. The keyword filter runs too late to rescan JOIN. Adding alias f to friendships catches the calls control. Exclude reserved keywords before consuming aliases or tokenize FROM and JOIN separately.",
+      "test": "ship/reports/review-artifacts/T-029/pr145-d203-astra-scan.mjs",
+      "decision": "D-203",
+      "class": "new"
+    },
+    {
+      "id": "F-T-029-1202",
+      "severity": "MAJOR",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 28,
+      "title": "S0-8 misses JOIN calls after an unaliased table",
+      "evidence": "FROM friendships JOIN calls c ... FOR SHARE OF c produces zero violations. TABLE_REFERENCE consumes JOIN as the optional alias of friendships. The keyword filter runs too late to rescan JOIN. Adding alias f to friendships catches the calls control. Exclude reserved keywords before consuming aliases or tokenize FROM and JOIN separately.",
+      "test": "ship/reports/review-artifacts/T-029/pr145-d203-astra-scan.mjs",
+      "decision": "D-203",
+      "class": "new"
+    },
+    {
+      "id": "F-T-029-1241",
+      "severity": "MAJOR",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 147,
+      "title": "Concatenating two static literals hides a calls lock",
+      "evidence": "The split probe replaces the grant with a template ending in FROM calls WHERE id = $1 followed by a second literal containing FOR SHARE NOWAIT. The resulting single statement takes a forbidden lock. Neither scanned fragment contains both parts, so no violation fires. Combine constant string concatenations before scanning.",
+      "test": "ship/reports/review-artifacts/T-029/pr145-d203-astra-scan.mjs",
+      "decision": "D-203",
+      "class": "new"
+    },
+    {
+      "id": "F-T-029-1242",
+      "severity": "MINOR",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/pr145-r2-astra-noop.test.ts",
+      "line": 6,
+      "title": "New no-op test ignores YAARIAN_DB_TESTS=0",
+      "evidence": "With DB tests disabled the park file skips both tests but the no-op file calls isolatedDatabase. It fails with EPERM without access and runs one test with access. Use it.skipIf(skipDbTests) as for the park suite. See pr145-d203-astra-skip.log and pr145-d203-astra-optout-{park,noop}.log.",
+      "test": "YAARIAN_DB_TESTS=0 ../../node_modules/.bin/vitest run src/pr145-r2-astra-noop.test.ts",
+      "decision": null,
+      "class": "new"
+    }
+  ]
+}

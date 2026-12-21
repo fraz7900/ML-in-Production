@@ -2064,3 +2064,9 @@ WSL (as your normal user):
     - 105 MINOR: check.sh does not collect the verifier tests.
   - The #150 fix pass (Sol) waits for the Opus round 1.
   - #145 Opus delta started on claude5.
+- ~02:05 Dec 21: #145 Astra D-203 delta FAIL at 2a6e417, recorded as T-029.47 (1428eb20).
+  - Fixed: 1003 and 1201.
+  - Still open: the regex scans. Shadowed viewer bindings and joins after unaliased tables evade 1001/1002/1202, and
+    new MAJOR 1241 is that concatenated SQL literals evade S0-8.
+  - New MINOR 1242: the no-op test ignores YAARIAN_DB_TESTS=0.
+  - This is a regex arms race. D-204 waits for the Opus delta (c0a0364b).
