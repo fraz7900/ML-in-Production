@@ -89,12 +89,64 @@ it.skipIf(skipDbTests)("keeps a forced candidate distinct from a live suite's pu
   await expectDisjointPairKeys(real, realKey, await open());
 });
 
+it.skipIf(skipDbTests)("preserves the winning lease when a delayed allocator has an older snapshot", { timeout: 30_000 }, async (context) => {
+  const donor = await isolatedDatabase();
+  context.onTestFinished(() => donor.close());
+  const { rows } = await donor.pool.query<{ block: number }>(
+    "SELECT block FROM public.suite_lock_block WHERE schema_name = $1", [donor.redisPrefix],
+  );
+  const block = rows[0]!.block;
+  const staleOwner = `${donor.redisPrefix}_gone`;
+  const winner = `${donor.redisPrefix}_winner`;
+  const { open, pool, sequence } = await privateAllocator(context);
+  await pool.query("SELECT setval($1::regclass, $2, false)", [sequence, block + 2146 - 1]);
+
+  let pending: Promise<Suite> | undefined;
+  try {
+    await transact(pool, async (fast) => {
+      // Block the delayed allocator at nextval, after PostgreSQL has taken its statement snapshot.
+      await fast.query(`ALTER SEQUENCE ${sequence} CACHE 1`);
+      const pid = (await fast.query<{ pid: number }>("SELECT pg_backend_pid() AS pid")).rows[0]!.pid;
+      const stale = await fast.query("UPDATE public.suite_lock_block SET schema_name = $1 WHERE block = $2 AND schema_name = $3",
+        [staleOwner, block, donor.redisPrefix]);
+      expect(stale.rowCount).toBe(1);
+      pending = open();
+      void pending.catch(() => undefined);
+      await vi.waitFor(async () => {
+        const waiting = await pool.query<{ blocked: boolean }>(`
+          SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE query LIKE '%nextval%'
+            AND $1::int = ANY(pg_blocking_pids(pid))) AS blocked
+        `, [pid]);
+        expect(waiting.rows[0]?.blocked).toBe(true);
+      }, { timeout: 8_000, interval: 15 });
+
+      await fast.query(`CREATE SCHEMA ${winner}`);
+      const won = await fast.query(`
+        UPDATE public.suite_lock_block SET schema_name = $1 WHERE block = $2 AND schema_name = $3
+          AND NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = $3)
+      `, [winner, block, staleOwner]);
+      expect(won.rowCount).toBe(1);
+      // Return the sequence to the candidate that the winner just claimed.
+      await fast.query("SELECT nextval($1::regclass) FROM generate_series(1, 2146)", [sequence]);
+    });
+
+    const late = (await pending)!;
+    const holder = await pool.query<{ schema_name: string }>("SELECT schema_name FROM public.suite_lock_block WHERE block = $1", [block]);
+    expect({ winnerStillOwnsBlock: holder.rows[0]?.schema_name === winner, lateTookBlock: holder.rows[0]?.schema_name === late.redisPrefix })
+      .toEqual({ winnerStillOwnsBlock: true, lateTookBlock: false });
+  } finally {
+    await pending?.catch(() => undefined);
+    await pool.query(`DROP SCHEMA IF EXISTS ${winner}`);
+    await pool.query("DELETE FROM public.suite_lock_block WHERE block = $1 AND schema_name = $2", [block, winner]);
+  }
+});
+
 it.skipIf(skipDbTests)("explains how to recover when all suite lock blocks are leased", { timeout: 30_000 }, async () => {
   // Simulate every candidate being held by a live suite without filling the shared lease table.
   const occupiedClaims = new Proxy(Pool.prototype.query, {
     apply(target, pool, args) {
-      if (typeof args[0] === "string" && args[0].includes("INSERT INTO public.suite_lock_block")) {
-        return Promise.resolve({ rows: [] });
+      if (typeof args[0] === "string" && args[0].includes("LEFT JOIN public.suite_lock_block")) {
+        return Promise.resolve({ rows: [{ block: 1, owner: "suite_occupied", owner_exists: true }] });
       }
       return Reflect.apply(target, pool, args);
     },
