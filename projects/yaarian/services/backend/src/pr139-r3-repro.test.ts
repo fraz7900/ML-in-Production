@@ -84,6 +84,20 @@ describe.skipIf(skipDbTests)("PR #139 round-3 reproductions (requires compose; Y
     }
   });
 
+  it("1141: the reset statements keep the long statement timeout, not the short one the lock waits got", async () => {
+    // A statement trigger makes the first reset DELETE take 1 s. The budget is 500 ms, so a statement_timeout left at
+    // "what the budget had left" (about 750 ms) would cancel it with 57014 and report consent_era_blocked.
+    const own = await isolatedDatabase();
+    try {
+      await own.pool.query(`CREATE FUNCTION slow_reset() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(1); RETURN NULL; END $$`);
+      await own.pool.query("CREATE TRIGGER slow_reset BEFORE DELETE ON consents FOR EACH STATEMENT EXECUTE FUNCTION slow_reset()");
+      const result = await enforceEraBarrier(own.pool, 2, { lockTimeoutMs: 500 });
+      expect(result).toEqual({ era: 2, reset: true });
+    } finally {
+      await own.close();
+    }
+  });
+
   it("1421: the plain read at the equal era waits inside the budget, not for the lock holder", async () => {
     const budget = 500;
     const holder = await suite.pool.connect();
