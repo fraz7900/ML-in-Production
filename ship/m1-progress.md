@@ -1990,3 +1990,15 @@ WSL (as your normal user):
   - The #145 Astra round 2 (running at 595cf77) was told to verify the restack read-only and record at dbb99ab.
   - #146 Opus r2 was relaunched on claude-default (024e7d27).
   - Running: #145 Astra r2, #146 Opus r2, #145 Opus r2. The #145 serial suite waits for a slot.
+- ~00:55 Dec 21: #145 Astra round 2 FAIL, recorded at dbb99ab as T-029.45 (302a3c95); the restack was verified as an
+  identical diff.
+  - Fixed: 1004-1006 and 1023-1026.
+  - NOT fixed:
+    - 1001=1022: the S0-1 own-row exception checks the spelling `[me]`, so a shadowed `me` slips through.
+    - 1002=1021: a joined `FOR UPDATE OF a`, or a line break between FOR and UPDATE, slips past the scan.
+    - 1003: H-2081c dropped the friendBlocked=1 assertion at pool release.
+  - New MAJORs:
+    - 1201 (regression): a no-op legacy OFF still runs a zero-row DELETE while holding P X. Behind a table-level lock
+      the viewer's GET gets 503. Fix: guard the DELETE with realOff.
+    - 1202: the S0-8 regex misses quoted identifiers and joined or aliased call locks.
+  - After round 2 this goes to the human. D-202 waits for the Opus round 2 (65947f65) so it is one batch.

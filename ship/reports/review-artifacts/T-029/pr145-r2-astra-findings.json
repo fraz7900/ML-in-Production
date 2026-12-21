@@ -1,5 +1,5 @@
 {
-  "summary": "FAIL. PR #145 head 595cf777014daf27cb8a68f47043707078741b6d against stacked base 1d38f43, fix delta from 10b73e4. All 22 requested files passed individually (241 passed, three conditional runIf exclusions). Evidence under pr145-r2-astra- with db-head and db-old logs. The three NKU fixtures preserve schedules and assertions and reproduce four failures at 10b73e4. The scan anchor still injects both IDs. The KEY SHARE matrix changes only NKU compatibility. The 1301 probe confirmed a paused mint and waiting P X before release with unchanged assertions. H-2081c was weakened (1003). No new lock cycle found. lockCall, join check and creation acquire P S via lockAccounts before account and call rows. Join's earlier inbox row is never needed by OFF. Block takes P X first. Dispatch mint takes P S before plain reads, and cleanup NKU is compatible with OFF. The observed 1201 wait is one-way. No full suite. Copy artifact tests to backend src and run individually with Vitest.",
+  "summary": "FAIL. reviewed_head dbb99abe3a2fdbfe0dc4e58abaf2ec3cf5ccd272. Read-only restack check confirmed that git diff origin/main (6dd8f1b) to dbb99ab is byte-identical to git diff 1d38f43 595cf77. Both heads have identical trees. Tested PR #145 in the unchanged checkout at 595cf777014daf27cb8a68f47043707078741b6d against stacked base 1d38f43, fix delta from 10b73e4. All 22 requested files passed individually (241 passed, three conditional runIf exclusions). Evidence under pr145-r2-astra- with db-head and db-old logs. The three NKU fixtures preserve schedules and assertions and reproduce four failures at 10b73e4. The scan anchor still injects both IDs. The KEY SHARE matrix changes only NKU compatibility. The 1301 probe confirmed a paused mint and waiting P X before release with unchanged assertions. H-2081c was weakened (1003). No new lock cycle found. lockCall, join check and creation acquire P S via lockAccounts before account and call rows. Join's earlier inbox row is never needed by OFF. Block takes P X first. Dispatch mint takes P S before plain reads, and cleanup NKU is compatible with OFF. The observed 1201 wait is one-way. No full suite. Copy artifact tests to backend src and run individually with Vitest.",
   "findings": [
     {
       "id": "F-T-029-1001",
@@ -43,7 +43,7 @@
       "class": "new",
       "status": "fixed",
       "file": "projects/yaarian/services/backend/src/consent/off.ts",
-      "line": 20,
+      "line": 22,
       "title": "Legacy OFF now takes P exclusive at first acquisition",
       "evidence": "lockPairKeys takes sorted A shared then P exclusive. checkedFriendship uses plain reads. The parked backend shows P ExclusiveLock and C ShareLock. See 1201 for the separate redundant DELETE.",
       "test": "projects/yaarian/services/backend/src/pr145-astra-pair.test.ts",
@@ -55,7 +55,7 @@
       "class": "new",
       "status": "fixed",
       "file": "projects/yaarian/services/backend/src/consent-s2a-locks.test.ts",
-      "line": 222,
+      "line": 221,
       "title": "H-102b distinguishes shared C from exclusive C",
       "evidence": "The v3 concurrent shared taker passes and legacy checks pg_locks directly. Forcing C exclusive fails both controls (cx-v3-repeat.log and cx-legacy-repeat.log).",
       "test": "projects/yaarian/services/backend/src/consent-s2a-locks.test.ts",
