@@ -39,15 +39,14 @@ it.skipIf(skipDbTests)("isolates account lock sequences and pair advisory locks 
 });
 
 async function privateAllocator({ onTestFinished }: TestContext) {
-  // Redirect allocator SQL to a scratch schema so forced wraps cannot change other test files' counters or leases.
+  // Force sequence values without moving the shared counter. All suites still share one lease table.
   const fixture = await isolatedDatabase();
   const sequence = `${fixture.redisPrefix}.suite_lock_seq_block`;
-  const leases = `${fixture.redisPrefix}.suite_lock_block`;
   const suites = new Set<Suite>();
   const redirectQuery = new Proxy(Pool.prototype.query, {
     apply(target, pool, args) {
       if (typeof args[0] === "string") {
-        args[0] = args[0].replaceAll("public.suite_lock_seq_block", sequence).replaceAll("public.suite_lock_block", leases);
+        args[0] = args[0].replaceAll("public.suite_lock_seq_block", sequence);
       }
       return Reflect.apply(target, pool, args);
     },
@@ -66,7 +65,6 @@ async function privateAllocator({ onTestFinished }: TestContext) {
   return {
     pool: fixture.pool,
     sequence,
-    leases,
     async open() {
       const suite = await isolatedDatabase();
       suites.add(suite);
@@ -79,14 +77,44 @@ async function privateAllocator({ onTestFinished }: TestContext) {
   };
 }
 
+it.skipIf(skipDbTests)("keeps a forced candidate distinct from a live suite's public lease", { timeout: 30_000 }, async (context) => {
+  const real = await isolatedDatabase();
+  context.onTestFinished(() => real.close());
+  const realKey = await insertAccounts(real.pool);
+  const { rows } = await real.pool.query<{ block: number }>("SELECT block FROM public.suite_lock_block WHERE schema_name = $1", [real.redisPrefix]);
+  const realBlock = rows[0]!.block;
+
+  const { open, pool, sequence } = await privateAllocator(context);
+  await pool.query("SELECT setval($1::regclass, $2, false)", [sequence, realBlock + 2146 - 1]);
+  await expectDisjointPairKeys(real, realKey, await open());
+});
+
+it.skipIf(skipDbTests)("explains how to recover when all suite lock blocks are leased", { timeout: 30_000 }, async () => {
+  // Simulate every candidate being held by a live suite without filling the shared lease table.
+  const occupiedClaims = new Proxy(Pool.prototype.query, {
+    apply(target, pool, args) {
+      if (typeof args[0] === "string" && args[0].includes("INSERT INTO public.suite_lock_block")) {
+        return Promise.resolve({ rows: [] });
+      }
+      return Reflect.apply(target, pool, args);
+    },
+  });
+  const spy = vi.spyOn(Pool.prototype, "query").mockImplementation(occupiedClaims);
+  try {
+    await expect(isolatedDatabase()).rejects.toThrow(/suite_\* schemas left behind by killed runs.*Drop those schemas.*lease rows.*automatically/i);
+  } finally {
+    spy.mockRestore();
+  }
+});
+
 it.skipIf(skipDbTests)("keeps a live suite's pair key distinct across both allocator rotations", { timeout: 30_000 }, async (context) => {
   const { open, pool, sequence } = await privateAllocator(context);
   const first = await open();
   const firstKey = await insertAccounts(first.pool);
+  const { rows } = await pool.query<{ last_value: string }>(`SELECT last_value FROM ${sequence}`);
 
-  // The next open is 2000 allocations after the first, and the following open is 2146 after the first.
-  for (const skipped of [1999, 145]) {
-    await pool.query("SELECT nextval($1::regclass) FROM generate_series(1, $2::int)", [sequence, skipped]);
+  for (const rotation of [2000, 2146]) {
+    await pool.query("SELECT setval($1::regclass, $2::bigint + $3::int, false)", [sequence, rows[0]!.last_value, rotation]);
     await expectDisjointPairKeys(first, firstKey, await open());
   }
 });
@@ -101,15 +129,17 @@ it.skipIf(skipDbTests)("reserves the low identity block even at a wrap", { timeo
 });
 
 it.skipIf(skipDbTests)("releases a block on close so the next suite can lease it", { timeout: 30_000 }, async (context) => {
-  const { open, close, pool, sequence, leases } = await privateAllocator(context);
+  const { open, close, pool, sequence } = await privateAllocator(context);
   const first = await open();
-  const firstKey = await insertAccounts(first.pool);
+  const leasesFor = async (suite: Suite) => (await pool.query("SELECT block FROM public.suite_lock_block WHERE schema_name = $1", [suite.redisPrefix])).rows;
+  expect(await leasesFor(first)).toHaveLength(1);
   await close(first);
-  expect((await pool.query(`SELECT block FROM ${leases} WHERE schema_name = $1`, [first.redisPrefix])).rows).toEqual([]);
+  expect(await leasesFor(first)).toEqual([]);
 
-  await pool.query("SELECT setval($1::regclass, 1, false)", [sequence]);
+  // Retry the released candidate. A concurrent suite can claim it first, so check the new suite's lease by owner.
+  await pool.query(`SELECT setval($1::regclass, (SELECT last_value FROM ${sequence}), false)`, [sequence]);
   const second = await open();
-  expect(await insertAccounts(second.pool)).toEqual(firstKey);
+  expect(await leasesFor(second)).toHaveLength(1);
 });
 
 it.skipIf(skipDbTests)("refuses identities beyond the end of a suite's block", { timeout: 30_000 }, async ({ onTestFinished }) => {
