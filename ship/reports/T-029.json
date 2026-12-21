@@ -5,21 +5,34 @@
   "agent": {
     "role": "implementer",
     "provider": "claude4/claude-sonnet-5-5",
-    "agent_id": "71c9f5b0-c9f2-4d6d-9bf8-04351ff68701"
+    "agent_id": "acd9da2f-f492-48f5-a9d2-6484146c7f80"
   },
-  "branch": "agent/T-029-s2b3-notice-job",
-  "head_commit": "efc80323b388a666bb9d12eab1aa3779589bde8b",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2",
-  "files_changed": [],
-  "commands_run": [
-    "S2b-1 #153, S2b-2 #154, S2b-3 #155 all merged; #155 merged as d16aa4b after Astra T-029.62 and Opus T-029.63 PASS at efc8032",
-    "last suite at efc8032: npm run test:m1 17 backend files red in parallel (timeouts/503 under load), all pass rerun alone (5 needed a second pass); serial rerun stopped at orchestrator request, no numbers; check.sh exit 0"
+  "branch": "agent/T-029-notice-backlog",
+  "head_commit": "b9df518644dbefba00fffcde6d3aa004ea2fb745",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-notice-backlog",
+  "files_changed": [
+    "projects/yaarian/services/backend/src/consent/notice.ts",
+    "projects/yaarian/services/backend/src/logging.ts",
+    "projects/yaarian/services/backend/src/app.ts",
+    "projects/yaarian/services/backend/src/notice-log.test.ts",
+    "projects/yaarian/services/backend/src/pr155-r2-astra.test.ts",
+    "projects/yaarian/services/backend/src/consent-notice.test.ts",
+    "projects/yaarian/services/backend/src/test-db.test.ts"
   ],
-  "test_output_tail": "",
-  "metrics_files": [],
+  "commands_run": [
+    "vitest run src/{pr155-r2-astra,consent-notice,notice-log,notice-queue,notice-warmup,lock-sites.notice,test-db,sweep}.test.ts",
+    "npm run typecheck",
+    "eslint on the 7 changed files"
+  ],
+  "test_output_tail": "1581 pr155-r2-astra (red a6aa352, green); 1582 consent-notice P-deadlock guard (red, green); 1591 notice-log x2 (red, green); 1881/1891 test-db release test: green on a6aa352 (stricter assertion), fails under skip-free-candidate mutation. After fix: astra 1/1, consent-notice 8/8, notice-log 2/2, notice-queue 4/4, notice-warmup 7/7, lock-sites.notice 13/13, test-db 8/8, sweep 21/21, typecheck 0, eslint 0. No full suite, no check.sh run.",
+  "metrics_files": [
+    "branch=agent/T-029-notice-backlog",
+    "head=b9df518",
+    "lines_vs_origin_main=+125/-11 (7 files)"
+  ],
   "assumptions": [
-    "Scratch under data/ cleaned with agent-scratch-clean; S3 belongs to another implementer."
+    "1591: logger.error(notice_job_failed) was sanitized to {error:internal}, so no fixed code ever logged; added logging.warnNotice (codes notice_dropped, notice_job_failed, notice_sweep_failed, one line per code per 60 s), optional NoticeHandlers.onDropped. Also routed the sweep failure (same bug) to notice_sweep_failed. 1881/1891 cannot fail on the unmodified allocator (test-sensitivity only); proven by mutation. No lock set, shared or dependency change. dcg blocked a git checkout restore and a dynamic redirect; neither was bypassed."
   ],
   "open_questions": [],
-  "written_at": "2026-12-21T09:32:25.359128+00:00"
+  "written_at": "2026-12-21T09:40:52.583690+00:00"
 }
