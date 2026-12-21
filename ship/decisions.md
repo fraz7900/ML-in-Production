@@ -3404,7 +3404,7 @@ six are the recommended options"). The operator's message, quoted:
   the writer's last_off with the new ownVersion and only other writers' last_off fences an ON; era and warm-up are
   passed in by the caller (era stored from slice 5); 2043 restore halves are slice 5 tests, route halves slice 6.
 
-## D-179 (PENDING; asked 2026-12-20 ~22:30 EST): T-019 slice 1g, the sweep gates design (replaces D-173)
+## D-179 (ANSWERED, see D-188; asked 2026-12-20 ~22:30 EST): T-019 slice 1g, the sweep gates design (replaces D-173)
 
 - Asked by: the orchestrator. Review protocol 4.4: after round 2 anything open goes to the human.
 - Facts: the design note PR #128 (docs only; head 7bc98fe after one revision) covers the gates 1g must close before
@@ -3483,7 +3483,7 @@ six are the recommended options"). The operator's message, quoted:
   development and test; off = v3 routes not registered (404) and yaarian.v3 rejected like an unknown subprotocol; on =
   preference v3, v2, v1, with the exactly-two-values rule (protocol plus token) unchanged.
 
-## D-183 (PENDING; asked 2026-12-20 ~20:10 EST): T-030 slice 5b (#139, restore barrier) after round 2
+## D-183 (ANSWERED, see D-187; asked 2026-12-20 ~20:10 EST): T-030 slice 5b (#139, restore barrier) after round 2
 
 - Asked by: the orchestrator. Review protocol 4.4: after round 2, anything open goes to the human.
 - Facts: #139 at 8610050 (CI green; serial suite 694/694; check.sh 0). Round 2: Astra FAIL (ship/reviews/T-030.30),
@@ -3514,7 +3514,7 @@ six are the recommended options"). The operator's message, quoted:
   (legacy producers, the warm-up edge), sealed at mint time. Under section 5 Astra's 1303 stands as MAJOR for the 6b
   fix pass.
 
-## D-185 (PENDING; asked 2026-12-20 ~20:50 EST): T-030 slice 6a (#141, v3 consent routes) after round 2
+## D-185 (ANSWERED, see D-186; asked 2026-12-20 ~20:50 EST): T-030 slice 6a (#141, v3 consent routes) after round 2
 
 - Asked by: the orchestrator. Review protocol 4.4: after round 2, anything open goes to the human.
 - Facts:
@@ -3550,3 +3550,31 @@ six are the recommended options"). The operator's message, quoted:
       After #141 merges, a merge-main chore on #142 with restack checks.
   (b) Fix only the test gaps (1243, 1261, 1262) in that narrow pass. Accept 1241 and 1242 as documented timing limits
       for M1 (neither depends on consent state or the friend), with a backlog item before beta.
+
+## D-186 (2026-12-20 20:54 EST): answer to D-185 Q1 (#141 after round 2)
+
+- Channel: relayed by the operator under the human's standing instruction ("take your RECOMMENDED options"; the human
+  can override). Operator, verbatim: "D-185 Q1 = (a): one narrow pass on #141 by the slice-6 implementer covering 1241
+  (400s held to the W5 release), 1242 (deadline starts at ingress), 1243 (successful-OFF test restored), 1261 (serial
+  or per-test clock for the clock-mock tests), 1262 (commit the cumulative-deadline probe); then one Astra + one Opus
+  check of that delta only; after #141 merges, merge-main chore on #142 + restack checks."
+- Changes: T-030 6a narrow pass (brief data/T-030.s6a.fix2.md) on agent/T-030-s6-v3-routes by the slice-6 implementer;
+  then one Astra and one Opus delta check; then #142 is restacked.
+
+## D-187 (2026-12-20 20:54 EST): answer to D-183 Q1 (#139 after round 2)
+
+- Channel: relayed by the operator under the same standing instruction. Operator, verbatim: "D-183 Q1 = (a): one
+  narrow pass on #139: one shared ~5 s lock budget for the whole barrier (1141, Astra's case committed as a test) + the
+  lock-free first era read (1161); then one Astra + one Opus delta check."
+- Changes: T-030 5b narrow pass (brief data/T-030.s5b.fix2.md) by the slice-5 implementer; then one Astra and one Opus
+  delta check.
+
+## D-188 (2026-12-20 20:54 EST): answer to D-179 Q1 (T-019 slice 1g)
+
+- Channel: relayed by the operator under the same standing instruction. Operator, verbatim: "D-179 Q1 = (a): M1 keeps
+  the sweep OFF outside dev/test, enforced by config validation in 1g with a test; 1g shrinks to its config/infra part;
+  the sweep-gates design (#128) becomes a post-M1 task with its open findings in that task's backlog."
+- Changes: 1g = config/infra only (join-check.md section 1 startup rule; section 5 scope, override, reachability) plus
+  config validation that refuses LIVEKIT_SWEEP_ENABLED=true outside development and test, with a test (brief
+  tasks/T-019.1g.md). #128 and the open findings 2003, 2132, 2024, 2025, 2204, 2206, 2241-2245, 2261 move to a post-M1
+  task. #128 is not merged for M1.
