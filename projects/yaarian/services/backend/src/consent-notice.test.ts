@@ -78,22 +78,29 @@ describe.skipIf(skipDbTests)("T-029 S2b notice job (requires compose; YAARIAN_DB
      WHERE o.friendship_id = $1 ORDER BY (o.account_id = fr.account_a) DESC`, [f.id])).rows.map(row => row.write_stamp);
 
   // Lock order (design section 3): a legacy write takes A, P exclusive, C, the notice row and the own owner row; the job takes R,
-  // the notice row and plain reads, and no P. Concurrent legacy writes of both sides, v3 reads and the job it queues must all
-  // commit: no deadlock (40P01) or lock timeout may surface as a 500.
-  it("P-deadlock guard: legacy writes of both sides racing v3 reads and the notice job all return 200", async () => {
+  // the notice row and plain reads, and no P. The legacy writes of BOTH sides race each other and a v3 write while the queue is
+  // running; every request must commit (no deadlock 40P01 or lock timeout surfacing as a 500), and no job may fail: the job's
+  // errors are caught by the queue, so the guard counts them (F-T-029-1544/1561). It must also have seen jobs run.
+  it("P-deadlock guard: legacy writes of both sides racing each other and v3 writes while jobs run: all 200, no job failure", async () => {
     const f = await friends();
-    // One request per account at a time (the per-viewer admission slots would answer 503 otherwise): a legacy write of one side races
-    // a v3 read of the other, in both directions, six rounds; each legacy write queues a job.
-    const read = (who: RegisterResponse) => app.inject({ method: "GET", url: path(f.id), headers: {
-      authorization: `Bearer ${who.sessionToken}`, "consent-writer": randomUUID() } });
-    for (let round = 0; round < 6; round++) {
+    const before = app.notice.counters();
+    // One request per account at a time (the per-viewer admission slots would answer 503 otherwise).
+    for (let round = 0; round < 8; round++) {
       const replies = [
-        ...await Promise.all([legacy(f, f.a, round % 3 !== 0), read(f.b)]),
-        ...await Promise.all([read(f.a), legacy(f, f.b, round % 2 === 0)]),
+        ...await Promise.all([legacy(f, f.a, round % 3 !== 0), legacy(f, f.b, round % 2 === 0)]),
+        ...await Promise.all([v3(f, f.a, round % 2 === 1), legacy(f, f.b, round % 3 === 0)]),
+        ...await Promise.all([legacy(f, f.a, round % 2 === 0), v3(f, f.b, round % 3 !== 0)]),
       ];
       expect(replies.map(reply => reply.statusCode)).toEqual(replies.map(() => 200));
     }
-    await until(async () => (await suite.pool.query("SELECT 1 FROM pair_notice WHERE friendship_id = $1", [f.id])).rowCount === 1);
+    await app.notice.drain();
+    const after = app.notice.counters();
+    expect(after.failures - before.failures).toBe(0);
+    expect(after.runs - before.runs).toBeGreaterThan(0);
+    // What the job leaves behind: a mutual pair has announced = its stamp pair (nothing left for another job to do).
+    const { rows } = await suite.pool.query<{ mutual: boolean }>(
+      "SELECT count(*) = 2 AS mutual FROM consents WHERE friendship_id = $1", [f.id]);
+    if (rows[0]!.mutual) expect(await notice(f)).toEqual({ announced_a: (await stamps(f))[0], announced_b: (await stamps(f))[1] });
   });
 
   it("H-144: mutual and announced; F turns OFF then ON before the jobs run; exactly one new rise, to V only", async () => {
