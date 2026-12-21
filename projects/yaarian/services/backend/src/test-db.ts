@@ -81,7 +81,10 @@ export async function isolatedDatabase() {
         break;
       }
     }
-    if (leasedBlock === undefined) throw new Error("all suite lock blocks are leased");
+    if (leasedBlock === undefined) {
+      throw new Error("all suite lock blocks are leased. Lease rows can be held by suite_* schemas left behind by killed runs. " +
+        "Drop those schemas after confirming their runs have stopped. Future suites will take over their lease rows automatically.");
+    }
     const offset = leasedBlock * ACCOUNTS_PER_BLOCK + 1;
     await pool.query(`ALTER TABLE ${schema}.accounts ALTER COLUMN lock_seq RESTART WITH ${offset} SET MAXVALUE ${offset + ACCOUNTS_PER_BLOCK - 1}`);
   } catch (error) {
