@@ -22,11 +22,11 @@ import { warmedProjection, warmedSql, warmupArgs } from "./warmup.js";
 const SETTINGS_COLUMNS = `receive_calls AS "receiveCalls", quiet_hours AS "quietHours",
   call_settings_revision::double precision AS revision`;
 
-function offerFor(friendship: FriendRow, account: string, state: CallConsentState) {
+export function offerFor(friendship: FriendRow, account: string, state: CallConsentState) {
   return issueOffer(state, account, friendship[`consent_generation_${viewerSide(friendship, account)}`]);
 }
 
-function queueConsent(deliver: Deliver, delivery: Delivery, friendship: FriendRow, account: string,
+export function queueConsent(deliver: Deliver, delivery: Delivery, friendship: FriendRow, account: string,
   state: CallConsentState, authorize: AuthorizeDelivery = async (db, protocol) => {
     if (protocol !== EVENT_PROTOCOL) await activeFriendship(db, friendship.id, account);
     return true;
@@ -44,7 +44,7 @@ export async function consents(db: PoolClient, friendshipId: string): Promise<Se
 }
 
 export async function warmUp(db: PoolClient, friendship: FriendRow, now: Date, deliver: Deliver,
-  { config, delivery }: Services): Promise<boolean> {
+  { config, delivery, notice }: Services): Promise<boolean> {
   if (friendship.removed_at) return false;
   if (friendship.warmed_up_at) return true;
   const { id, account_a, account_b } = friendship;
@@ -58,6 +58,9 @@ export async function warmUp(db: PoolClient, friendship: FriendRow, now: Date, d
       const state = projectConsentState(id, enabled.has(account), false, true);
       queueConsent(deliver, delivery, friendship, account, state);
     }
+    // The notice job after the warm events (D-210): `dispatch` runs the queued events before the required actions, so a rise
+    // that needed this edge always follows the warm event. Every caller of `warmUp` is covered here.
+    deliver.required(async () => { notice?.enqueue(id); });
   }
   return true;
 }
@@ -155,10 +158,10 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
     return change(pool, async (db, deliver) => {
       if (v2) await db.query("SET LOCAL lock_timeout = '3s'");
       await readServingEra(db, config.CONSENT_ERA); // D-180 fence: first, so the barrier and consent writers share one lock order
-      // An OFF (D-200 item 1, design section 3 key table): A shared on both, then P EXCLUSIVE, then the checks of `keyedActiveFriendship`
-      // with no account FOR UPDATE, so it holds no account row and V's requests never wait on it for longer than its own
-      // milliseconds. An ON keeps the transitional `activeFriendship` until S2b.
-      const friendship = body.enabled ? await activeFriendship(db, id, me) : await offFriendship(db, id, me);
+      // Legacy routes (D-200 item 1, design section 3 key table): A shared on both, then P EXCLUSIVE, then the checks of
+      // `keyedActiveFriendship` with no account FOR UPDATE, so no request holds an account row and V's requests never wait on
+      // it for longer than its own milliseconds. An ON moves here with S2b (it writes `announced`, below).
+      const friendship = await offFriendship(db, id, me);
       const friend = otherFriend(friendship, me);
       const enabled = await consents(db, id);
       const wasEnabled = enabled.has(me);
@@ -166,6 +169,9 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
       // the checks, before any row lock; D-147), then the rows in rising level order: friendship stamp, own consent row, live calls.
       const realOff = !body.enabled && wasEnabled;
       if (realOff) await lockCallKey(db, [friendship.account_a, friendship.account_b], "shared");
+      // Level 7 (S2b): the notice row, before the consent rows of level 8, so a legacy rise and the notice job never overwrite each
+      // other's `announced`. This request holds P exclusive, so no other pair request is in flight. Only an ON writes `announced`.
+      if (body.enabled) await db.query("SELECT 1 FROM pair_notice WHERE friendship_id = $1 FOR NO KEY UPDATE", [id]);
       const warmed = await warmUp(db, friendship, await dbNow(db), deliver, services);
       if (body.enabled && !warmed) throw new HttpError(409, "not_warmed_up");
       const mine = viewerSide(friendship, me);
@@ -173,6 +179,8 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
       if (wasEnabled !== body.enabled) {
         const stamp = `consent_write_stamp_${mine}`;
         await db.query(`UPDATE friendships SET ${stamp} = ${stamp} + 1 WHERE id = $1`, [id]);
+        // The stamp pair of the notice job (S2b): this side's own owner row moves with every real legacy toggle.
+        await db.query("UPDATE consent_owners SET write_stamp = write_stamp + 1 WHERE friendship_id = $1 AND account_id = $2", [id, me]);
       }
       if (body.enabled) await db.query("INSERT INTO consents VALUES ($1,$2) ON CONFLICT DO NOTHING", [id, me]);
       else if (realOff) await db.query("DELETE FROM consents WHERE friendship_id = $1 AND account_id = $2", [id, me]); // a no-op OFF deletes nothing (F-T-029-1201)
@@ -180,6 +188,13 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
       const state = projectConsentState(id, body.enabled, enabled.has(friend), warmed);
       const ownOffer = queueConsent(deliver, delivery, friendship, me, state);
       if (state.mutual && !wasEnabled) {
+        // The in-request rise below announces this stamp pair, so the notice job does not repeat it.
+        await db.query(`
+          UPDATE pair_notice SET announced_a = oa.write_stamp, announced_b = ob.write_stamp
+          FROM friendships f, consent_owners oa, consent_owners ob
+          WHERE pair_notice.friendship_id = $1 AND f.id = $1 AND oa.friendship_id = $1 AND oa.account_id = f.account_a
+            AND ob.friendship_id = $1 AND ob.account_id = f.account_b
+        `, [id]);
         const friendState = projectConsentState(id, true, true, warmed);
         const authorize: AuthorizeDelivery = async (fresh, protocol) => {
           const current = await activeFriendship(fresh, id, friend);
@@ -196,6 +211,7 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
         deliver([friend], (account) => delivery.standard(account, { kind: "consent.mutual", friendshipId: id },
           () => friendshipPushEligible(pool, id, me, friend, true, config.warmup)));
       }
+      deliver.required(async () => { services.notice?.enqueue(id); }); // after COMMIT: the job decides the rise of v3 writes
       return v2 ? ownOffer : state;
     });
   });
