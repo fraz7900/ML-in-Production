@@ -1796,3 +1796,7 @@ WSL (as your normal user):
     - 1004: legacy OFF takes P S where the design says P X for legacy consent routes.
   - MINORs: 1005 (H-102b cannot tell C S from C X) and 1006 (pre-existing).
   - The fix pass waits for the Opus round 1 (39596630).
+- 23:30 Dec 20:
+  - #143 MERGED by the standing rule as 68a9e88.
+  - #144 retargeted to main. Merge-main chore assigned to 81ee07fe; the own diff is 8de9871..893d73f.
+  - Running: #145 Opus r1, S2b, #144 chore.
