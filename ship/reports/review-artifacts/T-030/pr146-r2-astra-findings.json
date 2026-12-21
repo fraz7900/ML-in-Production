@@ -1,0 +1,77 @@
+{
+  "summary": "PASS. PR #146 round 2, d36300f..50fdd7c62aa9b4647b669af7c1125d51051e5598. All five prior IDs fixed. One new MINOR setup leak, no open gating findings. Only the test file changed. After npm ci --ignore-scripts, building shared and obtaining local DB access, 20/20 complete runs passed (100 tests), consent-v3-routes passed 17/17. All three 1221 cases passed with Opus now 5/5 and after 5/5. With now and the in-memory readReply revert all three returned 500, then passed 3/3 without the transform. No production edits. Ran each Astra mode five times, adapting isolation, foreign and miss to the new helper in a separate wrapper. The historical slowbase mode substitutes the old file. Evidence in pr146-r2-astra-results.log and pr146-r2-astra-probes.log, replay via pr146-r2-astra-run.sh. The during-GET fixture still does setup within the real 1 s cap, so extreme runner delays remain possible.",
+  "findings": [
+    {
+      "id": "F-T-030-1611",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pr141-opus-1221-1223.test.ts",
+      "line": 69,
+      "title": "Foreign waiters no longer mask a reverted readReply",
+      "evidence": "Lines 60 and 68\u201369 identify the holder by its transaction PID and count only backends blocked by it. The pre-GET count stayed zero in all ten isolation and foreign probes. The mutant saw warm-up false then mine true and returned 500 in 5/5 isolated and 5/5 foreign runs.",
+      "test": "pr146-astra-repro.mjs mutant and pr146-r2-astra-probes.mjs isolation/foreign",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1621",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pr141-opus-1221-1223.test.ts",
+      "line": 126,
+      "title": "The release guard and three cases cover both interference timings",
+      "evidence": "The f0446b1 test failed with zero blocked instead of one. Head checks exactly one again inside the holder before writing. All ten external runs passed all three cases. The now interferer could not mask any of the three reverted failures.",
+      "test": "pr146-r2-astra-probes.mjs first and pr146-opus-1621-interferer.mjs now/after",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1612",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pr141-opus-1221-1223.test.ts",
+      "line": 146,
+      "title": "A missed lock observation rolls back cleanly",
+      "evidence": "Lines 71\u201376 bound polling to 10 s. Lines 146\u2013150 abort and settle the holder and request. Delaying observation 1300 ms produced the named GET and holder PID error five times, with zero idle suite transactions each time and no teardown stall.",
+      "test": "pr146-r2-astra-probes.mjs miss",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1622",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pr141-opus-1221-1223.test.ts",
+      "line": 116,
+      "title": "PR description identifies the 1 s lock cap",
+      "evidence": "Verified the GitHub PR body and consent/v3.ts:39,53\u201357 and budget.ts:57. The 2079 ms duration reflects scheduled release and cannot establish the exact CI failure. Adding 900 ms to the original pause reproduced 503 in 5/5 historical controls.",
+      "test": "pr146-astra-repro.mjs slowbase",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1623",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pr141-opus-1221-1223.test.ts",
+      "line": 120,
+      "title": "Direct SQL cites the legacy route",
+      "evidence": "Lines 119\u2013121 identify both writes and explain the omitted stamp. Verified the warm-up update at consent/routes.ts:58 and consent insert at :168.",
+      "test": "Static comparison of lines 119\u2013130 with consent/routes.ts:58,168",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1631",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/pr141-opus-1221-1223.test.ts",
+      "line": 86,
+      "title": "A partial foreign connection failure leaves the successful client open",
+      "evidence": "Promise.all connects both clients before the try block. When the holder connected and the waiter rejected, parkForeignWaiter rejected without calling holder.end(). The probe logged false and failed its cleanup assertion, rescuing the connection itself. No stop handle reaches the caller. Await both connection outcomes with Promise.allSettled and end both clients on failure before rethrowing the original error.",
+      "test": "pr146-r2-astra-probes.mjs MODE=partial, -t \"partial setup cleanup\" from services/backend. See pr146-r2-astra-probes.log.",
+      "decision": null
+    }
+  ]
+}
