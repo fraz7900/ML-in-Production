@@ -1,12 +1,12 @@
 import { once } from "node:events";
+import { setTimeout } from "node:timers/promises";
 
-import { ServerEvent } from "@yaarian/shared";
 import type { HTTPMethods } from "fastify";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 
 import { buildApp } from "./app.js";
 import { readConfig } from "./config.js";
-import { EVENT_PROTOCOL } from "./delivery.js";
+import { Delivery, EVENT_PROTOCOL } from "./delivery.js";
 import { idleMedia, PairLockScenario, type User } from "./pair-lock-harness.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
@@ -48,42 +48,56 @@ async function fixture(slots?: number) {
     close: async () => { await scenario.finish(); await app.close(); await suite.close(); } };
 }
 
-it.skipIf(skipDbTests)("F-T-030-901 socket authorization shares the recipient's one foreground slot", async () => {
+it.skipIf(skipDbTests)("F-T-030-901 (D-181) serializes a recipient's socket authorizations independently of REST", async () => {
   const f = await fixture(1);
+  const subscribe = vi.spyOn(Delivery.prototype, "subscribe");
+  let releaseFirst!: () => void;
+  const holdFirst = new Promise<void>((resolve) => { releaseFirst = resolve; });
   try {
     const [viewer, friend, other] = await f.scenario.users(3) as [User, User, User];
     const pair = await f.scenario.callEnabled(viewer, friend);
     const unrelated = await f.scenario.befriend(viewer, other);
     const lock = await f.lock();
     await f.app.ready();
-    const socket = await f.app.injectWS("/v1/events", {
+    const connect = () => f.app.injectWS("/v1/events", {
       headers: { "sec-websocket-protocol": `${EVENT_PROTOCOL}, ${viewer.sessionToken}` },
     });
+    const firstSocket = await connect();
+    const secondSocket = await connect();
     try {
-      const next = async () => {
-        const [data] = await once(socket, "message", { signal: AbortSignal.timeout(2_500) });
-        const event = ServerEvent.parse(JSON.parse(String(data)));
-        return event.type === "chat.message" ? event.message.text : event.type;
-      };
-      const idle = next();
-      expect((await f.chat(friend, pair, "idle")).statusCode).toBe(201);
-      expect(await idle).toBe("idle");
       const work = f.scenario.start(() => f.chat(viewer, unrelated, "park this message"));
       await lock.blocked(1);
-      const frame = next();
-      expect((await f.chat(friend, pair, "busy")).statusCode).toBe(201);
-      const beforeRelease = await Promise.race([frame, new Promise<string>((resolve) => {
-        setTimeout(() => resolve("waiting"), 300);
-      })]);
+      // Exercise the app's per-socket callbacks concurrently. The ordinary delivery queue serializes dispatch by recipient.
+      const [firstSend, secondSend] = subscribe.mock.calls
+        .filter(([account]) => account === viewer.accountId).map(([, send]) => send);
+      let admitFirst!: () => void;
+      const firstAdmitted = new Promise<void>((resolve) => { admitFirst = resolve; });
+      const first = firstSend!(() => "first", async () => {
+        admitFirst();
+        await holdFirst;
+        return true;
+      });
+      await Promise.race([firstAdmitted, setTimeout(1_500).then(() => { throw new Error("First socket did not enter"); })]);
       expect(work.done).toBe(false);
+
       await lock.release();
       expect((await work.promise).statusCode).toBe(201);
-      expect(await frame).toBe("busy");
+      expect((await f.consent(viewer, pair)).statusCode).toBe(200);
+
+      const frame = once(secondSocket, "message", { signal: AbortSignal.timeout(3_000) });
+      const second = secondSend!(() => "second");
+      const beforeRelease = await Promise.race([frame.then(() => "sent"), setTimeout(300, "waiting")]);
+      releaseFirst();
+      const [[data]] = await Promise.all([frame, first, second]);
+      expect(String(data)).toBe("second");
       expect(beforeRelease).toBe("waiting");
     } finally {
-      socket.terminate();
+      releaseFirst();
+      firstSocket.terminate();
+      secondSocket.terminate();
     }
   } finally {
+    subscribe.mockRestore();
     await f.close();
   }
 }, 15_000);
