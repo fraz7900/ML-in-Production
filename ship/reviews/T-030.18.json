@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "FAIL",
+  "reviewed_head": "fd6389598fcd5137d87417f42a571f11505f0f54",
+  "base": "d880fdf82a442a529db8cbf566ba8b464f94a419",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-5",
+    "agent_id": "811e4549-17eb-4956-8b12-c2990bd08819"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/routes.ts"
+  ],
+  "written_at": "2026-12-21T00:06:18.982645+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-030-921",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/config.ts",
+      "line": 59,
+      "title": "New DB_VIEWER_SLOTS capacity refine is untested and does not enforce 'well below'",
+      "evidence": "D-176 item 1: 'K plus the pre-auth pool is well below the foreground partition size ... sizes are configuration with tested defaults'. The new refine (config.ts:59) is DB_VIEWER_SLOTS + DB_PRE_AUTH_POOL_SIZE < DB_FOREGROUND_POOL_SIZE. No test references DB_VIEWER_SLOTS except the admission.test.ts fixture input; grep for the refine message finds no test. So deleting or inverting the refine would leave the suite green. Strict '<' also accepts K + pre-auth = foreground - 1 (e.g. K=6, pre-auth 3, foreground 10), which is not 'well below'. Suggested fix: a P5-style config test for the rejection boundary, plus either a stated margin or a PR-body note that '<' is the chosen reading of 'well below'.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-030-922",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/admission.ts",
+      "line": 110,
+      "title": "Every REST session lookup now shares the small pre-auth pool and runs before admission; not reflected in the capacity statement",
+      "evidence": "Before 3b, viewer() lookups ran on the 10-connection foreground pool. With the hook, every REST lookup runs on pools.preAuth: default 3, with one connection held permanently by the Revocations LISTEN (config.ts comment), and shared with socket upgrades and expiry rechecks. It runs before admission, and the Redis rate limiter runs after viewer(). So an account whose K slots are full can keep issuing requests, and each one still takes a pre-auth lookup in the same pg pool FIFO as every other viewer's auth before getting its own 503. This follows D-176's bounded pre-auth design, and rate limiting is out of scope, so there is no reproduction and it stays MINOR. The PR-body capacity statement (see F-T-030-903) should say the effective pre-auth capacity is DB_PRE_AUTH_POOL_SIZE - 1, shared server-wide, and that it is bounded only by the rate limiter. Otherwise list it as a follow-up.",
+      "test": null,
+      "decision": null
+    }
+  ]
+}

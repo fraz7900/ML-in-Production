@@ -3447,3 +3447,18 @@ six are the recommended options"). The operator's message, quoted:
   stacked; fresh Astra + Opus reviews each.
 - For the human (FYI, no answer needed unless you object): restoring the database from a backup will require the
   operator to raise CONSENT_ERA before starting the service.
+
+## D-181 (2026-12-21 ~02:45 EST): orchestrator (brief owner): T-030 slice 3b, socket authorization and admission (F-T-030-901)
+
+- Asked by: the orchestrator after round 1 of #135 (Astra T-030.17 FAIL, MAJOR 901: per-event socket authorization
+  uses the foreground pool but never goes through per-account admission, so one account holds K request slots plus
+  socket-authorization connections; Opus T-030.18 FAIL, agrees, and warns that making socket authorization take the
+  account's REST slots would drop events and close the socket of a user whose requests are slow). Not a human decision.
+- Decision: socket authorization gets its own admission class with ONE slot per account (keyed by the recipient's
+  verified account), separate from the K REST slots. Per-account foreground use is therefore bounded by K + 1, which the
+  capacity arithmetic in the PR body states; a second concurrent authorization for the same account waits within its
+  existing 3 s budget, and on expiry the existing behaviour applies (event dropped with the fixed-code warning, as the
+  M1 delivery model allows). D-176's "K slots per account" reads as "K REST slots plus one socket-authorization slot".
+- Also in the fix pass: 902 (P4 covers release after an admitted handler throws 503), 903 and 922 (capacity
+  arithmetic in the PR body, including the shared pre-auth pool's role as a known limit), 921 (a test for the slot-size
+  check in config.ts and a margin so K + 1 + the pre-auth pool stays clearly below the foreground size).
