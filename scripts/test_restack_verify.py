@@ -372,13 +372,12 @@ def test_sibling_directories_in_same_critical_area_overlap(tmp_path, monkeypatch
 @pytest.mark.parametrize(
     "base_file",
     [
-        "projects/yaarian/package-lock.json",
         ".github/workflows/yaarian.yml",
         "scripts/check_ship.py",
         "schemas/x.json",
     ],
 )
-def test_parent_directory_and_unrelated_critical_globs_are_disjoint(tmp_path, monkeypatch, capsys, base_file):
+def test_unrelated_critical_globs_are_disjoint(tmp_path, monkeypatch, capsys, base_file):
     heads = restack(tmp_path, monkeypatch, pr_file="projects/yaarian/apps/mobile/x.ts", base_file=base_file)
     write_file(tmp_path, "ship/critical_paths.txt", "schemas/**\n.github/**\nscripts/check*.py\n")
 
@@ -517,11 +516,13 @@ def test_merge_shape_and_recomputed_tree(tmp_path, monkeypatch, kind):
 
 
 def test_clean_merge_requires_forward_base_movement(tmp_path, monkeypatch):
-    _, new = restack(tmp_path, monkeypatch)
+    old, new = restack(tmp_path, monkeypatch)
     base = git(tmp_path, "rev-parse", "main")
     monkeypatch.chdir(tmp_path)
 
-    result = restack_verify.clean_merges([new], tmp_path, base, base)
+    result = restack_verify.clean_merges(
+        [new], tmp_path, base, base, old_head=old, new_head=new, base_tip=base
+    )
 
     assert result["inputs"]["merges"][0]["matches"]
     assert not result["passed"]
@@ -567,3 +568,74 @@ def test_gh_error_is_tool_error(tmp_path, monkeypatch):
     write_file(tmp_path, "bin/gh", "#!/bin/sh\nexit 1\n")
 
     assert verify(tmp_path, monkeypatch, heads) == 2
+
+
+@pytest.mark.parametrize(
+    ("case", "issue"),
+    [
+        ("rebase_empty", "redundant merge"),
+        ("reverse", "first parent does not descend"),
+        ("side", "second parent is outside"),
+    ],
+)
+def test_added_merge_must_advance_the_reviewed_branch(tmp_path, monkeypatch, capsys, case, issue):
+    old, new = restack(tmp_path, monkeypatch)
+
+    def merge(tree, first, second):
+        return git(tmp_path, "commit-tree", f"{tree}^{{tree}}", "-p", first, "-p", second, "-m", case)
+
+    if case == "rebase_empty":
+        git(tmp_path, "switch", "--detach", "main")
+        git(tmp_path, "cherry-pick", old)
+        new = merge("HEAD", "HEAD", "main")
+        assert git(tmp_path, "rev-parse", f"{new}^{{tree}}") == git(
+            tmp_path, "rev-parse", f"{new}^1^{{tree}}"
+        )
+    elif case == "reverse":
+        new = merge(new, "main", old)
+    else:
+        side = merge("main", "main", f"{old}^")
+        new = merge(new, old, side)
+
+    assert verify(tmp_path, monkeypatch, point_at(tmp_path, monkeypatch, old, new)) == 1
+    assert capsys.readouterr().out == "NOT_ELIGIBLE: clean_merge\n"
+    inputs = evidence(tmp_path, new)["checks"]["clean_merge"]["inputs"]
+    assert inputs["reviewed_head_preserved"] is (case != "rebase_empty")
+    merge_info = next(entry for entry in inputs["merges"] if entry["commit"] == new)
+    assert merge_info["matches"]
+    assert any(reason.startswith(issue) for reason in merge_info["history_issues"])
+
+
+def test_redundant_merge_after_valid_merge_is_ineligible(tmp_path, monkeypatch, capsys):
+    old, clean = restack(tmp_path, monkeypatch)
+    new = git(
+        tmp_path, "commit-tree", f"{clean}^{{tree}}", "-p", clean, "-p", "main", "-m", "Merge main again"
+    )
+
+    assert verify(tmp_path, monkeypatch, point_at(tmp_path, monkeypatch, old, new)) == 1
+    assert capsys.readouterr().out == "NOT_ELIGIBLE: clean_merge\n"
+
+
+@pytest.mark.parametrize(
+    ("pr_file", "base_file", "expected"),
+    [
+        ("feature/change.txt", "feature/sub/x.txt", 1),
+        ("projects/yaarian/apps/mobile/x.ts", "projects/yaarian/package-lock.json", 1),
+        ("feature/change.txt", "feature-other/sub/x.txt", 0),
+        ("feature/change.txt", "README.md", 0),
+    ],
+)
+def test_directory_overlap_respects_ancestry(tmp_path, monkeypatch, capsys, pr_file, base_file, expected):
+    heads = restack(tmp_path, monkeypatch, pr_file=pr_file, base_file=base_file)
+
+    assert verify(tmp_path, monkeypatch, heads) == expected
+    assert capsys.readouterr().out == ("NOT_ELIGIBLE: disjoint_areas\n" if expected else "ELIGIBLE\n")
+
+
+def test_pass_verdict_with_inconclusive_gate_blocks(tmp_path, monkeypatch, capsys):
+    heads = restack(tmp_path, monkeypatch)
+    path = tmp_path / "ship/reviews/T-031.1.json"
+    path.write_text(json.dumps({**json.loads(path.read_text()), "gate": "INCONCLUSIVE"}))
+
+    assert verify(tmp_path, monkeypatch, heads) == 1
+    assert capsys.readouterr().out == "NOT_ELIGIBLE: originals_valid\n"

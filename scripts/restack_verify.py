@@ -109,8 +109,32 @@ def same_content(old_range: str, new_range: str, merges: list[str]) -> dict[str,
     )
 
 
-def clean_merges(merges: list[str], scratch: Path, old_base: str, new_base: str) -> dict[str, object]:
-    forward = old_base != new_base and git_text("merge-base", old_base, new_base) == old_base
+def is_ancestor(ancestor: str, descendant: str) -> bool:
+    result = run(
+        "git",
+        "--no-optional-locks",
+        "merge-base",
+        "--is-ancestor",
+        ancestor,
+        descendant,
+        env={**os.environ, "GIT_NO_LAZY_FETCH": "1"},
+        allow_one=True,
+    )
+    return result.returncode == 0
+
+
+def clean_merges(
+    merges: list[str],
+    scratch: Path,
+    old_base: str,
+    new_base: str,
+    *,
+    old_head: str,
+    new_head: str,
+    base_tip: str,
+) -> dict[str, object]:
+    forward = old_base != new_base and is_ancestor(old_base, new_base)
+    reviewed_head_preserved = is_ancestor(old_head, new_head)
     results = []
     if merges:
         objects = scratch / "objects"
@@ -126,7 +150,17 @@ def clean_merges(merges: list[str], scratch: Path, old_base: str, new_base: str)
             tree, *parents = git_text("show", "-s", "--format=%T %P", commit).split()
             auto_tree = None
             exit_code = None
+            history_issues = []
             if len(parents) == 2:
+                first, second = parents
+                if not is_ancestor(old_head, first):
+                    history_issues.append("first parent does not descend from the reviewed head")
+                if not is_ancestor(second, base_tip):
+                    history_issues.append("second parent is outside the declared base history")
+                if is_ancestor(second, first):
+                    history_issues.append(
+                        "redundant merge: second parent is already an ancestor of the first"
+                    )
                 result = run(
                     "git",
                     "--no-optional-locks",
@@ -138,6 +172,8 @@ def clean_merges(merges: list[str], scratch: Path, old_base: str, new_base: str)
                 )
                 exit_code = result.returncode
                 auto_tree = os.fsdecode(result.stdout).splitlines()[0]
+            else:
+                history_issues.append("expected exactly two parents")
             results.append(
                 {
                     "commit": commit,
@@ -145,15 +181,20 @@ def clean_merges(merges: list[str], scratch: Path, old_base: str, new_base: str)
                     "tree": tree,
                     "automatic_tree": auto_tree,
                     "exit_code": exit_code,
+                    "history_issues": history_issues,
                     "matches": exit_code == 0 and tree == auto_tree,
                 }
             )
     return check(
-        forward and bool(results) and all(entry["matches"] for entry in results),
+        forward
+        and reviewed_head_preserved
+        and bool(results)
+        and all(entry["matches"] and not entry["history_issues"] for entry in results),
         merges=results,
         old_base=old_base,
         new_base=new_base,
         forward_base_move=forward,
+        reviewed_head_preserved=reviewed_head_preserved,
     )
 
 
@@ -174,6 +215,13 @@ def critical_globs() -> list[str]:
     ]
 
 
+def directories_overlap(left: PurePosixPath, right: PurePosixPath) -> bool:
+    # Root-level files share the root directory with one another only.
+    return left == right or (
+        bool(left.parts and right.parts) and (left in right.parents or right in left.parents)
+    )
+
+
 def disjoint(old_base: str, new_base: str, pr_paths: list[str], globs: list[str]) -> dict[str, object]:
     base_paths = paths_changed(f"{old_base}..{new_base}")
     pr_dirs = {PurePosixPath(path).parent for path in pr_paths}
@@ -181,7 +229,8 @@ def disjoint(old_base: str, new_base: str, pr_paths: list[str], globs: list[str]
     overlaps = [
         path
         for path in base_paths
-        if PurePosixPath(path).parent in pr_dirs or any(fnmatchcase(path, pattern) for pattern in pr_areas)
+        if any(directories_overlap(PurePosixPath(path).parent, pr_dir) for pr_dir in pr_dirs)
+        or any(fnmatchcase(path, pattern) for pattern in pr_areas)
     ]
     protected_paths = [path for path in base_paths if protected(path)]
     return check(
@@ -296,7 +345,7 @@ def verify(args: argparse.Namespace) -> int:
     base_tip = resolve_commit(base_ref)
     old_base, new_base = (git_text("merge-base", base_tip, head) for head in (old_head, new_head))
     old_range, new_range = f"{old_base}..{old_head}", f"{new_base}..{new_head}"
-    merges = git_text("rev-list", "--merges", new_range, f"^{old_head}").splitlines()
+    merges = git_text("rev-list", "--merges", new_head, f"^{old_head}", f"^{base_tip}").splitlines()
     pr_paths = sorted(set(paths_changed(old_range)) | set(paths_changed(new_range)))
     globs = critical_globs()
 
@@ -306,7 +355,9 @@ def verify(args: argparse.Namespace) -> int:
         scratch = Path(directory)
         checks = {
             "same_pr_content": same_content(old_range, new_range, merges),
-            "clean_merge": clean_merges(merges, scratch, old_base, new_base),
+            "clean_merge": clean_merges(
+                merges, scratch, old_base, new_base, old_head=old_head, new_head=new_head, base_tip=base_tip
+            ),
             "disjoint_areas": disjoint(old_base, new_base, pr_paths, globs),
             "ci": ci(new_head, repo_args),
             "originals_valid": originals(old_head, pr_paths, globs),
