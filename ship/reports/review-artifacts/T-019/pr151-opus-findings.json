@@ -1,0 +1,17 @@
+{
+  "summary": "Opus round-1 review of PR #151 at head 217b2db502cd4bcc4e864e7a3228e688ef5ac949. Verdict: PASS. (1) Docker stderr: every Docker call in webhook-stack.test.ts (ps, inspect, exec) now goes through runDocker. Its only catch throws a new Error whose message is built from a fixed code plus a numeric exit status, or 'unknown' for a signal kill (code null) or a spawn failure (code 'ENOENT'). No cause is attached and neither stderr nor the original message is read, so no error path carries stderr. (2) Mutation proof: adding String(error.stderr) to the runDocker message fails the F-T-019-2481 test ('webhook_stack_docker_failed:1dial tcp…'). Adding local.address to leakCodes fails the F-T-019-2491 test, and the new 8-hex check is the assertion that fails ('tcp:01:27880:0100007F,…' not to match /[0-9A-F]{8}/i). Both edits were reverted and git status and git diff are empty. (3) The stack checks are not weakened: the Docker arguments are unchanged, the container count and containerProblems checks and the leak assertions in webhook-stack.test.ts are untouched, and only the source of stdout changed. The 2461 test loses its vacuous message-regex assertion but keeps the exact toEqual on the codes and gains a real address check. (4) 192.0.2.17 does not conflict with the rule. RFC 5737 TEST-NET-1 is reserved for documentation and is never routed, so it identifies no host. The rule (tasks/T-011.c2.fix*.md, T-020.p2.fix*.md) targets saved logs and artifacts that could expose real environment details. main already uses 192.0.2.10 in apps/mobile/__tests__/roomTokenPolicy.test.ts:81-82. No finding. Commands: from projects/yaarian, npm ci --ignore-scripts and npm run typecheck (pass; it builds @yaarian/shared first). eslint on the 3 changed files passes. From services/backend, npx vitest run src/webhook-stack-env.test.ts src/webhook-stack.test.ts gives 31 passed and 7 skipped (stack-gated), matching the PR body. Note: before shared is built, webhook-stack.test.ts fails to resolve @yaarian/shared. This is an environment issue only. One MINOR, pre-existing finding goes to the backlog; it does not fail the gate.",
+  "findings": [
+    {
+      "id": "F-T-019-2621",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/webhook-stack.test.ts",
+      "line": 46,
+      "title": "JSON.parse of docker inspect stdout can quote raw Docker output in its SyntaxError",
+      "evidence": "runDocker strips stderr from Docker failures, but dedicatedContainer still passes Docker stdout to JSON.parse directly. Node 24 puts a snippet of the input in its SyntaxError (e.g. \"Unexpected token 'd', \\\"dial tcp 1\\\"... is not valid JSON\"), so non-JSON stdout from a successful command would reach the failure message without a fixed code. The risk is low because docker inspect with exit 0 prints JSON. The JSON.parse existed before this PR (the line was only rewired), and the gap is outside the 2481 scope (stderr). Suggested fix: wrap the parse and throw webhook_stack_inspect_invalid.",
+      "test": "node ship/reports/review-artifacts/T-019/pr151-opus-json-parse-repro.mjs (exits 1, printing LEAK)",
+      "decision": null
+    }
+  ]
+}
