@@ -6,10 +6,12 @@ import {
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Pool, PoolClient } from "pg";
 
-import type { AdmissionScope } from "./admission.js";
+import { Admission, type AdmissionScope } from "./admission.js";
+import { deadlineAfter, remainingMs } from "./auth/deadline.js";
 import { Revocations } from "./auth/revocations.js";
 import { authenticate, type Session } from "./auth/routes.js";
 import { SOCKET_AUTHORIZE_BUDGET_MS, transactWithin } from "./budget.js";
+import { SOCKET_AUTHORIZATION_SLOTS } from "./config.js";
 import { lockPairKeys, one, transact, type AppPools, type CommitHooks, type Db } from "./db.js";
 import { HttpError } from "./http.js";
 import type { RateLimiter } from "./limits.js";
@@ -288,7 +290,8 @@ export function registerEvents(app: FastifyInstance, pools: AppPools, delivery: 
   }
   const revocations = new Revocations(pools.preAuth);
   // Structural bound: socket-authorization transactions never hold more than WORKERS pool connections.
-  const authorizations = new Gate(WORKERS);
+  const authorizations = new Admission(WORKERS);
+  const recipientAuthorizations = new Admission(SOCKET_AUTHORIZATION_SLOTS);
   app.addHook("preClose", async () => revocations.close());
   const sessions = new WeakMap<FastifyRequest, { session: Session; token: string; protocol: EventProtocol }>();
   void app.register(websocket, {
@@ -314,6 +317,7 @@ export function registerEvents(app: FastifyInstance, pools: AppPools, delivery: 
     }, (socket, request) => {
       const { session, token, protocol } = sessions.get(request)!;
       if (socket.protocol !== protocol) { socket.terminate(); return; }
+      const connection = new AbortController();
       let sequence = Promise.resolve();
       let expiryTimer: NodeJS.Timeout | undefined;
       const close = () => {
@@ -332,8 +336,16 @@ export function registerEvents(app: FastifyInstance, pools: AppPools, delivery: 
         expiryTimer = setTimeout(() => { void current(pools.preAuth).then(scheduleExpiry).catch(close); }, delay);
         expiryTimer.unref();
       };
+      const authorizeSocket = (operation: (client: PoolClient) => Promise<void>) => {
+        if (socket.readyState !== socket.OPEN) return;
+        const deadline = deadlineAfter(SOCKET_AUTHORIZE_BUDGET_MS);
+        // Wait for the recipient's slot before claiming global capacity. Admission and the transaction share one budget.
+        return recipientAuthorizations.run(session.accountId, connection.signal, deadline, () =>
+          authorizations.run("socket", connection.signal, deadline, () =>
+            transactWithin(pools.foreground, Math.floor(remainingMs(deadline)), operation)));
+      };
       const send: Send = (serialize, authorize, ring) => {
-        sequence = sequence.then(() => authorizations.run(() => transactWithin(pools.foreground, SOCKET_AUTHORIZE_BUDGET_MS, async (client) => {
+        sequence = sequence.then(() => authorizeSocket(async (client) => {
           if (socket.readyState !== socket.OPEN) return;
           // Keys before the session row (design section 3). The budget bounds every wait of this transaction.
           if (authorize?.pair) await lockPairKeys(client, [...authorize.pair], "shared");
@@ -357,7 +369,8 @@ export function registerEvents(app: FastifyInstance, pools: AppPools, delivery: 
           if (socket.readyState !== socket.OPEN) return;
           if (socket.bufferedAmount < 256_000) socket.send(serialize(protocol, minted));
           else delivery.warnDropped();
-        }))).catch((error: unknown) => {
+        })).catch((error: unknown) => {
+          if (connection.signal.aborted) return;
           if (!(error instanceof HttpError && error.status < 500)) delivery.warnDropped();
           close();
         });
@@ -374,7 +387,10 @@ export function registerEvents(app: FastifyInstance, pools: AppPools, delivery: 
       sequence = current(pools.preAuth).then(scheduleExpiry).catch(close);
       socket.on("message", close);
       socket.on("error", () => socket.terminate());
-      socket.once("close", unsubscribe);
+      socket.once("close", () => {
+        connection.abort();
+        unsubscribe();
+      });
     });
   });
 }

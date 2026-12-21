@@ -8,10 +8,19 @@ import { POOL_CHECKOUT_TIMEOUT_MS, type AppPools, type Db } from "./db.js";
 type Release = () => void;
 type Bucket = { active: number; waiting: Set<() => boolean> };
 
-class Admission {
+export class Admission {
   private readonly accounts = new Map<string, Bucket>();
 
   constructor(private readonly slots: number) {}
+
+  async run<T>(account: string, signal: AbortSignal, deadline: Deadline, task: () => Promise<T>): Promise<T> {
+    const release = await this.acquire(account, signal, deadline);
+    try {
+      return await task();
+    } finally {
+      release();
+    }
+  }
 
   async acquire(account: string, signal: AbortSignal, deadline: Deadline): Promise<Release> {
     const expired = () => signal.aborted || remainingMs(deadline) <= 0;
