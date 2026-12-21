@@ -12,6 +12,7 @@ import { registerChat } from "./chat.js";
 import { readConfig, type Config } from "./config.js";
 import { registerConsent, warmEligibleFriendships } from "./consent/routes.js";
 import { enforceEraBarrier } from "./consent/era.js";
+import { findNoticePairs, NOTICE_SWEEP_INTERVAL_MS, NoticeQueue, runNoticeJob } from "./consent/notice.js";
 import { orderedDelivery, registerConsentV3 } from "./consent/v3.js";
 import { CLIENT_EXPIRY_MARGIN_MS, DEFAULT_STATEMENT_TIMEOUT_MS, migrate, POOL_CHECKOUT_TIMEOUT_MS, type AppPools } from "./db.js";
 import { change, Delivery, registerEvents, type Push } from "./delivery.js";
@@ -129,8 +130,16 @@ export function buildApp(options: Options = {}) {
     return reply.code(statusCode).send({ error: code });
   });
 
-  const services = {
+  // The pair notice job queue (T-029 S2b): jobs run on the maintenance pool, at most two at once.
+  const notice = new NoticeQueue({
+    run: (friendshipId) => runNoticeJob({ ...services, pool: maintenancePool }, friendshipId),
+    find: () => findNoticePairs(maintenancePool),
+    onError: () => logging.logger.error("notice_job_failed"),
+  });
+  app.decorate("notice", notice);
+  const services: Services = {
     pool, config, delivery: new Delivery(options.push, logging.warnDeliveryDropped), rate: new RateLimiter(redis, options.redisPrefix),
+    notice,
     media: options.media ?? liveKitMedia(config),
     warnRoomCleanup: logging.warnRoomCleanup,
     warnUnpersistedRemoval: logging.warnUnpersistedRemoval,
@@ -196,6 +205,7 @@ export function buildApp(options: Options = {}) {
   let timer: NodeJS.Timeout | undefined;
   let maintenance: Promise<void> | undefined;
   let sweep: ReturnType<typeof startSweep> | undefined;
+  let noticeTimer: NodeJS.Timeout | undefined;
   if (options.maintenance) {
     app.addHook("onReady", async () => {
       await redis.ping();
@@ -212,6 +222,8 @@ export function buildApp(options: Options = {}) {
         })().catch(() => logging.logger.error("maintenance")).finally(() => { maintenance = undefined; });
       }, 1000);
       timer.unref();
+      noticeTimer = setInterval(() => { notice.sweep().catch(() => logging.logger.error("notice_sweep")); }, NOTICE_SWEEP_INTERVAL_MS);
+      noticeTimer.unref();
       if (config.LIVEKIT_SWEEP_ENABLED) {
         sweep = startSweep(maintenanceServices, { retain: removals.retain }, () => logging.logger.error("sweep"));
       }
@@ -221,6 +233,8 @@ export function buildApp(options: Options = {}) {
     closing = true;
     await startup?.catch(() => undefined);
     clearInterval(timer);
+    clearInterval(noticeTimer);
+    await notice.close();
     await maintenance;
     await sweep?.close();
     await webhook?.close();

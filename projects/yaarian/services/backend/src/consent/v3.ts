@@ -32,7 +32,7 @@ import { warmedProjection } from "./warmup.js";
  * are released at t+2 s after the transaction has finished; offers are sealed with expiry t+60 s from ingress, not from
  * sealing; a confirm whose receipt expires at or before its scheduled release gets 410 (F-T-030-1203). A v3 write echoes one
  * v3-only `consent.updated` to the writer's own sockets, queued after COMMIT and after that release (W5 "hold echo to release",
- * slice 6b); there is no friend event or push from v3 until the S3 notice job.
+ * slice 6b); there is no friend event or push from v3 until the S2b notice job.
  * The writer and op nonces are never echoed or logged: they appear only in the request.
  */
 type PairScope = Omit<OrderedConsentScope, "warmedUp">;
@@ -158,6 +158,8 @@ async function writeConsent(db: PoolClient, services: Services, arrival: Arrival
   const { mine, mutual, warmedUp, ownVersion } = decision.offer;
   const offer = await sealOffer(db, request, { friendshipId: id, mine, mutual, warmedUp }, ownVersion);
   const state = projectConsentState(id, mine, mutual, warmedUp);
+  // After COMMIT (and the W5 release): the notice job decides the rise, never this request (S2b).
+  deliver.required(async () => services.notice?.enqueue(id));
   deliver([me], (account) => services.delivery.event([account], { type: "consent.updated", state }, undefined, undefined, offer));
   return { status: 200, body: OrderedConsentReply.parse({ offer, high: decision.high }) } as const;
 }
