@@ -4,35 +4,38 @@
   "status": "done",
   "agent": {
     "role": "implementer",
-    "provider": "claude4/claude-sonnet-5-5",
-    "agent_id": "acd9da2f-f492-48f5-a9d2-6484146c7f80"
+    "provider": "claude5/claude-sonnet-5-5",
+    "agent_id": "056dcc21-e3d5-4612-bcdb-28126232b0ac"
   },
-  "branch": "agent/T-029-notice-backlog",
-  "head_commit": "b9df518644dbefba00fffcde6d3aa004ea2fb745",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-notice-backlog",
+  "branch": "agent/T-029-s3a-keyed-lockcall",
+  "head_commit": "deed9dac036e6bcb5fe234ddb8d2843dce0cdc3f",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s3a",
   "files_changed": [
-    "projects/yaarian/services/backend/src/consent/notice.ts",
-    "projects/yaarian/services/backend/src/logging.ts",
-    "projects/yaarian/services/backend/src/app.ts",
-    "projects/yaarian/services/backend/src/notice-log.test.ts",
-    "projects/yaarian/services/backend/src/pr155-r2-astra.test.ts",
-    "projects/yaarian/services/backend/src/consent-notice.test.ts",
-    "projects/yaarian/services/backend/src/test-db.test.ts"
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/calls/terminal.ts",
+    "projects/yaarian/services/backend/src/lock-sites.ts",
+    "projects/yaarian/services/backend/src/pair-lock-harness.ts",
+    "projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts",
+    "projects/yaarian/services/backend/src/lock-sites.calls-lockcall.test.ts",
+    "projects/yaarian/services/backend/src/pair-lock-deadlock.test.ts",
+    "projects/yaarian/services/backend/src/backend.test.ts",
+    "projects/yaarian/services/backend/src/accept-marker.test.ts"
   ],
   "commands_run": [
-    "vitest run src/{pr155-r2-astra,consent-notice,notice-log,notice-queue,notice-warmup,lock-sites.notice,test-db,sweep}.test.ts",
+    "npx vitest run src/<file>.test.ts (single files)",
     "npm run typecheck",
-    "eslint on the 7 changed files"
+    "npm run lint",
+    "bash scripts/check.sh"
   ],
-  "test_output_tail": "1581 pr155-r2-astra (red a6aa352, green); 1582 consent-notice P-deadlock guard (red, green); 1591 notice-log x2 (red, green); 1881/1891 test-db release test: green on a6aa352 (stricter assertion), fails under skip-free-candidate mutation. After fix: astra 1/1, consent-notice 8/8, notice-log 2/2, notice-queue 4/4, notice-warmup 7/7, lock-sites.notice 13/13, test-db 8/8, sweep 21/21, typecheck 0, eslint 0. No full suite, no check.sh run.",
+  "test_output_tail": "S3a files green singly: calls-keyed-lockcall 11, lock-sites* 32, pair-lock* 18, backend 86, accept-marker 23, join-check 42, join-removal 29, media 35, consent-s2a-locks 17. Failing on 0bb4e26 (commit 3ca2345): H-150 mint, stale-ringing projection, H-111 F GET, H-111 repeated end holds no key, 7 S0-9 scan tests. Green on main (guards): H-2044 both, H-150 control, H-111 chat/block, H-102c, re-entrant P-deadlock. No full suite run.",
   "metrics_files": [
-    "branch=agent/T-029-notice-backlog",
-    "head=b9df518",
-    "lines_vs_origin_main=+125/-11 (7 files)"
+    "branch=agent/T-029-s3a-keyed-lockcall",
+    "head=deed9da",
+    "vs origin/main d16aa4b: 9 files, +462/-17 (incl. ~350 test lines)"
   ],
   "assumptions": [
-    "1591: logger.error(notice_job_failed) was sanitized to {error:internal}, so no fixed code ever logged; added logging.warnNotice (codes notice_dropped, notice_job_failed, notice_sweep_failed, one line per code per 60 s), optional NoticeHandlers.onDropped. Also routed the sweep failure (same bug) to notice_sweep_failed. 1881/1891 cannot fail on the unmodified allocator (test-sensitivity only); proven by mutation. No lock set, shared or dependency change. dcg blocked a git checkout restore and a dynamic redirect; neither was bypassed."
+    "Design consult (claude5 opus-5-5 plan mode; list_profiles tool not exposed, profile name inferred): GET writes nothing for stale ringing AND accepted-past-deadline (projects expired/ended); sweeps persist. Fixtures changed with identical assertions (D-155 item 2): backend.test.ts 'suppresses ringing...' (adds a cancel action to persist the expiry) and 'fences a held mint-time CreateRoom through expiry' (terminating step = mint token; final check still GET); accept-marker 'duration' exit (adds a repeated end after the GET). Behaviour change: GET on an accepted call just past deadline now 200 ended (was 503). Design table row 'Terminal call path: GET on ended' contradicts prose; implemented prose (terminal path = actions only). lockCall reads accounts after the call FU (rule 108). harness: optional media arg. H-2044 is already green on 0bb4e26 (cannot be red on this base)."
   ],
   "open_questions": [],
-  "written_at": "2026-12-21T09:40:52.583690+00:00"
+  "written_at": "2026-12-21T09:42:13.299015+00:00"
 }

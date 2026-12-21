@@ -4156,3 +4156,25 @@ six are the recommended options"). The operator's message, quoted:
   - Items 1 and 2 are already pushed (c3258ad, 68fc786).
   - Item 3 (1842) goes to Sol now.
   - Then one narrow check from Astra and one from Opus, limited to those IDs.
+
+## D-214 (2026-12-21 04:42 EST): orchestrator (spec owner): T-029 S3a size and the design-note terminal-path row
+
+- Asked by: the S3a implementer (056dcc21). This is not a human decision.
+- Q1, size.
+  - S3a at deed9da is 462 lines added and 17 removed, about 350 of them tests.
+  - Decision: accepted as test-heavy with no split, as in D-209 and D-212.
+  - It has one critical area (`calls/**`). The changes in `lock-sites.ts` and the test harness are outside the
+    critical paths.
+- Q2, design note.
+  - Section 3's class-table row "Terminal call path: repeated end, GET on ended | call FU" contradicts that section's
+    prose and H-111/H-150. Those say GET call is a plain projection with no locks.
+  - Decision: the prose and H-111/H-150 govern. GET (including GET on an ended call) is a lock-free projection. The
+    terminal path covers actions only (a repeated end).
+  - The table-row fix is owed on the human-only docs PR #115, as a later docs commit. It does not block S3a.
+- Q3, the behaviour change and fixtures (noted for the reviewers):
+  - GET on an accepted call just past its deadline now returns 200 `ended`, where it used to return 503. It is a
+    projection; the sweeps and the next mutation persist the change.
+  - Three existing tests that relied on GET writing now persist through the next mutation, with the same assertions
+    (D-155 item 2). They are listed in the PR body, and both reviewers check them.
+- Consultant: the implementer consulted claude5 Opus in plan mode (the profile tool did not show
+  `design-opus-claude5`), and it agreed that GET writes nothing. Accepted.
