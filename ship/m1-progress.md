@@ -1807,3 +1807,9 @@ WSL (as your normal user):
   - Live webhook-stack 7/7 on the implementer's own project.
   - #144 round-2 delta plus restack: Astra started (codex-personal). The Opus round 2, with live docker, follows.
   - Running: #145 Opus r1, S2b, #144 Astra r2.
+- 23:15 Dec 20 (real clock):
+  - CORRECTION: the entries stamped ~23:25 to ~23:40 above actually happened between about 23:05 and 23:13.
+  - The first #144 Astra r2 attempt (4be0f514, codex-personal) hit the Codex limit before starting, so it counts as
+    not run. It was relaunched fresh after the 23:14 reset.
+  - Allowed: the S2b agent's own-worktree file writes (migration 020, warmup.ts, routes.ts edit); no deletions.
+  - Running: #145 Opus r1, S2b, #144 Astra r2.
