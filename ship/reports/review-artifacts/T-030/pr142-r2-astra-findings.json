@@ -1,0 +1,41 @@
+{
+  "summary": "PASS at 6a296f422e6156db895732566a96d1217f8898da for PR #142 Astra round 2, c9d6ed6..6a296f4 only. All three findings fixed. No new or regression findings. Backend src/consent-v3-delivery.test.ts passed 9/9 before and after isolated reversions, including 1323 with recipient off and friend on. All edits restored, tracked diff clean. CI check 50706706886 passed. Yaarian 50706706890 failed at this head in src/consent-v3-routes.test.ts on 'GET answers a strict reply' (503 instead of 200). That case passed locally in isolation. Cause unresolved, no demonstrated delta regression. No full suite or check.sh run.",
+  "findings": [
+    {
+      "id": "F-T-030-1301",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 96,
+      "title": "Dispatch can report mutual consent when the two users were never on together",
+      "evidence": "Both EXISTS checks share one SQL snapshot and mutual requires both. The adapted v2 PUTs reach dispatch minting on A's v3 socket under D-184. They preserve A ON, A OFF, B ON, the pause, the nonempty delivery check and the assertion on every frame. Reverting only the toggle reads reproduced mutual=true at line 190 despite no overlap. The trigger change preserves coverage.",
+      "test": "projects/yaarian/services/backend/src/consent-v3-delivery.test.ts:160",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1302",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/delivery.ts",
+      "line": 413,
+      "title": "A revoked legacy mutual rise still reaches v3 sockets",
+      "evidence": "V3 now applies the producer's current mutual and write-stamp checks and keeps its own ordered offer. Reverting only the authorization hunk returned one v3 event and zero v2 events after revocation instead of zero on both at line 222.",
+      "test": "projects/yaarian/services/backend/src/consent-v3-delivery.test.ts:193",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1303",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 155,
+      "title": "Writer echoes arrive before scheduled release and receipt expiry moves with dispatch",
+      "evidence": "D-184 and W5 require the PUT's sealed offer on its writer-only echo. changeWithin waits for release before dispatch. Reverting only sealed echo handling gave expiry 62,006 ms from start against the 60,100 ms ceiling at line 247. Independently removing the release wait gave arrival at 402 ms against the 1,990 ms floor at line 246. Both checks pass at head.",
+      "test": "projects/yaarian/services/backend/src/consent-v3-delivery.test.ts:225",
+      "decision": "D-184"
+    }
+  ]
+}

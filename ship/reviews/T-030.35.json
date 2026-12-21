@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "PASS",
+  "reviewed_head": "6a296f422e6156db895732566a96d1217f8898da",
+  "base": "47e1ab86e0b0b96c8b7a9a7c26db7167717bf377",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-5",
+    "agent_id": "6e837855-626b-46b5-870f-02f90c1fc72c"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/v3.ts"
+  ],
+  "written_at": "2026-12-21T01:38:14.374454+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 6a296f422e6156db895732566a96d1217f8898da for PR #142 (T-030 slice 6b), Opus second reviewer round 2, delta c9d6ed6..6a296f4. F-T-030-1321 (=1301), 1322 (=1302), 1323 and 1324 (=1303, per D-184) are fixed; no new or regression findings. Evidence: backend src/consent-v3-delivery.test.ts 9/9 at head; each fix reverted in isolation with the Edit tool makes its test fail (1321 revert -> 1301 test fails: offer mutual true; 1322 revert -> 1302 test fails: [1,0] vs [0,0] frames; 1324 revert (echo minted at dispatch) -> 1303 test and the echo test fail: receipt expiry 62001 ms vs < 60100; mutual = friend (leak) -> 1323 and 1301 tests fail); all reverts restored, tracked diff clean. NOTE, not a delta finding: the required CI check `yaarian` is red at this head (run 50706706890; also at 2c0f1c4, run 50706122484): src/consent-v3-routes.test.ts:155 'GET answers a strict reply...' got 503 instead of 200 (1 of 740). The test and the GET route belong to #141 (the base of this stacked PR), the GET path is unchanged by the fix delta apart from the one-statement toggle read, and the failure already happened before the fix commit; the file passed 14/14 twice locally. Most likely a W5 2 s budget exhaustion under CI load among the file's it.concurrent tests sharing one 10-connection foreground pool. Cause not established; it must be resolved (rerun or a #141 fix) before merge because the check is required, but it does not fail this delta review.",
+    "reviewed_head": "6a296f422e6156db895732566a96d1217f8898da",
+    "base": "c9d6ed6",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "id": "F-T-030-1321",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+        "line": 95,
+        "title": "Dispatch mint could report mutual=true when the two users were never on together (=F-T-030-1301)",
+        "evidence": "bothToggles reads both consent rows in ONE SELECT (two EXISTS subqueries). transactWithin issues a plain BEGIN (READ COMMITTED; no default_transaction_isolation override in the repo), and under READ COMMITTED a single statement, subqueries included, runs on one snapshot, so mine and friend come from the same instant and mutual = mine && friend is true only if both rows existed together. ownState is shared by the dispatch mint, the GET reply and readReply. The warm-up is still read after the toggles (monotonic, F-T-030-1221). Revert to the two-statement read (mine, warm-up, friend) -> '1301 never mints mutual...' fails (expected mutual false, received an offer with mutual true); restored -> passes. The committed 1301 test changes only the trigger (legacy v2 PUTs instead of v3 PUTs); hook and assertions are byte-identical to Astra's patch pr142-astra-1301-1303.patch. Under D-184 a v3 PUT's echo no longer goes through the dispatch mint, so the original trigger would have passed vacuously; the legacy trigger still drives orderedDelivery.mint -> ownState (the hook's own_version marker and the 'SELECT 1 FROM consents' + args[1]=A match the new combined statement) and pauses after the first toggle read, which is the race of the finding. Judged a legitimate change, not a weakening.",
+        "verified_by": "cd projects/yaarian/services/backend && npx vitest run src/consent-v3-delivery.test.ts (9/9 at head; 1 failed with the revert)",
+        "decision": null,
+        "test": "cd projects/yaarian/services/backend && npx vitest run src/consent-v3-delivery.test.ts (9/9 at head; 1 failed with the revert)"
+      },
+      {
+        "id": "F-T-030-1322",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/delivery.ts",
+        "line": 413,
+        "title": "v3 sockets skipped the producer's authorize, so a revoked legacy mutual rise still reached them (=F-T-030-1302)",
+        "evidence": "The send path now runs `authorize(client, protocol)` for every protocol; a false verdict drops the frame, and only v2 (mintFor undefined) takes the verdict's offer, so a v3 socket keeps the offer minted for it. Same rule as v2: both producers in consent/routes.ts branch only on `protocol === EVENT_PROTOCOL` (v1); v2 and v3 both take the non-v1 branch (default: activeFriendship; mutual rise: consentValue of the current state and the recipient's write stamp must match, else false). Lock order on a v3 socket: era row and pair keys shared (mint), session FOR SHARE, then the legacy authorize's lockAccounts (keys again, already held; accounts FOR UPDATE), the same session-then-accounts order the v2 path already uses, so no new lock-order class. Revert to `if (authorize && mintFor === undefined)` -> '1302 drops a queued legacy mutual rise...' fails ([1,0] vs [0,0]: the v3 socket got a frame from B's on-then-off); restored -> passes.",
+        "verified_by": "npx vitest run src/consent-v3-delivery.test.ts",
+        "decision": null,
+        "test": "npx vitest run src/consent-v3-delivery.test.ts"
+      },
+      {
+        "id": "F-T-030-1323",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-delivery.test.ts",
+        "line": 137,
+        "title": "No test for a mint reporting the friend's toggle",
+        "evidence": "New test '1323 never shows the friend's toggle on a v3 socket': B on, A on (minted rise mine true, mutual true, so it reads B's toggle), A off (mine false, mutual false while B is still on). Mutating ownState to `mutual = friend` makes this test (and 1301) fail; `mutual = mine` is caught by the 1301 test (first frame mine=true, friend=false). Restored -> passes.",
+        "verified_by": "npx vitest run src/consent-v3-delivery.test.ts",
+        "decision": null,
+        "test": "npx vitest run src/consent-v3-delivery.test.ts"
+      },
+      {
+        "id": "F-T-030-1324",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+        "line": 155,
+        "title": "v3 echo minted at dispatch instead of carrying the sealed W5 offer (=F-T-030-1303; spec conflict resolved by D-184)",
+        "evidence": "writeConsent passes the offer sealed in the PUT (expiry t+60 s from ingress) as `echo`; Delivery.event then marks the event v3-only (`only`) with no consentFriendship, so it is never re-minted and never reaches a v2 socket; changeWithin queues it only after COMMIT and after the t+2 s release. Echo timing and content leak nothing about the friend: the release is a fixed t+2 s from ingress, the echo dispatch runs no mint and no friend-dependent authorize (only the recipient's session checks), and its offer is byte-identical to the PUT reply the writer gets at the same moment (mutual shows the friend's toggle only when mine is on, as in the reply). An aborted or refused PUT queues no echo. Revert (no echo offer -> minted at dispatch) -> '1303 holds the writer echo...' fails (receipt expiry 62001 ms after start, limit 60100) and the echo test fails; restored -> passes.",
+        "verified_by": "npx vitest run src/consent-v3-delivery.test.ts",
+        "decision": null,
+        "test": "npx vitest run src/consent-v3-delivery.test.ts"
+      }
+    ],
+    "notes": [
+      "CI at 6a296f4: check 50706706886 success; yaarian 50706706890 FAILURE (src/consent-v3-routes.test.ts:155, 503 vs 200, 1/740). Same failure at 2c0f1c4 (50706122484), before the fix commit. #141 head 47e1ab8 passed yaarian once. Not attributed to this delta (see summary); recorded without a finding ID because it is not a new or regression finding of c9d6ed6..6a296f4. It needs triage on #141 or a rerun before merge, since the check is required.",
+      "Astra round 2 (pr142-r2-astra-findings.json) was read only after this review was formed: it also gives PASS with 1301-1303 fixed and the same unresolved CI note.",
+      "Scope: single test files only (consent-v3-delivery 9/9; consent-v3-routes 14/14 twice locally). No full suite, no check.sh. No commits, pushes or comments. npm ci (committed lockfile, standing approval) left node_modules and packages/shared/dist in the review worktree; no data/ or .review-scratch scratch was created, so agent-scratch-clean had nothing to clean."
+    ]
+  }
+}

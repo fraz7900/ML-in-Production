@@ -1,0 +1,89 @@
+{
+  "summary": "FAIL at 47e1ab8, PR #141 Astra round 2. Reviewed 8d94bf1..47e1ab8 excluding the 5b merge via 6d98fe6..47e1ab8. 1201-1204 fixed. Two new MAJOR W5 release gaps and one MAJOR test regression. No observed late PUT commit at head. Single files passed at head: consent-v3-routes 14, pr141-opus-1221-1223 3, lock-sites.c-key 8, budget 4, pr122-astra-502/503/505 one each. Zero budget prevents further queries and commit, late checkouts are released, and timed-out or uncertain COMMIT connections are discarded per D-157. SQL limits are min(remaining, 1500 ms statement or 1000 ms lock). Release sleep follows transaction settlement. D-184 echo delivery belongs to 6b. Both CI workflows succeeded at the exact head. Apply saved patches at repo root and run the single consent-v3-routes.test.ts file from services/backend. Section 4 human disposition required.",
+  "findings": [
+    {
+      "id": "F-T-030-1201",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 103,
+      "title": "GET can combine cold warm-up with a newly committed ON and return 500",
+      "evidence": "GET takes the era fence, shared A/P keys, own owner and writer locks, then reads mine before fresh warm-up. Subsequent counts, peer and generation reads take no additional row locks. No new lock cycle found. Committed 1201 and Opus 1221 passed. Moving warm-up before owner acquisition made 1201 return 500 instead of 200. The original 0a05010 hook still produces 500 because its nested PUT assertion requires success while GET holds the owner row. Starting the real PUT in the hook and awaiting it after GET instead yielded coherent GET OFF and PUT ON. Original 1202 and 1203 passed.",
+      "test": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1202",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 54,
+      "title": "A PUT can commit after the consent request deadline",
+      "evidence": "Parked PUT returned 503 with zero writers, ops and version. Replacing transactWithin with plain transact reproduced 200 and 1/1/1. The 700 ms wait test also verified ingress-based expiry.",
+      "test": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1203",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 137,
+      "title": "Confirmation accepts receipts that expire before scheduled release",
+      "evidence": "Confirm checks expiry <= scheduled release under the owner lock. Replacing scheduled release with Date.now() made Opus 1223 return 200 instead of 410. Astra 1203 alone stayed green on this mutation because its 59 s advance follows the held GET, so the receipt was already expired. Opus 1223 covers that gap.",
+      "test": "projects/yaarian/services/backend/src/pr141-opus-1221-1223.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1204",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 183,
+      "title": "S0-6 accepts an incorrect key in one mode when the other mode is correct",
+      "evidence": "The scanner compares every advisory call with the count of negated pairs. Restoring the old any-match condition made 1204 get [] instead of S0-6 for the exclusive-only collision.",
+      "test": "projects/yaarian/services/backend/src/lock-sites.c-key.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1241",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 164,
+      "title": "Fastify body errors bypass the W5 release time",
+      "evidence": "Section 11 W5 requires t+2 s release including errors. The new hold starts only inside the route handler. A registered viewer sending malformed application/json to the mounted PUT got 400 in 1.62 ms. Fastify rejects the body before entering releasedAtDeadline. Cover pre-handler errors on mounted v3 routes using the ingress deadline.",
+      "test": "ship/reports/review-artifacts/T-030/pr141-r2-astra-1241-1242.patch",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1242",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 180,
+      "title": "Confirm can wait past the ingress deadline on rate limiting",
+      "evidence": "W5 requires abort at zero and t+2 s release. releasedAtDeadline waits for all work before checking the clock. A valid confirm with 1500 ms streamed body and simulated 1200 ms successful rate check (below Redis's 1500 ms command timeout) returned 503 after 2709 ms. The DB budget prevented mutation but did not bound the rate wait. Bound that wait by remaining ingress time and stop before starting a transaction on expiry.",
+      "test": "ship/reports/review-artifacts/T-030/pr141-r2-astra-1241-1242.patch",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1243",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+      "line": 287,
+      "title": "The live-call test no longer exercises a successful OFF",
+      "evidence": "T-030 acceptance and review protocol section 4 prohibit weakening existing tests. Previously the held lock was released after 400 ms and OFF proceeded before checking the ringing call. Both revised OFF requests now time out with 503. After lockLiveCalls, adding if (!update.enabled) await db.query(\"UPDATE calls SET state = 'ended' WHERE friendship_id = $1 AND state = 'ringing'\", [id]) still passed the stock OFF test. The saved patch retries OFF without contention, asserts success and checks the call. It failed with ended on the mutant and passed on restored head. Keep both timeout checks and the successful OFF for D-182. No call-ending defect observed in production code.",
+      "test": "ship/reports/review-artifacts/T-030/pr141-r2-astra-1243.patch",
+      "decision": null
+    }
+  ]
+}

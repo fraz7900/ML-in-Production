@@ -1,0 +1,37 @@
+diff --git a/projects/yaarian/services/backend/src/consent-v3-routes.test.ts b/projects/yaarian/services/backend/src/consent-v3-routes.test.ts
+index d032713..0f3f628 100644
+--- a/projects/yaarian/services/backend/src/consent-v3-routes.test.ts
++++ b/projects/yaarian/services/backend/src/consent-v3-routes.test.ts
+@@ -57,6 +57,32 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
+   }
+   type Friends = Awaited<ReturnType<typeof friends>>;
+   type Who = RegisterResponse;
++  it("1241 W5 holds malformed JSON errors to release", async () => {
++    const f = await friends();
++    const start = performance.now();
++    const result = await app.inject({ method: "PUT", url: path(f.id), headers: {
++      authorization: `Bearer ${f.a.sessionToken}`, "content-type": "application/json" }, payload: "{" });
++    expect(result.statusCode).toBe(400);
++    expect(performance.now() - start).toBeGreaterThanOrEqual(1950);
++  });
++
++  it("1242 W5 bounds confirm rate check after slow body", async () => {
++    const f = await friends();
++    const { offer } = reply(await get(f, f.a));
++    const { RateLimiter } = await import("./limits.js");
++    const { Readable } = await import("node:stream");
++    const rate = vi.spyOn(RateLimiter.prototype, "check").mockImplementationOnce(async () => { await sleep(1200); });
++    try {
++      const start = performance.now();
++      const result = await app.inject({ method: "POST", url: path(f.id) + "/confirm", headers: {
++        authorization: `Bearer ${f.a.sessionToken}`, "content-type": "application/json" },
++        payload: Readable.from((async function* () { await sleep(1500); yield Buffer.from(JSON.stringify({receipt: offer.receipt})); })()) });
++      expect(rate).toHaveBeenCalled();
++      expect(result.statusCode).toBe(503);
++      expect(performance.now() - start).toBeLessThan(2250);
++    } finally { rate.mockRestore(); }
++  });
++
+ 
+   it.concurrent("F-T-030-1201 GET stays coherent when a concurrent ON crosses warm-up", async () => {
+     const f = await friends(false);

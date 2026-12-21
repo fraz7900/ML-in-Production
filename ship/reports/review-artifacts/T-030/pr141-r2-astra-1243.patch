@@ -1,0 +1,11 @@
+diff --git a/projects/yaarian/services/backend/src/consent-v3-routes.test.ts b/projects/yaarian/services/backend/src/consent-v3-routes.test.ts
+index d032713..15818c0 100644
+--- a/projects/yaarian/services/backend/src/consent-v3-routes.test.ts
++++ b/projects/yaarian/services/backend/src/consent-v3-routes.test.ts
+@@ -286,5 +286,6 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
+     const mint = (db: PoolClient) => db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [callId]).then(() => undefined);
+     expect(await statusUnder(mint, () => put(f, f.a, randomUUID(), { enabled: false, writeSeq: 1, base: 3 }))).toBe(503);
+     expect((await counts(f)).version).toBe(2);
++    expect(reply(await put(f, f.a, randomUUID(), { enabled: false, base: 2 })).offer.mine).toBe(false);
+     expect((await suite.pool.query("SELECT state FROM calls WHERE id = $1", [callId])).rows[0].state).toBe("ringing");
+   });
