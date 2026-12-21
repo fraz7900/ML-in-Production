@@ -3,29 +3,30 @@
   "task": "T-029",
   "status": "done",
   "agent": {
-    "role": "worker",
+    "role": "impl-sonnet-claude4",
     "provider": "claude4/claude-sonnet-5-5",
-    "agent_id": "2d9b5af4-0d85-42f6-b9e2-8a2f00ab1529"
+    "agent_id": "a319ca22-c895-443b-a779-a831297ac608"
   },
-  "branch": "agent/T-029-s1-keyed",
-  "head_commit": "23da64fe1ab659aa14ac419ee0c8d27e6c073368",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s1",
+  "branch": "agent/T-029-warmup-test-flake",
+  "head_commit": "e7e1c859b79981368770bbc3e56da7a4681de605",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/warmup-test-flake",
   "files_changed": [
-    "projects/yaarian/services/backend/src/delivery.ts",
-    "projects/yaarian/services/backend/src/chat.ts"
+    "projects/yaarian/services/backend/src/backend.test.ts"
   ],
   "commands_run": [
-    "git merge origin/main (f3e1dda)",
+    "vitest run src/backend.test.ts -t 'warms exactly once' x20 serial",
+    "same x20 with delivery.test.ts concurrent",
     "npm run typecheck",
-    "npm run lint",
-    "npx vitest run --no-file-parallelism (backend)",
-    "bash scripts/check.sh"
+    "npm run lint"
   ],
-  "test_output_tail": "head 23da64f: backend serial exit 0, 585 passed, 38 files; check.sh exit 0 (83 passed, 1 skipped); typecheck 0; lint 0; lock-site scan 47 sites, 0 violations (enforced); merge-main chore after #119, PR body updated",
-  "metrics_files": [],
+  "test_output_tail": "main-CI flake fix: PR #138, head e7e1c85 (test-only; polls for the async chat.message push). Unfixed separate: rare 5s test timeout in setup under host load (3/260), cause not established. Full backend suite and check.sh NOT run (awaiting go: tests).",
+  "metrics_files": [
+    "main 16326fe: 3/140 serial fail at backend.test.ts:590",
+    "fix: 0/100, 0/20 serial, 0/20 concurrent at :590"
+  ],
   "assumptions": [
-    "Earlier non-serial full run had 10 failures in 6 files; each passed alone and the serial run is green"
+    "Failure is the one-shot read of 'standard' at line 590; push job is queued behind the socket job and runs an eligibility query"
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T22:40:08.004060+00:00"
+  "written_at": "2026-12-21T00:01:33.551547+00:00"
 }

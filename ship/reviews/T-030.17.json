@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "FAIL",
+  "reviewed_head": "fd6389598fcd5137d87417f42a571f11505f0f54",
+  "base": "d880fdf82a442a529db8cbf566ba8b464f94a419",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "185022a8-c173-4489-b96b-08c07cc52bcd"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/routes.ts"
+  ],
+  "written_at": "2026-12-20T23:59:46.400691+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-030-901",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/delivery.ts",
+      "line": 302,
+      "title": "Per-event socket authorization runs outside the recipient’s foreground admission limit",
+      "evidence": "Slice 3 brief items 1 and 2 classify socket authorization as foreground and require each foreground request to take a viewer slot. D-176 limits the account to K. The new admit wrapper ends at upgrade preValidation. Each subsequent send at delivery.ts:336 starts a foreground transaction under only the global four-worker gate. The later current(client) uses a transaction client, which admission.ts:102 passes directly to lookup. With K=1 the idle control received its chat frame. While the recipient’s only slot was still held by a parked write on another relationship, the next frame also arrived before release. The saved test expected waiting and received busy. P1 checks a viewer with spare capacity and cannot detect this omission. Include each authorization in the recipient’s admission limit before foreground checkout and keep the existing authorization budget.",
+      "test": "ship/reports/review-artifacts/T-030/pr135-astra-901.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-902",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/admission.test.ts",
+      "line": 113,
+      "title": "P4 never tests releasing an acquired slot after a handler returns 503",
+      "evidence": "Both P4 timeouts occur while waiting for the slot held by the parked POST. Neither timed-out request acquired a slot. The 60-iteration loop covers 200 and 400. Temporarily skipping release only for thrown errors with status 503 left P1 and P4 passing. The saved test throws budgetExpired after viewer succeeds and checks immediate reacquisition. It passed at head and failed under that mutation with 503 instead of 200. This is a coverage gap only.",
+      "test": "ship/reports/review-artifacts/T-030/pr135-astra-902.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-903",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/config.ts",
+      "line": 59,
+      "title": "PR description omits the D-176 capacity calculation",
+      "evidence": "D-176 item 1 requires the calculation in the PR body. The description gives no sizes. Defaults give K + pre-auth = 2 + 3 = 5 versus 10 foreground, and 10 + 3 + 6 + 3 = 22 of 90 usable connections. The configurable inequality guarantees at least one spare by that comparison. Account separately for the four-worker socket gate when explaining actual foreground use.",
+      "test": "ship/reports/review-artifacts/T-030/F-T-030-903.md",
+      "decision": null
+    }
+  ]
+}
