@@ -1,0 +1,43 @@
+{
+  "summary": "FAIL on D-190 delta 73185e0..1741ab1. bf522d7 added the probes first. Both targeted defects are fixed. One MAJOR diagnostic regression remains. After npm ci --ignore-scripts and build:shared, single-file Vitest runs passed 4/4 pr139-r3-repro, 2/2 pr139-r2-repro and 26/26 consent-era. Five isolated mutations went red and the restored file matched head. The FOR UPDATE mutation reproduced 55P03 twice. No timeout leak on a reused backend after commit or rollback. Budgets of -1 and 0 ms rejected equal and higher eras before the read. All three GitHub checks succeeded at head. No full suite or local check.sh run. Evidence logs and scripts share the pr139-r4-astra- prefix.",
+  "head": "1741ab1d13cc86977bc0e8489228f5fe096facfd",
+  "verdict": "FAIL",
+  "findings": [
+    {
+      "id": "F-T-030-1141",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/era.ts",
+      "line": 66,
+      "title": "The statement cap bounds repeated waits on consent writers",
+      "evidence": "The original three-writer script observed exit 1 with only consent_era_blocked and era 1 by 7481 ms including the script's release delays (1141-writers.log). Overlapping writers completed 44 cycles and the executable returned the same result at 5835 ms (edges.log). Removing either the cap or the 57014 mapping produced startup_failed. Removing the line 74 restore cancelled the slow DELETE. The same backend kept 16789 ms statement and 1934 ms lock timeouts across success and rollback.",
+      "test": "ship/reports/review-artifacts/T-030/pr139-r4-astra-edges.sh and pr139-r4-astra-mutations.sh (cap, mapper, restore), plus src/pr139-r3-repro.test.ts",
+      "decision": "D-190"
+    },
+    {
+      "id": "F-T-030-1401",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/era.ts",
+      "line": 109,
+      "title": "The plain read shares the budget and error mapper without a row lock",
+      "evidence": "Under ACCESS EXCLUSIVE the original executable probe exited 1 with only consent_era_blocked at 5720 ms and retained era 1 (1401.log). The equal-era 500 ms test passed. Restoring the old pool read produced startup_failed and took 3075 ms against the 850 ms equal-era test limit. Adding FOR UPDATE failed the existing 1161 test twice. README line 120 says no row lock.",
+      "test": "ship/reports/review-artifacts/T-030/pr139-r4-astra-mutations.sh (read, row) and src/pr139-r3-repro.test.ts (1401, 1421)",
+      "decision": "D-190"
+    },
+    {
+      "id": "F-T-030-1471",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/era.ts",
+      "line": 103,
+      "title": "Cancelling an uncontended reset misdirects the operator to stop a consent writer",
+      "evidence": "README lines 134-135 reserve startup_failed for other failures. The catch wraps every 57014 from both transactions, including DELETE after the long timeout is restored. A BEFORE DELETE trigger cancels its own backend with pg_cancel_backend(pg_backend_pid()) after all locks are granted. PostgreSQL reports 57014 due to user request. With no competing writer, 73185e0 printed startup_failed. Head printed consent_era_blocked twice. Each exited 1 with era 1 unchanged (1471.log and 1471-repeat.log). Limit 57014 conversion to the bounded lock query when its statement budget has expired. Propagate early user cancellation and unrelated reset errors to startup_failed.",
+      "test": "ship/reports/review-artifacts/T-030/pr139-r4-astra-1471.sh",
+      "decision": null
+    }
+  ]
+}

@@ -1574,3 +1574,11 @@ WSL (as your normal user):
   - #144's fix pass waits for its Opus round 1.
   - #139 Astra delta check started (1bc21e5b, codex-personal).
   - Running: #141 Opus, #139 Opus, #139 Astra.
+- ~22:30 Dec 20:
+  - #139 Astra pass-3 delta check FAIL at 1741ab1, recorded as T-030.40 (1bc21e5b). 1141 and 1401 are fixed.
+  - New MAJOR regression F-T-030-1471: the catch maps every 57014 to consent_era_blocked, including an unrelated
+    user cancel during reset. The base printed startup_failed. The era is unchanged.
+  - Proposed one-line fix: map 57014 only when the bounded lock query's budget has expired.
+  - D-192 waits for the #139 Opus check (2b5295df) so it is one batch.
+  - The #143 suite was started (81ee07fe).
+  - Running: #141 Opus, #139 Opus, #143 suite.

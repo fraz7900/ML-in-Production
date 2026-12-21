@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s5b-r4-astra/projects/yaarian/services/backend
+
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > the startup check against the stored era > starts the schema at the bootstrap era 1 and serves a configured era equal to it without a reset 47ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > the startup check against the stored era > refuses a configured era below the stored one and changes nothing 40ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > the startup check against the stored era > runs the barrier once for a higher era: the same era again is then a no-op 18ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > the startup check against the stored era > waits for a consent write that holds the era fence, and fails the startup with a fixed code if it does not finish in time 251ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > the startup check against the stored era > gives all the lock waits ONE budget (F-T-030-1141): a second wait gets only what the first left 1213ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > the startup check against the stored era > serves an equal era, and refuses a lower one, without taking any lock (F-T-030-1161) 24ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > the startup check against the stored era > reads the era again under the lock: another process that raised it meanwhile is not reset a second time 382ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > the reset (W4: both sides OFF, fences, confirmations and counters cleared, receipts invalidated) > resets every friendship's consent, writers, ops, counters and confirmations in one step 108ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > the reset (W4: both sides OFF, fences, confirmations and counters cleared, receipts invalidated) > leaves call eligibility gone: mutual consent is false on the path mint, join and ring use 54ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > 2043 restore replays (#106 11.4), storage halves > back up ON, write again, restore, tap OFF with the old base: OFF is served and the restored ON never is 120ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > 2043 restore replays (#106 11.4), storage halves > back up false, delay ON 1, commit OFF 2, restore, release ON 1: refused, OFF stands 72ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > 2043 restore replays (#106 11.4), storage halves > back up true, delay ON 1, commit OFF 2, restore, release ON 1: refused, OFF stands 65ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > the runtime fence (a stale primary is refused, never served) > returns the stored era when the process era matches 6ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > the runtime fence (a stale primary is refused, never served) > refuses with 503 when the process era is 2 and the stored era is 3 4ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > the runtime fence (a stale primary is refused, never served) > refuses with 503 when the process era is 4 and the stored era is 3 5ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > the runtime fence (a stale primary is refused, never served) > lets a barrier commit only after an in-flight write releases the fence, so no old-era write lands after the reset 348ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > the fence is wired into the v1/v2 consent writes (F-T-030-1122) > answers 503 to a v1 PUT when the stored era is not the process era, and writes nothing; the matching era is served 155ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > the fence is wired into the v1/v2 consent writes (F-T-030-1122) > answers 503 to a v2 PUT when the stored era is not the process era, and writes nothing; the matching era is served 50ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > the fence is wired into the v1/v2 consent writes (F-T-030-1122) > answers 503 to a v2 confirm under a different stored era, and still accepts it under the matching one 74ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > the fence is wired into the v1/v2 consent writes (F-T-030-1122) > keeps serving a v2 GET to a process on another era: reads are not fenced, the runbook stops old processes 110ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > startup failure codes through the executable (F-T-030-1121) > prints only consent_era_behind, and leaves the stored era alone, when CONSENT_ERA is below it 662ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > startup failure codes through the executable (F-T-030-1121) > prints only consent_era_blocked when a consent write still holds the era row for the whole lock wait 6146ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > refusing startup without the barrier (app.ready) > fails to start when the configured era is below the stored one 234ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > refusing startup without the barrier (app.ready) > starts, and resets consent first, when the configured era is higher 101ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > receipt keys per era > opens a receipt only under the era it was issued for 2ms
+ ✓ src/consent-era.test.ts > T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) > receipt keys per era > keeps v1 and v2 receipts, issued without an era, exactly as before and never valid for an era 1ms
+
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+   Start at  21:40:32
+   Duration  11.74s (tests 96%, import 3%, transform 1%)
+

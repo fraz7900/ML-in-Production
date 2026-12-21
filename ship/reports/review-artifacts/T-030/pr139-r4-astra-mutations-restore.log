@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s5b-r4-astra/data/pr139-r4-astra/projects/yaarian/services/backend
+
+ ❯ src/pr139-r3-repro.test.ts (4 tests | 1 failed | 3 skipped) 3716ms
+   ❯ PR #139 round-3 reproductions (requires compose; YAARIAN_DB_TESTS=0 skips) (4)
+     × 1141: the reset statements keep the long statement timeout, not the short one the lock waits got 1831ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr139-r3-repro.test.ts > PR #139 round-3 reproductions (requires compose; YAARIAN_DB_TESTS=0 skips) > 1141: the reset statements keep the long statement timeout, not the short one the lock waits got
+Error: consent_era_blocked
+ ❯ enforceEraBarrier src/consent/era.ts:103:21
+    101|     const code = typeof error === "object" && error !== null && "code"…
+    102|     const blocked = code === LOCK_NOT_AVAILABLE || code === DEADLOCK_D…
+    103|     throw blocked ? new EraBarrierBlocked(error) : error;
+       |                     ^
+    104|   }
+    105| }
+ ❯ src/pr139-r3-repro.test.ts:94:22
+
+Caused by: error: canceling statement due to statement timeout
+ ❯ ../../../../../../projects/yaarian/node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:70:14
+ ❯ resetConsent src/consent/era.ts:74:3
+ ❯ statementTimeoutMs src/consent/era.ts:117:5
+ ❯ transact src/db.ts:99:16
+ ❯ enforceEraBarrier src/consent/era.ts:99:12
+ ❯ src/pr139-r3-repro.test.ts:94:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 194, severity: 'ERROR', code: '57014', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "SELECT pg_sleep(1)"
+PL/pgSQL function slow_reset() line 1 at PERFORM', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'postgres.c', routine: 'ProcessInterrupts' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  21:40:44
+   Duration  4.06s (tests 93%, import 5%, transform 2%)
+

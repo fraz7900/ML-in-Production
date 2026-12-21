@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s5b-r4-astra/data/pr139-r4-astra/projects/yaarian/services/backend
+
+ ❯ src/pr139-r2-repro.test.ts (2 tests | 1 failed | 1 skipped) 1238ms
+   ❯ PR #139 round-2 reproductions (requires compose; YAARIAN_DB_TESTS=0 skips) (2)
+     × 1161: a startup whose CONSENT_ERA equals the stored era serves at once, though a consent write holds the era row 315ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr139-r2-repro.test.ts > PR #139 round-2 reproductions (requires compose; YAARIAN_DB_TESTS=0 skips) > 1161: a startup whose CONSENT_ERA equals the stored era serves at once, though a consent write holds the era row
+AssertionError: expected 'EraBarrierBlocked consent_era_blocked…' to be '{"era":1,"reset":false}' // Object.is equality
+
+Expected: "{"era":1,"reset":false}"
+Received: "EraBarrierBlocked consent_era_blocked cause=55P03"
+
+ ❯ src/pr139-r2-repro.test.ts:65:22
+     63|         .then(value => JSON.stringify(value), (error: Error & { cause?…
+     64|           `${error.constructor.name} ${error.message} cause=${error.ca…
+     65|       expect(result).toBe(JSON.stringify({ era: 1, reset: false }));
+       |                      ^
+     66|     } finally {
+     67|       await connection.query("ROLLBACK");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  21:41:05
+   Duration  1.75s (tests 76%, import 17%, transform 7%)
+

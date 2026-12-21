@@ -1,0 +1,29 @@
+DatabaseError 57014 canceling statement due to user request
+{ code: 1, output: 'startup_failed\n', era: '1' }
+EraBarrierBlocked 57014 canceling statement due to user request
+{ code: 1, output: 'consent_era_blocked\n', era: '1' }
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    code: 1,
+    era: '1',
++   output: 'consent_era_blocked\n'
+-   output: 'startup_failed\n'
+  }
+
+    at file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s5b-r4-astra/projects/yaarian/services/backend/[eval1]:22:10
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: { code: 1, output: 'consent_era_blocked\n', era: '1' },
+  expected: { code: 1, output: 'startup_failed\n', era: '1' },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.21.0

@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s5b-r4-astra/data/pr139-r4-astra/projects/yaarian/services/backend
+
+ ❯ src/pr139-r3-repro.test.ts (4 tests | 1 failed | 3 skipped) 11876ms
+   ❯ PR #139 round-3 reproductions (requires compose; YAARIAN_DB_TESTS=0 skips) (4)
+     × 1141: three consent writers holding the era row in turn still end in consent_era_blocked inside Fastify's deadline 10769ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr139-r3-repro.test.ts > PR #139 round-3 reproductions (requires compose; YAARIAN_DB_TESTS=0 skips) > 1141: three consent writers holding the era row in turn still end in consent_era_blocked inside Fastify's deadline
+AssertionError: expected { code: 1, output: 'startup_failed\n' } to deeply equal { code: 1, …(1) }
+
+- Expected
++ Received
+
+  {
+    "code": 1,
+-   "output": "consent_era_blocked
++   "output": "startup_failed
+  ",
+  }
+
+ ❯ src/pr139-r3-repro.test.ts:61:42
+     59|       const code = await done;
+     60|       const elapsed = Date.now() - start;
+     61|       expect({ code, output: output() }).toEqual({ code: 1, output: "c…
+       |                                          ^
+     62|       expect(elapsed).toBeLessThan(FASTIFY_HOOK_TIMEOUT_MS);
+     63|       expect((await suite.pool.query("SELECT era::text FROM consent_er…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  21:40:23
+   Duration  12.52s (tests 96%, transform 3%, import 2%)
+

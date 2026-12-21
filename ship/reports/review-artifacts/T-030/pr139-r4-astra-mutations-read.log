@@ -1,0 +1,51 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s5b-r4-astra/data/pr139-r4-astra/projects/yaarian/services/backend
+
+ ❯ src/pr139-r3-repro.test.ts (4 tests | 2 failed | 2 skipped) 14810ms
+   ❯ PR #139 round-3 reproductions (requires compose; YAARIAN_DB_TESTS=0 skips) (4)
+     × 1401: an exclusive lock on consent_era during the first read gives consent_era_blocked, not startup_failed 10831ms
+     × 1421: the plain read at the equal era waits inside the budget, not for the lock holder 3079ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr139-r3-repro.test.ts > PR #139 round-3 reproductions (requires compose; YAARIAN_DB_TESTS=0 skips) > 1401: an exclusive lock on consent_era during the first read gives consent_era_blocked, not startup_failed
+AssertionError: expected { code: 1, output: 'startup_failed\n' } to deeply equal { code: 1, …(1) }
+
+- Expected
++ Received
+
+  {
+    "code": 1,
+-   "output": "consent_era_blocked
++   "output": "startup_failed
+  ",
+  }
+
+ ❯ src/pr139-r3-repro.test.ts:78:42
+     76|       const code = await done;
+     77|       const elapsed = Date.now() - start;
+     78|       expect({ code, output: output() }).toEqual({ code: 1, output: "c…
+       |                                          ^
+     79|       expect(elapsed).toBeLessThan(FASTIFY_HOOK_TIMEOUT_MS);
+     80|       expect((await holder.query("SELECT era::text FROM consent_era"))…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/pr139-r3-repro.test.ts > PR #139 round-3 reproductions (requires compose; YAARIAN_DB_TESTS=0 skips) > 1421: the plain read at the equal era waits inside the budget, not for the lock holder
+AssertionError: expected 3075 to be less than 850
+ ❯ src/pr139-r3-repro.test.ts:115:33
+    113|       await holder.query("COMMIT");
+    114|       const result = await outcome;
+    115|       expect(settledAt - start).toBeLessThan(budget + 350);
+       |                                 ^
+    116|       expect(result).toBe("EraBarrierBlocked");
+    117|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 skipped (4)
+   Start at  21:40:49
+   Duration  15.40s (tests 97%, import 2%, transform 1%)
+
