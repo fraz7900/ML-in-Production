@@ -55,6 +55,9 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
     DISCOVERY_CURSOR_SECRET: allowLocalDev ? cursorKey.default("yaarian-local-cursor-signing-only") : cursorKey, // pragma: allowlist secret
     // The consent era authority (T-030 slice 5b, D-180): raised by the operator at every restore, never reused.
     CONSENT_ERA: allowLocalDev ? integer(1).default(1) : integer(1),
+    // The v3 consent routes and the yaarian.v3 socket protocol (T-030 slice 6, D-182). Off by default and refused outside
+    // development and test until the section 11.5 item 4 cutover: the legacy routes stay the only writer until then.
+    CONSENT_V3_ENABLED: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
     WARMUP_MIN_MESSAGES_EACH: integer(0).default(DEFAULT_WARMUP_POLICY.minMessagesEach),
     WARMUP_MIN_AGE_HOURS: integer(0).default(DEFAULT_WARMUP_POLICY.minAgeHours),
     REPORT_RETENTION_DAYS: integer(1, 365_000).default(30),
@@ -65,6 +68,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
     .refine((config) => config.DB_VIEWER_SLOTS + SOCKET_AUTHORIZATION_SLOTS + config.DB_PRE_AUTH_POOL_SIZE +
       FOREGROUND_ADMISSION_MARGIN <= config.DB_FOREGROUND_POOL_SIZE,
     { path: ["DB_VIEWER_SLOTS"], message: `Viewer slots, the socket-authorization slot and pre-auth capacity must leave a margin of ${FOREGROUND_ADMISSION_MARGIN} in the foreground pool` }).parse(env);
+  if (values.CONSENT_V3_ENABLED && !allowLocalDev) throw new Error("consent_v3_not_allowed");
 
   return { ...values, DEPLOY_ENV, allowLocalDev, warmup: {
     minMessagesEach: values.WARMUP_MIN_MESSAGES_EACH,

@@ -14,6 +14,8 @@ export const STATEMENT_CAP_MS = 12_000;
 export const DEFAULT_LOCK_BUDGET_MS = 10_000;
 // The authorization of one socket delivery; the same 3 s the per-wait lock_timeout had.
 export const SOCKET_AUTHORIZE_BUDGET_MS = 3_000;
+// Per-class caps below the remaining budget (W5 consent: 1.5 s statement, 1 s lock). The remaining budget still applies.
+export interface BudgetCaps { statementCapMs?: number; lockCapMs?: number }
 const CLIENT_SLACK_MS = 500;
 const SQLSTATE_LOCK_NOT_AVAILABLE = "55P03";
 const SQLSTATE_QUERY_CANCELED = "57014";
@@ -46,12 +48,13 @@ function isTimeout(error: unknown): boolean {
 }
 
 // `client` with a query() that spends the budget. Everything else (release, escapeIdentifier, ...) is the client's own.
-function budgetedClient(client: PoolClient, deadline: number, destroy: () => void): PoolClient {
+function budgetedClient(client: PoolClient, deadline: number, destroy: () => void, caps: BudgetCaps): PoolClient {
   const query = async <R extends QueryResultRow>(text: string, values?: unknown[]): Promise<QueryResult<R>> => {
     const remaining = Math.min(deadline - Date.now(), STATEMENT_CAP_MS);
     if (remaining <= 0) throw budgetExpired();
     const run = async () => {
-      await client.query("SELECT set_config('lock_timeout', $1, true), set_config('statement_timeout', $1, true)", [`${remaining}ms`]);
+      await client.query("SELECT set_config('lock_timeout', $1, true), set_config('statement_timeout', $2, true)",
+        [`${Math.min(remaining, caps.lockCapMs ?? remaining)}ms`, `${Math.min(remaining, caps.statementCapMs ?? remaining)}ms`]);
       // A slow acknowledgement above must not buy time: the budget may have run out while it was in flight (F-T-029-501).
       if (deadline - Date.now() <= 0) throw budgetExpired();
       return client.query<R>(text, values);
@@ -65,7 +68,8 @@ function budgetedClient(client: PoolClient, deadline: number, destroy: () => voi
   return Object.create(client, { query: { value: query } }) as PoolClient;
 }
 
-export async function transactWithin<T>(pool: Pool, budgetMs: number, operation: (client: PoolClient) => Promise<T>): Promise<T> {
+export async function transactWithin<T>(pool: Pool, budgetMs: number, operation: (client: PoolClient) => Promise<T>,
+  caps: BudgetCaps = {}): Promise<T> {
   const deadline = Date.now() + budgetMs;
   if (budgetMs <= 0) throw budgetExpired();
   let checkoutExpired = false;
@@ -96,7 +100,7 @@ export async function transactWithin<T>(pool: Pool, budgetMs: number, operation:
     await control("BEGIN");
     let result: T;
     try {
-      result = await operation(budgetedClient(client, deadline, destroy));
+      result = await operation(budgetedClient(client, deadline, destroy, caps));
     } catch (error) {
       // An error marked to commit still commits (its events are emitted), unless the budget has expired: then only the
       // ROLLBACK is issued and the caller gets the 503, not an error whose events would describe a rolled-back change.
