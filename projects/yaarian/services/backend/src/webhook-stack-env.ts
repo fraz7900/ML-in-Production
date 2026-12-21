@@ -20,6 +20,14 @@ export async function runDocker(
   }
 }
 
+export function parseDockerInspect(stdout: string): unknown[] {
+  try {
+    return JSON.parse(stdout) as unknown[];
+  } catch {
+    throw new Error("webhook_stack_inspect_invalid_json");
+  }
+}
+
 export interface Stack {
   project: string;
   livekitPort: number;

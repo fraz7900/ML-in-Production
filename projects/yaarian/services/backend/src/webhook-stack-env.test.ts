@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it, vi } from "vitest";
 
-import { containerProblems, leakCodes, nonLoopbackSockets, parseOwnedSockets, runDocker, stackFromEnv } from "./webhook-stack-env.js";
+import { containerProblems, leakCodes, nonLoopbackSockets, parseDockerInspect, parseOwnedSockets, runDocker, stackFromEnv } from "./webhook-stack-env.js";
 
 // T-019.1g-ii fix 1 (PR #144 round 1): the stack-gated checks need a real Compose project, but their guards do not.
 // F-T-019-2405/2407 (fail fast), 2401 (no addresses in docs), 2406 and 2422 (override files), 2402/2424 (socket rules).
@@ -10,12 +10,19 @@ import { containerProblems, leakCodes, nonLoopbackSockets, parseOwnedSockets, ru
 const ports = { YAARIAN_LK_PORT: "27880", YAARIAN_LK_UDP: "27882", YAARIAN_WEBHOOK_PORT: "28081" };
 const project = "yaarian-t019-1g";
 
-it("reports only the fixed Docker failure code and exit status (F-T-019-2481)", async () => {
-  const stderr = "dial tcp 192.0.2.17:2376: connect: connection refused";
+it("reports only the fixed Docker failure code and exit status (F-T-019-2481, 2601)", async () => {
+  const address = "127.0.0.1:2376";
+  const stderr = `dial tcp ${address}: connect: connection refused`;
   const run = vi.fn().mockRejectedValue(Object.assign(new Error(`Command failed: docker ps\n${stderr}`), { code: 1, stderr }));
 
-  await expect(runDocker(["ps"], run)).rejects.toThrow(/^webhook_stack_docker_failed:1$/);
+  const result = runDocker(["ps"], run);
+  await expect(result).rejects.not.toThrow(address);
+  await expect(result).rejects.toThrow(/^webhook_stack_docker_failed:1$/);
   expect(run).toHaveBeenCalledWith("docker", ["ps"]);
+});
+
+it("reports a fixed code for malformed Docker inspect output (F-T-019-2621)", () => {
+  expect(() => parseDockerInspect("dial 127.0.0.1:2376")).toThrow(/^webhook_stack_inspect_invalid_json$/);
 });
 
 describe("stackFromEnv (F-T-019-2405, 2407)", () => {

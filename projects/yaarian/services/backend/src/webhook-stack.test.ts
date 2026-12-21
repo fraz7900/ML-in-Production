@@ -19,7 +19,7 @@ import { liveKitMedia } from "./rooms/media.js";
 import { buildWebhookApp } from "./rooms/webhook.js";
 import type { Services } from "./services.js";
 import { isolatedDatabase } from "./test-db.js";
-import { containerProblems, leakCodes, parseOwnedSockets, runDocker, stackFromEnv, type OwnedSocket } from "./webhook-stack-env.js";
+import { containerProblems, leakCodes, parseDockerInspect, parseOwnedSockets, runDocker, stackFromEnv, type OwnedSocket } from "./webhook-stack-env.js";
 
 // T-019.1g-ii (join-check design 5): reachability checks of the webhook Compose override against LiveKit v1.14.1.
 // They run only against T-019's own Compose project (infra/docker-compose.webhook.yml), named by YAARIAN_WEBHOOK_STACK
@@ -43,7 +43,7 @@ async function dedicatedContainer(found: NonNullable<typeof stack>): Promise<str
   const ids = await dockerLines(["ps", "-q", "--filter", `label=com.docker.compose.project=${found.project}`,
     "--filter", "label=com.docker.compose.service=livekit"]);
   if (ids.length !== 1) throw new Error(`webhook_stack_container_count:${ids.length}`);
-  const [inspected] = JSON.parse(await runDocker(["inspect", ids[0]!])) as unknown[];
+  const [inspected] = parseDockerInspect(await runDocker(["inspect", ids[0]!]));
   const problems = containerProblems(inspected, found);
   if (problems.length > 0) throw new Error(`webhook_stack_container_invalid:${problems.join(",")}`);
   return ids[0]!;
