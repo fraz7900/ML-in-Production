@@ -12,3 +12,15 @@
  ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > refuses with a strict 409 for each reason, and only unseen and warmup commit the writer's high and op 12613ms
  ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > never shows the friend's toggle: counters and offers move only with the viewer's own writes (privacy) 14580ms
  ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > confirms a v3 offer against the owner row, per era and per protocol, once 12056ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > answers 404 for strangers and removed friendships, 400 for a path/body mismatch, and keeps the writer and op out of replies and logs 16617ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > fences the era over HTTP: a stale process serves nothing, and a restore resets, refuses old-era writes and receipts (2043) 14244ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > is not mounted when the switch is off: 404 for the v3 routes, the v2 route unchanged 412ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > seals the offer expiry at t+60 s from ingress however long the lock wait (W5, F-T-030-1202) 2373ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > OFF takes the call key shared and the live calls FOR SHARE; ON takes neither, and OFF never ends a call 10424ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1262 the cumulative 2 s budget ends a PUT whose chained waits are each under the 1 s cap, and it rolls back 4764ms
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  21:27:29
+   Duration  67.50s (tests 99%)
+

@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s6a-r3-astra/projects/yaarian/services/backend
+
+ ❯ src/consent-v3-routes.test.ts (17 tests | 1 failed | 16 skipped) 5818ms
+   ❯ T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) (17)
+     × 1262 the cumulative 2 s budget ends a PUT whose chained waits are each under the 1 s cap, and it rolls back 4826ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1262 the cumulative 2 s budget ends a PUT whose chained waits are each under the 1 s cap, and it rolls back
+AssertionError: expected 200 to be 503 // Object.is equality
+
+- Expected
++ Received
+
+- 503
++ 200
+
+ ❯ src/consent-v3-routes.test.ts:364:31
+    362|     const elapsed = performance.now() - start;
+    363|     await Promise.all([era.tx, owner.tx, row.tx]);
+    364|     expect(result.statusCode).toBe(503);
+       |                               ^
+    365|     expect(elapsed).toBeGreaterThanOrEqual(1_950);
+    366|     expect(elapsed).toBeLessThan(2_500);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 skipped (17)
+   Start at  21:29:43
+   Duration  6.58s (tests 90%, transform 5%, import 5%)
+

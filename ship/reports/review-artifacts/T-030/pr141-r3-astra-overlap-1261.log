@@ -1,0 +1,53 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s6a-r3-astra/projects/yaarian/services/backend
+
+ ❯ src/consent-v3-routes.test.ts (17 tests | 3 failed | 13 skipped) 3464ms
+   ❯ T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) (17)
+     × F-T-030-1202 refuses a PUT parked past the two-second ingress budget without committing it 9ms
+     × F-T-030-1203 releases GET at the W5 deadline and checks confirm against scheduled release 9ms
+     × computes warm-up from a snapshot and never persists warmed_up_at from a v3 route 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-030-1202 refuses a PUT parked past the two-second ingress budget without committing it
+Error: overlap ["F-T-030-1201 GET stays coherent when a concurrent ON crosses warm-up","F-T-030-1202 refuses a PUT parked past the two-second ingress budget without committing it"]
+ ❯ src/consent-v3-routes.test.ts:35:71
+     33|     config: { ...suite.config, CONSENT_ERA: era, CONSENT_V3_ENABLED: e…
+     34|   beforeAll(async () => { suite = await isolatedDatabase(); app = buil…
+     35|   afterAll(async () => { await app?.close(); await suite?.close(); }, …
+       |                                                                       ^
+     36|
+     37|   const send = (method: HTTPMethods, url: string, who?: RegisterRespon…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-030-1203 releases GET at the W5 deadline and checks confirm against scheduled release
+Error: overlap ["F-T-030-1201 GET stays coherent when a concurrent ON crosses warm-up","F-T-030-1202 refuses a PUT parked past the two-second ingress budget without committing it","F-T-030-1203 releases GET at the W5 deadline and checks confirm against scheduled release"]
+ ❯ src/consent-v3-routes.test.ts:35:71
+     33|     config: { ...suite.config, CONSENT_ERA: era, CONSENT_V3_ENABLED: e…
+     34|   beforeAll(async () => { suite = await isolatedDatabase(); app = buil…
+     35|   afterAll(async () => { await app?.close(); await suite?.close(); }, …
+       |                                                                       ^
+     36|
+     37|   const send = (method: HTTPMethods, url: string, who?: RegisterRespon…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > computes warm-up from a snapshot and never persists warmed_up_at from a v3 route
+Error: overlap ["F-T-030-1201 GET stays coherent when a concurrent ON crosses warm-up","F-T-030-1202 refuses a PUT parked past the two-second ingress budget without committing it","F-T-030-1203 releases GET at the W5 deadline and checks confirm against scheduled release","computes warm-up from a snapshot and never persists warmed_up_at from a v3 route"]
+ ❯ src/consent-v3-routes.test.ts:35:71
+     33|     config: { ...suite.config, CONSENT_ERA: era, CONSENT_V3_ENABLED: e…
+     34|   beforeAll(async () => { suite = await isolatedDatabase(); app = buil…
+     35|   afterAll(async () => { await app?.close(); await suite?.close(); }, …
+       |                                                                       ^
+     36|
+     37|   const send = (method: HTTPMethods, url: string, who?: RegisterRespon…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed | 13 skipped (17)
+   Start at  21:30:23
+   Duration  4.41s (tests 81%, transform 11%, import 8%)
+

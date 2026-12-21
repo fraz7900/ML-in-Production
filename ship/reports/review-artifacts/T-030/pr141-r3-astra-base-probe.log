@@ -1,0 +1,54 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s6a-r3-astra/projects/yaarian/services/backend
+
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1241 W5 holds malformed JSON errors to release
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1242 W5 bounds confirm rate check after slow body
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-030-1201 GET stays coherent when a concurrent ON crosses warm-up
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-030-1202 refuses a PUT parked past the two-second ingress budget without committing it
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-030-1203 releases GET at the W5 deadline and checks confirm against scheduled release
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > GET answers a strict reply with era, ownVersion and a high scoped to the writer; the header is required
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > never shows the friend's toggle: counters and offers move only with the viewer's own writes (privacy)
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > refuses with a strict 409 for each reason, and only unseen and warmup commit the writer's high and op
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > fences an ON behind another writer's OFF the installation has not seen (concurrent OFF beats ON, 1981)
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > computes warm-up from a snapshot and never persists warmed_up_at from a v3 route
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > answers 404 for strangers and removed friendships, 400 for a path/body mismatch, and keeps the writer and op out of replies and logs
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > confirms a v3 offer against the owner row, per era and per protocol, once
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > fences the era over HTTP: a stale process serves nothing, and a restore resets, refuses old-era writes and receipts (2043)
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > OFF takes the call key shared and the live calls FOR SHARE; ON takes neither, and OFF never ends a call
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > seals the offer expiry at t+60 s from ingress however long the lock wait (W5, F-T-030-1202)
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > is not mounted when the switch is off: 404 for the v3 routes, the v2 route unchanged
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1262 the cumulative 2 s budget ends a PUT whose chained waits are each under the 1 s cap, and it rolls back
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 release, send counts and legacy controls
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 valid confirm with body completing at 2700ms
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 paired viewer GET and OFF
+stdout | src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 loopback confirm while the final body chunk is pending
+loopback { status: 503, ms: 2705.7933529999996 } [
+  'ingress 2',
+  'final chunk 2703',
+  'parsed 2704',
+  'send 2705',
+  'headers 2706'
+]
+
+ × src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 loopback confirm while the final body chunk is pending 4963ms
+   → expected 2705.7933529999996 to be less than 2250
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 loopback confirm while the final body chunk is pending
+AssertionError: expected 2705.7933529999996 to be less than 2250
+ ❯ src/consent-v3-routes.test.ts:450:25
+    367|     expect((await counts(f)).version).toBe(1);
+    368|   });
+    369| });
+       |    ^
+    370|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 20 skipped (21)
+   Start at  21:30:19
+   Duration  6.51s (tests 90%, transform 5%, import 4%)
+

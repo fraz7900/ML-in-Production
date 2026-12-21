@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s6a-r3-astra/projects/yaarian/services/backend
+
+ ❯ src/consent-v3-routes.test.ts (17 tests | 1 failed | 16 skipped) 891ms
+   ❯ T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) (17)
+     × 1241 W5 holds malformed JSON errors to release 47ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1241 W5 holds malformed JSON errors to release
+AssertionError: expected 1.4148279999999431 to be greater than or equal to 1950
+ ❯ src/consent-v3-routes.test.ts:68:39
+     66|       authorization: `Bearer ${f.a.sessionToken}`, "content-type": "ap…
+     67|     expect(result.statusCode).toBe(400);
+     68|     expect(performance.now() - start).toBeGreaterThanOrEqual(1950);
+       |                                       ^
+     69|   });
+     70|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 skipped (17)
+   Start at  21:30:27
+   Duration  1.55s (tests 62%, transform 20%, import 17%)
+

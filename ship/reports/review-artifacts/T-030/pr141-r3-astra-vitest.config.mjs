@@ -4,7 +4,7 @@
 // 1261 and serial filter '1201|1202 refuses|1203|GET answers'. probe filter 'r3 '.
 import {readFileSync} from 'node:fs'
 const mode=process.env.MODE
-export default {plugins:[{name:'review',enforce:'pre',transform(s,id){
+export default {test:{fsModuleCache:false},plugins:[{name:'review',enforce:'pre',transform(s,id){
  if(id.endsWith('/consent/v3.ts')){
   if(mode==='1241') return s.replace(/app.addHook\("onSend"[\s\S]*?\n  \}\);/,'')
   if(mode==='1242') return s.replace('beforeDeadline(timing, rate.check("consentConfirm", me))','rate.check("consentConfirm", me)')
@@ -19,7 +19,7 @@ export default {plugins:[{name:'review',enforce:'pre',transform(s,id){
     const live = new Set<string>();
     beforeEach(({task})=>{
       live.add(task.name);
-      if(live.size>1 && [...live].some(n=>/1201|1203/.test(n))) expect.soft([...live]).toHaveLength(1);
+      if(live.size>1 && [...live].some(n=>/1201|1203/.test(n))) throw new Error("overlap "+JSON.stringify([...live]));
       return ()=>{live.delete(task.name)};
     });`)
   }

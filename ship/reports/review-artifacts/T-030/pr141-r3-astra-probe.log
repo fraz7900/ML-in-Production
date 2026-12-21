@@ -1,0 +1,29 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s6a-r3-astra/projects/yaarian/services/backend
+
+stdout | src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 valid confirm with body completing at 2700ms
+slow body 503 2705.4507519999997
+
+ ❯ src/consent-v3-routes.test.ts (20 tests | 1 failed | 17 skipped) 16417ms
+   ❯ T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) (20)
+     × r3 valid confirm with body completing at 2700ms 4764ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 valid confirm with body completing at 2700ms
+AssertionError: expected 2705.4507519999997 to be less than 2250
+ ❯ src/consent-v3-routes.test.ts:406:16
+    367|     expect((await counts(f)).version).toBe(1);
+    368|   });
+    369| });
+       |    ^
+    370|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed | 17 skipped (20)
+   Start at  21:29:06
+   Duration  16.96s (tests 97%, transform 1%, import 1%)
+

@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s6a-r3-astra/projects/yaarian/services/backend
+
+ ❯ src/consent-v3-routes.test.ts (17 tests | 1 failed | 16 skipped) 6095ms
+   ❯ T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) (17)
+     × 1242 W5 bounds confirm rate check after slow body 4812ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1242 W5 bounds confirm rate check after slow body
+AssertionError: expected 2711.494913 to be less than 2250
+ ❯ src/consent-v3-routes.test.ts:84:41
+     82|       expect(rate).toHaveBeenCalled();
+     83|       expect(result.statusCode).toBe(503);
+     84|       expect(performance.now() - start).toBeLessThan(2250);
+       |                                         ^
+     85|     } finally { rate.mockRestore(); }
+     86|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 skipped (17)
+   Start at  21:29:23
+   Duration  6.89s (tests 90%, transform 7%, import 3%)
+
