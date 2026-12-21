@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "efc80323b388a666bb9d12eab1aa3779589bde8b",
+  "base": "0bb4e263837de2457e0e2d59e3c7becf38ba561e",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-5",
+    "agent_id": "6f837f67-d920-4a33-9af1-edd1b8426910"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/notice.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts",
+    "projects/yaarian/services/backend/src/consent/v3.ts"
+  ],
+  "written_at": "2026-12-21T09:31:54.377077+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus second reviewer, round-2 delta review of PR #155 (T-029 S2b-3), head efc8032 against a62fb04 (base main 0bb4e26), D-210, D-212. VERDICT: PASS. All round-1 IDs are fixed. Astra repros (7348c00) fail 3/3 at a62fb04 on the original assertions and pass 3/3 at the head, and the file is unweakened (only an unused helper was removed). D-210 holds: mutualAndLive requires the saved edge and is reused by the hint reauthorization; the push check uses the computed-or-saved projection, which is equivalent because only warmUp writes warmed_up_at and nothing clears it. The enqueue is a deliver.required inside warmUp, so dispatch() runs it after enqueueJobs. Foreground and maintenance share one per-account FIFO DeliveryQueue, so the warm event is queued before the job can queue a rise. findNoticePairs requires the saved edge. friendshipPushEligible checks both write stamps in the same statement. Pending is capped at 1000, and dirty adds at most the 2 in-flight jobs. The cursor stops before the first refused pair and wraps on a short page. Mutations: dropping the dirty rerun, the edge gate or the warmUp enqueue each turns tests red, and inverting the job's lock order makes the P-deadlock guard fail (500 surfaced). The job's lock set, the lock-site scan files and packages/ are unchanged. Single-file runs at head: pr155-astra 3/3, notice-queue 4/4, notice-warmup 7/7, consent-notice 8/8 (4 reds only when run in parallel with the other notice files against the shared DB; gone when rerun alone). Typecheck and eslint on the delta pass. No full suite was run. One new MINOR. Details: pr155-r2-opus-mutations.md.",
+    "findings": [
+      {
+        "id": "F-T-029-1541",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent/notice.ts",
+        "line": 162,
+        "title": "Rise can precede warm-up (fixed per D-210 option B)",
+        "evidence": "mutualAndLive requires warmed_up_at; findNoticePairs requires it; warmUp queues notice.enqueue as deliver.required after its warm events (routes.ts:63), and dispatch() runs enqueueJobs first into the shared per-account FIFO queue. Repro 1541 fails at a62fb04 ([true,false]) and passes at head. Removing the gate fails 6/7 notice-warmup tests and the repro; removing the enqueue makes the v1/v2/chat save-path tests time out.",
+        "test": "src/pr155-astra.test.ts case 1541; src/notice-warmup.test.ts; mutations 2 and 3 in pr155-r2-opus-mutations.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1542",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/delivery.ts",
+        "line": 285,
+        "title": "Old push passes dispatch after OFF then ON (fixed: stamp pair in the one eligibility statement)",
+        "evidence": "friendshipPushEligible takes the optional stamps and compares both consent_owners.write_stamp values in the same SELECT as status, membership, block, warm-up and both consents. The job passes its minted stamps. Callers without stamps keep $7 NULL and are unchanged. Repro 1542 fails at a62fb04 and passes at head.",
+        "test": "src/pr155-astra.test.ts case 1542",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1543",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent/notice.ts",
+        "line": 102,
+        "title": "Pending set unbounded (fixed: NOTICE_PENDING_CAP, lazy pump, overflow left to the sweep)",
+        "evidence": "enqueue refuses new ids at 1000 and counts them in dropped. dirty is bounded by the running set (2). pump reads the first element of pending instead of copying the Set. A dropped pair is still mutual with a saved edge and stamps that differ from announced, so findNoticePairs returns it. Repro 1543 fails at a62fb04 (5000) and passes at head. The notice-queue cap test passes.",
+        "test": "src/pr155-astra.test.ts case 1543; src/notice-queue.test.ts 'bounds the pending set'",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1544",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-notice.test.ts",
+        "line": 85,
+        "title": "P-deadlock guard could not fail (fixed)",
+        "evidence": "Legacy writes of both sides now race each other and v3 writes, and the test asserts failures delta 0, runs > 0 and announced equal to the stamps. With a lock-order inversion injected into the job (owner rows FOR UPDATE before the notice row), the guard fails with statuses [200,200,200,200,500,503].",
+        "test": "consent-notice.test.ts 'P-deadlock guard'; mutation 4",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1561",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-notice.test.ts",
+        "line": 85,
+        "title": "Same as 1544 (Opus round 1)",
+        "evidence": "See F-T-029-1544. Legacy writes race each other, a failure counter is asserted, and the guard was shown to fail under mutation 4.",
+        "test": "consent-notice.test.ts 'P-deadlock guard'; mutation 4",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1545",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/notice-queue.test.ts",
+        "line": 15,
+        "title": "Dirty rerun path untested (fixed)",
+        "evidence": "The new unit test holds a running job, enqueues the same id while it runs, and asserts dirty 0->1 and calls [x,x]. Removing the dirty re-add in the queue's finally block makes it fail.",
+        "test": "notice-queue.test.ts 're-runs a pair enqueued while its job is in flight exactly once'; mutation 1",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1562",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/notice-queue.test.ts",
+        "line": 15,
+        "title": "Same as 1545 (Opus round 1)",
+        "evidence": "See F-T-029-1545. The test fails under mutation 1.",
+        "test": "notice-queue.test.ts; mutation 1",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1563",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent/notice.ts",
+        "line": 132,
+        "title": "Sweep starvation behind failing pairs (fixed: cursor paging)",
+        "evidence": "findNoticePairs(db, after) uses f.id > $1 (friendships.id is text, so '' is valid). The cursor advances to the last accepted id, stays put when the first id is refused, and wraps on a short page. The unit tests assert the 'after' sequence, full coverage behind a failing first page, and no skip at the cap.",
+        "test": "notice-queue.test.ts 'pages the sweep forward' and 'does not move the sweep cursor'",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1591",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent/notice.ts",
+        "line": 91,
+        "title": "Cap drops and job failures are only counters nobody reads; the comment claims a failure alert",
+        "evidence": "counters() has no non-test caller. A pair dropped at NOTICE_PENDING_CAP leaves no log line; the sweep recovers it. The doc comment 'tests and the failure alert read these' describes an alert that does not exist. Under sustained overload, operators see nothing (unlike delivery drops, which log delivery_dropped). Observability gap, not a correctness defect.",
+        "test": "Reproduction: grep in pr155-r2-opus-mutations.md. Proposed test: overflow the cap with a logger spy and assert a fixed-code warning; or correct the comment.",
+        "decision": null
+      }
+    ]
+  }
+}
