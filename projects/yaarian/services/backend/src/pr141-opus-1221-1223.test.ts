@@ -83,11 +83,20 @@ describe.skipIf(skipDbTests)("pr141 opus repro", { timeout: 30_000 }, () => {
     const schema = `pr146_interferer_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
     const holder = new Client({ connectionString: suite.config.DATABASE_URL });
     const waiter = new Client({ connectionString: suite.config.DATABASE_URL });
-    await Promise.all([holder.connect(), waiter.connect()]);
+    const clients = [holder, waiter];
     let parked: Promise<unknown> = Promise.resolve();
+    let stop = async () => {
+      await Promise.allSettled(clients.map(client => client.end()));
+    };
+    let ready = false;
     try {
+      const connections = await Promise.allSettled(clients.map(client => client.connect()));
+      const failed = connections.find(result => result.status === "rejected");
+      if (failed) throw failed.reason;
+      stop = () => stopForeignWaiter({ holder, waiter, schema, parked });
+
       await holder.query(`CREATE SCHEMA ${schema}`);
-      for (const client of [holder, waiter]) await client.query(`SET search_path = ${schema}`);
+      for (const client of clients) await client.query(`SET search_path = ${schema}`);
       await holder.query("CREATE TABLE consent_owners (friendship_id text, account_id text, own_version bigint)");
       await holder.query("INSERT INTO consent_owners VALUES ('f', 'a', 0)");
       await holder.query("BEGIN");
@@ -95,11 +104,11 @@ describe.skipIf(skipDbTests)("pr141 opus repro", { timeout: 30_000 }, () => {
       const holderPid = Number((await holder.query("SELECT pg_backend_pid() AS pid")).rows[0].pid);
       parked = waiter.query("SELECT own_version::text FROM consent_owners WHERE friendship_id = $1 AND account_id = $2 FOR UPDATE", ["f", "a"]);
       await awaitBlockedBy(holderPid, "the foreign waiter");
-    } catch (error) {
-      await stopForeignWaiter({ holder, waiter, schema, parked });
-      throw error;
+      ready = true;
+      return { stop };
+    } finally {
+      if (!ready) await stop();
     }
-    return { stop: () => stopForeignWaiter({ holder, waiter, schema, parked }) };
   }
   async function stopForeignWaiter({ holder, waiter, schema, parked }: { holder: Client; waiter: Client; schema: string; parked: Promise<unknown> }) {
     try {

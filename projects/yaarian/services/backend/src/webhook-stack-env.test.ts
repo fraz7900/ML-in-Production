@@ -25,6 +25,10 @@ it("reports a fixed code for malformed Docker inspect output (F-T-019-2621)", ()
   expect(() => parseDockerInspect("dial 127.0.0.1:2376")).toThrow(/^webhook_stack_inspect_invalid_json$/);
 });
 
+it.each(["{}", '"x"'])("reports a fixed code for non-array Docker inspect output %s (F-T-019-2661)", (stdout) => {
+  expect(() => parseDockerInspect(stdout)).toThrow(/^webhook_stack_inspect_invalid_json$/);
+});
+
 describe("stackFromEnv (F-T-019-2405, 2407)", () => {
   it("skips only when YAARIAN_WEBHOOK_STACK is completely unset", () => {
     expect(stackFromEnv({})).toBeUndefined();
