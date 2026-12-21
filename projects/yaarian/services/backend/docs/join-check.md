@@ -24,6 +24,16 @@ and leaves at once.
   Test (T-019.1g): for `staging` and `production`, each flag absent, `false` or `true` in every combination; only
   both `true` with `exclusive` starts. The default production config (no flags) fails to start, and an occupied
   listener port aborts startup. Until T-019.1g lands, no T-019 code is deployed outside development and test.
+  **D-188 (M1, supersedes the rule above where they differ):** the sweep stays off outside development and test, and
+  config validation refuses `LIVEKIT_SWEEP_ENABLED=true` in staging and production (`livekit_sweep_forbidden`). Staging
+  and production start only with `LIVEKIT_WEBHOOK_ENABLED=true`, `LIVEKIT_ROOM_SCOPE=exclusive`, a fixed nonzero
+  `LIVEKIT_WEBHOOK_PORT` and the sweep off; there is no "sweep is scheduled" condition. The sweep gates (§4.5) are a
+  post-M1 task. The listener binds `127.0.0.1` inside a plugin of `buildApp` that registers the call and token routes
+  after the bind (T-019.1g-i). The migrations and the consent era barrier run once and commit before the webhook binds, so
+  no join is ever checked against restored consents (D-197). The webhook port is reserved only while the webhook is enabled.
+  For M1 `LIVEKIT_ROOM_SCOPE=exclusive` is a deployment assertion (one dedicated LiveKit per environment, §5) and no
+  code reads it: rooms that are not calls are ignored with a count, exactly as in `own_calls`, and orphan cleanup (§4.4) is
+  post-M1.
 - Accept only `application/webhook+json`, UTF-8, no content encoding. Cap 64 KiB including chunked bodies (413;
   unsupported format 415). Scoped buffer parser; reject invalid UTF-8; the string must round-trip byte for byte. No
   prior JSON parsing, trimming or reserialization.
@@ -174,7 +184,9 @@ delete; never fabricate a call. In `own_calls` scope orphans are ignored (§5).
 - Retry uncertain work with T-016's increasing delay capped at 30 s. Raise fixed `room_cleanup_stuck` at the
   configured attempts or age (defaults 5 or 60 s), preserved across restart. Delays only schedule; no timer, token
   expiry or alert clears a record.
-- When `LIVEKIT_SWEEP_ENABLED` (required outside dev/test, §1), sweep at startup and every
+- **D-188 (M1):** the sweep stays off outside development and test and config validation refuses it in staging and
+  production (§1). The sweep-gates design below is post-M1. The rest of this section describes the sweep where it is enabled.
+- When `LIVEKIT_SWEEP_ENABLED` (development and test only for M1, §1), sweep at startup and every
   `LIVEKIT_INVENTORY_INTERVAL_SECONDS` (default 15; tests use 2). One pass: one
   `rooms([])` listing, then at most `LIVEKIT_INVENTORY_ROOMS_PER_PASS` (default 50) in-scope rooms in name order from
   a persisted cursor. Each room goes through the `room_started` rules; each listed participant goes through the §2
@@ -681,3 +693,25 @@ above is the design; these notes are the decisions it refers to.
 - **Deletes.** The sweep never calls DeleteRoom. It reuses the 1e `room_started` rules, so a stale room of a live call is
   repaired only through the cleanup bound to the SID probed in that decision, and an ended call's room is closed by
   `cleanRoom`. It adds no name-addressed delete of a live call's room and does not change the D-154 exposure.
+
+## Implementation notes (1g-ii)
+- `infra/docker-compose.webhook.yml` is applied only by T-019's own Compose project: it declares `name:
+  ${YAARIAN_WEBHOOK_STACK:?...}`, so Compose refuses to render it without a project name (it can never reach the shared
+  default project). Use `docker compose -p "$YAARIAN_WEBHOOK_STACK" -f infra/docker-compose.yml -f
+  infra/docker-compose.webhook.yml`, the media profile and the T-021 port variables.
+- `services/backend/src/webhook-stack.test.ts` runs against that project. It is skipped only when `YAARIAN_WEBHOOK_STACK`
+  is completely unset. If it is set it must name a `yaarian-t019-*` project with its three port variables
+  (`YAARIAN_LK_PORT`, `YAARIAN_LK_UDP`, `YAARIAN_WEBHOOK_PORT`), and the one LiveKit container is checked (host network,
+  no published ports, the merged config, `auto_create` false) before any room operation; anything else fails fast.
+- Measured on LiveKit v1.14.1, Linux host networking: `bind_addresses` and `--bind` only govern signaling. With only
+  those, RTC UDP bound every interface address (the docker bridges and the host's own network interface) and RTC TCP
+  bound `[::]`. Loopback needs `rtc.interfaces.includes: ["lo"]` and `rtc.ips.includes: ["127.0.0.0/8"]` (on WSL2 `lo`
+  also carries a non-loopback alias address, which is why the second filter is needed), and RTC TCP is off
+  (`rtc.tcp_port: 0`), so media is UDP only. The result is exactly two listening sockets, `127.0.0.1:<YAARIAN_LK_PORT>`
+  (TCP) and `127.0.0.1:<YAARIAN_LK_UDP>` (UDP); `YAARIAN_LK_TCP` is unused in this project. The test inspects the
+  container's sockets at idle and again while two participants exchange audio, then probes the signaling TCP port and
+  the RTC UDP port on a non-loopback address of the host and requires them to be refused.
+- The §1 header and media type check passes on v1.14.1: one `Authorization` header (no `Authorize`) and
+  `Content-Type: application/webhook+json`.
+- Delivery: LiveKit retries each webhook about 5 times over about 15 s, so a listener that binds this port can receive
+  stale events from earlier rooms. The tests assert on the event of the room they created, never on exact inbox contents.

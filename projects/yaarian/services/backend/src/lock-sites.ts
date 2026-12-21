@@ -22,6 +22,8 @@ const ACCOUNT_FU = /\bFROM accounts\b[^`;]*FOR (?:NO KEY )?UPDATE/;
 const ACCOUNT_FU_EACH = /\bFROM accounts\b[^`;]*?FOR (?:NO KEY )?UPDATE/g;
 const OWN_ROW_LOCK = /^FROM accounts WHERE id = \$1 FOR NO KEY UPDATE$/;
 const OWN_ID_ARGUMENT = /^["'`]\s*,\s*\[me\]/;
+// The row-lock mode of a lock on `calls` that is not FOR UPDATE (FOR SHARE is never allowed, S0-8).
+const CALLS_ROW_LOCK = /\bFROM calls\b[^`;"]*?FOR (NO KEY UPDATE|KEY SHARE|SHARE)\b/g;
 const A_SHARED = /pg_advisory_xact_lock_shared\s*\(\s*0\s*,/;
 // The pair key P in each mode: the key function must hold both (shared for pair paths, exclusive for membership).
 const P_SHARED = /pg_advisory_xact_lock_shared\s*\(\s*\$1/;
@@ -200,6 +202,16 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     const before = { ...segment, text: text.slice(0, call) };
     if (!keyFn || !reaches(before, (s) => s.name === keyFn.name)) {
       out.push(violation("S0-6 lockCallKey taken before the pair keys A and P", segment, segment.name));
+    }
+  }
+  // S0-8 (T-029 S2a0, D-200): row-lock modes on calls. A grant takes FOR UPDATE; the consent OFF's live-call lock takes FOR KEY SHARE
+  // (conflicts with every grant, never with cleanRoom); cleanRoom's lockCleanup takes FOR NO KEY UPDATE. FOR SHARE would conflict
+  // with that NKU again, so it is rejected everywhere; NKU and KEY SHARE are reserved to the one function each.
+  for (const segment of all) {
+    for (const found of segment.text.matchAll(CALLS_ROW_LOCK)) {
+      const mode = found[1]!;
+      const allowed = mode === "NO KEY UPDATE" ? segment.name === "lockCleanup" : mode === "KEY SHARE" && segment.name === "lockLiveCalls";
+      if (!allowed) out.push(violation(`S0-8 calls row lock FOR ${mode} outside its function (grants FOR UPDATE, lockCleanup NKU, lockLiveCalls KEY SHARE)`, segment, segment.name));
     }
   }
   // S0-5 (P-static): no session-level advisory lock except the one send fence (one lock, one unlock) in media.ts;
