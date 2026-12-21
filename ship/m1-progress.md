@@ -2162,3 +2162,4 @@ WSL (as your normal user):
 - ~03:30 Dec 21: #153 MERGED by the standing rule as 138610b. #154 retargeted to main; its merge-main chore is next.
 - ~03:31 Dec 21: #154 merge-main chore assigned to a new Sonnet agent on claude-default (worktree t-029-s2b2-chore), because 71c9f5b0's worktree is busy with the suite. Then the restack checks.
 - ~03:36 Dec 21: #154 merge-main chore pushed: b22b824 (clean merge of 138610b; the changed lines equal 99c9381..b8789fe). Restack-only checks started (tree identity only): Astra on codex-work, Opus on claude5.
+- ~03:40 Dec 21: #155 Astra round 1 FAIL, recorded as T-029.58. MAJORs: 1541 (a rise can precede warm-up), 1542 (a stale push passes the dispatch reauthorization after OFF then ON), 1543 (pending queue unbounded across distinct pairs). MINORs: 1544 (the P-deadlock guard passes without the job) and 1545 (coalescing test). The fix pass waits for the Opus round 1 (f6eb40b2) and goes to 71c9f5b0.
