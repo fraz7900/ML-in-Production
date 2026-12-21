@@ -2139,3 +2139,9 @@ WSL (as your normal user):
   - #154 Astra round 1 FAIL, recorded as T-029.52. MAJOR 1441: S0-7 misses forbidden pair locks inside
     lockNoticeKey. MINOR 1442: the migration-021 backfill blocks reads and writes.
   - #154 Opus round 1 started on claude-default.
+- ~03:15 Dec 21:
+  - #154 Opus round 1 FAIL, recorded as T-029.53.
+  - MAJOR 1461 (= Astra 1441): S0-7 skips the body of lockNoticeKey.
+  - MINORs: 1462 (swapped placeholders), 1463 (legacy stamp vs announced; check in S2b-3) and 1464 (call-key test).
+  - 1442 goes to the backlog: the backfill locks only slow startup.
+  - #154 fix pass queued to 71c9f5b0, after the #153 fix pass.

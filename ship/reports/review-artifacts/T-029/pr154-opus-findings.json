@@ -1,0 +1,54 @@
+{
+  "summary": "FAIL. Opus second review, round 1, PR #154 at b93cc99, diff against origin/agent/T-029-s2b1-warmup (a031e2d). One MAJOR (S0-7 does not check what lockNoticeKey itself calls; same defect as Astra F-T-029-1441, and wider) and three MINOR. Tests run one file at a time in services/backend: notice-schema 3/3, lock-sites.notice 8/8, lock-sites 25/25 (S0-1 and S0-8 included), consent-era 26/26, consent-ordering 33/33, consent-receipts 32/32. Edit mutation: with S0-7's job-callee check and its shared-mode check turned off in lock-sites.ts, lock-sites.notice fails 4 of 8. After restoring, git diff and git status are empty and lock-sites plus lock-sites.notice pass 33/33. The tests fail on #153: base db.ts has no lockNoticeKey, base migrations have no 021, and the base lock-sites.ts accepts both R outside the helper and a job that also calls lockPairKeys (empty S0-7 list). Migration 021: the CHECKs, the paired-NULL reply_seen constraint, the trigger with ON CONFLICT, and the backfill (announced = the current owner stamp pair for mutual pairs, (0,0) otherwise) match design section 3. friendships is soft-deleted (removed_at), so the FK without ON DELETE cannot break unfriend or block. recordReplySeen reads the friend's consent and stamp in one statement with no lock and updates only the writer's own consent_owners row, so it adds no new cross-account coupling. lockNoticeKey takes one exclusive transaction-scoped key (-lo, hi). lock_seq is an identity column starting at 1, so the first int is always <= -1 and never meets A (0, seq), P (lo, hi) or C (lo, -hi). The single-bigint keys (786195022 and media's hashtextextended) use a different objsubid. The era reset deletes consents and zeroes stamps, reply_seen and announced together, and LOCKED_TABLES keeps friendships before pair_notice, which is the trigger's insert order. Agreement with Astra: I agree with 1441 as a MAJOR (my 1461 reproduces it and adds C and lockAccounts inside the helper). I agree with 1442 as MINOR but would send it to the backlog: migrations run once at startup inside one transaction, before the single M1 instance serves (db.ts:114-122, app.ts:156), so the lock only adds startup time.",
+  "findings": [
+    {
+      "id": "F-T-029-1461",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 239,
+      "title": "S0-7 accepts A+P, C or an old account helper called inside lockNoticeKey (same root as F-T-029-1441, wider)",
+      "evidence": "Documented contract: db.ts says the job 'takes no other key: R, then the pair_notice row' and lock-sites.notice.test.ts says lockNoticeKey 'takes no A key'. The callee loop skips the segment named lockNoticeKey, and the helper check only counts inline pg_advisory calls and A_SHARED text. Inserting `await lockPairKeys(db, ids, \"shared\")`, `await lockCallKey(db, ids, \"shared\")` or `await lockAccounts(db, ids[0])` into lockNoticeKey before R gives an empty S0-7 list each time. Every job that calls lockNoticeKey would then take pair keys after R, which is the deadlock order S0-7 exists to stop. Fix: also run the forbidden-callee check (keyFn, CALL_KEY, forbidden) on the lockNoticeKey segment, and add these three cases to lock-sites.notice.test.ts.",
+      "test": "ship/reports/review-artifacts/T-029/pr154-opus-1461.mjs. Run `node <path>` from projects/yaarian/services/backend. Probes 1461a, 1461b and 1461c print MISS with [] and the script exits 1. The controls print ok.",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1462",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 217,
+      "title": "S0-7 detects R only in the literal form `(-$1`; the same key with other placeholders slips through",
+      "evidence": "NEGATED_FIRST is /pg_advisory_xact_lock(?:_shared)?\\s*\\(\\s*-\\s*\\$1/. A job that takes `pg_advisory_xact_lock(-$2::int, $1::int)` outside lockNoticeKey gives an empty S0-7 list. This is the same textual limit as NEGATED_PAIR for C, so it is MINOR. Matching `\\(\\s*-\\s*\\$\\d` would close it.",
+      "test": "ship/reports/review-artifacts/T-029/pr154-opus-1461.mjs, probe 1462 (prints MISS []).",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1463",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/migrations/021_pair_notice.sql",
+      "line": 2,
+      "title": "The 'generation pair' is consent_owners.write_stamp, which legacy (v1/v2) toggles never move",
+      "evidence": "The migration says the stamp pair 'changes only on a real toggle'. But the legacy PUT (consent/routes.ts:173-175) bumps friendships.consent_write_stamp_<side>, not consent_owners.write_stamp, so a legacy OFF then ON leaves the pair the job compares unchanged. Nothing in this slice reads announced yet, so nothing is broken today. It stays correct only if S2b-3's legacy ON keeps its in-request rise and writes announced from the consent_owners stamps (not the friendships stamps). Fix the comment to say 'a real v3 toggle', and have the S2b-3 review check this. Design section 3 also puts reply_seen 'in its own writer row'; this slice puts it on the owner row. That is fine (consent_writers is deleted on the era reset and is per writer), but say so in the design or PR body.",
+      "test": "Code reading only: `git show b93cc99:projects/yaarian/services/backend/src/consent/routes.ts | sed -n 172,176p` and `grep -n write_stamp src/consent/ordering.ts`.",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1464",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.notice.test.ts",
+      "line": 37,
+      "title": "The 'job also takes the call key' case also calls lockPairKeys, so it never tests the call key alone",
+      "evidence": "That case's source contains lockPairKeys, which already trips S0-7, so deleting CALL_KEY from the S0-7 filter leaves the case green. The rule does reject lockCallKey on its own (probe 1461d prints ok), so only the test is weak. Drop the lockPairKeys line from that case.",
+      "test": "ship/reports/review-artifacts/T-029/pr154-opus-1461.mjs, probe 1461d (control showing the rule itself works).",
+      "decision": null
+    }
+  ],
+  "verdict": "FAIL"
+}
