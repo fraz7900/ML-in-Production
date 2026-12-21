@@ -2102,3 +2102,16 @@ WSL (as your normal user):
 - ~02:45 Dec 21: #150 Opus D-208 delta PASS, recorded as T-031.6. READY FOR THE HUMAN TO MERGE (scripts/**): Astra T-031.5 and Opus T-031.6 PASS at ce9f25d. Older FAILs are at earlier heads only. Shadow note (F-T-031-201, MINOR): root-level-only PRs never overlap subdirectory base changes; this is deliberate and recorded for the shadow table.
 - ~02:50 Dec 21: #151 Astra round 2 PASS, recorded as T-019.124 (2641: wildcard 0.0.0.0 literals, pre-existing, backlog).
 - ~02:55 Dec 21: #151 Opus round 2 PASS, recorded as T-019.125. #151 is merge-ready at ef4ec8f once CI is green; the FAIL record T-019.122 is at the older head only. Backlog: 2641, 2661.
+- 02:05 Dec 21 (operator): #145 (T-029 S2a) MERGED as 9c357d3 after the human's yes.
+  - BACKLOG ENTRY (D-205/D-207): "Syntax-tree lock-site scan before beta". It replaces the regex S0-1/S0-8 scans in
+    lock-sites.ts and covers these known evasions:
+    - F-T-029-1001/1022: own-row exception binding; shadowed `me`.
+    - F-T-029-1002/1021: joined `FOR UPDATE OF a`; line-broken FOR/UPDATE.
+    - F-T-029-1202: quoted identifiers; joined or aliased call locks.
+    - F-T-029-1241: concatenated SQL literals.
+    - F-T-029-1261: comma joins, schema-qualified names, FROM ONLY.
+    - F-T-029-1262: concatenation and interpolation.
+    - F-T-029-1263: rebinding `me`.
+    Plus the test nits F-T-029-1242 (the no-op test ignores YAARIAN_DB_TESTS=0) and 1264 (a debug console.log in
+    pr145-r2-astra-park.test.ts). This is an earlier deferred item too (D-15x).
+  - S2b (agent/T-029-s2b-notice-job, paused at 797a618, stacked on S2a) gets a merge of main 9c357d3 and resumes.
