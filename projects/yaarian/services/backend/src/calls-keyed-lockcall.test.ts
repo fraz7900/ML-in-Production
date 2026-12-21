@@ -133,6 +133,21 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
       if (verdict.kind === "completed") expect(shape(await verdict.response)).toEqual(twin);
     });
 
+    // F-T-029-1661 (Opus repro pr158-opus-item1-no-account-fu): scope item 1 is "lockCall takes no account FOR UPDATE". The v3 GET above
+    // reads no account row lock, so it cannot see it (it is green on main's lockCall too). V's block of F takes FOR KEY SHARE on
+    // F's account row (lockMembership), which conflicts with the account FOR UPDATE main's lockCall holds across F's parked mint.
+    it("V's block of F completes while F's G-F mint is parked under lockCall (no account FOR UPDATE; red with main's lockCall)", async () => {
+      const { f, v, callId } = await scenario();
+      const [friend, viewer] = [s.role("friend"), s.role("viewer")];
+      const probing = m.arm("probe");
+      const minting = s.start(() => mintToken(friend, callId, f));
+      await probing.entered;
+      const verdict = await s.observe(viewer, friend, () => s.send(viewer, "POST", "/v1/blocks", v, { accountId: f.accountId }));
+      expect(verdict.kind).toBe("completed");
+      if (verdict.kind === "completed") expect((await verdict.response).statusCode).toBe(204);
+      expect(minting.done).toBe(false);
+    });
+
     it("positive control: a conflicting lock held by F's side makes V wait", async () => {
       const { f, v, vf } = await scenario();
       const [friend, viewer] = [s.role("friend"), s.role("viewer")];

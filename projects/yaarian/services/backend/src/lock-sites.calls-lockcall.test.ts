@@ -53,6 +53,18 @@ describe("S0-9: call mutation, read and terminal classes", () => {
     expect(s0Violations(sources).filter(({ rule }) => rule.startsWith("S0-1"))).not.toEqual([]);
   });
 
+  // F-T-029-1662: the keys are shared (an exclusive P would couple every pair path to a mint's RPC) and come before the call row.
+  it("rejects a lockCall that takes P exclusive", () => {
+    expect(callRules(mutate("calls/routes.ts", 'await lockPairKeys(db, [initial.caller, initial.callee], "shared");',
+      'await lockPairKeys(db, [initial.caller, initial.callee], "exclusive");'))).not.toEqual([]);
+  });
+
+  it("rejects a lockCall that locks the call row before the keys", () => {
+    const keys = 'await lockPairKeys(db, [initial.caller, initial.callee], "shared");';
+    const row = 'const call = (await one<CallRow>(db, "SELECT * FROM calls WHERE id = $1 FOR UPDATE", [id]))!;';
+    expect(callRules(mutate("calls/routes.ts", `${keys}\n  ${row}`, `${row}\n  ${keys}`))).not.toEqual([]);
+  });
+
   it("rejects GET call taking lockCall", () => {
     expect(callRules(mutate("calls/routes.ts", "await readCall(", "await lockCall("))).not.toEqual([]);
   });
