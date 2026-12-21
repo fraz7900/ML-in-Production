@@ -34,11 +34,18 @@ describe.skipIf(skipDbTests)("T-030 slice 6b v3 socket protocol (requires compos
       handle: `v3_sock_${++counter}`, clientVersion: "1.0.0", acceptedTermsVersion: "2026-12-16", declaredAdult: true } });
     return RegisterResponse.parse(response.json());
   }
-  async function friends() {
+  // `computed`: warm by the rule but not yet persisted, so a v2 GET persists it and queues a consent.updated (the edge).
+  async function friends(computed = false) {
     const [a, b] = (await Promise.all([user(), user()])).sort((x, y) => (x.accountId < y.accountId ? -1 : 1));
     const id = newOpaqueId("fshp");
-    await suite.pool.query("INSERT INTO friendships (id, account_a, account_b, since, warmed_up_at) VALUES ($1, $2, $3, now(), now())",
-      [id, a!.accountId, b!.accountId]);
+    await suite.pool.query(`INSERT INTO friendships (id, account_a, account_b, since, warmed_up_at) VALUES ($1, $2, $3,
+      ${computed ? "now() - interval '25 hours'" : "now()"}, ${computed ? "NULL" : "now()"})`, [id, a!.accountId, b!.accountId]);
+    if (computed) {
+      for (const sender of [a!, b!]) {
+        await suite.pool.query("INSERT INTO messages (id, friendship_id, sender, text, sent_at) VALUES ($1, $2, $3, 'hi', now())",
+          [newOpaqueId("msg"), id, sender.accountId]);
+      }
+    }
     return { id, a: a!, b: b! };
   }
   type Friends = Awaited<ReturnType<typeof friends>>;
@@ -128,11 +135,12 @@ describe.skipIf(skipDbTests)("T-030 slice 6b v3 socket protocol (requires compos
   });
 
   it("closes a v3 socket instead of sending an unminted consent event when the era fence refuses the mint", async () => {
-    const f = await friends();
+    const f = await friends(true);
     const v3 = await watch(f.a, "yaarian.v3");
     await suite.pool.query("UPDATE consent_era SET era = 2");
     try {
-      expect((await send("PUT", path(f.id, 2), f.a, { friendshipId: f.id, enabled: true })).statusCode).toBe(200);
+      // Legacy writes are era-fenced too (D-180), but a v2 read is not, and it persists the warm-up edge and queues the event.
+      expect((await send("GET", path(f.id, 2), f.a)).statusCode).toBe(200);
       await v3.closed;
       expect(v3.consent()).toHaveLength(0);
     } finally {
