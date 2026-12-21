@@ -1649,3 +1649,7 @@ WSL (as your normal user):
   - era.ts, consent-era.test.ts and the README are main's copies.
   - Restack checks started: Astra 3527e9ad (codex-personal) and Opus 44b77999 (claude-default).
   - The #141 serial suite waits for the suite slot, which #144's suite currently holds.
+- ~22:45 Dec 20:
+  - #144 at 893d73f: serial suite 770 passed, 7 skipped (the gated stack file); check.sh 0. Scratch cleaned.
+  - #144 round 2 (Astra + Opus) waits for a worker slot.
+  - #141 serial suite started at cff8a16.
