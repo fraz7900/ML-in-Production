@@ -2115,3 +2115,4 @@ WSL (as your normal user):
     Plus the test nits F-T-029-1242 (the no-op test ignores YAARIAN_DB_TESTS=0) and 1264 (a debug console.log in
     pr145-r2-astra-park.test.ts). This is an earlier deferred item too (D-15x).
   - S2b (agent/T-029-s2b-notice-job, paused at 797a618, stacked on S2a) gets a merge of main 9c357d3 and resumes.
+- 02:06 Dec 21 (operator, HUMAN-approved): new Claude agents start with --strict-mcp-config, so only the paseo MCP server is available (about 0.2 GB per agent). Up to 4-5 concurrent agents while MemAvailable stays above 8 GB. If any agent needs a non-paseo MCP tool, tell the operator; do not work around it.
