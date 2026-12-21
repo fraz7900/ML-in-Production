@@ -1540,3 +1540,11 @@ WSL (as your normal user):
   - #139 narrow pass 3 pushed at 1741ab1 (probes first in bf522d7). The implementer added one restore test; 5
     mutations each turned a test red. Serial suite started.
   - Running: #139 suite, #141 Astra, #141 Opus. The #143 fix pass is queued for the next free slot.
+- ~22:00 Dec 20: #141 Astra delta check FAIL at dc59749, recorded as T-030.39 (0123f1c2).
+  - Fixed: 1241, 1243, 1261, 1262.
+  - Not fixed: 1242. A valid confirm whose body finishes arriving at 2.7 s still gets its 503 at 2.708 s; W5 wants
+    t+2 s.
+  - No regressions, double sends or toggle timing signal found.
+  - D-191 for the human waits for the #141 Opus check, so it is one batch.
+  - #143 fix pass 1 started (81ee07fe).
+  - Running: #139 suite, #141 Opus, #143 fix pass.

@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "FAIL",
+  "reviewed_head": "dc5974945239dc44ef5073a59cd9cf95b4b46cd1",
+  "base": "8610050dbe8e2d194c49e260771b35420d05f91f",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "0123f1c2-8ddc-4286-be4f-b3863cafd43d"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/receipts.ts",
+    "projects/yaarian/services/backend/src/consent/v3.ts"
+  ],
+  "written_at": "2026-12-21T02:31:48.495553+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at dc5974945239dc44ef5073a59cd9cf95b4b46cd1. D-186 delta from 47e1ab8 only. Four fixed, 1242 remains open under W5. No new or regression findings in this delta. Head 17/17, restored focused tests 4/4. GitHub check and yaarian succeeded (runs 50713261617 and 50713261624). Did not independently run the full suite, check.sh or ten repetitions. See pr141-r3-astra-head.log, restored.log and head-probe.log under the same prefix. Paired viewer GET times with friend ON/OFF were 2002/2001 and 2002/2002 ms, viewer OFF 2003/2003 ms. No toggle timing signal observed.",
+    "findings": [
+      {
+        "id": "F-T-030-1241",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+        "line": 172,
+        "title": "Early v3 errors wait for W5 release",
+        "evidence": "The hook uses the route template and the request-specific consent deadline. Malformed JSON, oversized JSON, unsupported type and missing auth returned 400/413/415/401 at 2003–2006 ms. Legacy v1/v2 400s took 9/8 ms. Each of six requests had one onSend and one onResponse. Removing the hook returned malformed JSON in 1.41 ms (1241.log).",
+        "test": "ship/reports/review-artifacts/T-030/pr141-r3-astra-reproduce.md; ship/reports/review-artifacts/T-030/pr141-r3-astra-head-probe.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-1242",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+        "line": 207,
+        "title": "Confirm can still return 503 after the ingress deadline while reading the body",
+        "evidence": "The 1500 ms body plus 1200 ms rate test passes and reverting the rate race fails at 2711 ms. W5 (1f06999 client-sync.md lines 342–346) includes body time and requires abort at zero. The race starts after parsing. With a valid streamed confirm on loopback, ingress was at 5 ms, final chunk at 2704 ms, parsing finished at 2705 ms and 503 headers arrived at 2708 ms. Injection also took 2704 ms. Prior v3.ts returned headers at 2706 ms (base-probe.log). This is an unresolved part of 1242. Enforce the ingress deadline during body reading, send one 503 on expiry and prevent late parser completion from entering the handler or sending again.",
+        "test": "ship/reports/review-artifacts/T-030/pr141-r3-astra-reproduce.md; ship/reports/review-artifacts/T-030/pr141-r3-astra-head-probe.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-1243",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 317,
+        "title": "Successful OFF must preserve ringing",
+        "evidence": "After both contention checks, the test requires HTTP 200 and mine=false at base 2, then reads the call state. Ending ringing calls after lockLiveCalls failed with ended instead of ringing. Restored code passed.",
+        "test": "ship/reports/review-artifacts/T-030/pr141-r3-astra-reproduce.md; ship/reports/review-artifacts/T-030/pr141-r3-astra-1243.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-1261",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 89,
+        "title": "Global clock and database time spies must run alone",
+        "evidence": "Plain it at lines 89 and 128 serializes both spies. The overlap guard passed 4/4 (overlap-serial.log). Restoring it.concurrent detected overlap with 1202 and the warm-up test. This checks scheduling directly, independent of whether the original intermittent 503 occurs.",
+        "test": "ship/reports/review-artifacts/T-030/pr141-r3-astra-reproduce.md; ship/reports/review-artifacts/T-030/pr141-r3-astra-overlap-1261.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-1262",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 345,
+        "title": "Pin the cumulative two-second transaction budget",
+        "evidence": "The committed three-lock test spaces releases by 900 ms and checks 503, elapsed time and unchanged version. Substituting 12000 ms in inBudget yielded 200 instead of 503. Restored code passed.",
+        "test": "ship/reports/review-artifacts/T-030/pr141-r3-astra-reproduce.md; ship/reports/review-artifacts/T-030/pr141-r3-astra-1262.log",
+        "decision": null
+      }
+    ]
+  }
+}
