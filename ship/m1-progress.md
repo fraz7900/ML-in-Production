@@ -1496,3 +1496,13 @@ WSL (as your normal user):
   - #143's fix pass waits for its Opus round 1, which needs a free slot.
   - #139 Opus delta check started (813a2977, claude-default).
   - Running: #141 pass, #139 Astra, #139 Opus.
+- ~21:50 Dec 20: #139 Astra delta check FAIL, recorded as T-030.37 (63656281, at 73185e0).
+  - 1161 fixed.
+  - 1141 NOT fixed: lock_timeout applies to each lock acquisition, so three successive FOR SHARE holders inside one
+    FOR UPDATE still reach Fastify's 10 s deadline (startup_failed at 10.7 s).
+  - New regression F-T-030-1401 (MAJOR): the new lock-free SELECT runs outside the budget and outside the error
+    mapper. An ACCESS EXCLUSIVE table lock makes startup print startup_failed instead of consent_era_blocked.
+  - In both cases the era stays unchanged; only the diagnostic code is wrong.
+  - Astra's `.review-scratch` was refused by agent-scratch-clean (not git-ignored); left for the human.
+  - The human question (D-189) waits for the Opus delta check (813a2977) so it is one batch.
+  - The 1g-i suite was started in the free suite slot.

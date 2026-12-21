@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "FAIL",
+  "reviewed_head": "73185e06b1ccaa49d99198ec5c46535c0cbc7b4e",
+  "base": "8610050dbe8e2d194c49e260771b35420d05f91f",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "63656281-ecea-4a42-bbdc-e9909342607c"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/era.ts"
+  ],
+  "written_at": "2026-12-21T02:11:34.152624+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "D-187 delta 8610050..73185e0 only. FAIL. Both targeted files passed 28/28 at head and again in the restored scratch copy. All four isolated mutations failed as expected (per-statement timeout, initial FOR UPDATE, omitted recheck, accepting lower era). GitHub check 50711178663 and yaarian 50711178644 succeeded. No full suite or local check.sh run. Tracked files unchanged. agent-scratch-clean refused .review-scratch because it is not ignored.",
+    "head": "73185e06b1ccaa49d99198ec5c46535c0cbc7b4e",
+    "verdict": "FAIL",
+    "findings": [
+      {
+        "id": "F-T-030-1141",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/consent/era.ts",
+        "line": 59,
+        "title": "Multiple writers can exhaust Fastify's deadline within one FOR UPDATE",
+        "evidence": "The original cross-statement case passes, but lock_timeout applies separately to each lock acquisition inside line 99. Three transactions ran readServingEra(1) FOR SHARE. The executable waited on them at 795, 4206 and 7622 ms, releasing the first two after 3400 ms each. At 10732 ms it exited 1 with only startup_failed and era 1 unchanged. This breaks D-187 and README:123. The remaining budget is checked again only after the statement returns. Bound the entire locking statement by the remaining time, map that timeout to EraBarrierBlocked and restore the normal cap before reset DML. The companion pr139-r3-astra-1141.sh confirmed 0, 0.1 and 1 ms budgets fail closed.",
+        "test": "ship/reports/review-artifacts/T-030/pr139-r3-astra-1141-writers.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-1161",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent/era.ts",
+        "line": 85,
+        "title": "Equal and lower era decisions avoid row locks",
+        "evidence": "The original 1161 probe returned era 1, reset false under FOR SHARE. Lower configuration raised EraBehind under contention. Lines 99-101 compare again after locking on a higher configuration. A concurrent bump to the target preserved both ON rows. Adding FOR UPDATE timed out, dropping the recheck reset twice, and accepting a lower configuration resolved instead of rejecting. The plain read observes the committed snapshot. Subsequent bumps still fence stale writes under the documented single-instance runbook.",
+        "test": "ship/reports/review-artifacts/T-030/pr139-r2-opus-1161.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-1401",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent/era.ts",
+        "line": 85,
+        "title": "The initial SELECT can wait outside the budget and lose the blocked diagnostic",
+        "evidence": "An ACCESS EXCLUSIVE lock on consent_era blocks the plain SELECT's implicit ACCESS SHARE lock. With stored 1 and configured 2 the same isolated executable probe on 8610050 exited 1 with consent_era_blocked at 5818 ms. Head exited 1 with startup_failed at 10701 ms. Both retained era 1. The new query precedes both lockWithin and the error mapper, violating README:123. Run the plain SELECT under a transaction-local remaining timeout inside the error mapper, still without FOR UPDATE. Clarify README:120 says no row lock.",
+        "test": "ship/reports/review-artifacts/T-030/pr139-r3-astra-1401.sh",
+        "decision": null
+      }
+    ]
+  }
+}
