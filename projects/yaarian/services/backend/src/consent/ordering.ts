@@ -1,0 +1,106 @@
+import {
+  OrderedConsentConflict, type OrderedConsentConflictReason, type OrderedConsentOffer, type OrderedConsentUpdate,
+} from "@yaarian/shared";
+import type { PoolClient } from "pg";
+
+import { one } from "../db.js";
+
+/**
+ * The W3 write-ordering decision of design #106 section 11 (T-030 slice 4; D-136, D-143). Nothing calls it from a route
+ * yet (slice 6). It runs inside a consent transaction the caller already locked: the caller holds the pair keys of
+ * docs/lock-coupling-design.md section 3 and calls `loadOrderedConsent` for the row locks, and this file takes no key.
+ *
+ * A refusal is a RESULT, not an exception, because the unseen and warm-up refusals must commit the writer's new `high`
+ * and the decided op, and the caller must COMMIT whatever it returns. Nothing is echoed or delivered from here.
+ */
+
+/** What the caller knows about this request: the viewer, the friend, the server era and the warm-up snapshot (W5). */
+export interface OrderedConsentScope {
+  friendshipId: string;
+  account: string;
+  friend: string;
+  era: number;
+  warmedUp: boolean;
+}
+
+export interface OrderedConsentRows {
+  ownVersion: number;
+  high: number;
+}
+
+export type OrderedConsentDecision =
+  | { kind: "applied"; offer: Omit<OrderedConsentOffer, "receipt">; high: number }
+  | { kind: "refused"; conflict: OrderedConsentConflict };
+
+interface CounterRow { own_version: string; high: string }
+
+/**
+ * Level 8 of the lock order: the viewer's owner row `FOR UPDATE`, then this writer's row (created at zero on first use,
+ * W3), also `FOR UPDATE`. Both are held to COMMIT. The friend's owner row is never locked.
+ */
+export async function loadOrderedConsent(db: PoolClient, scope: OrderedConsentScope, writer: string): Promise<OrderedConsentRows> {
+  const { friendshipId, account } = scope;
+  await db.query("SELECT 1 FROM consent_owners WHERE friendship_id = $1 AND account_id = $2 FOR UPDATE", [friendshipId, account]);
+  await db.query(`
+    INSERT INTO consent_writers (friendship_id, account_id, writer) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING
+  `, [friendshipId, account, writer]);
+  const row = await one<CounterRow>(db, `
+    SELECT o.own_version::text, w.high::text
+    FROM consent_owners o JOIN consent_writers w USING (friendship_id, account_id)
+    WHERE o.friendship_id = $1 AND o.account_id = $2 AND w.writer = $3 FOR UPDATE OF w
+  `, [friendshipId, account, writer]);
+  if (!row) throw new Error("consent_owner_missing");
+  return { ownVersion: Number(row.own_version), high: Number(row.high) };
+}
+
+function conflict(scope: OrderedConsentScope, reason: OrderedConsentConflictReason, high: number, ownVersion: number) {
+  const error = reason === "warmup" ? "not_warmed_up" : "conflict";
+  return { kind: "refused", conflict: OrderedConsentConflict.parse({ error, reason, high, ownVersion, era: scope.era }) } as const;
+}
+
+async function consentOn(db: PoolClient, friendshipId: string, account: string): Promise<boolean> {
+  return !!(await one(db, "SELECT 1 FROM consents WHERE friendship_id = $1 AND account_id = $2", [friendshipId, account]));
+}
+
+/** Steps 1-3 of W3, in order, for one write by one writer. Era, duplicate and sequence refusals change nothing. */
+export async function decideOrderedConsent(db: PoolClient, scope: OrderedConsentScope, rows: OrderedConsentRows,
+  update: OrderedConsentUpdate): Promise<OrderedConsentDecision> {
+  const { friendshipId, account, friend } = scope;
+  const { writer, op, writeSeq, base, enabled } = update;
+  const { ownVersion, high } = rows;
+  if (update.era !== scope.era) return conflict(scope, "era", high, ownVersion);
+  if (await one(db, "SELECT 1 FROM consent_ops WHERE friendship_id = $1 AND account_id = $2 AND writer = $3 AND op = $4",
+    [friendshipId, account, writer, op])) return conflict(scope, "duplicate", high, ownVersion);
+  if (writeSeq <= high) return conflict(scope, "sequence", high, ownVersion); // The OFF base is never compared.
+
+  await db.query("UPDATE consent_writers SET high = $4 WHERE friendship_id = $1 AND account_id = $2 AND writer = $3",
+    [friendshipId, account, writer, writeSeq]);
+  await db.query("INSERT INTO consent_ops (friendship_id, account_id, writer, op) VALUES ($1, $2, $3, $4)",
+    [friendshipId, account, writer, op]);
+
+  if (enabled) {
+    const fenced = await one(db, `
+      SELECT 1 FROM consent_writers WHERE friendship_id = $1 AND account_id = $2 AND writer <> $3 AND last_off > $4
+    `, [friendshipId, account, writer, base]);
+    if (base > ownVersion || fenced) return conflict(scope, "unseen", writeSeq, ownVersion);
+    if (!scope.warmedUp) return conflict(scope, "warmup", writeSeq, ownVersion);
+  }
+
+  const wasEnabled = await consentOn(db, friendshipId, account);
+  if (enabled) await db.query("INSERT INTO consents VALUES ($1, $2) ON CONFLICT DO NOTHING", [friendshipId, account]);
+  else await db.query("DELETE FROM consents WHERE friendship_id = $1 AND account_id = $2", [friendshipId, account]);
+  const next = ownVersion + 1;
+  await db.query(`
+    UPDATE consent_owners SET own_version = $3, write_stamp = write_stamp + $4
+    WHERE friendship_id = $1 AND account_id = $2
+  `, [friendshipId, account, next, Number(wasEnabled !== enabled)]);
+  if (!enabled) {
+    await db.query("UPDATE consent_writers SET last_off = $4 WHERE friendship_id = $1 AND account_id = $2 AND writer = $3",
+      [friendshipId, account, writer, next]);
+  }
+  const mutual = enabled && await consentOn(db, friendshipId, friend);
+  return {
+    kind: "applied", high: writeSeq,
+    offer: { friendshipId, mine: enabled, mutual, warmedUp: scope.warmedUp, era: scope.era, ownVersion: next },
+  };
+}
