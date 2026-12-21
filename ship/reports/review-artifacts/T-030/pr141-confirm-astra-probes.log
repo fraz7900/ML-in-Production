@@ -1,0 +1,190 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s6a-confirm-astra/projects/yaarian/services/backend
+
+stdout | src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 release, send counts and legacy controls
+v 2 application/json 1 400 5
+
+stdout | src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 release, send counts and legacy controls
+v 1 application/json 1 400 6
+
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1241 W5 holds malformed JSON errors to release
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1242 W5 bounds confirm rate check after slow body
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-030-1201 GET stays coherent when a concurrent ON crosses warm-up
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-030-1202 refuses a PUT parked past the two-second ingress budget without committing it
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-030-1203 releases GET at the W5 deadline and checks confirm against scheduled release
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > GET answers a strict reply with era, ownVersion and a high scoped to the writer; the header is required
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > never shows the friend's toggle: counters and offers move only with the viewer's own writes (privacy)
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > refuses with a strict 409 for each reason, and only unseen and warmup commit the writer's high and op
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > fences an ON behind another writer's OFF the installation has not seen (concurrent OFF beats ON, 1981)
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > computes warm-up from a snapshot and never persists warmed_up_at from a v3 route
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > answers 404 for strangers and removed friendships, 400 for a path/body mismatch, and keeps the writer and op out of replies and logs
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > confirms a v3 offer against the owner row, per era and per protocol, once
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > fences the era over HTTP: a stale process serves nothing, and a restore resets, refuses old-era writes and receipts (2043)
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > OFF takes the call key shared and the live calls FOR SHARE; ON takes neither, and OFF never ends a call
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > seals the offer expiry at t+60 s from ingress however long the lock wait (W5, F-T-030-1202)
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > is not mounted when the switch is off: 404 for the v3 routes, the v2 route unchanged
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1262 the cumulative 2 s budget ends a PUT whose chained waits are each under the 1 s cap, and it rolls back
+stdout | src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 release, send counts and legacy controls
+v 3 application/json 1 400 2002
+
+stdout | src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 release, send counts and legacy controls
+v 3 application/json 1050000 413 2004
+
+stdout | src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 release, send counts and legacy controls
+v 3 application/octet-stream 1 415 2005
+
+stdout | src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 release, send counts and legacy controls
+v 3 application/json 2 401 2006
+
+stdout | src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 release, send counts and legacy controls
+sends [ 1, 1, 1, 1, 1, 1 ] responses [ 1, 1, 1, 1, 1, 1 ]
+
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 release, send counts and legacy controls 2180ms
+stdout | src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 valid confirm with body completing at 2700ms
+slow body 503 2704.7918660000005
+
+ × src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 valid confirm with body completing at 2700ms 4806ms
+   → expected 2704.7918660000005 to be less than 2250
+stdout | src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 paired viewer GET and OFF
+GET friend ON/OFF [ 2006, 2005 ]
+
+stdout | src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 paired viewer GET and OFF
+GET friend ON/OFF [ 2002, 2002 ]
+
+stdout | src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 paired viewer GET and OFF
+OFF friend ON/OFF [ 2003, 2003 ]
+
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 paired viewer GET and OFF 8055ms
+stdout | src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 loopback confirm while the final body chunk is pending
+loopback { status: 503, ms: 2706.469879 } [
+  'ingress 7',
+  'final chunk 2704',
+  'parsed 2705',
+  'send 2706',
+  'headers 2706'
+]
+
+ × src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 loopback confirm while the final body chunk is pending 4977ms
+   → expected 2706.469879 to be less than 2250
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 valid confirm with body completing at 2700ms
+AssertionError: expected 2704.7918660000005 to be less than 2250
+ ❯ src/consent-v3-routes.test.ts:406:16
+    367|     expect((await counts(f)).version).toBe(1);
+    368|   });
+    369| });
+       |    ^
+    370|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > r3 loopback confirm while the final body chunk is pending
+AssertionError: expected 2706.469879 to be less than 2250
+ ❯ src/consent-v3-routes.test.ts:450:25
+    367|     expect((await counts(f)).version).toBe(1);
+    368|   });
+    369| });
+       |    ^
+    370|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed | 17 skipped (21)
+   Start at  22:00:00
+   Duration  22.40s (tests 96%, transform 2%, import 1%)
+
+Astra exit 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s6a-confirm-astra/projects/yaarian/services/backend
+
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1241 W5 holds malformed JSON errors to release
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1242 W5 bounds confirm rate check after slow body
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-030-1201 GET stays coherent when a concurrent ON crosses warm-up
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-030-1202 refuses a PUT parked past the two-second ingress budget without committing it
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-030-1203 releases GET at the W5 deadline and checks confirm against scheduled release
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > GET answers a strict reply with era, ownVersion and a high scoped to the writer; the header is required
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > never shows the friend's toggle: counters and offers move only with the viewer's own writes (privacy)
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > refuses with a strict 409 for each reason, and only unseen and warmup commit the writer's high and op
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > fences an ON behind another writer's OFF the installation has not seen (concurrent OFF beats ON, 1981)
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > computes warm-up from a snapshot and never persists warmed_up_at from a v3 route
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > answers 404 for strangers and removed friendships, 400 for a path/body mismatch, and keeps the writer and op out of replies and logs
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > confirms a v3 offer against the owner row, per era and per protocol, once
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > fences the era over HTTP: a stale process serves nothing, and a restore resets, refuses old-era writes and receipts (2043)
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > OFF takes the call key shared and the live calls FOR SHARE; ON takes neither, and OFF never ends a call
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > seals the offer expiry at t+60 s from ingress however long the lock wait (W5, F-T-030-1202)
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > is not mounted when the switch is off: 404 for the v3 routes, the v2 route unchanged
+ ↓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1262 the cumulative 2 s budget ends a PUT whose chained waits are each under the 1 s cap, and it rolls back
+stdout | src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > confirmation paired streamed confirm
+ON/OFF [last chunk,503] ms [ [ 2502, 2510 ], [ 2510, 2512 ] ] pool checkouts 0
+
+stdout | src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > confirmation paired streamed confirm
+ON/OFF [last chunk,503] ms [ [ 2702, 2705 ], [ 2705, 2706 ] ] pool checkouts 0
+
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > confirmation paired streamed confirm 9377ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 17 skipped (18)
+   Start at  22:00:23
+   Duration  11.47s (tests 95%, transform 3%, import 2%)
+
+Paired exit 0
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s6a-confirm-astra/data/confirm141
+
+stdout | probe.test.ts > r3 onSend hold and 1242 race > non-v3 routes are not held: v1/v2 consent and a non-consent route answer a malformed body at once
+[r3] PUT /v1/friendships/:id/call-consent malformed -> 400 in 1.6 ms
+
+stdout | probe.test.ts > r3 onSend hold and 1242 race > non-v3 routes are not held: v1/v2 consent and a non-consent route answer a malformed body at once
+[r3] PUT /v2/friendships/:id/call-consent malformed -> 400 in 1.0 ms
+
+stdout | probe.test.ts > r3 onSend hold and 1242 race > non-v3 routes are not held: v1/v2 consent and a non-consent route answer a malformed body at once
+[r3] POST /v2/friendships/:id/call-consent/confirm malformed -> 400 in 0.8 ms
+
+stdout | probe.test.ts > r3 onSend hold and 1242 race > non-v3 routes are not held: v1/v2 consent and a non-consent route answer a malformed body at once
+[r3] POST /v1/accounts malformed -> 400 in 0.7 ms
+
+ ✓ probe.test.ts > r3 onSend hold and 1242 race > non-v3 routes are not held: v1/v2 consent and a non-consent route answer a malformed body at once 81ms
+stdout | probe.test.ts > r3 onSend hold and 1242 race > v3 early errors (400 malformed, 415, 413, 401 no auth) are held to t+2 s, sent once, and no double-send warning
+[r3] 400 malformed PUT -> 400 {"error":"bad_request"} in 2002.1 ms
+
+stdout | probe.test.ts > r3 onSend hold and 1242 race > v3 early errors (400 malformed, 415, 413, 401 no auth) are held to t+2 s, sent once, and no double-send warning
+[r3] 400 malformed confirm -> 400 {"error":"bad_request"} in 2002.5 ms
+
+stdout | probe.test.ts > r3 onSend hold and 1242 race > v3 early errors (400 malformed, 415, 413, 401 no auth) are held to t+2 s, sent once, and no double-send warning
+[r3] 415 text/plain -> 400 {"error":"invalid_request"} in 2002.8 ms
+
+stdout | probe.test.ts > r3 onSend hold and 1242 race > v3 early errors (400 malformed, 415, 413, 401 no auth) are held to t+2 s, sent once, and no double-send warning
+[r3] 413 2 MiB -> 413 {"error":"bad_request"} in 2002.0 ms
+
+stdout | probe.test.ts > r3 onSend hold and 1242 race > v3 early errors (400 malformed, 415, 413, 401 no auth) are held to t+2 s, sent once, and no double-send warning
+[r3] GET ok -> 200 in 2002.7 ms
+
+ ✓ probe.test.ts > r3 onSend hold and 1242 race > v3 early errors (400 malformed, 415, 413, 401 no auth) are held to t+2 s, sent once, and no double-send warning 10042ms
+stdout | probe.test.ts > r3 onSend hold and 1242 race > 1242 race: after the 503, no pool checkout or transaction starts; only the dropped rate check is still pending
+[r3] 1242 race: 503 at 2003 ms; rate check settled at 2711 ms; pool.connect calls after reply: 0; generation 0 -> 0
+
+ ✓ probe.test.ts > r3 onSend hold and 1242 race > 1242 race: after the 503, no pool checkout or transaction starts; only the dropped rate check is still pending 5566ms
+stdout | probe.test.ts > r3 onSend hold and 1242 race > a slow body alone (2.5 s) answers after the body, not at t+2 s (informational)
+[r3] slow body 2.5 s -> 503 {"error":"internal"} in 2503 ms
+
+ ✓ probe.test.ts > r3 onSend hold and 1242 race > a slow body alone (2.5 s) answers after the body, not at t+2 s (informational) 2557ms
+ ✓ probe.test.ts > r3 vitest grouping: a plain it never overlaps an it.concurrent > c1 302ms
+ ✓ probe.test.ts > r3 vitest grouping: a plain it never overlaps an it.concurrent > s1 302ms
+ ✓ probe.test.ts > r3 vitest grouping: a plain it never overlaps an it.concurrent > c2 300ms
+ ✓ probe.test.ts > r3 vitest grouping: a plain it never overlaps an it.concurrent > c3 301ms
+ ✓ probe.test.ts > r3 vitest grouping: a plain it never overlaps an it.concurrent > s2 301ms
+ ✓ probe.test.ts > r3 vitest grouping: a plain it never overlaps an it.concurrent > c4 302ms
+stdout | probe.test.ts > r3 vitest grouping: a plain it never overlaps an it.concurrent > check
+[r3] grouping c2/c3 overlap=true; serial overlaps=false,false,false,false,false,false,false,false
+
+ ✓ probe.test.ts > r3 vitest grouping: a plain it never overlaps an it.concurrent > check 1ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  22:00:35
+   Duration  22.15s (tests 97%, transform 2%, import 1%)
+

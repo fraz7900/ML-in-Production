@@ -1,0 +1,72 @@
+{
+  "summary": "PASS. PR #143 (T-019 slice 1g-i) round-2 delta, Opus second reviewer, head 8de9871bf78b01c0fb91f111b37140cfd122832b, delta 2e94218..8de9871. Formed before reading the parallel Astra delta. All four round-1 findings are fixed. Two new MINORs: 2361 is out-of-diff docs, 2362 is a new-test coverage gap. Neither fails the gate. Re-run as single files: webhook-close, config-livekit, join-check-doc, config and webhook-startup, 104/104 green. Typecheck and eslint on the touched files are clean. Close path: close is now bounded by the migration (60 s statement budget) instead of resolving early. After a ready() timeout, no listener survives close, also when the bind itself straddles close (an 11 s delayed listen). Two concurrent closes plus a third later all resolve with no listener. A started app's double close is clean. No call or token route appears after close. Three overlapping guards: closing after migrate, closing after bind, and onClose awaiting the startup. Each is individually redundant for 'no listener after close'. The onClose await alone also gives 'close resolves only after the startup settled'. Port rule: still refused for the conflict reason wherever the webhook is enabled (staging, production, and dev/test with it on, including the default 3001 and a hex spelling). The changed committed test still fails when the rule is disabled (mutation), so it was moved, not weakened. Mutations were made with Edit and restored; git diff is clean. How to run the probes: copy pr143-r2-opus-*.test.ts to <worktree>/data/pr143-r2-opus/<name>.test.ts and add a node_modules symlink there to projects/yaarian/node_modules. Then from projects/yaarian/services/backend run npx vitest run --root <worktree>/data/pr143-r2-opus <name>.test.ts. The close probe needs the compose Postgres and Redis. Expected at the head: close 4/4 pass; port-and-docs 16 pass, 2 fail (the 2361 assertions).",
+  "findings": [
+    {
+      "id": "F-T-019-2321",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/app.ts",
+      "line": 159,
+      "title": "A migration slower than the plugin timeout bound the webhook listener after ready() rejected and app.close() resolved (= Astra F-T-019-2301)",
+      "evidence": "Fixed at 8de9871. startWebhook re-checks `closing` after migrate (line 162) and after listen (lines 171-174). onClose sets `closing` and awaits the settled startup before webhook?.close() (lines 211-216). The plugin skips registerCalls/registerRooms when closing (line 180). Committed test 2 (ready timeout, then close, then release) fails with all three guards removed and passes at the head, so it covers the round-1 failing case. Committed test 1 (close during the migration inside the timeout) passes even with every guard removed: avvio defers close until boot ends. It is a control, not a reproduction; see F-T-019-2362. The round-1 test 2 sequence (await close() before releasing the migration) now waits by design: close is bounded by the migration, and migrate's statement budget is 60 s, pool connect 2.5 s. My round-2 close probe pins the new contract: close is still pending 1.5 s into the held migration, and the port is closed the instant close resolves. It also covers a bind delayed past the 10 s plugin timeout: close waits for the bind and the listener is gone when close resolves, with no /v1/calls route. It also covers two concurrent closes plus a third. All pass at the head.",
+      "test": "projects/yaarian/services/backend/src/webhook-close.test.ts (test 2); ship/reports/review-artifacts/T-019/pr143-r2-opus-close.test.ts (4/4 pass at the head)"
+    },
+    {
+      "id": "F-T-019-2324",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/config.ts",
+      "line": 69,
+      "title": "The disabled webhook reserved port 3001: PORT=3001 was refused in development and test (= Astra F-T-019-2302)",
+      "evidence": "Fixed. The conflict rule now applies only when LIVEKIT_WEBHOOK_ENABLED is true. Development and test accept PORT=3001 with the webhook absent or 'false'; my round-1 repro and the new committed it.each both pass. Wherever the webhook is enabled, the conflict is still refused for the livekit_webhook_port_conflict reason, not another one: staging and production (PORT=3001 on the default webhook port, the webhook port on the default API port 3000, both 4000, both 4000 with a hex webhook spelling), and dev/test with the webhook on and PORT=3001. Distinct ports start (control). Not weakened: the existing equal-port assertion moved under LIVEKIT_WEBHOOK_ENABLED=true with the same /livekit_webhook_port_conflict/ matcher. Replacing the guard with `false &&` makes it fail (1 failed / 94 passed across config-livekit and config).",
+      "test": "projects/yaarian/services/backend/src/config-livekit.test.ts:90-101; ship/reports/review-artifacts/T-019/pr143-r2-opus-port-and-docs.test.ts (port rows pass)"
+    },
+    {
+      "id": "F-T-019-2322",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 33,
+      "title": "LIVEKIT_ROOM_SCOPE is read by no code: exclusive behaves like own_calls and the docs did not say so",
+      "evidence": "Fixed as the round-1 fix asked: the D-188 note in section 1 (lines 33-35) says exclusive is a deployment assertion that no code reads. It says rooms that are not calls are ignored with a count exactly as in own_calls, and that orphan cleanup (section 4.4) is post-M1. The stale join-check.ts:172-173 comment now says the same. A grep confirms LIVEKIT_ROOM_SCOPE is read only by config validation (config.ts:58, 80). Sections 2 and 5 still describe exclusive-scope orphan removal with no M1 qualifier; that residue is filed separately as F-T-019-2361 (out-of-diff).",
+      "test": "projects/yaarian/services/backend/src/join-check-doc.test.ts; ship/reports/review-artifacts/T-019/pr143-r2-opus-port-and-docs.test.ts (2322 row passes)"
+    },
+    {
+      "id": "F-T-019-2323",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 186,
+      "title": "Section 4.5 said the sweep is required outside dev/test, contradicting D-188",
+      "evidence": "Fixed. Section 4.5 now opens with a D-188 (M1) bullet: the sweep stays off outside development and test, config validation refuses it in staging and production, and the gates design is post-M1. The trigger line reads 'development and test only for M1'. No 'required outside dev/test' remains in the doc. My round-1 repro and the committed join-check-doc test pass.",
+      "test": "projects/yaarian/services/backend/src/join-check-doc.test.ts; ship/reports/review-artifacts/T-019/pr143-r2-opus-port-and-docs.test.ts (2323 row passes)"
+    },
+    {
+      "id": "F-T-019-2361",
+      "severity": "MINOR",
+      "class": "out-of-diff",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 70,
+      "title": "Sections 2 (step 1) and 5 still say exclusive scope removes the participants of orphan rooms, with no M1 qualifier",
+      "evidence": "Section 2 step 1 (line 70-71): '`exclusive` mode treats R as an orphan room (§4.4) and removes the participant'. Section 5 (line 219): 'In `exclusive` scope every room belongs to the backend'. Under D-188 and at this head, exclusive changes no behaviour (join-check.ts:170-176 ignores non-call rooms in both scopes). The new section 1 note says so, but it is labelled as superseding 'the rule above' (the startup rule), so a reader of sections 2 or 5 alone gets the old design. The text predates this PR and is not in the diff, so the class is out-of-diff: backlog, not gate. Suggested fix (one line each): add '(post-M1; for M1 exclusive is ignored like own_calls, D-188, §1)' to section 2 step 1 and section 5.",
+      "test": "ship/reports/review-artifacts/T-019/pr143-r2-opus-port-and-docs.test.ts (the two F-T-019-2361 assertions fail at the head)"
+    },
+    {
+      "id": "F-T-019-2362",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/webhook-close.test.ts",
+      "line": 69,
+      "title": "The committed close tests do not pin 'close waits for the webhook startup to settle'; test 1 cannot fail",
+      "evidence": "Mutation, restored afterwards with Edit: removing `await webhookStartup?.catch(() => undefined)` from onClose (app.ts:212) leaves both committed tests green (2 passed). The post-migrate `closing` check alone stops the late bind in their scenario, and test 2 checks the port only after an extra 300 ms delay. Removing both `closing` checks but keeping the await also stays green. So the commit's headline claim (fix title 'close waits for the webhook startup'; test comment 'close must wait for the plugin') is asserted by no committed test. Test 1 passes with all three guards removed: avvio defers close until boot ends, which the implementer acknowledged. That makes it a control, although its name and header present it as a reproduction. The production code is correct: each guard is redundant for 'no listener after close', so this is coverage, not a defect. Suggested fix: adopt the first and fourth tests of pr143-r2-opus-close.test.ts. The first asserts close is still pending while the migration is held, and the port is closed the instant close resolves. The fourth delays the webhook bind past the plugin timeout and asserts close resolves only after the bind and with the listener closed. Both fail with the onClose await removed (2 of 4 red: 'expected true to be false', 'expected false to be true').",
+      "test": "ship/reports/review-artifacts/T-019/pr143-r2-opus-close.test.ts (passes at the head; 2 of 4 fail with app.ts:212 removed)"
+    }
+  ],
+  "verdict": "PASS"
+}

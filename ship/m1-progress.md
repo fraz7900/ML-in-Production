@@ -1605,3 +1605,10 @@ WSL (as your normal user):
   - #139 now has PASS records at 1741ab1 (Opus T-030.41, Astra T-030.43) and older FAIL records (T-030.40), CI green,
     mergeState CLEAN.
   - Waiting on the operator and human: an explicit yes to merge.
+- ~22:15 Dec 20:
+  - #143 Opus round 2 PASS, recorded as T-019.110 (cd4e4534, at 8de9871). #143 now has a PASS pair at its head
+    (Astra T-019.109, Opus T-019.110), CI green, and round-1 FAIL records only at the old head 2e94218. That makes it
+    eligible for the operator's standing merge rule.
+  - New MINORs, backlog: 2361 (out-of-diff: sections 2 and 5 still describe exclusive orphan removal) and 2362 (no
+    committed test pins close-waits-for-startup; Opus's probe tests 1 and 4 could be adopted).
+  - After #143 merges, #144 (stacked) needs to be retargeted to main and get a merge-main chore.
