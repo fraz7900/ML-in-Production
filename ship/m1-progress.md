@@ -1936,3 +1936,10 @@ WSL (as your normal user):
     check anyway.
   - /tmp/t030-1621/: deletion needs the human (PROJECT.md), and agent-scratch-clean only covers worktree paths. Listed
     for the human.
+- ~00:25 Dec 21:
+  - The join-removal fix is pushed: #147 is at 1ba3dba (filter-only change) and #145 at c670eff (a plain merge; the
+    only change is join-removal.test.ts). The file passes 29/29 on both heads.
+  - Mutations: KEY SHARE (no text match) and no row lock both turn it red. The orchestrator's suggested
+    "non-conflicting mode" mutation does not exist, because every row lock conflicts with FU.
+  - The S2a suite was restarted on c670eff.
+  - The #147 Opus r1 reviewer was told to cover the 1ba3dba delta.
