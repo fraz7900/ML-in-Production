@@ -134,7 +134,8 @@ export function buildApp(options: Options = {}) {
   const notice = new NoticeQueue({
     run: (friendshipId) => runNoticeJob({ ...services, pool: maintenancePool }, friendshipId),
     find: (after) => findNoticePairs(maintenancePool, after),
-    onError: () => logging.logger.error("notice_job_failed"),
+    onError: () => logging.warnNotice("notice_job_failed"),
+    onDropped: () => logging.warnNotice("notice_dropped"),
   });
   app.decorate("notice", notice);
   const services: Services = {
@@ -222,7 +223,7 @@ export function buildApp(options: Options = {}) {
         })().catch(() => logging.logger.error("maintenance")).finally(() => { maintenance = undefined; });
       }, 1000);
       timer.unref();
-      noticeTimer = setInterval(() => { notice.sweep().catch(() => logging.logger.error("notice_sweep")); }, NOTICE_SWEEP_INTERVAL_MS);
+      noticeTimer = setInterval(() => { notice.sweep().catch(() => logging.warnNotice("notice_sweep_failed")); }, NOTICE_SWEEP_INTERVAL_MS);
       noticeTimer.unref();
       if (config.LIVEKIT_SWEEP_ENABLED) {
         sweep = startSweep(maintenanceServices, { retain: removals.retain }, () => logging.logger.error("sweep"));

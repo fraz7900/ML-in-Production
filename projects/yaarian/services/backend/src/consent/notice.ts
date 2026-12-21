@@ -36,6 +36,8 @@ export interface NoticeHandlers {
   /** One page of the sweep: the ids after `after` (exclusive), at most NOTICE_SWEEP_BATCH, in id order. */
   find(after: string): Promise<string[]>;
   onError(): void;
+  /** A pair was dropped at the pending cap (it is left to the sweep). Called once per drop; the caller rate limits its log. */
+  onDropped?(): void;
 }
 export interface NoticeCounters { runs: number; failures: number; dropped: number }
 
@@ -61,6 +63,7 @@ export class NoticeQueue {
     else if (!this.pending.has(friendshipId)) {
       if (this.pending.size >= NOTICE_PENDING_CAP) {
         this.dropped += 1;
+        this.handlers.onDropped?.();
         return false;
       }
       this.pending.add(friendshipId);
@@ -71,8 +74,8 @@ export class NoticeQueue {
 
   /**
    * The 60 s backstop: one page of the pairs whose stamp pair differs from announced is enqueued, then the cursor moves past it,
-   * so pairs whose jobs keep failing cannot starve the ones behind them (F-T-029-1563). A short page wraps to the start. The cursor
-   * stops before the first pair the full pending set refused, so it is looked at again. Returns the ids it found.
+   * so pairs whose jobs keep failing cannot starve the ones behind them (F-T-029-1563). A short page wraps to the start, unless the
+   * full pending set refused part of it: the cursor then stops before the first refused pair, so it is looked at again before any wrap. Returns the ids it found.
    */
   async sweep(): Promise<string[]> {
     const found = await this.handlers.find(this.cursor);
@@ -81,14 +84,19 @@ export class NoticeQueue {
       if (!this.enqueue(id)) break;
       accepted += 1;
     }
-    this.cursor = found.length < NOTICE_SWEEP_BATCH ? "" : accepted > 0 ? found[accepted - 1]! : this.cursor;
+    if (accepted < found.length) {
+      // The cap refused a tail (F-T-029-1581): stay just before the first refused pair, whatever the page length, so it is retried
+      // before the cursor can wrap. With nothing accepted the cursor does not move.
+      if (accepted > 0) this.cursor = found[accepted - 1]!;
+    } else this.cursor = found.length < NOTICE_SWEEP_BATCH ? "" : found[found.length - 1]!;
     return found;
   }
 
   pause(): void { this.paused = true; }
   resume(): void { this.paused = false; this.pump(); }
   state(): NoticeState { return { pending: this.pending.size, running: this.running.size, dirty: this.dirty.size }; }
-  /** Jobs run and failed, and pairs dropped at the cap, since start (tests and the failure alert read these). */
+  /** Jobs run and failed, and pairs dropped at the cap, since start. Tests read these; operators see the fixed-code warnings
+   *  `notice_dropped` and `notice_job_failed` (logging.ts), which are rate limited and carry no identifiers (F-T-029-1591). */
   counters(): NoticeCounters { return { runs: this.runs, failures: this.failures, dropped: this.dropped }; }
 
   /** Resolves when nothing is pending or running (a paused queue with pending work never drains). */
