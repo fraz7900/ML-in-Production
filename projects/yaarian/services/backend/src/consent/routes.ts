@@ -1,6 +1,6 @@
 import {
   CallConsentConfirm, CallConsentConfirmed, CallConsentUpdate, CallSettingsState, CallSettingsUpdate, FriendshipId,
-  friendshipWarmedUp, projectConsentState, type CallConsentState,
+  projectConsentState, type CallConsentState,
 } from "@yaarian/shared";
 import type { FastifyInstance } from "fastify";
 import type { PoolClient } from "pg";
@@ -17,6 +17,7 @@ import { confirmOffer, viewerSide } from "./confirmation.js";
 import { readServingEra } from "./era.js";
 import { lockLiveCalls, offFriendship } from "./off.js";
 import { consentValue, issueOffer } from "./receipts.js";
+import { warmedProjection, warmedSql, warmupArgs } from "./warmup.js";
 
 const SETTINGS_COLUMNS = `receive_calls AS "receiveCalls", quiet_hours AS "quietHours",
   call_settings_revision::double precision AS revision`;
@@ -46,15 +47,8 @@ export async function warmUp(db: PoolClient, friendship: FriendRow, now: Date, d
   { config, delivery }: Services): Promise<boolean> {
   if (friendship.removed_at) return false;
   if (friendship.warmed_up_at) return true;
-  const { id, account_a, account_b, since } = friendship;
-  const counts = await one<{ a: number; b: number }>(db, `
-    SELECT count(*) FILTER (WHERE sender = $2)::int AS a, count(*) FILTER (WHERE sender = $3)::int AS b
-    FROM messages WHERE friendship_id = $1
-  `, [id, account_a, account_b]);
-
-  if (!friendshipWarmedUp({
-    messagesFromA: counts!.a, messagesFromB: counts!.b, friendsSince: since,
-  }, config.warmup, now)) return false;
+  const { id, account_a, account_b } = friendship;
+  if (!await warmedProjection(db, id, config.warmup, now)) return false;
 
   const row = await one(db, "UPDATE friendships SET warmed_up_at = $2 WHERE id = $1 AND warmed_up_at IS NULL RETURNING id",
     [id, now]);
@@ -72,11 +66,9 @@ export async function warmEligibleFriendships(services: Services): Promise<void>
   const { pool, config } = services;
   const { rows } = await pool.query<FriendRow>(`
     SELECT f.* FROM friendships f
-    WHERE removed_at IS NULL AND warmed_up_at IS NULL AND since <= clock_timestamp() - ($1 * interval '1 hour')
-      AND EXISTS (SELECT 1 FROM messages WHERE friendship_id = f.id AND sender = f.account_a)
-      AND EXISTS (SELECT 1 FROM messages WHERE friendship_id = f.id AND sender = f.account_b)
+    WHERE removed_at IS NULL AND warmed_up_at IS NULL AND ${warmedSql("f.id", 1)}
     ORDER BY since, id
-  `, [config.warmup.minAgeHours]);
+  `, warmupArgs(config.warmup));
   for (const row of rows) {
     await change(pool, async (db, deliver) => {
       await lockAccounts(db, row.account_a, row.account_b);
@@ -193,7 +185,7 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
           const current = await activeFriendship(fresh, id, friend);
           const enabledNow = await consents(fresh, id);
           if (protocol === EVENT_PROTOCOL) return enabledNow.has(me) && enabledNow.has(friend);
-          const currentState = projectConsentState(id, enabledNow.has(friend), enabledNow.has(me), !!current.warmed_up_at);
+          const currentState = projectConsentState(id, enabledNow.has(friend), enabledNow.has(me), await warmedProjection(fresh, id, config.warmup, await dbNow(fresh)));
           const stamp = `consent_write_stamp_${theirs}` as const;
           if (consentValue(currentState) !== consentValue(friendState) || current[stamp] !== friendship[stamp]) return false;
           // D-116: still current, so mint on the generation read in this transaction. A generation change alone
@@ -202,7 +194,7 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
         };
         queueConsent(deliver, delivery, friendship, friend, friendState, authorize);
         deliver([friend], (account) => delivery.standard(account, { kind: "consent.mutual", friendshipId: id },
-          () => friendshipPushEligible(pool, id, me, friend, true)));
+          () => friendshipPushEligible(pool, id, me, friend, true, config.warmup)));
       }
       return v2 ? ownOffer : state;
     });

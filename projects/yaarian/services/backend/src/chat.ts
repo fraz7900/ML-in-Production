@@ -61,7 +61,7 @@ export function registerChat(app: FastifyInstance, services: Services): void {
       });
       deliver([me, friend], (account) => delivery.event([account], { type: "chat.message", message }, authorize));
       deliver([friend], (account) => delivery.standard(account, { kind: "chat.message", friendshipId: id },
-        () => friendshipPushEligible(pool, id, me, friend, false)));
+        () => friendshipPushEligible(pool, id, me, friend, false, services.config.warmup)));
       warm = await warmUp(db, friendship, now, deliver, services);
       return message;
     });
