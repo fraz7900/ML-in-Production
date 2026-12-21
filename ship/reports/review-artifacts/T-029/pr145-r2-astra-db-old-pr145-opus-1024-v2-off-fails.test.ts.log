@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-r2-astra/data/r2astra/projects/yaarian/services/backend
+
+ ❯ src/pr145-opus-1024-v2-off-fails.test.ts (1 test | 1 failed) 5031ms
+   ❯ PR #145 Opus F-T-029-1024: a legacy v2 OFF during a long hold on the live call row (1)
+     × F's v2 OFF commits (the revoke is immediate) while cleanRoom-like work holds the accepted call's row for 4 s 4307ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr145-opus-1024-v2-off-fails.test.ts > PR #145 Opus F-T-029-1024: a legacy v2 OFF during a long hold on the live call row > F's v2 OFF commits (the revoke is immediate) while cleanRoom-like work holds the accepted call's row for 4 s
+AssertionError: expected { status: 500, stillOn: 1 } to deeply equal { status: 200, stillOn: +0 }
+
+- Expected
++ Received
+
+  {
+-   "status": 200,
+-   "stillOn": 0,
++   "status": 500,
++   "stillOn": 1,
+  }
+
+ ❯ src/pr145-opus-1024-v2-off-fails.test.ts:38:53
+     36|       await releaseLater;
+     37|       const stillOn = (await suite.pool.query("SELECT 1 FROM consents …
+     38|       expect({ status: reply.statusCode, stillOn }).toEqual({ status: …
+       |                                                     ^
+     39|     });
+     40|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  00:31:24
+   Duration  5.50s (tests 93%, import 5%, transform 1%)
+

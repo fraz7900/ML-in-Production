@@ -1,0 +1,85 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-r2-astra/data/r2astra/head/projects/yaarian/services/backend
+
+ ❯ src/pr145-r2-astra-scan.test.ts (8 tests | 6 failed) 33ms
+   × rejects both accounts via a loop after real pair keys 5ms
+   × rejects a second FU with SQL line break 2ms
+   × rejects grant FOR SHARE after quoted SQL identifier 4ms
+   × rejects grant FOR KEY SHARE after quoted SQL identifier 3ms
+   × rejects grant FOR NO KEY UPDATE after quoted SQL identifier 3ms
+   × rejects join lock on calls 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr145-r2-astra-scan.test.ts > rejects both accounts via a loop after real pair keys
+AssertionError: expected [] to not deeply equal []
+
+Compared values have no visual difference.
+
+ ❯ check src/pr145-r2-astra-scan.test.ts:12:29
+     10|   const find=(text:string)=>s0Violations(new Map([["db.ts",read("db.ts…
+     11|   expect(find(src)).toEqual([]);
+     12|   expect(find(changed)).not.toEqual([]);
+       |                             ^
+     13| }
+     14| const own='SELECT status FROM accounts WHERE id = $1 FOR NO KEY UPDATE…
+ ❯ src/pr145-r2-astra-scan.test.ts:18:64
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/pr145-r2-astra-scan.test.ts > rejects a second FU with SQL line break
+AssertionError: expected [] to not deeply equal []
+
+Compared values have no visual difference.
+
+ ❯ check src/pr145-r2-astra-scan.test.ts:12:29
+     10|   const find=(text:string)=>s0Violations(new Map([["db.ts",read("db.ts…
+     11|   expect(find(src)).toEqual([]);
+     12|   expect(find(changed)).not.toEqual([]);
+       |                             ^
+     13| }
+     14| const own='SELECT status FROM accounts WHERE id = $1 FOR NO KEY UPDATE…
+ ❯ src/pr145-r2-astra-scan.test.ts:23:50
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/pr145-r2-astra-scan.test.ts > rejects grant FOR SHARE after quoted SQL identifier
+ FAIL  src/pr145-r2-astra-scan.test.ts > rejects grant FOR KEY SHARE after quoted SQL identifier
+ FAIL  src/pr145-r2-astra-scan.test.ts > rejects grant FOR NO KEY UPDATE after quoted SQL identifier
+AssertionError: expected [] to not deeply equal []
+
+Compared values have no visual difference.
+
+ ❯ check src/pr145-r2-astra-scan.test.ts:12:29
+     10|   const find=(text:string)=>s0Violations(new Map([["db.ts",read("db.ts…
+     11|   expect(find(src)).toEqual([]);
+     12|   expect(find(changed)).not.toEqual([]);
+       |                             ^
+     13| }
+     14| const own='SELECT status FROM accounts WHERE id = $1 FOR NO KEY UPDATE…
+ ❯ src/pr145-r2-astra-scan.test.ts:24:105
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/pr145-r2-astra-scan.test.ts > rejects join lock on calls
+AssertionError: expected [] to not deeply equal []
+
+Compared values have no visual difference.
+
+ ❯ check src/pr145-r2-astra-scan.test.ts:12:29
+     10|   const find=(text:string)=>s0Violations(new Map([["db.ts",read("db.ts…
+     11|   expect(find(src)).toEqual([]);
+     12|   expect(find(changed)).not.toEqual([]);
+       |                             ^
+     13| }
+     14| const own='SELECT status FROM accounts WHERE id = $1 FOR NO KEY UPDATE…
+ ❯ src/pr145-r2-astra-scan.test.ts:25:37
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 2 passed (8)
+   Start at  00:32:48
+   Duration  166ms (tests 42%, transform 40%, import 14%, worker 3%)
+

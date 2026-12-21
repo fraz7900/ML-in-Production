@@ -1,0 +1,57 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-r2-astra/data/r2astra/projects/yaarian/services/backend
+
+ ❯ src/pr145-opus-1023-legacy-off-wait.test.ts (2 tests | 2 failed) 4426ms
+   ❯ PR #145 Opus F-T-029-1023: legacy OFF waits on a live call while holding V's account row (2)
+     × V's call-settings PUT completes while F's legacy OFF meets a held live call (H-2081b, legacy) 341ms
+     × V's v2 consent GET gets its idle twin's status while F's legacy OFF meets a held live call (2044 class) 3455ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr145-opus-1023-legacy-off-wait.test.ts > PR #145 Opus F-T-029-1023: legacy OFF waits on a live call while holding V's account row > V's call-settings PUT completes while F's legacy OFF meets a held live call (H-2081b, legacy)
+AssertionError: expected 'coupled' to be 'completed' // Object.is equality
+
+Expected: "completed"
+Received: "coupled"
+
+ ❯ src/pr145-opus-1023-legacy-off-wait.test.ts:58:28
+     56|           "SELECT receive_calls FROM accounts WHERE id = $1", [p.v.acc…
+     57|         5_000);
+     58|       expect(verdict.kind).toBe("completed");
+       |                            ^
+     59|     });
+     60|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/pr145-opus-1023-legacy-off-wait.test.ts > PR #145 Opus F-T-029-1023: legacy OFF waits on a live call while holding V's account row > V's v2 consent GET gets its idle twin's status while F's legacy OFF meets a held live call (2044 class)
+AssertionError: expected { status: 500, …(2) } to deeply equal { status: 200, body: 'ok', ms: true }
+
+- Expected
++ Received
+
+  {
+-   "body": "ok",
+-   "ms": true,
+-   "status": 200,
++   "body": "{\"error\":\"internal\"}",
++   "ms": false,
++   "status": 500,
+  }
+
+ ❯ src/pr145-opus-1023-legacy-off-wait.test.ts:71:10
+     69|       const reply = await s.send(viewer, "GET", `/v2/friendships/${p.i…
+     70|       expect({ status: reply.statusCode, body: reply.statusCode === 20…
+     71|         .toEqual({ status: twin.statusCode, body: "ok", ms: true });
+       |          ^
+     72|     });
+     73|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  00:31:19
+   Duration  4.76s (tests 95%, import 4%, transform 1%)
+

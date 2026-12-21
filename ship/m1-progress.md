@@ -1968,3 +1968,11 @@ WSL (as your normal user):
   - New MINOR backlog item 1141: a probe gate can stay closed in teardown on timeout. A repro is saved.
   - #145 Astra round 2 started (codex-academic).
   - Running: #146 Opus r2, #147 Opus r2, #145 Astra r2.
+- ~01:15 Dec 21:
+  - #147 Opus round 2 PASS at 1d38f43, recorded as T-029.44 (e645fab3).
+  - Backlog MINORs: 1161 (join-check filter lacks a positive control; patch saved) and 1162 (PR body and it() title
+    lag; the body is now updated).
+  - MERGE-READY #147 at 1d38f43: Astra T-029.43 + Opus T-029.44 PASS at the head, no FAIL there, CI green, CLEAN.
+  - #145 Opus round 2 started (claude3).
+  - Running: #146 Opus r2, #145 Astra r2, #145 Opus r2.
+  - After #147 merges, #145 gets a retarget to main plus a merge-main chore (expected trivial), then restack checks.

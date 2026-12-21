@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-r2-astra/projects/yaarian/services/backend
+
+ ❯ src/consent-v3-delivery.test.ts (9 tests | 9 skipped) 16ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/consent-v3-delivery.test.ts > T-030 slice 6b v3 socket protocol (requires compose; YAARIAN_DB_TESTS=0 skips)
+Error: connect EPERM 127.0.0.1:5432 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ isolatedDatabase src/test-db.ts:17:11
+     15|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     16|   try {
+     17|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     18|       try {
+     19|         await admin.query(`CREATE DATABASE ${TEST_DATABASE}`);
+ ❯ src/consent-v3-delivery.test.ts:30:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  9 skipped (9)
+   Start at  00:31:17
+   Duration  443ms (import 68%, transform 27%, tests 4%, worker 1%)
+

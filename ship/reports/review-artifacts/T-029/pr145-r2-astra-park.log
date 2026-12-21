@@ -1,0 +1,64 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-r2-astra/data/r2astra/head/projects/yaarian/services/backend
+
+stdout | src/pr145-r2-astra-park.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > 1201: redundant v2 OFF must not attempt DELETE
+{"app":"t029_setup_suite_gncwgaldxzigw5z6djetqzxh","state":"idle","wait":"Client","blockers":"{}","query":"\n      SELECT c.*, clock_timestamp() AS \"checkedAt\", a.handl"}
+{"app":"t029_setup_suite_gncwgaldxzigw5z6djetqzxh","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_cleaner_suite_gncwgaldxzigw5z6djetqzxh","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT nonce, kind, state FROM room_provisioning WHERE call_"}
+{"app":"t029_friend_suite_gncwgaldxzigw5z6djetqzxh","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_77xrzqzcs0vioqdrz5yhxfwe","state":"idle","wait":"Client","blockers":"{}","query":"\n    SELECT clock_timestamp()\n    FROM friendships f\n    JOI"}
+{"app":"t029_setup_suite_77xrzqzcs0vioqdrz5yhxfwe","state":"idle","wait":"Client","blockers":"{}","query":"\n    SELECT clock_timestamp()\n    FROM friendships f\n    JOI"}
+{"app":"t029_friend_suite_77xrzqzcs0vioqdrz5yhxfwe","state":"active","wait":"Lock","blockers":"{136447}","query":"DELETE FROM consents WHERE friendship_id = $1 AND account_id"}
+{"app":"t029_gate_suite_77xrzqzcs0vioqdrz5yhxfwe","state":"idle in transaction","wait":"Client","blockers":"{}","query":"LOCK TABLE consents IN SHARE ROW EXCLUSIVE MODE"}
+
+ ❯ src/pr145-r2-astra-park.test.ts (2 tests | 2 failed) 9210ms
+   ❯ T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) (2)
+     × 1201: redundant v2 OFF must not attempt DELETE 3449ms
+     × 1003: original delayed release must not pass while F has already timed out 4661ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr145-r2-astra-park.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > 1201: redundant v2 OFF must not attempt DELETE
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ src/pr145-r2-astra-park.test.ts:96:47
+     94|     await s.until("finished or blocked", async () => result.done || (a…
+     95|     console.log(await s.activity());
+     96|     expect((await result.promise).statusCode).toBe(200);
+       |                                               ^
+     97|   });
+     98|   it("1003: original delayed release must not pass while F has already…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/pr145-r2-astra-park.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > 1003: original delayed release must not pass while F has already timed out
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/pr145-r2-astra-park.test.ts:116:69
+    114|     expect(await s.blockedBackends(viewer)).toEqual([]);
+    115|     if (verdict.kind === "completed") expect(shape(await verdict.respo…
+    116|     if (verdict.kind === "completed") expect(verdict.friendBlocked).to…
+       |                                                                     ^
+    117|   });
+    118| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  00:32:14
+   Duration  10.28s (tests 91%, transform 6%, import 3%)
+
