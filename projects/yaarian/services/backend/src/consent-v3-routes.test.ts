@@ -20,8 +20,10 @@ import { isolatedDatabase, skipDbTests } from "./test-db.js";
 const path = (id: string, version = 3) => `/v${version}/friendships/${id}/call-consent`;
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
-// Every v3 request is held to t+2 s (W5), so the tests run concurrently, each on its own friendship; only the era test, which moves
-// the stored era every test shares, runs alone.
+// Every v3 request is held to t+2 s (W5), so the tests run concurrently, each on its own friendship. A test that patches something
+// every test shares runs alone (plain `it`, never `it.concurrent`; vitest never overlaps it with a concurrent test): the 1201 test
+// (a global `dbNow` spy), the 1203 test (a global `Date.now` that jumps +59 s, which fails the budget of any request in flight,
+// F-T-030-1261), the era tests (the stored era), the 1241/1242 tests (a rate-limiter spy) and the 1262 test (the era row lock).
 describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips)", { timeout: 90_000 }, () => {
   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
   let app: ReturnType<typeof buildApp>;
@@ -84,7 +86,7 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
   });
 
 
-  it.concurrent("F-T-030-1201 GET stays coherent when a concurrent ON crosses warm-up", async () => {
+  it("F-T-030-1201 GET stays coherent when a concurrent ON crosses warm-up", async () => {
     const f = await friends(false);
     await suite.pool.query("UPDATE friendships SET since = now() - interval '25 hours' WHERE id = $1", [f.id]);
     const now = database.dbNow;
@@ -123,7 +125,7 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
     expect(await counts(f)).toEqual({ writers: 0, ops: 0, version: 0 });
   });
 
-  it.concurrent("F-T-030-1203 releases GET at the W5 deadline and checks confirm against scheduled release", async () => {
+  it("F-T-030-1203 releases GET at the W5 deadline and checks confirm against scheduled release", async () => {
     const f = await friends();
     const start = performance.now();
     const { offer } = reply(await get(f, f.a));
