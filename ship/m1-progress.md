@@ -2130,3 +2130,4 @@ WSL (as your normal user):
   - #153 round 1 started: Astra on codex-work, Opus on claude5.
   - #154 and #155 reviews follow, in order.
   - Running (3): S2 suite, #153 Astra, #153 Opus. MemAvailable about 9.3 GB.
+- ~03:00 Dec 21: #153 Astra round 1 FAIL, recorded as T-029.50. MAJOR 1401: the SQL function takes the thresholds as integer, so a threshold of 2^31 or more gives chat HTTP 500 (it worked on main). No early warm-up was found and the lock scan is clean. The fix pass waits for the Opus round 1.

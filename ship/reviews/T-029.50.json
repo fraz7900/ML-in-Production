@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "FAIL",
+  "reviewed_head": "a031e2d6b12bd6fcf23640bc172343147d1c8577",
+  "base": "9cf99bfa2d893425b0b3352f6eb319938e1bfe8d",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "13984990-0d9e-4624-9795-0745037d3b86"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/routes.ts",
+    "projects/yaarian/services/backend/src/consent/v3.ts",
+    "projects/yaarian/services/backend/src/consent/warmup.ts"
+  ],
+  "written_at": "2026-12-21T07:51:13.496861+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL on a031e2d. One MAJOR configuration regression under S2 item 4. All 101 requested tests passed individually by file. On origin/main 9cf99bf, four of six projection tests failed (two missing-function checks, lagging mutual push and count sweep). Both revisions scanned 56 lock sites with zero violations. The STABLE reads add no row or advisory locks. The 300-case matrix covers zero thresholds and inclusive age equality, with separate persisted, removed and missing cases. Caller dates come from dbNow, while embedded push and sweep use clock_timestamp(). Production friendship creation stores a JS Date. No early warm-up observed. Consent GET, writes, v3 mint, chat and edge persistence use the projection or the persisted fast path. A lagging edge now permits computed mutual push and v2 authorization and the sweep can persist count-only warmth. The legacy v1 mutual check remains toggle-only. Calls are deferred per D-209.",
+    "findings": [
+      {
+        "id": "F-T-029-1401",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/020_warmup_projection.sql",
+        "line": 7,
+        "title": "Valid warm-up thresholds above 2147483647 break chat with HTTP 500",
+        "evidence": "S2 item 4 requires identical threshold semantics. config.ts lines 19 and 68-69 and the shared helper accept nonnegative safe integers. Migration 020 narrows both arguments to PostgreSQL integer. With either threshold set to 2147483648 and the other left at its default, the first message between accepted friends returned 201 on origin/main and 500 on a031e2d. Chat invokes warmUp before committing, so the error prevents an ordinary message even though the pair is cold. Use bigint for both parameters and compare elapsed epoch seconds against numeric hours times 3600 to avoid interval overflow at large valid ages.",
+        "test": "ship/reports/review-artifacts/T-029/pr153-astra-1401.test.ts — copy to services/backend/src and run npm test -- src/pr153-astra-1401.test.ts from services/backend. Both cases passed on 9cf99bf and failed on a031e2d (expected 201, received 500).",
+        "decision": null
+      }
+    ]
+  }
+}
