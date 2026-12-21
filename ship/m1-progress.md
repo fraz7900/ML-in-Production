@@ -1466,3 +1466,11 @@ WSL (as your normal user):
   - Process note: the reviewer ran `git checkout 6d98fe6 -- <test file>` in its own review worktree. It then
     restored the file with `git checkout HEAD --`; the tree is clean. This was not dcg-blocked, but agents should not
     use git checkout to stage mutations; logged for the human.
+- 20:54-21:05 Dec 20: the operator answered D-185, D-183 and D-179 (recorded as D-186, D-187, D-188). Three passes
+  started in parallel (3 workers; only one full suite at a time, gated by "go: suite" from the orchestrator):
+  (1) #141 6a narrow pass: f4470647 (claude4), brief data/T-030.s6a.fix2.md.
+  (2) #139 5b narrow pass: 0fccb981 (claude-default), brief data/T-030.s5b.fix2.md.
+  (3) T-019 1g-i config/startup/scope: 81ee07fe on claude5 Sonnet, brief data/T-019.1g.md, branch
+      agent/T-019-1g-config. claude5 is the warm spare; it is used because claude3 is capped until 21:40, and the
+      work goes back to claude3 if a takeover is needed.
+  #128 is parked as a post-M1 task per D-188.
