@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "FAIL",
+  "reviewed_head": "8610050dbe8e2d194c49e260771b35420d05f91f",
+  "base": "5c6617feae4209d795be41979280be96bc1131ad",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-5",
+    "agent_id": "e73a7261-ea10-4f19-bb0f-ed12b41dd3f5"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/era.ts",
+    "projects/yaarian/services/backend/src/consent/receipts.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts"
+  ],
+  "written_at": "2026-12-21T01:02:47.921663+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-030-1121",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "duplicate_of": "F-T-030-1101 (Astra)",
+      "evidence": "index.ts:20-25,50-51 prints the error's startupCode only if it is one of the allowlisted strings ['consent_era_behind', 'consent_era_blocked'], and otherwise prints startup_failed, so no era value or free text can leak. EraBehind and EraBarrierBlocked carry those codes (era.ts:28-36), and 55P03 and 40P01 are mapped to EraBarrierBlocked (era.ts:66-75). Probe 1121 passes ('consent_era_behind\\n' exactly, era 5 unchanged). README step 4 and the output paragraph now list all four startup lines. Mutation (d) fails probe 1121 and both executable tests.",
+      "test": "src/pr139-opus-probe.test.ts '1121'; src/consent-era.test.ts 'startup failure codes through the executable'",
+      "decision": null,
+      "file": "",
+      "title": "",
+      "line": 0
+    },
+    {
+      "id": "F-T-030-1122",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "evidence": "routes.ts:104 (v2 confirm) and routes.ts:161 (v1 and v2 PUT) call readServingEra(db, config.CONSENT_ERA) before activeFriendship, after only a SET LOCAL. readServingEra (era.ts:97-102) takes FOR SHARE on consent_era and throws 503 on a mismatch. Probe 1122 returns {served:503,on:0}. The README and the era.ts docstrings now say the fence covers consent writes only, and that stale reads (GET, mint, ring, join) depend on runbook step 1. That is option (b) of the round-1 fix for reads, plus option (a) for writes. Mutation (a) fails probe 1122 and three consent-era tests.",
+      "test": "src/pr139-opus-probe.test.ts '1122'; src/consent-era.test.ts v1/v2 PUT and v2 confirm 503 tests",
+      "decision": null,
+      "file": "",
+      "title": "",
+      "line": 0
+    },
+    {
+      "id": "F-T-030-1123",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "evidence": "LOCKED_TABLES = friendships, consent_owners, consent_writers, consent_ops, consents, each locked EXCLUSIVE in turn (era.ts:84,88). A legacy writer that holds its friendship row is now waited for. Probe 1123 passes: the writer commits, then the barrier resets, and 0 rows are left. Mutation (b), consents first, aborts the barrier again. A fenced writer is also now ordered behind the barrier's era-row FOR UPDATE.",
+      "test": "src/pr139-opus-probe.test.ts '1123'",
+      "decision": null,
+      "file": "",
+      "title": "",
+      "line": 0
+    },
+    {
+      "id": "F-T-030-1124",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "evidence": "Probe 1123 is now committed as a test. Its writer does not take the era fence (an old-binary writer), so only the table lock protects against it. Mutation (c), removing the LOCK TABLE loop, makes it fail: the reset succeeds but an ON survives.",
+      "test": "src/pr139-opus-probe.test.ts '1123'",
+      "decision": null,
+      "file": "",
+      "title": "",
+      "line": 0
+    },
+    {
+      "id": "F-T-030-1141",
+      "reporter": "Astra (round 2); Opus view",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "opus_view": "AGREE, MAJOR, class new. lock_timeout is per lock acquisition (era.ts:80). The barrier makes up to six waits: the era row, then five tables. Each can last 5 s, while Fastify's single 10 s onReady deadline (pluginTimeout not set, Fastify 5.12.10) also covers migrate() and redis.ping(). README.md:123 promises consent_era_blocked when locks stay held through the 5 s wait. Step 4 sends the operator who sees startup_failed to 'look at the database and the configuration', not to 'stop the old process', so the runbook's recovery signal is lost. That is broken documented behaviour with a saved reproduction, so MAJOR under the rubric. Impact is diagnostics only: nothing is stored, because process.exit(1) drops the open barrier transaction and it rolls back (era stayed 1 in the reproduction). It also needs step 1 to have been skipped, with two or more transactions holding different locked tables one after another. Reproduced 2/2: waits at 0.46 s, 3.9 s and 7.3 s; exit 1 at 10.4 s with 'startup_failed\\n'.",
+      "smallest_fix": "Give all of the barrier's lock waits one shared deadline. Replace the per-acquisition 5 s with ERA_BARRIER_LOCK_BUDGET_MS (for example 5 000 ms, measured from the start of runBarrier). Before each lock statement (the era row FOR UPDATE and each of the five LOCK TABLE statements), run SET LOCAL lock_timeout = max(1, budget - elapsed) ms. If the budget is already used up, throw EraBarrierBlocked without issuing the statement. Then any number of successive waits ends with 55P03 at about 5 s plus migration time, well inside 10 s. Add Astra's successive-waits case as a regression test (two holders released after about 3.4 s each, a third held) asserting 'consent_era_blocked\\n'. Optionally set an explicit Fastify pluginTimeout and state the margin. Alternative with no code change: reword the README so startup_failed may also mean 'an old process is still running: repeat step 1', which makes this MINOR. The code fix is better.",
+      "test": "ship/reports/review-artifacts/T-030/pr139-r2-astra-1141.sh",
+      "evidence": "",
+      "decision": null,
+      "file": "",
+      "title": "",
+      "line": 0
+    },
+    {
+      "id": "F-T-030-1161",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "title": "With the fence wired, a same-era (no-op) startup waits on any consent write in flight and can fail with consent_era_blocked",
+      "location": "projects/yaarian/services/backend/src/consent/era.ts:81 (runBarrier always does SELECT ... FOR UPDATE), interacting with routes.ts:104,161 (readServingEra FOR SHARE, added in this fix pass)",
+      "evidence": "At 6c61949 no route took the era row, so a startup with CONSENT_ERA equal to the stored era never waited. Now every v1/v2 PUT and v2 confirm holds FOR SHARE to COMMIT, and the barrier's FOR UPDATE conflicts with it even when configured == stored and nothing will change. Reproduction: a transaction holds readServingEra(1); enforceEraBarrier(pool, 1, {lockTimeoutMs: 300}) gives 'EraBarrierBlocked consent_era_blocked cause=55P03' after about 316 ms, where {era:1, reset:false} is expected. In production the startup waits up to 5 s, and fails if a consent write holds the row that long (a v1 PUT has no lock_timeout of its own). That contradicts README 'CONSENT_ERA equal to the stored era: the server starts and serves' and wrongly blames an old process. It is MINOR because M1 runs a single instance (the old process is normally stopped before the new one starts) and a consent write rarely holds the row for 5 s, so no acceptance criterion breaks in the M1 deployment model. It does matter for any overlapping restart.",
+      "reproduction": "ship/reports/review-artifacts/T-030/pr139-r2-opus-1161.sh (run from services/backend; prints the observed result).",
+      "fix": "Read the era without a row lock first (SELECT era FROM consent_era). If configured < stored, throw EraBehind. If configured == stored, return {reset:false} without locking. Only if configured > stored, take FOR UPDATE, re-read and re-check (another starter may have raised it), then lock the tables. The 1161 script then becomes a regression test.",
+      "decision": null,
+      "file": "",
+      "test": "",
+      "line": 0
+    }
+  ]
+}

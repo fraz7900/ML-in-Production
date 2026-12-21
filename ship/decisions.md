@@ -3482,3 +3482,22 @@ six are the recommended options"). The operator's message, quoted:
 - 5. Switch and negotiation as proposed: CONSENT_V3_ENABLED "true"|"false", default false, "true" rejected outside
   development and test; off = v3 routes not registered (404) and yaarian.v3 rejected like an unknown subprotocol; on =
   preference v3, v2, v1, with the exactly-two-values rule (protocol plus token) unchanged.
+
+## D-183 (PENDING; asked 2026-12-20 ~20:10 EST): T-030 slice 5b (#139, restore barrier) after round 2
+
+- Asked by: the orchestrator. Review protocol 4.4: after round 2, anything open goes to the human.
+- Facts: #139 at 8610050 (CI green; serial suite 694/694; check.sh 0). Round 2: Astra FAIL (ship/reviews/T-030.30),
+  Opus FAIL (T-030.31). Both confirm every round-1 finding fixed (1101/1121 startup codes, 1122 era fence wired into
+  v1/v2 consent writes, 1123 lock order, 1124 lock test). One new MAJOR, F-T-030-1141 (both agree): the barrier applies
+  its 5 s lock wait to each of up to six lock statements, so the waits together can exceed Fastify's 10 s startup
+  deadline; startup then prints `startup_failed` instead of the `consent_era_blocked` the README tells the operator to
+  look for (nothing is stored; the era stays unchanged; it only matters when an old process is still writing, which the
+  runbook forbids). New MINOR F-T-030-1161 (Opus): consent writes now hold a shared lock on the era row and the barrier
+  always takes it exclusively, even when the era is unchanged, so a normal restart can wait behind an in-flight consent
+  write (fix: read the era without a lock first; lock only when the configured era is higher).
+- Question 1. How should 1141 be handled?
+  (a) One narrow pass: one shared ~5 s lock budget for the whole barrier (set the remaining budget before each lock
+      statement), Astra's case committed as a test, plus the 1161 lock-free first read; then one Astra and one Opus
+      check of that delta. RECOMMENDED: small, both reviewers agree on cause and fix, and the README's promise holds.
+  (b) No code change: reword the README so `startup_failed` during a barrier can also mean "an old process is still
+      writing; stop it" (1141 becomes MINOR); 1161 to the backlog; #139 proceeds as is.
