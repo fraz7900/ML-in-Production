@@ -1983,3 +1983,10 @@ WSL (as your normal user):
     run and will be relaunched at #145's new head on claude-default.
   - #146 Opus r2 (8b5cf7f0, claude3) still shows running; it may also be capped.
   - CORRECTION: the m1-progress entries stamped ~00:40 to ~01:15 above happened between about 00:15 and 00:33.
+- ~00:45 Dec 21:
+  - #145 merge-main chore pushed: dbb99ab is a clean merge of 6dd8f1b. Its own diff is identical to 1d38f43..595cf77
+    (18 files, +927/-23).
+  - #145 Opus round 2 plus restack started at dbb99ab on claude-default (65947f65), relaunched after the claude3 cap.
+  - The #145 Astra round 2 (running at 595cf77) was told to verify the restack read-only and record at dbb99ab.
+  - #146 Opus r2 was relaunched on claude-default (024e7d27).
+  - Running: #145 Astra r2, #146 Opus r2, #145 Opus r2. The #145 serial suite waits for a slot.

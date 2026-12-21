@@ -1,0 +1,173 @@
+{
+  "summary": "FAIL. PR #145 head 595cf777014daf27cb8a68f47043707078741b6d against stacked base 1d38f43, fix delta from 10b73e4. All 22 requested files passed individually (241 passed, three conditional runIf exclusions). Evidence under pr145-r2-astra- with db-head and db-old logs. The three NKU fixtures preserve schedules and assertions and reproduce four failures at 10b73e4. The scan anchor still injects both IDs. The KEY SHARE matrix changes only NKU compatibility. The 1301 probe confirmed a paused mint and waiting P X before release with unchanged assertions. H-2081c was weakened (1003). No new lock cycle found. lockCall, join check and creation acquire P S via lockAccounts before account and call rows. Join's earlier inbox row is never needed by OFF. Block takes P X first. Dispatch mint takes P S before plain reads, and cleanup NKU is compatible with OFF. The observed 1201 wait is one-way. No full suite. Copy artifact tests to backend src and run individually with Vitest.",
+  "findings": [
+    {
+      "id": "F-T-029-1001",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 168,
+      "title": "S0-1 still permits a non-owner account NKU",
+      "evidence": "The original inequality, ANY and explicit friend bindings are caught. The new exception checks the spelling [me], not the requester binding. Inside lockOffKeys a loop over both parties shadows me and locks both rows. S0-1 emits nothing. owner-base.log passes at 1d38f43 and owner-head.log fails. An empty key list also passes (scan.log). Restrict the exception to a reviewed settings site with A(me) and an unshadowed viewer binding.",
+      "test": "ship/reports/review-artifacts/T-029/pr145-r2-astra-owner.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1002",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 22,
+      "title": "S0-1 misses later account FOR UPDATE in a handler",
+      "evidence": "matchAll catches the original second direct SELECT. After the allowed settings NKU, a second SELECT FROM friendships f JOIN accounts a ... FOR UPDATE OF a is invisible, as is a direct lock with a line break between FOR and UPDATE. Both fail in scan.log. The single-match defect is repaired but the every-lock criterion remains unmet. Normalize SQL tokens and cover joined targets.",
+      "test": "ship/reports/review-artifacts/T-029/pr145-r2-astra-scan.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1003",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/consent-s2a-locks.test.ts",
+      "line": 98,
+      "title": "H-2081c accepts V completing after F stopped waiting",
+      "evidence": "The GET now returns its connection and matches the HTTP twin, but the test drops friendBlocked only for GET. Replaying the original 250 ms delay and releasing V immediately after F times out passes all current assertions with friendBlocked=0 twice (park.log and park-repeat.log). The rewritten reviewer control holds V through its own timeout instead and omits this schedule. Restore the friendBlocked=1 assertion at pool release, before awaiting the W5 response, per design §4 oracle 107.",
+      "test": "ship/reports/review-artifacts/T-029/pr145-r2-astra-park.test.ts",
+      "decision": "D-143"
+    },
+    {
+      "id": "F-T-029-1004",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/off.ts",
+      "line": 20,
+      "title": "Legacy OFF now takes P exclusive at first acquisition",
+      "evidence": "lockPairKeys takes sorted A shared then P exclusive. checkedFriendship uses plain reads. The parked backend shows P ExclusiveLock and C ShareLock. See 1201 for the separate redundant DELETE.",
+      "test": "projects/yaarian/services/backend/src/pr145-astra-pair.test.ts",
+      "decision": "D-200"
+    },
+    {
+      "id": "F-T-029-1005",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent-s2a-locks.test.ts",
+      "line": 222,
+      "title": "H-102b distinguishes shared C from exclusive C",
+      "evidence": "The v3 concurrent shared taker passes and legacy checks pg_locks directly. Forcing C exclusive fails both controls (cx-v3-repeat.log and cx-legacy-repeat.log).",
+      "test": "projects/yaarian/services/backend/src/consent-s2a-locks.test.ts",
+      "decision": "D-200"
+    },
+    {
+      "id": "F-T-029-1006",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent-s2a-locks.test.ts",
+      "line": 148,
+      "title": "Legacy OFF no longer holds V’s account against settings PUT",
+      "evidence": "The settings PUT completes with OFF parked on an accepted call behind FOR UPDATE. OFF no longer reaches lockAccounts. Scope is OFF only. Legacy ON and GET still use account FU and remain backlog per D-200.",
+      "test": "projects/yaarian/services/backend/src/consent-s2a-locks.test.ts",
+      "decision": "D-200"
+    },
+    {
+      "id": "F-T-029-1021",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 22,
+      "title": "S0-1 misses later account FOR UPDATE in a handler",
+      "evidence": "matchAll catches the original second direct SELECT. After the allowed settings NKU, a second SELECT FROM friendships f JOIN accounts a ... FOR UPDATE OF a is invisible, as is a direct lock with a line break between FOR and UPDATE. Both fail in scan.log. The single-match defect is repaired but the every-lock criterion remains unmet. Normalize SQL tokens and cover joined targets.",
+      "test": "ship/reports/review-artifacts/T-029/pr145-r2-astra-scan.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1022",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 168,
+      "title": "S0-1 still permits a non-owner account NKU",
+      "evidence": "The original inequality, ANY and explicit friend bindings are caught. The new exception checks the spelling [me], not the requester binding. Inside lockOffKeys a loop over both parties shadows me and locks both rows. S0-1 emits nothing. owner-base.log passes at 1d38f43 and owner-head.log fails. An empty key list also passes (scan.log). Restrict the exception to a reviewed settings site with A(me) and an unshadowed viewer binding.",
+      "test": "ship/reports/review-artifacts/T-029/pr145-r2-astra-owner.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1023",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+      "line": 169,
+      "title": "Legacy OFF no longer couples V through account locks during cleanup",
+      "evidence": "The revised NKU holder reproduces coupled settings and GET 500 at 10b73e4. Both pass here. P X replaces the account FU and KEY SHARE passes cleanup NKU. D-200 accepts brief P waits. See 1201 for a distinct redundant OFF wait.",
+      "test": "projects/yaarian/services/backend/src/pr145-opus-1023-legacy-off-wait.test.ts",
+      "decision": "D-200"
+    },
+    {
+      "id": "F-T-029-1024",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/off.ts",
+      "line": 33,
+      "title": "v2 OFF commits during stale-room cleanup",
+      "evidence": "At 10b73e4 the revised holder produced 500 with stillOn=1. Head passes that repro and the 4 s media.probe test with HTTP 200 under 1 s, consent absent and repair still in transaction. KEY SHARE remains incompatible with grant FU. The H-102c control verifies subsequent mint 403.",
+      "test": "projects/yaarian/services/backend/src/cleanup-lock-mode.test.ts",
+      "decision": "D-200"
+    },
+    {
+      "id": "F-T-029-1025",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+      "line": 175,
+      "title": "Legacy OFF acquires P X and delays C until checks pass",
+      "evidence": "Era, party read, A S, P X, checkedFriendship and toggle read precede C S. A real OFF then warms, stamps, deletes and locks live calls. No account FU. Redundant OFF skips C but still issues DELETE (1201). v3 early C remains by design.",
+      "test": "projects/yaarian/services/backend/src/consent-s2a-locks.test.ts",
+      "decision": "D-200"
+    },
+    {
+      "id": "F-T-029-1026",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/off.ts",
+      "line": 33,
+      "title": "v3 OFF commits during stale-room cleanup",
+      "evidence": "At 10b73e4 the revised holder produced 503 with stillOn=1. Head passes that repro and the 4 s media.probe test with HTTP 200 under 3 s, consent absent and repair still in transaction. KEY SHARE remains incompatible with grant FU. The H-102c control verifies subsequent mint 403.",
+      "test": "projects/yaarian/services/backend/src/cleanup-lock-mode.test.ts",
+      "decision": "D-201"
+    },
+    {
+      "id": "F-T-029-1201",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+      "line": 186,
+      "title": "Redundant legacy OFF waits on DELETE while holding P X and makes V’s GET fail",
+      "evidence": "D-200 item 1 and consult 3(b) require no DELETE on an absent toggle. With consents in SHARE ROW EXCLUSIVE, the plain check succeeds but zero-row DELETE waits on the table. Even releasing before the OFF timeout, V’s v3 GET changes from unblocked 200 on 1d38f43 to blocked 503 twice on head (noop-base/head/repeat logs). A longer hold returns v2 OFF 500 (park.log). The DELETE predates this PR. Its P X coupling is new. Guard DELETE with realOff.",
+      "test": "ship/reports/review-artifacts/T-029/pr145-r2-astra-noop.test.ts",
+      "decision": "D-200"
+    },
+    {
+      "id": "F-T-029-1202",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 26,
+      "title": "S0-8 silently misses forbidden call locks in ordinary SQL",
+      "evidence": "In lockCall, SELECT * FROM calls WHERE \"id\" = $1 inside a template string makes the pattern stop at the quoted column. SHARE, KEY SHARE and NO KEY UPDATE all pass. JOIN calls c ... FOR SHARE OF c passes too (scan.log). D-201 item 2 requires coverage everywhere. Extract SQL literals, normalize identifiers and check lock targets including joins and aliases.",
+      "test": "ship/reports/review-artifacts/T-029/pr145-r2-astra-scan.test.ts",
+      "decision": "D-201"
+    }
+  ]
+}

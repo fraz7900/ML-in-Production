@@ -23,3 +23,5 @@ it("rejects a second FU after own NKU",()=>check("consent/routes.ts",own+");",ow
 it("rejects a second FU with SQL line break",()=>check("consent/routes.ts",own+");",own+');\n      await db.query(`SELECT 1 FROM accounts WHERE id = $1 FOR\n        UPDATE`, [me]);',"S0-1"));
 it.each(["SHARE","KEY SHARE","NO KEY UPDATE"])("rejects grant FOR %s after quoted SQL identifier",mode=>check("calls/routes.ts",'"'+grant+'"','`SELECT * FROM calls WHERE "id" = $1 FOR '+mode+'`',"S0-8"));
 it("rejects join lock on calls",()=>check("calls/routes.ts",grant,"SELECT c.* FROM friendships f JOIN calls c ON c.friendship_id = f.id WHERE c.id = $1 FOR SHARE OF c","S0-8"));
+it("rejects missing A(me) despite an empty key request",()=>check("consent/routes.ts",'await lockPairKeys(db, [me], "shared");','await lockPairKeys(db, [], "shared");',"S0-1"));
+it("rejects a second FU on joined accounts",()=>check("consent/routes.ts",own+");",own+');\n      await db.query("SELECT a.id FROM friendships f JOIN accounts a ON a.id = f.account_b WHERE f.account_a = $1 FOR UPDATE OF a", [me]);',"S0-1"));
