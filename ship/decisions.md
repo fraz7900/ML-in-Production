@@ -3462,3 +3462,23 @@ six are the recommended options"). The operator's message, quoted:
 - Also in the fix pass: 902 (P4 covers release after an admitted handler throws 503), 903 and 922 (capacity
   arithmetic in the PR body, including the shared pre-auth pool's role as a known limit), 921 (a test for the slot-size
   check in config.ts and a margin so K + 1 + the pre-auth pool stays clearly below the foreground size).
+
+## D-182 (2026-12-21 ~06:30 EST): orchestrator (brief owner): T-030 slice 6 design points
+
+- Asked by: the T-030 slice 6 implementer before coding (brief tasks/T-030.s6.md, PR #140). Not a human decision.
+- Split: 6a = config switch, the three v3 routes and their tests; 6b = yaarian.v3 negotiation and v3 delivery, stacked.
+- 1. Lock class for v3 OFF: add a small `lockCallKey(db, a, b, mode)` helper (C key, its own key class, registered in
+  the lock-site scan) and have v3 OFF take A S, P S, C S, its own writer row FU, then FOR SHARE on the pair's live calls
+  (D-147: an OFF never ends a call and takes a shared lock on the live call plus the call-creation serialization point).
+  GET, ON and confirm take A S, P S and the own writer row only. S2 adds C X to call creation.
+- 2. Mutual rise: until the notice job lands (T-029 S2), a v3 ON emits only the requester's own consent.updated; no
+  friend hint or consent.mutual push from v3 routes (v3 is not activated, so nobody loses a notice).
+- 3. Warm-up on v3: computed from a snapshot inside the transaction (warmed_up_at or friendshipWarmedUp on counts read
+  there); v3 never updates friendships; the existing worker and chat keep persisting the edge (W5).
+- 4. v3 confirm and offers use the consent_owners columns (confirmed value/revision/generation) and the per-era,
+  per-protocol receipt key; v3 sockets get every consent.updated minted at dispatch from the database (era,
+  own_version, projection, receipt) inside the keyed authorization transaction. Legacy routes untouched; legacy and v3
+  state are never mixed in one deployment (the switch is dev/test only until the cutover).
+- 5. Switch and negotiation as proposed: CONSENT_V3_ENABLED "true"|"false", default false, "true" rejected outside
+  development and test; off = v3 routes not registered (404) and yaarian.v3 rejected like an unknown subprotocol; on =
+  preference v3, v2, v1, with the exactly-two-values rule (protocol plus token) unchanged.
