@@ -19,6 +19,9 @@ const PATTERNS: Array<[LockKind, RegExp]> = [
 // Request create, request respond and block (the membership transitions of design section 3).
 const MEMBERSHIP = ["POST /V1/FRIEND-REQUESTS", "POST /V1/FRIEND-REQUESTS/:ID/ACTIONS", "POST /V1/BLOCKS"];
 const ACCOUNT_FU = /\bFROM accounts\b[^`;]*FOR (?:NO KEY )?UPDATE/;
+const ACCOUNT_FU_EACH = /\bFROM accounts\b[^`;]*?FOR (?:NO KEY )?UPDATE/g;
+const OWN_ROW_LOCK = /^FROM accounts WHERE id = \$1 FOR NO KEY UPDATE$/;
+const OWN_ID_ARGUMENT = /^["'`]\s*,\s*\[me\]/;
 const A_SHARED = /pg_advisory_xact_lock_shared\s*\(\s*0\s*,/;
 // The pair key P in each mode: the key function must hold both (shared for pair paths, exclusive for membership).
 const P_SHARED = /pg_advisory_xact_lock_shared\s*\(\s*\$1/;
@@ -153,14 +156,18 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     out.push(violation("S0-1 the key function must take A shared, then the pair key P in both modes", keyFn, keyFn.name));
   }
   for (const segment of all.filter((candidate) => ACCOUNT_FU.test(candidate.text))) {
-    const found = ACCOUNT_FU.exec(segment.text)!;
-    const before = segment.text.slice(0, found.index);
-    const keyed = A_SHARED.test(before) || (keyFn !== undefined && new RegExp(`\\b${keyFn.name}\\(`).test(before));
-    // The own-row class (S2a, design section 3 "Own settings"): FOR NO KEY UPDATE on one's own account row after the keys is
-    // allowed anywhere; FOR UPDATE stays reserved to lockAccounts.
-    const ownRow = /FOR NO KEY UPDATE/.test(found[0]);
-    if (!keyed || (segment.name !== "lockAccounts" && !ownRow)) {
-      out.push(violation("S0-1 account FOR UPDATE outside lockAccounts, or not after the shared keys", segment, segment.name));
+    // EVERY account lock of the segment is judged (F-T-029-1021), not only the first.
+    for (const found of segment.text.matchAll(ACCOUNT_FU_EACH)) {
+      const before = segment.text.slice(0, found.index);
+      const keyed = A_SHARED.test(before) || (keyFn !== undefined && new RegExp(`\\b${keyFn.name}\\(`).test(before));
+      // The own-row class (S2a, design section 3 "Own settings"): outside lockAccounts only FOR NO KEY UPDATE on ONE account
+      // row, bound to the requester's own id (`WHERE id = $1 ... [me]`), after the keys (F-T-029-1022). Any other account
+      // lock, in either mode, stays reserved to lockAccounts.
+      const own = OWN_ROW_LOCK.test(found[0]) && OWN_ID_ARGUMENT.test(segment.text.slice(found.index + found[0].length));
+      if (!keyed || (segment.name !== "lockAccounts" && !own)) {
+        out.push(violation("S0-1 account FOR UPDATE outside lockAccounts, or not after the shared keys", segment, segment.name));
+        break;
+      }
     }
   }
   // S0-2: membership takes P exclusive and no account FOR UPDATE or old helper, through any alias or callee.

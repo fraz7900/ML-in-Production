@@ -14,7 +14,6 @@ import { PairLockScenario, tableLock, type Role, type Suite, type User } from ".
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 const ERA = 1;
-const WINDOW_MS = 500;
 type Reply = { statusCode: number; json: () => unknown };
 type Statements = Array<string | [string, unknown[]]>;
 
@@ -55,7 +54,9 @@ describe.skipIf(skipDbTests)("T-029 S2a consent locks (requires compose; YAARIAN
     "SELECT count(*) AS n FROM messages WHERE friendship_id = $1 AND sender = $2", [id, user.accountId])).rows[0]!.n);
   const settingsOff = async (user: User) => !(await suite.pool.query<{ receive_calls: boolean }>(
     "SELECT receive_calls FROM accounts WHERE id = $1", [user.accountId])).rows[0]!.receive_calls;
-  const afterWindow = () => { const start = Date.now(); return async () => Date.now() - start > WINDOW_MS; };
+  // Astra's repro used a 500 ms clock here (F-T-029-1003). The fixed oracle: the GET is complete when it gave back as many pool
+  // connections as its idle twin did (consent-s2a-locks.test.ts), and a GET that waits behind the gate differs from the twin.
+  const releases = (role: Role) => { let n = 0; role.pool.on("release", () => { n += 1; }); return () => n; };
 
   // The three requests of H-2081, each with the database predicate that says V's transaction committed.
   const requests = {
@@ -71,31 +72,27 @@ describe.skipIf(skipDbTests)("T-029 S2a consent locks (requires compose; YAARIAN
     }),
     v3Get: (p: Awaited<ReturnType<typeof pair>>, role: Role) => ({
       send: () => s.send(role, "GET", v3Path(p.id), p.v, undefined, { "consent-writer": randomUUID() }),
-      committed: afterWindow(),
+      committed: undefined as (() => Promise<boolean>) | undefined,
       conflictingPark: pairExclusive(p.f, p.v),
     }),
   } as const;
 
   it("H-2081c cannot count a still blocked GET as committed", async () => {
-      const kind = "v3Get";
-      const [idle, parked] = [await pair(), await pair()];
-      const [holder, friend, viewer, idleViewer] = [s.role("holder"), s.role("friend"), s.role("viewer"), s.role("idle")];
-      const twin = shape(await requests[kind](idle, idleViewer).send());
-      await s.hold(holder, ownerRow(parked.id, parked.f));
-      await s.park(friend, v3Off(friend, parked.id, parked.f), holder);
-      const gate = s.role("gate");
-      const held = await s.hold(gate, ownerRow(parked.id, parked.v));
-      await new Promise(resolve => setTimeout(resolve, 250));
-      const request = requests[kind](parked, viewer);
-      const verdict = await s.observe(viewer, friend, request.send, request.committed);
-      expect(verdict).toMatchObject({ kind: "completed", friendBlocked: 1 });
-      const pending = await s.blockedBackends(viewer, gate);
-      await s.until("F timeout", async () => !(await s.blockedBackends(friend)).length);
-      await held.release();
-      if (verdict.kind === "completed") expect(shape(await verdict.response)).toEqual(twin);
-      expect(pending).toHaveLength(0);
-    });
-
+    const [idle, parked] = [await pair(), await pair()];
+    const [holder, friend, viewer, idleViewer, gate] = [s.role("holder"), s.role("friend"), s.role("viewer"), s.role("idle"), s.role("gate")];
+    const idleReleases = releases(idleViewer);
+    const twin = shape(await requests.v3Get(idle, idleViewer).send());
+    await s.hold(holder, ownerRow(parked.id, parked.f));
+    await s.park(friend, v3Off(friend, parked.id, parked.f), holder);
+    const held = await s.hold(gate, ownerRow(parked.id, parked.v));
+    await new Promise(resolve => setTimeout(resolve, 250));
+    const viewerReleases = releases(viewer);
+    const waiting = s.start(requests.v3Get(parked, viewer).send);
+    await s.waitBlocked(viewer, gate);
+    expect(viewerReleases()).toBeLessThan(idleReleases());
+    expect(shape(await waiting.promise)).not.toEqual(twin);
+    await held.release();
+  });
 
   it("legacy OFF must hold P exclusive and C shared", async () => {
     const { f, v, id } = await pair();
