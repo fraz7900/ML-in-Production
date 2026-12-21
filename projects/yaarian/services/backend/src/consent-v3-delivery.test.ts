@@ -6,7 +6,10 @@ import { randomUUID } from "node:crypto";
 import {
   newOpaqueId, OrderedConsentReply, RegisterResponse, ServerEvent, ServerEventV2, ServerEventV3,
 } from "@yaarian/shared";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import * as database from "./db.js";
+import { Delivery } from "./delivery.js";
+import { openReceipt } from "./consent/receipts.js";
 
 import { buildApp, startServer } from "./app.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
@@ -138,6 +141,94 @@ describe.skipIf(skipDbTests)("T-030 slice 6b v3 socket protocol (requires compos
     expect(ServerEventV2.parse(v2.frames[0])).toMatchObject({ v: 2 });
     expect(ServerEvent.parse(v1.frames[0])).toMatchObject({ v: 1 });
     for (const [socket, version] of [[v3, 3], [v2, 2], [v1, 1]] as const) expect(socket.frames.every(frame => frame.v === version)).toBe(true);
+  });
+
+  it("1301 never mints mutual when A switches off before B switches on", async () => {
+    const f = await friends();
+    const a = await watch(f.a, "yaarian.v3");
+    const original = database.one;
+    let dispatch = false;
+    let paused = false;
+    let release!: () => void;
+    const wait = new Promise<void>(resolve => { release = resolve; });
+    const hook = vi.spyOn(database, "one").mockImplementation(async (db, sql, args) => {
+      const row = await original(db, sql, args);
+      if (sql.includes("SELECT own_version::text") && !sql.includes("FOR UPDATE")) dispatch = true;
+      if (dispatch && !paused && sql.includes("SELECT 1 FROM consents") && args?.[1] === f.a.accountId) {
+        paused = true;
+        await wait;
+      }
+      return row;
+    });
+    try {
+      expect((await write(f, f.a)).statusCode).toBe(200);
+      await until(() => paused || a.consent().length > 0);
+      expect((await write(f, f.a, { enabled: false })).statusCode).toBe(200);
+      expect((await write(f, f.b)).statusCode).toBe(200);
+    } finally {
+      hook.mockRestore();
+      release();
+    }
+    await fence(f.a, a);
+    expect(a.consent().length).toBeGreaterThan(0);
+    for (const frame of a.consent()) expect(frame).toMatchObject({ offer: { mutual: false } });
+  });
+
+  it("1302 drops a queued legacy mutual rise after revoke on both protocols", async () => {
+    const f = await friends();
+    const legacy = (who: RegisterResponse, enabled: boolean) =>
+      send("PUT", path(f.id, 2), who, { friendshipId: f.id, enabled });
+    expect((await legacy(f.a, true)).statusCode).toBe(200);
+    const v3 = await watch(f.a, "yaarian.v3");
+    const v2 = await watch(f.a, "yaarian.v2");
+    await fence(f.a, v3, v2);
+    const before = [v3.consent().length, v2.consent().length];
+    let paused = false;
+    let release!: () => void;
+    const wait = new Promise<void>(resolve => { release = resolve; });
+    const original = Delivery.prototype.event;
+    const hook = vi.spyOn(Delivery.prototype, "event").mockImplementation(async function (this: Delivery, ...args) {
+      if (args[0].includes(f.a.accountId) && args[1].type === "consent.updated") {
+        paused = true;
+        await wait;
+      }
+      return original.apply(this, args);
+    });
+    try {
+      expect((await legacy(f.b, true)).statusCode).toBe(200);
+      await until(() => paused);
+      expect((await legacy(f.b, false)).statusCode).toBe(200);
+    } finally {
+      hook.mockRestore();
+      release();
+    }
+    await fence(f.a, v3, v2);
+    expect([v3.consent().length, v2.consent().length]).toEqual(before);
+  });
+
+  it("1303 holds the writer echo until release and expires its receipt from ingress", async () => {
+    const f = await friends();
+    const a = await watch(f.a, "yaarian.v3");
+    const lock = await suite.pool.connect();
+    await lock.query("BEGIN");
+    await lock.query("SELECT 1 FROM consent_owners WHERE friendship_id = $1 AND account_id = $2 FOR UPDATE", [f.id, f.a.accountId]);
+    let received = 0;
+    a.socket.addEventListener("message", () => { received ||= Date.now(); });
+    const start = Date.now();
+    const response = write(f, f.a);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 350));
+    } finally {
+      await lock.query("ROLLBACK");
+      lock.release();
+    }
+    expect((await response).statusCode).toBe(200);
+    await until(() => a.consent().length > 0);
+    const frame = ServerEventV3.parse(a.consent()[0]);
+    if (frame.type !== "consent.updated") throw new Error("missing echo");
+    const receipt = openReceipt(frame.offer.receipt, f.a.accountId, f.id, 1)!;
+    expect.soft(received - start).toBeGreaterThanOrEqual(1990);
+    expect(receipt.expiresAt - start).toBeLessThan(60100);
   });
 
   it("closes a v3 socket instead of sending an unminted consent event when the era fence refuses the mint", async () => {
