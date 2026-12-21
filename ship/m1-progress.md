@@ -1637,3 +1637,9 @@ WSL (as your normal user):
   - Resolved by the established chore method: read-only `git show origin/main:<path>` plus the Write tool, then
     check that `git diff origin/main -- <path>` is empty.
   - The four own-diff files are resolved with Edit.
+- ~22:30 Dec 20:
+  - #144 fix pass 1 pushed at 893d73f (repros first in 0d62f49), covering all 11 findings. It is +440/-98 against
+    56c5ed6, over budget because of the new env test file.
+  - The PR body now has the fix notes and the updated CI needs. #144's serial suite is running (81ee07fe).
+  - The orchestrator hit dcg 883208 (redirect-truncate-dynamic-path) on its own heredoc while editing the PR body.
+    It redid the edit with the Write tool and literal paths. Logged for the human.
