@@ -1734,3 +1734,8 @@ WSL (as your normal user):
     pins the era-row-first order).
   - The reviewer hit a dcg block (redirect to a variable path) and reran with literal paths. Logged.
   - MERGE-READY #142 at 9a139a6 if CI is green: Astra T-030.47 + Opus T-030.48 PASS at the head, no FAIL there.
+- ~00:35 Dec 21:
+  - #142 MERGED by the standing rule as 5f3f5dc. T-030 slices 3-6 are all on main.
+  - T-029 S2a started: 71c9f5b0 (claude4 Sonnet, fresh agent), branch agent/T-029-s2a-consent-locks from 5f3f5dc,
+    brief data/T-029.s2.md.
+  - Running: #143 Opus delta, T-029 S2a.
