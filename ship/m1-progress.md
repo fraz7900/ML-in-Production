@@ -2170,3 +2170,4 @@ WSL (as your normal user):
   - #155 round-1 fix brief data/T-029.s2b3.fix1.md is queued to 71c9f5b0, after its suite.
   - dcg 106247 (redirect overlay) was logged; the reviewer used a scratch copy instead.
 - 03:23 Dec 21 (real clock): 71c9f5b0 (claude4) hit its 5-hour cap; it resets 03:30. The suite at 16e16bc did not complete (no log, no vitest running). After 03:30, re-prompt 71c9f5b0 to run the suite at 16e16bc, then the #155 fix pass (brief data/T-029.s2b3.fix1.md). If claude4 is still capped, the warm spare claude5 Sonnet takes the branch.
+- ~03:25 Dec 21: #154 MERGED by the standing rule as 0bb4e26. #155 retargeted to main. Its fix pass begins with the merge-main chore (brief data/T-029.s2b3.fix1.md).
