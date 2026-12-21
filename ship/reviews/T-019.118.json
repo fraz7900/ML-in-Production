@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "88041b57542ae099ed0bbe149c033b4459f314f7",
+  "base": "68a9e88cdab6307411a1338c208d939ee4b28490",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "f0ef90d8-5b13-418e-aa08-b3f098877b2c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-21T04:18:02.849345+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PR #144 round 2 at 88041b5, D-188 config/infra scope. All 11 round-one behaviors fixed. Two new MINOR findings. Changed lines match exactly between origin/main (68a9e88)..HEAD and 8de9871..893d73f. Sections 1–10 and implementation notes 1d, 1e, 1f, 1g-ii remain ordered. npm ci --ignore-scripts and build:shared succeeded. Single-file Vitest passes were webhook-stack-env 29, join-check-doc 2, config-livekit 74 and webhook-startup 5 after retrying sandbox EPERM with local socket access. Docker daemon denied access. Compose config rendered offline. Gated stack tests reviewed statically only, no live media or admission verification. PASS",
+    "findings": [
+      {
+        "id": "F-T-019-2401",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 709,
+        "title": "Implementation notes publish a non-loopback IPv4 literal",
+        "evidence": "The WSL alias is described without its value. The documentation test scans IPv4 literals.",
+        "test": "webhook-stack-env.test.ts, override files",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2402",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/webhook-stack.test.ts",
+        "line": 182,
+        "title": "The required non-loopback refusal can pass without a probe",
+        "evidence": "Missing address throws. Both results must equal ECONNREFUSED. TCP timeout, UDP silence, connection and unrelated error codes fail.",
+        "test": "Static review of webhook-stack.test.ts lines 61–89 and 179–199",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2403",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/webhook-stack.test.ts",
+        "line": 204,
+        "title": "An SDK failure counts as an absent-room admission refusal",
+        "evidence": "The validation request requires exactly 404 and requested room does not exist, then 200 and success for a created room. A 401 fails either comparison. The SDK rejection and empty list checks remain.",
+        "test": "Static review of webhook-stack.test.ts lines 201–213 against pr144-opus-results.txt section 3",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2404",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/webhook-stack.test.ts",
+        "line": 261,
+        "title": "The signed-event test cannot substantiate the claimed 204",
+        "evidence": "The response hook records the status for the matching room_started. The test requires 204 and looks up the completed row by that event ID.",
+        "test": "Static review of webhook-stack.test.ts lines 245–267 and rooms/webhook.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2405",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/webhook-stack.test.ts",
+        "line": 165,
+        "title": "A missing or mismatched Compose project does not stop later room operations",
+        "evidence": "Outer beforeAll requires exactly one running project/service match and checks host mode, port bindings, configured ports, bind address, auto_create and webhook URL before creating the admin client.",
+        "test": "webhook-stack-env.test.ts containerProblems plus static review of dedicatedContainer and beforeAll",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2406",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/infra/docker-compose.webhook.yml",
+        "line": 22,
+        "title": "The configurable webhook key name can diverge from the only installed key",
+        "evidence": "The JSON signer and installed command key both use devkey. Rendering with either former key-name value matched.",
+        "test": "YAARIAN_WEBHOOK_STACK=yaarian-t019-r2 bash ship/reports/review-artifacts/T-019/pr144-astra-config.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2407",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/webhook-stack.test.ts",
+        "line": 31,
+        "title": "CI needs a shared build and an explicit nonempty project check",
+        "evidence": "Only undefined skips. Blank, shared or invalid names and missing, duplicate or invalid ports throw at collection. Built shared before standalone tests. PR body edits were outside this checkout review.",
+        "test": "webhook-stack-env.test.ts stackFromEnv and npm run build:shared",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2421",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/webhook-stack.test.ts",
+        "line": 264,
+        "title": "The signed-event test is flaky: LiveKit's ~15 s webhook retries from earlier tests or runs land in its exact inbox assertion",
+        "evidence": "The SQL selects only the current event ID. Extra participant or other room retries cannot alter the expected row set. The header test also waits for its room.",
+        "test": "Static review of webhook-stack.test.ts lines 224–232 and 257–267",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2422",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/infra/docker-compose.webhook.yml",
+        "line": 15,
+        "title": "Nothing stops the override from being applied to the shared default project",
+        "evidence": "Required interpolation is present. Unset variable rejected with and without -p. Explicit shared names are a separate documentation caveat under 2441.",
+        "test": "docker compose -f infra/docker-compose.yml -f infra/docker-compose.webhook.yml config --quiet with COMPOSE_PROFILES=media and stack unset, exit 1",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2423",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/webhook-stack.test.ts",
+        "line": 183,
+        "title": "The non-loopback negative check probes only the signaling port, the one port bind_addresses already confines",
+        "evidence": "Probes cover signaling TCP and active RTC UDP. RTC TCP is disabled and checked as zero. Wildcard controls expect connected and silent respectively.",
+        "test": "Static review of webhook-stack.test.ts lines 179–199 and webhook-stack-env.test.ts rtc_tcp_enabled",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2424",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/webhook-stack.test.ts",
+        "line": 289,
+        "title": "Socket inspection runs only at idle, before any participant or media exists",
+        "evidence": "Socket inspection runs after both tones are received and before senders stop or peers disconnect. It checks owned TCP listeners, established connections and UDP sockets.",
+        "test": "webhook-stack-env.test.ts socket parsing and static review of webhook-stack.test.ts lines 286–295",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2441",
+        "severity": "MINOR",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 699,
+        "title": "The notes overstate the Compose name safeguard",
+        "evidence": "With YAARIAN_WEBHOOK_STACK=yaarian the documented -p command renders project yaarian with host networking. Required interpolation only guards missing or empty values. The test-side prefix check runs after Compose setup. Qualify the claim and validate the prefix before up. No services were started.",
+        "test": "bash ship/reports/review-artifacts/T-019/pr144-r2-astra-guards.sh 2441",
+        "decision": null,
+        "class": "new"
+      },
+      {
+        "id": "F-T-019-2442",
+        "severity": "MINOR",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/webhook-stack-env.test.ts",
+        "line": 5,
+        "title": "The tests-first commit omits the refusal and admission reproductions",
+        "evidence": "0d62f49 adds only the helper suite, importing a module absent at that commit. Its socket fixtures cover parsing, without exercising timeout or unrelated errors for 2402. It has no 2403 admission case. Both behavioral assertions land with the fix in 893d73f. Protocol section 4.2 calls for failing reproductions first. Retain isolated negative cases for these paths in future coverage.",
+        "test": "bash ship/reports/review-artifacts/T-019/pr144-r2-astra-guards.sh 2442",
+        "decision": null,
+        "class": "new"
+      }
+    ]
+  }
+}
