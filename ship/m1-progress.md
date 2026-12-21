@@ -1869,3 +1869,12 @@ WSL (as your normal user):
   - Forwarded to the S2a implementer (71c9f5b0).
   - 923f23d (claude5) stays paused and resumes by itself at 01:00. Its answer is no longer needed.
   - Running: S2a fix pass, flake fix.
+- ~23:55 Dec 20:
+  - F-T-030-1601 flake fix pushed at d36300f and opened as PR #146 (test-only).
+    - Root cause: the old test did real work while the parked v3 GET's 2 s budget ran.
+    - Fix: the ON's writes go inside the holder transaction, with a release keyed off pg_stat_activity. No sleeps.
+    - Reverting the 1221 fix turns the test red; 20 runs gave 0 failures.
+  - #146 round 1 started: Astra 4d3ac968 (codex-academic) and Opus 082fd244 (claude3).
+  - The implementer hit dcg 130713 (core.git: checkout of v3.ts to undo a mutation). Not retried as a git command; it
+    undid the mutation with a reverse Edit. Logged for the human.
+  - Running: S2a fix pass, #146 Astra, #146 Opus.

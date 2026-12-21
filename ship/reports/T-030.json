@@ -3,32 +3,26 @@
   "task": "T-030",
   "status": "done",
   "agent": {
-    "role": "impl-sonnet-claude4",
-    "provider": "claude4/claude-sonnet-5-5",
-    "agent_id": "f4470647-798f-4092-8133-e1f1cbe39468"
+    "role": "implementer",
+    "provider": "claude-default/claude-sonnet-5-5",
+    "agent_id": "1b47a673-cb05-44ca-9cf6-674dab363c6e"
   },
-  "branch": "agent/T-030-s6b-delivery",
-  "head_commit": "9a139a66028b44454962cbd03e91a4251a7f3436",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s6",
+  "branch": "agent/T-030-flake-1221",
+  "head_commit": "d36300fa54844f20ef4ec4aa85e27712bfa483af",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-flake-1221",
   "files_changed": [
-    "projects/yaarian/services/backend/src/consent/v3.ts",
-    "projects/yaarian/services/backend/src/delivery.ts",
-    "projects/yaarian/services/backend/src/consent-v3-delivery.test.ts"
+    "projects/yaarian/services/backend/src/pr141-opus-1221-1223.test.ts"
   ],
   "commands_run": [
-    "npx vitest run --no-file-parallelism (services/backend)",
-    "bash scripts/check.sh"
+    "npx vitest run src/pr141-opus-1221-1223.test.ts (x20 loop, 0 failures)",
+    "npx vitest run src/consent-v3-routes.test.ts (17 passed)",
+    "mutation: pre-1221 order in consent/v3.ts readReply -> 1221 red with 500, reverted, v3.ts diff empty"
   ],
-  "test_output_tail": "backend 54 files / 752 tests passed (exit 0); check.sh exit 0, 83 passed 1 skipped",
-  "metrics_files": [
-    "backend_files=54",
-    "backend_tests=752",
-    "vitest_exit=0",
-    "check_sh_exit=0"
-  ],
+  "test_output_tail": "20/20 runs 3 passed; consent-v3-routes 17 passed; tsc and eslint clean; head d36300f",
+  "metrics_files": [],
   "assumptions": [
-    "PR 142 (6b) head 9a139a6 = merge of origin/main (9311874, includes 6a merged as 9311874) into 6a296f4; own diff matches 47e1ab8..6a296f4 except the untilRelease extraction already in main"
+    "Root cause: the parked v3 GET has a 1 s lock_timeout cap and a 2 s ingress budget (consent/v3.ts CONSENT_CAPS, auth/deadline.ts); the old test spent 300 ms sleep + 2 inserts + a legacy PUT inside that wait, so a slow runner hit 503 (observed at 2079 ms). Fix is test-only: the ON (2 messages, warmed_up_at, consents row = what legacy ON writes) is made inside the holder tx and commits at lock release; test releases when pg_stat_activity shows the GET parked on consent_owners FOR UPDATE (vi.waitFor, 5 ms poll on a DB condition, no timed waits). Not reproduced with an artificially slowed step: no rm allowed to clean a temp copy of the old test. Real legacy PUT route no longer exercised in this test (its SQL effects are replicated). scripts/check.sh not run (single-file rule)."
   ],
   "open_questions": [],
-  "written_at": "2026-12-21T03:42:44.098685+00:00"
+  "written_at": "2026-12-21T04:38:31.816738+00:00"
 }
