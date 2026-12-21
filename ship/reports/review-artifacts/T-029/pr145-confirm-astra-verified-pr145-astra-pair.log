@@ -1,0 +1,15 @@
+
+> test
+> vitest run src/pr145-astra-pair.test.ts --reporter=verbose
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-confirm-astra/projects/yaarian/services/backend
+
+ ✓ src/pr145-astra-pair.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081c cannot count a still blocked GET as committed 4674ms
+ ✓ src/pr145-astra-pair.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > legacy OFF must hold P exclusive and C shared 259ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  01:54:37
+   Duration  6.98s (tests 96%, import 3%, transform 1%)
+

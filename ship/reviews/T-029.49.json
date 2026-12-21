@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "2a6e417ff1437ff5f966a6a2a59518295c0b3777",
+  "base": "d485d99bc6170208629b6c78e21c95440a120425",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "8cb232b3-f196-4d90-bae4-f9e043e14316"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/off.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts",
+    "projects/yaarian/services/backend/src/consent/v3.ts"
+  ],
+  "written_at": "2026-12-21T06:56:19.739442+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "PASS under D-207 (D-205 Q1) at 2a6e417ff1437ff5f966a6a2a59518295c0b3777. All three GitHub checks passed. Eight single-file runs with DB enabled yielded 57 passes and three intentional runIf skips. Park setup and the no-op test timed out initially and passed unchanged on retry. See pr145-confirm-astra-verified-* and pr145-confirm-astra-retry-* logs. All 20 additional committed scan cases passed. Both probes found zero real-source violations. Only the seven accepted regex gaps and two MINOR nits remain for the syntax-tree lock-site scan before beta. No new BLOCKER or MAJOR.",
+    "findings": [
+      {
+        "id": "F-T-029-1003",
+        "severity": "MAJOR",
+        "class": "new",
+        "file": "projects/yaarian/services/backend/src/consent-s2a-locks.test.ts",
+        "line": 97,
+        "title": "H-2081 again requires F to remain blocked for all three requests",
+        "test": "pr145-confirm-astra-retry-pr145-r2-astra-park.log and pr145-confirm-astra-verified-consent-s2a-locks.log",
+        "status": "fixed",
+        "decision": "D-203",
+        "evidence": "H-2081a/b/c require completion with friendBlocked=1 at line 97. Both GET controls passed. The delayed-release reproduction observed zero after F timed out, which the restored assertion rejects."
+      },
+      {
+        "id": "F-T-029-1201",
+        "severity": "MAJOR",
+        "class": "regression",
+        "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+        "line": 186,
+        "title": "Redundant legacy OFF skips DELETE",
+        "test": "pr145-confirm-astra-retry-pr145-r2-astra-park.log and pr145-confirm-astra-retry-pr145-r2-astra-noop.log",
+        "status": "fixed",
+        "decision": "D-203",
+        "evidence": "Lines 175 and 186 guard DELETE with realOff. Both the parked OFF and the table-fenced redundant OFF passed, with zero blocked viewers and GET status 200."
+      },
+      {
+        "id": "F-T-029-1001",
+        "severity": "MAJOR",
+        "class": "regression",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 210,
+        "title": "Own-row exception accepts shadowed viewer in settings",
+        "test": "pr145-d203-astra-scan.mjs",
+        "status": "open",
+        "decision": "D-207",
+        "evidence": "S0-1 accepted the shadowed viewer binding in settings. See pr145-confirm-astra-probes.log",
+        "accepted": true
+      },
+      {
+        "id": "F-T-029-1002",
+        "severity": "MAJOR",
+        "class": "regression",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 28,
+        "title": "S0-1 misses JOIN accounts after an unaliased table",
+        "test": "pr145-d203-astra-scan.mjs",
+        "status": "open",
+        "decision": "D-207",
+        "evidence": "S0-1 missed JOIN accounts after an unaliased table. See pr145-confirm-astra-probes.log",
+        "accepted": true
+      },
+      {
+        "id": "F-T-029-1202",
+        "severity": "MAJOR",
+        "class": "new",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 28,
+        "title": "S0-8 misses JOIN calls after an unaliased table",
+        "test": "pr145-d203-astra-scan.mjs",
+        "status": "open",
+        "decision": "D-207",
+        "evidence": "S0-8 missed plain JOIN calls but caught the aliased control. See pr145-confirm-astra-probes.log",
+        "accepted": true
+      },
+      {
+        "id": "F-T-029-1241",
+        "severity": "MAJOR",
+        "class": "new",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 147,
+        "title": "Concatenating two static literals hides a calls lock",
+        "test": "pr145-d203-astra-scan.mjs",
+        "status": "open",
+        "decision": "D-207",
+        "evidence": "Splitting the calls lock across concatenated literals returned no S0-8 finding. See pr145-confirm-astra-probes.log",
+        "accepted": true
+      },
+      {
+        "id": "F-T-029-1261",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 28,
+        "title": "S0-1/S0-8 miss tables named in a FROM list other than as `FROM|JOIN <word>`: comma joins, schema-qualified names and FROM ONLY",
+        "test": "pr145-d203-opus-evasions.mts",
+        "status": "open",
+        "decision": "D-207",
+        "evidence": "Both scans missed schema-qualified and comma-joined tables. S0-8 also missed FROM ONLY calls. See pr145-confirm-astra-opus-probes.log",
+        "accepted": true
+      },
+      {
+        "id": "F-T-029-1262",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 142,
+        "title": "SQL built by concatenation or template interpolation is scanned literal by literal, so the table and lock clause can be split apart",
+        "test": "pr145-d203-opus-evasions.mts",
+        "status": "open",
+        "decision": "D-207",
+        "evidence": "The scanner missed concatenated SQL and an interpolated calls table name. See pr145-confirm-astra-opus-probes.log",
+        "accepted": true
+      },
+      {
+        "id": "F-T-029-1263",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 206,
+        "title": "The own-row exception checks the binding's name textually, so a shadowed `me` passes",
+        "test": "pr145-d203-opus-evasions.mts",
+        "status": "open",
+        "decision": "D-207",
+        "evidence": "The scanner accepted a block-local me but flagged the explicit friend binding. See pr145-confirm-astra-opus-probes.log",
+        "accepted": true
+      },
+      {
+        "id": "F-T-029-1242",
+        "severity": "MINOR",
+        "class": "new",
+        "file": "projects/yaarian/services/backend/src/pr145-r2-astra-noop.test.ts",
+        "line": 6,
+        "title": "New no-op test ignores YAARIAN_DB_TESTS=0",
+        "test": "YAARIAN_DB_TESTS=0 ../../node_modules/.bin/vitest run src/pr145-r2-astra-noop.test.ts",
+        "status": "open",
+        "decision": "D-207",
+        "evidence": "The no-op test calls isolatedDatabase unconditionally. Apply the same skipDbTests guard as the park suite."
+      },
+      {
+        "id": "F-T-029-1264",
+        "severity": "MINOR",
+        "class": "new",
+        "file": "projects/yaarian/services/backend/src/pr145-r2-astra-park.test.ts",
+        "line": 92,
+        "title": "A committed reproduction leaves a debug console.log(await s.activity()) in the test",
+        "test": "npx vitest run src/pr145-r2-astra-park.test.ts -t 1201 --reporter=verbose",
+        "status": "open",
+        "decision": "D-207",
+        "evidence": "Line 92 prints activity during the 1201 test, confirmed in retry stdout. Remove the debug log."
+      }
+    ]
+  },
+  "gate_disagrees": true
+}

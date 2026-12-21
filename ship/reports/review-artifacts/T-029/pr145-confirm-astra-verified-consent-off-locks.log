@@ -2,3 +2,14 @@
 > test
 > vitest run src/consent-off-locks.test.ts --reporter=verbose
 
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-confirm-astra/projects/yaarian/services/backend
+
+ ✓ src/consent-off-locks.test.ts > T-029 S2a lockLiveCalls (requires compose; YAARIAN_DB_TESTS=0 skips) > takes FOR KEY SHARE on a ringing call: FOR UPDATE (a grant) waits; FOR NO KEY UPDATE (cleanRoom), FOR SHARE and FOR KEY SHARE do not 549ms
+ ✓ src/consent-off-locks.test.ts > T-029 S2a lockLiveCalls (requires compose; YAARIAN_DB_TESTS=0 skips) > locks no ended call 218ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  01:54:30
+   Duration  3.05s (tests 91%, import 6%, transform 2%)
+

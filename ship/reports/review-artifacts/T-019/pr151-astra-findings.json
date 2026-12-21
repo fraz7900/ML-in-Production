@@ -1,0 +1,17 @@
+{
+  "summary": "FAIL. PR #151 at 217b2db502cd4bcc4e864e7a3228e688ef5ac949 introduces one non-loopback literal. All Docker calls visible in the diff use runDocker. Across ps, inspect and exec, 48 simulated throws and rejections retained no stderr, cause or subprocess fields, and three successes returned only stdout. Stack selection, arguments, container validation and socket parsing are unchanged. The focused suite passed 31/31 before and after restoration. Appending :ac1301a0 to each returned code produced 30 passes and one failure at the new regex on line 117 before equality ran. The tracked tree matches HEAD. Review limited to the diff and PR body, with no live stack run.",
+  "findings": [
+    {
+      "id": "F-T-019-2601",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/webhook-stack-env.test.ts",
+      "line": 14,
+      "title": "Docker stderr fixture violates the public-file loopback rule",
+      "evidence": "The added stderr string contains 192.0.2.17. RFC 5737 reserves TEST-NET-1 for documentation, but it falls outside IPv4 loopback 127.0.0.0/8. The stated public-file rule has no documentation exception. Use 127.0.0.1:2376 to retain the address-bearing error and exact message assertion.",
+      "test": "From the review worktree run python3 /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-019/F-T-019-2601.py. Observed AssertionError: Non-loopback address added: 192.0.2.17.",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+
+> test
+> vitest run src/pr145-r2-astra-park.test.ts --reporter=verbose
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-confirm-astra/projects/yaarian/services/backend
+
+stdout | src/pr145-r2-astra-park.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > 1201: redundant v2 OFF must not attempt DELETE
+{"app":"t029_setup_suite_of6wcza5fx5qk4fm7kybqmw0","state":"idle","wait":"Client","blockers":"{}","query":"\n    SELECT clock_timestamp()\n    FROM friendships f\n    JOI"}
+{"app":"t029_setup_suite_of6wcza5fx5qk4fm7kybqmw0","state":"idle","wait":"Client","blockers":"{}","query":"\n    SELECT clock_timestamp()\n    FROM friendships f\n    JOI"}
+{"app":"t029_friend_suite_of6wcza5fx5qk4fm7kybqmw0","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_gate_suite_of6wcza5fx5qk4fm7kybqmw0","state":"idle in transaction","wait":"Client","blockers":"{}","query":"LOCK TABLE consents IN SHARE ROW EXCLUSIVE MODE"}
+
+ ✓ src/pr145-r2-astra-park.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > 1201: redundant v2 OFF must not attempt DELETE 377ms
+ ✓ src/pr145-r2-astra-park.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > 1003: original delayed release must not pass while F has already timed out 4635ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  01:55:31
+   Duration  7.24s (tests 95%, import 3%, transform 2%)
+

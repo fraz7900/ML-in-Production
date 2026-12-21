@@ -1,0 +1,38 @@
+
+> test
+> vitest run src/pr145-r2-astra-park.test.ts --reporter=verbose
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-confirm-astra/projects/yaarian/services/backend
+
+ ↓ src/pr145-r2-astra-park.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > 1201: redundant v2 OFF must not attempt DELETE
+ ↓ src/pr145-r2-astra-park.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > 1003: original delayed release must not pass while F has already timed out
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr145-r2-astra-park.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips)
+HookTimeoutError: Hook timed out in 15000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ src/pr145-r2-astra-park.test.ts:31:3
+     29|   let suite: Suite;
+     30|   let s: PairLockScenario;
+     31|   beforeAll(async () => { suite = await isolatedDatabase(); }, 15_000);
+       |   ^
+     32|   afterAll(async () => { await suite?.close(); }, 15_000);
+     33|   beforeEach(() => { s = new PairLockScenario(suite, { CONSENT_V3_ENAB…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 skipped (2)
+   Start at  01:54:45
+   Duration  15.43s (tests 98%, import 1%, transform 1%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-confirm-astra/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-confirm-astra/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run src/pr145-r2-astra-park.test.ts --reporter=verbose

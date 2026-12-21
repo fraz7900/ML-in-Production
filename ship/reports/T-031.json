@@ -8,28 +8,28 @@
     "agent_id": "b6b693c6-e058-4c1d-88ea-aaacb8221b97"
   },
   "branch": "agent/T-031-restack-verify",
-  "head_commit": "7c64d90f28d1c085b32218797ddcc3f8c10f14e6",
+  "head_commit": "b070f2e8c027adcd1f5a27f62d917cb0a1beaad6",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-031",
   "files_changed": [
     "scripts/restack_verify.py",
-    "scripts/test_restack_verify.py",
-    "scripts/check.sh"
+    "scripts/test_restack_verify.py"
   ],
   "commands_run": [
-    "python3 -m pytest -q scripts/test_restack_verify.py --tb=short (RED before verifier changes)",
-    "python3 -m pytest -q scripts/test_restack_verify.py (GREEN)",
+    "python3 -m pytest -q scripts/test_restack_verify.py --tb=short (RED before implementation)",
+    "Isolated Opus r5_gate_any mutation against F-T-031-162 (RED)",
+    "python3 -m pytest -q scripts/test_restack_verify.py --tb=short (GREEN)",
+    "Saved Astra and Opus repros selected by rebase_empty or reverse or side or f162",
     "coverage run --rcfile=/dev/null --include=*/scripts/restack_verify.py -m pytest -q scripts/test_restack_verify.py",
     "coverage report --rcfile=/dev/null --fail-under=80 -m",
-    "Isolated mutation runs for the seven Opus survivors",
     "bash scripts/check.sh (offline with worktree-local caches)"
   ],
-  "test_output_tail": "RED: 15 failed, 46 passed in 8.31s.\nGREEN: 61 passed in 10.20s.\nVerifier coverage: 175/180 statements (97%). All seven Opus mutations killed.\ncheck.sh: explicitly collected scripts/test_restack_verify.py, 61 passed in 7.28s. Repository suite: 83 passed, 1 optional GPU skip, 100% coverage.\nFix pass 1 changes uncommitted at 7c64d90f28d1c085b32218797ddcc3f8c10f14e6.",
+  "test_output_tail": "D-208 narrow pass 2. RED: 6 failed, 63 passed in 7.38s. F-162 already passes at baseline and failed against isolated r5_gate_any mutation: 1 failed in 0.25s.\nGREEN: 69 passed in 8.55s. Saved reviewer repros: 4 passed, 8 deselected. Coverage: 190/195 statements (97%).\ncheck.sh: collected 69 verifier tests and passed all 69 in 8.68s, then 83 repository tests passed and 1 optional GPU test skipped in 7.77s.\nChanges uncommitted at b070f2e8c027adcd1f5a27f62d917cb0a1beaad6.",
   "metrics_files": [],
   "assumptions": [
-    "Design consultation: require unchanged, sequential range-diff correspondences and independent per-commit patch ID and raw diff checks. Check reachability of each original merge rather than requiring old-head ancestry.",
-    "D-204 preserves unconditional protected paths and uses a shared critical-path glob for paired critical-area overlap. Directory overlap compares exact parent directories. PASS with a null or omitted gate is valid, while either FAIL field blocks.",
-    "The gate explicitly runs the verifier test file separately because pytest suppressed it when passed alongside the root path. Global pytest discovery and coverage exclusions stay as configured."
+    "Design consultation: rule 2 records reviewed-head preservation and parent-history violations while still recomputing each two-parent merge tree. Added merges exclude all commits reachable from the reviewed head or declared base tip. Redundancy is based on whether the second parent is already in the first parent history.",
+    "Under D-208, rule 3 compares directory equality and ancestry in both directions, with repository-root files overlapping only other root-level files by directory. Existing unconditional protections and shared critical-path matching still apply.",
+    "F-162 adds a test against existing behavior. A PASS verdict with INCONCLUSIVE gate already blocks eligibility."
   ],
   "open_questions": [],
-  "written_at": "2026-12-21T06:37:33.637896+00:00"
+  "written_at": "2026-12-21T06:56:06.679667+00:00"
 }
