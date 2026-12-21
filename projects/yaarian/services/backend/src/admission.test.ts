@@ -6,6 +6,8 @@ import { expect, it } from "vitest";
 
 import { buildApp, startServer } from "./app.js";
 import { readConfig } from "./config.js";
+import { budgetExpired } from "./auth/deadline.js";
+import { viewer as sessionViewer } from "./auth/routes.js";
 import { EVENT_PROTOCOL } from "./delivery.js";
 import { idleMedia, PairLockScenario, type User } from "./pair-lock-harness.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
@@ -129,3 +131,30 @@ it.skipIf(skipDbTests)("P4 one viewer can repeatedly reacquire their slot after 
     await f.close();
   }
 }, 15_000);
+
+it.skipIf(skipDbTests)("P4 (F-T-030-902) a slot is released after an admitted handler throws 503", async () => {
+  const f = await fixture(1);
+  // A shared pool makes the test route's lookup an admitted foreground lookup (admitAuthenticated compares pool identity).
+  const config = readConfig({ ...process.env, DATABASE_URL: f.suite.config.DATABASE_URL, DB_VIEWER_SLOTS: "1" });
+  const app = buildApp({ config, pool: f.suite.pool, redisPrefix: f.suite.redisPrefix, media: idleMedia });
+  try {
+    const [user] = await f.scenario.users(1) as [User];
+    let entered = 0;
+    app.get("/admitted", async (request) => {
+      await sessionViewer(f.suite.pool, request);
+      if (++entered <= 3) throw budgetExpired();
+      return { ok: true };
+    });
+    const request = () => app.inject({ method: "GET", url: "/admitted", headers: f.headers(user) });
+    // With one slot, a leaked slot makes every later request wait out its budget instead of entering the handler.
+    for (let attempt = 1; attempt <= 3; ++attempt) {
+      const failed = await request();
+      expect([entered, failed.statusCode, failed.json()]).toEqual([attempt, 503, { error: "internal" }]);
+    }
+    expect((await request()).statusCode).toBe(200);
+    expect(entered).toBe(4);
+  } finally {
+    await app.close();
+    await f.close();
+  }
+}, 30_000);
