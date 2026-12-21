@@ -2145,3 +2145,11 @@ WSL (as your normal user):
   - MINORs: 1462 (swapped placeholders), 1463 (legacy stamp vs announced; check in S2b-3) and 1464 (call-key test).
   - 1442 goes to the backlog: the backfill locks only slow startup.
   - #154 fix pass queued to 71c9f5b0, after the #153 fix pass.
+- 03:10 Dec 21 (real clock):
+  - #153 fix pushed at 99c9381 (repro first in 6611253; bigint thresholds, epoch-seconds age).
+  - #154 fix at b8789fe (S0-7 scans the lockNoticeKey body; 1462, 1464). #155 merged both, now at 16e16bc.
+  - #153 round 2 started: Astra on codex-work, Opus on claude5.
+  - 71c9f5b0 was asked for the 52906ff suite numbers and to run the suite at 16e16bc.
+  - Next: #154 round 2, then #155 round 1.
+  - CORRECTION: the m1-progress stamps ~03:00-03:15 above were ahead of the real clock; those entries happened about
+    02:50-03:08.

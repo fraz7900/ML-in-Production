@@ -3,23 +3,23 @@
   "task": "T-029",
   "status": "done",
   "agent": {
-    "role": "review-astra",
-    "provider": "codex-work/gpt-6.3-astra",
-    "agent_id": "470cc421-173c-4f49-b5f5-5cc935743d3e"
+    "role": "implementer",
+    "provider": "claude4/claude-sonnet-5-5",
+    "agent_id": "71c9f5b0-c9f2-4d6d-9bf8-04351ff68701"
   },
-  "branch": "agent/T-029-s2b2-notice-schema-1",
-  "head_commit": "b93cc9934b89419a2746135cb638101777da8adf",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2b2-review-astra",
-  "files_changed": [
-    "ship/reports/review-artifacts/T-029/pr154-astra-findings.json"
-  ],
+  "branch": "agent/T-029-s2b3-notice-job",
+  "head_commit": "16e16bce6ef42afefd467b11a84841effe4c91fc",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2",
+  "files_changed": [],
   "commands_run": [
-    "npm ci --ignore-scripts && npm run build:shared",
-    "vitest run (six targeted files individually)"
+    "#154 fix pass: S2b-2 b8789fe (S0-7 repro cases committed first: 4 red, then fix; Opus and Astra probes all ok; mutation dropping lockCallKey from the S0-7 list turns 'call key alone' and 'lockNoticeKey takes C' red); S2b-3 plain merge of S2b-2; earlier #153 fix: S2b-1 99c9381",
+    "heads: S2b-1 99c9381, S2b-2 b8789fe, S2b-3 (see report message)"
   ],
-  "test_output_tail": "PR154 FAIL F-T-029-1441 MAJOR, 1442 MINOR. 127 passed on head, 11 failed on base. agent-scratch-clean refused .review-scratch because unignored.",
+  "test_output_tail": "",
   "metrics_files": [],
-  "assumptions": [],
+  "assumptions": [
+    "1442 (backfill locks) and 1463 (legacy stamp vs announced) left to backlog and the S2b-3 review."
+  ],
   "open_questions": [],
-  "written_at": "2026-12-21T07:54:40.962409+00:00"
+  "written_at": "2026-12-21T08:09:08.344123+00:00"
 }
