@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "b22b824988131e789dbaad63a7b7c040168e83e5",
+  "base": "138610b04f59875b644b6e24256999d0f7609f10",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "b621de65-713a-4eb5-bb9c-39be3a2172d8"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/era.ts",
+    "projects/yaarian/services/backend/src/consent/ordering.ts"
+  ],
+  "written_at": "2026-12-21T08:17:48.447065+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PR #154 (T-029 S2b-2) restack check at head b22b824988131e789dbaad63a7b7c040168e83e5, Opus. Verdict PASS. Parents: b8789fe (first) and 138610b = origin/main (second). Check 1: the +/- lines of `git diff origin/main HEAD` (headers excluded) match the +/- lines of `git diff 99c9381 b8789fe` exactly; diff output was empty across 239 changed lines. Check 2: the merge commit tree 02fa07104aee0203f37844da40ef6d84303c692d equals `git merge-tree --write-tree b8789fe 138610b`, so there are no hand edits. Note: main 138610b is not tree-identical to 99c9381. It also contains #152 (9cf99bf: pr141-opus-1221-1223.test.ts, webhook-stack-env.ts, webhook-stack-env.test.ts). Check 1 holding shows those files are outside #154's diff and unaffected. The round-2 PASS at b8789fe (T-029.55, T-029.57) carries over.",
+    "findings": []
+  }
+}

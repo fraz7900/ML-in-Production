@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "b22b824988131e789dbaad63a7b7c040168e83e5",
+  "base": "138610b04f59875b644b6e24256999d0f7609f10",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "e05dd55d-857d-464e-adac-c009c5103f79"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/era.ts",
+    "projects/yaarian/services/backend/src/consent/ordering.ts"
+  ],
+  "written_at": "2026-12-21T08:17:48.526736+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. PR #154 at b22b824 has the same filtered changes against 138610b as b8789fe against 99c9381. The merge tree matches git merge-tree --write-tree for both parents (02fa07104aee0203f37844da40ef6d84303c692d), with no hand edits.",
+    "findings": []
+  }
+}
