@@ -100,7 +100,8 @@ describe.skipIf(skipDbTests)("T-029 S2b notice job (requires compose; YAARIAN_DB
     // What the job leaves behind: a mutual pair has announced = its stamp pair (nothing left for another job to do).
     const { rows } = await suite.pool.query<{ mutual: boolean }>(
       "SELECT count(*) = 2 AS mutual FROM consents WHERE friendship_id = $1", [f.id]);
-    if (rows[0]!.mutual) expect(await notice(f)).toEqual({ announced_a: (await stamps(f))[0], announced_b: (await stamps(f))[1] });
+    expect(rows[0]!.mutual, "1582 final stamp assertion must be exercised").toBe(true);
+    expect(await notice(f)).toEqual({ announced_a: (await stamps(f))[0], announced_b: (await stamps(f))[1] });
   });
 
   it("H-144: mutual and announced; F turns OFF then ON before the jobs run; exactly one new rise, to V only", async () => {

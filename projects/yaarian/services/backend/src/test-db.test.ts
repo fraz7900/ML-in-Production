@@ -183,15 +183,22 @@ it.skipIf(skipDbTests)("reserves the low identity block even at a wrap", { timeo
 it.skipIf(skipDbTests)("releases a block on close so the next suite can lease it", { timeout: 30_000 }, async (context) => {
   const { open, close, pool, sequence } = await privateAllocator(context);
   const first = await open();
-  const leasesFor = async (suite: Suite) => (await pool.query("SELECT block FROM public.suite_lock_block WHERE schema_name = $1", [suite.redisPrefix])).rows;
-  expect(await leasesFor(first)).toHaveLength(1);
+  const leasesFor = async (suite: Suite) => (await pool.query<{ block: number }>("SELECT block FROM public.suite_lock_block WHERE schema_name = $1", [suite.redisPrefix])).rows;
+  const [{ block: freed }] = await leasesFor(first) as [{ block: number }];
   await close(first);
   expect(await leasesFor(first)).toEqual([]);
 
-  // Retry the released candidate. A concurrent suite can claim it first, so check the new suite's lease by owner.
+  // Retry the released candidate (F-T-030-1881/1891). The freed block must be leased again, unless a concurrent suite took it in
+  // the meantime: then another LIVE schema must hold it. The test names no block number.
   await pool.query(`SELECT setval($1::regclass, (SELECT last_value FROM ${sequence}), false)`, [sequence]);
   const second = await open();
-  expect(await leasesFor(second)).toHaveLength(1);
+  const [{ block: reused }] = await leasesFor(second) as [{ block: number }];
+  if (reused !== freed) {
+    const { rows } = await pool.query<{ live: boolean }>(`
+      SELECT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = lease.schema_name) AS live
+      FROM public.suite_lock_block AS lease WHERE lease.block = $1 AND lease.schema_name <> $2`, [freed, second.redisPrefix]);
+    expect(rows, `block ${freed} was free to reuse but the next suite got ${reused}`).toEqual([{ live: true }]);
+  }
 });
 
 it.skipIf(skipDbTests)("refuses identities beyond the end of a suite's block", { timeout: 30_000 }, async ({ onTestFinished }) => {
