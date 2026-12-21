@@ -179,7 +179,12 @@ describe.skipIf(skipDbTests)("T-030 slice 6b v3 socket protocol (requires compos
       const legacy = (who: RegisterResponse, enabled: boolean) => send("PUT", path(f.id, 2), who, { friendshipId: f.id, enabled });
       expect((await legacy(f.a, true)).statusCode).toBe(200);
       await until(() => paused || a.consent().length > 0);
-      expect((await legacy(f.a, false)).statusCode).toBe(200);
+      // D-201 item 1 (schedule change; every assertion is unchanged): the legacy OFF takes P exclusive (D-200), so it queues behind
+      // the paused mint's pair key. Start it while the mint is paused, then release the pause; the OFF commits after the mint.
+      const off = legacy(f.a, false);
+      await new Promise(resolve => setTimeout(resolve, 300));
+      release();
+      expect((await off).statusCode).toBe(200);
       expect((await legacy(f.b, true)).statusCode).toBe(200);
     } finally {
       hook.mockRestore();
