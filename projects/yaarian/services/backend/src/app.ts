@@ -1,3 +1,5 @@
+import type { AddressInfo } from "node:net";
+
 import Fastify, { LogController, type FastifyInstance, type RawServerDefault, type FastifyReply, type FastifyRequest } from "fastify";
 import { Redis } from "ioredis";
 import { Pool } from "pg";
@@ -23,8 +25,16 @@ import { joinChecker } from "./rooms/join-check.js";
 import { liveKitMedia, retryRoomCleanup } from "./rooms/media.js";
 import { registerRooms } from "./rooms/routes.js";
 import { startSweep } from "./rooms/sweep.js";
+import { buildWebhookApp } from "./rooms/webhook.js";
 import { deleteExpiredReports, registerSafety } from "./safety/routes.js";
 import type { Services } from "./services.js";
+
+declare module "fastify" {
+  interface FastifyInstance {
+    // Address of the internal LiveKit webhook listener, once bound (join-check design 1); undefined while it is off.
+    webhookAddress(): AddressInfo | undefined;
+  }
+}
 
 interface Options {
   config?: Config;
@@ -36,6 +46,8 @@ interface Options {
   log?: (line: string) => void;
   maintenance?: boolean;
 }
+
+const WEBHOOK_HOST = "127.0.0.1";
 
 function safeStatusCode(error: unknown): number {
   try {
@@ -142,11 +154,53 @@ export function buildApp(options: Options = {}) {
   registerChat(app, services);
   registerConsent(app, services);
   if (config.CONSENT_V3_ENABLED) registerConsentV3(app, services);
-  registerCalls(app, services);
-  registerRooms(app, services);
   registerSafety(app, services);
 
   const maintenanceServices = { ...services, pool: maintenancePool };
+  let webhook: FastifyInstance | undefined;
+  app.decorate("webhookAddress", () => {
+    const address = webhook?.server.address();
+    return typeof address === "object" && address !== null ? address : undefined;
+  });
+  // Startup order (D-188, F-T-019-2381): one step runs the migrations and main's consent era barrier, exactly once, then
+  // binds the webhook listener, and only then registers the call and token routes. A join must never be checked against
+  // consents the barrier has not reset yet, so nothing accepts one before the barrier commits. A bind or barrier failure
+  // rejects ready(), so the API never listens. onReady no longer migrates or runs the barrier.
+  // F-T-019-2301: the startup keeps running after ready() timed out or close() began, so it checks `closing` after every
+  // await and onClose waits for it to settle before it closes the listener.
+  let closing = false;
+  let startup: Promise<void> | undefined;
+  const startWebhook = async (): Promise<void> => {
+    const listener = buildWebhookApp({ pool: maintenancePool, config, ...(options.log ? { log: options.log } : {}),
+      ...joinChecker(maintenanceServices) });
+    try {
+      await listener.listen({ host: WEBHOOK_HOST, port: config.LIVEKIT_WEBHOOK_PORT });
+    } catch (error) {
+      await listener.close();
+      throw error;
+    }
+    if (closing) {
+      await listener.close();
+      return;
+    }
+    webhook = listener;
+  };
+  const start = async (): Promise<void> => {
+    if (options.maintenance) {
+      await migrate(maintenancePool);
+      if (closing) return; // a closed app must not go on to the irreversible consent reset (F-T-019-2502)
+      await enforceEraBarrier(maintenancePool, config.CONSENT_ERA);
+    }
+    if (closing || !config.LIVEKIT_WEBHOOK_ENABLED) return;
+    await startWebhook();
+  };
+  app.register(async (scope) => {
+    startup = start();
+    await startup;
+    if (closing) return;
+    registerCalls(scope, services);
+    registerRooms(scope, services);
+  });
   const removals = joinChecker(maintenanceServices).createRemovalRetries(logging.warnUnpersistedRemoval);
   let timer: NodeJS.Timeout | undefined;
   let maintenance: Promise<void> | undefined;
@@ -154,8 +208,6 @@ export function buildApp(options: Options = {}) {
   let noticeTimer: NodeJS.Timeout | undefined;
   if (options.maintenance) {
     app.addHook("onReady", async () => {
-      await migrate(maintenancePool);
-      await enforceEraBarrier(maintenancePool, config.CONSENT_ERA);
       await redis.ping();
       timer = setInterval(() => {
         if (maintenance) return;
@@ -178,11 +230,14 @@ export function buildApp(options: Options = {}) {
     });
   }
   app.addHook("onClose", async () => {
+    closing = true;
+    await startup?.catch(() => undefined);
     clearInterval(timer);
     clearInterval(noticeTimer);
     await notice.close();
     await maintenance;
     await sweep?.close();
+    await webhook?.close();
     await removals.close();
     redis.disconnect();
     if (!options.pool && !options.pools) await Promise.all(distinctPools.map((partition) => partition.end()));

@@ -110,7 +110,7 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
       const result = await Promise.race([reply, new Promise(resolve => setTimeout(() => resolve("waiting"), 1350))]);
       const cleanupLocks = () => holder.query(`SELECT count(*)::int AS blocked FROM pg_stat_activity
         WHERE pg_backend_pid() = ANY(pg_blocking_pids(pid)) AND wait_event_type='Lock'
-        AND query LIKE 'SELECT id FROM calls%FOR UPDATE%'`);
+        AND query LIKE 'SELECT id FROM calls%FOR NO KEY UPDATE%'`); // cleanRoom's lockCleanup takes FOR NO KEY UPDATE (D-200); the holder's FOR UPDATE still blocks it
       const locks = await cleanupLocks();
       expect([result, locks.rows[0].blocked, members.length, removeCalls.length])
         .not.toEqual(["waiting", 1, 1, 0]);
@@ -590,7 +590,7 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
     const config = readConfig({ DEPLOY_ENV: "production", DATABASE_URL: db.config.DATABASE_URL,
       REDIS_URL: db.config.REDIS_URL, LIVEKIT_API_KEY: db.config.LIVEKIT_API_KEY,
       LIVEKIT_API_SECRET: "x".repeat(32), DISCOVERY_CURSOR_SECRET: "y".repeat(32), LIVEKIT_URL: "wss://voice.example.com",
-      CONSENT_ERA: "1" });
+      LIVEKIT_WEBHOOK_ENABLED: "true", LIVEKIT_ROOM_SCOPE: "exclusive", CONSENT_ERA: "1" });
     const w = await createWorld(db.pool);
     const event = joinedEvent(w, "PA_live");
     let dropped = false;

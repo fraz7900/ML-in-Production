@@ -35,6 +35,8 @@ describe("server configuration", () => {
       LIVEKIT_API_KEY: "example", // pragma: allowlist secret (synthetic test fixture)
       LIVEKIT_API_SECRET: fixtureSecret,
       DISCOVERY_CURSOR_SECRET: fixtureSecret,
+      LIVEKIT_WEBHOOK_ENABLED: "true",
+      LIVEKIT_ROOM_SCOPE: "exclusive",
       LIVEKIT_URL: "wss://voice.example.com/",
       CONSENT_ERA: "1",
     };
@@ -53,6 +55,8 @@ describe("server configuration", () => {
       LIVEKIT_API_KEY: "example", // pragma: allowlist secret (synthetic test fixture)
       LIVEKIT_API_SECRET: fixtureSecret,
       DISCOVERY_CURSOR_SECRET: fixtureSecret,
+      LIVEKIT_WEBHOOK_ENABLED: "true",
+      LIVEKIT_ROOM_SCOPE: "exclusive",
       CONSENT_ERA: "1",
     };
     expect(readConfig({ ...env, LIVEKIT_URL: "wss://voice.example.com/" }).LIVEKIT_URL).toBe("wss://voice.example.com");
@@ -65,7 +69,7 @@ describe("server configuration", () => {
     const deployed = (DEPLOY_ENV: string) => ({
       DEPLOY_ENV, DATABASE_URL: "postgresql://localhost/example", REDIS_URL: "redis://localhost",
       LIVEKIT_API_KEY: "example", LIVEKIT_API_SECRET: fixtureSecret, DISCOVERY_CURSOR_SECRET: fixtureSecret, // pragma: allowlist secret
-      LIVEKIT_URL: "wss://voice.example.com",
+      LIVEKIT_URL: "wss://voice.example.com", LIVEKIT_WEBHOOK_ENABLED: "true", LIVEKIT_ROOM_SCOPE: "exclusive",
     });
 
     it.each(["development", "test"])("defaults to era 1 in %s", (DEPLOY_ENV) => {
@@ -89,7 +93,7 @@ describe("server configuration", () => {
     const deployed = (DEPLOY_ENV: string) => ({
       DEPLOY_ENV, DATABASE_URL: "postgresql://localhost/example", REDIS_URL: "redis://localhost", CONSENT_ERA: "1",
       LIVEKIT_API_KEY: "example", LIVEKIT_API_SECRET: fixtureSecret, DISCOVERY_CURSOR_SECRET: fixtureSecret, // pragma: allowlist secret
-      LIVEKIT_URL: "wss://voice.example.com",
+      LIVEKIT_URL: "wss://voice.example.com", LIVEKIT_WEBHOOK_ENABLED: "true", LIVEKIT_ROOM_SCOPE: "exclusive",
     });
 
     it.each(["development", "test", "staging", "production"])("is off by default in %s", (DEPLOY_ENV) => {

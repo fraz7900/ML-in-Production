@@ -169,7 +169,8 @@ async function attempt(services: Services, eventId: string, deadline: number, ph
     if (row.work === "remove") return { step: { outcome: "removal", target: targetOf(row) } };
     const snapshot = await readGeneration(db, row.room_name);
     if (!snapshot) {
-      // Scope own_calls: a room that is no call in this database is none of our business (exclusive scope is T-019.1g).
+      // A room that is no call in this database is none of our business, in both scopes: for M1 `exclusive` only asserts a
+      // dedicated LiveKit and orphan rooms are not cleaned up (design 4.4 is post-M1, D-188).
       await limitWaits(db, deadline);
       await completeRow(db, eventId);
       return { step: { outcome: "ignored" } };

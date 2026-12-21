@@ -92,6 +92,12 @@ export async function keyedActiveFriendship(db: PoolClient, id: string, me: stri
   const initial = await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [id]);
   if (!initial || (initial.account_a !== me && initial.account_b !== me)) throw new HttpError(404, "not_found");
   await lockPairKeys(db, [initial.account_a, initial.account_b], "shared");
+  return checkedFriendship(db, id, me);
+}
+
+// The one plain read and the checks of `keyedActiveFriendship`, for a caller that already holds the pair keys in the mode it needs
+// (a legacy consent OFF holds P exclusive and must not add a second, shared entry for the same key).
+export async function checkedFriendship(db: PoolClient, id: string, me: string): Promise<FriendRow> {
   const row = await one<FriendRow & { status_a: Account["status"]; status_b: Account["status"]; is_blocked: boolean }>(db, `
     SELECT f.*, a.status AS status_a, b.status AS status_b,
       EXISTS (SELECT 1 FROM blocks WHERE (blocker = f.account_a AND target = f.account_b)

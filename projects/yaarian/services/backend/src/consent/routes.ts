@@ -6,7 +6,7 @@ import type { FastifyInstance } from "fastify";
 import type { PoolClient } from "pg";
 
 import { viewer } from "../auth/routes.js";
-import { dbNow, lockAccounts, lockPairKeys, one } from "../db.js";
+import { dbNow, lockAccounts, lockCallKey, lockPairKeys, one } from "../db.js";
 import {
   change, EVENT_PROTOCOL, friendshipPushEligible, type AuthorizeDelivery, type Deliver, type Delivery,
 } from "../delivery.js";
@@ -15,7 +15,7 @@ import { HttpError, param, parse, requireSame } from "../http.js";
 import type { Services } from "../services.js";
 import { confirmOffer, viewerSide } from "./confirmation.js";
 import { readServingEra } from "./era.js";
-import { lockLiveCalls, lockOffKeys } from "./off.js";
+import { lockLiveCalls, offFriendship } from "./off.js";
 import { consentValue, issueOffer } from "./receipts.js";
 import { warmedProjection, warmedSql, warmupArgs } from "./warmup.js";
 
@@ -155,19 +155,22 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
     return change(pool, async (db, deliver) => {
       if (v2) await db.query("SET LOCAL lock_timeout = '3s'");
       await readServingEra(db, config.CONSENT_ERA); // D-180 fence: first, so the barrier and consent writers share one lock order
-      if (!body.enabled) await lockOffKeys(db, id, me); // D-147: C shared at its level, before the transitional account locks
-      const friendship = await activeFriendship(db, id, me);
-      // Level 7 (S2b): the notice row, before the consent rows of level 8, so a legacy rise and the notice job never overwrite
-      // each other's `announced`. A legacy request holds P exclusive here, so no other pair request is in flight.
-      await db.query("SELECT 1 FROM pair_notice WHERE friendship_id = $1 FOR NO KEY UPDATE", [id]);
+      // Legacy routes (D-200 item 1, design section 3 key table): A shared on both, then P EXCLUSIVE, then the checks of
+      // `keyedActiveFriendship` with no account FOR UPDATE, so no request holds an account row and V's requests never wait on
+      // it for longer than its own milliseconds. An ON moves here with S2b (it writes `announced`, below).
+      const friendship = await offFriendship(db, id, me);
       const friend = otherFriend(friendship, me);
-      const warmed = await warmUp(db, friendship, await dbNow(db), deliver, services);
-      if (body.enabled && !warmed) throw new HttpError(409, "not_warmed_up");
       const enabled = await consents(db, id);
       const wasEnabled = enabled.has(me);
-      if (body.enabled) await db.query("INSERT INTO consents VALUES ($1,$2) ON CONFLICT DO NOTHING", [id, me]);
-      else await db.query("DELETE FROM consents WHERE friendship_id = $1 AND account_id = $2", [id, me]);
-      const state = projectConsentState(id, body.enabled, enabled.has(friend), warmed);
+      // A redundant OFF takes nothing more (design "own-state refusal before locks"); a real one takes C shared (level 4, after
+      // the checks, before any row lock; D-147), then the rows in rising level order: friendship stamp, own consent row, live calls.
+      const realOff = !body.enabled && wasEnabled;
+      if (realOff) await lockCallKey(db, [friendship.account_a, friendship.account_b], "shared");
+      // Level 7 (S2b): the notice row, before the consent rows of level 8, so a legacy rise and the notice job never overwrite each
+      // other's `announced`. This request holds P exclusive, so no other pair request is in flight. Only an ON writes `announced`.
+      if (body.enabled) await db.query("SELECT 1 FROM pair_notice WHERE friendship_id = $1 FOR NO KEY UPDATE", [id]);
+      const warmed = await warmUp(db, friendship, await dbNow(db), deliver, services);
+      if (body.enabled && !warmed) throw new HttpError(409, "not_warmed_up");
       const mine = viewerSide(friendship, me);
       const theirs = viewerSide(friendship, friend);
       if (wasEnabled !== body.enabled) {
@@ -176,7 +179,10 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
         // The stamp pair of the notice job (S2b): this side's own owner row moves with every real legacy toggle.
         await db.query("UPDATE consent_owners SET write_stamp = write_stamp + 1 WHERE friendship_id = $1 AND account_id = $2", [id, me]);
       }
-      if (!body.enabled) await lockLiveCalls(db, id); // level 9; an OFF never ends a call (D-147)
+      if (body.enabled) await db.query("INSERT INTO consents VALUES ($1,$2) ON CONFLICT DO NOTHING", [id, me]);
+      else if (realOff) await db.query("DELETE FROM consents WHERE friendship_id = $1 AND account_id = $2", [id, me]); // a no-op OFF deletes nothing (F-T-029-1201)
+      if (realOff) await lockLiveCalls(db, id); // level 9; an OFF never ends a call (D-147)
+      const state = projectConsentState(id, body.enabled, enabled.has(friend), warmed);
       const ownOffer = queueConsent(deliver, delivery, friendship, me, state);
       if (state.mutual && !wasEnabled) {
         // The in-request rise below announces this stamp pair, so the notice job does not repeat it.

@@ -10,12 +10,14 @@ export const SOCKET_AUTHORIZATION_SLOTS = 1;
 // F-T-030-921: foreground connections that stay free beyond one account's slots and the pre-auth pool.
 export const FOREGROUND_ADMISSION_MARGIN = 2;
 const DB_CONNECTION_RESERVE = 10;
+export const DEFAULT_WEBHOOK_PORT = 3001;
 export class DeployEnvRequired extends Error {
   constructor() { super("deploy_env_required"); }
 }
 
 const urlWithProtocol = (protocols: string[]) => z.url().refine((url) => protocols.includes(new URL(url).protocol));
 const integer = (min: number, max = Number.MAX_SAFE_INTEGER) => z.coerce.number().int().min(min).max(max);
+const flag = () => z.enum(["true", "false"]).default("false").transform((value) => value === "true");
 
 export function readConfig(env: NodeJS.ProcessEnv = process.env) {
   const deployments = z.enum(["development", "test", "staging", "production"]);
@@ -48,8 +50,13 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
     ROOM_CLEANUP_ALERT_AGE_SECONDS: integer(1).default(60),
     // Join check lock wait (design 2): 2 x the 2 s RPC timeout + 1 s, because a live-call lock holder may hold the lock across one probe.
     JOIN_CHECK_LOCK_WAIT_MS: integer(1, 60_000).default(5_000),
-    // Inventory sweep (design 4.5). Off by default; the staging/production startup rule is T-019.1g.
-    LIVEKIT_SWEEP_ENABLED: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
+    // Inventory sweep (design 4.5). Off by default; staging and production refuse it for M1 (D-188, refine below).
+    LIVEKIT_SWEEP_ENABLED: flag(),
+    // Internal webhook listener (design 1) and room scope (design 5). Staging and production require the webhook on and
+    // the exclusive scope (refine below); an absent flag counts as disabled.
+    LIVEKIT_WEBHOOK_ENABLED: flag(),
+    LIVEKIT_ROOM_SCOPE: z.enum(["own_calls", "exclusive"]).default("own_calls"),
+    LIVEKIT_WEBHOOK_PORT: integer(0, 65535).default(DEFAULT_WEBHOOK_PORT),
     LIVEKIT_INVENTORY_INTERVAL_SECONDS: integer(1, 3_600).default(15),
     LIVEKIT_INVENTORY_ROOMS_PER_PASS: integer(1, 1_000).default(50),
     DISCOVERY_CURSOR_SECRET: allowLocalDev ? cursorKey.default("yaarian-local-cursor-signing-only") : cursorKey, // pragma: allowlist secret
@@ -62,6 +69,25 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
     WARMUP_MIN_AGE_HOURS: integer(0).default(DEFAULT_WARMUP_POLICY.minAgeHours),
     REPORT_RETENTION_DAYS: integer(1, 365_000).default(30),
     PORT: integer(0, 65535).default(3000),
+  }).superRefine((config, context) => {
+    // The listener reserves its port only when it is enabled (F-T-019-2302).
+    if (config.LIVEKIT_WEBHOOK_ENABLED && config.PORT !== 0 && config.PORT === config.LIVEKIT_WEBHOOK_PORT) {
+      context.addIssue({ code: "custom", path: ["LIVEKIT_WEBHOOK_PORT"], message: "livekit_webhook_port_conflict" });
+    }
+    if (allowLocalDev) return;
+    // D-188: outside development and test the webhook and the exclusive scope are required and the sweep is refused.
+    if (!config.LIVEKIT_WEBHOOK_ENABLED) {
+      context.addIssue({ code: "custom", path: ["LIVEKIT_WEBHOOK_ENABLED"], message: "livekit_webhook_required" });
+    }
+    if (config.LIVEKIT_WEBHOOK_PORT === 0) {
+      context.addIssue({ code: "custom", path: ["LIVEKIT_WEBHOOK_PORT"], message: "livekit_webhook_port_required" });
+    }
+    if (config.LIVEKIT_ROOM_SCOPE !== "exclusive") {
+      context.addIssue({ code: "custom", path: ["LIVEKIT_ROOM_SCOPE"], message: "livekit_scope_exclusive_required" });
+    }
+    if (config.LIVEKIT_SWEEP_ENABLED) {
+      context.addIssue({ code: "custom", path: ["LIVEKIT_SWEEP_ENABLED"], message: "livekit_sweep_forbidden" });
+    }
   }).refine((config) => config.DB_FOREGROUND_POOL_SIZE + config.DB_MAINTENANCE_POOL_SIZE +
     config.DB_DELIVERY_POOL_SIZE + config.DB_PRE_AUTH_POOL_SIZE <= config.DB_MAX_CONNECTIONS - DB_CONNECTION_RESERVE,
   { path: ["DB_MAX_CONNECTIONS"], message: `Pool sizes must leave ${DB_CONNECTION_RESERVE} Postgres connections in reserve` })
