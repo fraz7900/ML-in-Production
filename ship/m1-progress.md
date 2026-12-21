@@ -1489,3 +1489,10 @@ WSL (as your normal user):
   - #143 Astra round 1 started (3b75ac53, codex-personal, medium thinking).
   - Running: #141 pass, #143 Astra, #139 Astra (3). Waiting: the 1g suite slot, then the #139 Opus check and #143 Opus.
   - Denied for the 1g agent: a command ending in `rm` on a temp file. It was told to pipe instead.
+- ~21:40 Dec 20:
+  - #143 Astra round 1 FAIL, recorded as T-019.106 (3b75ac53, at 2e94218). Findings:
+    - MAJOR F-T-019-2301: a slow migration can start the webhook listener after app.close() completes;
+    - MINOR F-T-019-2302 (regression): the disabled webhook still reserves port 3001 in dev/test.
+  - #143's fix pass waits for its Opus round 1, which needs a free slot.
+  - #139 Opus delta check started (813a2977, claude-default).
+  - Running: #141 pass, #139 Astra, #139 Opus.

@@ -1,0 +1,27 @@
+{
+  "summary": "FAIL. PR #143 round 1 at 2e942185235855292e72206bf0c52b0e88b5cd69 against main 5c6617feae4209d795be41979280be96bc1131ad. One new MAJOR and one MINOR regression. Individual Vitest files passed (config-livekit 72, config 21, webhook-startup 5, join-removal 29, webhook-intake 28, app 12). The additional maintenance lifecycle check passed with NODE_ENV=test. No unsafe staging or production start observed. No existing assertion removed. Run each .mjs from projects/yaarian/services/backend with NODE_ENV=test node --import tsx --input-type=module < PATH after building @yaarian/shared.",
+  "findings": [
+    {
+      "id": "F-T-019-2301",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/app.ts",
+      "line": 157,
+      "title": "A slow migration can start the webhook after app.close() has completed",
+      "evidence": "Breaks the joint shutdown behavior asserted in webhook-startup.test.ts. The plugin awaits migrate (60 s statement budget in db.ts) before assigning webhook. With an 11.5 s advisory lock wait, startServer rejected with FST_ERR_PLUGIN_TIMEOUT at Fastify's 10 s limit. app.close() resolved with both listeners absent. The plugin resumed and a real POST then returned 401 on the late webhook. The API stayed down. index.ts exits on failure, but a caller retaining the process leaks the listener. Track closing before awaiting cleanup, prevent late binding/registration and settle any in-flight bind before close returns. Run migration once, accounting for the plugin timeout.",
+      "test": "ship/reports/review-artifacts/T-019/pr143-astra-close.mjs"
+    },
+    {
+      "id": "F-T-019-2302",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/config.ts",
+      "line": 68,
+      "title": "The disabled webhook reserves the default port in development and test",
+      "evidence": "On origin/main, readConfig with only DEPLOY_ENV=development or test and PORT=3001 returned 3001. At this head it throws livekit_webhook_port_conflict because the absent webhook port defaults to 3001 even when the listener is off. D-188 requires distinct ports in staging and production. Gate the conflict on an enabled listener, preserving the explicit equal-port test with the webhook enabled. The same script rejected all 210 malformed or disallowed staging and production combinations before reaching this regression.",
+      "test": "ship/reports/review-artifacts/T-019/pr143-astra-config.mjs"
+    }
+  ]
+}
