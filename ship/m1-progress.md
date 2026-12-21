@@ -1721,3 +1721,5 @@ WSL (as your normal user):
   - Both fixes are small: separate deadlines (two sequential plugins), and restore `if (closing) return` after
     migrate.
   - The Opus delta check was started (89b55715, claude3). D-198 for the human follows after it, as one batch.
+- ~00:10 Dec 21: #142 at 9a139a6: serial suite 752/752, check.sh 0; the implementer filed its report. #142 waits only
+  on its Opus restack (f368ccbc) and CI.
