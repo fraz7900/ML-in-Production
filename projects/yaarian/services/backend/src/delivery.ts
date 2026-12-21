@@ -1,7 +1,8 @@
 import websocket from "@fastify/websocket";
 import {
-  newOpaqueId, ringIsLive, ServerEvent, ServerEventV2, SessionToken, SIGNALING_PROTOCOL_VERSION,
-  SIGNALING_PROTOCOL_VERSION_V2, StandardPushPayload, VoipPushPayload, type CallConsentOffer, type RingingCall,
+  newOpaqueId, ringIsLive, ServerEvent, ServerEventV2, ServerEventV3, SessionToken, SIGNALING_PROTOCOL_VERSION,
+  SIGNALING_PROTOCOL_VERSION_V2, SIGNALING_PROTOCOL_VERSION_V3, StandardPushPayload, VoipPushPayload,
+  type CallConsentOffer, type OrderedConsentOffer, type RingingCall,
 } from "@yaarian/shared";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Pool, PoolClient } from "pg";
@@ -10,7 +11,7 @@ import { Admission, type AdmissionScope } from "./admission.js";
 import { deadlineAfter, remainingMs } from "./auth/deadline.js";
 import { Revocations } from "./auth/revocations.js";
 import { authenticate, type Session } from "./auth/routes.js";
-import { SOCKET_AUTHORIZE_BUDGET_MS, transactWithin } from "./budget.js";
+import { SOCKET_AUTHORIZE_BUDGET_MS, transactWithin, type BudgetCaps } from "./budget.js";
 import { SOCKET_AUTHORIZATION_SLOTS } from "./config.js";
 import { lockPairKeys, one, transact, type AppPools, type CommitHooks, type Db } from "./db.js";
 import { HttpError } from "./http.js";
@@ -32,7 +33,17 @@ export type Deliver = {
 
 export const EVENT_PROTOCOL = "yaarian.v1";
 export const EVENT_PROTOCOL_V2 = "yaarian.v2";
-type EventProtocol = typeof EVENT_PROTOCOL | typeof EVENT_PROTOCOL_V2;
+export const EVENT_PROTOCOL_V3 = "yaarian.v3";
+export type EventProtocol = typeof EVENT_PROTOCOL | typeof EVENT_PROTOCOL_V2 | typeof EVENT_PROTOCOL_V3;
+type AnyOffer = CallConsentOffer | OrderedConsentOffer;
+// What a v3 socket needs to mint an ordered offer for one recipient at dispatch (D-182 item 4); set by app.ts only when
+// CONSENT_V3_ENABLED is on. Without it `yaarian.v3` is an unknown subprotocol and no v3 route or event exists.
+export interface V3Delivery {
+  mint(db: PoolClient, account: string, friendshipId: string): Promise<OrderedConsentOffer>;
+}
+// `consentFriendship` marks a consent.updated event whose offer a v3 socket gets minted at dispatch, never the producer's;
+// `only` restricts the event to sockets of one protocol (a v3 route's echo is a v3 event, never a v2 one).
+interface EventMeta { consentFriendship?: string; only?: EventProtocol }
 // false drops the delivery. An offer replaces the queued consent offer with one minted at dispatch (D-116).
 export type DeliveryVerdict = boolean | { offer: CallConsentOffer };
 // `pair` names the two accounts a keyed authorization checks. The socket send then takes their keys before the session
@@ -44,12 +55,16 @@ export interface AuthorizeDelivery {
 export function keyedAuthorize(pair: readonly [string, string], authorize: (db: PoolClient, protocol: EventProtocol) => Promise<DeliveryVerdict>): AuthorizeDelivery {
   return Object.assign(authorize, { pair });
 }
-type Send = (serialize: (protocol: EventProtocol, offer?: CallConsentOffer) => string, authorize?: AuthorizeDelivery,
-  ring?: RingingCall) => Promise<void>;
+type Send = (serialize: (protocol: EventProtocol, offer?: AnyOffer) => string, authorize?: AuthorizeDelivery,
+  ring?: RingingCall, meta?: EventMeta) => Promise<void>;
 
-function eventProtocol(protocols: Set<string>): EventProtocol | false {
-  if (protocols.has(EVENT_PROTOCOL_V2)) return EVENT_PROTOCOL_V2;
-  return protocols.has(EVENT_PROTOCOL) ? EVENT_PROTOCOL : false;
+// Newest first. v3 is offered only when its handler is present (CONSENT_V3_ENABLED).
+function eventProtocolFor(v3Enabled: boolean) {
+  return (protocols: Set<string>): EventProtocol | false => {
+    if (v3Enabled && protocols.has(EVENT_PROTOCOL_V3)) return EVENT_PROTOCOL_V3;
+    if (protocols.has(EVENT_PROTOCOL_V2)) return EVENT_PROTOCOL_V2;
+    return protocols.has(EVENT_PROTOCOL) ? EVENT_PROTOCOL : false;
+  };
 }
 const WORKERS = 4;
 const MAX_PENDING_DELIVERIES = 256;
@@ -133,17 +148,29 @@ export class Delivery {
     };
   }
 
-  async event(accounts: string[], body: EventBody, authorize?: AuthorizeDelivery, offer?: CallConsentOffer): Promise<void> {
+  async event(accounts: string[], body: EventBody, authorize?: AuthorizeDelivery, offer?: CallConsentOffer,
+    echo?: OrderedConsentOffer): Promise<void> {
     const eventId = newOpaqueId("evt");
     const frames = new Map<EventProtocol, string>();
-    const serialize = (protocol: EventProtocol, minted?: CallConsentOffer) => {
+    // A v3 route's own echo (D-184) carries the offer that route sealed at ingress and is a v3-only event; every other
+    // consent.updated is minted at dispatch for each v3 recipient (D-182 item 4).
+    const meta: EventMeta = echo ? { only: EVENT_PROTOCOL_V3 }
+      : body.type === "consent.updated" ? { consentFriendship: body.state.friendshipId } : {};
+    const serialize = (protocol: EventProtocol, minted?: AnyOffer) => {
       const cached = minted ? undefined : frames.get(protocol);
       if (cached) return cached;
+      const consent = body.type === "consent.updated";
+      // A v3 consent event carries either the offer its own route sealed or one minted for this recipient at dispatch;
+      // a legacy producer's offer is never used.
+      const ordered = minted ?? echo;
+      if (protocol === EVENT_PROTOCOL_V3 && consent && !ordered) throw new Error("v3_consent_unminted");
       const parsed = protocol === EVENT_PROTOCOL
         ? ServerEvent.parse({ ...body, v: SIGNALING_PROTOCOL_VERSION, eventId })
-        : ServerEventV2.parse({
-          ...(body.type === "consent.updated" ? { type: body.type, offer: minted ?? offer } : body),
-          v: SIGNALING_PROTOCOL_VERSION_V2, eventId });
+        : protocol === EVENT_PROTOCOL_V3
+          ? ServerEventV3.parse({ ...(consent ? { type: body.type, offer: ordered } : body), v: SIGNALING_PROTOCOL_VERSION_V3, eventId })
+          : ServerEventV2.parse({
+            ...(consent ? { type: body.type, offer: minted ?? offer } : body),
+            v: SIGNALING_PROTOCOL_VERSION_V2, eventId });
       const frame = JSON.stringify(parsed);
       // A receipt minted at dispatch belongs to one socket's transaction and is never shared.
       if (!minted) frames.set(protocol, frame);
@@ -154,7 +181,7 @@ export class Delivery {
     // once), so at most WORKERS socket-authorization transactions hold DB connections, however many sockets one
     // locked session has. Do not call event() outside the delivery queue without adding a bound.
     for (const account of accounts) {
-      for (const send of [...(this.listeners.get(account) ?? [])]) await send(serialize, authorize, ring);
+      for (const send of [...(this.listeners.get(account) ?? [])]) await send(serialize, authorize, ring, meta);
     }
   }
 
@@ -234,13 +261,8 @@ export async function friendshipPushEligible(pool: Pool, friendship: string, sen
 
 // A number as the third argument is `budgetMs`: the transaction then runs under the budget helper (every wait bounded by
 // the time that remains). Main's commit hooks and `detach` are passed as an options object, as before.
-export async function change<T>(
-  pool: Pool,
-  operation: (db: PoolClient, deliver: Deliver) => Promise<T>,
-  budgetOrOptions?: number | (CommitHooks<T> & { detach?: (action: DeliveryAction) => void }),
-): Promise<T> {
-  const budgetMs = typeof budgetOrOptions === "number" ? budgetOrOptions : undefined;
-  const options = typeof budgetOrOptions === "number" ? undefined : budgetOrOptions;
+// The post-commit delivery queue of one transaction: `deliver` collects, `dispatch` enqueues after COMMIT.
+function deliveryCollector(pool: Pool) {
   const actions: Job[] = [];
   const required: DeliveryAction[] = [];
   const deliver: Deliver = Object.assign(
@@ -256,6 +278,17 @@ export async function change<T>(
     enqueueJobs();
     for (const action of required) await action();
   }
+  return { actions, required, deliver, enqueueJobs, dispatch };
+}
+
+export async function change<T>(
+  pool: Pool,
+  operation: (db: PoolClient, deliver: Deliver) => Promise<T>,
+  budgetOrOptions?: number | (CommitHooks<T> & { detach?: (action: DeliveryAction) => void }),
+): Promise<T> {
+  const budgetMs = typeof budgetOrOptions === "number" ? budgetOrOptions : undefined;
+  const options = typeof budgetOrOptions === "number" ? undefined : budgetOrOptions;
+  const { actions, required, deliver, enqueueJobs, dispatch } = deliveryCollector(pool);
   const detach = options?.detach;
   if (detach) {
     return transact(pool, (db) => operation(db, deliver), {
@@ -281,8 +314,20 @@ export async function change<T>(
   return result;
 }
 
+// A consent write under a W5 budget with caps: its deliveries are queued only after COMMIT and after `release` settles
+// (the t+2 s release), so an echo never overtakes the reply it describes. A transaction that aborts queues nothing.
+export async function changeWithin<T>(pool: Pool, budget: { ms: number; caps: BudgetCaps; release: () => Promise<void> },
+  operation: (db: PoolClient, deliver: Deliver) => Promise<T>): Promise<T> {
+  const { deliver, dispatch } = deliveryCollector(pool);
+  const result = await transactWithin(pool, budget.ms, (db) => operation(db, deliver), budget.caps);
+  await budget.release();
+  await dispatch();
+  return result;
+}
+
 export function registerEvents(app: FastifyInstance, pools: AppPools, delivery: Delivery, rate: RateLimiter,
-  admit: AdmissionScope): void {
+  admit: AdmissionScope, v3?: V3Delivery): void {
+  const eventProtocol = eventProtocolFor(v3 !== undefined);
   const queue = deliveryQueues.get(pools.foreground) ?? new DeliveryQueue(delivery.warnDropped);
   for (const writer of [pools.foreground, pools.maintenance]) {
     deliveryQueues.set(writer, queue);
@@ -344,20 +389,32 @@ export function registerEvents(app: FastifyInstance, pools: AppPools, delivery: 
           authorizations.run("socket", connection.signal, deadline, () =>
             transactWithin(pools.foreground, Math.floor(remainingMs(deadline)), operation)));
       };
-      const send: Send = (serialize, authorize, ring) => {
+      const send: Send = (serialize, authorize, ring, meta) => {
+        if (meta?.only && meta.only !== protocol) return sequence;
+        const mintFor = protocol === EVENT_PROTOCOL_V3 ? meta?.consentFriendship : undefined;
         sequence = sequence.then(() => authorizeSocket(async (client) => {
           if (socket.readyState !== socket.OPEN) return;
-          // Keys before the session row (design section 3). The budget bounds every wait of this transaction.
-          if (authorize?.pair) await lockPairKeys(client, [...authorize.pair], "shared");
+          let ordered: OrderedConsentOffer | undefined;
+          if (mintFor !== undefined) {
+            // The mint takes the pair keys itself (A, P, era row), so it runs before the session row (design section 3).
+            try {
+              ordered = await v3!.mint(client, session.accountId, mintFor);
+            } catch (error) {
+              if (error instanceof HttpError && error.status < 500) return;
+              throw error;
+            }
+          } else if (authorize?.pair) await lockPairKeys(client, [...authorize.pair], "shared");
           if (!await one(client, "SELECT 1 FROM sessions WHERE token_hash = $1 FOR SHARE", [session.tokenHash])) {
             throw new HttpError(401, "unauthorized");
           }
-          let minted: CallConsentOffer | undefined;
+          // The producer's verdict applies to every protocol (F-T-030-1302): a revoked rise never reaches a v3 socket. Only
+          // its offer is v2's: a v3 socket keeps the one minted above.
+          let minted: AnyOffer | undefined = ordered;
           if (authorize) {
             try {
               const verdict = await authorize(client, protocol);
               if (!verdict) return;
-              if (typeof verdict === "object") minted = verdict.offer;
+              if (typeof verdict === "object" && mintFor === undefined) minted = verdict.offer;
             } catch (error) {
               if (error instanceof HttpError && error.status < 500) return;
               throw error;

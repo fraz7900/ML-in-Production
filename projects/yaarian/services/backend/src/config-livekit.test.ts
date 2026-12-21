@@ -14,6 +14,7 @@ const deployment = (DEPLOY_ENV: string) => ({
   LIVEKIT_API_SECRET: secret,
   DISCOVERY_CURSOR_SECRET: secret,
   LIVEKIT_URL: "wss://voice.example.com",
+  CONSENT_ERA: "1",
 });
 
 const WEBHOOK_VALUES = [undefined, "false", "true"] as const;

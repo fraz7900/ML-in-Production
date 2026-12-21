@@ -11,6 +11,8 @@ import { expireRingingCalls, reconcileAcceptedCalls, registerCalls } from "./cal
 import { registerChat } from "./chat.js";
 import { readConfig, type Config } from "./config.js";
 import { registerConsent, warmEligibleFriendships } from "./consent/routes.js";
+import { enforceEraBarrier } from "./consent/era.js";
+import { orderedDelivery, registerConsentV3 } from "./consent/v3.js";
 import { CLIENT_EXPIRY_MARGIN_MS, DEFAULT_STATEMENT_TIMEOUT_MS, migrate, POOL_CHECKOUT_TIMEOUT_MS, type AppPools } from "./db.js";
 import { change, Delivery, registerEvents, type Push } from "./delivery.js";
 import { expireRequests, registerFriends } from "./friends.js";
@@ -136,12 +138,13 @@ export function buildApp(options: Options = {}) {
   const admit = registerAdmission(app, pools, config.DB_VIEWER_SLOTS);
   app.get("/health", async () => ({ ok: true }));
   app.get("/healthz", async () => ({ ok: true }));
-  registerEvents(app, pools, services.delivery, services.rate, admit);
+  registerEvents(app, pools, services.delivery, services.rate, admit, config.CONSENT_V3_ENABLED ? orderedDelivery(services) : undefined);
   registerAuth(app, pool, services.rate);
   registerProfiles(app, services);
   registerFriends(app, services);
   registerChat(app, services);
   registerConsent(app, services);
+  if (config.CONSENT_V3_ENABLED) registerConsentV3(app, services);
   registerSafety(app, services);
 
   const maintenanceServices = { ...services, pool: maintenancePool };
@@ -150,16 +153,15 @@ export function buildApp(options: Options = {}) {
     const address = webhook?.server.address();
     return typeof address === "object" && address !== null ? address : undefined;
   });
-  // D-188 startup rule: the call and token routes exist only once the webhook listener is bound, and a bind failure
-  // rejects ready(), so the API never listens. Migrations run first so the first webhook already finds its inbox.
+  // Startup order (D-188, F-T-019-2381): one step runs the migrations and main's consent era barrier, exactly once, then
+  // binds the webhook listener, and only then registers the call and token routes. A join must never be checked against
+  // consents the barrier has not reset yet, so nothing accepts one before the barrier commits. A bind or barrier failure
+  // rejects ready(), so the API never listens. onReady no longer migrates or runs the barrier.
   // F-T-019-2301: the startup keeps running after ready() timed out or close() began, so it checks `closing` after every
   // await and onClose waits for it to settle before it closes the listener.
   let closing = false;
-  let webhookStartup: Promise<void> | undefined;
+  let startup: Promise<void> | undefined;
   const startWebhook = async (): Promise<void> => {
-    if (!config.LIVEKIT_WEBHOOK_ENABLED) return;
-    if (options.maintenance) await migrate(maintenancePool);
-    if (closing) return;
     const listener = buildWebhookApp({ pool: maintenancePool, config, ...(options.log ? { log: options.log } : {}),
       ...joinChecker(maintenanceServices) });
     try {
@@ -174,9 +176,18 @@ export function buildApp(options: Options = {}) {
     }
     webhook = listener;
   };
+  const start = async (): Promise<void> => {
+    if (options.maintenance) {
+      await migrate(maintenancePool);
+      if (closing) return; // a closed app must not go on to the irreversible consent reset (F-T-019-2502)
+      await enforceEraBarrier(maintenancePool, config.CONSENT_ERA);
+    }
+    if (closing || !config.LIVEKIT_WEBHOOK_ENABLED) return;
+    await startWebhook();
+  };
   app.register(async (scope) => {
-    webhookStartup = startWebhook();
-    await webhookStartup;
+    startup = start();
+    await startup;
     if (closing) return;
     registerCalls(scope, services);
     registerRooms(scope, services);
@@ -187,7 +198,6 @@ export function buildApp(options: Options = {}) {
   let sweep: ReturnType<typeof startSweep> | undefined;
   if (options.maintenance) {
     app.addHook("onReady", async () => {
-      await migrate(maintenancePool);
       await redis.ping();
       timer = setInterval(() => {
         if (maintenance) return;
@@ -209,7 +219,7 @@ export function buildApp(options: Options = {}) {
   }
   app.addHook("onClose", async () => {
     closing = true;
-    await webhookStartup?.catch(() => undefined);
+    await startup?.catch(() => undefined);
     clearInterval(timer);
     await maintenance;
     await sweep?.close();

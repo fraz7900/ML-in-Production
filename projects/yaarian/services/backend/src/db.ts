@@ -151,6 +151,17 @@ export async function lockPairKeys(db: PoolClient, ids: string[], pair: PairKeyM
   await db.query(pair === "shared" ? "SELECT pg_advisory_xact_lock_shared($1, $2)" : "SELECT pg_advisory_xact_lock($1, $2)", seqs);
 }
 
+// The call key C(x, y) = (lo, -hi) of section 3, level 4 of the lock order: shared by a consent OFF, exclusive for call
+// creation (S2). The second int is negated, so C never meets A(x) = (0, seq) or P(x, y) = (lo, hi) (both second ints are
+// positive) or the notice key R = (-lo, hi) (negative first int). Take it after lockPairKeys, in this one function (S0-6).
+export async function lockCallKey(db: PoolClient, ids: string[], mode: PairKeyMode): Promise<void> {
+  const seqs = (await db.query<{ lock_seq: number }>(
+    "SELECT lock_seq FROM accounts WHERE id = ANY($1) ORDER BY lock_seq", [[...new Set(ids)]],
+  )).rows.map((row) => row.lock_seq);
+  if (seqs.length !== 2) return;
+  await db.query(mode === "shared" ? "SELECT pg_advisory_xact_lock_shared($1::int, -$2::int)" : "SELECT pg_advisory_xact_lock($1::int, -$2::int)", seqs);
+}
+
 // The pair helper: A shared and P shared first (a block, unfriend or request transition excludes every pair path of
 // its pair), then the transitional account FOR UPDATE that legacy paths keep until their slice.
 export async function lockAccounts(db: PoolClient, ...ids: string[]): Promise<Map<string, Account>> {

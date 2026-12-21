@@ -38,6 +38,7 @@ describe("server configuration", () => {
       LIVEKIT_WEBHOOK_ENABLED: "true",
       LIVEKIT_ROOM_SCOPE: "exclusive",
       LIVEKIT_URL: "wss://voice.example.com/",
+      CONSENT_ERA: "1",
     };
     expect(readConfig(env).LIVEKIT_URL).toBe("wss://voice.example.com");
     expect(() => readConfig({ ...env, LIVEKIT_URL: "ws://localhost:7880" })).toThrow();
@@ -56,10 +57,62 @@ describe("server configuration", () => {
       DISCOVERY_CURSOR_SECRET: fixtureSecret,
       LIVEKIT_WEBHOOK_ENABLED: "true",
       LIVEKIT_ROOM_SCOPE: "exclusive",
+      CONSENT_ERA: "1",
     };
     expect(readConfig({ ...env, LIVEKIT_URL: "wss://voice.example.com/" }).LIVEKIT_URL).toBe("wss://voice.example.com");
     expect(() => readConfig({ ...env, LIVEKIT_URL: "ws://localhost:7880" })).toThrow();
     expect(() => readConfig({ ...env, LIVEKIT_URL: "wss://127.0.0.1:7880" })).toThrow();
+  });
+
+  describe("CONSENT_ERA (T-030 slice 5b, D-180)", () => {
+    const fixtureSecret = "x".repeat(32);
+    const deployed = (DEPLOY_ENV: string) => ({
+      DEPLOY_ENV, DATABASE_URL: "postgresql://localhost/example", REDIS_URL: "redis://localhost",
+      LIVEKIT_API_KEY: "example", LIVEKIT_API_SECRET: fixtureSecret, DISCOVERY_CURSOR_SECRET: fixtureSecret, // pragma: allowlist secret
+      LIVEKIT_URL: "wss://voice.example.com", LIVEKIT_WEBHOOK_ENABLED: "true", LIVEKIT_ROOM_SCOPE: "exclusive",
+    });
+
+    it.each(["development", "test"])("defaults to era 1 in %s", (DEPLOY_ENV) => {
+      expect(readConfig({ DEPLOY_ENV }).CONSENT_ERA).toBe(1);
+      expect(readConfig({ DEPLOY_ENV, CONSENT_ERA: "5" }).CONSENT_ERA).toBe(5);
+    });
+
+    it.each(["staging", "production"])("is required in %s and never defaulted", (DEPLOY_ENV) => {
+      expect(() => readConfig(deployed(DEPLOY_ENV))).toThrow();
+      expect(readConfig({ ...deployed(DEPLOY_ENV), CONSENT_ERA: "3" }).CONSENT_ERA).toBe(3);
+    });
+
+    it.each(["0", "-1", "1.5", "abc", "", "9007199254740992"])("rejects an era of %j", (CONSENT_ERA) => {
+      expect(() => readConfig({ ...deployed("production"), CONSENT_ERA })).toThrow();
+      expect(() => readConfig({ DEPLOY_ENV: "development", CONSENT_ERA })).toThrow();
+    });
+  });
+
+  describe("CONSENT_V3_ENABLED (T-030 slice 6, D-182)", () => {
+    const fixtureSecret = "x".repeat(32);
+    const deployed = (DEPLOY_ENV: string) => ({
+      DEPLOY_ENV, DATABASE_URL: "postgresql://localhost/example", REDIS_URL: "redis://localhost", CONSENT_ERA: "1",
+      LIVEKIT_API_KEY: "example", LIVEKIT_API_SECRET: fixtureSecret, DISCOVERY_CURSOR_SECRET: fixtureSecret, // pragma: allowlist secret
+      LIVEKIT_URL: "wss://voice.example.com", LIVEKIT_WEBHOOK_ENABLED: "true", LIVEKIT_ROOM_SCOPE: "exclusive",
+    });
+
+    it.each(["development", "test", "staging", "production"])("is off by default in %s", (DEPLOY_ENV) => {
+      const env = DEPLOY_ENV === "development" || DEPLOY_ENV === "test" ? { DEPLOY_ENV } : deployed(DEPLOY_ENV);
+      expect(readConfig(env).CONSENT_V3_ENABLED).toBe(false);
+      expect(readConfig({ ...env, CONSENT_V3_ENABLED: "false" }).CONSENT_V3_ENABLED).toBe(false);
+    });
+
+    it.each(["development", "test"])("can be switched on in %s", (DEPLOY_ENV) => {
+      expect(readConfig({ DEPLOY_ENV, CONSENT_V3_ENABLED: "true" }).CONSENT_V3_ENABLED).toBe(true);
+    });
+
+    it.each(["staging", "production"])("is refused when on in %s until the cutover (D-182)", (DEPLOY_ENV) => {
+      expect(() => readConfig({ ...deployed(DEPLOY_ENV), CONSENT_V3_ENABLED: "true" })).toThrow();
+    });
+
+    it.each(["1", "yes", "TRUE", ""])("rejects the value %j", (CONSENT_V3_ENABLED) => {
+      expect(() => readConfig({ DEPLOY_ENV: "development", CONSENT_V3_ENABLED })).toThrow();
+    });
   });
 });
 
