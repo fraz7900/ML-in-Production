@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "PASS",
+  "reviewed_head": "470df82ecde6e39b7e4532b71cf4b8fa476920b0",
+  "base": "0bb4e263837de2457e0e2d59e3c7becf38ba561e",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-5",
+    "agent_id": "73a1901c-92d7-4565-95f0-60f2d0878f3f"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-21T09:00:06.704669+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PR #156 (F-T-030-1641) round-1 Opus review at 470df82 vs base 0bb4e26. PASS. Only test infrastructure changed (src/test-db.ts +11, new src/test-db.test.ts); production code, migrations and src/db.ts are unchanged. Verified by re-running: (1) new test src/test-db.test.ts passes at head (1 passed) and fails with the base test-db.ts (isolated copy under data/base: 'expected { overlap: [ 1, 2 ], acquired: false } to deeply equal { overlap: [], acquired: true }'); (2) with pr146-r2-opus-1641-pairkey.mjs holding P(lo,hi) for lo<hi<=12, 1221 passes 3/3 at head ('3 passed | 2 skipped') and fails 3/3 with the base test-db.ts ('the GET was never observed waiting behind holder backend N'); (3) key range: the largest offset is 1,999,000,001, so the last seq of the top block is 2,000,000,000 < 2^31-1 (headroom 147,483,647), and the negated C/R keys (-2,000,000,000) fit int; (4) concurrent CREATE SEQUENCE IF NOT EXISTS race reproduced (pr156-opus-seq-race.mjs, 24 clients x 8 rounds: ok=10, 23505=181, 42P07=1, no duplicate nextval); both codes are tolerated by test-db.ts:56; (5) modulo-2000 reuse: there are 71 isolatedDatabase() call sites, so 2000 blocks is about 28 full suite runs; reuse needs a suite to stay open across that, which is acceptable; (6) no test assumes small lock_seq: pair-lock, lock-sites.c-key and consent-s2a-locks read real values or use min/max(lock_seq) in SQL, and join-schedule uses a mocked DB. consent-s2a-locks.test.ts (17 passed, 3 skipped) and lock-sites.c-key.test.ts (8 passed) pass at the high offsets; tsc --noEmit and eslint on the changed files are clean. One MINOR finding: offset 1 at block%2000==0.",
+    "findings": [
+      {
+        "id": "F-T-030-1821",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/test-db.ts",
+        "line": 60,
+        "title": "Every 2000th suite (block % 2000 == 0) gets offset 1, the default IDENTITY start, so it again shares pair keys with any schema that does not restart its identity",
+        "evidence": "offset = (block % 2000) * 1_000_000 + 1 gives 1 for blocks 2000, 4000, ... That suite's lock_seq starts at 1, so its A/P/C/R keys are the same database-wide locks as those of any schema numbered from 1: branches still on the pre-#156 test-db.ts running against the shared yaarian_t009_test on this host, the F-T-030-1641 repro (which therefore fails 1 run in 2000), and future hand-rolled schemas. pr156-opus-1821-offset1.mjs (scratch schemas only, never touches the shared sequence) prints {\"offsetAtBlock2000\":\"1\",\"suiteKeys\":[1,2],\"plainKeys\":[1,2],\"acquired\":false}. Among fixed suites only, offset 1 is no worse than any other block, so this is a low-probability flake, not a broken acceptance criterion (the formula is the one the brief prescribed). Suggested fix: reserve block 0, e.g. offset = ((block - 1) % 1999 + 1) * 1_000_000 + 1 (still <= 1,999,000,001).",
+        "test": "node ship/reports/review-artifacts/T-030/pr156-opus-1821-offset1.mjs \"$PWD\" from projects/yaarian/services/backend (expects acquired:false at 470df82; after the fix, offsetFor(2000) must not be 1)",
+        "decision": null
+      }
+    ]
+  }
+}
