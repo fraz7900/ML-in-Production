@@ -1,0 +1,10 @@
+--- a/projects/yaarian/services/backend/src/consent-notice.test.ts
++++ b/projects/yaarian/services/backend/src/consent-notice.test.ts
+@@ -100,6 +100,7 @@
+     // What the job leaves behind: a mutual pair has announced = its stamp pair (nothing left for another job to do).
+     const { rows } = await suite.pool.query<{ mutual: boolean }>(
+       "SELECT count(*) = 2 AS mutual FROM consents WHERE friendship_id = $1", [f.id]);
++    expect(rows[0]!.mutual, "1582 final stamp assertion must be exercised").toBe(true);
+     if (rows[0]!.mutual) expect(await notice(f)).toEqual({ announced_a: (await stamps(f))[0], announced_b: (await stamps(f))[1] });
+   });
+ 
