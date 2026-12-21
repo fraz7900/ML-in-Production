@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "FAIL",
+  "reviewed_head": "6c61949d6a676d042cd8c264094da846658321c3",
+  "base": "55e63dce01955ce1ddbaeda3dc98b2eebb095df3",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "06f68bb5-9b3c-4be3-8f13-5b5798d0aee5"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/era.ts",
+    "projects/yaarian/services/backend/src/consent/receipts.ts"
+  ],
+  "written_at": "2026-12-21T00:33:11.982684+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-030-1101",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 131,
+      "title": "Restore step 4 relies on an error the executable never prints",
+      "evidence": "README lines 122 and 131 promise consent_era_behind as the operator's signal to raise the configured era. With stored era 5 and configured era 4, the barrier throws that error internally, but src/index.ts:44 emits only startup_failed and exits 1. Stored era remains 5. The app.ready test stops before this translation. Operators cannot distinguish this case from other startup failures using the documented procedure. Document the generic output and how to compare the stored era with deployment history before changing configuration, or expose a dedicated fixed error code.",
+      "test": "ship/reports/review-artifacts/T-030/pr139-astra-1101.sh",
+      "decision": null
+    }
+  ]
+}

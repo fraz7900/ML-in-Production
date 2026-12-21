@@ -1,0 +1,17 @@
+{
+  "summary": "FAIL at 6c61949, PR #139 round 1, 55e63dc..6c61949 only. Functional review only. Adversarial vulnerability discovery and consent bypass testing excluded. One reproduced MAJOR in the operator runbook. Config 23/23, Postgres consent-era 17/17, targeted F-T-019-1206 1/1 passed. Changing the local default to 2 and refusing equal eras each failed two tests. Both edits restored, worktree clean. Existing fixture changes only add CONSENT_ERA, with separate new config tests. Branch CI check 50700500393 and yaarian 50700500435 succeeded.",
+  "findings": [
+    {
+      "id": "F-T-030-1101",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 131,
+      "title": "Restore step 4 relies on an error the executable never prints",
+      "evidence": "README lines 122 and 131 promise consent_era_behind as the operator's signal to raise the configured era. With stored era 5 and configured era 4, the barrier throws that error internally, but src/index.ts:44 emits only startup_failed and exits 1. Stored era remains 5. The app.ready test stops before this translation. Operators cannot distinguish this case from other startup failures using the documented procedure. Document the generic output and how to compare the stored era with deployment history before changing configuration, or expose a dedicated fixed error code.",
+      "test": "ship/reports/review-artifacts/T-030/pr139-astra-1101.sh",
+      "decision": null
+    }
+  ]
+}
