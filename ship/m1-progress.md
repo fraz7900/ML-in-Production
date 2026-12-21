@@ -1723,3 +1723,8 @@ WSL (as your normal user):
   - The Opus delta check was started (89b55715, claude3). D-198 for the human follows after it, as one batch.
 - ~00:10 Dec 21: #142 at 9a139a6: serial suite 752/752, check.sh 0; the implementer filed its report. #142 waits only
   on its Opus restack (f368ccbc) and CI.
+- ~00:20 Dec 21: The T-029 S2 brief is written (data/T-029.s2.md): S2a covers legacy OFF C S plus live-call FOR SHARE,
+  the settings own NKU, the hooks fix and H-2081a/b/c with H-102b; S2b covers pair_notice, the notice job, the single
+  warm-up function and H-144.
+  - Assigned to a Claude implementer, not Sol: lock and deadlock topics triggered Sol provider flags before.
+  - Starts after #142 merges and a slot frees.
