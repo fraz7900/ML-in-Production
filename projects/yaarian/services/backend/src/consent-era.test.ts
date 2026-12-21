@@ -138,6 +138,64 @@ describe.skipIf(skipDbTests)("T-030 slice 5b restore barrier (requires compose; 
       expect(await enforceEraBarrier(db(), 2)).toMatchObject({ reset: true });
       await setEra(1);
     });
+
+    it("gives all the lock waits ONE budget (F-T-030-1141): a second wait gets only what the first left", async () => {
+      await setEra(1);
+      const [fence, tableHolder] = [await db().connect(), await db().connect()];
+      try {
+        await fence.query("BEGIN");
+        await readServingEra(fence, 1); // blocks the era row FOR UPDATE
+        await tableHolder.query("BEGIN");
+        await tableHolder.query("LOCK TABLE friendships IN ROW SHARE MODE"); // blocks LOCK friendships EXCLUSIVE
+        const budget = 1_200;
+        const started = Date.now();
+        const outcome = enforceEraBarrier(db(), 2, { lockTimeoutMs: budget }).catch((e: unknown) => e);
+        await new Promise(resolve => setTimeout(resolve, 500));
+        await fence.query("COMMIT"); // the first wait ends after 500 ms; per-statement budgets would allow 500 + 1200 ms
+        const blocked = await outcome;
+        const elapsed = Date.now() - started;
+        expect(blocked).toBeInstanceOf(EraBarrierBlocked);
+        expect(elapsed).toBeGreaterThanOrEqual(budget - 100);
+        expect(elapsed).toBeLessThan(budget + 350);
+        expect(await storedEra()).toBe(1);
+      } finally {
+        await fence.query("ROLLBACK");
+        await tableHolder.query("ROLLBACK");
+        fence.release();
+        tableHolder.release();
+      }
+    });
+
+    it("serves an equal era, and refuses a lower one, without taking any lock (F-T-030-1161)", async () => {
+      await setEra(3);
+      await transact(db(), async held => {
+        await readServingEra(held, 3); // a consent write in flight holds the era row FOR SHARE
+        expect(await enforceEraBarrier(db(), 3, { lockTimeoutMs: 200 })).toEqual({ era: 3, reset: false });
+        await expect(enforceEraBarrier(db(), 2, { lockTimeoutMs: 200 })).rejects.toThrow(EraBehind);
+      });
+      await setEra(1);
+    });
+
+    it("reads the era again under the lock: another process that raised it meanwhile is not reset a second time", async () => {
+      await setEra(1);
+      const f = await friends();
+      await dirty(f);
+      const holder = await db().connect();
+      try {
+        await holder.query("BEGIN");
+        await readServingEra(holder, 1);
+        const outcome = enforceEraBarrier(db(), 3, { lockTimeoutMs: 3_000 }); // plain read says 1 < 3, then waits for the era row
+        await new Promise(resolve => setTimeout(resolve, 300));
+        await holder.query("UPDATE consent_era SET era = 3"); // "another process" completed its barrier
+        await holder.query("COMMIT");
+        expect(await outcome).toEqual({ era: 3, reset: false });
+        expect((await state(f)).on).toHaveLength(2); // this process did not reset what the other era already serves
+      } finally {
+        await holder.query("ROLLBACK");
+        holder.release();
+      }
+      await setEra(1);
+    });
   });
 
   describe("the reset (W4: both sides OFF, fences, confirmations and counters cleared, receipts invalidated)", () => {

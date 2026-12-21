@@ -117,10 +117,10 @@ Migration 006's carried-forward `legacy:` nonces cannot match a live room marker
 
 The server serves an ordered-consent **era** (design #106 section 11, W4). The durable authority is `CONSENT_ERA` in the deployment configuration, which lives outside the database backup. It is required in staging and production and defaults to 1 in development and test. The database keeps the era it last served in the one-row table `consent_era`. At startup, after the migrations:
 
-- `CONSENT_ERA` equal to the stored era: the server starts and serves.
+- `CONSENT_ERA` equal to the stored era: the server starts and serves at once. It takes no lock, so consent writes in flight do not delay it.
 - `CONSENT_ERA` higher: the restore barrier runs in one transaction, then the server starts. Every friendship's consent goes OFF on both sides, writer fences, decided ops and confirmations are cleared, counters restart, receipt generations move forward (so every outstanding receipt is refused), and the era is stored. Call eligibility is gone with the consent rows: mint, join and ring need mutual consent.
 - `CONSENT_ERA` lower: startup fails, prints the fixed line `consent_era_behind` and nothing else, and changes nothing (a stale configuration or a stale primary).
-- Another process still holds consent locks (a consent write in flight, or a deadlock) for the 5 s lock wait: startup fails, prints the fixed line `consent_era_blocked` and nothing else, and the barrier is rolled back with nothing stored.
+- Another process still holds consent locks (a consent write in flight, or a deadlock) for longer than the barrier's one 5 s lock budget (the era row and every consent table together, counted from the start of the barrier, not per lock): startup fails, prints the fixed line `consent_era_blocked` and nothing else, and the barrier is rolled back with nothing stored.
 
 A write made under an older era is refused with 409 era before any effect (ordered writes, slice 6), and a restored ON is never served once the barrier has run. Every consent write (the v1 and v2 PUT, the v2 confirm, and ordered writes) reads the stored era as its first statement and holds it to COMMIT: a process whose configured era differs from it answers 503 and writes nothing, and the barrier waits for writes in flight. **The fence covers consent writes only.** A stale process keeps serving reads (GET, room tokens, call ring and join) from whatever the database holds, so step 1 below is required, not optional.
 
