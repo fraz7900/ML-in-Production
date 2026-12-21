@@ -1858,3 +1858,14 @@ WSL (as your normal user):
     - Sonnet goes to claude-default and claude4;
     - Astra goes to codex-academic.
   - Running: S2 agent (waiting on the consult), consult 883bbbe4, flake fix.
+- ~23:45 Dec 20:
+  - The S2a design consult relaunch on claude3 (883bbbe4) answered first. The answer is in
+    data/T-029.s2a.consult.md, and the orchestrator recorded the decision as D-200:
+    - legacy OFF: P X with no account FU;
+    - live calls FOR KEY SHARE and cleanRoom NKU (fixes 1024 and 1026);
+    - re-pointed repro fixtures under the D-155 conditions;
+    - the rooms/** change in its own small PR (agent/T-029-s2a0-cleanup-nku), merged into #145.
+  - The consult's ExitPlanMode was denied, because it was read-only.
+  - Forwarded to the S2a implementer (71c9f5b0).
+  - 923f23d (claude5) stays paused and resumes by itself at 01:00. Its answer is no longer needed.
+  - Running: S2a fix pass, flake fix.
