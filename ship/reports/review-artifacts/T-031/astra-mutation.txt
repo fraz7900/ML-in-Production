@@ -1,0 +1,154 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+_____ test_rejects_overlapping_or_protected_base_changes[feature/base.txt] _____
+
+tmp_path = PosixPath('/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-031-review-astra/data/astra150/pytest-of-fraz79/pytest-1/test_rejects_overlapping_or_pr0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x788202738d60>
+capsys = <_pytest.capture.CaptureFixture object at 0x7882028e2f90>
+path = 'feature/base.txt'
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "feature/base.txt",
+            "projects/yaarian/services/backend/src/rooms/base.ts",
+            "packages/shared/base.ts",
+            "docs/lock-sites-summary.txt",
+            "ship/critical_paths.txt",
+        ],
+    )
+    def test_rejects_overlapping_or_protected_base_changes(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], path: str
+    ) -> None:
+        heads = restack(tmp_path, monkeypatch, base_file=path)
+    
+>       assert verify(tmp_path, monkeypatch, heads) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = verify(PosixPath('/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-031-review-astra/data/astra150/pytest-of-fraz79/pytest-1/test_rejects_overlapping_or_pr0'), <_pytest.monkeypatch.MonkeyPatch object at 0x788202738d60>, ('577b52cc7d7c843b2efa194494df245f824352a7', 'd000b0839f8c22b2f35f16c5ea5e4fa9cfb1c597'))
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-031-review-astra/data/astra150/mut/test_restack_verify.py:190: AssertionError
+----------------------------- Captured stdout call -----------------------------
+ELIGIBLE
+_ test_rejects_overlapping_or_protected_base_changes[projects/yaarian/services/backend/src/rooms/base.ts] _
+
+tmp_path = PosixPath('/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-031-review-astra/data/astra150/pytest-of-fraz79/pytest-1/test_rejects_overlapping_or_pr1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x788202879810>
+capsys = <_pytest.capture.CaptureFixture object at 0x7882026616d0>
+path = 'projects/yaarian/services/backend/src/rooms/base.ts'
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "feature/base.txt",
+            "projects/yaarian/services/backend/src/rooms/base.ts",
+            "packages/shared/base.ts",
+            "docs/lock-sites-summary.txt",
+            "ship/critical_paths.txt",
+        ],
+    )
+    def test_rejects_overlapping_or_protected_base_changes(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], path: str
+    ) -> None:
+        heads = restack(tmp_path, monkeypatch, base_file=path)
+    
+>       assert verify(tmp_path, monkeypatch, heads) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = verify(PosixPath('/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-031-review-astra/data/astra150/pytest-of-fraz79/pytest-1/test_rejects_overlapping_or_pr1'), <_pytest.monkeypatch.MonkeyPatch object at 0x788202879810>, ('577b52cc7d7c843b2efa194494df245f824352a7', '8b74ef4ca702c0cafd252b41ec841fcfb225bebe'))
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-031-review-astra/data/astra150/mut/test_restack_verify.py:190: AssertionError
+----------------------------- Captured stdout call -----------------------------
+ELIGIBLE
+_ test_rejects_overlapping_or_protected_base_changes[packages/shared/base.ts] __
+
+tmp_path = PosixPath('/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-031-review-astra/data/astra150/pytest-of-fraz79/pytest-1/test_rejects_overlapping_or_pr2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78820340dc70>
+capsys = <_pytest.capture.CaptureFixture object at 0x788203451950>
+path = 'packages/shared/base.ts'
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "feature/base.txt",
+            "projects/yaarian/services/backend/src/rooms/base.ts",
+            "packages/shared/base.ts",
+            "docs/lock-sites-summary.txt",
+            "ship/critical_paths.txt",
+        ],
+    )
+    def test_rejects_overlapping_or_protected_base_changes(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], path: str
+    ) -> None:
+        heads = restack(tmp_path, monkeypatch, base_file=path)
+    
+>       assert verify(tmp_path, monkeypatch, heads) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = verify(PosixPath('/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-031-review-astra/data/astra150/pytest-of-fraz79/pytest-1/test_rejects_overlapping_or_pr2'), <_pytest.monkeypatch.MonkeyPatch object at 0x78820340dc70>, ('577b52cc7d7c843b2efa194494df245f824352a7', '1712aa67602423ad34555897bd0590343c540dca'))
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-031-review-astra/data/astra150/mut/test_restack_verify.py:190: AssertionError
+----------------------------- Captured stdout call -----------------------------
+ELIGIBLE
+_ test_rejects_overlapping_or_protected_base_changes[docs/lock-sites-summary.txt] _
+
+tmp_path = PosixPath('/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-031-review-astra/data/astra150/pytest-of-fraz79/pytest-1/test_rejects_overlapping_or_pr3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7882026b2e00>
+capsys = <_pytest.capture.CaptureFixture object at 0x7882027390f0>
+path = 'docs/lock-sites-summary.txt'
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "feature/base.txt",
+            "projects/yaarian/services/backend/src/rooms/base.ts",
+            "packages/shared/base.ts",
+            "docs/lock-sites-summary.txt",
+            "ship/critical_paths.txt",
+        ],
+    )
+    def test_rejects_overlapping_or_protected_base_changes(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], path: str
+    ) -> None:
+        heads = restack(tmp_path, monkeypatch, base_file=path)
+    
+>       assert verify(tmp_path, monkeypatch, heads) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = verify(PosixPath('/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-031-review-astra/data/astra150/pytest-of-fraz79/pytest-1/test_rejects_overlapping_or_pr3'), <_pytest.monkeypatch.MonkeyPatch object at 0x7882026b2e00>, ('b6780187742bb565a3a74b5e719bbb393932ea47', '83a5b237b4a6452bdbe22d77b59a2e14e2eba16e'))
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-031-review-astra/data/astra150/mut/test_restack_verify.py:190: AssertionError
+----------------------------- Captured stdout call -----------------------------
+ELIGIBLE
+_ test_rejects_overlapping_or_protected_base_changes[ship/critical_paths.txt] __
+
+tmp_path = PosixPath('/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-031-review-astra/data/astra150/pytest-of-fraz79/pytest-1/test_rejects_overlapping_or_pr4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7882026b3ce0>
+capsys = <_pytest.capture.CaptureFixture object at 0x78820273a9e0>
+path = 'ship/critical_paths.txt'
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "feature/base.txt",
+            "projects/yaarian/services/backend/src/rooms/base.ts",
+            "packages/shared/base.ts",
+            "docs/lock-sites-summary.txt",
+            "ship/critical_paths.txt",
+        ],
+    )
+    def test_rejects_overlapping_or_protected_base_changes(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], path: str
+    ) -> None:
+        heads = restack(tmp_path, monkeypatch, base_file=path)
+    
+>       assert verify(tmp_path, monkeypatch, heads) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = verify(PosixPath('/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-031-review-astra/data/astra150/pytest-of-fraz79/pytest-1/test_rejects_overlapping_or_pr4'), <_pytest.monkeypatch.MonkeyPatch object at 0x7882026b3ce0>, ('b6780187742bb565a3a74b5e719bbb393932ea47', '8a83082f7761f3872759c49ba63a11bbd5a900a4'))
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-031-review-astra/data/astra150/mut/test_restack_verify.py:190: AssertionError
+----------------------------- Captured stdout call -----------------------------
+ELIGIBLE
+=========================== short test summary info ============================
+FAILED data/astra150/mut/test_restack_verify.py::test_rejects_overlapping_or_protected_base_changes[feature/base.txt]
+FAILED data/astra150/mut/test_restack_verify.py::test_rejects_overlapping_or_protected_base_changes[projects/yaarian/services/backend/src/rooms/base.ts]
+FAILED data/astra150/mut/test_restack_verify.py::test_rejects_overlapping_or_protected_base_changes[packages/shared/base.ts]
+FAILED data/astra150/mut/test_restack_verify.py::test_rejects_overlapping_or_protected_base_changes[docs/lock-sites-summary.txt]
+FAILED data/astra150/mut/test_restack_verify.py::test_rejects_overlapping_or_protected_base_changes[ship/critical_paths.txt]
+5 failed, 13 deselected in 0.97s

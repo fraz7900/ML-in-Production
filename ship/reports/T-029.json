@@ -8,24 +8,21 @@
     "agent_id": "71c9f5b0-c9f2-4d6d-9bf8-04351ff68701"
   },
   "branch": "agent/T-029-s2a-consent-locks",
-  "head_commit": "a62534cfab37ad680bd816d7a2df42a228f55138",
+  "head_commit": "2a6e417ff1437ff5f966a6a2a59518295c0b3777",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2",
   "files_changed": [
-    "projects/yaarian/services/backend/src/consent/off.ts",
     "projects/yaarian/services/backend/src/consent/routes.ts",
-    "projects/yaarian/services/backend/src/friends.ts",
     "projects/yaarian/services/backend/src/lock-sites.ts",
-    "projects/yaarian/services/backend/src/rooms/media.ts",
-    "projects/yaarian/services/backend/src/consent/v3.ts"
+    "projects/yaarian/services/backend/src/consent-s2a-locks.test.ts"
   ],
   "commands_run": [
     "cd projects/yaarian/services/backend && npx vitest run src/<file>.test.ts (single files only)"
   ],
-  "test_output_tail": "S2a head a62534c (agent/T-029-s2a-consent-locks, includes merge of S2a0 f2b570b). S2a0 head f2b570b (agent/T-029-s2a0-cleanup-nku): git diff origin/main = rooms/media.ts + cleanup-call-lock-mode.test.ts only. Single files green: cleanup-call-lock-mode, cleanup-lock-mode, lock-sites(+calls-modes,.s2a,.c-key,.round2-astra), consent-s2a-locks 17, consent-v3-delivery 9 (1301 with D-201 schedule change), pr145-* repros, stale-room, sweep, join-check. No full suite run. The S2a0 merge into S2a dropped nothing after I kept S2a's versions of v3.ts, lock-sites.ts, lock-sites.calls-modes.test.ts, cleanup-lock-mode.test.ts and the harness (conflicts resolved by hand); no follow-up restore commit was needed.",
+  "test_output_tail": "S2a narrow pass 2 (D-203), branch agent/T-029-s2a-consent-locks. Repros first at 3fc83a3 (red), fixes after. 1201: DELETE guarded by realOff (noop repro passes). 1003: friendBlocked=1 restored for chat/settings/GET (3/3 runs); Astra's park schedule is kept as a test that reports friendBlocked 0 (the restored assertion rejects it). 1001/1002/1202: S0-1 and S0-8 use normalized SQL statements (quotes stripped, whitespace collapsed), judge every statement naming accounts/calls in FROM/JOIN incl. aliases and OF x; own-row NKU only in the named function PUT /V1/ME/CALL-SETTINGS with the viewer() binding and A(own) shared before; Astra's 10 scan cases and Opus's quoted calls pass, production passes the scan. Single files green: consent-s2a-locks, consent-off-locks, consent-v3-delivery, consent-receipts, chat-warmup, consent-v3-routes, consent-era, consent-ordering, pair-lock*, join-check, join-removal, cleanup-*, pr145-* repros, lock-sites*. tsc and eslint clean. No full suite run.",
   "metrics_files": [],
   "assumptions": [
-    "Applied data/T-029.s2a.consult.md, D-200 and D-201. Fixture/schedule changes for the PR body: 1023/1024/1026 holders FOR UPDATE -> FOR NO KEY UPDATE (D-200 item 3); 1301 starts the legacy OFF while the mint is paused, then releases the pause, assertions unchanged (D-201 item 1); pr145-astra-pair H-2081c rewritten to the fixed oracle; pr145-opus-1021-1022 anchor follows the moved key line; consent-off-locks asserts the KEY SHARE matrix. v3 real-path reply bound is 3 s (W5 holds replies to t+2 s). checkedFriendship (friends.ts) is keyedActiveFriendship's read without re-taking P shared. Legacy ON/GET part of 1006 stays in the backlog."
+    "Scope kept to D-203. Opus 1221 (warmUp stamp on a no-op OFF) did not fall out of the realOff guard (warmUp still runs before it): left in the backlog. The own-row exception checks the requester variable bound by 'const X = await viewer(' and A(X) shared, not the spelling [me]; Astra's [friend] and empty-key mutations are still rejected. Reviewer scan files committed as pr145-r2-*.test.ts; the Astra park file's unused imports/helper were removed for lint."
   ],
   "open_questions": [],
-  "written_at": "2026-12-21T05:00:34.998024+00:00"
+  "written_at": "2026-12-21T06:25:09.771813+00:00"
 }
