@@ -3810,3 +3810,43 @@ six are the recommended options"). The operator's message, quoted:
   - #144 follows after #143 merges.
 - Note: the operator's message is timestamped 22:54 EST Dec 20, which is the real clock. The orchestrator's own "~00:45
   Dec 21" stamps on D-198 and nearby m1-progress entries ran ahead again; a correction follows in m1-progress.
+
+## D-200 (2026-12-20 ~23:45 EST): orchestrator (architecture spec owner): T-029 S2a fix pass 1 design points
+
+- Asked by: the S2a fix pass (brief data/T-029.s2a.fix1.md, Step 0). The design consultant answered: the relaunch on
+  claude3 (883bbbe4); the answer is in data/T-029.s2a.consult.md. Channel: the orchestrator, as owner of the design
+  baseline (#115 at 3fdab41). Not a human decision.
+- 1. Legacy OFF (F-T-029-1004/1025/1023):
+  - It takes A S then P X (lockPairKeys exclusive, as in the key table) and drops the account FOR UPDATE
+    (keyedActiveFriendship).
+  - The no-op OFF takes nothing further.
+  - C S comes after the checks.
+  - Statement order rises by level: stamp, then consent DELETE, then live calls.
+  - Legacy ON/GET are unchanged in this pass.
+  - The OFF part of 1006 is closed with a test. The ON/GET part stays in the backlog until legacy retirement.
+  - V's chat and GET may queue behind F's legacy OFF for that OFF's own (milliseconds) duration. That is accepted as a
+    timing-only residual: legacy routes are disabled before the D-143 gate, and timing independence rests on W5 (OQ-5).
+- 2. OFF behind a call-row hold (F-T-029-1024, and the pre-existing 1026 for v3): a lock-mode split.
+  - `lockLiveCalls` takes FOR KEY SHARE.
+  - cleanRoom's `lockCleanup` takes FOR NO KEY UPDATE.
+  - Every grant path (lockCall, the join check, creation's previous-call lock) keeps call FOR UPDATE.
+  - The OFF still serializes against every grant (D-147 / H-102c), never waits on cleanRoom's RPCs, and is never
+    silently unapplied (TB2).
+  - Budgets are unchanged. Until S3/S4, a grant holding RPCs can still exhaust a budget: the client sees an explicit
+    500/503, the consent is unchanged, and the client retries. This is documented in the PR.
+  - The design note's "live calls FOR SHARE" reads as FOR KEY SHARE from here on.
+- 3. Repro fixtures: Opus's 1023/1024/1026 repros used FOR UPDATE as a stand-in for cleanRoom. They may be committed
+  with the holder re-pointed to FOR NO KEY UPDATE (cleanRoom's new statement). This is a fixture change, not a
+  weakening, under the D-155 item 2 conditions: the schedule and every assertion stay the same, the PR body lists the
+  change, and both round-2 reviewers check it. Each must still fail at 10b73e4.
+  - Added: a real-path test (a stale-room repair with media.probe blocked for 4 s; F's v2 and v3 OFF return 200
+    within 1 s and the consent is gone).
+  - Added: an H-102c negative control (a FOR UPDATE holder makes the OFF wait, and a later mint is refused).
+  - Added: lock-site scan rules: calls FOR SHARE is rejected; calls NKU is allowed only in lockCleanup; calls KEY SHARE
+    is allowed only in off.ts.
+- 4. Critical areas: the lockCleanup change is in `rooms/**`, a second critical area.
+  - It goes in its own small PR, branch `agent/T-029-s2a0-cleanup-nku` from origin/main: the lockCleanup NKU change,
+    the scan rule for calls NKU, and the real-path test. It gets its own fresh Astra + Opus reviews.
+  - #145 merges that branch in (plain merge, no rebase, no main merge) and builds on it. #145's diff shrinks once it
+    lands.
+  - 1026 is fixed by the same change (it affects v3 OFF on main).
