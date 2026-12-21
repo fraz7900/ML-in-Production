@@ -2,6 +2,7 @@ import Fastify, { LogController, type FastifyInstance, type RawServerDefault, ty
 import { Redis } from "ioredis";
 import { Pool } from "pg";
 
+import { registerAdmission } from "./admission.js";
 import { markIngress } from "./auth/deadline.js";
 import { registerAuth } from "./auth/routes.js";
 import { expireRingingCalls, reconcileAcceptedCalls, registerCalls } from "./calls/routes.js";
@@ -10,7 +11,7 @@ import { readConfig, type Config } from "./config.js";
 import { registerConsent, warmEligibleFriendships } from "./consent/routes.js";
 import { enforceEraBarrier } from "./consent/era.js";
 import { orderedDelivery, registerConsentV3 } from "./consent/v3.js";
-import { CLIENT_EXPIRY_MARGIN_MS, DEFAULT_STATEMENT_TIMEOUT_MS, migrate } from "./db.js";
+import { CLIENT_EXPIRY_MARGIN_MS, DEFAULT_STATEMENT_TIMEOUT_MS, migrate, POOL_CHECKOUT_TIMEOUT_MS, type AppPools } from "./db.js";
 import { change, Delivery, registerEvents, type Push } from "./delivery.js";
 import { expireRequests, registerFriends } from "./friends.js";
 import { HttpError } from "./http.js";
@@ -27,6 +28,7 @@ import type { Services } from "./services.js";
 interface Options {
   config?: Config;
   pool?: Pool;
+  pools?: AppPools;
   redisPrefix?: string;
   push?: Push;
   media?: Services["media"];
@@ -44,10 +46,12 @@ function safeStatusCode(error: unknown): number {
   }
 }
 
-export function createAppPool(connectionString: string): Pool {
+export function createAppPool(connectionString: string, max?: number, applicationName?: string): Pool {
   return new Pool({
     connectionString,
-    connectionTimeoutMillis: 2_500,
+    max,
+    application_name: applicationName,
+    connectionTimeoutMillis: POOL_CHECKOUT_TIMEOUT_MS,
     statement_timeout: DEFAULT_STATEMENT_TIMEOUT_MS,
     query_timeout: DEFAULT_STATEMENT_TIMEOUT_MS + CLIENT_EXPIRY_MARGIN_MS,
     idle_in_transaction_session_timeout: 30_000,
@@ -56,9 +60,24 @@ export function createAppPool(connectionString: string): Pool {
   });
 }
 
+function createAppPools(config: Config): AppPools {
+  const { DATABASE_URL: url } = config;
+  return {
+    foreground: createAppPool(url, config.DB_FOREGROUND_POOL_SIZE, "yaarian_foreground"),
+    maintenance: createAppPool(url, config.DB_MAINTENANCE_POOL_SIZE, "yaarian_maintenance"),
+    delivery: createAppPool(url, config.DB_DELIVERY_POOL_SIZE, "yaarian_delivery"),
+    preAuth: createAppPool(url, config.DB_PRE_AUTH_POOL_SIZE, "yaarian_pre_auth"),
+  };
+}
+
 export function buildApp(options: Options = {}) {
   const config = options.config ?? readConfig();
-  const pool = options.pool ?? createAppPool(config.DATABASE_URL);
+  const shared = options.pool;
+  const pools = options.pools ?? (shared
+    ? { foreground: shared, maintenance: shared, delivery: shared, preAuth: shared }
+    : createAppPools(config));
+  const { foreground: pool, maintenance: maintenancePool } = pools;
+  const distinctPools = [...new Set(Object.values(pools))];
   const redis = new Redis(config.REDIS_URL, {
     lazyConnect: true, connectTimeout: 1500, commandTimeout: 1500, maxRetriesPerRequest: 1,
     retryStrategy: () => 1000,
@@ -75,7 +94,7 @@ export function buildApp(options: Options = {}) {
       void reply.code(400).send({ error: "bad_request" });
     },
   });
-  pool.on("error", () => logging.logger.error("database"));
+  for (const partition of distinctPools) partition.on("error", () => logging.logger.error("database"));
   redis.on("error", () => logging.logger.error("cache"));
 
   app.addHook("onRoute", (route) => { logging.routes.add(route.url); });
@@ -104,9 +123,10 @@ export function buildApp(options: Options = {}) {
     warnRoomCleanup: logging.warnRoomCleanup,
     warnUnpersistedRemoval: logging.warnUnpersistedRemoval,
   };
+  const admit = registerAdmission(app, pools, config.DB_VIEWER_SLOTS);
   app.get("/health", async () => ({ ok: true }));
   app.get("/healthz", async () => ({ ok: true }));
-  registerEvents(app, pool, services.delivery, services.rate, config.CONSENT_V3_ENABLED ? orderedDelivery(services) : undefined);
+  registerEvents(app, pools, services.delivery, services.rate, admit, config.CONSENT_V3_ENABLED ? orderedDelivery(services) : undefined);
   registerAuth(app, pool, services.rate);
   registerProfiles(app, services);
   registerFriends(app, services);
@@ -117,30 +137,31 @@ export function buildApp(options: Options = {}) {
   registerRooms(app, services);
   registerSafety(app, services);
 
-  const removals = joinChecker(services).createRemovalRetries(logging.warnUnpersistedRemoval);
+  const maintenanceServices = { ...services, pool: maintenancePool };
+  const removals = joinChecker(maintenanceServices).createRemovalRetries(logging.warnUnpersistedRemoval);
   let timer: NodeJS.Timeout | undefined;
   let maintenance: Promise<void> | undefined;
   let sweep: ReturnType<typeof startSweep> | undefined;
   if (options.maintenance) {
     app.addHook("onReady", async () => {
-      await migrate(pool);
-      await enforceEraBarrier(pool, config.CONSENT_ERA);
+      await migrate(maintenancePool);
+      await enforceEraBarrier(maintenancePool, config.CONSENT_ERA);
       await redis.ping();
       timer = setInterval(() => {
         if (maintenance) return;
         maintenance = (async () => {
-          await retryRoomCleanup(services);
+          await retryRoomCleanup(maintenanceServices);
           await removals.retryInbox();
-          await expireRingingCalls(services);
-          await reconcileAcceptedCalls(services);
-          await change(pool, (db, deliver) => expireRequests(db, deliver, services.delivery));
-          await warmEligibleFriendships(services);
-          await deleteExpiredReports(pool);
+          await expireRingingCalls(maintenanceServices);
+          await reconcileAcceptedCalls(maintenanceServices);
+          await change(maintenancePool, (db, deliver) => expireRequests(db, deliver, services.delivery));
+          await warmEligibleFriendships(maintenanceServices);
+          await deleteExpiredReports(maintenancePool);
         })().catch(() => logging.logger.error("maintenance")).finally(() => { maintenance = undefined; });
       }, 1000);
       timer.unref();
       if (config.LIVEKIT_SWEEP_ENABLED) {
-        sweep = startSweep(services, { retain: removals.retain }, () => logging.logger.error("sweep"));
+        sweep = startSweep(maintenanceServices, { retain: removals.retain }, () => logging.logger.error("sweep"));
       }
     });
   }
@@ -150,7 +171,7 @@ export function buildApp(options: Options = {}) {
     await sweep?.close();
     await removals.close();
     redis.disconnect();
-    if (!options.pool) await pool.end();
+    if (!options.pool && !options.pools) await Promise.all(distinctPools.map((partition) => partition.end()));
   });
 
   return app;

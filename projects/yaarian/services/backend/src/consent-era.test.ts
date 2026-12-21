@@ -1,16 +1,20 @@
 // T-030 slice 5b (design #106 section 11 W4 "Restore (2043)"; D-136, D-143, D-178, D-180): the restore barrier on real Postgres.
 // The era authority is CONSENT_ERA in configuration, checked against the singleton consent_era row at startup (D-180).
 // A "restore" here puts the consent rows and the era row back to a captured backup, as a restored database would.
+import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 
-import { newOpaqueId, type OrderedConsentUpdate } from "@yaarian/shared";
+import {
+  CallConsentOffer, Friendship, FriendRequest, newOpaqueId, RegisterResponse, type OrderedConsentUpdate,
+} from "@yaarian/shared";
+import type { HTTPMethods } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { buildApp } from "./app.js";
 import { relationship } from "./calls/routes.js";
 import { lockPairKeys, readAccounts, transact } from "./db.js";
 import { decideOrderedConsent, loadOrderedConsent, type OrderedConsentDecision } from "./consent/ordering.js";
-import { enforceEraBarrier, EraBehind, readServingEra } from "./consent/era.js";
+import { enforceEraBarrier, EraBarrierBlocked, EraBehind, readServingEra } from "./consent/era.js";
 import * as receipts from "./consent/receipts.js";
 import { HttpError } from "./http.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
@@ -122,11 +126,13 @@ describe.skipIf(skipDbTests)("T-030 slice 5b restore barrier (requires compose; 
       await setEra(1);
     });
 
-    it("waits for an ordered write that holds the era fence, and fails the startup if it does not finish in time", async () => {
+    it("waits for a consent write that holds the era fence, and fails the startup with a fixed code if it does not finish in time", async () => {
       await setEra(1);
       await transact(db(), async held => {
         await readServingEra(held, 1);
-        await expect(enforceEraBarrier(db(), 2, { lockTimeoutMs: 200 })).rejects.toMatchObject({ code: "55P03" });
+        const blocked = await enforceEraBarrier(db(), 2, { lockTimeoutMs: 200 }).catch((e: unknown) => e);
+        expect(blocked).toBeInstanceOf(EraBarrierBlocked);
+        expect(blocked).toMatchObject({ message: "consent_era_blocked", startupCode: "consent_era_blocked", cause: { code: "55P03" } });
       });
       expect(await storedEra()).toBe(1);
       expect(await enforceEraBarrier(db(), 2)).toMatchObject({ reset: true });
@@ -247,6 +253,90 @@ describe.skipIf(skipDbTests)("T-030 slice 5b restore barrier (requires compose; 
       expect(await storedEra()).toBe(2);
       expect((await state(f)).on).toEqual([]);
       await setEra(1);
+    });
+  });
+
+  describe("the fence is wired into the v1/v2 consent writes (F-T-030-1122)", () => {
+    async function world() {
+      const app = buildApp({ ...suite, config: { ...suite.config, CONSENT_ERA: 1 } }); // no maintenance: a running process
+      await app.ready();
+      let n = 0;
+      const send = (method: HTTPMethods, url: string, who?: RegisterResponse, payload?: object) => app.inject({
+        method, url, ...(who && { headers: { authorization: `Bearer ${who.sessionToken}` } }), ...(payload && { payload }),
+      });
+      const user = async () => RegisterResponse.parse((await send("POST", "/v1/accounts", undefined, {
+        installId: randomUUID(), handle: `era_${randomUUID().replace(/[^a-f]/g, "").slice(0, 10)}${"xy"[++n % 2]}`,
+        clientVersion: "1.0.0", acceptedTermsVersion: "2026-12-16", declaredAdult: true,
+      })).json());
+      const [a, b] = [await user(), await user()];
+      const request = FriendRequest.parse((await send("POST", "/v1/friend-requests", a, { to: b.accountId, introPromptId: "new_here" })).json());
+      await send("POST", `/v1/friend-requests/${request.id}/actions`, b, { requestId: request.id, action: "accept" });
+      const id = Friendship.parse((await send("GET", "/v1/friendships", a)).json<{ items: Friendship[] }>().items[0]).id;
+      await db().query("UPDATE friendships SET warmed_up_at = now() WHERE id = $1", [id]);
+      const on = async () => (await db().query("SELECT 1 FROM consents WHERE friendship_id = $1 AND account_id = $2", [id, a.accountId])).rowCount;
+      return { app, send, a, id, on };
+    }
+
+    it.each(["v1", "v2"])("answers 503 to a %s PUT when the stored era is not the process era, and writes nothing; the matching era is served", async (version) => {
+      const w = await world();
+      const put = () => w.send("PUT", `/${version}/friendships/${w.id}/call-consent`, w.a, { friendshipId: w.id, enabled: true });
+      await setEra(2);
+      expect(await put().then(r => r.statusCode)).toBe(503);
+      expect(await w.on()).toBe(0);
+      await setEra(1);
+      expect(await put().then(r => r.statusCode)).toBe(200);
+      expect(await w.on()).toBe(1);
+      await w.app.close();
+    });
+
+    it("answers 503 to a v2 confirm under a different stored era, and still accepts it under the matching one", async () => {
+      const w = await world();
+      const offer = CallConsentOffer.parse((await w.send("GET", `/v2/friendships/${w.id}/call-consent`, w.a)).json());
+      const confirm = () => w.send("POST", `/v2/friendships/${w.id}/call-consent/confirm`, w.a, { receipt: offer.receipt });
+      await setEra(2);
+      expect(await confirm().then(r => r.statusCode)).toBe(503);
+      await setEra(1);
+      expect(await confirm().then(r => r.statusCode)).toBe(200);
+      await w.app.close();
+    });
+
+    it("keeps serving a v2 GET to a process on another era: reads are not fenced, the runbook stops old processes", async () => {
+      const w = await world();
+      await setEra(2);
+      expect(await w.send("GET", `/v2/friendships/${w.id}/call-consent`, w.a).then(r => r.statusCode)).toBe(200);
+      await setEra(1);
+      await w.app.close();
+    });
+  });
+
+  describe("startup failure codes through the executable (F-T-030-1121)", () => {
+    async function runExecutable(era: number) {
+      const env = { ...process.env, DEPLOY_ENV: "development", DATABASE_URL: suite.config.DATABASE_URL, REDIS_URL: suite.config.REDIS_URL,
+        CONSENT_ERA: String(era), PORT: "0" };
+      const child = spawn("../../node_modules/.bin/tsx", ["src/index.ts"], { env, cwd: process.cwd() });
+      let output = "";
+      child.stdout.on("data", chunk => { output += String(chunk); });
+      child.stderr.on("data", chunk => { output += String(chunk); });
+      const code = await new Promise<number | null>(resolve => child.on("exit", resolve));
+      return { code, output };
+    }
+
+    it("prints only consent_era_behind, and leaves the stored era alone, when CONSENT_ERA is below it", async () => {
+      await setEra(5);
+      expect(await runExecutable(4)).toEqual({ code: 1, output: "consent_era_behind\n" });
+      expect(await storedEra()).toBe(5);
+      await setEra(1);
+    });
+
+    it("prints only consent_era_blocked when a consent write still holds the era row for the whole lock wait", { timeout: 20_000 }, async () => {
+      await setEra(1);
+      let result!: Awaited<ReturnType<typeof runExecutable>>;
+      await transact(db(), async held => {
+        await readServingEra(held, 1);
+        result = await runExecutable(9);
+      });
+      expect(result).toEqual({ code: 1, output: "consent_era_blocked\n" });
+      expect(await storedEra()).toBe(1);
     });
   });
 

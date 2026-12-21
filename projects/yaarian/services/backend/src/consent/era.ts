@@ -11,23 +11,45 @@ import { HttpError } from "../http.js";
  * - configured = stored: serve.
  * - configured > stored: run the barrier, store the new era, then serve.
  *
- * Lock order: the era row first (every ordered write holds it FOR SHARE from `readServingEra` to COMMIT, so the barrier
- * waits for them and none starts after it), then the consent tables EXCLUSIVE so a v1 or v2 write cannot slip between
- * the reset and the commit. Both waits are bounded by `lockTimeoutMs`; a timeout fails the startup and nothing changes.
+ * Lock order: the era row first. Every consent write (the v1/v2 PUT and confirm routes, and ordered writes) takes it
+ * FOR SHARE as its first statement through `readServingEra` and holds it to COMMIT, so the barrier waits for those and
+ * none starts after it. Then the consent tables EXCLUSIVE, friendships first, which is the order a v1/v2 writer takes
+ * them in (its friendship row, then consents): a writer that is still running is waited for, never deadlocked with
+ * (F-T-030-1123). Both waits are bounded by `lockTimeoutMs`; a timeout or deadlock fails the startup with
+ * `EraBarrierBlocked` and changes nothing.
  *
- * A same-era restore is undetectable: the operator must raise CONSENT_ERA above every era ever used before starting
- * the restored database (backend README, "Restoring from a backup").
+ * The fence covers consent WRITES. A stale process keeps serving reads (GET, mint, ring, join) from whatever the
+ * database holds until it is stopped: the runbook's first step is "stop every old process" (backend README,
+ * "Restoring from a backup"). A same-era restore is undetectable: the operator must raise CONSENT_ERA above every era
+ * ever used before starting the restored database.
+ *
+ * Both startup errors carry a fixed `startupCode`, which the executable prints instead of `startup_failed` (README).
  */
 export class EraBehind extends Error {
+  readonly startupCode = "consent_era_behind";
   constructor(readonly configured: number, readonly stored: number) { super("consent_era_behind"); }
 }
 
+/** Another process still held the era row or a consent table, or the locks deadlocked: stop it and start again. */
+export class EraBarrierBlocked extends Error {
+  readonly startupCode = "consent_era_blocked";
+  constructor(cause: unknown) { super("consent_era_blocked", { cause }); }
+}
+
+const LOCK_NOT_AVAILABLE = "55P03";
+const DEADLOCK_DETECTED = "40P01";
+
 export interface EraBarrierResult { era: number; reset: boolean }
-export const ERA_BARRIER_LOCK_TIMEOUT_MS = 10_000;
+// Must stay well below Fastify's 10 s onReady hook timeout (which also covers the migrations): if the hook timed out
+// first, the operator would see only startup_failed instead of consent_era_blocked.
+export const ERA_BARRIER_LOCK_TIMEOUT_MS = 5_000;
 const ERA_BARRIER_STATEMENT_TIMEOUT_MS = 60_000;
 
+// Friendships first (F-T-030-1123): the order a v1/v2 writer locks in, then the ordered consent tables.
+const LOCKED_TABLES = ["friendships", "consent_owners", "consent_writers", "consent_ops", "consents"] as const;
+
 async function resetConsent(db: PoolClient): Promise<void> {
-  await db.query("LOCK TABLE consents, consent_owners, consent_writers, consent_ops, friendships IN EXCLUSIVE MODE");
+  for (const table of LOCKED_TABLES) await db.query(`LOCK TABLE ${table} IN EXCLUSIVE MODE`);
   await db.query("DELETE FROM consents");
   await db.query("DELETE FROM consent_ops");
   await db.query("DELETE FROM consent_writers");
@@ -45,6 +67,15 @@ async function resetConsent(db: PoolClient): Promise<void> {
 
 export async function enforceEraBarrier(pool: Pool, configured: number,
   { lockTimeoutMs = ERA_BARRIER_LOCK_TIMEOUT_MS }: { lockTimeoutMs?: number } = {}): Promise<EraBarrierResult> {
+  try {
+    return await runBarrier(pool, configured, lockTimeoutMs);
+  } catch (error) {
+    const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
+    throw code === LOCK_NOT_AVAILABLE || code === DEADLOCK_DETECTED ? new EraBarrierBlocked(error) : error;
+  }
+}
+
+function runBarrier(pool: Pool, configured: number, lockTimeoutMs: number): Promise<EraBarrierResult> {
   return transact(pool, async (db) => {
     await db.query("SELECT set_config('lock_timeout', $1, true)", [`${lockTimeoutMs}ms`]);
     const row = await one<{ era: string }>(db, "SELECT era::text FROM consent_era FOR UPDATE");
@@ -58,9 +89,10 @@ export async function enforceEraBarrier(pool: Pool, configured: number,
 }
 
 /**
- * The era an ordered write is decided under: the STORED era, read inside the consent transaction and held FOR SHARE to
- * COMMIT, never a cached value. A process whose configured era differs from it (a stale primary, or a database restored
- * beneath a running process) is fenced with 503 and serves nothing.
+ * The era a consent write is decided under: the STORED era, read as the FIRST statement of the consent transaction (the
+ * v1/v2 PUT and confirm routes today, ordered writes from slice 6) and held FOR SHARE to COMMIT, never a cached value.
+ * A process whose configured era differs from it (a stale primary, or a database restored beneath a running process)
+ * is fenced from writing consent with 503. Reads are not fenced: see the class comment above.
  */
 export async function readServingEra(db: PoolClient, processEra: number): Promise<number> {
   const row = await one<{ era: string }>(db, "SELECT era::text FROM consent_era FOR SHARE");

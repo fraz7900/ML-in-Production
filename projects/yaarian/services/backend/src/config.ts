@@ -5,6 +5,11 @@ import {
 import { z } from "zod";
 
 export const DAY_MS = 86_400_000;
+// D-181: one socket-authorization slot per recipient account, separate from the DB_VIEWER_SLOTS REST slots.
+export const SOCKET_AUTHORIZATION_SLOTS = 1;
+// F-T-030-921: foreground connections that stay free beyond one account's slots and the pre-auth pool.
+export const FOREGROUND_ADMISSION_MARGIN = 2;
+const DB_CONNECTION_RESERVE = 10;
 export class DeployEnvRequired extends Error {
   constructor() { super("deploy_env_required"); }
 }
@@ -24,6 +29,14 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
   const cursorKey = z.string().min(32);
   const values = z.object({
     DATABASE_URL: allowLocalDev ? database.default("postgresql://yaarian:yaarian_dev_only@127.0.0.1:5432/yaarian") : database, // pragma: allowlist secret
+    DB_MAX_CONNECTIONS: integer(1).default(100),
+    DB_FOREGROUND_POOL_SIZE: integer(1).default(10),
+    DB_MAINTENANCE_POOL_SIZE: integer(1).default(3),
+    // Standard push eligibility has up to four in-flight jobs, leaving two connections of headroom.
+    DB_DELIVERY_POOL_SIZE: integer(1).default(6),
+    // One connection stays checked out for session revocation notifications.
+    DB_PRE_AUTH_POOL_SIZE: integer(2).default(3),
+    DB_VIEWER_SLOTS: integer(1).default(2),
     REDIS_URL: allowLocalDev ? redis.default("redis://127.0.0.1:6379") : redis,
     LIVEKIT_URL: allowLocalDev ? liveKit.prefault("ws://localhost:7880") : liveKit,
     LIVEKIT_API_KEY: allowLocalDev ? key.default("devkey") : key,
@@ -49,7 +62,12 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
     WARMUP_MIN_AGE_HOURS: integer(0).default(DEFAULT_WARMUP_POLICY.minAgeHours),
     REPORT_RETENTION_DAYS: integer(1, 365_000).default(30),
     PORT: integer(0, 65535).default(3000),
-  }).parse(env);
+  }).refine((config) => config.DB_FOREGROUND_POOL_SIZE + config.DB_MAINTENANCE_POOL_SIZE +
+    config.DB_DELIVERY_POOL_SIZE + config.DB_PRE_AUTH_POOL_SIZE <= config.DB_MAX_CONNECTIONS - DB_CONNECTION_RESERVE,
+  { path: ["DB_MAX_CONNECTIONS"], message: `Pool sizes must leave ${DB_CONNECTION_RESERVE} Postgres connections in reserve` })
+    .refine((config) => config.DB_VIEWER_SLOTS + SOCKET_AUTHORIZATION_SLOTS + config.DB_PRE_AUTH_POOL_SIZE +
+      FOREGROUND_ADMISSION_MARGIN <= config.DB_FOREGROUND_POOL_SIZE,
+    { path: ["DB_VIEWER_SLOTS"], message: `Viewer slots, the socket-authorization slot and pre-auth capacity must leave a margin of ${FOREGROUND_ADMISSION_MARGIN} in the foreground pool` }).parse(env);
   if (values.CONSENT_V3_ENABLED && !allowLocalDev) throw new Error("consent_v3_not_allowed");
 
   return { ...values, DEPLOY_ENV, allowLocalDev, warmup: {

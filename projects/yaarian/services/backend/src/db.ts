@@ -4,10 +4,18 @@ import { Client, type Pool, type PoolClient, type QueryConfig, type QueryResultR
 import { HttpError } from "./http.js";
 
 export type Db = Pool | PoolClient;
+export interface AppPools {
+  foreground: Pool;
+  maintenance: Pool;
+  delivery: Pool;
+  preAuth: Pool;
+}
+
 // Must exceed the longest legitimate row-lock hold in the backend: T-016 cleanRoom holds a call row across up to five
 // 2 s LiveKit calls, and every lockCall waiter queues behind it (D-141, F-T-019-1541). The join path sets its own caps.
 export const DEFAULT_STATEMENT_TIMEOUT_MS = 12_000;
 export const CLIENT_EXPIRY_MARGIN_MS = 500;
+export const POOL_CHECKOUT_TIMEOUT_MS = 2_500;
 const QUERY_EXPIRY_MESSAGE = "Query read timeout";
 
 export async function one<T extends QueryResultRow>(db: Db, sql: string, args: unknown[] = []): Promise<T | undefined> {
