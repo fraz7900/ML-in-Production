@@ -8,21 +8,20 @@
     "agent_id": "81ee07fe-b52f-4e81-89c2-57a9c02563cc"
   },
   "branch": "agent/T-019-1g-config",
-  "head_commit": "28f1bbb2e21cd5bf9ac8281598fb978bd12e00a1",
+  "head_commit": "d8bae6dc36860bdf4af03a1deca4feae07ad4b7e",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1g",
   "files_changed": [
     "projects/yaarian/services/backend/src/app.ts",
-    "projects/yaarian/services/backend/src/webhook-era-barrier.test.ts"
+    "projects/yaarian/services/backend/src/webhook-era-barrier.test.ts",
+    "projects/yaarian/services/backend/src/webhook-close-barrier.test.ts",
+    "projects/yaarian/services/backend/docs/join-check.md"
   ],
   "commands_run": [
-    "npx vitest run src/webhook-era-barrier.test.ts (5 passed; mutation red)",
-    "single files: webhook-close 2, webhook-startup 5, consent-era 26, pr139-r2-repro 2, pr139-r3-repro 4, config-livekit 74, app 12, join-check 42"
+    "single files: webhook-era-barrier 5, webhook-close-barrier 1, webhook-close 2, webhook-startup 5, consent-era 26, config-livekit 74, config 43, app 12, join-check 42, join-removal 29, join-check-doc 2"
   ],
-  "test_output_tail": "1g-i integration head 28f1bbb2e21cd5bf9ac8281598fb978bd12e00a1 (reproduction 19dd179); no full suite; 4682874 suite killed without numbers",
+  "test_output_tail": "1g-i D-199 head d8bae6dc36860bdf4af03a1deca4feae07ad4b7e; merge of main 5823fd5, fixture cc3a52c, reproduction 5faf76e; no full suite",
   "metrics_files": [],
-  "assumptions": [
-    "D-197: migrate and enforceEraBarrier run once in the startup step before the webhook bind (only when maintenance is on, as before); barrier code unchanged"
-  ],
+  "assumptions": [],
   "open_questions": [],
-  "written_at": "2026-12-21T03:34:04.997663+00:00"
+  "written_at": "2026-12-21T04:00:07.929091+00:00"
 }

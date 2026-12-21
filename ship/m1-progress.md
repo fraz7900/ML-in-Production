@@ -1755,3 +1755,12 @@ WSL (as your normal user):
   - The S0-1 lock-site rule now allows own-row NKU after the keys; reviewers will check it.
   - #145 suite started (71c9f5b0). #145 Astra round 1 started (43b6ea67, codex-personal).
   - Running: #143 chore and pass, #145 suite, #145 Astra.
+- ~23:15 Dec 20:
+  - #143 merge-main chore and D-199 tiny pass pushed. The new head is d8bae6d, clean against main 5f3f5dc.
+  - Commits:
+    - 5823fd5: the merge. One app.ts conflict; main's v3 route was kept at the root.
+    - cc3a52c: fixture flags for main's CONSENT_V3_ENABLED test.
+    - 5faf76e: the repro, committed first.
+    - Then the closing check, the 2522 timeout test and the join-check.md sentence.
+  - #143 Astra delta started (9fd194dd, codex-academic). The Opus delta follows. The #143 suite waits for the slot.
+  - Running: #145 suite, #145 Astra, #143 Astra.
