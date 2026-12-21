@@ -1,6 +1,24 @@
 // T-019.1g-ii (join-check design 5): guards and parsers for the stack-gated reachability tests
-// (webhook-stack.test.ts). Pure functions, so they are tested without a Compose project (webhook-stack-env.test.ts).
-// Errors and problems are fixed codes only: no raw Docker output, addresses or payloads reach a message.
+// (webhook-stack.test.ts), tested without a Compose project in webhook-stack-env.test.ts.
+// Diagnostic messages use fixed codes and numeric details.
+
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+
+const execFileAsync = promisify(execFile);
+
+export async function runDocker(
+  args: string[],
+  run: (file: string, args: string[]) => Promise<{ stdout: string }> = execFileAsync,
+): Promise<string> {
+  try {
+    return (await run("docker", args)).stdout;
+  } catch (error) {
+    const status = record(error).code;
+    // eslint-disable-next-line preserve-caught-error -- Docker errors can contain addresses in stderr.
+    throw new Error(`webhook_stack_docker_failed:${typeof status === "number" ? status : "unknown"}`);
+  }
+}
 
 export interface Stack {
   project: string;

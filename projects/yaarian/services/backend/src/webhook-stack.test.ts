@@ -1,10 +1,8 @@
-import { execFile } from "node:child_process";
 import { createSocket } from "node:dgram";
 import { createServer as createHttpServer, type Server } from "node:http";
 import { connect, createServer as createTcpServer } from "node:net";
 import { networkInterfaces } from "node:os";
 import { setTimeout as delay } from "node:timers/promises";
-import { promisify } from "node:util";
 
 import {
   AudioFrame, AudioSource, AudioStream, LocalAudioTrack, Room, TrackPublishOptions, TrackSource, dispose,
@@ -21,7 +19,7 @@ import { liveKitMedia } from "./rooms/media.js";
 import { buildWebhookApp } from "./rooms/webhook.js";
 import type { Services } from "./services.js";
 import { isolatedDatabase } from "./test-db.js";
-import { containerProblems, leakCodes, parseOwnedSockets, stackFromEnv, type OwnedSocket } from "./webhook-stack-env.js";
+import { containerProblems, leakCodes, parseOwnedSockets, runDocker, stackFromEnv, type OwnedSocket } from "./webhook-stack-env.js";
 
 // T-019.1g-ii (join-check design 5): reachability checks of the webhook Compose override against LiveKit v1.14.1.
 // They run only against T-019's own Compose project (infra/docker-compose.webhook.yml), named by YAARIAN_WEBHOOK_STACK
@@ -29,7 +27,6 @@ import { containerProblems, leakCodes, parseOwnedSockets, stackFromEnv, type Own
 // incomplete setting, or a missing or mismatched container, fails before any LiveKit operation (F-T-019-2405, 2407).
 
 const stack = stackFromEnv(process.env);
-const run = promisify(execFile);
 const SAMPLE_RATE = 48_000;
 const FRAME_SAMPLES = SAMPLE_RATE / 50;
 const DEV_KEY = "devkey"; // pragma: allowlist secret
@@ -38,7 +35,7 @@ const PROBE_TIMEOUT_MS = 2_000;
 const RECEIVED_TONE_FRAMES = 6;
 
 async function dockerLines(args: string[]): Promise<string[]> {
-  return (await run("docker", args)).stdout.split("\n").map((line) => line.trim()).filter(Boolean);
+  return (await runDocker(args)).split("\n").map((line) => line.trim()).filter(Boolean);
 }
 
 // Exactly one LiveKit container of the named project, checked against the override's merged config.
@@ -46,14 +43,14 @@ async function dedicatedContainer(found: NonNullable<typeof stack>): Promise<str
   const ids = await dockerLines(["ps", "-q", "--filter", `label=com.docker.compose.project=${found.project}`,
     "--filter", "label=com.docker.compose.service=livekit"]);
   if (ids.length !== 1) throw new Error(`webhook_stack_container_count:${ids.length}`);
-  const [inspected] = JSON.parse((await run("docker", ["inspect", ids[0]!])).stdout) as unknown[];
+  const [inspected] = JSON.parse(await runDocker(["inspect", ids[0]!])) as unknown[];
   const problems = containerProblems(inspected, found);
   if (problems.length > 0) throw new Error(`webhook_stack_container_invalid:${problems.join(",")}`);
   return ids[0]!;
 }
 
 async function containerSockets(container: string): Promise<OwnedSocket[]> {
-  const { stdout } = await run("docker", ["exec", container, "sh", "-c",
+  const stdout = await runDocker(["exec", container, "sh", "-c",
     'ls -l /proc/1/fd | grep -o "socket:\\[[0-9]*\\]"; for f in tcp tcp6 udp udp6; do echo "== $f"; cat /proc/net/$f; done']);
   return parseOwnedSockets(stdout);
 }
