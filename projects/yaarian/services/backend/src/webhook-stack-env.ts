@@ -103,3 +103,7 @@ export function nonLoopbackSockets(sockets: OwnedSocket[]): OwnedSocket[] {
   return sockets.filter((socket) => !isLoopbackAddress(socket.local.address)
     || (socket.state === TCP_ESTABLISHED && !isLoopbackAddress(socket.remote.address) && !WILDCARD.test(socket.remote.address)));
 }
+
+export function leakCodes(sockets: OwnedSocket[]): string[] {
+  return nonLoopbackSockets(sockets).map(({ proto, state, local }) => `${proto}:${state}:${local.port}`);
+}

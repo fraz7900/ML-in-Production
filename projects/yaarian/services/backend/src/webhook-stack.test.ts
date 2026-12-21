@@ -21,7 +21,7 @@ import { liveKitMedia } from "./rooms/media.js";
 import { buildWebhookApp } from "./rooms/webhook.js";
 import type { Services } from "./services.js";
 import { isolatedDatabase } from "./test-db.js";
-import { containerProblems, nonLoopbackSockets, parseOwnedSockets, stackFromEnv, type OwnedSocket } from "./webhook-stack-env.js";
+import { containerProblems, leakCodes, parseOwnedSockets, stackFromEnv, type OwnedSocket } from "./webhook-stack-env.js";
 
 // T-019.1g-ii (join-check design 5): reachability checks of the webhook Compose override against LiveKit v1.14.1.
 // They run only against T-019's own Compose project (infra/docker-compose.webhook.yml), named by YAARIAN_WEBHOOK_STACK
@@ -156,7 +156,7 @@ describe.skipIf(!stack)("webhook Compose override against LiveKit v1.14.1 (YAARI
   };
   const expectLoopbackOnly = async () => {
     const sockets = await containerSockets(container);
-    expect(nonLoopbackSockets(sockets)).toEqual([]);
+    expect(leakCodes(sockets)).toEqual([]);
     const listeners = sockets.filter((socket) => socket.proto === "udp" || socket.state === "0A");
     expect(listeners.map(({ proto, local }) => `${proto}:${local.port}`).sort()).toEqual([`tcp:${livekitPort}`, `udp:${rtcUdpPort}`]);
   };

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { containerProblems, nonLoopbackSockets, parseOwnedSockets, stackFromEnv } from "./webhook-stack-env.js";
+import { containerProblems, leakCodes, nonLoopbackSockets, parseOwnedSockets, stackFromEnv } from "./webhook-stack-env.js";
 
 // T-019.1g-ii fix 1 (PR #144 round 1): the stack-gated checks need a real Compose project, but their guards do not.
 // F-T-019-2405/2407 (fail fast), 2401 (no addresses in docs), 2406 and 2422 (override files), 2402/2424 (socket rules).
@@ -99,6 +99,17 @@ describe("socket parsing (F-T-019-2402, 2424)", () => {
       [row("0100007F:6CEA", "00000000:0000", "07", "12"), row("0400A8C0:6CEA", "00000000:0000", "07", "12")], ["11", "12"]));
     expect(nonLoopbackSockets(sockets).map(({ proto, state, local }) => `${proto}:${state}:${local.port}`))
       .toEqual(["tcp:0A:27881", "tcp:01:27880", "udp:07:27882"]);
+  });
+
+  it("reports leaking sockets without addresses in the failure message (F-T-019-2461)", () => {
+    const sockets = parseOwnedSockets(dump(
+      [row("0100007F:6CE8", "AC1301A0:AAAA", "01", "11")],
+      [row("0400A8C0:6CEA", "00000000:0000", "07", "12")], ["11", "12"]));
+    const codes = leakCodes(sockets);
+    expect(codes).toEqual(["tcp:01:27880", "udp:07:27882"]);
+    const assertNoLeaks = () => expect(codes).toEqual([]);
+    expect(assertNoLeaks).toThrow();
+    expect(assertNoLeaks).not.toThrow(/0100007F|AC1301A0|0400A8C0|00000000/);
   });
 });
 
