@@ -3,33 +3,31 @@
   "task": "T-030",
   "status": "done",
   "agent": {
-    "role": "impl-sol-codex-work",
-    "provider": "codex-work/gpt-6.2-sol",
-    "agent_id": "066b8d75-b37a-4663-907d-5977f5aaafbc"
+    "role": "impl-sonnet-claude4",
+    "provider": "claude4/claude-sonnet-5-5",
+    "agent_id": "15ca95bd-a38f-46eb-b921-6f8e904e4d33"
   },
-  "branch": "agent/T-030-s3-pool-isolation",
-  "head_commit": "d880fdf82a442a529db8cbf566ba8b464f94a419",
+  "branch": "agent/T-030-s3b-admission",
+  "head_commit": "bf1d09bf38f8535346b501804664d0562201b873",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s3",
   "files_changed": [
-    "projects/yaarian/services/backend/src/pr134-astra-701.test.ts",
+    "projects/yaarian/services/backend/src/admission.ts",
+    "projects/yaarian/services/backend/src/config.ts",
     "projects/yaarian/services/backend/src/delivery.ts",
-    "projects/yaarian/services/backend/src/pool-isolation.test.ts",
-    "projects/yaarian/services/backend/src/config.ts"
+    "projects/yaarian/services/backend/src/admission.test.ts",
+    "projects/yaarian/services/backend/src/config.test.ts",
+    "projects/yaarian/services/backend/src/admission-review-901.test.ts"
   ],
   "commands_run": [
-    "git merge --no-edit origin/main (3a)",
-    "git diff origin/main --stat (3a)",
-    "npm test -w @yaarian/backend -- src/pool-isolation.test.ts (3a)",
-    "npm test -w @yaarian/backend -- src/stale-room.test.ts (3a)",
-    "git merge --no-edit agent/T-030-s3-pool-isolation (3b)",
-    "npm test -w @yaarian/backend -- src/admission.test.ts (3b)"
+    "npx vitest run src/{admission,admission-review-901,config,pool-isolation,delivery,app,accept-marker}.test.ts (each file alone)",
+    "npx tsc --noEmit",
+    "npx eslint (changed files)"
   ],
-  "test_output_tail": "Refreshed heads: 3a pool-isolation 4/4 and stale-room 22/22, 3b admission 2/2, all exit 0. Before refresh, 3a d59979d test:m1 exited 1 on a stale-room assertion, the isolated retry passed 22/22, scripts/check.sh passed with cache access, and 3b 191434c test:m1 and scripts/check.sh exited 0. The unchanged 701 test at 7091200 reproduced close code 1008 at a64d222 and on temporarily reverting the checkout fix, then passed with the fix restored.",
+  "test_output_tail": "slice 3b fix pass, PR #135, head bf1d09b: 901 adapted test passes with fix and fails with recipient slot removed; 902 P4 passes and fails under M4; 921 config rejection cases fail on old check, pass now. Full test:m1 and scripts/check.sh NOT run (await go: tests).",
   "metrics_files": [],
   "assumptions": [
-    "Slice 3a fix pass follow-up, PR #134, head d880fdf82a442a529db8cbf566ba8b464f94a419 after merging fetched origin/main at 87c1595. Diff against origin/main contains only the seven slice 3a files. PR-body findings text already added by the orchestrator.",
-    "Stacked 3b, PR #135, head fd6389598fcd5137d87417f42a571f11505f0f54 after locally merging refreshed 3a. Both heads ready for the orchestrator to push."
+    "Margin of 2 chosen for FOREGROUND_ADMISSION_MARGIN; Opus/orchestrator may adjust. Gate class in delivery.ts is no longer used in production code, only in delivery.test.ts; left in place."
   ],
   "open_questions": [],
-  "written_at": "2026-12-20T23:48:38.885332+00:00"
+  "written_at": "2026-12-21T00:20:41.020434+00:00"
 }
