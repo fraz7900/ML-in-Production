@@ -2,10 +2,10 @@
 // the log (rate limited per interval), with no account id, handle or pair id in it. Before, the counters nobody read were the only trace
 // and the failure went through a free-text logger call that the sanitizing writer turned into a bare "internal".
 import { newOpaqueId } from "@yaarian/shared";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "./app.js";
-import { NOTICE_PENDING_CAP } from "./consent/notice.js";
+import { NOTICE_PENDING_CAP, NOTICE_SWEEP_INTERVAL_MS } from "./consent/notice.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 describe.skipIf(skipDbTests)("notice job warnings (requires compose; YAARIAN_DB_TESTS=0 skips)", { timeout: 60_000 }, () => {
@@ -43,5 +43,28 @@ describe.skipIf(skipDbTests)("notice job warnings (requires compose; YAARIAN_DB_
     }
     expect(lines.filter((line) => line === '{"error":"notice_job_failed"}\n')).toHaveLength(1);
     expect(lines.join("")).not.toMatch(/fshp|acct/);
+  });
+});
+
+// F-T-029-1622: the sweep's catch logs the fixed code notice_sweep_failed (once per interval, no identifiers). Only the interval is
+// faked, so the rate limit still sees real time.
+describe.skipIf(skipDbTests)("notice sweep failure warning (requires compose; YAARIAN_DB_TESTS=0 skips)", { timeout: 60_000 }, () => {
+  it("logs one notice_sweep_failed warning, with no identifiers, when the sweep throws", async () => {
+    const suite = await isolatedDatabase();
+    const lines: string[] = [];
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const app = buildApp({ ...suite, maintenance: true, log: (line) => lines.push(line) });
+    try {
+      await app.ready();
+      const sweep = vi.spyOn(app.notice, "sweep").mockRejectedValue(new Error("acct_leak fshp_leak"));
+      await vi.advanceTimersByTimeAsync(NOTICE_SWEEP_INTERVAL_MS * 2);
+      expect(sweep).toHaveBeenCalledTimes(2);
+      expect(lines.filter((line) => line === '{"error":"notice_sweep_failed"}\n')).toHaveLength(1);
+      expect(lines.join("")).not.toMatch(/fshp|acct/);
+    } finally {
+      vi.useRealTimers();
+      await app.close();
+      await suite.close();
+    }
   });
 });

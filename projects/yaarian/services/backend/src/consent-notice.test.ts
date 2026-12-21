@@ -95,7 +95,9 @@ describe.skipIf(skipDbTests)("T-029 S2b notice job (requires compose; YAARIAN_DB
     }
     // End deterministically mutual (F-T-029-1582): both sides ON after the race, so the stamp assertion below always runs.
     expect((await legacy(f, f.a, true)).statusCode).toBe(200);
-    expect((await legacy(f, f.b, true)).statusCode).toBe(200);
+    // A legacy ON writes `announced` itself, so the last rise is a v3 write (F-T-029-1603/1621): only the job announces it.
+    expect((await v3(f, f.b, false)).statusCode).toBe(200);
+    expect((await v3(f, f.b, true)).statusCode).toBe(200);
     await app.notice.drain();
     const after = app.notice.counters();
     expect(after.failures - before.failures).toBe(0);
