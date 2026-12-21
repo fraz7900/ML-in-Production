@@ -1659,3 +1659,9 @@ WSL (as your normal user):
     of the accepted 1242 (D-195).
   - #143 merge-main chore started (81ee07fe).
   - Running: #141 Opus restack, #141 suite, #143 chore.
+- ~23:05 Dec 20:
+  - #143 merge-main chore pushed: new head 4682874. The CONSENT_ERA conflicts were kept on both sides, plus two
+    fixture edits (deployed() gains the LiveKit flags, deployment() gains CONSENT_ERA), because main's D-180 rule and
+    the 1g startup rule interact.
+  - #143 Astra restack check started (24157dd2, codex-academic). The Opus restack check waits for a slot.
+  - Running: #141 Opus restack, #141 suite, #143 Astra restack.
