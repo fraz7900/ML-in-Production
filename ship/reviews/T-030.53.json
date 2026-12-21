@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "PASS",
+  "reviewed_head": "6b8b0d9ea9424bd50e9fb61c00f9820032c58a67",
+  "base": "44165a7cf8c5acec0bff3917e4ab1cea23dbebe1",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-5",
+    "agent_id": "f9868a74-6a09-46ff-a245-bc186c93c11f"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-21T07:44:10.325187+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Opus round-1 review of PR #152 at head 6b8b0d9ea9424bd50e9fb61c00f9820032c58a67 (test-only; webhook-stack-env.ts is a test helper used only by webhook-stack.test.ts). Ran from projects/yaarian: npm ci --ignore-scripts, then npm run build:shared (without it, @yaarian/shared does not resolve because scripts are skipped). In services/backend, npx vitest run src/webhook-stack-env.test.ts src/pr141-opus-1221-1223.test.ts gave 39/39 passed, against compose Postgres. (1) F-T-019-2661: '{}' and '\"x\"' throw exactly 'webhook_stack_inspect_invalid_json', and the test regex is anchored (^...$). Mutation: changing the non-array throw to quote stdout (`webhook_stack_inspect_invalid_json:${stdout}`) turned both new cases red (2 failed | 32 passed); restored. (2) F-T-030-1631: the interferer closes its clients on every setup path. Probe pr152-opus-end-after-failed-connect.mjs: with one connect fulfilled and one rejected, both end() calls settle with no hang. An injected throw after awaitBlockedBy surfaced the original error, left 0 pr146_interferer_* schemas and no leftover interferer backends; the only open backends belonged to another agent's concurrently running suite_* pool. (3) Reverting the 1221 fix in consent/v3.ts readReply (taking the warm-up snapshot before loadOrderedConsent's owner-row wait) turned all three 1221 tests red ('expected 500 to be 200'); 1222 and 1223 still passed. Restored. git diff was empty after every mutation, and the final rerun gave 39/39. One MINOR pre-existing finding (cleanup error can mask the setup error). No new or regression BLOCKER/MAJOR.",
+    "findings": [
+      {
+        "id": "F-T-030-1721",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/pr141-opus-1221-1223.test.ts",
+        "line": 117,
+        "title": "Interferer cleanup can replace the original setup error: DROP SCHEMA without IF EXISTS runs in the setup finally",
+        "evidence": "If parkForeignWaiter fails after connect but before CREATE SCHEMA succeeds, the finally runs stop() = stopForeignWaiter, whose `DROP SCHEMA ${schema} CASCADE` throws 3F000. That error replaces the original one; the clients are still closed by stopForeignWaiter's own finally. Reproduced by temporarily inserting `throw new Error(\"opus152 injected failure before CREATE SCHEMA\")` before CREATE SCHEMA: vitest reported `error: schema \"pr146_interferer_3d0ea612f491\" does not exist`, not the injected error. Restored and git diff empty. The pre-PR code (catch -> await stopForeignWaiter -> throw error) had the same masking, so this is pre-existing. Fix: `DROP SCHEMA IF EXISTS`, or run cleanup in a catch that rethrows the original error with the cleanup error as cause.",
+        "test": "Temporary Edit mutation (no file saved): insert a throw before `await holder.query(`CREATE SCHEMA ${schema}`)` in parkForeignWaiter, then from services/backend run `npx vitest run src/pr141-opus-1221-1223.test.ts -t \"before the GET\"`. Expected: the injected error is reported. Actual: schema ... does not exist.",
+        "decision": null
+      }
+    ]
+  }
+}

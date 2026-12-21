@@ -1,0 +1,4 @@
+{
+  "summary": "PR #152 round 1 at 6b8b0d9ea9424bd50e9fb61c00f9820032c58a67. Both requested suites passed 39/39 before and after the in-memory mutation. Reading warm-up before the owner-row wait in readReply made all three 1221 cases fail at line 152 with HTTP 500 instead of 200. Array.isArray rejects every non-array and both error paths use only webhook_stack_inspect_invalid_json. Eight extra parser probes passed. In 11 injected setup failures including either connection rejecting, both mock clients received end() exactly once. No findings. PASS",
+  "findings": []
+}
