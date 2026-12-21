@@ -7,6 +7,8 @@ import { migrate } from "./db.js";
 
 export const skipDbTests = process.env.YAARIAN_DB_TESTS === "0";
 const TEST_DATABASE = "yaarian_t009_test";
+const SUITE_LOCK_BLOCKS = 2146;
+const ACCOUNTS_PER_BLOCK = 1_000_000;
 
 export async function isolatedDatabase() {
   const url = new URL(readConfig().DATABASE_URL);
@@ -38,27 +40,50 @@ export async function isolatedDatabase() {
   const poolUrl = new URL(url.href);
   poolUrl.searchParams.set("application_name", schema.slice(0, 63));
   const pool = createAppPool(poolUrl.href);
+  let leasedBlock: number | undefined;
   async function close() {
     await pool.end();
     try {
       await owner.query(`DROP SCHEMA ${schema} CASCADE`);
+      if (leasedBlock !== undefined) {
+        await owner.query("DELETE FROM public.suite_lock_block WHERE block = $1 AND schema_name = $2", [leasedBlock, schema]);
+      }
     } finally {
       await owner.end();
     }
   }
   try {
     await migrate(pool);
-    // Advisory locks span schemas, so give each suite its own block of account identities.
-    try {
-      await pool.query("CREATE SEQUENCE IF NOT EXISTS public.suite_lock_seq_block");
-    } catch (error) {
-      if (typeof error !== "object" || !error || !("code" in error) || !["42P07", "23505"].includes(String(error.code))) {
-        throw error;
+    for (const statement of [
+      "CREATE SEQUENCE IF NOT EXISTS public.suite_lock_seq_block",
+      "CREATE TABLE IF NOT EXISTS public.suite_lock_block (block int PRIMARY KEY, schema_name text NOT NULL)",
+    ]) {
+      try {
+        await pool.query(statement);
+      } catch (error) {
+        if (typeof error !== "object" || !error || !("code" in error) || !["42P07", "23505"].includes(String(error.code))) {
+          throw error;
+        }
       }
     }
-    const { rows } = await pool.query<{ block: string }>("SELECT nextval('public.suite_lock_seq_block') AS block");
-    const offset = (BigInt(rows[0]!.block) % 2000n) * 1_000_000n + 1n;
-    await pool.query(`ALTER TABLE ${schema}.accounts ALTER COLUMN lock_seq RESTART WITH ${offset}`);
+
+    // Advisory locks span schemas. Reserve the low block for suites that still use the default identity start.
+    for (let attempt = 0; attempt < SUITE_LOCK_BLOCKS; attempt++) {
+      const { rows } = await pool.query<{ block: number }>(`
+        INSERT INTO public.suite_lock_block (block, schema_name)
+        VALUES ((nextval('public.suite_lock_seq_block') % ${SUITE_LOCK_BLOCKS} + 1)::int, $1)
+        ON CONFLICT (block) DO UPDATE SET schema_name = EXCLUDED.schema_name
+        WHERE NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = suite_lock_block.schema_name)
+        RETURNING block
+      `, [schema]);
+      if (rows[0]) {
+        leasedBlock = rows[0].block;
+        break;
+      }
+    }
+    if (leasedBlock === undefined) throw new Error("all suite lock blocks are leased");
+    const offset = leasedBlock * ACCOUNTS_PER_BLOCK + 1;
+    await pool.query(`ALTER TABLE ${schema}.accounts ALTER COLUMN lock_seq RESTART WITH ${offset} SET MAXVALUE ${offset + ACCOUNTS_PER_BLOCK - 1}`);
   } catch (error) {
     await close();
     throw error;
