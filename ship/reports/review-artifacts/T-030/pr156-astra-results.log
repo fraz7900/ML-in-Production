@@ -1,0 +1,296 @@
+Base 0bb4e26 plus new test, then head 470df82 (both under the supplied holder for 1221)
+<worktree>/data/pr156-astra/projects/yaarian/services/backend
+
+ RUN  v5.1.2 <worktree>/data/pr156-astra/projects/yaarian/services/backend
+
+ ❯ src/test-db.test.ts (1 test | 1 failed) 1128ms
+   × isolates account lock sequences and pair advisory locks across suites 1127ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test-db.test.ts > isolates account lock sequences and pair advisory locks across suites
+AssertionError: expected { overlap: [ 1, 2 ], acquired: false } to deeply equal { overlap: [], acquired: true }
+
+- Expected
++ Received
+
+  {
+-   "acquired": true,
+-   "overlap": [],
++   "acquired": false,
++   "overlap": [
++     1,
++     2,
++   ],
+  }
+
+ ❯ src/test-db.test.ts:33:84
+     31|   });
+     32|
+     33|   expect({ overlap: firstKey.filter((seq) => secondKey.includes(seq)),…
+       |                                                                                    ^
+     34| });
+     35|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  03:57:39
+   Duration  2.10s (tests 57%, transform 26%, import 17%)
+
+identity exit 1
+holding P(lo, hi) exclusive for 1 <= lo < hi <= 12, 25 s
+
+ RUN  v5.1.2 <worktree>/data/pr156-astra/projects/yaarian/services/backend
+
+released
+ ❯ src/pr141-opus-1221-1223.test.ts (5 tests | 3 failed | 2 skipped) 31534ms
+   ❯ pr141 opus repro (5)
+     × 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 10096ms
+     × 1221: an unrelated owner-row waiter parked before the GET does not release the holder early 10091ms
+     × 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back 10090ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+Error: the GET was never observed waiting behind holder backend 155495
+ ❯ awaitBlockedBy src/pr141-opus-1221-1223.test.ts:75:13
+     73|       await vi.waitFor(async () => { expect(await blockedBy(pid)).toBe…
+     74|     } catch (error) {
+     75|       throw new Error(`${who} was never observed waiting behind holder…
+       |             ^
+     76|     }
+     77|   }
+ ❯ onCommitsWhileGetWaits src/pr141-opus-1221-1223.test.ts:147:7
+
+Caused by: AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ vi.waitFor.timeout src/pr141-opus-1221-1223.test.ts:73:67
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked before the GET does not release the holder early
+Error: the GET was never observed waiting behind holder backend 155496
+ ❯ awaitBlockedBy src/pr141-opus-1221-1223.test.ts:75:13
+     73|       await vi.waitFor(async () => { expect(await blockedBy(pid)).toBe…
+     74|     } catch (error) {
+     75|       throw new Error(`${who} was never observed waiting behind holder…
+       |             ^
+     76|     }
+     77|   }
+ ❯ onCommitsWhileGetWaits src/pr141-opus-1221-1223.test.ts:147:7
+
+Caused by: AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ vi.waitFor.timeout src/pr141-opus-1221-1223.test.ts:73:67
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back
+Error: the GET was never observed waiting behind holder backend 155494
+ ❯ awaitBlockedBy src/pr141-opus-1221-1223.test.ts:75:13
+     73|       await vi.waitFor(async () => { expect(await blockedBy(pid)).toBe…
+     74|     } catch (error) {
+     75|       throw new Error(`${who} was never observed waiting behind holder…
+       |             ^
+     76|     }
+     77|   }
+ ❯ onCommitsWhileGetWaits src/pr141-opus-1221-1223.test.ts:147:7
+
+Caused by: AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ vi.waitFor.timeout src/pr141-opus-1221-1223.test.ts:73:67
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 2 skipped (5)
+   Start at  03:57:43
+   Duration  32.10s (tests 99%, import 1%)
+
+1221 exit 1
+<worktree>/projects/yaarian/services/backend
+
+ RUN  v5.1.2 <worktree>/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  03:58:15
+   Duration  1.68s (tests 67%, transform 20%, import 12%)
+
+identity exit 0
+holding P(lo, hi) exclusive for 1 <= lo < hi <= 12, 25 s
+
+ RUN  v5.1.2 <worktree>/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 2 skipped (5)
+   Start at  03:58:18
+   Duration  7.54s (tests 94%, import 4%, transform 2%)
+
+1221 exit 0
+released
+Head with private allocator, concurrent creation and wrap
+
+ RUN  v5.1.2 <worktree>/data/pr156-astra/head/projects/yaarian/services/backend
+
+stdout | src/pr156-astra-1801.test.js > keeps the first suite distinct after a full rotation
+concurrent create 23505
+
+stdout | src/pr156-astra-1801.test.js > keeps the first suite distinct after a full rotation
+{
+  a: [ 1999000001, 1999000002 ],
+  b: [ 1999000001, 1999000002 ],
+  acquired: false
+}
+
+ ❯ src/pr156-astra-1801.test.js (1 test | 1 failed) 1991ms
+   × keeps the first suite distinct after a full rotation 1989ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr156-astra-1801.test.js > keeps the first suite distinct after a full rotation
+AssertionError: expected { overlap: [ 1999000001, …(1) ], …(1) } to deeply equal { overlap: [], acquired: true }
+
+- Expected
++ Received
+
+  {
+-   "acquired": true,
+-   "overlap": [],
++   "acquired": false,
++   "overlap": [
++     1999000001,
++     1999000002,
++   ],
+  }
+
+ ❯ src/pr156-astra-1801.test.js:55:62
+     53|     });
+     54|     console.log({a,b,acquired});
+     55|     expect({overlap:a.filter(k => b.includes(k)), acquired}).toEqual({…
+       |                                                              ^
+     56|   } finally {
+     57|     Pool.prototype.query = query;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  03:58:54
+   Duration  2.98s (tests 70%, transform 18%, import 12%)
+
+Head 1221 with private allocator at 2000 under supplied holder
+holding P(lo, hi) exclusive for 1 <= lo < hi <= 12, 25 s
+
+ RUN  v5.1.2 <worktree>/projects/yaarian/services/backend
+
+released
+ ❯ src/pr141-opus-1221-1223.test.ts (5 tests | 3 failed | 2 skipped) 31586ms
+   ❯ pr141 opus repro (5)
+     × 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 10129ms
+     × 1221: an unrelated owner-row waiter parked before the GET does not release the holder early 10187ms
+     × 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back 10053ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot
+Error: the GET was never observed waiting behind holder backend 155947
+ ❯ awaitBlockedBy src/pr141-opus-1221-1223.test.ts:75:13
+     73|       await vi.waitFor(async () => { expect(await blockedBy(pid)).toBe…
+     74|     } catch (error) {
+     75|       throw new Error(`${who} was never observed waiting behind holder…
+       |             ^
+     76|     }
+     77|   }
+ ❯ onCommitsWhileGetWaits src/pr141-opus-1221-1223.test.ts:147:7
+
+Caused by: AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ vi.waitFor.timeout src/pr141-opus-1221-1223.test.ts:73:67
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked before the GET does not release the holder early
+Error: the GET was never observed waiting behind holder backend 155948
+ ❯ awaitBlockedBy src/pr141-opus-1221-1223.test.ts:75:13
+     73|       await vi.waitFor(async () => { expect(await blockedBy(pid)).toBe…
+     74|     } catch (error) {
+     75|       throw new Error(`${who} was never observed waiting behind holder…
+       |             ^
+     76|     }
+     77|   }
+ ❯ onCommitsWhileGetWaits src/pr141-opus-1221-1223.test.ts:147:7
+
+Caused by: AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ vi.waitFor.timeout src/pr141-opus-1221-1223.test.ts:73:67
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back
+Error: the GET was never observed waiting behind holder backend 155949
+ ❯ awaitBlockedBy src/pr141-opus-1221-1223.test.ts:75:13
+     73|       await vi.waitFor(async () => { expect(await blockedBy(pid)).toBe…
+     74|     } catch (error) {
+     75|       throw new Error(`${who} was never observed waiting behind holder…
+       |             ^
+     76|     }
+     77|   }
+ ❯ onCommitsWhileGetWaits src/pr141-opus-1221-1223.test.ts:147:7
+
+Caused by: AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ vi.waitFor.timeout src/pr141-opus-1221-1223.test.ts:73:67
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 2 skipped (5)
+   Start at  03:59:37
+   Duration  32.14s (tests 99%, import 1%)
+
+[ { last_value: '2000', is_called: true } ]

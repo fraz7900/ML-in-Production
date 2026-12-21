@@ -1,0 +1,18 @@
+{
+  "summary": "PR #156 round 1, 0bb4e26 to 470df82. Only test-db.ts and the new test changed. The new test failed on base with overlap [1,2] and acquired=false, then passed on head. Under the supplied holder the three 1221 cases failed on base and passed on ordinary head allocations, but all three failed on head at allocation 2000. A private-sequence probe confirmed recovery from concurrent CREATE SEQUENCE SQLSTATE 23505. The largest planned block spans 1999000001 through 2000000000, within int32 in both signs. db.ts negates lo for notices and hi for calls. No live test depending on small lock_seq values was found. Backend tsc and changed-file ESLint passed. See pr156-astra-results.log.",
+  "verdict": "FAIL",
+  "findings": [
+    {
+      "id": "F-T-030-1801",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/test-db.ts",
+      "line": 60,
+      "title": "Modulo 2000 reissues live blocks and returns to the original low keys",
+      "evidence": "The implementation follows the suggested formula, but it violates brief item 1 (no concurrently running suite can share the offset) and run step 2 (1221 must pass under the supplied holder). With one suite open at block 1999, consuming 1999 intervening nextvals on a private sequence and opening another suite at block 3999 gave both [1999000001,1999000002]. The second pg_try_advisory_xact_lock returned false. Only two suites need to remain open. Independently, block 2000 restarts at 1. Running the actual 1221 file with this nextval and the supplied 25 s holder failed 3/3 on head with the GET never observed behind the holder. Reserve the low block and lease each candidate block for the schema lifetime, retrying occupied blocks with a bounded exhaustion error. Cap the identity at its block end to prevent spillover.",
+      "test": "ship/reports/review-artifacts/T-030/pr156-astra-1801.test.js (copy to scratch backend src and run npx vitest run src/pr156-astra-1801.test.js) and pr156-astra-1801-zero.cjs (run node <artifact-dir>/pr156-astra-1801-zero.cjs from services/backend). Output in pr156-astra-results.log.",
+      "decision": null
+    }
+  ]
+}
