@@ -49,8 +49,7 @@ export class PairLockScenario {
   private readonly held: Array<{ client: PoolClient; open: boolean }> = [];
   private readonly requests: Array<Promise<unknown>> = [];
 
-  // `overrides` is applied to every role's config (T-029 S2a: CONSENT_V3_ENABLED for the v3 routes).
-  constructor(private readonly suite: Suite, private readonly overrides: Partial<Suite["config"]> = {}) {}
+  constructor(private readonly suite: Suite) {}
 
   role(name: string): Role {
     const existing = this.roles.get(name);
@@ -59,15 +58,15 @@ export class PairLockScenario {
     const pool = new Pool({ connectionString: this.suite.config.DATABASE_URL, application_name: appName,
       connectionTimeoutMillis: TIMEOUT_MS });
     const push = { standard: async () => undefined, voip: async () => undefined };
-    const app = buildApp({ config: { ...this.suite.config, ...this.overrides }, pool, redisPrefix: this.suite.redisPrefix, media: idleMedia, push });
+    const app = buildApp({ config: this.suite.config, pool, redisPrefix: this.suite.redisPrefix, media: idleMedia, push });
     const role = { name, appName, pool, app };
     this.roles.set(name, role);
     return role;
   }
 
-  send(role: Role, method: HTTPMethods, url: string, user?: User, payload?: object, headers: Record<string, string> = {}) {
+  send(role: Role, method: HTTPMethods, url: string, user?: User, payload?: object) {
     return role.app.inject({ method, url, ...(payload ? { payload } : {}),
-      headers: { ...(user ? { authorization: `Bearer ${user.sessionToken}` } : {}), ...headers } });
+      ...(user ? { headers: { authorization: `Bearer ${user.sessionToken}` } } : {}) });
   }
 
   // Own connection of `role` that runs `statements` in a transaction and keeps it open until finish() or release().
