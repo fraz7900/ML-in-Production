@@ -20,8 +20,10 @@ import { isolatedDatabase, skipDbTests } from "./test-db.js";
 const path = (id: string, version = 3) => `/v${version}/friendships/${id}/call-consent`;
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
-// Every v3 request is held to t+2 s (W5), so the tests run concurrently, each on its own friendship; only the era test, which moves
-// the stored era every test shares, runs alone.
+// Every v3 request is held to t+2 s (W5), so the tests run concurrently, each on its own friendship. A test that patches something
+// every test shares runs alone (plain `it`, never `it.concurrent`; vitest never overlaps it with a concurrent test): the 1201 test
+// (a global `dbNow` spy), the 1203 test (a global `Date.now` that jumps +59 s, which fails the budget of any request in flight,
+// F-T-030-1261), the era tests (the stored era), the 1241/1242 tests (a rate-limiter spy) and the 1262 test (the era row lock).
 describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips)", { timeout: 90_000 }, () => {
   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
   let app: ReturnType<typeof buildApp>;
@@ -57,8 +59,34 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
   }
   type Friends = Awaited<ReturnType<typeof friends>>;
   type Who = RegisterResponse;
+  it("1241 W5 holds malformed JSON errors to release", async () => {
+    const f = await friends();
+    const start = performance.now();
+    const result = await app.inject({ method: "PUT", url: path(f.id), headers: {
+      authorization: `Bearer ${f.a.sessionToken}`, "content-type": "application/json" }, payload: "{" });
+    expect(result.statusCode).toBe(400);
+    expect(performance.now() - start).toBeGreaterThanOrEqual(1950);
+  });
 
-  it.concurrent("F-T-030-1201 GET stays coherent when a concurrent ON crosses warm-up", async () => {
+  it("1242 W5 bounds confirm rate check after slow body", async () => {
+    const f = await friends();
+    const { offer } = reply(await get(f, f.a));
+    const { RateLimiter } = await import("./limits.js");
+    const { Readable } = await import("node:stream");
+    const rate = vi.spyOn(RateLimiter.prototype, "check").mockImplementationOnce(async () => { await sleep(1200); });
+    try {
+      const start = performance.now();
+      const result = await app.inject({ method: "POST", url: path(f.id) + "/confirm", headers: {
+        authorization: `Bearer ${f.a.sessionToken}`, "content-type": "application/json" },
+        payload: Readable.from((async function* () { await sleep(1500); yield Buffer.from(JSON.stringify({receipt: offer.receipt})); })()) });
+      expect(rate).toHaveBeenCalled();
+      expect(result.statusCode).toBe(503);
+      expect(performance.now() - start).toBeLessThan(2250);
+    } finally { rate.mockRestore(); }
+  });
+
+
+  it("F-T-030-1201 GET stays coherent when a concurrent ON crosses warm-up", async () => {
     const f = await friends(false);
     await suite.pool.query("UPDATE friendships SET since = now() - interval '25 hours' WHERE id = $1", [f.id]);
     const now = database.dbNow;
@@ -97,7 +125,7 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
     expect(await counts(f)).toEqual({ writers: 0, ops: 0, version: 0 });
   });
 
-  it.concurrent("F-T-030-1203 releases GET at the W5 deadline and checks confirm against scheduled release", async () => {
+  it("F-T-030-1203 releases GET at the W5 deadline and checks confirm against scheduled release", async () => {
     const f = await friends();
     const start = performance.now();
     const { offer } = reply(await get(f, f.a));
@@ -286,6 +314,7 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
     const mint = (db: PoolClient) => db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [callId]).then(() => undefined);
     expect(await statusUnder(mint, () => put(f, f.a, randomUUID(), { enabled: false, writeSeq: 1, base: 3 }))).toBe(503);
     expect((await counts(f)).version).toBe(2);
+    expect(reply(await put(f, f.a, randomUUID(), { enabled: false, base: 2 })).offer.mine).toBe(false);
     expect((await suite.pool.query("SELECT state FROM calls WHERE id = $1", [callId])).rows[0].state).toBe("ringing");
   });
 
@@ -309,5 +338,32 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
     } finally {
       await off.close();
     }
+  });
+
+  // F-T-030-1262 (Opus round 2 probe 'chained sub-cap waits'): three locks, each released inside the 1 s lock cap but 0.9 s
+  // apart, so only the cumulative 2 s ingress budget (not the per-lock cap) ends the PUT. Serial: it holds the shared era row.
+  it("1262 the cumulative 2 s budget ends a PUT whose chained waits are each under the 1 s cap, and it rolls back", async () => {
+    const f = await friends();
+    const writer = randomUUID();
+    expect(reply(await put(f, f.a, writer, { enabled: false, writeSeq: 1, base: 0 })).offer.ownVersion).toBe(1);
+    const hold = (sql: string, args: unknown[], ms: number) => {
+      let ready!: () => void;
+      const held = new Promise<void>(resolve => { ready = resolve; });
+      const tx = transact(suite.pool, async db => { await db.query(sql, args); ready(); await sleep(ms); });
+      return { held, tx };
+    };
+    const era = hold("SELECT 1 FROM consent_era FOR UPDATE", [], 900);
+    const owner = hold("SELECT 1 FROM consent_owners WHERE friendship_id = $1 AND account_id = $2 FOR UPDATE", [f.id, f.a.accountId], 1_800);
+    const row = hold("SELECT 1 FROM consent_writers WHERE friendship_id = $1 AND account_id = $2 AND writer = $3 FOR UPDATE",
+      [f.id, f.a.accountId, writer], 2_700);
+    await Promise.all([era.held, owner.held, row.held]);
+    const start = performance.now();
+    const result = await put(f, f.a, writer, { enabled: true, writeSeq: 2, base: 1 });
+    const elapsed = performance.now() - start;
+    await Promise.all([era.tx, owner.tx, row.tx]);
+    expect(result.statusCode).toBe(503);
+    expect(elapsed).toBeGreaterThanOrEqual(1_950);
+    expect(elapsed).toBeLessThan(2_500);
+    expect((await counts(f)).version).toBe(1);
   });
 });

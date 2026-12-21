@@ -6,7 +6,7 @@ import type { FastifyInstance, FastifyRequest } from "fastify";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { Pool, PoolClient } from "pg";
 
-import { deadlineAfter, REQUEST_BUDGET_MS, remainingMs, requestDeadline, type Deadline } from "../auth/deadline.js";
+import { budgetExpired, deadlineAfter, REQUEST_BUDGET_MS, remainingMs, requestDeadline, type Deadline } from "../auth/deadline.js";
 import { viewer } from "../auth/routes.js";
 import { transactWithin, type BudgetCaps } from "../budget.js";
 import { dbNow, lockCallKey, one } from "../db.js";
@@ -44,7 +44,7 @@ function arrival(request: FastifyRequest): Arrival {
   return { deadline, arrivedAt: Date.now() - (performance.now() - (deadline.expiresAt - REQUEST_BUDGET_MS)) };
 }
 
-async function untilRelease({ deadline }: Arrival): Promise<void> {
+async function untilRelease({ deadline }: Pick<Arrival, "deadline">): Promise<void> {
   const wait = remainingMs(deadline);
   if (wait > 0) await sleep(wait);
 }
@@ -55,6 +55,21 @@ async function releasedAtDeadline<T>(timing: Arrival, work: () => Promise<T>): P
   await untilRelease(timing);
   if (!settled.ok) throw settled.error;
   return settled.value;
+}
+
+// A wait outside the transaction budget (the rate check) ends at the ingress deadline with the class's 503, and then no
+// transaction is started (F-T-030-1242). The late wait's own result is dropped.
+async function beforeDeadline<T>({ deadline }: Arrival, wait: Promise<T>): Promise<T> {
+  wait.catch(() => undefined);
+  const left = remainingMs(deadline);
+  if (left <= 0) throw budgetExpired();
+  let timer: NodeJS.Timeout | undefined;
+  const expiry = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(budgetExpired()), left); });
+  try {
+    return await Promise.race([wait, expiry]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 const inBudget = <T>(pool: Pool, { deadline }: Arrival, operation: (db: PoolClient) => Promise<T>) =>
@@ -180,6 +195,14 @@ export function registerConsentV3(app: FastifyInstance, services: Services): voi
   const { pool, rate } = services;
   const path = "/v3/friendships/:id/call-consent";
 
+  // An error Fastify answers before the handler runs (a malformed or oversized body, an unsupported content type) is held to
+  // the same t+2 s release as every other reply (W5, F-T-030-1241). Replies the handler already held find the time spent.
+  app.addHook("onSend", async (request, _reply, payload) => {
+    const timing = request.routeOptions.url?.startsWith("/v3/friendships/") ? requestDeadline(request) : undefined;
+    if (timing) await untilRelease({ deadline: timing });
+    return payload;
+  });
+
   app.get(path, async (request) => {
     const timing = arrival(request);
     return releasedAtDeadline(timing, async () => {
@@ -211,7 +234,7 @@ export function registerConsentV3(app: FastifyInstance, services: Services): voi
       const me = await viewer(pool, request);
       const id = param(request, "id", FriendshipId);
       const { receipt } = parse(CallConsentConfirm, request.body);
-      await rate.check("consentConfirm", me);
+      await beforeDeadline(timing, rate.check("consentConfirm", me));
       return inBudget(pool, timing, (db) => confirmOrdered(db, services, timing, id, me, receipt));
     });
   });
