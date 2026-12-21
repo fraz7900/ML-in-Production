@@ -16,8 +16,8 @@ import { issueOffer, openReceipt } from "./receipts.js";
 
 /**
  * The v3 consent routes (T-030 slice 6a; design #106 section 11 W2/W3; lock-coupling-design section 3; D-182). Mounted only
- * when CONSENT_V3_ENABLED is on (app.ts). Lock classes: GET, ON and confirm are pair requests (A shared, P shared, the era
- * row FOR SHARE, the viewer's owner and writer rows FOR UPDATE); OFF also takes the call key C shared, and the pair's live
+ * when CONSENT_V3_ENABLED is on (app.ts). Lock classes: GET, ON and confirm are pair requests (the era row FOR SHARE first,
+ * then A shared, P shared, then the viewer's owner and writer rows FOR UPDATE); OFF also takes the call key C shared, and the pair's live
  * calls FOR SHARE after the writer row, and never ends a call (D-147). No friend row or friend consent row is locked.
  * Warm-up is computed from a snapshot and never persisted here. Events and pushes are slice 6b; nothing is delivered yet.
  * The writer and op nonces are never echoed or logged: they appear only in the request.
@@ -34,12 +34,13 @@ async function warmedUpNow(db: PoolClient, friendship: FriendRow, { config }: Se
   return friendshipWarmedUp({ messagesFromA: counts.a, messagesFromB: counts.b, friendsSince: since }, config.warmup, await dbNow(db));
 }
 
-// Keys first (A, P), then C for an OFF, then the era fence: a process whose configured era is not the stored era serves nothing.
+// The era fence first, as the legacy routes do (D-180, F-T-030-1121): a process whose configured era is not the stored era
+// serves nothing, and the barrier and every consent transaction share one lock order. Then the keys (A, P), then C for an OFF.
 async function openPairRequest(db: PoolClient, services: Services, id: string, me: string, off: boolean): Promise<PairRequest> {
+  const era = await readServingEra(db, services.config.CONSENT_ERA);
   const friendship = await keyedActiveFriendship(db, id, me);
   const friend = otherFriend(friendship, me);
   if (off) await lockCallKey(db, [me, friend], "shared");
-  const era = await readServingEra(db, services.config.CONSENT_ERA);
   return { friendship, scope: { friendshipId: id, account: me, friend, era, warmedUp: await warmedUpNow(db, friendship, services) } };
 }
 
