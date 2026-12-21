@@ -8,6 +8,7 @@ import { expireRingingCalls, reconcileAcceptedCalls, registerCalls } from "./cal
 import { registerChat } from "./chat.js";
 import { readConfig, type Config } from "./config.js";
 import { registerConsent, warmEligibleFriendships } from "./consent/routes.js";
+import { enforceEraBarrier } from "./consent/era.js";
 import { CLIENT_EXPIRY_MARGIN_MS, DEFAULT_STATEMENT_TIMEOUT_MS, migrate } from "./db.js";
 import { change, Delivery, registerEvents, type Push } from "./delivery.js";
 import { expireRequests, registerFriends } from "./friends.js";
@@ -121,6 +122,7 @@ export function buildApp(options: Options = {}) {
   if (options.maintenance) {
     app.addHook("onReady", async () => {
       await migrate(pool);
+      await enforceEraBarrier(pool, config.CONSENT_ERA);
       await redis.ping();
       timer = setInterval(() => {
         if (maintenance) return;

@@ -77,8 +77,8 @@ describe.skipIf(skipDbTests)("T-030 slice 5b restore barrier (requires compose; 
     await db().query("DELETE FROM consents WHERE friendship_id = $1", [f.id]);
     await db().query(`UPDATE consent_owners o SET own_version = r.own_version, write_stamp = r.write_stamp, generation = r.generation,
       confirmed_revision = r.confirmed_revision, confirmed_value = r.confirmed_value
-      FROM jsonb_populate_recordset(null::consent_owners, $2::jsonb) r WHERE o.friendship_id = r.friendship_id AND o.account_id = r.account_id`,
-    [f.id, JSON.stringify(saved.tables.consent_owners)]);
+      FROM jsonb_populate_recordset(null::consent_owners, $1::jsonb) r WHERE o.friendship_id = r.friendship_id AND o.account_id = r.account_id`,
+    [JSON.stringify(saved.tables.consent_owners)]);
     for (const table of ["consents", "consent_writers", "consent_ops"]) {
       await db().query(`INSERT INTO ${table} SELECT * FROM jsonb_populate_recordset(null::${table}, $1::jsonb)`, [JSON.stringify(saved.tables[table])]);
     }
