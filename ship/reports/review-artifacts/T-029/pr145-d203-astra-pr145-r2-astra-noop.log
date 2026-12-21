@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-d203-astra/projects/yaarian/services/backend
+
+ ❯ src/pr145-r2-astra-noop.test.ts (1 test | 1 failed) 10ms
+   × 1201: a redundant OFF cannot hold up the other party's v3 GET behind a table writer fence 10ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr145-r2-astra-noop.test.ts > 1201: a redundant OFF cannot hold up the other party's v3 GET behind a table writer fence
+Error: connect EPERM 127.0.0.1:5432 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ isolatedDatabase src/test-db.ts:17:11
+     15|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     16|   try {
+     17|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     18|       try {
+     19|         await admin.query(`CREATE DATABASE ${TEST_DATABASE}`);
+ ❯ src/pr145-r2-astra-noop.test.ts:6:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  01:26:18
+   Duration  417ms (import 66%, transform 30%, tests 3%, worker 1%)
+

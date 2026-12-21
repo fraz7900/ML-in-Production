@@ -2054,3 +2054,13 @@ WSL (as your normal user):
   - Running: #145 narrow pass 2, T-031 Sol.
 - ~01:40 Dec 21: T-031 implemented by Sol (18 tests written first; RED, then GREEN; 97% coverage). Committed by the orchestrator as 7c64d90 and opened as PR #150 (scripts/**, human-merged; the operator was told the number). Round 1 started: Astra on codex-personal, Opus on claude5. Running: #145 pass, #150 Astra, #150 Opus.
 - ~01:50 Dec 21: #145 D-203 narrow pass 2 pushed at 2a6e417 (repros first at 3fc83a3). It covers 1201 realOff, the 1003 assertion restored for 3 kinds, and both scans normalized with a named own-row exception. 1221 did not fall out of it (warmUp runs first), so it stays in the backlog. Astra delta started on codex-work. The Opus delta (claude5) waits for a slot.
+- ~01:55 Dec 21:
+  - #150 Astra round 1 FAIL, recorded as T-031.1 (4879184e). There are 5 reproduced false ELIGIBLE results across
+    these findings:
+    - 101 MAJOR: rule 1 ignores range-diff changes when the patch IDs match.
+    - 102 MAJOR: rule 1 lets an original merge be dropped.
+    - 103 MAJOR: rule 3 misses sibling paths in the same critical area.
+    - 104 MAJOR: a malformed review profile exits 1, not 2.
+    - 105 MINOR: check.sh does not collect the verifier tests.
+  - The #150 fix pass (Sol) waits for the Opus round 1.
+  - #145 Opus delta started on claude5.

@@ -1,9 +1,18 @@
 """Run from PR root with python3 -m pytest -q <path-to-this-file>."""
+
 import json
 from pathlib import Path
 import pytest
 from scripts.test_restack_verify import (
-    commit, evidence, git, restack, review, run_record, stub_gh, verify, write_file,
+    commit,
+    evidence,
+    git,
+    restack,
+    review,
+    run_record,
+    stub_gh,
+    verify,
+    write_file,
 )
 
 POLICY = Path("ship/critical_paths.txt").resolve()
@@ -31,21 +40,25 @@ def test_changed_intermediate(tmp_path, monkeypatch):
     code = verify(r, monkeypatch, heads)
     info = evidence(r, heads[1])["checks"]["same_pr_content"]["inputs"]
     print(info["range_diff"])
-    assert info["same_patch_ids"] and info["same_diff_bytes"] and "!" in info["range_diff"]
+    assert (
+        info["same_patch_ids"]
+        and info["same_diff_bytes"]
+        and any(x in info["range_diff"] for x in (" ! ", " < ", " > "))
+    )
     assert code == 1
 
 
 def test_dropped_original_merge(tmp_path, monkeypatch):
     r = tmp_path
     old, new = restack(r, monkeypatch)
-    reviewed = git(r, "commit-tree", old+"^{tree}", "-p", old, "-p", old+"^", "-m", "previous merge")
+    reviewed = git(r, "commit-tree", old + "^{tree}", "-p", old, "-p", old + "^", "-m", "previous merge")
     assert verify(r, monkeypatch, point(r, monkeypatch, reviewed, new)) == 1
 
 
 @pytest.mark.parametrize("area", ["ship", "schemas", ".github"])
 def test_same_critical_area(tmp_path, monkeypatch, area):
     r = tmp_path
-    heads = restack(r, monkeypatch, pr_file=area+"/one/x", base_file=area+"/two/y")
+    heads = restack(r, monkeypatch, pr_file=area + "/one/x", base_file=area + "/two/y")
     write_file(r, "ship/critical_paths.txt", POLICY.read_text())
     review(r, heads[0], 2, "opus", "PASS")
     code = verify(r, monkeypatch, heads)
@@ -83,7 +96,9 @@ def test_ci(tmp_path, monkeypatch, state):
 def test_octopus(tmp_path, monkeypatch):
     r = tmp_path
     old, new = restack(r, monkeypatch)
-    octopus = git(r, "commit-tree", new+"^{tree}", "-p", old, "-p", "main", "-p", old+"^", "-m", "octopus")
+    octopus = git(
+        r, "commit-tree", new + "^{tree}", "-p", old, "-p", "main", "-p", old + "^", "-m", "octopus"
+    )
     assert verify(r, monkeypatch, point(r, monkeypatch, old, octopus)) == 1
     assert not evidence(r, octopus)["checks"]["clean_merge"]["passed"]
 
@@ -93,7 +108,39 @@ def test_conflict(tmp_path, monkeypatch):
     old, new = restack(r, monkeypatch)
     git(r, "switch", "-qc", "conflicting", "main")
     other = commit(r, "feature/change.txt", "other\n")
-    conflict = git(r, "commit-tree", new+"^{tree}", "-p", old, "-p", other, "-m", "resolved")
+    conflict = git(r, "commit-tree", new + "^{tree}", "-p", old, "-p", other, "-m", "resolved")
     assert verify(r, monkeypatch, point(r, monkeypatch, old, conflict)) == 1
     result = evidence(r, conflict)["checks"]["clean_merge"]
     assert not result["passed"] and result["inputs"]["merges"][0]["exit_code"] == 1
+
+
+def test_bytes(tmp_path, monkeypatch):
+    r = tmp_path
+    old, _ = restack(r, monkeypatch)
+    git(r, "switch", "-qc", "changed", old + "^")
+    commit(r, "feature/change.txt", "re viewed\n")
+    git(r, "merge", "--no-ff", "-qm", "merge main", "main")
+    heads = point(r, monkeypatch, old, git(r, "rev-parse", "HEAD"))
+    assert verify(r, monkeypatch, heads) == 1
+    info = evidence(r, heads[1])["checks"]["same_pr_content"]["inputs"]
+    assert info["same_patch_ids"] and not info["same_diff_bytes"]
+
+
+def test_gh_error(tmp_path, monkeypatch):
+    heads = restack(tmp_path, monkeypatch)
+    write_file(tmp_path, "bin/gh", "#!/bin/sh\nexit 1\n")
+    assert verify(tmp_path, monkeypatch, heads) == 2
+
+
+def test_rename(tmp_path, monkeypatch):
+    r = tmp_path
+    old, _ = restack(r, monkeypatch)
+    git(r, "switch", "-qc", "renamed", old + "^")
+    git(r, "mv", "README.md", "lock-sites.ts")
+    git(r, "commit", "-qm", "rename")
+    from scripts.restack_verify import disjoint
+
+    monkeypatch.chdir(r)
+    info = disjoint(old + "^", "HEAD", ["feature/change.txt"])
+    assert not info["passed"]
+    assert set(info["inputs"]["base_paths"]) == {"README.md", "lock-sites.ts"}

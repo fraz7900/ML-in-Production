@@ -1,8 +1,8 @@
 ELIGIBLE
-1:  2756caa < -:  ------- Change feature/value.py
-2:  8bc681f < -:  ------- Change feature/value.py
--:  ------- > 1:  0f7316e Change feature/value.py
--:  ------- > 2:  bd108fa Change feature/value.py
+1:  7ac38a7 < -:  ------- Change feature/value.py
+2:  68356bf < -:  ------- Change feature/value.py
+-:  ------- > 1:  a0bc3d1 Change feature/value.py
+-:  ------- > 2:  c822d31 Change feature/value.py
 FELIGIBLE
 FELIGIBLE
 FELIGIBLE
@@ -14,32 +14,34 @@ FFNOT_ELIGIBLE: ci
 .NOT_ELIGIBLE: ci
 .NOT_ELIGIBLE: clean_merge
 .NOT_ELIGIBLE: same_pr_content
-.
+.NOT_ELIGIBLE: same_pr_content
+.NOT_ELIGIBLE: tool error (gh pr view 31 --json baseRefName,headRefOid --repo example/project exited 1: )
+..
 =================================== FAILURES ===================================
 __________________________ test_changed_intermediate ___________________________
-/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_astra150.py:34: in test_changed_intermediate
-    assert info["same_patch_ids"] and info["same_diff_bytes"] and "!" in info["range_diff"]
-E   AssertionError: assert (True and True and '!' in '1:  2756caa < -:  ------- Change feature/value.py\n2:  8bc681f < -:  ------- Change feature/value.py\n-:  ------- > 1:  0f7316e Change feature/value.py\n-:  ------- > 2:  bd108fa Change feature/value.py')
+/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_astra150.py:48: in test_changed_intermediate
+    assert code == 1
+E   assert 0 == 1
 _________________________ test_dropped_original_merge __________________________
-/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_astra150.py:42: in test_dropped_original_merge
+/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_astra150.py:55: in test_dropped_original_merge
     assert verify(r, monkeypatch, point(r, monkeypatch, reviewed, new)) == 1
 E   AssertionError: assert 0 == 1
-E    +  where 0 = verify(PosixPath('/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-031-review-astra/data/astra150/pytest-of-fraz79/pytest-4/test_dropped_original_merge0'), <_pytest.monkeypatch.MonkeyPatch object at 0x7a1773dc88a0>, ('397764491cbe9d46f3a3e4c94b3452f7196186a9', '6fff5338f214247609f92e9b173ebf62d76bc2f5'))
-E    +    where ('397764491cbe9d46f3a3e4c94b3452f7196186a9', '6fff5338f214247609f92e9b173ebf62d76bc2f5') = point(PosixPath('/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-031-review-astra/data/astra150/pytest-of-fraz79/pytest-4/test_dropped_original_merge0'), <_pytest.monkeypatch.MonkeyPatch object at 0x7a1773dc88a0>, '397764491cbe9d46f3a3e4c94b3452f7196186a9', '6fff5338f214247609f92e9b173ebf62d76bc2f5')
+E    +  where 0 = verify(PosixPath('/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-031-review-astra/data/astra150/pytest-of-fraz79/pytest-6/test_dropped_original_merge0'), <_pytest.monkeypatch.MonkeyPatch object at 0x729cc6063ce0>, ('78eda33a2fab5468e02a14c8024ec7f27e979689', 'd50368ff177981bf9e2bc94fe3b833f53f1f3d69'))
+E    +    where ('78eda33a2fab5468e02a14c8024ec7f27e979689', 'd50368ff177981bf9e2bc94fe3b833f53f1f3d69') = point(PosixPath('/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-031-review-astra/data/astra150/pytest-of-fraz79/pytest-6/test_dropped_original_merge0'), <_pytest.monkeypatch.MonkeyPatch object at 0x729cc6063ce0>, '78eda33a2fab5468e02a14c8024ec7f27e979689', 'd50368ff177981bf9e2bc94fe3b833f53f1f3d69')
 ________________________ test_same_critical_area[ship] _________________________
-/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_astra150.py:53: in test_same_critical_area
+/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_astra150.py:66: in test_same_critical_area
     assert code == 1
 E   assert 0 == 1
 _______________________ test_same_critical_area[schemas] _______________________
-/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_astra150.py:53: in test_same_critical_area
+/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_astra150.py:66: in test_same_critical_area
     assert code == 1
 E   assert 0 == 1
 _______________________ test_same_critical_area[.github] _______________________
-/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_astra150.py:53: in test_same_critical_area
+/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_astra150.py:66: in test_same_critical_area
     assert code == 1
 E   assert 0 == 1
 _______________________________ test_bad_profile _______________________________
-/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_astra150.py:63: in test_bad_profile
+/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_astra150.py:76: in test_bad_profile
     assert verify(r, monkeypatch, heads) == 2
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-031-review-astra/scripts/test_restack_verify.py:152: in verify
@@ -63,21 +65,11 @@ _______________________________ test_bad_profile _______________________________
     if profile.startswith(role) and (role not in newest or key > newest[role][0]):
        ^^^^^^^^^^^^^^^^^^
 E   AttributeError: 'NoneType' object has no attribute 'startswith'
-=============================== warnings summary ===============================
-../../../../../../usr/lib/python3/dist-packages/_pytest/cacheprovider.py:475
-  /usr/lib/python3/dist-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: cache could not write path /home/fraz79/projects/paseo-trial-repo/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/home/fraz79/projects/paseo-trial-repo/.pytest_cache/v/cache/nodeids'
-    config.cache.set("cache/nodeids", sorted(self.cached_nodeids))
-
-../../../../../../usr/lib/python3/dist-packages/_pytest/cacheprovider.py:429
-  /usr/lib/python3/dist-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: cache could not write path /home/fraz79/projects/paseo-trial-repo/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/home/fraz79/projects/paseo-trial-repo/.pytest_cache/v/cache/lastfailed'
-    config.cache.set("cache/lastfailed", self.lastfailed)
-
--- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ============================
-FAILED ../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_astra150.py::test_changed_intermediate
-FAILED ../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_astra150.py::test_dropped_original_merge
-FAILED ../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_astra150.py::test_same_critical_area[ship]
-FAILED ../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_astra150.py::test_same_critical_area[schemas]
-FAILED ../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_astra150.py::test_same_critical_area[.github]
-FAILED ../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_astra150.py::test_bad_profile
-6 failed, 7 passed, 2 warnings in 2.41s
+FAILED ::test_changed_intermediate - assert 0 == 1
+FAILED ::test_dropped_original_merge - AssertionError: assert 0 == 1
+FAILED ::test_same_critical_area[ship] - assert 0 == 1
+FAILED ::test_same_critical_area[schemas] - assert 0 == 1
+FAILED ::test_same_critical_area[.github] - assert 0 == 1
+FAILED ::test_bad_profile - AttributeError: 'NoneType' object has no attribut...
+6 failed, 10 passed in 1.86s

@@ -1,0 +1,65 @@
+{
+  "summary": "FAIL. PR #150 round 1 at 7c64d90f28d1c085b32218797ddcc3f8c10f14e6. Spec recovered from 417952c:tasks/T-031.md because neither checkout contained it. Three MAJOR findings yielded five false ELIGIBLE results. Saved tests in test_astra150.py produced 6 failures and 10 passes (astra-repro.txt). All 18 submitted cases passed and cover (a)-(i). Directory-scoped coverage with --cov=scripts --cov-config=/dev/null measured 144/149 statements (97%, astra-coverage.txt). Module-only targeting missed runpy. Forcing rule 3 true in an isolated copy broke all five targeted tests (astra-mutation.txt), then the copy was restored and compared. bash scripts/check.sh passed 83 with one skip (astra-check.txt). Byte comparison rejected a whitespace-only final edit despite equal patch IDs. Every enumerated added merge must match the automatic tree with exit 0. Multiple edited merges, octopus and conflict controls failed closed. NUL-delimited --no-renames includes both paths. Component comparisons avoid sibling prefix matches. Explicit backend, shared, lock-sites and policy paths are protected. CI groups by workflow ID and orders by createdAt then run ID. Missing check or yaarian, pending, a current rerun in progress and an additional failed workflow block eligibility. Sampled real review headers match the role prefixes, timestamps and optional gate fallback. Astra is required, Opus only for critical changes, and any matching FAIL vetoes. Argument vectors, resolved revisions, scratch objects under --out and --record refusal looked sound. Nonzero gh and invalid Git revisions returned 2. GitHub reads were stubbed.",
+  "findings": [
+    {
+      "id": "F-T-031-101",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "scripts/restack_verify.py",
+      "line": 81,
+      "title": "Rule 1 ignores range-diff changes when patch IDs match",
+      "evidence": "The first commit changes a Python string from 'a b' to 'ab'. Both histories then set it to 'done'. Stable patch IDs and final diff bytes match, but range-diff reports two removals and two additions. The verifier prints ELIGIBLE and exits 0. Require unchanged per-commit correspondence and reject changed or unmatched non-merge entries.",
+      "test": "ship/reports/review-artifacts/T-031/test_astra150.py::test_changed_intermediate",
+      "decision": null
+    },
+    {
+      "id": "F-T-031-102",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "scripts/restack_verify.py",
+      "line": 264,
+      "title": "Rule 1 permits dropping an original merge",
+      "evidence": "The reviewed head is a merge with the same tree as its first parent. The new history merges main from that first parent and omits the reviewed merge. rev-list --no-merges and default range-diff omit it, and the one-way merge query only checks additions. Exit 0 violates the added-merges-only rule. Check that original merges remain reachable, for example by requiring old_head ancestry for merge-main restacks.",
+      "test": "ship/reports/review-artifacts/T-031/test_astra150.py::test_dropped_original_merge",
+      "decision": null
+    },
+    {
+      "id": "F-T-031-103",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "scripts/restack_verify.py",
+      "line": 166,
+      "title": "Rule 3 misses sibling paths in the same critical area",
+      "evidence": "With the repository policy and both reviews passing, ship/one/x on the PR and ship/two/y on the base return ELIGIBLE. Both match ship/**. The same happens under schemas/** and .github/**. Rule 5 recognizes the PR as critical, but rule 3 only compares directory ancestry and a hardcoded list. Reject shared critical areas using the policy globs alongside the unconditional exclusions.",
+      "test": "ship/reports/review-artifacts/T-031/test_astra150.py::test_same_critical_area",
+      "decision": null
+    },
+    {
+      "id": "F-T-031-104",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "scripts/restack_verify.py",
+      "line": 232,
+      "title": "Malformed review profile escapes the tool-error handler",
+      "evidence": "A matching review with reviewer.profile set to JSON null raises AttributeError at startswith. The CLI exits 1 with a traceback instead of the specified one-line tool error and exit 2. Validate the profile type and raise ValueError on malformed input.",
+      "test": "ship/reports/review-artifacts/T-031/test_astra150.py::test_bad_profile",
+      "decision": null
+    },
+    {
+      "id": "F-T-031-105",
+      "severity": "MINOR",
+      "class": "out-of-diff",
+      "status": "open",
+      "file": "pyproject.toml",
+      "line": 39,
+      "title": "The repository gate skips the verifier suite",
+      "evidence": "norecursedirs excludes scripts and coverage omits scripts/* at line 43. Default collection selected 83 tests with zero restack matches. The explicit suite adds 18. Consider a dedicated CI invocation in a follow-up outside this two-file scope.",
+      "test": "python3 -m pytest -m 'not gpu and not slow' --collect-only -q",
+      "decision": null
+    }
+  ]
+}
