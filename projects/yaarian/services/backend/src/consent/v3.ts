@@ -15,6 +15,7 @@ import { keyedActiveFriendship, otherFriend, type FriendRow } from "../friends.j
 import { HttpError, param, parse, requireSame } from "../http.js";
 import type { Services } from "../services.js";
 import { readServingEra } from "./era.js";
+import { lockLiveCalls } from "./off.js";
 import { decideOrderedConsent, loadOrderedConsent, type OrderedConsentScope } from "./ordering.js";
 import { issueOffer, openReceipt } from "./receipts.js";
 
@@ -149,11 +150,6 @@ export function orderedDelivery(services: Services): V3Delivery {
       return sealOffer(db, request, await ownState(db, services, request), Number(owner.own_version));
     },
   };
-}
-
-// A consent OFF locks the pair's live calls FOR SHARE (level 9, after the writer row) so no grant races it; it ends nothing.
-async function lockLiveCalls(db: PoolClient, friendshipId: string): Promise<void> {
-  await db.query("SELECT id FROM calls WHERE friendship_id = $1 AND state IN ('ringing', 'accepted') ORDER BY id FOR SHARE", [friendshipId]);
 }
 
 async function writeConsent(db: PoolClient, services: Services, arrival: Arrival, deliver: Deliver, id: string, me: string,
