@@ -48,6 +48,17 @@ export async function isolatedDatabase() {
   }
   try {
     await migrate(pool);
+    // Advisory locks span schemas, so give each suite its own block of account identities.
+    try {
+      await pool.query("CREATE SEQUENCE IF NOT EXISTS public.suite_lock_seq_block");
+    } catch (error) {
+      if (typeof error !== "object" || !error || !("code" in error) || !["42P07", "23505"].includes(String(error.code))) {
+        throw error;
+      }
+    }
+    const { rows } = await pool.query<{ block: string }>("SELECT nextval('public.suite_lock_seq_block') AS block");
+    const offset = (BigInt(rows[0]!.block) % 2000n) * 1_000_000n + 1n;
+    await pool.query(`ALTER TABLE ${schema}.accounts ALTER COLUMN lock_seq RESTART WITH ${offset}`);
   } catch (error) {
     await close();
     throw error;
