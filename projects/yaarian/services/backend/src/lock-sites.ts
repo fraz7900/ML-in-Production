@@ -293,6 +293,17 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   const lockCall = byName.get("lockCall");
   if (lockCall && (!keyFn || !direct(lockCall).includes(keyFn.name) || direct(lockCall).some((name) => accountHelpers.has(name)))) {
     out.push(violation("S0-9 lockCall takes the pair keys through the key function and no account-lock helper", lockCall, lockCall.name));
+  } else if (lockCall && keyFn) {
+    // F-T-029-1662 and 1641 (D-215): in text order the keys shared (an exclusive P would couple every pair path to a mint's RPC),
+    // then the transitional account KEY SHARE (the mint's foreign key must already be held), then the call row FOR UPDATE.
+    const text = inTransaction(lockCall.text);
+    const keyCall = new RegExp(`\\b${keyFn.name}\\s*\\(([^)]*)\\)`).exec(text);
+    const shareRows = /\bshareAccountRows\s*\(/.exec(text);
+    const rowLock = text.search(/\bFOR UPDATE\b/);
+    if (!keyCall || !/"shared"/.test(keyCall[1]!) || !shareRows || shareRows.index < keyCall.index
+      || (rowLock !== -1 && rowLock < shareRows.index)) {
+      out.push(violation("S0-9 lockCall takes the pair keys shared, then shareAccountRows, then the call row FOR UPDATE", lockCall, lockCall.name));
+    }
   }
   const terminalPath = ["lockTerminalCall", "terminalAction"];
   const judged = ["readCall", "GET /V1/CALLS/:CALLID", ...terminalPath].map((name) => byName.get(name))

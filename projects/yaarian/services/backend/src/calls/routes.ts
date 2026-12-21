@@ -7,8 +7,8 @@ import type { PoolClient } from "pg";
 import type { Session } from "../auth/routes.js";
 import type { Config } from "../config.js";
 import { consents, warmUp } from "../consent/routes.js";
-import { blocked, dbNow, lockPairKeys, one, readAccounts, transact, type Account, type Db } from "../db.js";
-import { change, type Deliver, type Delivery } from "../delivery.js";
+import { blocked, dbNow, lockPairKeys, one, readAccounts, shareAccountRows, transact, type Account, type Db } from "../db.js";
+import { change, type Deliver, type Delivery, keyedAuthorize } from "../delivery.js";
 import { lockActiveFriendship, otherFriend, type FriendRow } from "../friends.js";
 import { HttpError, param, parse, requireSame } from "../http.js";
 import {
@@ -47,15 +47,18 @@ function callReply(request: FastifyRequest, reply: FastifyReply, session: Sessio
   return withMarker(callView(row), row, session, wantsCallView(request));
 }
 
-// The call mutation class (design section 3): A shared for both accounts and P shared (lockPairKeys), then the call row FOR UPDATE.
-// No account FOR UPDATE: the account status is a plain read under A shared. The join check keeps its own prelock (inbox row, keys,
-// account rows, call row) and re-enters these keys here, which PostgreSQL grants at once, so its order is unchanged.
+// The call mutation class (design section 3): A shared for both accounts and P shared (lockPairKeys), the transitional account
+// FOR KEY SHARE (level 6, removed in S5 with lockMembership's), then the call row FOR UPDATE. Never an account FOR UPDATE: the
+// status is a plain read. The key share is what makes the mint's call_participants foreign key a lock this transaction already
+// holds, so a legacy account-FU holder waiting on the call row cannot cycle with it (F-T-029-1641). The join check keeps its own
+// prelock (inbox row, keys, account rows, call row) and re-enters these locks here, which PostgreSQL grants at once.
 export async function lockCall(db: PoolClient, id: string, viewerId?: string) {
   const initial = await one<CallRow>(db, "SELECT * FROM calls WHERE id = $1", [id]);
   if (!initial || (viewerId && viewerId !== initial.caller && viewerId !== initial.callee)) {
     throw new HttpError(404, "not_found");
   }
   await lockPairKeys(db, [initial.caller, initial.callee], "shared");
+  await shareAccountRows(db, [initial.caller, initial.callee]);
   const call = (await one<CallRow>(db, "SELECT * FROM calls WHERE id = $1 FOR UPDATE", [id]))!;
   const accounts = await readAccounts(db, initial.caller, initial.callee);
   const friendship = (await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [call.friendship_id]))!;
@@ -242,7 +245,9 @@ async function deliverRing(services: Services, callId: string) {
   };
   const ring = await transact(pool, eligibleRing);
   if (!ring) return;
-  await delivery.event([ring.callee], { type: "call.ringing", call: ring }, async (db) => !!await eligibleRing(db));
+  // F-T-029-1643: keyed, so the socket send takes A and P before the session row and lockCall re-enters the held keys.
+  await delivery.event([ring.callee], { type: "call.ringing", call: ring },
+    keyedAuthorize([ring.caller, ring.callee], async (db) => !!await eligibleRing(db)));
   delivery.voip(ring.callee, async () => {
     const latest = await one<CallRow & Omit<Parameters<typeof callRingEligibility>[0], "calleeInQuietHours"> & {
       checkedAt: Date;

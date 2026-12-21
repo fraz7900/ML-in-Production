@@ -62,7 +62,18 @@ describe("S0-9: call mutation, read and terminal classes", () => {
   it("rejects a lockCall that locks the call row before the keys", () => {
     const keys = 'await lockPairKeys(db, [initial.caller, initial.callee], "shared");';
     const row = 'const call = (await one<CallRow>(db, "SELECT * FROM calls WHERE id = $1 FOR UPDATE", [id]))!;';
-    expect(callRules(mutate("calls/routes.ts", `${keys}\n  ${row}`, `${row}\n  ${keys}`))).not.toEqual([]);
+    const share = "await shareAccountRows(db, [initial.caller, initial.callee]);";
+    expect(callRules(mutate("calls/routes.ts", `${keys}\n  ${share}\n  ${row}`, `${row}\n  ${keys}\n  ${share}`))).not.toEqual([]);
+  });
+
+  it("rejects a lockCall without the account key share (F-T-029-1641)", () => {
+    expect(callRules(mutate("calls/routes.ts", "  await shareAccountRows(db, [initial.caller, initial.callee]);\n", ""))).not.toEqual([]);
+  });
+
+  it("rejects a lockCall that takes the account key share after the call row (F-T-029-1641)", () => {
+    const share = "await shareAccountRows(db, [initial.caller, initial.callee]);";
+    const row = 'const call = (await one<CallRow>(db, "SELECT * FROM calls WHERE id = $1 FOR UPDATE", [id]))!;';
+    expect(callRules(mutate("calls/routes.ts", `${share}\n  ${row}`, `${row}\n  ${share}`))).not.toEqual([]);
   });
 
   it("rejects GET call taking lockCall", () => {

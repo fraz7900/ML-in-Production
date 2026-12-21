@@ -8,6 +8,8 @@ import { randomUUID } from "node:crypto";
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
+import { lockCall } from "./calls/routes.js";
+import { transact } from "./db.js";
 import { PairLockScenario, type Role, type Suite, type User } from "./pair-lock-harness.js";
 import type { Media } from "./rooms/media.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
@@ -148,6 +150,43 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
       expect(minting.done).toBe(false);
     });
 
+    // D-215 rows with F's G-F mint parked in its probe RPC under lockCall (A S, P S, account KEY SHARE, call FU; never account FU).
+    // Mutant "lockCall = main's lockAccounts" turns (i) above and (ii) red; "KS removed" turns the report control red.
+    async function parkedMint() {
+      const made = await scenario();
+      const friend = s.role("friend");
+      const probing = m.arm("probe");
+      const minting = s.start(() => mintToken(friend, made.callId, made.f));
+      await probing.entered;
+      return { ...made, friend, minting };
+    }
+
+    it("(ii) F's own call-settings PUT completes while F's mint is parked", async () => {
+      const { f } = await parkedMint();
+      const own = s.role("own");
+      const verdict = await s.observe(own, s.role("friend"), () => s.send(own, "PUT", "/v1/me/call-settings", f, { receiveCalls: false, quietHours: null }));
+      expect(verdict.kind).toBe("completed");
+      if (verdict.kind === "completed") expect((await verdict.response).statusCode).toBe(200);
+    });
+
+    it("(iii) V's chat to F completes while F's mint is parked, with its idle twin's status", async () => {
+      const { v, vf } = await parkedMint();
+      const send = (role: Role, text: string) => s.send(role, "POST", `/v1/friendships/${vf}/messages`, v, { text });
+      const twin = await send(s.role("idle"), "twin");
+      const viewer = s.role("viewer");
+      const verdict = await s.observe(viewer, s.role("friend"), () => send(viewer, "hello"));
+      expect(verdict.kind).toBe("completed");
+      if (verdict.kind === "completed") expect((await verdict.response).statusCode).toBe(twin.statusCode);
+    });
+
+    it("positive control: V's report of F is coupled to F's parked mint (the account key share is held)", async () => {
+      const { f, v } = await parkedMint();
+      const viewer = s.role("viewer");
+      const verdict = await s.observe(viewer, s.role("friend"), () => s.send(viewer, "POST", "/v1/reports", v,
+        { targetAccountId: f.accountId, category: "other", context: "profile" }), undefined, 1_500);
+      expect(verdict).toEqual({ kind: "coupled", blockedBy: "friend" });
+    });
+
     it("positive control: a conflicting lock held by F's side makes V wait", async () => {
       const { f, v, vf } = await scenario();
       const [friend, viewer] = [s.role("friend"), s.role("viewer")];
@@ -155,6 +194,56 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
       const verdict = await s.observe(viewer, friend, v3Get(vf, v, viewer).send, undefined, 1_500);
       expect(verdict).toEqual({ kind: "coupled", blockedBy: "friend" });
     });
+  });
+
+  // D-215 / F-T-029-1641, level order: the account key share (level 6) comes before the call row (level 9). A legacy transaction
+  // that holds the account rows FOR UPDATE and then needs the call row must queue the mint at the account rows, never behind
+  // the call row it already holds. With the key share taken after the call FU the two wait on each other (40P01).
+  it("a legacy account FOR UPDATE holder that then locks the call row does not deadlock with a mint", async () => {
+    const { f, v, id } = await pair();
+    const callId = await liveCall(v, f, id);
+    const [holder, minter] = [s.role("holder"), s.role("minter")];
+    let holding!: () => void;
+    let proceed!: () => void;
+    const held = new Promise<void>((resolve) => { holding = resolve; });
+    const gate = new Promise<void>((resolve) => { proceed = resolve; });
+    const legacy = s.start(() => transact(holder.pool, async (db) => {
+      await db.query('SELECT 1 FROM accounts WHERE id = ANY($1) ORDER BY id COLLATE "C" FOR UPDATE', [[f.accountId, v.accountId]]);
+      holding();
+      await gate;
+      await db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [callId]);
+      return "locked";
+    }));
+    await held;
+    const mint = await s.park(minter, () => mintToken(minter, callId, f), holder);
+    proceed();
+    expect(await legacy.promise).toBe("locked");
+    expect((await mint.promise).statusCode).toBe(200);
+  });
+
+  // Join-check re-entry (D-215): the join check holds the account rows FOR UPDATE and the call row when it calls lockCall, and a
+  // second mint is already queued on the account rows behind it. lockCall's key share and call FU are re-acquisitions of locks the
+  // check holds, granted at once, so the check decides without waiting for the queued mint, and the mint then gets 200.
+  it("join-check re-entry: lockCall under the account FU and call FU prelock is granted while a mint is queued on the accounts", async () => {
+    const { f, v, id } = await pair();
+    const callId = await liveCall(v, f, id);
+    const [joiner, minter] = [s.role("joiner"), s.role("minter")];
+    let holding!: () => void;
+    let proceed!: () => void;
+    const prelocked = new Promise<void>((resolve) => { holding = resolve; });
+    const gate = new Promise<void>((resolve) => { proceed = resolve; });
+    const join = s.start(() => transact(joiner.pool, async (db) => {
+      await db.query('SELECT 1 FROM accounts WHERE id = ANY($1) ORDER BY id COLLATE "C" FOR UPDATE', [[f.accountId, v.accountId]]);
+      await db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [callId]);
+      holding();
+      await gate;
+      return (await lockCall(db, callId)).call.id;
+    }));
+    await prelocked;
+    const mint = await s.park(minter, () => mintToken(minter, callId, f), joiner);
+    proceed();
+    expect(await join.promise).toBe(callId);
+    expect((await mint.promise).statusCode).toBe(200);
   });
 
   describe("H-150: GET call is a projection", () => {

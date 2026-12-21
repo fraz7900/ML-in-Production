@@ -70,6 +70,12 @@ it.each(["create", "report", "join", "end"] as const)("1641 first mint and %s mu
     const gate=await s.hold(holder,["LOCK TABLE call_participants IN SHARE MODE"]);
     const token=await s.park(mint,()=>s.send(mint,"POST",`/v1/calls/${call}/token`,a),holder);
     const retry=await s.park(create,compete,mint);
+    // D-215: the competitor waits on the mint (its account lock or the call row), and the mint never waits on the competitor.
+    const direction = await holder.pool.query(`
+      SELECT c.pid = ANY(pg_blocking_pids(m.pid)) AS mint_waits_competitor, m.pid = ANY(pg_blocking_pids(c.pid)) AS competitor_waits_mint
+      FROM pg_stat_activity m, pg_stat_activity c WHERE m.application_name=$1 AND c.application_name=$2
+    `, [mint.appName,create.appName]);
+    expect(direction.rows.some((row: {mint_waits_competitor:boolean}) => row.mint_waits_competitor)).toBe(false);
     await gate.release();
     // Capture both directions in one sample before PostgreSQL picks a victim.
     let cycle = false;
