@@ -1506,3 +1506,9 @@ WSL (as your normal user):
   - Astra's `.review-scratch` was refused by agent-scratch-clean (not git-ignored); left for the human.
   - The human question (D-189) waits for the Opus delta check (813a2977) so it is one batch.
   - The 1g-i suite was started in the free suite slot.
+- 21:15 Dec 20 (real clock, checked with `date`):
+  - CORRECTION: the four entries above stamped ~21:15, ~21:30, ~21:40 and ~21:50 were estimates and ran ahead. They
+    all happened between about 20:55 and 21:12.
+  - #139 Opus delta check 813a2977 (claude-default) hit the 5-hour cap (resets 21:20) before reporting. It counts as
+    not run.
+  - Relaunched fresh on claude5 Opus (051a3921) in the same clean worktree, with a relaunch note.
