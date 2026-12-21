@@ -1,0 +1,65 @@
+{
+  "summary": "PASS at bf1d09bf38f8535346b501804664d0562201b873. Round 2 PR #135 functional delta 0f7cbb6..bf1d09b excludes only main's two consent ordering files since fd63895. 901, 902, 903, 921 and 922 fixed. No new or regression findings. 35 tests passed in four individual files, plus five temporary admission checks. Recipient mutation restored. No full suite or check.sh run. GitHub check 50700128461 passed and yaarian 50700128403 passed.",
+  "findings": [
+    {
+      "id": "F-T-030-901",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/delivery.ts",
+      "line": 343,
+      "title": "Socket authorization uses a separate recipient slot before global admission",
+      "evidence": "957348b matches the saved reproduction byte for byte. The PR explains why b0f77b5 replaces the superseded REST exclusion expectation. With K=1 a real socket callback enters while REST is parked, and consent returns 200 while that callback still holds the socket slot. A second socket for that same verified recipient waits 300 ms and delivers after release. Removing only recipientAuthorizations.run left the global gate intact and failed line 93 with sent instead of waiting. Both intact runs passed. This preserves the account admission check under D-181. delivery.ts:339-393 shares one 3000 ms deadline across recipient, global and transaction waits. Close aborts queued waits. Live expiry warns and closes. admission.ts:16-61 removes aborted or expired waiters and finally releases every acquired slot after success or error, including global rejection. Five temporary Admission checks passed for abort and expiry at each level and error then reuse.",
+      "test": "projects/yaarian/services/backend/src/admission-review-901.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-902",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/admission.test.ts",
+      "line": 135,
+      "title": "P4 verifies release after an admitted 503",
+      "evidence": "The one-slot handler increments entered only after sessionViewer returns. Three successive 503 internal replies require three entries, followed by a fourth entry returning 200. A queued 503 cannot satisfy the counter. All three admission tests passed.",
+      "test": "projects/yaarian/services/backend/src/admission.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-903",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/config.ts",
+      "line": 63,
+      "title": "PR body includes D-176 and D-181 capacity arithmetic",
+      "evidence": "Verified the PR head and body with gh pr view 135. Defaults give 2 REST + 1 socket + 3 pre-auth = 6. Adding 2 for the minimum margin gives 8 <= 10. The separate foreground saturation calculation correctly gives 3 accounts times 3 = 9, leaving 1. Four can exhaust 10 with up to four simultaneous socket authorizations. The margin is a configuration check, not reserved capacity.",
+      "test": "ship/reports/review-artifacts/T-030/F-T-030-903.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-921",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/config.ts",
+      "line": 63,
+      "title": "Configuration enforces and tests a two-connection margin",
+      "evidence": "config.ts uses the same one-slot constant as delivery.ts. config.test.ts:62 onward accepts three exact boundaries, rejects four smaller pools and checks defaults. All 21 configuration tests passed.",
+      "test": "projects/yaarian/services/backend/src/config.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-922",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/admission.ts",
+      "line": 113,
+      "title": "PR body states the shared pre-auth limit",
+      "evidence": "The capacity section explicitly accounts for the permanent revocation listener, leaving 2 of 3 shared connections for lookups before account admission. It identifies possible queueing across accounts and D-146 limits. The claim about one account leaving capacity applies to admitted foreground work.",
+      "test": null,
+      "decision": null
+    }
+  ]
+}

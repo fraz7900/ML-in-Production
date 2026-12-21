@@ -1,0 +1,77 @@
+{
+  "summary": "Opus second review, ROUND 2 (delta), PR #135 (T-030 slice 3b, CRITICAL auth/ hook) at bf1d09bf38f8535346b501804664d0562201b873; delta git diff 0f7cbb6 bf1d09b (admission.ts, delivery.ts, config.ts, three test files). VERDICT: PASS. All five round-1 IDs fixed (901 MAJOR; 902, 903, 921, 922 MINOR); no regressions; one new MINOR (F-T-030-991, coverage only, non-gating). Formed independently before reading pr135-r2-astra-findings.json, which agrees (PASS, all five fixed). Evidence: (1) 901: the recipient slot is a separate Admission(SOCKET_AUTHORIZATION_SLOTS=1) keyed by the verified session.accountId, taken before the global Admission(WORKERS=4); recipient wait, global wait and the transaction share one 3 s deadline (deadlineAfter(SOCKET_AUTHORIZE_BUDGET_MS), Math.floor(remainingMs) into transactWithin, which throws 503 at <= 0). Replacing recipientAuthorizations.run with a pass-through (Edit tool, D-162) made admission-review-901.test.ts fail at line 93 'expected sent to be waiting'; restored, passes; git status clean. The adapted test still checks socket authorization inside account admission under D-181: it drives the app's real per-socket send callbacks, proves the first socket enters while the account's only REST slot (K=1) is held by a parked POST (so socket work does not take a REST slot, and REST is not blocked by it: consent 200 while the socket slot is held), and proves a second same-account authorization waits >= 300 ms. (2) Slot release on every socket path: Admission.run releases in finally; scratch probe pr135-r2-opus-probe.ts (tsx, pure Admission with the same nesting) showed: waiter aborted by socket close rejects 503 and is never counted, slot handed to the next live waiter; deadline expiry while waiting rejects without holding; global-wait expiry releases the already-held recipient slot; task throw releases both; both internal maps empty at the end. Socket 'close' aborts the per-connection AbortController, and the .catch returns silently once aborted. (3) REST slots untouched: socket work uses its own two Admission instances; current(client)/authenticate on a PoolClient passes straight through admitAuthenticated (pool identity check), so no REST slot is taken even when the delivery job runs in a REST request's AsyncLocalStorage context. (4) Ordering/no deadlock/no starvation: lock order is always recipient then global; a job waiting for its recipient slot holds no global slot (probe case 4: G waits on its own slot while H, I, J complete), a holder of a recipient slot waiting on global blocks only its own account, and global holders are bounded by the 3 s budget (+500 ms client slack). Delivery-queue workers cannot be parked on a recipient slot by the queue itself (DeliveryQueue never runs two jobs for one account); the only out-of-queue sender is deliverRing (calls/routes.ts:223, pre-existing, out of diff), which can make the callee's queued job wait <= 3 s and on expiry drop with the fixed-code warning and close (the existing expiry behaviour D-181 names). Before the fix the Gate wait was unbounded and not abortable; it is now bounded and abortable. (5) PR-body capacity arithmetic verified: 2 REST + 1 socket = 3 per account; 2 + 1 + 3 + margin 2 = 8 <= 10; 3 saturated accounts hold 9 of 10, leaving 1; 4 x 3 = 12 > 10; at most 4 socket authorizations at once, each a different account; pre-auth 3 with 1 held by the revocation LISTEN leaves 2 shared lookup connections, stated as a known limit not covered by per-account admission. (6) 921: config refine is K + 1 + pre-auth + 2 <= foreground; all four rejection cases pass the old check (would fail the new tests), accept cases sit at the exact boundary; no other config in the repo (pool-isolation.test env K=2, pre-auth 4, fg 76) is broken. 902: removing release?.() in around() made the new P4 case fail ('expected [1,503,...] to deeply equal [2,503,...]'); restored. Tests run, single files only: admission-review-901 (1), config (21), admission (3), delivery (10), backend.test.ts -t F-T-016-9 (1), all pass at head. npm ci from the committed lockfile (cache in data/npm-cache). No full suite or check.sh. CI at bf1d09b: check (3.11) pass, check (3.12) pass (run 50700128461), yaarian pass (run 50700128403).",
+  "findings": [
+    {
+      "id": "F-T-030-901",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/delivery.ts",
+      "line": 343,
+      "title": "Socket authorization now has its own one-slot-per-recipient admission class (D-181), taken before the global bound",
+      "evidence": "delivery.ts:339-346 wraps every per-event authorization in recipientAuthorizations.run(session.accountId, connection.signal, deadline, ...) then authorizations.run('socket', ...), then transactWithin with the remaining budget. Mutation (recipient slot removed) fails admission-review-901.test.ts:93 with 'sent' instead of 'waiting'; restored, passes. Release on abort, expiry, inner failure and throw confirmed by probe; no REST slot is used by socket work.",
+      "test": "projects/yaarian/services/backend/src/admission-review-901.test.ts; ship/reports/review-artifacts/T-030/pr135-r2-opus-probe.ts",
+      "decision": "D-181"
+    },
+    {
+      "id": "F-T-030-902",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/admission.test.ts",
+      "line": 135,
+      "title": "P4 now covers release after an admitted handler throws 503",
+      "evidence": "The handler counts entries only after sessionViewer admits; three 503s need three entries, then 200. Removing release?.() in around() fails the case with entered 1 instead of 2; restored, 3/3 pass.",
+      "test": "projects/yaarian/services/backend/src/admission.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-903",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/config.ts",
+      "line": 63,
+      "title": "PR body states the capacity arithmetic",
+      "evidence": "gh pr view 135 at head bf1d09b: 2 + 1 per account; 2 + 1 + 3 + 2 = 8 <= 10; three saturated accounts hold 9 and leave 1; four can exhaust the pool; at most WORKERS = 4 socket authorizations, each a different account. Arithmetic checked and correct; the margin is correctly described as a startup check, not reserved capacity.",
+      "test": null,
+      "decision": "D-176, D-181"
+    },
+    {
+      "id": "F-T-030-921",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/config.ts",
+      "line": 63,
+      "title": "Slot-size check now has a margin of 2 and boundary tests",
+      "evidence": "Refine is DB_VIEWER_SLOTS + SOCKET_AUTHORIZATION_SLOTS + DB_PRE_AUTH_POOL_SIZE + FOREGROUND_ADMISSION_MARGIN <= DB_FOREGROUND_POOL_SIZE, using the same constant delivery.ts uses. config.test.ts accepts exact boundaries (2,3,8), (4,3,10), (1,2,6) and rejects (2,3,7), (2,3,6), (4,3,9), (1,2,5), each of which the old '<' check accepted. 21/21 pass.",
+      "test": "projects/yaarian/services/backend/src/config.test.ts",
+      "decision": "D-181"
+    },
+    {
+      "id": "F-T-030-922",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/admission.ts",
+      "line": 113,
+      "title": "Shared pre-auth pool stated as a known limit",
+      "evidence": "PR body 'Known limit': 3 pre-auth connections, 1 held by the revocation listener, 2 shared lookup connections before the account is known, bounded only by the D-146 lookup deadline and caps; per-account admission does not cover it. Matches what I asked for in round 1.",
+      "test": null,
+      "decision": "D-181"
+    },
+    {
+      "id": "F-T-030-991",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/delivery.ts",
+      "line": 293,
+      "title": "Production global WORKERS bound is no longer covered by a test; the F-T-016-9 Gate tests now test a class only tests use",
+      "evidence": "The fix replaced Gate(WORKERS) with Admission(WORKERS) on the socket path, so delivery.test.ts:130-152 ('socket authorization gate', F-T-016-9) now tests only the exported Gate class, which production no longer uses. Mutation: replacing authorizations.run('socket', ...) with a pass-through left delivery.test.ts (10/10), admission-review-901.test.ts (1/1) and backend.test.ts -t F-T-016-9 (1/1) all passing (the per-recipient slot now gives that scenario a stronger bound). Swapping the order of the two slots is also uncaught. Not a defect at head: the delivery queue already caps concurrent jobs at WORKERS and the order is correct. Suggestion for the backlog: point the two Gate unit tests at Admission (or delete Gate and its tests in a later cleanup) and add an Admission ordering test (a same-account waiter holds no global slot). Restored; git status clean.",
+      "test": null,
+      "decision": null
+    }
+  ]
+}

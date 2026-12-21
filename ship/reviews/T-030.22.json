@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "PASS",
+  "reviewed_head": "bf1d09bf38f8535346b501804664d0562201b873",
+  "base": "8e6d8f06cf21bc048c2082cb828c170170ba900c",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-5",
+    "agent_id": "48362520-97f9-460d-be97-3481f444689d"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/routes.ts"
+  ],
+  "written_at": "2026-12-21T00:27:03.730290+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-030-901",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/delivery.ts",
+      "line": 343,
+      "title": "Socket authorization now has its own one-slot-per-recipient admission class (D-181), taken before the global bound",
+      "evidence": "delivery.ts:339-346 wraps every per-event authorization in recipientAuthorizations.run(session.accountId, connection.signal, deadline, ...) then authorizations.run('socket', ...), then transactWithin with the remaining budget. Mutation (recipient slot removed) fails admission-review-901.test.ts:93 with 'sent' instead of 'waiting'; restored, passes. Release on abort, expiry, inner failure and throw confirmed by probe; no REST slot is used by socket work.",
+      "test": "projects/yaarian/services/backend/src/admission-review-901.test.ts; ship/reports/review-artifacts/T-030/pr135-r2-opus-probe.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-902",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/admission.test.ts",
+      "line": 135,
+      "title": "P4 now covers release after an admitted handler throws 503",
+      "evidence": "The handler counts entries only after sessionViewer admits; three 503s need three entries, then 200. Removing release?.() in around() fails the case with entered 1 instead of 2; restored, 3/3 pass.",
+      "test": "projects/yaarian/services/backend/src/admission.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-903",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/config.ts",
+      "line": 63,
+      "title": "PR body states the capacity arithmetic",
+      "evidence": "gh pr view 135 at head bf1d09b: 2 + 1 per account; 2 + 1 + 3 + 2 = 8 <= 10; three saturated accounts hold 9 and leave 1; four can exhaust the pool; at most WORKERS = 4 socket authorizations, each a different account. Arithmetic checked and correct; the margin is correctly described as a startup check, not reserved capacity.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-030-921",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/config.ts",
+      "line": 63,
+      "title": "Slot-size check now has a margin of 2 and boundary tests",
+      "evidence": "Refine is DB_VIEWER_SLOTS + SOCKET_AUTHORIZATION_SLOTS + DB_PRE_AUTH_POOL_SIZE + FOREGROUND_ADMISSION_MARGIN <= DB_FOREGROUND_POOL_SIZE, using the same constant delivery.ts uses. config.test.ts accepts exact boundaries (2,3,8), (4,3,10), (1,2,6) and rejects (2,3,7), (2,3,6), (4,3,9), (1,2,5), each of which the old '<' check accepted. 21/21 pass.",
+      "test": "projects/yaarian/services/backend/src/config.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-922",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/admission.ts",
+      "line": 113,
+      "title": "Shared pre-auth pool stated as a known limit",
+      "evidence": "PR body 'Known limit': 3 pre-auth connections, 1 held by the revocation listener, 2 shared lookup connections before the account is known, bounded only by the D-146 lookup deadline and caps; per-account admission does not cover it. Matches what I asked for in round 1.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-030-991",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/delivery.ts",
+      "line": 293,
+      "title": "Production global WORKERS bound is no longer covered by a test; the F-T-016-9 Gate tests now test a class only tests use",
+      "evidence": "The fix replaced Gate(WORKERS) with Admission(WORKERS) on the socket path, so delivery.test.ts:130-152 ('socket authorization gate', F-T-016-9) now tests only the exported Gate class, which production no longer uses. Mutation: replacing authorizations.run('socket', ...) with a pass-through left delivery.test.ts (10/10), admission-review-901.test.ts (1/1) and backend.test.ts -t F-T-016-9 (1/1) all passing (the per-recipient slot now gives that scenario a stronger bound). Swapping the order of the two slots is also uncaught. Not a defect at head: the delivery queue already caps concurrent jobs at WORKERS and the order is correct. Suggestion for the backlog: point the two Gate unit tests at Admission (or delete Gate and its tests in a later cleanup) and add an Admission ordering test (a same-account waiter holds no global slot). Restored; git status clean.",
+      "test": null,
+      "decision": null
+    }
+  ]
+}
