@@ -1728,3 +1728,9 @@ WSL (as your normal user):
   warm-up function and H-144.
   - Assigned to a Claude implementer, not Sol: lock and deadlock topics triggered Sol provider flags before.
   - Starts after #142 merges and a slot frees.
+- ~00:25 Dec 21: #142 Opus restack PASS at 9a139a6, recorded as T-030.48 (f368ccbc). Diff parity holds; no conflicts
+  with 6a's narrow pass; 6 of 7 mutations were caught.
+  - Backlog MINORs: 1511 (the 1202 expiry test allows 150 ms of setup and flaked once under load) and 1512 (no test
+    pins the era-row-first order).
+  - The reviewer hit a dcg block (redirect to a variable path) and reran with literal paths. Logged.
+  - MERGE-READY #142 at 9a139a6 if CI is green: Astra T-030.47 + Opus T-030.48 PASS at the head, no FAIL there.

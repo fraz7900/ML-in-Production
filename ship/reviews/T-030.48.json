@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "PASS",
+  "reviewed_head": "9a139a66028b44454962cbd03e91a4251a7f3436",
+  "base": "93118746fb3421bae8f68293ebe62560373d3e7e",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-5",
+    "agent_id": "f368ccbc-1411-47d6-acbd-eb4d3475898a"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/v3.ts"
+  ],
+  "written_at": "2026-12-21T03:46:05.651083+00:00",
+  "gate": "PASS",
+  "findings": {
+    "task": "T-030",
+    "pr": 142,
+    "review": "Opus second reviewer, restack-only check after merge-main chore",
+    "head": "9a139a66028b44454962cbd03e91a4251a7f3436",
+    "base": "origin/main 93118746fb3421bae8f68293ebe62560373d3e7e (merge-base = origin/main)",
+    "reviewed_own_diff": "47e1ab8..6a296f4",
+    "verdict": "PASS",
+    "verdict_basis": "PASS citing D-195: no new or regression BLOCKER/MAJOR. F-T-030-1242's slow-client-body case stays open and accepted under D-195. F-T-030-1511 and F-T-030-1512 are MINOR, out-of-diff, backlog.",
+    "summary": "Restack check of PR #142 at 9a139a6, a plain merge of origin/main 9311874 into 6a296f4; the merge-base is origin/main. (1) Diff parity: for app.ts, delivery.ts and consent-v3-delivery.test.ts, the +/- lines of `git diff origin/main HEAD` match `git diff 47e1ab8 6a296f4` exactly. consent/v3.ts differs only by the untilRelease extraction and the releasedAtDeadline refactor, which main already has from #141. That is 10 lines; there are no other differences. `git diff 6a296f4 HEAD -- consent/v3.ts` shows only main's D-186 code: budgetExpired import, the Pick<Arrival> signature, beforeDeadline, the onSend hold, and `beforeDeadline(timing, rate.check(...))` on confirm. The implementer's report is correct. (2) Semantics. The PUT echo is held by changeWithin: COMMIT, then `await release()` (untilRelease to t+2 s), then dispatch, so it is never earlier than t+2 s. The onSend hook runs after dispatch. Its untilRelease finds the time already spent, so it cannot delay or duplicate the echo; dispatch is called once and onSend only delays the payload. A transaction that aborts dispatches nothing, and a committed 409 refusal returns before deliver(). The PUT has no rate check, so the 1242 race (beforeDeadline) is not needed there. changeWithin computes its budget the same way as inBudget (Math.floor(remainingMs(deadline)) at call time), so a slow PUT body still ends in the same in-budget 503; the over-t+2 s case is the accepted D-195 slow-body limit. The 1301 single-statement bothToggles and the 1302 authorize-on-every-protocol fix are both intact. The barrier is still taken first on 6b's mint path: orderedDelivery.mint calls openPairRequest, which runs readServingEra (`consent_era FOR SHARE`) before keyedActiveFriendship's A/P keys. readServingEra is byte-identical between 6a296f4 and HEAD; main changed only the barrier's own side, with a plain read first and one lock budget, and that cannot deadlock with a FOR SHARE taken first. (3) Tests: `npm ci --ignore-scripts` (committed lockfile), `npm run build:shared`, backend typecheck clean. Single files: consent-v3-delivery 9/9, consent-v3-routes 17/17 (1 of 4 runs had 1 failure, see 1511), pr141-opus-1221-1223 3/3, consent-era 26/26, lock-sites 25/25, lock-sites.c-key 8/8, delivery 10/10, consent-receipts 32/32, app 12/12. (4) Mutations, each applied with Edit and restored; the tree was verified clean at 9a139a6 afterwards. A: dispatch before release in changeWithin: 2 tests fail (echo test, 1303). B: skip authorize on v3 sockets: 1302 and the legacy-producer test fail. F: mutual = mine || friend: 1301 and 1323 fail. G: bothToggles split into two statements: 1301 fails. C: onSend hold removed: 1241 fails, and all 9 delivery tests still pass, so 6b does not rely on onSend. E: confirm rate check without beforeDeadline: 1242 fails. H: era read after the pair keys in openPairRequest: not caught by any listed file, nor by pr139-r2/r3 (see 1512). No semantic conflict between 6b's delivery and 6a's D-186 narrow pass.",
+    "findings": [
+      {
+        "id": "F-T-030-1242",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+        "line": 62,
+        "title": "W5 reply can be later than t+2 s by the client's own body upload time (slow-client-body case)",
+        "evidence": "Carried over from #141, accepted under D-195. On this head confirm still wraps the rate check in beforeDeadline (v3.ts:237), and the PUT path through changeWithin uses the same ingress-derived budget as inBudget (v3.ts:225). Only the accepted slow-body case remains. It leaks nothing about the friend's toggle or server state.",
+        "test": "consent-v3-routes.test.ts '1242 W5 bounds confirm rate check after slow body' passes; it fails when beforeDeadline is removed (mutation E).",
+        "decision": "D-195"
+      },
+      {
+        "id": "F-T-030-1511",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 326,
+        "title": "1202 expiry test is load-sensitive: 1 failure in 4 single-file runs",
+        "evidence": "The first run of src/consent-v3-routes.test.ts failed 'seals the offer expiry at t+60 s from ingress however long the lock wait (W5, F-T-030-1202)' (2118 ms; 16/17 passed). Load average was about 3.9, with Astra's parallel run on the same Postgres. The next 3 runs passed 17/17. The test reads Date.now() before the held-lock PUT and allows only 150 ms between that and ingress (lines 323-327). The file is unchanged by #142, and #142 does not change how arrivedAt or the seal is computed. The exact assertion text was not captured: my output filter dropped it, and I did not repeat the run under load.",
+        "test": "Not a saved reproduction; not reproduced at low load. Suggested hardening: take `before` immediately before put() inside heldFor, or widen the upper bound to cover the lock setup.",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-1512",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+        "line": 101,
+        "title": "No test pins era-row-first lock order in openPairRequest (used by 6b's dispatch mint)",
+        "evidence": "Mutation H swapped readServingEra and keyedActiveFriendship in openPairRequest, putting the pair keys before the era row FOR SHARE. consent-v3-delivery, consent-v3-routes, lock-sites, lock-sites.c-key, consent-era, pr139-r2-repro and pr139-r3-repro all still passed. The current code is correct and unchanged since 6a296f4 (readServingEra at line 86 there). keyedActiveFriendship takes only ACCESS SHARE plus advisory keys, so I found no deadlock with the barrier even under the mutation. This is a gap in pinning the D-180 order, not a defect.",
+        "test": "Suggested: a lock-sites style assertion that every pair-request path (GET, PUT, confirm, orderedDelivery.mint) issues `consent_era FOR SHARE` as its first locking statement.",
+        "decision": null
+      }
+    ]
+  }
+}
