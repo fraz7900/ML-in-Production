@@ -1,0 +1,17 @@
+{
+  "summary": "PR #151 round 2, 217b2db to ef4ec8f4139269eac89d24ff6140ea5496897ba9. F-T-019-2601 fixed. The mock uses 127.0.0.1:2376 and rejects any message other than webhook_stack_docker_failed:1, explicitly excluding the address. F-T-019-2621 fixed. dedicatedContainer uses parseDockerInspect, which discards the parser error and throws only webhook_stack_inspect_invalid_json. The malformed-input test requires that exact message. npm ci --ignore-scripts succeeded and npx vitest run src/webhook-stack-env.test.ts passed 32/32. Only loopback addresses were added. Four unchanged wildcard literals remain. PASS",
+  "findings": [
+    {
+      "id": "F-T-019-2641",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/webhook-stack.test.ts",
+      "line": 186,
+      "title": "Wildcard addresses remain in unchanged test code",
+      "evidence": "0.0.0.0 is an unspecified wildcard address outside loopback. TCP listen and UDP bind use it at lines 186 and 188. webhook-stack-env.test.ts uses it in a rejection fixture at line 84 and explicitly permits it at line 150. All four occurrences are unchanged. Preserve wildcard test coverage and clarify the exception in the review criterion.",
+      "test": "git diff -U99999 217b2db ef4ec8f | grep -E '^[ +].*0[.]0[.]0[.]0' returns four context lines and no additions.",
+      "decision": null
+    }
+  ]
+}

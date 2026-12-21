@@ -2100,3 +2100,4 @@ WSL (as your normal user):
 - ~02:35 Dec 21: #150 Astra D-208 delta PASS at ce9f25d, recorded as T-031.5.
 - ~02:40 Dec 21: #151 fix pass committed as ef4ec8f (loopback test address; invalid inspect JSON gives a fixed code; 32 passed, 7 skipped). Round 2 started: Astra on codex-personal, Opus on claude5. Running: #150 Opus delta, #151 Astra r2, #151 Opus r2.
 - ~02:45 Dec 21: #150 Opus D-208 delta PASS, recorded as T-031.6. READY FOR THE HUMAN TO MERGE (scripts/**): Astra T-031.5 and Opus T-031.6 PASS at ce9f25d. Older FAILs are at earlier heads only. Shadow note (F-T-031-201, MINOR): root-level-only PRs never overlap subdirectory base changes; this is deliberate and recorded for the shadow table.
+- ~02:50 Dec 21: #151 Astra round 2 PASS, recorded as T-019.124 (2641: wildcard 0.0.0.0 literals, pre-existing, backlog).
