@@ -44,7 +44,7 @@ export async function consents(db: PoolClient, friendshipId: string): Promise<Se
 }
 
 export async function warmUp(db: PoolClient, friendship: FriendRow, now: Date, deliver: Deliver,
-  { config, delivery }: Services): Promise<boolean> {
+  { config, delivery, notice }: Services): Promise<boolean> {
   if (friendship.removed_at) return false;
   if (friendship.warmed_up_at) return true;
   const { id, account_a, account_b } = friendship;
@@ -58,6 +58,9 @@ export async function warmUp(db: PoolClient, friendship: FriendRow, now: Date, d
       const state = projectConsentState(id, enabled.has(account), false, true);
       queueConsent(deliver, delivery, friendship, account, state);
     }
+    // The notice job after the warm events (D-210): `dispatch` runs the queued events before the required actions, so a rise
+    // that needed this edge always follows the warm event. Every caller of `warmUp` is covered here.
+    deliver.required(async () => { notice?.enqueue(id); });
   }
   return true;
 }

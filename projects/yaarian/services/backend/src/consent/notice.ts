@@ -157,8 +157,10 @@ async function readNotice(db: Db, friendshipId: string): Promise<NoticeRow | und
   `, [friendshipId]);
 }
 
-const mutualAndLive = (row: NoticeRow) => row.removed_at === null && row.status_a === "active" && row.status_b === "active" &&
-  !row.is_blocked && row.on_a && row.on_b;
+// The rise needs the SAVED warm edge (F-T-029-1541, D-210): `warmUp` saves it, queues the warm event and then this job, so the rise
+// always follows the warm event, and `announced` never moves for a pair whose edge is not saved (the stamp pair stays the to-do).
+const mutualAndLive = (row: NoticeRow) => row.removed_at === null && row.warmed_up_at !== null && row.status_a === "active" &&
+  row.status_b === "active" && !row.is_blocked && row.on_a && row.on_b;
 const sameStamps = (row: NoticeRow, stamps: { a: string; b: string }) => row.stamp_a === stamps.a && row.stamp_b === stamps.b;
 
 // What the legacy rise authorizes at dispatch (routes.ts), by the stamp pair instead of the friendship's write stamp: still friends,
@@ -196,8 +198,10 @@ export async function runNoticeJob(services: Services, friendshipId: string): Pr
   });
 }
 
-// The sweep's second disjunct: mutual, both accounts active, not blocked, not removed, and the stamp pair differs from announced.
-// A suspended or blocked pair is excluded, or it would be re-found every sweep for ever.
+// The sweep's second disjunct: mutual, both accounts active, not blocked, not removed, the warm edge saved, and the stamp pair
+// differs from announced. A suspended or blocked pair is excluded, or it would be re-found every sweep for ever. The design's first
+// disjunct (computed-warm with the edge not saved) is served by `warmEligibleFriendships` (the 1 s loop), which saves the edge and,
+// through `warmUp`, queues this job; an unsaved pair is not returned here, or it would take a pending and a page slot every sweep.
 export async function findNoticePairs(db: Db, after = ""): Promise<string[]> {
   const { rows } = await db.query<{ id: string }>(`
     SELECT f.id FROM friendships f
@@ -205,7 +209,7 @@ export async function findNoticePairs(db: Db, after = ""): Promise<string[]> {
     JOIN consent_owners oa ON oa.friendship_id = f.id AND oa.account_id = f.account_a
     JOIN consent_owners ob ON ob.friendship_id = f.id AND ob.account_id = f.account_b
     JOIN pair_notice n ON n.friendship_id = f.id
-    WHERE f.id > $1 AND f.removed_at IS NULL
+    WHERE f.id > $1 AND f.removed_at IS NULL AND f.warmed_up_at IS NOT NULL
       AND EXISTS (SELECT 1 FROM consents WHERE friendship_id = f.id AND account_id = f.account_a)
       AND EXISTS (SELECT 1 FROM consents WHERE friendship_id = f.id AND account_id = f.account_b)
       AND NOT EXISTS (SELECT 1 FROM blocks WHERE (blocker = f.account_a AND target = f.account_b) OR (blocker = f.account_b AND target = f.account_a))

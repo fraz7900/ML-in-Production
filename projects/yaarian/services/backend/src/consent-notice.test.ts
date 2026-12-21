@@ -91,7 +91,7 @@ describe.skipIf(skipDbTests)("T-029 S2b notice job (requires compose; YAARIAN_DB
         ...await Promise.all([v3(f, f.a, round % 2 === 1), legacy(f, f.b, round % 3 === 0)]),
         ...await Promise.all([legacy(f, f.a, round % 2 === 0), v3(f, f.b, round % 3 !== 0)]),
       ];
-      expect(replies.map(reply => reply.statusCode)).toEqual(replies.map(() => 200));
+      expect(replies.map(reply => reply.statusCode), JSON.stringify(replies.map(reply => reply.body))).toEqual(replies.map(() => 200));
     }
     await app.notice.drain();
     const after = app.notice.counters();

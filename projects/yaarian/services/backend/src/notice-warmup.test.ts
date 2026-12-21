@@ -122,13 +122,20 @@ describe.skipIf(skipDbTests)("T-029 S2b-3 rise needs the saved warm edge (requir
     await bothOn(plain, f);
     expect(await edgeSaved(f)).toBe(false);
     const looping = await build(true);
-    const viewer = await watch(looping, f.a);
-    await until(() => mutualPushes(f.a) === 1, 12_000);
-    await looping.app.notice.drain();
-    expect(await edgeSaved(f)).toBe(true);
-    expect(viewer.mutualFlags()).toEqual([false, true]);
-    expect(await announced(f)).toEqual({ announced_a: (await stamps(f))[0], announced_b: (await stamps(f))[1] });
-    expect(mutualPushes(f.b)).toBe(0);
+    try {
+      const viewer = await watch(looping, f.a);
+      await until(() => mutualPushes(f.a) === 1, 12_000);
+      await looping.app.notice.drain();
+      expect(await edgeSaved(f)).toBe(true);
+      expect(viewer.mutualFlags()).toEqual([false, true]);
+      expect(await announced(f)).toEqual({ announced_a: (await stamps(f))[0], announced_b: (await stamps(f))[1] });
+      expect(mutualPushes(f.b)).toBe(0);
+    } finally {
+      // Closed here: its loop would otherwise save the unsaved edges of the later tests' pairs.
+      for (const socket of looping.app.websocketServer.clients) socket.terminate();
+      await looping.app.close();
+      apps.splice(apps.indexOf(looping.app), 1);
+    }
   });
 
   it("a save whose queue call was lost is recovered by the sweep, and the rise is sent", async () => {
