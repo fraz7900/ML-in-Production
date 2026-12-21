@@ -29,7 +29,10 @@ and leaves at once.
   and production start only with `LIVEKIT_WEBHOOK_ENABLED=true`, `LIVEKIT_ROOM_SCOPE=exclusive`, a fixed nonzero
   `LIVEKIT_WEBHOOK_PORT` and the sweep off; there is no "sweep is scheduled" condition. The sweep gates (§4.5) are a
   post-M1 task. The listener binds `127.0.0.1` inside a plugin of `buildApp` that registers the call and token routes
-  after the bind (T-019.1g-i).
+  after the bind (T-019.1g-i). The webhook port is reserved only while the webhook is enabled.
+  For M1 `LIVEKIT_ROOM_SCOPE=exclusive` is a deployment assertion (one dedicated LiveKit per environment, §5) and no
+  code reads it: rooms that are not calls are ignored with a count, exactly as in `own_calls`, and orphan cleanup (§4.4) is
+  post-M1.
 - Accept only `application/webhook+json`, UTF-8, no content encoding. Cap 64 KiB including chunked bodies (413;
   unsupported format 415). Scoped buffer parser; reject invalid UTF-8; the string must round-trip byte for byte. No
   prior JSON parsing, trimming or reserialization.
@@ -180,7 +183,9 @@ delete; never fabricate a call. In `own_calls` scope orphans are ignored (§5).
 - Retry uncertain work with T-016's increasing delay capped at 30 s. Raise fixed `room_cleanup_stuck` at the
   configured attempts or age (defaults 5 or 60 s), preserved across restart. Delays only schedule; no timer, token
   expiry or alert clears a record.
-- When `LIVEKIT_SWEEP_ENABLED` (required outside dev/test, §1), sweep at startup and every
+- **D-188 (M1):** the sweep stays off outside development and test and config validation refuses it in staging and
+  production (§1). The sweep-gates design below is post-M1. The rest of this section describes the sweep where it is enabled.
+- When `LIVEKIT_SWEEP_ENABLED` (development and test only for M1, §1), sweep at startup and every
   `LIVEKIT_INVENTORY_INTERVAL_SECONDS` (default 15; tests use 2). One pass: one
   `rooms([])` listing, then at most `LIVEKIT_INVENTORY_ROOMS_PER_PASS` (default 50) in-scope rooms in name order from
   a persisted cursor. Each room goes through the `room_started` rules; each listed participant goes through the §2

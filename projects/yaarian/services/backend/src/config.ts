@@ -65,7 +65,8 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
     REPORT_RETENTION_DAYS: integer(1, 365_000).default(30),
     PORT: integer(0, 65535).default(3000),
   }).superRefine((config, context) => {
-    if (config.PORT !== 0 && config.PORT === config.LIVEKIT_WEBHOOK_PORT) {
+    // The listener reserves its port only when it is enabled (F-T-019-2302).
+    if (config.LIVEKIT_WEBHOOK_ENABLED && config.PORT !== 0 && config.PORT === config.LIVEKIT_WEBHOOK_PORT) {
       context.addIssue({ code: "custom", path: ["LIVEKIT_WEBHOOK_PORT"], message: "livekit_webhook_port_conflict" });
     }
     if (allowLocalDev) return;
