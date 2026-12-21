@@ -13,13 +13,16 @@ import { buildApp } from "./app.js";
 import { vi } from "vitest";
 import * as database from "./db.js";
 import { enforceEraBarrier } from "./consent/era.js";
+import { openReceipt } from "./consent/receipts.js";
 import { lockCallKey, lockPairKeys, transact } from "./db.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 const path = (id: string, version = 3) => `/v${version}/friendships/${id}/call-consent`;
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
-describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips)", { timeout: 30_000 }, () => {
+// Every v3 request is held to t+2 s (W5), so the tests run concurrently, each on its own friendship; only the era test, which moves
+// the stored era every test shares, runs alone.
+describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips)", { timeout: 90_000 }, () => {
   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
   let app: ReturnType<typeof buildApp>;
   let counter = 0;
@@ -55,7 +58,7 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
   type Friends = Awaited<ReturnType<typeof friends>>;
   type Who = RegisterResponse;
 
-  it("F-T-030-1201 GET stays coherent when a concurrent ON crosses warm-up", async () => {
+  it.concurrent("F-T-030-1201 GET stays coherent when a concurrent ON crosses warm-up", async () => {
     const f = await friends(false);
     await suite.pool.query("UPDATE friendships SET since = now() - interval '25 hours' WHERE id = $1", [f.id]);
     const now = database.dbNow;
@@ -65,7 +68,9 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
         await suite.pool.query("INSERT INTO messages (id, friendship_id, sender, text, sent_at) VALUES ($1,$2,$3,'hi',now())",
           [newOpaqueId("msg"), f.id, sender.accountId]);
       }
-      reply(await put(f, f.a, randomUUID()));
+      // Adapted from the reviewer's `reply(await put(...))`: a v3 PUT is held to t+2 s and queues behind the owner row this GET now
+      // holds, so it cannot run inside the GET. A legacy-style ON (a consents row, as the v2 route writes it) can, and is the same race.
+      await suite.pool.query("INSERT INTO consents (friendship_id, account_id) VALUES ($1, $2)", [f.id, f.a.accountId]);
       return snapshotTime;
     });
     try {
@@ -75,7 +80,7 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
     } finally { pause.mockRestore(); }
   });
 
-  it("F-T-030-1202 refuses a PUT parked past the two-second ingress budget without committing it", async () => {
+  it.concurrent("F-T-030-1202 refuses a PUT parked past the two-second ingress budget without committing it", async () => {
     const f = await friends();
     const holder = await suite.pool.connect();
     await holder.query("BEGIN");
@@ -92,7 +97,7 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
     expect(await counts(f)).toEqual({ writers: 0, ops: 0, version: 0 });
   });
 
-  it("F-T-030-1203 releases GET at the W5 deadline and checks confirm against scheduled release", async () => {
+  it.concurrent("F-T-030-1203 releases GET at the W5 deadline and checks confirm against scheduled release", async () => {
     const f = await friends();
     const start = performance.now();
     const { offer } = reply(await get(f, f.a));
@@ -122,12 +127,28 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
     expect(Object.keys(json).sort()).toEqual(["era", "error", "high", "ownVersion", "reason"]);
     return parsed;
   };
+  // Runs `request` while another transaction holds what `hold` takes, releases it after `ms`, and returns the response.
+  async function heldFor<T>(ms: number, hold: (tx: PoolClient) => Promise<void>, request: () => Promise<T>): Promise<T> {
+    let release!: () => void;
+    const done = new Promise<void>(resolve => { release = resolve; });
+    let held!: () => void;
+    const ready = new Promise<void>(resolve => { held = resolve; });
+    const tx = transact(suite.pool, async db => { await hold(db); held(); await done; });
+    await ready;
+    const running = request();
+    await sleep(ms);
+    release();
+    await tx;
+    return running;
+  }
+  const ownerRow = (f: Friends) => (db: PoolClient) => db.query("SELECT 1 FROM consent_owners WHERE friendship_id = $1 AND account_id = $2 FOR UPDATE",
+    [f.id, f.a.accountId]).then(() => undefined);
   const counts = async (f: Friends) => (await suite.pool.query<{ ops: number; writers: number; version: number }>(`
     SELECT (SELECT count(*)::int FROM consent_ops WHERE friendship_id = $1) AS ops,
       (SELECT count(*)::int FROM consent_writers WHERE friendship_id = $1) AS writers,
       (SELECT coalesce(sum(own_version), 0)::int FROM consent_owners WHERE friendship_id = $1) AS version`, [f.id])).rows[0]!;
 
-  it("GET answers a strict reply with era, ownVersion and a high scoped to the writer; the header is required", async () => {
+  it.concurrent("GET answers a strict reply with era, ownVersion and a high scoped to the writer; the header is required", async () => {
     const f = await friends();
     const writer = randomUUID();
     expect(reply(await put(f, f.a, writer, { writeSeq: 4 })).high).toBe(4);
@@ -139,7 +160,7 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
     expect((await send("GET", path(f.id), undefined, undefined, { "Consent-Writer": writer })).statusCode).toBe(401);
   });
 
-  it("never shows the friend's toggle: counters and offers move only with the viewer's own writes (privacy)", async () => {
+  it.concurrent("never shows the friend's toggle: counters and offers move only with the viewer's own writes (privacy)", async () => {
     const f = await friends();
     const before = reply(await get(f, f.a)).offer;
     reply(await put(f, f.b, randomUUID()));
@@ -152,7 +173,7 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
     expect(reply(await get(f, f.b)).offer).toMatchObject({ mine: true, mutual: false, ownVersion: 1 });
   });
 
-  it("refuses with a strict 409 for each reason, and only unseen and warmup commit the writer's high and op", async () => {
+  it.concurrent("refuses with a strict 409 for each reason, and only unseen and warmup commit the writer's high and op", async () => {
     const f = await friends();
     const w = randomUUID();
     const op = randomUUID();
@@ -170,7 +191,7 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
     expect((await counts(cold)).ops).toBe(1);
   });
 
-  it("fences an ON behind another writer's OFF the installation has not seen (concurrent OFF beats ON, 1981)", async () => {
+  it.concurrent("fences an ON behind another writer's OFF the installation has not seen (concurrent OFF beats ON, 1981)", async () => {
     const f = await friends();
     const [w1, w2] = [randomUUID(), randomUUID()];
     reply(await put(f, f.a, w1));
@@ -179,14 +200,14 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
     expect(reply(await put(f, f.a, w2, { writeSeq: 2, base: 2 })).offer.mine).toBe(true);
   });
 
-  it("computes warm-up from a snapshot and never persists warmed_up_at from a v3 route", async () => {
+  it.concurrent("computes warm-up from a snapshot and never persists warmed_up_at from a v3 route", async () => {
     const f = await friends("computed");
     expect(reply(await get(f, f.a)).offer.warmedUp).toBe(true);
     expect(reply(await put(f, f.a, randomUUID())).offer).toMatchObject({ mine: true, warmedUp: true });
     expect((await suite.pool.query("SELECT warmed_up_at FROM friendships WHERE id = $1", [f.id])).rows[0].warmed_up_at).toBeNull();
   });
 
-  it("answers 404 for strangers and removed friendships, 400 for a path/body mismatch, and keeps the writer and op out of replies and logs", async () => {
+  it.concurrent("answers 404 for strangers and removed friendships, 400 for a path/body mismatch, and keeps the writer and op out of replies and logs", async () => {
     const f = await friends();
     const stranger = await user();
     expect((await put(f, stranger, randomUUID())).statusCode).toBe(404);
@@ -205,7 +226,7 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
     expect((await put(f, f.a, randomUUID())).statusCode).toBe(404);
   });
 
-  it("confirms a v3 offer against the owner row, per era and per protocol, once", async () => {
+  it.concurrent("confirms a v3 offer against the owner row, per era and per protocol, once", async () => {
     const f = await friends();
     const { offer } = reply(await put(f, f.a, randomUUID()));
     const confirm = (who: Who, receipt: string, version = 3) => send("POST", `${path(f.id, version)}/confirm`, who, { receipt });
@@ -243,42 +264,41 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
     }
   });
 
-  it("OFF takes the call key shared and the live calls FOR SHARE; ON takes neither, and OFF never ends a call", async () => {
+  it.concurrent("OFF takes the call key shared and the live calls FOR SHARE; ON takes neither, and OFF never ends a call", async () => {
     const f = await friends();
     const w = randomUUID();
     reply(await put(f, f.a, w));
-    const pending = async (hold: (tx: PoolClient) => Promise<void>, request: () => Promise<unknown>) => {
-      let release!: () => void;
-      const done = new Promise<void>(resolve => { release = resolve; });
-      let held!: () => void;
-      const ready = new Promise<void>(resolve => { held = resolve; });
-      const tx = transact(suite.pool, async db => { await hold(db); held(); await done; });
-      await ready;
-      let finished = false;
-      const running = request().then(() => { finished = true; });
-      await sleep(400);
-      const blocked = !finished;
-      release();
-      await tx;
-      await running;
-      return blocked;
-    };
+    // The lock is held 1.5 s, longer than the 1 s lock cap of the consent budget: a request that needs it answers 503 (rolled
+    // back) at the cap, one that does not need it answers 200 at its t+2 s release.
+    const statusUnder = async (hold: (tx: PoolClient) => Promise<void>, request: () => Promise<{ statusCode: number }>) =>
+      (await heldFor(1_500, hold, request)).statusCode;
     const keys = (db: PoolClient) => lockPairKeys(db, [f.a.accountId, f.b.accountId], "shared");
     const callExclusive = async (db: PoolClient) => {
       await keys(db);
       await lockCallKey(db, [f.a.accountId, f.b.accountId], "exclusive");
     };
-    expect(await pending(callExclusive, () => put(f, f.a, randomUUID(), { writeSeq: 1, base: 1 }))).toBe(false);
-    expect(await pending(callExclusive, () => put(f, f.a, w, { enabled: false, writeSeq: 2 }))).toBe(true);
+    expect(await statusUnder(callExclusive, () => put(f, f.a, randomUUID(), { writeSeq: 1, base: 1 }))).toBe(200);
+    expect(await statusUnder(callExclusive, () => put(f, f.a, w, { enabled: false, writeSeq: 2 }))).toBe(503);
+    expect((await counts(f)).version).toBe(2);
     const callId = newOpaqueId("call");
     await suite.pool.query(`INSERT INTO calls (id, friendship_id, caller, callee, state, created_at, ring_expires_at)
       VALUES ($1, $2, $3, $4, 'ringing', now(), now() + interval '60 seconds')`, [callId, f.id, f.a.accountId, f.b.accountId]);
     const mint = (db: PoolClient) => db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [callId]).then(() => undefined);
-    expect(await pending(mint, () => put(f, f.a, randomUUID(), { enabled: false, writeSeq: 1, base: 3 }))).toBe(true);
+    expect(await statusUnder(mint, () => put(f, f.a, randomUUID(), { enabled: false, writeSeq: 1, base: 3 }))).toBe(503);
+    expect((await counts(f)).version).toBe(2);
     expect((await suite.pool.query("SELECT state FROM calls WHERE id = $1", [callId])).rows[0].state).toBe("ringing");
   });
 
-  it("is not mounted when the switch is off: 404 for the v3 routes, the v2 route unchanged", async () => {
+  it.concurrent("seals the offer expiry at t+60 s from ingress however long the lock wait (W5, F-T-030-1202)", async () => {
+    const f = await friends();
+    const before = Date.now();
+    const { offer } = reply(await heldFor(700, ownerRow(f), () => put(f, f.a, randomUUID())));
+    const expiresAt = openReceipt(offer.receipt, f.a.accountId, f.id, 1)!.expiresAt;
+    expect(expiresAt - before).toBeLessThanOrEqual(60_000 + 150); // sealed after a 0.7 s wait it would be 60.7 s
+    expect(expiresAt - before).toBeGreaterThanOrEqual(59_900);
+  });
+
+  it.concurrent("is not mounted when the switch is off: 404 for the v3 routes, the v2 route unchanged", async () => {
     const off = build(1, false);
     try {
       const f = await friends();

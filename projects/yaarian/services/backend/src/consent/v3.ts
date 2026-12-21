@@ -2,11 +2,14 @@ import {
   CallConsentConfirm, CallConsentConfirmed, CONSENT_WRITER_HEADER, ConsentNonce, friendshipWarmedUp, FriendshipId,
   OrderedConsentOffer, OrderedConsentReply, OrderedConsentUpdate, ResourceRevision, type CallConsentState,
 } from "@yaarian/shared";
-import type { FastifyInstance } from "fastify";
-import type { PoolClient } from "pg";
+import type { FastifyInstance, FastifyRequest } from "fastify";
+import { setTimeout as sleep } from "node:timers/promises";
+import type { Pool, PoolClient } from "pg";
 
+import { deadlineAfter, REQUEST_BUDGET_MS, remainingMs, requestDeadline, type Deadline } from "../auth/deadline.js";
 import { viewer } from "../auth/routes.js";
-import { dbNow, lockCallKey, one, transact } from "../db.js";
+import { transactWithin, type BudgetCaps } from "../budget.js";
+import { dbNow, lockCallKey, one } from "../db.js";
 import { keyedActiveFriendship, otherFriend, type FriendRow } from "../friends.js";
 import { HttpError, param, parse, requireSame } from "../http.js";
 import type { Services } from "../services.js";
@@ -19,29 +22,65 @@ import { issueOffer, openReceipt } from "./receipts.js";
  * when CONSENT_V3_ENABLED is on (app.ts). Lock classes: GET, ON and confirm are pair requests (the era row FOR SHARE first,
  * then A shared, P shared, then the viewer's owner and writer rows FOR UPDATE); OFF also takes the call key C shared, and the pair's live
  * calls FOR SHARE after the writer row, and never ends a call (D-147). No friend row or friend consent row is locked.
- * Warm-up is computed from a snapshot and never persisted here. Events and pushes are slice 6b; nothing is delivered yet.
+ * Warm-up is computed from a snapshot and never persisted here, and it is read AFTER the owner-row lock, so the reply never
+ * pairs a pre-wait warm-up with a post-wait toggle (F-T-030-1201). Events and pushes are slice 6b; nothing is delivered yet.
+ * W5 budgets (F-T-030-1202): each route runs under the 2 s ingress budget with a 1.5 s statement and 1 s lock cap and the
+ * remaining budget per statement (budget.ts), aborting at zero with 503 and a rollback; GET, PUT and confirm, errors too,
+ * are released at t+2 s after the transaction has finished; offers are sealed with expiry t+60 s from ingress, not from
+ * sealing; a confirm whose receipt expires at or before its scheduled release gets 410 (F-T-030-1203).
  * The writer and op nonces are never echoed or logged: they appear only in the request.
  */
-interface PairRequest { friendship: FriendRow; scope: OrderedConsentScope }
+type PairScope = Omit<OrderedConsentScope, "warmedUp">;
+interface PairRequest { friendship: FriendRow; scope: PairScope; arrivedAt: number }
+interface Arrival { deadline: Deadline; arrivedAt: number }
+const CONSENT_CAPS: BudgetCaps = { statementCapMs: 1_500, lockCapMs: 1_000 };
 
+// Ingress t is stamped by markIngress before the body is read (auth/deadline.ts); `arrivedAt` is its wall-clock time.
+function arrival(request: FastifyRequest): Arrival {
+  const deadline = requestDeadline(request) ?? deadlineAfter(REQUEST_BUDGET_MS);
+  return { deadline, arrivedAt: Date.now() - (performance.now() - (deadline.expiresAt - REQUEST_BUDGET_MS)) };
+}
+
+// Release at t+2 s, errors too (W5). The work has already settled, so a held reply holds no lock and no connection.
+async function releasedAtDeadline<T>({ deadline }: Arrival, work: () => Promise<T>): Promise<T> {
+  const settled = await work().then((value) => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
+  const wait = remainingMs(deadline);
+  if (wait > 0) await sleep(wait);
+  if (!settled.ok) throw settled.error;
+  return settled.value;
+}
+
+const inBudget = <T>(pool: Pool, { deadline }: Arrival, operation: (db: PoolClient) => Promise<T>) =>
+  transactWithin(pool, Math.floor(remainingMs(deadline)), operation, CONSENT_CAPS);
+
+// Fresh read, called after the owner-row lock (F-T-030-1201): `warmed_up_at` and the counts come from the same wait.
 async function warmedUpNow(db: PoolClient, friendship: FriendRow, { config }: Services): Promise<boolean> {
-  if (friendship.warmed_up_at) return true;
-  const { id, account_a, account_b, since } = friendship;
+  const { id, account_a, account_b } = friendship;
+  const fresh = (await one<{ warmed: boolean; since: Date }>(db, "SELECT warmed_up_at IS NOT NULL AS warmed, since FROM friendships WHERE id = $1", [id]))!;
+  if (fresh.warmed) return true;
   const counts = (await one<{ a: number; b: number }>(db, `
     SELECT count(*) FILTER (WHERE sender = $2)::int AS a, count(*) FILTER (WHERE sender = $3)::int AS b
     FROM messages WHERE friendship_id = $1
   `, [id, account_a, account_b]))!;
-  return friendshipWarmedUp({ messagesFromA: counts.a, messagesFromB: counts.b, friendsSince: since }, config.warmup, await dbNow(db));
+  return friendshipWarmedUp({ messagesFromA: counts.a, messagesFromB: counts.b, friendsSince: fresh.since }, config.warmup, await dbNow(db));
+}
+
+// Locks the viewer's owner and writer rows (this is the wait), then reads the warm-up for the decision (a write's own toggle
+// is decided under that lock). `loadOrderedConsent` reads only the friendship and account ids of the scope.
+async function loadThenWarm(db: PoolClient, services: Services, { friendship, scope }: PairRequest, writer: string) {
+  const rows = await loadOrderedConsent(db, { ...scope, warmedUp: false }, writer);
+  return { rows, scope: { ...scope, warmedUp: await warmedUpNow(db, friendship, services) } };
 }
 
 // The era fence first, as the legacy routes do (D-180, F-T-030-1121): a process whose configured era is not the stored era
 // serves nothing, and the barrier and every consent transaction share one lock order. Then the keys (A, P), then C for an OFF.
-async function openPairRequest(db: PoolClient, services: Services, id: string, me: string, off: boolean): Promise<PairRequest> {
+async function openPairRequest(db: PoolClient, services: Services, id: string, me: string, off: boolean,
+  arrivedAt: number): Promise<PairRequest> {
   const era = await readServingEra(db, services.config.CONSENT_ERA);
   const friendship = await keyedActiveFriendship(db, id, me);
   const friend = otherFriend(friendship, me);
   if (off) await lockCallKey(db, [me, friend], "shared");
-  return { friendship, scope: { friendshipId: id, account: me, friend, era, warmedUp: await warmedUpNow(db, friendship, services) } };
+  return { friendship, scope: { friendshipId: id, account: me, friend, era }, arrivedAt };
 }
 
 // Plain read: the friend's own row is never locked, and only the viewer's toggle can show through `mutual`.
@@ -49,19 +88,22 @@ async function consentOn(db: PoolClient, friendshipId: string, account: string):
   return !!(await one(db, "SELECT 1 FROM consents WHERE friendship_id = $1 AND account_id = $2", [friendshipId, account]));
 }
 
-async function sealOffer(db: PoolClient, { scope }: PairRequest, state: Omit<CallConsentState, "revision">, ownVersion: number) {
+async function sealOffer(db: PoolClient, { scope, arrivedAt }: PairRequest, state: Omit<CallConsentState, "revision">, ownVersion: number) {
   const owner = (await one<{ generation: string }>(db,
     "SELECT generation::text FROM consent_owners WHERE friendship_id = $1 AND account_id = $2", [scope.friendshipId, scope.account]))!;
-  const { receipt } = issueOffer(state, scope.account, owner.generation, scope.era);
+  const { receipt } = issueOffer(state, scope.account, owner.generation, scope.era, arrivedAt);
   return OrderedConsentOffer.parse({ ...state, receipt, era: scope.era, ownVersion });
 }
 
-async function readReply(db: PoolClient, request: PairRequest, writer: string) {
+// The toggle is read BEFORE the warm-up: warm-up only moves from false to true, so a reply with mine=true always has
+// warmedUp=true, whichever writer (a v3 write, or a legacy ON in development) commits in between (F-T-030-1201, 1221).
+async function readReply(db: PoolClient, services: Services, request: PairRequest, writer: string) {
   const { scope } = request;
-  const rows = await loadOrderedConsent(db, scope, writer);
+  const rows = await loadOrderedConsent(db, { ...scope, warmedUp: false }, writer);
   const mine = await consentOn(db, scope.friendshipId, scope.account);
+  const warmedUp = await warmedUpNow(db, request.friendship, services);
   const mutual = mine && await consentOn(db, scope.friendshipId, scope.friend);
-  const state = { friendshipId: scope.friendshipId, mine, mutual, warmedUp: scope.warmedUp };
+  const state = { friendshipId: scope.friendshipId, mine, mutual, warmedUp };
   return OrderedConsentReply.parse({ offer: await sealOffer(db, request, state, rows.ownVersion), high: rows.high });
 }
 
@@ -70,27 +112,29 @@ async function lockLiveCalls(db: PoolClient, friendshipId: string): Promise<void
   await db.query("SELECT id FROM calls WHERE friendship_id = $1 AND state IN ('ringing', 'accepted') ORDER BY id FOR SHARE", [friendshipId]);
 }
 
-async function writeConsent(db: PoolClient, services: Services, id: string, me: string, update: OrderedConsentUpdate) {
-  const request = await openPairRequest(db, services, id, me, !update.enabled);
-  const rows = await loadOrderedConsent(db, request.scope, update.writer);
+async function writeConsent(db: PoolClient, services: Services, arrival: Arrival, id: string, me: string, update: OrderedConsentUpdate) {
+  const request = await openPairRequest(db, services, id, me, !update.enabled, arrival.arrivedAt);
+  const { rows, scope } = await loadThenWarm(db, services, request, update.writer);
   if (!update.enabled) await lockLiveCalls(db, id);
   // A refusal is a result: the unseen and warm-up refusals commit the writer's high and op, so the transaction commits.
-  const decision = await decideOrderedConsent(db, request.scope, rows, update);
+  const decision = await decideOrderedConsent(db, scope, rows, update);
   if (decision.kind === "refused") return { status: 409, body: decision.conflict } as const;
   const { mine, mutual, warmedUp, ownVersion } = decision.offer;
   const offer = await sealOffer(db, request, { friendshipId: id, mine, mutual, warmedUp }, ownVersion);
   return { status: 200, body: OrderedConsentReply.parse({ offer, high: decision.high }) } as const;
 }
 
-async function confirmOrdered(db: PoolClient, services: Services, id: string, me: string, receipt: string) {
-  const { scope } = await openPairRequest(db, services, id, me, false);
+async function confirmOrdered(db: PoolClient, services: Services, arrival: Arrival, id: string, me: string, receipt: string) {
+  const { scope } = await openPairRequest(db, services, id, me, false, arrival.arrivedAt);
   const owner = (await one<{ generation: string; revision: string | null; value: number | null }>(db, `
     SELECT generation::text, confirmed_revision::text AS revision, confirmed_value AS value FROM consent_owners
     WHERE friendship_id = $1 AND account_id = $2 FOR UPDATE
   `, [id, me]))!;
   const offered = openReceipt(receipt, me, id, scope.era);
   if (!offered) throw new HttpError(409, "conflict");
-  if (Date.now() >= offered.expiresAt) throw new HttpError(410, "receipt_expired");
+  // Checked under the lock against the SCHEDULED release t+2 s, not against now: a receipt that expires at or before the
+  // release is already expired when the client gets the answer (W5, F-T-030-1203).
+  if (offered.expiresAt <= arrival.arrivedAt + REQUEST_BUDGET_MS) throw new HttpError(410, "receipt_expired");
   if (offered.generation !== owner.generation) throw new HttpError(409, "conflict");
   const revision = ResourceRevision.parse(owner.revision === null ? 1 : Number(owner.revision) + Number(owner.value !== offered.value));
   await db.query(`
@@ -105,26 +149,36 @@ export function registerConsentV3(app: FastifyInstance, services: Services): voi
   const path = "/v3/friendships/:id/call-consent";
 
   app.get(path, async (request) => {
-    const me = await viewer(pool, request);
-    const id = param(request, "id", FriendshipId);
-    const writer = parse(ConsentNonce, request.headers[CONSENT_WRITER_HEADER]);
-    return transact(pool, async (db) => readReply(db, await openPairRequest(db, services, id, me, false), writer));
+    const timing = arrival(request);
+    return releasedAtDeadline(timing, async () => {
+      const me = await viewer(pool, request);
+      const id = param(request, "id", FriendshipId);
+      const writer = parse(ConsentNonce, request.headers[CONSENT_WRITER_HEADER]);
+      return inBudget(pool, timing, async (db) =>
+        readReply(db, services, await openPairRequest(db, services, id, me, false, timing.arrivedAt), writer));
+    });
   });
 
   app.put(path, async (request, reply) => {
-    const me = await viewer(pool, request);
-    const id = param(request, "id", FriendshipId);
-    const update = parse(OrderedConsentUpdate, request.body);
-    requireSame(update.friendshipId, id);
-    const { status, body } = await transact(pool, (db) => writeConsent(db, services, id, me, update));
+    const timing = arrival(request);
+    const { status, body } = await releasedAtDeadline(timing, async () => {
+      const me = await viewer(pool, request);
+      const id = param(request, "id", FriendshipId);
+      const update = parse(OrderedConsentUpdate, request.body);
+      requireSame(update.friendshipId, id);
+      return inBudget(pool, timing, (db) => writeConsent(db, services, timing, id, me, update));
+    });
     return reply.code(status).send(body);
   });
 
   app.post(`${path}/confirm`, async (request) => {
-    const me = await viewer(pool, request);
-    const id = param(request, "id", FriendshipId);
-    const { receipt } = parse(CallConsentConfirm, request.body);
-    await rate.check("consentConfirm", me);
-    return transact(pool, (db) => confirmOrdered(db, services, id, me, receipt));
+    const timing = arrival(request);
+    return releasedAtDeadline(timing, async () => {
+      const me = await viewer(pool, request);
+      const id = param(request, "id", FriendshipId);
+      const { receipt } = parse(CallConsentConfirm, request.body);
+      await rate.check("consentConfirm", me);
+      return inBudget(pool, timing, (db) => confirmOrdered(db, services, timing, id, me, receipt));
+    });
   });
 }

@@ -86,15 +86,13 @@ describe.skipIf(skipDbTests)("pr141 opus repro", { timeout: 30_000 }, () => {
     const f = await friends(true);
     const hold = holdOwner(f.id, f.a.accountId);
     await hold.ready;
-    const started = performance.now();
     const pending = send("PUT", path(f.id), f.a, { friendshipId: f.id, enabled: true, writer: randomUUID(), op: randomUUID(),
       writeSeq: 1, base: 0, era: 1 });
     await sleep(3_000);
     hold.release();
     await hold.tx;
     const response = await pending;
-    const elapsed = performance.now() - started;
-    expect(elapsed).toBeLessThan(2_900); // W5: abort at t+2 s, never wait out the lock
+    // (the reviewer's `elapsed` includes this test's own 3 s sleep, so the abort time is shown by the status and the rollback)
     expect(response.statusCode).toBe(503);
     const owner = await suite.pool.query("SELECT own_version::int AS v FROM consent_owners WHERE friendship_id = $1 AND account_id = $2",
       [f.id, f.a.accountId]);
