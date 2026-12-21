@@ -1,0 +1,54 @@
+{
+  "summary": "D-213 narrow check of PR #156 at 913f256 (delta 9d05bee..913f256, matches data/pr156-narrow-delta.diff byte for byte). All three IDs are fixed. Each committed test was run on a git-archive copy of the revision without its fix and failed there, and passes at the head: the 1841 test with the 9d05bee fixture (overlap = the real suite's keys, acquired=false), the 1862 test at c3258ad (got 'all suite lock blocks are leased' with no hint), and the 1842 test at 7b2a173 (winnerStillOwnsBlock=false). At the head, src/test-db.test.ts passes 8/8. The 1221 test passes (3 passed, 2 skipped) while pr146-r2-opus-1641-pairkey.mjs holds keys 1..12 for 25 s. tsc --noEmit and eslint on both changed files are clean. Round-2 repros at the head: pr156-r2-astra-1841.cjs exits 0 unchanged (public lease 2002 held, rotation test passes). pr156-r2-opus-1861.test.ts passes once its embedded copy of the redirect matches the head fixture (sequence only). pr156-r2-astra-1842.cjs needed its SQL extraction adapted to the head's two statements (read, then owner-matched INSERT/UPDATE), and both modes then exit 0 with B keeping block 2 and A getting nothing. No delta-introduced BLOCKER or MAJOR. One MINOR: the release test no longer checks that the freed block is reused.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-030-1841",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/test-db.test.ts",
+      "line": 47,
+      "title": "Private lease table let the rotation test reuse a real suite's pair lock (= F-T-030-1861)",
+      "evidence": "c3258ad changes privateAllocator to redirect only public.suite_lock_seq_block, so every suite leases from the one public table and an occupied forced candidate is skipped by the owner_exists check. New test 'keeps a forced candidate distinct from a live suite's public lease' opens a real suite, forces the private sequence onto its block (setval realBlock+2145) and asserts disjoint keys plus acquired=true. Inserted into the 9d05bee test file (old two-table redirect), it FAILS: acquired false, overlap = the real keys. At c3258ad and at the head it passes. The rotation and release tests now assert by owner and disjointness, not by exact block. Astra pr156-r2-astra-1841.cjs, run unchanged from services/backend at the head, logs 'public lease [ { block: 2002 } ] pair [ 2002000001, 2002000002 ]', the rotation test passes, exit 0 (r2: exit 1). Opus pr156-r2-opus-1861.test.ts with its embedded redirect changed to match the head fixture (saved as pr156-d213-opus-1861-head.test.ts) passes.",
+      "test": "src/test-db.test.ts -t 'keeps a forced candidate' (fails with the 9d05bee fixture, passes at 913f256); node ship/reports/review-artifacts/T-030/pr156-r2-astra-1841.cjs from services/backend (exit 0)",
+      "decision": "D-213"
+    },
+    {
+      "id": "F-T-030-1842",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/test-db.ts",
+      "line": 72,
+      "title": "An older statement snapshot could steal a newly committed live lease during a rotation",
+      "evidence": "913f256 splits the claim into two statements. The first reads the candidate, its owner and owner_exists. The second, in a fresh statement, is either INSERT ... ON CONFLICT DO NOTHING for a free block, or UPDATE ... WHERE block=$1 AND schema_name=$observedOwner AND NOT EXISTS(pg_namespace $observedOwner). A delayed allocator therefore only replaces the exact stale owner it saw. A concurrent winner changes schema_name, and the READ COMMITTED recheck of the updated row then matches 0 rows. The leased block is taken only when rowCount=1. Committed test 'preserves the winning lease when a delayed allocator has an older snapshot' (7b2a173): at 7b2a173 it FAILS with winnerStillOwnsBlock=false, and at the head it passes. The Astra repro is adapted to extract the head's read, INSERT and UPDATE SQL and mirror the loop body (saved as pr156-d213-opus-1842-head.cjs). Both --control and race mode print B:[{block:2}], A:[], live 2, lease owned by B, exit 0 (r2 race mode: both got block 2).",
+      "test": "src/test-db.test.ts -t 'preserves the winning lease' (fails at 7b2a173, passes at 913f256); node ship/reports/review-artifacts/T-030/pr156-d213-opus-1842-head.cjs [--control] from services/backend (exit 0)",
+      "decision": "D-213"
+    },
+    {
+      "id": "F-T-030-1862",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/test-db.ts",
+      "line": 94,
+      "title": "Exhaustion error gave no remedy for leases held by leftover schemas",
+      "evidence": "The error now names the cause (lease rows held by suite_* schemas left behind by killed runs) and the recovery (drop them once their runs have stopped; future suites take over the rows automatically). No automatic dropping was added. Test 'explains how to recover when all suite lock blocks are leased' mocks the candidate read to report a live owner every time. At c3258ad (old message) it FAILS: got 'all suite lock blocks are leased'. At the head it passes. The error path's catch calls close(), so the test leaves no schema behind. Note: 7b2a173 moved the mock to match the head's new read SQL one commit before 913f256, so the test is red at 7b2a173 for an unrelated reason. That intermediate state only affects commit history.",
+      "test": "src/test-db.test.ts -t 'explains how to recover' (fails at c3258ad, passes at 913f256)",
+      "decision": "D-213"
+    },
+    {
+      "id": "F-T-030-1891",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/test-db.test.ts",
+      "line": 194,
+      "title": "Release test no longer checks that the freed block can be leased again",
+      "evidence": "Before, 'releases a block on close so the next suite can lease it' required the reopened suite to get the first suite's keys, which proves the freed block was reused. Now it only checks that the first lease row is gone and that the second suite holds some lease. The row-deletion check still covers release, but the 'next suite can lease it' half of the title is no longer asserted. The narrow brief said to keep each assertion's strength. Suggested fix (no exact block number): get the first block before close, then assert that the second suite's block equals it, unless public.suite_lock_block shows that block owned by another schema that exists in pg_namespace. No acceptance criterion is broken, so this is MINOR and does not gate.",
+      "test": "By inspection of the 9d05bee..913f256 diff of the release test.",
+      "decision": "D-213"
+    }
+  ]
+}

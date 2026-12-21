@@ -12,13 +12,14 @@
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2",
   "files_changed": [],
   "commands_run": [
-    "#155 round-1 fix pass: S2b-3 head (see message); Astra repros first (7348c00), tests-first commits, then fixes for 1541 (D-210 Option B), 1542 (stamp pair in the push statement), 1543 (cap 1000 + paging sweep), 1544/1545 tests; single files green; no full suite on this head"
+    "S2b-1 #153, S2b-2 #154, S2b-3 #155 all merged; #155 merged as d16aa4b after Astra T-029.62 and Opus T-029.63 PASS at efc8032",
+    "last suite at efc8032: npm run test:m1 17 backend files red in parallel (timeouts/503 under load), all pass rerun alone (5 needed a second pass); serial rerun stopped at orchestrator request, no numbers; check.sh exit 0"
   ],
   "test_output_tail": "",
   "metrics_files": [],
   "assumptions": [
-    "1541 applied exactly per D-210 (job gate, warmUp enqueue, sweep gate). Guard failures seen mid-pass were another session's advisory lock held in the shared database (pr146_r2_opus app, idle in transaction), not this code."
+    "Scratch under data/ cleaned with agent-scratch-clean; S3 belongs to another implementer."
   ],
   "open_questions": [],
-  "written_at": "2026-12-21T09:20:35.567215+00:00"
+  "written_at": "2026-12-21T09:32:25.359128+00:00"
 }
