@@ -2,6 +2,8 @@
 // `GET call-consent`, which keeps the account locks until S2. The schedule and every assertion are otherwise unchanged;
 // chat's own concurrency with block and request is covered by the 7-way P-deadlock in pair-lock.test.ts.
 import { expect, it } from "vitest";
+import { lockCall } from "./calls/routes.js";
+import { lockAccounts, transact } from "./db.js";
 import { PairLockScenario, type Role, type User } from "./pair-lock-harness.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
@@ -52,3 +54,37 @@ for (const operation of ["block", "request"] as const) {
     }
   }, 20000);
 }
+
+// T-029 S3a: the join check holds the inbox row, the pair keys (lockAccounts), the account rows and the call row when it calls
+// lockCall, so lockCall takes the same keys again. A re-acquired key is granted at once even with an exclusive waiter queued
+// (PostgreSQL counts a held lock locally), so a block waiting for P exclusive cannot invert the order.
+it.skipIf(skipDbTests)("P-deadlock: lockCall re-enters the pair keys the join check holds while a block waits for P exclusive", async () => {
+  const suite = await isolatedDatabase();
+  const s = new PairLockScenario(suite);
+  try {
+    const [a, b] = await s.users(2);
+    const id = await s.callEnabled(a!, b!);
+    const created = await s.send(s.role("setup"), "POST", "/v1/calls", a, { friendshipId: id });
+    const callId = created.json<{ id: string }>().id;
+    const [joiner, blocker] = [s.role("joiner"), s.role("blocker")];
+    let holding!: () => void;
+    let proceed!: () => void;
+    const prelocked = new Promise<void>((resolve) => { holding = resolve; });
+    const gate = new Promise<void>((resolve) => { proceed = resolve; });
+    const join = s.start(() => transact(joiner.pool, async (db) => {
+      await lockAccounts(db, a!.accountId, b!.accountId);
+      await db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [callId]);
+      holding();
+      await gate;
+      return (await lockCall(db, callId)).call.id;
+    }));
+    await prelocked;
+    const block = await s.park(blocker, () => s.send(blocker, "POST", "/v1/blocks", a, { accountId: b!.accountId }), joiner);
+    proceed();
+    expect(await join.promise).toBe(callId);
+    expect((await block.promise).statusCode).toBe(204);
+  } finally {
+    await s.finish();
+    await suite.close();
+  }
+}, 20000);

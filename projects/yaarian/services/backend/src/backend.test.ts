@@ -1483,10 +1483,12 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const { token: jwt, expiresAt } = original.json<{ token: string; expiresAt: string }>();
     await liveKit.deleteRoom(call.id);
     const fault = holdCreateRoom();
-    const terminate = () => {
+    // T-029 S3a: GET call is a projection and writes nothing, so the expiry is persisted by the next mutation, here the mint (the same
+    // lockCall + expireCall + finishCall transaction and the same committed 503 as the old GET). The final check is still a GET.
+    const terminate = (final = false) => {
       if (operation === "block") return block(a, b);
       if (operation === "end") return action(a, call.id, "end");
-      return send("GET", `/v1/calls/${call.id}`, a);
+      return final ? send("GET", `/v1/calls/${call.id}`, a) : token(a, call.id);
     };
     try {
       expect((await token(a, call.id)).statusCode).toBe(503);
@@ -1514,7 +1516,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       expect(await liveKit.listRooms([call.id])).toHaveLength(0);
       expect(Date.parse(expiresAt)).toBeGreaterThan(Date.now());
       expect(replay).toBeNull();
-      expect((await terminate()).statusCode).toBe(operation === "block" ? 204 : 200);
+      expect((await terminate(true)).statusCode).toBe(operation === "block" ? 204 : 200);
     } finally {
       fault.restore();
       await media.close(call.id, []);
@@ -1844,6 +1846,9 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       const call = await pending;
       expect(call.state).toBe("ringing");
       expect((await send("GET", `/v1/calls/${call.id}`, a)).json()).toMatchObject({ state: "expired" });
+      // T-029 S3a: the GET above is a projection and writes nothing; the next mutation (a hang-up of the stale ring) persists the expiry
+      // and emits call.expired, as the old GET did.
+      expect((await action(a, call.id, "cancel")).json()).toEqual({ error: "ring_expired" });
       await expect.poll(() => watcher.events.some((event) => event.type === "call.expired")).toBe(true);
       expect(watcher.events.map((event) => event.type)).not.toContain("call.ringing");
       expect(voip.some((event) => event.payload.callId === call.id)).toBe(false);

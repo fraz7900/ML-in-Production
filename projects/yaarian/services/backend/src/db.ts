@@ -189,7 +189,14 @@ export async function lockAccounts(db: PoolClient, ...ids: string[]): Promise<Ma
 // that account has the higher ID (F-T-029-401, 402). KEY SHARE is not FOR UPDATE: S5 removes it with the account locks.
 export async function lockMembership(db: PoolClient, a: string, b: string): Promise<void> {
   await lockPairKeys(db, [a, b], "exclusive");
-  await db.query('SELECT 1 FROM accounts WHERE id = ANY($1) ORDER BY id COLLATE "C" FOR KEY SHARE', [[a, b]]);
+  await shareAccountRows(db, [a, b]);
+}
+
+// The transitional level-6 account lock of the keyed classes: FOR KEY SHARE in ID order (the order of every legacy account FOR
+// UPDATE), so a later foreign-key check on these rows is already held by this transaction and never a new wait edge (F-T-029-1641).
+// It conflicts only with a legacy account FOR UPDATE. S5 removes it together with those locks.
+export async function shareAccountRows(db: PoolClient, ids: readonly string[]): Promise<void> {
+  await db.query('SELECT 1 FROM accounts WHERE id = ANY($1) ORDER BY id COLLATE "C" FOR KEY SHARE', [ids]);
 }
 
 // Runs plain reads in one REPEATABLE READ snapshot, so a precheck's reply is decided by a state that existed, never by

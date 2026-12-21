@@ -284,6 +284,38 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       if (!allowed) out.push(violation(`S0-8 calls row lock FOR ${lock.mode} outside its function (grants FOR UPDATE, lockCleanup NKU, lockLiveCalls KEY SHARE, consent/off.ts)`, segment, segment.name));
     }
   }
+  // S0-9 (T-029 S3a): the call classes of design section 3. lockCall takes the pair keys through the key function (never the
+  // account-lock helpers) and so no account FOR UPDATE; the read segments (GET call and its projection) take no key, helper or row
+  // lock; the terminal path takes no key or helper and locks only calls. Absent from a source set without these functions.
+  const accountHelpers = new Set(OLD_HELPERS.filter((name) => name !== "lockCall"));
+  const keyTakers = new Set([...(keyFn ? [keyFn.name] : []), CALL_KEY, NOTICE_KEY, "lockMembership"]);
+  const direct = (segment: Segment) => [...inTransaction(segment.text).matchAll(/\b(\w+)\s*\(/g)].map((m) => m[1]!);
+  const lockCall = byName.get("lockCall");
+  if (lockCall && (!keyFn || !direct(lockCall).includes(keyFn.name) || direct(lockCall).some((name) => accountHelpers.has(name)))) {
+    out.push(violation("S0-9 lockCall takes the pair keys through the key function and no account-lock helper", lockCall, lockCall.name));
+  } else if (lockCall && keyFn) {
+    // F-T-029-1662 and 1641 (D-215): in text order the keys shared (an exclusive P would couple every pair path to a mint's RPC),
+    // then the transitional account KEY SHARE (the mint's foreign key must already be held), then the call row FOR UPDATE.
+    const text = inTransaction(lockCall.text);
+    const keyCall = new RegExp(`\\b${keyFn.name}\\s*\\(([^)]*)\\)`).exec(text);
+    const shareRows = /\bshareAccountRows\s*\(/.exec(text);
+    const rowLock = text.search(/\bFOR UPDATE\b/);
+    if (!keyCall || !/"shared"/.test(keyCall[1]!) || !shareRows || shareRows.index < keyCall.index
+      || (rowLock !== -1 && rowLock < shareRows.index)) {
+      out.push(violation("S0-9 lockCall takes the pair keys shared, then shareAccountRows, then the call row FOR UPDATE", lockCall, lockCall.name));
+    }
+  }
+  const terminalPath = ["lockTerminalCall", "terminalAction"];
+  const judged = ["readCall", "GET /V1/CALLS/:CALLID", ...terminalPath].map((name) => byName.get(name))
+    .filter((segment): segment is Segment => segment !== undefined);
+  for (const segment of judged) {
+    const terminal = terminalPath.includes(segment.name);
+    const takesLock = direct(segment).some((name) => forbidden.has(name) || keyTakers.has(name) || (!terminal && name === "lockTerminalCall"))
+      || segmentLocks(segment).locks.some((lock) => !terminal || lock.tables.some((table) => table !== "calls"));
+    if (takesLock) {
+      out.push(violation("S0-9 a call read or terminal path takes no key, account helper or foreign row lock", segment, segment.name));
+    }
+  }
   // S0-5 (P-static): no session-level advisory lock except the one send fence (one lock, one unlock) in media.ts;
   // transaction-scoped keys go on the transaction's own client, never the pool.
   const sites = [...sources].flatMap(([file, source]) => scanSource(file, source));
