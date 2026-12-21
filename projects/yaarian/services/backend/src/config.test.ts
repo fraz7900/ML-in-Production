@@ -111,3 +111,34 @@ describe("server configuration", () => {
     });
   });
 });
+
+describe("foreground capacity check (F-T-030-921, D-181)", () => {
+  // Required: viewer slots + 1 socket-authorization slot + pre-auth pool + a margin of 2 <= foreground pool size.
+  const sizes = (viewerSlots: number, preAuth: number, foreground: number) => ({
+    DEPLOY_ENV: "test", DB_VIEWER_SLOTS: String(viewerSlots), DB_PRE_AUTH_POOL_SIZE: String(preAuth),
+    DB_FOREGROUND_POOL_SIZE: String(foreground),
+  });
+
+  it.each([
+    { viewerSlots: 2, preAuth: 3, foreground: 8 },
+    { viewerSlots: 4, preAuth: 3, foreground: 10 },
+    { viewerSlots: 1, preAuth: 2, foreground: 6 },
+  ])("accepts the smallest foreground pool that keeps a margin of 2: %j", ({ viewerSlots, preAuth, foreground }) => {
+    expect(readConfig(sizes(viewerSlots, preAuth, foreground)).DB_FOREGROUND_POOL_SIZE).toBe(foreground);
+  });
+
+  it.each([
+    { viewerSlots: 2, preAuth: 3, foreground: 7 },
+    { viewerSlots: 2, preAuth: 3, foreground: 6 },
+    { viewerSlots: 4, preAuth: 3, foreground: 9 },
+    { viewerSlots: 1, preAuth: 2, foreground: 5 },
+  ])("rejects a foreground pool that is within the margin of K + 1 + pre-auth: %j", ({ viewerSlots, preAuth, foreground }) => {
+    expect(() => readConfig(sizes(viewerSlots, preAuth, foreground))).toThrow(/foreground pool/);
+  });
+
+  it("keeps the defaults clearly below the foreground size", () => {
+    const config = readConfig({ DEPLOY_ENV: "test" });
+    expect(config.DB_VIEWER_SLOTS + 1 + config.DB_PRE_AUTH_POOL_SIZE).toBe(6);
+    expect(config.DB_FOREGROUND_POOL_SIZE).toBe(10);
+  });
+});

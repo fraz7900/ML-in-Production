@@ -119,16 +119,20 @@ The server serves an ordered-consent **era** (design #106 section 11, W4). The d
 
 - `CONSENT_ERA` equal to the stored era: the server starts and serves.
 - `CONSENT_ERA` higher: the restore barrier runs in one transaction, then the server starts. Every friendship's consent goes OFF on both sides, writer fences, decided ops and confirmations are cleared, counters restart, receipt generations move forward (so every outstanding receipt is refused), and the era is stored. Call eligibility is gone with the consent rows: mint, join and ring need mutual consent.
-- `CONSENT_ERA` lower: startup fails with `consent_era_behind` and nothing changes (a stale configuration or a stale primary).
+- `CONSENT_ERA` lower: startup fails, prints the fixed line `consent_era_behind` and nothing else, and changes nothing (a stale configuration or a stale primary).
+- Another process still holds consent locks (a consent write in flight, or a deadlock) for the 5 s lock wait: startup fails, prints the fixed line `consent_era_blocked` and nothing else, and the barrier is rolled back with nothing stored.
 
-A write made under an older era is refused with 409 era before any effect, and a restored ON is never served. Every ordered write reads the stored era inside its transaction; a process whose configured era differs from it answers 503.
+A write made under an older era is refused with 409 era before any effect (ordered writes, slice 6), and a restored ON is never served once the barrier has run. Every consent write (the v1 and v2 PUT, the v2 confirm, and ordered writes) reads the stored era as its first statement and holds it to COMMIT: a process whose configured era differs from it answers 503 and writes nothing, and the barrier waits for writes in flight. **The fence covers consent writes only.** A stale process keeps serving reads (GET, room tokens, call ring and join) from whatever the database holds, so step 1 below is required, not optional.
 
 To restore a backup:
 
 1. Stop every backend process and confirm none is running (the health endpoint no longer answers).
 2. Restore the database from the backup.
 3. Set `CONSENT_ERA` to a number **greater than every era this deployment has ever used**. Take the number from your own deployment history, never from the backup (the backup holds an older value).
-4. Start the backend. If it fails with `consent_era_behind`, the number was too low: raise it, do not edit `consent_era`.
+4. Start the backend. The executable prints one fixed line on stderr and exits with code 1 when it cannot start:
+   - `consent_era_behind`: the number was too low. Raise it; do not edit `consent_era`. Nothing was changed.
+   - `consent_era_blocked`: an old process is still writing consent. Repeat step 1 (stop it), then start again. Nothing was changed.
+   - `startup_failed`: any other failure (for example the database is unreachable). The line carries no cause and no era value; look at the database and the configuration. Nothing is stored unless the barrier committed.
 
 Eras are never reused: reusing one makes writes from that era valid again. A restore into the same era is undetectable by the software, because nothing in a backup shows that it is one: the bump in step 3 is a deliberate operator step, and a restore that skips it serves the restored consent state. Keep a written list of the eras used.
 
@@ -138,4 +142,4 @@ Profile and intro catalog values come from checked-in lists. The small handle mo
 
 An internal preservation operation sets the retention floor to 365 days from preservation. The cleanup job deletes expired ordinary reports. It never deletes preserved rows, even when their retain-until timestamp has passed. A database trigger also rejects direct deletion of preserved rows. There is no recording path.
 
-Application output contains only a method, registered path pattern or `unknown`, status, duration, and fixed error codes. Startup failure exits with code 1 and emits the fixed `startup_failed` line on stderr.
+Application output contains only a method, registered path pattern or `unknown`, status, duration, and fixed error codes. Startup failure exits with code 1 and emits one fixed line on stderr: `startup_failed`, `deploy_env_required`, or, from the consent era barrier, `consent_era_behind` or `consent_era_blocked` (see "Restoring from a backup").
