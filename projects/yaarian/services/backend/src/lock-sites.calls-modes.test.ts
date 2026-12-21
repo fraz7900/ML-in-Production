@@ -36,7 +36,7 @@ describe("S0-8: row-lock modes on calls", () => {
   });
 
   it("rejects FOR SHARE on calls (the live-call lock back to FOR SHARE would wait for cleanRoom again)", () => {
-    expect(modes(mutate("consent/v3.ts", LIVE, "ORDER BY id FOR SHARE"))).not.toEqual([]);
+    expect(modes(mutate("consent/off.ts", LIVE, "ORDER BY id FOR SHARE"))).not.toEqual([]);
   });
 
   it("rejects FOR SHARE on calls anywhere else too", () => {

@@ -210,8 +210,8 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   for (const segment of all) {
     for (const found of segment.text.matchAll(CALLS_ROW_LOCK)) {
       const mode = found[1]!;
-      const allowed = mode === "NO KEY UPDATE" ? segment.name === "lockCleanup" : mode === "KEY SHARE" && segment.name === "lockLiveCalls";
-      if (!allowed) out.push(violation(`S0-8 calls row lock FOR ${mode} outside its function (grants FOR UPDATE, lockCleanup NKU, lockLiveCalls KEY SHARE)`, segment, segment.name));
+      const allowed = mode === "NO KEY UPDATE" ? segment.name === "lockCleanup" : mode === "KEY SHARE" && segment.name === "lockLiveCalls" && segment.file === "consent/off.ts";
+      if (!allowed) out.push(violation(`S0-8 calls row lock FOR ${mode} outside its function (grants FOR UPDATE, lockCleanup NKU, lockLiveCalls KEY SHARE, consent/off.ts)`, segment, segment.name));
     }
   }
   // S0-5 (P-static): no session-level advisory lock except the one send fence (one lock, one unlock) in media.ts;

@@ -142,8 +142,10 @@ describe.skipIf(skipDbTests)("T-029 S2a consent locks (requires compose; YAARIAN
   });
 
   // F-T-029-1006 (the OFF part), D-200: F's legacy OFF parked at its live-call lock behind a FOR UPDATE holder holds no account row,
-  // so V's call-settings PUT (its own row FOR NO KEY UPDATE) and V's v2 GET complete at once.
-  it("V's call-settings PUT and v2 GET complete while F's legacy OFF waits at the live call behind a grant", async () => {
+  // so V's call-settings PUT (its own row FOR NO KEY UPDATE) completes at once. (V's pair reads take P shared and queue behind the
+  // OFF's P exclusive for as long as a GRANT holds the call row: the timing-only residual D-200 accepts; cleanRoom's holds do not
+  // count, see cleanup-lock-mode.test.ts and the 1023 reproduction.)
+  it("V's call-settings PUT completes while F's legacy OFF waits at the live call behind a grant", async () => {
     const { f, v, id } = await pair();
     const [setup, holder, friend, viewer] = [s.role("setup"), s.role("holder"), s.role("friend"), s.role("viewer")];
     const created = await s.send(setup, "POST", "/v1/calls", v, { friendshipId: id });
@@ -154,9 +156,22 @@ describe.skipIf(skipDbTests)("T-029 S2a consent locks (requires compose; YAARIAN
     const put = await s.observe(viewer, friend, () => s.send(viewer, "PUT", "/v1/me/call-settings", v, { receiveCalls: false, quietHours: null }),
       () => settingsOff(v), 2_000);
     expect(put.kind).toBe("completed");
-    const get = await s.observe(viewer, friend, () => s.send(viewer, "GET", `/v2/friendships/${id}/call-consent`, v), undefined, 2_000);
-    expect(get.kind).toBe("completed");
-    if (get.kind === "completed") expect((await get.response).statusCode).toBe(200);
+  });
+
+  // D-200 item 1 (design "own-state refusal before locks"): a redundant legacy OFF takes no call key, stamp or call lock. A holder of
+  // C exclusive (no P: the artificial minimum) blocks a real OFF at C, and does not block the redundant one.
+  it("legacy: a redundant OFF takes nothing at C; a real OFF waits for the call key", async () => {
+    const { f, v, id } = await pair();
+    const [holder, friend, other] = [s.role("holder"), s.role("friend"), s.role("other")];
+    const cExclusive: Statements = [["SELECT pg_advisory_xact_lock(min(lock_seq)::int, -max(lock_seq)::int) FROM accounts WHERE id = ANY($1)", [[f.accountId, v.accountId]]]];
+    expect((await s.send(other, "PUT", legacyPath(id), f, { friendshipId: id, enabled: false })).statusCode).toBe(200);
+    await s.hold(holder, cExclusive);
+    const redundant = await s.send(friend, "PUT", legacyPath(id), f, { friendshipId: id, enabled: false });
+    expect(redundant.statusCode).toBe(200);
+    // In a fresh pair F's consent is on: its real OFF waits at C behind a holder of C exclusive.
+    const second = await pair();
+    await s.hold(s.role("holder2"), [["SELECT pg_advisory_xact_lock(min(lock_seq)::int, -max(lock_seq)::int) FROM accounts WHERE id = ANY($1)", [[second.f.accountId, second.v.accountId]]]]);
+    await s.park(s.role("friend2"), legacyOff(s.role("friend2"), second.id, second.f), s.role("holder2"));
   });
 
   // H-102b, the OFF side. F's OFF takes C shared; an exclusive taker of C (call creation, S3) waits behind it, then sees the OFF.

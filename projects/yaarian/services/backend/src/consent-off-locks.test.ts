@@ -1,6 +1,7 @@
 // T-029 S2a: the live-call lock of a consent OFF (design section 3, "One serialization point for calls"; D-147).
-// `lockLiveCalls` is level 9 of the lock order: FOR SHARE on the pair's ringing and accepted calls, in ID order. It is
-// shared by the v3 and legacy OFF, and it never ends or changes a call.
+// `lockLiveCalls` is level 9 of the lock order: FOR KEY SHARE (D-200; it was FOR SHARE) on the pair's ringing and accepted calls,
+// in ID order. It is shared by the v3 and legacy OFF, and it never ends or changes a call. FOR KEY SHARE conflicts only with FOR
+// UPDATE (every grant), not with cleanRoom's FOR NO KEY UPDATE.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { lockLiveCalls } from "./consent/off.js";
@@ -13,7 +14,7 @@ describe.skipIf(skipDbTests)("T-029 S2a lockLiveCalls (requires compose; YAARIAN
   beforeAll(async () => { suite = await isolatedDatabase(); }, 15_000);
   afterAll(async () => { await suite?.close(); }, 15_000);
 
-  it("takes FOR SHARE on a ringing call: FOR UPDATE and FOR NO KEY UPDATE wait, FOR SHARE and FOR KEY SHARE do not", async () => {
+  it("takes FOR KEY SHARE on a ringing call: FOR UPDATE (a grant) waits; FOR NO KEY UPDATE (cleanRoom), FOR SHARE and FOR KEY SHARE do not", async () => {
     const s = new PairLockScenario(suite);
     try {
       const [f, v] = await s.users(2);
@@ -34,7 +35,7 @@ describe.skipIf(skipDbTests)("T-029 S2a lockLiveCalls (requires compose; YAARIAN
           }
         };
         expect(await attempt("UPDATE")).toBe("55P03");
-        expect(await attempt("NO KEY UPDATE")).toBe("55P03");
+        expect(await attempt("NO KEY UPDATE")).toBe("granted");
         expect(await attempt("SHARE")).toBe("granted");
         expect(await attempt("KEY SHARE")).toBe("granted");
       });

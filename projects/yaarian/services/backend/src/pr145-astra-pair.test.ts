@@ -9,7 +9,6 @@ import { randomUUID } from "node:crypto";
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { lockCallKey, lockPairKeys, transact } from "./db.js";
 import { PairLockScenario, tableLock, type Role, type Suite, type User } from "./pair-lock-harness.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 

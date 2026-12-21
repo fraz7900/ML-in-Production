@@ -26,7 +26,8 @@ function mutate(file: string, from: string, to: string): Map<string, string> {
 const s01 = (sources: Map<string, string>) => s0Violations(sources).filter(({ rule }) => rule.startsWith("S0-1"));
 
 const OWN_ROW = 'const own = await one<{ status: string }>(db, "SELECT status FROM accounts WHERE id = $1 FOR NO KEY UPDATE", [me]);';
-const OFF_KEYS = 'await lockPairKeys(db, pair, "shared");';
+// The anchor follows the legacy OFF's key line (D-200: P exclusive, `friendship` row of the party read); the injected lock is the same.
+const OFF_KEYS = 'await lockPairKeys(db, [friendship.account_a, friendship.account_b], "exclusive");';
 
 describe("PR #145 Opus: S0-1 after the own-row change", () => {
   it("sanity: the real sources pass", () => {
@@ -45,7 +46,7 @@ describe("PR #145 Opus: S0-1 after the own-row change", () => {
   // here on BOTH rows of the pair inside the legacy OFF: exactly the friend-row coupling T-029 removes.
   it("F-T-029-1022: rejects a FOR NO KEY UPDATE on the friend's account row after the keys", () => {
     const sources = mutate("consent/off.ts", OFF_KEYS,
-      `${OFF_KEYS}\n  await db.query("SELECT 1 FROM accounts WHERE id = ANY($1) ORDER BY id FOR NO KEY UPDATE", [pair]);`);
+      `${OFF_KEYS}\n  await db.query("SELECT 1 FROM accounts WHERE id = ANY($1) ORDER BY id FOR NO KEY UPDATE", [[friendship.account_a, friendship.account_b]]);`);
     expect(s01(sources)).not.toEqual([]);
   });
 });
