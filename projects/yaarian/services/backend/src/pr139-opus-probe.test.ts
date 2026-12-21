@@ -30,8 +30,8 @@ describe("PR #139 Opus probes", { timeout: 60_000 }, () => {
     const code = await new Promise<number | null>(resolve => child.on("exit", resolve));
     await setEra(1);
     expect(code).toBe(1);
-    expect(output).toContain("startup_failed"); // what the operator actually sees
-    expect(output).toContain("consent_era_behind"); // what README step 4 tells the operator to look for: FAILS
+    // Fix pass: the fixed code replaces the generic line, as deploy_env_required does; exact, so no era value or other data is printed.
+    expect(output).toBe("consent_era_behind\n");
   });
 
   // F-T-030-1123 (suggested test; PASSES at 6c61949, FAILS with the LOCK TABLE line in era.ts resetConsent removed, which

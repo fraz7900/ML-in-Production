@@ -17,6 +17,13 @@ function runtimeFailed(): never {
 process.on("uncaughtException", runtimeFailed);
 process.on("unhandledRejection", runtimeFailed);
 
+// The consent era barrier (consent/era.ts) fails startup with one of these fixed codes; the README restore runbook names them.
+const BARRIER_STARTUP_CODES = ["consent_era_behind", "consent_era_blocked"];
+function startupCode(error: unknown): string {
+  const code = typeof error === "object" && error !== null && "startupCode" in error ? error.startupCode : undefined;
+  return BARRIER_STARTUP_CODES.find((known) => known === code) ?? "startup_failed";
+}
+
 let configMissing = false;
 try {
   const { buildApp, startServer } = await import("./app.js");
@@ -40,7 +47,7 @@ try {
   };
   process.on("SIGINT", shutdown);
   process.on("SIGTERM", shutdown);
-} catch {
-  stderr(configMissing ? "deploy_env_required\n" : "startup_failed\n");
+} catch (error) {
+  stderr(`${configMissing ? "deploy_env_required" : startupCode(error)}\n`);
   process.exit(1);
 }
