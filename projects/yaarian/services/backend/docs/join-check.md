@@ -687,3 +687,15 @@ above is the design; these notes are the decisions it refers to.
 - **Deletes.** The sweep never calls DeleteRoom. It reuses the 1e `room_started` rules, so a stale room of a live call is
   repaired only through the cleanup bound to the SID probed in that decision, and an ended call's room is closed by
   `cleanRoom`. It adds no name-addressed delete of a live call's room and does not change the D-154 exposure.
+
+## Implementation notes (1g-ii)
+- `infra/docker-compose.webhook.yml` is applied only by T-019's own Compose project (`docker compose -p yaarian-t019-<name>
+  -f infra/docker-compose.yml -f infra/docker-compose.webhook.yml`); `services/backend/src/webhook-stack.test.ts` runs
+  against it when `YAARIAN_WEBHOOK_STACK=<project>` (and the T-021 port variables) are set, and is skipped otherwise.
+- Measured on LiveKit v1.14.1, Linux host networking: `bind_addresses` and `--bind` only govern signaling. With only
+  those, RTC UDP bound every interface address (docker bridges, the WSL eth0 address) and RTC TCP bound `[::]`. Loopback
+  needs `rtc.interfaces.includes: ["lo"]` and `rtc.ips.includes: ["127.0.0.0/8"]` (`lo` also carries 10.255.255.254 on
+  WSL2), and RTC TCP is off (`rtc.tcp_port: 0`), so media is UDP only. The result is exactly two sockets,
+  `127.0.0.1:<YAARIAN_LK_PORT>` (TCP) and `127.0.0.1:<YAARIAN_LK_UDP>` (UDP); `YAARIAN_LK_TCP` is unused in this project.
+- The §1 header and media type check passes on v1.14.1: one `Authorization` header (no `Authorize`) and
+  `Content-Type: application/webhook+json`.
