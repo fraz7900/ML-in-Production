@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "FAIL",
+  "reviewed_head": "8d94bf1595ed1f8dfc518e50adbfd7a1524f227c",
+  "base": "6c61949d6a676d042cd8c264094da846658321c3",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "c1f94071-8d09-4875-938d-c78133e4011f"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/v3.ts"
+  ],
+  "written_at": "2026-12-21T00:47:36.101283+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-030-1201",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 43,
+      "title": "GET can combine cold warm-up with a newly committed ON and return 500",
+      "evidence": "openPairRequest computes warm-up before loadOrderedConsent locks the owner. The reproduction pauses GET after counting zero messages on a 25-hour friendship, inserts one message each and completes a concurrent v3 ON. GET then sees mine=true and warmedUp=false. This violates W2's offer refinement and GET returns 500 instead of a strict 200. Read the projection coherently after owner serialization. The test uses dbNow as a scheduling hook, which may need moving if the lock is moved earlier.",
+      "test": "ship/reports/review-artifacts/T-030/pr141-astra-1201-1203.patch",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1202",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 118,
+      "title": "A PUT can commit after the consent request deadline",
+      "evidence": "D-146, #106 W5 and #115 section 3 require the two-second consent budget. Only viewer uses the ingress deadline. Plain transact ignores it during checkout, lock waits, mutation and commit. Holding the viewer's owner row for 2.5 seconds yielded HTTP 200 with one writer, one op and ownVersion 1 instead of 503 and all zero. Carry the remaining budget through each route transaction and abort before late effects.",
+      "test": "ship/reports/review-artifacts/T-030/pr141-astra-1201-1203.patch",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1203",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 92,
+      "title": "Confirmation accepts receipts that expire before scheduled release",
+      "evidence": "W5 retains t+2 s release for GET, PUT and confirm, including errors, and t+60 s expiry from ingress. GET returned in 10 ms. At 59 seconds after GET, confirm returned 200 instead of 410 because it compares wall time at the lock to expiry. The scheduled release falls beyond expiry. Use ingress-based expiry and release times, check scheduled release under lock, and hold responses outside the transaction.",
+      "test": "ship/reports/review-artifacts/T-030/pr141-astra-1201-1203.patch",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1204",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 176,
+      "title": "S0-6 accepts an incorrect key in one mode when the other mode is correct",
+      "evidence": "NEGATED_PAIR.test checks for any negated pair anywhere in the helper. The saved scan fixture retains the correct shared SQL but changes exclusive to (lo, hi). The scanner returns [] even though this would collide with P. Validate both SQL branches independently. The actual helper and database tests use the correct key.",
+      "test": "ship/reports/review-artifacts/T-030/pr141-astra-1204.patch",
+      "decision": null
+    }
+  ]
+}

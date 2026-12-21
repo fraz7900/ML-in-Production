@@ -1,0 +1,70 @@
+diff --git a/projects/yaarian/services/backend/src/consent-v3-routes.test.ts b/projects/yaarian/services/backend/src/consent-v3-routes.test.ts
+index 27be51b..d39a744 100644
+--- a/projects/yaarian/services/backend/src/consent-v3-routes.test.ts
++++ b/projects/yaarian/services/backend/src/consent-v3-routes.test.ts
+@@ -10,6 +10,8 @@ import type { PoolClient } from "pg";
+ import { afterAll, beforeAll, describe, expect, it } from "vitest";
+ 
+ import { buildApp } from "./app.js";
++import { vi } from "vitest";
++import * as database from "./db.js";
+ import { enforceEraBarrier } from "./consent/era.js";
+ import { lockCallKey, lockPairKeys, transact } from "./db.js";
+ import { isolatedDatabase, skipDbTests } from "./test-db.js";
+@@ -53,6 +55,56 @@ describe.skipIf(skipDbTests)("T-030 slice 6a v3 consent routes (requires compose
+   type Friends = Awaited<ReturnType<typeof friends>>;
+   type Who = RegisterResponse;
+ 
++  it("F-T-030-1201 GET stays coherent when a concurrent ON crosses warm-up", async () => {
++    const f = await friends(false);
++    await suite.pool.query("UPDATE friendships SET since = now() - interval '25 hours' WHERE id = $1", [f.id]);
++    const now = database.dbNow;
++    const pause = vi.spyOn(database, "dbNow").mockImplementationOnce(async db => {
++      const snapshotTime = await now(db);
++      for (const sender of [f.a, f.b]) {
++        await suite.pool.query("INSERT INTO messages (id, friendship_id, sender, text, sent_at) VALUES ($1,$2,$3,'hi',now())",
++          [newOpaqueId("msg"), f.id, sender.accountId]);
++      }
++      reply(await put(f, f.a, randomUUID()));
++      return snapshotTime;
++    });
++    try {
++      const response = await get(f, f.a);
++      expect(pause).toHaveBeenCalled();
++      reply(response);
++    } finally { pause.mockRestore(); }
++  });
++
++  it("F-T-030-1202 refuses a PUT parked past the two-second ingress budget without committing it", async () => {
++    const f = await friends();
++    const holder = await suite.pool.connect();
++    await holder.query("BEGIN");
++    let pending;
++    try {
++      await holder.query("SELECT 1 FROM consent_owners WHERE friendship_id=$1 AND account_id=$2 FOR UPDATE", [f.id, f.a.accountId]);
++      pending = put(f, f.a, randomUUID()).then(r => r);
++      await sleep(2500);
++    } finally {
++      await holder.query("ROLLBACK");
++      holder.release();
++    }
++    expect.soft((await pending).statusCode).toBe(503);
++    expect(await counts(f)).toEqual({ writers: 0, ops: 0, version: 0 });
++  });
++
++  it("F-T-030-1203 releases GET at the W5 deadline and checks confirm against scheduled release", async () => {
++    const f = await friends();
++    const start = performance.now();
++    const { offer } = reply(await get(f, f.a));
++    expect.soft(performance.now() - start).toBeGreaterThanOrEqual(1950);
++    const issuedBy = Date.now();
++    const clock = vi.spyOn(Date, "now").mockReturnValue(issuedBy + 59000);
++    try {
++      const result = await send("POST", `${path(f.id)}/confirm`, f.a, { receipt: offer.receipt });
++      expect(result.statusCode).toBe(410);
++    } finally { clock.mockRestore(); }
++  });
++
+   const body = (f: Friends, writer: string, fields: object = {}) =>
+     ({ friendshipId: f.id, enabled: true, writer, op: randomUUID(), writeSeq: 1, base: 0, era: 1, ...fields });
+   const put = (f: Friends, who: Who, writer: string, fields: object = {}, target = app) =>
