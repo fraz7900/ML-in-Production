@@ -1883,3 +1883,11 @@ WSL (as your normal user):
     and release early. The reverted 1221 bug then passes.
   - MINOR 1612: if the wait is missed, the holder transaction stays open and teardown stalls.
   - The fix pass waits for the Opus round 1 (082fd244).
+- ~00:10 Dec 21:
+  - #146 Opus round 1 FAIL, recorded as T-030.50 (082fd244).
+  - Findings: MAJOR 1621 (= Astra 1611): the database-wide waiter count gave 3/3 false passes with the bug reverted,
+    and 3/5 runs returned 503 with the fix in, the CI signature. MINOR 1622: it is the 1 s lock cap that fires.
+    MINOR 1623: the SQL is not tied to the legacy route.
+  - Fix pass 1 sent to 1b47a673 (brief data/T-030.flake-1221.fix1.md).
+  - The reviewer hit a dcg block (log-directory redirect) and created the directory first, as dcg suggests. Logged.
+  - Running: S2a fix pass, #146 fix pass.

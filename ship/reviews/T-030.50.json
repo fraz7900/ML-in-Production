@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "FAIL",
+  "reviewed_head": "d36300fa54844f20ef4ec4aa85e27712bfa483af",
+  "base": "f05307952ec22839403d2fdac498e67a2ff41f68",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-5",
+    "agent_id": "082fd244-d1c5-4726-af22-a9c5f5d774c3"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-21T04:52:42.650850+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "Opus round-1 review of PR #146 (head d36300fa54844f20ef4ec4aa85e27712bfa483af, base main). Verdict: FAIL, one open MAJOR of class new (F-T-030-1621). (1) Root cause: right in substance. The old test spent real time (300 ms sleep, two inserts, a full legacy PUT) while the GET was parked. The cap that actually fires is the 1 s lock cap (CONSENT_CAPS.lockCapMs, budget.ts sets lock_timeout=min(remaining,1000)), not the 2 s budget. 2079 ms is only the t+2 s release that every v3 reply waits for (releasedAtDeadline), so it does not say which cap fired. Not reproduced by the author or by this review (F-T-030-1622, MINOR). (2) Property: on an isolated run the rewrite still proves 1221. Reverting the fix (warm-up snapshot taken before the owner-row wait, in readReply) gave 'expected 500 to be 200' 3/3; the code was restored and git status is clean. The SQL stand-in writes the same rows a legacy ON writes today (consent/routes.ts:58 warmed_up_at, :168 consents), so it is not weaker today, only unlinked from the route (F-T-030-1623, MINOR). (3) Determinism: NO. ownerLockWaiters() counts every Lock-waiting backend of the DATABASE whose text matches '%FROM consent_owners%FOR UPDATE%'. Every backend test file shares the database yaarian_t009_test (test-db.ts, one schema per suite), `npm run test:m1` runs the files in parallel, and consent-v3-routes.test.ts parks v3 requests on owner rows with exactly loadOrderedConsent's text. A foreign waiter present before the GET parks makes the test release early, so the GET never waits: the mutant above then PASSES 3/3. A foreign waiter that parks just after the GET (inside the 5 ms poll) keeps the count at 2 until the GET's 1 s lock cap fires: 'expected 503 to be 200' 3/5 with the fix in place, which is the CI flake's own signature (F-T-030-1621). Nothing else in the test is deadline-sensitive beyond the inherent 1 s lock cap and 2 s budget of the GET itself; the margin is now milliseconds of SQL, not 300 ms+ of real work. The same database is also shared by other agents' local runs on this host: during this review another session was idle in transaction holding a consent_owners FOR UPDATE row in yaarian_t009_test. (4) Runs: the PR file 20/20 passed in a loop (no interferer); consent-v3-routes 17/17 passed once; tsc and eslint clean. Proposed fix for 1621: in holdOwner, read the holder's `pg_backend_pid()` inside its transaction, and wait for `SELECT count(*)::int FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))` to be 1 (only backends blocked by THIS test's holder), keeping the query-text filter if wanted. The interferer reproduction must then stay green, and the mutant must stay red with the interferer in 'now' mode.",
+    "findings": [
+      {
+        "id": "F-T-030-1621",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/pr141-opus-1221-1223.test.ts",
+        "line": 67,
+        "title": "ownerLockWaiters() counts other test files' owner-row waiters in the shared test database: the release barrier is not deterministic under the parallel CI run",
+        "evidence": "The barrier (lines 67-69, used at 86) is `count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%FROM consent_owners%FOR UPDATE%'` must equal 1. It is scoped to the database, not to this suite or this holder. test-db.ts gives every suite a schema in ONE database (TEST_DATABASE = yaarian_t009_test); `npm run test:m1` (yaarian.yml:39) runs vitest with default file parallelism. consent-v3-routes.test.ts (lines 117-119, 172, 356) parks v3 requests on owner rows, and those waiters run loadOrderedConsent's text `SELECT own_version::text FROM consent_owners ... FOR UPDATE`, which matches. Two failure modes, both reproduced with a foreign waiter in its own schema of the same database (pr146-opus-1621-interferer.mjs). (a) 'now' mode (foreign waiter parked before the test): count=1 before this test's GET is parked, so the test releases early and the GET never waits. With the 1221 fix reverted in readReply (warm-up read before loadOrderedConsent) the test PASSED 3/3, so the brief's acceptance criterion 'must still go red if the 1221 fix is reverted' does not hold. (b) 'after' mode (foreign waiter parks right after the GET parks): count=2 until the GET's 1 s lock cap (CONSENT_CAPS) fires, then 1, and the test releases into a GET that has already failed. With the fix in place: 'AssertionError: expected 503 to be 200' in 3/5 runs, the same signature as the CI flake F-T-030-1601 this PR is meant to fix. Without the interferer the file passed 20/20. Acceptance criterion broken: brief T-030.flake-1221 step 2, 'Make the test deterministic' and 'must still go red if the 1221 fix ... is reverted'.",
+        "test": "ship/reports/review-artifacts/T-030/pr146-opus-1621-interferer.mjs. From projects/yaarian/services/backend, with Postgres up: `DATABASE_URL=postgresql://USER:PASS@127.0.0.1:5432/yaarian_t009_test node <artifact> $PWD after 3 &` then `npx vitest run src/pr141-opus-1221-1223.test.ts -t 1221` (red, 503, about 3/5). Run with `now 40` plus the readReply mutation: the mutant passes. Proposed fix: capture the holder's pg_backend_pid() in holdOwner and wait for `count(*) FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))` = 1.",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-1622",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/pr141-opus-1221-1223.test.ts",
+        "line": 73,
+        "title": "Root-cause note names the 2 s budget, but the cap that fires is the 1 s lock cap, and 2079 ms cannot tell which one fired",
+        "evidence": "budget.ts budgetedClient sets lock_timeout = min(remaining, caps.lockCapMs) = 1000 ms for the GET's owner-row wait, and 55P03 becomes 503. Every v3 reply, errors included, is held to t+2 s (v3.ts releasedAtDeadline, untilRelease), so any failure shows up at about 2000 ms, and 2079 ms is just that release. The old test's real margin was about 1000 ms minus the 300 ms sleep, for two inserts plus a legacy PUT, not 'the GET's 2 s budget'. The conclusion (real work while the GET is parked) still stands. The PR body says it is inferred, not reproduced. This review did not reproduce the old flake either.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-030-1623",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/pr141-opus-1221-1223.test.ts",
+        "line": 78,
+        "title": "Hand-written SQL stands in for the legacy ON; it matches routes.ts today but nothing ties it to the route",
+        "evidence": "The holder writes the messages, `UPDATE friendships SET warmed_up_at = now()` and `INSERT INTO consents VALUES ($1,$2) ON CONFLICT DO NOTHING`. Those are the rows a legacy ON writes today (consent/routes.ts:58 and :168), so the 1221 property is not weakened (the mutation goes red on an isolated run). If the legacy ON changes (for example the T-029 S2a lock work, D-200), this test keeps passing against the old shape. The PR states that the route itself is covered by consent-receipts and consent-s2a-locks. Suggest a one-line comment naming routes.ts:58/168 as the source of these statements.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
