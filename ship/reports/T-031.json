@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "task": "T-031",
+  "status": "done",
+  "agent": {
+    "role": "implementer",
+    "provider": "codex-work/gpt-6.2-sol",
+    "agent_id": "b6b693c6-e058-4c1d-88ea-aaacb8221b97"
+  },
+  "branch": "agent/T-031-restack-verify",
+  "head_commit": "d485d99bc6170208629b6c78e21c95440a120425",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-031",
+  "files_changed": [
+    "scripts/restack_verify.py",
+    "scripts/test_restack_verify.py"
+  ],
+  "commands_run": [
+    "python3 -m pytest -q scripts/test_restack_verify.py --tb=short (RED, script absent)",
+    "python3 -m pytest -q scripts/test_restack_verify.py (GREEN)",
+    "coverage run --rcfile=/dev/null --include=*/scripts/restack_verify.py -m pytest -q scripts/test_restack_verify.py",
+    "coverage report --rcfile=/dev/null --fail-under=80 -m",
+    "bash scripts/check.sh (offline with writable worktree-local cache and environment)"
+  ],
+  "test_output_tail": "RED: FileNotFoundError for scripts/restack_verify.py; 18 failed in 1.19s.\nGREEN: 18 passed in 1.61s.\nVerifier coverage: 97% (144/149 statements).\nRepository check: 83 passed, 1 skipped (optional GPU), 100% repository coverage.\nWorktree changes remain uncommitted on d485d99bc6170208629b6c78e21c95440a120425.",
+  "metrics_files": [],
+  "assumptions": [
+    "The design consultation led to ordered stable patch-ID comparison alongside the recorded range-diff, independent comparison of cumulative diff bytes, and automatic merges in a temporary Git object directory under --out.",
+    "A restack requires a forward base move with an added two-parent merge. Root-level files share a directory with one another, and nested changed directories overlap their ancestors.",
+    "CI requires the newest run of each workflow to succeed, including the check and yaarian workflows. The lock-site scan runs inside yaarian.",
+    "Original reviews use the locked critical-path globs and ledger reviewer-profile prefixes. Either a FAIL verdict or a FAIL gate at the exact old head blocks eligibility.",
+    "The shadow CLI refuses --record before promotion and provides no review-writing behavior after promotion. The missing on-disk spec was read in full from commit 417952c."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-21T06:23:03.073508+00:00"
+}

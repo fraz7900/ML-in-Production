@@ -2052,3 +2052,4 @@ WSL (as your normal user):
   - scripts/** is human-merged. The operator adds the PR to the human-only list once it has a number.
   - The shadow-protocol duty (ship/restack-shadow.md) goes into the handover note.
   - Running: #145 narrow pass 2, T-031 Sol.
+- ~01:40 Dec 21: T-031 implemented by Sol (18 tests written first; RED, then GREEN; 97% coverage). Committed by the orchestrator as 7c64d90 and opened as PR #150 (scripts/**, human-merged; the operator was told the number). Round 1 started: Astra on codex-personal, Opus on claude5. Running: #145 pass, #150 Astra, #150 Opus.
