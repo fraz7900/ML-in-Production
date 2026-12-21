@@ -2208,3 +2208,10 @@ WSL (as your normal user):
   - Relaunched fresh: #158 Astra 5b8f7c12 (codex-work, whose 5h window reset), #157 r2 Astra 43ea2c2c (codex-personal), #157 r2 Opus 32c54d4d (claude-default, medium).
   - The S3a implementer 056dcc21 is closed. The #158 fix pass goes to a fresh Sonnet on claude5 after the Astra round 1. MemAvailable 19 GB.
 - 09:39 Dec 21: #157 r2 Opus relaunch 32c54d4d (claude-default) errored before starting: API TLS error SELF_SIGNED_CERT_IN_CHAIN (network after the restart; not worked around). It counts as not run. Relaunched on claude3 as 10cd2743 (medium). Seat monitor: claude5 gets the #158 round-1 fix pass, fresh Sonnet (brief data/T-029.s3a.fix1.md; Opus 1661/1662 first; Astra findings appended when the relaunched review lands). claude4 (73%): nothing assigned; S3b waits for the #158 Astra verdict, because its leads touch call creation, which is S3b's scope. claude3 hosts the Opus r2.
+- 09:41 Dec 21: #158 Astra round 1 (relaunch 5b8f7c12) FAIL at deed9da, recorded as T-029.67.
+  - MAJOR F-T-029-1641 (regression): with the account FU removed, a mint holding the call FU needs implicit FK KEY SHARE on the account (call_participants) while POST call, report or the join check hold the account FU and wait on the call. That deadlocks and returns 500. Verified repro.
+  - Pre-existing MAJOR 1642: an overlapping end holds P during cleanup. Moved to S3b scope.
+  - Pre-existing MAJOR 1643: deliverRing's authorize takes sessions SH before the keys. Added to this fix pass (keyedAuthorize).
+  - The 1641 lock choice went to design consult 74331354 (claude5 Opus, read-only). The orchestrator's lean is accounts FOR KEY SHARE at level 6.
+  - The fix pass 3d5bd0ba commits the 1641 repro now and holds the fix until the decision.
+- 09:41 Dec 21: #157 r2 Astra (relaunch 43ea2c2c) PASS at 437ef6f, recorded as T-029.68. All round-1 IDs fixed, 19/19. Caveat: the 1601 fix had no separate repro commit (tests and fix were one commit); the before/after was verified independently. Waiting for Opus r2 10cd2743.

@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "437ef6f176821c92a57366231d3a74c7846cb2d3",
+  "base": "a6aa35201ab90ee79e19e86c2ab2cbbd6418a860",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "43ea2c2c-a7a3-4f1d-8221-be127d81cbb6"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/notice.ts"
+  ],
+  "written_at": "2026-12-21T14:41:07.553973+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PR #157 round 2, b9df518..437ef6f176821c92a57366231d3a74c7846cb2d3. The supplied delta matches git and changes only three tests. All 19 tests passed in separate DB-enabled runs (test-db 8, consent-notice 8, notice-log 3). All five IDs fixed. No weakened assertion versus a6aa352 or b9df518 and no new delta defect found. The claim-time check replaces the racy later snapshot and two v3 status checks replace B's final legacy status check. Process caveat under review-protocol section 4: 437ef6f is the sole child in the delta, with no separate failing reproduction commit for MAJOR 1601. The saved mutation independently demonstrates the before and after behavior.",
+    "findings": [
+      {
+        "id": "F-T-029-1601",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/test-db.test.ts",
+        "line": 208,
+        "title": "Both owners must have exactly one lease row",
+        "evidence": "Lines 208 and 222 check the result length before either block is read. The duplicate second-owner SELECT returned blocks 4 and 5. Base rejected it, b9df518 accepted it and 437ef6f rejected it at the second length assertion. A first-owner duplicate also failed on head. The release and reuse assertions remain active.",
+        "test": "ship/reports/review-artifacts/T-029/pr157-astra-probes.py (run as saved for b9df518, then substitute 437ef6f for b9df518 in a scratch copy). Run base-duplicate and head-duplicate.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1602",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/test-db.test.ts",
+        "line": 220,
+        "title": "Reuse depends on contention observed during allocation",
+        "evidence": "Lines 56–68 record candidates, live owners and claim outcomes. Lines 217–224 verify the starting block and require uncontested reuse. The competitor held block 4 then closed after the second allocation. Base and head passed, while b9df518 incorrectly called 4 free. Advancing past free block 4 to 5 passed base and failed both later revisions. Head rejected the wrong first candidate. A second-only race trace and an injected zero-row INSERT recorded as claimed=false both passed.",
+        "test": "ship/reports/review-artifacts/T-029/pr157-astra-probes.py (run as saved for b9df518, then substitute 437ef6f for b9df518 in a scratch copy). Run base-race, head-race, base-skip and head-skip.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1603",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-notice.test.ts",
+        "line": 99,
+        "title": "The final v3 rise requires the job to converge",
+        "evidence": "B now writes v3 OFF then ON with two 200 checks. The race, zero failures, positive run count, mutual state and both stamp checks remain. A successful no-op passed b9df518 and failed head with announced_b 15 versus 17. A throwing job failed with 51 failures. Forcing announced_a to 0 after drain also failed.",
+        "test": "ship/reports/review-artifacts/T-029/pr157-astra-probes.py (run as saved for b9df518, then substitute 437ef6f for b9df518 in a scratch copy). Run noop, error and stale with P-deadlock.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1621",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-notice.test.ts",
+        "line": 100,
+        "title": "Suppressing the job's announcement fails the stamp assertion",
+        "evidence": "Same fix as 1603. The final writes match pr157-opus-1621.patch. Disabling only the job UPDATE passed b9df518. On head this left announced_b at 15 instead of 17 on head, failing the final comparison.",
+        "test": "ship/reports/review-artifacts/T-029/pr157-opus-mutations.md and pr157-opus-1621.patch. In a scratch copy guard the UPDATE pair_notice SET announced_a in consent/notice.ts:196 with if (false), then run consent-notice.test.ts -t P-deadlock.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1622",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/notice-log.test.ts",
+        "line": 62,
+        "title": "Two rejected sweeps produce one fixed warning without identifiers",
+        "evidence": "The test drives two interval callbacks with a rejecting spy, checks two calls, requires one exact JSON warning line and rejects acct/fshp fragments. Removing the code from the allow-list or replacing the catch with the old logger each yielded zero matching lines. Removing the rate limit yielded two. The previous warning tests also rejected disabled rate limiting, disconnected job error wiring and removal of notice_dropped.",
+        "test": "ship/reports/review-artifacts/T-029/pr157-opus-mutations.md plus src/notice-log.test.ts:52–63. Run that file after each isolated change in a scratch copy. Remove notice_sweep_failed at logging.ts:10, replace warnNotice at app.ts:226 with logging.logger.error('notice_sweep'), or omit the early return at logging.ts:68.",
+        "decision": null
+      }
+    ]
+  }
+}

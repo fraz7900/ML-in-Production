@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "FAIL",
+  "reviewed_head": "deed9dac036e6bcb5fe234ddb8d2843dce0cdc3f",
+  "base": "d16aa4bf4b7ed8affc80b5ecd556b6ee4c47ab9b",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "5b8f7c12-ff7a-4bcc-913a-3c9de37188c1"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/calls/terminal.ts"
+  ],
+  "written_at": "2026-12-21T14:40:21.414879+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "PR #158, T-029 S3a, Astra round 1, deed9dac036e6bcb5fe234ddb8d2843dce0cdc3f. FAIL on 1641. The direct order in lockCall is shared A in sequence order, shared P, call FOR UPDATE, plain accounts. The participant foreign key introduces a later wait on accounts. Join decisions at rooms/join-check.ts:91/112 re-enter held keys after the inbox, account and call prelock. The removal path at :375 enters from the inbox. Other callers checked include prepareRoom, settlement, creation follow-up, actions and both ring authorizations. GET uses one unlocked projection with requester and party checks, callView and a marker only for accepted calls. D-214 permits 200 ended in place of 503 past deadline. All three fixture changes preserve the old assertions and use a mutation for persistence per D-155. Committed terminal rows take the keyless action path. Concurrent live-to-terminal changes still have the wait in 1642. Opus 1661/1662 are not duplicated.\nReal PostgreSQL, individual Vitest files. The eight saved cases produced five failures at head and two at each of 0bb4e26 and a6aa352, using only head's media-injection test harness on the bases. Mint versus end, end queued behind accept and end queued behind the expiry sweep passed on all three. Head passed calls-keyed-lockcall (11), pair-lock-deadlock (3), lock-sites.calls-lockcall (7), accept-marker (23), pr111-opus-cleanroom-lock-wait (1) and backend typecheck. backend.test.ts passed 85/86 including the changed fixtures. The unrelated chat authorization test hit its 5 s test timeout and passed in isolation. No full suite.",
+    "findings": [
+      {
+        "id": "F-T-029-1641",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 58,
+        "title": "First mint deadlocks with call creation, call reports and join checks",
+        "evidence": "Design §3 requires deadlock freedom, with transitional account locks at level 6 before call rows at level 9. Removing account FOR UPDATE lets a mint hold the call while another transaction holds the account. A first INSERT into call_participants (rooms/routes.ts:58, 001_core.sql:83) implicitly needs KEY SHARE on that account. Meanwhile POST calls holds lockActiveFriendship's account FOR UPDATE and waits at calls/routes.ts:298, a report holds lockAccounts and waits on the reports.call_id FK at safety/routes.ts:96, or a join holds lockAccounts and waits at rooms/join-check.ts:209. The test mints for B, parks A at the first mapping INSERT, starts each competitor separately and releases the gate. pg_blocking_pids then shows both directions in one sample in all three cases. A returned 200 while the occupied POST returned 500 instead of 409, report returned 500 instead of 204 and processInboxEvent rejected instead of allowing B. Both bases passed all three with no cycle. Mint versus end passed. A transitional fix is to preclaim the mint's account FK lock FOR KEY SHARE after A/P and before the call row, in account ID order if locking both. Keep account FOR UPDATE out of lockCall. Moving creation alone in S3b leaves report and join exposed.",
+        "test": "ship/reports/review-artifacts/T-029/pr158-astra.test.ts — copy into services/backend/src and run from services/backend with ../../node_modules/.bin/vitest run src/pr158-astra.test.ts -t 1641. For either base also copy deed9da's pair-lock-harness.ts into src for test-only Media injection.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1642",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 340,
+        "title": "An overlapping end can still hold P while waiting for cleanRoom and stall a block",
+        "evidence": "S3a item 3 and H-111 require the terminal wait to hold no key so a V–F block can complete. End 1 parks at room_cleanup insertion. An exclusive P waiter queues, then end 2 reads accepted and queues behind that waiter. End 1 commits ended and enters close under cleanRoom's call NO KEY UPDATE. Once P is released, end 2 takes shared P and waits for call FOR UPDATE even though the committed state is now ended. The test verifies ended, end 2 blocked by end 1 and POST blocks coupled to end 2 while close is parked. Same failure on 0bb4e26 and a6aa352. The committed test starts the repeat after close begins and misses the transition. Use a live-state predicate on the keyed action's locking query. If it no longer matches, release the keyed transaction before retrying on the terminal path.",
+        "test": "ship/reports/review-artifacts/T-029/pr158-astra.test.ts — copy into services/backend/src and run from services/backend with ../../node_modules/.bin/vitest run src/pr158-astra.test.ts -t 1642. For either base also copy deed9da's pair-lock-harness.ts into src for test-only Media injection.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1643",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 245,
+        "title": "Ringing socket authorization takes the session lock before A and P",
+        "evidence": "D-156 item 1 and design §3 levels 2, 3 and 5 require the keys before sessions FOR SHARE. deliverRing passes a plain authorize callback. delivery.ts:415 prelocks only when authorize.pair is present, then takes sessions FOR SHARE at :416 before invoking eligibleRing via :424. Its lockCall therefore first takes A/P after the session lock in this transaction. The earlier standalone eligibility transaction has committed. With an authenticated socket and the callee session held FOR UPDATE, the blocked session SELECT has zero granted shared two-int advisory keys instead of three on head and both bases. Use keyedAuthorize([ring.caller, ring.callee], ...) so the callback re-enters the held keys. The test demonstrates the order violation, not a current session deadlock.",
+        "test": "ship/reports/review-artifacts/T-029/pr158-astra.test.ts — copy into services/backend/src and run from services/backend with ../../node_modules/.bin/vitest run src/pr158-astra.test.ts -t 1643. For either base also copy deed9da's pair-lock-harness.ts into src for test-only Media injection.",
+        "decision": null
+      }
+    ]
+  }
+}
