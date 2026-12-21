@@ -2042,3 +2042,4 @@ WSL (as your normal user):
     (placement rule 1).
 - ~01:25 Dec 21: #146 MERGED by the standing rule as 6719170 (F-T-030-1601 flake fix). F-T-030-1641 is the remaining flake source (backlog).
 - ~01:40 Dec 21: #148 Opus PASS recorded as T-019.121 (84297fc7). MERGE-READY #148 at 36114ce (Astra T-019.120 + Opus T-019.121 PASS). Backlog: 2481 (docker stderr can carry DOCKER_HOST), 2491 (vacuous message-regex line).
+- ~01:55 Dec 21: #148 MERGED by the standing rule as d485d99 (F-T-019-2461).
