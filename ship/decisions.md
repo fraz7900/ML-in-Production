@@ -3877,3 +3877,43 @@ six are the recommended options"). The operator's message, quoted:
     - the harness config overrides, if S2a0 no longer needs them.
   - The real-path v3 bound is relaxed from "within 1 s" to "within 3 s", because every v3 reply is held to t+2 s (W5).
     That is consistent with D-200's intent.
+
+## D-202 (PENDING; asked 2026-12-21 ~01:50 EST): T-029 S2a (#145) after round 2
+
+- Asked by: the orchestrator. #145 has had round 1, one fix pass and round 2, so anything still open goes to the human
+  (review protocol 4.4).
+- Facts:
+  - #145 is at dbb99ab (merged with main after #147). CI green. Serial suite: all S2a tests green (6 unrelated
+    timeouts under reviewer load; they pass when the two files are run alone).
+  - Round 2: Astra FAIL (ship/reviews/T-029.45), Opus FAIL (T-029.46).
+  - Both confirm FIXED: 1004/1025 and 1023 (legacy OFF lock set, D-200), 1024/1026 (OFF behind a call hold), 1005, the
+    OFF part of 1006, and the fixture changes (re-pointed holders and the 1301 schedule, not weakened). No deadlock
+    cycle was found.
+  - Still open, with both reviewers agreeing unless noted:
+    - 1002 = 1021 (MAJOR): the regex lock-site scan misses a joined `FOR UPDATE OF a` and a line break between FOR
+      and UPDATE.
+    - 1202 (MAJOR): the S0-8 call-lock scan misses quoted identifiers and joined or aliased locks.
+    - 1001 = 1022: the own-row exception checks the spelling `[me]`. Astra rates it MAJOR; Opus rates it MINOR,
+      because it needs a deliberately misleading name and a regex cannot track bindings.
+      Opus notes that none of the scan gaps matches any production code today. They are holes in the guard, not live
+      lock bugs.
+    - 1003 (MAJOR): the H-2081c rewrite dropped the "friend still blocked at the viewer's pool release" assertion. Opus
+      restored it for all three request kinds, and it passed 3/3 at the head.
+    - 1201 (MAJOR, regression): a no-op legacy OFF still runs a zero-row DELETE while holding P X, against D-200 item
+      1. Only DDL or a manual table lock can make it wait in production. Fix: guard the DELETE with realOff (5 consent
+      files pass with that change).
+  - Opus's new pre-existing MINOR 1221: a no-op OFF can still stamp the friendship via warmUp. Backlog, or fix
+    alongside 1201.
+- Question 1. How should #145 proceed?
+  (a) RECOMMENDED. One narrow pass by the S2 implementer, then ONE Astra + ONE Opus check of that delta:
+      - restore the 1003 assertion for all three request kinds;
+      - guard the 1201 DELETE with realOff, with Astra's no-op repro committed first;
+      - harden both scans: collapse whitespace, strip identifier quotes, check every statement that names
+        accounts/calls in FROM or JOIN (aliases and `OF x` included), and limit the own-row exception to a named
+        list of reviewed functions (fixes 1001, 1002 and 1202);
+      - commit each reviewer's scan mutation as a test.
+      These are small, well-specified fixes that both reviewers agree on, and they keep the guard honest.
+  (b) Fix 1003 and 1201 only, in the same narrow pass and with the same checks. Accept the scan gaps 1001/1002/1202 as
+      a known limit of the regex scan (no production code hits them), with a backlog task for a syntax-tree lock-site
+      scan before beta.
+      Faster, but it leaves a weaker guard for S2b-S5.

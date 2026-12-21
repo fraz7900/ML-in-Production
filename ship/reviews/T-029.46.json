@@ -1,0 +1,204 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "FAIL",
+  "reviewed_head": "dbb99abe3a2fdbfe0dc4e58abaf2ec3cf5ccd272",
+  "base": "6719170949415ca035d49e3bbff140ba25cd146b",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "1a764f54-acd0-4347-bef7-d952908120ac"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/off.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts",
+    "projects/yaarian/services/backend/src/consent/v3.ts"
+  ],
+  "written_at": "2026-12-21T06:10:54.417990+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. Opus second reviewer, round-2 delta review and restack check of PR #145 (T-029 S2a, consent locks; D-143, D-200, D-201). CRITICAL (consent/**). reviewed_head dbb99abe3a2fdbfe0dc4e58abaf2ec3cf5ccd272. RESTACK: diff of the changed lines of `git diff origin/main(6dd8f1b) HEAD` against `git diff 1d38f43 595cf77` is empty (RESTACK_EQUAL). TESTS (run myself, serially, after npm ci --ignore-scripts plus a build of @yaarian/shared; no docker started, compose Postgres already listening): consent-s2a-locks, consent-off-locks, lock-sites.s2a, lock-sites.calls-modes, pr145-astra-scan, pr145-astra-pair, consent-v3-delivery = 7 files passed, 42 passed, 3 skipped. FIXTURES: the 1023/1024/1026 holders differ from the round-1 artifacts only in FOR UPDATE -> FOR NO KEY UPDATE plus a comment. With lockLiveCalls reverted to FOR SHARE (the 10b73e4 mode), all three fail (3 failed); restored, they pass. So the fixtures are not weakened. The 1301 schedule change matches D-201 item 1(a) with unchanged assertions; no finding. H-2081c rewrite: weakened (1003, confirmed by mutation). The 3 runIf skips are legitimate: H-2081 describe.each has three kinds, and the GET-only negative control (line 106) is skipped for chat and settings (2). The C-shared concurrent-taker test (line 221) is v3-only, skipped for legacy (1), because legacy P X would make a second taker wait on P, not C. Legacy C S is asserted from pg_locks in pr145-astra-pair instead. FIXED: 1004, 1005, 1006 (OFF part), 1023, 1024, 1025, 1026. NOT FIXED/OPEN: 1001=1022 (MINOR in my view), 1002=1021 (MAJOR), 1003 (MAJOR), 1201 (MAJOR), 1202 (MAJOR). New: 1221 MINOR pre-existing. All mutations were done with Edit and restored; git diff is empty. Production code contains none of the scanner-bypass SQL forms today, so 1002/1021/1202 are gaps in the gate, not live lock violations. The 1201 trigger needs a SHARE ROW EXCLUSIVE or stronger table lock on consents (DDL or a manual LOCK). The era barrier cannot trigger it, because it takes consent_era FOR UPDATE before its table locks and the OFF holds consent_era FOR SHARE first.",
+    "findings": [
+      {
+        "id": "F-T-029-1001",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 160,
+        "title": "S0-1 own-row exception keys on the spelling `[me]`, not the requester binding (duplicate of 1022)",
+        "evidence": "Probe through s0Violations at head: keyed + `for (const me of [a, b]) await db.query(\"SELECT 1 FROM accounts WHERE id = $1 FOR NO KEY UPDATE\", [me])` -> MISSED. Not fixed. I disagree with MAJOR: it needs a non-owner id deliberately bound to a variable named `me`; no production site does this; a regex scanner cannot do binding analysis. Smallest fix: allow the own-row NKU exception only inside a named allowlist of reviewed functions (the own-settings handler), not anywhere `[me]` follows.",
+        "test": "ship/reports/review-artifacts/T-029/pr145-r2-astra-owner.test.ts",
+        "decision": "D-200"
+      },
+      {
+        "id": "F-T-029-1002",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 133,
+        "title": "S0-1 misses joined `FOR UPDATE OF a` and a line break between FOR and UPDATE (duplicate of 1021)",
+        "evidence": "Probe at head: `SELECT 1 FROM friendships f JOIN accounts a ... FOR UPDATE OF a` -> MISSED; `FROM accounts WHERE id = $1 FOR\\n UPDATE` -> MISSED; control direct FU -> CAUGHT. ACCOUNT_FU_EACH requires `FROM accounts` and a single literal space. Smallest fix: match `FOR\\s+(NO\\s+KEY\\s+)?UPDATE(\\s+OF\\s+\\w+)?` on each statement whose FROM/JOIN list names accounts (quoted or aliased), resolving the OF target to accounts.",
+        "test": "ship/reports/review-artifacts/T-029/pr145-r2-astra-scan.test.ts",
+        "decision": "D-200"
+      },
+      {
+        "id": "F-T-029-1003",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/consent-s2a-locks.test.ts",
+        "line": 98,
+        "title": "H-2081c dropped friendBlocked=1 for the GET row, which the new release predicate makes unnecessary",
+        "evidence": "observe() samples friendBlocked when committed() first returns true (pair-lock-harness.ts:127-128). For v3Get that is now the pool-release count, which comes before the reply held to t+2 s. So the comment's reason (F's 1 s cap may expire before the reply) no longer applies. Mutation: restored `expect(verdict).toMatchObject({ friendBlocked: 1 })` for all kinds. H-2081 a/b/c passed 3/3 runs at head. The drop is therefore an unneeded weakening, and it admits Astra's schedule (V released just after F times out). Smallest fix: restore the assertion for all three kinds.",
+        "test": "projects/yaarian/services/backend/src/consent-s2a-locks.test.ts (H-2081c, with line 98 unconditional)",
+        "decision": "D-200"
+      },
+      {
+        "id": "F-T-029-1004",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent/off.ts",
+        "line": 50,
+        "title": "Legacy OFF takes A S then P X at first acquisition",
+        "evidence": "lockOffKeys -> lockPairKeys(..., \"exclusive\") after the plain party read; offFriendship uses checkedFriendship (no account FU). pr145-astra-pair passes at head.",
+        "test": "projects/yaarian/services/backend/src/pr145-astra-pair.test.ts",
+        "decision": "D-200"
+      },
+      {
+        "id": "F-T-029-1005",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-s2a-locks.test.ts",
+        "line": 221,
+        "title": "H-102b distinguishes C shared from C exclusive",
+        "evidence": "v3 concurrent C-shared taker test (runIf v3) passes; legacy C mode asserted via pg_locks in pr145-astra-pair (passes).",
+        "test": "projects/yaarian/services/backend/src/consent-s2a-locks.test.ts",
+        "decision": "D-200"
+      },
+      {
+        "id": "F-T-029-1006",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-s2a-locks.test.ts",
+        "line": 148,
+        "title": "Legacy OFF no longer holds V's account against settings PUT (OFF part)",
+        "evidence": "OFF path no longer reaches lockAccounts; consent-s2a-locks passes. ON/GET part stays backlog per D-200 item 1.",
+        "test": "projects/yaarian/services/backend/src/consent-s2a-locks.test.ts",
+        "decision": "D-200"
+      },
+      {
+        "id": "F-T-029-1021",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 154,
+        "title": "S0-1 does not judge every account lock (joined/line-broken forms); same defect as 1002",
+        "evidence": "matchAll fixes the first-match-only defect, but the joined and line-break forms are MISSED in my probe (see 1002). Same fix as 1002.",
+        "test": "ship/reports/review-artifacts/T-029/pr145-r2-astra-scan.test.ts",
+        "decision": "D-200"
+      },
+      {
+        "id": "F-T-029-1022",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 160,
+        "title": "S0-1 own-row exception still admits a non-owner NKU via a shadowed `me`; same defect as 1001",
+        "evidence": "See 1001 (probe MISSED). Downgraded to MINOR for the reasons given there; same allowlist fix.",
+        "test": "ship/reports/review-artifacts/T-029/pr145-r2-astra-owner.test.ts",
+        "decision": "D-200"
+      },
+      {
+        "id": "F-T-029-1023",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+        "line": 96,
+        "title": "Legacy OFF no longer couples V through account locks while waiting on a live call",
+        "evidence": "Fixture differs from the round-1 artifact only in the holder (FU -> NKU). It fails with lockLiveCalls reverted to FOR SHARE (the 10b73e4 mode) and passes at head.",
+        "test": "projects/yaarian/services/backend/src/pr145-opus-1023-legacy-off-wait.test.ts",
+        "decision": "D-200"
+      },
+      {
+        "id": "F-T-029-1024",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent/off.ts",
+        "line": 63,
+        "title": "v2 OFF commits during a cleanRoom hold on the call row",
+        "evidence": "lockLiveCalls FOR KEY SHARE is compatible with lockCleanup NKU. Fixture (holder FU -> NKU only) fails with FOR SHARE (4359 ms) and passes at head.",
+        "test": "projects/yaarian/services/backend/src/pr145-opus-1024-v2-off-fails.test.ts",
+        "decision": "D-200"
+      },
+      {
+        "id": "F-T-029-1025",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+        "line": 108,
+        "title": "Legacy OFF takes C S only after the checks, and only for a real OFF",
+        "evidence": "Order: era, party read, A S, P X, checkedFriendship, consents read, then C S if realOff, then stamp, DELETE, live calls. Matches D-200 item 1, except the unconditional DELETE (1201).",
+        "test": "projects/yaarian/services/backend/src/consent-s2a-locks.test.ts",
+        "decision": "D-200"
+      },
+      {
+        "id": "F-T-029-1026",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent/off.ts",
+        "line": 63,
+        "title": "v3 OFF applied during a cleanRoom hold on the call row",
+        "evidence": "Fixture (holder FU -> NKU only) fails with FOR SHARE (2456 ms) and passes at head.",
+        "test": "projects/yaarian/services/backend/src/pr145-opus-1026-v3-off-behind-call-hold.test.ts",
+        "decision": "D-200"
+      },
+      {
+        "id": "F-T-029-1201",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+        "line": 119,
+        "title": "No-op legacy OFF still runs a zero-row DELETE on consents while holding P X",
+        "evidence": "Agree. The DELETE is unconditional for !enabled, while the comment on line 105 and D-200 item 1 say a redundant OFF 'takes nothing more'. The zero-row DELETE takes RowExclusiveLock on consents, so under a SHARE ROW EXCLUSIVE or stronger table lock it waits while holding P X, and V's P-S requests queue behind it. Scope: in production only DDL or a manual LOCK can trigger it. The era barrier cannot, because it locks consent_era FOR UPDATE before its table locks and the OFF holds consent_era FOR SHARE first. Mutation `else if (realOff) await db.query(\"DELETE ...\")`: consent-s2a-locks, consent-off-locks, pr145-astra-pair, consent-v3-delivery and pr145-opus-1023 all pass (32 passed, 3 skipped). No test enforces the no-op rule. Smallest fix: guard the DELETE with realOff (safe, since wasEnabled is read under P X), and commit Astra's noop repro as the test.",
+        "test": "ship/reports/review-artifacts/T-029/pr145-r2-astra-noop.test.ts",
+        "decision": "D-200"
+      },
+      {
+        "id": "F-T-029-1202",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 137,
+        "title": "S0-8 misses quoted identifiers and joined or aliased call locks",
+        "evidence": "Agree. Probe at head: `FROM calls WHERE \"id\" = $1 FOR SHARE` -> MISSED (the [^`;\"] class stops at the quote); `FROM \"calls\" ... FOR SHARE` -> MISSED; `JOIN calls c ... FOR SHARE OF c` -> MISSED; control `FROM calls WHERE id = $1 FOR SHARE` -> CAUGHT. D-200 item 3 requires calls FOR SHARE to be rejected. No production site uses these forms today. Smallest fix: the same statement-level normalization as 1002: strip identifier quotes, collapse whitespace, and treat calls in FROM or JOIN (with alias) plus any FOR <mode> [OF alias] in the statement as a calls lock.",
+        "test": "ship/reports/review-artifacts/T-029/pr145-r2-astra-scan.test.ts",
+        "decision": "D-200"
+      },
+      {
+        "id": "F-T-029-1221",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+        "line": 109,
+        "title": "A no-op legacy OFF can still write the friendship row through warmUp under P X",
+        "evidence": "warmUp runs for every OFF (routes.ts:109). On a friendship that has just crossed the warm-up threshold it runs `UPDATE friendships SET warmed_up_at` (routes.ts:59), a row write and so 'something further' for a redundant OFF. This predates the PR and is a one-time idempotent stamp. Backlog: skip warmUp on a redundant OFF together with the 1201 guard, or accept it explicitly.",
+        "test": null,
+        "decision": "D-200"
+      }
+    ]
+  }
+}
