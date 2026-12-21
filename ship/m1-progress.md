@@ -1624,3 +1624,10 @@ WSL (as your normal user):
     operator and orchestrator briefs), and that the repo already has 192.168.1.20 in tests (backlog check).
   - New MINORs: 2421-2424.
   - #144 fix pass 1 covers all 11 findings (brief data/T-019.1g-ii.fix1.md), to 81ee07fe.
+- 22:07 Dec 20 (operator): #139 merged by hand as 0c9bce8 (human approved). Main CI had one Docker Hub pull flake on
+  the post-merge run; after the re-run main is green at 0c9bce8.
+  - #141 was retargeted to main and is DIRTY. Its fork point is 8610050.
+  - Merge-main chore assigned to f4470647 (claude4 Sonnet). Main's barrier code wins. Verify that
+    `diff origin/main HEAD` equals `diff 8610050 dc59749`.
+  - Then restack-only Opus + Astra checks at the new head, citing D-195 (the answer to D-193).
+  - Next: #142 the same way, then T-029 S2.
