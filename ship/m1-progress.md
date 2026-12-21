@@ -2161,3 +2161,4 @@ WSL (as your normal user):
 - ~03:28 Dec 21: #154 Opus round 2 PASS, recorded as T-029.57. #154 has a PASS pair at b8789fe; after #153 merges it needs a retarget, a merge-main chore and restack checks. Backlog: 1521 (R with a bracketed negation; add to the syntax-tree scan item). dcg 194830 (heredoc) was logged; the reviewer used the Write tool instead.
 - ~03:30 Dec 21: #153 MERGED by the standing rule as 138610b. #154 retargeted to main; its merge-main chore is next.
 - ~03:31 Dec 21: #154 merge-main chore assigned to a new Sonnet agent on claude-default (worktree t-029-s2b2-chore), because 71c9f5b0's worktree is busy with the suite. Then the restack checks.
+- ~03:36 Dec 21: #154 merge-main chore pushed: b22b824 (clean merge of 138610b; the changed lines equal 99c9381..b8789fe). Restack-only checks started (tree identity only): Astra on codex-work, Opus on claude5.

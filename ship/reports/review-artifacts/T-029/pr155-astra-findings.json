@@ -1,0 +1,65 @@
+{
+  "summary": "FAIL. PR #155 at 16e16bc against b8789fe, D-209. Three new MAJOR defects reproduced and two MINOR test gaps. Shared build passed. Eight individual files passed with 123 tests passed and 3 conditional skips in consent-s2a-locks. Six of eight notice tests failed on #154, five on missing queue APIs. P-deadlock and reply_seen passed there. H-144 exercises real OFF/ON under pause and verifies exactly one new rise on HEAD. No new lock cycle or disclosure of an OFF toggle reproduced. Legacy ON uses P exclusive and announces the owner stamps. No full suite.",
+  "findings": [
+    {
+      "id": "F-T-029-1541",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/notice.ts",
+      "line": 152,
+      "title": "Rise can precede warm-up and leave a mutual pair showing false",
+      "evidence": "Design §3 Producer requires the warm event before any rise. readNotice omits the warm-up projection and the job advances announced even when warmed_up_at is null. With a 25-hour friendship and one message each, two v3 ONs followed by a v2 GET delivered mutual [true, false] on v1. Both toggles stayed ON. The sweep cannot repair the order because announced already matches. Coordinate persistence and delivery of the warm event before allowing the job to announce, and use the shared projection.",
+      "test": "ship/reports/review-artifacts/T-029/pr155-astra.test.ts case 1541. Copy into services/backend/src and run vitest run src/pr155-astra.test.ts. Output in pr155-astra-results.log.",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1542",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/notice.ts",
+      "line": 161,
+      "title": "Old push passes the final dispatch check after OFF then ON",
+      "evidence": "Design §3 Dispatch requires the same stamp pair at dispatch. readNotice checks stamps on maintenance, then friendshipPushEligible checks mutuality on a separate snapshot without stamps. Inside the provider's canSend, real legacy OFF and ON requests committed between those reads. Stamps moved from (1,1) to (1,3) but the old push returned true. Check both stamps together with warm-up, status, membership, block and consent in one delivery-pool statement.",
+      "test": "ship/reports/review-artifacts/T-029/pr155-astra.test.ts case 1542. Copy into services/backend/src and run vitest run src/pr155-astra.test.ts. Output in pr155-astra-results.log.",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1543",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/notice.ts",
+      "line": 50,
+      "title": "Two running jobs do not bound the backlog of distinct pairs",
+      "evidence": "The queue has no capacity check or backpressure for distinct IDs. With both workers held, 5,002 unique enqueues left 5,000 pending. Each pump also copies the entire Set before checking capacity (line 82), so filling the backlog costs quadratic work. Bound pending IDs, iterate lazily and recover overflow via the sweep. The stress size is illustrative, no numeric queue capacity was specified.",
+      "test": "ship/reports/review-artifacts/T-029/pr155-astra.test.ts case 1543. Copy into services/backend/src and run vitest run src/pr155-astra.test.ts. Output in pr155-astra-results.log.",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1544",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent-notice.test.ts",
+      "line": 96,
+      "title": "P-deadlock guard passes without any job",
+      "evidence": "The guard passed on #154 with no notice worker. It checks HTTP results and a pair_notice row created by the schema. Job exceptions are caught independently. Hold R, observe the job waiting, release it and assert a job effect and zero job failures.",
+      "test": "Run HEAD consent-notice.test.ts on b8789fe. The P-deadlock guard passes.",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1545",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent-notice.test.ts",
+      "line": 168,
+      "title": "Coalescing test never enqueues while a job is running",
+      "evidence": "All duplicate enqueues occur while paused. The test checks only queue sizes and would pass if dirty reruns were removed. Hold a running handler, enqueue that same pair several times, release and assert exactly two calls.",
+      "test": "Inspect consent-notice.test.ts lines 168–180. There is no enqueue between resume and drain.",
+      "decision": null
+    }
+  ]
+}

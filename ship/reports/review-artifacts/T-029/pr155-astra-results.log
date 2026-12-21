@@ -1,0 +1,170 @@
+16e16bc individual files
+data/pr155/consent-notice.log:      Tests  8 passed (8)
+data/pr155/lock-sites.notice.log:      Tests  13 passed (13)
+data/pr155/lock-sites.log:      Tests  25 passed (25)
+data/pr155/consent-receipts.log:      Tests  32 passed (32)
+data/pr155/consent-v3-routes.log:      Tests  17 passed (17)
+data/pr155/consent-v3-delivery.log:      Tests  9 passed (9)
+data/pr155/consent-s2a-locks.log:      Tests  17 passed | 3 skipped (20)
+data/pr155/pair-lock-deadlock.log:      Tests  2 passed (2)
+b8789fe plus HEAD notice tests
+ ❯ src/consent-notice.test.ts (8 tests | 6 failed) 41491ms
+   ❯ T-029 S2b notice job (requires compose; YAARIAN_DB_TESTS=0 skips) (8)
+     × H-144: mutual and announced; F turns OFF then ON before the jobs run; exactly one new rise, to V only 4091ms
+     × fall: a revoke emits no hint and no push, and writes nothing visible 4040ms
+     × legacy ON keeps its in-request rise, writes the stamps and announced, and the job does not repeat it 98ms
+     × coalesces: enqueues of one pair while it runs re-run it once, and at most two pairs run at once 40ms
+     × the sweep finds a mutual pair whose stamp pair differs from announced, and a suspended pair is not re-found 26ms
+     × the era barrier clears announced and reply_seen with the stamps 4056ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/consent-notice.test.ts > T-029 S2b notice job (requires compose; YAARIAN_DB_TESTS=0 skips) > H-144: mutual and announced; F turns OFF then ON before the jobs run; exactly one new rise, to V only
+TypeError: Cannot read properties of undefined (reading 'drain')
+ ❯ src/consent-notice.test.ts:105:22
+    103|     expect((await v3(f, v, true)).statusCode).toBe(200);
+    104|     expect((await v3(f, fr, true)).statusCode).toBe(200); // mutual: F…
+    105|     await app.notice.drain();
+       |                      ^
+    106|     await until(() => mutualPushes(v) === 1);
+    107|     expect(await stamps(f)).toEqual(["1", "1"]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/consent-notice.test.ts > T-029 S2b notice job (requires compose; YAARIAN_DB_TESTS=0 skips) > fall: a revoke emits no hint and no push, and writes nothing visible
+TypeError: Cannot read properties of undefined (reading 'drain')
+ ❯ src/consent-notice.test.ts:132:22
+    130|     expect((await v3(f, v, true)).statusCode).toBe(200);
+    131|     expect((await v3(f, fr, true)).statusCode).toBe(200);
+    132|     await app.notice.drain();
+       |                      ^
+    133|     await until(() => mutualPushes(v) === 1);
+    134|     const watchV = await watch(v);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/consent-notice.test.ts > T-029 S2b notice job (requires compose; YAARIAN_DB_TESTS=0 skips) > legacy ON keeps its in-request rise, writes the stamps and announced, and the job does not repeat it
+TypeError: Cannot read properties of undefined (reading 'drain')
+ ❯ src/consent-notice.test.ts:148:22
+    146|     expect((await legacy(f, fr, true)).statusCode).toBe(200);
+    147|     await until(() => mutualPushes(v) === 1);
+    148|     await app.notice.drain();
+       |                      ^
+    149|     expect(await stamps(f)).toEqual(["1", "1"]);
+    150|     expect(await notice(f)).toEqual({ announced_a: "1", announced_b: "…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/consent-notice.test.ts > T-029 S2b notice job (requires compose; YAARIAN_DB_TESTS=0 skips) > coalesces: enqueues of one pair while it runs re-run it once, and at most two pairs run at once
+TypeError: Cannot read properties of undefined (reading 'pause')
+ ❯ src/consent-notice.test.ts:170:16
+    168|   it("coalesces: enqueues of one pair while it runs re-run it once, an…
+    169|     const pairs = await Promise.all([friends(), friends(), friends()]);
+    170|     app.notice.pause();
+       |                ^
+    171|     for (const f of pairs) {
+    172|       await legacy(f, f.a, true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/consent-notice.test.ts > T-029 S2b notice job (requires compose; YAARIAN_DB_TESTS=0 skips) > the sweep finds a mutual pair whose stamp pair differs from announced, and a suspended pair is not re-found
+TypeError: Cannot read properties of undefined (reading 'sweep')
+ ❯ src/consent-notice.test.ts:186:29
+    184|     await suite.pool.query("INSERT INTO consents VALUES ($1, $2), ($1,…
+    185|     await suite.pool.query("UPDATE consent_owners SET write_stamp = 1 …
+    186|     expect(await app.notice.sweep()).toContain(f.id);
+       |                             ^
+    187|     await app.notice.drain();
+    188|     await until(() => mutualPushes(f.a) === 1 && mutualPushes(f.b) ===…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/consent-notice.test.ts > T-029 S2b notice job (requires compose; YAARIAN_DB_TESTS=0 skips) > the era barrier clears announced and reply_seen with the stamps
+AssertionError: expected '0' not to be '0' // Object.is equality
+ ❯ src/consent-notice.test.ts:202:47
+    200|     expect((await v3(f, f.b, false)).statusCode).toBe(200);
+    201|     expect((await v3(f, f.b, true)).statusCode).toBe(200); // sets rep…
+    202|     expect((await notice(f)).announced_a).not.toBe("0");
+       |                                               ^
+    203|     await suite.pool.query("UPDATE consent_era SET era = 1");
+    204|     await enforceEraBarrier(suite.pool, 2);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 2 passed (8)
+   Start at  03:13:55
+   Duration  42.14s (tests 99%, transform 1%)
+
+16e16bc review reproductions
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2b3-review-astra/data/pr155/head/projects/yaarian/services/backend
+
+ ❯ src/pr155-astra.test.ts (3 tests | 3 failed) 9484ms
+   ❯ T-029 S2b notice job (requires compose; YAARIAN_DB_TESTS=0 skips) (3)
+     × 1541 warm edge must precede a rise on a computed-warm friendship 4407ms
+     × 1542 old push must fail reauthorization after OFF/ON before final eligibility query 4150ms
+     × 1543 pending work must have a finite capacity under sustained distinct-pair arrivals 28ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr155-astra.test.ts > T-029 S2b notice job (requires compose; YAARIAN_DB_TESTS=0 skips) > 1541 warm edge must precede a rise on a computed-warm friendship
+AssertionError: expected [ true, false ] to deeply equal [ false, true ]
+
+- Expected
++ Received
+
+  [
+-   false,
+    true,
++   false,
+  ]
+
+ ❯ src/pr155-astra.test.ts:85:80
+     83|     await app.notice.drain();
+     84|     await until(()=>viewer.frames.length>=2);
+     85|     expect(viewer.frames.map(frame=>(frame.state as {mutual:boolean}).…
+       |                                                                                ^
+     86|   });
+     87|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/pr155-astra.test.ts > T-029 S2b notice job (requires compose; YAARIAN_DB_TESTS=0 skips) > 1542 old push must fail reauthorization after OFF/ON before final eligibility query
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/pr155-astra.test.ts:115:23
+    113|       expect(changed).toBe(true);
+    114|       expect(await stamps(f)).toEqual(["1","3"]);
+    115|       expect(allowed).toBe(false);
+       |                       ^
+    116|     } finally { inspect=undefined; suite.pool.query=query; }
+    117|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/pr155-astra.test.ts > T-029 S2b notice job (requires compose; YAARIAN_DB_TESTS=0 skips) > 1543 pending work must have a finite capacity under sustained distinct-pair arrivals
+AssertionError: expected 5000 to be less than 5000
+ ❯ src/pr155-astra.test.ts:128:37
+    126|       expect(queue.state().running).toBe(2);
+    127|       // Example stress threshold. Replace with the documented cap onc…
+    128|       expect(queue.state().pending).toBeLessThan(5000);
+       |                                     ^
+    129|     } finally {release(); await queue.close();}
+    130|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  03:15:43
+   Duration  10.06s (tests 96%, import 3%, transform 1%)
+
