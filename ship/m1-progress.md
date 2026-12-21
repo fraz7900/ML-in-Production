@@ -2015,3 +2015,10 @@ WSL (as your normal user):
   - #146 Opus r2 (024e7d27, also on claude-default) is probably capped as well.
   - Opus seat state: claude3 until 02:50, claude-default until 02:20, claude2 orchestrator only, no Opus on claude4.
     Only claude5 is available from 01:00.
+- 00:57 Dec 21 (operator seat note):
+  - #146 Opus r2 relaunched on claude4 (Opus at medium, as the operator allowed) in a fresh worktree,
+    t-030-1601-r2-opus-c.
+  - The earlier worktrees t-030-1601-r2-opus and t-029-s2a-r2-opus-b hold unrestored review mutations in
+    consent/v3.ts (git-ignored scratch aside). They are left for cleanup and must not be reused.
+  - #145 Opus r2 goes to claude5 after its 01:00 reset, or to claude4 after #146.
+  - Handover to the new claude3 orchestrator is at 03:45 ET.
