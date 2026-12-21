@@ -1,0 +1,250 @@
+// T-029 S3a (calls/**): the keyed lockCall (A S, P S, call row FOR UPDATE; no account FOR UPDATE), GET call as a plain projection
+// and the terminal call path without keys. Design: docs/lock-coupling-design.md on PR #115 (3fdab41), section 3 (classes "Call
+// mutation", "Call read", "Terminal call path"), section 4 (Park, Barrier, Oracle) and section 5, slice S3.
+// Rows: H-2044 (v3), H-150, H-111, H-102c (the mint side) and the keyless terminal path (H-147 stays green: pr111 test).
+// F's request is parked either at a held lock (as in consent-s2a-locks.test.ts) or inside a media RPC under its own locks: the
+// stub below holds `probe` or `close` until the test releases it, so F's backend sits idle in its open transaction.
+import { randomUUID } from "node:crypto";
+
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+import { PairLockScenario, type Role, type Suite, type User } from "./pair-lock-harness.js";
+import type { Media } from "./rooms/media.js";
+import { isolatedDatabase, skipDbTests } from "./test-db.js";
+
+const ERA = 1;
+type Reply = { statusCode: number; json: () => unknown };
+type Statements = Array<string | [string, unknown[]]>;
+interface Gate { entered: Promise<void>; release: () => void }
+
+const GENERATED = new Set(["receipt"]);
+function normalize(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(normalize);
+  if (value === null || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, GENERATED.has(key) ? "<generated>" : normalize(inner)]));
+}
+const shape = (reply: Reply) => ({ status: reply.statusCode, body: normalize(reply.json()) });
+
+// A room stub that remembers the rooms it opened (so a mint succeeds) and holds one armed RPC until released.
+function liveMedia() {
+  const rooms = new Map<string, { nonce: string; sid: string }>();
+  const armed: Partial<Record<"probe" | "close", { enter: () => void; released: Promise<void> }>> = {};
+  const releases: Array<() => void> = [];
+  const arm = (which: "probe" | "close"): Gate => {
+    let enter!: () => void;
+    let release!: () => void;
+    const entered = new Promise<void>((resolve) => { enter = resolve; });
+    const released = new Promise<void>((resolve) => { release = resolve; });
+    armed[which] = { enter, released };
+    releases.push(release);
+    return { entered, release };
+  };
+  const pass = async (which: "probe" | "close") => {
+    const gate = armed[which];
+    if (!gate) return;
+    delete armed[which];
+    gate.enter();
+    await gate.released;
+  };
+  const media: Media = {
+    probe: async (id) => { await pass("probe"); return rooms.get(id) ?? null; },
+    open: async (id, nonce) => { rooms.set(id, { nonce, sid: `RM_${id}` }); return `RM_${id}`; },
+    occupied: async () => true,
+    close: async (id) => { await pass("close"); rooms.delete(id); },
+    rooms: async () => [], participants: async () => [], remove: async () => undefined,
+  };
+  return { media, arm, releaseAll: () => releases.forEach((release) => release()) };
+}
+
+describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips)", { timeout: 40_000 }, () => {
+  let suite: Suite;
+  let s: PairLockScenario;
+  let m: ReturnType<typeof liveMedia>;
+  beforeAll(async () => { suite = await isolatedDatabase(); }, 15_000);
+  afterAll(async () => { await suite?.close(); }, 15_000);
+  beforeEach(() => {
+    m = liveMedia();
+    s = new PairLockScenario(suite, { CONSENT_V3_ENABLED: true }, m.media);
+  });
+  afterEach(async () => { m.releaseAll(); await s.finish(); });
+
+  const v3Path = (id: string) => `/v3/friendships/${id}/call-consent`;
+  const v3Off = (role: Role, id: string, user: User) => () => s.send(role, "PUT", v3Path(id), user,
+    { friendshipId: id, enabled: false, writer: randomUUID(), op: randomUUID(), writeSeq: 1, base: 0, era: ERA });
+  const ownerRow = (id: string, user: User): Statements =>
+    [["SELECT 1 FROM consent_owners WHERE friendship_id = $1 AND account_id = $2 FOR UPDATE", [id, user.accountId]]];
+  const pairExclusive = (a: User, b: User): Statements =>
+    [["SELECT pg_advisory_xact_lock(min(lock_seq), max(lock_seq)) FROM accounts WHERE id = ANY($1)", [[a.accountId, b.accountId]]]];
+  const action = (role: Role, callId: string, user: User, name: "accept" | "end") =>
+    s.send(role, "POST", `/v1/calls/${callId}/actions`, user, { callId, action: name });
+  const getCall = (role: Role, callId: string, user: User) => s.send(role, "GET", `/v1/calls/${callId}`, user);
+  const mintToken = (role: Role, callId: string, user: User) => s.send(role, "POST", `/v1/calls/${callId}/token`, user);
+
+  // `caller` rings, `callee` accepts (the accepting session is the one that may mint).
+  async function liveCall(caller: User, callee: User, friendshipId: string) {
+    const setup = s.role("setup");
+    const created = await s.send(setup, "POST", "/v1/calls", caller, { friendshipId });
+    expect(created.statusCode).toBe(201);
+    const callId = created.json<{ id: string }>().id;
+    expect((await action(setup, callId, callee, "accept")).statusCode).toBe(200);
+    return callId;
+  }
+  async function pair() {
+    const [f, v] = await s.users(2);
+    return { f: f!, v: v!, id: await s.callEnabled(f!, v!) };
+  }
+  const messagesFrom = async (id: string, user: User) => Number((await suite.pool.query<{ n: string }>(
+    "SELECT count(*) AS n FROM messages WHERE friendship_id = $1 AND sender = $2", [id, user.accountId])).rows[0]!.n);
+
+  // A v3 GET writes nothing and its reply is held to t+2 s: V's request is complete when it gave back as many pool connections
+  // as its idle twin did (F-T-029-1003, as in consent-s2a-locks.test.ts).
+  function v3Get(id: string, user: User, role: Role, releases = 1) {
+    let released = 0;
+    role.pool.on("release", () => { released += 1; });
+    return {
+      send: () => s.send(role, "GET", v3Path(id), user, undefined, { "consent-writer": randomUUID() }),
+      committed: async () => released >= releases,
+      released: () => released,
+    };
+  }
+
+  describe("H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked", () => {
+    async function scenario() {
+      const [g, f, v] = await s.users(3);
+      const [vf, gf] = [await s.callEnabled(f!, v!), await s.callEnabled(g!, f!)];
+      const callId = await liveCall(g!, f!, gf);
+      expect((await v3Off(s.role("setup"), vf, v!)()).statusCode).toBeLessThan(300);
+      return { g: g!, f: f!, v: v!, vf, gf, callId };
+    }
+
+    it("V's v3 GET completes at its own commit, equal to its idle twin", async () => {
+      const { f, v, vf, callId } = await scenario();
+      const [holder, friend, viewer, idleViewer] = [s.role("holder"), s.role("friend"), s.role("viewer"), s.role("idle")];
+      const twinRequest = v3Get(vf, v, idleViewer);
+      const twin = shape(await twinRequest.send());
+      await s.hold(holder, ownerRow(vf, f));
+      await s.park(friend, v3Off(friend, vf, f), holder);
+      const probing = m.arm("probe");
+      s.start(() => mintToken(friend, callId, f));
+      await probing.entered;
+      const request = v3Get(vf, v, viewer, twinRequest.released());
+      const verdict = await s.observe(viewer, friend, request.send, request.committed);
+      expect(verdict).toMatchObject({ kind: "completed", friendBlocked: 1 });
+      if (verdict.kind === "completed") expect(shape(await verdict.response)).toEqual(twin);
+    });
+
+    it("positive control: a conflicting lock held by F's side makes V wait", async () => {
+      const { f, v, vf } = await scenario();
+      const [friend, viewer] = [s.role("friend"), s.role("viewer")];
+      await s.hold(friend, pairExclusive(f, v));
+      const verdict = await s.observe(viewer, friend, v3Get(vf, v, viewer).send, undefined, 1_500);
+      expect(verdict).toEqual({ kind: "coupled", blockedBy: "friend" });
+    });
+  });
+
+  describe("H-150: GET call is a projection", () => {
+    it("completes while F's live-call mutation (a mint inside its RPC) holds the call, equal to its idle twin", async () => {
+      const { f, v, id } = await pair();
+      const callId = await liveCall(v, f, id);
+      const [friend, viewer, idleViewer] = [s.role("friend"), s.role("viewer"), s.role("idle")];
+      const twin = shape(await getCall(idleViewer, callId, v));
+      expect(twin).toMatchObject({ status: 200, body: { state: "accepted" } });
+      const probing = m.arm("probe");
+      const minting = s.start(() => mintToken(friend, callId, f));
+      await probing.entered;
+      const verdict = await s.observe(viewer, friend, () => getCall(viewer, callId, v));
+      expect(verdict.kind).toBe("completed");
+      if (verdict.kind === "completed") expect(shape(await verdict.response)).toEqual(twin);
+      expect(minting.done).toBe(false);
+    });
+
+    it("projects expired for a stale ringing row and writes nothing", async () => {
+      const { f, v, id } = await pair();
+      const created = await s.send(s.role("setup"), "POST", "/v1/calls", v, { friendshipId: id });
+      const callId = created.json<{ id: string }>().id;
+      await suite.pool.query("UPDATE calls SET created_at = clock_timestamp() - interval '70 seconds', ring_expires_at = clock_timestamp() - interval '10 seconds' WHERE id = $1", [callId]);
+      const reply = await getCall(s.role("viewer"), callId, f);
+      expect(reply.json()).toMatchObject({ state: "expired" });
+      const stored = await suite.pool.query<{ state: string }>("SELECT state FROM calls WHERE id = $1", [callId]);
+      expect(stored.rows).toEqual([{ state: "ringing" }]);
+    });
+
+    it("positive control: a mutation of the same call (V's hang-up) waits for F's mint", async () => {
+      const { f, v, id } = await pair();
+      const callId = await liveCall(v, f, id);
+      const [friend, viewer] = [s.role("friend"), s.role("viewer")];
+      const probing = m.arm("probe");
+      s.start(() => mintToken(friend, callId, f));
+      await probing.entered;
+      const verdict = await s.observe(viewer, friend, () => action(viewer, callId, v, "end"), undefined, 1_500);
+      expect(verdict).toEqual({ kind: "coupled", blockedBy: "friend" });
+    });
+  });
+
+  // H-111: cleanRoom holds the call row (FOR NO KEY UPDATE) across its RPCs, and no key. The requests below hold no pair lock that
+  // a membership transition could queue behind.
+  describe("H-111: cleanRoom is parked at close", () => {
+    async function closing() {
+      const { f, v, id } = await pair();
+      const callId = await liveCall(v, f, id);
+      const [closer, viewer] = [s.role("closer"), s.role("viewer")];
+      const parkedClose = m.arm("close");
+      s.start(() => action(closer, callId, f, "end"));
+      await parkedClose.entered;
+      return { f, v, id, callId, closer, viewer };
+    }
+
+    it("F's GET call completes", async () => {
+      const { f, callId, closer, viewer } = await closing();
+      const verdict = await s.observe(viewer, closer, () => getCall(viewer, callId, f));
+      expect(verdict.kind).toBe("completed");
+      if (verdict.kind === "completed") expect(shape(await verdict.response)).toMatchObject({ status: 200, body: { state: "ended" } });
+    });
+
+    it("V's chat completes", async () => {
+      const { v, id, closer, viewer } = await closing();
+      const before = await messagesFrom(id, v);
+      const verdict = await s.observe(viewer, closer, () => s.chat(id, v, viewer), async () => (await messagesFrom(id, v)) > before);
+      expect(verdict.kind).toBe("completed");
+    });
+
+    it("a V-F block completes", async () => {
+      const { f, v, closer, viewer } = await closing();
+      const verdict = await s.observe(viewer, closer, () => s.send(viewer, "POST", "/v1/blocks", v, { accountId: f.accountId }));
+      expect(verdict.kind).toBe("completed");
+      if (verdict.kind === "completed") expect((await verdict.response).statusCode).toBe(204);
+    });
+
+    // The terminal path (a repeated end waits for cleanRoom on the call row) holds no key, so a block of the pair never queues
+    // behind it and chat never queues behind the block.
+    it("a repeated end waiting for cleanRoom holds no key: a V-F block completes behind it", async () => {
+      const { f, v, callId, closer } = await closing();
+      const [repeat, blocker] = [s.role("repeat"), s.role("blocker")];
+      const waiting = s.start(() => action(repeat, callId, v, "end"));
+      await s.waitBlocked(repeat, closer, waiting);
+      const verdict = await s.observe(blocker, repeat, () => s.send(blocker, "POST", "/v1/blocks", f, { accountId: v.accountId }));
+      expect(verdict.kind).toBe("completed");
+      if (verdict.kind === "completed") expect((await verdict.response).statusCode).toBe(204);
+    });
+  });
+
+  // H-102c, the mint side (D-147, D-200): V's mint holds the call row FOR UPDATE inside its RPC; F's OFF waits for it, the call stays
+  // accepted, the mint's grant precedes the withdrawal, and no token is issued after the OFF commits.
+  it("H-102c: V's mint holds the call and F's OFF waits; the call stays accepted and a later mint is refused", async () => {
+    const { f, v, id } = await pair();
+    const callId = await liveCall(f, v, id);
+    const [minter, friend] = [s.role("minter"), s.role("friend")];
+    const probing = m.arm("probe");
+    const minting = s.start(() => mintToken(minter, callId, v));
+    await probing.entered;
+    const off = await s.park(friend, v3Off(friend, id, f), minter);
+    probing.release();
+    const minted = await minting.promise;
+    expect(minted.statusCode).toBe(200);
+    expect(minted.json<{ token?: string }>().token).toEqual(expect.any(String));
+    expect((await off.promise).statusCode).toBeLessThan(300);
+    const stored = await suite.pool.query<{ state: string }>("SELECT state FROM calls WHERE id = $1", [callId]);
+    expect(stored.rows).toEqual([{ state: "accepted" }]);
+    expect((await mintToken(s.role("later"), callId, v)).statusCode).toBe(403);
+  });
+});
