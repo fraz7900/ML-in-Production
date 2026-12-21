@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "FAIL",
+  "reviewed_head": "b9df518644dbefba00fffcde6d3aa004ea2fb745",
+  "base": "a6aa35201ab90ee79e19e86c2ab2cbbd6418a860",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "342f5d25-7f4c-413b-95ae-0463dae65ead"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/notice.ts"
+  ],
+  "written_at": "2026-12-21T09:52:20.524826+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "PR #157, a6aa352..b9df518. FAIL for weakened lease cardinality coverage. All 89 tests in nine individual head files passed, plus typecheck and lint. The tests-only commit 7a7018d on base production failed 1581 (alternating empty and f0099 cursors), 1582 (mutual false on isolated retry after setup timeout) and both 1591 warnings (zero matching lines). The combined 1881/1891 test already passes on base production. It is a test-only fix. With the original skipped-candidate mutation, block 2 stayed free and the second suite got 3. Base missed it and head rejected it. Extra probes in pr157-astra-extra.test.ts passed for partial and total refusal, restored capacity, empty wrap, independent warning intervals including exact expiry, fixed payloads and unrelated errors. The app passes only fixed codes. No change to the job's locks, S0-7 scan or packages/. No production defect reproduced.",
+    "findings": [
+      {
+        "id": "F-T-029-1601",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/test-db.test.ts",
+        "line": 195,
+        "title": "The release test accepts multiple leased blocks for one suite",
+        "evidence": "Lines 187 and 195 replace both toHaveLength(1) assertions with tuple casts. A cast checks nothing at runtime and destructuring ignores extra rows. The table has a primary key on block only. Simulating a second row in the second owner's SELECT made a6aa352 reject [{block:4},{block:5}] and b9df518 pass. This violates the notice backlog brief's explicit rule to never weaken tests. Assert exactly one row for each owner before reading its block, retaining the new reuse check.",
+        "test": "ship/reports/review-artifacts/T-029/pr157-astra-probes.py — run from worktree root, then run the printed commands for base-duplicate and head-duplicate.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1602",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/test-db.test.ts",
+        "line": 197,
+        "title": "The reuse assertion can fail after a legitimate competing lease closes",
+        "evidence": "A competing suite held block 4 while the second suite correctly took 5. Closing the competitor after open() and before the assertion made head report that 4 was free to reuse. Base passed the same interleaving. A later snapshot cannot establish availability at claim time. Record the candidate and the observed live owner or failed claim in the existing query spy, and require reuse when uncontested.",
+        "test": "ship/reports/review-artifacts/T-029/pr157-astra-probes.py — run from worktree root, then run the printed commands for base-race and head-race.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1603",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-notice.test.ts",
+        "line": 97,
+        "title": "The final legacy rise can satisfy the stamp check even with a no-op job",
+        "evidence": "The final assertion is reachable. Injecting a stale announced_a after drain failed it and throwing in the job failed the zero-failures guard (50 failures). Yet replacing runNoticeJob with a successful no-op passed the guard. A ends the race OFF and B ON, so the new legacy A ON writes both announced stamps itself in consent/routes.ts:193. The original guard also missed this case because it skipped the comparison. To exercise job convergence, finish the rise through v3, verify the transition, then drain and compare. Other consent tests independently cover job behavior.",
+        "test": "ship/reports/review-artifacts/T-029/pr157-astra-probes.py — run from worktree root, then run the printed commands for noop, error and stale.",
+        "decision": null
+      }
+    ]
+  }
+}
