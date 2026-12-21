@@ -1,0 +1,25 @@
+PR #143 Opus integration-pass check (D-197), head 28f1bbb2e21cd5bf9ac8281598fb978bd12e00a1, 2026-12-20.
+All mutations made with Edit on services/backend/src/app.ts and restored; `git diff --quiet` clean afterwards.
+
+Baseline at head (each file alone, from services/backend, after npm ci --ignore-scripts and npm run build:shared):
+  webhook-era-barrier 5/5, webhook-close 2/2, webhook-startup 5/5, consent-era 26/26, pr139-r2-repro 2/2,
+  pr139-r3-repro 4/4, config-livekit 74/74, config 31/31, app 12/12, join-check 42/42.
+  pr143-restack-opus-era.test.ts (F-T-019-2391 repro; failed at 4682874): 1/1 passed.
+
+M1  start(): migrate, then startWebhook(), then enforceEraBarrier (bind before barrier)
+    webhook-era-barrier: "binds no listener while the barrier waits..." FAILED (1 failed | 4 passed)  -> killed
+M2  barrier in start() AND again in onReady
+    webhook-era-barrier: "exactly once with the webhook enabled" and "...disabled" FAILED (2 failed | 3 passed) -> killed
+M3  app.ts:182 `if (closing || !enabled)` -> `if (!enabled)` (drop the closing check before the bind)
+    webhook-era-barrier 5/5, webhook-close 2/2, webhook-startup 5/5 -> SURVIVES (F-T-019-2522)
+FIX `if (closing) return;` inserted right after `await migrate(maintenancePool)` in start()
+    pr143-int-opus-close.test.ts F-T-019-2521 test PASSES; webhook-era-barrier 5/5, webhook-close 2/2,
+    webhook-startup 5/5, consent-era 26/26, app 12/12.
+    Without FIX (head): {"readyResult":"rejected: FST_ERR_PLUGIN_TIMEOUT","closeResult":"closed",
+    "before":{"era":1,"consents":2},"after":{"era":2,"consents":0}} (pr143-int-opus-close.log)
+MAIN-ARRANGEMENT (classification of Astra F-T-019-2501): start() does no migrate/barrier; onReady runs
+    `await migrate; await enforceEraBarrier; await redis.ping()` exactly as origin/main app.ts:146-149.
+    node --import tsx --test pr143-int-astra-timeout.mjs ->
+    { elapsed: 10567, waitMs: 3874, code: 1, stderr: 'startup_failed\n' }
+    Head (Astra's log): { elapsed: 10536, waitMs: 3873, code: 1, stderr: 'startup_failed\n' }
+    Identical: the base commit's single 10 s onReady budget over migrate + barrier gives the same startup_failed.

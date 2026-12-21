@@ -3761,3 +3761,34 @@ six are the recommended options"). The operator's message, quoted:
   test first; then ONE Astra + ONE Opus check of that delta. Reason: the rule it restores (no serving before the
   barrier, TB2/D-180) is not negotiable for staging/prod; (b) would change the reviewed design."
 - Changes: brief data/T-019.1g-i.int1.md. #144 stays stacked on #143.
+
+## D-198 (PENDING; asked 2026-12-21 ~00:45 EST): T-019 slice 1g-i (#143) after the D-197 integration pass
+
+- Asked by: the orchestrator. The D-197 pass was the human-approved last pass.
+- Facts:
+  - #143 is at 28f1bbb. Astra FAIL is recorded in ship/reviews/T-019.114 and Opus FAIL in T-019.115.
+  - Both confirm the BLOCKER 2381/2391 is fixed: the migration and the era barrier run once, before the bind, on
+    every path, and main's barrier code is unchanged.
+  - The gate fails on one item both reviewers found: F-T-019-2502 = 2521 (MAJOR, regression). The pass dropped the
+    closing check after the migration. A close() during a timed-out migration resolves, but the barrier still commits
+    the consent reset. This can only happen to code that embeds the app (index.ts exits on startup failure). It
+    breaks D-197's "keep the closing checks". Opus tried a one-line fix, `if (closing) return;` right after
+    `await migrate(...)`, and it turns the repro green.
+  - The reviewers disagree on F-T-019-2501. A slow migration plus a held consent lock gives `startup_failed` instead
+    of `consent_era_blocked`. Astra calls it a regression (measured against 4682874). Opus measured main's own
+    arrangement, got the identical 3.87 s result there, and calls it pre-existing. That makes it the same issue as
+    F-T-030-1423, already in the backlog under D-190. It fails closed.
+  - New MINORs from Opus: 2522, a close-during-barrier test that cannot fail (it should be driven through the 10 s
+    timeout), and 2523, stale "onReady timeout" comments plus one missing join-check.md sentence (the barrier commits
+    before the bind).
+  - #144 (1g-ii) is stacked on #143 and waits.
+- Question 1. How should #143 proceed?
+  (a) RECOMMENDED. One tiny pass by the 1g implementer, then ONE Astra + ONE Opus check of that delta:
+      - add `if (closing) return;` right after the migration (2502/2521), and commit Opus's repro
+        (pr143-int-opus-close.test.ts) first as a failing test;
+      - make the 2522 test drive the timeout;
+      - add the 2523 join-check.md sentence. Leave era.ts comments to a follow-up, because D-197 keeps main's barrier
+        code unchanged.
+      - Classify 2501 as pre-existing (= F-T-030-1423, backlog, cleanup before beta).
+  (b) Same as (a), plus give the migration and the barrier separate startup deadlines (2501). This is a bigger
+      restructure of the startup plugins, with more risk of new findings.

@@ -1739,3 +1739,7 @@ WSL (as your normal user):
   - T-029 S2a started: 71c9f5b0 (claude4 Sonnet, fresh agent), branch agent/T-029-s2a-consent-locks from 5f3f5dc,
     brief data/T-029.s2.md.
   - Running: #143 Opus delta, T-029 S2a.
+- ~00:45 Dec 21:
+  - #143 Opus delta check FAIL at 28f1bbb, recorded as T-019.115 (89b55715). 2381 is fixed; MAJOR 2521 (= 2502) is
+    the dropped closing check; 2501 is judged pre-existing (= 1423); new MINORs 2522 and 2523.
+  - D-198 PENDING is asked; #143 is blocked on it.

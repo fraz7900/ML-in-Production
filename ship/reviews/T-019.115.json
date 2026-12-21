@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "FAIL",
+  "reviewed_head": "28f1bbb2e21cd5bf9ac8281598fb978bd12e00a1",
+  "base": "0c9bce8367a319e2b39c889bf32a8c670b06c7e2",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-5",
+    "agent_id": "89b55715-f2ed-4a6b-8213-604cff375281"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts"
+  ],
+  "written_at": "2026-12-21T03:50:31.344298+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. Opus second-reviewer delta check of PR #143 (T-019 slice 1g-i) D-197 integration pass 4682874..28f1bbb2e21cd5bf9ac8281598fb978bd12e00a1 (CRITICAL). The BLOCKER is fixed: F-T-019-2381 = 2391. Main's migration and era barrier now run once, inside the startup plugin, before the webhook binds and before the call and token routes are registered. That holds with the webhook on and off. They no longer run in onReady. consent/era.ts is identical to origin/main. My restack repro pr143-restack-opus-era.test.ts, which failed at 4682874, passes at the head. Each listed file passes alone (webhook-era-barrier 5, webhook-close 2, webhook-startup 5, consent-era 26, pr139-r2-repro 2, pr139-r3-repro 4, config-livekit 74, config 31, app 12, join-check 42). The executable tests (pr139-r2/r3, consent-era) still print consent_era_blocked from inside the plugin, so avvio passes startupCode through. Mutations: bind-before-barrier turns the new TB2 test red, and a second barrier in onReady turns both exactly-once tests red. I did not run 19dd179 alone; Astra reports it was red first. One D-197 condition is broken: the closing check after the migration was dropped. After ready() hits FST_ERR_PLUGIN_TIMEOUT inside a slow migration, close() resolves and the barrier still commits the consent reset (era 1 -> 2, consents 2 -> 0). At 4682874 the plugin returned after the migration and onReady never ran. That is F-T-019-2521, MAJOR regression, the same defect as Astra's F-T-019-2502. It has no production path, because index.ts exits on a startup failure and installs SIGTERM handlers only after startServer. It breaks D-197 and the app.ts:158 comment, and it has a saved repro. Brief questions: (1) Yes, a migration of about 5 s or more plus a held consent lock turns consent_era_blocked into startup_failed. With main's arrangement (one onReady hook running migrate + barrier) Astra's own repro gives exactly the same result (waitMs 3874 vs 3873 at the head). By review-protocol section 2 that is pre-existing (F-T-030-1423, backlogged by D-190), not a regression. Astra compared against 4682874, which is not the base. This is a class disagreement with Astra's F-T-019-2501. It fails closed. (2) No, see 2521. (3) No onReady dependency problem: redis.ping is schema-free. The maintenance timer, removal retries and sweep use migrated tables but start only after the startup plugin has resolved. With maintenance off nothing migrates, as on main. A close() issued while boot is still pending is queued by avvio until boot ends, so `closing` can be true inside start() only after a timeout. That is why the new close test (test 5) cannot fail (F-T-019-2522). Gate: 2521 is open, MAJOR, class regression, so FAIL. The smallest fix is one line plus its test.",
+    "findings": [
+      {
+        "id": "F-T-019-2381",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 177,
+        "title": "Webhook listener admitted joins on restored consent before the era barrier committed (same defect as F-T-019-2391)",
+        "evidence": "At 28f1bbb, start() (app.ts:177-184) runs migrate then enforceEraBarrier before startWebhook(), and the plugin (app.ts:185-191) registers the call and token routes only after it. webhook-era-barrier test 1 holds the era row FOR SHARE, sees no listener and era 1, commits, and then a signed join is removed (denied on the reset consents). Mutation M1 (bind before the barrier) turns it red. pr143-restack-opus-era.test.ts, which failed at 4682874, passes at the head. consent/era.ts is unchanged from origin/main. The webhook-disabled path also runs the barrier exactly once (test 3). Mutation M2 (a second barrier in onReady) turns tests 2 and 3 red.",
+        "test": "src/webhook-era-barrier.test.ts; ship/reports/review-artifacts/T-019/pr143-restack-opus-era.test.ts; pr143-int-opus-mutations.log (M1, M2)",
+        "decision": "D-197"
+      },
+      {
+        "id": "F-T-019-2391",
+        "severity": "BLOCKER",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 177,
+        "title": "Same defect as F-T-019-2381 (Opus restack ID): fixed",
+        "evidence": "See F-T-019-2381. My restack repro now passes: the listener is not bound while the barrier is blocked, so no join is decided on era-1 consents.",
+        "test": "ship/reports/review-artifacts/T-019/pr143-restack-opus-era.test.ts (run with pr143-restack-opus-era.vitest.config.mts from services/backend)",
+        "decision": "D-197"
+      },
+      {
+        "id": "F-T-019-2521",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 179,
+        "title": "No closing check between the migration and the era barrier: a close() after a timed-out migration still commits the consent reset (same defect as Astra F-T-019-2502)",
+        "evidence": "D-197 requires keeping 1g-i's closing checks. app.ts:158 says the startup 'checks `closing` after every await'. At 4682874, startWebhook had `if (closing) return;` right after `await migrate(...)`, and the barrier lived in onReady, which never runs after a failed ready(). At 28f1bbb, start() runs `await migrate(); await enforceEraBarrier()` with no check between them. Repro: gate the first maintenance-pool connect (the migration) in memory, let ready() reject with FST_ERR_PLUGIN_TIMEOUT, call close(), then release the gate. Result: {readyResult: 'rejected: FST_ERR_PLUGIN_TIMEOUT', closeResult: 'closed', before: {era: 1, consents: 2}, after: {era: 2, consents: 0}}. The closed app ran the irreversible reset. With the fix below, the repro passes and webhook-era-barrier, webhook-close, webhook-startup, consent-era and app stay green. Impact is limited to in-process callers of buildApp: index.ts calls process.exit(1) on a startup failure (so Postgres rolls back the migration) and installs SIGTERM handlers only after startServer. A close() issued while boot is still pending is queued by avvio until boot ends, so it does not reach this path.",
+        "test": "ship/reports/review-artifacts/T-019/pr143-int-opus-close.test.ts (test 'F-T-019-2521 ...'; run from services/backend with --config pr143-restack-opus-era.vitest.config.mts after copying both next to each other); log pr143-int-opus-close.log",
+        "decision": "D-197",
+        "smallest_fix": "In start(), insert `if (closing) return;` right after `await migrate(maintenancePool);` and keep the check after the barrier. Commit the repro as a test first."
+      },
+      {
+        "id": "F-T-019-2522",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/webhook-era-barrier.test.ts",
+        "line": 120,
+        "title": "The new 'leaves no listener when close() arrives while the barrier waits' test cannot fail: it never reaches a closing check",
+        "evidence": "The test calls close() while ready() is still pending. avvio queues that close until boot ends, so start() finishes with closing=false, binds, registers routes and runs onReady, and onClose then closes the listener. The assertion holds whatever the closing checks do. Mutation M3 (drop `closing ||` at app.ts:182) survives webhook-era-barrier 5/5, webhook-close 2/2 and webhook-startup 5/5. Closing checks inside start() are reached only after ready() times out (the 2521 path). This is the same kind of gap as F-T-019-2362.",
+        "test": "pr143-int-opus-mutations.log (M3)",
+        "decision": null,
+        "smallest_fix": "Drive the close test through FST_ERR_PLUGIN_TIMEOUT, with the migration gated for more than 10 s as in pr143-int-opus-close.test.ts and the webhook enabled. Assert that no listener binds and that the era and consents are unchanged. One test covers both 2521 and this gap."
+      },
+      {
+        "id": "F-T-019-2523",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent/era.ts",
+        "line": 46,
+        "title": "Comments and docs still describe the old startup budget and do not record the barrier-before-bind rule",
+        "evidence": "era.ts:46-47 says ERA_BARRIER_LOCK_TIMEOUT_MS must stay below 'Fastify's 10 s onReady hook timeout (which also covers the migrations)'. Since 28f1bbb the budget is the startup plugin's 10 s pluginTimeout (FST_ERR_PLUGIN_TIMEOUT), which covers migrate, barrier and the bind. pr139-r3-repro.test.ts:4 has the same wording. The join-check.md section 1 startup rule (lines 31-32) says the listener binds inside a plugin before the routes, but not that the migration and the D-180 barrier must commit before the bind (D-197). A later reordering would therefore contradict no written rule.",
+        "test": null,
+        "decision": "D-197",
+        "smallest_fix": "Add one sentence to join-check.md section 1: 'The migration and the consent era barrier (D-180) commit before the listener binds (D-197).' Fix the era.ts and pr139-r3 comments ('the startup plugin's 10 s timeout') in a follow-up, because D-197 keeps main's barrier code unchanged in this pass."
+      },
+      {
+        "id": "F-T-019-2501",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 179,
+        "title": "Class disagreement with Astra: a slow migration masking consent_era_blocked as startup_failed is pre-existing (F-T-030-1423), not a regression",
+        "evidence": "review-protocol section 2: 'regression: worked on the base commit, broken by this PR.' The base is origin/main (0c9bce8), whose app.ts:146-149 runs `await migrate; await enforceEraBarrier` in one onReady hook under the same 10 s avvio timeout. I mutated app.ts to that arrangement and ran Astra's pr143-int-astra-timeout.mjs: { elapsed: 10567, waitMs: 3874, code: 1, stderr: 'startup_failed' }. At the head it gives { elapsed: 10536, waitMs: 3873, ... 'startup_failed' }. Identical. 4682874 accidentally gave the barrier its own budget, because the webhook plugin migrated first and onReady migrated again. That was a non-base intermediate state of this PR, which also carried the BLOCKER. It fails closed: the process exits and the barrier transaction rolls back. D-190 already backlogged the general migration-budget item F-T-030-1423. Under section 5 this is a class disagreement for the orchestrator or the human, not a severity one. In my view it does not gate.",
+        "test": "ship/reports/review-artifacts/T-019/pr143-int-astra-timeout.mjs; pr143-int-opus-mutations.log (MAIN-ARRANGEMENT)",
+        "decision": "D-190",
+        "smallest_fix": "Backlog with F-T-030-1423. If it is wanted later: run migrate in its own plugin (with a closing check) before a second plugin that runs the barrier and the bind, so each gets its own 10 s."
+      },
+      {
+        "id": "F-T-019-2361",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 70,
+        "title": "Sections 2 (step 1) and 5 still say exclusive scope removes the participants of orphan rooms, with no M1 qualifier",
+        "evidence": "Carried over unchanged. The delta does not touch join-check.md. Backlog.",
+        "test": "ship/reports/review-artifacts/T-019/pr143-r2-opus-port-and-docs.test.ts",
+        "decision": null,
+        "smallest_fix": "Add '(post-M1; for M1 exclusive is ignored like own_calls, D-188, section 1)' to section 2 step 1 and to section 5."
+      },
+      {
+        "id": "F-T-019-2362",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/webhook-close.test.ts",
+        "line": 69,
+        "title": "The committed close tests do not pin 'close waits for the webhook startup to settle'; test 1 cannot fail",
+        "evidence": "Carried over. webhook-close.test.ts is unchanged in the delta, and the awaited promise is now `startup` (app.ts:219). F-T-019-2522 is the same gap in the new test. Backlog.",
+        "test": "ship/reports/review-artifacts/T-019/pr143-r2-opus-close.test.ts",
+        "decision": null,
+        "smallest_fix": "Assert that close() stays pending until the gated startup is released, on the timed-out path."
+      },
+      {
+        "id": "F-T-019-2392",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/config.ts",
+        "line": 64,
+        "title": "A missing CONSENT_ERA aborts parsing before the D-188 refinement, so a default staging/production config reports only the era issue, never livekit_webhook_required",
+        "evidence": "Carried over. config.ts is not in the delta, and config 31/31 and config-livekit 74/74 pass at the head. Backlog.",
+        "test": "ship/reports/review-artifacts/T-019/pr143-restack-opus-precedence.mts",
+        "decision": null,
+        "smallest_fix": "Make CONSENT_ERA non-fatal in parsing (for example a refinement instead of a coercion failure), or rename the config-livekit test so it states which rule refuses the config."
+      }
+    ],
+    "verdict": "FAIL"
+  }
+}
