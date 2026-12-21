@@ -1788,3 +1788,11 @@ WSL (as your normal user):
     The local serial suite was not rerun at this head; CI ran the full suite green.
   - T-029 S2b started (71c9f5b0).
   - Running: #145 Astra, #145 Opus, S2b.
+- 23:25 Dec 20: #145 Astra round 1 FAIL through 10b73e4, recorded as T-029.39 (bb7ca870).
+  - MAJORs:
+    - 1001: S0-1 accepts NKU on other accounts.
+    - 1002: an allowed NKU masks later account FU.
+    - 1003: H-2081c reports completion while GET is still blocked.
+    - 1004: legacy OFF takes P S where the design says P X for legacy consent routes.
+  - MINORs: 1005 (H-102b cannot tell C S from C X) and 1006 (pre-existing).
+  - The fix pass waits for the Opus round 1 (39596630).
