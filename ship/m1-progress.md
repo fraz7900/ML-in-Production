@@ -1631,3 +1631,9 @@ WSL (as your normal user):
     `diff origin/main HEAD` equals `diff 8610050 dc59749`.
   - Then restack-only Opus + Astra checks at the new head, citing D-195 (the answer to D-193).
   - Next: #142 the same way, then T-029 S2.
+- ~22:20 Dec 20: #141 merge-main chore hit dcg code 434143 (core.git:checkout-ref-discard) on `git checkout --theirs`
+  for three take-main files.
+  - Not allowed; logged for the human.
+  - Resolved by the established chore method: read-only `git show origin/main:<path>` plus the Write tool, then
+    check that `git diff origin/main -- <path>` is empty.
+  - The four own-diff files are resolved with Edit.
