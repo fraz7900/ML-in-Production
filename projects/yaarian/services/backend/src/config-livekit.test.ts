@@ -91,4 +91,10 @@ describe("LiveKit webhook listener port", () => {
     expect(() => readConfig({ DEPLOY_ENV: "test", PORT: "4000", LIVEKIT_WEBHOOK_PORT: "4000" })).toThrow(/livekit_webhook_port_conflict/);
     expect(readConfig({ DEPLOY_ENV: "test", PORT: "0", LIVEKIT_WEBHOOK_PORT: "0" }).PORT).toBe(0);
   });
+
+  it.each(["staging", "production"])("refuses an ephemeral webhook port in %s (LiveKit needs a fixed callback URL)", (DEPLOY_ENV) => {
+    const env = { ...deployment(DEPLOY_ENV), ...flags("true", "exclusive", undefined) };
+    expect(readConfig({ ...env, LIVEKIT_WEBHOOK_PORT: "3001" }).LIVEKIT_WEBHOOK_PORT).toBe(3001);
+    expect(() => readConfig({ ...env, LIVEKIT_WEBHOOK_PORT: "0" })).toThrow(/livekit_webhook_port_required/);
+  });
 });

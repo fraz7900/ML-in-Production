@@ -35,6 +35,8 @@ describe("server configuration", () => {
       LIVEKIT_API_KEY: "example", // pragma: allowlist secret (synthetic test fixture)
       LIVEKIT_API_SECRET: fixtureSecret,
       DISCOVERY_CURSOR_SECRET: fixtureSecret,
+      LIVEKIT_WEBHOOK_ENABLED: "true",
+      LIVEKIT_ROOM_SCOPE: "exclusive",
       LIVEKIT_URL: "wss://voice.example.com/",
     };
     expect(readConfig(env).LIVEKIT_URL).toBe("wss://voice.example.com");
@@ -52,6 +54,8 @@ describe("server configuration", () => {
       LIVEKIT_API_KEY: "example", // pragma: allowlist secret (synthetic test fixture)
       LIVEKIT_API_SECRET: fixtureSecret,
       DISCOVERY_CURSOR_SECRET: fixtureSecret,
+      LIVEKIT_WEBHOOK_ENABLED: "true",
+      LIVEKIT_ROOM_SCOPE: "exclusive",
     };
     expect(readConfig({ ...env, LIVEKIT_URL: "wss://voice.example.com/" }).LIVEKIT_URL).toBe("wss://voice.example.com");
     expect(() => readConfig({ ...env, LIVEKIT_URL: "ws://localhost:7880" })).toThrow();

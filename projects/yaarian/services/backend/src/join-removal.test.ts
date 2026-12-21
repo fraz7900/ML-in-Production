@@ -589,7 +589,8 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
     const { createHash } = await import("node:crypto");
     const config = readConfig({ DEPLOY_ENV: "production", DATABASE_URL: db.config.DATABASE_URL,
       REDIS_URL: db.config.REDIS_URL, LIVEKIT_API_KEY: db.config.LIVEKIT_API_KEY,
-      LIVEKIT_API_SECRET: "x".repeat(32), DISCOVERY_CURSOR_SECRET: "y".repeat(32), LIVEKIT_URL: "wss://voice.example.com" });
+      LIVEKIT_API_SECRET: "x".repeat(32), DISCOVERY_CURSOR_SECRET: "y".repeat(32), LIVEKIT_URL: "wss://voice.example.com",
+      LIVEKIT_WEBHOOK_ENABLED: "true", LIVEKIT_ROOM_SCOPE: "exclusive" });
     const w = await createWorld(db.pool);
     const event = joinedEvent(w, "PA_live");
     let dropped = false;
