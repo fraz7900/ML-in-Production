@@ -1878,3 +1878,8 @@ WSL (as your normal user):
   - The implementer hit dcg 130713 (core.git: checkout of v3.ts to undo a mutation). Not retried as a git command; it
     undid the mutation with a reverse Edit. Logged for the human.
   - Running: S2a fix pass, #146 Astra, #146 Opus.
+- ~00:05 Dec 21: #146 Astra round 1 FAIL, recorded as T-030.49 (4d3ac968).
+  - MAJOR 1611: the pg_stat_activity wait condition can match an unrelated waiter, such as another schema's backend,
+    and release early. The reverted 1221 bug then passes.
+  - MINOR 1612: if the wait is missed, the holder transaction stays open and teardown stalls.
+  - The fix pass waits for the Opus round 1 (082fd244).

@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "FAIL",
+  "reviewed_head": "d36300fa54844f20ef4ec4aa85e27712bfa483af",
+  "base": "f05307952ec22839403d2fdac498e67a2ff41f68",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "4d3ac968-d401-47c6-ac4a-f40c14bb8ef0"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-21T04:47:47.492507+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. PR #146 round 1 at d36300fa54844f20ef4ec4aa85e27712bfa483af against main f053079. The unmodified file passed 20/20 runs (60 tests), consent-v3-routes passed 17/17. Adding 900 ms to the old 300 ms pause reproduced 503. The 1 s lock cap can expire before the 2 s ingress budget, and releasedAtDeadline holds errors until t+2 s, so 2079 ms cannot identify the exact CI timeout. Direct SQL preserves the relevant committed state and the new offer assertion strengthens GET coverage. It drops the legacy PUT integration check. An in-memory readReply mutation gave pre-lock warm-up false, post-lock mine true and HTTP 500 in isolation, but passed with an unrelated waiter. Unmodified 1221 passed again. No production edits. See pr146-astra-results.log.",
+    "findings": [
+      {
+        "id": "F-T-030-1611",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/pr141-opus-1221-1223.test.ts",
+        "decision": null,
+        "line": 68,
+        "title": "An unrelated Postgres waiter can make the reverted 1221 bug pass",
+        "evidence": "The brief requires deterministic ordering and a red mutation. test-db.ts isolates schemas in one database. With a second schema's SELECT 1 FROM consent_owners FOR UPDATE blocked on a relation lock, ownerLockWaiters returned 1 before the local GET existed. The unchanged 1221 assertions then passed on the same mutant that returned 500 alone. Its pre-lock warm-up was already true. Two simultaneous waiters can also keep the count above 1 through the GET lock timeout. Scope to the suite application_name and require the holder's pg_backend_pid() in pg_blocking_pids(waiter.pid). Check existence of that wait.",
+        "test": "ship/reports/review-artifacts/T-030/pr146-astra-repro.mjs (MODE=isolation, mutant, foreign, each separately)"
+      },
+      {
+        "id": "F-T-030-1612",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/pr141-opus-1221-1223.test.ts",
+        "decision": null,
+        "line": 86,
+        "title": "Missing the short lock wait leaves the holder transaction open",
+        "evidence": "The 10 s poll cannot extend the 1 s lock cap. Polling, three SQL writes and COMMIT still run against that cap. With unrelated sessions excluded and first observation delayed 1300 ms, waitFor timed out and teardown found one idle transaction before the probe rescued it. A rejected wait skips release and await hold.tx, so pool.end can stall. Use try/finally to release and settle the holder and pending request. Stage the uncommitted writes before signaling ready to minimize the timed work.",
+        "test": "ship/reports/review-artifacts/T-030/pr146-astra-repro.mjs (MODE=miss)"
+      }
+    ]
+  }
+}
