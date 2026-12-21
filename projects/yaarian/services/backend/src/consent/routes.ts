@@ -22,11 +22,11 @@ import { warmedProjection, warmedSql, warmupArgs } from "./warmup.js";
 const SETTINGS_COLUMNS = `receive_calls AS "receiveCalls", quiet_hours AS "quietHours",
   call_settings_revision::double precision AS revision`;
 
-function offerFor(friendship: FriendRow, account: string, state: CallConsentState) {
+export function offerFor(friendship: FriendRow, account: string, state: CallConsentState) {
   return issueOffer(state, account, friendship[`consent_generation_${viewerSide(friendship, account)}`]);
 }
 
-function queueConsent(deliver: Deliver, delivery: Delivery, friendship: FriendRow, account: string,
+export function queueConsent(deliver: Deliver, delivery: Delivery, friendship: FriendRow, account: string,
   state: CallConsentState, authorize: AuthorizeDelivery = async (db, protocol) => {
     if (protocol !== EVENT_PROTOCOL) await activeFriendship(db, friendship.id, account);
     return true;
@@ -157,6 +157,9 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
       await readServingEra(db, config.CONSENT_ERA); // D-180 fence: first, so the barrier and consent writers share one lock order
       if (!body.enabled) await lockOffKeys(db, id, me); // D-147: C shared at its level, before the transitional account locks
       const friendship = await activeFriendship(db, id, me);
+      // Level 7 (S2b): the notice row, before the consent rows of level 8, so a legacy rise and the notice job never overwrite
+      // each other's `announced`. A legacy request holds P exclusive here, so no other pair request is in flight.
+      await db.query("SELECT 1 FROM pair_notice WHERE friendship_id = $1 FOR NO KEY UPDATE", [id]);
       const friend = otherFriend(friendship, me);
       const warmed = await warmUp(db, friendship, await dbNow(db), deliver, services);
       if (body.enabled && !warmed) throw new HttpError(409, "not_warmed_up");
@@ -170,10 +173,19 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
       if (wasEnabled !== body.enabled) {
         const stamp = `consent_write_stamp_${mine}`;
         await db.query(`UPDATE friendships SET ${stamp} = ${stamp} + 1 WHERE id = $1`, [id]);
+        // The stamp pair of the notice job (S2b): this side's own owner row moves with every real legacy toggle.
+        await db.query("UPDATE consent_owners SET write_stamp = write_stamp + 1 WHERE friendship_id = $1 AND account_id = $2", [id, me]);
       }
       if (!body.enabled) await lockLiveCalls(db, id); // level 9; an OFF never ends a call (D-147)
       const ownOffer = queueConsent(deliver, delivery, friendship, me, state);
       if (state.mutual && !wasEnabled) {
+        // The in-request rise below announces this stamp pair, so the notice job does not repeat it.
+        await db.query(`
+          UPDATE pair_notice SET announced_a = oa.write_stamp, announced_b = ob.write_stamp
+          FROM friendships f, consent_owners oa, consent_owners ob
+          WHERE pair_notice.friendship_id = $1 AND f.id = $1 AND oa.friendship_id = $1 AND oa.account_id = f.account_a
+            AND ob.friendship_id = $1 AND ob.account_id = f.account_b
+        `, [id]);
         const friendState = projectConsentState(id, true, true, warmed);
         const authorize: AuthorizeDelivery = async (fresh, protocol) => {
           const current = await activeFriendship(fresh, id, friend);
@@ -190,6 +202,7 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
         deliver([friend], (account) => delivery.standard(account, { kind: "consent.mutual", friendshipId: id },
           () => friendshipPushEligible(pool, id, me, friend, true, config.warmup)));
       }
+      deliver.required(async () => services.notice?.enqueue(id)); // after COMMIT: the job decides the rise of v3 writes
       return v2 ? ownOffer : state;
     });
   });

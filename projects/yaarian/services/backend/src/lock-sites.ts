@@ -29,6 +29,11 @@ const CALL_KEY_CALL = /\blockCallKey\s*\(/;
 const NEGATED_PAIR = /pg_advisory_xact_lock(?:_shared)?\s*\(\s*\$1(?:::int)?\s*,\s*-\s*\$2/;
 const NEGATED_PAIR_ALL = new RegExp(NEGATED_PAIR.source, "g");
 const ADVISORY_CALL = /pg_advisory_xact_lock(?:_shared)?\s*\(/g;
+// The notice key R (S0-7): a negated FIRST int, exclusive only, so it shares no key space with A, P or C.
+const NOTICE_KEY = "lockNoticeKey";
+const NOTICE_KEY_CALL = /\blockNoticeKey\s*\(/;
+const NEGATED_FIRST = /pg_advisory_xact_lock(?:_shared)?\s*\(\s*-\s*\$1/;
+const NEGATED_FIRST_ALL = new RegExp(NEGATED_FIRST.source, "g");
 // A transaction key inside a `pool.query(...)` statement, which may span lines (a statement ends at its `;`).
 const POOL_KEY = /\bpool\s*\.\s*query\b[^;]*?pg_(?:try_)?advisory_xact_lock/g;
 const BOUNDARY = /^(?:export )?(?:async )?function (\w+)|^(?:export )?const (\w+) = (?:async )?\(|^\s+app\.(get|post|put)\("([^"]+)"/;
@@ -194,6 +199,26 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     if (!keyFn || !reaches(before, (s) => s.name === keyFn.name)) {
       out.push(violation("S0-6 lockCallKey taken before the pair keys A and P", segment, segment.name));
     }
+  }
+  // S0-7 (S2b): the notice key R(x, y) = (-lo, hi) is taken only by lockNoticeKey, exclusive, with a negated first int and no A
+  // key; a function that calls lockNoticeKey takes no pair key, call key or old account helper itself (textual, direct): the
+  // job takes R and the pair_notice row only. Absent from a source set that has no lockNoticeKey.
+  for (const segment of all.filter((candidate) => candidate.name !== NOTICE_KEY && NEGATED_FIRST.test(stripComments(candidate.text)))) {
+    out.push(violation("S0-7 the notice key (-lo, hi) outside lockNoticeKey", segment, segment.name));
+  }
+  const noticeKey = byName.get(NOTICE_KEY);
+  const noticeText = noticeKey ? stripComments(noticeKey.text) : "";
+  if (noticeKey && ((noticeText.match(ADVISORY_CALL) ?? []).length === 0
+    || (noticeText.match(ADVISORY_CALL) ?? []).length !== (noticeText.match(NEGATED_FIRST_ALL) ?? []).length
+    || /pg_advisory_xact_lock_shared/.test(noticeText) || A_SHARED.test(noticeText))) {
+    out.push(violation("S0-7 lockNoticeKey must be exclusive, negate the first int in every call and take no A key", noticeKey, noticeKey.name));
+  }
+  for (const segment of all.filter((candidate) => candidate.name !== NOTICE_KEY)) {
+    const text = stripComments(segment.text);
+    if (!NOTICE_KEY_CALL.test(text)) continue;
+    const taken = [...inTransaction(segment.text).matchAll(/\b(\w+)\s*\(/g)].map((m) => m[1]!)
+      .filter((name) => name === keyFn?.name || name === CALL_KEY || forbidden.has(name));
+    if (taken.length > 0) out.push(violation("S0-7 a notice job takes only R and the pair_notice row", segment, segment.name));
   }
   // S0-5 (P-static): no session-level advisory lock except the one send fence (one lock, one unlock) in media.ts;
   // transaction-scoped keys go on the transaction's own client, never the pool.
