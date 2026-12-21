@@ -2008,3 +2008,10 @@ WSL (as your normal user):
     flaked once in #147's Astra run.
   - Flake candidate F-T-029-1301 (accept-marker under load), for the backlog. The inconclusive gate is noted; CI on
     dbb99ab is the authority.
+- 00:52 Dec 21:
+  - #145 Opus r2 (65947f65, claude-default) hit the 5-hour cap (resets 02:20) and counts as not run. Its worktree
+    t-029-s2a-r2-opus-b has an unrestored mutation in consent/v3.ts.
+  - Relaunch on claude5 after its 01:00 reset, in a fresh worktree.
+  - #146 Opus r2 (024e7d27, also on claude-default) is probably capped as well.
+  - Opus seat state: claude3 until 02:50, claude-default until 02:20, claude2 orchestrator only, no Opus on claude4.
+    Only claude5 is available from 01:00.
