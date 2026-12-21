@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "status": "done",
+  "agent": {
+    "role": "implementer",
+    "provider": "claude4/claude-sonnet-5-5",
+    "agent_id": "71c9f5b0-c9f2-4d6d-9bf8-04351ff68701"
+  },
+  "branch": "agent/T-029-s2a-consent-locks",
+  "head_commit": "6cd336720401465db23bad4f6452f2ea6453b5bb",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2",
+  "files_changed": [
+    "projects/yaarian/services/backend/src/consent/off.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts",
+    "projects/yaarian/services/backend/src/consent/v3.ts",
+    "projects/yaarian/services/backend/src/lock-sites.ts",
+    "projects/yaarian/services/backend/src/pair-lock-harness.ts",
+    "projects/yaarian/services/backend/src/consent-s2a-locks.test.ts",
+    "projects/yaarian/services/backend/src/consent-off-locks.test.ts",
+    "projects/yaarian/services/backend/src/lock-sites.s2a.test.ts"
+  ],
+  "commands_run": [
+    "npx vitest run src/<file>.test.ts (single files): consent-s2a-locks 11/11, consent-off-locks 2/2, lock-sites.s2a 3/3, lock-sites 25/25, lock-sites.c-key 8/8, lock-sites.round2-astra 10/10, pair-lock 9/9, pair-lock-deadlock 2/2, pair-lock-orderings 6/6, consent-receipts 32/32, chat-warmup 2/2, consent-ordering 33/33, consent-v3-routes 17/17, consent-era 26/26, consent-v3-delivery 9/9, backend 86/86, pr141-opus-1221-1223 3/3; npm run typecheck; eslint services/backend/src"
+  ],
+  "test_output_tail": "Test Files 1 passed; consent-s2a-locks 11 passed",
+  "metrics_files": [],
+  "assumptions": [
+    "S2a branch agent/T-029-s2a-consent-locks, head 6cd3367 (tests b2460f8 first). H-2081a/b/c PASS on the starting code: T-030 slice 6 already made the v3 revoke isolating, so they are guards, not red-to-green. Red on main (verified): settings-vs-friend-key-share, legacy OFF C key (H-102b legacy), legacy OFF live-call FOR SHARE; v3 H-102b variants are guards. H-102b asserts the OFF side only; creation C X is S3. No transactWithin hooks change was needed. Full suite, check.sh and test:m1 NOT run (awaiting 'go: suite')."
+  ],
+  "open_questions": [],
+  "written_at": "2026-12-21T03:57:52.295912+00:00"
+}

@@ -1780,3 +1780,11 @@ WSL (as your normal user):
   - Orchestrator decision: no full rerun. The rest of the suite is unchanged, and CI runs the full suite on 10b73e4.
   - The Astra reviewer was told to review the delta read-only and record at 10b73e4.
   - The implementer hit a dcg block (redirect to a variable path) and reran with a literal path. Logged.
+- 23:20 Dec 20:
+  - #143 Opus D-199 delta PASS at d8bae6d, recorded as T-019.117 (300664c5). Merge, route order and the
+    no-serving-before-barrier rule were verified; the fixes were mutation-checked.
+  - New MINOR backlog item 2561 (pre-existing): a bare toThrow at config.test.ts:109.
+  - MERGE-READY #143 at d8bae6d: Astra T-019.116 + Opus T-019.117 PASS at the head, no FAIL there, CI green, CLEAN.
+    The local serial suite was not rerun at this head; CI ran the full suite green.
+  - T-029 S2b started (71c9f5b0).
+  - Running: #145 Astra, #145 Opus, S2b.

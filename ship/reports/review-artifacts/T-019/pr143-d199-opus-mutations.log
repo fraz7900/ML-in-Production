@@ -1,0 +1,25 @@
+PR #143 D-199 delta check (Opus second reviewer), head d8bae6dc36860bdf4af03a1deca4feae07ad4b7e, main 5f3f5dc.
+Run from projects/yaarian/services/backend after `npm ci --ignore-scripts` and `npm run build -w @yaarian/shared`; compose Postgres/Redis already up.
+
+Baseline (HEAD, unmodified): 12 files webhook-era-barrier, webhook-close-barrier, webhook-close, webhook-startup, consent-era,
+config-livekit, config, app, join-check, join-removal, join-check-doc, consent-v3-routes -> 12 passed, 258 tests passed, 0 skipped.
+tsc --noEmit (backend): exit 0. eslint app.ts, webhook-close-barrier.test.ts, webhook-era-barrier.test.ts, config.test.ts: exit 0.
+
+M1 (F-T-019-2502/2521): delete `if (closing) return;` after `await migrate(maintenancePool);` in src/app.ts start().
+  webhook-close-barrier.test.ts -> RED:
+    x F-T-019-2521: close() after ready() timed out inside the migration does not go on to run the consent era reset (12450ms)
+    AssertionError: expected { era: 2, consents: +0 } to deeply equal { era: 1, consents: 2 }
+  webhook-era-barrier.test.ts (same run): 5/5 green. Restored -> green (baseline above).
+
+M2 (F-T-019-2522): `if (closing || !config.LIVEKIT_WEBHOOK_ENABLED) return;` -> `if (!config.LIVEKIT_WEBHOOK_ENABLED) return;` in src/app.ts start().
+  NEW webhook-era-barrier.test.ts (d8bae6d) -> RED:
+    x never binds, and leaves no listener, when close() follows the plugin timeout while the barrier is pending (11396ms)
+    AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+  OLD webhook-era-barrier.test.ts (28f1bbb, written over the file temporarily, then rewritten from HEAD) under the same mutation -> 5/5 GREEN.
+  So the round-1 test could not fail and the new one does. Restored -> green.
+
+M3 (F-T-019-2523): remove the added sentence "The migrations and the consent era barrier run once and commit before the webhook
+  binds, so no join is ever checked against restored consents (D-197)." from docs/join-check.md section 1.
+  join-check-doc.test.ts -> 2/2 GREEN (no test pins the sentence). Restored.
+
+Final `git status --short` and `git diff --stat`: empty (worktree clean).

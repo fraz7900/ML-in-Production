@@ -1,0 +1,77 @@
+{
+  "summary": "FAIL. reviewed_head 10b73e4035bf4dd2c330a601ed23779187a638f4. Round 1 on 6cd3367 against 5f3f5dc plus read-only review of the four-line test delta. The 13 unchanged files passed on 6cd3367 and the updated file passed three times in scratch (162 cases across 14 files counted once). At 6cd3367 the ended-call probe failed even with SELECT 1 substituted. Closing app roles leaves the independent suite pool and assertions intact. Main with the PR harness failed exactly the three legacy/settings cases. H-2081 controls detected contention. No new deadlock or v3 behavior change observed. The legacy account FU remains transitional. Repros run individually from services/backend after copying the named test to src. Logs use the pr145-astra- prefix.",
+  "findings": [
+    {
+      "id": "F-T-029-1001",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 161,
+      "title": "S0-1 accepts locks on other accounts as own-row locks",
+      "evidence": "Design §3 restricts NKU to the owner. After A(me), WHERE id <> $1 FOR NO KEY UPDATE with [me] locks everyone else and passes. Main rejected it. Restrict the exception to a reviewed helper or verify both the keyed id and the singleton SQL binding. See scan.log.",
+      "test": "ship/reports/review-artifacts/T-029/pr145-astra-scan.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1002",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 156,
+      "title": "The first allowed NKU hides later account FOR UPDATE",
+      "evidence": "The segment is checked only once. Append a separate SELECT on accounts FOR UPDATE after a valid keyed own NKU outside lockAccounts. Main flags S0-1, head returns no violation, while FU alone is still caught. This weakens the existing P-static gate. Check every statement individually. See scan.log.",
+      "test": "ship/reports/review-artifacts/T-029/pr145-astra-scan.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1003",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent-s2a-locks.test.ts",
+      "line": 74,
+      "title": "H-2081c reports completion while GET is still blocked",
+      "evidence": "Design §4 requires V to finish while F is blocked. The 500 ms clock reports completed with friendBlocked=1 even when a third connection holds V’s owner row. pg_blocking_pids still lists the viewer as waiting. Releasing only after F times out still passes twin equality. Observe completion of the actual GET transaction through COMMIT before the W5 release delay. See pair-probe.log.",
+      "test": "ship/reports/review-artifacts/T-029/pr145-astra-pair.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1004",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/off.ts",
+      "line": 20,
+      "title": "Legacy OFF takes shared P despite the design’s exclusive legacy fence",
+      "evidence": "The S2a brief specifies C shared. The accepted design §3 key and request tables separately require legacy P exclusive. pg_locks on a parked legacy OFF shows ShareLock for both P and C. A same-pair shared request can enter. Take P exclusive at first acquisition before C or reconcile this discrepancy explicitly. The later shared reacquisition by lockAccounts needs no upgrade. See pair-probe.log.",
+      "test": "ship/reports/review-artifacts/T-029/pr145-astra-pair.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1005",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent-s2a-locks.test.ts",
+      "line": 127,
+      "title": "H-102b cannot distinguish shared C from exclusive C",
+      "evidence": "Forcing every lockCallKey to exclusive still passes all four H-102b cases on real Postgres (mode.log). The wait alone also cannot identify C once legacy P is exclusive. Assert the granted C key and mode directly on the parked backend, as in the pair probe.",
+      "test": "ship/reports/review-artifacts/T-029/pr145-astra-mode.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1006",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+      "line": 167,
+      "title": "Legacy OFF still blocks the other account’s settings PUT",
+      "evidence": "Park legacy OFF on consents after activeFriendship takes both account rows FOR UPDATE. V settings waits directly behind F on main and head (legacy.log). NKU is compatible with KEY SHARE but conflicts with this transitional FU. Track through legacy retirement before D-143 activation. The slice explicitly retains the transitional locks.",
+      "test": "ship/reports/review-artifacts/T-029/pr145-astra-legacy.test.ts",
+      "decision": null
+    }
+  ]
+}

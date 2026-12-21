@@ -47,3 +47,13 @@ Path('src/pr145-astra-legacy.test.ts').write_text(original[:a] + '''
   });
 });
 ''')
+# At 6cd3367 the ended-call negative control can fail even with SELECT 1. The delta at 10b73e4 removes the race.
+override = """
+import { vi } from "vitest";
+vi.mock("./db.js", async (get) => {
+  const real = await get<typeof import("./db.js")>();
+  return { ...real, lockCallKey: (db: Parameters<typeof real.lockCallKey>[0], ids: string[]) =>
+    real.lockCallKey(db, ids, "exclusive") };
+});
+"""
+Path('src/pr145-astra-mode.test.ts').write_text(override + original)

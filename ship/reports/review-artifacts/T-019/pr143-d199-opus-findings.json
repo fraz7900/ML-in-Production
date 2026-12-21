@@ -1,0 +1,114 @@
+{
+  "summary": "Opus second reviewer, D-199 delta check of PR #143 (T-019 slice 1g-i), head d8bae6dc36860bdf4af03a1deca4feae07ad4b7e against main 5f3f5dc, delta 28f1bbb..d8bae6d. VERDICT: PASS. (1) Merge: git diff origin/main HEAD has 12 files = the 11 files of the reviewed diff (0c9bce8..28f1bbb) + the new webhook-close-barrier.test.ts. A diff of the two PR diffs (index and hunk headers stripped) differs only in: the D-197 sentence in join-check.md (2523); app.ts context now showing main's `if (config.CONSENT_V3_ENABLED) registerConsentV3(app, services);` at root and the new `if (closing) return;` (2502/2521); the cc3a52c fixture line in config.test.ts; the new close-barrier test; and the webhook-era-barrier.test.ts rewrite (2522). No main file outside these is touched. `git show --remerge-diff 5823fd5` shows the single app.ts conflict resolved by keeping main's registerConsentV3 and dropping main's root registerCalls/registerRooms (they stay in the startup plugin). Main's v3 route is registered exactly as on main (root, flag-gated, after registerConsent, before registerSafety); its root onSend hook is added before the startup plugin loads, so it is inherited by the plugin scope as before and only acts on /v3/friendships/ routes. consent-v3-routes.test.ts passes. No consent or call route is reachable before the barrier commits: the call/room routes are registered only after start() resolves; every root route (consent, v3, friends, chat) is served only after app.listen(), which awaits ready(), which awaits the startup plugin (migrate + barrier); index.ts calls startServer after buildApp and exits 1 if it rejects; inject() also awaits ready(); the webhook binds only after the barrier. Production always passes maintenance: true (index.ts:40). (2) Fixes, each confirmed by an Edit revert and restore (pr143-d199-opus-mutations.log): 2502/2521 FIXED (removing the check turns webhook-close-barrier red with era 2 / consents 0); 2522 FIXED (dropping `closing ||` before startWebhook turns the new test red via buildWebhookApp being called, while the 28f1bbb version of the test stays 5/5 green under the same mutation); 2523 FIXED as scoped by D-199 (sentence present and accurate; no test pins it, and the era.ts:47 '10 s onReady hook timeout' comment remains the follow-up the original finding already deferred). (3) cc3a52c does not weaken any test: with main's fixture, staging/production readConfig throws livekit_webhook_required, so 'is off by default' would fail and 'is refused when on' would pass vacuously; with the added flags the base config is valid and the refusal throws consent_v3_not_allowed (probe saved). One new MINOR (2561, pre-existing assertion, backlog): that refusal test still uses a bare toThrow(). Runs: 12 listed files 12/12, 258 tests passed, 0 skipped (compose up); backend tsc exit 0; eslint on the 4 delta files exit 0. Worktree left clean.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-019-2502",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/app.ts",
+      "line": 182,
+      "title": "A close() after a timed-out migration no longer goes on to the irreversible consent era reset",
+      "evidence": "start() now returns when `closing` is set right after `await migrate(maintenancePool)`, before enforceEraBarrier. Reverting that line with Edit turns webhook-close-barrier.test.ts red: 'expected { era: 2, consents: +0 } to deeply equal { era: 1, consents: 2 }'. Restored: green. The test is non-vacuous: it asserts ready() rejected with a TIMEOUT before close(), and gates only the maintenance pool's first connect in memory.",
+      "test": "projects/yaarian/services/backend/src/webhook-close-barrier.test.ts (F-T-019-2521 case); ship/reports/review-artifacts/T-019/pr143-d199-opus-mutations.log M1",
+      "decision": "D-199"
+    },
+    {
+      "id": "F-T-019-2521",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/app.ts",
+      "line": 182,
+      "title": "Opus reproduction of F-T-019-2502: no closing check between the migration and the era barrier",
+      "evidence": "Same fix and same mutation as F-T-019-2502. The committed test is the first case of pr143-int-opus-close.test.ts adapted to the repository imports; the informational budget probe was not committed, which is correct (it records the pre-existing F-T-019-2501 outcome).",
+      "test": "projects/yaarian/services/backend/src/webhook-close-barrier.test.ts; pr143-d199-opus-mutations.log M1",
+      "decision": "D-199"
+    },
+    {
+      "id": "F-T-019-2522",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/webhook-era-barrier.test.ts",
+      "line": 137,
+      "title": "The close-during-barrier test now reaches the closing check and counts buildWebhookApp calls",
+      "evidence": "The test holds the barrier in memory, waits for ready() to reject with the 10 s plugin TIMEOUT, then closes and releases, and asserts buildWebhookApp was never called, the port refuses and webhookAddress() is undefined. Mutation `if (closing || !config.LIVEKIT_WEBHOOK_ENABLED)` -> `if (!config.LIVEKIT_WEBHOOK_ENABLED)`: new test RED ('expected vi.fn() to not be called at all, but actually been called 1 times'); the 28f1bbb version of the file under the same mutation stays 5/5 GREEN, confirming the original defect and the fix. The added vi.mock of ./rooms/webhook.js wraps the real builder, and the other 4 tests in the file still pass.",
+      "test": "projects/yaarian/services/backend/src/webhook-era-barrier.test.ts -t 'never binds'; pr143-d199-opus-mutations.log M2",
+      "decision": "D-199"
+    },
+    {
+      "id": "F-T-019-2523",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 32,
+      "title": "Section 1 now records that the migrations and the consent era barrier commit before the webhook binds (D-197)",
+      "evidence": "The sentence matches the code: start() runs migrate and enforceEraBarrier before startWebhook, and production always uses maintenance: true (index.ts:40). Scope per D-199 is this one sentence. Residual, already deferred in the original finding: src/consent/era.ts:47 still says the lock timeout must stay below 'Fastify's 10 s onReady hook timeout', while the budget is now the startup plugin's 10 s pluginTimeout. Removing the sentence leaves join-check-doc.test.ts green, so nothing pins it (doc-only, MINOR, no test required by D-199).",
+      "test": "pr143-d199-opus-mutations.log M3 (no pinning test)",
+      "decision": "D-199"
+    },
+    {
+      "id": "F-T-019-2561",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/config.test.ts",
+      "line": 109,
+      "title": "The CONSENT_V3_ENABLED staging/production refusal test uses a bare toThrow(), so it passes for any config error",
+      "evidence": "After the merge, main's fixture alone makes readConfig throw livekit_webhook_required in staging and production, so 'is refused when on in %s' would have passed for the wrong reason; only the sibling 'is off by default' case caught it. cc3a52c fixes the fixture (refusal now throws consent_v3_not_allowed, probe saved), so nothing is weakened, but the assertion itself (from main, T-030 6a) still does not name the code. Smallest fix: `.toThrow(/consent_v3_not_allowed/)`. Backlog; does not fail the gate.",
+      "test": "ship/reports/review-artifacts/T-019/pr143-d199-opus-v3-fixture-probe.mts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2361",
+      "severity": "MINOR",
+      "class": "out-of-diff",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 71,
+      "title": "Sections 2 (step 1) and 5 still say exclusive scope removes the participants of orphan rooms, with no M1 qualifier",
+      "evidence": "Carried over; unchanged by this delta. Backlog.",
+      "test": "ship/reports/review-artifacts/T-019/pr143-r2-opus-port-and-docs.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2362",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/webhook-close.test.ts",
+      "line": 69,
+      "title": "The older close tests do not pin 'close waits for the webhook startup to settle'",
+      "evidence": "Carried over; webhook-close.test.ts is unchanged in this delta. Backlog.",
+      "test": "ship/reports/review-artifacts/T-019/pr143-r2-opus-close.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2392",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/config.ts",
+      "line": 64,
+      "title": "A missing CONSENT_ERA aborts parsing before the D-188 refinement, so a default staging/production config never reports livekit_webhook_required",
+      "evidence": "Carried over; config.ts is unchanged in this delta. Backlog.",
+      "test": "ship/reports/review-artifacts/T-019/pr143-restack-opus-precedence.mts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2501",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/app.ts",
+      "line": 181,
+      "title": "A slow migration can mask consent_era_blocked as startup_failed (= F-T-030-1423)",
+      "evidence": "Carried over as pre-existing per D-199; backlog, not a finding against this pass. Unchanged by the delta.",
+      "test": "ship/reports/review-artifacts/T-019/pr143-int-astra-timeout.mjs; pr143-int-opus-mutations.log",
+      "decision": "D-199"
+    }
+  ]
+}
