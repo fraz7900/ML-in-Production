@@ -1,0 +1,126 @@
+{
+  "summary": "PASS. PR #155 delta a62fb04..efc80323, main 0bb4e26. All eight prior IDs fixed for their reported cases. Two new open MINORs. Both supplied diffs match git. Commit 7348c00 directly follows a62fb04 and adds only the byte-identical Astra repro file. HEAD removes one unused helper. All three cases failed against a62fb04 and passed at HEAD. Six individual HEAD files passed (60 tests including 38 unchanged lock-site checks). consent-notice initially had four 500/503 failures and passed 8/8 on isolated retry. No full suite. D-210 retains the cross-trigger ordering window and maintenance delay. D-212 covers size. No new lock or critical area. The separate 1582 probe hit a setup timeout and then a 503 before the isolated rerun reached the failing coverage assertion.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-029-1541",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/notice.ts",
+      "line": 162,
+      "title": "The job and sweep wait for the saved warm edge",
+      "evidence": "At a62fb04 the v1 listener saw [true,false]. At HEAD it saw [false,true]. D-210 gates the job, socket recheck and sweep on the saved edge. routes.ts:62 schedules the job after both warm events through deliver.required. delivery.ts:287 enqueues them first on the shared FIFO. The separate-trigger window accepted by D-210 remains.",
+      "test": "pr155-astra.test.ts 1541 and notice-warmup.test.ts (7/7)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1542",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/delivery.ts",
+      "line": 265,
+      "title": "The notice push checks both owner stamps in the eligibility statement",
+      "evidence": "The provider check after OFF/ON accepted the old push at a62fb04 and refused it at HEAD after stamps advanced from (1,1) to (1,3). notice.ts:196 passes both stamps. The delivery pool compares them in account_a/account_b order together with membership, block, active status, warm-up and mutual consent.",
+      "test": "pr155-astra.test.ts 1542",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1543",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/notice.ts",
+      "line": 62,
+      "title": "Distinct pending IDs are bounded",
+      "evidence": "With two workers held, 5,002 arrivals left 5,000 pending at a62fb04. HEAD passes the stress case. The cap test independently verifies 1,000 pending, two running and 50 drops for 1,052 arrivals. The pump now takes one Set entry at a time. See 1581 for partial-page recovery.",
+      "test": "pr155-astra.test.ts 1543 and notice-queue.test.ts:33",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1544",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent-notice.test.ts",
+      "line": 97,
+      "title": "The guard now observes job runs and failures",
+      "evidence": "The previous row-existence check is gone. The test drains the queue after eight rounds, checks that runs increased and fails on any increase in failures. notice.ts:117-118 records runs and rejected jobs. See 1582 for a separate coverage gap.",
+      "test": "consent-notice.test.ts P-deadlock guard",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1545",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/notice-queue.test.ts",
+      "line": 25,
+      "title": "Re-enqueues occur during a held run",
+      "evidence": "The test holds the first handler, enqueues the same ID three times, observes one dirty flag, then releases and checks exactly two calls and an idle queue.",
+      "test": "notice-queue.test.ts:15",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1561",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent-notice.test.ts",
+      "line": 90,
+      "title": "Legacy writes now race each other and v3 writes",
+      "evidence": "Each round races both legacy writers and then races a v3 write against a legacy write in each direction. The unpaused queue must run jobs with zero failures and all 48 responses must be 200. Same original guard gap as 1544.",
+      "test": "consent-notice.test.ts P-deadlock guard",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1562",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/notice-queue.test.ts",
+      "line": 29,
+      "title": "The dirty flag must produce exactly one rerun",
+      "evidence": "As for 1545, the handler is running at each duplicate enqueue. Removing the rerun would leave one call where the test requires two.",
+      "test": "notice-queue.test.ts:15",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1563",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/notice.ts",
+      "line": 78,
+      "title": "The sweep advances beyond a failing first page",
+      "evidence": "The SQL now seeks strictly after the cursor in ID order. With normal queue capacity the test visits all 450 IDs despite the first 200 failing repeatedly and verifies wraparound. A distinct partial-admission case is tracked as 1581.",
+      "test": "notice-queue.test.ts:53",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1581",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/notice.ts",
+      "line": 84,
+      "title": "A partially accepted short page wraps before retrying the refused tail",
+      "evidence": "With 201 candidates, the first 200 consistently failing and 100 free slots on every tick, the first page accepts 100. The remaining 101 form a short page. After accepting 100 and refusing the healthy last ID, line 84 resets to the start. Six sweeps used cursors ['', 'f0099'] three times, ran 600 failing candidates and never ran f0200. The queue drained between ticks. This needs sustained partial saturation plus persistent failures on the best-effort backstop. Check accepted < found.length first, retaining the last accepted cursor (or the old cursor if none fit). Wrap only after accepting an entire short page.",
+      "test": "ship/reports/review-artifacts/T-029/pr155-r2-astra.test.ts, copy into services/backend/src and run vitest run src/pr155-r2-astra.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1582",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent-notice.test.ts",
+      "line": 103,
+      "title": "The P-deadlock guard skips its final announced-stamp check",
+      "evidence": "Round 7 ends with legacy A OFF (7 % 2 === 0 is false) and v3 B ON. The pair cannot be mutual after those writes succeed. An assertion immediately before the conditional confirmed mutual=false. The job counters and HTTP checks still work. Finish with both ON, drain, assert mutual and compare announced with both stamps unconditionally.",
+      "test": "ship/reports/review-artifacts/T-029/pr155-r2-astra-1582.patch, apply to a HEAD review copy and run vitest run src/consent-notice.test.ts -t P-deadlock from services/backend",
+      "decision": null
+    }
+  ]
+}
