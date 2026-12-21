@@ -64,8 +64,16 @@ async function restoredDeployment(variant: "staging" | "webhook-off" = "staging"
   const removed: string[] = [];
   const world = await createWorld(db.pool);
   const event = joinedEvent(world, "PA_restored");
-  const media = { rooms: async () => [{ name: world.id, sid: world.sid, metadata: world.nonce }], participants: async () => [event.participant],
-    removeParticipant: async (_room: string, identity: string) => { removed.push(identity); }, deleteRoom: async () => undefined };
+  const present = () => removed.length === 0;
+  const media = {
+    probe: async () => ({ nonce: world.nonce, sid: world.sid }),
+    open: async () => world.sid,
+    occupied: async () => present(),
+    close: async () => undefined,
+    rooms: async () => [{ name: world.id, sid: world.sid, metadata: world.nonce }],
+    participants: async () => (present() ? [event.participant] : []),
+    remove: async (_room: string, identity: string) => { removed.push(identity); },
+  };
   return { db, port, config, media, removed, event };
 }
 

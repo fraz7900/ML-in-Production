@@ -151,16 +151,15 @@ export function buildApp(options: Options = {}) {
     const address = webhook?.server.address();
     return typeof address === "object" && address !== null ? address : undefined;
   });
-  // D-188 startup rule: the call and token routes exist only once the webhook listener is bound, and a bind failure
-  // rejects ready(), so the API never listens. Migrations run first so the first webhook already finds its inbox.
+  // Startup order (D-188, F-T-019-2381): one step runs the migrations and main's consent era barrier, exactly once, then
+  // binds the webhook listener, and only then registers the call and token routes. A join must never be checked against
+  // consents the barrier has not reset yet, so nothing accepts one before the barrier commits. A bind or barrier failure
+  // rejects ready(), so the API never listens. onReady no longer migrates or runs the barrier.
   // F-T-019-2301: the startup keeps running after ready() timed out or close() began, so it checks `closing` after every
   // await and onClose waits for it to settle before it closes the listener.
   let closing = false;
-  let webhookStartup: Promise<void> | undefined;
+  let startup: Promise<void> | undefined;
   const startWebhook = async (): Promise<void> => {
-    if (!config.LIVEKIT_WEBHOOK_ENABLED) return;
-    if (options.maintenance) await migrate(maintenancePool);
-    if (closing) return;
     const listener = buildWebhookApp({ pool: maintenancePool, config, ...(options.log ? { log: options.log } : {}),
       ...joinChecker(maintenanceServices) });
     try {
@@ -175,9 +174,17 @@ export function buildApp(options: Options = {}) {
     }
     webhook = listener;
   };
+  const start = async (): Promise<void> => {
+    if (options.maintenance) {
+      await migrate(maintenancePool);
+      await enforceEraBarrier(maintenancePool, config.CONSENT_ERA);
+    }
+    if (closing || !config.LIVEKIT_WEBHOOK_ENABLED) return;
+    await startWebhook();
+  };
   app.register(async (scope) => {
-    webhookStartup = startWebhook();
-    await webhookStartup;
+    startup = start();
+    await startup;
     if (closing) return;
     registerCalls(scope, services);
     registerRooms(scope, services);
@@ -188,8 +195,6 @@ export function buildApp(options: Options = {}) {
   let sweep: ReturnType<typeof startSweep> | undefined;
   if (options.maintenance) {
     app.addHook("onReady", async () => {
-      await migrate(maintenancePool);
-      await enforceEraBarrier(maintenancePool, config.CONSENT_ERA);
       await redis.ping();
       timer = setInterval(() => {
         if (maintenance) return;
@@ -211,7 +216,7 @@ export function buildApp(options: Options = {}) {
   }
   app.addHook("onClose", async () => {
     closing = true;
-    await webhookStartup?.catch(() => undefined);
+    await startup?.catch(() => undefined);
     clearInterval(timer);
     await maintenance;
     await sweep?.close();
