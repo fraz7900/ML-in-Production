@@ -77,6 +77,25 @@ describe.skipIf(skipDbTests)("T-029 S2b notice job (requires compose; YAARIAN_DB
     `SELECT o.write_stamp::text FROM consent_owners o JOIN friendships fr ON fr.id = o.friendship_id
      WHERE o.friendship_id = $1 ORDER BY (o.account_id = fr.account_a) DESC`, [f.id])).rows.map(row => row.write_stamp);
 
+  // Lock order (design section 3): a legacy write takes A, P exclusive, C, the notice row and the own owner row; the job takes R,
+  // the notice row and plain reads, and no P. Concurrent legacy writes of both sides, v3 reads and the job it queues must all
+  // commit: no deadlock (40P01) or lock timeout may surface as a 500.
+  it("P-deadlock guard: legacy writes of both sides racing v3 reads and the notice job all return 200", async () => {
+    const f = await friends();
+    // One request per account at a time (the per-viewer admission slots would answer 503 otherwise): a legacy write of one side races
+    // a v3 read of the other, in both directions, six rounds; each legacy write queues a job.
+    const read = (who: RegisterResponse) => app.inject({ method: "GET", url: path(f.id), headers: {
+      authorization: `Bearer ${who.sessionToken}`, "consent-writer": randomUUID() } });
+    for (let round = 0; round < 6; round++) {
+      const replies = [
+        ...await Promise.all([legacy(f, f.a, round % 3 !== 0), read(f.b)]),
+        ...await Promise.all([read(f.a), legacy(f, f.b, round % 2 === 0)]),
+      ];
+      expect(replies.map(reply => reply.statusCode)).toEqual(replies.map(() => 200));
+    }
+    await until(async () => (await suite.pool.query("SELECT 1 FROM pair_notice WHERE friendship_id = $1", [f.id])).rowCount === 1);
+  });
+
   it("H-144: mutual and announced; F turns OFF then ON before the jobs run; exactly one new rise, to V only", async () => {
     const f = await friends();
     const [v, fr] = [f.a, f.b];
