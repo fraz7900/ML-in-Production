@@ -71,9 +71,12 @@ describe.skipIf(skipDbTests)("T-030 slice 4 W3 ordering decision (requires compo
   function applied(decision: OrderedConsentDecision) {
     if (decision.kind !== "applied") throw new Error(`expected accept, got ${JSON.stringify(decision)}`);
     // F-T-030-841: with the slice 6 receipt added, the strict reply contract accepts exactly this shape and no extra field.
-    const reply = { high: decision.high, offer: decision.offer };
+    // F-T-030-941: every top-level field except `kind` goes through the strict contract, so an extra one fails too.
+    const { kind, ...reply } = decision;
+    expect(kind).toBe("applied");
     const receipt = orderedConsentFixtures.offer.receipt;
     expect(decision.offer).not.toHaveProperty("receipt");
+    expect(OrderedConsentReply.safeParse({ ...reply, offer: { ...reply.offer, receipt }, writer: nonce() }).success).toBe(false);
     expect(OrderedConsentReply.safeParse({ ...reply, offer: { ...reply.offer, receipt } }).success).toBe(true);
     expect(OrderedConsentReply.safeParse({ ...reply, offer: { ...reply.offer, receipt, writer: nonce() } }).success).toBe(false);
     return decision;
