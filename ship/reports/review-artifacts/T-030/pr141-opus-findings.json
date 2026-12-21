@@ -1,0 +1,64 @@
+{
+  "summary": "Opus second review (round 1, CRITICAL) of PR #141, T-030 slice 6a, at 8d94bf1 (own diff 6c61949..8d94bf1 only; PR head has since moved to 4b0c78b, not reviewed). Verdict FAIL: three MAJOR (new) and one MINOR (new), all independently reproduced before reading Astra T-030.27, and all agreeing with Astra 1201-1204 (same defects, same severities). What holds: strict contract parsing (400 on extra keys, path/body mismatch, bad or missing Consent-Writer); the writer and op never appear in replies, headers or logs (test plus code read; Fastify logs no headers); counters are viewer- or writer-scoped and no friend toggle shows through ownVersion, high, mutual or friend-dependent lock waits (GET and ON never wait on a friend lock; a friend's OFF changes nothing for the viewer); the C key (lo, -hi) is collision-free against A (0, seq), P (lo, hi), R (-lo, hi) and the single-bigint migrate and media send-fence keys (objsubid 1 space); lock order is A S, P S, (C S on OFF), era FOR SHARE, owner FU, writer FU, live calls FOR SHARE, with no cycle against legacy consent (account FOR UPDATE, no owner rows), calls (no consent_owners or advisory key after a call row lock) or the barrier (era FOR UPDATE then table EXCLUSIVE, which does not conflict with the ACCESS SHARE v3 holds before the era row); the era-first reorder in 4b0c78b only matters after merging 8610050. Switch: z.enum true/false default false, refused outside development/test (mutation caught by config.test.ts), routes unregistered when off (404, test). v2 receipts never confirm on v3 (raw key vs HKDF era key) and v3 receipts never confirm on v2 or in another era (tests). Mutations (Edit tool, all restored, tree clean): non-negated exclusive C branch -> runtime tests fail but the S0-6 scan passes (1224); era fence removed -> caught; switch guard removed -> caught; v3 confirm expiry check removed -> NOT caught (folded into 1223). Tests run (single files, serial): consent-v3-routes 10/10, lock-sites.c-key 7/7, lock-sites 25/25, config 35/35 (at mutation only, restored), reproduction file 3/3. CI: no run exists for 8d94bf1; the branch shows runs only for 4b0c78b (check success, yaarian in progress).",
+  "reviewed_head": "8d94bf1595ed1f8dfc518e50adbfd7a1524f227c",
+  "base": "6c61949d6a676d042cd8c264094da846658321c3",
+  "verdict": "FAIL",
+  "findings": [
+    {
+      "id": "F-T-030-1221",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "same_as": "F-T-030-1201",
+      "agree_with_astra": true,
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 89,
+      "title": "GET pairs a pre-wait warm-up snapshot with a post-wait consent read and answers 500",
+      "evidence": "openPairRequest computes warmedUp (friendship row and message counts) before loadOrderedConsent waits on the viewer's owner row FOR UPDATE; readReply then reads `consents` after the wait. An ON that commits during the wait (with warm-up crossed meanwhile) gives mine=true, warmedUp=false; OrderedConsentOffer's refinement throws and GET answers 500 instead of the W2 200. Reproduced with a real legacy v2 ON (dev/test is where v3 and legacy coexist) while a side transaction holds the owner row: GET 500. Rule: W2 (GET 200 = OrderedConsentReply with v2 refinements) and W5 (warm-up from a snapshot, which must be coherent with the consent read). Fix: read warm-up after the owner-row lock (or re-read it there), and add the reproduction as a failing test.",
+      "test": "ship/reports/review-artifacts/T-030/pr141-opus-repro.test.ts (1221)"
+    },
+    {
+      "id": "F-T-030-1222",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "same_as": "F-T-030-1202",
+      "agree_with_astra": true,
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 164,
+      "title": "v3 transactions ignore the W5 budget: no 2 s deadline, no 1.5/1 s statement/lock caps, late COMMIT, no t+2 s release",
+      "evidence": "The ingress deadline (markIngress) reaches only viewer(); the route transaction is plain transact (12 s statement cap, no lock_timeout, no remaining-budget check before mutation or COMMIT) and replies as soon as it finishes. Reproduced: owner row held 3 s -> PUT answers 200 after ~3 s with ownVersion 1 committed (W5: abort at zero, 503 internal, roll back). The offer in that reply is sealed with expiry seal-time + 60 s (> 59 s remaining at reply), not ingress t + 60 s 'regardless of lock wait'. An OFF waiting FOR SHARE behind a call row (cleanRoom can hold it ~10 s) is likewise unbounded up to 12 s. Rules: #106 W5 (budget 2 s incl. body/pool/auth, caps 1.5/1 s, abort and roll back, release GET/PUT/confirm at t+2 s, seal at t+60 s), D-146 (the 2 s budget applies to the consent routes), brief slice 6 (W5 budgets in scope). Fix: run v3 routes under the ingress deadline (e.g. transactWithin with the remaining budget and W5 caps), seal at ingress+60 s, schedule release at t+2 s for replies and errors.",
+      "test": "ship/reports/review-artifacts/T-030/pr141-opus-repro.test.ts (1222)"
+    },
+    {
+      "id": "F-T-030-1223",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "same_as": "F-T-030-1203",
+      "agree_with_astra": true,
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 138,
+      "title": "v3 confirm checks receipt expiry against wall time, not the scheduled release; the 410 path is untested",
+      "evidence": "confirmOrdered compares Date.now() at the lock to expiresAt; W5 requires 'check confirm expiry under lock against its scheduled release (>= expiry gives 410)', with release at t+2 s. Reproduced: a receipt with ~1 s of life left confirms with 200 (W5: 410). Mutation: deleting the expiry check entirely leaves all 10 consent-v3-routes tests green, so no v3 test covers receipt_expired. Fix together with 1222 (ingress t carried into the transaction) and add tests for both boundaries.",
+      "test": "ship/reports/review-artifacts/T-030/pr141-opus-repro.test.ts (1223)"
+    },
+    {
+      "id": "F-T-030-1224",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "same_as": "F-T-030-1204",
+      "agree_with_astra": true,
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 223,
+      "title": "S0-6 accepts lockCallKey when only one mode's SQL is negated",
+      "evidence": "NEGATED_PAIR.test passes if any branch in lockCallKey matches. Mutation (Edit, restored): exclusive branch changed to pg_advisory_xact_lock($1::int, $2::int), i.e. P exclusive; lock-sites.c-key 'accepts the real sources' and lock-sites.test.ts stay green; only the real-Postgres key-space and route tests fail. MINOR because the DB tests catch it; the static rule should check every advisory call inside lockCallKey.",
+      "test": "mutation described above; see also ship/reports/review-artifacts/T-030/pr141-astra-1204.patch"
+    }
+  ],
+  "notes": [
+    "No BLOCKER: v3 is unreachable outside development/test (switch refused, mutation-checked), so no PROJECT.md product rule or trust boundary is crossed in a deployable build.",
+    "Considered and not raised: v3 confirm maps a limiter 503 to 503 where v2 maps it to 500 (same 'internal' code; W5 itself uses 503 internal). A second 1221 path (operator raises WARMUP_MIN_MESSAGES_EACH after a v3 ON that never persisted warmed_up_at) also gives 500, but the v2 GET fails the same way in that state and chat normally persists the edge, so it is not counted."
+  ]
+}

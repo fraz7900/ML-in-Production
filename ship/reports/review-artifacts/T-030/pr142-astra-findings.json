@@ -1,0 +1,41 @@
+{
+  "summary": "FAIL at 5a4a1ae, PR #142 Astra round 1, 4b0c78b..5a4a1ae only. Two new BLOCKERs and one new MAJOR. Apply the shared patch once at the repo root and run npm run test -w @yaarian/backend -- src/consent-v3-delivery.test.ts from projects/yaarian. All three reproductions failed together while the five stock cases passed. Backend typecheck passed with the patch. delivery.test.ts passed 10/10. Extra missing-token, two-protocol without token and reversed-order checks passed. Mutating switch gating, protocol filtering and the dispatch era check broke the corresponding stock tests. The warm-up trigger retains the close and zero-event assertion. No separate defect found in admission release, strict frame schemas or nonce exclusion. All edits restored. Latest branch check and yaarian CI runs succeeded.",
+  "findings": [
+    {
+      "id": "F-T-030-1301",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 83,
+      "title": "Dispatch can report mutual consent when the two users were never on together",
+      "evidence": "PROJECT.md requires that the friend’s toggle stay private unless both are on. D-182 item 4 requires the recipient projection at dispatch. Shared pair keys allow concurrent writes. Under READ COMMITTED, the version, mine, peer membership and generation come from separate statements. Test 1301 pauses after A’s mine=true read, commits A OFF, then commits B ON before resuming. A receives mutual=true despite zero overlap. Read the projection, version, warm-up and generation from one coherent snapshot after the keys. The scheduling hook targets the current SQL.",
+      "test": "ship/reports/review-artifacts/T-030/pr142-astra-1301-1303.patch",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1302",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/delivery.ts",
+      "line": 390,
+      "title": "A revoked legacy mutual rise still reaches v3 sockets",
+      "evidence": "PROJECT.md requires silent revocation and docs/threat-model.md TB2 requires it to be immediate. W5 and D-116 require a still-current friend hint. Every v3 consent mint skips the producer’s authorization, including the mutual and write-stamp check in consent/routes.ts. Test 1302 holds B’s legacy ON notification to A, commits B OFF, then releases delivery. A gets one unsolicited v3 consent event with no corresponding v2 event. On this already warm pair with no A write the extra event reveals B’s transient change. Preserve rise eligibility and stamp checks inside keyed dispatch before sending a fresh v3 offer. This is a legacy producer, separate from v3 PUT’s writer-only echo.",
+      "test": "ship/reports/review-artifacts/T-030/pr142-astra-1301-1303.patch",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1303",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 103,
+      "title": "Writer echoes arrive before scheduled release and receipt expiry moves with dispatch",
+      "evidence": "#106 section 11 W5, retained by #115 section 3, holds own echoes to ingress + 2 s and expires their receipts at ingress + 60 s. The new echo is queued immediately after commit and carries no ingress timing into the dispatch mint. Test 1303 holds the owner row for 350 ms. The echo arrived at 402 ms with expiry at 60,399 ms from request start. Carry the writer timing into dispatch while keeping the database mint and three-second socket authorization budget. This finding concerns the new socket echo only.",
+      "test": "ship/reports/review-artifacts/T-030/pr142-astra-1301-1303.patch",
+      "decision": null
+    }
+  ]
+}

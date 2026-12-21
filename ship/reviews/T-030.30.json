@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "FAIL",
+  "reviewed_head": "8610050dbe8e2d194c49e260771b35420d05f91f",
+  "base": "5c6617feae4209d795be41979280be96bc1131ad",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "5e6041cd-51eb-4f0a-ae18-36031420e9d7"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/era.ts",
+    "projects/yaarian/services/backend/src/consent/receipts.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts"
+  ],
+  "written_at": "2026-12-21T00:56:44.357423+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-030-1101",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 133,
+      "title": "Restore step 4 exposes the behind code",
+      "evidence": "The saved Astra shell reproduction passed. Stored 5 and configured 4 give exit 1 and leave 5 stored. The executable test verifies the exact line with no era values.",
+      "test": "ship/reports/review-artifacts/T-030/pr139-astra-1101.sh",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1121",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/index.ts",
+      "line": 51,
+      "title": "Executable distinguishes a stale configuration",
+      "evidence": "Duplicate of 1101. Probe 1121 passed with exactly consent_era_behind and a newline. The single blocked row test also passed. Reverting 5 s to 10 s produced startup_failed and failed that test. Separate cumulative wait case in 1141.",
+      "test": "ship/reports/review-artifacts/T-030/pr139-opus-probe.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1122",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+      "line": 104,
+      "title": "Consent writes check the stored era",
+      "evidence": "Lines 104 and 161 take FOR SHARE before friendship access, after any SET LOCAL. Probe 1122 returned 503 with no ON. Removing both calls made both PUT tests and confirm return 200 instead of 503. README explicitly places stale reads under the stop-all-processes step.",
+      "test": "ship/reports/review-artifacts/T-030/pr139-opus-probe.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1123",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/era.ts",
+      "line": 49,
+      "title": "Barrier locks friendships first",
+      "evidence": "Probe 1123 passed with writer committed, reset true and zero rows left. Swapping consents and friendships aborted the barrier and left one row.",
+      "test": "ship/reports/review-artifacts/T-030/pr139-opus-probe.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1124",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pr139-opus-probe.test.ts",
+      "line": 70,
+      "title": "Concurrency test detects missing table locks",
+      "evidence": "Deleting the LOCK TABLE loop alone failed probe 1123. The reset and writer both succeeded but one ON remained instead of zero.",
+      "test": "ship/reports/review-artifacts/T-030/pr139-opus-probe.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1141",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/era.ts",
+      "line": 52,
+      "title": "Sequential lock waits can still hide consent_era_blocked",
+      "evidence": "README.md:123,134 promises consent_era_blocked when consent locks remain held for the 5 s wait. Line 80 sets a separate timeout per acquisition. The onReady hook in app.ts:144 shares one 10 s deadline across migrations and all waits. In an isolated schema with consents locked throughout, the executable waited on the era row at 723 ms, friendships at 4131 ms and consents at 7585 ms. Releasing the first two after 3.4 s each let Fastify expire before the final lock timeout. At 10673 ms it exited 1 with only startup_failed, so the operator loses the documented stop-and-retry signal. Era stayed 1. Use a cumulative lock budget within the hook deadline or give the barrier its own startup deadline and test successive waits.",
+      "test": "ship/reports/review-artifacts/T-030/pr139-r2-astra-1141.sh",
+      "decision": null
+    }
+  ]
+}
