@@ -152,19 +152,32 @@ export function buildApp(options: Options = {}) {
   });
   // D-188 startup rule: the call and token routes exist only once the webhook listener is bound, and a bind failure
   // rejects ready(), so the API never listens. Migrations run first so the first webhook already finds its inbox.
-  app.register(async (scope) => {
-    if (config.LIVEKIT_WEBHOOK_ENABLED) {
-      if (options.maintenance) await migrate(maintenancePool);
-      webhook = buildWebhookApp({ pool: maintenancePool, config, ...(options.log ? { log: options.log } : {}),
-        ...joinChecker(maintenanceServices) });
-      try {
-        await webhook.listen({ host: WEBHOOK_HOST, port: config.LIVEKIT_WEBHOOK_PORT });
-      } catch (error) {
-        await webhook.close();
-        webhook = undefined;
-        throw error;
-      }
+  // F-T-019-2301: the startup keeps running after ready() timed out or close() began, so it checks `closing` after every
+  // await and onClose waits for it to settle before it closes the listener.
+  let closing = false;
+  let webhookStartup: Promise<void> | undefined;
+  const startWebhook = async (): Promise<void> => {
+    if (!config.LIVEKIT_WEBHOOK_ENABLED) return;
+    if (options.maintenance) await migrate(maintenancePool);
+    if (closing) return;
+    const listener = buildWebhookApp({ pool: maintenancePool, config, ...(options.log ? { log: options.log } : {}),
+      ...joinChecker(maintenanceServices) });
+    try {
+      await listener.listen({ host: WEBHOOK_HOST, port: config.LIVEKIT_WEBHOOK_PORT });
+    } catch (error) {
+      await listener.close();
+      throw error;
     }
+    if (closing) {
+      await listener.close();
+      return;
+    }
+    webhook = listener;
+  };
+  app.register(async (scope) => {
+    webhookStartup = startWebhook();
+    await webhookStartup;
+    if (closing) return;
     registerCalls(scope, services);
     registerRooms(scope, services);
   });
@@ -195,6 +208,8 @@ export function buildApp(options: Options = {}) {
     });
   }
   app.addHook("onClose", async () => {
+    closing = true;
+    await webhookStartup?.catch(() => undefined);
     clearInterval(timer);
     await maintenance;
     await sweep?.close();

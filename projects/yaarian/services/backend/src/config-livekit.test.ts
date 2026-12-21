@@ -87,9 +87,17 @@ describe("LiveKit webhook listener port", () => {
     expect(() => readConfig({ DEPLOY_ENV: "test", LIVEKIT_WEBHOOK_PORT: port })).toThrow();
   });
 
-  it("refuses the webhook port and the API port being the same nonzero port", () => {
-    expect(() => readConfig({ DEPLOY_ENV: "test", PORT: "4000", LIVEKIT_WEBHOOK_PORT: "4000" })).toThrow(/livekit_webhook_port_conflict/);
-    expect(readConfig({ DEPLOY_ENV: "test", PORT: "0", LIVEKIT_WEBHOOK_PORT: "0" }).PORT).toBe(0);
+  it("refuses the webhook port and the API port being the same nonzero port while the webhook is enabled", () => {
+    const enabled = { DEPLOY_ENV: "test", LIVEKIT_WEBHOOK_ENABLED: "true" };
+    expect(() => readConfig({ ...enabled, PORT: "4000", LIVEKIT_WEBHOOK_PORT: "4000" })).toThrow(/livekit_webhook_port_conflict/);
+    expect(readConfig({ ...enabled, PORT: "0", LIVEKIT_WEBHOOK_PORT: "0" }).PORT).toBe(0);
+  });
+
+  // F-T-019-2302 / F-T-019-2324: the disabled webhook reserves nothing, so PORT=3001 works as it did on main.
+  it.each(["development", "test"])("%s: lets the API use PORT=3001 and any shared port while the webhook is disabled", (DEPLOY_ENV) => {
+    expect(readConfig({ DEPLOY_ENV }).LIVEKIT_WEBHOOK_ENABLED).toBe(false);
+    expect(readConfig({ DEPLOY_ENV, PORT: "3001" }).PORT).toBe(3001);
+    expect(readConfig({ DEPLOY_ENV, PORT: "4000", LIVEKIT_WEBHOOK_PORT: "4000" }).PORT).toBe(4000);
   });
 
   it.each(["staging", "production"])("refuses an ephemeral webhook port in %s (LiveKit needs a fixed callback URL)", (DEPLOY_ENV) => {
