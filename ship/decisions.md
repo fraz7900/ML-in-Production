@@ -3850,3 +3850,30 @@ six are the recommended options"). The operator's message, quoted:
   - #145 merges that branch in (plain merge, no rebase, no main merge) and builds on it. #145's diff shrinks once it
     lands.
   - 1026 is fixed by the same change (it affects v3 OFF on main).
+
+## D-201 (2026-12-21 ~00:20 EST): orchestrator (architecture spec owner): S2a fix pass, 1301 schedule and the S2a0 split
+
+- Asked by: the S2a implementer, reporting blocked. S2a is at c4d26b2 and S2a0 at 41bb784. Not a human decision.
+- 1. consent-v3-delivery "1301 never mints mutual when A switches off before B switches on":
+  - The test pauses a v3 dispatch mint, which holds P S for its read transaction, and then runs F's legacy OFF.
+  - Under D-200 the legacy OFF takes P X, so it now waits for the paused mint and hits its 3 s timeout.
+  - The race 1301 guards (the OFF interleaving inside the mint's read) can no longer happen on the legacy path, because
+    P X serializes against the mint's P S. 1301's own fix (the one-statement bothToggles read) still guards the v3 and
+    other producers.
+  - Option (a) is accepted. Start the legacy OFF while the mint is paused, then release the pause. The OFF commits after
+    the mint, and the assertions are unchanged (no frame shows mutual true).
+  - This is a fixture or schedule change, not a weakening, under the D-155 item 2 conditions: same assertions, listed
+    in the PR body, and checked by both round-2 reviewers.
+  - Option (b), legacy OFF on P S, is rejected because it contradicts D-200 and the key table. Option (c), a v3 mint
+    without P, is out of scope for S2.
+- 2. The S2a0 split must keep one critical area per PR (review protocol, human decision 2026-12-18). S2a0 at 41bb784
+  also changes `consent/v3.ts`, which is a second critical area.
+  - S2a0 becomes `rooms/**` only: the lockCleanup FOR NO KEY UPDATE change, plus a mode test. The test shows that a FOR
+    KEY SHARE probe on the call row is not blocked while lockCleanup holds it, and that a FOR UPDATE probe is blocked.
+  - Everything that needs the consent side moves to S2a (#145):
+    - the v3 live-call FOR KEY SHARE change;
+    - scan rule S0-8 (FOR SHARE on calls is rejected everywhere, so it can only land together with the v3 change);
+    - the real-path test with v2 and v3 OFF behind a stale-room repair;
+    - the harness config overrides, if S2a0 no longer needs them.
+  - The real-path v3 bound is relaxed from "within 1 s" to "within 3 s", because every v3 reply is held to t+2 s (W5).
+    That is consistent with D-200's intent.
