@@ -3,30 +3,23 @@
   "task": "T-029",
   "status": "done",
   "agent": {
-    "role": "implementer",
-    "provider": "claude4/claude-sonnet-5-5",
-    "agent_id": "71c9f5b0-c9f2-4d6d-9bf8-04351ff68701"
+    "role": "review-astra",
+    "provider": "codex-work/gpt-6.3-astra",
+    "agent_id": "470cc421-173c-4f49-b5f5-5cc935743d3e"
   },
-  "branch": "agent/T-029-s2b3-notice-job",
-  "head_commit": "52906ff585bd0e166ae0609855aa9cb1d761ef16",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2",
+  "branch": "agent/T-029-s2b2-notice-schema-1",
+  "head_commit": "b93cc9934b89419a2746135cb638101777da8adf",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2b2-review-astra",
   "files_changed": [
-    "projects/yaarian/services/backend/migrations/020_warmup_projection.sql",
-    "projects/yaarian/services/backend/migrations/021_pair_notice.sql",
-    "projects/yaarian/services/backend/src/consent/notice.ts",
-    "projects/yaarian/services/backend/src/consent/warmup.ts"
+    "ship/reports/review-artifacts/T-029/pr154-astra-findings.json"
   ],
   "commands_run": [
-    "S2b-1 agent/T-029-s2b1-warmup a031e2d (222 changed lines vs origin/main 44165a7, 122 test)",
-    "S2b-2 agent/T-029-s2b2-notice-schema b93cc99 (229 vs S2b-1, 119 test)",
-    "S2b-3 agent/T-029-s2b3-notice-job 52906ff (443 vs S2b-2, 209 test; test-heavy exception)",
-    "single files green on each head (warmup-projection, chat-warmup, backend, consent-v3-*, delivery, sweep, lock-sites*, consent-era/ordering/receipts, consent-s2a-locks, consent-off-locks, app, join-check, accept-marker, notice-schema, consent-notice); tsc and eslint clean; no full suite run"
+    "npm ci --ignore-scripts && npm run build:shared",
+    "vitest run (six targeted files individually)"
   ],
-  "test_output_tail": "",
+  "test_output_tail": "PR154 FAIL F-T-029-1441 MAJOR, 1442 MINOR. 127 passed on head, 11 failed on base. agent-scratch-clean refused .review-scratch because unignored.",
   "metrics_files": [],
-  "assumptions": [
-    "D-209 split: S2b-1 has no calls/** change (nothing in calls/** calls friendshipPushEligible; ring path keeps !!warmed_up_at and its VoIP SQL; calls consumer of friendship_warmed moves to S3). Archive branch agent/T-029-s2b-notice-job f8d3a80 untouched. notice-schema.test.ts is new in S2b-2 (reply_seen/pair_notice/era reset; not in archive). backend.test.ts showed 5 CreateRoom-fence reds once on S2b-3 in a serial loop of many files, then passed twice alone (shared Postgres contention, same pattern as earlier suites). 60 s notice sweep as designed; warmEligibleFriendships stays in the 1 s maintenance loop. Scratch under data/ not yet cleaned (task not finished)."
-  ],
+  "assumptions": [],
   "open_questions": [],
-  "written_at": "2026-12-21T07:45:50.898895+00:00"
+  "written_at": "2026-12-21T07:54:40.962409+00:00"
 }

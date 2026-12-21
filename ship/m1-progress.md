@@ -2131,3 +2131,11 @@ WSL (as your normal user):
   - #154 and #155 reviews follow, in order.
   - Running (3): S2 suite, #153 Astra, #153 Opus. MemAvailable about 9.3 GB.
 - ~03:00 Dec 21: #153 Astra round 1 FAIL, recorded as T-029.50. MAJOR 1401: the SQL function takes the thresholds as integer, so a threshold of 2^31 or more gives chat HTTP 500 (it worked on main). No early warm-up was found and the lock scan is clean. The fix pass waits for the Opus round 1.
+- ~03:08 Dec 21:
+  - #153 Opus round 1 PASS, recorded as T-029.51. Exact equivalence with friendshipWarmedUp was proved by mutations.
+    MINORs: 1421 (intended push change; the PR body is corrected), 1422 (sweep cost, backlog) and 1423 (calls
+    consumer, moves to S3).
+  - #153 fix pass (1401: widen the integer thresholds) is queued to 71c9f5b0 after its suite report.
+  - #154 Astra round 1 FAIL, recorded as T-029.52. MAJOR 1441: S0-7 misses forbidden pair locks inside
+    lockNoticeKey. MINOR 1442: the migration-021 backfill blocks reads and writes.
+  - #154 Opus round 1 started on claude-default.

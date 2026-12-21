@@ -1,0 +1,29 @@
+{
+  "summary": "FAIL on b93cc99 against a031e2d. One MAJOR S0-7 false negative and one MINOR migration lock risk. All 127 requested head tests passed (3, 8, 25, 26, 33, 32). Production scan reported 57 sites and zero violations including S0-1 and S0-8. All 3 schema and 8 scan tests failed on #153. Backfill produced (3,5) for mutual and (0,0) for unilateral. Trigger, paired NULL and range checks, era lock budget and reset are consistent with the design. W3 reads the peer toggle and stamp in one snapshot and updates only its own locked owner in the same transaction. R uses sorted positive identity values and an exclusive two-int transaction lock with a negative first component, distinct from A, P and C. Notice dispatch and legacy hooks belong to S2b-3 under D-209.",
+  "findings": [
+    {
+      "id": "F-T-029-1441",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 270,
+      "title": "S0-7 accepts A and P acquired inside lockNoticeKey",
+      "evidence": "The S0-7 test contract requires lockNoticeKey to take no A and no R transaction to take pair keys. Inserting await lockPairKeys(db, ids, \"shared\") directly before R returned zero violations across production sources. The helper check only counts inline SQL and the direct call check excludes the helper itself. Include lockNoticeKey in the forbidden callee check, with a mutation test for this direct call. The current production helper takes only R.",
+      "test": "ship/reports/review-artifacts/T-029/pr154-astra-1441.mjs — run with node 24 from services/backend. Shared R trips S0-7. Adding lockPairKeys inside the helper fails the assertion with an empty violation list.",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1442",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/migrations/021_pair_notice.sql",
+      "line": 16,
+      "title": "Owner reads and friendship writes are blocked during the full backfill",
+      "evidence": "In an isolated #153 schema, pg_locks after 021 and before commit showed AccessExclusiveLock on consent_owners and ShareRowExclusiveLock on friendships. The new CHECKs validate existing owners and the subsequent INSERT visits every friendship while both locks remain held. The owner relfilenode stayed unchanged. No online migration requirement or production-sized timeout was established. Plan a maintenance window or stage validation and backfill in separate transactions with concurrent inserts covered.",
+      "test": "ship/reports/review-artifacts/T-029/pr154-astra-1442.sh — run with bash from services/backend with the archived #153 backend and linked node_modules as described in the script.",
+      "decision": null
+    }
+  ]
+}

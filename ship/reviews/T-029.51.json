@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "a031e2d6b12bd6fcf23640bc172343147d1c8577",
+  "base": "9cf99bfa2d893425b0b3352f6eb319938e1bfe8d",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "03d085b8-5cdf-4c74-86e7-d981625c44f9"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/routes.ts",
+    "projects/yaarian/services/backend/src/consent/v3.ts",
+    "projects/yaarian/services/backend/src/consent/warmup.ts"
+  ],
+  "written_at": "2026-12-21T07:54:54.199422+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PR #153 (T-029 S2b-1) at a031e2d, Opus second review, round 1. Verdict PASS: no open BLOCKER or MAJOR. (1) Equivalence: migration 020 friendship_warmed = removed_at IS NULL AND (warmed_up_at IS NOT NULL OR least(a,b) >= greatest(min_each,1) OR (least(a,b) >= 1 AND now - since >= min_age_hours h)). Reading packages/shared/src/consent.ts:167-177 confirms this equals friendshipWarmedUp, including max(min_each,1) for min_each=0, >= at the exact age threshold, removed -> false, unknown id -> false (COALESCE), and NULL subresults -> false. The grid test (counts 0..6, ages 0/23.9/24/25 h, three policies including min_each=0 and min_age=0) passes. Clock: chat, v1/v2 and v3 pass dbNow (the DB clock), and the sweep and push embed clock_timestamp() (the DB clock), so there is no app-clock source. (2) Consumers: all 10 requested files pass at head (118/118 passed, none skipped; compose up). Mutation A: SQL count branch `>= greatest(p_min_each,1) + 1`. warmup-projection went red (grid, push, sweep, race) and so did chat-warmup (concurrent final messages), 5 red. Mutation B: drop the `warmed_up_at IS NOT NULL OR` branch. consent-v3-routes went red (8 tests), which proves v3 reads the function. Both were restored; git status is empty. (3) Locks: the non-test diff adds no FOR UPDATE/SHARE, advisory, key or lock_timeout clause. The function is LANGUAGE sql STABLE with plain reads only. lock-sites (5 files) green. (4) On main: with the four consumer files reverse-applied (020 kept), push and sweep fail (2/6). On true main 020 is also absent, so the two direct-function tests fail too, which matches the PR's '4 of 6 red'. The race test is green on main because the S1 recheck already covers it. Intended widenings (design section 3 'Projection': a lagging edge never denies) are recorded as MINOR below. None can ring a call early: the ring path (calls/routes.ts:217,231) still reads the persisted edge only, which is stricter, and it moves to S3 under D-209.",
+    "findings": [
+      {
+        "id": "F-T-029-1421",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/delivery.ts",
+        "line": 257,
+        "title": "consent.mutual push eligibility widened from the persisted edge to the computed projection; the PR body says behaviour is unchanged",
+        "evidence": "Main required f.warmed_up_at IS NOT NULL. The PR uses friendship_warmed(f.id,$5,$6,clock_timestamp()), so a friendship that is warm by the predicate but has no edge is now push-eligible. warmup-projection.test.ts 'push: ... edge is not persisted' fails on main and passes on head. This is the design-section-3 intent and only affects an ordinary push, not a ring or a token. But the brief's 'behaviour stays identical' and the PR body do not list it as a deliberate change.",
+        "test": "src/warmup-projection.test.ts > push: the mutual push is eligible for a computed-warm friendship whose edge is not persisted",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1422",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+        "line": 69,
+        "title": "The warm-up sweep now counts every unwarmed friendship's messages each tick (main pre-filtered by age with EXISTS)",
+        "evidence": "Main: `since <= clock_timestamp() - minAgeHours h AND EXISTS(a) AND EXISTS(b)`. Head: `friendship_warmed(f.id, ...)` for every removed_at IS NULL AND warmed_up_at IS NULL row, and each call runs count(*) FILTER over all of that friendship's messages (index messages_by_friendship). Results are correct (it also catches count-path edges, which the sweep test checks), but the cost grows with unwarmed friendships times messages, with no LIMIT. Suggestion: keep a cheap pre-filter, e.g. `AND (since <= clock_timestamp() - $2 * interval '1 hour' OR <count path>)`, or add a batch LIMIT. No measured reproduction; performance only.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1423",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 217,
+        "title": "Ring and room-token eligibility still read warmed_up_at only, so 'every consumer uses one function' is incomplete until S3",
+        "evidence": "calls/routes.ts:217 passes !!friendship.warmed_up_at, and :231 selects `f.warmed_up_at IS NOT NULL AS \"warmedUp\"`. D-209 defers this consumer to T-029 S3. It is stricter than the projection (refuses until the edge persists), so it cannot ring early. It can refuse a ring for a friendship that v3 already reports as warmedUp=true, until chat or the sweep persists the edge. Backlog for S3.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
