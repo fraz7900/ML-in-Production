@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "b8789fe788f43a00e6a751b7dd3f2d630ab7334a",
+  "base": "9cf99bfa2d893425b0b3352f6eb319938e1bfe8d",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-5",
+    "agent_id": "258b1fcd-e04a-4923-a882-b54759760404"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/era.ts",
+    "projects/yaarian/services/backend/src/consent/ordering.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts",
+    "projects/yaarian/services/backend/src/consent/v3.ts",
+    "projects/yaarian/services/backend/src/consent/warmup.ts"
+  ],
+  "written_at": "2026-12-21T08:15:17.886054+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus round-2 delta review of PR #154 (T-029 S2b-2, CRITICAL) at head b8789fe; fix commits 4c9bcce (tests) and b8789fe (lock-sites.ts), diff b93cc99..b8789fe excluding the merged #153 warm-up fix. Verdict: PASS. F-T-029-1461 (= Astra 1441), 1462 and 1464 are fixed. The S0-7 job check now also scans the body of lockNoticeKey. NEGATED_FIRST accepts any $N placeholder. A call-key-alone case was added. Evidence: (1) the round-1 repro pr154-opus-1461.mjs exits 0 at b8789fe, with all 5 forbidden probes rejected and both controls empty; at b93cc99 it reported MISS. (2) vitest on lock-sites.test.ts, lock-sites.notice.test.ts and notice-schema: 41/41 passed. The first combined run had notice-schema fail in its 15 s beforeAll (isolatedDatabase setup, cold start). That file then passed alone (3/3), and two more combined runs passed 41/41. This is a setup-timeout flake outside the diff, not a finding. (3) Mutation: one Edit of lock-sites.ts:272, from `segment.name !== NOTICE_KEY &&` to `segment.name === NOTICE_KEY ||`, which restores the round-1 behaviour of skipping the helper. It turned exactly the three new 1461 tests red (3 failed, 10 passed) and made the repro print MISS for 1461a/b/c. After the restore, git diff was empty and 41/41 passed. Out of scope: backlog items 1442 and 1463. One new MINOR, pre-existing: F-T-029-1521. It does not fail the gate. No commits were made and the worktree is clean.",
+    "findings": [
+      {
+        "id": "F-T-029-1461",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 271,
+        "title": "S0-7 accepts A+P, C or an old account helper called inside lockNoticeKey (same root as Astra F-T-029-1441)",
+        "evidence": "The job loop now iterates over every segment and keeps lockNoticeKey (`segment.name !== NOTICE_KEY && !NOTICE_KEY_CALL...`), so calls to lockPairKeys, lockCallKey or lockAccounts in the helper body raise 'S0-7 a notice job takes only R and the pair_notice row'. The repro pr154-opus-1461.mjs at b8789fe prints ok for 1461a/b/c and exits 0. Mutation (exclude the helper again) turns lock-sites.notice.test.ts lines 37-39 red and the repro prints MISS for 1461a/b/c. After the restore, all tests are green and git diff is empty.",
+        "test": "src/lock-sites.notice.test.ts:37-39 (rejects lockNoticeKey also taking A and P / C / lockAccounts); ship/reports/review-artifacts/T-029/pr154-opus-1461.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1462",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 42,
+        "title": "S0-7 detected R only in the literal form `(-$1`; the same key with other placeholders slipped through",
+        "evidence": "NEGATED_FIRST is now /pg_advisory_xact_lock(?:_shared)?\\s*\\(\\s*-\\s*\\$\\d/. The repro probe '1462 R written with swapped params (-$2, $1)' now raises 'S0-7 the notice key (-lo, hi) outside lockNoticeKey'. The test at lock-sites.notice.test.ts:46 passes. The real sources still give no S0-7 violation. See F-T-029-1521 for a remaining textual variant (pre-existing).",
+        "test": "src/lock-sites.notice.test.ts:46 (rejects R written with swapped placeholders); pr154-opus-1461.mjs probe 1462",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1464",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.notice.test.ts",
+        "line": 44,
+        "title": "The 'job also takes the call key' case also called lockPairKeys, so it never tested the call key alone",
+        "evidence": "A new case 'a job that takes the call key alone' (lockNoticeKey then lockCallKey, no lockPairKeys) is present and passes. The old combined case is renamed 'pair keys and the call key'. The repro probe 1461d (call key alone) is rejected at b8789fe. The only filter terms that match lockCallKey in that body are `name === CALL_KEY` and S0-6. So removing CALL_KEY from the S0-7 filter would leave the case to S0-6 alone, and the test checks for an S0-7 rule specifically. It is therefore a real guard.",
+        "test": "src/lock-sites.notice.test.ts:44 (rejects a job that takes the call key alone); pr154-opus-1461.mjs probe 1461d",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1521",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 42,
+        "title": "S0-7 still misses R when the negation is parenthesised, e.g. pg_advisory_xact_lock(-($1::int), $2::int)",
+        "evidence": "NEGATED_FIRST requires '-' immediately followed by optional whitespace and '$<digit>'. A job that calls lockNoticeKey and then runs db.query(\"SELECT pg_advisory_xact_lock(-($1::int), $2::int)\", s) gets no S0-7 violation (probe prints [] and exits 1). The round-1 regex `-\\s*\\$1` had the same gap, so this is pre-existing and goes to the backlog. It is a textual-scan limit in the same family as 1462. A fix could normalise `-(` / `-1 *` forms, or flag any advisory call with a leading unary minus outside lockNoticeKey.",
+        "test": "ship/reports/review-artifacts/T-029/pr154-r2-opus-1521.mjs (exits 1 while the gap exists)",
+        "decision": null
+      }
+    ]
+  }
+}
