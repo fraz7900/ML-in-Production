@@ -110,6 +110,9 @@ describe.skipIf(skipDbTests)("T-029 S2a consent locks (requires compose; YAARIAN
     expect(verdict.kind).toBe("completed");
     expect(await s.blockedBackends(viewer)).toEqual([]);
     if (verdict.kind === "completed") expect(shape(await verdict.response)).toEqual(twin);
-    if (verdict.kind === "completed") expect(verdict.friendBlocked).toBe(1);
+    // Astra's schedule releases V only after F has timed out, so F is no longer blocked when V's connection is returned. The restored
+    // H-2081c assertion (friendBlocked = 1, consent-s2a-locks.test.ts) therefore rejects this schedule: here it reports 0.
+    if (verdict.kind === "completed") expect(verdict).not.toMatchObject({ friendBlocked: 1 });
+    if (verdict.kind === "completed") expect(verdict.friendBlocked).toBe(0);
   });
 });

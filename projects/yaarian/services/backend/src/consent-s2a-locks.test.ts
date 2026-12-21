@@ -92,10 +92,9 @@ describe.skipIf(skipDbTests)("T-029 S2a consent locks (requires compose; YAARIAN
       await s.park(friend, v3Off(friend, parked.id, parked.f), holder);
       const request = kind === "v3Get" ? requests.v3Get(parked, viewer, (twinRequest as ReturnType<typeof requests.v3Get>).released()) : requests[kind](parked, viewer);
       const verdict = await s.observe(viewer, friend, request.send, request.committed);
-      expect(verdict.kind).toBe("completed");
-      // V's backends waited on nothing while F's revoke was parked (a GET is held to t+2 s, so F's 1 s lock cap may have expired
-      // by the time its reply arrives; the friend's blocked state is only asserted for the writes).
-      if (kind !== "v3Get") expect(verdict).toMatchObject({ friendBlocked: 1 });
+      // F's request is still blocked when V's transaction is complete (the viewer's release is observed before the reply, which a GET
+      // holds to t+2 s), for all three kinds (F-T-029-1003, design section 4 oracle).
+      expect(verdict).toMatchObject({ kind: "completed", friendBlocked: 1 });
       expect(await s.blockedBackends(viewer)).toEqual([]);
       if (verdict.kind === "completed") expect(shape(await verdict.response)).toEqual(twin);
     });

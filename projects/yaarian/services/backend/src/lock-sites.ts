@@ -19,11 +19,13 @@ const PATTERNS: Array<[LockKind, RegExp]> = [
 // Request create, request respond and block (the membership transitions of design section 3).
 const MEMBERSHIP = ["POST /V1/FRIEND-REQUESTS", "POST /V1/FRIEND-REQUESTS/:ID/ACTIONS", "POST /V1/BLOCKS"];
 const ACCOUNT_FU = /\bFROM accounts\b[^`;]*FOR (?:NO KEY )?UPDATE/;
-const ACCOUNT_FU_EACH = /\bFROM accounts\b[^`;]*?FOR (?:NO KEY )?UPDATE/g;
-const OWN_ROW_LOCK = /^FROM accounts WHERE id = \$1 FOR NO KEY UPDATE$/;
-const OWN_ID_ARGUMENT = /^["'`]\s*,\s*\[me\]/;
-// The row-lock mode of a lock on `calls` that is not FOR UPDATE (FOR SHARE is never allowed, S0-8).
-const CALLS_ROW_LOCK = /\bFROM calls\b[^`;"]*?FOR (NO KEY UPDATE|KEY SHARE|SHARE)\b/g;
+// The reviewed functions that may take an account row FOR NO KEY UPDATE outside lockAccounts (the own-row class, design section 3
+// "Own settings"): the own-settings handler. Anything else needs a new, reviewed entry here (D-203 item 3).
+const OWN_ROW_FUNCTIONS = ["PUT /V1/ME/CALL-SETTINGS"];
+const OWN_ROW_STATEMENT = /^SELECT \w+ FROM accounts WHERE id = \$1 FOR NO KEY UPDATE$/i;
+const SQL_KEYWORDS_AFTER_TABLE = /^(?:ON|WHERE|JOIN|LEFT|RIGHT|INNER|OUTER|FULL|CROSS|NATURAL|FOR|ORDER|GROUP|LIMIT|USING|SET|RETURNING|UNION|HAVING|WINDOW)$/i;
+const LOCK_CLAUSE = /\bFOR (NO KEY UPDATE|KEY SHARE|UPDATE|SHARE)\b(?: OF (\w+(?: *, *\w+)*))?/gi;
+const TABLE_REFERENCE = /\b(?:FROM|JOIN)\s+(\w+)(?:\s+(?:AS\s+)?(\w+))?/gi;
 const A_SHARED = /pg_advisory_xact_lock_shared\s*\(\s*0\s*,/;
 // The pair key P in each mode: the key function must hold both (shared for pair paths, exclusive for membership).
 const P_SHARED = /pg_advisory_xact_lock_shared\s*\(\s*\$1/;
@@ -131,6 +133,45 @@ function keepEvaluated(code: string): string {
   return `${code.slice(0, found.index)}${kept.map(keepEvaluated).join("\n")}\n${keepEvaluated(code.slice(argsStart + close + 1))}`;
 }
 
+
+interface SqlLock { mode: "UPDATE" | "NO KEY UPDATE" | "KEY SHARE" | "SHARE"; tables: string[]; statement: string; start: number; end: number }
+
+// Every SQL string literal of `code` (comments already stripped), normalized as D-203 item 3 requires: identifier quotes stripped
+// and all whitespace collapsed, so `FOR\n UPDATE`, `"id"` and `"calls"` read as `FOR UPDATE`, `id` and `calls`. Each ';'-separated
+// statement of a literal is one statement; `start` and `end` are the literal's offsets in `code`.
+function sqlStatements(code: string): Array<{ text: string; start: number; end: number }> {
+  const out: Array<{ text: string; start: number; end: number }> = [];
+  for (let index = 0; index < code.length; index++) {
+    if (!QUOTES.includes(code[index]!)) continue;
+    const end = stringEnd(code, index);
+    const normalized = code.slice(index + 1, end - 1).replace(/\\"/g, "").replace(/"/g, "").replace(/\s+/g, " ").trim();
+    for (const text of normalized.split(";")) out.push({ text: text.trim(), start: index, end });
+    index = end - 1;
+  }
+  return out;
+}
+
+// The row locks of one normalized statement: each FOR <mode> [OF x, y] clause with the tables it locks. Without OF a clause locks
+// every table of the statement's FROM and JOIN lists (aliases resolve to their table); with OF only the named ones.
+function rowLocks(statement: string, start: number, end: number): SqlLock[] {
+  const aliases = new Map<string, string>();
+  for (const found of statement.matchAll(TABLE_REFERENCE)) {
+    const table = found[1]!.toLowerCase();
+    aliases.set(table, table);
+    if (found[2] && !SQL_KEYWORDS_AFTER_TABLE.test(found[2])) aliases.set(found[2].toLowerCase(), table);
+  }
+  return [...statement.matchAll(LOCK_CLAUSE)].map((found) => {
+    const named = found[2]?.split(",").map((name) => name.trim().toLowerCase());
+    const tables = named ? named.map((name) => aliases.get(name) ?? name) : [...new Set(aliases.values())];
+    return { mode: found[1]!.toUpperCase() as SqlLock["mode"], tables, statement, start, end };
+  });
+}
+
+function segmentLocks(segment: Segment): { code: string; locks: SqlLock[] } {
+  const code = stripComments(segment.text);
+  return { code, locks: sqlStatements(code).flatMap(({ text, start, end }) => rowLocks(text, start, end)) };
+}
+
 export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolation[] {
   const all = [...sources].flatMap(([file, source]) => segments(file, source));
   const byName = new Map(all.map((segment) => [segment.name, segment]));
@@ -157,15 +198,19 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     || keyFn.text.search(A_SHARED) > Math.min(keyFn.text.search(P_SHARED), keyFn.text.search(P_EXCLUSIVE))) {
     out.push(violation("S0-1 the key function must take A shared, then the pair key P in both modes", keyFn, keyFn.name));
   }
-  for (const segment of all.filter((candidate) => ACCOUNT_FU.test(candidate.text))) {
-    // EVERY account lock of the segment is judged (F-T-029-1021), not only the first.
-    for (const found of segment.text.matchAll(ACCOUNT_FU_EACH)) {
-      const before = segment.text.slice(0, found.index);
+  for (const segment of all) {
+    // EVERY statement that locks accounts, in either FOR UPDATE mode, is judged (F-T-029-1001, 1002, 1202): normalized SQL, joins
+    // and aliases included. Outside lockAccounts only the reviewed own-row functions may take FOR NO KEY UPDATE on ONE account row
+    // (their own, after A(own) shared); everything else stays reserved to lockAccounts.
+    const { code, locks } = segmentLocks(segment);
+    const requester = /\bconst (\w+) = await viewer\(/.exec(code)?.[1];
+    for (const lock of locks.filter((candidate) => candidate.tables.includes("accounts") && candidate.mode.endsWith("UPDATE"))) {
+      const before = code.slice(0, lock.start);
       const keyed = A_SHARED.test(before) || (keyFn !== undefined && new RegExp(`\\b${keyFn.name}\\(`).test(before));
-      // The own-row class (S2a, design section 3 "Own settings"): outside lockAccounts only FOR NO KEY UPDATE on ONE account
-      // row, bound to the requester's own id (`WHERE id = $1 ... [me]`), after the keys (F-T-029-1022). Any other account
-      // lock, in either mode, stays reserved to lockAccounts.
-      const own = OWN_ROW_LOCK.test(found[0]) && OWN_ID_ARGUMENT.test(segment.text.slice(found.index + found[0].length));
+      const own = OWN_ROW_FUNCTIONS.includes(segment.name) && requester !== undefined && lock.mode === "NO KEY UPDATE"
+        && lock.tables.length === 1 && OWN_ROW_STATEMENT.test(lock.statement)
+        && new RegExp(`^["'\`]\\s*,\\s*\\[${requester}\\]`).test(code.slice(lock.end - 1))
+        && new RegExp(`lockPairKeys\\(db, \\[${requester}\\], "shared"\\)`).test(before);
       if (!keyed || (segment.name !== "lockAccounts" && !own)) {
         out.push(violation("S0-1 account FOR UPDATE outside lockAccounts, or not after the shared keys", segment, segment.name));
         break;
@@ -208,10 +253,10 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   // (conflicts with every grant, never with cleanRoom); cleanRoom's lockCleanup takes FOR NO KEY UPDATE. FOR SHARE would conflict
   // with that NKU again, so it is rejected everywhere; NKU and KEY SHARE are reserved to the one function each.
   for (const segment of all) {
-    for (const found of segment.text.matchAll(CALLS_ROW_LOCK)) {
-      const mode = found[1]!;
-      const allowed = mode === "NO KEY UPDATE" ? segment.name === "lockCleanup" : mode === "KEY SHARE" && segment.name === "lockLiveCalls" && segment.file === "consent/off.ts";
-      if (!allowed) out.push(violation(`S0-8 calls row lock FOR ${mode} outside its function (grants FOR UPDATE, lockCleanup NKU, lockLiveCalls KEY SHARE, consent/off.ts)`, segment, segment.name));
+    for (const lock of segmentLocks(segment).locks.filter((candidate) => candidate.tables.includes("calls") && candidate.mode !== "UPDATE")) {
+      const allowed = lock.mode === "NO KEY UPDATE" ? segment.name === "lockCleanup"
+        : lock.mode === "KEY SHARE" && segment.name === "lockLiveCalls" && segment.file === "consent/off.ts";
+      if (!allowed) out.push(violation(`S0-8 calls row lock FOR ${lock.mode} outside its function (grants FOR UPDATE, lockCleanup NKU, lockLiveCalls KEY SHARE, consent/off.ts)`, segment, segment.name));
     }
   }
   // S0-5 (P-static): no session-level advisory lock except the one send fence (one lock, one unlock) in media.ts;

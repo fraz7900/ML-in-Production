@@ -183,7 +183,7 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
         await db.query(`UPDATE friendships SET ${stamp} = ${stamp} + 1 WHERE id = $1`, [id]);
       }
       if (body.enabled) await db.query("INSERT INTO consents VALUES ($1,$2) ON CONFLICT DO NOTHING", [id, me]);
-      else await db.query("DELETE FROM consents WHERE friendship_id = $1 AND account_id = $2", [id, me]);
+      else if (realOff) await db.query("DELETE FROM consents WHERE friendship_id = $1 AND account_id = $2", [id, me]); // a no-op OFF deletes nothing (F-T-029-1201)
       if (realOff) await lockLiveCalls(db, id); // level 9; an OFF never ends a call (D-147)
       const state = projectConsentState(id, body.enabled, enabled.has(friend), warmed);
       const ownOffer = queueConsent(deliver, delivery, friendship, me, state);
