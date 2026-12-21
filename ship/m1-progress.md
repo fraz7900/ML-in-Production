@@ -1653,3 +1653,9 @@ WSL (as your normal user):
   - #144 at 893d73f: serial suite 770 passed, 7 skipped (the gated stack file); check.sh 0. Scratch cleaned.
   - #144 round 2 (Astra + Opus) waits for a worker slot.
   - #141 serial suite started at cff8a16.
+- ~22:55 Dec 20:
+  - #141 Astra restack PASS at cff8a16, recorded as T-030.45 (3527e9ad). All 11 file diffs match byte for byte; the
+    barrier files are main's; 174 tests pass; S0 lock scan: 56 sites, 0 violations. shipctl shows "gate FAIL" because
+    of the accepted 1242 (D-195).
+  - #143 merge-main chore started (81ee07fe).
+  - Running: #141 Opus restack, #141 suite, #143 chore.

@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "PASS",
+  "reviewed_head": "cff8a165aeafe074926cfe4a28ca568becb83199",
+  "base": "0c9bce8367a319e2b39c889bf32a8c670b06c7e2",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "3527e9ad-2544-41af-8eda-19164717038d"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/receipts.ts",
+    "projects/yaarian/services/backend/src/consent/v3.ts"
+  ],
+  "written_at": "2026-12-21T03:17:36.502558+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "head": "cff8a165aeafe074926cfe4a28ca568becb83199",
+    "base": "0c9bce8367a319e2b39c889bf32a8c670b06c7e2",
+    "verdict": "PASS",
+    "summary": "Restack only. All 11 patches match 8610050..dc59749 byte for byte. The era barrier, its test and backend README match main. No new findings. D-195 accepts only the slow-client-body limit of W5. 1461 and 1462 remain in the backlog.",
+    "diff_sha256": "b38e51400637d0890bf5529ee746df7fd5e088d927d9f4bdc2b56422aa1a8bc2",
+    "integration": "PUT and confirm call openPairRequest at consent/v3.ts lines 135 and 147. Line 98 reads the stored era FOR SHARE via consent/era.ts:131 before pair keys. The same transaction holds that lock against the barrier FOR UPDATE at consent/era.ts:115. OFF takes C after A and P. Enforced scan found 56 sites and zero S0 violations.",
+    "tests": {
+      "setup": "npm ci --ignore-scripts and npm run build -w @yaarian/shared in projects/yaarian",
+      "command": "../../node_modules/.bin/vitest run src/<name>.test.ts from services/backend, one file per invocation with loopback access",
+      "passed": {
+        "consent-v3-routes": 17,
+        "pr141-opus-1221-1223": 3,
+        "consent-era": 26,
+        "pr139-r3-repro": 4,
+        "lock-sites": 25,
+        "lock-sites.c-key": 8,
+        "budget": 4,
+        "consent-receipts": 32,
+        "config": 43,
+        "app": 12
+      },
+      "total": 174,
+      "skipped": 0,
+      "failed": 0
+    },
+    "findings": [
+      {
+        "id": "F-T-030-1242",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+        "line": 207,
+        "title": "Confirm can still return 503 after the ingress deadline while reading the body",
+        "evidence": "Prior review at dc59749. A 1500 ms body with a 1200 ms rate check returned 503 at 2003 ms. The check settled at 2711 ms with zero later pool checkouts and generation unchanged. The two original <2250 ms assertions failed only for 2700 ms uploads. Injection took 2705 ms. Loopback final chunk at 2704 ms, headers at 2706 ms. Paired ON/OFF 503s took 2510/2512 and 2705/2706 ms with zero pool checkouts.",
+        "test": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts 1242, pr141-r3-astra-probe.ts, pr141-r3-opus-probe.test.ts, pr141-confirm-astra-paired.ts, ship/reports/review-artifacts/T-030/pr141-confirm-astra-probes.log",
+        "decision": "D-195",
+        "accepted": true,
+        "note": "slow-client-body case accepted by D-195; the rate-check part is fixed"
+      },
+      {
+        "id": "F-T-030-1461",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+        "line": 189,
+        "title": "A v3 request whose body alone outlasts the 2 s budget is answered after the body, not at t+2 s",
+        "evidence": "Prior review at dc59749. Same accepted limit as 1242. The 2500 ms streamed PUT returned 503 at 2503 ms. Paired slow confirms returned 1–8 ms after their final chunks. Document the W5 limit in the later docs PR.",
+        "test": "pr141-r3-opus-probe.test.ts, pr141-confirm-astra-paired.ts, ship/reports/review-artifacts/T-030/pr141-confirm-astra-probes.log",
+        "decision": "D-195",
+        "backlog": true
+      },
+      {
+        "id": "F-T-030-1462",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/limits.ts",
+        "line": 20,
+        "title": "Route tests register users through the shared Redis rate limiter, so a Redis client error fails unrelated tests with 503",
+        "evidence": "Prior review at dc59749. The prior repeat log records five registration failures with 503 instead of 201. Registration uses the shared Redis limiter, which maps Redis errors to 503. Neither confirmation run reproduced this. The reviewed delta leaves registration and limits.ts unchanged.",
+        "test": "ship/reports/review-artifacts/T-030/pr141-r3-opus-repeat-runs.log",
+        "decision": "D-195",
+        "backlog": true
+      }
+    ]
+  },
+  "gate_disagrees": true
+}
