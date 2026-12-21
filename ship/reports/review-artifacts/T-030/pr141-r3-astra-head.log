@@ -1,0 +1,14 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s6a-r3-astra/projects/yaarian/services/backend
+
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1241 W5 holds malformed JSON errors to release 2082ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1242 W5 bounds confirm rate check after slow body 4054ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-030-1201 GET stays coherent when a concurrent ON crosses warm-up 2046ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-030-1202 refuses a PUT parked past the two-second ingress budget without committing it 2537ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-030-1203 releases GET at the W5 deadline and checks confirm against scheduled release 4032ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > computes warm-up from a snapshot and never persists warmed_up_at from a v3 route 5005ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > fences an ON behind another writer's OFF the installation has not seen (concurrent OFF beats ON, 1981) 8577ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > GET answers a strict reply with era, ownVersion and a high scoped to the writer; the header is required 12355ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > refuses with a strict 409 for each reason, and only unseen and warmup commit the writer's high and op 12613ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > never shows the friend's toggle: counters and offers move only with the viewer's own writes (privacy) 14580ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > confirms a v3 offer against the owner row, per era and per protocol, once 12056ms

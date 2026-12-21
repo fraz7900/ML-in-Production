@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "FAIL",
+  "reviewed_head": "2e942185235855292e72206bf0c52b0e88b5cd69",
+  "base": "5c6617feae4209d795be41979280be96bc1131ad",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-5",
+    "agent_id": "953020b9-9e05-49a4-b2c7-6ee51a1b24e2"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-21T02:27:53.940961+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. PR #143 (T-019 slice 1g-i) round 1, Opus second reviewer, head 2e942185235855292e72206bf0c52b0e88b5cd69 against origin/main. One new MAJOR (independently confirms Astra F-T-019-2301), three MINORs (2324 confirms Astra F-T-019-2302; 2322 and 2323 are new and not in Astra's report). I re-ran config-livekit, config and webhook-startup (98/98, including the DB-backed own_calls test) and join-removal (29/29) as single files. D-188 config rule: no unsafe staging or production start found. 33 odd spellings were refused (TRUE, 1, ' true', empty, EXCLUSIVE, empty or whitespace webhook port coercing to 0, hex or exponent spellings equal to the API port). Ordering: call and token routes are registered only after the bind, a bind failure rejects ready() and the API never listens. Close during a migration that finishes inside the plugin timeout is safe: avvio queues close() after boot. Privacy: buildApp, the bind, a failed bind and close log nothing (zero lines). The edited tests (config.test.ts, join-removal.test.ts) only add the now-required flags; no assertion was removed, and the ws:// rejections still fail for the ws:// reason, not the new rule. How to run the probes: copy pr143-opus-*.test.ts to projects/yaarian/services/backend/data/pr143-opus/<name>.test.ts (drop the 'pr143-opus-' prefix; the imports are ../../src/...), build @yaarian/shared, then from services/backend run npx vitest run data/pr143-opus/<name>.test.ts. The close and scope probes need the compose Postgres and Redis. Expected at the head: close-during-migrate 1 pass, 1 fail (2321); docs-and-port 3 fail (2323, 2324); config-matrix, log-privacy and scope-noop pass (scope-noop records the 2322 behaviour).",
+    "findings": [
+      {
+        "id": "F-T-019-2321",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 157,
+        "title": "A migration slower than Fastify's 10 s plugin timeout binds the webhook listener after ready() rejected and app.close() resolved (same defect as Astra F-T-019-2301)",
+        "evidence": "Found independently, before reading Astra. The D-188 plugin awaits migrate(maintenancePool) and only then builds and binds the webhook. Fastify's default pluginTimeout is 10 000 ms; migrate's statement budget is 60 s. Reproduction: the maintenance pool's connect() is gated in memory, so no database lock is held. ready() rejects with FST_ERR_PLUGIN_TIMEOUT and app.close() resolves. The gate is then released, the plugin resumes, and the listener binds: port open, and app.webhookAddress() returns {address: '127.0.0.1', port}. That breaks this PR's own contract ('closes both together' in webhook-startup.test.ts; the decorator comment says the address is undefined while the listener is off). The late listener processes verified events with the pools that onClose already ended (when buildApp owns them). It therefore takes the fail-closed path (LiveKit removal plus a retry timer) in an app that has shut down. Control: a close() issued while a migration finishes inside the timeout is safe, because avvio queues close() after boot (close-during-migrate test 1 passes). Production impact is limited: index.ts calls process.exit(1) on the startup rejection, so in the shipped entry point the late bind never outlives the process. Embedders and test processes (including the 1g-ii Compose project with its fixed webhook port) are affected. I keep MAJOR because the PR's documented and tested close contract is broken with a reproduction; the orchestrator may downgrade under protocol section 5 given the exit in index.ts. Suggested fix: keep the plugin's promise and a closing flag. After migrate and after listen, re-check the flag and close and drop the listener if closing. In onClose, await the settled plugin promise before webhook?.close(). Also stop running migrate twice (plugin, then onReady); this is harmless but redundant.",
+        "test": "ship/reports/review-artifacts/T-019/pr143-opus-close-during-migrate.test.ts (test 2 fails at the head: expected true to be false; output line {\"readyResult\":\"rejected: FST_ERR_PLUGIN_TIMEOUT\",\"closeResult\":\"closed\",\"webhookOpenAfterClose\":true,...})",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2324",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/config.ts",
+        "line": 68,
+        "title": "The disabled webhook still reserves port 3001: PORT=3001 is refused in development and test (same defect as Astra F-T-019-2302)",
+        "evidence": "readConfig({DEPLOY_ENV:'development'|'test', PORT:'3001'}) throws livekit_webhook_port_conflict at the head, although LIVEKIT_WEBHOOK_ENABLED defaults to false there and no listener is bound. On origin/main the same input returned PORT 3001. D-188 asks for distinct ports only as a staging and production start condition. Fix: apply the conflict check only when the webhook is enabled (staging and production always have it enabled). Keep the existing equal-port test with the webhook on.",
+        "test": "ship/reports/review-artifacts/T-019/pr143-opus-docs-and-port.test.ts (the two 'PORT=3001 starts while the webhook listener is off' cases fail at the head)",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2322",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/config.ts",
+        "line": 58,
+        "title": "LIVEKIT_ROOM_SCOPE is validated but read by no code: the 'exclusive' scope required in staging and production behaves exactly like own_calls, and the docs do not say so",
+        "evidence": "grep: config.LIVEKIT_ROOM_SCOPE is not read anywhere outside config.ts. The own_calls behaviour (204 plus livekit_event_ignored for a room that is no call in this database) is hard-coded in rooms/join-check.ts:170-174, whose comment still says 'exclusive scope is T-019.1g'. Probe: with LIVEKIT_ROOM_SCOPE=exclusive, a join to an orphan room is ignored identically (204, count, no LiveKit call). Orphan cleanup (section 4.4) is out of scope for this slice, so the missing behaviour is not the finding. The finding is that the new D-188 note and section 5 ('In exclusive scope every room belongs to the backend') let an operator believe that the required exclusive setting enables orphan handling in staging and production. The own_calls acceptance test also cannot detect a scope mix-up, because the result does not depend on the scope. Fix: in the D-188 note, say that until the section 4.4 task lands `exclusive` changes no behaviour, and name that task; update the stale join-check.ts comment.",
+        "test": "ship/reports/review-artifacts/T-019/pr143-opus-scope-noop.test.ts (passes at the head for both scopes, which records the no-op)",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2323",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 183,
+        "title": "join-check.md section 4.5 still says the sweep is 'required outside dev/test', contradicting D-188 and the new section 1 note",
+        "evidence": "Line 183 reads 'When `LIVEKIT_SWEEP_ENABLED` (required outside dev/test, §1)'. Under D-188, config validation now refuses the sweep outside development and test (livekit_sweep_forbidden). The new D-188 note supersedes only 'the rule above' in section 1, so section 4.5 is left contradicting it. Fix: change section 4.5 to 'refused outside dev/test for M1 (D-188, §1); the gates are a post-M1 task'.",
+        "test": "ship/reports/review-artifacts/T-019/pr143-opus-docs-and-port.test.ts (the join-check.md test fails at the head)",
+        "decision": null
+      }
+    ],
+    "astra_comparison": {
+      "F-T-019-2301": "Agree on the defect and on MAJOR (my F-T-019-2321, same root cause: the plugin timeout leaves the plugin body running). Its production reach is bounded by process.exit in index.ts.",
+      "F-T-019-2302": "Agree, MINOR regression (my F-T-019-2324).",
+      "not_in_astra": [
+        "F-T-019-2322 (scope flag has no effect, undocumented)",
+        "F-T-019-2323 (stale section 4.5 text)"
+      ]
+    },
+    "verdict": "FAIL"
+  }
+}
