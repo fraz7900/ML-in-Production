@@ -3578,3 +3578,37 @@ six are the recommended options"). The operator's message, quoted:
   config validation that refuses LIVEKIT_SWEEP_ENABLED=true outside development and test, with a test (brief
   tasks/T-019.1g.md). #128 and the open findings 2003, 2132, 2024, 2025, 2204, 2206, 2241-2245, 2261 move to a post-M1
   task. #128 is not merged for M1.
+
+## D-189 (PENDING; asked 2026-12-20 21:30 EST): T-030 slice 5b (#139) after the D-187 narrow pass
+
+- Asked by: the orchestrator. The D-187 narrow pass was the last fix pass (review protocol 4.4), so the human decides.
+- Facts:
+  - #139 is at 73185e0. Serial suite 699/699, check.sh 0, CI green.
+  - Delta checks: Astra FAIL (ship/reviews/T-030.37) and Opus FAIL (T-030.38). Both agree on everything below.
+  - F-T-030-1161 is fixed.
+  - F-T-030-1141 (MAJOR) is NOT fixed. The shared budget sets only `lock_timeout`, which Postgres applies to each lock
+    wait separately. The barrier's `SELECT ... FOR UPDATE` waits on each consent writer in turn. Measured with the
+    real executable: three writers, or a stream of writes, give `startup_failed` at about 10.4-10.7 s instead of
+    `consent_era_blocked`.
+  - F-T-030-1401 (= Opus 1421; MAJOR, regression): the new lock-free first read runs before the budget and outside
+    the error mapper. Behind an exclusive table lock it waits unbounded and startup again prints `startup_failed`.
+  - In every case nothing is stored and the era stays unchanged. Only the operator-facing code is wrong, and only
+    when the runbook is violated (an old process still writing, or a DDL lock).
+  - Two backlog MINORs: 1422 (a wrong word in a test comment) and 1423 (migrations have no budget; not reproduced).
+  - The fix is small and has been tried. Opus applied it and reverted it: all probes passed, the executable printed
+    `consent_era_blocked` at 9.8 s, and 28/28 tests passed. The fix:
+    - set `statement_timeout` to the remaining budget + 250 ms next to `lock_timeout` in `lockWithin`;
+    - map 57014 to `EraBarrierBlocked`, then restore `statement_timeout` before the reset statements;
+    - run the plain read inside the error mapper in a one-statement transaction with `lock_timeout` set to the
+      remaining budget;
+    - reword README:120 to say "no row lock";
+    - commit Astra's multi-writer and 1401 probes as tests first.
+  - #141 and #142 (T-030 slice 6) are stacked on #139, and the T-029 S2 chain waits on all three.
+- Question 1. How should 1141 and 1401 be handled?
+  (a) RECOMMENDED. One more narrow pass by the slice-5 implementer, limited to exactly the tried fix above, then one
+      Astra and one Opus check of that delta only. Both reviewers agree on the cause and the fix, and Opus has already
+      shown it works. Cost: about 45 minutes on the critical chain.
+  (b) No code change. Reword the README so that `startup_failed` during a barrier can also mean "an old process is
+      still writing or the table is locked; stop it", and record 1141 and 1401 as known limits of the diagnostic.
+      This still needs one Astra + Opus confirmation pair at 73185e0 recording PASS with the limits cited (merge rule:
+      no merge over a FAIL record).

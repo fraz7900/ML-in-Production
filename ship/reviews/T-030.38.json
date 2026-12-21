@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "FAIL",
+  "reviewed_head": "73185e06b1ccaa49d99198ec5c46535c0cbc7b4e",
+  "base": "8610050dbe8e2d194c49e260771b35420d05f91f",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "051a3921-d3b0-4f07-a0ef-4bf99eb50c03"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/era.ts"
+  ],
+  "written_at": "2026-12-21T02:23:25.713524+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "Opus second reviewer, ROUND 3 delta check (D-187 narrow pass), PR #139 (T-030 slice 5b, CRITICAL consent/**) at 73185e06b1ccaa49d99198ec5c46535c0cbc7b4e. Scope: 8610050..73185e0 (a0a6fa5 reproductions, 73185e0 fixes in consent/era.ts and README.md). Relaunched fresh; the earlier capped Opus run counts as not run. Tests (single files only, after npm ci --ignore-scripts and build:shared): consent-era.test.ts + pr139-r2-repro.test.ts 28/28 pass at the head. Mutations, each made with the Edit tool and then restored (tracked tree clean at 73185e0 afterwards): M1, per-statement budget restored (deadline = lockTimeoutMs, remaining = deadline): the 'ONE budget' test (1730 ms vs < 1550) and the r2 1141 executable repro (startup_failed) go red. M2, lock-free read removed: both 1161 tests go red (55P03 behind the FOR SHARE fence). M3, re-check under the lock removed: the 're-reads the era under the lock' test goes red (reset true). VERDICT: FAIL. F-T-030-1161 is fixed. F-T-030-1141 is NOT fixed: the shared budget sets lock_timeout only, and PostgreSQL applies lock_timeout to each lock acquisition attempt separately, so ONE statement can wait several times. The era-row SELECT ... FOR UPDATE waits on each member of the FOR SHARE multixact that consent writes (readServingEra) build, one after another, and new FOR SHARE writers keep joining while it waits. Reproduced: three in-flight consent writes, each released under the budget -> 2.75x the 1 s budget (3/3 runs); a steady stream of 300 ms consent writes -> 6.2 s against a 1 s budget, ending only when the writers stopped; through the executable with the real 5 s budget -> exit 1 'startup_failed' at about 10.4 s (Fastify's onReady deadline), era unchanged (2/2 runs). The project's own budget helper (src/budget.ts:2-4,54) already documents this and sets statement_timeout as well. F-T-030-1421 (= Astra's 1401): the lock-free read itself is outside the budget and the error mapper. I rated it MINOR independently, and after the comparison it is MAJOR/regression. A trial of the smallest 1141 fix (statement_timeout = remaining + 250 ms on each lock statement, 57014 mapped to EraBarrierBlocked, statement_timeout set back to 60 s afterwards) passed all three 1141 probes and 28/28 tests; it was reverted and is NOT part of the PR. Comparison with Astra's pr139-r3-astra-*: see the astra_comparison field.",
+    "verdict": "FAIL",
+    "head": "73185e06b1ccaa49d99198ec5c46535c0cbc7b4e",
+    "astra_comparison": "Read only after this file's findings were written. AGREE on F-T-030-1141 not-fixed: the same root cause (lock_timeout is per acquisition inside the era-row FOR UPDATE; Astra's 3-writer executable run gives startup_failed at 10.7 s) and the same fix (bound the whole lock statement by the remaining time, map that timeout to EraBarrierBlocked, restore the normal cap before the reset DML). I add the writer-stream case (pr139-r3-opus-stream.sh), which needs no hand timing, and a trial of that fix that passes. AGREE on F-T-030-1161 fixed. Astra's F-T-030-1401 is the same defect as my F-T-030-1421. I first rated it MINOR/new, and now accept Astra's MAJOR/regression (see severity_note). Astra did not raise my 1422 (test comment) or 1423 (out-of-diff migrate time); both are MINOR and backlog only.",
+    "findings": [
+      {
+        "id": "F-T-030-1141",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/consent/era.ts",
+        "line": 59,
+        "title": "One lock budget still does not bound a lock statement that waits on several holders; startup prints startup_failed",
+        "evidence": "lockWithin (era.ts:56-61) sets only lock_timeout = remaining budget before each lock statement. The statement_timeout stays at ERA_BARRIER_STATEMENT_TIMEOUT_MS = 60 s (era.ts:48,105). PostgreSQL applies lock_timeout separately to each lock acquisition attempt. Every consent write takes the era row FOR SHARE (readServingEra, era.ts:115), so concurrent writes form a multixact. The barrier's SELECT ... FOR UPDATE (era.ts:99) waits on its members one at a time, and new FOR SHARE lockers join while it waits. (1) pr139-r3-opus-multiwait.sh: 3 writers, each committed 0.9 x budget after the barrier starts waiting on it. Barrier waits started at 27, 936 and 1843 ms, and the barrier settled at 2749 ms against a 1000 ms budget (3/3 runs, 2749-2789 ms). (2) pr139-r3-opus-stream.sh: two overlapping writer loops (FOR SHARE, 300 ms, COMMIT) for 6 s. The barrier settled at 6178 ms against 1000 ms, 39 writes went through, and none was refused. The wait ends only when the writers stop, up to the 60 s statement cap. (3) pr139-r3-opus-multiwait-exec.sh: the executable with the real 5 s budget, 3 writers each released 4.5 s after the barrier waits on it. Barrier waits started at 0.5, 5.0 and 9.5 s, then exit 1 with exactly 'startup_failed\\n' at about 10.4 s (Fastify's onReady deadline), era unchanged at 1 (2/2 runs). This breaks the D-187 contract (budget ~5 s, consent_era_blocked, inside 10 s) and README.md:123/134, which tell the operator that consent_era_blocked means 'an old process is still writing consent' (exactly this trigger). The committed tests miss it: they hold the era row with ONE fence or table holder per lock statement. The project's own src/budget.ts:2-4 documents that lock_timeout alone does not bound 'one statement that waits several times' and sets statement_timeout too (budget.ts:54). Severity reasoning is the same as round 2 (D-183: it matters only while an old process is still writing). Trial fix (reverted): lock_timeout = remaining, statement_timeout = remaining + 250 ms on the lock statement, 57014 from it mapped to EraBarrierBlocked, statement_timeout reset to 60 s after it. All three probes then pass (1256 ms, 1255 ms, executable 'consent_era_blocked' at 9.8 s), and 28/28 delta tests pass. A 250 ms margin is needed: with statement_timeout equal to lock_timeout, the existing test that asserts cause 55P03 raced to 57014 and failed.",
+        "test": "ship/reports/review-artifacts/T-030/pr139-r3-opus-multiwait.sh; pr139-r3-opus-stream.sh; pr139-r3-opus-multiwait-exec.sh (each run from projects/yaarian/services/backend; each exits 1 at 73185e0)",
+        "decision": "D-187"
+      },
+      {
+        "id": "F-T-030-1161",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent/era.ts",
+        "line": 85,
+        "title": "Equal and lower eras are decided by a lock-free read; only a higher era locks, and it re-checks under the lock",
+        "evidence": "era.ts:85-87 does a plain SELECT on the pool. Equal returns {reset:false} at once, lower throws EraBehind, and only higher enters runBarrier, which re-reads FOR UPDATE (era.ts:99-101) and handles both a concurrent bump to the same era (no second reset) and a bump above the configured era (EraBehind). Race analysis: MVCC means the plain read sees only committed eras. A concurrent uncommitted bump is caught by the FOR UPDATE re-read. A same-era process that started just before another process's bump is then fenced from consent writes by readServingEra (503), as before. r2 repro 1161 and the new consent-era tests pass. M2 (lock-free read removed) makes both 1161 tests fail with 55P03. M3 (re-check removed) makes the re-read test fail with reset:true. Not covered by a test: the 'bumped ABOVE configured while waiting' branch (era.ts:100), which is straightforward code. Residual gap: see F-T-030-1421.",
+        "test": "src/pr139-r2-repro.test.ts '1161'; src/consent-era.test.ts 'serves an equal era, and refuses a lower one, without taking any lock' and 'reads the era again under the lock'",
+        "decision": "D-187"
+      },
+      {
+        "id": "F-T-030-1421",
+        "duplicate_of": "F-T-030-1401 (Astra round 3)",
+        "severity": "MAJOR",
+        "severity_note": "My independent rating was MINOR (the trigger is an unusual ACCESS EXCLUSIVE holder). After reading Astra's 1401, I accept MAJOR/regression under docs/review-protocol.md: README:123 promises consent_era_blocked when another process holds the barrier's locks too long; Astra's executable reproduction gives startup_failed at the head. At 8610050 the first era read was a FOR UPDATE issued after set_config('lock_timeout'), inside the 55P03 mapper (visible in the 8610050..73185e0 diff), so it worked at the base.",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent/era.ts",
+        "line": 85,
+        "title": "The lock-free era read waits outside the lock budget and outside the error mapper",
+        "evidence": "The 1161 read (era.ts:85) runs before the try/mapper (era.ts:88-93) on a pool connection with no lock_timeout, and only the pool's 12 s statement_timeout (app.ts:54). A plain SELECT still takes ACCESS SHARE on consent_era, so it waits behind any ACCESS EXCLUSIVE holder (another process's migration that alters consent_era, VACUUM FULL, an operator's LOCK TABLE). At 8610050 this first wait was bounded by the barrier's lock_timeout and mapped to consent_era_blocked. pr139-r3-opus-plainread.sh: another session holds consent_era ACCESS EXCLUSIVE for 3 s. enforceEraBarrier(pool, 1, {lockTimeoutMs: 500}) waits 3021 ms and then serves. A hold above about 10 s gives startup_failed (Fastify), and a 12 s hold gives 57014, which is not mapped. README.md:120 says the equal-era path 'takes no lock' and starts 'at once'. MINOR: needs an unusual ACCESS EXCLUSIVE holder, not a consent write. No named PROJECT.md rule is broken.",
+        "test": "ship/reports/review-artifacts/T-030/pr139-r3-opus-plainread.sh (exits 1 at 73185e0)",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-1422",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-era.test.ts",
+        "line": 147,
+        "title": "The 1141 test comment says the fence holds the era row FOR UPDATE; readServingEra takes FOR SHARE",
+        "evidence": "consent-era.test.ts:147 '// blocks the era row FOR UPDATE' next to readServingEra(fence, 1), which runs 'SELECT ... FOR SHARE' (era.ts:115). Comment only, and the test still blocks the barrier's FOR UPDATE. The committed tests use a single holder per lock statement, which is why F-T-030-1141 above is not caught. A multi-holder case (pr139-r3-opus-multiwait.sh) should be committed as a test with the 1141 fix.",
+        "test": "n/a (comment); see pr139-r3-opus-multiwait.sh for the missing case",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-1423",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 145,
+        "title": "Fastify's 10 s onReady deadline also covers migrate, which has no budget; 'never past Fastify's startup deadline' holds only if migrate is quick",
+        "evidence": "app.ts:145-147 runs migrate (advisory lock wait, 60 s statement cap, db.ts:116-124), then the barrier (its own 5 s budget counted from its start), then redis.ping, all inside one onReady hook. The new comment at era.ts:53-55 says the waits 'can never add up past ... Fastify's startup deadline'. That is only true while migrate plus the pool checkout stay under about 5 s. migrate is not in the delta, so this goes to the backlog. Not reproduced.",
+        "test": "none (reasoning; backlog)",
+        "decision": null
+      }
+    ]
+  }
+}
