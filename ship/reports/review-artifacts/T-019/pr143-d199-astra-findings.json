@@ -1,0 +1,101 @@
+{
+  "summary": "PASS. PR #143, 28f1bbb..d8bae6dc36860bdf4af03a1deca4feae07ad4b7e against 5f3f5dc. No new findings. Verified the entire 5823fd5 tree against both parents and base 0c9bce8. Every single-sided path matches its changed parent. Reapplying main's changes to the three shared files (app.ts, config.ts and config.test.ts) reproduced the merged blobs byte for byte. The 12-file diff against main contains the reviewed 4682874 changes (LiveKit flags and validation, loopback listener lifecycle, delayed calls and rooms, config and join-removal fixtures, config-livekit, webhook-startup and webhook-close tests, join-check scope comment, D-188 docs and join-check-doc tests), D-197 (19dd179 and 28f1bbb, single maintenance migration and barrier before bind in app.ts, webhook-era-barrier tests), and five paths after the merge. Those are cc3a52c's v3 fixture, 5faf76e's webhook-close-barrier reproduction, and d8bae6d's guard, timeout test and section 1 sentence. No era.ts, README or index.ts changes.\nMain's orderedDelivery wiring and conditional root v3 registration immediately after legacy consent survive. Root order is preserved among root routes. Safety precedes the delayed calls and rooms, unlike main, as already reviewed. Calls still precede rooms. With maintenance enabled as in index.ts, Fastify waits for startup before listening. A separate test-mode v3 probe held the barrier during startServer. The v3 GET route existed, no call routes had registered, and both TCP ports refused connections. After release the database showed era 2, calls and token registered with a bound webhook, and unauthenticated v3 GET and calls POST both returned 401. Maintenance-off factory use still skips migration and barrier by design.\ncc3a52c changes only the deployed fixture. Reverting it failed both deployed v3 default-off cases on LiveKit validation. With the fixture restored, removing the v3 deployment refusal failed both D-182 refusal cases. No assertion weakened. npm ci --ignore-scripts and shared build completed. After building shared and allowing local service access, join-removal AT-late-commit (c) first timed out at 5006 ms under the 5000 ms Vitest limit. The isolated file rerun passed with unchanged settings. Final single-file counts exclude retries and contain no skips. 258 tests total (app 12, config-livekit 74, config 43, consent-era 26, consent-v3-routes 17, join-check-doc 2, join-check 42, join-removal 29, webhook-close-barrier 1, webhook-close 2, webhook-era-barrier 5, webhook-startup 5). Reversals ran in an isolated copy. Four open backlog IDs do not gate. PASS",
+  "findings": [
+    {
+      "id": "F-T-019-2502",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/app.ts",
+      "line": 182,
+      "title": "Closing during a timed-out migration now prevents a new consent reset",
+      "evidence": "The guard follows migrate and precedes enforceEraBarrier. With 5faf76e app.ts the timeout and close succeeded but the database changed from era 1 with two consents to era 2 with none. Restoring d8bae6d preserved both values. The guard after the barrier remains at line 185.",
+      "test": "src/webhook-close-barrier.test.ts:70",
+      "decision": "D-199"
+    },
+    {
+      "id": "F-T-019-2521",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/app.ts",
+      "line": 182,
+      "title": "Opus reproduction of the same shutdown regression as F-T-019-2502",
+      "evidence": "5faf76e precedes the one-line fix and preserves the gated checkout, timeout and before/after assertions. It adds a successful-close assertion, local imports and the standard DB skip condition. Only the separate informational budget probe is omitted. Independently observed red before the fix and green after restoration.",
+      "test": "pr143-int-opus-close.test.ts first case adapted in src/webhook-close-barrier.test.ts",
+      "decision": "D-199"
+    },
+    {
+      "id": "F-T-019-2522",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/webhook-era-barrier.test.ts",
+      "line": 137,
+      "title": "Close during a pending barrier now detects even transient listener construction",
+      "evidence": "The test gates the barrier in memory through the 10 s plugin timeout, starts close and releases the gate. Removing closing || at app.ts:185 passed the old test but failed the new assertion at line 154 with one buildWebhookApp call. Restoring the guard passed with zero calls, a refused port and no address.",
+      "test": "src/webhook-era-barrier.test.ts -t \"leaves no listener\"",
+      "decision": "D-199"
+    },
+    {
+      "id": "F-T-019-2523",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 32,
+      "title": "Section 1 records the migration and consent era commit before binding",
+      "evidence": "The D-199 sentence is present. The old onReady budget comments remain for follow-up by decision. Both D-188 documentation tests passed with and without the sentence. A separate section assertion failed on 5faf76e and passed after restoration.",
+      "test": "Normalize whitespace between **D-188 (M1 and - Accept only in docs/join-check.md and assert /migrations and the consent era barrier run once and commit before the webhook binds.*D-197/.",
+      "decision": "D-199"
+    },
+    {
+      "id": "F-T-019-2361",
+      "severity": "MINOR",
+      "class": "out-of-diff",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 71,
+      "title": "Sections 2 and 5 still describe exclusive orphan handling without the M1 exception",
+      "evidence": "Backlog. Lines 71–72 and 220 retain the older design. Qualify both with the section 1 M1 exception.",
+      "test": "pr143-r2-opus-port-and-docs.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2362",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/webhook-close.test.ts",
+      "line": 69,
+      "title": "Older close tests do not require close to wait for startup",
+      "evidence": "Backlog. webhook-close.test.ts remains unchanged. Assert the close promise stays pending until the startup gate releases. The new construction count tests a different guarantee.",
+      "test": "pr143-r2-opus-close.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2392",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/config.ts",
+      "line": 64,
+      "title": "Missing CONSENT_ERA masks the LiveKit configuration diagnostics",
+      "evidence": "Backlog. Required integer parsing still precedes the LiveKit refinement. Missing era can stop parsing before webhook diagnostics. The config is rejected. Distinguish that case from the valid-era fixture.",
+      "test": "pr143-restack-opus-precedence.mts",
+      "decision": null
+    },
+    {
+      "id": "F-T-019-2501",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/app.ts",
+      "line": 181,
+      "title": "Slow migration can mask consent_era_blocked as startup_failed",
+      "evidence": "Backlog under D-199, same as F-T-030-1423. Main shares the 10 s onReady budget across migration and barrier. The startup plugin also shares its deadline. Prior probes documented the same fail-closed outcome. Separate deadlines remain a pre-beta follow-up.",
+      "test": "pr143-int-astra-timeout.mjs and pr143-int-opus-mutations.log (prior main comparison)",
+      "decision": "D-199"
+    }
+  ]
+}
