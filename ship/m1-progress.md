@@ -2092,3 +2092,8 @@ WSL (as your normal user):
 - ~02:05 Dec 21: Sol's 2481/2491 fix was committed by the orchestrator as 217b2db and opened as PR #151 (test helpers). Round 1 started: Astra on codex-personal, Opus on claude5. The reviewers judge the RFC 5737 address 192.0.2.17 in the test against the public-repo rule. Leftover: projects/yaarian/data/t019-npm-cache in Sol's worktree. Running (4): Sol #150 pass, #145 Astra confirmation, #151 Astra, #151 Opus.
 - ~02:15 Dec 21: #145 Astra confirmation PASS citing D-207 at 2a6e417, recorded as T-029.49 (8cb232b3). #145 is READY FOR THE HUMAN'S YES: Opus T-029.48 and Astra T-029.49 PASS at the head; FAIL record T-029.47 also at the head; CI green. The operator was told.
 - ~02:20 Dec 21: #150 D-208 pass 2 by Sol (RED 6 failed, then GREEN 69 passed; 97% coverage; check.sh collects 69). Committed by the orchestrator as ce9f25d. Delta checks started: Astra on codex-personal, Opus on claude4. Running: #151 Opus, #150 Astra, #150 Opus.
+- ~02:25 Dec 21:
+  - #151 Opus round 1 PASS, recorded as T-019.123 (4a3905a6). Opus judges the RFC 5737 address acceptable; Astra's
+    2601 stands (public-repo rule).
+  - Round-1 fix pass sent to Sol e47f68dc: a loopback address in the test (2601), and the JSON.parse fixed code
+    (2621, folded in).
