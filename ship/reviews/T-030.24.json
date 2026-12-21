@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "PASS",
+  "reviewed_head": "55e63dce01955ce1ddbaeda3dc98b2eebb095df3",
+  "base": "41786ab2ef324db4f95e93ef0a6d21fd9ca83cb0",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "d9c1267c-3024-4581-bce4-d9a02c34871a"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/ordering.ts"
+  ],
+  "written_at": "2026-12-21T00:31:06.984851+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-030-841",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent-ordering.test.ts",
+      "line": 75,
+      "title": "Valid fixtures and strict success-shape validation",
+      "evidence": "The fixture and update() parts were already fixed in round 1. The open part (top-level strictness) is now fixed: applied() passes every top-level field except kind through the strict OrderedConsentReply. Mutant extra top-level writer at ordering.ts:109 fails 25/33; the round-1 offer-level mutant was already 25/33.",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-941",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent-ordering.test.ts",
+      "line": 75,
+      "title": "Strict top-level reply assertion restored",
+      "evidence": "55e63dc: `const { kind, ...reply } = decision; expect(kind).toBe(\"applied\");` matches 9c15ba8's `{ kind: _kind, ...reply }` for the validated object, and adds an expect on kind and a pin `safeParse({ ...reply, offer: {...receipt}, writer: nonce() }).success === false`. Equal or stricter than 9c15ba8, never looser. Reproduction from pr137-opus-941.md re-run: the mutant now fails 25 (was 33 passed at 989bd8a). Restored: 33/33. eslint clean (the no-unused-vars error is gone, since kind is used).",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-961",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "PR #137 body",
+      "line": 0,
+      "title": "PR body lists every test change and the applied() history",
+      "evidence": "The body now has 'Changes to existing tests' (import, pair() ids, update() parse, era test writers: [], applied()) and 'History of applied()' stating that 989bd8a loosened the check and the body wrongly said nothing was loosened. Checked against origin/main: main's applied() only checks kind and returns, so the item 5 statement 'new assertions, not a change to an existing one on main' is accurate.",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "PASS",
+  "reviewed_head": "55e63dce01955ce1ddbaeda3dc98b2eebb095df3",
+  "base": "8e6d8f06cf21bc048c2082cb828c170170ba900c",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "4b1a17f1-4765-480d-99f8-4b9c3887b8bd"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/ordering.ts"
+  ],
+  "written_at": "2026-12-21T00:29:00.878692+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-030-841",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent-ordering.test.ts",
+      "line": 80,
+      "title": "Valid fixtures and strict validation of the entire reply",
+      "evidence": "pair() uses newOpaqueId and update() parses OrderedConsentUpdate. Lines 75–81 preserve all fields except kind, check that the offer lacks a receipt, add the fixture receipt and test rejection of writer both inside the offer and at the top level. The production reply mutation now fails the success assertion.",
+      "test": "projects/yaarian/services/backend/src/consent-ordering.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-941",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent-ordering.test.ts",
+      "line": 75,
+      "title": "Test-first strict reply assertion restored",
+      "evidence": "Compared with 9c15ba8, the rest binding excludes exactly the same key and all original parse assertions remain. HEAD also asserts kind and rejects an added top-level writer explicitly. Reapplied ...{ writer } at ordering.ts:109 with the editor. Vitest reported 25 failed and 8 passed, with applied() at line 80 receiving false instead of true. Reversed the edit, verified a clean diff and reran the same file with 33 passes.",
+      "test": "ship/reports/review-artifacts/T-030/pr137-astra-941.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-961",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "PR #137 body",
+      "line": 0,
+      "title": "PR body discloses and explains the weakened assertion",
+      "evidence": "gh pr view 137 --json body lists and justifies the import, ID, update factory and era expectation changes seen in git diff origin/main...HEAD. The applied() history explicitly acknowledges the incorrect claim, explains the narrowing in 989bd8a after 9c15ba8 and describes the restoration and mutation results accurately.",
+      "test": "ship/reports/review-artifacts/T-030/pr137-opus-941.md",
+      "decision": null
+    }
+  ]
+}

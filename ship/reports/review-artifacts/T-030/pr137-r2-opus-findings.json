@@ -1,0 +1,37 @@
+{
+  "summary": "Opus second review, round 2 (delta), PR #137 (T-030 slice 5a, consent/ordering.ts, CRITICAL) at 55e63dce01955ce1ddbaeda3dc98b2eebb095df3. Verdict PASS. The fix pass 989bd8a..55e63dc changes only applied() in consent-ordering.test.ts (+4/-1); ordering.ts is unchanged. 941 and 841 are fixed: applied() again validates every top-level field except kind ({ kind, ...reply }, the same rest spread as test-first 9c15ba8), plus expect(kind).toBe('applied') and a new pin that a top-level extra writer is rejected, so it is at least as strict as 9c15ba8. Mutation check with the Edit tool: `kind: \"applied\", high: writeSeq, ...{ writer },` at ordering.ts:109 makes the test file fail 25 of 33 ('expected false to be true' on the strict reply parse); restored, git status clean, 33/33. eslint on both touched files is clean. 961 is fixed: the PR body lists every change to existing tests against main and gives the applied() history (9c15ba8 -> 989bd8a loosening -> 55e63dc restore). No new or regression findings. CI at 55e63dc: check success, yaarian success; PR mergeable, merge state CLEAN. Only consent-ordering.test.ts was run (with the compose Postgres); not the full suite or check.sh. Formed independently, then compared with Astra round 2 (ship/reviews/T-030.23, PASS, 841/941/961 fixed): agree.",
+  "verdict": "PASS",
+  "head": "55e63dce01955ce1ddbaeda3dc98b2eebb095df3",
+  "findings": [
+    {
+      "id": "F-T-030-841",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent-ordering.test.ts",
+      "line": 75,
+      "title": "Valid fixtures and strict success-shape validation",
+      "evidence": "The fixture and update() parts were already fixed in round 1. The open part (top-level strictness) is now fixed: applied() passes every top-level field except kind through the strict OrderedConsentReply. Mutant extra top-level writer at ordering.ts:109 fails 25/33; the round-1 offer-level mutant was already 25/33."
+    },
+    {
+      "id": "F-T-030-941",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent-ordering.test.ts",
+      "line": 75,
+      "title": "Strict top-level reply assertion restored",
+      "evidence": "55e63dc: `const { kind, ...reply } = decision; expect(kind).toBe(\"applied\");` matches 9c15ba8's `{ kind: _kind, ...reply }` for the validated object, and adds an expect on kind and a pin `safeParse({ ...reply, offer: {...receipt}, writer: nonce() }).success === false`. Equal or stricter than 9c15ba8, never looser. Reproduction from pr137-opus-941.md re-run: the mutant now fails 25 (was 33 passed at 989bd8a). Restored: 33/33. eslint clean (the no-unused-vars error is gone, since kind is used)."
+    },
+    {
+      "id": "F-T-030-961",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "PR #137 body",
+      "line": 0,
+      "title": "PR body lists every test change and the applied() history",
+      "evidence": "The body now has 'Changes to existing tests' (import, pair() ids, update() parse, era test writers: [], applied()) and 'History of applied()' stating that 989bd8a loosened the check and the body wrongly said nothing was loosened. Checked against origin/main: main's applied() only checks kind and returns, so the item 5 statement 'new assertions, not a change to an existing one on main' is accurate."
+    }
+  ]
+}
