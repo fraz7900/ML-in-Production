@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-review-astra/data/pr145-astra/head/projects/yaarian/services/backend
+
+ ❯ src/pr145-astra-scan.test.ts (3 tests | 3 failed) 103ms
+   × S0-1 rejects second account lock is FOR UPDATE 95ms
+   × S0-1 rejects unkeyed rows 3ms
+   × S0-1 rejects key only in a comment 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pr145-astra-scan.test.ts > S0-1 rejects second account lock is FOR UPDATE
+ FAIL  src/pr145-astra-scan.test.ts > S0-1 rejects unkeyed rows
+ FAIL  src/pr145-astra-scan.test.ts > S0-1 rejects key only in a comment
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/pr145-astra-scan.test.ts:16:54
+     14|   expect(mutated).not.toBe(source);
+     15|   const results = s0Violations(new Map([["db.ts", read("db.ts")], ["co…
+     16|   expect(results.some(v=>v.rule.startsWith("S0-1"))).toBe(true);
+       |                                                      ^
+     17| });
+     18|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  23:01:09
+   Duration  406ms (transform 55%, tests 37%, import 6%, worker 1%)
+

@@ -1,0 +1,73 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2a-review-astra/data/pr145-astra/projects/yaarian/services/backend
+
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081a: V's chat while F's v3 revoke is parked > completes at its own commit, equal to its idle twin 2545ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081a: V's chat while F's v3 revoke is parked > positive control: a conflicting lock held by F's side makes V wait 480ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081b: V's settings while F's v3 revoke is parked > completes at its own commit, equal to its idle twin 2274ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081b: V's settings while F's v3 revoke is parked > positive control: a conflicting lock held by F's side makes V wait 191ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081c: V's v3Get while F's v3 revoke is parked > completes at its own commit, equal to its idle twin 4197ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081c: V's v3Get while F's v3 revoke is parked > positive control: a conflicting lock held by F's side makes V wait 5307ms
+ × src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > settings: a friend's key share on V's account row does not delay V's call-settings PUT 1738ms
+   → expected 'coupled' to be 'completed' // Object.is equality
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's v3 OFF holds the call key C > makes an exclusive taker of C wait, and the taker then sees the OFF 2299ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's v3 OFF holds the call key C > waits for a holder of the live call's row, then commits, and the call stays accepted (D-147) 2467ms
+ × src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's legacy OFF holds the call key C > makes an exclusive taker of C wait, and the taker then sees the OFF 1610ms
+   → creator request resolved before it blocked
+ × src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's legacy OFF holds the call key C > waits for a holder of the live call's row, then commits, and the call stays accepted (D-147) 1705ms
+   → friend request resolved before it blocked
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > settings: a friend's key share on V's account row does not delay V's call-settings PUT
+AssertionError: expected 'coupled' to be 'completed' // Object.is equality
+
+Expected: "completed"
+Received: "coupled"
+
+ ❯ src/consent-s2a-locks.test.ts:110:26
+    108|     const request = requests.settings(parked, viewer);
+    109|     const verdict = await s.observe(viewer, friend, request.send, requ…
+    110|     expect(verdict.kind).toBe("completed");
+       |                          ^
+    111|     if (verdict.kind === "completed") expect(shape(await verdict.respo…
+    112|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's legacy OFF holds the call key C > makes an exclusive taker of C wait, and the taker then sees the OFF
+Error: creator request resolved before it blocked
+ ❯ src/pair-lock-harness.ts:106:31
+    104|   async waitBlocked(role: Role, behind?: Role, handle?: { done: boolea…
+    105|     await this.until(`${role.name} blocked${behind ? ` behind ${behind…
+    106|       if (handle?.done) throw new Error(`${role.name} request resolved…
+       |                               ^
+    107|       return (await this.blockedBackends(role, behind)).length > 0;
+    108|     });
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:138:17
+ ❯ PairLockScenario.waitBlocked src/pair-lock-harness.ts:105:5
+ ❯ src/consent-s2a-locks.test.ts:127:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's legacy OFF holds the call key C > waits for a holder of the live call's row, then commits, and the call stays accepted (D-147)
+Error: friend request resolved before it blocked
+ ❯ src/pair-lock-harness.ts:106:31
+    104|   async waitBlocked(role: Role, behind?: Role, handle?: { done: boolea…
+    105|     await this.until(`${role.name} blocked${behind ? ` behind ${behind…
+    106|       if (handle?.done) throw new Error(`${role.name} request resolved…
+       |                               ^
+    107|       return (await this.blockedBackends(role, behind)).length > 0;
+    108|     });
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:138:17
+ ❯ PairLockScenario.waitBlocked src/pair-lock-harness.ts:105:5
+ ❯ PairLockScenario.park src/pair-lock-harness.ts:114:5
+ ❯ src/consent-s2a-locks.test.ts:143:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 8 passed (11)
+   Start at  23:00:46
+   Duration  27.13s (tests 96%, transform 3%, import 1%)
+
