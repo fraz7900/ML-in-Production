@@ -4092,7 +4092,7 @@ six are the recommended options"). The operator's message, quoted:
     announced for the current stamps.
 - Changes: the #155 fix pass (data/T-029.s2b3.fix1.md item 1). The round-2 reviewers get this entry.
 
-## D-211 (PENDING, asked 2026-12-21 04:12 EST): #156 (F-T-030-1641 test-suite lock keys) after round 2
+## D-211 (ANSWERED, see D-213; asked 2026-12-21 04:12 EST): #156 (F-T-030-1641 test-suite lock keys) after round 2
 
 - Asked by: the orchestrator (claude3), under review protocol 4.4. Round 2 is done; findings are still open.
 - Facts:
@@ -4141,3 +4141,18 @@ six are the recommended options"). The operator's message, quoted:
   - Splitting the tests from their code would leave a code PR without its tests.
   - The tests exist because review protocol section 4 makes repros-first mandatory.
   - The round-2 reviewers get the delta 16e16bc..efc8032 and this entry, and the size goes in the PR body.
+
+## D-213 (2026-12-21 04:21 EST): answer to D-211 Q1 (#156)
+
+- Channel: relayed by the operator under the human's standing instruction "take your RECOMMENDED options". The human
+  can override. The operator's message, quoted: "Operator 04:21 Dec 21: D-211 Q1 = (a) RECOMMENDED, under the human's
+  standing instruction 'take your RECOMMENDED options' (the human can override): ONE narrow pass on #156 for
+  F-T-030-1841, 1842 and 1862 only (redirect only the sequence; owner-matched takeover; exhaustion error names the
+  leftover suite_* schemas and how to drop them), the reviewers' repros committed first, then ONE narrow check from
+  each of Astra and Opus limited to those IDs. No third full fix pass."
+- Answer: (a).
+- What it changes:
+  - The #156 narrow pass covers 1841/1861, 1842 and 1862.
+  - Items 1 and 2 are already pushed (c3258ad, 68fc786).
+  - Item 3 (1842) goes to Sol now.
+  - Then one narrow check from Astra and one from Opus, limited to those IDs.
