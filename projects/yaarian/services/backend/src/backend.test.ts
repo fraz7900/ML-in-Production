@@ -587,7 +587,10 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const sent = ChatMessage.parse((await chat(a, id, contact)).json());
     expect(sent.text).toBe(contact);
     await expect.poll(() => wb.events.some((event) => event.type === "chat.message" && event.message.id === sent.id)).toBe(true);
-    expect(standard).toContainEqual({ account: b.accountId, payload: { kind: "chat.message", friendshipId: id } });
+    // The push is its own queued job, run after the socket job for the same account and after an eligibility query,
+    // so the socket event above does not imply it has been captured yet (M1 delivery model: async, best-effort).
+    await expect.poll(() => standard, { timeout: 3_000 })
+      .toContainEqual({ account: b.accountId, payload: { kind: "chat.message", friendshipId: id } });
     await Promise.all(Array.from({ length: 3 }, () => chat(a, id)));
     await Promise.all(Array.from({ length: 4 }, () => chat(b, id)));
     expect((await send("GET", consentPath(id), a)).json()).toEqual({ friendshipId: id, warmedUp: false, mine: false, mutual: false });
