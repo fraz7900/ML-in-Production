@@ -3628,3 +3628,39 @@ six are the recommended options"). The operator's message, quoted:
   - Brief data/T-030.s5b.fix3.md.
   - F-T-030-1422 and 1423 go to the backlog.
   - After #139 merges: merge-main chores and restack checks for #141 and #142.
+
+## D-192 (PENDING; asked 2026-12-20 ~22:35 EST): T-030 slice 5b (#139) after the D-190 narrow pass
+
+- Asked by: the orchestrator. The D-190 pass was the human-approved last pass, so anything still open goes to the
+  human.
+- Facts:
+  - #139 is at 1741ab1. Serial suite 703/703, check.sh 0, CI green.
+  - Astra FAIL (ship/reviews/T-030.40) and Opus PASS (T-030.41). Both confirm that 1141 and 1401 are fixed:
+    multi-writer, writer-stream and table-lock cases all give `consent_era_blocked` within budget, store nothing, and
+    leak no timeout into the pool.
+  - Astra's new F-T-030-1471 (MAJOR, regression) is the only open item:
+    - The catch maps EVERY Postgres 57014 to `consent_era_blocked`, including an unrelated cancel. Astra's repro is a
+      trigger that runs pg_cancel_backend on its own backend during reset; in practice that means an operator
+      cancelling the query.
+    - The base printed `startup_failed`, which is what README lines 134-135 reserve for "other failures".
+    - The era is unchanged and nothing is stored; only the operator-facing code differs.
+    - Opus saw the same behaviour and judged it a note, not a finding: it fails closed and needs a deliberate cancel.
+    - Under review-protocol section 5, Astra's finding stands (saved repro plus documented README behaviour), so the
+      gate fails.
+  - Opus's new F-T-030-1481 (MINOR, backlog): no committed test pins the short timeouts as transaction-local. The
+    code is correct; Opus's probe catches a regression.
+- Question 1. How should 1471 be handled?
+  (a) One more one-condition pass by the slice-5 implementer, then ONE Astra + ONE Opus check of that delta.
+      - Map 57014 to EraBarrierBlocked only when the bounded lock query's budget has expired; otherwise rethrow (->
+        `startup_failed`).
+      - Commit Astra's 1471 repro and Opus's 1481 leak probe as tests first.
+      - Fully correct. Costs about 45 minutes more on the critical chain, and the next check could again find
+        something new.
+  (b) RECOMMENDED. Accept 1471 as a known limit of the startup diagnostic: a deliberate cancel of the barrier or reset
+      reports `consent_era_blocked` instead of `startup_failed`. It always fails closed, the era is unchanged and
+      nothing is stored. Code and README stay as they are; 1471 and 1481 go to the backlog (a cleanup task before
+      beta).
+      - Then ONE fresh Astra confirmation at 1741ab1 that records PASS citing D-192. Opus already has PASS recorded
+        at this head.
+      - This unblocks #139 -> #141 -> #142 -> T-029 S2 about 30 minutes sooner and ends the review loop on a
+        diagnostic-only edge.

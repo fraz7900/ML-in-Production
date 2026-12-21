@@ -1,0 +1,56 @@
+{
+  "review": "PR #139 T-030 slice 5b, narrow pass 3 (D-190), Opus second reviewer, delta 73185e0..1741ab1 only",
+  "head": "1741ab1d13cc86977bc0e8489228f5fe096facfd",
+  "verdict": "PASS",
+  "summary": "The delta does exactly what D-190 asks: statement_timeout = remaining + 250 ms set transaction-locally next to lock_timeout in lockWithin; 57014 mapped to EraBarrierBlocked; statement_timeout put back to 60 s before the reset statements; the plain era read runs inside the error mapper in a one-statement transaction through lockWithin, with no FOR UPDATE; README:120 says 'no row lock'. The round-3 reproductions (bf522d7) are unchanged in the fix commit, which only adds one test. Nothing was weakened or deleted. Re-run by this reviewer at HEAD: committed pr139-r3-repro + consent-era + pr139-r2-repro 32/32 passed; Astra's original pr139-r3-astra-1141-writers.sh (consent_era_blocked, 7348 ms, era 1) and pr139-r3-astra-1401.sh (consent_era_blocked, 5747 ms, era 1) both pass; 6/6 new probes pass; typecheck and eslint on the changed files are clean; GitHub checks check (3.11), check (3.12) and yaarian are SUCCESS on 1741ab1. Mutations: M1 (no statement_timeout), M2 (57014 unmapped), M3 (no restore before reset) and M4 (plain read outside budget and mapper) each turn the committed suite red. M5 (session-level set_config) survives the committed suite, and only the new P1 probe catches it: see F-T-030-1481 (MINOR test gap; HEAD itself is correct). The serial 703/703 suite and check.sh 0 were NOT re-run (the brief forbids a full suite).",
+  "checks": {
+    "statement_timeout_leak": "None. set_config(..., true) is SET LOCAL and transact always issues BEGIN first, so both timeouts end at COMMIT or ROLLBACK. Probe P1 with a 1-connection pool: after the equal, higher and blocked paths the same backend pid shows statement_timeout 12s and lock_timeout 0, as before.",
+    "zero_or_negative_budget": "Safe. lockWithin throws EraBarrierBlocked when ceil(remaining) < 1, so a 0 (= unlimited) timeout is never set. Any remaining value of 1 or more gives lock_timeout >= 1 ms and statement_timeout >= 251 ms. Probe P6: lockTimeoutMs 0 and -5 both give EraBarrierBlocked and era 1 stays. (The guard predates this delta.)",
+    "57014_other_causes": "An operator pg_cancel_backend of the barrier is also reported as consent_era_blocked (probe P5: EraBarrierBlocked:57014, era 1 unchanged). This fails closed with nothing stored. Only the diagnostic text ('another process holds consent locks') is imprecise, and the operator caused the cancel. A 57014 from the restored 60 s cap on the reset statements cannot happen before Fastify's 10 s onReady deadline. Pg's client-side query expiry carries no SQLSTATE, so it is never mapped. Not raised as a finding.",
+    "client_expiry_vs_server_timeout": "readStoredEra uses transact without a cap, so the client query_timeout is 12 s + 500 ms, well above the server statement_timeout of at most 5.25 s. runBarrier's cap is 60.5 s. The server always cancels first, so the fixed code is kept.",
+    "worst_case_time": "Per statement, the wait is bounded by remaining + 250 ms. A lock granted inside the margin leaves remaining < 1 for the next lockWithin, so the whole barrier is bounded by about budget + 250 ms + round trips. Measured: P2 (FOR SHARE writer stream, budget 1500) ended after 1753 ms; under M1 the same probe ran 17178 ms."
+  },
+  "findings": [
+    {
+      "id": "F-T-030-1141",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/era.ts",
+      "line": 66,
+      "title": "Multiple writers can exhaust Fastify's deadline within one FOR UPDATE",
+      "evidence": "lockWithin (era.ts:63-69) now sets statement_timeout = remaining + 250 ms transaction-locally next to lock_timeout, and enforceEraBarrier maps 57014 (era.ts:103). resetConsent puts 60 s back before the DML (era.ts:74). At HEAD, committed test '1141: three consent writers...' passes, Astra's pr139-r3-astra-1141-writers.sh exits 1 with only consent_era_blocked after 7348 ms with era 1 unchanged, and the new stream probe P2 (two overlapping FOR SHARE writers, budget 1500 ms) gives EraBarrierBlocked:57014 after 1753 ms. Mutations M1 (no statement_timeout: 10875 ms, startup_failed; P2 17178 ms), M2 (57014 unmapped) and M3 (no restore: reset DELETE cancelled) each turn a committed test red.",
+      "test": "projects/yaarian/services/backend/src/pr139-r3-repro.test.ts ('1141: three consent writers...', '1141: the reset statements keep the long statement timeout...'); ship/reports/review-artifacts/T-030/pr139-r4-opus-probe.test.ts P2; pr139-r4-opus-mutations.log"
+    },
+    {
+      "id": "F-T-030-1401",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/era.ts",
+      "line": 97,
+      "title": "The initial SELECT can wait outside the budget and lose the blocked diagnostic (same as F-T-030-1421)",
+      "evidence": "The plain read is now readStoredEra (era.ts:108-110). It runs inside the try/catch error mapper, in its own transaction, through lockWithin (lock_timeout = remaining, statement_timeout = remaining + 250), as a plain SELECT with no FOR UPDATE. At HEAD, Astra's pr139-r3-astra-1401.sh exits 1 with only consent_era_blocked after 5747 ms with era 1 unchanged, and committed tests 1401 and 1421 pass. Probe P4 (a chain of two ACCESS EXCLUSIVE holders, equal era, budget 1000) gives EraBarrierBlocked:55P03 after 1004 ms. Probe P3 (equal era under a FOR SHARE writer stream) still serves {era:1, reset:false} in under 200 ms, so F-T-030-1161 is kept. Mutation M4 (read moved back outside) fails 1401 (10717 ms), 1421 and P4 (12883 ms). README:120 now says 'no row lock' and states that a whole-table lock is waited for inside the 5 s budget and ends in consent_era_blocked, which matches P4 and 1401.",
+      "test": "projects/yaarian/services/backend/src/pr139-r3-repro.test.ts ('1401: ...', '1421: ...'); ship/reports/review-artifacts/T-030/pr139-r4-opus-probe.test.ts P3, P4"
+    },
+    {
+      "id": "F-T-030-1481",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/era.ts",
+      "line": 66,
+      "title": "No committed test pins that the barrier's short timeouts stay transaction-local (a session-level set_config survives the suite)",
+      "evidence": "HEAD is correct: set_config(..., true) inside transact's BEGIN, and P1 shows no leak. But mutation M5 (set_config(..., false) in lockWithin) leaves the committed suite 32/32 green. Only probe P1 fails: the pooled maintenance connection keeps lock_timeout 4999ms / 4991ms / 300ms and statement_timeout 5249ms / 5241ms / 550ms after the equal, higher and blocked paths. That connection then serves the maintenance loop's later statements (room cleanup, call expiry, report deletion), which would hit spurious 55P03/57014 errors. No acceptance criterion is broken at HEAD, so this is MINOR. Suggested fix: commit P1 as a test.",
+      "test": "ship/reports/review-artifacts/T-030/pr139-r4-opus-probe.test.ts P1; pr139-r4-opus-mutations.log (M5)"
+    }
+  ],
+  "backlog_not_findings": ["F-T-030-1422", "F-T-030-1423"],
+  "artifacts": [
+    "ship/reports/review-artifacts/T-030/pr139-r4-opus-probe.test.ts",
+    "ship/reports/review-artifacts/T-030/pr139-r4-opus-vitest.config.mjs",
+    "ship/reports/review-artifacts/T-030/pr139-r4-opus-mutations.log",
+    "ship/reports/review-artifacts/T-030/pr139-r4-opus-findings.json"
+  ],
+  "not_verified": ["serial full suite 703/703 (full suite not allowed by the brief)", "scripts/check.sh exit 0 (not run)"]
+}

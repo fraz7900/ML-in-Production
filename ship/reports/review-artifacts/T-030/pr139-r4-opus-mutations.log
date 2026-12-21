@@ -1,0 +1,40 @@
+# PR #139 r4 Opus second review: delta 73185e0..1741ab1, head 1741ab1d13cc86977bc0e8489228f5fe096facfd
+# Each mutation was applied to services/backend/src/consent/era.ts with the Edit tool and then restored.
+# After the last restore, era.ts sha256 = 45850c7d21c9af946d3bc84614dcccc1340b1acdb6c2b561c5b55a9b4cad023f (cmp equal to HEAD copy).
+# Suite A = committed src/pr139-r3-repro.test.ts + src/consent-era.test.ts + src/pr139-r2-repro.test.ts (32 tests)
+# Suite B = pr139-r4-opus-probe.test.ts (6 tests), run with
+#   cd projects/yaarian/services/backend && npx vitest run --config <artifacts>/pr139-r4-opus-vitest.config.mjs
+#   (the config expects the probe beside it; the probe imports ../../projects/yaarian/... so place both in <worktree>/data/<name>/)
+
+## HEAD (unmutated)
+Suite A: 32/32 passed.  Suite B: 6/6 passed.
+  P2 stream of FOR SHARE writers, budget 1500 ms: EraBarrierBlocked:57014 after 1753 ms
+  P4 chained ACCESS EXCLUSIVE holders on plain read, budget 1000 ms: EraBarrierBlocked:55P03 after 1004 ms
+Astra r3 scripts at HEAD:
+  pr139-r3-astra-1141-writers.sh: writer 0 at 515 ms, writer 1 at 3923 ms; { code: 1, output: 'consent_era_blocked\n', elapsed: 7348, era: '1' } exit=0
+  pr139-r3-astra-1401.sh:         { code: 1, output: 'consent_era_blocked\n', elapsed: 5747, era: '1' } exit=0
+
+## M1 lockWithin sets lock_timeout only (no statement_timeout)  -> RED in committed suite
+  x 1141: three consent writers ... inside Fastify's deadline (10875 ms)          Suite A 1 failed | 31 passed
+  x P2 stream of overlapping FOR SHARE writers (17178 ms, i.e. unbounded)        Suite B 1 failed | 5 passed
+
+## M2 57014 not mapped to EraBarrierBlocked  -> RED in committed suite
+  x 1141: three consent writers ... (7358 ms; printed startup_failed)            Suite A 1 failed | 31 passed
+  x P2, x P5 (operator cancel)                                                  Suite B 2 failed | 4 passed
+
+## M3 statement_timeout NOT restored before the reset statements  -> RED in committed suite
+  x 1141: the reset statements keep the long statement timeout (1712 ms)         Suite A 1 failed | 31 passed
+                                                                                Suite B 6 passed
+
+## M4 plain era read moved back outside budget and error mapper (one(pool, ...))  -> RED in committed suite
+  x 1401: exclusive lock on consent_era during the first read (10717 ms)
+  x 1421: plain read at the equal era waits inside the budget (3016 ms)         Suite A 2 failed | 30 passed
+  x P4 chained ACCESS EXCLUSIVE holders (12883 ms)                              Suite B 1 failed | 5 passed
+
+## M5 set_config(..., false) in lockWithin (session-level, leaks into the pooled connection)  -> SURVIVES committed suite
+                                                                                Suite A 32 passed (32)
+  x P1 leak probe                                                               Suite B 1 failed | 5 passed
+  Pooled connection after the equal / higher / blocked path:
+    lock_timeout      expected "0"   received "4999ms" / "4991ms" / "300ms"
+    statement_timeout expected "12s" received "5249ms" / "5241ms" / "550ms"
+  => F-T-030-1481 (MINOR, test gap): HEAD is correct (is_local=true), but no committed test pins it.
