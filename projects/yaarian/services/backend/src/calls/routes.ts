@@ -7,9 +7,10 @@ import type { PoolClient } from "pg";
 import type { Session } from "../auth/routes.js";
 import type { Config } from "../config.js";
 import { consents, warmUp } from "../consent/routes.js";
-import { blocked, dbNow, lockPairKeys, one, readAccounts, shareAccountRows, transact, type Account, type Db } from "../db.js";
+import { warmedProjection, warmedSql, warmupArgs } from "../consent/warmup.js";
+import { blocked, dbNow, lockCallKey, lockPairKeys, one, readAccounts, shareAccountRows, transact, type Account, type Db } from "../db.js";
 import { change, type Deliver, type Delivery, keyedAuthorize } from "../delivery.js";
-import { lockActiveFriendship, otherFriend, type FriendRow } from "../friends.js";
+import { checkedFriendship, otherFriend, type FriendRow } from "../friends.js";
 import { HttpError, param, parse, requireSame } from "../http.js";
 import {
   confirmRoomCleanup, markProvisioningAmbiguous, noteUncertainProvisioning, pendingProvisioning, queueRoomCleanup,
@@ -47,19 +48,28 @@ function callReply(request: FastifyRequest, reply: FastifyReply, session: Sessio
   return withMarker(callView(row), row, session, wantsCallView(request));
 }
 
+export interface LockedCall { call: CallRow; accounts: Map<string, Account>; friendship: FriendRow; now: Date }
+
 // The call mutation class (design section 3): A shared for both accounts and P shared (lockPairKeys), the transitional account
 // FOR KEY SHARE (level 6, removed in S5 with lockMembership's), then the call row FOR UPDATE. Never an account FOR UPDATE: the
 // status is a plain read. The key share is what makes the mint's call_participants foreign key a lock this transaction already
 // holds, so a legacy account-FU holder waiting on the call row cannot cycle with it (F-T-029-1641). The join check keeps its own
 // prelock (inbox row, keys, account rows, call row) and re-enters these locks here, which PostgreSQL grants at once.
-export async function lockCall(db: PoolClient, id: string, viewerId?: string) {
+// `live` (F-T-029-1642): the call-row statement then matches only a ringing or accepted row, so a row that already committed as
+// terminal is never waited for (it may be held by cleanRoom) while the pair keys are held. The result is then undefined, and the
+// caller releases its transaction and continues on the terminal path.
+export async function lockCall(db: PoolClient, id: string, viewerId?: string): Promise<LockedCall>;
+export async function lockCall(db: PoolClient, id: string, viewerId: string | undefined, live: true): Promise<LockedCall | undefined>;
+export async function lockCall(db: PoolClient, id: string, viewerId?: string, live = false): Promise<LockedCall | undefined> {
   const initial = await one<CallRow>(db, "SELECT * FROM calls WHERE id = $1", [id]);
   if (!initial || (viewerId && viewerId !== initial.caller && viewerId !== initial.callee)) {
     throw new HttpError(404, "not_found");
   }
   await lockPairKeys(db, [initial.caller, initial.callee], "shared");
   await shareAccountRows(db, [initial.caller, initial.callee]);
-  const call = (await one<CallRow>(db, "SELECT * FROM calls WHERE id = $1 FOR UPDATE", [id]))!;
+  const call = await one<CallRow>(db,
+    "SELECT * FROM calls WHERE id = $1 AND (NOT $2::boolean OR state IN ('ringing','accepted')) FOR UPDATE", [id, live]);
+  if (!call) return undefined;
   const accounts = await readAccounts(db, initial.caller, initial.callee);
   const friendship = (await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [call.friendship_id]))!;
   return { call, accounts, friendship, now: await dbNow(db) };
@@ -236,10 +246,14 @@ export async function reconcileAcceptedCalls(services: Services): Promise<void> 
 async function deliverRing(services: Services, callId: string) {
   const { pool, delivery } = services;
   const eligibleRing = async (db: PoolClient) => {
-    const { call, accounts, friendship, now } = await lockCall(db, callId);
+    const locked = await lockCall(db, callId, undefined, true);
+    if (!locked) return;
+    const { call, accounts, friendship, now } = locked;
     const view = callView(call);
     if (!ringIsLive(view, now)) return;
-    const eligibility = await ringEligibility(db, friendship, accounts, call.caller, call.callee, now, !!friendship.warmed_up_at);
+    // F-T-029-1423: warm-up through the one projection (friendship_warmed), never the persisted edge alone.
+    const warmed = await warmedProjection(db, call.friendship_id, services.config.warmup, now);
+    const eligibility = await ringEligibility(db, friendship, accounts, call.caller, call.callee, now, warmed);
     if (!eligibility.eligible || !ringIsLive(view, await dbNow(db))) return;
     return view;
   };
@@ -255,7 +269,7 @@ async function deliverRing(services: Services, callId: string) {
       callerHandle: string;
     }>(pool, `
       SELECT c.*, clock_timestamp() AS "checkedAt", a.handle AS "callerHandle", b.quiet_hours AS "quietHours",
-        f.removed_at IS NULL AS "areFriends", f.warmed_up_at IS NOT NULL AS "warmedUp",
+        f.removed_at IS NULL AS "areFriends", ${warmedSql("f.id", 2)} AS "warmedUp",
         a.declared_adult AS "callerDeclaredAdult", b.declared_adult AS "calleeDeclaredAdult",
         (a.status <> 'active' OR b.status <> 'active') AS "eitherSuspended", b.receive_calls AS "calleeReceivesCalls",
         EXISTS (SELECT 1 FROM consents WHERE friendship_id = f.id AND account_id = c.caller)
@@ -268,7 +282,7 @@ async function deliverRing(services: Services, callId: string) {
       JOIN friendships f ON f.id = c.friendship_id
         AND ((f.account_a = c.caller AND f.account_b = c.callee) OR (f.account_a = c.callee AND f.account_b = c.caller))
       WHERE c.id = $1
-    `, [callId]);
+    `, [callId, ...warmupArgs(services.config.warmup)]);
     if (!latest || !ringIsLive(callView(latest), latest.checkedAt)) return;
     const minute = latest.checkedAt.getUTCHours() * 60 + latest.checkedAt.getUTCMinutes();
     const { areFriends, warmedUp, callerDeclaredAdult, calleeDeclaredAdult, eitherSuspended,
@@ -284,6 +298,29 @@ async function deliverRing(services: Services, callId: string) {
   });
 }
 
+interface AcceptedProbe { id: string; acceptedAt: number | null; occupied: boolean | "error" }
+
+// The `occupied` probe of call replacement (design section 3: the probe before the locks). It reads the pair's live call with no
+// lock and asks the media service only about an accepted call that is still within its deadline. A failing RPC is remembered, not
+// thrown: an ineligible request must still get its 409 reason, and the decision under the locks turns the error into the 503.
+async function probeAcceptedCall(services: Services, friendshipId: string, me: string): Promise<AcceptedProbe | undefined> {
+  const { pool, config, media } = services;
+  const row = await one<CallRow>(pool, `
+    SELECT c.* FROM calls c JOIN friendships f ON f.id = $1 AND $2 IN (f.account_a, f.account_b)
+    WHERE c.state = 'accepted' AND ((c.caller = f.account_a AND c.callee = f.account_b) OR (c.caller = f.account_b AND c.callee = f.account_a))
+  `, [friendshipId, me]);
+  if (!row || (await dbNow(pool)).getTime() >= callDeadline(row, config)) return undefined;
+  const probe = { id: row.id, acceptedAt: row.accepted_at?.getTime() ?? null };
+  try {
+    return { ...probe, occupied: await media.occupied(row.id) };
+  } catch {
+    return { ...probe, occupied: "error" };
+  }
+}
+
+const probeMatches = (probe: AcceptedProbe, call: CallRow) =>
+  probe.id === call.id && probe.acceptedAt === (call.accepted_at?.getTime() ?? null);
+
 export function registerCalls(app: FastifyInstance, services: Services): void {
   const { pool, config, rate, delivery } = services;
   app.post("/v1/calls", async (request, reply) => {
@@ -291,23 +328,40 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
     const me = session.accountId;
     const { friendshipId } = parse(CallRequest, request.body);
     await rate.check("calls", me);
+    // The media RPC runs here, before any lock (H-110). The decision under the locks uses its result only if the previous call is
+    // still the probed one in the same state.
+    const probe = await probeAcceptedCall(services, friendshipId, me);
     const result = await change(pool, async (db, deliver) => {
-      const { friendship, accounts } = await lockActiveFriendship(db, friendshipId, me);
+      const initial = await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [friendshipId]);
+      if (!initial || (initial.account_a !== me && initial.account_b !== me)) throw new HttpError(404, "not_found");
+      const pair = [initial.account_a, initial.account_b];
+      // Call creation class (design section 3): A S, P S, C X, the transitional account KEY SHARE, then FU on the previous live call.
+      await lockPairKeys(db, pair, "shared");
+      await lockCallKey(db, pair, "exclusive");
+      await shareAccountRows(db, pair);
+      const friendship = await checkedFriendship(db, friendshipId, me);
       const callee = otherFriend(friendship, me);
+      const accounts = await readAccounts(db, me, callee);
       const now = await dbNow(db);
+      // The only warm-up edge writer in calls/** (F-T-029-1423): every call row's creating POST commits the edge in its own
+      // transaction, so accept, ring, mint and the join check only ever read it.
       const warmed = await warmUp(db, friendship, now, deliver, services);
       const eligibility = await ringEligibility(db, friendship, accounts, me, callee, now, warmed);
       if (!eligibility.eligible) throw new HttpError(409, eligibility.reason, true);
       const previous = await one<CallRow>(db, `
         SELECT * FROM calls WHERE state IN ('ringing','accepted')
-          AND ((caller = $1 AND callee = $2) OR (caller = $2 AND callee = $1)) FOR UPDATE
+          AND ((caller = $1 AND callee = $2) OR (caller = $2 AND callee = $1)) ORDER BY id FOR UPDATE
       `, [me, callee]);
       if (previous) {
         const fresh = await expireCall(db, services, deliver, previous, await dbNow(db));
         if (fresh.cleanupPending) throw new HttpError(503, "internal", true);
-        if (fresh.state === "accepted" && !await services.media.occupied(fresh.id)) {
-          const ended = await finishCall(db, deliver, services, fresh, "ended");
-          if (ended.cleanupPending) throw new HttpError(503, "internal", true);
+        if (fresh.state === "accepted") {
+          if (!probe || !probeMatches(probe, fresh)) throw new HttpError(409, "conflict", true);
+          if (probe.occupied === "error") throw new HttpError(503, "internal");
+          if (!probe.occupied) {
+            const ended = await finishCall(db, deliver, services, fresh, "ended");
+            if (ended.cleanupPending) throw new HttpError(503, "internal", true);
+          }
         }
       }
       const ringStart = await dbNow(db);
@@ -320,12 +374,15 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
       return call.id;
     });
     const current = await change(pool, async (db, deliver) => {
-      const { call, now } = await lockCall(db, result, me);
-      const fresh = await expireCall(db, services, deliver, call, now);
+      const locked = await lockCall(db, result, me, true);
+      if (!locked) return undefined;
+      const fresh = await expireCall(db, services, deliver, locked.call, locked.now);
       if (fresh.state === "ringing") deliver([fresh.callee], () => deliverRing(services, result));
       return fresh;
     });
-    return reply.code(201).send(callReply(request, reply, session, current));
+    // A call that ended between the two transactions replies with its plain projection, as GET does.
+    const view = current ?? await readCall(pool, result, me, config.CALL_MAX_DURATION_MINUTES);
+    return reply.code(201).send(callReply(request, reply, session, view));
   });
 
   app.get("/v1/calls/:callId", async (request, reply) => {
@@ -344,8 +401,12 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
     // a repeated end waiting for cleanRoom never queues a membership transition behind it. A row that is not terminal takes lockCall.
     const terminal = await isTerminalCall(pool, id, me)
       ? await change(pool, (db) => terminalAction(db, id, me, action)) : undefined;
-    let result = terminal ?? await change(pool, async (db, deliver) => {
-      const { call, accounts, friendship, now } = await lockCall(db, id, me);
+    // F-T-029-1642: the keyed statement matches only a live row. A row that turned terminal after the plain read (an overlapping
+    // end committed) ends this transaction without waiting for cleanRoom, and the request continues on the terminal path.
+    const keyed = terminal ?? await change(pool, async (db, deliver) => {
+      const locked = await lockCall(db, id, me, true);
+      if (!locked) return undefined;
+      const { call, accounts, now } = locked;
       const fresh = await expireCall(db, services, deliver, call, now);
       if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized", true);
       if (fresh.cleanupPending) throw new HttpError(503, "internal", true);
@@ -365,8 +426,8 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
       if ((action === "end" ? "accepted" : "ringing") !== fresh.state) throw new HttpError(409, "conflict");
       if (action === "accept") {
         if (await roomCleanupPending(db, id)) throw new HttpError(503, "internal", true);
-        const warmed = await warmUp(db, friendship, now, deliver, services);
-        const eligibility = await ringEligibility(db, friendship, accounts, call.caller, call.callee, now, warmed);
+        const warmed = await warmedProjection(db, call.friendship_id, config.warmup, now);
+        const eligibility = await ringEligibility(db, locked.friendship, accounts, call.caller, call.callee, now, warmed);
         if (!eligibility.eligible) throw new HttpError(409, eligibility.reason, true);
       }
       if (action === "end") return finishCall(db, deliver, services, fresh, "hangup");
@@ -389,6 +450,8 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
       }
       return changed;
     });
+    let result = keyed ?? await change(pool, (db) => terminalAction(db, id, me, action));
+    if (!result) throw new HttpError(409, "conflict");
     if (action === "accept" && result.state === "accepted" && !result.room_ready_at) {
       result = await prepareRoom(services, id);
       if (result.state === "accepted" && !result.room_ready_at) throw new HttpError(503, "internal");
