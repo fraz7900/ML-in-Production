@@ -1748,3 +1748,10 @@ WSL (as your normal user):
     all happened between about 21:50 and 22:54 Dec 20.
   - D-199 (the answer to D-198) is recorded. #143 merge-main chore plus the tiny pass were assigned to 81ee07fe.
   - Running: T-029 S2a, #143 chore and pass.
+- ~23:05 Dec 20:
+  - T-029 S2a pushed at 6cd3367 (tests first in b2460f8; +304/-14) and opened as PR #145 (CRITICAL, consent/**).
+  - H-2081a/b/c already pass on main, because T-030 slice 6 made v3 isolating; they are kept as guards (orchestrator
+    OK).
+  - The S0-1 lock-site rule now allows own-row NKU after the keys; reviewers will check it.
+  - #145 suite started (71c9f5b0). #145 Astra round 1 started (43b6ea67, codex-personal).
+  - Running: #143 chore and pass, #145 suite, #145 Astra.
