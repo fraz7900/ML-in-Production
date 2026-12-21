@@ -19,7 +19,8 @@ describe("notice key R in the lock-site scan (S0-7)", () => {
   const withFile = (file: string, text: string) => new Map(production()).set(file, text);
   const withNoticeKey = (variant: string) => withFile("db.ts",
     production().get("db.ts")!.replace(/export async function lockNoticeKey[\s\S]*?\n}\n/, `${variant}\n`));
-  const noticeKey = (query: string) => `export async function lockNoticeKey(db, ids) {\n  await db.query(${query}, seqs);\n}`;
+  const noticeKey = (query: string, before = "") => `export async function lockNoticeKey(db, ids) {\n${before}  await db.query(${query}, seqs);\n}`;
+  const R = '"SELECT pg_advisory_xact_lock(-$1::int, $2::int)"';
 
   it("accepts the real sources and a job that takes only R", () => {
     expect(production().get("db.ts")).toContain("lockNoticeKey");
@@ -31,9 +32,18 @@ describe("notice key R in the lock-site scan (S0-7)", () => {
     ["a shared R", withNoticeKey(noticeKey('"SELECT pg_advisory_xact_lock_shared(-$1::int, $2::int)"'))],
     ["an R whose first int is not negated (collides with P)", withNoticeKey(noticeKey('"SELECT pg_advisory_xact_lock($1::int, $2::int)"'))],
     ["lockNoticeKey taking the A key too", withNoticeKey(noticeKey('"SELECT pg_advisory_xact_lock_shared(0, $1), pg_advisory_xact_lock(-$1::int, $2::int)"'))],
+    // F-T-029-1441 / 1461: the helper itself takes R and nothing else; a key taken by a call inside it would be taken before R by
+    // every job that calls it.
+    ["lockNoticeKey also taking A and P (lockPairKeys)", withNoticeKey(noticeKey(R, '  await lockPairKeys(db, ids, "shared");\n'))],
+    ["lockNoticeKey also taking C (lockCallKey)", withNoticeKey(noticeKey(R, '  await lockCallKey(db, ids, "shared");\n'))],
+    ["lockNoticeKey also taking an old account helper (lockAccounts)", withNoticeKey(noticeKey(R, "  await lockAccounts(db, ids[0]);\n"))],
     ["R taken outside lockNoticeKey", withFile("consent/x.ts", caller('await db.query("SELECT pg_advisory_xact_lock(-$1::int, $2::int)", s);'))],
     ["a job that also takes the pair keys", withFile("consent/x.ts", caller('await lockNoticeKey(db, ids);\nawait lockPairKeys(db, ids, "shared");'))],
-    ["a job that also takes the call key", withFile("consent/x.ts", caller('await lockNoticeKey(db, ids);\nawait lockPairKeys(db, ids, "shared");\nawait lockCallKey(db, ids, "shared");'))],
+    ["a job that also takes the pair keys and the call key", withFile("consent/x.ts", caller('await lockNoticeKey(db, ids);\nawait lockPairKeys(db, ids, "shared");\nawait lockCallKey(db, ids, "shared");'))],
+    // F-T-029-1464: the call key alone, so deleting it from the rule's list turns this case green.
+    ["a job that takes the call key alone", withFile("consent/x.ts", caller('await lockNoticeKey(db, ids);\nawait lockCallKey(db, ids, "shared");'))],
+    // F-T-029-1462: the same key with its placeholders swapped.
+    ["R written with swapped placeholders (-$2, $1) outside lockNoticeKey", withFile("consent/x.ts", caller('await lockNoticeKey(db, ids);\nawait db.query("SELECT pg_advisory_xact_lock(-$2::int, $1::int)", s);'))],
     ["a job that also takes an old account helper", withFile("consent/x.ts", caller('await lockNoticeKey(db, ids);\nawait lockAccounts(db, ids[0]);'))],
   ])("rejects %s", (_name, sources) => {
     expect(s0Violations(sources).map(({ rule }) => rule.slice(0, 4))).toContain("S0-7");
