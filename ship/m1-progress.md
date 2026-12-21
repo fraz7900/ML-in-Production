@@ -1963,3 +1963,8 @@ WSL (as your normal user):
     913 tests with 10 skipped; check.sh exited 0. Changes since then are test-only plus one comment.
   - #147 round 2 started: Astra (codex-academic) and Opus (claude3).
   - Running: #146 Opus r2, #147 Astra r2, #147 Opus r2. #145 round 2 is next.
+- ~01:10 Dec 21:
+  - #147 Astra round 2 PASS at 1d38f43, recorded as T-029.43 (e064262b). All findings are fixed; the 3 mutants fail.
+  - New MINOR backlog item 1141: a probe gate can stay closed in teardown on timeout. A repro is saved.
+  - #145 Astra round 2 started (codex-academic).
+  - Running: #146 Opus r2, #147 Opus r2, #145 Astra r2.

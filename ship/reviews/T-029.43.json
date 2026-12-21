@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "1d38f4385803cd20a3554ae8efdb968037cc98e4",
+  "base": "f05307952ec22839403d2fdac498e67a2ff41f68",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "e064262b-dd86-4371-bbf7-123ac1fcff85"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/media.ts"
+  ],
+  "written_at": "2026-12-21T05:29:45.591092+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PR #147 round 2 f2b570b..1d38f4385803cd20a3554ae8efdb968037cc98e4. CI red (no ID) fixed. Reverting join-removal:113 made the poll at line 123 see 0 instead of 1. No stale waiter filters outside frozen snapshots. Remaining FOR UPDATE statements are holders. Individual HEAD files passed after npm ci --ignore-scripts and build:shared with local PostgreSQL access (163 total). Counts were join-check 42, join-removal 29, cleanup-call-lock-mode 1, stale-room 22, sweep 21, accept-marker 23 and lock-sites 25. All six prior IDs fixed in scope. One new open MINOR, no gating findings. PASS",
+    "findings": [
+      {
+        "id": "F-T-029-1101",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/cleanup-call-lock-mode.test.ts",
+        "line": 45,
+        "title": "Repair remains held through the last probe",
+        "evidence": "With FOR UPDATE and a 3.5 s delay before KEY SHARE, the gate kept the lock held and KEY SHARE failed with 55P03. Restoring only the 3 s hold let the same mutant pass.",
+        "test": "ship/reports/review-artifacts/T-029/F-T-029-1101.sh schedule repeated in a HEAD archive with lockCleanup set to FOR UPDATE.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1102",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 244,
+        "title": "Comment identifies the future consent lock change",
+        "evidence": "The comment now conditions KEY SHARE on S2a (#145), as D-201 requires. The old text lacked this condition. consent/v3.ts:156 still uses FOR SHARE. The compatibility statement concerns cleanup only. D-200 still allows waits behind grant RPCs. Reviewed source wording only.",
+        "test": "ship/reports/review-artifacts/T-029/F-T-029-1102.sh plus HEAD comparison of media.ts and consent/v3.ts.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1121",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/join-check.test.ts",
+        "line": 81,
+        "title": "Join-check detects inline cleanup again",
+        "evidence": "Removing detach failed at line 82 with ['waiting', 1]. Reverting only the filter let the mutant pass. The HEAD script produced FAIL/PASS/FAIL for A/B/C. Its exit 1 reflects round-1 expectations. B restores FOR UPDATE while retaining the new filter.",
+        "test": "ship/reports/review-artifacts/T-029/F-T-029-1121.sh HEAD plus a visible targeted Vitest run with and without the filter fix.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1122",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/cleanup-call-lock-mode.test.ts",
+        "line": 55,
+        "title": "SHARE probe distinguishes the cleanup lock mode",
+        "evidence": "FOR SHARE mutant granted SHARE at line 55 instead of returning 55P03. Removing that assertion let it pass. FOR KEY SHARE granted NO KEY UPDATE at line 54. FOR UPDATE refused KEY SHARE at line 56. All three mutants failed on HEAD.",
+        "test": "ship/reports/review-artifacts/T-029/F-T-029-1122.share-probe.test.ts scenario checked using the committed cleanup-call-lock-mode.test.ts against each mode in isolated copies.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1123",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/cleanup-call-lock-mode.test.ts",
+        "line": 45,
+        "title": "Promise replaces the timer (same as 1101)",
+        "evidence": "With FOR UPDATE and a 3.5 s delay before KEY SHARE, the gate kept the lock held and KEY SHARE failed with 55P03. Restoring only the 3 s hold let the same mutant pass.",
+        "test": "ship/reports/review-artifacts/T-029/F-T-029-1101.sh delay schedule applied to HEAD and timer control.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1124",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/media.ts",
+        "line": 244,
+        "title": "Comment names the #145 dependency (same as 1102)",
+        "evidence": "The comment now conditions KEY SHARE on S2a (#145), as D-201 requires. The old text lacked this condition. consent/v3.ts:156 still uses FOR SHARE. The compatibility statement concerns cleanup only. D-200 still allows waits behind grant RPCs. Reviewed source wording only.",
+        "test": "ship/reports/review-artifacts/T-029/F-T-029-1102.sh plus HEAD source comparison.",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1141",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/cleanup-call-lock-mode.test.ts",
+        "line": 51,
+        "title": "A late probe can strand the repair during teardown",
+        "evidence": "s.until runs outside try. Delaying repair startup by 5.2 s exceeded the 5 s wait. The probe then entered the gate and repair was still pending 1.5 s after timeout. PairLockScenario.finish awaits that request at pair-lock-harness.ts:153. Move s.until inside try so finally releases the gate on timeout. The same reproduction passed with that change.",
+        "test": "ship/reports/review-artifacts/T-029/F-T-029-1141.sh (bash from worktree root fails on HEAD, argument fixed passes)",
+        "decision": null
+      }
+    ]
+  }
+}
