@@ -32,7 +32,7 @@
       "class": "new",
       "status": "fixed",
       "file": "projects/yaarian/services/backend/src/test-db.ts",
-      "line": 94,
+      "line": 95,
       "title": "Exhaustion error gave no remedy for leases held by leftover schemas",
       "evidence": "The error now names the cause (lease rows held by suite_* schemas left behind by killed runs) and the recovery (drop them once their runs have stopped; future suites take over the rows automatically). No automatic dropping was added. Test 'explains how to recover when all suite lock blocks are leased' mocks the candidate read to report a live owner every time. At c3258ad (old message) it FAILS: got 'all suite lock blocks are leased'. At the head it passes. The error path's catch calls close(), so the test leaves no schema behind. Note: 7b2a173 moved the mock to match the head's new read SQL one commit before 913f256, so the test is red at 7b2a173 for an unrelated reason. That intermediate state only affects commit history.",
       "test": "src/test-db.test.ts -t 'explains how to recover' (fails at c3258ad, passes at 913f256)",
