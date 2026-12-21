@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "99c9381b615a8d0302247311390ee11233016077",
+  "base": "9cf99bfa2d893425b0b3352f6eb319938e1bfe8d",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "10f43d31-4a7b-43a0-ae4c-5f9810501b6a"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/routes.ts",
+    "projects/yaarian/services/backend/src/consent/v3.ts",
+    "projects/yaarian/services/backend/src/consent/warmup.ts"
+  ],
+  "written_at": "2026-12-21T08:15:02.982766+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus round-2 delta review of PR #153 (T-029 S2b-1), diff a031e2d..99c9381, head 99c9381. Verdict: PASS. F-T-029-1401 is fixed: friendship_warmed now takes bigint thresholds and compares extract(epoch FROM p_now - f.since) against p_min_age_hours::numeric * 3600, so no value up to the config ceiling (Number.MAX_SAFE_INTEGER, config.ts:19) overflows int4 or interval. The repro (6611253) is committed before the fix. Migration 020 is new in this PR, so editing it in place is safe. Tests at head (npm ci --ignore-scripts, build:shared, vitest one file at a time): warmup-projection 6/6, pr153-astra-1401 2/2, chat-warmup 2/2, consent-v3-routes 17/17. Mutation 1 (integer signature + interval comparison) fails both 1401 cases and the projection equivalence test ('value \"2147483648\" is out of range for type integer'). Mutation 2 (bigint, but the interval comparison kept) fails the projection equivalence test ('interval out of range' at the MAX_SAFE_INTEGER policy), so both halves of the fix are covered. The file was restored; git diff is empty and the tests are green again at head. The boundary answers are unchanged and asserted at head: the min_each=0 policy and the exact 24 h age in the equivalence grid against friendshipWarmedUp, plus persisted, removed and unknown-friendship in a separate test. Environment note, not a finding: run in parallel on the shared compose Postgres while other agents were active, one run hit isolatedDatabase hook timeouts and another failed the out-of-diff timing test consent-v3-routes W5 (F-T-030-1202). Every file passes when run one at a time. No new findings and no regressions.",
+    "findings": [
+      {
+        "id": "F-T-029-1401",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/020_warmup_projection.sql",
+        "line": 9,
+        "title": "friendship_warmed took int4 thresholds: a valid WARMUP_MIN_MESSAGES_EACH / WARMUP_MIN_AGE_HOURS above 2^31-1 made chat return 500",
+        "evidence": "Fixed in 99c9381: the parameters are bigint (line 9) and age is compared as epoch seconds against numeric hours*3600 (line 14). Reverting to integer + interval fails pr153-astra-1401 (2/2) and warmup-projection equivalence with 'out of range for type integer'. Reverting only the age comparison fails equivalence with 'interval out of range'. Both pass at head.",
+        "test": "projects/yaarian/services/backend/src/pr153-astra-1401.test.ts; projects/yaarian/services/backend/src/warmup-projection.test.ts (POLICIES with 2_147_483_648 and Number.MAX_SAFE_INTEGER)",
+        "decision": null
+      }
+    ]
+  }
+}

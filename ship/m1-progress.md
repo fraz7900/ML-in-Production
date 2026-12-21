@@ -2157,3 +2157,4 @@ WSL (as your normal user):
 - ~03:15 Dec 21: #153 Astra round 2 PASS at 99c9381, recorded as T-029.54 (1401 fixed). #154 round 2 Astra started on codex-work.
 - ~03:18 Dec 21: #154 Opus round 2 started on claude-default. #155 Astra round 1 started on codex-personal (head 16e16bc, both fixes merged in). Running (5): S2b suite, #153 Opus r2, #154 Astra r2, #154 Opus r2, #155 Astra r1. #155 Opus r1 is next.
 - ~03:22 Dec 21: #154 Astra round 2 PASS at b8789fe, recorded as T-029.55.
+- ~03:25 Dec 21: #153 Opus round 2 PASS, recorded as T-029.56. MERGE-READY #153 at 99c9381 once CI is green (Astra T-029.54 + Opus T-029.56 PASS at the head; the earlier FAIL T-029.50 is at a031e2d only).
