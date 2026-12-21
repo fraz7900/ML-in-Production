@@ -1681,3 +1681,8 @@ WSL (as your normal user):
     main's era barrier and admits a join on restored consent.
   - D-196 PENDING asked. #143 is blocked; the Opus restack (0924e4f9) and the #143 suite are still running.
   - Astra's .review-scratch was refused by agent-scratch-clean (not git-ignored); left for the human.
+- ~23:30 Dec 20:
+  - #141 MERGED by the operator's standing rule as 9311874 (head cff8a16).
+  - #142 retargeted to main (DIRTY). Merge-main chore assigned to f4470647. Own diff is 47e1ab8..6a296f4 (4 files,
+    +402/-48). Main keeps 6a's D-186 changes, and real conflicts with 6b go back to the orchestrator.
+  - Running: #143 Opus restack, #143 suite, #142 chore.
