@@ -1,0 +1,199 @@
+{
+  "schema": 1,
+  "task": "T-031",
+  "verdict": "PASS",
+  "reviewed_head": "b070f2e8c027adcd1f5a27f62d917cb0a1beaad6",
+  "base": "d485d99bc6170208629b6c78e21c95440a120425",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "56fbb06c-5d97-4a6e-bed0-0adf0cd7d12b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-21T06:45:16.599619+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus second reviewer, round-2 delta review of PR #150 (T-031) at b070f2e8c027adcd1f5a27f62d917cb0a1beaad6, diff 7c64d90..b070f2e only. The suite has 61 tests and all pass (python3 -m pytest -q scripts/test_restack_verify.py, and uv run --frozen pytest scripts/test_restack_verify.py as check.sh runs it). restack_verify.py coverage is 97%. All 11 round-1 findings are resolved. Astra's repros: 16/16 pass, once test_rename was updated for the new disjoint(..., globs) signature. Opus repros: f121, f122 (exit 2), f123 and f124 pass. f125_gate_mismatch now gives ELIGIBLE, which D-204 intends (gate null is allowed). f126 x3 still gives ELIGIBLE, which D-204 also intends (rule 3 keeps the spec list, so F-T-031-125 needs no change). No round-1 false ELIGIBLE remains outside those D-204 cases. Five new false-ELIGIBLE attacks all give NOT_ELIGIBLE: a merge with a non-main second parent, a cherry-picked duplicate on main, a -s ours empty merge, and a nested hand-edited side merge as the second parent; the base rename into a critical area and CI on a different SHA are already pinned by suite tests. Mutation on copies: 18 mutants, 15 killed. Every 'rule always passes' mutant (r1..r5) is killed. Three survive: r5_gate_any (new MINOR F-T-031-162, killed by the saved repro), r1_no_commit_diffs and val_no_tz (both likely equivalent; F-T-031-163). The worktree git diff is empty. One new MINOR scope point: the fix narrowed rule 3 to exact parent directories, so a base move in a PR directory's subdirectory or ancestor is now ELIGIBLE (F-T-031-161). This is defensible against the spec text, but 126 asked only for it to be recorded. No open BLOCKER or MAJOR of class new or regression. Verdict: PASS.",
+    "verdict": "PASS",
+    "reviewed_head": "b070f2e8c027adcd1f5a27f62d917cb0a1beaad6",
+    "findings": [
+      {
+        "id": "F-T-031-101",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "scripts/restack_verify.py",
+        "line": 97,
+        "title": "Rule 1 ignores range-diff changes when patch IDs match",
+        "evidence": "same_content now also requires per-commit diff bytes, an all-'=' range-diff with positions 1:1..n:n, and no dropped merges. Astra test_changed_intermediate passes at b070f2e. Mutants r1_no_range and r1_no_patchid are killed by the suite.",
+        "test": "scripts/test_restack_verify.py::test_equal_patch_ids_do_not_hide_byte_changes, ::test_commit_messages_are_part_of_range_diff, ::test_reordered_commits_are_not_eligible; review-artifacts/T-031/test_astra150.py::test_changed_intermediate",
+        "decision": null
+      },
+      {
+        "id": "F-T-031-102",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "scripts/restack_verify.py",
+        "line": 94,
+        "title": "Rule 1 permits dropping an original merge",
+        "evidence": "dropped_merges = rev-list --merges old_range ^new_head must be empty. Astra test_dropped_original_merge passes. The mutant r1_no_dropped is killed.",
+        "test": "scripts/test_restack_verify.py::test_original_merge_must_remain_reachable; test_astra150.py::test_dropped_original_merge",
+        "decision": null
+      },
+      {
+        "id": "F-T-031-103",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "scripts/restack_verify.py",
+        "line": 180,
+        "title": "Rule 3 misses sibling paths in the same critical area",
+        "evidence": "The critical_paths.txt globs that match a PR path are now also overlap patterns, so a sibling base move in the same area fails. Astra test_same_critical_area passes. The mutant r3_no_areas is killed.",
+        "test": "scripts/test_restack_verify.py::test_sibling_directories_in_same_critical_area_overlap; test_astra150.py::test_same_critical_area",
+        "decision": null
+      },
+      {
+        "id": "F-T-031-104",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "scripts/restack_verify.py",
+        "line": 349,
+        "title": "Malformed review profile escapes the tool-error handler",
+        "evidence": "Record fields are validated and raise ValueError, and main() now catches Exception, so the exit is 2. Astra test_bad_profile passes. The mutant err_narrow is killed.",
+        "test": "scripts/test_restack_verify.py::test_malformed_reviews_are_tool_errors, ::test_unexpected_exception_is_tool_error; test_astra150.py::test_bad_profile",
+        "decision": null
+      },
+      {
+        "id": "F-T-031-105",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "fixed",
+        "file": "scripts/check.sh",
+        "line": 30,
+        "title": "The repository gate skips the verifier suite",
+        "evidence": "check.sh (set -euo pipefail) now runs 'uv run pytest scripts/test_restack_verify.py'. Re-run here: 61 passed. .github/workflows/check.yml:31 runs check.sh.",
+        "test": "uv run --frozen pytest scripts/test_restack_verify.py -q -> 61 passed",
+        "decision": null
+      },
+      {
+        "id": "F-T-031-121",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "scripts/test_restack_verify.py",
+        "line": 1,
+        "title": "Byte-diff check is the sole guard against whitespace-only amends and no test pins it",
+        "evidence": "The Opus repro test_f121 passes. The suite now pins byte differences under equal patch IDs, and the range-diff '=' check is a second guard.",
+        "test": "scripts/test_restack_verify.py::test_equal_patch_ids_do_not_hide_byte_changes; test_pr150_opus_repros.py::test_f121_whitespace_only_amend_is_not_eligible",
+        "decision": null
+      },
+      {
+        "id": "F-T-031-122",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "scripts/restack_verify.py",
+        "line": 242,
+        "title": "Malformed ledger record crashes with exit 1 instead of the tool-error exit 2",
+        "evidence": "The Opus repro test_f122 (reviewer.profile = null) now exits 2 with 'NOT_ELIGIBLE: tool error (... invalid review record)'.",
+        "test": "test_pr150_opus_repros.py::test_f122_unexpected_ledger_shape_is_tool_error_not_exit_1 (passes)",
+        "decision": null
+      },
+      {
+        "id": "F-T-031-123",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "scripts/test_restack_verify.py",
+        "line": 1,
+        "title": "Sub-conditions of rules 1, 2, 4 and 5 were not pinned (7 surviving mutants)",
+        "evidence": "The round-1 survivors r1_no_patchid, r2_no_forward, r4_no_status and r5 gate-FAIL are now killed by suite tests (pr150-r2-opus-mutation.txt). r2_no_results is killed by test_merge_free_rebase_fails_clean_merge and r1_no_diff by test_equal_patch_ids_do_not_hide_byte_changes. The remaining survivors are new code; see F-T-031-162 and 163.",
+        "test": "review-artifacts/T-031/pr150-r2-opus-mutate.py, pr150-r2-opus-mutation.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-031-124",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "scripts/restack_verify.py",
+        "line": 271,
+        "title": "Astra PASS records with gate null were treated as not-PASS",
+        "evidence": "Rule 5 now needs verdict PASS and gate in (PASS, null), and any FAIL in verdict or gate at old_head blocks. This matches D-204 point 1, and the JSON records both fields. The round-1 repro test_f125_gate_mismatch_blocks (gate null -> expected NOT_ELIGIBLE) now gives ELIGIBLE, as D-204 intends. The repro is superseded and is not a regression.",
+        "test": "scripts/test_restack_verify.py::test_review_verdict_and_gate[PASS-None-0], [PASS-FAIL-1], [FAIL-PASS-1], [INCONCLUSIVE-PASS-1]",
+        "decision": "D-204"
+      },
+      {
+        "id": "F-T-031-125",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "scripts/restack_verify.py",
+        "line": 160,
+        "title": "Rule 3 protects only the spec-listed areas, not every critical_paths.txt glob",
+        "evidence": "D-204 point 2 keeps the spec list and leaves .github/** to rule 4. protected() is unchanged, and the Opus repro test_f126 x3 still gives ELIGIBLE, as decided. Widening the list is a question for the human after the shadow period.",
+        "test": "test_pr150_opus_repros.py::test_f126_base_move_in_other_critical_glob_is_not_eligible (ELIGIBLE by decision)",
+        "decision": "D-204"
+      },
+      {
+        "id": "F-T-031-126",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "scripts/restack_verify.py",
+        "line": 179,
+        "title": "Directory overlap also matched ancestor directories (broader than the spec)",
+        "evidence": "Overlap is now exact parent-directory equality, plus the critical globs the PR touches. The ancestor over-match is gone: for example, projects/yaarian/package-lock.json no longer blocks every yaarian PR. However, descendant matching was removed as well, which goes beyond what the finding asked; see F-T-031-161.",
+        "test": "scripts/test_restack_verify.py::test_parent_directory_and_unrelated_critical_globs_are_disjoint",
+        "decision": null
+      },
+      {
+        "id": "F-T-031-161",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "scripts/restack_verify.py",
+        "line": 184,
+        "title": "Rule 3 no longer treats a base move in a subdirectory (or ancestor) of a PR directory as overlapping",
+        "evidence": "PR changes feature/change.txt and the base moves feature/sub/x.txt. At 7c64d90: NOT_ELIGIBLE: disjoint_areas. At b070f2e: ELIGIBLE. F-T-031-126 asked only to record the broad match for the shadow table, not to narrow it. The spec says 'any directory the PR changes' and D-204 says 'the PR's own directories', and neither settles subdirectories. Rule 4 (CI) still applies, and the result fails open only for non-critical paths, so this is not a BLOCKER or MAJOR. The orchestrator should record the chosen reading (exact parent directory) in the shadow table notes, or pick the reading explicitly.",
+        "test": "review-artifacts/T-031/test_pr150_r2_opus.py::test_descendant_or_ancestor_directory_is_now_disjoint (pins current ELIGIBLE; fails at 7c64d90)",
+        "decision": null
+      },
+      {
+        "id": "F-T-031-162",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "scripts/test_restack_verify.py",
+        "line": 428,
+        "title": "A PASS verdict with gate INCONCLUSIVE is not pinned by any test",
+        "evidence": "The mutant that replaces latest[role]['gate'] in ('PASS', None) with True survives all 61 suite tests. Under D-204 the gate may only be PASS or null, so a PASS/INCONCLUSIVE record must block. The code does block it today. Saved test: it passes at b070f2e and fails on the mutant.",
+        "test": "review-artifacts/T-031/test_pr150_r2_opus.py::test_f162_pass_verdict_with_inconclusive_gate_blocks",
+        "decision": "D-204"
+      },
+      {
+        "id": "F-T-031-163",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "scripts/restack_verify.py",
+        "line": 89,
+        "title": "Two new guards are unpinned: per-commit diff bytes and the review timestamp timezone check",
+        "evidence": "The mutants r1_no_commit_diffs (dropping same_commit_diffs) and val_no_tz (dropping the tzinfo check) both survive. Both look equivalent today. range-diff '=' plus whole-PR byte diff cover per-commit byte changes. A naive timestamp at old_head either raises TypeError (exit 2) when compared with an aware one, or is the only record. This is defence in depth only.",
+        "test": "review-artifacts/T-031/pr150-r2-opus-mutation.txt",
+        "decision": null
+      }
+    ],
+    "commands": [
+      "python3 -m pytest -q scripts/test_restack_verify.py -> 61 passed",
+      "uv run --frozen pytest scripts/test_restack_verify.py -q -> 61 passed (check.sh step)",
+      "coverage (isolated config, source=scripts): scripts/restack_verify.py 97%",
+      "PYTHONPATH=.:scripts pytest test_astra150.py -> 16 passed (test_rename adapted to the disjoint(..., globs) signature)",
+      "PYTHONPATH=scripts pytest test_pr150_opus_repros.py -> f121/f122/f123/f124 pass; f125 and f126x3 give ELIGIBLE per D-204",
+      "PYTHONPATH=scripts pytest test_pr150_r2_opus.py -> 6 passed at b070f2e",
+      "python3 pr150-r2-opus-mutate.py <worktree> -> 15/18 killed; git diff in the worktree is empty"
+    ]
+  }
+}

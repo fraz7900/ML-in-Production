@@ -3980,3 +3980,35 @@ six are the recommended options"). The operator's message, quoted:
         code.
   (b) One more narrow pass to cover the listed evasions (comma joins, schema prefix, ONLY, concatenation, binding
       checks), then one Astra and one Opus check. Likely to surface the next evasion; no production impact.
+
+## D-206 (PENDING; asked 2026-12-21 ~02:45 EST): T-031 (#150) after round 2
+
+- Asked by: the orchestrator, under review protocol 4.4.
+- Facts:
+  - #150 is at b070f2e (scripts/**, human-merged; read-only tool, shadow period only; `--record` refuses).
+  - Round 2: Astra FAIL (ship/reviews/T-031.3), Opus PASS (T-031.4).
+  - Both reviewers confirm all 11 round-1 findings are fixed. Every round-1 false-ELIGIBLE repro is now
+    NOT_ELIGIBLE. check.sh collects the 61 tests.
+  - Astra's new MAJOR F-T-031-141: three crafted merge histories still return ELIGIBLE (repros are saved):
+    - a rebase onto main followed by an empty merge whose second parent is already on main (old_head is no longer in
+      the history);
+    - reversed merge parents;
+    - a side merge from outside main.
+    Opus's own attempts (a non-main second parent, an empty -s ours merge, a cherry-picked duplicate) were caught, but
+    Astra's repros stand.
+  - Opus MINOR 161: the fix narrowed rule 3 to the exact directory, so base changes in a PR directory's
+    subdirectories now pass. Spec-owner reading for the shadow: subdirectories and parent directories of a PR
+    directory COUNT as overlap (the stricter reading, as at 7c64d90), except repo-wide files outside any PR directory.
+  - MINORs 162 and 163 are missing tests only.
+- Question 1. How should #150 proceed?
+  (a) RECOMMENDED. One narrow pass by Sol, then ONE Astra (codex-work) + ONE Opus check of that delta.
+      - 141: every added merge must have the old PR history as its first parent's ancestor, must advance the branch
+        through a second parent on the declared base history, and must not be redundant. old_head must be an ancestor
+        of new_head.
+      - 161: the stricter reading above.
+      - Commit Astra's three repros and the 162 test first.
+      Small, clear, and it removes the only known false ELIGIBLE before the shadow period starts.
+  (b) Merge as is, after one Astra confirmation that records PASS citing D-206, and treat 141 as a known limit during
+      the shadow period. The shadow compares every result with the reviewers, and promotion needs zero
+      disagreements.
+      Faster, but the shadow would start with a known false ELIGIBLE.

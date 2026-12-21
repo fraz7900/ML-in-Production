@@ -1,0 +1,30 @@
+ELIGIBLE
+rebase_empty 0 433c4f08c591c39d33fde4a5d84e299b9da0b6b1 6f763a1a1bb57d7f176c8d20a5cfbc1db5d4af75 4f26c804b51cfed415ab4e1ab53bda3621702757 main 4f26c804b51cfed415ab4e1ab53bda3621702757
+{'same_pr_content': True, 'clean_merge': True, 'disjoint_areas': True, 'ci': True, 'originals_valid': True}
+FELIGIBLE
+reverse 0 977881f1fa22884262e1918fb5215d6ae58eaf6c 4f26c804b51cfed415ab4e1ab53bda3621702757 b86da2a64ec47a7bb2545877d3c2c70e6c46dffd main 4f26c804b51cfed415ab4e1ab53bda3621702757
+{'same_pr_content': True, 'clean_merge': True, 'disjoint_areas': True, 'ci': True, 'originals_valid': True}
+FELIGIBLE
+side 0 161a68d2c96315f30820055dedd4319d0a2bcdd3 b86da2a64ec47a7bb2545877d3c2c70e6c46dffd 7cf2bb8793c386e9c20072aaece5868ddee3f3bb main 4f26c804b51cfed415ab4e1ab53bda3621702757
+{'same_pr_content': True, 'clean_merge': True, 'disjoint_areas': True, 'ci': True, 'originals_valid': True}
+FNOT_ELIGIBLE: same_pr_content
+duplicate 1 0ceb812d87d829ce2bb161bc02ca27c0678612d1 d216ef919bc14c0bfa138524e4efce57f5a8e493 main f28a83b71cdf1756432a09c58dfeedbdcfbba469
+{'same_pr_content': False, 'clean_merge': True, 'disjoint_areas': True, 'ci': True, 'originals_valid': True}
+.NOT_ELIGIBLE: disjoint_areas
+rename 1 0c7e4bd4c86e901cd3011c7c5bf82d9fd98e8341 ee5de4c92bdb792aa34c14ee30b3989f70a8cc93 4a489408d6c015784c124841b8d49f1ed0d51a5d main 4a489408d6c015784c124841b8d49f1ed0d51a5d
+{'same_pr_content': True, 'clean_merge': True, 'disjoint_areas': False, 'ci': True, 'originals_valid': True}
+.NOT_ELIGIBLE: tool error (gh run list returned a different head)
+wrong_sha 2 8a06470f62e882ca7eb023f854f7eb7ae643d57c ee5de4c92bdb792aa34c14ee30b3989f70a8cc93 4ba9e9b3f5716c4642dbdd4b2c7ef425914ab74d main 4ba9e9b3f5716c4642dbdd4b2c7ef425914ab74d
+.
+=================================== FAILURES ===================================
+E   assert 0 == 1
+/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_pr150_astra_r2.py:46: assert 0 == 1
+E   assert 0 == 1
+/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_pr150_astra_r2.py:46: assert 0 == 1
+E   assert 0 == 1
+/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_pr150_astra_r2.py:46: assert 0 == 1
+=========================== short test summary info ============================
+FAILED ../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_pr150_astra_r2.py::test_additional[rebase_empty]
+FAILED ../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_pr150_astra_r2.py::test_additional[reverse]
+FAILED ../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_pr150_astra_r2.py::test_additional[side]
+3 failed, 3 passed in 1.06s

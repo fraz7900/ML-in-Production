@@ -2082,3 +2082,4 @@ WSL (as your normal user):
   - Leftovers in t-031-review-opus: .venv, .coverage, caches.
   - The #145 question will be D-205 (D-204 is now T-031).
 - ~02:30 Dec 21: #150 fix pass 1 by Sol (15 tests red first, then 61 green; 97% coverage). check.sh now runs the verifier suite explicitly (61 collected). Committed by the orchestrator as b070f2e. Round 2 started: Astra on codex-personal, Opus on claude5. #145 is blocked on D-205.
+- ~02:45 Dec 21: #150 Opus r2 PASS, recorded as T-031.4. D-206 PENDING (#150, 141). Pending human answers: D-205 (#145) and D-206 (#150).

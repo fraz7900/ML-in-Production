@@ -1,0 +1,149 @@
+{
+  "summary": "PR #150 round 2 at b070f2e8c027adcd1f5a27f62d917cb0a1beaad6. All 11 prior findings closed including 125 by D-204. All five original Astra false positives now exit 1 (astra-r2-false-eligible.txt). 61 suite passes (astra-r2-suite.txt). Unmodified external tests had 19 passes and five stale failures, four superseded by D-204 and one missing the new globs argument. CLI rename and duplicate controls exit 1, wrong-head CI exits 2. GitHub stubbed. Three merge cases return ELIGIBLE under F-T-031-141. FAIL",
+  "findings": [
+    {
+      "id": "F-T-031-101",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "scripts/restack_verify.py",
+      "line": 91,
+      "title": "Rule 1 ignores range-diff changes when patch IDs match",
+      "evidence": "Changed intermediate content with equal patch IDs and final bytes now exits 1 on same_pr_content.",
+      "test": "test_astra150.py::test_changed_intermediate",
+      "decision": null
+    },
+    {
+      "id": "F-T-031-102",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "scripts/restack_verify.py",
+      "line": 93,
+      "title": "Rule 1 permits dropping an original merge",
+      "evidence": "The omitted reviewed merge appears in dropped_merges and the verifier exits 1 on same_pr_content.",
+      "test": "test_astra150.py::test_dropped_original_merge",
+      "decision": null
+    },
+    {
+      "id": "F-T-031-103",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "scripts/restack_verify.py",
+      "line": 179,
+      "title": "Rule 3 misses sibling paths in the same critical area",
+      "evidence": "All three sibling cases under ship, schemas and .github now exit 1 on disjoint_areas with passing reviews.",
+      "test": "test_astra150.py::test_same_critical_area",
+      "decision": null
+    },
+    {
+      "id": "F-T-031-104",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "scripts/restack_verify.py",
+      "line": 241,
+      "title": "Malformed review profile escapes the tool-error handler",
+      "evidence": "A null reviewer profile returns a one-line tool error and exit 2.",
+      "test": "test_astra150.py::test_bad_profile",
+      "decision": null
+    },
+    {
+      "id": "F-T-031-105",
+      "severity": "MINOR",
+      "class": "out-of-diff",
+      "status": "fixed",
+      "file": "scripts/check.sh",
+      "line": 30,
+      "title": "The repository gate skips the verifier suite",
+      "evidence": "scripts/check.sh explicitly invokes the suite. uv run pytest scripts/test_restack_verify.py --collect-only -q collected 61 and python3 -m pytest -q scripts/test_restack_verify.py passed 61.",
+      "test": "uv run pytest scripts/test_restack_verify.py --collect-only -q",
+      "decision": null
+    },
+    {
+      "id": "F-T-031-121",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "scripts/restack_verify.py",
+      "line": 95,
+      "title": "Byte-diff check is the sole guard against whitespace-only amends (patch-id ignores whitespace) and no test pins it",
+      "evidence": "The Python reindent and whitespace cases now pin rejection despite equal patch IDs. The extra_edit case independently checks rejection by the aggregate diff.",
+      "test": "scripts/test_restack_verify.py::test_equal_patch_ids_do_not_hide_byte_changes",
+      "decision": null
+    },
+    {
+      "id": "F-T-031-122",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "scripts/restack_verify.py",
+      "line": 349,
+      "title": "Malformed ledger record crashes with a traceback and exit 1 (NOT_ELIGIBLE code) instead of the spec's tool-error exit 2",
+      "evidence": "The original null-profile repro and eight malformed record variants exit 2. An injected multiline RuntimeError yields one line and exit 2.",
+      "test": "scripts/test_restack_verify.py::test_malformed_reviews_are_tool_errors and test_unexpected_exception_is_tool_error",
+      "decision": null
+    },
+    {
+      "id": "F-T-031-123",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "scripts/test_restack_verify.py",
+      "line": 279,
+      "title": "Sub-conditions of rules 1, 2, 4 and 5 are not pinned by tests (7 surviving mutants)",
+      "evidence": "Passing tests now isolate patch IDs, aggregate diff, base movement, merge presence, conflict exit, CI completion and gate failure. Assessed by test assertions and execution without repeating the mutation matrix.",
+      "test": "scripts/test_restack_verify.py -k \"patch_id or merge_shape or forward_base or merge_free or ci_requires or verdict_and_gate\"",
+      "decision": null
+    },
+    {
+      "id": "F-T-031-124",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "scripts/restack_verify.py",
+      "line": 270,
+      "title": "Real ledger: Astra PASS records with gate null are treated as not-PASS, so about 20% of real reviewed heads can never be ELIGIBLE",
+      "evidence": "PASS with null gate exits 0. PASS/FAIL and FAIL/PASS exit 1. The old Opus f125 test actually sets null despite its name. D-204 supersedes that assertion.",
+      "test": "scripts/test_restack_verify.py::test_review_verdict_and_gate",
+      "decision": "D-204"
+    },
+    {
+      "id": "F-T-031-125",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "scripts/restack_verify.py",
+      "line": 187,
+      "title": "Rule 3 protects only the spec-listed yaarian areas, not every glob in ship/critical_paths.txt; a base move that rewrites CI is ELIGIBLE",
+      "evidence": "No change required under D-204. Unrelated .github, scripts/check_ship.py and schemas changes remain eligible, as required despite the three old Opus f126 assertions.",
+      "test": "scripts/test_restack_verify.py::test_parent_directory_and_unrelated_critical_globs_are_disjoint",
+      "decision": "D-204"
+    },
+    {
+      "id": "F-T-031-126",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "scripts/restack_verify.py",
+      "line": 182,
+      "title": "Directory overlap also matches ancestor directories, which is broader than the spec and fails closed",
+      "evidence": "Immediate parent equality replaces prefix comparison. The ancestor package-lock change with a mobile PR exits 0.",
+      "test": "scripts/test_restack_verify.py::test_parent_directory_and_unrelated_critical_globs_are_disjoint",
+      "decision": null
+    },
+    {
+      "id": "F-T-031-141",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "scripts/restack_verify.py",
+      "line": 309,
+      "title": "An empty merge makes a rebased PR eligible without merging main into the reviewed branch",
+      "evidence": "The submitted merge-free rebase control exits 1. Cherry-pick old_head onto main and add a two-parent commit with the cherry-pick tree, cherry-pick first parent and already-reachable main second parent. All five checks pass and exit 0 even though the merge advances no base and old_head is absent. Reversing the ordinary merge parents or merging a side merge outside main also exits 0. See astra-r2-additional.txt. Require each added merge to advance the first-parent branch through a second parent on the declared base history. Verify the reviewed branch lineage and reject redundant merges.",
+      "test": "test_pr150_astra_r2.py::test_additional[rebase_empty], [reverse], [side]",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+NOT_ELIGIBLE: same_pr_content
+1:  663d831 < -:  ------- Change feature/value.py
+2:  91ba6ff < -:  ------- Change feature/value.py
+-:  ------- > 1:  93f9b84 Change feature/value.py
+-:  ------- > 2:  3d4c966 Change feature/value.py
+.NOT_ELIGIBLE: same_pr_content
+.NOT_ELIGIBLE: disjoint_areas
+.NOT_ELIGIBLE: disjoint_areas
+.NOT_ELIGIBLE: disjoint_areas
+.NOT_ELIGIBLE: tool error (ship/reviews/T-031.1.json: invalid review record)
+.NOT_ELIGIBLE: ci
+.NOT_ELIGIBLE: ci
+.NOT_ELIGIBLE: ci
+.NOT_ELIGIBLE: ci
+.NOT_ELIGIBLE: ci
+.NOT_ELIGIBLE: clean_merge
+.NOT_ELIGIBLE: same_pr_content
+.NOT_ELIGIBLE: same_pr_content
+.NOT_ELIGIBLE: tool error (gh pr view 31 --json baseRefName,headRefOid --repo example/project exited 1: )
+.F.NOT_ELIGIBLE: tool error (ship/reviews/T-031.7.json: invalid review record)
+...ELIGIBLE
+FELIGIBLE
+FELIGIBLE
+FELIGIBLE
+F
+=================================== FAILURES ===================================
+E   TypeError: disjoint() missing 1 required positional argument: 'globs'
+/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_astra150.py:144: TypeError: disjoint() missing 1 required positional argument: 'globs'
+E   AssertionError: assert 0 == 1
+     +  where 0 = verify(PosixPath('/tmp/pytest-of-fraz79/pytest-53/test_f125_gate_mismatch_blocks0'), <_pytest.monkeypatch.MonkeyPatch object at 0x7d32edf3bdd0>, ('ecdc35fc2451670bdb67d23a188c5838234fa0de', '1e0faafd71dc0d92358cd9178fa555ae107ae79f'))
+/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_pr150_opus_repros.py:97: AssertionError: assert 0 == 1
+E   AssertionError: assert 0 == 1
+     +  where 0 = verify(PosixPath('/tmp/pytest-of-fraz79/pytest-53/test_f126_base_move_in_other_c0'), <_pytest.monkeypatch.MonkeyPatch object at 0x7d32ede0da20>, ('ecdc35fc2451670bdb67d23a188c5838234fa0de', '3721e119309fa7c73166d316e562b55d7aa2a8cb'))
+/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_pr150_opus_repros.py:108: AssertionError: assert 0 == 1
+E   AssertionError: assert 0 == 1
+     +  where 0 = verify(PosixPath('/tmp/pytest-of-fraz79/pytest-53/test_f126_base_move_in_other_c1'), <_pytest.monkeypatch.MonkeyPatch object at 0x7d32ede0d8d0>, ('ecdc35fc2451670bdb67d23a188c5838234fa0de', '668e97459d3d21d2990dd4827803d1e3f1310b2a'))
+/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_pr150_opus_repros.py:108: AssertionError: assert 0 == 1
+E   AssertionError: assert 0 == 1
+     +  where 0 = verify(PosixPath('/tmp/pytest-of-fraz79/pytest-53/test_f126_base_move_in_other_c2'), <_pytest.monkeypatch.MonkeyPatch object at 0x7d32ede0cc20>, ('209bc52feb433c56116a5234e9c363e387045a41', '3ba3e8beed62cf9b5148419105088363e9d98ae2'))
+/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_pr150_opus_repros.py:108: AssertionError: assert 0 == 1
+=============================== warnings summary ===============================
+../../../../../../usr/lib/python3/dist-packages/_pytest/cacheprovider.py:475
+  /usr/lib/python3/dist-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: cache could not write path /home/fraz79/projects/paseo-trial-repo/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/home/fraz79/projects/paseo-trial-repo/.pytest_cache/v/cache/nodeids'
+    config.cache.set("cache/nodeids", sorted(self.cached_nodeids))
+
+../../../../../../usr/lib/python3/dist-packages/_pytest/cacheprovider.py:429
+  /usr/lib/python3/dist-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: cache could not write path /home/fraz79/projects/paseo-trial-repo/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/home/fraz79/projects/paseo-trial-repo/.pytest_cache/v/cache/lastfailed'
+    config.cache.set("cache/lastfailed", self.lastfailed)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED ../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_astra150.py::test_rename
+FAILED ../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_pr150_opus_repros.py::test_f125_gate_mismatch_blocks
+FAILED ../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_pr150_opus_repros.py::test_f126_base_move_in_other_critical_glob_is_not_eligible[.github/workflows/yaarian.yml]
+FAILED ../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_pr150_opus_repros.py::test_f126_base_move_in_other_critical_glob_is_not_eligible[scripts/check_ship.py]
+FAILED ../../../../projects/paseo-trial-repo/ship/reports/review-artifacts/T-031/test_pr150_opus_repros.py::test_f126_base_move_in_other_critical_glob_is_not_eligible[schemas/x.json]
+5 failed, 19 passed, 2 warnings in 3.08s
