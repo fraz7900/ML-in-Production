@@ -3513,3 +3513,40 @@ six are the recommended options"). The operator's message, quoted:
   F-T-030-1202/1222). Dispatch minting (D-182 item 4) applies to every other consent.updated reaching a v3 socket
   (legacy producers, the warm-up edge), sealed at mint time. Under section 5 Astra's 1303 stands as MAJOR for the 6b
   fix pass.
+
+## D-185 (PENDING; asked 2026-12-20 ~20:50 EST): T-030 slice 6a (#141, v3 consent routes) after round 2
+
+- Asked by: the orchestrator. Review protocol 4.4: after round 2, anything open goes to the human.
+- Facts:
+  - #141 is at 47e1ab8. Its CI is green, but see F-T-030-1261 below.
+  - Round 2: Astra FAIL (ship/reviews/T-030.33), Opus FAIL (T-030.36). Both confirm every round-1 finding fixed
+    (1201-1204, 1221-1224).
+  - Open after round 2. Opus agrees with all three Astra MAJORs.
+  - F-T-030-1241 (MAJOR): a malformed v3 PUT gets its 400 in about 2 ms. That skips the W5 fixed 2 s release, which
+    PUT replies are meant to follow.
+  - F-T-030-1242 (MAJOR): a slow request body plus the rate check can push confirm's 503 out to about 2.7 s, past the
+    2 s ingress deadline.
+  - F-T-030-1243 (MAJOR, regression): the revised OFF test no longer checks a successful OFF. A change that makes OFF
+    end ringing calls still passes all 14 tests.
+  - F-T-030-1261 (MINOR, Opus): the route tests run concurrently but share global `Date.now`/`dbNow` mocks. The 1203
+    test moves the clock forward 59 s for about 2 s, and other tests then get 503s. Opus saw 2 failures in 10 runs on
+    the unchanged head.
+  - This is the likely cause of the red required `yaarian` check on #142 at both 6b heads
+    (consent-v3-routes.test.ts:155, GET 503 instead of 200). The slice-6 implementer is confirming it; this entry gets
+    a note when it reports.
+  - F-T-030-1262 (MINOR, Opus): no test pins the cumulative 2 s deadline. The 1 s lock cap hides it. Opus's probe
+    (three locks released 0.9 s apart) is ready to commit as that test.
+  - No finding exposes a friend's toggle: reply timing is the same whether the friend is ON or OFF.
+  - #142 (6b, stacked on #141) has a PASS pair at 6a296f4 (T-030.34, T-030.35). It cannot merge until #141 merges and
+    its own CI is green.
+- Question 1. How should #141's open findings be handled?
+  (a) RECOMMENDED. One narrow pass on #141 by the slice-6 implementer, then one Astra and one Opus check of that
+      delta only. It is small, both reviewers agree on every cause and fix, and it also fixes #142's red check. Scope:
+      - hold 400s to the W5 release (1241);
+      - start the deadline at ingress, before the body and rate check (1242);
+      - restore a successful-OFF test that fails if ringing calls end (1243);
+      - make the clock-mock tests serial or use a per-test clock (1261);
+      - commit the cumulative-deadline probe (1262).
+      After #141 merges, a merge-main chore on #142 with restack checks.
+  (b) Fix only the test gaps (1243, 1261, 1262) in that narrow pass. Accept 1241 and 1242 as documented timing limits
+      for M1 (neither depends on consent state or the friend), with a backlog item before beta.

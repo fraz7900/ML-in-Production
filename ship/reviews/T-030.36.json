@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "FAIL",
+  "reviewed_head": "47e1ab86e0b0b96c8b7a9a7c26db7167717bf377",
+  "base": "8610050dbe8e2d194c49e260771b35420d05f91f",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "dfc89785-ae6e-4266-818f-34a851b2d95d"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/receipts.ts",
+    "projects/yaarian/services/backend/src/consent/v3.ts"
+  ],
+  "written_at": "2026-12-21T01:46:11.133720+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus second review, round 2 (delta, CRITICAL) of PR #141, T-030 slice 6a, at 47e1ab8 (git diff 6d98fe6 47e1ab8). Verdict FAIL. All four round-1 Opus findings are fixed: 1221 (warm-up read after the owner-row lock, toggle before warm-up), 1222 (2 s ingress budget, 1.5 s/1 s caps, 503 and rollback at zero, t+2 s release, offers sealed at ingress+60 s), 1223 (confirm checks expiry against arrivedAt+2 s under the lock) and 1224 (S0-6 checks every advisory call in lockCallKey). I reverted each fix with the Edit tool, saw a test go red, and restored it. My own pass found two new MINOR issues: 1261, the concurrent route tests share global Date.now and dbNow spies and flake (2 of 10 local runs answered 503); and 1262, no test covers the cumulative 2 s deadline, only the 1 s lock cap. Only after forming that view did I read Astra's round 2. I confirm its MAJOR regression F-T-030-1243 independently (the live-call test no longer runs a successful OFF, so an OFF that ends a ringing call passes all 14 tests). That is why the verdict is FAIL. I agree with Astra's 1241 and 1242 as defects; they meet the MAJOR letter of W5 ('errors too', 'abort at zero') but carry no state- or friend-dependent timing. End-to-end W5 probe on the real code: own owner row held 3 s -> PUT 503 at 2003 ms, nothing committed; era, owner and writer rows each released 0.9 s apart (every wait under the 1 s cap) -> 503 at 2008 ms, rolled back (with the remaining-budget deadline mutated to 12 s it commits 200 at 2754 ms); friend's owner row held, or an uncommitted friend OFF on the consents row -> viewer GET and PUT 200 at 2001-2002 ms; friend ON vs OFF -> GET and PUT reply times equal to the millisecond (2001/2001, 2002/2002); 404 stranger and 400 path/body mismatch held to about 2002 ms. No friend toggle shows through the release timing. Lock order: the era row FOR SHARE first, then A and P shared, (C shared on OFF), owner and writer rows FOR UPDATE, then live calls FOR SHARE. The barrier (era FOR UPDATE, then tables EXCLUSIVE, friendships first) never locks the consent_era table EXCLUSIVE, so there is no cycle. Warm-up only moves from false to true: no code deletes messages or friendships or clears warmed_up_at. Tests at 47e1ab8 (single files, serial): consent-v3-routes 14/14 (2 of 10 runs flaked, see 1261), pr141-opus-1221-1223 3/3, lock-sites.c-key 8/8 (one key-space failure while other agents' suites were active on the shared test database; it passed on rerun; suites are schemas in one database, so lock_seq values can collide across concurrent suites; not in the diff). CI at 47e1ab8: check success, yaarian success (run 50705514849); at 0a05010 the reproductions were red as required (run 50704266747).",
+    "reviewed_head": "47e1ab86e0b0b96c8b7a9a7c26db7167717bf377",
+    "base": "6d98fe6",
+    "verdict": "FAIL",
+    "findings": [
+      {
+        "id": "F-T-030-1221",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+        "line": 100,
+        "title": "GET pairs a pre-wait warm-up snapshot with a post-wait consent read and answers 500",
+        "evidence": "readReply now runs loadOrderedConsent (owner and writer rows FOR UPDATE), then reads mine, then reads warm-up fresh (warmed_up_at and since re-read from friendships, then counts). Warm-up is monotone, so mine=true implies warmedUp=true. Mutation (Edit, restored): warm-up moved before loadOrderedConsent -> pr141-opus-1221-1223 '1221' and consent-v3-routes 'F-T-030-1201' fail; restored -> both pass. The PUT path (loadThenWarm) is fixed the same way, but no test guards it: moving its warm-up before the lock keeps all tests green. That variant can only give a stale 409 warm-up refusal, never an incoherent reply (see notes).",
+        "test": "projects/yaarian/services/backend/src/pr141-opus-1221-1223.test.ts (1221); consent-v3-routes.test.ts (F-T-030-1201)",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-1222",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+        "line": 53,
+        "title": "v3 transactions ignore the W5 budget",
+        "evidence": "Routes run transactWithin with the ingress budget remaining after auth and caps of 1.5 s per statement and 1 s per lock. Zero remaining means no further statement and no COMMIT, a ROLLBACK and a 503; connections are destroyed on driver or COMMIT timeouts (D-157, unchanged budget.ts). Replies and errors are held to t+2 s after the transaction has settled, so no lock or connection is held during the wait. Offers are sealed at ingress+60 s. Mutations (each restored): caps removed -> 'OFF takes the call key' fails; t+2 s hold removed -> F-T-030-1203 and others fail; seal from now -> 'seals the offer expiry' fails (60722 > 60150). Remaining-budget deadline replaced by 12 s -> every committed test still passes (the 1 s lock cap masks it, see F-T-030-1262), but my probe shows the real code is correct: chained sub-cap waits give 503 at 2008 ms with nothing committed, while the mutant commits 200 at 2754 ms.",
+        "test": "consent-v3-routes.test.ts (F-T-030-1202, seal test, OFF lock test); pr141-opus-1221-1223.test.ts (1222); ship/reports/review-artifacts/T-030/pr141-r2-opus-probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-1223",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+        "line": 137,
+        "title": "v3 confirm checks receipt expiry against wall time, not the scheduled release; the 410 path is untested",
+        "evidence": "Under the owner-row lock: expiresAt <= arrivedAt + 2000 -> 410. Mutation back to Date.now() >= expiresAt -> pr141-opus '1223' returns 200 instead of 410; restored -> 410. Astra's F-T-030-1203 test alone does not tell the two checks apart: its mocked clock is past expiry either way. The Opus test covers that.",
+        "test": "projects/yaarian/services/backend/src/pr141-opus-1221-1223.test.ts (1223)",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-1224",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 182,
+        "title": "S0-6 accepts lockCallKey when only one mode's SQL is negated",
+        "evidence": "The rule now requires the number of advisory calls in lockCallKey to equal the number of negated pairs (and to be nonzero, with no A key). Mutation (old any-match restored) -> 'rejects F-T-030-1204 only exclusive C collides with P' and 'a C key whose object is not negated' fail; restored -> 8/8.",
+        "test": "projects/yaarian/services/backend/src/lock-sites.c-key.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-1261",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 185,
+        "title": "The 6a route tests now run concurrently but share global Date.now and dbNow spies, so the required yaarian check flakes",
+        "evidence": "The fix pass made every test it.concurrent. The F-T-030-1203 test sets vi.spyOn(Date, 'now') to +59 s for its whole confirm, which is held about 2 s. transactWithin measures its deadline with Date.now, so any concurrent request whose transaction straddles that window gets 503 (budget expired). The F-T-030-1201 test's dbNow mockImplementationOnce can also be used up by another test's GET. Observed on the unchanged head: 2 of 10 single-file runs failed ('never shows the friend's toggle' and 'refuses with a strict 409...' expected 200, got 503 at about 4.1 s, the 1203 mock window). The log is saved. Deterministic mechanism: probe 'mechanism of the flake' (Date.now +59 s during a held PUT -> 503). Not a product defect. Fix: run the clock-mocking and dbNow-spying tests serially (it, not it.concurrent), or inject the clock.",
+        "test": "ship/reports/review-artifacts/T-030/pr141-r2-opus-flake-run.log; ship/reports/review-artifacts/T-030/pr141-r2-opus-probe.test.ts ('mechanism of the flake')",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-1262",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+        "line": 53,
+        "title": "No committed test covers the cumulative 2 s W5 deadline, only the 1 s per-lock cap",
+        "evidence": "Every committed budget test holds one lock longer than 1 s, so the 1 s cap alone produces the 503. Replacing the remaining ingress budget in inBudget with a fixed 12 s keeps consent-v3-routes (14) and pr141-opus (3) green. The real code is correct: probe 'chained sub-cap waits' (era, owner and writer rows released at 0.9, 1.8 and 2.7 s) -> 503 at 2008 ms, ownVersion unchanged; the mutant -> 200 at 2754 ms, committed. Suggest committing that probe as a test.",
+        "test": "ship/reports/review-artifacts/T-030/pr141-r2-opus-probe.test.ts ('chained sub-cap waits')",
+        "decision": null
+      }
+    ],
+    "astra_round2_crosscheck": [
+      {
+        "id": "F-T-030-1243",
+        "opinion": "agree, MAJOR regression, independently confirmed",
+        "evidence": "Inserted Astra's mutation (OFF sets ringing calls to 'ended' after lockLiveCalls): the head consent-v3-routes passes 14/14. At 6d98fe6 the OFF ran to completion after the lock was released, and only then was 'ringing' asserted. Now both OFFs end in 503 and roll back, so 'OFF never ends a call' is no longer tested. I missed this in my own pass."
+      },
+      {
+        "id": "F-T-030-1241",
+        "opinion": "agree it is a defect; it meets the MAJOR letter of W5 ('errors too'). The reply comes from Fastify body parsing before auth and before any state read, so its timing carries no consent or friend signal. No severity dispute raised."
+      },
+      {
+        "id": "F-T-030-1242",
+        "opinion": "agree it is a defect (the rate-limit wait is unbounded; the database part does abort and commits nothing). I had seen it but not raised it. Same impact note as 1241: the wait is not state-dependent."
+      }
+    ],
+    "notes": [
+      "Test changes in the fix pass are listed and justified in the PR body. I agree they were forced by the fix: the Opus 1222 'elapsed < 2900' assertion could never pass (it timed the test's own 3 s sleep), 1223 had to move from -59 s to -57 s because of the 2 s hold, and Astra's 1201 racing ON had to become a consents-row insert. The exception is the OFF lock test, which lost its successful-OFF check (F-T-030-1243).",
+      "Size is 771 changed lines (tests about 540), above the protocol's 600-line split threshold. This is for the orchestrator; it is not a finding.",
+      "Workspace actions: I ran npm ci from the committed lockfile in this review worktree. I edited the tracked v3.ts and lock-sites.ts with the Edit tool for mutations and restored each one (D-162). By mistake I ran 'git checkout 6d98fe6 -- consent-v3-routes.test.ts' in this worktree; I ran that old test once against a mutant and restored the file with 'git checkout HEAD --'. The tree is clean at 47e1ab8. I moved a stray scratch directory I had created under services/backend/data into data/ so agent-scratch-clean could remove it."
+    ]
+  },
+  "gate_disagrees": true
+}

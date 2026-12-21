@@ -1,0 +1,55 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-030-s6a-r2-opus/projects/yaarian/services/backend
+
+ ❯ src/consent-v3-routes.test.ts (14 tests | 2 failed) 43108ms
+   ❯ T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) (14)
+     × never shows the friend's toggle: counters and offers move only with the viewer's own writes (privacy) 4163ms
+     × refuses with a strict 409 for each reason, and only unseen and warmup commit the writer's high and op 2024ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > never shows the friend's toggle: counters and offers move only with the viewer's own writes (privacy)
+AssertionError: expected 503 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 503
+
+ ❯ reply src/consent-v3-routes.test.ts:120:33
+    118|     send("GET", path(f.id), who, undefined, { "Consent-Writer": writer…
+    119|   const reply = (response: Awaited<ReturnType<typeof send>>) => {
+    120|     expect(response.statusCode).toBe(200);
+       |                                 ^
+    121|     return OrderedConsentReply.parse(response.json());
+    122|   };
+ ❯ src/consent-v3-routes.test.ts:166:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > refuses with a strict 409 for each reason, and only unseen and warmup commit the writer's high and op
+AssertionError: expected 503 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 503
+
+ ❯ reply src/consent-v3-routes.test.ts:120:33
+    118|     send("GET", path(f.id), who, undefined, { "Consent-Writer": writer…
+    119|   const reply = (response: Awaited<ReturnType<typeof send>>) => {
+    120|     expect(response.statusCode).toBe(200);
+       |                                 ^
+    121|     return OrderedConsentReply.parse(response.json());
+    122|   };
+ ❯ src/consent-v3-routes.test.ts:180:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 12 passed (14)
+   Start at  20:40:04
+   Duration  43.43s (tests 99%)
