@@ -2164,3 +2164,8 @@ WSL (as your normal user):
 - ~03:36 Dec 21: #154 merge-main chore pushed: b22b824 (clean merge of 138610b; the changed lines equal 99c9381..b8789fe). Restack-only checks started (tree identity only): Astra on codex-work, Opus on claude5.
 - ~03:40 Dec 21: #155 Astra round 1 FAIL, recorded as T-029.58. MAJORs: 1541 (a rise can precede warm-up), 1542 (a stale push passes the dispatch reauthorization after OFF then ON), 1543 (pending queue unbounded across distinct pairs). MINORs: 1544 (the P-deadlock guard passes without the job) and 1545 (coalescing test). The fix pass waits for the Opus round 1 (f6eb40b2) and goes to 71c9f5b0.
 - ~03:43 Dec 21: #154 restack checks PASS at b22b824 (Opus T-029.59, Astra T-029.60). #154 merges by the standing rule once CI is green. Leftover: .review-scratch in t-029-s2b2-restack-astra.
+- ~03:47 Dec 21:
+  - #155 Opus round 1 PASS, recorded as T-029.61. MINORs: 1561 (= 1544), 1562 (= 1545) and 1563 (sweep paging).
+  - Astra's repro'd MAJORs 1541-1543 stand.
+  - #155 round-1 fix brief data/T-029.s2b3.fix1.md is queued to 71c9f5b0, after its suite.
+  - dcg 106247 (redirect overlay) was logged; the reviewer used a scratch copy instead.

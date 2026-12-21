@@ -1,0 +1,41 @@
+{
+  "summary": "Opus second review, round 1, PR #155 (T-029 S2b-3, pair notice job), head 16e16bc, diff origin/agent/T-029-s2b2-notice-schema...HEAD. VERDICT: PASS (no BLOCKER or MAJOR; 3 MINOR test-strength findings). Checks: (1) Rise requires mutual + both active + not blocked/removed + stamp pair != announced. It sets announced before queueing, and it skips a side whose reply_seen equals the stamp pair. A fall returns before any write or event. v3 and legacy writes only enqueue after COMMIT. The only other writer of announced is the legacy ON, which is allowed by design. (2) Dispatch: events are queued by change() after COMMIT, hint before push per side. Both are reauthorized by re-reading readNotice (mutualAndLive + sameStamps), so a revoke between COMMIT and dispatch drops them. Nothing is emitted for a non-mutual pair, so the friend's toggle never leaks. (3) Queue: pending, running and dirty Sets give one flag per pair. NOTICE_JOBS_AT_ONCE=2. Jobs run on maintenancePool. The 60 s sweep (NOTICE_SWEEP_INTERVAL_MS) covers the second disjunct; the first disjunct is the existing warmEligibleFriendships maintenance. (4) Legacy ON now takes P X via offFriendship and the pair_notice row NKU. It increments its own consent_owners.write_stamp on a real toggle and writes announced from oa/ob.write_stamp, the same columns the job compares (F-T-029-1463 holds). (5) Deadlocks: the job holds R X, then the notice row NKU, then only plain reads and an update of its own row. Nobody but the job takes R. The legacy ON holds the notice row and never waits on R. Membership, v3, OFF and call POST never touch pair_notice. The era barrier runs at startup before the queue can hold work. I found no cycle. (6) H-144 bites: mutation A (rise only if announced is 0/0) failed with a timeout on mutualPushes(v)===2; mutation B (announced UPDATE ... AND false) failed with announced 0/0 vs 1/1. Both were restored and git diff is empty. (7) On the #154 code (a git archive copy in data/, cleaned with agent-scratch-clean), 6/8 new tests fail. The P-deadlock guard and the reply_seen test pass there; reply_seen belongs to #154. Runs at head: consent-notice 8/8, lock-sites.notice + lock-sites 46 total, consent-receipts 32/32, consent-v3-delivery 9/9, consent-s2a-locks 17 passed + 3 skipped (runtime skips in tests this PR does not touch), pair-lock-deadlock 2/2.",
+  "findings": [
+    {
+      "id": "F-T-029-1561",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent-notice.test.ts",
+      "line": 83,
+      "title": "The P-deadlock guard cannot fail: legacy writes never race each other, no v3 write races, and the final assertion is always true",
+      "evidence": "Each round runs Promise.all([legacy(a), read(b)]) and then Promise.all([read(a), legacy(b)]), so the two legacy writes are sequential and only v3 GETs race them. The final until() checks that a pair_notice row exists, which the AFTER INSERT trigger always guarantees. A job failure goes to onError (a log line), so a 40P01 inside a job would not fail the test. The test passes on #154, which has no job. The no-deadlock property holds by construction (only the job takes R, and the job waits only on the notice row), so this is a test-strength gap, not a defect.",
+      "test": "Proposed: race legacy(a) with legacy(b) and v3 writes (not reads) while the queue is unpaused. Inject an onError counter (or expose a failure count on NoticeQueue) and assert 0. Assert announced equals the final stamp pair after drain.",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1562",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent-notice.test.ts",
+      "line": 168,
+      "title": "The coalescing test never exercises the dirty re-run path it names",
+      "evidence": "Every enqueue happens while the queue is paused, so every id goes into pending (a Set) and never into dirty. 'Re-run it once' (NoticeQueue.pump finally: dirty -> pending) is never reached. Running <= 2 is read synchronously right after resume. A mutation that drops the dirty re-run (and so loses a toggle that lands mid-job until the 60 s sweep) would pass.",
+      "test": "Proposed: hold a job inside run() (a stub NoticeQueue with a controllable promise), enqueue the same id twice while it runs, and assert run is called exactly twice and dirty goes 1 -> 0.",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1563",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/notice.ts",
+      "line": 245,
+      "title": "The sweep's fixed ORDER BY f.id LIMIT 200 can starve pairs behind 200 pairs that keep failing",
+      "evidence": "findNoticePairs returns the first 200 ids in id order. A pair whose job keeps throwing (onError only logs) keeps its stamp pair != announced, so it is returned every sweep. With 200 or more such pairs, later pairs are never swept. This only matters for the backstop path (lost hint after a crash). The primary enqueue-after-COMMIT path is unaffected.",
+      "test": "Proposed: a unit test with the batch size lowered (or exported), where the first N ids fail, asserting that a later id is eventually enqueued. Fix idea: a cursor or ORDER BY random()/last-attempt.",
+      "decision": null
+    }
+  ]
+}
