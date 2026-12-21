@@ -93,7 +93,7 @@ describe("server configuration", () => {
     const deployed = (DEPLOY_ENV: string) => ({
       DEPLOY_ENV, DATABASE_URL: "postgresql://localhost/example", REDIS_URL: "redis://localhost", CONSENT_ERA: "1",
       LIVEKIT_API_KEY: "example", LIVEKIT_API_SECRET: fixtureSecret, DISCOVERY_CURSOR_SECRET: fixtureSecret, // pragma: allowlist secret
-      LIVEKIT_URL: "wss://voice.example.com",
+      LIVEKIT_URL: "wss://voice.example.com", LIVEKIT_WEBHOOK_ENABLED: "true", LIVEKIT_ROOM_SCOPE: "exclusive",
     });
 
     it.each(["development", "test", "staging", "production"])("is off by default in %s", (DEPLOY_ENV) => {
