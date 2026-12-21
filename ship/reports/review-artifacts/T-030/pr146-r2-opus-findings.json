@@ -1,0 +1,77 @@
+{
+  "summary": "PASS. Opus round-2 delta review of PR #146, d36300f..50fdd7c62aa9b4647b669af7c1125d51051e5598 (test-only, one file). Fresh run after two capped attempts that count as not run. Ran npm ci --ignore-scripts and built shared. The file passed 10/10 (5 tests each). The round-1 interferer (pr146-opus-1621-interferer.mjs) was green in now mode 3/3 and after mode 3/3. Reverted the 1221 fix in readReply (warm-up read before loadOrderedConsent): all three 1221 cases went red with 'expected 500 to be 200', both isolated and with the now interferer. Restored the fix; git diff is empty. tsc and eslint are clean. All four round-1 IDs (1611/1621, 1612, 1622, 1623) are fixed. Agrees with Astra's new MINOR F-T-030-1631. One new finding, F-T-030-1641 (MAJOR, pre-existing, not gating): advisory pair keys collide across suite schemas in the shared test database. A foreign suite holding P(lo, hi) exclusive parks the GET before it reaches the holder, so the 1221 cases fail with 'never observed waiting behind holder backend' (5 of 6 cases over 2 runs). The new test fails loudly here, never silently. It goes to the backlog because it also hit every earlier version of this test and every DB test that takes pair keys. Evidence is in pr146-r2-opus-results.log.",
+  "findings": [
+    {
+      "id": "F-T-030-1621",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pr141-opus-1221-1223.test.ts",
+      "line": 69,
+      "title": "Release barrier now counts only backends blocked by this test's holder (also closes F-T-030-1611)",
+      "evidence": "holdOwner resolves `ready` with the holder's pg_backend_pid. blockedBy/awaitBlockedBy count `$1 = ANY(pg_blocking_pids(pid))`. A guard inside the holder asserts exactly 1 before writing the ON. Three cases cover no interferer, an interferer before the GET and one during it. Interferer now 3/3 and after 3/3 green. The readReply mutant is red 3/3 isolated and 3/3 with the now interferer (500), so a foreign waiter can no longer mask the property.",
+      "test": "pr146-opus-1621-interferer.mjs now|after + npx vitest run src/pr141-opus-1221-1223.test.ts -t 1221; readReply mutant (see pr146-r2-opus-results.log)",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1612",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pr141-opus-1221-1223.test.ts",
+      "line": 72,
+      "title": "Wait bounded at 10 s with a named error, and the holder is always settled",
+      "evidence": "awaitBlockedBy wraps vi.waitFor with timeout 10_000 and rethrows 'the GET was never observed waiting behind holder backend N'. The finally block calls hold.abort() (a no-op after release), awaits tx, pending and interferer.stop(). Observed under the 1641 repro: each failing case ended at about 10 s with the named error and no teardown stall.",
+      "test": "pr146-r2-opus-1641-pairkey.mjs run (pr146-r2-opus-results.log)",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1622",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pr141-opus-1221-1223.test.ts",
+      "line": 116,
+      "title": "Root cause names the 1 s lock cap",
+      "evidence": "The test comment names CONSENT_CAPS.lockCapMs (1 s) inside the 2 s ingress budget. The PR body was not re-fetched in this run. Astra round 2 verified the GitHub body, and the comment in the diff is consistent with it.",
+      "test": "Static review of the diff",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1623",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pr141-opus-1221-1223.test.ts",
+      "line": 119,
+      "title": "Direct SQL is tied to consent/routes.ts",
+      "evidence": "The comment cites warmUp()'s UPDATE friendships SET warmed_up_at (routes.ts:58) and INSERT INTO consents (routes.ts:168), and explains why the write-stamp bump (routes.ts:175) is left out.",
+      "test": "Static comparison with consent/routes.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1631",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/pr141-opus-1221-1223.test.ts",
+      "line": 86,
+      "title": "Agree with Astra: partial connect failure in parkForeignWaiter leaks the connected client",
+      "evidence": "`await Promise.all([holder.connect(), waiter.connect()])` runs before the try, so a single rejection skips stopForeignWaiter and neither client is ended. Confirmed by reading. Not re-run (Astra's probe is in pr146-r2-astra-probes.log).",
+      "test": "pr146-r2-astra-probes.mjs MODE=partial",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1641",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/db.ts",
+      "line": 151,
+      "title": "Advisory pair keys collide across suite schemas in the shared test DB, parking the 1221 GET on a foreign suite's lock instead of the holder",
+      "evidence": "accounts.lock_seq is GENERATED ALWAYS AS IDENTITY per schema (migrations/016_lock_seq.sql:3), so every suite numbers from 1. lockPairKeys takes P = pg_advisory_xact_lock[_shared](lo, hi) (db.ts:151), and advisory locks are database-wide, while test-db.ts:9 puts every suite in yaarian_t009_test. The v3 GET takes P shared before the owner row. Any foreign suite holding the same (lo, hi) exclusive therefore parks the GET outside pg_blocking_pids(holder), the GET hits its 1 s lock cap, and the test fails after 10 s. Reproduced at 50fdd7c: holding P(lo, hi) exclusive for 1 <= lo < hi <= 12 failed 2/3 then 3/3 cases with 'the GET was never observed waiting behind holder backend N'. Main CI can produce this: lockMembership (db.ts:180) takes P exclusive for every block, request create or respond, and pair-lock.test.ts parks a POST /v1/blocks behind a table lock (lines 41-43, 63-64) in parallel in the same database. This is not caused by this PR (earlier versions of the test, and any DB test taking pair keys, share it), and the new test fails loudly, not silently. So it is backlog and does not gate. It does mean F-T-030-1601 cannot be called fully closed for main CI. Suggested fix (test infra, not this PR): one database per suite in test-db.ts, or start each suite schema's lock_seq identity at a random disjoint offset. Do not change production keying.",
+      "test": "pr146-r2-opus-1641-pairkey.mjs \"$PWD\" 25 12 & then npx vitest run src/pr141-opus-1221-1223.test.ts -t '1221:' from services/backend (pr146-r2-opus-results.log, '== pairkey' sections)",
+      "decision": null
+    }
+  ]
+}

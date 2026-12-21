@@ -2032,3 +2032,11 @@ WSL (as your normal user):
   (4) Sol on codex-work takes ready non-lock implementation and test-only tasks. Lock/deadlock work stays off Sol.
   - Applied: F-T-019-2461 (socket-check message leaking host addresses, test-only) started on Sol/codex-work, branch
     agent/T-019-2461-socket-codes, brief data/T-019.2461.sol.md. The orchestrator commits for Sol.
+- ~01:20 Dec 21:
+  - #146 Opus r2 PASS at 50fdd7c, recorded as T-030.52 (6b40fadd, claude4).
+  - MERGE-READY #146: Astra T-030.51 + Opus T-030.52 PASS at the head, no FAIL there, CI green, CLEAN.
+  - New pre-existing MAJOR F-T-030-1641 (backlog, not gating): advisory pair keys collide across suite schemas that
+    share one test database, because lock_seq starts at 1 in every schema. A GET can wait on another suite's key, so
+    main-CI flakes stay possible. Fix in test setup: per-suite databases, or offset lock_seq.
+  - Sol 2461 change committed by the orchestrator as 36114ce and opened as PR #148. Astra review started on codex-work
+    (placement rule 1).

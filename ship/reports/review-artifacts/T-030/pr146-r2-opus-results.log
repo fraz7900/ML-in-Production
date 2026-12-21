@@ -1,0 +1,80 @@
+== now
+parked (mode now, schema pr146_opus_1621_fb89e152d85c, 25000 ms)
+      Tests  3 passed | 2 skipped (5)
+released
+== now
+parked (mode now, schema pr146_opus_1621_bc79f270c80b, 25000 ms)
+      Tests  3 passed | 2 skipped (5)
+released
+== now
+parked (mode now, schema pr146_opus_1621_a29b5ffcd679, 25000 ms)
+      Tests  3 passed | 2 skipped (5)
+released
+== after
+watching for a parked owner-row waiter
+parked (mode after, schema pr146_opus_1621_e2eedcad716f, 25000 ms)
+      Tests  3 passed | 2 skipped (5)
+released
+== after
+watching for a parked owner-row waiter
+parked (mode after, schema pr146_opus_1621_2328b7a98287, 25000 ms)
+      Tests  3 passed | 2 skipped (5)
+released
+== after
+watching for a parked owner-row waiter
+parked (mode after, schema pr146_opus_1621_e9572ebba534, 25000 ms)
+      Tests  3 passed | 2 skipped (5)
+released
+== mutant isolated
+     × 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 2174ms
+     × 1221: an unrelated owner-row waiter parked before the GET does not release the holder early 2097ms
+     × 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back 2103ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked before the GET does not release the holder early
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back
+AssertionError: expected 500 to be 200 // Object.is equality
+      Tests  3 failed | 2 skipped (5)
+== mutant + now interferer
+parked (mode now, schema pr146_opus_1621_b6ad5ec7c40e, 25000 ms)
+     × 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 2186ms
+     × 1221: an unrelated owner-row waiter parked before the GET does not release the holder early 2214ms
+     × 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back 2158ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked before the GET does not release the holder early
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back
+AssertionError: expected 500 to be 200 // Object.is equality
+      Tests  3 failed | 2 skipped (5)
+released
+== pairkey 1
+holding P(lo, hi) exclusive for 1 <= lo < hi <= 12, 25 s
+released
+     × 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 10091ms
+     × 1221: an unrelated owner-row waiter parked before the GET does not release the holder early 10144ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+Error: the GET was never observed waiting behind holder backend 140988
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked before the GET does not release the holder early
+Error: the GET was never observed waiting behind holder backend 140987
+      Tests  2 failed | 1 passed | 2 skipped (5)
+== pairkey 2
+holding P(lo, hi) exclusive for 1 <= lo < hi <= 12, 25 s
+released
+     × 1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot 10072ms
+     × 1221: an unrelated owner-row waiter parked before the GET does not release the holder early 10323ms
+     × 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back 10031ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+Error: the GET was never observed waiting behind holder backend 141014
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked before the GET does not release the holder early
+Error: the GET was never observed waiting behind holder backend 141013
+ FAIL  src/pr141-opus-1221-1223.test.ts > pr141 opus repro > 1221: an unrelated owner-row waiter parked while the GET waits does not hold the release back
+Error: the GET was never observed waiting behind holder backend 141015
+      Tests  3 failed | 2 skipped (5)
+loop:       Tests  5 passed (5)
+loop:       Tests  5 passed (5)
+loop:       Tests  5 passed (5)
+loop:       Tests  5 passed (5)
+loop:       Tests  5 passed (5)
+loop:       Tests  5 passed (5)
+loop:       Tests  5 passed (5)
+loop:       Tests  5 passed (5)
+loop:       Tests  5 passed (5)
+loop:       Tests  5 passed (5)
