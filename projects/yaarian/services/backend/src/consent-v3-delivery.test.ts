@@ -102,13 +102,13 @@ describe.skipIf(skipDbTests)("T-030 slice 6b v3 socket protocol (requires compos
     expect((await watch(who, "yaarian.v3")).socket.protocol).toBe("yaarian.v3");
   });
 
-  it("echoes a v3 write once to the writer's v3 sockets with an offer minted at dispatch, and to no v2 socket or friend", async () => {
+  it("echoes a v3 write once to the writer's v3 sockets with the offer the PUT sealed, and to no v2 socket or friend", async () => {
     const f = await friends();
     const [mine3, mine2, theirs3] = [await watch(f.a, "yaarian.v3"), await watch(f.a, "yaarian.v2"), await watch(f.b, "yaarian.v3")];
     const started = performance.now();
     const on = OrderedConsentReply.parse((await write(f, f.a)).json());
     await until(() => mine3.consent().length === 1);
-    expect(mine3.arrived[0]! - started).toBeGreaterThanOrEqual(1_950); // the echo is held to the t+2 s release, never ahead of the reply // an offer is minted from the state at dispatch, so wait before the next write
+    expect(mine3.arrived[0]! - started).toBeGreaterThanOrEqual(1_950); // the echo is held to the t+2 s release, never ahead of the reply
     await write(f, f.a, { enabled: false, writeSeq: 2 });
     await until(() => mine3.consent().length === 2);
     const [first, second] = mine3.consent().map(frame => ServerEventV3.parse(frame));
@@ -131,6 +131,20 @@ describe.skipIf(skipDbTests)("T-030 slice 6b v3 socket protocol (requires compos
     expect(ServerEventV3.parse(v3.consent()[0])).toMatchObject({ v: 3, offer: { mine: true, mutual: false, warmedUp: true, era: 1, ownVersion: 0 } });
     expect(ServerEventV2.parse(v2.consent()[0])).toMatchObject({ v: 2, offer: { mine: true } });
     expect(v2.consent()[0]!.offer).not.toHaveProperty("era");
+  });
+
+  it("1323 never shows the friend's toggle on a v3 socket: recipient off and friend on mints mutual false", async () => {
+    const f = await friends();
+    const a = await watch(f.a, "yaarian.v3");
+    for (const [who, enabled] of [[f.b, true], [f.a, true], [f.a, false]] as const) {
+      expect((await send("PUT", path(f.id, 2), who, { friendshipId: f.id, enabled })).statusCode).toBe(200);
+      // each legacy write is dispatched after the previous one, so the mints below read the toggles of their own step
+      if (who === f.a) await until(() => a.consent().length === (enabled ? 1 : 2));
+    }
+    const [rise, off] = a.consent().map(frame => ServerEventV3.parse(frame));
+    expect(rise).toMatchObject({ offer: { mine: true, mutual: true } });
+    // B is still on, A is off: the offer must not reveal B's toggle through `mutual`
+    expect(off).toMatchObject({ offer: { mine: false, mutual: false } });
   });
 
   it("mirrors non-consent events with v: 3 and gives every socket only frames of its own protocol", async () => {
@@ -161,10 +175,12 @@ describe.skipIf(skipDbTests)("T-030 slice 6b v3 socket protocol (requires compos
       return row;
     });
     try {
-      expect((await write(f, f.a)).statusCode).toBe(200);
+      // Legacy writes: under D-184 a v3 PUT's own echo carries the sealed offer, so only another producer's event is minted at dispatch.
+      const legacy = (who: RegisterResponse, enabled: boolean) => send("PUT", path(f.id, 2), who, { friendshipId: f.id, enabled });
+      expect((await legacy(f.a, true)).statusCode).toBe(200);
       await until(() => paused || a.consent().length > 0);
-      expect((await write(f, f.a, { enabled: false })).statusCode).toBe(200);
-      expect((await write(f, f.b)).statusCode).toBe(200);
+      expect((await legacy(f.a, false)).statusCode).toBe(200);
+      expect((await legacy(f.b, true)).statusCode).toBe(200);
     } finally {
       hook.mockRestore();
       release();

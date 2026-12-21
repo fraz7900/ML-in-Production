@@ -41,7 +41,7 @@ type AnyOffer = CallConsentOffer | OrderedConsentOffer;
 export interface V3Delivery {
   mint(db: PoolClient, account: string, friendshipId: string): Promise<OrderedConsentOffer>;
 }
-// `consentFriendship` marks a consent.updated event (a v3 socket gets its offer minted, never the producer's);
+// `consentFriendship` marks a consent.updated event whose offer a v3 socket gets minted at dispatch, never the producer's;
 // `only` restricts the event to sockets of one protocol (a v3 route's echo is a v3 event, never a v2 one).
 interface EventMeta { consentFriendship?: string; only?: EventProtocol }
 // false drops the delivery. An offer replaces the queued consent offer with one minted at dispatch (D-116).
@@ -149,21 +149,25 @@ export class Delivery {
   }
 
   async event(accounts: string[], body: EventBody, authorize?: AuthorizeDelivery, offer?: CallConsentOffer,
-    only?: EventProtocol): Promise<void> {
+    echo?: OrderedConsentOffer): Promise<void> {
     const eventId = newOpaqueId("evt");
     const frames = new Map<EventProtocol, string>();
-    const meta: EventMeta = { ...(body.type === "consent.updated" && { consentFriendship: body.state.friendshipId }),
-      ...(only && { only }) };
+    // A v3 route's own echo (D-184) carries the offer that route sealed at ingress and is a v3-only event; every other
+    // consent.updated is minted at dispatch for each v3 recipient (D-182 item 4).
+    const meta: EventMeta = echo ? { only: EVENT_PROTOCOL_V3 }
+      : body.type === "consent.updated" ? { consentFriendship: body.state.friendshipId } : {};
     const serialize = (protocol: EventProtocol, minted?: AnyOffer) => {
       const cached = minted ? undefined : frames.get(protocol);
       if (cached) return cached;
       const consent = body.type === "consent.updated";
-      // A v3 consent event always carries an offer minted for this recipient at dispatch; a producer's offer is never used.
-      if (protocol === EVENT_PROTOCOL_V3 && consent && !minted) throw new Error("v3_consent_unminted");
+      // A v3 consent event carries either the offer its own route sealed or one minted for this recipient at dispatch;
+      // a legacy producer's offer is never used.
+      const ordered = minted ?? echo;
+      if (protocol === EVENT_PROTOCOL_V3 && consent && !ordered) throw new Error("v3_consent_unminted");
       const parsed = protocol === EVENT_PROTOCOL
         ? ServerEvent.parse({ ...body, v: SIGNALING_PROTOCOL_VERSION, eventId })
         : protocol === EVENT_PROTOCOL_V3
-          ? ServerEventV3.parse({ ...(consent ? { type: body.type, offer: minted } : body), v: SIGNALING_PROTOCOL_VERSION_V3, eventId })
+          ? ServerEventV3.parse({ ...(consent ? { type: body.type, offer: ordered } : body), v: SIGNALING_PROTOCOL_VERSION_V3, eventId })
           : ServerEventV2.parse({
             ...(consent ? { type: body.type, offer: minted ?? offer } : body),
             v: SIGNALING_PROTOCOL_VERSION_V2, eventId });
@@ -403,12 +407,14 @@ export function registerEvents(app: FastifyInstance, pools: AppPools, delivery: 
           if (!await one(client, "SELECT 1 FROM sessions WHERE token_hash = $1 FOR SHARE", [session.tokenHash])) {
             throw new HttpError(401, "unauthorized");
           }
+          // The producer's verdict applies to every protocol (F-T-030-1302): a revoked rise never reaches a v3 socket. Only
+          // its offer is v2's: a v3 socket keeps the one minted above.
           let minted: AnyOffer | undefined = ordered;
-          if (authorize && mintFor === undefined) {
+          if (authorize) {
             try {
               const verdict = await authorize(client, protocol);
               if (!verdict) return;
-              if (typeof verdict === "object") minted = verdict.offer;
+              if (typeof verdict === "object" && mintFor === undefined) minted = verdict.offer;
             } catch (error) {
               if (error instanceof HttpError && error.status < 500) return;
               throw error;

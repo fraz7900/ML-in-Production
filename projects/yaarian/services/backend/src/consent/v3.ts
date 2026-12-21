@@ -10,7 +10,7 @@ import { deadlineAfter, REQUEST_BUDGET_MS, remainingMs, requestDeadline, type De
 import { viewer } from "../auth/routes.js";
 import { transactWithin, type BudgetCaps } from "../budget.js";
 import { dbNow, lockCallKey, one } from "../db.js";
-import { changeWithin, EVENT_PROTOCOL_V3, type Deliver, type V3Delivery } from "../delivery.js";
+import { changeWithin, type Deliver, type V3Delivery } from "../delivery.js";
 import { keyedActiveFriendship, otherFriend, type FriendRow } from "../friends.js";
 import { HttpError, param, parse, requireSame } from "../http.js";
 import type { Services } from "../services.js";
@@ -90,9 +90,13 @@ async function openPairRequest(db: PoolClient, services: Services, id: string, m
   return { friendship, scope: { friendshipId: id, account: me, friend, era }, arrivedAt };
 }
 
-// Plain read: the friend's own row is never locked, and only the viewer's toggle can show through `mutual`.
-async function consentOn(db: PoolClient, friendshipId: string, account: string): Promise<boolean> {
-  return !!(await one(db, "SELECT 1 FROM consents WHERE friendship_id = $1 AND account_id = $2", [friendshipId, account]));
+// Plain reads: the friend's own row is never locked, and only the viewer's toggle can show through `mutual`.
+// One statement, so one snapshot: `mutual` is true only when both toggles were on at the same instant (F-T-030-1301).
+async function bothToggles(db: PoolClient, { friendshipId, account, friend }: PairScope): Promise<{ mine: boolean; friend: boolean }> {
+  return (await one<{ mine: boolean; friend: boolean }>(db, `
+    SELECT EXISTS (SELECT 1 FROM consents WHERE friendship_id = $1 AND account_id = $2) AS mine,
+      EXISTS (SELECT 1 FROM consents WHERE friendship_id = $1 AND account_id = $3) AS friend
+  `, [friendshipId, account, friend]))!;
 }
 
 async function sealOffer(db: PoolClient, { scope, arrivedAt }: PairRequest, state: Omit<CallConsentState, "revision">, ownVersion: number) {
@@ -105,9 +109,9 @@ async function sealOffer(db: PoolClient, { scope, arrivedAt }: PairRequest, stat
 // The toggle is read BEFORE the warm-up: warm-up only moves from false to true, so a reply with mine=true always has
 // warmedUp=true, whichever writer (a v3 write, or a legacy ON in development) commits in between (F-T-030-1201, 1221).
 async function ownState(db: PoolClient, services: Services, { friendship, scope }: PairRequest) {
-  const mine = await consentOn(db, scope.friendshipId, scope.account);
+  const { mine, friend } = await bothToggles(db, scope);
   const warmedUp = await warmedUpNow(db, friendship, services);
-  const mutual = mine && await consentOn(db, scope.friendshipId, scope.friend);
+  const mutual = mine && friend;
   return { friendshipId: scope.friendshipId, mine, mutual, warmedUp };
 }
 
@@ -148,7 +152,7 @@ async function writeConsent(db: PoolClient, services: Services, arrival: Arrival
   const { mine, mutual, warmedUp, ownVersion } = decision.offer;
   const offer = await sealOffer(db, request, { friendshipId: id, mine, mutual, warmedUp }, ownVersion);
   const state = projectConsentState(id, mine, mutual, warmedUp);
-  deliver([me], (account) => services.delivery.event([account], { type: "consent.updated", state }, undefined, undefined, EVENT_PROTOCOL_V3));
+  deliver([me], (account) => services.delivery.event([account], { type: "consent.updated", state }, undefined, undefined, offer));
   return { status: 200, body: OrderedConsentReply.parse({ offer, high: decision.high }) } as const;
 }
 
