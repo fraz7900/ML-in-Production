@@ -9,7 +9,7 @@ import { registerChat } from "./chat.js";
 import { readConfig, type Config } from "./config.js";
 import { registerConsent, warmEligibleFriendships } from "./consent/routes.js";
 import { enforceEraBarrier } from "./consent/era.js";
-import { registerConsentV3 } from "./consent/v3.js";
+import { orderedDelivery, registerConsentV3 } from "./consent/v3.js";
 import { CLIENT_EXPIRY_MARGIN_MS, DEFAULT_STATEMENT_TIMEOUT_MS, migrate } from "./db.js";
 import { change, Delivery, registerEvents, type Push } from "./delivery.js";
 import { expireRequests, registerFriends } from "./friends.js";
@@ -106,7 +106,7 @@ export function buildApp(options: Options = {}) {
   };
   app.get("/health", async () => ({ ok: true }));
   app.get("/healthz", async () => ({ ok: true }));
-  registerEvents(app, pool, services.delivery, services.rate);
+  registerEvents(app, pool, services.delivery, services.rate, config.CONSENT_V3_ENABLED ? orderedDelivery(services) : undefined);
   registerAuth(app, pool, services.rate);
   registerProfiles(app, services);
   registerFriends(app, services);

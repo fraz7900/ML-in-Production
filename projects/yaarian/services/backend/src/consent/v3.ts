@@ -1,12 +1,13 @@
 import {
   CallConsentConfirm, CallConsentConfirmed, CONSENT_WRITER_HEADER, ConsentNonce, friendshipWarmedUp, FriendshipId,
-  OrderedConsentOffer, OrderedConsentReply, OrderedConsentUpdate, ResourceRevision, type CallConsentState,
+  OrderedConsentOffer, OrderedConsentReply, OrderedConsentUpdate, projectConsentState, ResourceRevision, type CallConsentState,
 } from "@yaarian/shared";
 import type { FastifyInstance } from "fastify";
 import type { PoolClient } from "pg";
 
 import { viewer } from "../auth/routes.js";
 import { dbNow, lockCallKey, one, transact } from "../db.js";
+import { change, EVENT_PROTOCOL_V3, type Deliver, type V3Delivery } from "../delivery.js";
 import { keyedActiveFriendship, otherFriend, type FriendRow } from "../friends.js";
 import { HttpError, param, parse, requireSame } from "../http.js";
 import type { Services } from "../services.js";
@@ -19,7 +20,8 @@ import { issueOffer, openReceipt } from "./receipts.js";
  * when CONSENT_V3_ENABLED is on (app.ts). Lock classes: GET, ON and confirm are pair requests (A shared, P shared, the era
  * row FOR SHARE, the viewer's owner and writer rows FOR UPDATE); OFF also takes the call key C shared, and the pair's live
  * calls FOR SHARE after the writer row, and never ends a call (D-147). No friend row or friend consent row is locked.
- * Warm-up is computed from a snapshot and never persisted here. Events and pushes are slice 6b; nothing is delivered yet.
+ * Warm-up is computed from a snapshot and never persisted here. A v3 write echoes one v3-only `consent.updated` to the
+ * writer's own sockets after COMMIT (slice 6b); there is no friend event or push from v3 until the S3 notice job.
  * The writer and op nonces are never echoed or logged: they appear only in the request.
  */
 interface PairRequest { friendship: FriendRow; scope: OrderedConsentScope }
@@ -55,13 +57,31 @@ async function sealOffer(db: PoolClient, { scope }: PairRequest, state: Omit<Cal
   return OrderedConsentOffer.parse({ ...state, receipt, era: scope.era, ownVersion });
 }
 
-async function readReply(db: PoolClient, request: PairRequest, writer: string) {
-  const { scope } = request;
-  const rows = await loadOrderedConsent(db, scope, writer);
+async function ownState({ scope }: PairRequest, db: PoolClient) {
   const mine = await consentOn(db, scope.friendshipId, scope.account);
   const mutual = mine && await consentOn(db, scope.friendshipId, scope.friend);
-  const state = { friendshipId: scope.friendshipId, mine, mutual, warmedUp: scope.warmedUp };
-  return OrderedConsentReply.parse({ offer: await sealOffer(db, request, state, rows.ownVersion), high: rows.high });
+  return { friendshipId: scope.friendshipId, mine, mutual, warmedUp: scope.warmedUp };
+}
+
+async function readReply(db: PoolClient, request: PairRequest, writer: string) {
+  const rows = await loadOrderedConsent(db, request.scope, writer);
+  return OrderedConsentReply.parse({ offer: await sealOffer(db, request, await ownState(request, db), rows.ownVersion), high: rows.high });
+}
+
+/**
+ * The ordered offer a v3 socket receives for a consent.updated, minted at dispatch for that recipient (D-182 item 4), so
+ * every producer (v3 echo, legacy routes, the warm-up edge) reaches a v3 socket with a valid ordered offer. Pair keys and
+ * the era fence as a pair request, then plain reads only: no owner or writer row is locked.
+ */
+export function orderedDelivery(services: Services): V3Delivery {
+  return {
+    async mint(db, account, friendshipId) {
+      const request = await openPairRequest(db, services, friendshipId, account, false);
+      const owner = (await one<{ own_version: string }>(db,
+        "SELECT own_version::text FROM consent_owners WHERE friendship_id = $1 AND account_id = $2", [friendshipId, account]))!;
+      return sealOffer(db, request, await ownState(request, db), Number(owner.own_version));
+    },
+  };
 }
 
 // A consent OFF locks the pair's live calls FOR SHARE (level 9, after the writer row) so no grant races it; it ends nothing.
@@ -69,7 +89,7 @@ async function lockLiveCalls(db: PoolClient, friendshipId: string): Promise<void
   await db.query("SELECT id FROM calls WHERE friendship_id = $1 AND state IN ('ringing', 'accepted') ORDER BY id FOR SHARE", [friendshipId]);
 }
 
-async function writeConsent(db: PoolClient, services: Services, id: string, me: string, update: OrderedConsentUpdate) {
+async function writeConsent(db: PoolClient, services: Services, deliver: Deliver, id: string, me: string, update: OrderedConsentUpdate) {
   const request = await openPairRequest(db, services, id, me, !update.enabled);
   const rows = await loadOrderedConsent(db, request.scope, update.writer);
   if (!update.enabled) await lockLiveCalls(db, id);
@@ -78,6 +98,8 @@ async function writeConsent(db: PoolClient, services: Services, id: string, me: 
   if (decision.kind === "refused") return { status: 409, body: decision.conflict } as const;
   const { mine, mutual, warmedUp, ownVersion } = decision.offer;
   const offer = await sealOffer(db, request, { friendshipId: id, mine, mutual, warmedUp }, ownVersion);
+  const state = projectConsentState(id, mine, mutual, warmedUp);
+  deliver([me], (account) => services.delivery.event([account], { type: "consent.updated", state }, undefined, undefined, EVENT_PROTOCOL_V3));
   return { status: 200, body: OrderedConsentReply.parse({ offer, high: decision.high }) } as const;
 }
 
@@ -115,7 +137,7 @@ export function registerConsentV3(app: FastifyInstance, services: Services): voi
     const id = param(request, "id", FriendshipId);
     const update = parse(OrderedConsentUpdate, request.body);
     requireSame(update.friendshipId, id);
-    const { status, body } = await transact(pool, (db) => writeConsent(db, services, id, me, update));
+    const { status, body } = await change(pool, (db, deliver) => writeConsent(db, services, deliver, id, me, update));
     return reply.code(status).send(body);
   });
 

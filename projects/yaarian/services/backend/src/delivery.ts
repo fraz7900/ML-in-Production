@@ -1,7 +1,8 @@
 import websocket from "@fastify/websocket";
 import {
-  newOpaqueId, ringIsLive, ServerEvent, ServerEventV2, SessionToken, SIGNALING_PROTOCOL_VERSION,
-  SIGNALING_PROTOCOL_VERSION_V2, StandardPushPayload, VoipPushPayload, type CallConsentOffer, type RingingCall,
+  newOpaqueId, ringIsLive, ServerEvent, ServerEventV2, ServerEventV3, SessionToken, SIGNALING_PROTOCOL_VERSION,
+  SIGNALING_PROTOCOL_VERSION_V2, SIGNALING_PROTOCOL_VERSION_V3, StandardPushPayload, VoipPushPayload,
+  type CallConsentOffer, type OrderedConsentOffer, type RingingCall,
 } from "@yaarian/shared";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Pool, PoolClient } from "pg";
@@ -29,7 +30,17 @@ export type Deliver = {
 
 export const EVENT_PROTOCOL = "yaarian.v1";
 export const EVENT_PROTOCOL_V2 = "yaarian.v2";
-type EventProtocol = typeof EVENT_PROTOCOL | typeof EVENT_PROTOCOL_V2;
+export const EVENT_PROTOCOL_V3 = "yaarian.v3";
+export type EventProtocol = typeof EVENT_PROTOCOL | typeof EVENT_PROTOCOL_V2 | typeof EVENT_PROTOCOL_V3;
+type AnyOffer = CallConsentOffer | OrderedConsentOffer;
+// What a v3 socket needs to mint an ordered offer for one recipient at dispatch (D-182 item 4); set by app.ts only when
+// CONSENT_V3_ENABLED is on. Without it `yaarian.v3` is an unknown subprotocol and no v3 route or event exists.
+export interface V3Delivery {
+  mint(db: PoolClient, account: string, friendshipId: string): Promise<OrderedConsentOffer>;
+}
+// `consentFriendship` marks a consent.updated event (a v3 socket gets its offer minted, never the producer's);
+// `only` restricts the event to sockets of one protocol (a v3 route's echo is a v3 event, never a v2 one).
+interface EventMeta { consentFriendship?: string; only?: EventProtocol }
 // false drops the delivery. An offer replaces the queued consent offer with one minted at dispatch (D-116).
 export type DeliveryVerdict = boolean | { offer: CallConsentOffer };
 // `pair` names the two accounts a keyed authorization checks. The socket send then takes their keys before the session
@@ -41,12 +52,16 @@ export interface AuthorizeDelivery {
 export function keyedAuthorize(pair: readonly [string, string], authorize: (db: PoolClient, protocol: EventProtocol) => Promise<DeliveryVerdict>): AuthorizeDelivery {
   return Object.assign(authorize, { pair });
 }
-type Send = (serialize: (protocol: EventProtocol, offer?: CallConsentOffer) => string, authorize?: AuthorizeDelivery,
-  ring?: RingingCall) => Promise<void>;
+type Send = (serialize: (protocol: EventProtocol, offer?: AnyOffer) => string, authorize?: AuthorizeDelivery,
+  ring?: RingingCall, meta?: EventMeta) => Promise<void>;
 
-function eventProtocol(protocols: Set<string>): EventProtocol | false {
-  if (protocols.has(EVENT_PROTOCOL_V2)) return EVENT_PROTOCOL_V2;
-  return protocols.has(EVENT_PROTOCOL) ? EVENT_PROTOCOL : false;
+// Newest first. v3 is offered only when its handler is present (CONSENT_V3_ENABLED).
+function eventProtocolFor(v3Enabled: boolean) {
+  return (protocols: Set<string>): EventProtocol | false => {
+    if (v3Enabled && protocols.has(EVENT_PROTOCOL_V3)) return EVENT_PROTOCOL_V3;
+    if (protocols.has(EVENT_PROTOCOL_V2)) return EVENT_PROTOCOL_V2;
+    return protocols.has(EVENT_PROTOCOL) ? EVENT_PROTOCOL : false;
+  };
 }
 const WORKERS = 4;
 const MAX_PENDING_DELIVERIES = 256;
@@ -130,17 +145,25 @@ export class Delivery {
     };
   }
 
-  async event(accounts: string[], body: EventBody, authorize?: AuthorizeDelivery, offer?: CallConsentOffer): Promise<void> {
+  async event(accounts: string[], body: EventBody, authorize?: AuthorizeDelivery, offer?: CallConsentOffer,
+    only?: EventProtocol): Promise<void> {
     const eventId = newOpaqueId("evt");
     const frames = new Map<EventProtocol, string>();
-    const serialize = (protocol: EventProtocol, minted?: CallConsentOffer) => {
+    const meta: EventMeta = { ...(body.type === "consent.updated" && { consentFriendship: body.state.friendshipId }),
+      ...(only && { only }) };
+    const serialize = (protocol: EventProtocol, minted?: AnyOffer) => {
       const cached = minted ? undefined : frames.get(protocol);
       if (cached) return cached;
+      const consent = body.type === "consent.updated";
+      // A v3 consent event always carries an offer minted for this recipient at dispatch; a producer's offer is never used.
+      if (protocol === EVENT_PROTOCOL_V3 && consent && !minted) throw new Error("v3_consent_unminted");
       const parsed = protocol === EVENT_PROTOCOL
         ? ServerEvent.parse({ ...body, v: SIGNALING_PROTOCOL_VERSION, eventId })
-        : ServerEventV2.parse({
-          ...(body.type === "consent.updated" ? { type: body.type, offer: minted ?? offer } : body),
-          v: SIGNALING_PROTOCOL_VERSION_V2, eventId });
+        : protocol === EVENT_PROTOCOL_V3
+          ? ServerEventV3.parse({ ...(consent ? { type: body.type, offer: minted } : body), v: SIGNALING_PROTOCOL_VERSION_V3, eventId })
+          : ServerEventV2.parse({
+            ...(consent ? { type: body.type, offer: minted ?? offer } : body),
+            v: SIGNALING_PROTOCOL_VERSION_V2, eventId });
       const frame = JSON.stringify(parsed);
       // A receipt minted at dispatch belongs to one socket's transaction and is never shared.
       if (!minted) frames.set(protocol, frame);
@@ -151,7 +174,7 @@ export class Delivery {
     // once), so at most WORKERS socket-authorization transactions hold DB connections, however many sockets one
     // locked session has. Do not call event() outside the delivery queue without adding a bound.
     for (const account of accounts) {
-      for (const send of [...(this.listeners.get(account) ?? [])]) await send(serialize, authorize, ring);
+      for (const send of [...(this.listeners.get(account) ?? [])]) await send(serialize, authorize, ring, meta);
     }
   }
 
@@ -277,7 +300,8 @@ export async function change<T>(
   return result;
 }
 
-export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Delivery, rate: RateLimiter): void {
+export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Delivery, rate: RateLimiter, v3?: V3Delivery): void {
+  const eventProtocol = eventProtocolFor(v3 !== undefined);
   if (!deliveryQueues.has(pool)) deliveryQueues.set(pool, new DeliveryQueue(delivery.warnDropped));
   const revocations = new Revocations(pool);
   // Structural bound: socket-authorization transactions never hold more than WORKERS pool connections.
@@ -325,16 +349,26 @@ export function registerEvents(app: FastifyInstance, pool: Pool, delivery: Deliv
         expiryTimer = setTimeout(() => { void current(pool).then(scheduleExpiry).catch(close); }, delay);
         expiryTimer.unref();
       };
-      const send: Send = (serialize, authorize, ring) => {
+      const send: Send = (serialize, authorize, ring, meta) => {
+        if (meta?.only && meta.only !== protocol) return sequence;
+        const mintFor = protocol === EVENT_PROTOCOL_V3 ? meta?.consentFriendship : undefined;
         sequence = sequence.then(() => authorizations.run(() => transactWithin(pool, SOCKET_AUTHORIZE_BUDGET_MS, async (client) => {
           if (socket.readyState !== socket.OPEN) return;
-          // Keys before the session row (design section 3). The budget bounds every wait of this transaction.
-          if (authorize?.pair) await lockPairKeys(client, [...authorize.pair], "shared");
+          let ordered: OrderedConsentOffer | undefined;
+          if (mintFor !== undefined) {
+            // The mint takes the pair keys itself (A, P, era row), so it runs before the session row (design section 3).
+            try {
+              ordered = await v3!.mint(client, session.accountId, mintFor);
+            } catch (error) {
+              if (error instanceof HttpError && error.status < 500) return;
+              throw error;
+            }
+          } else if (authorize?.pair) await lockPairKeys(client, [...authorize.pair], "shared");
           if (!await one(client, "SELECT 1 FROM sessions WHERE token_hash = $1 FOR SHARE", [session.tokenHash])) {
             throw new HttpError(401, "unauthorized");
           }
-          let minted: CallConsentOffer | undefined;
-          if (authorize) {
+          let minted: AnyOffer | undefined = ordered;
+          if (authorize && mintFor === undefined) {
             try {
               const verdict = await authorize(client, protocol);
               if (!verdict) return;
