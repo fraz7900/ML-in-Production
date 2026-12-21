@@ -1,0 +1,95 @@
+{
+  "head": "dc5974945239dc44ef5073a59cd9cf95b4b46cd1",
+  "verdict": "PASS",
+  "summary": "PASS under D-195. All three required CI checks succeeded (50713261617 and 50713261624). Two serial route runs passed 17/17 each (67.23 s and 65.61 s) after sandbox loopback access was granted. Paired GET ON/OFF times were 2006/2005 and 2002/2002 ms, OFF was 2003/2003 ms. No friend-dependent timing observed. Only the two original slow-upload bounds failed as accepted. 1461 and 1462 remain in the backlog. No new gating findings.",
+  "findings": [
+    {
+      "id": "F-T-030-1241",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 172,
+      "title": "Early v3 errors wait for W5 release",
+      "evidence": "Malformed, oversized, unsupported and unauthenticated requests returned 400/413/415/401 in 2002–2006 ms with one send and response each. Legacy malformed requests took 5–6 ms.",
+      "test": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts 1241, ship/reports/review-artifacts/T-030/pr141-confirm-astra-probes.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1242",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 207,
+      "title": "Confirm can still return 503 after the ingress deadline while reading the body",
+      "evidence": "A 1500 ms body with a 1200 ms rate check returned 503 at 2003 ms. The check settled at 2711 ms with zero later pool checkouts and generation unchanged. The two original <2250 ms assertions failed only for 2700 ms uploads. Injection took 2705 ms. Loopback final chunk at 2704 ms, headers at 2706 ms. Paired ON/OFF 503s took 2510/2512 and 2705/2706 ms with zero pool checkouts.",
+      "test": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts 1242, pr141-r3-astra-probe.ts, pr141-r3-opus-probe.test.ts, pr141-confirm-astra-paired.ts, ship/reports/review-artifacts/T-030/pr141-confirm-astra-probes.log",
+      "decision": "D-195",
+      "accepted": true,
+      "note": "slow-client-body case accepted by D-195; the rate-check part is fixed"
+    },
+    {
+      "id": "F-T-030-1243",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+      "line": 317,
+      "title": "Successful OFF must preserve ringing",
+      "evidence": "Both runs passed both contention checks and the successful OFF at base 2. The test requires 200, mine=false and a still-ringing call.",
+      "test": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts lines 310–318",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1261",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+      "line": 89,
+      "title": "Global clock and database time spies must run alone",
+      "evidence": "The dbNow and Date.now spies run in plain it cases. The grouping probe showed no serial overlap and both route runs passed.",
+      "test": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts lines 89 and 128, ship/reports/review-artifacts/T-030/pr141-confirm-astra-probes.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1262",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+      "line": 345,
+      "title": "Pin the cumulative two-second transaction budget",
+      "evidence": "Both runs passed the chained era, owner and writer lock test. It requires 503 within [1950,2500) ms and unchanged version 1.",
+      "test": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts lines 345–368",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1461",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 189,
+      "title": "A v3 request whose body alone outlasts the 2 s budget is answered after the body, not at t+2 s",
+      "evidence": "Same accepted limit as 1242. The 2500 ms streamed PUT returned 503 at 2503 ms. Paired slow confirms returned 1–8 ms after their final chunks. Document the W5 limit in the later docs PR.",
+      "test": "pr141-r3-opus-probe.test.ts, pr141-confirm-astra-paired.ts, ship/reports/review-artifacts/T-030/pr141-confirm-astra-probes.log",
+      "decision": "D-195",
+      "backlog": true
+    },
+    {
+      "id": "F-T-030-1462",
+      "severity": "MINOR",
+      "class": "out-of-diff",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/limits.ts",
+      "line": 20,
+      "title": "Route tests register users through the shared Redis rate limiter, so a Redis client error fails unrelated tests with 503",
+      "evidence": "The prior repeat log records five registration failures with 503 instead of 201. Registration uses the shared Redis limiter, which maps Redis errors to 503. Neither confirmation run reproduced this. The reviewed delta leaves registration and limits.ts unchanged.",
+      "test": "ship/reports/review-artifacts/T-030/pr141-r3-opus-repeat-runs.log",
+      "decision": "D-195",
+      "backlog": true
+    }
+  ]
+}

@@ -1612,3 +1612,8 @@ WSL (as your normal user):
   - New MINORs, backlog: 2361 (out-of-diff: sections 2 and 5 still describe exclusive orphan removal) and 2362 (no
     committed test pins close-waits-for-startup; Opus's probe tests 1 and 4 could be adopted).
   - After #143 merges, #144 (stacked) needs to be retargeted to main and get a merge-main chore.
+- ~22:20 Dec 20:
+  - #141 Astra confirmation PASS citing D-195, recorded as T-030.44 (18cf9409, at dc59749).
+  - #141 now has PASS records at dc59749 (Opus T-030.42, Astra T-030.44); the older FAIL is T-030.39. CI is green.
+  - #141's base is still #139's branch. After #139 merges: retarget #141 to main and run its merge-main chore. The
+    head then changes, so restack checks are needed before any merge.
