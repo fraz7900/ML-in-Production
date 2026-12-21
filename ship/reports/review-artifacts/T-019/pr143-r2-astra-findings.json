@@ -1,0 +1,50 @@
+{
+  "summary": "PASS. PR #143 CRITICAL round 2, 2e94218..8de9871bf78b01c0fb91f111b37140cfd122832b. Tests-only commit 615e3c5 preceded fixes. Four distinct findings fixed. No new or regression findings. Individual backend files passed at head (webhook-close 2, webhook-startup 5, config-livekit 74, join-check-doc 2). Initial sandbox EPERM in head.log was resolved by rerunning both listener files with loopback access in loopback.log. Reverts and restoration used isolated git archives. No Docker or full suite.",
+  "findings": [
+    {
+      "id": "F-T-019-2301",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/app.ts",
+      "line": 210,
+      "title": "Shutdown waits for webhook startup and prevents late binding or route registration (also F-T-019-2321)",
+      "evidence": "At 615e3c5 webhook-close.test.ts:93 saw an open port after timeout and close. Both cases passed after restoring 8de9871. Lines 161–181 check closing after migration, bind and startup. The pending listener is closed locally before publication or by onClose once published. The race probe held a real bind and two simulated migration outcomes past plugin timeout. Two closes per app stayed pending until release, then all six resolved with one listener close, no open listener and no late call routes. The original Opus probe releases only after awaiting close, which would itself prevent settlement under the new contract. The committed reproduction releases independently. See red-close, restored, loopback and race logs with the same prefix.",
+      "test": "ship/reports/review-artifacts/T-019/pr143-r2-astra-race.mjs"
+    },
+    {
+      "id": "F-T-019-2302",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/config.ts",
+      "line": 69,
+      "title": "Disabled webhooks release the API port (also F-T-019-2324)",
+      "evidence": "Both disabled PORT=3001 cases failed at 615e3c5. All 74 config-livekit tests passed on restoration. The edited test retains the exact conflict code at 4000 and success at zero with the listener enabled. The previous disabled equal-port rejection would contradict the corrected rule. The independent probe also checks disabled zero, 3001 and 4000 in dev/test and five conflict variants per staging and production with valid controls. All passed. See port, red-config-livekit and restored-doc-config logs.",
+      "test": "ship/reports/review-artifacts/T-019/pr143-r2-astra-port.mjs"
+    },
+    {
+      "id": "F-T-019-2322",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 33,
+      "title": "M1 exclusive scope and deferred orphan cleanup are documented",
+      "evidence": "Section 1 now identifies the dedicated deployment assertion and the same counted ignore as own_calls. Section 4.4 cleanup is post-M1. The comment at src/rooms/join-check.ts:172 agrees. The section 1 test failed on the tests-only snapshot and the separate comment check failed on the old comment. Both passed after restoration. The round-1 scope-noop file passed for both scopes with 204, an ignored count and no media calls. See comment, restored and restored-doc-config logs.",
+      "test": "ship/reports/review-artifacts/T-019/pr143-r2-astra-comment.mjs"
+    },
+    {
+      "id": "F-T-019-2323",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/join-check.md",
+      "line": 186,
+      "title": "Section 4.5 states the D-188 M1 sweep restriction",
+      "evidence": "The old required-outside-dev/test wording failed join-check-doc.test.ts on 615e3c5. Restored section 4.5 explicitly says staging and production refuse the sweep and the gates are post-M1. Both document tests passed. See restored-doc-config.log.",
+      "test": "ship/reports/review-artifacts/T-019/pr143-r2-astra-red-join-check-doc.log"
+    }
+  ],
+  "verdict": "PASS"
+}

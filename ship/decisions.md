@@ -3664,3 +3664,35 @@ six are the recommended options"). The operator's message, quoted:
         at this head.
       - This unblocks #139 -> #141 -> #142 -> T-029 S2 about 30 minutes sooner and ends the review loop on a
         diagnostic-only edge.
+
+## D-193 (PENDING; asked 2026-12-20 ~22:55 EST): T-030 slice 6a (#141) after the D-186 narrow pass
+
+- Asked by: the orchestrator. The D-186 pass was the human-approved last pass. Earlier messages to the operator called
+  this question "D-191"; that number was never used.
+- Facts:
+  - #141 is at dc59749. Serial suite 734/734, check.sh 0, CI green.
+  - Astra FAIL (ship/reviews/T-030.39) and Opus PASS (T-030.42). Both confirm that 1241, 1243, 1261 and 1262 are
+    fixed.
+  - Both agree the rate-check part of 1242 is fixed: a slow rate check now gets its 503 at t+2 s.
+  - Both measured the same remaining behaviour: when the CLIENT itself takes longer than 2 s to send the request
+    body, the 503 goes out when the body has arrived (2.5-2.7 s), not at t+2 s.
+    - Astra keeps 1242 open as MAJOR, because W5 says t+2 s. Under section 5 the finding stands and the gate fails.
+    - Opus files the same behaviour as F-T-030-1461 (MINOR, pre-existing). The delay is the sender's own upload
+      time, so it reveals nothing about the friend's toggle or any server state; W5 exists to hide friend-dependent
+      timing.
+  - Opus adds F-T-030-1462 (MINOR, out-of-diff, backlog): the route tests register accounts through the shared Redis
+    rate limiter, so a Redis client error fails unrelated tests (seen in 1 of 16 local runs).
+  - #142 (6b) is stacked on #141; #141 is stacked on #139 (D-192 pending).
+- Question 1. How should the slow-body case of 1242 be handled?
+  (a) One more pass by the slice-6 implementer, then ONE Astra + ONE Opus check of that delta.
+      - On v3 routes, start a timer at ingress that answers 503 at t+2 s and closes the connection even while the body
+        is still arriving.
+      - Commit Astra's slow-body repro first.
+      - Fully meets W5's wording. Costs about 45-60 minutes, and touching connection handling could raise new
+        findings.
+  (b) RECOMMENDED. Accept it as a known limit of W5: a reply can be later than t+2 s only by the client's own
+      upload time. That leaks nothing, because it depends on nothing but the sender's connection.
+      - Record it in client-sync.md W5 notes later, in a docs PR. 1461 and 1462 go to the backlog.
+      - Then ONE fresh Astra confirmation at dc59749 that records PASS citing D-193. Opus already has PASS at this
+        head.
+      - Unblocks #141, then #142, sooner.

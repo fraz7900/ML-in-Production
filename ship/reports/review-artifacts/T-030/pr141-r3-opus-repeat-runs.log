@@ -1,0 +1,41 @@
+== run 1
+      Tests  17 passed (17)
+== run 2
+      Tests  17 passed (17)
+== run 3
+      Tests  17 passed (17)
+== run 4
+      Tests  17 passed (17)
+== run 5
+      Tests  17 passed (17)
+== run 6
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > fences the era over HTTP: a stale process serves nothing, and a restore resets, refuses old-era writes and receipts (2043)
+AssertionError: expected 503 to be 201 // Object.is equality
+ FAIL  src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > OFF takes the call key shared and the live calls FOR SHARE; ON takes neither, and OFF never ends a call
+AssertionError: expected 503 to be 201 // Object.is equality
+ FAIL  src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > seals the offer expiry at t+60 s from ingress however long the lock wait (W5, F-T-030-1202)
+AssertionError: expected 503 to be 201 // Object.is equality
+ FAIL  src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > is not mounted when the switch is off: 404 for the v3 routes, the v2 route unchanged
+AssertionError: expected 503 to be 201 // Object.is equality
+ FAIL  src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1262 the cumulative 2 s budget ends a PUT whose chained waits are each under the 1 s cap, and it rolls back
+AssertionError: expected 503 to be 201 // Object.is equality
+      Tests  5 failed | 12 passed (17)
+== run 7
+      Tests  17 passed (17)
+== run 8
+      Tests  17 passed (17)
+== run 9
+      Tests  17 passed (17)
+== run 10
+      Tests  17 passed (17)
+== rerun 1 21:46:12
+      Tests  17 passed (17)
+== rerun 2 21:47:18
+      Tests  17 passed (17)
+== rerun 3 21:48:24
+      Tests  17 passed (17)
+== rerun 4 21:49:30
+      Tests  17 passed (17)
+== rerun 5 21:50:36
+      Tests  17 passed (17)

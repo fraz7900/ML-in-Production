@@ -1,0 +1,136 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1g-i-r2-astra/projects/yaarian/services/backend
+
+ ❯ src/webhook-close.test.ts (2 tests | 2 failed) 15ms
+   ❯ close while the webhook plugin awaits a slow migration (requires compose; YAARIAN_DB_TESTS=0 skips) (2)
+     × leaves no webhook listener when app.close() is issued during the migration 11ms
+     × leaves no webhook listener when ready() timed out on the migration and close() was issued afterwards 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/webhook-close.test.ts > close while the webhook plugin awaits a slow migration (requires compose; YAARIAN_DB_TESTS=0 skips) > leaves no webhook listener when app.close() is issued during the migration
+Error: connect EPERM 127.0.0.1:5432 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ isolatedDatabase src/test-db.ts:17:11
+     15|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     16|   try {
+     17|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     18|       try {
+     19|         await admin.query(`CREATE DATABASE ${TEST_DATABASE}`);
+ ❯ slowMigrationApp src/webhook-close.test.ts:59:14
+ ❯ src/webhook-close.test.ts:72:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/webhook-close.test.ts > close while the webhook plugin awaits a slow migration (requires compose; YAARIAN_DB_TESTS=0 skips) > leaves no webhook listener when ready() timed out on the migration and close() was issued afterwards
+Error: connect EPERM 127.0.0.1:5432 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ isolatedDatabase src/test-db.ts:17:11
+     15|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     16|   try {
+     17|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     18|       try {
+     19|         await admin.query(`CREATE DATABASE ${TEST_DATABASE}`);
+ ❯ slowMigrationApp src/webhook-close.test.ts:59:14
+ ❯ src/webhook-close.test.ts:86:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  21:50:09
+   Duration  1.05s (transform 57%, import 41%, tests 2%)
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1g-i-r2-astra/projects/yaarian/services/backend
+
+ ❯ src/webhook-startup.test.ts (5 tests | 4 failed) 5195ms
+   ❯ webhook listener ordering and startup (4)
+     × binds the webhook listener before the call and token routes are registered 156ms
+     × serves the webhook on its own port and not on the API server, and closes both together 11ms
+     × aborts startup when the webhook port is occupied, before the API listens and before any route exists 5005ms
+   ❯ own_calls scope through the bound listener (requires compose; YAARIAN_DB_TESTS=0 skips) (1)
+     × answers 204, counts the event and touches no LiveKit room for a room that is no call of this database 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/webhook-startup.test.ts > webhook listener ordering and startup > binds the webhook listener before the call and token routes are registered
+ FAIL  src/webhook-startup.test.ts > webhook listener ordering and startup > serves the webhook on its own port and not on the API server, and closes both together
+Error: listen EPERM: operation not permitted 127.0.0.1
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/webhook-startup.test.ts > webhook listener ordering and startup > aborts startup when the webhook port is occupied, before the API listens and before any route exists
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/webhook-startup.test.ts:64:3
+     62|   });
+     63|
+     64|   it("aborts startup when the webhook port is occupied, before the API…
+       |   ^
+     65|     const { port } = await occupy();
+     66|     const app = track(buildApp({ config: webhookConfig({ LIVEKIT_WEBHO…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/webhook-startup.test.ts > own_calls scope through the bound listener (requires compose; YAARIAN_DB_TESTS=0 skips) > answers 204, counts the event and touches no LiveKit room for a room that is no call of this database
+Error: connect EPERM 127.0.0.1:5432 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ isolatedDatabase src/test-db.ts:17:11
+     15|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     16|   try {
+     17|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     18|       try {
+     19|         await admin.query(`CREATE DATABASE ${TEST_DATABASE}`);
+ ❯ src/webhook-startup.test.ts:78:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:2306:21
+ ❯ listenInCluster node:net:2437:12
+ ❯ node:net:2666:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:90:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }
+This error originated in "src/webhook-startup.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "aborts startup when the webhook port is occupied, before the API listens and before any route exists". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 1 passed (5)
+     Errors  1 error
+   Start at  21:50:10
+   Duration  5.53s (tests 95%, import 3%, transform 1%)
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1g-i-r2-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  74 passed (74)
+   Start at  21:50:16
+   Duration  426ms (tests 52%, import 29%, transform 17%, worker 1%)
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1g-i-r2-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  21:50:16
+   Duration  126ms (transform 57%, import 26%, tests 9%, worker 7%)
+

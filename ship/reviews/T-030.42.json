@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "PASS",
+  "reviewed_head": "dc5974945239dc44ef5073a59cd9cf95b4b46cd1",
+  "base": "8610050dbe8e2d194c49e260771b35420d05f91f",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "324ec4f1-fd19-48e0-9d91-d8a83ebe1895"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/receipts.ts",
+    "projects/yaarian/services/backend/src/consent/v3.ts"
+  ],
+  "written_at": "2026-12-21T02:53:45.127340+00:00",
+  "gate": "PASS",
+  "findings": {
+    "review": "PR #141 (T-030 slice 6a) Opus second reviewer, round 3: delta check of the D-186 narrow pass, 47e1ab8..dc59749 (916aa99 reproductions, dc59749 fixes). CRITICAL (consent/**).",
+    "head": "dc5974945239dc44ef5073a59cd9cf95b4b46cd1",
+    "verdict": "PASS",
+    "summary": "All five round-2 findings are fixed, and each fix is guarded by a committed test that a mutant turns red: 1241 (onSend hold off: 400 at 1.97 ms), 1242 (unbounded rate check: 503 at 2714 ms), 1243 (OFF ends ringing calls: 'ended'), 1262 (remaining budget replaced by 12 s: 200 instead of 503). For 1261, the clock and spy tests (1201, 1203, 1241, 1242, 1262, era) are plain `it`, and a vitest grouping probe confirms a plain `it` never overlaps an `it.concurrent`. CI at 916aa99 had the 1241 and 1242 tests red and nothing else (run 50711349862). CI at dc59749 is green (check 50713261617, yaarian 50713261624: 739 backend tests; the implementer reported 734 locally, a count I did not reproduce because full suites were out of scope). Typecheck and lint pass. Routes file: 17/17 on the first run, then 14 of 15 further serial runs passed. The one failed run had 5 tests get 503 from POST /v1/accounts (registration, not a v3 route), from the era test to the end of the file. That 503 can only come from RateLimiter.check, i.e. a Redis client error, while other agents' suites shared the stack; the Redis server logged nothing and stayed up 21 h. Five instrumented reruns did not reproduce it; recorded as out-of-diff F-T-030-1462. Checks the brief asked for: (a) timing leak: the onSend hold reads only the ingress deadline (no state branch), and every v3 reply observed lands at 2002 ms (200 GET, 400 malformed PUT and confirm, 415-class 400, 413); (b) double send: one onSend per request across all cases, and no already-sent warning in the app log; (c) non-v3 routes: v1/v2 consent PUT, v2 confirm and POST /v1/accounts with a malformed body answer in 0.8-1.6 ms (the hook requires both a /v3/friendships/ route and an ingress deadline, which markIngress sets only for consent routes); (d) after the 1242 503 at 2002 ms, no pool.connect is made and the owner generation is unchanged. The only work still running is the dropped rate check (settled at 2707 ms), i.e. at most one Redis INCR bounded by ioredis' 1500 ms commandTimeout. It counts the attempt but touches no database, which the code comment documents. One pre-existing MINOR (1461: a slow body alone answers after the body, at 2502 ms). No new or regression finding.",
+    "findings": [
+      {
+        "id": "F-T-030-1241",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+        "line": 172,
+        "title": "Fastify body errors bypass the W5 release time",
+        "evidence": "An onSend hook holds every reply on a /v3/friendships/ route with an ingress deadline to ingress+2 s. Probe: malformed PUT 400, malformed confirm 400, text/plain 400 and 2 MiB 413 all answered at 2002.3-2002.7 ms, each sent once with no already-sent warning. Mutant (hook skips the wait): the committed 1241 test fails (400 in 1.97 ms). CI at 916aa99 failed this test (1.28 ms); CI at dc59749 passes it.",
+        "test": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts '1241 W5 holds malformed JSON errors to release'; ship/reports/review-artifacts/T-030/pr141-r3-opus-probe.test.ts; pr141-r3-opus-mutants.log",
+        "decision": "D-186"
+      },
+      {
+        "id": "F-T-030-1242",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+        "line": 59,
+        "title": "Confirm can wait past the ingress deadline on rate limiting",
+        "evidence": "beforeDeadline races the rate check against the remaining ingress budget and throws the class 503 at zero, before any transaction. Probe (1500 ms body plus a 1200 ms rate check): 503 at 2002 ms, 0 pool.connect calls after the reply, owner generation unchanged; the dropped rate check settles at 2707 ms (a Redis INCR at most, no DB work). Mutant (plain await rate.check): the committed 1242 test fails (2714 ms). CI at 916aa99 failed it (2707 ms).",
+        "test": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts '1242 W5 bounds confirm rate check after slow body'; pr141-r3-opus-probe.test.ts '1242 race'; pr141-r3-opus-mutants.log",
+        "decision": "D-186"
+      },
+      {
+        "id": "F-T-030-1243",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 317,
+        "title": "The live-call test no longer exercises a successful OFF",
+        "evidence": "Line 317 adds a successful OFF (reply() asserts 200, offer.mine false) while the call is ringing, before the 'ringing' assertion; both 503 timeout checks are kept. Astra's mutant (OFF ends ringing calls after lockLiveCalls) makes the test fail: expected 'ended' to be 'ringing'. Nothing was weakened or deleted in the test diff; the only other test changes are two it.concurrent -> it and added tests.",
+        "test": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts 'OFF takes the call key shared ... OFF never ends a call'; pr141-r3-opus-mutants.log",
+        "decision": "D-186"
+      },
+      {
+        "id": "F-T-030-1261",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 89,
+        "title": "The clock-mocking tests overlapped the concurrent route tests",
+        "evidence": "Every global spy (dbNow in 1201, Date.now +59 s in 1203, the RateLimiter.prototype spy in 1241/1242) and every era-row holder (era test, 1262) is in a plain `it`. No vitest config enables sequence.concurrent. Probe: a plain `it` placed between `it.concurrent` tests never overlaps them, while concurrent tests in the same group do. In 15 serial runs the Date.now/budget 503 did not recur; the one failed run has a different mechanism (F-T-030-1462).",
+        "test": "pr141-r3-opus-probe.test.ts 'r3 vitest grouping'; pr141-r3-opus-repeat-runs.log",
+        "decision": "D-186"
+      },
+      {
+        "id": "F-T-030-1262",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+        "line": 345,
+        "title": "No committed test covers the cumulative 2 s W5 deadline",
+        "evidence": "The committed test chains era, owner and writer row waits released 0.9 s apart (each under the 1 s cap) and asserts 503 within [1950, 2500) ms and no version change. Mutant (transactWithin given 12 000 ms instead of the remaining budget): fails with 200 instead of 503.",
+        "test": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts '1262 the cumulative 2 s budget ...'; pr141-r3-opus-mutants.log",
+        "decision": "D-186"
+      },
+      {
+        "id": "F-T-030-1461",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+        "line": 189,
+        "title": "A v3 request whose body alone outlasts the 2 s budget is answered after the body, not at t+2 s",
+        "evidence": "Probe: a valid PUT whose body is streamed at 2.5 s gets 503 at 2502 ms. No work is done after zero (auth and transaction refuse an expired budget), and the timing depends only on the client's own sending, so nothing about server or friend state shows through. This is the body half of the W5 'abort at zero' wording that 1242 covered for the rate check. It was already present at 47e1ab8 and is not touched by the delta. Smallest fix: for the v3 consent routes, a timer started in onRequest that answers 503 at ingress+2 s if the handler has not started, closing the connection instead of reading the rest of the body. Or document that the client's own body time can push its reply past t+2 s.",
+        "test": "ship/reports/review-artifacts/T-030/pr141-r3-opus-probe.test.ts 'a slow body alone (2.5 s)'; pr141-r3-opus-probe-run.log",
+        "decision": "D-186"
+      },
+      {
+        "id": "F-T-030-1462",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/limits.ts",
+        "line": 20,
+        "title": "Route tests register users through the shared Redis rate limiter, so a Redis client error fails unrelated tests with 503",
+        "evidence": "In run 6 of 10 serial runs at dc59749 (about 21:37-21:39 EST, while other agents' suites ran on the shared stack), 5 tests failed at their first user() call: 'expected 503 to be 201' from POST /v1/accounts. The failures ran from the era test through 1262, the last test. Registration takes no deadline or admission path and maps pg errors to 500, so the 503 can only be RateLimiter.check's catch (an ioredis error). The Redis server stayed up 21 h and logged no error. Five reruns with that catch instrumented (restored afterwards) did not reproduce it. The delta does not touch registration, limits.ts or Redis, and the v3 onSend hook does not apply to /v1/accounts. Smallest fix: in the test helper, create accounts by direct insert, as friendships already are, or give the test app a fake RateLimiter, so these tests do not depend on Redis.",
+        "test": "ship/reports/review-artifacts/T-030/pr141-r3-opus-repeat-runs.log",
+        "decision": "D-186"
+      }
+    ],
+    "commands": [
+      "cd projects/yaarian && npm ci --ignore-scripts && npm run build:shared && npm run typecheck && npm run lint",
+      "cd projects/yaarian/services/backend && npx vitest run src/consent-v3-routes.test.ts   (x16 serially: 15 x 17/17, 1 x 12/17 see F-T-030-1462)",
+      "R3_MUT=<1241|1242|1243|1262> npx vitest run src/consent-v3-routes.test.ts -t <test>   (pr141-r3-opus-mutations.patch; all four red)",
+      "npx vitest run --root <worktree>/data/r3-opus probe.test.ts   (pr141-r3-opus-probe.test.ts placed at <worktree>/data/r3-opus/ with a node_modules symlink to projects/yaarian/node_modules; 11/11)"
+    ]
+  }
+}

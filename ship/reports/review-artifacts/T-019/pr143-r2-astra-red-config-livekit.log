@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1g-i-r2-astra/.review-scratch/pr143/projects/yaarian/services/backend
+
+9:50:31 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1g-i-r2-astra/.review-scratch/pr143/projects/yaarian/services/backend/src/config-livekit.test.ts
+9:50:31 PM [vite] (ssr) warning: [TSCONFIG_ERROR] Failed to load tsconfig '../../tsconfig.base.json': Tsconfig not found
+
+  Plugin: vite:oxc
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1g-i-r2-astra/.review-scratch/pr143/projects/yaarian/services/backend/src/config.ts
+ ❯ src/config-livekit.test.ts (74 tests | 2 failed) 95ms
+   ❯ LiveKit webhook listener port (10)
+     × development: lets the API use PORT=3001 and any shared port while the webhook is disabled 3ms
+     × test: lets the API use PORT=3001 and any shared port while the webhook is disabled 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/config-livekit.test.ts > LiveKit webhook listener port > development: lets the API use PORT=3001 and any shared port while the webhook is disabled
+ FAIL  src/config-livekit.test.ts > LiveKit webhook listener port > test: lets the API use PORT=3001 and any shared port while the webhook is disabled
+ZodError: [
+  {
+    "code": "custom",
+    "path": [
+      "LIVEKIT_WEBHOOK_PORT"
+    ],
+    "message": "livekit_webhook_port_conflict"
+  }
+]
+ ❯ readConfig src/config.ts:90:191
+
+ ❯ src/config-livekit.test.ts:99:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 72 passed (74)
+   Start at  21:50:31
+   Duration  320ms (tests 39%, transform 38%, import 22%, worker 1%)
+
