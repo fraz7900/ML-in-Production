@@ -7,7 +7,7 @@ import type { PoolClient } from "pg";
 import type { Session } from "../auth/routes.js";
 import type { Config } from "../config.js";
 import { consents, warmUp } from "../consent/routes.js";
-import { blocked, dbNow, lockAccounts, one, transact, type Account } from "../db.js";
+import { blocked, dbNow, lockPairKeys, one, readAccounts, transact, type Account, type Db } from "../db.js";
 import { change, type Deliver, type Delivery } from "../delivery.js";
 import { lockActiveFriendship, otherFriend, type FriendRow } from "../friends.js";
 import { HttpError, param, parse, requireSame } from "../http.js";
@@ -17,6 +17,7 @@ import {
 } from "../rooms/media.js";
 import type { Services } from "../services.js";
 import { acceptDigest, bearerSession, isAcceptingSession, wantsCallView, withMarker } from "./accept-session.js";
+import { isTerminalCall, terminalAction } from "./terminal.js";
 
 export interface CallRow {
   id: string;
@@ -46,15 +47,37 @@ function callReply(request: FastifyRequest, reply: FastifyReply, session: Sessio
   return withMarker(callView(row), row, session, wantsCallView(request));
 }
 
+// The call mutation class (design section 3): A shared for both accounts and P shared (lockPairKeys), then the call row FOR UPDATE.
+// No account FOR UPDATE: the account status is a plain read under A shared. The join check keeps its own prelock (inbox row, keys,
+// account rows, call row) and re-enters these keys here, which PostgreSQL grants at once, so its order is unchanged.
 export async function lockCall(db: PoolClient, id: string, viewerId?: string) {
   const initial = await one<CallRow>(db, "SELECT * FROM calls WHERE id = $1", [id]);
   if (!initial || (viewerId && viewerId !== initial.caller && viewerId !== initial.callee)) {
     throw new HttpError(404, "not_found");
   }
-  const accounts = await lockAccounts(db, initial.caller, initial.callee);
+  await lockPairKeys(db, [initial.caller, initial.callee], "shared");
+  const accounts = await readAccounts(db, initial.caller, initial.callee);
   const call = (await one<CallRow>(db, "SELECT * FROM calls WHERE id = $1 FOR UPDATE", [id]))!;
   const friendship = (await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [call.friendship_id]))!;
   return { call, accounts, friendship, now: await dbNow(db) };
+}
+
+// The call read class (design section 3, H-150): one plain statement, no key and no row lock. A ringing row past its window reads
+// as expired and an accepted one past its deadline as ended; the sweeps and the next mutation persist both.
+export async function readCall(db: Db, id: string, requester: string, maxDurationMinutes: number) {
+  const row = await one<CallRow & { projected_state: Call["state"]; requester_status: Account["status"] | null }>(db, `
+    SELECT c.*, CASE
+        WHEN c.state = 'ringing' AND c.ring_expires_at <= clock_timestamp() THEN 'expired'
+        WHEN c.state = 'accepted' AND LEAST(COALESCE(c.accepted_at, c.created_at), c.ring_expires_at)
+          + $3 * interval '1 minute' <= clock_timestamp() THEN 'ended'
+        ELSE c.state END AS projected_state,
+      (SELECT status FROM accounts WHERE id = $2) AS requester_status
+    FROM calls c WHERE c.id = $1
+  `, [id, requester, maxDurationMinutes]);
+  if (!row || (requester !== row.caller && requester !== row.callee)) throw new HttpError(404, "not_found");
+  if (row.requester_status !== "active") throw new HttpError(401, "unauthorized");
+  const { projected_state: state, requester_status: _status, ...call } = row;
+  return { ...call, state };
 }
 
 export async function relationship(db: PoolClient, friendship: FriendRow, accounts: Map<string, Account>,
@@ -303,16 +326,8 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
 
   app.get("/v1/calls/:callId", async (request, reply) => {
     const session = await bearerSession(pool, request);
-    const me = session.accountId;
     const id = param(request, "callId", CallId);
-    const current = await change(pool, async (db, deliver) => {
-      const { call, now, accounts } = await lockCall(db, id, me);
-      const fresh = await expireCall(db, services, deliver, call, now);
-      if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized", true);
-      if (fresh.cleanupPending) throw new HttpError(503, "internal", true);
-      return fresh;
-    });
-    return callReply(request, reply, session, current);
+    return callReply(request, reply, session, await readCall(pool, id, session.accountId, config.CALL_MAX_DURATION_MINUTES));
   });
 
   app.post("/v1/calls/:callId/actions", async (request, reply) => {
@@ -321,7 +336,11 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
     const id = param(request, "callId", CallId);
     const { callId, action } = parse(CallAction, request.body);
     requireSame(callId, id);
-    let result = await change(pool, async (db, deliver) => {
+    // The terminal call path (design section 3): decided by a plain read first, then under the call row alone. It holds no key, so
+    // a repeated end waiting for cleanRoom never queues a membership transition behind it. A row that is not terminal takes lockCall.
+    const terminal = await isTerminalCall(pool, id, me)
+      ? await change(pool, (db) => terminalAction(db, id, me, action)) : undefined;
+    let result = terminal ?? await change(pool, async (db, deliver) => {
       const { call, accounts, friendship, now } = await lockCall(db, id, me);
       const fresh = await expireCall(db, services, deliver, call, now);
       if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized", true);

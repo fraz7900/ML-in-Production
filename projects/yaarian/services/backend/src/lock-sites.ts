@@ -284,6 +284,27 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       if (!allowed) out.push(violation(`S0-8 calls row lock FOR ${lock.mode} outside its function (grants FOR UPDATE, lockCleanup NKU, lockLiveCalls KEY SHARE, consent/off.ts)`, segment, segment.name));
     }
   }
+  // S0-9 (T-029 S3a): the call classes of design section 3. lockCall takes the pair keys through the key function (never the
+  // account-lock helpers) and so no account FOR UPDATE; the read segments (GET call and its projection) take no key, helper or row
+  // lock; the terminal path takes no key or helper and locks only calls. Absent from a source set without these functions.
+  const accountHelpers = new Set(OLD_HELPERS.filter((name) => name !== "lockCall"));
+  const keyTakers = new Set([...(keyFn ? [keyFn.name] : []), CALL_KEY, NOTICE_KEY, "lockMembership"]);
+  const direct = (segment: Segment) => [...inTransaction(segment.text).matchAll(/\b(\w+)\s*\(/g)].map((m) => m[1]!);
+  const lockCall = byName.get("lockCall");
+  if (lockCall && (!keyFn || !direct(lockCall).includes(keyFn.name) || direct(lockCall).some((name) => accountHelpers.has(name)))) {
+    out.push(violation("S0-9 lockCall takes the pair keys through the key function and no account-lock helper", lockCall, lockCall.name));
+  }
+  const judged = ["readCall", "GET /V1/CALLS/:CALLID", "lockTerminalCall"].map((name) => byName.get(name))
+    .filter((segment): segment is Segment => segment !== undefined);
+  for (const segment of judged) {
+    const terminal = segment.name === "lockTerminalCall";
+    const names = direct(segment);
+    const rows = segmentLocks(segment).locks;
+    if (names.some((name) => forbidden.has(name) || keyTakers.has(name) || name === "lockTerminalCall" && !terminal)
+      || rows.some((lock) => !terminal || lock.tables.some((table) => table !== "calls"))) {
+      out.push(violation("S0-9 a call read or terminal path takes no key, account helper or foreign row lock", segment, segment.name));
+    }
+  }
   // S0-5 (P-static): no session-level advisory lock except the one send fence (one lock, one unlock) in media.ts;
   // transaction-scoped keys go on the transaction's own client, never the pool.
   const sites = [...sources].flatMap(([file, source]) => scanSource(file, source));
