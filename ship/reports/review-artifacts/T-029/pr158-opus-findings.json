@@ -1,0 +1,30 @@
+{
+  "summary": "PR #158 (T-029 S3a, CRITICAL, calls/**) at deed9da, Opus round-1 second review. The code matches the brief: lockCall takes A S, P S (lockPairKeys shared), then the call row FOR UPDATE, then a plain account read. The join check's re-entrant keys are granted at once. rooms/routes.ts mint and join-check lines 91, 112 and 375 keep their order, minus the account FOR UPDATE. GET /v1/calls/:id is one plain statement with no lock or write. Its expired and ended projections match expireCall/callDeadline exactly, including the boundary; the payload stays callView/withMarker only, so the extra columns (requester_status, room_*) never reach the client. The 503->200 'ended' change is covered by D-214. The terminal path gives the same replies, in the same order, as the keyed path for every terminal state and action. Terminal states are absorbing (the only state writers are finishCall, expireCall, the expiry sweep and the ringing->x update), so a plain read followed by the FOR UPDATE recheck cannot race end-vs-accept or end-vs-sweep; a live row still goes through lockCall. The three fixture changes keep every original assertion (D-155 item 2), and the replacement mutation runs the same lockCall+expireCall transaction. Reran at head: calls-keyed-lockcall, pair-lock-deadlock and lock-sites.calls-lockcall all green (21 tests); typecheck clean. Mutation testing: GET-takes-lockCall makes 4 tests red and no-terminal-path makes 1 red (good). But reverting lockCall to main's account FOR UPDATE, making P exclusive, or locking the call row before the keys leaves every committed DB test green, and the S0-9 scan misses the last two. H-2044 is green on the base (the PR body says so) and stays green with main's lockCall, so it is vacuous for item 1, against the acceptance line 'Red on main, green after item 1'.",
+  "verdict": "FAIL",
+  "findings": [
+    {
+      "id": "F-T-029-1661",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts",
+      "line": 111,
+      "title": "No committed runtime test pins scope item 1 (lockCall without account FOR UPDATE); H-2044 is vacuous for it, against acceptance 'Red on main, green after item 1'",
+      "evidence": "The T-029.s3.md acceptance for H-2044 says 'Red on main, green after item 1'. The PR body lists H-2044 under 'Guards (already green on the base)'. Mutant account-fu (lockCall restored to main's lockAccounts: A S, P S, account FOR UPDATE, then call FU) leaves calls-keyed-lockcall.test.ts and pair-lock-deadlock.test.ts green, 14/14. The v3 GET in H-2044 takes no lock that conflicts with an account FOR UPDATE, so the test cannot see item 1. Only the static S0-9 scan sees it. A runtime test that does discriminate: F's G-F mint is parked in its probe RPC under lockCall, and V blocks F. lockMembership takes FOR KEY SHARE on F's account row. It completes (204) at head, but with main's lockCall it is 'coupled' (fails), because KEY SHARE conflicts with the mint's account FOR UPDATE.",
+      "test": "ship/reports/review-artifacts/T-029/pr158-opus-item1-no-account-fu.test.ts: copy it into services/backend/src and run 'npx vitest run src/pr158-opus-item1-no-account-fu.test.ts'. It passes at deed9da and fails with lockCall reverted to lockAccounts (mutant run by this reviewer). Fix: commit it, or an equivalent account-row-coupled H-2044 variant, as the red-on-main test for item 1.",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1662",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 294,
+      "title": "S0-9 checks only that lockCall calls lockPairKeys, not P shared or keys-before-row order; no DB test catches either mutant",
+      "evidence": "Rule S0-9 accepts any lockCall that calls the key function and no account helper. Mutant 'lockPairKeys(..., \"exclusive\")' (P X couples every pair path, e.g. chat, to a mint's RPC) and mutant 'call row FOR UPDATE before lockPairKeys' (an order inversion against the global order, and a deadlock risk with a block that waits for P X and then needs the call row) both give zero s0Violations. Both also leave calls-keyed-lockcall, pair-lock-deadlock and the item-1 repro green. The re-entrant P-deadlock case only fails for a lock the blocker already holds (A exclusive), because PostgreSQL grants a holder's conflicting upgrade ahead of the queued waiter.",
+      "test": "ship/reports/review-artifacts/T-029/pr158-opus-s09-scan-mutants.mts: from services/backend, run 'npx tsx <file> \"$PWD/src\"'. It prints NOT DETECTED for both mutants (expected: at least one violation each). Fix: in S0-9, require the 'shared' argument and that the keyFn call precedes the calls FOR UPDATE in lockCall's segment; add both mutants to lock-sites.calls-lockcall.test.ts.",
+      "decision": null
+    }
+  ]
+}
