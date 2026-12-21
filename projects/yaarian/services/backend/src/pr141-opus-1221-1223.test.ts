@@ -62,23 +62,34 @@ describe.skipIf(skipDbTests)("pr141 opus repro", { timeout: 30_000 }, () => {
     return { ready, release, tx };
   }
 
+  // True once a backend of this database waits on a row lock taken by a consent_owners ... FOR UPDATE statement: the GET is
+  // parked, so (in the pre-1221 order) it has already taken its warm-up snapshot. Observed in Postgres, not timed.
+  const ownerLockWaiters = async () => Number((await suite.pool.query(
+    `SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'
+       AND query LIKE '%FROM consent_owners%FOR UPDATE%'`)).rows[0].n);
+
   // F-T-030-1221 (W5): the warm-up snapshot is taken BEFORE the owner-row wait, so a consent ON that commits during the
   // wait yields mine=true with warmedUp=false; OrderedConsentOffer's refinement throws and GET answers 500.
+  // Event-driven (F-T-030-1601): the parked GET has a 1 s lock cap and a 2 s ingress budget, so nothing here may spend wall
+  // time while it waits. The ON (two messages, warm-up, the toggle: what a legacy ON writes) is made inside the holder's own
+  // transaction and commits in the same instant as the lock release; the test releases once Postgres reports the GET parked.
   it("1221: GET answers 500 when an ON commits while it waits, after its warm-up snapshot", async () => {
     const f = await friends(false, 4); // one message each short of the default 5
-    const hold = holdOwner(f.id, f.a.accountId);
+    const hold = holdOwner(f.id, f.a.accountId, async db => {
+      await db.query("INSERT INTO messages (id, friendship_id, sender, text, sent_at) VALUES ($1, $3, $4, 'hi', now()), ($2, $3, $5, 'hi', now())",
+        [newOpaqueId("msg"), newOpaqueId("msg"), f.id, f.a.accountId, f.b.accountId]);
+      await db.query("UPDATE friendships SET warmed_up_at = now() WHERE id = $1", [f.id]);
+      await db.query("INSERT INTO consents VALUES ($1, $2) ON CONFLICT DO NOTHING", [f.id, f.a.accountId]);
+    });
     await hold.ready;
     const pending = send("GET", path(f.id), f.a, undefined, { "Consent-Writer": randomUUID() });
-    await sleep(300); // GET has read the friendship and counted 4+4, and now waits on the owner row
-    await message(f.id, f.a.accountId);
-    await message(f.id, f.b.accountId);
-    // A real legacy ON (allowed in dev/test alongside v3, which is where v3 runs): it warms the friendship and enables A.
-    const legacy = await send("PUT", path(f.id, 2), f.a, { friendshipId: f.id, enabled: true });
-    expect(legacy.statusCode).toBe(200);
+    await vi.waitFor(async () => { expect(await ownerLockWaiters()).toBe(1); }, { timeout: 10_000, interval: 5 });
     hold.release();
     await hold.tx;
     const response = await pending;
     expect(response.statusCode).toBe(200); // a coherent reply: the warm-up is read after the owner-row wait
+    const reply = OrderedConsentReply.parse(response.json());
+    expect(reply.offer).toMatchObject({ mine: true, warmedUp: true }); // the ON that committed during the wait is what it read
   });
 
   // F-T-030-1222 (W5): no 2 s budget after authentication, no 1 s lock cap: a PUT that waited 3 s still commits and answers 200.
