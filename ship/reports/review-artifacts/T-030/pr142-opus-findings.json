@@ -1,0 +1,67 @@
+{
+  "summary": "Opus second review, round 1, PR #142 (T-030 slice 6b) at 5a4a1ae, diff 4b0c78b..5a4a1ae. Verdict FAIL: two new BLOCKERs. 1321 is the same as Astra 1301: the dispatch mint reads the recipient's own consent and the friend's consent in separate READ COMMITTED statements, with no owner-row lock and only shared keys, so it can report mutual=true when the two were never on together. 1322 is the same as Astra 1302: v3 sockets skip the producer's authorize, so a revoked legacy mutual rise still sends A an unsolicited v3 consent.updated that v2 drops, which reveals B's transient toggle. On Astra 1303 I agree with the facts but dispute the gate: minting the echo receipt at dispatch is what D-182 item 4 asks for, and that conflicts with W5's ingress+60 s expiry. There is no t+2 s release anywhere yet (the 6a REST replies are not held either), so the hold-the-echo part is a 6a gap, not a 6b one. It needs an orchestrator decision; MINOR for 6b. Being dev/test only does not change severity: docs/review-protocol.md has no exception for code behind a switch, and the switch is the path to the cutover. Checks: consent-v3-delivery.test.ts 5/5 at head; with Astra's pr142-astra-1301-1303.patch applied, 1301, 1302 and 1303 fail as Astra reports (then reversed). Mutations, each restored, tree clean after: removing the v3Enabled negotiation guard is caught; removing the meta.only protocol filter is caught; making the mint report the friend's toggle (dropping `mine &&`) is NOT caught by the 6b file, only by the 6a routes privacy test and the contract refine (1323). The changed era-fence test (triggered through the unfenced warm-up edge instead of a now-fenced legacy PUT) is a fair replacement, not a weakening. Negotiation (off = rejected like an unknown subprotocol; v3, v2, v1 preference; exactly two values), the strict ServerEventV3 parse, the throw on an unminted v3 consent event, and admission (the mint runs inside the existing per-recipient and WORKERS-bounded socket-authorization transaction and budget) look correct. CI (check, yaarian) green at 5a4a1ae.",
+  "reviewed_head": "5a4a1ae8c86583a64cb31d59a5e55003a2e4717f",
+  "base": "4b0c78bebe937eda4cbe82844b7f9ef42407f419",
+  "verdict": "FAIL",
+  "findings": [
+    {
+      "id": "F-T-030-1321",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 83,
+      "title": "Dispatch mint can report mutual=true when the two users were never on together (agrees with F-T-030-1301)",
+      "rule": "PROJECT.md yaarian product rules: call consent is private and mutual; a user never sees the friend's toggle unless both are on. docs/threat-model.md TB2.",
+      "evidence": "orderedDelivery.mint -> ownState runs `mine` and the friend's row as two separate statements (consentOn twice) in the socket transaction, which is READ COMMITTED (transactWithin issues no isolation level). Unlike readReply/writeConsent, the mint takes no FOR UPDATE on the recipient's consent_owners row, and keyedActiveFriendship takes only shared A/P keys. Concurrent v3 PUTs also take A/P shared, and legacy PUTs lock account rows, not the advisory keys, so neither the recipient's own OFF nor the friend's ON is serialised against the mint. Sequence: mint reads mine=true; A's OFF commits; B's ON commits; mint reads B=true, so A gets mutual=true while A is off and the two were never on together. A can widen the window by toggling repeatedly (each echo mints). The contract refine (mine || !mutual) does not help because mine was read as true. Fix: read both memberships (and own_version/generation) in ONE statement after the keys, or lock the recipient's owner row before reading.",
+      "reproduction": "ship/reports/review-artifacts/T-030/pr142-astra-1301-1303.patch (test '1301 never mints mutual when A switches off before B switches on'); re-run by this reviewer at 5a4a1ae: fails with offer.mutual=true.",
+      "astra_link": "F-T-030-1301 (agree, BLOCKER)"
+    },
+    {
+      "id": "F-T-030-1322",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/delivery.ts",
+      "line": 390,
+      "title": "v3 sockets skip the producer's authorize, so a revoked legacy mutual rise is still delivered (agrees with F-T-030-1302)",
+      "rule": "PROJECT.md: revoking call consent is silent; a user never sees the friend's toggle unless both are on. docs/threat-model.md TB2 (revoking is silent and immediate). D-116/W5: friend hints only while still current.",
+      "evidence": "`if (authorize && mintFor === undefined)` drops the producer's authorization for every v3 consent event. The legacy PUT's friend-side authorize (consent/routes.ts:180-190) returns false when the rise is no longer current (consentValue or B's write stamp changed). The v2 socket therefore drops the hint, but the v3 socket still mints from current state and sends A a consent.updated (mine=true, mutual=false) that A's own actions never caused. The arrival itself shows that B switched on and back off. D-182 item 4 asks for minting at dispatch, not for dropping the producer's eligibility check. Fix: on v3, run the producer's authorize (or an equivalent still-current rise and stamp check) inside the keyed transaction first, then mint.",
+      "reproduction": "ship/reports/review-artifacts/T-030/pr142-astra-1301-1303.patch (test '1302 drops a queued legacy mutual rise after revoke on both protocols'); re-run by this reviewer: v3 count 1, v2 count 0.",
+      "astra_link": "F-T-030-1302 (agree, BLOCKER)"
+    },
+    {
+      "id": "F-T-030-1323",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent-v3-delivery.test.ts",
+      "line": 117,
+      "title": "No 6b test covers privacy of the dispatch-minted offer on a v3 socket",
+      "evidence": "Mutation `const mutual = await consentOn(...friend)` (dropping `mine &&`) in consent/v3.ts ownState leaves all 5 tests in consent-v3-delivery.test.ts passing. It is caught only by consent-v3-routes.test.ts ('never shows the friend's toggle...') and by the OrderedConsentOffer refine. Add a v3 socket case where the recipient is off and the friend is on, plus the 1321 and 1322 cases, to the 6b file.",
+      "reproduction": "Mutation run by this reviewer at 5a4a1ae (restored): consent-v3-delivery.test.ts 5/5 pass; consent-v3-routes.test.ts 1 fail."
+    },
+    {
+      "id": "F-T-030-1324",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "disputed",
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 103,
+      "title": "Echo receipt expiry runs from dispatch, not ingress, and the echo is not held to a release (Astra F-T-030-1303: facts agreed, MAJOR disputed)",
+      "evidence": "Confirmed: Astra's test 1303 measures the echo at about 400 ms and expiry at about 60,396 ms from request start. However: (a) D-182 item 4 (orchestrator design point) says v3 sockets get EVERY consent.updated minted at dispatch with its receipt, which is what the code does. That conflicts with W5's 'seal own echoes with expiry t+60 s', a spec conflict the orchestrator must settle, not an implementer defect. (b) No W5 t+2 s release exists anywhere (the 6a v3 GET/PUT/confirm replies are not held either; grep finds no release scheduling), so holding the echo to a release depends on a 6a gap (out-of-diff for 6b). Because the PUT reply returns at the same moment, an immediate echo leaks no more timing than the reply. Recommend: the orchestrator records which rule wins (W5 or D-182 item 4) and tracks the t+2 s release as a 6a/backlog item.",
+      "reproduction": "ship/reports/review-artifacts/T-030/pr142-astra-1301-1303.patch (test '1303 ...'); re-run by this reviewer.",
+      "astra_link": "F-T-030-1303 (facts agree; severity disputed: MINOR for 6b pending a decision between D-182 item 4 and W5)"
+    },
+    {
+      "id": "F-T-030-1325",
+      "severity": "MINOR",
+      "class": "out-of-diff",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+      "line": 141,
+      "title": "Legacy GET persists the warm-up edge and queues consent events without the era fence",
+      "evidence": "The changed 6b era-fence test relies on this: with consent_era mismatched, GET /v2/.../call-consent still returns 200, persists warmed_up_at and queues consent.updated, while legacy PUT and confirm are era-fenced (D-180). Not introduced by 6b; backlog question on whether the warm-up edge should be fenced too."
+    }
+  ]
+}

@@ -3501,3 +3501,15 @@ six are the recommended options"). The operator's message, quoted:
       check of that delta. RECOMMENDED: small, both reviewers agree on cause and fix, and the README's promise holds.
   (b) No code change: reword the README so `startup_failed` during a barrier can also mean "an old process is still
       writing; stop it" (1141 becomes MINOR); 1161 to the backlog; #139 proceeds as is.
+
+## D-184 (2026-12-20 ~20:25 EST): orchestrator (brief owner): v3 own echoes vs dispatch minting (F-T-030-1303/1324)
+
+- Asked by: the orchestrator after round 1 of #142 (Astra T-030.29 MAJOR 1303; Opus T-030.32 MINOR 1324: the facts
+  agree; Opus traces the cause to a conflict between D-182 item 4 (mint every v3 consent.updated at dispatch) and W5
+  (seal REST offers and own echoes with expiry t+60 s from ingress; hold the echo to release at t+2 s)). Not a human
+  decision; it narrows D-182 item 4.
+- Decision: W5 governs a v3 PUT's own echo: the echo carries the same offer the PUT sealed (expiry t+60 s from request
+  ingress) and is released together with the PUT reply at t+2 s (the release itself comes with 6a's W5 budget fix,
+  F-T-030-1202/1222). Dispatch minting (D-182 item 4) applies to every other consent.updated reaching a v3 socket
+  (legacy producers, the warm-up edge), sealed at mint time. Under section 5 Astra's 1303 stands as MAJOR for the 6b
+  fix pass.
