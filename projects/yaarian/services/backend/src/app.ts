@@ -2,13 +2,14 @@ import Fastify, { LogController, type FastifyInstance, type RawServerDefault, ty
 import { Redis } from "ioredis";
 import { Pool } from "pg";
 
+import { registerAdmission } from "./admission.js";
 import { markIngress } from "./auth/deadline.js";
 import { registerAuth } from "./auth/routes.js";
 import { expireRingingCalls, reconcileAcceptedCalls, registerCalls } from "./calls/routes.js";
 import { registerChat } from "./chat.js";
 import { readConfig, type Config } from "./config.js";
 import { registerConsent, warmEligibleFriendships } from "./consent/routes.js";
-import { CLIENT_EXPIRY_MARGIN_MS, DEFAULT_STATEMENT_TIMEOUT_MS, migrate, type AppPools } from "./db.js";
+import { CLIENT_EXPIRY_MARGIN_MS, DEFAULT_STATEMENT_TIMEOUT_MS, migrate, POOL_CHECKOUT_TIMEOUT_MS, type AppPools } from "./db.js";
 import { change, Delivery, registerEvents, type Push } from "./delivery.js";
 import { expireRequests, registerFriends } from "./friends.js";
 import { HttpError } from "./http.js";
@@ -48,7 +49,7 @@ export function createAppPool(connectionString: string, max?: number, applicatio
     connectionString,
     max,
     application_name: applicationName,
-    connectionTimeoutMillis: 2_500,
+    connectionTimeoutMillis: POOL_CHECKOUT_TIMEOUT_MS,
     statement_timeout: DEFAULT_STATEMENT_TIMEOUT_MS,
     query_timeout: DEFAULT_STATEMENT_TIMEOUT_MS + CLIENT_EXPIRY_MARGIN_MS,
     idle_in_transaction_session_timeout: 30_000,
@@ -120,9 +121,10 @@ export function buildApp(options: Options = {}) {
     warnRoomCleanup: logging.warnRoomCleanup,
     warnUnpersistedRemoval: logging.warnUnpersistedRemoval,
   };
+  const admit = registerAdmission(app, pools, config.DB_VIEWER_SLOTS);
   app.get("/health", async () => ({ ok: true }));
   app.get("/healthz", async () => ({ ok: true }));
-  registerEvents(app, pools, services.delivery, services.rate);
+  registerEvents(app, pools, services.delivery, services.rate, admit);
   registerAuth(app, pool, services.rate);
   registerProfiles(app, services);
   registerFriends(app, services);
