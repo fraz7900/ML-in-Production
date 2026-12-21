@@ -1,0 +1,24 @@
+PR #156 round-2 Opus delta review, head 9d05bee (round 1 at 470df82, base 0bb4e26). Run 2026-12-21 from a scratch worktree.
+npm ci --ignore-scripts from the committed lockfile; npm run build -w @yaarian/shared.
+
+1. src/test-db.test.ts at head: Test Files 1 passed, Tests 5 passed (5).
+2. The same test file with the 470df82 test-db.ts (scratch copy under services/backend/data/r2base): 4 failed | 1 passed
+   - rotations:   expected { overlap: [ 1000001, 1000002 ], ... } to deeply equal { overlap: [], acquired: true }
+   - low block:   expected 1 to be greater than 1000000
+   - lease:       error: relation "<fixture>.suite_lock_block" does not exist
+   - cap:         promise resolved "[ 55000001, 55000002 ]" instead of rejecting
+3. Astra round-1 repro pr156-astra-1801.test.js: head copy 1 passed; 470df82 copy FAIL
+   (overlap [1999000001, ...], acquired false).
+4. Opus round-1 pr156-opus-1821-offset1.mjs hardcodes the old formula, so it does not apply to the head. Its committed
+   equivalent is "reserves the low identity block even at a wrap" (item 2: it fails on 470df82 and passes at the head).
+   By inspection, the head offset is leasedBlock*1e6+1 with leasedBlock in 1..2146, so it is never 1.
+5. 1221 under pr146-r2-opus-1641-pairkey.mjs (25 s, 12): head 1221 passed (3 cases); the holder printed "released".
+6. Takeover race, pr156-r2-opus-takeover-race.mjs 16 clients x 20 rounds:
+   {"ok":true,"free":[1 x20],"stale":[1 x20],"liveHolder":{"winners":0,"unchanged":true}}
+7. Top block 2146: scratch identity RESTART WITH 2146999999 SET MAXVALUE 2147000000 gives 2146999999 and 2147000000;
+   C (lo,-hi) and R (-lo,hi) at those values were both acquired (inside int4). Test "refuses identities" passes (2200H).
+8. F-T-030-1861 repro pr156-r2-opus-1861.test.ts at head: FAIL
+   {"realBlock":65,"realKey":[65000001,65000002],"privKey":[65000001,65000002],"acquired":false}
+9. tsc --noEmit -p services/backend: exit 0. eslint on test-db.ts and test-db.test.ts: exit 0.
+10. Shared DB state seen during the review: public.suite_lock_seq_block last_value 62; 32 suite_* schemas exist (leaked
+    before leasing); no stale lease rows.

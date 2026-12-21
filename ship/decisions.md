@@ -4091,3 +4091,40 @@ six are the recommended options"). The operator's message, quoted:
   - a residual cross-trigger ordering window. Backlog: skip the warm event at dispatch if the pair is already
     announced for the current stamps.
 - Changes: the #155 fix pass (data/T-029.s2b3.fix1.md item 1). The round-2 reviewers get this entry.
+
+## D-211 (PENDING, asked 2026-12-21 04:12 EST): #156 (F-T-030-1641 test-suite lock keys) after round 2
+
+- Asked by: the orchestrator (claude3), under review protocol 4.4. Round 2 is done; findings are still open.
+- Facts:
+  1. #156 is a test-infrastructure-only PR (`src/test-db.ts` and its test). It fixes the main-CI flake source
+     F-T-030-1641: test suites shared pair-lock keys.
+  2. Head 9d05bee. CI: pending at the time of asking.
+  3. Round 2 results:
+     - Astra FAIL, T-030.57.
+     - Opus PASS, T-030.58.
+     - Both reviewers marked the round-1 findings 1801 (MAJOR) and 1821 (MINOR) fixed.
+  4. Still open:
+     - **F-T-030-1841 (Astra, MAJOR) = F-T-030-1861 (Opus, MINOR).** The new tests' private allocator redirects
+       the lease table as well as the sequence. Those test suites can therefore take a block that a real suite is
+       holding, which can cause a rare flake across test files. Both reviewers reproduced it. The fix is about 10
+       lines, test-only: redirect only the sequence and keep the shared lease table.
+     - **F-T-030-1842 (Astra, MAJOR).** In a block takeover, the conflict update can read the newest owner while its
+       namespace check uses the statement's snapshot. Astra reproduced two live suites getting the same block, but
+       only by pausing one suite with a DDL lock while 2145 other allocations ran in the meantime. Opus's 16×20
+       concurrent probe never saw two winners. The fix is a few lines: before taking over, recheck that the owner
+       you saw is the stale one.
+     - **F-T-030-1862 (Opus, MINOR).** Schemas left behind by killed runs hold their blocks forever. After 2146 of
+       them, setup fails, and the error does not say how to recover. 32 such schemas already exist on this host.
+  5. The protocol allows no third full fix pass. A narrow pass covers named IDs only and gets a narrow check from
+     both reviewers, as in D-185, D-198 and D-205.
+- Q1. What happens to #156?
+  - **(a) RECOMMENDED:** one narrow pass on 1841, 1842 and 1862 only:
+    - 1841: redirect only the sequence;
+    - 1842: owner-matched takeover;
+    - 1862: the exhaustion error names the leftover `suite_*` schemas and how to drop them.
+    The reviewers' repros are committed first. Then both reviewers run a narrow check limited to those IDs. All
+    three fixes are small and test-only.
+  - **(b)** Narrow pass on 1841 and 1862 only. Accept 1842 as a known limit: it needs a contrived interleaving.
+    Backlog it.
+  - **(c)** Accept all three as known limits and backlog them. #156 still needs a PASS from both reviewers to
+    auto-merge, so this means a human merge despite Astra's FAIL at the head.

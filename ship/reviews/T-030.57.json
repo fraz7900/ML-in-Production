@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "FAIL",
+  "reviewed_head": "9d05bee542346bb11a46d5bab2262bf5dcfd6722",
+  "base": "0bb4e263837de2457e0e2d59e3c7becf38ba561e",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "3e6cf989-e08a-4ad4-baa0-758b4799ba18"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-21T09:12:11.026719+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "PR #156 delta 470df82..9d05bee542346bb11a46d5bab2262bf5dcfd6722. Both supplied diffs matched git. Commit 5815062 added tests before the allocator change. Its test-db.ts matches 470df82. I ran npx vitest run src/test-db.test.ts there (4 failed, 1 passed) and at head (5 passed). At head, the supplied 25 s pair holder with allocation 2000 forced by pr156-astra-1801-zero.cjs yielded 3 passed, 2 skipped for 1221. Both original repros are fixed. Two new failures violate the original brief item 1 disjoint-offset requirement. The snapshot race requires a forced full rotation during one claim in my reproduction. Separate checks with pr156-r2-astra-check.cjs verified block 2146 starts at 2146000001 and ends at 2147000000 (both signs fit int32), followed by 2200H. An injected ALTER failure left zero schemas and leases for that allocation. A failed lease DELETE propagated and the next claimant reclaimed the stale row. No production changes.",
+    "findings": [
+      {
+        "id": "F-T-030-1801",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/test-db.ts",
+        "line": 75,
+        "title": "Ordinary rotation skips an existing live lease and the identity stops at the block boundary",
+        "evidence": "The committed rotation test on 470df82 returned overlap [1000001,1000002] and acquired=false after 2000 allocations. At head both the 2000 and 2146 checks passed with empty overlap and acquired=true. The release test previously failed on a missing lease table and the cap test inserted [43000001,43000002] past the boundary. Both now pass. The original holder schema exists before the next claim starts. F-T-030-1842 covers a different schedule introduced by the new takeover SQL.",
+        "test": "projects/yaarian/services/backend/src/test-db.test.ts:82,103,115 via npx vitest run src/test-db.test.ts at 5815062 and 9d05bee",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-1821",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/test-db.ts",
+        "line": 74,
+        "title": "Wrap no longer restarts lock_seq at 1",
+        "evidence": "The wrap test failed on 470df82 with expected 1 to be greater than 1000000. Both nextvals 2000 and 2146 passed at head. The remainder plus one gives blocks 1 through 2146 for the positive sequence. At forced nextval 2000 all three 1221 cases passed under the low pair holder.",
+        "test": "projects/yaarian/services/backend/src/test-db.test.ts:94 and node ship/reports/review-artifacts/T-030/pr156-astra-1801-zero.cjs (use absolute script path from services/backend)",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-1841",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/test-db.test.ts",
+        "line": 50,
+        "title": "Private lease table lets the rotation test reuse a real suite’s pair lock",
+        "evidence": "The proxy redirects both the sequence and the lease table, while the advisory locks remain database-wide. The second private suite uses nextval 2001 and block 2002 even with an active public lease for it. I opened a real isolatedDatabase with only its sequence redirected to choose 2001, verified public lease 2002, inserted two accounts and held P(2002000001,2002000002). The unmodified rotation test in a child process failed at line 29 with overlap=[] and acquired=false. This violates original brief items 1 and 4 for concurrent suites. Keep one shared lease table and redirect only nextval for forced rotations, accounting for occupied candidates in the assertions, or run the private fixtures in a separate database.",
+        "test": "From services/backend run node <absolute-path-to>/ship/reports/review-artifacts/T-030/pr156-r2-astra-1841.cjs (shared built). Expected exit 0, observed exit 1.",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-1842",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/test-db.ts",
+        "line": 76,
+        "title": "An older statement snapshot can steal a newly committed live lease during a rotation",
+        "evidence": "The conflict update can see the latest schema_name while its pg_namespace subquery still uses the statement snapshot. With a stale row for block 2, I paused A at its private sequence using a DDL lock. After A started, B created and committed its schema, claimed block 2, advanced 2145 intervening nextvals and committed. The exact head claim SQL with scratch names returned block 2 to both B and A, with two schemas live and only A recorded. Creating B’s schema before A started instead gave B block 2 and A no row. This violates original brief item 1 and fix brief item 2. The pause and accelerated wrap model a rare interleaving, not ordinary two-suite startup. Require the conflicting owner to match a stale owner visible in the claim snapshot, or lock the row in a transaction and recheck its owner and namespace in a fresh statement before takeover.",
+        "test": "From services/backend run node <absolute-path-to>/ship/reports/review-artifacts/T-030/pr156-r2-astra-1842.cjs --control (exit 0), then omit --control (exit 1, both claims returned block 2).",
+        "decision": null
+      }
+    ]
+  }
+}

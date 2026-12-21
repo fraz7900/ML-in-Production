@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "PASS",
+  "reviewed_head": "9d05bee542346bb11a46d5bab2262bf5dcfd6722",
+  "base": "0bb4e263837de2457e0e2d59e3c7becf38ba561e",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-5",
+    "agent_id": "8d676d52-c92a-4f6c-94b9-f69e7fa89e26"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-21T09:12:21.963039+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PR #156 round-2 Opus delta review, 470df82..9d05bee (repro tests 5815062, fix 9d05bee). Both fixes check out. F-T-030-1801 is fixed: the four new tests fail on the 470df82 test-db.ts (overlap [1000001,1000002] with acquired=false, min 1, missing lease table, no cap) and pass at the head (5/5). Astra's pr156-astra-1801.test.js fails at 470df82 and passes at the head. 1221 under the pr146 pair-key holder passes at the head. F-T-030-1821 is fixed: the offset is leasedBlock*1e6+1 with blocks 1..2146, and the committed wrap test (blocks 2001 and 1) fails at 470df82 and passes at the head. Delta checks: (1) the takeover race is safe. 16 concurrent claimers x 20 rounds on a free block and on a stale block gave exactly one winner every time, and a live holder was never displaced (pr156-r2-opus-takeover-race.mjs). (2) close() on the error path is safe. Before a lease, leasedBlock is undefined, so there is no delete. After a lease, it drops the schema and then deletes only its own row (schema_name guard), so a concurrent takeover is not undone; a failed delete is reclaimed later. The close() that masks the original error is pre-existing. (3) The MAXVALUE bound is correct: block 2146 ends at 2,147,000,000 < 2^31-1, and the negated C/R keys at that value lock fine. The cap test gets 2200H. (4) The tests' private allocator redirects the lease table as well as the sequence, so private suites can take a block that a live real suite holds: reproduced (F-T-030-1861, MINOR). Leaked schemas now pin lease blocks (F-T-030-1862, MINOR). tsc and eslint are clean. No open BLOCKER or MAJOR.",
+    "findings": [
+      {
+        "id": "F-T-030-1801",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/test-db.ts",
+        "line": 72,
+        "title": "Modulo 2000 reissues live blocks and returns to the original low keys",
+        "evidence": "Fixed by lease plus skip. Committed test 'keeps a live suite's pair key distinct across both allocator rotations' fails on 470df82 (overlap [1000001,1000002], acquired false) and passes at 9d05bee. It exercises the live-skip path: nextval 2147 maps to the live block 2 and is skipped to block 3. Astra's pr156-astra-1801.test.js fails at 470df82 and passes at 9d05bee. 1221 under the pr146-r2-opus-1641 holder passes at the head. The takeover race probe shows exactly one winner per block, and a live holder is never displaced. See pr156-r2-opus-results.log items 1-3, 5 and 6.",
+        "test": "npx vitest run src/test-db.test.ts; ship/reports/review-artifacts/T-030/pr156-astra-1801.test.js; pr156-r2-opus-takeover-race.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-1821",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/test-db.ts",
+        "line": 85,
+        "title": "Every 2000th suite gets offset 1",
+        "evidence": "Fixed: the offset is leasedBlock * 1_000_000 + 1 with leasedBlock = nextval % 2146 + 1, in 1..2146, so it is never 1. Committed test 'reserves the low identity block even at a wrap' (candidates 2001 and the zero/wrap position 1) fails on 470df82 ('expected 1 to be greater than 1000000') and passes at the head. The round-1 .mjs hardcodes the old formula, so the committed test is its equivalent.",
+        "test": "npx vitest run src/test-db.test.ts -t 'reserves the low identity block'",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-1861",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/test-db.test.ts",
+        "line": 50,
+        "title": "Private allocator also redirects the lease table, so private-test suites can share a block (and A/P/C/R keys) with a live real suite on the shared DB",
+        "evidence": "privateAllocator rewrites public.suite_lock_block to a scratch table, not only the sequence. Suites it opens are therefore checked only against private leases and never record a public lease. The committed tests always steer them onto blocks 1, 2, 3, 2001 and 2002. A real suite in another vitest worker that holds one of those blocks while test-db.test.ts runs uses the same lock_seq range, which is the F-T-030-1641 collision again, now caused by this PR's own tests. Repro: open a real suite, then steer a private suite onto its block exactly as the tests do (setval). Result: {realBlock:65, realKey:[65000001,65000002], privKey:[65000001,65000002], acquired:false}. Impact is a rare cross-file flake. It needs a real suite on one of 5 fixed blocks during a ~20 s window, plus lock contention. No acceptance criterion of the fix brief is broken, hence MINOR. Suggested fix: redirect only the sequence and keep the real public lease table, so live real suites are skipped. Test (c) can then assert that the public row is gone, and that the reopened suite gets the freed block unless another live schema holds it. Alternatively, insert matching public lease rows for the private suites.",
+        "test": "ship/reports/review-artifacts/T-030/pr156-r2-opus-1861.test.ts (copy to src/ of a scratch copy of the head backend; npx vitest run <copy>; FAILS at 9d05bee)",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-1862",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/test-db.ts",
+        "line": 76,
+        "title": "Leaked suite schemas now pin lease blocks permanently; exhaustion error gives no remedy",
+        "evidence": "A lease counts as live while its schema exists in pg_namespace. A suite whose close() never runs (killed vitest run, SIGKILL, crash) leaves its schema behind, as before, but now also keeps its block forever. Each such block adds a wasted claim round trip, and after 2146 leaks every isolatedDatabase() fails with 'all suite lock blocks are leased', with no hint to drop stale suite_* schemas. The shared DB already holds 32 leaked suite_* schemas from before leasing, which shows leaks happen; exhaustion is far off. Suggested fix: name the remedy in the error message (drop suite_* schemas that have no pg_stat_activity sessions), or document it in the backend README.",
+        "test": "By inspection; SELECT count(*) FROM pg_namespace WHERE nspname LIKE 'suite\\_%' gave 32 (pr156-r2-opus-results.log item 10).",
+        "decision": null
+      }
+    ]
+  }
+}
