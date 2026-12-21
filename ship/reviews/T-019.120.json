@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "PASS",
+  "reviewed_head": "36114cea0ede5155723754cfcad8c797fe632417",
+  "base": "6dd8f1b99022e60ea85cffbd8e59a71b10415c61",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "12a96642-3902-42ca-abda-6ffc8d9d68c4"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-21T06:08:05.542326+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS for PR #148 at 36114cea0ede5155723754cfcad8c797fe632417. F-T-019-2461 is fixed. leakCodes maps every nonLoopbackSockets result once, preserving order and duplicates while exposing only proto:state:port. The other .address() assertions use only ports. After npm ci --ignore-scripts, all 30 focused tests passed. Returning [] failed only F-T-019-2461 at line 109 and restoring the helper returned all 30 to green. No Docker run. One pre-existing subprocess error path remains outside the diff.",
+    "findings": [
+      {
+        "id": "F-T-019-2481",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/webhook-stack.test.ts",
+        "line": 56,
+        "title": "A failed socket collection can expose the Docker daemon address",
+        "evidence": "containerSockets propagates the rejection from promisified execFile at line 32 before parsing sockets. With a simulated daemon connection failure on stderr, the error message included dial tcp 192.0.2.17:2376. The same runner handles ps and inspect. This requires address-bearing stderr and is separate from the fixed socket assertion. Catch command failures in the shared runner and throw a fixed operation code without attaching the original error.",
+        "test": "From the repo root run node /home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/T-019/pr148-astra-2481-test.cjs. The saved reproduction substitutes a child emitting synthetic stderr for Docker and fails the address exclusion assertion at this head.",
+        "decision": null
+      }
+    ]
+  }
+}

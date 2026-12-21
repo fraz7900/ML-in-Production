@@ -1,0 +1,17 @@
+{
+  "summary": "Opus round-1 review of PR #148 (head 36114cea0ede5155723754cfcad8c797fe632417), F-T-019-2461. Verdict: PASS. leakCodes is nonLoopbackSockets(...).map(...) with no filter, so it has the same length: it is empty exactly when nonLoopbackSockets is empty, and the expectLoopbackOnly check is no weaker. Each code carries proto, state and local port only, never the local or remote address. Mutation check: leakCodes returning [] turned the new test red (expected [] to deeply equal ['tcp:01:27880','udp:07:27882']); after restore git diff was empty and 30/30 passed. Other failure paths in webhook-stack.test.ts: the listener check prints proto:port; the probes print error codes; the line-290 check prints a boolean; dedicatedContainer and stackFromEnv throw fixed codes. The only path left is the execFile rejection (Command failed + stderr), e.g. 'Cannot connect to the Docker daemon at tcp://<host>:<port>' when DOCKER_HOST is remote. I agree with Astra's MINOR F-T-019-2481: pre-existing, out of diff, backlog. I am not re-filing it. One new MINOR (F-T-019-2491): the regex assertion in the new test does nothing, because vitest shortens arrays in error.message. The property is still enforced by the test's exact-equality line. No BLOCKER or MAJOR.",
+  "findings": [
+    {
+      "id": "F-T-019-2491",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/webhook-stack-env.test.ts",
+      "line": 112,
+      "title": "Regex 'no address in failure message' assertion does nothing: vitest shortens arrays in error.message",
+      "evidence": "The toEqual failure message is 'expected [ Array(2) ] to deeply equal []'; the values appear only in the printed diff. With leakCodes mutated to emit local.address and line 109 removed, the test still passed 30/30, so the regex line cannot detect a leaked address. The exact equality on line 109 is the only real guard, and it did go red under the same mutation. Reproduction: ship/reports/review-artifacts/T-019/pr148-opus-repro-2491.md.",
+      "test": "Delete the regex line, or replace it with expect(codes.join(',')).not.toMatch(/[0-9A-F]{8}/) plus an assertion on the thrown error's .actual; see the reproduction file for the steps that keep the current line green under an address-leaking leakCodes.",
+      "decision": null
+    }
+  ]
+}
