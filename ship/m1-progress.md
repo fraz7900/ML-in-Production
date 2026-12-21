@@ -1700,3 +1700,8 @@ WSL (as your normal user):
   - New MINOR 2392 (backlog): a missing CONSENT_ERA hides the LiveKit error code.
   - #142 Opus restack started (f368ccbc, claude-default).
   - Running: #143 integration pass, #142 Astra restack, #142 Opus restack. The #142 suite waits.
+- ~23:50 Dec 20:
+  - #142 Astra restack PASS at 9a139a6, recorded as T-030.47 (50ca3ac4). 142/142 tests pass; W5 echo timing and the
+    1301/1302 fixes hold; no new findings.
+  - #142 serial suite started.
+  - Running: #143 integration pass, #142 Opus restack, #142 suite.

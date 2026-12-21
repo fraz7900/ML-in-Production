@@ -7,25 +7,22 @@
     "provider": "claude5/claude-sonnet-5-5",
     "agent_id": "81ee07fe-b52f-4e81-89c2-57a9c02563cc"
   },
-  "branch": "agent/T-019-1g-infra",
-  "head_commit": "893d73f735bc3ea654d57b1a01cc5151a4fa8cda",
+  "branch": "agent/T-019-1g-config",
+  "head_commit": "28f1bbb2e21cd5bf9ac8281598fb978bd12e00a1",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1g",
   "files_changed": [
-    "projects/yaarian/infra/docker-compose.webhook.yml",
-    "projects/yaarian/services/backend/src/webhook-stack.test.ts",
-    "projects/yaarian/services/backend/src/webhook-stack-env.ts",
-    "projects/yaarian/services/backend/src/webhook-stack-env.test.ts",
-    "projects/yaarian/services/backend/docs/join-check.md"
+    "projects/yaarian/services/backend/src/app.ts",
+    "projects/yaarian/services/backend/src/webhook-era-barrier.test.ts"
   ],
   "commands_run": [
-    "npx vitest run src/webhook-stack-env.test.ts (29 passed)",
-    "YAARIAN_WEBHOOK_STACK=yaarian-t019-1g ... npx vitest run src/webhook-stack.test.ts (7 passed, 4 runs; empty/mismatched/missing project exit 1; unset exit 0)"
+    "npx vitest run src/webhook-era-barrier.test.ts (5 passed; mutation red)",
+    "single files: webhook-close 2, webhook-startup 5, consent-era 26, pr139-r2-repro 2, pr139-r3-repro 4, config-livekit 74, app 12, join-check 42"
   ],
-  "test_output_tail": "1g-ii fix1 head 893d73f735bc3ea654d57b1a01cc5151a4fa8cda (reproductions 0d62f49); no full suite run",
+  "test_output_tail": "1g-i integration head 28f1bbb2e21cd5bf9ac8281598fb978bd12e00a1 (reproduction 19dd179); no full suite; 4682874 suite killed without numbers",
   "metrics_files": [],
   "assumptions": [
-    "RTC TCP stays off, so the non-loopback probe covers signaling TCP and RTC UDP only; YAARIAN_LK_TCP unused"
+    "D-197: migrate and enforceEraBarrier run once in the startup step before the webhook bind (only when maintenance is on, as before); barrier code unchanged"
   ],
   "open_questions": [],
-  "written_at": "2026-12-21T03:08:09.792527+00:00"
+  "written_at": "2026-12-21T03:34:04.997663+00:00"
 }

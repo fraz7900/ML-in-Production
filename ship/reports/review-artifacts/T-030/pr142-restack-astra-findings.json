@@ -1,0 +1,18 @@
+{
+  "summary": "PASS under D-195 at 9a139a66028b44454962cbd03e91a4251a7f3436 against 9311874. No new findings. Compared with 47e1ab8..6a296f4, the app.ts, delivery.ts and consent-v3-delivery.test.ts patches are byte-identical. The only missing v3.ts hunk (+7/-3) extracts untilRelease, already in main with a deadline-only parameter. Other patch differences are metadata and context. Main’s D-186 onSend and beforeDeadline are intact. PUT commits under the remaining ingress budget, waits for the common t+2 s release and queues the same sealed offer once for the writer’s v3 sockets (D-184). onSend only checks remaining reply time and cannot enqueue or hold the echo. 1301 retains one SQL snapshot and 1302 still checks the producer verdict on v3. Individual Vitest runs passed 142/142 across consent-v3-delivery (9), consent-v3-routes (17), pr141-opus-1221-1223 (3), consent-era (26), lock-sites (25), lock-sites.c-key (8), delivery (10), consent-receipts (32) and app (12). Only the pre-existing slow-upload limit remains open and accepted under D-195.",
+  "findings": [
+    {
+      "id": "F-T-030-1242",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 231,
+      "title": "A slow client upload can delay confirm’s 503 beyond t+2 s",
+      "evidence": "Fastify finishes reading the request body before invoking the handler. The saved #141 loopback probe recorded the final chunk at 2704 ms and 503 headers at 2706 ms. D-195 accepts only this client-controlled delay. On this head the 1242 test passed with a 1500 ms upload and 1200 ms rate check. Confirm retains beforeDeadline at line 237. PUT has no such rate check and passes only the remaining ingress budget into changeWithin at line 225. The parked and cumulative PUT rollback tests passed.",
+      "test": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts (1242, 1202, 1262). Prior slow-upload reproduction and output in ship/reports/review-artifacts/T-030/pr141-r3-astra-probe.ts and ship/reports/review-artifacts/T-030/pr141-confirm-astra-probes.log.",
+      "decision": "D-195",
+      "accepted": true
+    }
+  ]
+}
