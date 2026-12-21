@@ -15,6 +15,7 @@ async function insertAccounts(pool: Pool) {
 }
 
 type Suite = Awaited<ReturnType<typeof isolatedDatabase>>;
+interface ClaimAttempt { block: number; ownerLive: boolean; claimed?: boolean }
 
 async function expectDisjointPairKeys(first: Suite, firstKey: number[], second: Suite) {
   const secondKey = await insertAccounts(second.pool);
@@ -43,12 +44,30 @@ async function privateAllocator({ onTestFinished }: TestContext) {
   const fixture = await isolatedDatabase();
   const sequence = `${fixture.redisPrefix}.suite_lock_seq_block`;
   const suites = new Set<Suite>();
+  // Every claim attempt (F-T-029-1602): the candidate block, the live owner observed, and whether the claim itself won.
+  const attempts: ClaimAttempt[] = [];
   const redirectQuery = new Proxy(Pool.prototype.query, {
     apply(target, pool, args) {
       if (typeof args[0] === "string") {
         args[0] = args[0].replaceAll("public.suite_lock_seq_block", sequence);
       }
-      return Reflect.apply(target, pool, args);
+      const result: unknown = Reflect.apply(target, pool, args);
+      const sql = typeof args[0] === "string" ? args[0] : "";
+      if (!(result instanceof Promise)) return result;
+      if (sql.includes("AS owner_exists")) {
+        return result.then((reply: { rows: Array<{ block: number; owner_exists: boolean }> }) => {
+          attempts.push({ block: reply.rows[0]!.block, ownerLive: reply.rows[0]!.owner_exists });
+          return reply;
+        });
+      }
+      if (/^\s*(INSERT INTO|UPDATE) public\.suite_lock_block/.test(sql)) {
+        return result.then((reply: { rowCount: number | null }) => {
+          const last = attempts.pop();
+          if (last) attempts.push({ ...last, claimed: reply.rowCount === 1 });
+          return reply;
+        });
+      }
+      return result;
     },
   });
   const spy = vi.spyOn(Pool.prototype, "query").mockImplementation(redirectQuery);
@@ -65,6 +84,7 @@ async function privateAllocator({ onTestFinished }: TestContext) {
   return {
     pool: fixture.pool,
     sequence,
+    attempts,
     async open() {
       const suite = await isolatedDatabase();
       suites.add(suite);
@@ -181,17 +201,27 @@ it.skipIf(skipDbTests)("reserves the low identity block even at a wrap", { timeo
 });
 
 it.skipIf(skipDbTests)("releases a block on close so the next suite can lease it", { timeout: 30_000 }, async (context) => {
-  const { open, close, pool, sequence } = await privateAllocator(context);
+  const { open, close, pool, sequence, attempts } = await privateAllocator(context);
   const first = await open();
-  const leasesFor = async (suite: Suite) => (await pool.query("SELECT block FROM public.suite_lock_block WHERE schema_name = $1", [suite.redisPrefix])).rows;
-  expect(await leasesFor(first)).toHaveLength(1);
+  const leasesFor = async (suite: Suite) => (await pool.query<{ block: number }>("SELECT block FROM public.suite_lock_block WHERE schema_name = $1", [suite.redisPrefix])).rows;
+  const firstLease = await leasesFor(first);
+  expect(firstLease).toHaveLength(1); // exactly one lease row per owner (F-T-029-1601): a duplicate must fail here
+  const freed = firstLease[0]!.block;
   await close(first);
   expect(await leasesFor(first)).toEqual([]);
 
-  // Retry the released candidate. A concurrent suite can claim it first, so check the new suite's lease by owner.
+  // Retry the released candidate (F-T-030-1881/1891). The retry's first candidate is the freed block by construction. It must be
+  // leased again unless THIS allocator saw it contested: a live owner on the candidate read, or a lost claim (F-T-029-1602: a
+  // later snapshot cannot say whether it was free at claim time). The test names no block number.
   await pool.query(`SELECT setval($1::regclass, (SELECT last_value FROM ${sequence}), false)`, [sequence]);
+  attempts.splice(0);
   const second = await open();
-  expect(await leasesFor(second)).toHaveLength(1);
+  const tried = attempts.splice(0);
+  expect(tried[0]?.block, "the retry starts at the freed block").toBe(freed);
+  const secondLease = await leasesFor(second);
+  expect(secondLease).toHaveLength(1);
+  const contested = tried.some((attempt) => attempt.block === freed && (attempt.ownerLive || attempt.claimed === false));
+  if (!contested) expect(secondLease[0]!.block, "an uncontested freed block is leased again").toBe(freed);
 });
 
 it.skipIf(skipDbTests)("refuses identities beyond the end of a suite's block", { timeout: 30_000 }, async ({ onTestFinished }) => {

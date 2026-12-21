@@ -93,6 +93,11 @@ describe.skipIf(skipDbTests)("T-029 S2b notice job (requires compose; YAARIAN_DB
       ];
       expect(replies.map(reply => reply.statusCode), JSON.stringify(replies.map(reply => reply.body))).toEqual(replies.map(() => 200));
     }
+    // End deterministically mutual (F-T-029-1582): both sides ON after the race, so the stamp assertion below always runs.
+    expect((await legacy(f, f.a, true)).statusCode).toBe(200);
+    // A legacy ON writes `announced` itself, so the last rise is a v3 write (F-T-029-1603/1621): only the job announces it.
+    expect((await v3(f, f.b, false)).statusCode).toBe(200);
+    expect((await v3(f, f.b, true)).statusCode).toBe(200);
     await app.notice.drain();
     const after = app.notice.counters();
     expect(after.failures - before.failures).toBe(0);
@@ -100,7 +105,8 @@ describe.skipIf(skipDbTests)("T-029 S2b notice job (requires compose; YAARIAN_DB
     // What the job leaves behind: a mutual pair has announced = its stamp pair (nothing left for another job to do).
     const { rows } = await suite.pool.query<{ mutual: boolean }>(
       "SELECT count(*) = 2 AS mutual FROM consents WHERE friendship_id = $1", [f.id]);
-    if (rows[0]!.mutual) expect(await notice(f)).toEqual({ announced_a: (await stamps(f))[0], announced_b: (await stamps(f))[1] });
+    expect(rows[0]!.mutual, "1582 final stamp assertion must be exercised").toBe(true);
+    expect(await notice(f)).toEqual({ announced_a: (await stamps(f))[0], announced_b: (await stamps(f))[1] });
   });
 
   it("H-144: mutual and announced; F turns OFF then ON before the jobs run; exactly one new rise, to V only", async () => {

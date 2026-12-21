@@ -25,6 +25,10 @@ uv run mypy
 echo '==> uv run python scripts/check_ship.py'
 uv run python scripts/check_ship.py
 
+# scripts/ is excluded from the repository-wide pytest discovery.
+echo '==> uv run pytest scripts/test_restack_verify.py'
+uv run pytest scripts/test_restack_verify.py
+
 echo '==> uv run pytest -m "not gpu and not slow" --cov --cov-report=term-missing'
 pytest_status=0
 uv run pytest -m "not gpu and not slow" --cov --cov-report=term-missing || pytest_status=$?
