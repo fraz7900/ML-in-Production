@@ -24,6 +24,12 @@ and leaves at once.
   Test (T-019.1g): for `staging` and `production`, each flag absent, `false` or `true` in every combination; only
   both `true` with `exclusive` starts. The default production config (no flags) fails to start, and an occupied
   listener port aborts startup. Until T-019.1g lands, no T-019 code is deployed outside development and test.
+  **D-188 (M1, supersedes the rule above where they differ):** the sweep stays off outside development and test, and
+  config validation refuses `LIVEKIT_SWEEP_ENABLED=true` in staging and production (`livekit_sweep_forbidden`). Staging
+  and production start only with `LIVEKIT_WEBHOOK_ENABLED=true`, `LIVEKIT_ROOM_SCOPE=exclusive`, a fixed nonzero
+  `LIVEKIT_WEBHOOK_PORT` and the sweep off; there is no "sweep is scheduled" condition. The sweep gates (§4.5) are a
+  post-M1 task. The listener binds `127.0.0.1` inside a plugin of `buildApp` that registers the call and token routes
+  after the bind (T-019.1g-i).
 - Accept only `application/webhook+json`, UTF-8, no content encoding. Cap 64 KiB including chunked bodies (413;
   unsupported format 415). Scoped buffer parser; reject invalid UTF-8; the string must round-trip byte for byte. No
   prior JSON parsing, trimming or reserialization.

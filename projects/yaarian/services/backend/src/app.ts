@@ -1,3 +1,5 @@
+import type { AddressInfo } from "node:net";
+
 import Fastify, { LogController, type FastifyInstance, type RawServerDefault, type FastifyReply, type FastifyRequest } from "fastify";
 import { Redis } from "ioredis";
 import { Pool } from "pg";
@@ -20,8 +22,16 @@ import { joinChecker } from "./rooms/join-check.js";
 import { liveKitMedia, retryRoomCleanup } from "./rooms/media.js";
 import { registerRooms } from "./rooms/routes.js";
 import { startSweep } from "./rooms/sweep.js";
+import { buildWebhookApp } from "./rooms/webhook.js";
 import { deleteExpiredReports, registerSafety } from "./safety/routes.js";
 import type { Services } from "./services.js";
+
+declare module "fastify" {
+  interface FastifyInstance {
+    // Address of the internal LiveKit webhook listener, once bound (join-check design 1); undefined while it is off.
+    webhookAddress(): AddressInfo | undefined;
+  }
+}
 
 interface Options {
   config?: Config;
@@ -33,6 +43,8 @@ interface Options {
   log?: (line: string) => void;
   maintenance?: boolean;
 }
+
+const WEBHOOK_HOST = "127.0.0.1";
 
 function safeStatusCode(error: unknown): number {
   try {
@@ -130,11 +142,32 @@ export function buildApp(options: Options = {}) {
   registerFriends(app, services);
   registerChat(app, services);
   registerConsent(app, services);
-  registerCalls(app, services);
-  registerRooms(app, services);
   registerSafety(app, services);
 
   const maintenanceServices = { ...services, pool: maintenancePool };
+  let webhook: FastifyInstance | undefined;
+  app.decorate("webhookAddress", () => {
+    const address = webhook?.server.address();
+    return typeof address === "object" && address !== null ? address : undefined;
+  });
+  // D-188 startup rule: the call and token routes exist only once the webhook listener is bound, and a bind failure
+  // rejects ready(), so the API never listens. Migrations run first so the first webhook already finds its inbox.
+  app.register(async (scope) => {
+    if (config.LIVEKIT_WEBHOOK_ENABLED) {
+      if (options.maintenance) await migrate(maintenancePool);
+      webhook = buildWebhookApp({ pool: maintenancePool, config, ...(options.log ? { log: options.log } : {}),
+        ...joinChecker(maintenanceServices) });
+      try {
+        await webhook.listen({ host: WEBHOOK_HOST, port: config.LIVEKIT_WEBHOOK_PORT });
+      } catch (error) {
+        await webhook.close();
+        webhook = undefined;
+        throw error;
+      }
+    }
+    registerCalls(scope, services);
+    registerRooms(scope, services);
+  });
   const removals = joinChecker(maintenanceServices).createRemovalRetries(logging.warnUnpersistedRemoval);
   let timer: NodeJS.Timeout | undefined;
   let maintenance: Promise<void> | undefined;
@@ -165,6 +198,7 @@ export function buildApp(options: Options = {}) {
     clearInterval(timer);
     await maintenance;
     await sweep?.close();
+    await webhook?.close();
     await removals.close();
     redis.disconnect();
     if (!options.pool && !options.pools) await Promise.all(distinctPools.map((partition) => partition.end()));
