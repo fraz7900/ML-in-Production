@@ -1,0 +1,17 @@
+{
+  "summary": "Opus second reviewer, D-208 delta (b070f2e..ce9f25d), head ce9f25d0d0794aa4f6304e76e0106ed0f05b658d. F-T-031-141 FIXED: the Astra repros test_pr150_astra_r2.py::test_additional[rebase_empty|reverse|side] now give NOT_ELIGIBLE (all 6 cases pass). The suite adds test_added_merge_must_advance_the_reviewed_branch[3 cases] and test_redundant_merge_after_valid_merge_is_ineligible. clean_merges checks is_ancestor(old_head,new_head), first parent descends from old_head, second parent is an ancestor of base_tip, and second parent is not already an ancestor of the first parent. F-T-031-161 FIXED: directories_overlap counts subdirectories and parent directories. test_directory_overlap_respects_ancestry covers feature/sub (1), package-lock parent (1), the feature-other prefix (0) and a root file (0). The old pin test_pr150_r2_opus.py::test_descendant_or_ancestor_directory_is_now_disjoint now fails as intended: it pinned the bug and should be retired. The suite's package-lock disjoint case moved to the overlap test, which matches D-208 and does not weaken the suite. F-T-031-162 FIXED: test-only; test_pass_verdict_with_inconclusive_gate_blocks was added and the code was already correct (gate in ('PASS', None)). No false NOT_ELIGIBLE regressions: a single merge of main touching an unrelated file is ELIGIBLE with history_issues [] and reviewed_head_preserved true, and two sequential main merges are ELIGIBLE (test_pr150_d208_opus.py). No new false ELIGIBLE found in these cases: valid merge then side-branch merge, extra unreviewed commit before the merge, and rebase (distinct SHA) then a real merge of main, all NOT_ELIGIBLE. Runs: python3 -m pytest -q scripts/test_restack_verify.py gives 69 passed. Repros: d208 5/5, astra_r2 6/6, r2_opus 5/6 (only the retired 161 pin fails). Mutation: replacing 'if not is_ancestor(second, base_tip):' with 'if False:' is killed by test_added_merge_must_advance_the_reviewed_branch[side]. Restored; git diff is empty. Verdict: PASS.",
+  "findings": [
+    {
+      "id": "F-T-031-201",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "scripts/restack_verify.py",
+      "line": 218,
+      "title": "Rule 3 never treats the repository root as a parent directory",
+      "evidence": "directories_overlap returns False when either side has no parts (PurePosixPath('.')), so a PR that changes only a root file (e.g. README.md) is disjoint from base moves in any subdirectory. The comment says this is deliberate, and the suite pins it (feature/change.txt vs README.md gives ELIGIBLE). D-208 says parent directories count, without an exception for the root. Treating the root as a parent would make every root-file PR overlap everything, so the chosen reading is reasonable. The orchestrator should record it in the shadow-table notes. It fails open only for non-critical paths, and CI rule 4 still applies.",
+      "test": "scripts/test_restack_verify.py::test_directory_overlap_respects_ancestry[feature/change.txt-README.md-0] (pins the current reading)",
+      "decision": "D-208"
+    }
+  ]
+}
