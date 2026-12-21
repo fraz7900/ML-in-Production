@@ -24,14 +24,20 @@ import { offerFor, queueConsent } from "./routes.js";
  */
 export const NOTICE_JOBS_AT_ONCE = 2;
 export const NOTICE_SWEEP_INTERVAL_MS = 60_000;
-const NOTICE_SWEEP_BATCH = 200;
+export const NOTICE_SWEEP_BATCH = 200;
+// The in-memory pending set is bounded (F-T-029-1543): a pair that does not fit is dropped and left to the 60 s sweep, which
+// finds every pair whose stamp pair differs from announced. A pair that is running still coalesces (a dirty flag, at most the
+// jobs in flight).
+export const NOTICE_PENDING_CAP = 1_000;
 
 export interface NoticeState { pending: number; running: number; dirty: number }
 export interface NoticeHandlers {
   run(friendshipId: string): Promise<void>;
-  find(): Promise<string[]>;
+  /** One page of the sweep: the ids after `after` (exclusive), at most NOTICE_SWEEP_BATCH, in id order. */
+  find(after: string): Promise<string[]>;
   onError(): void;
 }
+export interface NoticeCounters { runs: number; failures: number; dropped: number }
 
 export class NoticeQueue {
   private readonly pending = new Set<string>();
@@ -40,27 +46,50 @@ export class NoticeQueue {
   private readonly flights = new Set<Promise<void>>();
   private paused = false;
   private closed = false;
+  private cursor = "";
+  private runs = 0;
+  private failures = 0;
+  private dropped = 0;
   private waiters: Array<() => void> = [];
 
   constructor(private readonly handlers: NoticeHandlers) {}
 
-  enqueue(friendshipId: string): void {
-    if (this.closed) return;
+  /** Returns false when the pair was dropped because the pending set is full (the sweep will find it). */
+  enqueue(friendshipId: string): boolean {
+    if (this.closed) return true;
     if (this.running.has(friendshipId)) this.dirty.add(friendshipId);
-    else this.pending.add(friendshipId);
+    else if (!this.pending.has(friendshipId)) {
+      if (this.pending.size >= NOTICE_PENDING_CAP) {
+        this.dropped += 1;
+        return false;
+      }
+      this.pending.add(friendshipId);
+    }
     this.pump();
+    return true;
   }
 
-  /** The 60 s backstop: every pair whose stamp pair differs from announced is enqueued. Returns the ids it found. */
+  /**
+   * The 60 s backstop: one page of the pairs whose stamp pair differs from announced is enqueued, then the cursor moves past it,
+   * so pairs whose jobs keep failing cannot starve the ones behind them (F-T-029-1563). A short page wraps to the start. The cursor
+   * stops before the first pair the full pending set refused, so it is looked at again. Returns the ids it found.
+   */
   async sweep(): Promise<string[]> {
-    const found = await this.handlers.find();
-    for (const id of found) this.enqueue(id);
+    const found = await this.handlers.find(this.cursor);
+    let accepted = 0;
+    for (const id of found) {
+      if (!this.enqueue(id)) break;
+      accepted += 1;
+    }
+    this.cursor = found.length < NOTICE_SWEEP_BATCH ? "" : accepted > 0 ? found[accepted - 1]! : this.cursor;
     return found;
   }
 
   pause(): void { this.paused = true; }
   resume(): void { this.paused = false; this.pump(); }
   state(): NoticeState { return { pending: this.pending.size, running: this.running.size, dirty: this.dirty.size }; }
+  /** Jobs run and failed, and pairs dropped at the cap, since start (tests and the failure alert read these). */
+  counters(): NoticeCounters { return { runs: this.runs, failures: this.failures, dropped: this.dropped }; }
 
   /** Resolves when nothing is pending or running (a paused queue with pending work never drains). */
   drain(): Promise<void> {
@@ -79,11 +108,14 @@ export class NoticeQueue {
   private idle(): boolean { return this.pending.size === 0 && this.running.size === 0; }
 
   private pump(): void {
-    for (const id of [...this.pending]) {
-      if (this.paused || this.running.size >= NOTICE_JOBS_AT_ONCE) break;
+    while (!this.paused && this.running.size < NOTICE_JOBS_AT_ONCE) {
+      const next = this.pending.values().next();
+      if (next.done) break;
+      const id = next.value;
       this.pending.delete(id);
       this.running.add(id);
-      const flight: Promise<void> = this.handlers.run(id).catch(() => this.handlers.onError()).finally(() => {
+      this.runs += 1;
+      const flight: Promise<void> = this.handlers.run(id).catch(() => { this.failures += 1; this.handlers.onError(); }).finally(() => {
         this.running.delete(id);
         this.flights.delete(flight);
         if (this.dirty.delete(id) && !this.closed) this.pending.add(id);
@@ -157,30 +189,28 @@ export async function runNoticeJob(services: Services, friendshipId: string): Pr
       if (seen[side][0] === stamps.a && seen[side][1] === stamps.b) continue; // this side's own write already showed it mutual
       const [recipient, sender] = side === "a" ? [row.account_a, row.account_b] : [row.account_b, row.account_a];
       queueConsent(deliver, delivery, row, recipient, projectConsentState(friendshipId, true, true, true), noticeAuthorize(row, side, stamps));
-      deliver([recipient], (account) => delivery.standard(account, { kind: "consent.mutual", friendshipId }, async () => {
-        const current = await readNotice(pool, friendshipId);
-        return current !== undefined && mutualAndLive(current) && sameStamps(current, stamps) &&
-          await friendshipPushEligible(pool, friendshipId, sender, account, true, config.warmup);
-      }));
+      // ONE statement checks the exact stamp pair with everything else (F-T-029-1542): no OFF then ON can slip between two reads.
+      deliver([recipient], (account) => delivery.standard(account, { kind: "consent.mutual", friendshipId },
+        () => friendshipPushEligible(pool, friendshipId, sender, account, true, config.warmup, stamps)));
     }
   });
 }
 
 // The sweep's second disjunct: mutual, both accounts active, not blocked, not removed, and the stamp pair differs from announced.
 // A suspended or blocked pair is excluded, or it would be re-found every sweep for ever.
-export async function findNoticePairs(db: Db): Promise<string[]> {
+export async function findNoticePairs(db: Db, after = ""): Promise<string[]> {
   const { rows } = await db.query<{ id: string }>(`
     SELECT f.id FROM friendships f
     JOIN accounts a ON a.id = f.account_a AND a.status = 'active' JOIN accounts b ON b.id = f.account_b AND b.status = 'active'
     JOIN consent_owners oa ON oa.friendship_id = f.id AND oa.account_id = f.account_a
     JOIN consent_owners ob ON ob.friendship_id = f.id AND ob.account_id = f.account_b
     JOIN pair_notice n ON n.friendship_id = f.id
-    WHERE f.removed_at IS NULL
+    WHERE f.id > $1 AND f.removed_at IS NULL
       AND EXISTS (SELECT 1 FROM consents WHERE friendship_id = f.id AND account_id = f.account_a)
       AND EXISTS (SELECT 1 FROM consents WHERE friendship_id = f.id AND account_id = f.account_b)
       AND NOT EXISTS (SELECT 1 FROM blocks WHERE (blocker = f.account_a AND target = f.account_b) OR (blocker = f.account_b AND target = f.account_a))
       AND (oa.write_stamp, ob.write_stamp) IS DISTINCT FROM (n.announced_a, n.announced_b)
     ORDER BY f.id LIMIT ${NOTICE_SWEEP_BATCH}
-  `);
+  `, [after]);
   return rows.map((row) => row.id);
 }

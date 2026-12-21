@@ -159,7 +159,7 @@ async function writeConsent(db: PoolClient, services: Services, arrival: Arrival
   const offer = await sealOffer(db, request, { friendshipId: id, mine, mutual, warmedUp }, ownVersion);
   const state = projectConsentState(id, mine, mutual, warmedUp);
   // After COMMIT (and the W5 release): the notice job decides the rise, never this request (S2b).
-  deliver.required(async () => services.notice?.enqueue(id));
+  deliver.required(async () => { services.notice?.enqueue(id); });
   deliver([me], (account) => services.delivery.event([account], { type: "consent.updated", state }, undefined, undefined, offer));
   return { status: 200, body: OrderedConsentReply.parse({ offer, high: decision.high }) } as const;
 }

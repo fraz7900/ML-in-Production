@@ -64,7 +64,6 @@ describe.skipIf(skipDbTests)("T-029 S2b notice job (requires compose; YAARIAN_DB
     });
     return { frames, mutualHints: () => frames.filter(frame => frame.type === "consent.updated" && JSON.stringify(frame).includes('"mutual":true')) };
   }
-  const mutualPushes = (who: RegisterResponse) => pushes.filter(push => push.account === who.accountId && push.kind === "consent.mutual").length;
   const stamps = async (f: Friends) => (await suite.pool.query<{ write_stamp: string }>(
     `SELECT o.write_stamp::text FROM consent_owners o JOIN friendships fr ON fr.id = o.friendship_id
      WHERE o.friendship_id = $1 ORDER BY (o.account_id = fr.account_a) DESC`, [f.id])).rows.map(row => row.write_stamp);

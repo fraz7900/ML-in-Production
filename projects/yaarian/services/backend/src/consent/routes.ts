@@ -208,7 +208,7 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
         deliver([friend], (account) => delivery.standard(account, { kind: "consent.mutual", friendshipId: id },
           () => friendshipPushEligible(pool, id, me, friend, true, config.warmup)));
       }
-      deliver.required(async () => services.notice?.enqueue(id)); // after COMMIT: the job decides the rise of v3 writes
+      deliver.required(async () => { services.notice?.enqueue(id); }); // after COMMIT: the job decides the rise of v3 writes
       return v2 ? ownOffer : state;
     });
   });

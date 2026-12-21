@@ -133,7 +133,7 @@ export function buildApp(options: Options = {}) {
   // The pair notice job queue (T-029 S2b): jobs run on the maintenance pool, at most two at once.
   const notice = new NoticeQueue({
     run: (friendshipId) => runNoticeJob({ ...services, pool: maintenancePool }, friendshipId),
-    find: () => findNoticePairs(maintenancePool),
+    find: (after) => findNoticePairs(maintenancePool, after),
     onError: () => logging.logger.error("notice_job_failed"),
   });
   app.decorate("notice", notice);

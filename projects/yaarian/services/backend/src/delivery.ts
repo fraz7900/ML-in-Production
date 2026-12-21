@@ -243,8 +243,13 @@ export class Delivery {
 const deliveryQueues = new WeakMap<Pool, DeliveryQueue>();
 const pushPools = new WeakMap<Pool, Pool>();
 
+/**
+ * `stamps` (the notice job, F-T-029-1542): the exact generation pair (the two owners' write stamps, side a then side b) the push
+ * was minted for. It is checked in the SAME statement as warm-up, status, membership, block and both consents, so an OFF then ON
+ * that commits between two reads cannot be missed: a push of an earlier generation is refused.
+ */
 export async function friendshipPushEligible(pool: Pool, friendship: string, sender: string, recipient: string,
-  requireMutual: boolean, warmup: WarmupPolicy): Promise<boolean> {
+  requireMutual: boolean, warmup: WarmupPolicy, stamps?: { a: string; b: string }): Promise<boolean> {
   return Boolean(await one(pushPools.get(pool) ?? pool, `
     SELECT clock_timestamp()
     FROM friendships f
@@ -257,7 +262,10 @@ export async function friendshipPushEligible(pool: Pool, friendship: string, sen
       AND (NOT $4::boolean OR (${warmedSql("f.id", 5)}
         AND EXISTS (SELECT 1 FROM consents WHERE friendship_id = f.id AND account_id = $2)
         AND EXISTS (SELECT 1 FROM consents WHERE friendship_id = f.id AND account_id = $3)))
-  `, [friendship, sender, recipient, requireMutual, ...warmupArgs(warmup)]));
+      AND ($7::bigint IS NULL OR (
+        (SELECT write_stamp FROM consent_owners WHERE friendship_id = f.id AND account_id = f.account_a) = $7::bigint
+        AND (SELECT write_stamp FROM consent_owners WHERE friendship_id = f.id AND account_id = f.account_b) = $8::bigint))
+  `, [friendship, sender, recipient, requireMutual, ...warmupArgs(warmup), stamps?.a ?? null, stamps?.b ?? null]));
 }
 
 // A number as the third argument is `budgetMs`: the transaction then runs under the budget helper (every wait bounded by
