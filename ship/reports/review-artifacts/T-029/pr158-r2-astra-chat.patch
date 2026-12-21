@@ -1,0 +1,12 @@
+--- a/src/calls-keyed-lockcall.test.ts
++++ b/src/calls-keyed-lockcall.test.ts
+@@ -177,6 +177,9 @@
+       const verdict = await s.observe(viewer, s.role("friend"), () => send(viewer, "hello"));
+       expect(verdict.kind).toBe("completed");
+       if (verdict.kind === "completed") expect((await verdict.response).statusCode).toBe(twin.statusCode);
++      if (verdict.kind === "completed") {
++        expect([twin.statusCode, (await verdict.response).statusCode]).toEqual([201, 201]);
++      }
+     });
+ 
+     it("positive control: V's report of F is coupled to F's parked mint (the account key share is held)", async () => {

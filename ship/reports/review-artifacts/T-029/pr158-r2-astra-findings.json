@@ -1,0 +1,102 @@
+{
+  "summary": "PR #158 round 2, deed9da..51ef701eab3eeee4a48bfc7b1cc74f4389e0601e. Four targeted findings fixed. 1642 stays open for S3b. Three new MINOR test and scan gaps. No new gating defect. Ran individual files in isolated git archives with the locked backend and shared dependencies. Head passed calls-s3a-round1 5/5, calls-keyed-lockcall 17/17, pair-lock-deadlock 3/3 and lock-sites.calls-lockcall 11/11. No full suite. Checked D-215 across mint, prepareRoom and settlement, ring, actions, join decision and removal, and the second POST transaction. The probe precedes shared A and P, then both accounts in C order at level 6, then call FOR UPDATE at level 9. The join prelock already holds the keys and stronger account locks. The ring socket takes its session lock between the pair keys and account locks. lockMembership retains exclusive P and identical SQL and parameter order through shareAccountRows. No new lock inversion found.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-029-1641",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+      "line": 61,
+      "title": "First mint deadlocks with call creation, call reports and join checks",
+      "evidence": "The 8df5904 tests on unchanged deed9da code showed mutual waits with create and report (both 500) and join (check failed). End passed. At 51ef701e the mint returned 200 without a cycle in all four cases. Create returned 409, report 204, join allowed and end 200. Removing shareAccountRows reproduced all three cycles. Moving it below the call FOR UPDATE made the legacy-order mint return 500. Both accounts now have ordered KEY SHARE before the call row, covering the later participant FK.",
+      "test": "projects/yaarian/services/backend/src/calls-s3a-round1.test.ts -t 1641 and calls-keyed-lockcall.test.ts -t 'legacy account|join-check re-entry'",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1642",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+      "line": 348,
+      "title": "An overlapping end can still hold P while waiting for cleanRoom and stall a block",
+      "evidence": "Carried forward to S3b, outside this delta and not rerun. S3a item 3 and H-111 require the terminal wait to hold no key so a V–F block can complete. End 1 parks at room_cleanup insertion. An exclusive P waiter queues, then end 2 reads accepted and queues behind that waiter. End 1 commits ended and enters close under cleanRoom's call NO KEY UPDATE. Once P is released, end 2 takes shared P and waits for call FOR UPDATE even though the committed state is now ended. The test verifies ended, end 2 blocked by end 1 and POST blocks coupled to end 2 while close is parked. Same failure on 0bb4e26 and a6aa352. The committed test starts the repeat after close begins and misses the transition. Use a live-state predicate on the keyed action's locking query. If it no longer matches, release the keyed transaction before retrying on the terminal path.",
+      "test": "ship/reports/review-artifacts/T-029/pr158-astra.test.ts — copy into services/backend/src and run from services/backend with ../../node_modules/.bin/vitest run src/pr158-astra.test.ts -t 1642. For either base also copy deed9da's pair-lock-harness.ts into src for test-only Media injection.",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1643",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+      "line": 250,
+      "title": "Ringing socket authorization takes the session lock before A and P",
+      "evidence": "The blocked socket session SELECT held zero shared advisory keys on deed9da and three at head, with POST returning 201. keyedAuthorize supplies the ring pair to delivery.ts:415 before sessions FOR SHARE. The callback re-enters those keys for the same pair and still rechecks ring eligibility.",
+      "test": "projects/yaarian/services/backend/src/calls-s3a-round1.test.ts -t 1643",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1661",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts",
+      "line": 141,
+      "title": "No committed runtime test pins scope item 1 (lockCall without account FOR UPDATE); H-2044 is vacuous for it, against acceptance 'Red on main, green after item 1'",
+      "evidence": "The standalone Opus block repro passed on both deed9da and head as expected. The defect was missing committed mutation coverage. Restoring a6aa352's lockCall in a head copy made the block and own-settings PUT rows return coupled instead of completed. Both pass on head (204 and 200). The v3 GET still passed with account FOR UPDATE because it takes no conflicting account row lock.",
+      "test": "projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts -t H-2044 and ship/reports/review-artifacts/T-029/pr158-opus-item1-no-account-fu.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1662",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 300,
+      "title": "S0-9 checks only that lockCall calls lockPairKeys, not P shared or keys-before-row order; no DB test catches either mutant",
+      "evidence": "On deed9da the original script detected neither P exclusive nor call-before-keys, and the tests-only commit failed both assertions (7/9 passed). Head passed 11/11 including both adjusted mutants and the missing and late account-share mutants. See 1701 for a separate SQL recognition gap.",
+      "test": "projects/yaarian/services/backend/src/lock-sites.calls-lockcall.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1701",
+      "severity": "MINOR",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 302,
+      "title": "S0-9 accepts a missing call lock or an inverted lock with extra SQL whitespace",
+      "evidence": "The new raw search treats rowLock === -1 as valid. An inversion produced one violation with FOR UPDATE and zero with FOR  UPDATE. Removing the clause also produced zero. Require a normalized UPDATE lock on calls using rowLocks and sqlStatements with offsets from the same stripped text, and reject an absent or early lock.",
+      "test": "ship/reports/review-artifacts/T-029/pr158-r2-astra-s09.mts — from services/backend run node <artifact> \"$PWD/src\" on Node 24.",
+      "decision": null,
+      "class": "new"
+    },
+    {
+      "id": "F-T-029-1702",
+      "severity": "MINOR",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts",
+      "line": 174,
+      "title": "The added H-2044 chat test passes on two validation errors",
+      "evidence": "SendChatMessage requires friendshipId. Both posts send only text and fail before the chat transaction. Adding a success assertion at head gave [400, 400] despite the original equality check passing. Including friendshipId: vf gave [201, 201] in the focused rerun. Also send the idle twin before parking the mint, since both requests currently run after the park. This is additional coverage beyond the specified v3 GET and the two required account-FU discriminators.",
+      "test": "ship/reports/review-artifacts/T-029/pr158-r2-astra-chat.patch — apply in a scratch backend directory and run vitest run src/calls-keyed-lockcall.test.ts -t 'chat to F'.",
+      "decision": null,
+      "class": "new"
+    },
+    {
+      "id": "F-T-029-1703",
+      "severity": "MINOR",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts",
+      "line": 182,
+      "title": "The report control still passes without the explicit account KEY SHARE",
+      "evidence": "The original report of F remained coupled after deleting the shareAccountRows call from lockCall. Before the probe, F's first participant insert already references F's account (rooms/routes.ts:58 and 001_core.sql:83). Report G instead to isolate the other account. That control passed at head and failed with completed under the same deletion. The 1641 tests independently catch the deletion.",
+      "test": "ship/reports/review-artifacts/T-029/pr158-r2-astra-control.patch — in a scratch backend run vitest run src/calls-keyed-lockcall.test.ts -t 'report of' before and after the patch with the line at calls/routes.ts:61 omitted.",
+      "decision": null,
+      "class": "new"
+    }
+  ]
+}

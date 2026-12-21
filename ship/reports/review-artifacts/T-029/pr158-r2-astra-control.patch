@@ -1,0 +1,17 @@
+--- a/src/calls-keyed-lockcall.test.ts
++++ b/src/calls-keyed-lockcall.test.ts
+@@ -179,11 +179,11 @@
+       if (verdict.kind === "completed") expect((await verdict.response).statusCode).toBe(twin.statusCode);
+     });
+ 
+-    it("positive control: V's report of F is coupled to F's parked mint (the account key share is held)", async () => {
+-      const { f, v } = await parkedMint();
++    it("positive control: V's report of G is coupled to F's parked mint (the account key share is held)", async () => {
++      const { g, v } = await parkedMint();
+       const viewer = s.role("viewer");
+       const verdict = await s.observe(viewer, s.role("friend"), () => s.send(viewer, "POST", "/v1/reports", v,
+-        { targetAccountId: f.accountId, category: "other", context: "profile" }), undefined, 1_500);
++        { targetAccountId: g.accountId, category: "other", context: "profile" }), undefined, 1_500);
+       expect(verdict).toEqual({ kind: "coupled", blockedBy: "friend" });
+     });
+ 
