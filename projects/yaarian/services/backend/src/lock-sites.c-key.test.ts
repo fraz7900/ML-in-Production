@@ -61,6 +61,7 @@ describe("C key in the lock-site scan (D-182)", () => {
   });
 
   it.each<[string, Map<string, string>]>([
+    ["F-T-030-1204 only exclusive C collides with P", withCallKey(callKey('mode === "shared" ? "SELECT pg_advisory_xact_lock_shared($1::int, -$2::int)" : "SELECT pg_advisory_xact_lock($1::int, $2::int)"'))],
     ["a C key whose object is not negated (collides with P)", withCallKey(callKey('"SELECT pg_advisory_xact_lock_shared($1::int, $2::int)"'))],
     ["a negated key outside lockCallKey", withFile("consent/x.ts", caller('await db.query("SELECT pg_advisory_xact_lock($1::int, -$2::int)", s);'))],
     ["lockCallKey taking the A key too", withCallKey(callKey('"SELECT pg_advisory_xact_lock_shared(0, $1), pg_advisory_xact_lock_shared($1::int, -$2::int)"'))],
