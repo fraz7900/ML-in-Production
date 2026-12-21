@@ -1,0 +1,17 @@
+{
+  "summary": "PASS at e7e1c85, round 1. Only backend.test.ts changed. chat.ts schedules the recipient socket and standard push separately. delivery.ts serializes jobs per account and queues push delivery with a database eligibility check. M1 permits later delivery. The awaited 3 s poll preserves the exact account, kind and friendshipId matcher before any later chat and adds no sleep. With production code fixed at HEAD, origin/main's test passed 50/50 and HEAD passed 49/50 with one known test timeout. Neither loop hit the push assertion. Controlled late capture failed on main and passed on HEAD. Missing capture failed at HEAD's poll. Both branch CI workflows passed.",
+  "findings": [
+    {
+      "id": "F-T-029-701",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/backend.test.ts",
+      "line": 579,
+      "title": "Warm-up integration test can still exceed Vitest's 5-second deadline",
+      "evidence": "HEAD run 45 of 50 reported TestTimeoutError after 5014 ms at the test declaration. Vitest did not identify the pending operation or report a failed push assertion. The PR reports the same symptom before this change. Cause remains unknown.",
+      "test": "ship/reports/review-artifacts/T-029/pr138-astra-repro.txt",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "summary": "Opus second review, round 1, PR #138 at e7e1c859b79981368770bbc3e56da7a4681de605 (base origin/main). Verdict PASS. Diff: one file (backend.test.ts), +4/-1, test only; no product change, no sleeps, no other change. Root cause confirmed: in chat.ts:62-64 the chat.message socket event and the chat.message standard push are two separate jobs queued per account (deliver -> change().dispatch -> DeliveryQueue). DeliveryQueue.drain never runs two jobs for the same account at once, so b's push job starts only after b's socket job finishes; the push then runs friendshipPushEligible (a DB query) before Push.standard is called. b receiving the socket frame therefore does not imply the push was captured, and the old single synchronous read of `standard` could race. PROJECT.md 'M1 delivery model' (pushes are best-effort, asynchronous hints) allows this. The fix polls for the identical object { account: b.accountId, payload: { kind: 'chat.message', friendshipId: id } } with the same toContainEqual matcher. Mutation: removing the deliver(...delivery.standard...) call in chat.ts made the test fail at backend.test.ts:592-593 with 'expected [...] to deep equally contain {...}' (the poll's assertion, within the 3 s window); chat.ts restored (git diff empty) and the test passed again. At head the single test passed 3/3 locally plus once after restore (vitest -t 'warms exactly once', single file, per-schema isolated DB). CI at e7e1c85: check (3.11), check (3.12) and yaarian all SUCCESS. Formed independently, then compared with Astra T-029.37 (PASS, MINOR F-T-029-701 pre-existing 5 s timeout): agree; I did not reproduce the 5 s timeout in 4 runs and add one MINOR note on the poll budget.",
+  "findings": [
+    {
+      "id": "F-T-029-721",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/backend.test.ts",
+      "line": 592,
+      "title": "3 s poll timeout sits inside the test's default 5 s Vitest timeout",
+      "evidence": "The test has no explicit timeout, so Vitest's default 5 s applies to the whole test. If the steps before line 592 already use more than about 2 s, a missing push surfaces as a generic TestTimeoutError instead of the clear toContainEqual failure. In my mutation run (push removed) the poll's own assertion fired, so the test still fails correctly; only the diagnostic message could degrade. Not gate-relevant (MINOR). Optional: lower the poll timeout or give the test an explicit timeout when F-T-029-701 is addressed.",
+      "test": null,
+      "decision": null
+    }
+  ]
+}

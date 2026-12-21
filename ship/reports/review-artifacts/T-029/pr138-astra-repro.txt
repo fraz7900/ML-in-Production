@@ -1,0 +1,73 @@
+PR 138 round 1, e7e1c859b79981368770bbc3e56da7a4681de605
+F-T-029-701 intermittent timeout. With the local integration services running, use an ignored data/pr138 scratch archive of HEAD projects/yaarian, npm ci --offline --ignore-scripts --no-audit --no-fund --logs-max=0 there, then node_modules/.bin/tsc -p packages/shared/tsconfig.build.json. Run the following from the repo root in that prepared worktree. origin/main was 70eae84. The original test file matches HEAD^.
+
+set -eu
+root=$PWD/data/pr138
+file=projects/yaarian/services/backend/src/backend.test.ts
+export TMPDIR=$root YAARIAN_DB_TESTS=1 NO_COLOR=1
+for version in origin/main HEAD; do
+git show "$version:$file" > "$root/$file"
+for i in {1..50}; do
+log="$root/${version##*/}-$i.log"
+(cd "$root/projects/yaarian/services/backend" && ../../node_modules/.bin/vitest run src/backend.test.ts -t 'warms exactly once, keeps individual toggles private and allows friend chat with contact details') > "$log" 2>&1 || { tail -35 "$log"; grep -q '1 failed.*skipped' "$log" || exit 2; }
+if ((i%10==0)); then echo "$version $i"; fi
+done
+done
+
+Observed HEAD run 45:
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/warmup-flake-review-astra/data/pr138/projects/yaarian/services/backend
+
+ ❯ src/backend.test.ts (86 tests | 1 failed | 85 skipped) 10259ms
+   ❯ backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) (86)
+     × warms exactly once, keeps individual toggles private and allows friend chat with contact details 5014ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > warms exactly once, keeps individual toggles private and allows friend chat with contact details
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/backend.test.ts:579:3
+    577|   });
+    578|
+    579|   it("warms exactly once, keeps individual toggles private and allows …
+       |   ^
+    580|     const [a, b, c] = await Promise.all([user(), user(), user()]);
+    581|     const [wa, wb, wc] = await Promise.all([watch(a), watch(b), watch(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 85 skipped (86)
+   Start at  19:12:15
+   Duration  10.71s (tests 97%, import 2%, transform 1%)
+
+
+Separate controlled push checks in the same scratch archive. Expected late-main failure, late-head success and missing failure, all observed.
+set -eu
+root=$PWD/data/pr138
+file=projects/yaarian/services/backend/src/backend.test.ts
+export TMPDIR=$root YAARIAN_DB_TESTS=1 NO_COLOR=1
+for mode in late-main late-head missing; do
+ref=HEAD
+if [ "$mode" = late-main ]; then ref=origin/main; fi
+git show "$ref:$file" | python3 -c '
+import sys
+src=sys.stdin.read()
+capture="standard.push({ account, payload });"
+assert src.count(capture)==1
+if sys.argv[1]=="missing":
+    src=src.replace(capture,"if (payload.kind !== \"chat.message\") "+capture)
+else:
+    src="let releaseCapture: () => void;\nconst gate = new Promise<void>(resolve => { releaseCapture = resolve; });\n"+src
+    src=src.replace(capture,"if (payload.kind === \"chat.message\") return gate.then(() => { "+capture+" }); "+capture)
+    needle="event.message.id === sent.id)).toBe(true);"
+    assert src.count(needle)==1
+    src=src.replace(needle,needle+"\n    setImmediate(releaseCapture);")
+print(src)' "$mode" > "$root/$file"
+log="$root/$mode.log"
+echo "$mode"
+(cd "$root/projects/yaarian/services/backend" && ../../node_modules/.bin/vitest run src/backend.test.ts -t 'warms exactly once, keeps individual toggles private and allows friend chat with contact details') > "$log" 2>&1 || true
+grep -E 'Tests  |Error:|backend.test.ts:|timed out' "$log"
+done
