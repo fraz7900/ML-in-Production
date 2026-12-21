@@ -2043,3 +2043,12 @@ WSL (as your normal user):
 - ~01:25 Dec 21: #146 MERGED by the standing rule as 6719170 (F-T-030-1601 flake fix). F-T-030-1641 is the remaining flake source (backlog).
 - ~01:40 Dec 21: #148 Opus PASS recorded as T-019.121 (84297fc7). MERGE-READY #148 at 36114ce (Astra T-019.120 + Opus T-019.121 PASS). Backlog: 2481 (docker stderr can carry DOCKER_HOST), 2491 (vacuous message-regex line).
 - ~01:55 Dec 21: #148 MERGED by the standing rule as d485d99 (F-T-019-2461).
+- 01:20 Dec 21 (operator, HUMAN-approved "Confirm both"): new task T-031, mechanical restack verification (script,
+  tests, then a 10-restack shadow). Proposal 2 dropped.
+  - Spec tasks/T-031.md, opened as tasks-only PR #149 (for the human or operator).
+  - Implementer: Sol on codex-work, branch agent/T-031-restack-verify. The orchestrator commits for Sol.
+  - Reviews: a fresh Astra on codex-personal (not the implementer's seat) and a fresh Opus second review (Sol-authored
+    ship tooling).
+  - scripts/** is human-merged. The operator adds the PR to the human-only list once it has a number.
+  - The shadow-protocol duty (ship/restack-shadow.md) goes into the handover note.
+  - Running: #145 narrow pass 2, T-031 Sol.
