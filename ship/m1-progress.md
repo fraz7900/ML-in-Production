@@ -1846,3 +1846,15 @@ WSL (as your normal user):
   - Queued as F-T-030-1601 (MINOR, flake): a small test-only fix by Sonnet after the S2 work, brief
     data/T-030.flake-1221.md. It drives the test by events rather than the 2 s deadline, adds no sleeps, and has a
     mutation-red check.
+- 23:35 Dec 20 (operator usage-efficiency pass):
+  - The S2a fix-pass design consult 923f23d (claude5 Opus) is stuck on claude5's 5-hour cap (resets 01:00 ET). The
+    same read-only consult was relaunched on claude3 (883bbbe4); the first answer wins, and 923f23d is left to resume
+    by itself.
+  - F-T-030-1601 (the 1221 flake fix) started on claude-default Sonnet, branch agent/T-030-flake-1221.
+  - Placement rules until the resets:
+    - no new work on claude5 before 01:00;
+    - claude2 is for the orchestrator only (91% weekly);
+    - Opus work goes to claude3;
+    - Sonnet goes to claude-default and claude4;
+    - Astra goes to codex-academic.
+  - Running: S2 agent (waiting on the consult), consult 883bbbe4, flake fix.
