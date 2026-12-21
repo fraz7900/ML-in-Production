@@ -1693,3 +1693,10 @@ WSL (as your normal user):
   - #142 Astra restack started (50ca3ac4, codex-personal).
   - Waiting for slots: #142 Opus restack and the #142 suite.
   - Running: #143 integration pass, #143 Opus restack (at the old head 4682874), #142 Astra restack.
+- ~23:45 Dec 20:
+  - #143 Opus restack FAIL at 4682874, recorded as T-019.113 (0924e4f9). It independently found BLOCKER 2391
+    (= Astra's 2381) and checked the D-197 fix, which turns its repro green.
+  - The fixture edits are sound; one of them stops 6 production era checks from passing for the wrong reason.
+  - New MINOR 2392 (backlog): a missing CONSENT_ERA hides the LiveKit error code.
+  - #142 Opus restack started (f368ccbc, claude-default).
+  - Running: #143 integration pass, #142 Astra restack, #142 Opus restack. The #142 suite waits.

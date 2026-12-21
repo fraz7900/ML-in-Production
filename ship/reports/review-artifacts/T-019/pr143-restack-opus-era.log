@@ -1,0 +1,24 @@
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-019-1g-i-restack-opus/data/opus-restack/repro
+stdout | pr143-restack-opus-era.test.ts > decides no LiveKit join before the consent era barrier has committed
+{"webhookBoundBeforeBarrier":true,"eraWhileListening":1,"reply":{"status":204,"body":""},"inbox":[{"state":"done"}],"consentsDuringWindow":2,"consentsAfter":0,"storedEraAfter":2,"removed":[]}
+ ❯ pr143-restack-opus-era.test.ts (1 test | 1 failed) 2425ms
+   × decides no LiveKit join before the consent era barrier has committed 386ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  pr143-restack-opus-era.test.ts > decides no LiveKit join before the consent era barrier has committed
+AssertionError: expected true to be false // Object.is equality
+- Expected
++ Received
+- false
++ true
+ ❯ pr143-restack-opus-era.test.ts:67:39
+     65|     const admittedOnRestoredConsent = port !== undefined && eraWhileLi…
+     66|       && inbox[0]?.state === "done" && !removed.includes(w.identity.ca…
+     67|     expect(admittedOnRestoredConsent).toBe(false);
+       |                                       ^
+     68|   } finally {
+     69|     await holder.query("ROLLBACK").catch(() => undefined);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  22:30:28
+   Duration  3.09s (tests 84%, import 12%, transform 4%)

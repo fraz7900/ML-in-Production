@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "task": "T-019",
+  "verdict": "FAIL",
+  "reviewed_head": "46828745ccafa157272881d3bf8806a9216ed9de",
+  "base": "0c9bce8367a319e2b39c889bf32a8c670b06c7e2",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-5",
+    "agent_id": "0924e4f9-b6b8-4c88-a127-f044de97e20c"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts"
+  ],
+  "written_at": "2026-12-21T03:31:29.602150+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "review": "Opus second reviewer, restack-only check of PR #143 (T-019 slice 1g-i, D-188), CRITICAL",
+    "head": "46828745ccafa157272881d3bf8806a9216ed9de",
+    "base": "origin/main 0c9bce8367a319e2b39c889bf32a8c670b06c7e2",
+    "reviewed_diff": "5c6617feae4209d795be41979280be96bc1131ad..8de9871 (merge-base..round-2 head)",
+    "verdict": "FAIL",
+    "summary": "Diff equivalence holds. The changed lines of `git diff origin/main HEAD` equal those of the reviewed diff except for 3 lines: deployed() in config.test.ts gained LIVEKIT_WEBHOOK_ENABLED/LIVEKIT_ROOM_SCOPE; deployment() in config-livekit.test.ts gained CONSENT_ERA: \"1\"; join-removal.test.ts:593 is the union of both PRs' keys. Nothing else differs in 10 files. Both fixture edits are sound and needed. Mutation M1b (production accepts any CONSENT_ERA) turns 8 config.test cases red. If the deployed() edit is reverted under M1b, only 2 go red: the 6 production 'rejects an era' assertions would pass for the wrong reason (livekit_webhook_required). So the edit restores those tests' meaning and weakens nothing. Every rule mutation goes red with the right tests and only those: era required 2, webhook 12, scope 10, sweep 4, fixed port 2. All mutations were made with Edit and restored; sha256 was checked. The nine single files pass at the head: config-livekit 74, config 31, webhook-close 2, webhook-startup 5, join-check-doc 2, join-check 42, app 12, consent-era 26, join-removal 29. FAIL because of a semantic conflict between the two startup rules (F-T-019-2391, BLOCKER). The 1g-i webhook listener binds and decides LiveKit joins before main's onReady era barrier resets consent. I reached this independently; it is the same defect as Astra's F-T-019-2381 (D-196 PENDING), with a separate reproduction. A barrier-before-bind probe (one line in startWebhook, restored afterwards) turns the reproduction green and keeps webhook-startup, webhook-close, consent-era and app green.",
+    "commands": [
+      "git diff -U0 5c6617f 8de9871 vs git diff -U0 origin/main HEAD, changed lines compared with diff",
+      "cd projects/yaarian && npm ci --ignore-scripts && npm run build:shared",
+      "cd services/backend && npx vitest run src/<file>.test.ts for each of the nine files (compose stack already up; no docker started)",
+      "NODE_PATH=../../node_modules npx vitest run --config ship/reports/review-artifacts/T-019/pr143-restack-opus-era.vitest.config.mts (copy the config next to the test; run from services/backend)"
+    ],
+    "findings": [
+      {
+        "id": "F-T-019-2391",
+        "severity": "BLOCKER",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 162,
+        "title": "The webhook listener binds and admits LiveKit joins on restored consent before the consent era barrier commits (same defect as F-T-019-2381)",
+        "evidence": "Rules broken: docs/threat-model.md TB2 ('a call only with mutual, current consent') and D-180 ('config > stored -> run the W4 barrier, store the new era, commit, then serve'; backend README line 121: 'the restore barrier runs in one transaction, then the server starts'). Mechanism: startWebhook runs inside an app.register plugin (app.ts:160-184). With maintenance it migrates (line 162) and binds the listener (line 167) during plugin loading. Fastify runs onReady hooks only after plugin loading, so enforceEraBarrier (line 192) runs after the listener is already deciding joins through joinChecker. Neither PR alone has the bug. On main nothing serves before onReady, and 8de9871 had no barrier. Reproduction (pr143-restack-opus-era.test.ts, fails at 4682874): createWorld gives an accepted, warmed-up call with mutual consent, the restored state, at stored era 1. A consent writer holds the era row FOR SHARE. buildApp runs with maintenance, CONSENT_ERA=2 and the webhook on. Output: {webhookBoundBeforeBarrier:true, eraWhileListening:1, reply:{status:204}, inbox:[{state:'done'}], consentsDuringWindow:2, consentsAfter:0, storedEraAfter:2, removed:[]}. The join was decided on the 2 restored consent rows and admitted, and its inbox row is done. The barrier then deleted those consents, and nothing re-checks the admitted participant. A LiveKit redelivery of that event id is deduplicated by ON CONFLICT DO NOTHING. The held lock only widens the window; the order is structural. Secondary effect, reasoned and not reproduced: the server's own join checks take row locks on friendships and calls, so they can use up the barrier's 5 s lock budget. Startup then fails with consent_era_blocked, which the README attributes to 'an old process'. The fix below removes this too. Proposed fix: run migrate and enforceEraBarrier once, before the listener binds (inside startWebhook before listen when the webhook is enabled, and in onReady only when it is not), and keep 1g-i's closing checks and its bind-before-routes order. Probe: adding `await enforceEraBarrier(maintenancePool, config.CONSENT_ERA)` after the migrate at app.ts:162 turns the reproduction green, and webhook-startup 5, webhook-close 2, consent-era 26 and app 12 still pass. Restored afterwards; app.ts sha256 03df781f… matches the head.",
+        "test": "ship/reports/review-artifacts/T-019/pr143-restack-opus-era.test.ts (+ pr143-restack-opus-era.vitest.config.mts, run log pr143-restack-opus-era.log): fails at 46828745 with 'expected true to be false', passes with the barrier-before-bind probe",
+        "decision": "D-196"
+      },
+      {
+        "id": "F-T-019-2392",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/config.ts",
+        "line": 64,
+        "title": "A missing CONSENT_ERA aborts parsing before the D-188 refinement, so a default staging/production config reports only the era issue, never livekit_webhook_required",
+        "evidence": "Probe (ship/reports/review-artifacts/T-019/pr143-restack-opus-precedence.mts via tsx, arg = absolute path of src/config.ts): staging or production with neither CONSENT_ERA nor LiveKit flags gives only 'CONSENT_ERA: expected number, received NaN'. With era=1 and no flags it gives livekit_webhook_required and livekit_scope_exclusive_required. With era=0 and no flags it gives all three, because a too-small value is not fatal and the superRefine still runs. Both rules still refuse every bad config (the 54-combination matrix and the mutations confirm this). config-livekit 'fails the default configuration (no LiveKit flags at all)' now runs on a fixture that has CONSENT_ERA, so the truly default config is refused by the era rule. That is the correct outcome, but for a different reason than the test name says. No operator impact today: index.ts prints only startup_failed for config errors. An operator fixes one rule per restart.",
+        "test": "No failing test: behaviour is correct (refused). A test that wants it pinned could assert readConfig({DEPLOY_ENV:'production', ...no era, no flags}) throws with both CONSENT_ERA and livekit_webhook_required issues, after moving the D-188 checks into a refinement that runs regardless (or accept as is).",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2361",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/docs/join-check.md",
+        "line": 70,
+        "title": "Sections 2 (step 1) and 5 still say exclusive scope removes the participants of orphan rooms, with no M1 qualifier",
+        "evidence": "Carried over unchanged from pr143-r2-opus-findings.json. The restack does not touch docs/join-check.md beyond the reviewed diff, so the text is identical.",
+        "test": "ship/reports/review-artifacts/T-019/pr143-r2-opus-port-and-docs.test.ts (the two F-T-019-2361 assertions fail at the head)",
+        "decision": null
+      },
+      {
+        "id": "F-T-019-2362",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/webhook-close.test.ts",
+        "line": 69,
+        "title": "The committed close tests do not pin 'close waits for the webhook startup to settle'; test 1 cannot fail",
+        "evidence": "Carried over unchanged from pr143-r2-opus-findings.json. webhook-close.test.ts is identical to the reviewed version (changed lines equal). Relevant to the 2391 fix pass: moving the barrier into startWebhook lengthens the window that onClose must wait for.",
+        "test": "ship/reports/review-artifacts/T-019/pr143-r2-opus-close.test.ts (passes at the head; 2 of 4 fail with app.ts:212 removed)",
+        "decision": null
+      }
+    ]
+  }
+}
