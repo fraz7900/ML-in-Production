@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "PASS",
+  "reviewed_head": "1741ab1d13cc86977bc0e8489228f5fe096facfd",
+  "base": "8610050dbe8e2d194c49e260771b35420d05f91f",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "789618d4-7305-43ce-8b82-5cb249889448"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/era.ts"
+  ],
+  "written_at": "2026-12-21T02:59:10.141019+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "head": "1741ab1d13cc86977bc0e8489228f5fe096facfd",
+    "verdict": "PASS",
+    "summary": "PASS under D-194 for PR #139. GitHub confirmed the head and all three required checks succeeded. After npm ci --ignore-scripts and build:shared, single-file runs passed consent-era 26/26, pr139-r2-repro 2/2 and pr139-r3-repro 4/4. Only 1471 (accepted diagnostic) and 1481 (MINOR test gap) remain open for pre-beta cleanup. No new BLOCKER or MAJOR.",
+    "findings": [
+      {
+        "id": "F-T-030-1141",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent/era.ts",
+        "line": 66,
+        "title": "Repeated writer waits are bounded by the statement timeout",
+        "evidence": "Both 1141 cases passed. Three writers produced exit 1 and only consent_era_blocked within the 10 s deadline with era 1 retained. The slow reset completed at era 2 after restoration of the long timeout.",
+        "test": "projects/yaarian/services/backend/src/pr139-r3-repro.test.ts (1141, both cases)",
+        "decision": "D-190"
+      },
+      {
+        "id": "F-T-030-1401",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/consent/era.ts",
+        "line": 109,
+        "title": "The initial era read shares the lock budget and blocked diagnostic",
+        "evidence": "1401 and 1421 passed. An exclusive table lock produced exit 1 and only consent_era_blocked with era 1 unchanged. The equal-era read also stopped within the test bound. The SELECT takes no row lock.",
+        "test": "projects/yaarian/services/backend/src/pr139-r3-repro.test.ts (1401 and 1421)",
+        "decision": "D-190"
+      },
+      {
+        "id": "F-T-030-1471",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent/era.ts",
+        "line": 103,
+        "title": "Cancelling an uncontended reset misdirects the operator to stop a consent writer",
+        "evidence": "The saved reproduction failed only on stderr. Deliberate reset cancellation gave SQLSTATE 57014, exit 1, consent_era_blocked instead of startup_failed and era 1 unchanged. A second isolated run inserted a rollback_marker row in the trigger immediately before cancellation. Zero rows persisted after the direct and executable attempts.",
+        "test": "ship/reports/review-artifacts/T-030/pr139-r4-astra-1471.sh",
+        "decision": "D-194",
+        "accepted": true,
+        "note": "known limit accepted by D-194",
+        "backlog": true
+      },
+      {
+        "id": "F-T-030-1481",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent/era.ts",
+        "line": 66,
+        "title": "No committed test pins that the barrier's short timeouts stay transaction-local (a session-level set_config survives the suite)",
+        "evidence": "Both set_config calls use true inside BEGIN. The three committed files lack a check of both settings after pool reuse. The prior Opus M5 mutation log identifies the missing assertion covered by probe P1. Add P1 before beta.",
+        "test": "ship/reports/review-artifacts/T-030/pr139-r4-opus-probe.test.ts (P1), pr139-r4-opus-mutations.log (M5, prior evidence)",
+        "decision": "D-194",
+        "note": "backlog",
+        "backlog": true
+      }
+    ]
+  },
+  "gate_disagrees": true
+}

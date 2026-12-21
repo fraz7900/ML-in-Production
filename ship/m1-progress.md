@@ -1598,3 +1598,10 @@ WSL (as your normal user):
   - Four agents are running for a short while: two light confirmations plus #143 Opus r2 and #144 Opus r1. No suite
     is running.
   - Merges stay with the operator and human; FAIL records remain at both heads.
+- ~22:10 Dec 20:
+  - #139 Astra confirmation PASS citing D-194, recorded as T-030.43 (789618d4, at 1741ab1).
+  - shipctl notes "gate FAIL, verdict PASS", because the accepted MAJOR 1471 is still open; that is intended under
+    D-194.
+  - #139 now has PASS records at 1741ab1 (Opus T-030.41, Astra T-030.43) and older FAIL records (T-030.40), CI green,
+    mergeState CLEAN.
+  - Waiting on the operator and human: an explicit yes to merge.
