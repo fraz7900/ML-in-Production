@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "b9df518644dbefba00fffcde6d3aa004ea2fb745",
+  "base": "a6aa35201ab90ee79e19e86c2ab2cbbd6418a860",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-5",
+    "agent_id": "c9f92799-e818-4b64-9655-6c72f358642c"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/notice.ts"
+  ],
+  "written_at": "2026-12-21T09:52:36.318564+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PR #157 (head b9df518, base a6aa352), Opus round-1 second review. Every source ID's test fails on base code (7a7018d) and passes at head; the 1881/1891 test-only change kills Astra's skip-candidate mutation. 1581: the cursor holds on full refusal, holds at the last accepted pair on a partial refusal of a short or full page, wraps on an empty page, and a randomized 637-id run skips no pair and never wraps early (base fails it). 1591: fixed codes pass the sanitizing writer's allow-list and nothing else; the rate limit is per code; mutations removing the limit, the allow-list entry or the onError wiring are all killed; other maintenance and sweep error paths are unchanged. No packages/ change; the lock set and S0-7 scan are unchanged; lock-sites.notice, typecheck and lint pass. Two MINOR findings: the 1582 assertion now runs but is satisfied by the legacy route, not the job, and the new notice_sweep_failed path has no test. Reproductions: pr157-opus-mutations.md, pr157-opus-cursor.test.ts, pr157-opus-1621.patch, pr157-opus-mut.py.",
+    "findings": [
+      {
+        "id": "F-T-029-1621",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-notice.test.ts",
+        "line": 97,
+        "title": "1582 stamp assertion now runs, but the final legacy ON announces the pair itself, so it no longer checks what the job leaves behind",
+        "evidence": "The fix ends the race with legacy(a, ON) then legacy(b, ON). The legacy ON route writes announced = the stamp pair itself (consent/routes.ts:193). So the assertion holds even when the job never writes announced: mutating notice.ts:196 so the UPDATE never runs leaves P-deadlock PASSING at head. Ending with legacy(a, ON), v3(b, OFF), v3(b, ON) instead makes the final rise a v3 write, which only the job announces. That variant passes with the job intact and FAILS under the same mutation. The guard's other assertions (all 200, no job failures, runs > 0) are unaffected. Not a broken acceptance criterion (the brief's example was exactly 'both ON'), hence MINOR.",
+        "test": "ship/reports/review-artifacts/T-029/pr157-opus-1621.patch plus the mutation row in pr157-opus-mutations.md (run with pr157-opus-mut.py from services/backend: notice.ts 'await db.query(\"UPDATE pair_notice SET announced_a' -> guarded off, -- src/consent-notice.test.ts -t P-deadlock)",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1622",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 226,
+        "title": "New notice_sweep_failed warning path is untested",
+        "evidence": "The PR replaces the sweep catch logger.error('notice_sweep') (which the writer reduced to 'internal') with warnNotice('notice_sweep_failed'), a new fixed code in the allow-list. grep finds notice_sweep_failed only in app.ts and logging.ts, so no test exercises it. Dropping the code from errorCodes, or rewiring the catch, would make sweep failures silent with no test failing. Suggested test: call createLogging(spy).warnNotice('notice_sweep_failed') twice and assert exactly one '{\"error\":\"notice_sweep_failed\"}' line, or drive one failing sweep through the app with find rejecting.",
+        "test": "grep -rn notice_sweep_failed projects/yaarian/services/backend/src (only app.ts, logging.ts)",
+        "decision": null
+      }
+    ]
+  }
+}
