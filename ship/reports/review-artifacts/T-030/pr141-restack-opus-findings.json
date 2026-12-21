@@ -1,0 +1,101 @@
+{
+  "task": "T-030",
+  "pr": 141,
+  "slice": "6a v3 consent routes (CRITICAL)",
+  "review": "Opus second reviewer, restack-only check after merge-main chore",
+  "head": "cff8a165aeafe074926cfe4a28ca568becb83199",
+  "base": "origin/main 0c9bce8367a319e2b39c889bf32a8c670b06c7e2",
+  "previously_reviewed": "8610050..dc59749 (Opus PASS T-030.42; Astra confirmation PASS T-030.44 citing D-195)",
+  "verdict": "PASS",
+  "verdict_note": "PASS with the slow-client-body case of F-T-030-1242 open but accepted under D-195 (a known W5 limit). 1461 and 1462 stay in the backlog (D-195). No new BLOCKER or MAJOR finding.",
+  "checks": {
+    "1_diff_equivalence": {
+      "result": "pass",
+      "evidence": [
+        "cff8a16 parents: dc59749 and 0c9bce8 (origin/main); origin/main is an ancestor of HEAD.",
+        "git diff --name-status 8610050 dc59749 == git diff --name-status origin/main HEAD (11 files, 854+ / 6-).",
+        "Changed (+/-) lines identical in total and file by file (per-file sha1 of the +/- lines, all 11 files match).",
+        "git diff origin/main HEAD -- consent/era.ts, consent-era.test.ts, backend README.md: all empty (exactly main's)."
+      ]
+    },
+    "2_integration_tests": {
+      "result": "pass",
+      "setup": "npm ci --ignore-scripts from the committed lockfile (lockfile unchanged), npm run build:shared, backend tsc --noEmit clean. Existing compose stack used; docker not touched.",
+      "runs": {
+        "consent-v3-routes.test.ts": "17/17 (run twice)",
+        "pr141-opus-1221-1223.test.ts": "3/3",
+        "consent-era.test.ts": "26/26 (run twice)",
+        "pr139-r3-repro.test.ts": "4/4",
+        "lock-sites.test.ts": "25/25",
+        "lock-sites.c-key.test.ts": "8/8",
+        "budget.test.ts": "4/4",
+        "consent-receipts.test.ts": "32/32",
+        "config.test.ts": "43/43",
+        "app.test.ts": "12/12"
+      },
+      "total": "174/174, each file run alone"
+    },
+    "3_semantic_conflicts": {
+      "result": "pass",
+      "evidence": [
+        "Era fence: every v3 route (GET, PUT, confirm) runs openPairRequest as the first operation in its transaction, and its first statement is readServingEra (SELECT era FROM consent_era FOR SHARE, v3.ts:98), held to COMMIT. That is the assumption main's D-190 barrier documents (era.ts header, README). The only earlier statements are the budget helper's set_config calls, which take no lock.",
+        "No deadlock: the barrier takes the era row FOR UPDATE before any table lock, and every v3 transaction holds the era row FOR SHARE before any consent, advisory or calls lock. So once the barrier holds the era row, no v3 transaction holds anything it needs.",
+        "Bounded both ways: a v3 transaction that holds the era row is bounded by its 2 s ingress budget (1 s lock and 1.5 s statement caps, 500 ms client slack, connection destroyed on expiry). The barrier's wait on it is bounded by main's single 5 s budget (lock_timeout plus statement_timeout per lock, 57014/55P03 mapped to consent_era_blocked). In the other direction, a v3 write that waits behind the barrier hits its 1 s lock cap and gets 503 with a rollback (also seen in the reproduction, see 1495).",
+        "Stale process: consent-v3-routes 'fences the era over HTTP (2043)' runs main's enforceEraBarrier, after which an era-1 process answers 503 to v3 GET and PUT, and an era-2 process refuses old-era writes and receipts. Green.",
+        "lock-sites: main changed neither lock-sites.ts nor its fixtures since 8610050. The PR's S0-6 rules scan the merged tree (including the new era.ts lockWithin LOCK TABLE statements, which use no advisory locks) and pass: lock-sites 25/25, c-key 8/8.",
+        "Reproduction (saved): ship/reports/review-artifacts/T-030/pr141-restack-opus-barrier-v3.test.ts. Case A: a v3 PUT parked on the owner row holds the consent_era RowShareLock; the barrier (3 s budget) waits for it (>= 500 ms), the PUT commits 200 under era 1, and the barrier then resets it (era 2, 0 consent rows). Case B: with a 300 ms budget the barrier fails with EraBarrierBlocked, stores nothing (era 1), and the PUT still commits. 5/5 green.",
+        "Harness note: the first version matched consent_era by name across the shared test database, so another suite's schema could start the barrier before this PUT took the era row (2 of 4 early runs). Scoping the check to this suite's table with 'consent_era'::regclass fixed it (5/5). Even in that wrong ordering the outcome was safe: the barrier took the era row first and the v3 PUT answered 503 at its lock cap with nothing written."
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "F-T-030-1242",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open (accepted)",
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 172,
+      "title": "W5 t+2 s release is exceeded by the client's own upload time when the request body arrives after t+2 s",
+      "evidence": "Carried over unchanged. v3.ts is byte-identical to dc59749 (check 1). The rate-check part is fixed (beforeDeadline, v3.ts:59, 207); the slow-client-body case remains as accepted.",
+      "test": "consent-v3-routes.test.ts '1242 W5 bounds confirm rate check after slow body' (green); Astra's slow-body repro in ship/reports/review-artifacts/T-030/",
+      "decision": "D-195 (accepted as a known W5 limit; W5 note to client-sync.md in a later docs PR)"
+    },
+    {
+      "id": "F-T-030-1461",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open (backlog)",
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 172,
+      "title": "A reply can leave later than t+2 s by the sender's own body upload time (same behaviour as the 1242 slow-body case)",
+      "evidence": "Carried over unchanged; code identical to dc59749.",
+      "test": "none new",
+      "decision": "D-195 (backlog)"
+    },
+    {
+      "id": "F-T-030-1462",
+      "severity": "MINOR",
+      "class": "out-of-diff",
+      "status": "open (backlog)",
+      "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+      "line": 40,
+      "title": "Route tests register accounts through the shared Redis rate limiter, so a Redis client error fails unrelated tests",
+      "evidence": "Carried over unchanged. Not seen in this restack's runs (consent-v3-routes 17/17 twice).",
+      "test": "none new",
+      "decision": "D-195 (backlog)"
+    },
+    {
+      "id": "F-T-030-1495",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open (backlog proposed)",
+      "file": "projects/yaarian/services/backend/src/consent-v3-routes.test.ts",
+      "line": 276,
+      "title": "No committed test runs main's D-190 barrier concurrently with a v3 write that is in flight",
+      "evidence": "The committed era test (line 276) runs the barrier only between requests. The guarantee that the barrier waits for a v3 write in flight, and that a short budget fails closed, rests on readServingEra being the first statement (v3.ts:98). consent-era.test.ts checks that with a bare readServingEra, not through the v3 routes. Behaviour verified correct by the saved reproduction; this is a coverage gap only, not a defect. Proposal: commit the reproduction (with the regclass-scoped lock check) as a serial test in a later slice-6 PR.",
+      "test": "ship/reports/review-artifacts/T-030/pr141-restack-opus-barrier-v3.test.ts (green 5/5; currently lives outside the backend tree and imports src via relative paths)",
+      "decision": "none (MINOR; does not affect the gate)"
+    }
+  ]
+}

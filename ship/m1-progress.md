@@ -1669,3 +1669,10 @@ WSL (as your normal user):
   - #141 at cff8a16: serial suite 743/743, check.sh 0; the implementer filed its report.
   - #143 Opus restack started (0924e4f9, claude3).
   - Running: #141 Opus restack, #143 Astra restack, #143 Opus restack.
+- ~23:15 Dec 20:
+  - #141 Opus restack PASS at cff8a16, recorded as T-030.46 (44b77999). The diff is identical; the barrier and v3
+    lock order are compatible and bounded both ways, shown by a repro.
+  - New MINOR backlog item 1495: no committed barrier + in-flight v3 test.
+  - MERGE-READY #141 at cff8a16: PASS pair at the head (Astra T-030.45, Opus T-030.46), no FAIL records at cff8a16.
+    The accepted 1242 (D-195) remains open, so shipctl's computed gate field says FAIL.
+  - The Opus reviewer hit a dcg block (redirect to a variable path) and reran it with pipes. Logged.

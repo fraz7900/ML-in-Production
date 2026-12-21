@@ -7,7 +7,20 @@ const src = file => import(process.cwd()+'/src/'+file+'.ts')
 const {buildApp}=await src('app')
 const {readConfig}=await src('config')
 const {isolatedDatabase}=await src('test-db')
-const {createWorld,joinedEvent,postSigned}=await src('join-fixtures')
+import {createServer} from 'node:net'
+import {createRequire} from 'node:module'
+import {createHash} from 'node:crypto'
+const {AccessToken}=createRequire(process.cwd()+'/package.json')('livekit-server-sdk')
+const secret='x'.repeat(32)
+async function postSigned(port,payload){
+ const body=JSON.stringify(payload)
+ const jwt=new AccessToken('example',secret,{ttl:60})
+ jwt.sha256=createHash('sha256').update(body).digest('base64')
+ const response=await fetch('http://127.0.0.1:'+port+'/internal/livekit',{method:'POST',body,
+   headers:{'content-type':'application/webhook+json',authorization:await jwt.toJwt()}})
+ return response.status
+}
+const {createWorld,joinedEvent}=await src('join-fixtures')
 test('no join is served from restored ON before era 2 commits',async()=>{
  const db=await isolatedDatabase()
  const holder=await db.pool.connect()
@@ -15,8 +28,13 @@ test('no join is served from restored ON before era 2 commits',async()=>{
  try {
   const w=await createWorld(db.pool)
   const event=joinedEvent(w,'PA_restore')
-  const config=readConfig({DEPLOY_ENV:'test',DATABASE_URL:db.config.DATABASE_URL,REDIS_URL:db.config.REDIS_URL,
-    CONSENT_ERA:'2',LIVEKIT_WEBHOOK_ENABLED:'true',LIVEKIT_ROOM_SCOPE:'exclusive',LIVEKIT_WEBHOOK_PORT:'0'})
+  const probe=createServer()
+  await new Promise(resolve=>probe.listen(0,'127.0.0.1',resolve))
+  const chosen=probe.address().port
+  await new Promise(resolve=>probe.close(resolve))
+  const config=readConfig({DEPLOY_ENV:'staging',LIVEKIT_URL:'wss://voice.example.com',
+    LIVEKIT_API_KEY:'example',LIVEKIT_API_SECRET:secret,DISCOVERY_CURSOR_SECRET:secret,DATABASE_URL:db.config.DATABASE_URL,REDIS_URL:db.config.REDIS_URL,
+    CONSENT_ERA:'2',LIVEKIT_WEBHOOK_ENABLED:'true',LIVEKIT_ROOM_SCOPE:'exclusive',LIVEKIT_WEBHOOK_PORT:String(chosen)})
   const media={rooms:async()=>[{name:w.id,sid:w.sid,metadata:w.nonce}],participants:async()=>[event.participant],
     removeParticipant:async()=>{},deleteRoom:async()=>{}}
   await holder.query('BEGIN')
