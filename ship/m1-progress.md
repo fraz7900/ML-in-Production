@@ -1474,3 +1474,10 @@ WSL (as your normal user):
       agent/T-019-1g-config. claude5 is the warm spare; it is used because claude3 is capped until 21:40, and the
       work goes back to claude3 if a takeover is needed.
   #128 is parked as a post-M1 task per D-188.
+- ~21:15 Dec 20:
+  - #139 narrow pass pushed at 73185e0 (repros first in a0a6fa5); serial suite running.
+  - T-019 1g-i pushed at 2e94218 and opened as PR #143 (CRITICAL; +273/-5); 1g-ii started on agent/T-019-1g-infra.
+  - The 1g agent asked design-opus-claude5 about the bind order: a plugin inside buildApp.
+  - Logged for the human: dcg code 607134 (a heredoc test rewrite, redone with Edit/Write under D-162), and one
+    `git stash` (tagged, applied by SHA, dropped). The stash ref is shared across worktrees; agents were told to use
+    WIP commits instead.
