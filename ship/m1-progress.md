@@ -1900,3 +1900,11 @@ WSL (as your normal user):
       touch only one critical area.
   - The implementer was warned about the revert-merge trap.
   - Running: S2a restructure, #146 fix pass.
+- ~00:40 Dec 21: S2a restructured per D-201.
+  - S2a0 is at f2b570b (rooms/** only: lockCleanup NKU plus the mode test) and was opened as PR #147.
+  - S2a is at a62534c. #145 now stacks on #147. The merge trap was avoided: all S2a pieces were kept by hand.
+  - #145's diff over S2a0 is 18 files, +927/-23. That is over the ~400 budget, mostly the repro tests.
+  - The #145 body now lists the fixture changes. The S2a suite started at a62534c and covers #147 too.
+  - #147 Astra round 1 started (codex-academic).
+  - Running: #146 fix pass, S2a suite, #147 Astra.
+  - Queued: #147 Opus r1, then #145 round 2 (Astra + Opus).

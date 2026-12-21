@@ -1,14 +1,14 @@
 {
   "schema": 1,
   "task": "T-029",
-  "status": "blocked",
+  "status": "done",
   "agent": {
     "role": "worker",
     "provider": "claude4/claude-sonnet-5-5",
     "agent_id": "71c9f5b0-c9f2-4d6d-9bf8-04351ff68701"
   },
   "branch": "agent/T-029-s2a-consent-locks",
-  "head_commit": "c4d26b22c46c8e5bccb988a0960230e5f06f53cf",
+  "head_commit": "a62534cfab37ad680bd816d7a2df42a228f55138",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s2",
   "files_changed": [
     "projects/yaarian/services/backend/src/consent/off.ts",
@@ -19,15 +19,13 @@
     "projects/yaarian/services/backend/src/consent/v3.ts"
   ],
   "commands_run": [
-    "cd projects/yaarian/services/backend && npx vitest run src/<file>.test.ts (single files)"
+    "cd projects/yaarian/services/backend && npx vitest run src/<file>.test.ts (single files only)"
   ],
-  "test_output_tail": "S2a head c4d26b2 (branch agent/T-029-s2a-consent-locks; merges s2a0 41bb784). All single files green EXCEPT consent-v3-delivery 1301 (see question). S2a0 head 41bb784 (branch agent/T-029-s2a0-cleanup-nku from origin/main f053079): lock-sites.calls-modes 5/5, cleanup-lock-mode 2/2 (v3 failed 503 on main), stale-room 22, sweep 21, join-check 42, accept-marker 23 pass. No full suite run.",
+  "test_output_tail": "S2a head a62534c (agent/T-029-s2a-consent-locks, includes merge of S2a0 f2b570b). S2a0 head f2b570b (agent/T-029-s2a0-cleanup-nku): git diff origin/main = rooms/media.ts + cleanup-call-lock-mode.test.ts only. Single files green: cleanup-call-lock-mode, cleanup-lock-mode, lock-sites(+calls-modes,.s2a,.c-key,.round2-astra), consent-s2a-locks 17, consent-v3-delivery 9 (1301 with D-201 schedule change), pr145-* repros, stale-room, sweep, join-check. No full suite run. The S2a0 merge into S2a dropped nothing after I kept S2a's versions of v3.ts, lock-sites.ts, lock-sites.calls-modes.test.ts, cleanup-lock-mode.test.ts and the harness (conflicts resolved by hand); no follow-up restore commit was needed.",
   "metrics_files": [],
   "assumptions": [
-    "Applied data/T-029.s2a.consult.md (consultant answer, verbatim in that file; record it in the PR body) and D-200. Deviations/notes: (1) a v3 OFF reply is held to t+2 s (W5), so the real-path test bounds v2 at 1 s and v3 at 3 s, not 1 s for both. (2) The legacy OFF's P is taken once, exclusive: checkedFriendship (new, friends.ts) is keyedActiveFriendship's plain read without re-taking P shared, so pg_locks shows exactly C S and P X (Astra pair probe unchanged). (3) S2a0 also changes the v3 lockLiveCalls to KEY SHARE (needed for the v3 real-path test to pass on main; scan rule S0-8 rejects calls FOR SHARE everywhere, NKU outside lockCleanup, KEY SHARE outside lockLiveCalls in consent/off.ts); merging S2a0 into S2a needed a hand merge of consent/v3.ts (S2a moved lockLiveCalls to off.ts) and lock-sites.ts constants. (4) Fixture changes listed for the PR body: 1023/1024/1026 holders re-pointed FOR UPDATE -> FOR NO KEY UPDATE (assertions unchanged); pr145-astra-pair H-2081c test rewritten to the fixed oracle (a GET behind a gate differs from its idle twin) because the original assertion encoded the flawed 500 ms clock; pr145-opus-1021-1022 OFF_KEYS anchor follows the moved line; consent-off-locks asserts the KEY SHARE matrix (FOR NO KEY UPDATE granted). (5) H-2081c oracle: complete = pool connections returned as many times as the idle twin's, plus reply equality (a v3 GET reply is held to t+2 s). (6) 1006 closed for the OFF (settings PUT test); the legacy ON/GET part stays in the backlog; V's v2 GET still queues behind F's P X for the duration of a GRANT holding the call row (accepted residual, D-200 item 1). (7) The legacy 'C S vs C X' test is v3 only; legacy is covered by the pg_locks probe."
+    "Applied data/T-029.s2a.consult.md, D-200 and D-201. Fixture/schedule changes for the PR body: 1023/1024/1026 holders FOR UPDATE -> FOR NO KEY UPDATE (D-200 item 3); 1301 starts the legacy OFF while the mint is paused, then releases the pause, assertions unchanged (D-201 item 1); pr145-astra-pair H-2081c rewritten to the fixed oracle; pr145-opus-1021-1022 anchor follows the moved key line; consent-off-locks asserts the KEY SHARE matrix. v3 real-path reply bound is 3 s (W5 holds replies to t+2 s). checkedFriendship (friends.ts) is keyedActiveFriendship's read without re-taking P shared. Legacy ON/GET part of 1006 stays in the backlog."
   ],
-  "open_questions": [
-    "1301 (consent-v3-delivery.test.ts 'never mints mutual when A switches off before B switches on') now fails at c4d26b2: the test pauses a v3 dispatch mint (orderedDelivery.mint holds P shared for its whole read transaction) and then runs F's legacy OFF; with D-200's P EXCLUSIVE the OFF waits on that paused mint and returns 500 after its 3 s lock_timeout. Options: (a) release the pause before the legacy OFF (same assertions, changed schedule: a fixture change like D-200 item 3), (b) the legacy OFF takes P shared (contradicts D-200 and the key table), (c) the v3 mint takes no P while it only reads. Which? I did not touch the test."
-  ],
-  "written_at": "2026-12-21T04:55:39.633857+00:00"
+  "open_questions": [],
+  "written_at": "2026-12-21T05:00:34.998024+00:00"
 }
