@@ -1,0 +1,319 @@
+"""Collect read-only evidence for a merge-main restack from the repository root."""
+
+import argparse
+import json
+import os
+import subprocess
+from datetime import datetime
+from fnmatch import fnmatchcase
+from pathlib import Path, PurePosixPath
+from tempfile import TemporaryDirectory
+
+DIFF = ("--no-color", "--no-ext-diff", "--no-textconv", "--no-renames", "--binary", "--full-index")
+CRITICAL_AREAS = ("packages/shared/",) + tuple(
+    f"services/backend/src/{area}/" for area in ("auth", "rooms", "calls", "consent", "safety")
+)
+CI_LIMIT = 1000
+# The yaarian workflow runs the backend suite, including lock-sites.test.ts.
+REQUIRED_WORKFLOWS = {"check", "yaarian"}
+
+
+def run(
+    *command: str, data: bytes | None = None, env: dict[str, str] | None = None, allow_one: bool = False
+) -> subprocess.CompletedProcess[bytes]:
+    result = subprocess.run(command, input=data, env=env, capture_output=True)
+    if result.returncode != 0 and not (allow_one and result.returncode == 1):
+        detail = os.fsdecode(result.stderr).strip()
+        raise ValueError(f"{' '.join(command)} exited {result.returncode}: {detail}")
+    return result
+
+
+def git(*args: str, data: bytes | None = None) -> bytes:
+    return run(
+        "git", "--no-optional-locks", *args, data=data, env={**os.environ, "GIT_NO_LAZY_FETCH": "1"}
+    ).stdout
+
+
+def git_text(*args: str) -> str:
+    return os.fsdecode(git(*args)).rstrip("\n")
+
+
+def resolve_commit(revision: str) -> str:
+    return git_text("rev-parse", "--verify", "--end-of-options", f"{revision}^{{commit}}")
+
+
+def paths_changed(revisions: str) -> list[str]:
+    return [
+        os.fsdecode(path)
+        for path in git("diff", "--name-only", "--no-renames", "-z", revisions).split(b"\0")
+        if path
+    ]
+
+
+def patches(commit_range: str) -> list[dict[str, str]]:
+    return [
+        {
+            "commit": commit,
+            "patch_id": git("patch-id", "--stable", data=git("show", "--format=", *DIFF, commit))
+            .decode()
+            .split(" ", 1)[0],
+        }
+        for commit in git_text(
+            "rev-list", "--no-merges", "--reverse", "--topo-order", commit_range
+        ).splitlines()
+    ]
+
+
+def check(passed: bool, **inputs: object) -> dict[str, object]:
+    return {"passed": passed, "inputs": inputs}
+
+
+def same_content(old_range: str, new_range: str, merges: list[str]) -> dict[str, object]:
+    comparison = git_text("range-diff", "--no-color", old_range, new_range)
+    old_patches, new_patches = patches(old_range), patches(new_range)
+    same_patches = [entry["patch_id"] for entry in old_patches] == [
+        entry["patch_id"] for entry in new_patches
+    ]
+    same_diff = git("diff", *DIFF, old_range.replace("..", "...")) == git(
+        "diff", *DIFF, new_range.replace("..", "...")
+    )
+    return check(
+        same_patches and same_diff,
+        old_range=old_range,
+        new_range=new_range,
+        range_diff=comparison,
+        old_patches=old_patches,
+        new_patches=new_patches,
+        added_merges=merges,
+        same_patch_ids=same_patches,
+        same_diff_bytes=same_diff,
+    )
+
+
+def clean_merges(merges: list[str], scratch: Path, old_base: str, new_base: str) -> dict[str, object]:
+    forward = old_base != new_base and git_text("merge-base", old_base, new_base) == old_base
+    results = []
+    if merges:
+        objects = scratch / "objects"
+        objects.mkdir()
+        original = git_text("rev-parse", "--path-format=absolute", "--git-path", "objects")
+        env = {
+            **os.environ,
+            "GIT_NO_LAZY_FETCH": "1",
+            "GIT_OBJECT_DIRECTORY": str(objects),
+            "GIT_ALTERNATE_OBJECT_DIRECTORIES": json.dumps(original, ensure_ascii=False),
+        }
+        for commit in merges:
+            tree, *parents = git_text("show", "-s", "--format=%T %P", commit).split()
+            auto_tree = None
+            exit_code = None
+            if len(parents) == 2:
+                result = run(
+                    "git",
+                    "--no-optional-locks",
+                    "merge-tree",
+                    "--write-tree",
+                    *parents,
+                    env=env,
+                    allow_one=True,
+                )
+                exit_code = result.returncode
+                auto_tree = os.fsdecode(result.stdout).splitlines()[0]
+            results.append(
+                {
+                    "commit": commit,
+                    "parents": parents,
+                    "tree": tree,
+                    "automatic_tree": auto_tree,
+                    "exit_code": exit_code,
+                    "matches": exit_code == 0 and tree == auto_tree,
+                }
+            )
+    return check(
+        forward and bool(results) and all(entry["matches"] for entry in results),
+        merges=results,
+        old_base=old_base,
+        new_base=new_base,
+        forward_base_move=forward,
+    )
+
+
+def protected(path: str) -> bool:
+    relative = path.removeprefix("projects/yaarian/")
+    return (
+        path == "ship/critical_paths.txt"
+        or relative.startswith(CRITICAL_AREAS)
+        or any(part.startswith("lock-sites") for part in PurePosixPath(path).parts)
+    )
+
+
+def disjoint(old_base: str, new_base: str, pr_paths: list[str]) -> dict[str, object]:
+    base_paths = paths_changed(f"{old_base}..{new_base}")
+    pr_dirs = {PurePosixPath(path).parent.parts for path in pr_paths}
+    overlaps = []
+    for path in base_paths:
+        directory = PurePosixPath(path).parent.parts
+        if any(
+            directory == pr_dir
+            or (
+                directory
+                and pr_dir
+                and (directory[: len(pr_dir)] == pr_dir or pr_dir[: len(directory)] == directory)
+            )
+            for pr_dir in pr_dirs
+        ):
+            overlaps.append(path)
+    protected_paths = [path for path in base_paths if protected(path)]
+    return check(
+        not overlaps and not protected_paths,
+        base_paths=base_paths,
+        pr_paths=pr_paths,
+        overlapping_paths=overlaps,
+        protected_paths=protected_paths,
+    )
+
+
+def ci(new_head: str, repo_args: list[str]) -> dict[str, object]:
+    fields = "workflowDatabaseId,workflowName,databaseId,createdAt,status,conclusion,headSha"
+    runs = json.loads(
+        run(
+            "gh", "run", "list", "--commit", new_head, "--limit", str(CI_LIMIT), "--json", fields, *repo_args
+        ).stdout
+    )
+    if not isinstance(runs, list):
+        raise ValueError("gh run list did not return an array")
+    newest: dict[int, tuple[tuple[datetime, int], dict[str, object]]] = {}
+    for entry in runs:
+        if entry["headSha"] != new_head:
+            raise ValueError("gh run list returned a different head")
+        key = (datetime.fromisoformat(entry["createdAt"]), entry["databaseId"])
+        workflow = entry["workflowDatabaseId"]
+        if workflow not in newest or key > newest[workflow][0]:
+            newest[workflow] = (key, entry)
+    latest = [entry for _, entry in newest.values()]
+    missing = sorted(REQUIRED_WORKFLOWS - {entry["workflowName"] for entry in latest})
+    return check(
+        len(runs) < CI_LIMIT
+        and not missing
+        and all(entry["status"] == "completed" and entry["conclusion"] == "success" for entry in latest),
+        head=new_head,
+        newest_by_workflow=latest,
+        missing_workflows=missing,
+        runs_read=len(runs),
+        limit=CI_LIMIT,
+    )
+
+
+def originals(old_head: str, pr_paths: list[str]) -> dict[str, object]:
+    globs = [
+        line
+        for raw in Path("ship/critical_paths.txt").read_text(encoding="utf-8").splitlines()
+        if (line := raw.strip()) and not line.startswith("#")
+    ]
+    critical = [path for path in pr_paths if any(fnmatchcase(path, pattern) for pattern in globs)]
+    matching = []
+    newest: dict[str, tuple[tuple[datetime, str], dict[str, str]]] = {}
+    for path in sorted(Path("ship/reviews").glob("*.json")):
+        record = json.loads(path.read_text(encoding="utf-8"))
+        if record["reviewed_head"] != old_head:
+            continue
+        profile = record["reviewer"]["profile"]
+        stamp = record["written_at"]
+        key = (datetime.fromisoformat(stamp), path.name)
+        entry = {
+            "path": path.as_posix(),
+            "profile": profile,
+            "written_at": stamp,
+            "verdict": record["verdict"],
+            "gate": record.get("gate", record["verdict"]),
+        }
+        matching.append(entry)
+        for role in ("review-astra-", "second-review-opus-"):
+            if profile.startswith(role) and (role not in newest or key > newest[role][0]):
+                newest[role] = (key, entry)
+
+    required = ["review-astra-", "second-review-opus-"] if critical else ["review-astra-"]
+    latest = {role: entry for role, (_, entry) in newest.items()}
+    return check(
+        all(role in latest and latest[role]["verdict"] == latest[role]["gate"] == "PASS" for role in required)
+        and not any("FAIL" in (entry["verdict"], entry["gate"]) for entry in matching),
+        head=old_head,
+        critical_paths=critical,
+        matching_records=matching,
+        newest_by_role=latest,
+    )
+
+
+def verify(args: argparse.Namespace) -> int:
+    if args.record:
+        if not Path("ship/restack-verify.promoted").is_file():
+            raise ValueError("--record requires ship/restack-verify.promoted")
+        raise ValueError("--record is unavailable in the shadow verifier")
+
+    old_head, new_head = resolve_commit(args.old_head), resolve_commit(args.new_head)
+    repo_args = ["--repo", args.repo] if args.repo else []
+    pr = json.loads(
+        run("gh", "pr", "view", str(args.pr), "--json", "baseRefName,headRefOid", *repo_args).stdout
+    )
+    if pr["headRefOid"] != new_head:
+        raise ValueError("new head differs from the GitHub PR head")
+    base_ref = f"refs/remotes/origin/{pr['baseRefName']}"
+    base_tip = resolve_commit(base_ref)
+    old_base, new_base = (git_text("merge-base", base_tip, head) for head in (old_head, new_head))
+    old_range, new_range = f"{old_base}..{old_head}", f"{new_base}..{new_head}"
+    merges = git_text("rev-list", "--merges", new_range, f"^{old_head}").splitlines()
+    pr_paths = sorted(set(paths_changed(old_range)) | set(paths_changed(new_range)))
+
+    out = args.out.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=out) as directory:
+        scratch = Path(directory)
+        checks = {
+            "same_pr_content": same_content(old_range, new_range, merges),
+            "clean_merge": clean_merges(merges, scratch, old_base, new_base),
+            "disjoint_areas": disjoint(old_base, new_base, pr_paths),
+            "ci": ci(new_head, repo_args),
+            "originals_valid": originals(old_head, pr_paths),
+        }
+        first = next((name for name, result in checks.items() if not result["passed"]), None)
+        evidence = {
+            "pr": args.pr,
+            "repo": args.repo,
+            "base_ref": base_ref,
+            "base_tip": base_tip,
+            "old_head": old_head,
+            "new_head": new_head,
+            "old_base": old_base,
+            "new_base": new_base,
+            "eligible": first is None,
+            "first_failing_rule": first,
+            "checks": checks,
+        }
+        report = scratch / "evidence.json"
+        report.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
+        report.replace(out / f"pr{args.pr}-{new_head[:12]}.json")
+
+    print("ELIGIBLE" if first is None else f"NOT_ELIGIBLE: {first}")
+    return int(first is not None)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("pr", type=int)
+    parser.add_argument("old_head")
+    parser.add_argument("new_head")
+    parser.add_argument("--repo")
+    parser.add_argument("--out", type=Path, default=Path("ship/reports/restack-verify"))
+    parser.add_argument("--record", action="store_true", help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    if args.pr < 1:
+        parser.error("pr must be a positive integer")
+    try:
+        return verify(args)
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+        print(f"NOT_ELIGIBLE: tool error ({' '.join(str(exc).splitlines())})")
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
