@@ -47,8 +47,10 @@ describe("PR #141 restack: D-190 barrier vs a v3 PUT in flight", { timeout: 60_0
     send("PUT", path(f.id), f.a, { friendshipId: f.id, enabled: true, writer, op: randomUUID(), writeSeq: 1, base: 0, era: 1, ...fields });
   const storedEra = async () => Number((await suite.pool.query("SELECT era FROM consent_era")).rows[0].era);
   const consentRows = async (id: string) => Number((await suite.pool.query("SELECT count(*) FROM consents WHERE friendship_id = $1", [id])).rows[0].count);
-  const eraHolders = async () => Number((await suite.pool.query(`SELECT count(*) FROM pg_locks l JOIN pg_class c ON c.oid = l.relation
-    WHERE c.relname = 'consent_era' AND l.mode = 'RowShareLock' AND l.granted`)).rows[0].count);
+  // Scoped to this suite's own consent_era (regclass resolves through the suite's search_path): the test database is shared
+  // with other suites, each with a consent_era in its own schema.
+  const eraHolders = async () => Number((await suite.pool.query(`SELECT count(*) FROM pg_locks
+    WHERE relation = 'consent_era'::regclass AND mode = 'RowShareLock' AND granted`)).rows[0].count);
 
   // Parks a v3 ON (writeSeq 2) on the owner row for `holdMs`, starts the barrier once the PUT holds the era row.
   async function race(barrierBudgetMs: number, holdMs = 700) {
