@@ -1,0 +1,5 @@
+{
+  "summary": "D-216 narrow check of PR #158 at a468ea753484dc11e8ba5c61366fe3636f9320ac. The reviewed diff a6aa352..51ef701 matches 3b1475c..cb43223 byte for byte and matches the head diff excluding join-schedule.test.ts. Starting at d16aa4b additionally includes #156 (test-db.ts and test-db.test.ts). All seven #157 files are unchanged. The sole two-line delta matches the supplied patch, handles only shareAccountRows among current production statements, and changes no assertions. After building @yaarian/shared, npx vitest run src/join-schedule.test.ts passed 133/133.",
+  "verdict": "PASS",
+  "findings": []
+}

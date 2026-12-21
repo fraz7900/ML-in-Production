@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "a468ea753484dc11e8ba5c61366fe3636f9320ac",
+  "base": "3b1475cea6e84303a223fcbe78a238194a885c11",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "57e063cd-6a48-4566-bca3-fd3d36739923"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/calls/terminal.ts"
+  ],
+  "written_at": "2026-12-21T15:13:53.435144+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "D-216 narrow check of PR #158 at a468ea753484dc11e8ba5c61366fe3636f9320ac. The reviewed diff a6aa352..51ef701 matches 3b1475c..cb43223 byte for byte and matches the head diff excluding join-schedule.test.ts. Starting at d16aa4b additionally includes #156 (test-db.ts and test-db.test.ts). All seven #157 files are unchanged. The sole two-line delta matches the supplied patch, handles only shareAccountRows among current production statements, and changes no assertions. After building @yaarian/shared, npx vitest run src/join-schedule.test.ts passed 133/133.",
+    "findings": []
+  }
+}
