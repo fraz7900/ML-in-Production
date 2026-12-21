@@ -2117,3 +2117,4 @@ WSL (as your normal user):
   - S2b (agent/T-029-s2b-notice-job, paused at 797a618, stacked on S2a) gets a merge of main 9c357d3 and resumes.
 - 02:06 Dec 21 (operator, HUMAN-approved): new Claude agents start with --strict-mcp-config, so only the paseo MCP server is available (about 0.2 GB per agent). Up to 4-5 concurrent agents while MemAvailable stays above 8 GB. If any agent needs a non-paseo MCP tool, tell the operator; do not work around it.
 - ~02:15 Dec 21: #151 MERGED by the standing rule as 44165a7 (F-T-019-2481/2491/2601/2621).
+- ~02:40 Dec 21: Sol's backlog fixes (2661, 1631) committed as 6b8b0d9 and opened as PR #152. Reviews: Astra on codex-personal, Opus on claude-default. Running: S2b split, #152 Astra, #152 Opus.
