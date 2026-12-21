@@ -1,0 +1,78 @@
+{
+  "summary": "PR #158 (T-029 S3a, CRITICAL, calls/**), Opus round-2 delta review of deed9da..51ef701 (tests 8df5904, fixes 51ef701) against D-215. Head reruns, single files: calls-keyed-lockcall 17/17 (first run hit a 15 s setup HookTimeout on the shared Postgres; green when rerun alone), calls-s3a-round1 5/5, lock-sites* 75/75. Mutation runs on calls/routes.ts (each restored from a pristine copy; worktree clean afterwards; scripts saved as pr158-r2-opus-mutants.mjs and pr158-r2-opus-run-mutant.sh): account FU instead of KS turns H-2044 rows (i) and (ii) red ('coupled'); KS removed turns 1641 create/report/join red (cycle true, 500/500/join failed) and the legacy-order test red (500); KS after the call FU leaves the 1641 file green but turns the legacy-order test red (500); reverting keyedAuthorize in deliverRing turns 1643 red; P exclusive, row-before-keys, KS removed, KS after FU and account FU each turn S0-9's 'accepts the real sources' red. Delta audit: lockMembership's extracted statement is byte-identical (same SQL, same [a, b] parameter). Every lockCall caller (mint, prepareRoom, settle, POST second transaction, actions, ring, join-check decideRoomStarted/decideUnderLock, removalAlreadyPending) holds at most the inbox row (level 1) or the join prelock (A S, P S, account FU, call FU) before lockCall; KS at level 6 in id COLLATE \"C\" order is therefore in order for all, and in the join check it is a re-acquisition granted at once (tested). keyedAuthorize in deliverRing takes A, A, P before sessions FOR SHARE (level 5), then lockCall's KS (6), which is in order. The implementer's deviation is right in its conclusion but wrong in its reason: the report 'positive control' does not discriminate the lockCall KS, but not because lockAccounts takes P X (it takes P shared, db.ts:180); it stays coupled because the mint's own call_participants INSERT (rooms/routes.ts:58) already holds FK KEY SHARE on F's account row before the probe RPC. The replacement legacy-order test is adequate: it is red for both KS mutants, and it is deterministic (park waits until the mint is blocked by the holder). Two MINOR new findings, neither gating. Process: dcg blocked one heredoc redirect to a variable path (code 151643); redone with the Write tool, no allow-once.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-029-1641",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+      "line": 289,
+      "title": "First mint deadlocks with call creation, reports and join checks (FK KEY SHARE after the call FU)",
+      "evidence": "lockCall now takes shareAccountRows (accounts FOR KEY SHARE, id COLLATE \"C\") after lockPairKeys shared and before the call FOR UPDATE, as D-215 specifies. Head: calls-s3a-round1 5/5 green (create 409, report 204, join allowed, end 200, no cycle). Mutant KS removed: create/report/join red with {cycle: true, other: 500 / join failed}; legacy-order test red (500). Mutant KS after call FU: legacy-order test red (500); the 1641 file stays green (the gate parks the mint after both locks), as the implementer disclosed. S0-9 rejects both mutants on the real source.",
+      "test": "src/calls-s3a-round1.test.ts (1641 it.each) and src/calls-keyed-lockcall.test.ts 'a legacy account FOR UPDATE holder that then locks the call row does not deadlock with a mint'; mutants via pr158-r2-opus-run-mutant.sh ksRemoved|ksAfterFU <file>",
+      "decision": "D-215"
+    },
+    {
+      "id": "F-T-029-1643",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+      "line": 299,
+      "title": "Ringing socket authorization takes the session lock before A and P",
+      "evidence": "deliverRing passes keyedAuthorize([ring.caller, ring.callee], ...), so delivery.ts:415 takes A, A, P shared before sessions FOR SHARE and lockCall re-enters them. Head: 1643 test green (held: 3 at the session wait). Mutant plain authorize callback: 1643 red. lockCall's new KS (level 6) after sessions SH (level 5) is in order.",
+      "test": "src/calls-s3a-round1.test.ts -t 1643; mutant plainRing",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1661",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts",
+      "line": 141,
+      "title": "No runtime test pinned scope item 1 (no account FOR UPDATE in lockCall)",
+      "evidence": "New rows with F's G-F mint parked in its probe RPC: (i) V blocks F completes 204, (ii) F's settings PUT completes 200, (iii) V's chat equals its idle twin. Mutant account FOR UPDATE in place of the KS: (i) and (ii) red ('coupled' instead of 'completed'), 2 failed / 15 passed. The v3 GET row stays as a guard.",
+      "test": "src/calls-keyed-lockcall.test.ts; mutant accountFU",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1662",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 296,
+      "title": "S0-9 did not check P shared or keys-before-row order",
+      "evidence": "S0-9 now requires, in lockCall's evaluated text, the key fn with \"shared\", then shareAccountRows, then FOR UPDATE. Applied to the real calls/routes.ts, mutants pExclusive, rowFirst, ksRemoved, ksAfterFU and accountFU each make 'accepts the real sources' and 'the real sources pass' red; the four committed mutant tests pass at head. Opus's round-1 .mts anchor no longer matches (KS line now sits between keys and row); the equivalent mutants are committed.",
+      "test": "src/lock-sites.calls-lockcall.test.ts; pr158-r2-opus-run-mutant.sh <mutant> src/lock-sites",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1721",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts",
+      "line": 182,
+      "title": "The report 'positive control (the account key share is held)' does not test lockCall's KS; its stated purpose and the implementer's reason are both wrong",
+      "evidence": "With shareAccountRows removed from lockCall, this control stays green (calls-keyed-lockcall 16/17, only the legacy-order test red). Cause: the mint inserts its call_participants row (rooms/routes.ts:58, FK to accounts) before the probe RPC (line 62), so F's account row is already KEY SHARE-locked by the FK when the report takes lockAccounts' FOR UPDATE. The report path takes P shared (lockAccounts -> lockPairKeys(..., \"shared\"), db.ts:180), not P X as the report says. The D-215 acceptance item 3 is still met in substance by the legacy-order test (red for KS removed and for KS after FU), so this is a misleading test, not a coverage gap. Fix: rename the row to say it shows that a legacy account FU couples to a parked mint, or make it discriminate by locking only the row of the call party with no mapping yet (G's account, which only lockCall's KS holds while F's mint is parked), e.g. a holder taking G's account FOR UPDATE must be 'coupled'.",
+      "test": "pr158-r2-opus-run-mutant.sh ksRemoved src/calls-keyed-lockcall.test.ts: the 'positive control: V's report of F is coupled' row stays green",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1722",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 304,
+      "title": "New S0-9 order check accepts a lockCall with no call row FOR UPDATE at all",
+      "evidence": "The check accepts rowLock === -1. Mutants 'call FU -> plain SELECT' (rowPlain) and 'call FU -> FOR NO KEY UPDATE' leave the S0-9 order rule silent. rowNoKey is caught by S0-8 (calls row-lock modes); rowPlain is caught only at runtime (H-102c, the same-call hang-up control and the 1641 'end' row go red), not statically. Defence-in-depth only; no acceptance broken. Fix: require rowLock !== -1 and a calls FOR UPDATE statement after shareAccountRows.",
+      "test": "pr158-r2-opus-run-mutant.sh rowPlain src/lock-sites (75/75 except anchor-only mutant tests; 'accepts the real sources' stays green)",
+      "decision": null
+    }
+  ]
+}

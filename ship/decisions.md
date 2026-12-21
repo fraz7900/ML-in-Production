@@ -4214,3 +4214,20 @@ six are the recommended options"). The operator's message, quoted:
     S5)".
   - Flag for S3b: once POST drops its account FU, the post-lock `warmUp` (friendship NKU after the call FU) must stay
     serialized (keep step 3 in POST, or make that `warmUp` read-only for a live call).
+
+## D-216 (2026-12-21 10:04 EST): orchestrator: #158 CI fix after a round-2 PASS pair
+
+- Facts:
+  - #158 (T-029 S3a) at 51ef701 has round-2 PASS from both reviewers: Astra T-029.70 and Opus T-029.71.
+  - CI `yaarian` fails deterministically, only in `src/join-schedule.test.ts` (46 × 503 plus timeouts).
+  - That test's mock DB pattern-matches SQL and does not know the new D-215 statement (`shareAccountRows`: accounts
+    FOR KEY SHARE).
+  - Neither reviewer ran that file.
+- Decision: this is not a review finding still open after round 2 (protocol 4.4), so there is no human question. It is
+  a CI-fix chore:
+  1. a merge of main (#157, 3b1475c);
+  2. one mock handler in `join-schedule.test.ts`, with no production code or assertion change.
+  The new head then gets a NARROW check from Astra and Opus, limited to the merge and that test-file delta, as for
+  restack checks, plus a green CI before the standing rule can merge.
+  If the cause turns out to be production behaviour, this changes: it becomes an open MAJOR and goes to the human
+  under 4.4.
