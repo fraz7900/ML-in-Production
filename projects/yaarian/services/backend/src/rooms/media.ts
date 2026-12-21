@@ -240,8 +240,9 @@ async function postponeCleanup(db: PoolClient, { config }: CleanupServices, call
 }
 
 // FOR NO KEY UPDATE, not FOR UPDATE (T-029 S2a0, D-200): the pass holds the call row across media RPCs (OQ-2). It still conflicts
-// with every grant (call FOR UPDATE), the terminal path and other cleanup passes, but not with a consent OFF, whose live-call
-// lock is FOR KEY SHARE, so a revoke never waits behind LiveKit. The pass changes no key column of `calls`.
+// with every grant (call FOR UPDATE), the terminal path and other cleanup passes, but not with FOR KEY SHARE, the mode the consent
+// OFF's live-call lock takes once S2a (#145) lands, so a revoke will never wait behind LiveKit. The pass changes no key column of
+// `calls`.
 async function lockCleanup(db: PoolClient, callId: string) {
   await db.query("SELECT id FROM calls WHERE id = $1 FOR NO KEY UPDATE", [callId]);
   return one(db, "SELECT 1 FROM room_cleanup WHERE call_id = $1 AND retry_at <= clock_timestamp() FOR UPDATE", [callId]);

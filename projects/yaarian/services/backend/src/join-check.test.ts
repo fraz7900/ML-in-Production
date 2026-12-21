@@ -78,7 +78,7 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
       const result = await Promise.race([reply, new Promise(resolve => setTimeout(() => resolve("waiting"), 1350))]);
       const locks = await holder.query(`SELECT count(*)::int AS blocked FROM pg_stat_activity
         WHERE pg_backend_pid() = ANY(pg_blocking_pids(pid)) AND wait_event_type='Lock'
-        AND query LIKE 'SELECT id FROM calls%FOR UPDATE%'`);
+        AND query LIKE 'SELECT id FROM calls%FOR NO KEY UPDATE%'`); // cleanRoom's lockCleanup takes FOR NO KEY UPDATE (D-200); the holder's FOR UPDATE still blocks it
       expect([result, locks.rows[0].blocked]).not.toEqual(["waiting", 1]);
     } finally {
       await holder.query("ROLLBACK");
