@@ -1,0 +1,65 @@
+PR #144 (T-019 slice 1g-ii) round 2, Opus second reviewer, live run. Head 88041b5 (merge of origin/main 68a9e88 into 893d73f).
+Date 2026-12-20. Host: Linux (WSL2), Docker Compose, LiveKit v1.14.1. Host addresses are never written here.
+
+Own project: yaarian-t019-r2o (postgres, redis, livekit), ports YAARIAN_LK_PORT=37880 YAARIAN_LK_TCP=37881
+YAARIAN_LK_UDP=37882 YAARIAN_WEBHOOK_PORT=38081 YAARIAN_PG_PORT=35432 YAARIAN_REDIS_PORT=36379,
+DATABASE_URL/REDIS_URL pointed at the project's own postgres/redis. The shared project "yaarian" was never touched.
+
+1. Restack
+   diff <(git diff origin/main HEAD) <(git diff 8de9871 893d73f): only the join-check.md blob index line and one hunk
+   header offset (-693 vs -692) differ; every +/- line is identical. merge-base(origin/main, HEAD) = 68a9e88.
+   npm run typecheck: exit 0. npm run lint: exit 0. gh pr checks 144: check (3.11), check (3.12), yaarian all pass,
+   mergeStateStatus CLEAN, head 88041b5, base main.
+
+2. Override render guard (F-T-019-2422)
+   no YAARIAN_WEBHOOK_STACK               -> exit 1 "required variable YAARIAN_WEBHOOK_STACK is missing a value"
+   YAARIAN_WEBHOOK_STACK= (empty)         -> exit 1 (same)
+   -p yaarian-t019-r2o, variable unset    -> exit 1 (same)
+   variable set, no -p                    -> name: yaarian-t019-r2o, network_mode host, api_key "devkey"
+   variable set, -p yaarian               -> name: yaarian           (residual, see F-T-019-2441)
+   variable set, COMPOSE_PROJECT_NAME=yaarian, no -p -> name: yaarian (residual, see F-T-019-2441)
+   base file alone                        -> renders (exit 0), shared stack unaffected
+
+3. webhook-stack-env.test.ts: 29 passed.
+   webhook-stack.test.ts against the good override: 7/7 passed on 8 separate runs (3 requested + 5 after the mutation
+   was reverted). Not skipped: verbose output lists all 7 tests as passed.
+
+4. Fail-fast (F-T-019-2405, 2407), single file, exit code and fixed code:
+   unset                       -> exit 0, 7 skipped (the only skip)
+   ""  and "  "                -> exit 1, collection error webhook_stack_name_empty, no tests run
+   "yaarian", "foo"            -> exit 1, webhook_stack_name_invalid, no tests run
+   yaarian-t019-nonexistent    -> exit 1, beforeAll webhook_stack_container_count:0, 7 skipped, no LiveKit call
+   same, filtered -t two-way   -> exit 1, webhook_stack_container_count:0 (beforeAll still runs)
+   YAARIAN_LK_PORT=37890       -> exit 1, webhook_stack_container_invalid:signaling_port_mismatch
+   YAARIAN_LK_UDP unset        -> exit 1, webhook_stack_port_missing:YAARIAN_LK_UDP
+   YAARIAN_LK_UDP=70000        -> exit 1, webhook_stack_ports_invalid
+   YAARIAN_LK_UDP=37880 (dup)  -> exit 1, webhook_stack_ports_invalid
+   real project, -t two-way    -> exit 0, 1 passed 6 skipped
+
+5. Probes (F-T-019-2402, 2423): pr144-r2-opus-probe.mjs copies probeTcp/probeUdp verbatim from the test.
+   good override:    {"signalingTcp":"ECONNREFUSED","rtcTcp":"ECONNREFUSED","rtcUdp":"ECONNREFUSED"}
+   mutated override: {"signalingTcp":"ECONNREFUSED","rtcTcp":"ECONNREFUSED","rtcUdp":"silent"}
+   The in-file control test (wildcard TCP -> connected, wildcard UDP -> silent) passed on every run.
+
+6. Bad config (round-1 repeat): pr144-r2-opus-override-no-rtc-filters.yml = the PR override with rtc.interfaces and
+   rtc.ips removed (everything else unchanged, so containerProblems still passes it).
+   LiveKit sockets: tcp loopback 37880 LISTEN; udp loopback 37882; udp on 6 non-loopback addresses port 37882.
+   webhook-stack.test.ts: exit 1, 2 failed | 5 passed:
+     x binds every LiveKit TCP and UDP socket to loopback ... (nonLoopbackSockets not empty)
+     x carries two-way audio ... with every socket still on loopback (same assertion during media)
+   The failure diff printed 24 quoted 8-hex-digit host interface addresses (local and remote) -> F-T-019-2461.
+   The good override was then restored and the file went green again (runs 4-8).
+
+7. Admission (F-T-019-2403), /rtc/validate on the good override:
+   absent room, devkey/secret      -> 404 "requested room does not exist"
+   absent room, wrong secret       -> 401 "invalid authorization token: token signature is invalid..."
+   created room, devkey/secret     -> 200 "success"
+   created room, wrong secret      -> 401
+   The test requires exactly {404, "requested room does not exist"} then {200, "success"}, so a 401 fails it.
+
+8. Two-way audio (F-T-019-2424): passed on every good run, including expectLoopbackOnly while both tones flow and the
+   assertion that at least one ESTABLISHED (01) TCP socket is owned by LiveKit at that moment; in the mutation the
+   in-media inspection went red too.
+
+9. Teardown: docker compose -p yaarian-t019-r2o ... down (no -v). Containers and network removed. Volume
+   yaarian-t019-r2o_yaarian_postgres_data remains (left by design: no -v); the operator may remove it.

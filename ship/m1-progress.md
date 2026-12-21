@@ -1820,3 +1820,15 @@ WSL (as your normal user):
     repros).
   - #144 Opus round 2 started live (35fbf5a1, claude3).
   - Running: #145 Opus r1, S2b, #144 Opus r2.
+- ~23:40 Dec 20:
+  - #145 Opus round 1 FAIL at 10b73e4, recorded as T-029.40 (39596630).
+  - MAJORs:
+    - 1021 (= Astra 1002): the scan checks only the first lock.
+    - 1022 (= 1001): NKU allowed on any account row.
+    - 1023 (regression): legacy OFF keeps the account FU and waits on the live call, so V's GET gets 500 behind a call
+      hold, which leaks F's revoke.
+    - 1024 (regression): v2 OFF behind a 4 s call hold returns 500 and is not applied.
+  - MINOR 1025 (= 1004, legacy OFF lock set differs from the key table). 1026 is pre-existing (v3 on main).
+  - The S2a fix pass (brief data/T-029.s2a.fix1.md) went to 71c9f5b0, with a required design-consultant step for
+    1023/1024/1025. S2b is paused with its WIP pushed.
+  - Running: S2a fix pass, #144 Opus r2.

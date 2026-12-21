@@ -1,0 +1,77 @@
+{
+  "summary": "PR #145 (T-029 S2a) at 10b73e4 against main 5f3f5dc, Opus second reviewer, round 1. Verdict: FAIL (2 open MAJOR regressions, 2 open MAJOR new). What holds: the PR's own tests pass at the head (consent-s2a-locks 11/11 three times, consent-off-locks 2/2 three times, lock-sites.s2a 3/3). The guard files pass too: lock-sites 25, lock-sites.c-key 8, lock-sites.round2-astra 10, pair-lock 9, pair-lock-orderings 6, pair-lock-deadlock 2, consent-receipts 32, consent-v3-routes 17, consent-v3-delivery 9, consent-era 26, chat-warmup 2. Typecheck and lint are clean. With consent/routes.ts reverted to main logic, exactly the three legacy and settings tests go red (settings key share, H-102b legacy C, H-102c legacy live call). Disabling only lockLiveCalls makes only H-102c legacy red, so each half bites. The H-2081a/b/c guards are not vacuous: a v3 OFF mutated to take P exclusive makes a and c coupled; mutated to take account FOR UPDATE on both rows, it makes a and b coupled. The v3 OFF is unchanged on main: the helper moved verbatim (same SQL, same position after the writer row). Deadlock order: no cycle found. Legacy OFF takes era SH, then A S, P S and C S (levels 2-4), then account FU (6), friendship and consents, then calls SH (9). Every holder of a call FU on main either takes the account FU first (lockCall, the T-019 join check, call creation's previous-call FU, the settle paths) or takes no account, friendship or consent lock after it (cleanRoom/lockCleanup, the SKIP LOCKED ring sweep). Block takes P X and so serializes on P. C S has no exclusive taker until S3, which takes C X before the account FU, in the same order. Settings NKU does not collide with any FK KEY SHARE: accounts' unique keys are id, lock_seq and lower(handle), none of which the UPDATE touches, so there is no NKU-to-FU upgrade, and nothing takes FOR SHARE on accounts. The test-only commit 10b73e4 does not hide a bug in lockLiveCalls itself: with CALL_RING_TIMEOUT_SECONDS=2 the ring sweep and cleanRoom legitimately hold call rows FOR UPDATE. That same hold, though, is the real problem behind F-T-029-1023 and 1024: the OFF now waits on it. Findings: the legacy OFF now waits FOR SHARE on a live call row while still holding the transitional FOR UPDATE on BOTH account rows. Behind a call-row holder (cleanRoom's stale-room repair holds it across media RPCs, R13), V's own requests wait on F's silent revoke and can fail (1023, regression: V's v2 GET gets 500 instead of 200). F's v2 revoke itself fails and is not applied (1024, regression). The S0-1 scan change judges only the first account lock per segment and does not check that an NKU row is the caller's own (1021, 1022). 1025 is a MINOR design deviation. 1026 is the v3 analogue of 1024, pre-existing on main. Repro artifacts: pr145-opus-1021-1022-scan.test.ts, pr145-opus-1023-legacy-off-wait.test.ts, pr145-opus-1024-v2-off-fails.test.ts and pr145-opus-1026-v3-off-behind-call-hold.test.ts, all drop-in for services/backend/src. 1023 and 1024 PASS with main's consent route logic and FAIL at the head.",
+  "findings": [
+    {
+      "id": "F-T-029-1023",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+      "line": 182,
+      "title": "Legacy OFF now waits on a live call row while holding FOR UPDATE on the friend's (V's) account row; V's requests wait on F's silent revoke and can fail",
+      "evidence": "routes.ts:167 activeFriendship -> lockFriendship -> lockAccounts takes FOR UPDATE on both account rows (db.ts:170). routes.ts:182 then waits FOR SHARE on the pair's live calls. On main the legacy OFF never waited on a call row, so it held V's row for milliseconds. Any holder of the accepted call's row now stretches that hold: cleanRoom's lockCleanup (rooms/media.ts:242-243) holds the call FOR UPDATE through repairStaleRoom's media.probe/close RPCs on a LIVE call (media.ts:265, 309; R13, about 5 x 2 s). Design section 3 'Holds' assumes keyed holders hold for milliseconds; this path is keyed and now waits on an RPC holder. Repro (pair-lock harness, park = the call row FOR UPDATE): (1) V's PUT /v1/me/call-settings is 'coupled' (blocked by F) instead of 'completed'. This is H-2081b on the legacy path. (2) V's GET /v2/friendships/:id/call-consent (3 s lock_timeout) returns 500 {\"error\":\"internal\"} after about 3.5 s; the idle twin gets 200. Only an OFF waits on calls, so V's failure during a live call signals F's revoke specifically (PROJECT.md: revoking is silent; T-029 goal: the viewer's results are identical with and without the friend's write). With routes.ts reverted to main logic, both tests PASS; at 10b73e4 both FAIL. Graded MAJOR, not BLOCKER, because the legacy routes are disabled before the D-143 gate and the 2044 class is already open; the orchestrator may escalate. Likely fix (design section 3 class table, 'Consent OFF (v3 and legacy) | A S, P S (legacy: P X), C S | own writer row FU; live calls FOR SHARE'): move the legacy OFF off the transitional account FU (keyed friendship read, P X per the key table) so that it no longer holds V's row while it waits.",
+      "test": "ship/reports/review-artifacts/T-029/pr145-opus-1023-legacy-off-wait.test.ts (cd projects/yaarian/services/backend && npx vitest run src/pr145-opus-1023-legacy-off-wait.test.ts)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1024",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+      "line": 182,
+      "title": "Legacy v2 OFF fails (500) and is not applied while a live call's row is held for 3 s or more (e.g. cleanRoom's stale-room repair)",
+      "evidence": "The v2 PUT sets lock_timeout 3s (routes.ts:164), and the new lockLiveCalls wait (routes.ts:182) can exceed it whenever the accepted call's row is held longer: cleanRoom holds it across media RPCs (R13), as above. Repro: hold the call row FOR UPDATE for 4 s, then F sends PUT /v2/friendships/:id/call-consent {enabled:false}. Head: {status: 500, consent row still present}. Main logic (OFF lines reverted): {status: 200, consent row gone}. Design section 3 and D-147 say a mint or join holding the call FU makes the OFF wait, and the OFF then commits before their decision or after their COMMIT. The design assumes the OFF commits; here it is rolled back, so the revoke is not 'immediate on the server' (threat model TB2) for the length of the hold, and the client sees an error. No grant can happen during the hold, since creation, accept and mint need the same row. The OFF's waiting budget versus cleanRoom's RPC-under-lock hold (OQ-2, T-016 backlog) needs a design decision. Options: no RPC under a live call's row in the stale-room repair; a dedicated OFF budget longer than R13's worst case; or decide the OFF without waiting on a cleanup-only holder.",
+      "test": "ship/reports/review-artifacts/T-029/pr145-opus-1024-v2-off-fails.test.ts (cd projects/yaarian/services/backend && npx vitest run src/pr145-opus-1024-v2-off-fails.test.ts)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1021",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 156,
+      "title": "S0-1 judges only the first account lock in a segment, so an account FOR UPDATE after the own-row NKU passes (the PR claims it still rejects FOR UPDATE outside lockAccounts)",
+      "evidence": "lock-sites.ts:156 `ACCOUNT_FU.exec(segment.text)` (non-global) returns the first match only. Before S2a, any match outside lockAccounts was a violation, so the first match was enough. The new exemption (`ownRow`, :161) makes the first NKU excuse the whole segment. Mutation: in PUT /v1/me/call-settings, insert `await db.query(\"SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE\", [me]);` after the own-row NKU. s0Violations then returns no S0-1 violation (test FAILS: expected [] to not deeply equal []). This contradicts the PR body ('It still rejects FOR UPDATE outside lockAccounts') and weakens an existing guard (T-029 acceptance: no existing test weakened). Fix: check every ACCOUNT_FU match of the segment (a global regex), and allow FOR UPDATE only inside lockAccounts.",
+      "test": "ship/reports/review-artifacts/T-029/pr145-opus-1021-1022-scan.test.ts, case F-T-029-1021",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1022",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 161,
+      "title": "S0-1 accepts FOR NO KEY UPDATE on any account row after the keys, including the friend's; the design class is 'own NKU'",
+      "evidence": "`ownRow = /FOR NO KEY UPDATE/.test(found[0])` checks only the lock mode, not that the row is the caller's own. Mutation: in consent/off.ts lockOffKeys, after `await lockPairKeys(db, pair, \"shared\");`, add `SELECT 1 FROM accounts WHERE id = ANY($1) ORDER BY id FOR NO KEY UPDATE` with [pair] (both the caller's and the friend's rows). Head rule: no S0-1 violation (test FAILS). Main's rule on the same mutated sources: rejected (S0-1 count rises above the one baseline violation). So a friend-row lock, the exact coupling T-029 removes (an NKU on V's row blocks V's settings NKU and V's legacy FU), now passes the guard that previously caught it. Fix: restrict the exemption to the own-row form, e.g. a single-id `WHERE id = $1` with an id the segment's own A(own) key call uses, or a named own-row helper (as lockCallKey is for C) that the scan whitelists by name.",
+      "test": "ship/reports/review-artifacts/T-029/pr145-opus-1021-1022-scan.test.ts, case F-T-029-1022",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1025",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/off.ts",
+      "line": 21,
+      "title": "Legacy OFF lock set deviates from the design class table: P shared plus the transitional account FU, and C S taken before the own-state, active and blocked checks",
+      "evidence": "Design section 3: the key table lists 'legacy consent routes' as P exclusive. The class row 'Consent OFF (v3 and legacy)' is 'A S, P S (legacy: P X), C S | own writer row FU; live calls FOR SHARE', with no account FU. 'Own-state refusal before locks' says a redundant OFF takes nothing. lockOffKeys takes P shared and C S before activeFriendship's removed, blocked and suspended checks, and before any no-op check, and the route keeps lockAccounts' FU on both rows. No observable reply difference was found: the 404 and 401 codes match main. Recorded because the retained account FU is the root of F-T-029-1023. The no-op OFF taking C S also applies to v3 (pre-existing).",
+      "test": "none (reading; see F-T-029-1023 for the behavioural consequence)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1026",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 159,
+      "title": "v3 OFF fails (503) and is not applied while a live call's row is held for 2 s or more (on main since T-030 slice 6; backlog)",
+      "evidence": "The v3 OFF waits FOR SHARE on live calls under W5's 1 s lock cap. The behaviour is unchanged by this PR, which only moved the helper. Repro: hold the accepted call's row FOR UPDATE for 2 s, then send a v3 OFF. Result: {status: 503, consent row still present}. Same root cause as F-T-029-1024 (cleanRoom's RPC-under-lock hold, OQ-2) and the same TB2 concern. It does not gate this PR (pre-existing); it should be decided together with 1024.",
+      "test": "ship/reports/review-artifacts/T-029/pr145-opus-1026-v3-off-behind-call-hold.test.ts",
+      "decision": null
+    }
+  ]
+}
