@@ -3932,3 +3932,19 @@ six are the recommended options"). The operator's message, quoted:
 - Changes:
   - Brief: data/T-029.s2a.fix2.md.
   - Seats: the implementer is on claude4, the Opus delta on claude5 (medium), the Astra delta on codex-work.
+
+## D-204 (2026-12-21 ~02:10 EST): orchestrator (T-031 spec owner): two scope points from #150 round 1
+
+- Asked by: the Opus round-1 review of #150 (ship/reviews/T-031.2; findings F-T-031-124 and 125). Not a human
+  decision: both points keep the human-approved spec as written.
+- 1. Rule 5, "PASS" (124). The newest Astra record (and Opus record, if CRITICAL) at old_head must have verdict PASS.
+  Its `gate` may be PASS or null, because the ledger has `gate: null` on older records. A FAIL in either the verdict or
+  the gate blocks, and so does any FAIL record at old_head. The JSON records both fields.
+- 2. Rule 3 areas (125). Keep the spec's list:
+  - the PR's own directories;
+  - services/backend/src/{auth,rooms,calls,consent,safety}/**;
+  - packages/shared/**;
+  - **/lock-sites*;
+  - ship/critical_paths.txt.
+  Do not widen it to every glob in ship/critical_paths.txt. Base moves in `.github/**` are covered by rule 4 (CI must
+  be green at new_head). Widening the list is a question for the human after the shadow period.

@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-031",
+  "verdict": "FAIL",
+  "reviewed_head": "7c64d90f28d1c085b32218797ddcc3f8c10f14e6",
+  "base": "d485d99bc6170208629b6c78e21c95440a120425",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "0923845d-8bac-4c6b-ade8-2e86e99e06ef"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-21T06:30:53.333187+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "Opus second review, round 1, PR #150 (T-031) at head 7c64d90f28d1c085b32218797ddcc3f8c10f14e6. Verdict: FAIL (one MAJOR, new). I found no false-ELIGIBLE path in the five rules. Rule 1: ordered patch-ids plus a byte-for-byte three-dot diff, so nothing extra can come in through merges. Rule 2: every merge in new_range not reachable from old_head is re-merged with merge-tree --write-tree; the merge must be clean (exit 0), have exactly two parents, move the base forward and contain at least one merge. Rule 3: --no-renames lists both sides of a rename; overlap includes ancestor and descendant directories; base_ref is the PR's own base branch, so stacked PRs are handled, and a stale origin fails closed through the patch-id lists. Rule 4: newest run per workflow id, pending or missing fails, and reruns show gh's latest attempt; PR heads only get pull_request runs (push is main-only), so push and pull_request runs never mix. Rule 5: matches the real ledger schema; all 476 records use 40-hex reviewed_head; any FAIL in verdict or gate blocks; Opus is required only when a PR path matches ship/critical_paths.txt. Safety: no shell, --end-of-options on rev-parse, merge-tree objects go to a scratch object dir under --out (the test confirms .git/objects is unchanged), and --record always refuses. Re-run: 18/18 pass; coverage of restack_verify.py is 97% (missing 184, 188, 251, 259, 310); ruff passes; CI check and yaarian are success at the head. Mutation: each rule forced to always-pass is killed (rule 3 via Edit in place, then restored; git diff is clean). Seven sub-condition mutants survive (F-T-031-123). Reproductions: ship/reports/review-artifacts/T-031/test_pr150_opus_repros.py; copy it next to scripts/test_restack_verify.py. At this head f121, f123, f124 and f125 pass, and f122 and f126 fail.",
+    "findings": [
+      {
+        "id": "F-T-031-121",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "scripts/restack_verify.py",
+        "line": 77,
+        "title": "Byte-diff check is the sole guard against whitespace-only amends (patch-id ignores whitespace) and no test pins it",
+        "evidence": "git patch-id --stable gives an identical id (45fa3c6d...) for 'if x:\\n    a()\\nb()' and 'if x:\\n    a()\\n    b()', a semantic Python change. Rule 1 still rejects this correctly, but only through same_diff_bytes. Mutant r1_no_diff (drop same_diff) survives all 18 PR tests, so a later 'simplification' could create a false ELIGIBLE unnoticed.",
+        "test": "ship/reports/review-artifacts/T-031/test_pr150_opus_repros.py::test_f121_whitespace_only_amend_is_not_eligible (passes at head, kills r1_no_diff)",
+        "decision": null
+      },
+      {
+        "id": "F-T-031-122",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "scripts/restack_verify.py",
+        "line": 313,
+        "title": "Malformed ledger record crashes with a traceback and exit 1 (NOT_ELIGIBLE code) instead of the spec's tool-error exit 2",
+        "evidence": "Spec Interface: 'Exit codes: 0 for ELIGIBLE, 1 for NOT_ELIGIBLE, 2 for a tool error.' main() catches only OSError, ValueError, KeyError, TypeError and IndexError. A ship/reviews record at old_head with reviewer.profile null makes line 232 (profile.startswith) raise AttributeError. Python exits 1 with a traceback, no evidence file is written, and nothing is printed on stdout. A caller cannot tell that from a real NOT_ELIGIBLE. This fails closed (never ELIGIBLE), and no current ledger record has a non-string profile. Fix: validate record field types and raise ValueError, or also catch AttributeError (or catch Exception in main).",
+        "test": "ship/reports/review-artifacts/T-031/test_pr150_opus_repros.py::test_f122_unexpected_ledger_shape_is_tool_error_not_exit_1 (FAILS at head: AttributeError)",
+        "decision": null
+      },
+      {
+        "id": "F-T-031-123",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "scripts/test_restack_verify.py",
+        "line": 197,
+        "title": "Sub-conditions of rules 1, 2, 4 and 5 are not pinned by tests (7 surviving mutants)",
+        "evidence": "Mutation matrix on copies of the two files: r1_no_patchid, r1_no_diff, r2_no_forward, r2_no_results (an empty merge list passes), r2_ignore_exit (a conflicted merge whose tree equals the conflicted merge-tree output), r4_no_status and r5_no_gate all survive the 18 tests. r4_no_status is equivalent today because a pending run has conclusion ''. r2_ignore_exit and r2_no_forward are defence in depth, because rules 1 and 3 already block those cases. The added reproductions kill r1_no_diff, r2_no_results and r5_no_gate.",
+        "test": "ship/reports/review-artifacts/T-031/test_pr150_opus_repros.py::test_f123_merge_free_rebase_is_not_eligible, ::test_f124_pending_newest_run_is_not_eligible, ::test_f125_gate_mismatch_blocks (all pass at head)",
+        "decision": null
+      },
+      {
+        "id": "F-T-031-124",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "scripts/restack_verify.py",
+        "line": 238,
+        "title": "Real ledger: Astra PASS records with gate null are treated as not-PASS, so about 20% of real reviewed heads can never be ELIGIBLE",
+        "evidence": "Rule 5 requires verdict == gate == 'PASS'. In the real ledger, 110 of 476 records have gate: null, including PASS records written on 2026-12-21 (e.g. T-030.34, review-astra-codex-academic). Of 114 heads whose newest Astra record has verdict PASS, 20 have gate null and so get NOT_ELIGIBLE: originals_valid. This fails closed (no false ELIGIBLE), but it biases the 10-restack shadow toward NOT_ELIGIBLE, and zero disagreements could then be reached on thin evidence. The spec says 'the newest Astra record is PASS' without saying whether that means verdict or gate. That is a question for the human/orchestrator: should a null gate fall back to verdict, or should the ledger always compute gate?",
+        "test": "ship/reports/review-artifacts/T-031/test_pr150_opus_repros.py::test_f125_gate_mismatch_blocks (pins current fail-closed behaviour)",
+        "decision": null
+      },
+      {
+        "id": "F-T-031-125",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "scripts/restack_verify.py",
+        "line": 141,
+        "title": "Rule 3 protects only the spec-listed yaarian areas, not every glob in ship/critical_paths.txt; a base move that rewrites CI is ELIGIBLE",
+        "evidence": "protected() checks packages/shared/, the five backend areas, lock-sites* and ship/critical_paths.txt. That matches the spec text exactly. The review brief asked for 'every critical glob', and the other globs are not checked: .github/**, ship/**, schemas/**, scripts/check*.py, **/splits*.py, **/metrics*.py, **/eval*.py and **/leakage*.py. A base move that only edits .github/workflows/yaarian.yml gives ELIGIBLE. That workflow is the one rule 4 then trusts, and it runs the lock-site scan. Base changes to scripts/check_ship.py or schemas/** also give ELIGIBLE. Each base change was reviewed on its own when it merged to main, so this is not a spec violation. Whether rule 3 should read ship/critical_paths.txt is a scope question for the human, not something to fix unilaterally (the spec is human-approved and exact).",
+        "test": "ship/reports/review-artifacts/T-031/test_pr150_opus_repros.py::test_f126_base_move_in_other_critical_glob_is_not_eligible (FAILS at head for all 3 params: ELIGIBLE)",
+        "decision": null
+      },
+      {
+        "id": "F-T-031-126",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "scripts/restack_verify.py",
+        "line": 156,
+        "title": "Directory overlap also matches ancestor directories, which is broader than the spec and fails closed",
+        "evidence": "An overlap is counted whenever a base directory is a prefix of a PR directory or the reverse. For example, a base change to projects/yaarian/package-lock.json (directory projects/yaarian) overlaps every PR under projects/yaarian/**, so most yaarian restacks will be NOT_ELIGIBLE: disjoint_areas. The spec says 'any directory the PR changes'. This is safe, but it reduces how many ELIGIBLE results the shadow can compare. It should be recorded so the shadow table can be interpreted.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
