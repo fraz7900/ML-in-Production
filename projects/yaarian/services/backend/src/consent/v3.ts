@@ -151,10 +151,9 @@ export function orderedDelivery(services: Services): V3Delivery {
   };
 }
 
-// A consent OFF locks the pair's live calls FOR KEY SHARE (level 9, after the writer row): it conflicts with every grant (call
-// FOR UPDATE) but not with cleanRoom's FOR NO KEY UPDATE, so no grant races it and it never waits for LiveKit; it ends nothing.
+// A consent OFF locks the pair's live calls FOR SHARE (level 9, after the writer row) so no grant races it; it ends nothing.
 async function lockLiveCalls(db: PoolClient, friendshipId: string): Promise<void> {
-  await db.query("SELECT id FROM calls WHERE friendship_id = $1 AND state IN ('ringing', 'accepted') ORDER BY id FOR KEY SHARE", [friendshipId]);
+  await db.query("SELECT id FROM calls WHERE friendship_id = $1 AND state IN ('ringing', 'accepted') ORDER BY id FOR SHARE", [friendshipId]);
 }
 
 async function writeConsent(db: PoolClient, services: Services, arrival: Arrival, deliver: Deliver, id: string, me: string,
