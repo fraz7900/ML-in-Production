@@ -1,0 +1,24 @@
+# T-020 two-phone native audio run override (docs/two-phone-run.md, O-1 and O-3):
+# makes LiveKit advertise 127.0.0.1 and offer ICE/TCP on port 7881 only, so phones on
+# `adb reverse` do not wait for an unusable UDP candidate. Applied ONLY for this run,
+# never by CI or the shared default stack.
+#
+#   docker compose -f infra/docker-compose.yml -f infra/docker-compose.two-phone.yml --profile media up -d
+#   docker compose -f infra/docker-compose.yml -f infra/docker-compose.two-phone.yml --profile media down
+#
+# Keeps bridge networking so every host port stays bound to 127.0.0.1 (UDP 7882 is omitted).
+# `rtc.force_tcp: true` is the LiveKit v1.14.1 setting (mediatransportutil rtcconfig.RTCConfig.ForceTCP)
+# that disables UDP4/UDP6 and leaves only ICE/TCP on `rtc.tcp_port`.
+# One merged LIVEKIT_CONFIG (Compose replaces environment values instead of merging them):
+# `room.auto_create` stays false. `command` is kept complete because Compose replaces it too.
+# DEVELOPMENT ONLY: well-known LiveKit dev key; never use outside local dev.
+# Runtime behaviour is not verified until the two-phone run executes.
+
+services:
+  livekit:
+    environment:
+      LIVEKIT_CONFIG: '{"rtc":{"tcp_port":7881,"force_tcp":true,"use_external_ip":false,"node_ip":"127.0.0.1"},"room":{"auto_create":false}}'
+    command: ["--dev", "--bind", "0.0.0.0", "--node-ip", "127.0.0.1", "--keys", "devkey: secret"] # pragma: allowlist secret
+    ports: !override
+      - "127.0.0.1:${YAARIAN_LK_PORT:-7880}:7880"
+      - "127.0.0.1:${YAARIAN_LK_TCP:-7881}:7881"
