@@ -8,8 +8,8 @@ import { PairLockScenario, type Role, type User } from "./pair-lock-harness.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 // T-029 S5b (D-155 item 2, the re-point S2 owed): consent GET no longer takes account locks, so the two parked requests are swapped for
-// `POST /v1/reports`, the one request that still takes the account rows in ascending id order (FOR UPDATE until S5a, FOR KEY SHARE
-// after it: both queue behind the gate's FOR UPDATE on B). `id` names the friendship the old request used; the report names its other
+// `POST /v1/reports`, the one request that still takes the account rows in ascending id order (FOR KEY SHARE since S5a, the transitional
+// share of D-225: both queue behind the gate's FOR UPDATE on B). `id` names the friendship the old request used; the report names its other
 // party. The schedule and every assertion except the status code (200 became 204) are unchanged.
 const legacyAccountLocks = (s: PairLockScenario, id: string, user: User, role: Role) =>
   s.send(role, "POST", "/v1/reports", user, { targetAccountId: parties.get(id)!.get(user.accountId)!, context: "profile", category: "other" });
@@ -40,11 +40,13 @@ for (const operation of ["block", "request"] as const) {
       // Queue B-C first on B. A-B holds A and queues second on B.
       const held = await s.hold(gate, [["SELECT id FROM accounts WHERE id=$1 FOR UPDATE",[b!.accountId]]]);
       const one = await s.park(first, () => legacyAccountLocks(s,bc,b!,first),gate);
-      const two = await s.park(second, () => legacyAccountLocks(s,ab,a!,second),first);
-      // C-A holds C via FK, then waits on A. On the old helper it waits on A first.
-      const three = await s.park(third, () => operation === "block"
+      // S5b/S5a: the reports now share the account rows (FOR KEY SHARE), so A-B no longer queues behind B-C but behind the gate, and the
+      // descending C-A request meets no FOR UPDATE at all: it is started, not parked, and must still commit. The wait cycle of the old
+      // helper cannot form any more (no account FOR UPDATE is left outside the gate); the schedule remains a no-deadlock, no-5xx check.
+      const two = await s.park(second, () => legacyAccountLocks(s,ab,a!,second),gate);
+      const three = s.start(() => operation === "block"
         ? s.send(third,"POST","/v1/blocks",c,{accountId:a!.accountId})
-        : s.send(third,"POST","/v1/friend-requests",c,{to:a!.accountId,introPromptId:"new_here"}),second);
+        : s.send(third,"POST","/v1/friend-requests",c,{to:a!.accountId,introPromptId:"new_here"}));
       await held.release();
       const replies = await Promise.all([one.promise,two.promise,three.promise]);
       if (operation === "block") {
