@@ -1,0 +1,66 @@
+{
+  "summary": "D-222 narrow check (review protocol 4.4) of PR #159 head 1a9a10e against round 2 (885c55f), Opus second reviewer. In scope: F-T-029-1783, 1881, 1861/1882. All four are fixed. Under the locks, POST now runs one READ COMMITTED statement (decideRing). It reads the friendship, both statuses, block, consent, receive settings, quiet hours, the warm-up projection (friendship_warmed is STABLE, so it uses that statement's snapshot), the locked previous call's accepted_at and room generation, and clock_timestamp(). That same time is passed to expireCall. Eligibility runs before the probe compare, as main does. The pr159-astra suite is now inside describe.skipIf(skipDbTests). The test diff only adds that wrapper (no assertion changed, no test deleted). Reply precedence matches main for every refusal: 404 for no or foreign friendship; 401 for own status; 404 for removed, blocked or a non-active peer; then the callRingEligibility reason from the same inputs; then conflict or 503. Commands, all run from services/backend after npm ci --ignore-scripts and build:shared: tsc --noEmit passed. pr159-r2-astra, pr159-r2-opus and pr159-astra passed 6/6. YAARIAN_DB_TESTS=0 pr159-astra: 4 skipped. calls-keyed-create, calls-s3a-round1, join-schedule, pr145-r2-astra-scan and pr145-r2-opus-scan: 5 files, 157/157 passed. Mutations ran on a scratch copy (pr159-d222-opus-mutate.py). M1, expiry from a later dbNow: 1783-after is red (201 plus an expired and a ringing row). M2, a separate readAccounts after the lock supplies receive_calls: pr159-r2-astra 1783 and d222 1783-before are red (201). M3, probe compare before eligibility: pr159-r2-opus 1881 is red ([409,'conflict'] vs [409,'receiving_off']). One new MINOR test-coverage gap: the committed 1783 regression test no longer reaches its pause point at head, and no committed test kills M1.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-029-1783",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+      "line": 434,
+      "title": "POST decides from one statement after the last wait, and that statement's time stamps the expiry",
+      "evidence": "routes.ts:365-397 has one SELECT that returns the friendship, statuses, block, consent, receive_calls, quiet_hours, friendship_warmed(...) at t.now, the previous call's accepted_at and generation (LEFT JOIN calls c ON c.id = previous.id), and clock_timestamp(). routes.ts:434 calls it right after the FOR UPDATE, and routes.ts:439 passes its `now` to expireCall. The `change` transaction is READ COMMITTED (plain BEGIN) and friendship_warmed is STABLE (migration 020), so every value comes from one snapshot. New scratch test, pausing under the locks right before or right after that statement (receiveCalls=false PUT returns 200 and the prior ring expires during the pause): at head, 'after' gives 409 with 1 row and 'before' gives 409 receiving_off with 1 row. Mutant M1 (expireCall(..., await dbNow(db))): 'after' is red with 201 and rows [expired, ringing], the original incoherent grant. Mutant M2 (separate readAccounts after the lock supplies receive_calls): pr159-r2-astra 1783 and d222 'before' are red with 201.",
+      "test": "ship/reports/review-artifacts/T-029/pr159-d222-opus.test.ts (copy to services/backend/src); pr159-r2-astra.test.ts -t 1783; mutants M1/M2 in pr159-d222-opus-mutate.py",
+      "decision": "D-222"
+    },
+    {
+      "id": "F-T-029-1881",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+      "line": 435,
+      "title": "Eligibility now runs before the probe-mismatch compare; reply matches main",
+      "evidence": "decideRing (which throws 404/401/409 reason) runs at routes.ts:434, before the probe compare at :435. That is main's order: eligibility, then previous-call handling. pr159-r2-opus 1881 passes at head with [409,'receiving_off']. Mutant M3 (probe compare against previous.id/accepted_at/probe.generation inserted before decideRing) makes 1881 red with [409,'conflict'] vs [409,'receiving_off']. The other 7 tests in the set stay green.",
+      "test": "src/pr159-r2-opus.test.ts -t 1881; mutant M3 in pr159-d222-opus-mutate.py",
+      "decision": "D-222"
+    },
+    {
+      "id": "F-T-029-1861",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pr159-astra.test.ts",
+      "line": 12,
+      "title": "pr159-astra suite honours YAARIAN_DB_TESTS=0",
+      "evidence": "The whole file is wrapped in describe.skipIf(skipDbTests). `git diff -w 885c55f..HEAD` shows only the import changes and the describe wrapper (no assertion changed, no test removed). YAARIAN_DB_TESTS=0 npx vitest run src/pr159-astra.test.ts gives 1 file skipped, 4 tests skipped. With the DB on, 4/4 pass.",
+      "test": "YAARIAN_DB_TESTS=0 npx vitest run src/pr159-astra.test.ts",
+      "decision": "D-222"
+    },
+    {
+      "id": "F-T-029-1882",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pr159-astra.test.ts",
+      "line": 12,
+      "title": "Same as 1861 (duplicate from Opus round 2)",
+      "evidence": "Same evidence as F-T-029-1861. The new pr159-r2-astra and pr159-r2-opus files are also inside describe.skipIf(skipDbTests), with setup in beforeAll.",
+      "test": "YAARIAN_DB_TESTS=0 npx vitest run src/pr159-astra.test.ts",
+      "decision": "D-222"
+    },
+    {
+      "id": "F-T-029-2221",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/pr159-r2-astra.test.ts",
+      "line": 45,
+      "title": "Committed 1783 regression test passes at head without reaching its pause point, and no committed test pins the expiry time",
+      "evidence": "pr159-r2-astra pauses on 'SELECT * FROM accounts WHERE id = ANY' after the FOR UPDATE. Head no longer issues that query there, so `paused` stays false. Its `if (paused)` guard then makes the race assertions conditional, and the test passes as a plain live-ring 409. A scratch copy with expect(paused).toBe(true) is red at head. It still kills M2, which brings that read back. No committed test kills M1 (expiry from a later dbNow instead of the decision's `now`): with M1, pr159-r2-astra, pr159-r2-opus and pr159-astra all pass. Suggested follow-up: commit pr159-d222-opus.test.ts, which pauses on the decision statement itself. Coverage only, no behaviour defect, so MINOR and not gating.",
+      "test": "ship/reports/review-artifacts/T-029/pr159-d222-opus.test.ts -t 'after' (red under M1); scratch pr159-r2-astra with expect(paused).toBe(true) (red at head)",
+      "decision": "D-222"
+    }
+  ]
+}
