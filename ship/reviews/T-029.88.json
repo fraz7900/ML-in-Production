@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "FAIL",
+  "reviewed_head": "7385e5f2847e0cdc39230f9a8315553cb20f2bb5",
+  "base": "83ce52fbfa51fc97a1574b762335f1aa97217ad5",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "6311ec44-a352-4507-91a7-540e80618734"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-22T02:08:18.988108+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "PR #162 round 1 at 7385e5f2847e0cdc39230f9a8315553cb20f2bb5 versus 83ce52f matches the supplied diff. All 205 tests passed across 12 separate head runs, including join-schedule, four pr145 scans and test-db. Migration 022 sorts after 021 in the transactional runner with no down path. The backfill covers committed calls, the row trigger covers successful inserts including POST ON CONFLICT, and the validated FK preserves old reports. A concurrent POST can deadlock during rollout. The report route follows D-225 and D-215 with shared A and P keys, ordered account KEY SHARE, then plain reads. The party predicate and replies match main. Restoring the calls FK failed both H-104 and the held-row case. All three D-225 changes proved sensitive in scratch. Removing lockCall's account KS let the legacy consent control complete. Restoring main's report lockAccounts blocked the 1641 report and 1801 replacement on accounts. S0-11 rejected the seven supplied mutants.",
+    "findings": [
+      {
+        "id": "F-T-029-2301",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/022_call_refs.sql",
+        "line": 5,
+        "title": "Migration 022 can deadlock with an in-flight call POST",
+        "evidence": "POST's previous-call SELECT FOR UPDATE (calls/routes.ts:426) takes ROW SHARE even on an empty result. Migration SHARE is compatible, so 022 proceeds until dropping the old FK needs ACCESS EXCLUSIVE on calls. That waits on POST, whose INSERT at line 453 needs ROW EXCLUSIVE and waits on SHARE. Twice on real PostgreSQL the INSERT failed with 40P01 while migrate succeeded. This breaks safe concurrent call insertion during startup migration. Take ACCESS EXCLUSIVE on calls at the outset to let existing readers finish before backfill. That change passed the same schedule in scratch.",
+        "test": "ship/reports/review-artifacts/T-029/pr162-astra-migration.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2302",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/call-refs-reports.test.ts",
+        "line": 22,
+        "title": "H-104 accepts different token permissions for the parked and idle requests",
+        "evidence": "S5a requires equal idle twins and design section 4, oracle 107, requires normalized JWT claim equality. tokenShape compares only status and top-level key names. In scratch the signed video.canSubscribe claim was true for the idle mint and false during the parked report, yet H-104 passed. Compare the decoded claims, serverUrl and expiry relative to request time, normalizing only permitted variation.",
+        "test": "ship/reports/review-artifacts/T-029/pr162-astra-token.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2303",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 360,
+        "title": "S0-11 accepts a report that locks only the reporter",
+        "evidence": "Changing [me, target] to [me] independently in lockPairKeys or shareAccountRows yields zero scan violations. The former silently skips P because db.ts returns early for a single sequence. The latter omits the target's ordered KEY SHARE. Check both arguments against the report pair and cover these mutants. The current route passes both IDs correctly.",
+        "test": "ship/reports/review-artifacts/T-029/pr162-astra-scan.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
