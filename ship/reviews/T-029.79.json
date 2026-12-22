@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "7c1e0b5986b1c78e93f26773e5d083087311c1f6",
+  "base": "9aee9bb039f71296e4666ee72cce85101bbd6eb0",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-5",
+    "agent_id": "ec3627cb-fe81-4f09-9cfb-f68dc9a7bc43"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-snapshot.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts"
+  ],
+  "written_at": "2026-12-22T01:16:42.705938+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus round-1 second review of PR #160 (T-029 S4, rooms/**), head 7c1e0b5, base main 9aee9bb. Fresh relaunch after host restart (the earlier killed static read counts as not run). node_modules in the review worktree had been truncated by the restart; reinstalled with npm ci --ignore-scripts from the committed lockfile (lockfile unchanged). Re-run by me, single files, real Postgres: rooms-s4, lock-sites.rooms-s4, calls-s3a-round1 (1641 three-competitor), join-schedule, pair-lock-deadlock, calls-keyed-lockcall (6 files, 177/177 pass); pr145-r2-{astra-noop,astra-park,astra-scan,opus-scan}, join-check, join-check-doc, join-removal, media, accept-marker, pair-lock, pair-lock-orderings (12 files, 165/165 pass); backend, cleanup-lock-mode, consent-s2a-locks, pr145-astra-pair (107 pass, 3 skipped; the skips are pre-existing in consent-s2a-locks.test.ts, which this PR does not touch). typecheck and lint clean. Static checks: the mint takes no RPC under any lock (the probe runs in probeBeforeLocks before change()/lockCall; nothing after lockCall calls media.*; sendRoomProvisioning still runs after the transaction). The recheck runs right after lockCall and before any write; an outdated result commits a transaction that has written nothing. A stale probe cannot issue a token for a stale room or wrongly settle or end a call: the in-lock decision still compares the probe with the current pending nonce (pending path) and the retained nonce/SID (isStaleRoom), and every provisioning change also rotates calls.room_nonce/room_sid (reserveProvisioning clears them, settle sets them), so the snapshot catches each mutation I could construct. requireTime: the pre-decision and post-sign checks are kept; only the check that bracketed the removed in-lock RPC is gone. D-112: the accept-session refusal is kept under the lock before any room work, and a refused session takes no probe. Retry exhaustion answers main's existing 503 internal (no new code). Join check: the prelock is limit -> lockPairKeys(shared, with a limit before each key wait) -> limit -> shareAccountRows -> limit -> call FOR UPDATE -> limit, the same order and modes as lockCall (D-215); lockCall's re-entry re-acquires locks already held; decideUnderLock and the D-004 removal path are unchanged apart from the warm-up read. Warm-up: warmedProjection gives the same result as warmUp for a live call (removed -> false, persisted -> true, otherwise the same friendship_warmed predicate); it no longer persists the edge or queues the notice, which D-217 accepts (POST persists the edge before the call row exists). Mutation tests (on a scratch copy under data/mut; pr160-opus-mutants.sh): probe moved back under lockCall -> 6 red (S0-10 scan, report and block parked-probe rows, the 3 recheck rows); recheck removed entirely -> 2 red; MINT_PROBE_ATTEMPTS=1 -> 3 red; prelock back to lockAccounts -> 7 red (incl. F's settings-PUT behavioural row); warmUp back in the mint -> 1 red; warmUp back in the join check -> 1 red. Surviving mutants: removing any single recheck field, or all five of state/accept_session_digest/provisioned_once/provisioning/cleanup together (F-T-029-1841), and dropping the per-key budget hook in the prelock (F-T-029-1842). Every assertion in the re-pointed fixtures is unchanged (0 expect lines removed or added in calls-keyed-lockcall and pair-lock-deadlock; D-155 item 2). Only MINOR findings.",
+    "findings": [
+      {
+        "id": "F-T-029-1841",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/mint-snapshot.ts",
+        "line": 28,
+        "title": "Mint snapshot recheck: 5 of its 7 fields are untested; the only recheck test rotates room_nonce and room_sid together",
+        "evidence": "The review asks that removing a recheck field turn a test red. With sameMintSnapshot reduced to nonce and SID only (state, accept_session_digest, provisioned_once, provisioning and cleanup all replaced by true), rooms-s4, calls-keyed-lockcall, accept-marker and media stay green (87/87). Removing nonce alone or SID alone also stays green, because rotateGeneration always changes both. Removing both turns 2 tests red. The brief's example (a concurrent repair or cleanup changing provisioning state) is never exercised: the tests write calls.room_nonce/room_sid directly and never touch room_provisioning or room_cleanup. This is not a safety bug: without those fields the in-lock checks (eligibility on fresh.state, the D-112 recheck, roomCleanupExists, the pending-nonce compare) still refuse with 403 or 503, so no token is issued for a stale room. But defence that is written and documented as part of the recheck has no regression guard. Repro: pr160-opus-recheck.test.ts isolates the provisioning field (pending attempt P1 replaced by P2 while the probe is parked, calls nonce/SID NULL throughout). It passes at the head (re-probe, settle P2, 200) and fails on the mutant a.provisioning === b.provisioning -> true (stale P1 probe vs pending P2: 503). Proposed fix: add that test, plus one each for the cleanup flag and the state/digest fields, or drop fields shown to be redundant and document why.",
+        "test": "ship/reports/review-artifacts/T-029/pr160-opus-recheck.test.ts (copy into services/backend/src; mutant: pr160-opus-mutants.sh recheck_provisioning src/pr160-opus-recheck.test.ts)",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1842",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/db.ts",
+        "line": 146,
+        "title": "New per-key budget hook (lockPairKeys beforeEach) in the join-check prelock has no test",
+        "evidence": "S4 adds a beforeEach parameter to lockPairKeys so that each advisory-key wait in the join check gets its own remaining-budget lock_timeout (F-T-019-1201). Mutant: join-check.ts calls lockPairKeys(db, ids, \"shared\") without limit. rooms-s4, join-check (including both F-T-019-1201 tests), join-schedule and join-removal stay green (216/216). With the mutant, the three key waits share one lock_timeout of 'left' ms, so together they can wait up to about three times the remaining budget. That is no worse than main, whose lockAccounts also had a single limit, so this is not a regression; but the added behaviour is unguarded. Proposed test: park the join check so that it waits on A(x) and then on P(x,y) (for example an exclusive holder of each, released in turn just under the budget), and assert JoinCheckError within the budget rather than a late completion.",
+        "test": "ship/reports/review-artifacts/T-029/pr160-opus-mutants.sh prelock_no_budget_in_keys src/rooms-s4.test.ts src/join-check.test.ts src/join-schedule.test.ts src/join-removal.test.ts (all green = mutant survives)",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1843",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/routes.ts",
+        "line": 43,
+        "title": "The mint now sends a LiveKit probe RPC before the eligibility checks, including for requests it will refuse",
+        "evidence": "On main the probe ran only after roomTokenEligibility, the cleanup fence and the provisioned_once check had passed. At the head, probeBeforeLocks probes whenever the plain snapshot says accepted + provisioned_once + no cleanup and the session is not a refused callee session. So a party that is blocked, no longer friends, without mutual consent, not warm, or whose account was suspended after bearerSession now costs one LiveKit RoomService call per token request before the 403. It is bounded by rate.check('tokens') and has no privacy effect (the probe is keyed by the call id and its result is never returned). Static finding; no repro needed beyond reading routes.ts:37-44. Proposed fix (optional): gate the probe on a cheap lock-free eligibility precheck, or accept and document it.",
+        "test": "static: projects/yaarian/services/backend/src/rooms/routes.ts:37-44 vs main 9aee9bb rooms/routes.ts (probe after eligibility)",
+        "decision": null
+      }
+    ]
+  }
+}
