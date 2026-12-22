@@ -1082,7 +1082,8 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
   const SEND_LOCK_TAKE = "SELECT pg_advisory_lock(hashtextextended('room_send:' || $1::text, 0))";
   const SEND_LOCK_DROP = "SELECT pg_advisory_unlock(hashtextextended('room_send:' || $1::text, 0))";
   const SEND_LOCK_WAITERS = `SELECT pid FROM pg_locks WHERE locktype = 'advisory' AND NOT granted
-    AND database = (SELECT oid FROM pg_database WHERE datname = current_database())`;
+    AND database = (SELECT oid FROM pg_database WHERE datname = current_database())
+    AND objsubid = 1 AND (classid::bigint << 32 | objid::bigint) = hashtextextended('room_send:' || $1::text, 0)`;
 
   it("F-T-016-201 (R3-P1): a sender delayed before the fence finds the record released and sends nothing", async () => {
     const { a, b, call } = await acceptedCallWithToken(60);
@@ -1093,7 +1094,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       // Hold the sender's lock so the reserved sender waits before its re-read (a late-starting sender).
       await holder.query(SEND_LOCK_TAKE, [call.id]);
       request = Promise.resolve(token(a, call.id));
-      await expect.poll(async () => (await db.pool.query(SEND_LOCK_WAITERS)).rowCount, { timeout: 4000 }).toBe(1);
+      await expect.poll(async () => (await db.pool.query(SEND_LOCK_WAITERS, [call.id])).rowCount, { timeout: 4000 }).toBe(1);
       expect(await provisioningStates(call.id)).toEqual([{ state: "sending" }]);
       expect((await block(a, b)).statusCode).toBe(503);
       const nonce = (await db.pool.query("SELECT nonce FROM room_provisioning WHERE call_id = $1", [call.id])).rows[0].nonce;
