@@ -420,22 +420,24 @@ export function registerEvents(app: FastifyInstance, pools: AppPools, delivery: 
           if (!await one(client, "SELECT 1 FROM sessions WHERE token_hash = $1 FOR SHARE", [session.tokenHash])) {
             throw new HttpError(401, "unauthorized");
           }
-          // The producer's verdict applies to every protocol (F-T-030-1302): a revoked rise never reaches a v3 socket. Only
-          // its offer is v2's: a v3 socket keeps the one minted below.
+          // Read the v3 offer facts after the session wait and before the producer's verdict (F-T-030-1921): the verdict
+          // is the last read before sending, so a rise revoked between the two is dropped rather than sent with mutual=false.
           let minted: AnyOffer | undefined;
-          if (authorize) {
+          if (mintOrdered) {
             try {
-              const verdict = await authorize(client, protocol);
-              if (!verdict) return;
-              if (typeof verdict === "object" && mintFor === undefined) minted = verdict.offer;
+              minted = await mintOrdered();
             } catch (error) {
               if (error instanceof HttpError && error.status < 500) return;
               throw error;
             }
           }
-          if (mintOrdered) {
+          // The producer's verdict applies to every protocol (F-T-030-1302): a revoked rise never reaches a v3 socket. Only
+          // its offer is v2's: a v3 socket keeps the one minted above.
+          if (authorize) {
             try {
-              minted = await mintOrdered();
+              const verdict = await authorize(client, protocol);
+              if (!verdict) return;
+              if (typeof verdict === "object" && mintFor === undefined) minted = verdict.offer;
             } catch (error) {
               if (error instanceof HttpError && error.status < 500) return;
               throw error;
