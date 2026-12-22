@@ -1,6 +1,6 @@
 // T-029 S5b (consent/**): the legacy consent routes take the keyed classes of design section 3 and NO account row lock. Rows:
 //  - V's legacy GET (v1, v2), v2 confirm and legacy PUT complete while F's first mint with a third account is parked (the mint holds
-//    F's account key share and its call row), and equal their idle twins (oracle 1 and 2); F's account row held FOR UPDATE by any
+//    F's call row and no account row), and equal their idle twins (oracle 1 and 2); F's account row held FOR UPDATE by any
 //    transitional holder (S5a's report) never delays them either;
 //  - a held P exclusive still makes them wait (positive control: the pair key is the serialization point);
 //  - the warm-up sweep takes the pair keys only;
@@ -56,7 +56,7 @@ describe.skipIf(skipDbTests)("T-029 S5b legacy consent routes (requires compose;
   type World = Awaited<ReturnType<typeof world>>;
   const offer = async (w: World) => (await s.send(s.role("setup"), "GET", path("v2", w.vf), w.v)).json<{ receipt: string }>().receipt;
 
-  // F's first mint, parked at the participant INSERT after its keys, its account key share and the call row.
+  // F's first mint, parked at the participant INSERT after its keys and the call row (no account row lock since S5c).
   async function parkMint(w: World) {
     const [holder, mint] = [s.role("holder"), s.role("mint")];
     await s.hold(holder, ["LOCK TABLE call_participants IN SHARE MODE"]);

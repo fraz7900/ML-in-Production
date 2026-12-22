@@ -8,7 +8,7 @@ import type { Session } from "../auth/routes.js";
 import type { Config } from "../config.js";
 import { consents, warmUp } from "../consent/routes.js";
 import { warmedProjection, warmedSql, warmupArgs } from "../consent/warmup.js";
-import { blocked, dbNow, lockCallKey, lockPairKeys, one, readAccounts, shareAccountRows, snapshot, transact, type Account, type Db } from "../db.js";
+import { blocked, dbNow, lockCallKey, lockPairKeys, one, readAccounts, snapshot, transact, type Account, type Db } from "../db.js";
 import { change, type Deliver, type Delivery, keyedAuthorize } from "../delivery.js";
 import { checkedFriendship, otherFriend, type FriendRow } from "../friends.js";
 import { HttpError, param, parse, requireSame } from "../http.js";
@@ -50,11 +50,11 @@ function callReply(request: FastifyRequest, reply: FastifyReply, session: Sessio
 
 export interface LockedCall { call: CallRow; accounts: Map<string, Account>; friendship: FriendRow; now: Date }
 
-// The call mutation class (design section 3): A shared for both accounts and P shared (lockPairKeys), the transitional account
-// FOR KEY SHARE (level 6, removed in S5 with lockMembership's), then the call row FOR UPDATE. Never an account FOR UPDATE: the
-// status is a plain read. The key share is what makes the mint's call_participants foreign key a lock this transaction already
-// holds, so a legacy account-FU holder waiting on the call row cannot cycle with it (F-T-029-1641). The join check keeps its own
-// prelock (inbox row, keys, account rows, call row) and re-enters these locks here, which PostgreSQL grants at once.
+// The call mutation class (design section 3): A shared for both accounts and P shared (lockPairKeys), then the call row FOR UPDATE.
+// No account row lock (T-029 S5c): the status is a plain read, and the pair keys and the call row carry all exclusion. The foreign-key
+// checks of later writes take an implicit KEY SHARE on the account rows, which conflicts only with an account FOR UPDATE; no
+// transaction takes one, so it is never a wait edge (F-T-029-1641). The join check keeps its own prelock (inbox row, keys, account
+// rows, call row) and re-enters the keys and the call row here, which PostgreSQL grants at once.
 // `live` (F-T-029-1642): the call-row statement then matches only a ringing or accepted row, so a row that already committed as
 // terminal is never waited for (it may be held by cleanRoom) while the pair keys are held. The result is then undefined, and the
 // caller releases its transaction and continues on the terminal path.
@@ -66,7 +66,6 @@ export async function lockCall(db: PoolClient, id: string, viewerId?: string, li
     throw new HttpError(404, "not_found");
   }
   await lockPairKeys(db, [initial.caller, initial.callee], "shared");
-  await shareAccountRows(db, [initial.caller, initial.callee]);
   const call = await one<CallRow>(db,
     "SELECT * FROM calls WHERE id = $1 AND (NOT $2::boolean OR state IN ('ringing','accepted')) FOR UPDATE", [id, live]);
   if (!call) return undefined;
@@ -414,10 +413,9 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
     const probe = await probeAcceptedCall(services, target);
     const result = await change(pool, async (db, deliver) => {
       const pair = await pairOf(db, friendshipId, me);
-      // Call creation class (design section 3): A S, P S, C X, the transitional account KEY SHARE, then FU on the previous live call.
+      // Call creation class (design section 3): A S, P S, C X, then FU on the previous live call. No account row lock (T-029 S5c).
       await lockPairKeys(db, pair, "shared");
       await lockCallKey(db, pair, "exclusive");
-      await shareAccountRows(db, pair);
       const friendship = await checkedFriendship(db, friendshipId, me);
       const callee = otherFriend(friendship, me);
       // The only warm-up edge writer in calls/** (F-T-029-1423), at level 7: before the previous call row, never after it. Every
