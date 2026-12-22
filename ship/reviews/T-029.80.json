@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "FAIL",
+  "reviewed_head": "b5c97f4b4112b13082624c9f15c802e34b7335b0",
+  "base": "9aee9bb039f71296e4666ee72cce85101bbd6eb0",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "c81aa7e0-ad5e-4ede-b181-aad0e79c1491"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-snapshot.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts"
+  ],
+  "written_at": "2026-12-22T01:28:47.044041+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "PR #160 round 2 at b5c97f4 vs 7c1e0b5, base 9aee9bb. Both supplied diffs match. Seven requested files passed individually, 187/187. Main and head agreed on stranger 404, all relationship reasons, session precedence, ringing and pending cleanup 503. Snapshot rollback precedes media. Locked recheck, retry and signing checks are unchanged. New overdue-session repro fails only at head. One gating regression and one remaining MINOR coverage gap.",
+    "findings": [
+      {
+        "id": "F-T-029-1821",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/routes.ts",
+        "line": 40,
+        "title": "Room changes turn a committed consent refusal into a 503",
+        "evidence": "7c1e0b5 returned 503 internal with two probes and two rotations. Head returns the idle 403 no_mutual_consent with neither. The snapshot refuses before probing.",
+        "test": "projects/yaarian/services/backend/src/rooms-s4-refusal.test.ts -t 1821",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1822",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/routes.ts",
+        "line": 40,
+        "title": "An already-OFF requester waits on the friend's private revoke",
+        "evidence": "7c1e0b5 observed coupled:friend behind the parked v3 revoke. Head observed completed:403:1. The read-only snapshot acquires no advisory or row locks.",
+        "test": "projects/yaarian/services/backend/src/rooms-s4-refusal.test.ts -t 1822",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1823",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 338,
+        "title": "S0-10 misses a second probe under the call lock",
+        "evidence": "Both extra-probe mutants escaped on 7c1e0b5. Head checks every direct media.probe match against lockCall and rejects both. All nine scan cases pass.",
+        "test": "projects/yaarian/services/backend/src/lock-sites.rooms-s4.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1824",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms-s4.test.ts",
+        "line": 100,
+        "title": "Parked-probe tests count failed HTTP requests as success",
+        "evidence": "Replacing the report callback with a resolved HTTP 500 passed all 12 tests on 7c1e0b5 and failed the report case at head. Head checks the status and persisted report, block and settings writes. Unmodified head passes 12/12.",
+        "test": "projects/yaarian/services/backend/src/rooms-s4.test.ts -t report",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1841",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/mint-snapshot.ts",
+        "line": 28,
+        "title": "Mint snapshot recheck: 5 of its 7 fields are untested; the only recheck test rotates room_nonce and room_sid together",
+        "evidence": "Coverage gap only. The 15 added tests pass against both implementations. The former surviving mutants now each fail their isolated comparison test when dropping state, accept_session_digest, provisioned_once, nonce, sid, provisioning or cleanup. The integrated cases include replacing P1 with P2.",
+        "test": "projects/yaarian/services/backend/src/rooms-s4-recheck.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1842",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/db.ts",
+        "line": 146,
+        "title": "New per-key budget hook (lockPairKeys beforeEach) in the join-check prelock has no test",
+        "evidence": "Both implementations pass the new tests. Removing beforeEach calls in db.ts now fails two, but the original 7c1e0b5 mutant removing limit at join-check.ts:209 still passes all 160 tests in rooms-s4-recheck, rooms-s4 and join-schedule at head. Add the saved SQL sequence assertions. They pass 133/133 on head and fail 23 schedules on that mutant.",
+        "test": "ship/reports/review-artifacts/T-029/pr160-r2-astra-budget.patch (apply to join-schedule.test.ts, compare with pr160-opus-mutate.py prelock_no_budget_in_keys)",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1843",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/routes.ts",
+        "line": 40,
+        "title": "The mint now sends a LiveKit probe RPC before the eligibility checks, including for requests it will refuse",
+        "evidence": "Blocked mint probed once on 7c1e0b5 and zero times at head. Confirmed all six relationship refusals match main with no probe before the deadline. The distinct overdue-session regression is 1901.",
+        "test": "projects/yaarian/services/backend/src/rooms-s4-refusal.test.ts -t 1843",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1901",
+        "severity": "MAJOR",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+        "line": 28,
+        "title": "An overdue callee with an unknown accepting session can trigger probes and skip expiry",
+        "evidence": "D-221 and the S4 brief require locked expiry and main's deadline ordering. The due branch returns the accepted snapshot before checking the session. routes.ts:41 then probes whenever provisioned and unfenced. Main and 7c1e0b5 both return 403 not_accepted, persist ended and make zero probes in both saved cases. Head probes once even without churn. Rotating the generation on each probe exhausts both retries before expireCall, returns 503 internal and leaves the call accepted. No token issued. Return a separate skip-probe flag for due calls, preserve the real snapshot for comparison and let locked expiry and cleanup decide the reply.",
+        "test": "ship/reports/review-artifacts/T-029/pr160-r2-astra-deadline.test.ts",
+        "decision": null,
+        "class": "regression"
+      }
+    ]
+  }
+}
