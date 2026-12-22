@@ -291,14 +291,19 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
     const { viewer, friend, id } = await setup();
     const before = await stored(viewer, id);
     const stream = await watch(viewer);
-    const gate = gateDispatch(id, viewer);
+    const sends = vi.spyOn([...app.websocketServer.clients].at(-1)!, "send");
+    // The gate is inside the dispatch authorization (the queued event's own friendship check), so the socket closes while the
+    // authorization is under way and only the readyState check after it stands before the send (F-T-029-2445).
+    const gate = gateViewer(id, viewer);
     const fence = queueFence();
     try {
       await put(friend, id, true);
       await gate.entered;
       await stream.close();
     } finally { gate.release(); }
+    await gate.finished;
     await fence(viewer);
+    expect(sends).not.toHaveBeenCalled();
     expect(stream.consent()).toEqual([]);
     expect(await stored(viewer, id)).toEqual(before);
     await put(friend, id, false);
