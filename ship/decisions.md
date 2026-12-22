@@ -4504,3 +4504,13 @@ six are the recommended options"). The operator's message, quoted:
   - S5d-1 (`rooms/**`): remove `shareAccountRows` from the join-check prelock, re-point its tests (F-T-019-1201 as in D-230), and make S0-10 reject any account row lock there.
   - S5d-2 (`safety/**` plus `db.ts` and `friends.ts`): remove the share from the report route and `lockMembership`, delete the unused account-lock helpers, and add the P-static rule for the whole backend. It retires the restored `pair-lock-deadlock` cycle test only with a named replacement.
 - S5d-1 starts now, stacked on S5c at 702fd19. No PR until S5c merges.
+
+## D-234 (2026-12-21 23:15 EST): human, relayed by the operator: Antigravity has the same autonomy as Claude and Codex agents (supersedes the limits in D-231)
+
+- Asked by: the operator, in the operator chat. The exact question and options were not relayed.
+- Channel: relayed by the operator. The operator's message, quoted: "Operator 23:14, human decision (chat, 2026-12-21), record it as a D-NNN superseding D-231's limits: Antigravity now has the same autonomy as Claude/Codex agents and is to be used FULLY for both design and implementation. In effect now: commands and worktree edits run without prompts, deletions/system installs ask, risky forms are denied (~/.gemini/antigravity-cli/settings.json, tested); all four agy profiles run in mode default. Use: design-carbon-agy = most critical design and core architecture; design-neon-agy = other design/analysis; impl-helium-agy = any implementation task including critical paths (same Opus + Astra reviews); Neon review stays advisory, not a counted record. Prefer Antigravity for new design and implementation while Gemini quota is free (5h ~80% left, week 95%); it saves Claude seats. First task: have an agy agent update PR #163's PROJECT.md section to match this decision (the human merges it). Lessons are now on main (docs/lessons.md, #165)."
+- Answer: as quoted; the human's own words were not relayed.
+- What it changes:
+  - Helium may implement any task, critical paths included, with the same Opus and Astra reviews. Carbon takes the most critical design, Neon other design and analysis. New design and implementation go to Antigravity first while its quota lasts.
+  - Unchanged: the Neon review is advisory, the merge rule needs Opus and Astra, and the PROJECT.md rules for all agents (approvals, dependencies, no deletions, no `/tmp` scratch, protected main) apply.
+  - PR #163 is updated to match; the human merges it. New briefs point at `docs/lessons.md` (on main since #165) instead of `ship/lessons.md` (D-232).
