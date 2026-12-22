@@ -4231,3 +4231,19 @@ six are the recommended options"). The operator's message, quoted:
   restack checks, plus a green CI before the standing rule can merge.
   If the cause turns out to be production behaviour, this changes: it becomes an open MAJOR and goes to the human
   under 4.4.
+
+## D-217 (2026-12-21 19:34 EST): orchestrator (spec owner): T-029 S3b size; token-path warm-up moves to S4
+
+- Asked by the S3b implementer (44a971bd). This is not a human decision.
+- Q1, size.
+  - S3b at 23b048f is 463 lines added and 33 removed, about 108 of them source and the rest tests.
+  - Decision: accepted as test-heavy, as in D-209, D-212 and D-214. It has one critical area (`calls/**`).
+- Q2, scope.
+  - The token mint (`rooms/routes.ts`) and the join check (`rooms/join-check.ts`) still call `warmUp`. S3 may not
+    edit `rooms/**`.
+  - Decision: the token-path and join-check warm-up consumers move to S4 (`rooms/**`). That completes F-T-029-1423
+    and "every consumer uses one function".
+  - Both are no-ops for a live call today, because POST persists the edge before the call row exists.
+- Noted for the reviewers:
+  - When the recheck fails, creation refuses with the existing `409 conflict`; a failed probe gives 503.
+  - Two lock-site test fixtures have retargeted mutant strings, with the same assertions (D-155 item 2).
