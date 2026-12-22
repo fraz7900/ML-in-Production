@@ -2251,3 +2251,4 @@ WSL (as your normal user):
   - Relaunched fresh: S3b fix-pass verification 7f5a258e (claude5); S4 suite runner 8b776d07 (claude-default); #160 Astra 2cbefe51 (codex-personal) and Opus ec3627cb (claude3, medium).
   - Two host restarts in about 11 h. Operator: please check the host's stability (WSL memory or updates?).
 - 20:04 Dec 21: #160 Astra relaunch 2cbefe51 errored: the provider content filter flagged 'possible cybersecurity risk'; it counts as not run. Relaunched once on codex-work as d958357a with neutral wording (no 'adversarial', no network-approval request). If the filter trips again, tell the operator.
+- 20:05 Dec 21: S4 suite at 7c1e0b5 (8b776d07): backend 1035 passed / 12 timeout reds, all green alone (8 files, 160/160); shared 331/331; check.sh 0; S0 scan 56 sites, 0 violations. Red on main: 14 tests; guards: 5 (posted on #160). dcg 783769 (variable-path redirect; redone literally).
