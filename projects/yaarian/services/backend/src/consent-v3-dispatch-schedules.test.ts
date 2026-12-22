@@ -117,6 +117,8 @@ describe.skipIf(skipDbTests)("F-T-030-1921 v3 dispatch schedule matrix", { timeo
     });
     const pending: Array<Promise<unknown>> = [];
     try {
+      // Read the offer before triggering the rise so the held v3 GET reply (t+2 s) never spends the 3 s socket budget (F-T-030-1961).
+      const offer = change === "confirm" ? OrderedConsentReply.parse((await v3Get(id, v)).json()).offer : undefined;
       // Trigger the notice job's rise (viewer is already ON, friend turns v3 ON).
       expect((await v3Put(id, f, true, writers.get(f)!, 1)).statusCode).toBe(200);
       await until(`pause reached (${change} @ ${point})`, () => paused);
@@ -129,11 +131,7 @@ describe.skipIf(skipDbTests)("F-T-030-1921 v3 dispatch schedule matrix", { timeo
         pending.push(v3Put(id, v, false, writers.get(v)!, 2));
         await until("viewer OFF committed", async () => !await isOn(id, v));
       } else if (change === "confirm") {
-        // Read an offer while paused, then confirm it so generation moves 0 -> 1 before resuming the dispatcher.
-        const offerReply = v3Get(id, v);
-        pending.push(offerReply);
-        const { offer } = OrderedConsentReply.parse((await offerReply).json());
-        const confirmReply = v3Confirm(id, v, offer.receipt);
+        const confirmReply = v3Confirm(id, v, offer!.receipt);
         pending.push(confirmReply);
         await until("confirm committed", async () => await generationOf(id, v) === "1");
       } else if (change === "friend-off-on") {
