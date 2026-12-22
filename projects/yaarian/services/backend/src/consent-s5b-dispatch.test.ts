@@ -7,6 +7,7 @@ import { CallConsentOffer } from "@yaarian/shared";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { startServer } from "./app.js";
+import * as database from "./db.js";
 import { Delivery } from "./delivery.js";
 import * as friends from "./friends.js";
 import { PairLockScenario, type Role, type Suite, type User } from "./pair-lock-harness.js";
@@ -92,6 +93,23 @@ describe.skipIf(skipDbTests)("T-029 S5b fix 1: event authorizers (requires compo
     return { entered: entered.promise, release: release.resolve };
   }
 
+  // Parks the first queued consent event after the dispatcher locks the session row and before readNotice runs.
+  function parkBeforeNoticeRead() {
+    const [entered, release] = [latch(), latch()];
+    const original = database.one;
+    let used = false;
+    vi.spyOn(database, "one").mockImplementation(async (db, sql, args) => {
+      const row = await original(db, sql, args);
+      if (!used && sql.includes("FROM sessions WHERE token_hash = $1 FOR SHARE")) {
+        used = true;
+        entered.resolve();
+        await release.promise;
+      }
+      return row as never;
+    });
+    return { entered: entered.promise, release: release.resolve };
+  }
+
   // The default authorizer carries V's own echo; the mutual one carries the rise F's ON causes.
   it.each([
     { name: "default", by: (w: World) => w.v },
@@ -145,7 +163,7 @@ describe.skipIf(skipDbTests)("T-029 S5b fix 1: event authorizers (requires compo
     const viewer = s.role("viewer");
     const mine = await offerFrom(s.role("setup"), w, w.v);
     const stream = await watch(viewer, w.v);
-    const gate = parkAfterCheck(w, w.v);
+    const gate = parkBeforeNoticeRead();
     expect((await put(viewer, w, w.f)).statusCode).toBe(200);
     await gate.entered;
     try {

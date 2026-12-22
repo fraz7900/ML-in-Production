@@ -13,6 +13,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 
 import { buildApp, startServer } from "./app.js";
 import * as receipts from "./consent/receipts.js";
+import * as database from "./db.js";
 import { Delivery } from "./delivery.js";
 import * as friends from "./friends.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
@@ -287,14 +288,29 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
     await unchanged(viewer, id, before);
   });
 
+  // The mutual-rise authorizer (noticeAuthorize) reads the friendship and stamps in one readNotice statement.
+  function gateNoticeRead(id: string) {
+    const entered = latch(), release = latch(), finished = latch();
+    const original = database.one;
+    let consumed = false;
+    vi.spyOn(database, "one").mockImplementation(async (db, sql, args) => {
+      if (consumed || !sql.includes("n.announced_a::text") || args?.[0] !== id) return original(db, sql, args);
+      consumed = true;
+      entered.resolve();
+      await release.promise;
+      try { return await original(db, sql, args); } finally { finished.resolve(); }
+    });
+    return { entered: entered.promise, release: release.resolve, finished: finished.promise };
+  }
+
   it("601 closing the last viewer socket during account acquisition leaves the watermark unchanged", async () => {
     const { viewer, friend, id } = await setup();
     const before = await stored(viewer, id);
     const stream = await watch(viewer);
     const sends = vi.spyOn([...app.websocketServer.clients].at(-1)!, "send");
-    // The gate is inside the dispatch authorization (the queued event's own friendship check), so the socket closes while the
+    // The gate is inside the dispatch authorization (noticeAuthorize's readNotice), so the socket closes while the
     // authorization is under way and only the readyState check after it stands before the send (F-T-029-2445).
-    const gate = gateViewer(id, viewer);
+    const gate = gateNoticeRead(id);
     const fence = queueFence();
     try {
       await put(friend, id, true);
