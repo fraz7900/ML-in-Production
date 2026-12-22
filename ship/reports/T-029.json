@@ -3,36 +3,38 @@
   "task": "T-029",
   "status": "done",
   "agent": {
-    "role": "claude-implementer-s3a-fix1",
-    "provider": "claude5/claude-sonnet-5-5",
-    "agent_id": "3d5bd0ba-a9c3-45a3-b1de-2b1871f161a6"
+    "role": "claude3-s4",
+    "provider": "claude-default/claude-sonnet-5-5",
+    "agent_id": "360072cd-7100-4b87-ab58-1b077cfcbe19"
   },
-  "branch": "agent/T-029-s3a-keyed-lockcall",
-  "head_commit": "51ef701eab3eeee4a48bfc7b1cc74f4389e0601e",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s3a",
+  "branch": "agent/T-029-s4-rooms",
+  "head_commit": "89620304b3fb57f6660e3c7bbec13f5cfaec0289",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s4",
   "files_changed": [
+    "projects/yaarian/services/backend/src/rooms/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-snapshot.ts",
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
     "projects/yaarian/services/backend/src/db.ts",
     "projects/yaarian/services/backend/src/lock-sites.ts",
-    "projects/yaarian/services/backend/src/calls/routes.ts",
-    "projects/yaarian/services/backend/src/calls-s3a-round1.test.ts",
+    "projects/yaarian/services/backend/src/rooms-s4.test.ts",
+    "projects/yaarian/services/backend/src/lock-sites.rooms-s4.test.ts",
+    "projects/yaarian/services/backend/src/test-room-media.ts",
     "projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts",
-    "projects/yaarian/services/backend/src/lock-sites.calls-lockcall.test.ts"
+    "projects/yaarian/services/backend/src/pair-lock-deadlock.test.ts"
   ],
   "commands_run": [
-    "vitest run src/calls-keyed-lockcall.test.ts (16 pass)",
-    "vitest run src/calls-s3a-round1.test.ts (5 pass)",
-    "vitest run src/lock-sites* (75 pass)",
-    "vitest run src/pair-lock-deadlock.test.ts, pair-lock.test.ts, pr111-opus-cleanroom-lock-wait.test.ts (pass)",
-    "tsc --noEmit, eslint on touched files: clean"
+    "npm run typecheck",
+    "npm run lint",
+    "bash scripts/check.sh",
+    "npx vitest run src/<file>.test.ts (single files)"
   ],
-  "test_output_tail": "1661 red with account FU in lockCall: (i) block-of-F and (ii) F settings PUT fail; green at head. 1662 red 2 tests before, green after; plus KS-removed and KS-after-call-FU mutants. 1641 red at deed9da (500/500/join cycle), green at 51ef701; KS removed turns 1641 red; KS after call FU turns the new legacy-FU-holder test red (500). 1643 red (0 of 3 keys held at session wait) then green.",
+  "test_output_tail": "S4 full suite NOT run (waiting for 'go: suite'). Single files green: rooms-s4 9/9, lock-sites.rooms-s4 7/7, lock-sites 25, lock-sites.calls-lockcall 11, calls-keyed-lockcall 17, calls-s3a-round1 5 (1641), pair-lock-deadlock 3, join-check 42, join-removal 29, join-schedule 133, media 35, accept-marker 23, backend 85/86 (one 10s-timeout flake 'room cleanup threshold warning', passes alone), pr111 1, pr145-opus-1026 1, stale-room 22, room-generation 6, sweep 21, sweep-lock-order 1, consent-off-locks 2, cleanup-call-lock-mode 1, join-db-expiry 3. Red on main 9aee9bb (rooms-s4): report+block with F while mint probe parked; generation rotated while probe parked; generation moves again on retry (503); call ended while probe parked; settings PUT while join check parked after prelock. Guards green on main: chat and own settings with mint probe parked; H-102d (join allow holds call, OFF waits, no join allowed after OFF). Mutant: restored lockAccounts in join check turns the settings-PUT test red (run). dcg: code 730295 (windows-filesystem-semantic-unverified) blocked a python heredoc editing lock-sites.ts; redone with Edit/Write in own worktree, not allowed-once.",
   "metrics_files": [
-    "head=51ef701 (pushed)",
-    "fix-pass delta vs deed9da: +277/-7 over 6 files; PR vs origin/main: +735/-20 over 11 files"
+    "branch=agent/T-029-s4-rooms head=89620304b3fb57f6660e3c7bbec13f5cfaec0289 vs origin/main 9aee9bb: +446/-42 (10 files; production code about 120 lines, rest tests)"
   ],
   "assumptions": [
-    "D-215 implemented as written: shareAccountRows in db.ts (lockMembership uses it), KS between keys and call FU in lockCall, S0-9 order keys-shared, shareAccountRows, calls FOR UPDATE. Deviations: (a) the report-of-F positive control is coupled by P (legacy lockAccounts takes P X), so it does not discriminate KS; the discriminating tests are 1641 (KS removed) and the new 'legacy account FU holder then call row' test (KS after call FU). The 1641 test, because the KS-after-FU mutant leaves it green (mint parks after both locks). (b) 1641/1643 tests live in calls-s3a-round1.test.ts, not calls-lockcall-fk.test.ts (it also holds 1643; I did not rename a committed file). (c) Opus pr158-opus-s09-scan-mutants.mts anchor no longer matches (KS line between keys and row); the same mutants are committed in lock-sites.calls-lockcall.test.ts. (d) dcg blocked one python heredoc edit, code 829980, redone with the Edit tool; also a denied rm of the untracked reviewer-repro copy src/pr158-astra.test.ts: it is left untracked and never added, delete it or tell me. 1642 not in this pass. Design doc section 3 and tasks/T-029.fix1.md amendment not done (docs are on the orchestrator's side). Full suite not run."
+    "Mint: probe runs before change(); under lockCall the snapshot (state, accept digest, provisioned_once, nonce, sid, provisioning nonce, cleanup) is re-read in one statement; mismatch = one retry from a fresh probe, second mismatch = 503 internal (main's reply for an uncertain room, no new code). Probe skipped when call not accepted, cleanup fence, never provisioned, or non-winning accept session (refused under the lock as before). Probe failure still yields 503 at the same place as before. Join check: lockPairKeys gained an optional beforeEach hook so each wait is limited to the remaining budget (db.ts, not critical). Existing tests re-pointed under D-155 item 2 (same assertions, park method changed because a parked probe now holds nothing): 5 sites + H-102c in calls-keyed-lockcall.test.ts parked via LOCK TABLE call_participants SHARE ROW EXCLUSIVE at the mint INSERT; join-check re-entry cases in calls-keyed-lockcall and pair-lock-deadlock now prelock with lockPairKeys shared + shareAccountRows + call FU instead of account FU; H-2044 v3 GET test runs its mint on its own role to keep friendBlocked=1. PR body must list them; both reviewers check. Size about 488 changed lines incl. tests (production about 120): over the 400 guideline, one critical area; no split proposed."
   ],
   "open_questions": [],
-  "written_at": "2026-12-21T14:51:44.018896+00:00"
+  "written_at": "2026-12-22T00:44:42.038438+00:00"
 }
