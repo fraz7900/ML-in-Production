@@ -143,3 +143,13 @@ Profile and intro catalog values come from checked-in lists. The small handle mo
 An internal preservation operation sets the retention floor to 365 days from preservation. The cleanup job deletes expired ordinary reports. It never deletes preserved rows, even when their retain-until timestamp has passed. A database trigger also rejects direct deletion of preserved rows. There is no recording path.
 
 Application output contains only a method, registered path pattern or `unknown`, status, duration, and fixed error codes. Startup failure exits with code 1 and emits one fixed line on stderr: `startup_failed`, `deploy_env_required`, or, from the consent era barrier, `consent_era_behind` or `consent_era_blocked` (see "Restoring from a backup").
+
+### Consent v3 reply timing (W5)
+
+This applies to the v3 consent routes only (`GET`, `PUT`, and `POST .../confirm` on `/v3/friendships/:id/call-consent`), which are mounted only when `CONSENT_V3_ENABLED` is on.
+
+A user must not be able to infer the friend's private toggle from how long a reply takes. Replies, errors included (including errors Fastify answers before the handler runs), are released 2 seconds after the request arrives, after the transaction has finished. Each route runs inside that 2-second ingress budget (with a 1.5-second statement cap and a 1-second lock cap, capped further by the time remaining); work that runs out of its budget answers 503 (`internal`) and is rolled back, except that a `COMMIT` cut off by a driver timeout has an unknown outcome, so a client must re-read its state after a 503. For `PUT`, the writer's `consent.updated` echo is queued after commit and after the release.
+
+Receipts issued by these routes expire 60 seconds after request arrival. A `confirm` whose receipt expires at or before the scheduled release answers 410 (`receipt_expired`).
+
+**Accepted limit (D-195, F-T-030-1242).** Because the 2-second clock starts before the request body is read, if a client takes longer than 2 seconds to upload its own request body, the reply goes out after the body has arrived, so later than 2 seconds. This depends only on the sender's connection and reveals nothing about the friend's toggle or the server's state.
