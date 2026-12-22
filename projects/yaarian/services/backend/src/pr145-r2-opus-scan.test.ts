@@ -11,7 +11,7 @@ const SRC = fileURLToPath(new URL(".", import.meta.url));
 const production = () => new Map(readdirSync(SRC, { recursive: true, encoding: "utf8" })
   .filter((entry) => entry.endsWith(".ts") && !/\.test\.ts$|test-|pair-lock-harness|lock-sites\.ts$/.test(entry))
   .map((entry) => [entry, readFileSync(`${SRC}${entry}`, "utf8")] as const));
-const GRANT = '"SELECT * FROM calls WHERE id = $1 FOR UPDATE"';
+const GRANT = `"SELECT * FROM calls WHERE id = $1 AND (NOT $2::boolean OR state IN ('ringing','accepted')) FOR UPDATE"`;
 
 it.each(["SHARE", "KEY SHARE", "NO KEY UPDATE"])("F-T-029-1202: rejects FOR %s on a quoted \"calls\" identifier", (mode) => {
   const sources = production();
