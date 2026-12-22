@@ -1,0 +1,28 @@
+{
+  "summary": "Opus review of PR #161 (F-T-029-2221, test-only) at head 4a201e03140431f19378979ea7537736224cb26e, base main 83ce52f. (1) The diff touches only two test files: src/pr159-d222-opus.test.ts (new, the same as the D-222 review artifact except for the header comment) and src/pr159-r2-astra.test.ts. No production code changed. (2) pr159-r2-astra keeps every assertion (D-155 item 2). The `if (paused)` guard is replaced by an unconditional `expect(paused).toBe(true)` plus the same [settingsStatus, stillLive] assertion. The pause matcher moved from the accounts read to the decideRing statement ('WITH t AS MATERIALIZED', which appears only once in production code, at calls/routes.ts:367). (3) d222 is described inside describe.skipIf(skipDbTests): YAARIAN_DB_TESTS=0 gives 2 skipped (r2-astra gives 1 skipped). Commands, run from services/backend after npm ci --ignore-scripts (worktree cache) and build:shared: tsc --noEmit is clean. pr159-d222-opus passed 2/2, pr159-r2-astra 1/1 and calls-keyed-create 6/6. d222 and r2-astra together passed 3/3 on four separate runs. Mutations ran on a scratch copy under data/pr161-opus with pr159-d222-opus-mutate.py; the unmutated copy passed 3/3. Under M1, d222 'after' and r2-astra both fail (201, rows [expired, ringing]). Under M2, d222 'before' fails (201, no receiving_off). Under M4 (rename the marker to 'WITH t AS NOT MATERIALIZED', so the test never pauses), all 3 tests fail, and r2-astra fails with 'never reached the decideRing pause point'. Two MINOR test-hygiene findings, neither gating.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-029-2261",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/pr159-r2-astra.test.ts",
+      "line": 32,
+      "title": "r2-astra no longer kills M2; it is now the d222 'after' scenario under an old name",
+      "evidence": "Now that the pause comes after the decideRing result, r2-astra is behaviourally the same as d222 'after'. Under M2 it passes, but before this PR it was red under M2 (pr159-d222-opus-findings F-T-029-1783). M2 is still killed by d222 'before', so overall coverage is intact. The test title still reads 'receive disabled after the locked account read', but no separate account read happens any more.",
+      "test": "scratch: python3 -I pr159-d222-opus-mutate.py src/calls/routes.ts M2; vitest run src/pr159-r2-astra.test.ts -> passes"
+    },
+    {
+      "id": "F-T-029-2262",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/pr159-d222-opus.test.ts",
+      "line": 37,
+      "title": "Both race tests find their pause point by the SQL text 'WITH t AS MATERIALIZED'",
+      "evidence": "Rewording the SQL makes the tests fail loudly rather than pass vacuously: M4 gives paused=false and every test is red. That is the intended guard, but a future harmless SQL refactor will need a matching test edit. A comment naming calls/routes.ts decideRing as the anchor would help.",
+      "test": "scratch M4: sed 's/WITH t AS MATERIALIZED/WITH t AS NOT MATERIALIZED/' src/calls/routes.ts -> 3/3 red"
+    }
+  ]
+}

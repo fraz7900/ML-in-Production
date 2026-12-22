@@ -1,0 +1,18 @@
+{
+  "summary": "PR #161 at 4a201e03140431f19378979ea7537736224cb26e against 83ce52f matches the supplied diff. Only two tests changed. F-T-029-2221 is fixed. All prior Astra assertions remain, the conditional check is unconditional, and disabling the SQL match in scratch failed at the new pause assertion. Separate Vitest runs passed pr159-r2-astra 1/1, pr159-d222-opus 2/2 and calls-keyed-create 6/6. YAARIAN_DB_TESTS=0 skipped both new cases. Separate scratch mutations failed as intended with 201 and two rows for M1 after and M2 before.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-029-2241",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/pr159-d222-opus.test.ts",
+      "line": 45,
+      "title": "Both cases depend on completing the POST setup and settings update within three seconds",
+      "evidence": "The expiry countdown starts before the POST. The SQL hook orders the operations but cannot keep the ring live while the worker is stalled. A simulated 3.1 s scheduling delay on unmutated backend code made both cases fail at lines 56 and 62 with [true, 200, false]. No spontaneous failure occurred in the baseline run.",
+      "test": "In a scratch backend copy at head, insert await new Promise(resolve => setTimeout(resolve, 3100)); immediately before line 46 in src/pr159-d222-opus.test.ts. Run vitest run src/pr159-d222-opus.test.ts with YAARIAN_DB_TESTS=1.",
+      "recommendation": "Control expiry through a test clock synchronized with the SQL pause so worker scheduling cannot expire the ring before the live check."
+    }
+  ]
+}
