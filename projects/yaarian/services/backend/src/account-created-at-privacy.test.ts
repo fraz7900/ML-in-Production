@@ -48,7 +48,7 @@ describe.skipIf(skipDbTests)("account creation date stays on the server", () => 
 
     const own = await app.inject({ method: "GET", url: "/v1/me/profile", headers: { authorization } });
     const theirs = await app.inject({ method: "GET", url: `/v1/profiles/${other.accountId}`, headers: { authorization } });
-    const discovery = await app.inject({ method: "GET", url: "/v1/discovery", headers: { authorization } });
+    const discovery = await app.inject({ method: "GET", url: "/v1/discovery?languages=en", headers: { authorization } });
     const updated = await app.inject({ method: "PUT", url: "/v1/me/profile", headers: { authorization },
       payload: { interests: [], languages: ["en"] } });
     // The other account is really in the page, so the checks below look at a card and not at an empty list.
