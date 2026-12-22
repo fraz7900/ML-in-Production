@@ -23,6 +23,10 @@ function mutate(file: string, from: string, to: string): Map<string, string> {
   return new Map(sources).set(file, changed);
 }
 
+// lockCall's call-row statement (F-T-029-1642: a live predicate rides on the same FOR UPDATE statement).
+const CALL_ROW = `const call = await one<CallRow>(db,
+    "SELECT * FROM calls WHERE id = $1 AND (NOT $2::boolean OR state IN ('ringing','accepted')) FOR UPDATE", [id, live]);`;
+
 const TERMINAL = `import type { PoolClient } from "pg";
 export async function lockTerminalCall(db: PoolClient, id: string) {
   await lockPairKeys(db, [id], "shared");
@@ -61,7 +65,7 @@ describe("S0-9: call mutation, read and terminal classes", () => {
 
   it("rejects a lockCall that locks the call row before the keys", () => {
     const keys = 'await lockPairKeys(db, [initial.caller, initial.callee], "shared");';
-    const row = 'const call = (await one<CallRow>(db, "SELECT * FROM calls WHERE id = $1 FOR UPDATE", [id]))!;';
+    const row = CALL_ROW;
     const share = "await shareAccountRows(db, [initial.caller, initial.callee]);";
     expect(callRules(mutate("calls/routes.ts", `${keys}\n  ${share}\n  ${row}`, `${row}\n  ${keys}\n  ${share}`))).not.toEqual([]);
   });
@@ -72,12 +76,12 @@ describe("S0-9: call mutation, read and terminal classes", () => {
 
   it("rejects a lockCall that takes the account key share after the call row (F-T-029-1641)", () => {
     const share = "await shareAccountRows(db, [initial.caller, initial.callee]);";
-    const row = 'const call = (await one<CallRow>(db, "SELECT * FROM calls WHERE id = $1 FOR UPDATE", [id]))!;';
+    const row = CALL_ROW;
     expect(callRules(mutate("calls/routes.ts", `${share}\n  ${row}`, `${row}\n  ${share}`))).not.toEqual([]);
   });
 
   it("rejects GET call taking lockCall", () => {
-    expect(callRules(mutate("calls/routes.ts", "await readCall(", "await lockCall("))).not.toEqual([]);
+    expect(callRules(mutate("calls/routes.ts", "await readCall(pool, id, session.accountId", "await lockCall(pool, id, session.accountId"))).not.toEqual([]);
   });
 
   it("rejects a projection with a row lock", () => {
@@ -86,5 +90,17 @@ describe("S0-9: call mutation, read and terminal classes", () => {
 
   it("rejects a terminal path that takes a key", () => {
     expect(callRules(new Map(production()).set("calls/terminal.ts", TERMINAL))).not.toEqual([]);
+  });
+
+  // F-T-029-1701 and 1722: an absent or whitespace-modified call-row FOR UPDATE must not slip past the order check.
+  it("rejects a lockCall with no call-row FOR UPDATE at all", () => {
+    expect(callRules(mutate("calls/routes.ts", " OR state IN ('ringing','accepted')) FOR UPDATE\"", " OR state IN ('ringing','accepted'))\""))).not.toEqual([]);
+  });
+
+  it("rejects a call-row FOR UPDATE written with other whitespace before the keys", () => {
+    const keys = 'await lockPairKeys(db, [initial.caller, initial.callee], "shared");';
+    const share = "await shareAccountRows(db, [initial.caller, initial.callee]);";
+    const row = CALL_ROW.replace("FOR UPDATE", "FOR\n      UPDATE");
+    expect(callRules(mutate("calls/routes.ts", `${keys}\n  ${share}\n  ${CALL_ROW}`, `${row}\n  ${keys}\n  ${share}`))).not.toEqual([]);
   });
 });
