@@ -2276,3 +2276,9 @@ WSL (as your normal user):
 - 20:42 Dec 21: D-223 answered (a) by the operator, recorded as D-224. #160 fast-forwarded (by the orchestrator, ff-only push) from b5c97f4 to ef2e08f (b302aae repro, 1017337 the 1901 fix, 79fd563 merge of main 6264bab, 1c1fd7e test re-point, ef2e08f 1842). D-224 narrow checks: Astra 835fd5ee (codex-work: 5h 41%, weekly 71%), Opus face8cc2 (claude5 13%, medium).
 - 20:46 Dec 21: #160 D-224 narrow Astra PASS at ef2e08f, recorded as T-029.84 (1901 and 1842 fixed; merge preserves S3b and every assertion; 290 tests in 17 files). Waiting for Opus narrow face8cc2 and CI.
 - 20:49 Dec 21: #160 D-224 narrow Opus PASS at ef2e08f, recorded as T-029.85 (1901 with the due_false mutant red, 1842, merge clean, 1c1fd7e keeps all 42 expects). #160 has a PASS pair at its head (Astra T-029.84, Opus T-029.85); the FAILs T-029.76 and .80 are at older heads only. It merges by the standing rule when CI is green.
+- 20:50 Dec 21: #160 MERGED by the standing rule as 83ce52f (T-029 S4, head ef2e08f). T-029 on main: S0-S4. S5 brief written: data/T-029.s5.md, with four strictly ordered slices, one critical area each:
+  - S5a safety/** (call_refs via an AFTER INSERT trigger, the report path on keys, H-104);
+  - S5b consent/** (legacy consent off lockAccounts);
+  - S5c calls/** (drop the D-215 KS from lockCall and POST);
+  - S5d rooms/** plus db.ts/friends.ts (drop the KS from the join check and lockMembership, delete the account-lock helpers, P-static: no account row locks).
+  S5a starting on claude4.
