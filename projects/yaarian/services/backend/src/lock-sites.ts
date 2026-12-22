@@ -19,6 +19,9 @@ const PATTERNS: Array<[LockKind, RegExp]> = [
 // Request create, request respond and block (the membership transitions of design section 3).
 const MEMBERSHIP = ["POST /V1/FRIEND-REQUESTS", "POST /V1/FRIEND-REQUESTS/:ID/ACTIONS", "POST /V1/BLOCKS"];
 const ACCOUNT_FU = /\bFROM accounts\b[^`;]*FOR (?:NO KEY )?UPDATE/;
+// Every helper that locks account rows, in any mode, and the statements that lock them without a FOR clause (S0-9, S5c-1).
+const ACCOUNT_LOCKERS = ["lockAccounts", "lockFriendship", "lockActiveFriendship", "activeFriendship", "shareAccountRows", "lockMembership"];
+const ACCOUNT_WRITE = /\bUPDATE (?:ONLY )?accounts\b|^LOCK (?:TABLE )?(?:ONLY )?accounts\b/i;
 // The reviewed functions that may take an account row FOR NO KEY UPDATE outside lockAccounts (the own-row class, design section 3
 // "Own settings"): the own-settings handler. Anything else needs a new, reviewed entry here (D-203 item 3).
 const OWN_ROW_FUNCTIONS = ["PUT /V1/ME/CALL-SETTINGS"];
@@ -177,19 +180,28 @@ function segmentLocks(segment: Segment): { code: string; locks: SqlLock[] } {
   return { code, locks: sqlStatements(code).flatMap(({ text, start, end }) => rowLocks(text, start, end)) };
 }
 
+// Whether `code` (comments stripped) takes an account row lock of any mode: a FOR clause on accounts, an UPDATE or a table LOCK.
+function locksAccountRows(code: string): boolean {
+  return sqlStatements(code).some(({ text, start, end }) =>
+    ACCOUNT_WRITE.test(text) || rowLocks(text, start, end).some((lock) => lock.tables.includes("accounts")));
+}
+
 export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolation[] {
   const all = [...sources].flatMap(([file, source]) => segments(file, source));
   const byName = new Map(all.map((segment) => [segment.name, segment]));
-  const aliases = [...sources.values()].flatMap((source) => [...source.matchAll(/\b(\w+) as (\w+)\b|\bconst (\w+) = (\w+);/g)]
-    .flatMap((m) => (OLD_HELPERS.includes(m[1] ?? m[4] ?? "") ? [m[2] ?? m[3]!] : [])));
-  const forbidden = new Set([...OLD_HELPERS, ...aliases]);
-  const callees = (segment: Segment) => [...inTransaction(segment.text).matchAll(/\b(\w+)\s*\(/g)].map((m) => m[1]!).filter((n) => n !== segment.name);
-  const reaches = (segment: Segment, direct: (s: Segment) => boolean, seen = new Set<string>()): boolean => {
+  const aliasesOf = (names: readonly string[]) => [...sources.values()]
+    .flatMap((source) => [...source.matchAll(/\b(\w+) as (\w+)\b|\bconst (\w+) = (\w+);/g)]
+      .flatMap((m) => (names.includes(m[1] ?? m[4] ?? "") ? [m[2] ?? m[3]!] : [])));
+  const forbidden = new Set([...OLD_HELPERS, ...aliasesOf(OLD_HELPERS)]);
+  // `code` is what of a segment counts: by default what its transaction runs, without the deliver() callbacks dispatched later.
+  const callees = (segment: Segment, code = inTransaction) => [...code(segment.text).matchAll(/\b(\w+)\s*\(/g)]
+    .map((m) => m[1]!).filter((n) => n !== segment.name);
+  const reaches = (segment: Segment, direct: (s: Segment) => boolean, code = inTransaction, seen = new Set<string>()): boolean => {
     if (seen.has(segment.name)) return false;
     seen.add(segment.name);
-    return direct(segment) || callees(segment).some((name) => {
+    return direct(segment) || callees(segment, code).some((name) => {
       const callee = byName.get(name);
-      return callee !== undefined && reaches(callee, direct, seen);
+      return callee !== undefined && reaches(callee, direct, code, seen);
     });
   };
   const violation = (rule: string, segment: Segment | undefined, text: string): RuleViolation =>
@@ -284,32 +296,51 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       if (!allowed) out.push(violation(`S0-8 calls row lock FOR ${lock.mode} outside its function (grants FOR UPDATE, lockCleanup NKU, lockLiveCalls KEY SHARE, consent/off.ts)`, segment, segment.name));
     }
   }
-  // S0-9 (T-029 S3a): the call classes of design section 3. lockCall takes the pair keys through the key function (never the
-  // account-lock helpers) and so no account FOR UPDATE; the read segments (GET call and its projection) take no key, helper or row
-  // lock; the terminal path takes no key or helper and locks only calls. Absent from a source set without these functions.
-  const accountHelpers = new Set(OLD_HELPERS.filter((name) => name !== "lockCall"));
+  // S0-9 (T-029 S3a, S5c): the call classes of design section 3. lockCall takes the pair keys shared through the key function and
+  // then the call row FOR UPDATE; lockCall and POST /v1/calls take no account row lock of any mode and no account-lock helper, directly
+  // or through any callee (S5c: the pair keys and the call row carry all exclusion). The read segments (GET call and its projection)
+  // take no key, helper or row lock; the terminal path takes no key or helper and locks only calls. Absent from a source set without
+  // these functions.
   const keyTakers = new Set([...(keyFn ? [keyFn.name] : []), CALL_KEY, NOTICE_KEY, "lockMembership"]);
   const direct = (segment: Segment) => [...inTransaction(segment.text).matchAll(/\b(\w+)\s*\(/g)].map((m) => m[1]!);
+  const lockers = new Set([...ACCOUNT_LOCKERS, ...aliasesOf(ACCOUNT_LOCKERS)]);
+  // Callees are followed through what the transaction itself runs. A deliver() callback's callees are not: POST's callbacks reach the
+  // room cleanup and, through it, the join check's own later transaction, which keeps its share until S5d.
+  const accountLocked = (segment: Segment) => direct(segment).some((name) => lockers.has(name)) || locksAccountRows(stripComments(segment.text));
   const lockCall = byName.get("lockCall");
-  if (lockCall && (!keyFn || !direct(lockCall).includes(keyFn.name) || direct(lockCall).some((name) => accountHelpers.has(name)))) {
-    out.push(violation("S0-9 lockCall takes the pair keys through the key function and no account-lock helper", lockCall, lockCall.name));
+  if (lockCall && (!keyFn || !direct(lockCall).includes(keyFn.name))) {
+    out.push(violation("S0-9 lockCall takes the pair keys through the key function", lockCall, lockCall.name));
   } else if (lockCall && keyFn) {
-    // F-T-029-1662 and 1641 (D-215): in text order the keys shared (an exclusive P would couple every pair path to a mint's RPC),
-    // then the transitional account KEY SHARE (the mint's foreign key must already be held), then the call row FOR UPDATE.
-    const text = inTransaction(lockCall.text);
-    const keyCall = new RegExp(`\\b${keyFn.name}\\s*\\(([^)]*)\\)`).exec(text);
-    const shareRows = /\bshareAccountRows\s*\(/.exec(text);
-    // F-T-029-1701, 1722 and 1786: the call-row lock is an UPDATE lock on the calls table itself (a friendship or account FOR UPDATE
-    // cannot stand in for it, and an absent one never passes), judged on the normalized statements, so whatever whitespace or quoting
-    // splits FOR UPDATE still counts, and it must come after shareAccountRows.
+    // F-T-029-1662: in text order the keys shared (an exclusive P would couple every pair path to a mint's RPC), then the call row
+    // FOR UPDATE. F-T-029-1701, 1722 and 1786: the call-row lock is an UPDATE lock on the calls table itself (a friendship or account
+    // FOR UPDATE cannot stand in for it, and an absent one never passes), judged on the normalized statements, so whatever whitespace
+    // or quoting splits FOR UPDATE still counts.
+    const keyCall = new RegExp(`\\b${keyFn.name}\\s*\\(([^)]*)\\)`).exec(inTransaction(lockCall.text));
     const { code, locks } = segmentLocks(lockCall);
-    const shareInCode = /\bshareAccountRows\s*\(/.exec(code);
+    const keyInCode = new RegExp(`\\b${keyFn.name}\\s*\\(`).exec(code);
     const callRow = locks.find((lock) => lock.mode === "UPDATE" && lock.tables.length === 1 && lock.tables[0] === "calls");
-    if (!keyCall || !/"shared"/.test(keyCall[1]!) || !shareRows || shareRows.index < keyCall.index
-      || !callRow || !shareInCode || callRow.start < shareInCode.index) {
-      out.push(violation("S0-9 lockCall takes the pair keys shared, then shareAccountRows, then the call row FOR UPDATE", lockCall, lockCall.name));
+    if (!keyCall || !/"shared"/.test(keyCall[1]!) || !keyInCode || !callRow || callRow.start < keyInCode.index) {
+      out.push(violation("S0-9 lockCall takes the pair keys shared, then the call row FOR UPDATE", lockCall, lockCall.name));
     }
   }
+  const callPost = all.find((segment) => segment.file === "calls/routes.ts" && segment.name === "POST /V1/CALLS");
+  for (const segment of [lockCall, callPost]) {
+    if (segment && reaches(segment, accountLocked)) {
+      out.push(violation("S0-9 lockCall and POST /v1/calls take no account row lock and no account-lock helper", segment, segment.name));
+    }
+  }
+  // S5c-1 (T-029 S5c, P-static): no account row lock anywhere under calls/**: not in any statement of a file (module-level SQL
+  // included), not by naming an account-lock helper (an aliased import included), and not through any callee.
+  for (const [file, source] of sources) {
+    if (!file.startsWith("calls/")) continue;
+    const code = stripComments(source);
+    const named = [...code.matchAll(/\b\w+\b/g)].some((word) => lockers.has(word[0]));
+    if (named || locksAccountRows(code) || all.some((segment) => segment.file === file && reaches(segment, accountLocked))) {
+      out.push({ rule: "S5c-1 calls/** takes no account row lock", file, line: 0, text: file });
+    }
+  }
+  // S0-10 and S0-11 below still name the account-lock helpers of OLD_HELPERS.
+  const accountHelpers = new Set(OLD_HELPERS.filter((name) => name !== "lockCall"));
   const terminalPath = ["lockTerminalCall", "terminalAction"];
   const judged = ["readCall", "GET /V1/CALLS/:CALLID", ...terminalPath].map((name) => byName.get(name))
     .filter((segment): segment is Segment => segment !== undefined);
@@ -321,8 +352,8 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       out.push(violation("S0-9 a call read or terminal path takes no key, account helper or foreign row lock", segment, segment.name));
     }
   }
-  // S0-10 (T-029 S4): the join check's prelock takes lockCall's locks in lockCall's order and modes (pair keys shared, the account key
-  // share, the call row FOR UPDATE) and never an account FOR UPDATE or an account-lock helper; the mint's room probe (an RPC) is taken
+  // S0-10 (T-029 S4): the join check's prelock takes lockCall's locks in lockCall's order and modes (pair keys shared, the call row
+  // FOR UPDATE), with the transitional account key share between them until S5d and never an account FOR UPDATE or an account-lock helper; the mint's room probe (an RPC) is taken
   // textually before its lockCall, so no key or row lock is held across it. Absent from a source set without these functions.
   const joinAttempt = all.find((segment) => segment.file === "rooms/join-check.ts" && segment.name === "attempt");
   if (joinAttempt && keyFn) {
@@ -345,6 +376,24 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     // Every probe site, not only the first (F-T-029-1823): a second probe in the locked callback is an RPC under the locks.
     if (probes.length === 0 || lock === -1 || probes.some((probe) => probe > lock)) {
       out.push(violation("S0-10 the mint's room probe (an RPC) is taken before lockCall, never under the call locks", tokenRoute, tokenRoute.name));
+    }
+  }
+  // S5b-1 (T-029 S5b, D-200): nothing under consent/** locks an account row or table, directly or through any callee: the account-lock
+  // helpers, shareAccountRows and their aliases, a FOR UPDATE, SHARE or KEY SHARE statement on accounts, or LOCK TABLE accounts.
+  // deliver() callbacks count too (F-T-029-2403, 2446): they run in the dispatcher's transaction. The legacy consent routes take the
+  // pair keys and the rows of their own class instead; the own-row FOR NO KEY UPDATE of the settings PUT stays S0-1's business.
+  // Textual limits (D-207): a statement split over two literals and a callee name declared twice are not seen.
+  const accountRowHelpers = new Set([...forbidden, "shareAccountRows", ...aliasesOf(["shareAccountRows"])]);
+  accountRowHelpers.delete("lockCall"); // judged by what it calls
+  const accountLock = (segment: Segment) => {
+    const { code, locks } = segmentLocks(segment);
+    return callees(segment, stripComments).some((name) => accountRowHelpers.has(name))
+      || locks.some((lock) => lock.mode !== "NO KEY UPDATE" && lock.tables.includes("accounts"))
+      || sqlStatements(code).some(({ text }) => /^LOCK\s/i.test(text) && /\baccounts\b/i.test(text));
+  };
+  for (const segment of all.filter((candidate) => candidate.file.startsWith("consent/"))) {
+    if (reaches(segment, accountLock, stripComments)) {
+      out.push(violation("S5b-1 consent/** reaches an account row lock or an account-lock helper", segment, segment.name));
     }
   }
   // S0-11 (T-029 S5a): the report route is a pair request (design section 3): the pair keys shared through the key function, then the

@@ -75,6 +75,8 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
     holdResponse = undefined;
     for (const socket of app.websocketServer.clients) socket.terminate();
     vi.restoreAllMocks();
+    delete eventHooks.gate;
+    delete eventHooks.passed;
   });
   afterAll(async () => { await app?.close(); await db?.close(); }, 15_000);
 
@@ -179,14 +181,25 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
     return CallSettingsState.parse(result.json());
   }
 
+  // One spy on Delivery.event serves the queue fence and the dispatch gate (a second spyOn on the same method would wrap itself).
+  const realEvent = Delivery.prototype.event;
+  const eventHooks: { gate?: (accounts: string[], body: Parameters<Delivery["event"]>[1]) => Promise<void>;
+    passed?: (body: Parameters<Delivery["event"]>[1]) => void } = {};
+  function spyOnEvent() {
+    vi.spyOn(Delivery.prototype, "event").mockImplementation(async function (this: Delivery, accounts, body, ...args) {
+      await eventHooks.gate?.(accounts, body);
+      await realEvent.call(this, accounts, body, ...args);
+      eventHooks.passed?.(body);
+    });
+  }
+
   function queueFence() {
     const passed = latch();
-    const original = Delivery.prototype.event;
     const minute = ++fenceNumber;
-    vi.spyOn(Delivery.prototype, "event").mockImplementation(async function (this: Delivery, accounts, body, ...args) {
-      await original.call(this, accounts, body, ...args);
+    spyOnEvent();
+    eventHooks.passed = (body) => {
       if (body.type === "call_settings.updated" && body.settings.quietHours?.startUtcMinute === minute) passed.resolve();
-    });
+    };
     return async (who: RegisterResponse) => {
       await settings(who, minute);
       await passed.promise;
@@ -195,15 +208,35 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
 
   function gateViewer(id: string, who: RegisterResponse) {
     const entered = latch(), release = latch(), finished = latch();
-    const original = friends.activeFriendship;
+    // T-029 S5b (D-155 item 2, the re-point S2 owed): the consent routes take their friendship check through keyedActiveFriendship
+    // now (pair keys, no account lock), so the gate stands at that one call, in the same place: before any lock of the route.
+    const original = friends.keyedActiveFriendship;
     let consumed = false;
-    vi.spyOn(friends, "activeFriendship").mockImplementation(async (...args) => {
+    vi.spyOn(friends, "keyedActiveFriendship").mockImplementation(async (...args) => {
       if (args[1] !== id || args[2] !== who.accountId || consumed) return original(...args);
       consumed = true;
       entered.resolve();
       await release.promise;
       try { return await original(...args); } finally { finished.resolve(); }
     });
+    return { entered: entered.promise, release: release.resolve, finished: finished.promise };
+  }
+
+  // T-029 S5b (D-155 item 2): a queued consent event reaches the viewer's socket through a keyed authorization, so the dispatcher
+  // holds the pair keys from the start of its transaction. The tests that park the dispatch of the friend's write and then change the
+  // pair (block, an exclusive legacy write) must park it BEFORE that transaction, where it still holds nothing: the first
+  // consent.updated for this viewer and friendship waits here, then runs. (The route gates above stay at the friendship check.)
+  function gateDispatch(id: string, who: RegisterResponse) {
+    const entered = latch(), release = latch(), finished = latch();
+    let consumed = false;
+    spyOnEvent();
+    eventHooks.gate = async (accounts, body) => {
+      if (consumed || !accounts.includes(who.accountId) || body.type !== "consent.updated" || body.state.friendshipId !== id) return;
+      consumed = true;
+      entered.resolve();
+      await release.promise;
+      finished.resolve();
+    };
     return { entered: entered.promise, release: release.resolve, finished: finished.promise };
   }
 
@@ -258,6 +291,9 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
     const { viewer, friend, id } = await setup();
     const before = await stored(viewer, id);
     const stream = await watch(viewer);
+    const sends = vi.spyOn([...app.websocketServer.clients].at(-1)!, "send");
+    // The gate is inside the dispatch authorization (the queued event's own friendship check), so the socket closes while the
+    // authorization is under way and only the readyState check after it stands before the send (F-T-029-2445).
     const gate = gateViewer(id, viewer);
     const fence = queueFence();
     try {
@@ -265,7 +301,9 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
       await gate.entered;
       await stream.close();
     } finally { gate.release(); }
+    await gate.finished;
     await fence(viewer);
+    expect(sends).not.toHaveBeenCalled();
     expect(stream.consent()).toEqual([]);
     expect(await stored(viewer, id)).toEqual(before);
     await put(friend, id, false);
@@ -304,7 +342,7 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
     const { viewer, friend, id } = await setup();
     const before = await stored(viewer, id);
     const stream = await watch(viewer);
-    const gate = gateViewer(id, viewer);
+    const gate = gateDispatch(id, viewer);
     const fence = queueFence();
     const own: CallConsentOffer[] = [];
     try {
@@ -328,7 +366,7 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
     const { viewer, friend, id } = await setup();
     const equal = await get(viewer, id);
     const stream = await watch(viewer);
-    const gate = gateViewer(id, viewer);
+    const gate = gateDispatch(id, viewer);
     const fence = queueFence();
     const issueOffer = receipts.issueOffer;
     const queuedReceipts: string[] = [];
@@ -363,7 +401,7 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
     const { viewer, friend, id } = await setup();
     const equal = await get(viewer, id);
     const stream = await watch(viewer);
-    const gate = gateViewer(id, viewer);
+    const gate = gateDispatch(id, viewer);
     const fence = queueFence();
     const issueOffer = receipts.issueOffer;
     const mutualMints: string[] = [];
@@ -392,7 +430,7 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
     expect(equal).toMatchObject({ mine: true, mutual: false });
     const stream = await watch(viewer);
     const v1 = await watch(viewer, 1);
-    const gate = gateViewer(id, viewer);
+    const gate = gateDispatch(id, viewer);
     const fence = queueFence();
     try {
       await put(friend, id, true);
@@ -605,7 +643,10 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
     expect(await confirm(viewer, issued)).toBe(1);
   });
 
-  it("1402 returns 500 on a held account lock and preserves the receipt for retry", async () => {
+  // T-029 S5b (D-155 item 2): the blocker held the friend's account row FOR UPDATE, which confirm no longer waits for; it now holds the
+  // pair key P(viewer, friend) exclusively (what a block or an unfriend holds), which confirm waits for under the same 3 s lock
+  // timeout. Every assertion is unchanged.
+  it("1402 returns 500 on a held pair lock and preserves the receipt for retry", async () => {
     const { viewer, friend, id } = await setup();
     const issued = await put(viewer, id, false);
     const before = await stored(viewer, id);
@@ -614,13 +655,14 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
     let pending: ReturnType<typeof post> | undefined;
     try {
       await blocker.query("BEGIN");
-      await blocker.query("SELECT id FROM accounts WHERE id = $1 FOR UPDATE", [friend.accountId]);
+      await blocker.query("SELECT pg_advisory_xact_lock(min(lock_seq), max(lock_seq)) FROM accounts WHERE id = ANY($1)",
+        [[viewer.accountId, friend.accountId]]);
       pending = post(viewer, id, issued.receipt);
       // Hold the lock until the endpoint returns. The watchdog only bounds a broken test.
       const result = await Promise.race([
         pending,
         delay(7_000, undefined, { signal: watchdog.signal }).then(() => {
-          throw new Error("Confirmation did not return while the account lock was held");
+          throw new Error("Confirmation did not return while the pair lock was held");
         }),
       ]);
       expect(result.statusCode).toBe(500);
@@ -657,7 +699,7 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
     const before = await stored(viewer, id);
     const pending = await get(viewer, id);
     const stream = await watch(viewer);
-    const gate = gateViewer(id, viewer);
+    const gate = gateDispatch(id, viewer);
     const fence = queueFence();
     try {
       await put(friend, id, true);

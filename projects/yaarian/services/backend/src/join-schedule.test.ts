@@ -234,7 +234,7 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
     if (sql.startsWith("SELECT lock_seq FROM accounts")) return { rows: accounts.map(({ lock_seq }) => ({ lock_seq })) };
     if (/^SELECT pg_advisory_xact_lock(_shared)?\(/.test(sql)) return { rows: [] };
     if (sql.startsWith("SELECT * FROM accounts")) return { rows: accounts };
-    // D-215: lockCall's transitional account KEY SHARE (shareAccountRows) selects the two call accounts and locks them.
+    // D-215: the join-check prelock's transitional account KEY SHARE (shareAccountRows, until S5d) selects the two call accounts.
     if (sql.startsWith("SELECT 1 FROM accounts WHERE id = ANY($1)") && sql.endsWith("FOR KEY SHARE")) return { rows: accounts.map(() => ({ "?column?": 1 })) };
     if (sql.startsWith("SELECT * FROM friendships")) return { rows: [{
       id: call.friendship_id, removed_at: null, warmed_up_at: DB_NOW, account_a: call.caller, account_b: call.callee,

@@ -1,6 +1,6 @@
 // T-029 S3a (rule S0-9): the call mutation and read classes of docs/lock-coupling-design.md section 3 in the lock-site scan.
-// lockCall takes the pair keys through lockPairKeys (A S, P S) and then the call row FOR UPDATE: no account FOR UPDATE, no
-// lockAccounts. GET call is a projection (readCall) with no key, helper or row lock. The terminal path (lockTerminalCall) takes
+// lockCall takes the pair keys through lockPairKeys (A S, P S) and then the call row FOR UPDATE: no account row lock of any mode
+// (T-029 S5c; the POST and calls/** cases are in lock-sites.calls-s5c.test.ts). GET call is a projection (readCall) with no key, helper or row lock. The terminal path (lockTerminalCall) takes
 // only the call row, with no key. The join check keeps its own prelock and re-enters the keys it holds (pair-lock-deadlock.test.ts).
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -66,18 +66,19 @@ describe("S0-9: call mutation, read and terminal classes", () => {
   it("rejects a lockCall that locks the call row before the keys", () => {
     const keys = 'await lockPairKeys(db, [initial.caller, initial.callee], "shared");';
     const row = CALL_ROW;
-    const share = "await shareAccountRows(db, [initial.caller, initial.callee]);";
-    expect(callRules(mutate("calls/routes.ts", `${keys}\n  ${share}\n  ${row}`, `${row}\n  ${keys}\n  ${share}`))).not.toEqual([]);
+    expect(callRules(mutate("calls/routes.ts", `${keys}\n  ${row}`, `${row}\n  ${keys}`))).not.toEqual([]);
   });
 
-  it("rejects a lockCall without the account key share (F-T-029-1641)", () => {
-    expect(callRules(mutate("calls/routes.ts", "  await shareAccountRows(db, [initial.caller, initial.callee]);\n", ""))).not.toEqual([]);
+  // T-029 S5c (D-155 item 2, the expectations are reversed on purpose): no route takes an account FOR UPDATE, so the D-215 account
+  // key share is gone and a lockCall that takes it again, before or after the call row, is rejected.
+  it("rejects a lockCall with the account key share restored (S5c)", () => {
+    const keys = 'await lockPairKeys(db, [initial.caller, initial.callee], "shared");';
+    expect(callRules(mutate("calls/routes.ts", keys, `${keys}\n  await shareAccountRows(db, [initial.caller, initial.callee]);`))).not.toEqual([]);
   });
 
-  it("rejects a lockCall that takes the account key share after the call row (F-T-029-1641)", () => {
-    const share = "await shareAccountRows(db, [initial.caller, initial.callee]);";
+  it("rejects a lockCall with the account key share restored after the call row (S5c)", () => {
     const row = CALL_ROW;
-    expect(callRules(mutate("calls/routes.ts", `${share}\n  ${row}`, `${row}\n  ${share}`))).not.toEqual([]);
+    expect(callRules(mutate("calls/routes.ts", row, `${row}\n  await shareAccountRows(db, [initial.caller, initial.callee]);`))).not.toEqual([]);
   });
 
   it("rejects GET call taking lockCall", () => {
@@ -99,8 +100,7 @@ describe("S0-9: call mutation, read and terminal classes", () => {
 
   it("rejects a call-row FOR UPDATE written with other whitespace before the keys", () => {
     const keys = 'await lockPairKeys(db, [initial.caller, initial.callee], "shared");';
-    const share = "await shareAccountRows(db, [initial.caller, initial.callee]);";
     const row = CALL_ROW.replace("FOR UPDATE", "FOR\n      UPDATE");
-    expect(callRules(mutate("calls/routes.ts", `${keys}\n  ${share}\n  ${CALL_ROW}`, `${row}\n  ${keys}\n  ${share}`))).not.toEqual([]);
+    expect(callRules(mutate("calls/routes.ts", `${keys}\n  ${CALL_ROW}`, `${row}\n  ${keys}`))).not.toEqual([]);
   });
 });
