@@ -189,16 +189,19 @@ function locksAccountRows(code: string): boolean {
 export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolation[] {
   const all = [...sources].flatMap(([file, source]) => segments(file, source));
   const byName = new Map(all.map((segment) => [segment.name, segment]));
-  const aliases = [...sources.values()].flatMap((source) => [...source.matchAll(/\b(\w+) as (\w+)\b|\bconst (\w+) = (\w+);/g)]
-    .flatMap((m) => (OLD_HELPERS.includes(m[1] ?? m[4] ?? "") ? [m[2] ?? m[3]!] : [])));
-  const forbidden = new Set([...OLD_HELPERS, ...aliases]);
-  const callees = (segment: Segment) => [...inTransaction(segment.text).matchAll(/\b(\w+)\s*\(/g)].map((m) => m[1]!).filter((n) => n !== segment.name);
-  const reaches = (segment: Segment, direct: (s: Segment) => boolean, seen = new Set<string>()): boolean => {
+  const aliasesOf = (names: readonly string[]) => [...sources.values()]
+    .flatMap((source) => [...source.matchAll(/\b(\w+) as (\w+)\b|\bconst (\w+) = (\w+);/g)]
+      .flatMap((m) => (names.includes(m[1] ?? m[4] ?? "") ? [m[2] ?? m[3]!] : [])));
+  const forbidden = new Set([...OLD_HELPERS, ...aliasesOf(OLD_HELPERS)]);
+  // `code` is what of a segment counts: by default what its transaction runs, without the deliver() callbacks dispatched later.
+  const callees = (segment: Segment, code = inTransaction) => [...code(segment.text).matchAll(/\b(\w+)\s*\(/g)]
+    .map((m) => m[1]!).filter((n) => n !== segment.name);
+  const reaches = (segment: Segment, direct: (s: Segment) => boolean, code = inTransaction, seen = new Set<string>()): boolean => {
     if (seen.has(segment.name)) return false;
     seen.add(segment.name);
-    return direct(segment) || callees(segment).some((name) => {
+    return direct(segment) || callees(segment, code).some((name) => {
       const callee = byName.get(name);
-      return callee !== undefined && reaches(callee, direct, seen);
+      return callee !== undefined && reaches(callee, direct, code, seen);
     });
   };
   const violation = (rule: string, segment: Segment | undefined, text: string): RuleViolation =>
@@ -300,9 +303,9 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   // these functions.
   const keyTakers = new Set([...(keyFn ? [keyFn.name] : []), CALL_KEY, NOTICE_KEY, "lockMembership"]);
   const direct = (segment: Segment) => [...inTransaction(segment.text).matchAll(/\b(\w+)\s*\(/g)].map((m) => m[1]!);
-  const lockerAliases = [...sources.values()].flatMap((source) => [...source.matchAll(/\b(\w+) as (\w+)\b|\bconst (\w+) = (\w+);/g)]
-    .flatMap((m) => (ACCOUNT_LOCKERS.includes(m[1] ?? m[4] ?? "") ? [m[2] ?? m[3]!] : [])));
-  const lockers = new Set([...ACCOUNT_LOCKERS, ...lockerAliases]);
+  const lockers = new Set([...ACCOUNT_LOCKERS, ...aliasesOf(ACCOUNT_LOCKERS)]);
+  // Callees are followed through what the transaction itself runs. A deliver() callback's callees are not: POST's callbacks reach the
+  // room cleanup and, through it, the join check's own later transaction, which keeps its share until S5d.
   const accountLocked = (segment: Segment) => direct(segment).some((name) => lockers.has(name)) || locksAccountRows(stripComments(segment.text));
   const lockCall = byName.get("lockCall");
   if (lockCall && (!keyFn || !direct(lockCall).includes(keyFn.name))) {
@@ -375,14 +378,22 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       out.push(violation("S0-10 the mint's room probe (an RPC) is taken before lockCall, never under the call locks", tokenRoute, tokenRoute.name));
     }
   }
-  // S5b-1 (T-029 S5b, D-200): nothing under consent/** takes an account row FOR UPDATE, directly or through any callee (the account-
-  // lock helpers and their aliases, or a FOR UPDATE statement on accounts). The legacy consent routes take the pair keys and the
-  // rows of their own class instead; the own-row FOR NO KEY UPDATE of the settings PUT is not a FOR UPDATE and stays S0-1's business.
-  const accountFor = (segment: Segment) => direct(segment).some((name) => forbidden.has(name) && name !== "lockCall")
-    || segmentLocks(segment).locks.some((lock) => lock.mode === "UPDATE" && lock.tables.includes("accounts"));
+  // S5b-1 (T-029 S5b, D-200): nothing under consent/** locks an account row or table, directly or through any callee: the account-lock
+  // helpers, shareAccountRows and their aliases, a FOR UPDATE, SHARE or KEY SHARE statement on accounts, or LOCK TABLE accounts.
+  // deliver() callbacks count too (F-T-029-2403, 2446): they run in the dispatcher's transaction. The legacy consent routes take the
+  // pair keys and the rows of their own class instead; the own-row FOR NO KEY UPDATE of the settings PUT stays S0-1's business.
+  // Textual limits (D-207): a statement split over two literals and a callee name declared twice are not seen.
+  const accountRowHelpers = new Set([...forbidden, "shareAccountRows", ...aliasesOf(["shareAccountRows"])]);
+  accountRowHelpers.delete("lockCall"); // judged by what it calls
+  const accountLock = (segment: Segment) => {
+    const { code, locks } = segmentLocks(segment);
+    return callees(segment, stripComments).some((name) => accountRowHelpers.has(name))
+      || locks.some((lock) => lock.mode !== "NO KEY UPDATE" && lock.tables.includes("accounts"))
+      || sqlStatements(code).some(({ text }) => /^LOCK\s/i.test(text) && /\baccounts\b/i.test(text));
+  };
   for (const segment of all.filter((candidate) => candidate.file.startsWith("consent/"))) {
-    if (reaches(segment, accountFor)) {
-      out.push(violation("S5b-1 consent/** reaches an account row FOR UPDATE or an account-lock helper", segment, segment.name));
+    if (reaches(segment, accountLock, stripComments)) {
+      out.push(violation("S5b-1 consent/** reaches an account row lock or an account-lock helper", segment, segment.name));
     }
   }
   // S0-11 (T-029 S5a): the report route is a pair request (design section 3): the pair keys shared through the key function, then the

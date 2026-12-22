@@ -15,6 +15,7 @@ import { HttpError, param, parse, requireSame } from "../http.js";
 import type { Services } from "../services.js";
 import { confirmOffer, viewerSide } from "./confirmation.js";
 import { readServingEra } from "./era.js";
+import { pairFacts } from "./facts.js";
 import { lockLiveCalls, offFriendship } from "./off.js";
 import { consentValue, issueOffer } from "./receipts.js";
 import { warmedProjection, warmedSql, warmupArgs } from "./warmup.js";
@@ -50,13 +51,15 @@ export async function warmUp(db: PoolClient, friendship: FriendRow, now: Date, d
   const { id, account_a, account_b } = friendship;
   if (!await warmedProjection(db, id, config.warmup, now)) return false;
 
-  const row = await one(db, "UPDATE friendships SET warmed_up_at = $2 WHERE id = $1 AND warmed_up_at IS NULL RETURNING id",
+  // The write may wait behind a confirm that moves a generation, so the events are minted on the row it returns, never on the one read
+  // before the wait. A caller that does not win the edge gets no row and reads for itself (`pairFacts`).
+  const row = await one<FriendRow>(db, "UPDATE friendships SET warmed_up_at = $2 WHERE id = $1 AND warmed_up_at IS NULL RETURNING *",
     [id, now]);
   if (row) {
     const enabled = await consents(db, id);
     for (const account of [account_a, account_b]) {
       const state = projectConsentState(id, enabled.has(account), false, true);
-      queueConsent(deliver, delivery, friendship, account, state);
+      queueConsent(deliver, delivery, row, account, state);
     }
     // The notice job after the warm events (D-210): `dispatch` runs the queued events before the required actions, so a rise
     // that needed this edge always follows the warm event. Every caller of `warmUp` is covered here.
@@ -144,10 +147,10 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
     return change(pool, async (db, deliver) => {
       if (v2) await db.query("SET LOCAL lock_timeout = '3s'");
       const friendship = await keyedActiveFriendship(db, id, me);
-      const warmed = await warmUp(db, friendship, await dbNow(db), deliver, services);
-      const enabled = await consents(db, id);
-      const state = projectConsentState(id, enabled.has(me), enabled.has(otherFriend(friendship, me)), warmed);
-      return v2 ? offerFor(friendship, me, state) : state;
+      await warmUp(db, friendship, await dbNow(db), deliver, services);
+      const facts = await pairFacts(db, id, me, config.warmup); // the whole reply, read after the warm-up write (the last wait)
+      const state = projectConsentState(id, facts.mine, facts.theirs, facts.warmed);
+      return v2 ? offerFor(facts.friendship, me, state) : state;
     });
   });
 
@@ -162,6 +165,8 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
       // Legacy routes (D-200 item 1, design section 3 key table): A shared on both, then P EXCLUSIVE, then the checks of
       // `keyedActiveFriendship` with no account FOR UPDATE, so no request holds an account row and V's requests never wait on
       // it for longer than its own milliseconds. An ON moves here with S2b (it writes `announced`, below).
+      // Exception to the last-wait rule: the era row FOR SHARE and P EXCLUSIVE, held from before the first read to COMMIT,
+      // exclude every writer of the facts read below. If P becomes shared here, re-read with `pairFacts` after the last wait.
       const friendship = await offFriendship(db, id, me);
       const friend = otherFriend(friendship, me);
       const enabled = await consents(db, id);
@@ -198,15 +203,16 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
         `, [id]);
         const friendState = projectConsentState(id, true, true, warmed);
         const authorize = keyedAuthorize([me, friend], async (fresh, protocol) => {
-          const current = await keyedActiveFriendship(fresh, id, friend);
-          const enabledNow = await consents(fresh, id);
-          if (protocol === EVENT_PROTOCOL) return enabledNow.has(me) && enabledNow.has(friend);
-          const currentState = projectConsentState(id, enabledNow.has(friend), enabledNow.has(me), await warmedProjection(fresh, id, config.warmup, await dbNow(fresh)));
+          await keyedActiveFriendship(fresh, id, friend);
+          // One read: a confirm of the recipient that commits before it is in the offer's generation (F-T-029-2401).
+          const facts = await pairFacts(fresh, id, friend, config.warmup);
+          if (protocol === EVENT_PROTOCOL) return facts.mine && facts.theirs;
+          const currentState = projectConsentState(id, facts.mine, facts.theirs, facts.warmed);
           const stamp = `consent_write_stamp_${theirs}` as const;
-          if (consentValue(currentState) !== consentValue(friendState) || current[stamp] !== friendship[stamp]) return false;
+          if (consentValue(currentState) !== consentValue(friendState) || facts.friendship[stamp] !== friendship[stamp]) return false;
           // D-116: still current, so mint on the generation read in this transaction. A generation change alone
           // (the recipient confirmed meanwhile) then confirms directly instead of stalling on a stale base.
-          return { offer: offerFor(current, friend, friendState) };
+          return { offer: offerFor(facts.friendship, friend, friendState) };
         });
         queueConsent(deliver, delivery, friendship, friend, friendState, authorize);
         deliver([friend], (account) => delivery.standard(account, { kind: "consent.mutual", friendshipId: id },
