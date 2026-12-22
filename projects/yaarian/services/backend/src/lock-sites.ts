@@ -299,9 +299,10 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     const text = inTransaction(lockCall.text);
     const keyCall = new RegExp(`\\b${keyFn.name}\\s*\\(([^)]*)\\)`).exec(text);
     const shareRows = /\bshareAccountRows\s*\(/.exec(text);
-    const rowLock = text.search(/\bFOR UPDATE\b/);
+    // F-T-029-1701 and 1722: the call-row lock must exist (an absent one never passes) and is found whatever whitespace splits FOR UPDATE.
+    const rowLock = text.search(/\bFOR\s+UPDATE\b/);
     if (!keyCall || !/"shared"/.test(keyCall[1]!) || !shareRows || shareRows.index < keyCall.index
-      || (rowLock !== -1 && rowLock < shareRows.index)) {
+      || rowLock === -1 || rowLock < shareRows.index) {
       out.push(violation("S0-9 lockCall takes the pair keys shared, then shareAccountRows, then the call row FOR UPDATE", lockCall, lockCall.name));
     }
   }
