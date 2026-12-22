@@ -1,0 +1,97 @@
+== src/pr160-astra.test.ts:       Tests  2 passed (2)
+== src/pr160-astra-scan.test.ts:       Tests  1 passed (1)
+== src/pr160-opus-recheck.test.ts:       Tests  1 passed (1)
+### no_precheck
+applied no_precheck
+== src/rooms-s4-refusal.test.ts:       Tests  3 failed (3)
+     × 1821/1843: an already-OFF requester gets the idle 403 with no probe even if the generation rotates 1041ms
+     × 1822: an already-OFF requester does not wait on the friend's parked v3 revoke 3356ms
+     × 1843: a mint refused because the pair is blocked makes no probe call 916ms
+ FAIL  src/rooms-s4-refusal.test.ts > T-029 S4 mint refusal before the probe and the locks > 1821/1843: an already-OFF requester gets the idle 403 with no probe even if the generation rotates
+ FAIL  src/rooms-s4-refusal.test.ts > T-029 S4 mint refusal before the probe and the locks > 1822: an already-OFF requester does not wait on the friend's parked v3 revoke
+ FAIL  src/rooms-s4-refusal.test.ts > T-029 S4 mint refusal before the probe and the locks > 1843: a mint refused because the pair is blocked makes no probe call
+== src/pr160-astra.test.ts:       Tests  2 failed (2)
+   × 1821: changing generation cannot change a mint refusal when my consent is already OFF 984ms
+   × 1822: friend's parked v3 OFF cannot change a mint refusal when my consent is already OFF 2832ms
+ FAIL  src/pr160-astra.test.ts > 1821: changing generation cannot change a mint refusal when my consent is already OFF
+ FAIL  src/pr160-astra.test.ts > 1822: friend's parked v3 OFF cannot change a mint refusal when my consent is already OFF
+### precheck_no_relationship
+applied precheck_no_relationship
+== src/rooms-s4-refusal.test.ts:       Tests  3 failed (3)
+     × 1821/1843: an already-OFF requester gets the idle 403 with no probe even if the generation rotates 1234ms
+     × 1822: an already-OFF requester does not wait on the friend's parked v3 revoke 3162ms
+     × 1843: a mint refused because the pair is blocked makes no probe call 1216ms
+ FAIL  src/rooms-s4-refusal.test.ts > T-029 S4 mint refusal before the probe and the locks > 1821/1843: an already-OFF requester gets the idle 403 with no probe even if the generation rotates
+ FAIL  src/rooms-s4-refusal.test.ts > T-029 S4 mint refusal before the probe and the locks > 1822: an already-OFF requester does not wait on the friend's parked v3 revoke
+ FAIL  src/rooms-s4-refusal.test.ts > T-029 S4 mint refusal before the probe and the locks > 1843: a mint refused because the pair is blocked makes no probe call
+### probe_after_lock
+applied probe_after_lock
+== src/lock-sites.rooms-s4.test.ts:       Tests  1 failed | 8 passed (9)
+     × the real sources pass, and both judged functions exist 66ms
+ FAIL  src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > the real sources pass, and both judged functions exist
+== src/pr160-astra-scan.test.ts:       Tests  1 failed (1)
+   × 1823 S0-10 detects a second probe inside the locked mint 10ms
+ FAIL  src/pr160-astra-scan.test.ts > 1823 S0-10 detects a second probe inside the locked mint
+### hook_dropped_in_db
+applied hook_dropped_in_db
+== src/rooms-s4-recheck.test.ts:       Tests  2 failed | 13 passed (15)
+     × calls the hook once before each of the two account keys and once before the pair key 8ms
+     × lets a hook that throws stop the acquisition before the next key 2ms
+ FAIL  src/rooms-s4-recheck.test.ts > F-T-029-1842: lockPairKeys runs the per-key budget hook before every statement that can wait > calls the hook once before each of the two account keys and once before the pair key
+ FAIL  src/rooms-s4-recheck.test.ts > F-T-029-1842: lockPairKeys runs the per-key budget hook before every statement that can wait > lets a hook that throws stop the acquisition before the next key
+### hook_dropped_in_join
+applied hook_dropped_in_join
+== src/rooms-s4-recheck.test.ts:       Tests  15 passed (15)
+== src/rooms-s4.test.ts:       Tests  12 passed (12)
+== src/join-schedule.test.ts:       Tests  133 passed (133)
+== src/join-check.test.ts:       Tests  42 passed (42)
+== src/lock-sites.rooms-s4.test.ts:       Tests  2 failed | 7 passed (9)
+     × rejects a prelock that takes P exclusive 3ms
+     × rejects the restored legacy prelock (lockAccounts, the account FOR UPDATE helper) 4ms
+ FAIL  src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > rejects a prelock that takes P exclusive
+ FAIL  src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > rejects the restored legacy prelock (lockAccounts, the account FOR UPDATE helper)
+### recheck_state
+applied recheck_state
+== src/rooms-s4-recheck.test.ts:       Tests  1 failed | 14 passed (15)
+     × is false when only state differs 5ms
+ FAIL  src/rooms-s4-recheck.test.ts > F-T-029-1841: sameMintSnapshot compares every field that describes the probed generation > is false when only state differs
+### recheck_accept_session_digest
+applied recheck_accept_session_digest
+== src/rooms-s4-recheck.test.ts:       Tests  1 failed | 14 passed (15)
+     × is false when only accept_session_digest differs 6ms
+ FAIL  src/rooms-s4-recheck.test.ts > F-T-029-1841: sameMintSnapshot compares every field that describes the probed generation > is false when only accept_session_digest differs
+### recheck_provisioned_once
+applied recheck_provisioned_once
+== src/rooms-s4-recheck.test.ts:       Tests  1 failed | 14 passed (15)
+     × is false when only provisioned_once differs 8ms
+ FAIL  src/rooms-s4-recheck.test.ts > F-T-029-1841: sameMintSnapshot compares every field that describes the probed generation > is false when only provisioned_once differs
+### recheck_nonce
+applied recheck_nonce
+== src/rooms-s4-recheck.test.ts:       Tests  2 failed | 13 passed (15)
+     × is false when only nonce differs 4ms
+     × the nonce alone 394ms
+ FAIL  src/rooms-s4-recheck.test.ts > F-T-029-1841: sameMintSnapshot compares every field that describes the probed generation > is false when only nonce differs
+ FAIL  src/rooms-s4-recheck.test.ts > F-T-029-1841: the mint repeats its probe when one recheck field moves while the probe is parked > the nonce alone
+### recheck_sid
+applied recheck_sid
+== src/rooms-s4-recheck.test.ts:       Tests  2 failed | 13 passed (15)
+     × is false when only sid differs 9ms
+     × the SID alone 525ms
+ FAIL  src/rooms-s4-recheck.test.ts > F-T-029-1841: sameMintSnapshot compares every field that describes the probed generation > is false when only sid differs
+ FAIL  src/rooms-s4-recheck.test.ts > F-T-029-1841: the mint repeats its probe when one recheck field moves while the probe is parked > the SID alone
+### recheck_provisioning
+applied recheck_provisioning
+== src/rooms-s4-recheck.test.ts:       Tests  3 failed | 12 passed (15)
+     × a pending attempt that appears with the retained nonce and SID unchanged 1190ms
+     × is false when only provisioning differs 3ms
+     × provisioning alone (the pending attempt is replaced; nonce and SID are NULL) 802ms
+ FAIL  src/rooms-s4-recheck.test.ts > F-T-029-1841: sameMintSnapshot compares every field that describes the probed generation > is false when only provisioning differs
+ FAIL  src/rooms-s4-recheck.test.ts > F-T-029-1841: the mint repeats its probe when one recheck field moves while the probe is parked > a pending attempt that appears with the retained nonce and SID unchanged
+ FAIL  src/rooms-s4-recheck.test.ts > F-T-029-1841: the mint repeats its probe when one recheck field moves while the probe is parked > provisioning alone (the pending attempt is replaced; nonce and SID are NULL)
+### recheck_cleanup
+applied recheck_cleanup
+== src/rooms-s4-recheck.test.ts:       Tests  1 failed | 14 passed (15)
+     × is false when only cleanup differs 7ms
+ FAIL  src/rooms-s4-recheck.test.ts > F-T-029-1841: sameMintSnapshot compares every field that describes the probed generation > is false when only cleanup differs
+
+[exited with code 0]

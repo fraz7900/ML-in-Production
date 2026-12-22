@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "b5c97f4b4112b13082624c9f15c802e34b7335b0",
+  "base": "9aee9bb039f71296e4666ee72cce85101bbd6eb0",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "eb6ab8c0-d86a-4ba8-af69-befed658c477"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-snapshot.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts"
+  ],
+  "written_at": "2026-12-22T01:35:43.129347+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus round-2 DELTA review of PR #160 (T-029 S4, rooms/**, CRITICAL). Head b5c97f4, round 1 at 7c1e0b5, base main 9aee9bb. git diff 7c1e0b5..HEAD matches data/pr160-r2-delta.diff byte for byte (7 files, +305/-13). Setup: npm ci --ignore-scripts from the committed lockfile (lockfile unchanged), npm run build:shared. Single files, run serially on the compose Postgres, all green at head: rooms-s4-refusal 3/3, rooms-s4-recheck 15/15, rooms-s4 12/12, lock-sites.rooms-s4 9/9, lock-sites 25/25, lock-sites.c-key 8/8, lock-sites.calls-lockcall 11/11, lock-sites.calls-modes 5/5, lock-sites.notice 13/13, lock-sites.round2-astra 10/10, lock-sites.s2a 3/3, calls-s3a-round1 5/5, join-schedule 133/133, pr145-r2-astra-scan 10/10, pr145-r2-opus-scan 3/3; also join-check 42/42, join-removal 29/29, accept-marker 23/23, media 35/35; round-1 reviewer repros pr160-astra 2/2, pr160-astra-scan 1/1, pr160-opus-recheck 1/1 (copied into a scratch copy). Typecheck and lint are clean. Mutants run on a scratch copy under data/mut (pr160-r2-opus-mutants.sh, pr160-r2-opus-mutate.py, log pr160-r2-opus-mutants.log): precheck removed -> 3/3 rooms-s4-refusal red plus both pr160-astra repros red; precheck kept without its relationship refusal -> 3/3 red; second probe after lockCall -> S0-10 real-sources test red and pr160-astra-scan red; each of the 7 recheck fields forced true -> red in every case (nonce, SID and provisioning also red in the integrated parked-probe tests; state, digest, provisioned_once and cleanup only in the pure compare test); hook dropped inside lockPairKeys -> 2 red; hook not passed by the join check (the round-1 1842 mutant) -> no behavioural or scan test catches it (only 2 lock-sites.rooms-s4 tests go red because their mutate anchors stop matching, while the real-sources S0-10 test stays green). Delta read: mint-precheck.ts runs in snapshot() (REPEATABLE READ READ ONLY, its own pooled connection, released before change()); every statement it runs is a plain SELECT (readMintSnapshot, calls, friendships, readAccounts, consents, blocks, the STABLE friendship_warmed); no key or row lock and no media call happen before a refusal. The replies match main for every refusal reason: stranger 404 not_found is the same as lockCall's; D-112 403 not_accepted is checked before the relationship, as in main; roomTokenEligibility puts relationship reasons before the call-state reasons, so pinning callState to accepted gives main's reason for ringing (not due), ended, declined and expired calls as well; for a call that is not due, main can return no 503 before eligibility (cleanupPending is set only by finishCall on a due call, and roomCleanupExists comes after eligibility). D-221: a ringing call past ring_expires_at or an accepted call past callDeadline returns the snapshot without a refusal and takes the locked path unchanged (expireCall, then the D-112 check, then cleanupPending 503, then eligibility), so main's expiry and cleanup 503 ordering is kept. The due test matches expireCall exactly (>= for both). The locked recheck, the MINT_PROBE_ATTEMPTS retry and the in-lock decision are byte-identical to round 1 (the only routes.ts change is in probeBeforeLocks). Residual, accepted under D-221: an accepted call past its deadline skips the precheck, so it still costs one probe before its 503 or 403 (as at round 1; main took none). No open BLOCKER or MAJOR.",
+    "findings": [
+      {
+        "id": "F-T-029-1821",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+        "line": 22,
+        "title": "Room changes turn a committed consent refusal into a 503",
+        "evidence": "mintPrecheck refuses from a coherent plain snapshot before the probe (routes.ts:40-41). rooms-s4-refusal '1821/1843' passes at head (403 equal to the idle twin, 0 rotations, 0 probes), and so does Astra's pr160-astra.test.ts -t 1821. Mutant 'no_precheck' (routes.ts back to snapshot + 404 only) makes both red; mutant 'precheck_no_relationship' makes the head test red.",
+        "test": "projects/yaarian/services/backend/src/rooms-s4-refusal.test.ts; ship/reports/review-artifacts/T-029/pr160-r2-opus-mutants.sh no_precheck src/rooms-s4-refusal.test.ts src/pr160-astra.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1822",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/routes.ts",
+        "line": 40,
+        "title": "An already-OFF requester waits on the friend's private revoke",
+        "evidence": "The refusal happens before lockCall, so V takes no call FOR UPDATE. rooms-s4-refusal '1822' gives completed:403 while F's v3 OFF is parked; pr160-astra -t 1822 also passes. Both go red under the 'no_precheck' mutant (V blocked by F).",
+        "test": "projects/yaarian/services/backend/src/rooms-s4-refusal.test.ts -t 1822",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1823",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 338,
+        "title": "S0-10 misses a second probe under the call lock",
+        "evidence": "The scan now collects every media.probe( index and flags any after lockCall. Real mutant 'probe_after_lock' (pre-lock probe kept, a second one inserted after lockCall) -> lock-sites.rooms-s4 'the real sources pass' red and Astra's pr160-astra-scan red. Two new in-test mutants cover it too.",
+        "test": "projects/yaarian/services/backend/src/lock-sites.rooms-s4.test.ts; pr160-r2-opus-mutants.sh probe_after_lock src/lock-sites.rooms-s4.test.ts src/pr160-astra-scan.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1824",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms-s4.test.ts",
+        "line": 100,
+        "title": "Parked-probe tests count failed HTTP requests as success",
+        "evidence": "Each parked-probe row now asserts statusCode < 300 for a completed verdict and checks that the write is visible (a reports row, a blocks row, or F's receive_calls set to false; chat through the observe predicate). A resolved {statusCode: 500} now fails the status assertion. No existing assertion was removed (the diff only adds lines). Static check plus rooms-s4 12/12 at head.",
+        "test": "projects/yaarian/services/backend/src/rooms-s4.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1841",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/mint-snapshot.ts",
+        "line": 28,
+        "title": "Mint snapshot recheck fields untested",
+        "evidence": "Each of the 7 'field forced true' mutants turns rooms-s4-recheck red. The pure compare covers all 7. The integrated parked-probe tests also catch nonce alone, SID alone and provisioning (two cases, including Opus's repro). The cleanup integrated case cannot tell the mutant apart (it expects 1 probe and a 503 either way, because roomCleanupExists fences under the lock), and state, digest and provisioned_once have no integrated case. That is acceptable: the brief asked that each dropped field turn a test red, and the in-lock checks still refuse in those cases.",
+        "test": "projects/yaarian/services/backend/src/rooms-s4-recheck.test.ts; pr160-r2-opus-mutants.sh recheck_<field> src/rooms-s4-recheck.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1842",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 209,
+        "title": "Per-key budget hook: the helper is now tested, but the join check's use of it is not",
+        "evidence": "The new unit test catches the hook being dropped inside lockPairKeys (mutant 'hook_dropped_in_db': 2 red). The round-1 mutant was the join check calling lockPairKeys(db, ids, \"shared\") without limit (mutant 'hook_dropped_in_join'). It still survives: rooms-s4-recheck 15/15, rooms-s4 12/12, join-schedule 133/133 and join-check 42/42 stay green. In lock-sites.rooms-s4 the real-sources S0-10 test stays green; only 2 in-test mutants go red, because their KEYS anchor no longer matches, which is not detection. Optional fix: have S0-10 require the limit argument in the join prelock's key call (e.g. keyCall[1] matches /\"shared\",\\s*limit/), or add the parked A(x) then P(x,y) budget test proposed in round 1. MINOR, does not gate.",
+        "test": "pr160-r2-opus-mutants.sh hook_dropped_in_join src/rooms-s4-recheck.test.ts src/rooms-s4.test.ts src/join-schedule.test.ts src/join-check.test.ts src/lock-sites.rooms-s4.test.ts (all real tests green = mutant survives)",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1843",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/routes.ts",
+        "line": 41,
+        "title": "The mint sent a LiveKit probe before eligibility, including for refused requests",
+        "evidence": "Definitive refusals (stranger, D-112, every relationship reason) throw in mintPrecheck before the probe. rooms-s4-refusal asserts 0 probes for own consent OFF and for blocked; both red under 'no_precheck'. Residual, accepted by D-221: an accepted call past its deadline skips the precheck and still costs one probe before its locked 503 or 403, as it did at round 1.",
+        "test": "projects/yaarian/services/backend/src/rooms-s4-refusal.test.ts -t 1843",
+        "decision": null
+      }
+    ]
+  }
+}

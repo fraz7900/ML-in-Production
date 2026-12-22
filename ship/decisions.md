@@ -4323,3 +4323,38 @@ six are the recommended options"). The operator's message, quoted:
   - The narrow pass already running (c8dbf0a9, on the separate branch agent/T-029-s3b-1783) becomes the #159 pass. Its
     commits move onto agent/T-029-s3b-call-create.
   - Then one narrow check from Astra (codex-work) and one from Opus, limited to 1783, 1881 and 1861/1882.
+
+## D-223 (PENDING, asked 2026-12-21 20:35 EST): #160 (T-029 S4) after round 2: F-T-029-1901
+
+- Asked by the orchestrator (claude3), under review protocol 4.4 (round 2 is done; a MAJOR is open and the reviewers
+  disagree).
+- Facts:
+  1. #160 is T-029 S4 (CRITICAL, `rooms/**`): the mint probe before the locks, the join-check prelock on keys +
+     account KS + call FU, and the single warm-up read. It is at head b5c97f4.
+  2. Round 2: Astra FAIL (T-029.80), Opus PASS (T-029.83). Both agree that 1821, 1822, 1823, 1824, 1841 and 1843 are
+     fixed, and that MINOR 1842 is not fixed (the join check calling `lockPairKeys` without `limit` still passes
+     every runtime test).
+  3. F-T-029-1901 (MAJOR, regression introduced by the fix pass):
+     - The behaviour: for a call already past its deadline, the new precheck is skipped but the mint still probes
+       LiveKit before the locks.
+     - If the room generation rotates on each probe, the mint uses both retries before `expireCall` and returns
+       503 `internal`, with the call left `accepted`. Main returns 403 `not_accepted`, persists `ended` and
+       makes no probe.
+     - No token is issued either way.
+     - Astra's remedy: a skip-probe flag for due calls, so the locked expiry and cleanup decide the reply. Repro:
+       `pr160-r2-astra-deadline.test.ts`.
+     - Opus reads D-221 as allowing "one probe before its 503 or 403" for a due call and did not test the rotation
+       case.
+     - Under protocol section 5, a finding with a saved repro and a named rule (D-221 and the S4 brief: locked expiry
+       with main's deadline ordering) stands.
+  4. #159 merged first (6264bab). #160 also needs a merge-main chore (overlap in `calls-keyed-lockcall.test.ts`).
+  5. The protocol allows no third full fix pass. Narrow passes worked before (D-213, D-222).
+- Q1. What happens to #160?
+  - **(a) RECOMMENDED:** one narrow pass on 1901 (a due call skips the probe; the locked expiry decides), plus 1842
+    (Astra's saved SQL-sequence assertions, or a scan rule requiring `limit`) and the merge-main chore. The repros
+    are committed first. Then one narrow check from Astra (codex-work) and one from Opus, limited to those IDs and the
+    chore.
+  - **(b)** Accept 1901 as a known limit. No token escapes; a rotating room makes an overdue mint reply 503 instead of
+    403, and the sweep ends the call later. Backlog it. #160 then needs a human merge, because Astra's FAIL is at the
+    head.
+  - **(c)** Narrow pass on 1901 only, plus the merge chore. 1842 goes to the backlog.
