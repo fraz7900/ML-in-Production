@@ -4402,7 +4402,7 @@ six are the recommended options"). The operator's message, quoted:
     go red).
 - Size: +409/-11, about 50 lines of production code. Fine.
 
-## D-226 (PENDING, asked 2026-12-21 21:25 EST): #162 (T-029 S5a) after round 2: F-T-029-2302
+## D-226 (ANSWERED, see D-227; asked 2026-12-21 21:25 EST): #162 (T-029 S5a) after round 2: F-T-029-2302
 
 - Asked by the orchestrator (claude3), under review protocol 4.4. Round 2 is done; a MAJOR is open, and BOTH reviewers
   agree it is open.
@@ -4429,3 +4429,18 @@ six are the recommended options"). The operator's message, quoted:
     (codex-work) and one from Opus, limited to those IDs.
   - **(b)** Accept 2302 as a known test-oracle limit (no production defect observed). Backlog it with 2341 and 2361.
     #162 then needs a human merge, because there are FAIL records at the head.
+
+## D-227 (2026-12-21 21:33 EST): answer to D-226 Q1 (#162)
+
+- Channel: relayed by the operator under the human's standing instruction "take your RECOMMENDED options". The human
+  can override. The operator's message, quoted: "Operator 21:33 EST: D-226 answered (a) RECOMMENDED under the
+  standing instruction (human can override). One narrow pass on F-T-029-2302 (H-104 oracle: compare parked exp -
+  sentAt with the idle twin within +-2 s, check nbf/iat against the request time), plus 2341 and 2361 (small S0 scan
+  additions in the same rule). Commit the repros first as failing tests. Then ONE narrow check from Astra (codex-work,
+  expected-final head only, precomputed diff) and ONE from Opus (claude-default preferred), limited to those IDs. No
+  waiver: #162 merges via the standing rule only if both records at the final head are PASS."
+- Answer: (a).
+- What it changes:
+  - The narrow pass already on agent/T-029-s5a-2302 (e7cbf0b; repro commit 8bbeeef) becomes the #162 pass.
+  - The PR branch fast-forwards to e7cbf0b.
+  - Then one narrow check from Astra (codex-work) and one from Opus (claude-default).
