@@ -4495,3 +4495,12 @@ six are the recommended options"). The operator's message, quoted:
 - Channel: as D-231. The operator's message on item 2, quoted: "(2) PR #165 adds docs/lessons.md and a PROJECT.md rule to read its checklist; the human merges it. Until then point every new agent, any model, at /home/fraz79/projects/paseo-trial-repo/ship/lessons.md Part D."
 - Answer: yes.
 - What it changes: every new brief points at `ship/lessons.md` Part D until #165 merges, then at `docs/lessons.md`. #165 is merged by the human only.
+
+## D-233 (2026-12-21 23:04 EST): orchestrator (spec owner): T-029 S5d split in two
+
+- This is not a human decision.
+- Facts: S5d covers the join-check prelock (`rooms/**`), and D-225 adds the report route (`safety/**`). `docs/review-protocol.md` section 1 allows at most one critical area per PR.
+- Decision:
+  - S5d-1 (`rooms/**`): remove `shareAccountRows` from the join-check prelock, re-point its tests (F-T-019-1201 as in D-230), and make S0-10 reject any account row lock there.
+  - S5d-2 (`safety/**` plus `db.ts` and `friends.ts`): remove the share from the report route and `lockMembership`, delete the unused account-lock helpers, and add the P-static rule for the whole backend. It retires the restored `pair-lock-deadlock` cycle test only with a named replacement.
+- S5d-1 starts now, stacked on S5c at 702fd19. No PR until S5c merges.
