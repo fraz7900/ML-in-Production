@@ -116,3 +116,18 @@ describe("S0-10 and S5d-1: the new forms still allow a plain account read and a 
     expect(rulesOf({ line: query(sql) })).toEqual([]);
   });
 });
+
+// F-T-029-2641, the same rule for the lookups that judge a call site's own name: an aliased key function in a call read (S0-9)
+// or a notice job (S0-7).
+describe("S0-9 and S0-7: an aliased key function is still a key", () => {
+  it.each([
+    ["S0-9", "calls/routes.ts", "const row = await one<CallRow & { projected_state", 'await keys(db as never, [requester], "shared");'],
+    ["S0-7", "consent/notice.ts", "await lockNoticeKey(db, [pair.account_a, pair.account_b]);", 'await keys(db, [pair.account_a], "shared");'],
+  ])("%s rejects it in %s", (rule, file, anchor, line) => {
+    const sources = production();
+    const original = sources.get(file)!;
+    expect(original).toContain(anchor);
+    const changed = `${imported("lockPairKeys as keys")}\n${original.replace(anchor, () => `${line}\n    ${anchor}`)}`;
+    expect(s0Violations(new Map(sources).set(file, changed)).map((violation) => violation.rule.split(" ")[0])).toContain(rule);
+  });
+});

@@ -26,9 +26,14 @@ const ACCOUNT_WRITE = /\bUPDATE (?:ONLY )?accounts\b|^LOCK (?:TABLE )?(?:ONLY )?
 // "Own settings"): the own-settings handler. Anything else needs a new, reviewed entry here (D-203 item 3).
 const OWN_ROW_FUNCTIONS = ["PUT /V1/ME/CALL-SETTINGS"];
 const OWN_ROW_STATEMENT = /^SELECT \w+ FROM accounts WHERE id = \$1 FOR NO KEY UPDATE$/i;
-const SQL_KEYWORDS_AFTER_TABLE = /^(?:ON|WHERE|JOIN|LEFT|RIGHT|INNER|OUTER|FULL|CROSS|NATURAL|FOR|ORDER|GROUP|LIMIT|USING|SET|RETURNING|UNION|HAVING|WINDOW)$/i;
 const LOCK_CLAUSE = /\bFOR (NO KEY UPDATE|KEY SHARE|UPDATE|SHARE)\b(?: OF (\w+(?: *, *\w+)*))?/gi;
-const TABLE_REFERENCE = /\b(?:FROM|JOIN)\s+(\w+)(?:\s+(?:AS\s+)?(\w+))?/gi;
+// F-T-029-2642: one table of a FROM or JOIN list, `[ONLY] name [[AS] alias]`; a keyword is never read as the alias, or the
+// JOIN after an unaliased table would be swallowed. A list continues over commas.
+const TABLE_ITEM = String.raw`(?:ONLY\s+)?\w+(?:\s+(?:AS\s+)?(?!(?:ON|WHERE|JOIN|LEFT|RIGHT|INNER|OUTER|FULL|CROSS|NATURAL|FOR|ORDER|GROUP|LIMIT|USING|SET|RETURNING|UNION|HAVING|WINDOW)\b)\w+)?`;
+const TABLE_LIST = new RegExp(String.raw`\b(?:FROM|JOIN)\s+(${TABLE_ITEM}(?:\s*,\s*${TABLE_ITEM})*)`, "gi");
+const TABLE_NAMES = /^(?:ONLY\s+)?(\w+)(?:\s+(?:AS\s+)?(\w+))?$/i;
+// F-T-029-2641: the ways a function gets a second name (an import or export `f as g`, or `const g = f`).
+const ALIAS = /\b(\w+)\s+as\s+(\w+)\b|\bconst (\w+) = (?:\w+\.)?(\w+);/g;
 const A_SHARED = /pg_advisory_xact_lock_shared\s*\(\s*0\s*,/;
 // The pair key P in each mode: the key function must hold both (shared for pair paths, exclusive for membership).
 const P_SHARED = /pg_advisory_xact_lock_shared\s*\(\s*\$1/;
@@ -163,10 +168,11 @@ function sqlStatements(code: string): Array<{ text: string; start: number; end: 
 // every table of the statement's FROM and JOIN lists (aliases resolve to their table); with OF only the named ones.
 function rowLocks(statement: string, start: number, end: number): SqlLock[] {
   const aliases = new Map<string, string>();
-  for (const found of statement.matchAll(TABLE_REFERENCE)) {
-    const table = found[1]!.toLowerCase();
+  for (const item of [...statement.matchAll(TABLE_LIST)].flatMap((found) => found[1]!.split(","))) {
+    const [, name, alias] = TABLE_NAMES.exec(item.trim())!;
+    const table = name!.toLowerCase();
     aliases.set(table, table);
-    if (found[2] && !SQL_KEYWORDS_AFTER_TABLE.test(found[2])) aliases.set(found[2].toLowerCase(), table);
+    if (alias) aliases.set(alias.toLowerCase(), table);
   }
   return [...statement.matchAll(LOCK_CLAUSE)].map((found) => {
     const named = found[2]?.split(",").map((name) => name.trim().toLowerCase());
@@ -193,9 +199,21 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     .flatMap((source) => [...source.matchAll(/\b(\w+) as (\w+)\b|\bconst (\w+) = (\w+);/g)]
       .flatMap((m) => (names.includes(m[1] ?? m[4] ?? "") ? [m[2] ?? m[3]!] : [])));
   const forbidden = new Set([...OLD_HELPERS, ...aliasesOf(OLD_HELPERS)]);
+  // F-T-029-2641: every name a call site may stand for, alias chains included, across files like the rest of the walk. The
+  // written name is kept, so resolving only adds matches.
+  const targets = new Map<string, string[]>();
+  for (const m of [...sources.values()].flatMap((source) => [...stripComments(source).matchAll(ALIAS)])) {
+    const alias = (m[2] ?? m[3])!;
+    targets.set(alias, [...(targets.get(alias) ?? []), (m[1] ?? m[4])!]);
+  }
+  const meanings = (name: string): string[] => {
+    const found = new Set([name]);
+    for (const known of found) for (const target of targets.get(known) ?? []) found.add(target);
+    return [...found];
+  };
+  const calledNames = (text: string) => [...text.matchAll(/\b(\w+)\s*\(/g)].flatMap((m) => meanings(m[1]!));
   // `code` is what of a segment counts: by default what its transaction runs, without the deliver() callbacks dispatched later.
-  const callees = (segment: Segment, code = inTransaction) => [...code(segment.text).matchAll(/\b(\w+)\s*\(/g)]
-    .map((m) => m[1]!).filter((n) => n !== segment.name);
+  const callees = (segment: Segment, code = inTransaction) => calledNames(code(segment.text)).filter((n) => n !== segment.name);
   const reaches = (segment: Segment, direct: (s: Segment) => boolean, code = inTransaction, seen = new Set<string>()): boolean => {
     if (seen.has(segment.name)) return false;
     seen.add(segment.name);
@@ -282,7 +300,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   }
   for (const segment of all) {
     if (segment.name !== NOTICE_KEY && !NOTICE_KEY_CALL.test(stripComments(segment.text))) continue;
-    const taken = [...inTransaction(segment.text).matchAll(/\b(\w+)\s*\(/g)].map((m) => m[1]!)
+    const taken = calledNames(inTransaction(segment.text))
       .filter((name) => name === keyFn?.name || name === CALL_KEY || forbidden.has(name));
     if (taken.length > 0) out.push(violation("S0-7 a notice job takes only R and the pair_notice row", segment, segment.name));
   }
@@ -302,7 +320,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   // take no key, helper or row lock; the terminal path takes no key or helper and locks only calls. Absent from a source set without
   // these functions.
   const keyTakers = new Set([...(keyFn ? [keyFn.name] : []), CALL_KEY, NOTICE_KEY, "lockMembership"]);
-  const direct = (segment: Segment) => [...inTransaction(segment.text).matchAll(/\b(\w+)\s*\(/g)].map((m) => m[1]!);
+  const direct = (segment: Segment) => calledNames(inTransaction(segment.text));
   const lockers = new Set([...ACCOUNT_LOCKERS, ...aliasesOf(ACCOUNT_LOCKERS)]);
   // Callees are followed through what the transaction itself runs. A deliver() callback's callees are not: POST's callbacks reach the
   // room cleanup and, through it, the join check's own later transaction, which are not POST's locks (rule S5d-1 covers rooms/**).
