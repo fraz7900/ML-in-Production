@@ -82,8 +82,12 @@ const tests = args.filter((arg) => !arg.startsWith("-t:")).map((arg) => {
   if (arg.startsWith("ext:")) { cpSync(arg.slice(4), `${src}/${basename(arg)}`); return basename(arg, ".test.ts"); }
   return arg;
 });
-const run = spawnSync("npx", ["vitest", "run", "--no-file-parallelism", "--disable-console-intercept", ...tests.map((t) => `src/${t}.test.ts`), ...only],
+if (!tests.length) { console.log("no test named"); process.exit(2); }
+const run = spawnSync("npx", ["vitest", "run", "--no-file-parallelism", "--disableConsoleIntercept=true", ...tests.map((t) => `src/${t}.test.ts`), ...only],
   { cwd: `${dir}/services/backend`, encoding: "utf8", timeout: 540_000, env: { ...process.env, YAARIAN_DB_TESTS: "1" } });
 const lines = `${run.stdout}${run.stderr}`.replace(/\x1b\[[0-9;]*m/g, "").split("\n")
   .filter((line) => /^\s*(FAIL|Tests |Test Files)|^\s*\w*Error:|PROBE/.test(line)).map((line) => line.trim().slice(0, 260));
+// vitest once swallowed the first file as an option value, so the file count is checked (and an empty list would run everything).
+const ran = /Test Files .*\((\d+)\)/.exec(lines.join("\n"))?.[1];
+if (Number(ran) !== tests.length) console.log(`RUNNER ERROR: ${tests.length} files named, ${ran} ran`);
 console.log(`=== ${name} | ${args.map((a) => basename(a)).join(" ")}\n${[...new Set(lines)].slice(0, 24).join("\n")}`);

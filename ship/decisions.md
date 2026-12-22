@@ -4556,3 +4556,17 @@ six are the recommended options"). The operator's message, quoted:
   - **(a) RECOMMENDED:** ONE fresh Astra run on codex-work with an accurate, plainly worded brief (a correctness review of database locking in our own pull request). If it is flagged again, no more runs: the question comes back to the human. In parallel, the human applies for Daybreak access for the codex-work account.
   - **(b)** No retry. #164 and the rest of T-029 wait until Daybreak access is granted.
   - **(c)** Waive Astra for #164: the human merges it by hand on an Opus PASS. This drops a required review on a critical path, so it needs the human's own explicit answer and is not covered by the standing "take your RECOMMENDED options" instruction.
+
+## D-239 (PENDING; asked 2026-12-22 01:28 EST): T-028 phone app consent sync, design and start
+
+- Asked by: the orchestrator. The facts were checked by a fresh Opus design review of draft PR #169 (614683e9).
+- Background: the server now decides the order of consent changes (version 3). Two older app PRs, #94 and #95, were written for version 2 and paused after three review rounds. D-143 accepted a plan to rework them and paused the app work until the human says otherwise. Users cannot reach the consent switch today. The review found the new design direction sound, but its first draft could lose a turn-off; that is being corrected, and no code is written from it before it passes review.
+- Q1. Which design should the phone app use to keep the "Calls with this friend" switch in step with the server?
+  - **(a) RECOMMENDED:** write one new, simpler component for version 3, reuse the parts of #95 that held up, and close #94 and #95 (branches kept). This changes the plan accepted in D-143. It avoids the split between classes where most review findings occurred.
+  - **(b)** Keep the accepted plan: rework #95 and #94 for version 3. It reuses more code, but keeps that split.
+  - **(c)** A smaller version of (a) that re-reads the server after each live update. An update takes about 4 seconds to show instead of about 2. It saves little code and needs a change to D-111.
+- Q2. When may work on the paused app code start again? The switch stays hidden until T-029 is finished in every option.
+  - **(a) RECOMMENDED:** as soon as the corrected design passes review, but only on code that no screen uses. Showing the switch needs a separate yes from the human, after T-029, the fix for F-T-030-1901 and the server's move to version 3.
+  - **(b)** Wait until T-029 is finished, then start. Less risk of rework, but later.
+- Q2 lifts a pause that D-143 keeps "until the human says otherwise", so it needs the human's own answer, not the standing "take your RECOMMENDED options" instruction.
+- A third question (what happens to an unfinished change when the app is closed) follows when the design is corrected.

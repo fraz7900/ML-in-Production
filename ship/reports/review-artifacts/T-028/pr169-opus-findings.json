@@ -1,0 +1,111 @@
+{
+  "summary": "Fresh Opus design review of draft PR #169 (projects/yaarian/docs/consent-client-rework.md) at 7994c13f98a2d466cb9ad44c3b3844205d1189e5. FAIL: 8 MAJOR, 7 MINOR, no BLOCKER. The direction (Option B, one flat v3 owner per friendship) is sound and the server facts are right in substance. The rule as written can lose or hide a turn-off in five ways (2101-2105). Question 3 rests on a two-device case that D-142 already decided and that cannot occur in M1, question 2 is not needed, and question 1 bundles decisions and omits that its recommendation departs from the #106 baseline accepted by D-143. Do not send the three questions as written; corrected versions, the claim table and the schedule walk are in pr169-opus-questions.md. Reproductions 2101-2106: pr169-opus-model.mjs. 2101-2105 are a model of the document's rule (no v3 client code exists); 2106 runs the real Admission class.",
+  "verdict": "FAIL",
+  "findings": [
+    {
+      "id": "F-T-028-2101", "severity": "MAJOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 84,
+      "title": "An OFF tapped while an ON is in flight is not stored, so an app kill loses it and the server stays ON",
+      "evidence": "Section 3 stores `pending` only when the PUT is dispatched, and an OFF is dispatched only 'when no PUT is in flight'. Every v3 reply is held for 2 s (v3.ts:49-60), so after each ON there is a window of at least 2 s, and up to 10 s, in which the disk still holds the ON. Tap ON, tap OFF, kill: the server ends ON under both Q3(a) and Q3(b). This contradicts Q3(a) ('an app kill ... never loses a revoke'). Also, after the storage await the rule re-checks closed, retired and era but not a newer tap, so an ON can be sent after the user already tapped OFF. Correction: store the newest tap when it is made, before waiting for the in-flight PUT, and re-check for a newer tap after the storage await.",
+      "test": "pr169-opus-model.mjs, lines '2101'", "decision": null
+    },
+    {
+      "id": "F-T-028-2102", "severity": "MAJOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 117,
+      "title": "409 duplicate, the normal answer after a lost reply, has no transition, and the switch then shows the old value",
+      "evidence": "Section 3 defines unseen, warmup, sequence, era and 400, but not `duplicate`. When a PUT committed and its reply was lost, the identical retry always gets 409 duplicate (ordering.ts:94-96 checks the op first). With the baseline R10 settlement (settle and verify), activePut and replyRecord are both empty, so `checked` falls back to C.mine: a committed ON is shown as OFF (with 'checking') until a GET and a confirm succeed, at least 4 s and without limit while offline or detached. Correction: define `duplicate` as 'my latest write is committed', keep showing that write's value with checking until a covering confirmed read, and never fall back to an older C.",
+      "test": "pr169-opus-model.mjs, lines '2102'", "decision": null
+    },
+    {
+      "id": "F-T-028-2103", "severity": "MAJOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 80,
+      "title": "Before the first confirmed read the switch shows OFF with no 'checking', even if the server is ON",
+      "evidence": "`checked` ends in `C?.mine ?? false`, and `checking` is false when C is null, no doubt mark is set and nothing is queued. This covers at least the 2 s of the first GET on every app start, and the whole time the app is offline (only loadError is set, line 92-93). An offline user who starts the app sees OFF for a friend whose consent is ON, and flip() refuses an OFF because C is null. The v1 view on main has the same fallback (viewmodel/consent.ts:24-27, with the wrong note 'calls unlock after you've chatted a bit'), but the document writes it into the new rule. Correction: add an explicit unknown state for C === null, never shown as OFF, and decide whether an OFF may be queued in that state (the server accepts an OFF with base 0).",
+      "test": "pr169-opus-model.mjs, line '2103'", "decision": null
+    },
+    {
+      "id": "F-T-028-2104", "severity": "MAJOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 107,
+      "title": "Nothing replays a stored OFF at app start; it waits until the user opens that chat",
+      "evidence": "Restore and replay happen 'on open' of the per-friendship object. That object is created lazily through SessionScope.owned (sessionScope.ts:68-75) by consentSyncFor, which only ConsentToggle calls. No slice (M2, M3b, M5) reads `yaarian.consentIndex` when the session scope opens. After a kill and restart online, the server therefore keeps ON, and the friend can still ring, until the user happens to open that chat. Correction: when the scope opens, read the index and start an object for each entry with a pending OFF; give it an acceptance test in M5.",
+      "test": "pr169-opus-model.mjs, line '2104 restart'; grep consentIndex in the document: used only for storage and erasure", "decision": null
+    },
+    {
+      "id": "F-T-028-2105", "severity": "MAJOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 110,
+      "title": "Sign-out drops an unfinished OFF that is waiting to retry, deletes its journal entry, and says nothing",
+      "evidence": "The drain 'awaits in-flight PUT without retry, sends queuedTap once'. An OFF in retry backoff is neither in flight nor a queuedTap, so nothing is sent, and SessionStore.clear erases the entry in parallel. The 2 s + 2 s = 4 s sum also holds only for a healthy first reply: if the first PUT hangs, its 10 s abort outlives the 5 s drain and the queued OFF is never sent. M1 has no login route (POST /v1/accounts is the only INSERT INTO sessions, auth/routes.ts:38-52), so the user cannot come back and repair it. Baseline R14 requires 'Report storage or drain failure'; the document drops that. Correction: at drain start, send the newest unsettled OFF once even if it was retrying; do not let a hung ON use the whole drain; tell the user when a turn-off could not be delivered.",
+      "test": "pr169-opus-model.mjs, line '2105'", "decision": null
+    },
+    {
+      "id": "F-T-028-2106", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 144,
+      "title": "The recommended design's own use of the two viewer slots is not counted",
+      "evidence": "The admission slot is held until the handler settles (admission.ts:75-93), so for the full 2 s hold, and DB_VIEWER_SLOTS is 2 per account. In Option B one friendship can have a GET, a confirm and a PUT open together. In the real Admission class an OFF arriving 50 ms after a GET and a confirm is admitted with 47 ms of its 2 s budget left, and the third and fourth of four simultaneous PUTs with 1 ms, so a 503 and a retry are likely (the database step was not run). The same slots serve call and chat requests. The document charges this cost only to Option C. Correction: state the worst case, limit consent requests per account in the client, and let an OFF go first.",
+      "test": "pr169-opus-model.mjs, lines '2106'", "decision": null
+    },
+    {
+      "id": "F-T-028-2107", "severity": "MAJOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 238,
+      "title": "Question 3 reopens a decided point and rests on a case that cannot occur in M1",
+      "evidence": "It cites 1982 / D-137 as if open. D-137 was answered by D-142 (a): the cross-device turn-off is an accepted M1 limit because an account has one session, and bounding it belongs to the multi-session login task (tasks/M1-plan.md:146). The document never mentions D-142, and section 10 says D-137 was not read. The question's only stated risk, another device's newer ON, needs a second session that M1 cannot create. The promise in (a), 'an app kill or offline drop never loses a revoke', is false: see 2101, 2104 and 2105, and also a failed secure-store write followed by a kill, a 401, and the 30-day session expiry (auth/routes.ts:46). The real single-device choice, whether an unfinished ON is resent after a restart, is not explained, nor that dropping it departs from baseline R14 and from D-130 (3), which allows a lost enable only when another session turned consent off.",
+      "test": "git show origin/ship-ledger:ship/decisions.md, entries D-130, D-137, D-142; grep D-142 in the document: no match", "decision": null
+    },
+    {
+      "id": "F-T-028-2108", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 232,
+      "title": "Question 2 is not needed",
+      "evidence": "D-111 asks for a new decision only if a test that is not on its list must change. Option (a) changes no existing test. The behaviour behind the question, retrying an unknown write until it is settled, is baseline R10, accepted by D-143. Where new test files go is the orchestrator's choice. The orchestrator should record that the v3 suites follow R10 where the D-111 list expected an ambiguous write to end after one confirmed read (addendum lines 226 and 331-333).",
+      "test": "D-111 condition (1); D-143", "decision": null
+    },
+    {
+      "id": "F-T-028-2109", "severity": "MAJOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 224,
+      "title": "Question 1 bundles decisions and does not say that its recommendation changes the accepted baseline",
+      "evidence": "PROJECT.md, 'Human decisions': questions stand on their own and never bundle several decisions. Question 1 combines the client design, closing #94 and #95, and starting parked slices, and only assumes the D-143 pause is lifted without asking for it. It does not tell the human that D-143 accepted #106 at 1f06999 as the baseline and that its section 11.5 items 2 and 3 say to rework #95 and #94, so (a) changes an accepted plan. It names classes and slice labels the human has not seen and gives no costs.",
+      "test": "git show 1f06999:projects/yaarian/apps/mobile/docs/client-sync.md, section 11.5; D-143", "decision": null
+    },
+    {
+      "id": "F-T-028-2110", "severity": "MAJOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 206,
+      "title": "Slice M3b cannot fit its stated size",
+      "evidence": "M3b is put at about 380 lines but must hold the PUT, retry, conflict and era code, at least 13 named finding tests, and the D-111 receipt and delta suites. On #94 those two files alone are 531 and 193 lines (724), plus a 193-line harness that no slice lists. That is over the 600-line split limit in review-protocol section 1 before any production code. M4 has the same problem: baseline 11.5 item 5 splits its model server, explorer, replays and seed groups into separate PRs. Correction: move the ported suites and harness into their own stacked PRs and re-estimate.",
+      "test": "git show 8a20bf1:projects/yaarian/apps/mobile/__tests__/{consentReceipts,delta}.test.ts | wc -l", "decision": null
+    },
+    {
+      "id": "F-T-028-2111", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 216,
+      "title": "F-T-030-1901 is missing from the gates before M5",
+      "evidence": "The v3 event mint reads own_version, the toggles and the generation in separate statements without the owner row lock (v3.ts:141-146, 113-118). If a confirm rotates the generation between them, an old value is sealed under the new generation, and confirming it gives the old value a valid higher revision. The client rule 'a higher revision updates C' then shows a stale value with no doubt mark. The finding was logged on 21 December at 23:56 (ship/m1-progress.md) and is still open. Read in code, not reproduced here. Correction: add its fix to the hard gates for M5.",
+      "test": "none (code reading only)", "decision": null
+    },
+    {
+      "id": "F-T-028-2112", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 138,
+      "title": "Option C is rejected with overstated costs, and its best variant is not considered",
+      "evidence": "True: at least 4 s per confirmed read, and D-111 does require one POST and no GET for an uncontested event (addendum line 337). Overstated: polling every 30 s uses 2 of the 60 confirms per minute; the generation change never makes a PUT fail, because ordering.ts does not read it, and only makes older receipts conflict; the slot cost applies to Option B too (2106). Not considered: treating the live event as a hint that starts a GET and confirm, which fits the M1 delivery model and removes the poll delay, leaving about 4 s instead of about 2 s. The strongest argument against C is missing: it still needs the journal, retries, conflicts and era handling, so it saves only the event-confirm and promote code. Rejecting C is still reasonable.",
+      "test": "limits.ts:6; ordering.ts:85-131; v3.ts:167-185", "decision": null
+    },
+    {
+      "id": "F-T-028-2113", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 44,
+      "title": "Many line citations point to the wrong lines",
+      "evidence": "The facts hold but the lines are off at this head. v3.ts: 109 is 116, 119 is 125, 129-137 is 139-148, 161-166 is 173-178, 167-172 is 179-183, 169 is 181. ordering.ts: 94 and 103 are 96 and 107. notice.ts: 164 and 191 are 170 and 194. consent/routes.ts: 103 and 147 are 101 and 145.",
+      "test": "cat -n on each file at 7994c13", "decision": null
+    },
+    {
+      "id": "F-T-028-2114", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 67,
+      "title": "Journal size and limits are incomplete",
+      "evidence": "Computed with real ID lengths (24 random characters): an idle entry is 154 bytes and a pending one 243, not about 170; the index for 50 friendships is 1,601 bytes, so 'at most 1.6 KB' is about right. Both are under 2 KB, but at the longest ID the schema allows (64 characters) the index is 3,601 bytes. Undefined: the 51st friendship when all 50 entries are unsettled (an OFF must not be refused), and an index that cannot be read, which leaves entries that sign-out cannot find. The document should also say what the journal shows someone who can read the phone's secure storage: which friendships the user changed, how often, and an unfinished ON or OFF. It does not contain the friend's toggle.",
+      "test": "node JSON.stringify size check in the review run", "decision": null
+    },
+    {
+      "id": "F-T-028-2115", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 121,
+      "title": "Small gaps: era in live events, the D-195 exception, leftover v1 code",
+      "evidence": "(1) The era rule names only an authenticated 200 or 409, so a live event with a higher era is undefined. (2) Section 6 says every reply is released at t+2,000 ms; D-195 accepts a later reply when the client's own upload is slow (backend README, 'Consent v3 reply timing'). (3) Gate (b) disables the v1 and v2 routes before M5, so the v1 ConsentSync and its tests cover dead code from then on, and no slice removes them.",
+      "test": "D-195; document lines 121-124, 161, 217-219", "decision": null
+    }
+  ]
+}

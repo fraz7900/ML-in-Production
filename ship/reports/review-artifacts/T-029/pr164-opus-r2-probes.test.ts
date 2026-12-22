@@ -23,7 +23,9 @@ describe.skipIf(skipDbTests)("PR164 opus round-2 probes", { timeout: 120_000 }, 
   let s: PairLockScenario;
   beforeAll(async () => { suite = await isolatedDatabase(); }, 20_000);
   afterAll(async () => { await suite?.close(); }, 20_000);
-  beforeEach(() => { s = new PairLockScenario(suite, { CONSENT_V3_ENABLED: true }); });
+  beforeEach(() => { s = new PairLockScenario(suite, { CONSENT_V3_ENABLED: true,
+    // PROBE_SLOTS=20 is the control for the 503s of S: with no wait for a per-account request slot there must be none.
+    ...(process.env.PROBE_SLOTS ? { DB_VIEWER_SLOTS: Number(process.env.PROBE_SLOTS) } : {}) }); });
   afterEach(async () => { await s.finish(); vi.restoreAllMocks(); });
 
   const receipt = async (id: string, who: User) =>
@@ -38,7 +40,7 @@ describe.skipIf(skipDbTests)("PR164 opus round-2 probes", { timeout: 120_000 }, 
   const deadlocks = async () => Number((await suite.pool.query<{ n: string }>(
     "SELECT deadlocks::text AS n FROM pg_stat_database WHERE datname = current_database()")).rows[0]!.n);
 
-  it("S random mix of confirm, GET, PUT v1/v2/v3, chat, list, call, report, sweep, then a block", async () => {
+  it.each([1, 2, 3])("S%i random mix of confirm, GET, PUT v1/v2/v3, chat, list, call, report, sweep, then a block", async () => {
     const before = await deadlocks();
     const tally = new Map<string, number>();
     const bodies: string[] = [], errors: string[] = [], hooked = new Set<Role>();
@@ -49,6 +51,8 @@ describe.skipIf(skipDbTests)("PR164 opus round-2 probes", { timeout: 120_000 }, 
         hooked.add(role);
         role.app.addHook("onError", async (request, reply, error) => {
           const code = (error as { code?: string }).code;
+          // A 503 that is an HttpError is recorded with the frames that raised it, or its source stays unknown.
+          if ((error as { status?: number }).status === 503 && !request.url.startsWith("/v3")) errors.push(`${request.method} ${request.routeOptions.url} 503 after ${Math.round(reply.elapsedTime)}ms at ${(error.stack ?? "").split("\n").slice(1, 6).map((line) => /src\/(.*?):\d+\)?$/.exec(line.trim())?.[1] ?? line.trim().slice(0, 60)).join(" < ")}`);
           if (!(error as { status?: number }).status) errors.push(`${request.method} ${request.routeOptions.url} ${code} ${error.message} ${Math.round(reply.elapsedTime)}ms`);
         });
       }
@@ -84,7 +88,10 @@ describe.skipIf(skipDbTests)("PR164 opus round-2 probes", { timeout: 120_000 }, 
     }
     console.log(`PROBE S ${JSON.stringify(Object.fromEntries([...tally].sort()))} deadlocks ${await deadlocks() - before}`);
     console.log(`PROBE S errors ${JSON.stringify([...new Set(errors)].slice(0, 6))} replies ${JSON.stringify(bodies)}`);
-    expect(bodies.filter((body) => !/^(get2|put2|confirm):503/.test(body))).toEqual([]);
+    // The only accepted 5xx: a request that waited 2 s for one of its account's DB_VIEWER_SLOTS (admission.ts, not in this PR).
+    expect(errors.filter((line) => !/ 503 after 20\d\dms at auth\/deadline\.ts:\d+ < admission\.ts/.test(line))).toEqual([]);
+    expect(bodies.filter((body) => !/:503 /.test(body))).toEqual([]);
+    if (process.env.PROBE_SLOTS) expect(bodies).toEqual([]);
     expect(await deadlocks() - before).toBe(0);
   });
   // A receipt without saving the edge would need a GET, and a GET saves it: reset the edge afterwards.
