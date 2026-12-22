@@ -1,0 +1,114 @@
+{
+  "summary": "Round-2 delta review of PR #167, 11729f7..1c826307cce827e0391eebeefbbaa4aa5f0f5801. F-T-020-321 to 324 are fixed. The LiveKit swap, override check, restore and base-only `up` refusal all worked on real containers under review-only project names and ports. The helper refuses every bad case tried with zero adb writes, and accepts the correct one. Five new MINOR findings, none gating. The runbook's 'Not verified: this command sequence has not been run' notes can now say it was run under review project names and ports, not with the real names, ports or phones.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-020-321",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/infra/docker-compose.two-phone.yml",
+      "line": 4,
+      "title": "Override was applied to the shared default project",
+      "evidence": "Every override command now uses -p yaarian-two-phone with --no-deps livekit. Real run with -p yaarian-r2-shared / yaarian-r2-phone: stop, up, Pass 2 (1,1,0), stop and start all worked and the shared container kept its id. Base-only `up` during the run exits 1 on the busy port, leaves the two-phone container running and unchanged, and a later `start` still restores the shared one.",
+      "test": "pr167-opus-r2-sequence.sh",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-322",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+      "line": 70,
+      "title": "Override not detected by section B or the helper",
+      "evidence": "Pass 2 prints 1,1,0 with the override, 0,0,1 on a base container, and errors with an empty id. The helper exits 1 with 0 adb writes for: base config, no container, wrong project, two containers, docker ps error, either inspect failing, only force_tcp, only node IP. The accepted case makes the expected 8 writes, so the write trace is live. Both helper messages name the override file.",
+      "test": "pr167-opus-r2-helper.sh; pr167-opus-r2-sequence.sh",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-323",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/scripts/check_two_phone_run.py",
+      "line": 275,
+      "title": "Checks depended on YAARIAN_* in the shell",
+      "evidence": "TwoPhoneCompose passes with YAARIAN_LK_PORT/TCP/UDP=17880/17881/17882 exported (failed in round 1). The docstring states the Docker Compose need, and the class skips when docker is not on PATH (read, not run).",
+      "test": "pr167-opus-mutants.sh, last section",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-324",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/scripts/check_two_phone_run.py",
+      "line": 305,
+      "title": "Checks missed some drift",
+      "evidence": "All four round-1 survivors now go red: doc_override_dropped, lk_tcp_hardcoded, keys_changed, base_image_changed. The other mutants stay red and both controls stay green.",
+      "test": "pr167-opus-mutants.sh",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-341",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+      "line": 80,
+      "title": "BLOCKED and early-stop paths never send the operator to step 14, so the shared LiveKit stays stopped",
+      "evidence": "Section B stops the shared LiveKit before anything is checked. Line 80 then says 'record BLOCKED and stop', line 18 says to record BLOCKED, and the failure rule (line 158) says to stop after two failed attempts. None says to restore. The only restore command is in step 14 of the section E table. With O-2 and O-6 still open, a run today ends early by the document's own rules. Fix: add 'However the run ends, once section B step 3 has run, always do step 14' to section B, line 80 and the failure rule.",
+      "test": "Follow section B to a Pass 2 'no' and stop as told: the shared livekit is still stopped. Proposed check: section B and the failure rule both mention step 14 as mandatory on any exit.",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-342",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+      "line": 50,
+      "title": "Repeating section B records 'shared LiveKit running: no', so step 14 skips the restore",
+      "evidence": "After step 3 the `ps --status running -q livekit` command prints nothing, because the run itself stopped the container. Repeating the block after a failed step 4 or a second attempt therefore gives 'no', and step 14 then skips `start`. The id is also easy to miss when the block is pasted whole, since steps 3 and 4 and the backend log follow it. Fix: say 'write this down on the first pass only; never change yes to no', and put step 2 in its own code block.",
+      "test": "pr167-opus-r2-sequence.sh, 'step 2 repeated after step 3': empty output, rc=0",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-343",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/scripts/check_two_phone_run.py",
+      "line": 157,
+      "title": "Tests do not cover three parts of the helper's new check",
+      "evidence": "Three helper mutants keep the Helper class green: && changed to || (either setting alone is accepted), the two-container refusal removed, and lk_project changed to the shared 'yaarian'. The docker double ignores the filter labels and always supplies both settings or neither. The shipped helper is correct in all three cases. The jest double was updated but has no refusal test. Fix: add faults for force_tcp only, node IP only and two ids, and make the double answer only for project=yaarian-two-phone.",
+      "test": "pr167-opus-r2-helper.sh, mutants and_to_or, accept_two, wrong_project (suite rc=0)",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-344",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+      "line": 66,
+      "title": "Section B does not say where to run its Pass commands",
+      "evidence": "The block ends with the backend in the foreground of T1, so Pass 1 and Pass 2 need another terminal. The section names only T1, and the `docker compose -f infra/...` commands work only from projects/yaarian. Fix: 'in T3, from projects/yaarian/'.",
+      "test": "Read of two-phone-run.md:45-77",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-345",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+      "line": 156,
+      "title": "Step 14 says Postgres and Redis are left running 'as before the run', which is not always true",
+      "evidence": "Section B step 1 starts them when they were down, and step 14 has no instruction for that case. The shared stack was in fact down when this review began. Related: line 39 says they are 'never recreated', which holds only with the original YAARIAN_* ports: the rendered Postgres config hash equals the running container's with default ports and differs with another YAARIAN_PG_PORT. The step 1 comment does warn about ports. Fix: 'left running, even if this run started them'.",
+      "test": "docker compose config --hash postgres, with and without YAARIAN_PG_PORT=15432, against the container label",
+      "decision": null
+    }
+  ]
+}

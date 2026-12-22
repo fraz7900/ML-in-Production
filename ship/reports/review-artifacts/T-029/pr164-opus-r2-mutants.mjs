@@ -1,5 +1,5 @@
 // Usage: node pr164-opus-r2-mutants.mjs <worktree> <mutant> [old:<sha>:<test> ...] <test ...>
-// Copies services/backend of the worktree to <worktree>/data/r2/<mutant>, applies the mutant, runs the named test files.
+// Copies services/backend of the worktree to <worktree>/data/r2b/<mutant>, applies the mutant, runs the named test files.
 // `old:<sha>:<test>` runs that commit's version of the test file (as <test>-old) on the same mutant.
 // `ext:<file>` copies an artifact test beside the sources and runs it.
 import { execFileSync, spawnSync } from "node:child_process";
@@ -37,14 +37,29 @@ const M = {
   defaultAuthOpen: [[R, "if (protocol !== EVENT_PROTOCOL) await keyedActiveFriendship(db, friendship.id, account);", ""]],
   // D-236: legacy PUT under P shared
   putShared: [["consent/off.ts", 'friendship.account_b], "exclusive")', 'friendship.account_b], "shared")']],
+  // ---- added by the reviewer that finished round 2
+  // 2441: the clock is read once, before the lock (the check itself stays after it)
+  clockBeforeLock: [[C, `  ${LOCKED}`, `  const arrived = Date.now();\n  ${LOCKED}`], [C, "Date.now() >= offered.expiresAt", "arrived >= offered.expiresAt"]],
+  // 2442: the toggles read before the warm-up write, the warm-up after it
+  getTogglesFirst: [[R, "      await warmUp(db, friendship, await dbNow(db), deliver, services);\n      const facts", "      const enabled = await consents(db, id);\n      await warmUp(db, friendship, await dbNow(db), deliver, services);\n      const facts"],
+    [R, "facts.mine, facts.theirs, facts.warmed);\n      return v2", "enabled.has(me), enabled.has(otherFriend(friendship, me)), facts.warmed);\n      return v2"]],
+  // 2443: only side b's warm event is stale / no warm event / the event twice
+  warmEventStaleB: [[R, "queueConsent(deliver, delivery, row, account, state);", "queueConsent(deliver, delivery, account === account_b ? friendship : row, account, state);"]],
+  warmEventLost: [[R, "      queueConsent(deliver, delivery, row, account, state);\n", ""]],
+  warmEventTwice: [[R, "      queueConsent(deliver, delivery, row, account, state);\n", "      queueConsent(deliver, delivery, row, account, state);\n      queueConsent(deliver, delivery, row, account, state);\n"]],
+  // 2401: the GET reads its facts before the friendship check instead of after the last wait
+  mutualNoStamp: [[R, " || facts.friendship[stamp] !== friendship[stamp]", ""]],
+  mutualNoCheck: [[R, "          await keyedActiveFriendship(fresh, id, friend);\n", ""]],
+  // D-236: PUT's keys taken after the first read of the toggles is not expressible; the era fence dropped instead
+  putNoEra: [[R, "      await readServingEra(db, config.CONSENT_ERA); // D-180 fence: first, so the barrier and consent writers share one lock order\n      // Legacy routes", "      // Legacy routes"]],
 };
 const [W, name, ...args] = process.argv.slice(2);
-const from = `${W}/projects/yaarian`, dir = `${W}/data/r2/${name}/projects/yaarian`;
+const from = `${W}/projects/yaarian`, dir = `${W}/data/r2b/${name}/projects/yaarian`;
 if (!existsSync(dir)) {
   mkdirSync(`${dir}/services`, { recursive: true });
   if (name.startsWith("at-")) { // the sources of a commit, unmodified: at-<sha>
     const tar = execFileSync("git", ["-C", W, "archive", name.slice(3), "projects/yaarian/services/backend"], { maxBuffer: 1 << 28 });
-    execFileSync("tar", ["-x", "-C", `${W}/data/r2/${name}`], { input: tar });
+    execFileSync("tar", ["-x", "-C", `${W}/data/r2b/${name}`], { input: tar });
   } else cpSync(`${from}/services/backend`, `${dir}/services/backend`, { recursive: true });
   for (const entry of ["package.json", "tsconfig.base.json", "DEPENDENCIES.md"]) if (existsSync(`${from}/${entry}`)) cpSync(`${from}/${entry}`, `${dir}/${entry}`);
   for (const entry of ["packages", "infra", "node_modules"]) symlinkSync(`${from}/${entry}`, `${dir}/${entry}`);
