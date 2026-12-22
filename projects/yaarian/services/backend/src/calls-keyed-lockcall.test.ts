@@ -9,8 +9,8 @@ import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { lockCall } from "./calls/routes.js";
-import { lockPairKeys, shareAccountRows, transact } from "./db.js";
-import { PairLockScenario, type Role, type Suite, type User } from "./pair-lock-harness.js";
+import { lockMembership, lockPairKeys, shareAccountRows, transact } from "./db.js";
+import { PairLockScenario, tableLock, type Role, type Suite, type User } from "./pair-lock-harness.js";
 import type { Media } from "./rooms/media.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
@@ -97,6 +97,17 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
   }
   const messagesFrom = async (id: string, user: User) => Number((await suite.pool.query<{ n: string }>(
     "SELECT count(*) AS n FROM messages WHERE friendship_id = $1 AND sender = $2", [id, user.accountId])).rows[0]!.n);
+  // The number of rows one probe transaction gets; it rolls back at once, so a granted lock is not kept.
+  async function probeRows(sql: string, args: unknown[]) {
+    const probe = await s.role("probe").pool.connect();
+    try {
+      await probe.query("BEGIN");
+      return (await probe.query(sql, args)).rowCount;
+    } finally {
+      await probe.query("ROLLBACK").catch(() => undefined);
+      probe.release();
+    }
+  }
 
   // A v3 GET writes nothing and its reply is held to t+2 s: V's request is complete when it gave back as many pool connections
   // as its idle twin did (F-T-029-1003, as in consent-s2a-locks.test.ts).
@@ -111,8 +122,9 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
   }
 
   // T-029 S4: the mint's probe RPC now runs BEFORE its locks, so a parked probe holds nothing (rooms-s4.test.ts). A mint that holds
-  // its locks (A S, P S, the account key share, the call row) is parked at its call_participants INSERT instead: the same held-lock
-  // state the probe park produced on main. D-155 item 2: a schedule change only, every assertion below is unchanged.
+  // its locks (A S, P S, the call row) is parked at its call_participants INSERT instead: the same held-lock state the probe park
+  // produced on main. D-155 item 2: a schedule change only, every assertion below is unchanged. The table lock stops the INSERT
+  // before its foreign-key checks, so the parked mint holds no account row (T-029 S5c).
   async function parkMintWithLocks(friend: Role, callId: string, user: User) {
     const gate = await s.hold(s.role("mintgate"), ["LOCK TABLE call_participants IN SHARE ROW EXCLUSIVE MODE"]);
     const minting = await s.park(friend, () => mintToken(friend, callId, user), s.role("mintgate"));
@@ -156,8 +168,8 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
       expect(minting.done).toBe(false);
     });
 
-    // D-215 rows with F's G-F mint parked under lockCall (at its call_participants INSERT since S4) (A S, P S, account KEY SHARE, call FU; never account FU).
-    // Mutant "lockCall = main's lockAccounts" turns (i) above and (ii) red; "KS removed" turns the legacy-consent control red.
+    // D-215 rows with F's G-F mint parked under lockCall (at its call_participants INSERT since S4) (A S, P S, call FU; no account row
+    // lock since S5c). Mutant "lockCall = main's lockAccounts" turns (i) above and (ii) red.
     async function parkedMint() {
       const made = await scenario();
       const friend = s.role("friend");
@@ -184,21 +196,22 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
       if (verdict.kind === "completed") expect([twin.statusCode, (await verdict.response).statusCode]).toEqual([201, 201]);
     });
 
-    // F-T-029-1703 and 1721, re-targeted by S5a and again by S5b (D-155 item 2, a schedule change): no route takes an account FOR UPDATE
-    // any more (the report took the mint's KEY SHARE in S5a, the legacy consent routes took the pair keys in S5b), so the control is a
-    // probe: a FOR UPDATE on G's account row, with a short lock timeout, cannot be granted while F's mint is parked, which shows
-    // that the mint holds G's account row (its transitional key share) until S5c removes it.
-    it("positive control: a FOR UPDATE probe on G's account row waits for F's parked mint (the account key share is held)", async () => {
-      const { g } = await parkedMint();
-      const probe = await s.role("probe").pool.connect();
-      try {
-        await probe.query("BEGIN");
-        await probe.query("SET LOCAL lock_timeout = '1s'");
-        await expect(probe.query("SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [g.accountId])).rejects.toMatchObject({ code: "55P03" });
-      } finally {
-        await probe.query("ROLLBACK").catch(() => undefined);
-        probe.release();
-      }
+    // F-T-029-1703 and 1721, reversed by S5c (D-155 item 2: the expectation is the opposite on purpose). Until S5c the parked mint
+    // held a key share on both account rows, so a FOR UPDATE probe on G's row failed with 55P03. That share is gone: the probe is
+    // granted. Mutant "lockCall takes shareAccountRows again" turns this red.
+    it("a FOR UPDATE probe on F's and G's account rows is granted while F's mint is parked (no account row lock, S5c)", async () => {
+      const { f, g, friend, minting } = await parkedMint();
+      expect(await probeRows("SELECT 1 FROM accounts WHERE id = ANY($1) FOR UPDATE NOWAIT", [[f.accountId, g.accountId]])).toBe(2);
+      expect(await s.blockedBackends(friend, s.role("mintgate"))).toHaveLength(1);
+      expect(minting.done).toBe(false);
+    });
+
+    // The probe above means nothing unless the mint really is parked and holding something: the same probe on its call row fails.
+    it("positive control: F's parked mint holds its call row, so the same probe on the call row fails with 55P03", async () => {
+      const { callId, friend, minting } = await parkedMint();
+      await expect(probeRows("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE NOWAIT", [callId])).rejects.toMatchObject({ code: "55P03" });
+      expect(await s.blockedBackends(friend, s.role("mintgate"))).toHaveLength(1);
+      expect(minting.done).toBe(false);
     });
 
     it("positive control: a conflicting lock held by F's side makes V wait", async () => {
@@ -210,10 +223,12 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
     });
   });
 
-  // D-215 / F-T-029-1641, level order: the account key share (level 6) comes before the call row (level 9). A legacy transaction
-  // that holds the account rows FOR UPDATE and then needs the call row must queue the mint at the account rows, never behind
-  // the call row it already holds. With the key share taken after the call FU the two wait on each other (40P01).
-  it("a legacy account FOR UPDATE holder that then locks the call row does not deadlock with a mint", async () => {
+  // The legacy-order row of D-215 / F-T-029-1641, re-pointed by S5c (D-155 item 2). Until S5c the holder took the account rows FOR
+  // UPDATE by hand, as the legacy routes did; no route does that any more, and the mint takes no account row lock that could order it
+  // against such a holder. The order that remains is membership's (block): the pair key P exclusive first, then the call row. The
+  // holder takes it through the real lockMembership. The mint must queue at the pair key, never holding the call row the holder
+  // wants: mutant "lockCall takes the call row before the pair keys" deadlocks (40P01). The pg_locks row shows where it is parked.
+  it("a membership holder (P exclusive) that then locks the call row does not deadlock with a mint", async () => {
     const { f, v, id } = await pair();
     const callId = await liveCall(v, f, id);
     const [holder, minter] = [s.role("holder"), s.role("minter")];
@@ -222,7 +237,7 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
     const held = new Promise<void>((resolve) => { holding = resolve; });
     const gate = new Promise<void>((resolve) => { proceed = resolve; });
     const legacy = s.start(() => transact(holder.pool, async (db) => {
-      await db.query('SELECT 1 FROM accounts WHERE id = ANY($1) ORDER BY id COLLATE "C" FOR UPDATE', [[f.accountId, v.accountId]]);
+      await lockMembership(db, f.accountId, v.accountId);
       holding();
       await gate;
       await db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [callId]);
@@ -230,14 +245,36 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
     }));
     await held;
     const mint = await s.park(minter, () => mintToken(minter, callId, f), holder);
+    const waiting = await suite.pool.query(
+      "SELECT locktype, mode, classid::bigint > 0 AS pair_key FROM pg_locks WHERE NOT granted AND pid = ANY($1)",
+      [await s.blockedBackends(minter, holder)]);
+    expect(waiting.rows).toEqual([{ locktype: "advisory", mode: "ShareLock", pair_key: true }]);
     proceed();
     expect(await legacy.promise).toBe("locked");
     expect((await mint.promise).statusCode).toBe(200);
   });
 
-  // Join-check re-entry (D-215, S4): the join check holds A S, P S, the account key share and the call row when it calls lockCall,
-  // and a mint is already queued behind it. lockCall's keys, key share and call FU are re-acquisitions of locks the check holds,
-  // granted at once, so the check decides without waiting for the queued mint, and the mint then gets 200. (Until S4 the prelock
+  // T-029 S5c: POST /v1/calls parked at its calls INSERT (before the insert's foreign-key checks) holds its keys and no account row.
+  // Mutant "POST takes shareAccountRows again" turns the first probe red; the second proves POST is parked holding its call key C.
+  it("a POST parked at its calls INSERT leaves both account rows free and holds the pair's call key", async () => {
+    const { f, v, id } = await pair();
+    const [holder, poster] = [s.role("holder"), s.role("poster")];
+    const gate = await s.hold(holder, [tableLock("calls")]);
+    const posting = await s.park(poster, () => s.send(poster, "POST", "/v1/calls", f, { friendshipId: id }), holder);
+    const parked = await suite.pool.query<{ query: string }>(
+      "SELECT query FROM pg_stat_activity WHERE pid = ANY($1)", [await s.blockedBackends(poster, holder)]);
+    expect(parked.rows).toEqual([{ query: expect.stringContaining("INSERT INTO calls") }]);
+    expect(await probeRows("SELECT 1 FROM accounts WHERE id = ANY($1) FOR UPDATE NOWAIT", [[f.accountId, v.accountId]])).toBe(2);
+    expect(await probeRows(`SELECT 1 FROM (SELECT min(lock_seq) AS lo, max(lock_seq) AS hi FROM accounts WHERE id = ANY($1)) k
+      WHERE pg_try_advisory_xact_lock_shared(k.lo, -k.hi)`, [[f.accountId, v.accountId]])).toBe(0);
+    expect(posting.done).toBe(false);
+    await gate.release();
+    expect((await posting.promise).statusCode).toBe(201);
+  });
+
+  // Join-check re-entry (D-215, S4): the join check holds A S, P S, the account key share (its own until S5d) and the call row when
+  // it calls lockCall, and a mint is already queued behind it. lockCall's keys and call FU are re-acquisitions of locks the check
+  // holds, granted at once, so the check decides without waiting for the queued mint, and the mint then gets 200. (Until S4 the prelock
   // held the account rows FOR UPDATE; the schedule and the assertions are unchanged, D-155 item 2.)
   it("join-check re-entry: lockCall under the keys, account KS and call FU prelock is granted while a mint is queued behind it", async () => {
     const { f, v, id } = await pair();

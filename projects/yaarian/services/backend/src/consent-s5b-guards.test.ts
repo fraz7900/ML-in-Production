@@ -7,6 +7,7 @@
 import { randomUUID } from "node:crypto";
 
 import { RegisterResponse } from "@yaarian/shared";
+import { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "./app.js";
@@ -19,6 +20,9 @@ const until = async (condition: () => boolean | Promise<boolean>, ms = 6_000) =>
   }
 };
 const settle = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+// The backends waiting on an advisory key that backend $1 holds, and on no other key (F-T-029-2462).
+const WAITERS_BEHIND = `SELECT count(*)::int AS n FROM pg_locks w JOIN pg_locks h USING (locktype, database, classid, objid, objsubid)
+  WHERE h.locktype = 'advisory' AND h.granted AND NOT w.granted AND h.pid = $1`;
 
 describe.skipIf(skipDbTests)("T-029 S5b legacy guards H-122 and H-123 (requires compose; YAARIAN_DB_TESTS=0 skips)", { timeout: 60_000 }, () => {
   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
@@ -54,20 +58,45 @@ describe.skipIf(skipDbTests)("T-029 S5b legacy guards H-122 and H-123 (requires 
   const mutualPushes = (account: string) => pushes.filter((push) => push.account === account && push.kind === "consent.mutual").length;
   const on = (id: string, who: RegisterResponse) => send("PUT", `/v1/friendships/${id}/call-consent`, who, { friendshipId: id, enabled: true });
 
+  // Two sessions of this database waiting on an advisory key that is not the pair's, for as long as the returned stop() is not called.
+  async function unrelatedWaiters() {
+    const pool = new Pool({ connectionString: suite.config.DATABASE_URL, max: 3 });
+    const [gate, ...waiters] = await Promise.all([pool.connect(), pool.connect(), pool.connect()]);
+    const lock = "SELECT pg_advisory_xact_lock($1::bigint)";
+    await gate!.query("BEGIN");
+    await gate!.query(lock, [1]);
+    const { pid } = (await gate!.query<{ pid: number }>("SELECT pg_backend_pid() AS pid")).rows[0]!;
+    const waiting = waiters.map((waiter) => waiter.query(lock, [1]));
+    await until(async () => (await suite.pool.query<{ n: number }>(WAITERS_BEHIND, [pid])).rows[0]!.n === 2);
+    return async () => {
+      await gate!.query("ROLLBACK");
+      await Promise.allSettled(waiting);
+      for (const client of [gate!, ...waiters]) client.release();
+      await pool.end();
+    };
+  }
+
   it("H-123 (legacy): both OFF, both ON PUTs parked at the pair key and released together: both commit, exactly one mutual rise", async () => {
     const f = await friends(true);
+    const stop = await unrelatedWaiters();
     const holder = await suite.pool.connect();
+    const requests: Array<ReturnType<typeof on>> = [];
     try {
       await holder.query("BEGIN");
       await holder.query("SELECT pg_advisory_xact_lock(min(lock_seq), max(lock_seq)) FROM accounts WHERE id = ANY($1)", [[f.a.accountId, f.b.accountId]]);
-      const waiting = "SELECT count(*)::int AS n FROM pg_locks WHERE locktype = 'advisory' AND NOT granted AND database = (SELECT oid FROM pg_database WHERE datname = current_database())";
-      const requests = [on(f.id, f.a), on(f.id, f.b)];
-      await until(async () => (await suite.pool.query<{ n: number }>(waiting)).rows[0]!.n === 2);
+      const { pid } = (await holder.query<{ pid: number }>("SELECT pg_backend_pid() AS pid")).rows[0]!;
+      const waiting = async () => (await suite.pool.query<{ n: number }>(WAITERS_BEHIND, [pid])).rows[0]!.n;
+      expect(await waiting(), "unrelated advisory waiters do not count").toBe(0);
+      requests.push(on(f.id, f.a), on(f.id, f.b));
+      await until(async () => await waiting() === 2);
       await holder.query("ROLLBACK");
       const replies = await Promise.all(requests);
       expect(replies.map((reply) => reply.statusCode)).toEqual([200, 200]);
     } finally {
+      await holder.query("ROLLBACK");
+      await Promise.allSettled(requests);
       holder.release();
+      await stop();
     }
     const { rows } = await suite.pool.query<{ n: number }>("SELECT count(*)::int AS n FROM consents WHERE friendship_id = $1", [f.id]);
     expect(rows[0]!.n).toBe(2);
@@ -78,11 +107,13 @@ describe.skipIf(skipDbTests)("T-029 S5b legacy guards H-122 and H-123 (requires 
 
   it("H-122 (legacy): five messages each before 24 h, both ON, then a call: ring and VoIP delivered, the warm-up event precedes the mutual one", async () => {
     const f = await friends(false);
-    const events: Array<{ account: string; warmedUp: boolean; mutual: boolean }> = [];
+    const events: Array<{ account: string; mine: boolean; warmedUp: boolean; mutual: boolean }> = [];
     const original = Delivery.prototype.event;
     vi.spyOn(Delivery.prototype, "event").mockImplementation(async function (this: Delivery, accounts, body, ...args) {
       if (body.type === "consent.updated" && body.state.friendshipId === f.id) {
-        for (const account of accounts) events.push({ account, warmedUp: body.state.warmedUp, mutual: body.state.mutual });
+        for (const account of accounts) {
+          events.push({ account, mine: body.state.mine, warmedUp: body.state.warmedUp, mutual: body.state.mutual });
+        }
       }
       return original.call(this, accounts, body, ...args);
     });
@@ -100,7 +131,10 @@ describe.skipIf(skipDbTests)("T-029 S5b legacy guards H-122 and H-123 (requires 
     await until(() => voips.includes(f.b.accountId));
     for (const account of [f.a.accountId, f.b.accountId]) {
       const mine = events.filter((event) => event.account === account);
-      const warm = mine.findIndex((event) => event.warmedUp);
+      // The warm-up event comes before the account's own ON, so it has mine=false; the echo of that ON is warmed up too and must not
+      // stand in for it (F-T-029-2463).
+      expect(mine.filter((event) => event.warmedUp && !event.mine), `${account} got one warm-up event`).toHaveLength(1);
+      const warm = mine.findIndex((event) => event.warmedUp && !event.mine);
       const mutual = mine.findIndex((event) => event.mutual);
       expect(warm, `${account} got a warm-up event`).toBeGreaterThanOrEqual(0);
       if (mutual >= 0) expect(warm).toBeLessThan(mutual);

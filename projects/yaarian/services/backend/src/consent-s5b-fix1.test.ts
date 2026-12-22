@@ -235,6 +235,49 @@ describe.skipIf(skipDbTests)("T-029 S5b fix 1: facts read before a wait (require
     expect((await confirm(s.role("after"), w, w.v, offer.receipt)).statusCode).toBe(200);
   });
 
+  // F-T-029-2481: warm by the projection with the edge not saved, and F's receipt (side b) from before the pair was warm. A held
+  // friendship row parks the warm-up write, the last wait of the GET.
+  async function parkedAtWarmUp() {
+    const w = await world();
+    const receipt = await receiptFor(w, w.f);
+    await warmByAge(w);
+    const gate = s.role("gate");
+    const held = await s.hold(gate, [["SELECT 1 FROM friendships WHERE id = $1 FOR NO KEY UPDATE", [w.id]]]);
+    return { w, receipt, gate, held };
+  }
+
+  it.each(["v1", "v2"] as const)("2481 %s GET waiting in the warm-up write shows V's v3 ON that commits during the wait", async (version) => {
+    const { w, gate, held } = await parkedAtWarmUp();
+    const viewer = s.role("viewer");
+    const get = await s.park(viewer, () => s.send(viewer, "GET", path(version, w.id), w.v), gate);
+    const on = await s.send(s.role("writer"), "PUT", path("v3", w.id), w.v, { friendshipId: w.id, enabled: true,
+      writer: randomUUID(), op: randomUUID(), writeSeq: 1, base: 0, era: suite.config.CONSENT_ERA });
+    expect(on.statusCode).toBe(200);
+    expect(get.done).toBe(false);
+    await held.release();
+    const reply = await get.promise;
+    expect(reply.statusCode).toBe(200);
+    expect(reply.json()).toMatchObject({ mine: true, mutual: false, warmedUp: true });
+  });
+
+  it("2481 F's warm event carries the generation of F's confirm that commits during the warm-up write's wait", async () => {
+    const { w, receipt, gate, held } = await parkedAtWarmUp();
+    const receipts: string[] = [];
+    const original = Delivery.prototype.event;
+    vi.spyOn(Delivery.prototype, "event").mockImplementation(async function (this: Delivery, accounts, body, authorize, offer, echo) {
+      if (body.type === "consent.updated" && accounts.includes(w.f.accountId) && offer) receipts.push(offer.receipt);
+      return original.call(this, accounts, body, authorize, offer, echo);
+    });
+    const [confirming, viewer] = [s.role("confirming"), s.role("viewer")];
+    const confirmed = await s.park(confirming, () => confirm(confirming, w, w.f, receipt), gate);
+    const get = await s.park(viewer, () => s.send(viewer, "GET", path("v2", w.id), w.v), confirming);
+    await held.release();
+    expect((await confirmed.promise).statusCode).toBe(200);
+    expect((await get.promise).statusCode).toBe(200);
+    await s.until("F's warm event", async () => receipts.length > 0);
+    expect(receipts.map((value) => openReceipt(value, w.f.accountId, w.id)?.generation)).toEqual(["1"]);
+  });
+
   // The legacy PUT reads the friendship and the toggles before some of its waits. That is safe only because it holds P EXCLUSIVE:
   // nothing that could change those facts (a confirm, a v3 write) gets past the pair keys until it commits.
   it("legacy PUT waiting in the warm-up write holds off V's confirm and F's v3 write at the pair keys", async () => {
