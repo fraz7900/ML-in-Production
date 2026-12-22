@@ -4,34 +4,41 @@
   "status": "done",
   "agent": {
     "role": "implementer",
-    "provider": "claude5/claude-sonnet-5-6",
-    "agent_id": "713764a6-bc2c-4be9-b344-6e418a5ba659"
+    "provider": "claude4/claude-sonnet-5-6",
+    "agent_id": "56b44fa4-2aa1-46b5-a30e-c899c04a0d88"
   },
-  "branch": "agent/T-029-s5d1-drop-ks-rooms",
-  "head_commit": "021901d6582f630c8385d279bacb9025c173ac9c",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s5d1",
+  "branch": "agent/T-029-s5b-fix1",
+  "head_commit": "26efbb2d20ff2d8be66958200095746350a776aa",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s5b",
   "files_changed": [
-    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/README.md",
+    "projects/yaarian/services/backend/src/consent-receipts.test.ts",
+    "projects/yaarian/services/backend/src/consent-s5b-dispatch.test.ts",
+    "projects/yaarian/services/backend/src/consent-s5b-fix1.test.ts",
+    "projects/yaarian/services/backend/src/consent-s5b-keyed.test.ts",
+    "projects/yaarian/services/backend/src/consent/confirmation.ts",
+    "projects/yaarian/services/backend/src/consent/facts.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts",
+    "projects/yaarian/services/backend/src/lock-sites.consent-s5b.test.ts",
     "projects/yaarian/services/backend/src/lock-sites.ts",
-    "projects/yaarian/services/backend/src/lock-sites.rooms-s4.test.ts",
-    "projects/yaarian/services/backend/src/lock-sites.test.ts",
-    "projects/yaarian/services/backend/src/rooms-s4.test.ts",
-    "projects/yaarian/services/backend/src/join-check.test.ts",
-    "projects/yaarian/services/backend/src/join-schedule.test.ts",
-    "projects/yaarian/services/backend/docs/join-check.md"
+    "projects/yaarian/services/backend/src/pair-lock-deadlock.test.ts"
   ],
   "commands_run": [
-    "npx vitest run <named files> (backend)",
     "npm run typecheck",
-    "npm run lint"
+    "npm run lint",
+    "npx vitest run --no-file-parallelism (backend, shared)",
+    "npm test (mobile)",
+    "bash scripts/check.sh",
+    "gh pr checks 164"
   ],
-  "test_output_tail": "S5d-1 head 021901d, accepted as WIP. join-check + join-check-doc 44/44, 6 of 6 runs; typecheck, lint clean. F-T-019-1201 mutants M2 call row before pair keys, M3 pair keys dropped, M4 no budget refresh before call row: all red. NOT run: full suite (after #164 and S5c are merged up), scripts/check.sh, webhook-stack test.",
+  "test_output_tail": "S5b fix pass 1, PR #164 head 26efbb2 (merge of main 53038b7). Backend full serial: 1186 passed, 2 failed, 15 skipped of 1203 (117 files passed, 2 failed, 1 skipped). Reds, all timeouts: consent-ordering-migration backfill test (5 s), room-generation migration-010 test (5 s) and its beforeAll hook (15 s, 5 tests skipped); rerun alone 1/1 and 6/6 passed. Shared 331/331. Mobile 1057 passed, 10 todo. scripts/check.sh exit 0. CI on 26efbb2: check 3.11, check 3.12, yaarian pass. Not verified: Opus expiry and stale-receipt probes against the fix; message-list, lost-edge and queued-event variants of 2443 on main; client handling of the superseded-offer 409. dcg 290180 (a redirect to a variable path, file written with the Write tool instead).",
   "metrics_files": [],
   "assumptions": [
-    "F-T-019-1201 holders now release on observed waits (budget 4000 ms, 2000 ms spent in the first wait) and a poll asserts the call-row wait ends with the budget; final assertions unchanged.",
-    "lock-sites.test.ts fixture file rooms/cleanup.ts renamed to cleanup.ts (D-155 item 2); no assertion changed.",
-    "calls/routes.ts:56 comment and the hand-built shareAccountRows prelocks in calls-keyed-lockcall.test.ts and pair-lock-deadlock.test.ts left for S5d-2 (orchestrator)."
+    "Legacy PUT keeps several reads before its last wait: era row FOR SHARE and P EXCLUSIVE are held from before the first read to COMMIT. Design consult (design-opus-claude5, agent 7c05beb9) agreed; accepted by the orchestrator in D-236.",
+    "Size accepted as test-heavy (D-236). Against main 53038b7: production +68 -30, tests +981 -35, test-only scanner lock-sites.ts +28 -7, README +1 -1.",
+    "2401 remaining case: a confirm that commits after the read, or between PUT's commit and its own event, leaves a stale offer; the receipt answers 409 and a fresh GET recovers.",
+    "Backlog, no code change: 2402; textual scan limits from 2403 (split string literal, redeclared callee name); possible v3 mint state/generation skew (read only, unverified)."
   ],
   "open_questions": [],
-  "written_at": "2026-12-22T04:28:04.277803+00:00"
+  "written_at": "2026-12-22T04:55:33.367756+00:00"
 }

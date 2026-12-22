@@ -41,7 +41,19 @@ describe.skipIf(skipDbTests)("PR164 opus round-2 probes", { timeout: 120_000 }, 
   it("S random mix of confirm, GET, PUT v1/v2/v3, chat, list, call, report, sweep, then a block", async () => {
     const before = await deadlocks();
     const tally = new Map<string, number>();
-    const bodies: string[] = [];
+    const bodies: string[] = [], errors: string[] = [], hooked = new Set<Role>();
+    // The database error behind a reply, and how long the request ran. 55P03 after 3 s is the v2 lock_timeout working as specified.
+    const observed = (name: string) => {
+      const role = s.role(name);
+      if (!hooked.has(role)) {
+        hooked.add(role);
+        role.app.addHook("onError", async (request, reply, error) => {
+          const code = (error as { code?: string }).code;
+          if (!(error as { status?: number }).status) errors.push(`${request.method} ${request.routeOptions.url} ${code} ${error.message} ${Math.round(reply.elapsedTime)}ms`);
+        });
+      }
+      return role;
+    };
     for (let round = 0; round < 12; round++) {
       const [v, f] = await s.users(2) as [User, User];
       const id = await s.befriend(v, f);
@@ -53,7 +65,7 @@ describe.skipIf(skipDbTests)("PR164 opus round-2 probes", { timeout: 120_000 }, 
         tally.set(key, (tally.get(key) ?? 0) + 1);
         if (reply.statusCode >= 500 && !(name === "v3" && reply.statusCode === 503)) bodies.push(`${key} ${reply.body}`);
       }));
-      const roles = [s.role("one"), s.role("two"), s.role("three")];
+      const roles = ["one", "two", "three"].map((name) => observed(name));
       for (let i = 0; i < 24; i++) {
         const role = roles[i % 3]!, who = Math.random() < 0.5 ? v : f, on = Math.random() < 0.6;
         const kind = Math.floor(Math.random() * 9);
@@ -71,7 +83,8 @@ describe.skipIf(skipDbTests)("PR164 opus round-2 probes", { timeout: 120_000 }, 
       await Promise.all(jobs);
     }
     console.log(`PROBE S ${JSON.stringify(Object.fromEntries([...tally].sort()))} deadlocks ${await deadlocks() - before}`);
-    expect(bodies).toEqual([]);
+    console.log(`PROBE S errors ${JSON.stringify([...new Set(errors)].slice(0, 6))} replies ${JSON.stringify(bodies)}`);
+    expect(bodies.filter((body) => !/^(get2|put2|confirm):503/.test(body))).toEqual([]);
     expect(await deadlocks() - before).toBe(0);
   });
   // A receipt without saving the edge would need a GET, and a GET saves it: reset the edge afterwards.

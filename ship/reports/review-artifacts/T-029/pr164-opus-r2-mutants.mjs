@@ -42,10 +42,13 @@ const [W, name, ...args] = process.argv.slice(2);
 const from = `${W}/projects/yaarian`, dir = `${W}/data/r2/${name}/projects/yaarian`;
 if (!existsSync(dir)) {
   mkdirSync(`${dir}/services`, { recursive: true });
-  cpSync(`${from}/services/backend`, `${dir}/services/backend`, { recursive: true });
+  if (name.startsWith("at-")) { // the sources of a commit, unmodified: at-<sha>
+    const tar = execFileSync("git", ["-C", W, "archive", name.slice(3), "projects/yaarian/services/backend"], { maxBuffer: 1 << 28 });
+    execFileSync("tar", ["-x", "-C", `${W}/data/r2/${name}`], { input: tar });
+  } else cpSync(`${from}/services/backend`, `${dir}/services/backend`, { recursive: true });
   for (const entry of ["package.json", "tsconfig.base.json", "DEPENDENCIES.md"]) if (existsSync(`${from}/${entry}`)) cpSync(`${from}/${entry}`, `${dir}/${entry}`);
   for (const entry of ["packages", "infra", "node_modules"]) symlinkSync(`${from}/${entry}`, `${dir}/${entry}`);
-  for (const [file, a, b] of M[name]) {
+  for (const [file, a, b] of M[name] ?? []) {
     const path = `${dir}/services/backend/src/${file}`;
     const text = readFileSync(path, "utf8");
     if (text.split(a).length !== 2) { console.log(`MUTANT ${name}: anchor count ${text.split(a).length - 1} in ${file}`); process.exit(2); }
@@ -53,7 +56,8 @@ if (!existsSync(dir)) {
   }
 }
 const src = `${dir}/services/backend/src`;
-const tests = args.map((arg) => {
+const only = args.filter((arg) => arg.startsWith("-t:")).flatMap((arg) => ["-t", arg.slice(3)]);
+const tests = args.filter((arg) => !arg.startsWith("-t:")).map((arg) => {
   if (arg.startsWith("old:")) {
     const [, sha, test] = arg.split(":");
     const text = execFileSync("git", ["-C", W, "show", `${sha}:projects/yaarian/services/backend/src/${test}.test.ts`], { encoding: "utf8" });
@@ -63,7 +67,7 @@ const tests = args.map((arg) => {
   if (arg.startsWith("ext:")) { cpSync(arg.slice(4), `${src}/${basename(arg)}`); return basename(arg, ".test.ts"); }
   return arg;
 });
-const run = spawnSync("npx", ["vitest", "run", "--no-file-parallelism", ...tests.map((t) => `src/${t}.test.ts`)],
+const run = spawnSync("npx", ["vitest", "run", "--no-file-parallelism", ...tests.map((t) => `src/${t}.test.ts`), ...only],
   { cwd: `${dir}/services/backend`, encoding: "utf8", timeout: 540_000, env: { ...process.env, YAARIAN_DB_TESTS: "1" } });
 const lines = `${run.stdout}${run.stderr}`.replace(/\x1b\[[0-9;]*m/g, "").split("\n")
   .filter((line) => /^\s*(FAIL|Tests |Test Files)|^\s*\w*Error:|PROBE/.test(line)).map((line) => line.trim().slice(0, 260));
