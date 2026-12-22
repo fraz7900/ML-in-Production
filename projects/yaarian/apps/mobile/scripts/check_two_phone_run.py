@@ -5,6 +5,7 @@ No network, no phones: adb, node, docker and curl are shell-function doubles. Ad
 reviewer reproductions (F-T-020-101 to 110), plus a conflict case for F-T-020-104.
 """
 
+import json
 import re
 import shlex
 import subprocess
@@ -174,6 +175,58 @@ class Runbook(unittest.TestCase):
     def test_111(self):
         self.assertNotRegex(doc, r"export (JAVA_HOME|ANDROID_HOME)=~")
         self.assertNotRegex(doc, r"(?i)Nothing is installed or downloaded")
+
+
+class TwoPhoneCompose(unittest.TestCase):
+    """Parse `docker compose ... --profile media config --format json` (no container starts)."""
+
+    @staticmethod
+    def _compose_config(*files):
+        file_args = [arg for f in files for arg in ("-f", str(root / f))]
+        cmd = ["docker", "compose", *file_args, "--profile", "media", "config", "--format", "json"]
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=15, check=True)
+        return json.loads(result.stdout)
+
+    def _assert_loopback_ports(self, rendered):
+        for name, svc in rendered["services"].items():
+            for port in svc.get("ports", []):
+                self.assertEqual(port.get("host_ip"), "127.0.0.1", f"{name}: {port}")
+
+    def test_two_phone_override_config(self):
+        rendered = self._compose_config("infra/docker-compose.yml", "infra/docker-compose.two-phone.yml")
+        self._assert_loopback_ports(rendered)
+        livekit = rendered["services"]["livekit"]
+        cfg = json.loads(livekit["environment"]["LIVEKIT_CONFIG"])
+
+        self.assertEqual(cfg["rtc"]["node_ip"], "127.0.0.1")
+        self.assertIs(cfg["rtc"]["use_external_ip"], False)
+        self.assertIs(cfg["rtc"]["force_tcp"], True)
+        self.assertEqual(cfg["rtc"]["tcp_port"], 7881)
+        self.assertIs(cfg["room"]["auto_create"], False)
+
+        cmd = livekit["command"]
+        self.assertIn("--dev", cmd)
+        self.assertEqual(cmd[cmd.index("--bind") + 1], "0.0.0.0")
+        self.assertEqual(cmd[cmd.index("--node-ip") + 1], "127.0.0.1")
+        self.assertIn("--keys", cmd)
+        self.assertEqual(livekit["deploy"]["resources"]["limits"]["cpus"], 2)
+        self.assertEqual(livekit["deploy"]["resources"]["limits"]["memory"], "1073741824")
+
+        ports = [(p["protocol"], p["target"], p["published"]) for p in livekit["ports"]]
+        self.assertEqual(ports, [("tcp", 7880, "7880"), ("tcp", 7881, "7881")])
+
+    def test_base_compose_unchanged(self):
+        rendered = self._compose_config("infra/docker-compose.yml")
+        self._assert_loopback_ports(rendered)
+        livekit = rendered["services"]["livekit"]
+        cfg = json.loads(livekit["environment"]["LIVEKIT_CONFIG"])
+
+        self.assertIs(cfg["room"]["auto_create"], False)
+        self.assertNotIn("rtc", cfg)
+        self.assertNotIn("--node-ip", livekit["command"])
+
+        ports = [(p["protocol"], p["target"], p["published"]) for p in livekit["ports"]]
+        self.assertEqual(ports, [("tcp", 7880, "7880"), ("tcp", 7881, "7881"), ("udp", 7882, "7882")])
 
 
 if __name__ == "__main__":
