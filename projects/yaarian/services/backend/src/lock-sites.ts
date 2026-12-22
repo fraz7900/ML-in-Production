@@ -335,9 +335,10 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   const tokenRoute = all.find((segment) => segment.file === "rooms/routes.ts" && segment.name === "POST /V1/CALLS/:CALLID/TOKEN");
   if (tokenRoute) {
     const text = stripComments(tokenRoute.text);
-    const probe = text.search(/\bmedia\.probe\s*\(/);
+    const probes = [...text.matchAll(/\bmedia\.probe\s*\(/g)].map((found) => found.index!);
     const lock = text.search(/\blockCall\s*\(/);
-    if (probe === -1 || lock === -1 || probe > lock) {
+    // Every probe site, not only the first (F-T-029-1823): a second probe in the locked callback is an RPC under the locks.
+    if (probes.length === 0 || lock === -1 || probes.some((probe) => probe > lock)) {
       out.push(violation("S0-10 the mint's room probe (an RPC) is taken before lockCall, never under the call locks", tokenRoute, tokenRoute.name));
     }
   }

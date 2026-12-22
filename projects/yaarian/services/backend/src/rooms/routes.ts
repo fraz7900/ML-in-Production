@@ -10,10 +10,11 @@ import {
   callDeadline, expireCall, lockCall, relationship, sendRoomProvisioning, settleRoomProvisioning,
 } from "../calls/routes.js";
 import { warmedProjection } from "../consent/warmup.js";
-import { dbNow, one } from "../db.js";
+import { dbNow, one, snapshot as snapshotOf } from "../db.js";
 import { change } from "../delivery.js";
 import { HttpError, param } from "../http.js";
 import type { Services } from "../services.js";
+import { mintPrecheck } from "./mint-precheck.js";
 import { readMintSnapshot, needsProbe, sameMintSnapshot } from "./mint-snapshot.js";
 import { isStaleRoom, pendingProvisioning, queueRoomCleanup, reserveProvisioning, roomCleanupExists } from "./media.js";
 
@@ -30,17 +31,14 @@ export function registerRooms(app: FastifyInstance, services: Services): void {
     const id = param(request, "callId", CallId);
     if (request.body !== undefined) throw new HttpError(400, "invalid_request");
     await rate.check("tokens", me);
-    // T-029 S4 (design section 3, class "Call mutation"): the room probe is an RPC, so it runs BEFORE the locks, against a plain
-    // snapshot of the call. Under the locks the mint re-reads that snapshot in one statement; if the call state or the room
-    // generation moved, the probe describes something older and is repeated once. Nothing waits on LiveKit while a key or a
-    // row lock is held.
+    // T-029 S4 (design section 3, class "Call mutation"): first a plain-read refusal (F-T-029-1821, 1822, 1843: a requester that is
+    // refused for its own or the pair's state waits on nobody and costs no LiveKit call), then the room probe, an RPC, BEFORE the
+    // locks and against the snapshot that refusal read. Under the locks the mint re-reads that snapshot in one statement; if the call
+    // state or the room generation moved, the probe describes something older and is repeated once. Nothing waits on LiveKit while a
+    // key or a row lock is held.
     const probeBeforeLocks = async () => {
-      const snapshot = await readMintSnapshot(pool, id);
-      if (!snapshot || (me !== snapshot.caller && me !== snapshot.callee)) throw new HttpError(404, "not_found");
-      // A session that did not win the accept is refused under the lock without any room work; it needs no probe either.
-      const refused = snapshot.state === "accepted" && me === snapshot.callee
-        && !isAcceptingSession(snapshot.accept_session_digest, id, session.tokenHash);
-      const room = !refused && needsProbe(snapshot) ? await services.media.probe(id).catch(() => undefined) : undefined;
+      const snapshot = await snapshotOf(pool, (db) => mintPrecheck(db, services, id, me, session.tokenHash));
+      const room = needsProbe(snapshot) ? await services.media.probe(id).catch(() => undefined) : undefined;
       return { snapshot, room };
     };
     const mintOnce = ({ snapshot, room }: Awaited<ReturnType<typeof probeBeforeLocks>>, repair: boolean) => change(pool, async (db, deliver) => {
