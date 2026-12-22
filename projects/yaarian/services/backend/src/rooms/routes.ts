@@ -9,12 +9,17 @@ import { bearerSession, isAcceptingSession } from "../calls/accept-session.js";
 import {
   callDeadline, expireCall, lockCall, relationship, sendRoomProvisioning, settleRoomProvisioning,
 } from "../calls/routes.js";
-import { warmUp } from "../consent/routes.js";
-import { dbNow, one } from "../db.js";
+import { warmedProjection } from "../consent/warmup.js";
+import { dbNow, one, snapshot as snapshotOf } from "../db.js";
 import { change } from "../delivery.js";
 import { HttpError, param } from "../http.js";
 import type { Services } from "../services.js";
+import { mintPrecheck } from "./mint-precheck.js";
+import { readMintSnapshot, needsProbe, sameMintSnapshot } from "./mint-snapshot.js";
 import { isStaleRoom, pendingProvisioning, queueRoomCleanup, reserveProvisioning, roomCleanupExists } from "./media.js";
+
+// One probe, then one retry from a fresh probe when the recheck under the locks fails.
+const MINT_PROBE_ATTEMPTS = 2;
 
 export function registerRooms(app: FastifyInstance, services: Services): void {
   const { pool, config, rate } = services;
@@ -26,15 +31,28 @@ export function registerRooms(app: FastifyInstance, services: Services): void {
     const id = param(request, "callId", CallId);
     if (request.body !== undefined) throw new HttpError(400, "invalid_request");
     await rate.check("tokens", me);
-    const mint = (repair: boolean) => change(pool, async (db, deliver) => {
+    // T-029 S4 (design section 3, class "Call mutation"): first a plain-read refusal (F-T-029-1821, 1822, 1843: a requester that is
+    // refused for its own or the pair's state waits on nobody and costs no LiveKit call), then the room probe, an RPC, BEFORE the
+    // locks and against the snapshot that refusal read. Under the locks the mint re-reads that snapshot in one statement; if the call
+    // state or the room generation moved, the probe describes something older and is repeated once. Nothing waits on LiveKit while a
+    // key or a row lock is held.
+    const probeBeforeLocks = async () => {
+      const { snapshot, due } = await snapshotOf(pool, (db) => mintPrecheck(db, services, id, me, session.tokenHash));
+      // A call past its ring window or deadline is never probed: the locked path expires it (F-T-029-1901).
+      const room = needsProbe(snapshot) && !due ? await services.media.probe(id).catch(() => undefined) : undefined;
+      return { snapshot, room };
+    };
+    const mintOnce = ({ snapshot, room }: Awaited<ReturnType<typeof probeBeforeLocks>>, repair: boolean) => change(pool, async (db, deliver) => {
       const { call, accounts, friendship, now } = await lockCall(db, id, me);
+      const current = await readMintSnapshot(db, id);
+      if (!current || !sameMintSnapshot(snapshot, current)) return { outdated: true as const };
       const fresh = await expireCall(db, services, deliver, call, now);
       // Only the callee session that won the accept may mint, on every attempt including a repair retry (D-112,
       // accept-marker-design.md). A different session or an unknown winner gets the generic refusal before any room work.
       if (fresh.state === "accepted" && me === call.callee &&
         !isAcceptingSession(fresh.accept_session_digest, id, session.tokenHash)) throw new HttpError(403, "not_accepted", true);
       if (fresh.cleanupPending) throw new HttpError(503, "internal", true);
-      const warmed = await warmUp(db, friendship, now, deliver, services);
+      const warmed = await warmedProjection(db, friendship.id, services.config.warmup, now); // F-T-029-1423: the one projection, a read
       const eligibility = roomTokenEligibility({
         ...await relationship(db, friendship, accounts, call.caller, call.callee, warmed),
         requesterIsParticipant: true,
@@ -59,13 +77,12 @@ export function registerRooms(app: FastifyInstance, services: Services): void {
         ON CONFLICT (call_id, account_id) DO UPDATE SET identity = call_participants.identity RETURNING identity
       `, [id, me, newOpaqueId("cp")]);
       await requireTime();
-      const room = await services.media.probe(id).catch(() => undefined);
-      await requireTime();
+      // The probe was taken before the locks; the snapshot compare above proves it describes this generation.
       if (room === undefined) throw new HttpError(503, "internal");
       const pending = await pendingProvisioning(db, id);
       if (pending) {
         if (room?.nonce !== pending.nonce) throw new HttpError(503, "internal");
-        // The SID comes from this probe, taken under the call lock for the attempt's own nonce, never from an event.
+        // The SID comes from this probe, matched to the attempt's own nonce under the call lock, never from an event.
         const settled = await settleRoomProvisioning(db, deliver, services, fresh, pending, true, room.sid);
         if (settled.state !== "accepted") throw new HttpError(403, "not_accepted", true);
       } else if (!room) {
@@ -113,6 +130,14 @@ export function registerRooms(app: FastifyInstance, services: Services): void {
         token: jwt, serverUrl: config.LIVEKIT_URL, expiresAt: new Date(expiresAt).toISOString(),
       }) };
     });
+    const mint = async (repair: boolean) => {
+      for (let attempt = 0; attempt < MINT_PROBE_ATTEMPTS; attempt += 1) {
+        const result = await mintOnce(await probeBeforeLocks(), repair);
+        if (!("outdated" in result)) return result;
+      }
+      // The call kept changing under the probe: refuse with the reply for an uncertain room, issue no token.
+      throw new HttpError(503, "internal");
+    };
     const result = await mint(true);
     if (result.attempt) {
       await sendRoomProvisioning(services, result.call, result.attempt);

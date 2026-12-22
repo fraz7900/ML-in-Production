@@ -3,7 +3,7 @@
 // chat's own concurrency with block and request is covered by the 7-way P-deadlock in pair-lock.test.ts.
 import { expect, it } from "vitest";
 import { lockCall } from "./calls/routes.js";
-import { lockAccounts, transact } from "./db.js";
+import { lockPairKeys, shareAccountRows, transact } from "./db.js";
 import { PairLockScenario, type Role, type User } from "./pair-lock-harness.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
@@ -55,8 +55,8 @@ for (const operation of ["block", "request"] as const) {
   }, 20000);
 }
 
-// T-029 S3a: the join check holds the inbox row, the pair keys (lockAccounts), the account rows and the call row when it calls
-// lockCall, so lockCall takes the same keys again. A re-acquired key is granted at once even with an exclusive waiter queued
+// T-029 S3a, S4: the join check holds the inbox row, the pair keys (lockPairKeys shared), the account key share and the call row when
+// it calls lockCall, so lockCall takes the same keys again. (Until S4 it held the account rows FOR UPDATE: D-155 item 2, same schedule.) A re-acquired key is granted at once even with an exclusive waiter queued
 // (PostgreSQL counts a held lock locally), so a block waiting for P exclusive cannot invert the order.
 it.skipIf(skipDbTests)("P-deadlock: lockCall re-enters the pair keys the join check holds while a block waits for P exclusive", async () => {
   const suite = await isolatedDatabase();
@@ -72,7 +72,8 @@ it.skipIf(skipDbTests)("P-deadlock: lockCall re-enters the pair keys the join ch
     const prelocked = new Promise<void>((resolve) => { holding = resolve; });
     const gate = new Promise<void>((resolve) => { proceed = resolve; });
     const join = s.start(() => transact(joiner.pool, async (db) => {
-      await lockAccounts(db, a!.accountId, b!.accountId);
+      await lockPairKeys(db, [a!.accountId, b!.accountId], "shared");
+      await shareAccountRows(db, [a!.accountId, b!.accountId]);
       await db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [callId]);
       holding();
       await gate;

@@ -142,12 +142,17 @@ export type PairKeyMode = "shared" | "exclusive";
 // accounts, P(x, y) = (lo, hi) in `pair` mode. Keys come first, in ascending order, and are released at COMMIT or
 // ROLLBACK. PostgreSQL queues a new request behind a waiting exclusive one, so a block is never starved (F-T-029-121).
 // An id with no account takes no key. Calling it again for a key already held is granted at once.
-export async function lockPairKeys(db: PoolClient, ids: string[], pair: PairKeyMode): Promise<void> {
+// `beforeEach` runs before every statement that can wait (the join check bounds each wait by its remaining budget, F-T-019-1201).
+export async function lockPairKeys(db: PoolClient, ids: string[], pair: PairKeyMode, beforeEach?: () => Promise<void>): Promise<void> {
   const seqs = (await db.query<{ lock_seq: number }>(
     "SELECT lock_seq FROM accounts WHERE id = ANY($1) ORDER BY lock_seq", [[...new Set(ids)]],
   )).rows.map((row) => row.lock_seq);
-  for (const seq of seqs) await db.query("SELECT pg_advisory_xact_lock_shared(0, $1)", [seq]);
+  for (const seq of seqs) {
+    await beforeEach?.();
+    await db.query("SELECT pg_advisory_xact_lock_shared(0, $1)", [seq]);
+  }
   if (seqs.length !== 2) return;
+  await beforeEach?.();
   await db.query(pair === "shared" ? "SELECT pg_advisory_xact_lock_shared($1, $2)" : "SELECT pg_advisory_xact_lock($1, $2)", seqs);
 }
 
