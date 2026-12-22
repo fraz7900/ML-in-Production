@@ -1,0 +1,80 @@
+== dpre
+      Tests  3 failed | 3 passed (6)
+ × src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3421ms
+ × src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3323ms
+ × src/old-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the locked account read, before prior ring expiry 3495ms
+ ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3481ms
+ ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3361ms
+ ✓ src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 3339ms
+AssertionError: expected [ 200, false ] to deeply equal [ 200, true ]
+AssertionError: {"paused":true,"settingsStatus":200,"stillLive":false,"status":201,"rows":[{"id":"call_SShj4pSnLC4-qoD4T3VLVNJr","state":"expired"},{"id":"call_q-w7MYQRGdsdDcUhlm6gkWU9","state":"ringing"}],"call":"call_SShj4pSnLC4-qoD4T3VLVNJr"}: expected [ tr
+AssertionError: {"paused":true,"settingsStatus":200,"stillLive":false,"status":409,"error":"receiving_off","rows":[{"id":"call_Y_XRAt2eoQxk0sUKgTXqydaw","state":"ringing"}],"call":"call_Y_XRAt2eoQxk0sUKgTXqydaw"}: expected [ true, 200, false ] to deeply equal 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+== dmid
+      Tests  3 passed (3)
+ ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3539ms
+ ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3356ms
+ ✓ src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 3449ms
+== dpost
+      Tests  3 passed (3)
+ ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3495ms
+ ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3410ms
+ ✓ src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 3312ms
+== dpostM1
+      Tests  2 failed | 1 passed (3)
+ × src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3441ms
+ × src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 3441ms
+ ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3412ms
+AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"status":201,"rows":[{"id":"call_rmJ8eh4UTrYO-WhFSavN6GWa","state":"expired"},{"id":"call_qqICC2Hx_dwyvVXOKNLnu0oR","state":"ringing"}],"call":"call_rmJ8eh4UTrYO-WhFSavN6GWa"}: expected [ 201
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+== dpostM2
+      Tests  1 failed | 2 passed (3)
+ × src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3429ms
+ ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3380ms
+ ✓ src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 3377ms
+AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"status":201,"rows":[{"id":"call_0-jID1BDhK4Teab81qfEUs4C","state":"expired"},{"id":"call_iD78fI6qjG4dNTLZuinetEpB","state":"ringing"}],"call":"call_0-jID1BDhK4Teab81qfEUs4C"}: expected [ 201
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+== head
+      Tests  4 passed (4)
+ ✓ src/pr168-opus-fix.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 454ms
+ ✓ src/pr168-opus-fix.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 232ms
+ ✓ src/pr168-opus-fixdelay.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 6635ms
+ ✓ src/pr168-opus-fixdelay.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 6455ms
+== M1
+      Tests  1 failed | 1 passed (2)
+ × src/pr168-opus-fix.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 367ms
+ ✓ src/pr168-opus-fix.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 205ms
+AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"status":201,"rows":[{"id":"call_e5IMO_2KIOH_crdDm2TX0Z44","state":"expired"},{"id":"call_mfSbquTYFu5kuCj_4ryBE_5A","state":"ringing"}],"call":"call_e5IMO_2KIOH_crdDm2TX0Z44"}: expected [ 201
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+== M2
+      Tests  1 failed | 1 passed (2)
+ × src/pr168-opus-fix.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 351ms
+ ✓ src/pr168-opus-fix.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 412ms
+AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"status":201,"rows":[{"id":"call_O7RoZEjXtRCdPgtmcD2V-mrL","state":"expired"},{"id":"call_1oKkY8PAspsBosU94fL6KC1-","state":"ringing"}],"call":"call_O7RoZEjXtRCdPgtmcD2V-mrL"}: expected [ 201
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+== M4
+      Tests  2 failed (2)
+ × src/pr168-opus-fix.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 383ms
+ × src/pr168-opus-fix.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 213ms
+AssertionError: {"paused":false,"settingsStatus":0,"stillLive":false,"status":409,"error":"conflict","rows":[{"id":"call_GoyHbXLxmsm-gVa1pBnIH7ea","state":"ringing"}],"call":"call_GoyHbXLxmsm-gVa1pBnIH7ea"}: expected [ false, +0, false ] to deeply equal [ true
+AssertionError: {"paused":false,"settingsStatus":0,"stillLive":false,"status":409,"error":"conflict","rows":[{"id":"call_ORuApEqxm3BxgryCN7rrac9-","state":"ringing"}],"call":"call_ORuApEqxm3BxgryCN7rrac9-"}: expected [ false, +0, false ] to deeply equal [ true
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+== M5node
+      Tests  1 failed | 1 passed (2)
+ × src/pr168-opus-fix.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 560ms
+ ✓ src/pr168-opus-fix.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 331ms
+AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"status":201,"rows":[{"id":"call_mn20vQYdhJvJyZAwCuMgdIsa","state":"expired"},{"id":"call_Y3FjhMbJ4vayvuGBtW1Zq3_P","state":"ringing"}],"call":"call_mn20vQYdhJvJyZAwCuMgdIsa"}: expected [ 201
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+== M5sql
+      Tests  1 failed | 1 passed (2)
+ × src/pr168-opus-fix.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 425ms
+ ✓ src/pr168-opus-fix.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 182ms
+AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"status":201,"rows":[{"id":"call_5wGRgTzlbIr6uWdlBM6vqQnY","state":"expired"},{"id":"call_V9wfSZj-wv53YpLvLaxoXBg0","state":"ringing"}],"call":"call_5wGRgTzlbIr6uWdlBM6vqQnY"}: expected [ 201
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+== M1anchor
+      Tests  1 failed | 1 passed (2)
+ × src/pr168-opus-fix.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 450ms
+ ✓ src/pr168-opus-fix.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 331ms
+AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"status":201,"rows":[{"id":"call_JgNFQTvE1M51lNmYgHlMA0LD","state":"expired"},{"id":"call_HALXvtUxTKCPzRq4PN6UrDTo","state":"ringing"}],"call":"call_JgNFQTvE1M51lNmYgHlMA0LD"}: expected [ 201
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯

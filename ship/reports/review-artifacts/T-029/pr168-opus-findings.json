@@ -1,0 +1,54 @@
+{
+  "summary": "PR #168 at 131bdd9b336b22918a111d5e0a8e5765dc03094b against 7c7caef; the diff matches pr168.diff and touches two test files. The 3 s window is gone, and M1, M2 and M4 give the same results as the old tests. But the clock rewrite matches only the exact text 'SELECT clock_timestamp() AS now', and nothing asserts that it was applied. Three mutants that reintroduce the F-T-029-1783 grant (201, new ringing row) were killed by the old tests and now pass all three new cases.",
+  "verdict": "FAIL",
+  "findings": [
+    {
+      "id": "F-T-029-2501",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/pr159-d222-opus.test.ts",
+      "line": 11,
+      "title": "The clock rewrite weakens the oracle: M1 written with any other clock read now survives",
+      "evidence": "The old tests let the ring really expire, so any later clock saw it. The new ones advance only reads containing the exact text 'SELECT clock_timestamp() AS now' (decideRing and dbNow today). Old vs new tests on the same mutant of the expireCall(previous, now) argument in calls/routes.ts: (a) M5sql, a fresh 'SELECT clock_timestamp() AS at': old 'after' and old r2-astra red with 201 and rows [expired, ringing]; new 3/3 green. (b) M5node, new Date(): same result. (c) M1anchor, M1 plus dbNow's SQL reworded to AS \"now\": same result, so a harmless edit in db.ts silently disables the M1 guard. 'paused' does not catch it, because the rewrite is never asserted as applied. By reading, no other committed test covers this: only these two files pause at decideRing, and pr159-astra 1783 turns the setting off before decideRing, so it is refused before expireCall. Same defect in pr159-r2-astra.test.ts:9. Rated MAJOR because docs/review-protocol.md section 4.2 and PROJECT.md 'Reviews' forbid weakening existing tests; production code at head is correct.",
+      "test": "pr168-opus-mutants.py builds the scratch copies (paths are for this worktree; it needs the two old test files in old/), pr168-opus-run.sh runs them, pr168-opus-mutants.log has the output. Proposed replacement: pr168-opus-fix.test.ts. It moves the ring's real expiry into the past inside the pause, in the poster's own transaction and in the row object the POST already read, with no clock rewrite. It is green on head, also with 3.1 s delays before the POST and inside the pause, and red on M1, M2, M4, M5node, M5sql and M1anchor. Apply the same technique to r2-astra (not built here).",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2241",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pr159-d222-opus.test.ts",
+      "line": 61,
+      "title": "3 s window",
+      "evidence": "With a 3.1 s delay before the POST, the old tests fail 3/3 (stillLive false) and the new tests pass 3/3. A 3.1 s delay inside the pause before the settings write, or after the expired flag is set, also passes 3/3; with the delay after the flag, M1 and M2 are still killed. The ring now lasts 1 hour; only the ordinary test and database timeouts remain.",
+      "test": "pr168-opus-delays-and-fix.log (dpre, dmid, dpost, dpostM1, dpostM2)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2261",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pr159-r2-astra.test.ts",
+      "line": 25,
+      "title": "r2-astra name and scope",
+      "evidence": "The title now says 'after the decideRing result', and the header says it covers M1 while d222 'before' covers M2. Confirmed: r2-astra passes on M2, d222 'before' fails.",
+      "test": "pr168-opus-mutants.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2262",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pr159-d222-opus.test.ts",
+      "line": 52,
+      "title": "Anchor comment",
+      "evidence": "Both files name calls/routes.ts decideRing as the anchor. M4 fails 3/3 with paused=false. The new, second anchor (the clock text) has no such guard: see F-T-029-2501.",
+      "test": "pr168-opus-mutants.log (M4)",
+      "decision": null
+    }
+  ]
+}
