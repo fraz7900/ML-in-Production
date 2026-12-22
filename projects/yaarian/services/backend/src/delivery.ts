@@ -41,6 +41,9 @@ type AnyOffer = CallConsentOffer | OrderedConsentOffer;
 // CONSENT_V3_ENABLED is on. Without it `yaarian.v3` is an unknown subprotocol and no v3 route or event exists.
 export interface V3Delivery {
   mint(db: PoolClient, account: string, friendshipId: string): Promise<OrderedConsentOffer>;
+  // Takes the era row FOR SHARE and pair keys (A, P) shared before the session row wait, returning a closure that
+  // reads all offer facts in one statement after that wait (F-T-029-2461, F-T-030-1901).
+  prepare(db: PoolClient, account: string, friendshipId: string): Promise<() => Promise<OrderedConsentOffer>>;
 }
 // `consentFriendship` marks a consent.updated event whose offer a v3 socket gets minted at dispatch, never the producer's;
 // `only` restricts the event to sockets of one protocol (a v3 route's echo is a v3 event, never a v2 one).
@@ -403,11 +406,12 @@ export function registerEvents(app: FastifyInstance, pools: AppPools, delivery: 
         const mintFor = protocol === EVENT_PROTOCOL_V3 ? meta?.consentFriendship : undefined;
         sequence = sequence.then(() => authorizeSocket(async (client) => {
           if (socket.readyState !== socket.OPEN) return;
-          let ordered: OrderedConsentOffer | undefined;
+          let mintOrdered: (() => Promise<OrderedConsentOffer>) | undefined;
           if (mintFor !== undefined) {
-            // The mint takes the pair keys itself (A, P, era row), so it runs before the session row (design section 3).
+            // The mint takes the era row and pair keys (A, P) before the session row (design section 3), then reads its
+            // facts after the session wait so an own write committed during that wait is reflected (F-T-029-2461).
             try {
-              ordered = await v3!.mint(client, session.accountId, mintFor);
+              mintOrdered = await v3!.prepare(client, session.accountId, mintFor);
             } catch (error) {
               if (error instanceof HttpError && error.status < 500) return;
               throw error;
@@ -417,13 +421,21 @@ export function registerEvents(app: FastifyInstance, pools: AppPools, delivery: 
             throw new HttpError(401, "unauthorized");
           }
           // The producer's verdict applies to every protocol (F-T-030-1302): a revoked rise never reaches a v3 socket. Only
-          // its offer is v2's: a v3 socket keeps the one minted above.
-          let minted: AnyOffer | undefined = ordered;
+          // its offer is v2's: a v3 socket keeps the one minted below.
+          let minted: AnyOffer | undefined;
           if (authorize) {
             try {
               const verdict = await authorize(client, protocol);
               if (!verdict) return;
               if (typeof verdict === "object" && mintFor === undefined) minted = verdict.offer;
+            } catch (error) {
+              if (error instanceof HttpError && error.status < 500) return;
+              throw error;
+            }
+          }
+          if (mintOrdered) {
+            try {
+              minted = await mintOrdered();
             } catch (error) {
               if (error instanceof HttpError && error.status < 500) return;
               throw error;
