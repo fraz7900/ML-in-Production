@@ -157,7 +157,7 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
     });
 
     // D-215 rows with F's G-F mint parked under lockCall (at its call_participants INSERT since S4) (A S, P S, account KEY SHARE, call FU; never account FU).
-    // Mutant "lockCall = main's lockAccounts" turns (i) above and (ii) red; "KS removed" turns the report control red.
+    // Mutant "lockCall = main's lockAccounts" turns (i) above and (ii) red; "KS removed" turns the legacy-consent control red.
     async function parkedMint() {
       const made = await scenario();
       const friend = s.role("friend");
@@ -184,14 +184,15 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
       if (verdict.kind === "completed") expect([twin.statusCode, (await verdict.response).statusCode]).toEqual([201, 201]);
     });
 
-    // F-T-029-1703 and 1721: F's own first participant insert already holds F's account row (the call_participants foreign key), so
-    // a report of F stays coupled even without lockCall's key share. G's row is held only by lockCall's share, so the control
-    // reports G.
-    it("positive control: V's report of G is coupled to F's parked mint (the account key share is held)", async () => {
+    // F-T-029-1703 and 1721, re-targeted by S5a (D-155 item 2, a schedule change): the report no longer takes an account FOR UPDATE
+    // (it takes the same KEY SHARE as the mint), so it cannot show that F's mint holds G's account row. The control is now the
+    // route that still takes the account FOR UPDATE until S5b: V's legacy consent GET of the V-G friendship (activeFriendship -> lockAccounts).
+    // G's row is held only by lockCall's share, so the control uses the V-G friendship.
+    it("positive control: V's legacy consent GET of the V-G friendship is coupled to F's parked mint (the account key share is held)", async () => {
       const { g, v } = await parkedMint();
+      const vg = await s.callEnabled(v, g);
       const viewer = s.role("viewer");
-      const verdict = await s.observe(viewer, s.role("friend"), () => s.send(viewer, "POST", "/v1/reports", v,
-        { targetAccountId: g.accountId, category: "other", context: "profile" }), undefined, 1_500);
+      const verdict = await s.observe(viewer, s.role("friend"), () => s.send(viewer, "GET", `/v1/friendships/${vg}/call-consent`, v), undefined, 1_500);
       expect(verdict).toEqual({ kind: "coupled", blockedBy: "friend" });
     });
 

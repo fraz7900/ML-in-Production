@@ -69,7 +69,10 @@ it.each(["create", "report", "join", "end"] as const)("1641 first mint and %s mu
     // Pause the first mint at the participant INSERT, after the call lock.
     const gate=await s.hold(holder,["LOCK TABLE call_participants IN SHARE MODE"]);
     const token=await s.park(mint,()=>s.send(mint,"POST",`/v1/calls/${call}/token`,a),holder);
-    const retry=await s.park(create,compete,mint);
+    // S5a (D-155 item 2, a schedule change): a report takes no account FOR UPDATE and no call-row lock (reports.call_id references
+    // call_refs), so it no longer queues behind the parked mint. It must complete while the mint is parked; the other three still queue.
+    const retry = other === "report" ? s.start(compete) : await s.park(create, compete, mint);
+    if (other === "report") await s.until("the report completes while the mint is parked", async () => retry.done);
     // D-215: the competitor waits on the mint (its account lock or the call row), and the mint never waits on the competitor.
     const direction = await holder.pool.query(`
       SELECT c.pid = ANY(pg_blocking_pids(m.pid)) AS mint_waits_competitor, m.pid = ANY(pg_blocking_pids(c.pid)) AS competitor_waits_mint

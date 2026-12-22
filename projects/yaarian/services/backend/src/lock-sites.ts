@@ -347,6 +347,24 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       out.push(violation("S0-10 the mint's room probe (an RPC) is taken before lockCall, never under the call locks", tokenRoute, tokenRoute.name));
     }
   }
+  // S0-11 (T-029 S5a): the report route is a pair request (design section 3): the pair keys shared through the key function, then the
+  // transitional account KEY SHARE, then its plain reads; no account-lock helper and no account row lock of its own (reports.call_id
+  // references call_refs, so no call row is locked either). The share must come after the keys and before any read, so the foreign-key
+  // checks of its INSERT meet rows it already holds. Absent from a source set without the route or without shareAccountRows (the frozen
+  // 91eed5e fixtures of lock-sites.round2-astra.test.ts, whose report still takes lockAccounts).
+  const reportRoute = all.find((segment) => segment.file === "safety/routes.ts" && segment.name === "POST /V1/REPORTS");
+  if (reportRoute && keyFn && byName.has("shareAccountRows")) {
+    const text = inTransaction(reportRoute.text);
+    const keyCall = new RegExp(`\\b${keyFn.name}\\s*\\(([^)]*)\\)`).exec(text);
+    const shareRows = /\bshareAccountRows\s*\(/.exec(text);
+    const ordered = keyCall && /"shared"/.test(keyCall[1]!) && shareRows && shareRows.index > keyCall.index
+      && !/\b(?:readAccounts|one|snapshot)\s*\(|\bdb\s*\.\s*query\b/.test(text.slice(0, shareRows.index).replace(keyCall[0], ""));
+    if (!ordered || direct(reportRoute).some((name) => accountHelpers.has(name))
+      || segmentLocks(reportRoute).locks.some((lock) => lock.tables.includes("accounts"))) {
+      out.push(violation("S0-11 the report route takes the pair keys shared, then shareAccountRows, then its reads, and no account-lock helper or account row lock",
+        reportRoute, reportRoute.name));
+    }
+  }
   // S0-5 (P-static): no session-level advisory lock except the one send fence (one lock, one unlock) in media.ts;
   // transaction-scoped keys go on the transaction's own client, never the pool.
   const sites = [...sources].flatMap(([file, source]) => scanSource(file, source));
