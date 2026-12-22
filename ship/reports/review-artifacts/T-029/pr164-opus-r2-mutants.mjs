@@ -67,7 +67,7 @@ const tests = args.filter((arg) => !arg.startsWith("-t:")).map((arg) => {
   if (arg.startsWith("ext:")) { cpSync(arg.slice(4), `${src}/${basename(arg)}`); return basename(arg, ".test.ts"); }
   return arg;
 });
-const run = spawnSync("npx", ["vitest", "run", "--no-file-parallelism", ...tests.map((t) => `src/${t}.test.ts`), ...only],
+const run = spawnSync("npx", ["vitest", "run", "--no-file-parallelism", "--disable-console-intercept", ...tests.map((t) => `src/${t}.test.ts`), ...only],
   { cwd: `${dir}/services/backend`, encoding: "utf8", timeout: 540_000, env: { ...process.env, YAARIAN_DB_TESTS: "1" } });
 const lines = `${run.stdout}${run.stderr}`.replace(/\x1b\[[0-9;]*m/g, "").split("\n")
   .filter((line) => /^\s*(FAIL|Tests |Test Files)|^\s*\w*Error:|PROBE/.test(line)).map((line) => line.trim().slice(0, 260));
