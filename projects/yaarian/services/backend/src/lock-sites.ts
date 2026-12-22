@@ -303,9 +303,9 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   // these functions.
   const keyTakers = new Set([...(keyFn ? [keyFn.name] : []), CALL_KEY, NOTICE_KEY, "lockMembership"]);
   const direct = (segment: Segment) => [...inTransaction(segment.text).matchAll(/\b(\w+)\s*\(/g)].map((m) => m[1]!);
-  const lockerAliases = [...sources.values()].flatMap((source) => [...source.matchAll(/\b(\w+) as (\w+)\b|\bconst (\w+) = (\w+);/g)]
-    .flatMap((m) => (ACCOUNT_LOCKERS.includes(m[1] ?? m[4] ?? "") ? [m[2] ?? m[3]!] : [])));
-  const lockers = new Set([...ACCOUNT_LOCKERS, ...lockerAliases]);
+  const lockers = new Set([...ACCOUNT_LOCKERS, ...aliasesOf(ACCOUNT_LOCKERS)]);
+  // Callees are followed through what the transaction itself runs. A deliver() callback's callees are not: POST's callbacks reach the
+  // room cleanup and, through it, the join check's own later transaction, which keeps its share until S5d.
   const accountLocked = (segment: Segment) => direct(segment).some((name) => lockers.has(name)) || locksAccountRows(stripComments(segment.text));
   const lockCall = byName.get("lockCall");
   if (lockCall && (!keyFn || !direct(lockCall).includes(keyFn.name))) {
@@ -339,7 +339,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       out.push({ rule: "S5c-1 calls/** takes no account row lock", file, line: 0, text: file });
     }
   }
-  // S5b and S0-10 below still name the account-lock helpers of OLD_HELPERS.
+  // S0-10 and S0-11 below still name the account-lock helpers of OLD_HELPERS.
   const accountHelpers = new Set(OLD_HELPERS.filter((name) => name !== "lockCall"));
   const terminalPath = ["lockTerminalCall", "terminalAction"];
   const judged = ["readCall", "GET /V1/CALLS/:CALLID", ...terminalPath].map((name) => byName.get(name))
