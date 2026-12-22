@@ -148,7 +148,7 @@ Application output contains only a method, registered path pattern or `unknown`,
 
 This applies to the v3 consent routes only (`GET`, `PUT`, and `POST .../confirm` on `/v3/friendships/:id/call-consent`), which are mounted only when `CONSENT_V3_ENABLED` is on.
 
-A user must not be able to infer the friend's private toggle from how long a reply takes. Replies, errors included (including errors Fastify answers before the handler runs), are released 2 seconds after the request arrives, after the transaction has finished. Each route runs inside that 2-second ingress budget (with a 1.5-second statement cap and a 1-second lock cap, capped further by the time remaining); work that runs out of its budget is rolled back and answers 503 (`internal`). For `PUT`, the writer's `consent.updated` echo is queued after commit and after the release.
+A user must not be able to infer the friend's private toggle from how long a reply takes. Replies, errors included (including errors Fastify answers before the handler runs), are released 2 seconds after the request arrives, after the transaction has finished. Each route runs inside that 2-second ingress budget (with a 1.5-second statement cap and a 1-second lock cap, capped further by the time remaining); work that runs out of its budget answers 503 (`internal`) and is rolled back, except that a `COMMIT` cut off by a driver timeout has an unknown outcome, so a client must re-read its state after a 503. For `PUT`, the writer's `consent.updated` echo is queued after commit and after the release.
 
 Receipts issued by these routes expire 60 seconds after request arrival. A `confirm` whose receipt expires at or before the scheduled release answers 410 (`receipt_expired`).
 
