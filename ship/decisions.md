@@ -4599,3 +4599,43 @@ six are the recommended options"). The operator's message, quoted:
 - Q1, size: +415/-209 (624 lines), of which production is +5/-48 and the scanner +99/-43. Accepted: one critical area, and most of it is deletions and scan tests.
 - Q2, probe point: the brief asked that `FOR UPDATE NOWAIT` on both account rows be granted while a report is parked AFTER its INSERT. That cannot hold: the foreign-key checks of the INSERT take KEY SHARE on those rows. Accepted instead: the probe parks BEFORE the INSERT, with a control probe; after the INSERT the test expects `FOR NO KEY UPDATE NOWAIT` to be granted.
 - Q3, retired tests: the two raw account `FOR UPDATE` cycle tests in `pair-lock-deadlock` go, because no code takes that lock any more. Their properties are now held by the ascending account-key tests in the same file (mutant: descending `lock_seq`) and by `pair-lock.test.ts` (mutant: no pair keys in `lockMembership`). Both reviewers check this replacement explicitly.
+
+## D-243 (PENDING; asked 2026-12-22 09:59 EST): #169 (T-028 phone app design) after round 2
+
+- Asked by: the orchestrator, under review protocol 4.4.
+- Facts: draft PR #169 is a design document; no app code exists yet. The round-2 Opus review (57275d3d) at 2ffeb33 found all 15 earlier findings fixed, and three new MAJOR ones. In each, a user's "turn calls off" can be lost, or shown as done before the server has it:
+  1. F-T-028-2121: the reply to an older turn-on also clears a newer stored turn-off.
+  2. F-T-028-2122: the switch can show "off" without "checking" before the server has the change.
+  3. F-T-028-2123: any "not found" reply deletes the stored turn-off, although the server also sends that reply for temporary reasons.
+  The reviewer gives a correction of one or two lines for each. 11 MINOR findings are text corrections.
+- Q1. What happens to the design?
+  - **(a) RECOMMENDED:** one narrow pass on 2121, 2122 and 2123, plus the MINOR text corrections, then one narrow Opus check of those IDs only.
+  - **(b)** Accept the document with the three findings listed as open, and make each one an acceptance test of the first code slice.
+  - **(c)** Stop the T-028 design until T-029 is merged.
+- D-239 (design direction, and when app work may restart) can be answered separately. The question about unfinished changes at app restart follows after this pass, because its recommended answer is only true once 2121 and 2123 are fixed.
+
+## D-244 (PENDING; asked 2026-12-22 10:06 EST): #168 (race test timing) after round 2
+
+- Asked by: the orchestrator, under review protocol 4.4.
+- Facts:
+  1. #168 changes tests only; production code is correct. Two tests on main guard bug 1783 (a call granted from out-of-date settings). They wait for a real 3-second expiry, so a machine that stalls for more than 3 seconds could fail them wrongly. That was shown with an artificial delay; no real CI failure from it is on record.
+  2. #168 has tried twice to avoid the wait by simulating the expiry. Each time a reviewer found versions of the bug that main's tests catch and the new ones miss (F-T-029-2501, now fixed; F-T-029-2581, open). Rules forbid weakening tests.
+  3. The round-2 reviewer has a tested fix for 2581, and says that it would probably still miss some cases.
+- Q1. What happens to #168?
+  - **(a) RECOMMENDED:** stop simulating. Put main's original tests back and widen the real window from 3 to 10 seconds (and the wait limit from 6 to 15), keeping the corrected title and comments. Nothing is weakened, because the tests are main's own. A stall must then exceed 10 seconds to cause a false failure. Cost: about 7 more seconds for each of three tests. Not tried yet. One narrow Opus and one Astra check follow.
+  - **(b)** One narrow pass that applies the reviewer's saved fix, then the same checks. Fast tests, but more complex, with known remaining gaps.
+  - **(c)** Close #168 and keep main's tests as they are, with the 3-second window.
+- The orchestrator prefers (a) to the reviewer's suggestion (b).
+
+## D-245 (2026-12-22 10:27 EST): orchestrator (spec owner): #172 size, and the legacy flap found on main
+
+- This is not a human decision.
+- Q1, size: #172 is now +937/-21 (production about +50/-21 in `consent/v3.ts` and `delivery.ts`; the rest is tests). Accepted as test-heavy: one critical area, and the schedule tests prove the order that round 1 found broken.
+- Q2, F-T-030-1941 (new, pre-existing on main, reproduced by the implementer 9b043855): the legacy mutual-rise authorizer (`consent/routes.ts` about line 205) checks only a stamp that v3 writes do not move, and never the viewer's own stamp. If a friend switches OFF and ON again through v3 between the two reads, the viewer can get a frame with mutual=false. It needs v3 and the legacy routes enabled together, which production config refuses.
+  - Decision: not part of #172. A separate small slice after #172 merges compares both sides' `consent_owners.write_stamp`, as `notice.ts` does. It is a gate before v3 is enabled outside development and before the switch is shown (added to the T-028 M5 gates).
+
+## D-246 (2026-12-22 11:02 EST): orchestrator: correction to D-245 Q2 (F-T-030-1941)
+
+- This is not a human decision.
+- Correction: D-245 says that production config refuses v3 together with the legacy routes. In fact staging and production refuse v3 outright, and the legacy routes are always mounted (Opus review 99ed32ea). So nothing would stop the 1941 leak once that refusal is lifted.
+- Decision: F-T-030-1941 (MAJOR, pre-existing on main) is a hard gate before v3 is allowed in staging or production. The fix must compare the stamps of BOTH sides, because the viewer's own flap triggers it too. It starts now, stacked on #172 (c455704), as its own PR after #172 merges. F-T-030-1961 (three tests close to a 3 s socket limit) goes into that slice, so that #172's reviewed head stays.

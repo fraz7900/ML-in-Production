@@ -1,0 +1,54 @@
+{
+  "summary": "PR #172 at 1ee7effd79ebb46d2a1958a559204087d63a0ea5 against b37e3d0. Both target findings are fixed, but moving the facts read after the producer's verdict opens a new gap: a rise revoked between the two reaches the v3 viewer as an unsolicited mutual=false frame (reproduced on head, absent on main). Running the mint closure after the session wait but BEFORE the producer's authorize() closes it; in a scratch copy that passed the reproduction and all three consent-v3 test files (mint-facts, session-wait, delivery). No lock wait was found after the facts statement. GET and PUT separate reads are sound: the viewer's owner row FOR UPDATE covers own_version, generation and the viewer's v3 toggle; pair key P excludes legacy toggles, block and unfriend; the era row excludes the barrier; both toggles come from one statement, and warm-up is read after them and only rises. The friend's v3 toggle is not covered by the owner lock, but one snapshot is enough for it. backend.test.ts had one failure in the full-file run (F-T-016-201) that passed alone on head and on main; its wait uses SEND_LOCK_WAITERS, which was reported as database-wide and is handled under PR #171.",
+  "verdict": "FAIL",
+  "findings": [
+    {
+      "id": "F-T-030-1921",
+      "severity": "BLOCKER",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/delivery.ts",
+      "line": 436,
+      "title": "A rise revoked between the producer's verdict and the mint reaches the v3 viewer as an unsolicited mutual=false frame",
+      "evidence": "PROJECT.md: 'revoking is silent'. docs/threat-model.md: 'revoking consent is silent and immediate on the server'. Same guarantee as F-T-030-1302 (rated BLOCKER on #142), which the comment at delivery.ts:423 still claims. The dispatcher now runs authorize() (statement 1, 'still mutual, same stamps') and then mintOrdered() (statement 2, the facts). A v3 OFF takes the pair keys SHARED, as the dispatcher does, so it can commit between them. Schedule: viewer ON; friend ON; the notice job's rise is dispatched; pause after the verdict's read; friend's v3 OFF commits; resume. Head sends {mine:true, mutual:false}, a frame the viewer did not cause that announces the friend's revocation. With the viewer's own OFF in the same gap, head sends {mine:false, mutual:false}, a frame that exists only because the friend is ON. Main b37e3d0 passes all 3 cases: the mint came first, so a rise passing the later stamp check always carried mutual=true. Head: 2 failed, 1 passed (the control). The window is one statement wide with no lock wait in it, and CONSENT_V3_ENABLED is accepted only in development and test, so no production user is exposed today. By reading only: the legacy rise authorizer in consent/routes.ts:205 has the same gap against a v3 OFF. Proposed fix: move the 'if (mintOrdered)' block above 'if (authorize)', after the session row. authorize() only re-takes shared keys already held, so the facts still follow the last lock wait. Verified in a scratch copy: reproduction 3/3, mint-facts 5/5, session-wait 3/3, consent-v3-delivery 9/9.",
+      "test": "ship/reports/review-artifacts/T-030/pr172-opus-1921-revoked-rise.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1922",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent-v3-delivery.test.ts",
+      "line": 160,
+      "title": "Test 1301 reaches its pause but can no longer fail on the defect it was written for",
+      "evidence": "With expect(paused).toBe(true) added in a copy, it passes on head, so the SQL text filter still matches. But since D-201 its OFF is a legacy PUT that needs P exclusive and waits behind the paused mint, so nothing commits in the pause. Restoring two separate toggle reads leaves 1301 green both on head (mutant m-split) and on main (mutant main-split). On head the property is now covered by consent-v3-mint-facts.test.ts, which goes red on m-split (2 failed). Fix: use v3 PUTs for the writes inside the pause and assert that the pause was reached.",
+      "test": "Mutant: replace mintFacts' toggles with two separate 'SELECT 1 FROM consents' reads, then run consent-v3-delivery.test.ts -t 1301 (stays green)",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1901",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 127,
+      "title": "The event mint could seal an old value under a newer generation",
+      "evidence": "own_version, generation, both toggles and warm-up now come from one statement; friendship_warmed is STABLE, so it uses the same snapshot. Mutants with a separate generation read (409 became 200), a separate own_version read, and separate toggle reads all turn consent-v3-mint-facts.test.ts red. The severity shown is this reviewer's; no earlier structured record of this ID was found in the T-030 findings files.",
+      "test": "projects/yaarian/services/backend/src/consent-v3-mint-facts.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2461",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/delivery.ts",
+      "line": 414,
+      "title": "A v3 socket could receive an outdated own toggle after a session lock wait",
+      "evidence": "consent-v3-session-wait.test.ts fails on main's production code (mine:true, ownVersion:0) and on a mutant that mints before the session wait, and passes on head. A mutant that takes the session row before the era row and pair keys turns its lock-order control red. The fix proposed for F-T-030-1921 keeps it fixed.",
+      "test": "projects/yaarian/services/backend/src/consent-v3-session-wait.test.ts",
+      "decision": null
+    }
+  ]
+}

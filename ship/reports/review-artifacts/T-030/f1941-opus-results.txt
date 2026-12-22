@@ -1,0 +1,124 @@
+## head consent-receipts  exit=0 11s
+Tests  32 passed (32)
+## head consent-s5b-dispatch  exit=0 3s
+Tests  6 passed (6)
+## head consent-v3-legacy-rise-probe  exit=0 18s
+Tests  4 passed (4)
+## head consent-v3-dispatch-schedules  exit=0 93s
+Tests  15 passed (15)
+## head consent-notice  exit=0 62s
+Tests  8 passed (8)
+## head consent-v3-revoked-rise  exit=0 18s
+Tests  3 passed (3)
+## head notice-warmup  exit=0 29s
+Tests  7 passed (7)
+## head consent-v3-session-wait  exit=0 4s
+Tests  3 passed (3)
+## noready consent-receipts 601 exit=1 2s
+× 601 closing the last viewer socket during account acquisition leaves the watermark unchanged 305ms
+Tests  1 failed | 31 skipped (32)
+AssertionError: expected "send" to not be called at all, but actually been called 1 times
+## stalegen consent-s5b-dispatch 2401 exit=1 3s
+× 2401 a confirm that commits during the mutual rise's authorization is in the delivered receipt 451ms
+Tests  1 failed | 1 passed | 4 skipped (6)
+AssertionError: expected 409 to be 200 // Object.is equality
+## splitgen consent-s5b-dispatch 2401 exit=0 3s
+Tests  2 passed | 4 skipped (6)
+## splitgen consent-legacy-rise-stamps one statement exit=1 4s
+× legacy rise authorizer reads both toggles and both stamps in one statement 2198ms
+Tests  1 failed | 29 skipped (30)
+AssertionError: expected [ …(4) ] to have a length of 1 but got 4
+## splittoggle consent-legacy-rise-stamps one statement exit=1 4s
+× legacy rise authorizer reads both toggles and both stamps in one statement 2210ms
+Tests  1 failed | 29 skipped (30)
+AssertionError: expected [ …(2) ] to have a length of 1 but got 2
+## pushnostamp consent-legacy-rise-stamps push path exit=1 5s
+× push path (consent.mutual): friend-off-on through v3 refuses send 122ms
+× push path (consent.mutual): viewer-off-on through v3 refuses send 130ms
+Tests  2 failed | 1 passed | 27 skipped (30)
+AssertionError: expected [ true ] to deeply equal [ false ]
+## onlya consent-legacy-rise-stamps yaarian.v3 (straddle|between)|reversed exit=1 23s
+× reversed account ordering (viewer=b, friend=a): friend OFF-ON and viewer OFF-ON both drop the rise 4311ms
+× yaarian.v3 straddle (OFF before facts, ON between facts and verdict): friend-off-on drops the rise 2091ms
+× yaarian.v3 between facts and verdict: friend-off-on through v3 drops the rise 2125ms
+Tests  3 failed | 5 passed | 22 skipped (30)
+AssertionError: expected [ { protocol: 'yaarian.v3', …(5) } ] to deeply equal []
+AssertionError: expected [ { protocol: 'yaarian.v3', …(5) } ] to deeply equal []
+AssertionError: expected [ { protocol: 'yaarian.v3', …(5) } ] to deeply equal []
+## onlyb consent-legacy-rise-stamps yaarian.v3 (straddle|between)|reversed exit=1 21s
+× reversed account ordering (viewer=b, friend=a): friend OFF-ON and viewer OFF-ON both drop the rise 2188ms
+× yaarian.v3 straddle (OFF before facts, ON between facts and verdict): viewer-off-on drops the rise 2104ms
+× yaarian.v3 between facts and verdict: viewer-off-on through v3 drops the rise 2122ms
+Tests  3 failed | 5 passed | 22 skipped (30)
+AssertionError: expected [ { protocol: 'yaarian.v3', …(5) } ] to deeply equal []
+AssertionError: expected [ { protocol: 'yaarian.v3', …(5) } ] to deeply equal []
+AssertionError: expected [ { protocol: 'yaarian.v3', …(5) } ] to deeply equal []
+## nostamp consent-legacy-rise-stamps yaarian.v[12] queued|yaarian.v3 straddle exit=1 31s
+× yaarian.v1 queued: friend-off-on through v3 drops the legacy rise 2177ms
+× yaarian.v1 queued: viewer-off-on through v3 drops the legacy rise 2099ms
+× yaarian.v2 queued: friend-off-on through v3 drops the legacy rise 2104ms
+× yaarian.v2 queued: viewer-off-on through v3 drops the legacy rise 2117ms
+× yaarian.v3 straddle (OFF before facts, ON between facts and verdict): friend-off-on drops the rise 2098ms
+× yaarian.v3 straddle (OFF before facts, ON between facts and verdict): viewer-off-on drops the rise 2124ms
+Tests  6 failed | 6 passed | 18 skipped (30)
+AssertionError: expected [ { protocol: 'yaarian.v1', …(3) } ] to deeply equal []
+AssertionError: expected [ { protocol: 'yaarian.v2', …(4) } ] to deeply equal []
+AssertionError: expected [ { protocol: 'yaarian.v2', …(4) } ] to deeply equal []
+AssertionError: expected [ { protocol: 'yaarian.v3', …(5) } ] to deeply equal []
+AssertionError: expected [ { protocol: 'yaarian.v3', …(5) } ] to deeply equal []
+## swapside consent-legacy-rise-stamps control|confirm in between exit=1 15s
+× yaarian.v2 queued: confirm in between does NOT drop the legacy rise 4098ms
+Tests  1 failed | 5 passed | 24 skipped (30)
+AssertionError: expected 409 to be 200 // Object.is equality
+## verdictfirst consent-legacy-rise-stamps yaarian.v3 (straddle|between) exit=1 31s
+× yaarian.v3 straddle (OFF before facts, ON between facts and verdict): friend-off-on drops the rise 8184ms
+× yaarian.v3 straddle (OFF before facts, ON between facts and verdict): viewer-off-on drops the rise 8101ms
+× yaarian.v3 between facts and verdict: friend-off-on through v3 drops the rise 2140ms
+× yaarian.v3 between facts and verdict: viewer-off-on through v3 drops the rise 2110ms
+× yaarian.v3 between facts and verdict: friend-off through v3 drops the rise 2065ms
+× yaarian.v3 between facts and verdict: viewer-off through v3 drops the rise 2068ms
+Tests  6 failed | 1 passed | 23 skipped (30)
+Error: timed out: reached post-facts pause (yaarian.v3 straddle friend-off-on)
+Error: timed out: reached post-facts pause (yaarian.v3 straddle viewer-off-on)
+AssertionError: expected [ { protocol: 'yaarian.v3', …(5) } ] to deeply equal []
+## verdictfirst consent-v3-legacy-rise-probe  exit=1 18s
+× v3 after pairFacts verdict: friend v3 OFF never sends mutual=false 4107ms
+× v3 between mintFacts and pairFacts verdict: friend v3 OFF drops the rise 4084ms
+Tests  2 failed | 2 passed (4)
+AssertionError: expected [ { mine: true, mutual: false } ] to deeply equal []
+AssertionError: expected [ { mine: true, mutual: true } ] to deeply equal []
+## nolive consent-receipts  exit=1 11s
+× retirement by block hides receipt validity and drops queued friend offers 178ms
+× retirement by unfriend hides receipt validity and drops queued friend offers 179ms
+Tests  2 failed | 30 passed (32)
+AssertionError: expected [ { …(5) } ] to deeply equal []
+AssertionError: expected [ { …(5) } ] to deeply equal []
+## nolive consent-notice  exit=0 61s
+Tests  8 passed (8)
+## parent consent-legacy-rise-stamps  exit=1 62s
+× yaarian.v1 queued: friend-off-on through v3 drops the legacy rise 2182ms
+× yaarian.v1 queued: viewer-off-on through v3 drops the legacy rise 2120ms
+× yaarian.v2 queued: friend-off-on through v3 drops the legacy rise 2142ms
+× yaarian.v2 queued: viewer-off-on through v3 drops the legacy rise 2111ms
+× yaarian.v3 queued: friend-off-on through v3 drops the legacy rise 2087ms
+× yaarian.v3 queued: viewer-off-on through v3 drops the legacy rise 2105ms
+× reversed account ordering (viewer=b, friend=a): friend OFF-ON and viewer OFF-ON both drop the rise 2104ms
+× yaarian.v3 straddle (OFF before facts, ON between facts and verdict): friend-off-on drops the rise 2123ms
+× yaarian.v3 straddle (OFF before facts, ON between facts and verdict): viewer-off-on drops the rise 2098ms
+× yaarian.v3 between facts and verdict: friend-off-on through v3 drops the rise 2097ms
+× yaarian.v3 between facts and verdict: viewer-off-on through v3 drops the rise 2089ms
+× legacy rise authorizer reads both toggles and both stamps in one statement 2094ms
+× push path (consent.mutual): friend-off-on through v3 refuses send 97ms
+× push path (consent.mutual): viewer-off-on through v3 refuses send 107ms
+Tests  14 failed | 16 passed (30)
+AssertionError: expected [ { protocol: 'yaarian.v1', …(3) } ] to deeply equal []
+AssertionError: expected [ { protocol: 'yaarian.v2', …(4) } ] to deeply equal []
+AssertionError: expected [ { protocol: 'yaarian.v2', …(4) } ] to deeply equal []
+AssertionError: expected [ { protocol: 'yaarian.v3', …(5) } ] to deeply equal []
+AssertionError: expected [ { protocol: 'yaarian.v3', …(5) } ] to deeply equal []
+AssertionError: expected [ { protocol: 'yaarian.v3', …(5) } ] to deeply equal []
+AssertionError: expected [ { protocol: 'yaarian.v3', …(5) } ] to deeply equal []
+AssertionError: expected [ { protocol: 'yaarian.v3', …(5) } ] to deeply equal []
+AssertionError: expected [ { protocol: 'yaarian.v3', …(5) } ] to deeply equal []
+AssertionError: expected [ …(7) ] to have a length of 1 but got 7
+AssertionError: expected [ true ] to deeply equal [ false ]

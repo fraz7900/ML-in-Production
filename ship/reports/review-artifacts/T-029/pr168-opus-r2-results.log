@@ -1,0 +1,492 @@
+logs/M1-alt-alt-d222.log:      Tests  1 failed | 1 passed (2)
+logs/M1-alt-alt-d222.log: × src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 314ms
+logs/M1-alt-alt-d222.log: ✓ src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 169ms
+logs/M1-alt-alt-d222.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_-XYJ5ozn36bzSwePnvzPln7D","state":"expired"},{"id":"call_fglLmI0CX7qfzK0ejKARTuWb","state":"ringing"}],"call":"call_-XYJ5ozn36bzSwePnvzPln7D"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/M1-alt-alt-d222.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M1-alt-alt-r2.log:      Tests  1 failed (1)
+logs/M1-alt-alt-r2.log: × src/alt-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 310ms
+logs/M1-alt-alt-r2.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/M1-alt-alt-r2.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M1-new-pr159-d222-opus.log:      Tests  1 failed | 1 passed (2)
+logs/M1-new-pr159-d222-opus.log: × src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 638ms
+logs/M1-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 304ms
+logs/M1-new-pr159-d222-opus.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_Zw20Msr9Rqder30sINm-D7Rd","state":"expired"},{"id":"call_uvx8zB871WuCUtM0q9MG954R","state":"ringing"}],"call":"call_Zw20Msr9Rqder30sINm-D7Rd"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/M1-new-pr159-d222-opus.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M1-new-pr159-r2-astra.log:      Tests  1 failed (1)
+logs/M1-new-pr159-r2-astra.log: × src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 508ms
+logs/M1-new-pr159-r2-astra.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/M1-new-pr159-r2-astra.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M1-old-old-d222.log:      Tests  1 failed | 1 passed (2)
+logs/M1-old-old-d222.log: × src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3618ms
+logs/M1-old-old-d222.log: ✓ src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3265ms
+logs/M1-old-old-d222.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"status":201,"rows":[{"id":"call_4dFhw8XciNAT40qmCDkUYcOw","state":"expired"},{"id":"call_dFW2ibCLM05UQPfDfaoAz5yv","state":"ringing"}],"call":"call_4dFhw8XciNAT40qmCDkUYcOw"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/M1-old-old-d222.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M1-old-old-r2.log:      Tests  1 failed (1)
+logs/M1-old-old-r2.log: × src/old-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the locked account read, before prior ring expiry 3529ms
+logs/M1-old-old-r2.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/M1-old-old-r2.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M1anchor-alt-alt-d222.log:      Tests  1 failed | 1 passed (2)
+logs/M1anchor-alt-alt-d222.log: × src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 474ms
+logs/M1anchor-alt-alt-d222.log: ✓ src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 276ms
+logs/M1anchor-alt-alt-d222.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_YXWV_KvwvIbSLI9eyFljU-2S","state":"expired"},{"id":"call_QOtyJH4KyVDLA005CyfzvhzL","state":"ringing"}],"call":"call_YXWV_KvwvIbSLI9eyFljU-2S"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/M1anchor-alt-alt-d222.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M1anchor-alt-alt-r2.log:      Tests  1 failed (1)
+logs/M1anchor-alt-alt-r2.log: × src/alt-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 414ms
+logs/M1anchor-alt-alt-r2.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/M1anchor-alt-alt-r2.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M1anchor-new-pr159-d222-opus.log:      Tests  1 failed | 1 passed (2)
+logs/M1anchor-new-pr159-d222-opus.log: × src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 550ms
+logs/M1anchor-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 273ms
+logs/M1anchor-new-pr159-d222-opus.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_BYjS4dIyQkkb8XPgdp9tUpQO","state":"expired"},{"id":"call_Eqz6_KkI7UfacqimUK1PEg6r","state":"ringing"}],"call":"call_BYjS4dIyQkkb8XPgdp9tUpQO"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/M1anchor-new-pr159-d222-opus.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M1anchor-new-pr159-r2-astra.log:      Tests  1 failed (1)
+logs/M1anchor-new-pr159-r2-astra.log: × src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 542ms
+logs/M1anchor-new-pr159-r2-astra.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/M1anchor-new-pr159-r2-astra.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M1anchor-old-old-d222.log:      Tests  1 failed | 1 passed (2)
+logs/M1anchor-old-old-d222.log: × src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3685ms
+logs/M1anchor-old-old-d222.log: ✓ src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3314ms
+logs/M1anchor-old-old-d222.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"status":201,"rows":[{"id":"call_X9SMXB6bgE9GBZVZJHccigqA","state":"expired"},{"id":"call_L5l6OTD-qarkn_aF7b_nqh2q","state":"ringing"}],"call":"call_X9SMXB6bgE9GBZVZJHccigqA"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/M1anchor-old-old-d222.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M1anchor-old-old-r2.log:      Tests  1 failed (1)
+logs/M1anchor-old-old-r2.log: × src/old-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the locked account read, before prior ring expiry 3462ms
+logs/M1anchor-old-old-r2.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/M1anchor-old-old-r2.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M2-alt-alt-d222.log:      Tests  1 failed | 1 passed (2)
+logs/M2-alt-alt-d222.log: × src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 208ms
+logs/M2-alt-alt-d222.log: ✓ src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 246ms
+logs/M2-alt-alt-d222.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_j6bPfcxKYqAkkh2dNESxS0Rc","state":"expired"},{"id":"call_LJ3DiwRTv3NDSB9Y1k6cV6I9","state":"ringing"}],"call":"call_j6bPfcxKYqAkkh2dNESxS0Rc"}: expected [ 201, undefined, 2 ] to deeply equal [ 409, 'receiving_off', 1 ]
+logs/M2-alt-alt-d222.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M2-alt-alt-r2.log:      Tests  1 passed (1)
+logs/M2-alt-alt-r2.log: ✓ src/alt-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 305ms
+logs/M2-new-pr159-d222-opus.log:      Tests  1 failed | 1 passed (2)
+logs/M2-new-pr159-d222-opus.log: × src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 436ms
+logs/M2-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 605ms
+logs/M2-new-pr159-d222-opus.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_RZVxuGWR3gqiHTfFfdSA72zF","state":"expired"},{"id":"call_YA93S3_XFx-3if9z_frx1eoV","state":"ringing"}],"call":"call_RZVxuGWR3gqiHTfFfdSA72zF"}: expected [ 201, undefined, 2 ] to deeply equal [ 409, 'receiving_off', 1 ]
+logs/M2-new-pr159-d222-opus.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M2-new-pr159-r2-astra.log:      Tests  1 passed (1)
+logs/M2-new-pr159-r2-astra.log: ✓ src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 629ms
+logs/M2-old-old-d222.log:      Tests  1 failed | 1 passed (2)
+logs/M2-old-old-d222.log: × src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3536ms
+logs/M2-old-old-d222.log: ✓ src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3649ms
+logs/M2-old-old-d222.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"status":201,"rows":[{"id":"call_JHdDrBsbKAoFRQ9WOJEUQQIe","state":"expired"},{"id":"call_jNM6hls2Q8c4D0wx7xrQdtl2","state":"ringing"}],"call":"call_JHdDrBsbKAoFRQ9WOJEUQQIe"}: expected [ 201, undefined, 2 ] to deeply equal [ 409, 'receiving_off', 1 ]
+logs/M2-old-old-d222.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M2-old-old-r2.log:      Tests  1 passed (1)
+logs/M2-old-old-r2.log: ✓ src/old-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the locked account read, before prior ring expiry 3466ms
+logs/M4-alt-alt-d222.log:      Tests  2 failed (2)
+logs/M4-alt-alt-d222.log: × src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 239ms
+logs/M4-alt-alt-d222.log: × src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 128ms
+logs/M4-alt-alt-d222.log:AssertionError: {"paused":false,"settingsStatus":0,"stillLive":false,"expiredAfter":false,"status":409,"error":"conflict","rows":[{"id":"call_isN-A3qMzqDWsl3koEusKBs4","state":"ringing"}],"call":"call_isN-A3qMzqDWsl3koEusKBs4"}: expected [ false, +0, false ] to deeply equal [ true, 200, true ]
+logs/M4-alt-alt-d222.log:AssertionError: {"paused":false,"settingsStatus":0,"stillLive":false,"expiredAfter":false,"status":409,"error":"conflict","rows":[{"id":"call_sBTvhS5ykpw03Kvm_EFGBIjx","state":"ringing"}],"call":"call_sBTvhS5ykpw03Kvm_EFGBIjx"}: expected [ false, +0, false ] to deeply equal [ true, 200, true ]
+logs/M4-alt-alt-d222.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+logs/M4-alt-alt-r2.log:      Tests  1 failed (1)
+logs/M4-alt-alt-r2.log: × src/alt-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 224ms
+logs/M4-alt-alt-r2.log:AssertionError: never reached the decideRing pause point: expected false to be true // Object.is equality
+logs/M4-alt-alt-r2.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M4-new-pr159-d222-opus.log:      Tests  2 failed (2)
+logs/M4-new-pr159-d222-opus.log: × src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 571ms
+logs/M4-new-pr159-d222-opus.log: × src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 399ms
+logs/M4-new-pr159-d222-opus.log:AssertionError: {"paused":false,"settingsStatus":0,"stillLive":false,"expiredAfter":false,"status":409,"error":"conflict","rows":[{"id":"call_Y4tRRQATD6bKGRx2pgIgRtJv","state":"ringing"}],"call":"call_Y4tRRQATD6bKGRx2pgIgRtJv"}: expected [ false, +0, false ] to deeply equal [ true, 200, true ]
+logs/M4-new-pr159-d222-opus.log:AssertionError: {"paused":false,"settingsStatus":0,"stillLive":false,"expiredAfter":false,"status":409,"error":"conflict","rows":[{"id":"call_hj7Fe53ZdXVvTJcVBZSv-vb0","state":"ringing"}],"call":"call_hj7Fe53ZdXVvTJcVBZSv-vb0"}: expected [ false, +0, false ] to deeply equal [ true, 200, true ]
+logs/M4-new-pr159-d222-opus.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+logs/M4-new-pr159-r2-astra.log:      Tests  1 failed (1)
+logs/M4-new-pr159-r2-astra.log: × src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 295ms
+logs/M4-new-pr159-r2-astra.log:AssertionError: never reached the decideRing pause point: expected false to be true // Object.is equality
+logs/M4-new-pr159-r2-astra.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M4-old-old-d222.log:      Tests  2 failed (2)
+logs/M4-old-old-d222.log: × src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 708ms
+logs/M4-old-old-d222.log: × src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 571ms
+logs/M4-old-old-d222.log:AssertionError: {"paused":false,"settingsStatus":0,"stillLive":false,"status":409,"error":"conflict","rows":[{"id":"call_4smKf_8OC75isGCezZENVDRt","state":"ringing"}],"call":"call_4smKf_8OC75isGCezZENVDRt"}: expected [ false, +0, false ] to deeply equal [ true, 200, true ]
+logs/M4-old-old-d222.log:AssertionError: {"paused":false,"settingsStatus":0,"stillLive":false,"status":409,"error":"conflict","rows":[{"id":"call_ehiH_xGzpyFhw99iTkIQruYX","state":"ringing"}],"call":"call_ehiH_xGzpyFhw99iTkIQruYX"}: expected [ false, +0, false ] to deeply equal [ true, 200, true ]
+logs/M4-old-old-d222.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+logs/M4-old-old-r2.log:      Tests  1 failed (1)
+logs/M4-old-old-r2.log: × src/old-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the locked account read, before prior ring expiry 729ms
+logs/M4-old-old-r2.log:AssertionError: never reached the decideRing pause point: expected false to be true // Object.is equality
+logs/M4-old-old-r2.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M5node-alt-alt-d222.log:      Tests  1 failed | 1 passed (2)
+logs/M5node-alt-alt-d222.log: × src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 370ms
+logs/M5node-alt-alt-d222.log: ✓ src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 186ms
+logs/M5node-alt-alt-d222.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_Wpd2E6Y9LDjVWlOx31Sts6RX","state":"expired"},{"id":"call_UX8KseyUAzZE1J1mJX6PWLRQ","state":"ringing"}],"call":"call_Wpd2E6Y9LDjVWlOx31Sts6RX"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/M5node-alt-alt-d222.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M5node-alt-alt-r2.log:      Tests  1 failed (1)
+logs/M5node-alt-alt-r2.log: × src/alt-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 272ms
+logs/M5node-alt-alt-r2.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/M5node-alt-alt-r2.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M5node-new-pr159-d222-opus.log:      Tests  1 failed | 1 passed (2)
+logs/M5node-new-pr159-d222-opus.log: × src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 462ms
+logs/M5node-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 274ms
+logs/M5node-new-pr159-d222-opus.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_AHnvgku_v3UP1WZObDRKL90H","state":"expired"},{"id":"call_jSNQYIC3lPeLegFpmqLwYA3A","state":"ringing"}],"call":"call_AHnvgku_v3UP1WZObDRKL90H"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/M5node-new-pr159-d222-opus.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M5node-new-pr159-r2-astra.log:      Tests  1 failed (1)
+logs/M5node-new-pr159-r2-astra.log: × src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 556ms
+logs/M5node-new-pr159-r2-astra.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/M5node-new-pr159-r2-astra.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M5node-old-old-d222.log:      Tests  1 failed | 1 passed (2)
+logs/M5node-old-old-d222.log: × src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3769ms
+logs/M5node-old-old-d222.log: ✓ src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3575ms
+logs/M5node-old-old-d222.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"status":201,"rows":[{"id":"call_UqZ-8XbsWcotfcrBvVcaFQoZ","state":"expired"},{"id":"call_dqa0_96w5ceCHymwmncLLKvs","state":"ringing"}],"call":"call_UqZ-8XbsWcotfcrBvVcaFQoZ"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/M5node-old-old-d222.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M5node-old-old-r2.log:      Tests  1 failed (1)
+logs/M5node-old-old-r2.log: × src/old-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the locked account read, before prior ring expiry 3661ms
+logs/M5node-old-old-r2.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/M5node-old-old-r2.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M5sql-alt-alt-d222.log:      Tests  1 failed | 1 passed (2)
+logs/M5sql-alt-alt-d222.log: × src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 278ms
+logs/M5sql-alt-alt-d222.log: ✓ src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 171ms
+logs/M5sql-alt-alt-d222.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_0jLpUDtExXemaqE7yO5QrzVK","state":"expired"},{"id":"call_XXUk24PBZErCtBbq5nSELx8H","state":"ringing"}],"call":"call_0jLpUDtExXemaqE7yO5QrzVK"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/M5sql-alt-alt-d222.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M5sql-alt-alt-r2.log:      Tests  1 failed (1)
+logs/M5sql-alt-alt-r2.log: × src/alt-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 392ms
+logs/M5sql-alt-alt-r2.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/M5sql-alt-alt-r2.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M5sql-new-pr159-d222-opus.log:      Tests  1 failed | 1 passed (2)
+logs/M5sql-new-pr159-d222-opus.log: × src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 897ms
+logs/M5sql-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 612ms
+logs/M5sql-new-pr159-d222-opus.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_wsBzJXlfpfatmVIKM33q2Yp8","state":"expired"},{"id":"call_ZuCSW6bsENVDl6vikvA_w8Bg","state":"ringing"}],"call":"call_wsBzJXlfpfatmVIKM33q2Yp8"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/M5sql-new-pr159-d222-opus.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M5sql-new-pr159-r2-astra.log:      Tests  1 failed (1)
+logs/M5sql-new-pr159-r2-astra.log: × src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 731ms
+logs/M5sql-new-pr159-r2-astra.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/M5sql-new-pr159-r2-astra.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M5sql-old-old-d222.log:      Tests  1 failed | 1 passed (2)
+logs/M5sql-old-old-d222.log: × src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3669ms
+logs/M5sql-old-old-d222.log: ✓ src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3443ms
+logs/M5sql-old-old-d222.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"status":201,"rows":[{"id":"call_AyRKPLaAFdyJBrtN4bfFgpyA","state":"expired"},{"id":"call_RZlHZBpcSk4JyCPFJmdMtIKT","state":"ringing"}],"call":"call_AyRKPLaAFdyJBrtN4bfFgpyA"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/M5sql-old-old-d222.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/M5sql-old-old-r2.log:      Tests  1 failed (1)
+logs/M5sql-old-old-r2.log: × src/old-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the locked account read, before prior ring expiry 3640ms
+logs/M5sql-old-old-r2.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/M5sql-old-old-r2.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/Osql-alt-alt-d222.log:      Tests  1 failed | 1 passed (2)
+logs/Osql-alt-alt-d222.log: × src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 449ms
+logs/Osql-alt-alt-d222.log: ✓ src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 250ms
+logs/Osql-alt-alt-d222.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_yNMYUBSFbJWS96sw0nmIaWbJ","state":"expired"},{"id":"call_LwO5t8jOpyzRUPOzQPfpEqbV","state":"ringing"}],"call":"call_yNMYUBSFbJWS96sw0nmIaWbJ"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/Osql-alt-alt-d222.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/Osql-alt-alt-r2.log:      Tests  1 failed (1)
+logs/Osql-alt-alt-r2.log: × src/alt-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 691ms
+logs/Osql-alt-alt-r2.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/Osql-alt-alt-r2.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/Osql-new-pr159-d222-opus.log:      Tests  1 failed | 1 passed (2)
+logs/Osql-new-pr159-d222-opus.log: × src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 830ms
+logs/Osql-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 391ms
+logs/Osql-new-pr159-d222-opus.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_0g5f1t0E7gCwEPyehBBuJDUj","state":"expired"},{"id":"call_5lT1KFhPPvaBcfpPycUPQUtz","state":"ringing"}],"call":"call_0g5f1t0E7gCwEPyehBBuJDUj"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/Osql-new-pr159-d222-opus.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/Osql-new-pr159-r2-astra.log:      Tests  1 failed (1)
+logs/Osql-new-pr159-r2-astra.log: × src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 630ms
+logs/Osql-new-pr159-r2-astra.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/Osql-new-pr159-r2-astra.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/Osql-old-old-d222.log:      Tests  1 failed | 1 passed (2)
+logs/Osql-old-old-d222.log: × src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3485ms
+logs/Osql-old-old-d222.log: ✓ src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3387ms
+logs/Osql-old-old-d222.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"status":201,"rows":[{"id":"call_OFEotX0JQpK8_jBk123mLiCH","state":"expired"},{"id":"call_YrG0xEpJRgkJfEP7IvYFUvXi","state":"ringing"}],"call":"call_OFEotX0JQpK8_jBk123mLiCH"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/Osql-old-old-d222.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/Osql-old-old-r2.log:      Tests  1 failed (1)
+logs/Osql-old-old-r2.log: × src/old-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the locked account read, before prior ring expiry 3450ms
+logs/Osql-old-old-r2.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/Osql-old-old-r2.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/Rafterbug-alt-alt-d222.log:      Tests  1 failed | 1 passed (2)
+logs/Rafterbug-alt-alt-d222.log: × src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 353ms
+logs/Rafterbug-alt-alt-d222.log: ✓ src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 206ms
+logs/Rafterbug-alt-alt-d222.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_D5-KZO1mfg3YdkBzHvZj7TJF","state":"expired"},{"id":"call_TNK5Pi7r5gT8MyP95WRaZiQU","state":"ringing"}],"call":"call_D5-KZO1mfg3YdkBzHvZj7TJF"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/Rafterbug-alt-alt-d222.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/Rafterbug-alt-alt-r2.log:      Tests  1 failed (1)
+logs/Rafterbug-alt-alt-r2.log: × src/alt-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 400ms
+logs/Rafterbug-alt-alt-r2.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/Rafterbug-alt-alt-r2.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/Rafterbug-new-pr159-d222-opus.log:      Tests  1 failed | 1 passed (2)
+logs/Rafterbug-new-pr159-d222-opus.log: × src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 444ms
+logs/Rafterbug-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 365ms
+logs/Rafterbug-new-pr159-d222-opus.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_KNTUiy9vP-jTP-uQrztF6H33","state":"expired"},{"id":"call_XqbhD2op-54Dr4G1uoAbSh-l","state":"ringing"}],"call":"call_KNTUiy9vP-jTP-uQrztF6H33"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/Rafterbug-new-pr159-d222-opus.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/Rafterbug-new-pr159-r2-astra.log:      Tests  1 failed (1)
+logs/Rafterbug-new-pr159-r2-astra.log: × src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 286ms
+logs/Rafterbug-new-pr159-r2-astra.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/Rafterbug-new-pr159-r2-astra.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/Rafterbug-old-old-d222.log:      Tests  1 failed | 1 passed (2)
+logs/Rafterbug-old-old-d222.log: × src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3396ms
+logs/Rafterbug-old-old-d222.log: ✓ src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3183ms
+logs/Rafterbug-old-old-d222.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"status":201,"rows":[{"id":"call_gQtUvYy3sFtVi2mLMN1ZNtAM","state":"expired"},{"id":"call_fLt-9OpAQYivc4Cp1tI-xPC4","state":"ringing"}],"call":"call_gQtUvYy3sFtVi2mLMN1ZNtAM"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/Rafterbug-old-old-d222.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/Rafterbug-old-old-r2.log:      Tests  1 failed (1)
+logs/Rafterbug-old-old-r2.log: × src/old-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the locked account read, before prior ring expiry 3447ms
+logs/Rafterbug-old-old-r2.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/Rafterbug-old-old-r2.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/Rafterok-alt-alt-d222.log:      Tests  2 passed (2)
+logs/Rafterok-alt-alt-d222.log: ✓ src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 272ms
+logs/Rafterok-alt-alt-d222.log: ✓ src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 183ms
+logs/Rafterok-alt-alt-r2.log:      Tests  1 passed (1)
+logs/Rafterok-alt-alt-r2.log: ✓ src/alt-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 277ms
+logs/Rafterok-new-pr159-d222-opus.log:      Tests  2 passed (2)
+logs/Rafterok-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 410ms
+logs/Rafterok-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 273ms
+logs/Rafterok-new-pr159-r2-astra.log:      Tests  1 passed (1)
+logs/Rafterok-new-pr159-r2-astra.log: ✓ src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 329ms
+logs/Rafterok-old-old-d222.log:      Tests  2 passed (2)
+logs/Rafterok-old-old-d222.log: ✓ src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3388ms
+logs/Rafterok-old-old-d222.log: ✓ src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3162ms
+logs/Rafterok-old-old-r2.log:      Tests  1 passed (1)
+logs/Rafterok-old-old-r2.log: ✓ src/old-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the locked account read, before prior ring expiry 5162ms
+logs/RbyIdbug-alt-alt-d222.log:      Tests  1 failed | 1 passed (2)
+logs/RbyIdbug-alt-alt-d222.log: × src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 297ms
+logs/RbyIdbug-alt-alt-d222.log: ✓ src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 165ms
+logs/RbyIdbug-alt-alt-d222.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_Yl4mROWLBCgWc35huqY9jEGs","state":"expired"},{"id":"call_0E9YCq08FPY4sKX-ZEhD0q2C","state":"ringing"}],"call":"call_Yl4mROWLBCgWc35huqY9jEGs"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/RbyIdbug-alt-alt-d222.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/RbyIdbug-alt-alt-r2.log:      Tests  1 failed (1)
+logs/RbyIdbug-alt-alt-r2.log: × src/alt-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 314ms
+logs/RbyIdbug-alt-alt-r2.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/RbyIdbug-alt-alt-r2.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/RbyIdbug-new-pr159-d222-opus.log:      Tests  2 passed (2)
+logs/RbyIdbug-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 444ms
+logs/RbyIdbug-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 310ms
+logs/RbyIdbug-new-pr159-r2-astra.log:      Tests  1 passed (1)
+logs/RbyIdbug-new-pr159-r2-astra.log: ✓ src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 446ms
+logs/RbyIdbug-old-old-d222.log:      Tests  1 failed | 1 passed (2)
+logs/RbyIdbug-old-old-d222.log: × src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3507ms
+logs/RbyIdbug-old-old-d222.log: ✓ src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3276ms
+logs/RbyIdbug-old-old-d222.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"status":201,"rows":[{"id":"call_2m3hcSvHswSZ_Pwv16RoQSsf","state":"expired"},{"id":"call_4-OzSdyZZlmsw86vtDzF6e3H","state":"ringing"}],"call":"call_2m3hcSvHswSZ_Pwv16RoQSsf"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/RbyIdbug-old-old-d222.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/RbyIdbug-old-old-r2.log:      Tests  1 failed (1)
+logs/RbyIdbug-old-old-r2.log: × src/old-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the locked account read, before prior ring expiry 3449ms
+logs/RbyIdbug-old-old-r2.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/RbyIdbug-old-old-r2.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/RbyIdok-alt-alt-d222.log:      Tests  2 passed (2)
+logs/RbyIdok-alt-alt-d222.log: ✓ src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 280ms
+logs/RbyIdok-alt-alt-d222.log: ✓ src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 167ms
+logs/RbyIdok-alt-alt-r2.log:      Tests  1 passed (1)
+logs/RbyIdok-alt-alt-r2.log: ✓ src/alt-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 262ms
+logs/RbyIdok-new-pr159-d222-opus.log:      Tests  2 passed (2)
+logs/RbyIdok-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 452ms
+logs/RbyIdok-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 204ms
+logs/RbyIdok-new-pr159-r2-astra.log:      Tests  1 passed (1)
+logs/RbyIdok-new-pr159-r2-astra.log: ✓ src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 411ms
+logs/RbyIdok-old-old-d222.log:      Tests  2 passed (2)
+logs/RbyIdok-old-old-d222.log: ✓ src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3342ms
+logs/RbyIdok-old-old-d222.log: ✓ src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3162ms
+logs/RbyIdok-old-old-r2.log:      Tests  1 passed (1)
+logs/RbyIdok-old-old-r2.log: ✓ src/old-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the locked account read, before prior ring expiry 3354ms
+logs/Rcopybug-alt-alt-d222.log:      Tests  1 failed | 1 passed (2)
+logs/Rcopybug-alt-alt-d222.log: × src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 297ms
+logs/Rcopybug-alt-alt-d222.log: ✓ src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 235ms
+logs/Rcopybug-alt-alt-d222.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_62mxTSzwPKKVAy_Y_d2vx9ph","state":"expired"},{"id":"call_lMx9WLJOqWcTf-dnRB7mi_k-","state":"ringing"}],"call":"call_62mxTSzwPKKVAy_Y_d2vx9ph"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/Rcopybug-alt-alt-d222.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/Rcopybug-alt-alt-r2.log:      Tests  1 failed (1)
+logs/Rcopybug-alt-alt-r2.log: × src/alt-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 292ms
+logs/Rcopybug-alt-alt-r2.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/Rcopybug-alt-alt-r2.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/Rcopybug-new-pr159-d222-opus.log:      Tests  2 passed (2)
+logs/Rcopybug-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 377ms
+logs/Rcopybug-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 211ms
+logs/Rcopybug-new-pr159-r2-astra.log:      Tests  1 passed (1)
+logs/Rcopybug-new-pr159-r2-astra.log: ✓ src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 258ms
+logs/Rcopybug-old-old-d222.log:      Tests  1 failed | 1 passed (2)
+logs/Rcopybug-old-old-d222.log: × src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3498ms
+logs/Rcopybug-old-old-d222.log: ✓ src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3235ms
+logs/Rcopybug-old-old-d222.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"status":201,"rows":[{"id":"call_Las6eamsgGVOLr01O-TJ0ZXN","state":"expired"},{"id":"call_JBgXrP-dH-lQJTTiEQsrYzUA","state":"ringing"}],"call":"call_Las6eamsgGVOLr01O-TJ0ZXN"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/Rcopybug-old-old-d222.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/Rcopybug-old-old-r2.log:      Tests  1 failed (1)
+logs/Rcopybug-old-old-r2.log: × src/old-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the locked account read, before prior ring expiry 3476ms
+logs/Rcopybug-old-old-r2.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/Rcopybug-old-old-r2.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/Rcopyok-alt-alt-d222.log:      Tests  2 passed (2)
+logs/Rcopyok-alt-alt-d222.log: ✓ src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 298ms
+logs/Rcopyok-alt-alt-d222.log: ✓ src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 185ms
+logs/Rcopyok-alt-alt-r2.log:      Tests  1 passed (1)
+logs/Rcopyok-alt-alt-r2.log: ✓ src/alt-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 269ms
+logs/Rcopyok-new-pr159-d222-opus.log:      Tests  2 passed (2)
+logs/Rcopyok-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 540ms
+logs/Rcopyok-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 283ms
+logs/Rcopyok-new-pr159-r2-astra.log:      Tests  1 passed (1)
+logs/Rcopyok-new-pr159-r2-astra.log: ✓ src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 453ms
+logs/Rcopyok-old-old-d222.log:      Tests  2 passed (2)
+logs/Rcopyok-old-old-d222.log: ✓ src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3355ms
+logs/Rcopyok-old-old-d222.log: ✓ src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3178ms
+logs/Rcopyok-old-old-r2.log:      Tests  1 passed (1)
+logs/Rcopyok-old-old-r2.log: ✓ src/old-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the locked account read, before prior ring expiry 3230ms
+logs/Rfactsbug-alt-alt-d222.log:      Tests  1 failed | 1 passed (2)
+logs/Rfactsbug-alt-alt-d222.log: × src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 382ms
+logs/Rfactsbug-alt-alt-d222.log: ✓ src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 219ms
+logs/Rfactsbug-alt-alt-d222.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_0iRRHQzDy3jNMcYjxW0ijv5f","state":"expired"},{"id":"call_vWGYK1al-J48hqYnKVevIBQm","state":"ringing"}],"call":"call_0iRRHQzDy3jNMcYjxW0ijv5f"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/Rfactsbug-alt-alt-d222.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/Rfactsbug-alt-alt-r2.log:      Tests  1 failed (1)
+logs/Rfactsbug-alt-alt-r2.log: × src/alt-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 383ms
+logs/Rfactsbug-alt-alt-r2.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/Rfactsbug-alt-alt-r2.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/Rfactsbug-new-pr159-d222-opus.log:      Tests  2 passed (2)
+logs/Rfactsbug-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 275ms
+logs/Rfactsbug-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 174ms
+logs/Rfactsbug-new-pr159-r2-astra.log:      Tests  1 passed (1)
+logs/Rfactsbug-new-pr159-r2-astra.log: ✓ src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 363ms
+logs/Rfactsbug-old-old-d222.log:      Tests  1 failed | 1 passed (2)
+logs/Rfactsbug-old-old-d222.log: × src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3357ms
+logs/Rfactsbug-old-old-d222.log: ✓ src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3273ms
+logs/Rfactsbug-old-old-d222.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"status":201,"rows":[{"id":"call_TaSGxJ9kgAFdtSNQqV-m65ej","state":"expired"},{"id":"call_ADSl8MCfElsU8qfOndxuCbSG","state":"ringing"}],"call":"call_TaSGxJ9kgAFdtSNQqV-m65ej"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/Rfactsbug-old-old-d222.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/Rfactsbug-old-old-r2.log:      Tests  1 failed (1)
+logs/Rfactsbug-old-old-r2.log: × src/old-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the locked account read, before prior ring expiry 3379ms
+logs/Rfactsbug-old-old-r2.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/Rfactsbug-old-old-r2.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/Rfactsok-alt-alt-d222.log:      Tests  2 passed (2)
+logs/Rfactsok-alt-alt-d222.log: ✓ src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 442ms
+logs/Rfactsok-alt-alt-d222.log: ✓ src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 239ms
+logs/Rfactsok-alt-alt-r2.log:      Tests  1 passed (1)
+logs/Rfactsok-alt-alt-r2.log: ✓ src/alt-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 366ms
+logs/Rfactsok-new-pr159-d222-opus.log:      Tests  2 passed (2)
+logs/Rfactsok-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 304ms
+logs/Rfactsok-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 217ms
+logs/Rfactsok-new-pr159-r2-astra.log:      Tests  1 passed (1)
+logs/Rfactsok-new-pr159-r2-astra.log: ✓ src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 417ms
+logs/Rfactsok-old-old-d222.log:      Tests  2 passed (2)
+logs/Rfactsok-old-old-d222.log: ✓ src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3364ms
+logs/Rfactsok-old-old-d222.log: ✓ src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3195ms
+logs/Rfactsok-old-old-r2.log:      Tests  1 passed (1)
+logs/Rfactsok-old-old-r2.log: ✓ src/old-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the locked account read, before prior ring expiry 3327ms
+logs/dmid-new-pr159-d222-opus.log:      Tests  2 passed (2)
+logs/dmid-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3629ms
+logs/dmid-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3471ms
+logs/dmid-new-pr159-r2-astra.log:      Tests  1 passed (1)
+logs/dmid-new-pr159-r2-astra.log: ✓ src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 3426ms
+logs/dmidM1-new-pr159-d222-opus.log:      Tests  1 failed | 1 passed (2)
+logs/dmidM1-new-pr159-d222-opus.log: × src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3508ms
+logs/dmidM1-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3327ms
+logs/dmidM1-new-pr159-d222-opus.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_Fy8jKVQ0I3Otu7qa3VarlJqx","state":"expired"},{"id":"call_iAntcJJQ7jSpVBibvL6t9Gk9","state":"ringing"}],"call":"call_Fy8jKVQ0I3Otu7qa3VarlJqx"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/dmidM1-new-pr159-d222-opus.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/dmidM1-new-pr159-r2-astra.log:      Tests  1 failed (1)
+logs/dmidM1-new-pr159-r2-astra.log: × src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 3569ms
+logs/dmidM1-new-pr159-r2-astra.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/dmidM1-new-pr159-r2-astra.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/dpost-new-pr159-d222-opus.log:      Tests  2 passed (2)
+logs/dpost-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3666ms
+logs/dpost-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3400ms
+logs/dpost-new-pr159-r2-astra.log:      Tests  1 passed (1)
+logs/dpost-new-pr159-r2-astra.log: ✓ src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 3579ms
+logs/dpostM1-new-pr159-d222-opus.log:      Tests  1 failed | 1 passed (2)
+logs/dpostM1-new-pr159-d222-opus.log: × src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3495ms
+logs/dpostM1-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3354ms
+logs/dpostM1-new-pr159-d222-opus.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_i0thzioShiGY73Mnw56jKWD9","state":"expired"},{"id":"call_ugvIoyTC17Ai1iY_b-GcPTP7","state":"ringing"}],"call":"call_i0thzioShiGY73Mnw56jKWD9"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/dpostM1-new-pr159-d222-opus.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/dpostM1-new-pr159-r2-astra.log:      Tests  1 failed (1)
+logs/dpostM1-new-pr159-r2-astra.log: × src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 3467ms
+logs/dpostM1-new-pr159-r2-astra.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/dpostM1-new-pr159-r2-astra.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/dpre-new-pr159-d222-opus.log:      Tests  2 passed (2)
+logs/dpre-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3789ms
+logs/dpre-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3573ms
+logs/dpre-new-pr159-r2-astra.log:      Tests  1 passed (1)
+logs/dpre-new-pr159-r2-astra.log: ✓ src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 4349ms
+logs/dpre-old-old-d222.log:      Tests  2 failed (2)
+logs/dpre-old-old-d222.log: × src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3392ms
+logs/dpre-old-old-d222.log: × src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3281ms
+logs/dpre-old-old-d222.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":false,"status":201,"rows":[{"id":"call_BgBCJ8-H7SBkOo7P2X9mnrnz","state":"expired"},{"id":"call_UOwtz9yZhnPFdN97s_ERc2Y2","state":"ringing"}],"call":"call_BgBCJ8-H7SBkOo7P2X9mnrnz"}: expected [ true, 200, false ] to deeply equal [ true, 200, true ]
+logs/dpre-old-old-d222.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":false,"status":409,"error":"receiving_off","rows":[{"id":"call_Vwvs4jrdNjeCw-sUBbAFC06O","state":"ringing"}],"call":"call_Vwvs4jrdNjeCw-sUBbAFC06O"}: expected [ true, 200, false ] to deeply equal [ true, 200, true ]
+logs/dpre-old-old-d222.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+logs/dpre-old-old-r2.log:      Tests  1 failed (1)
+logs/dpre-old-old-r2.log: × src/old-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the locked account read, before prior ring expiry 3556ms
+logs/dpre-old-old-r2.log:AssertionError: expected [ 200, false ] to deeply equal [ 200, true ]
+logs/dpre-old-old-r2.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/head-alt-alt-d222.log:      Tests  2 passed (2)
+logs/head-alt-alt-d222.log: ✓ src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 363ms
+logs/head-alt-alt-d222.log: ✓ src/alt-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 235ms
+logs/head-alt-alt-r2.log:      Tests  1 passed (1)
+logs/head-alt-alt-r2.log: ✓ src/alt-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 422ms
+logs/head-new-pr159-d222-opus.log:      Tests  2 passed (2)
+logs/head-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 330ms
+logs/head-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 241ms
+logs/head-new-pr159-r2-astra.log:      Tests  1 passed (1)
+logs/head-new-pr159-r2-astra.log: ✓ src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 417ms
+logs/head-old-old-d222.log:      Tests  2 passed (2)
+logs/head-old-old-d222.log: ✓ src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 3446ms
+logs/head-old-old-d222.log: ✓ src/old-d222.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 3232ms
+logs/head-old-old-r2.log:      Tests  1 passed (1)
+logs/head-old-old-r2.log: ✓ src/old-r2.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the locked account read, before prior ring expiry 3426ms
+logs/skew-300-new-pr159-d222-opus.log:      Tests  2 passed (2)
+logs/skew-300-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 623ms
+logs/skew-300-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 509ms
+logs/skew-300-new-pr159-r2-astra.log:      Tests  1 passed (1)
+logs/skew-300-new-pr159-r2-astra.log: ✓ src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 626ms
+logs/skew-300M1-new-pr159-d222-opus.log:      Tests  1 failed | 1 passed (2)
+logs/skew-300M1-new-pr159-d222-opus.log: × src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 699ms
+logs/skew-300M1-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 504ms
+logs/skew-300M1-new-pr159-d222-opus.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_WeGQcneEMisQxx3SeFJczMVF","state":"expired"},{"id":"call_ILaqfJ0LtkglNSQf1as8ljSd","state":"ringing"}],"call":"call_WeGQcneEMisQxx3SeFJczMVF"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/skew-300M1-new-pr159-d222-opus.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/skew-300M1-new-pr159-r2-astra.log:      Tests  1 failed (1)
+logs/skew-300M1-new-pr159-r2-astra.log: × src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 781ms
+logs/skew-300M1-new-pr159-r2-astra.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/skew-300M1-new-pr159-r2-astra.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/skew-300M5node-new-pr159-d222-opus.log:      Tests  1 failed | 1 passed (2)
+logs/skew-300M5node-new-pr159-d222-opus.log: × src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 763ms
+logs/skew-300M5node-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 541ms
+logs/skew-300M5node-new-pr159-d222-opus.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_gb2rMwR8weiskMQ1XC9CnA9h","state":"expired"},{"id":"call_mukICgsyYYsBg5B6EKwi2CFn","state":"ringing"}],"call":"call_gb2rMwR8weiskMQ1XC9CnA9h"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/skew-300M5node-new-pr159-d222-opus.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/skew-300M5node-new-pr159-r2-astra.log:      Tests  1 failed (1)
+logs/skew-300M5node-new-pr159-r2-astra.log: × src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 681ms
+logs/skew-300M5node-new-pr159-r2-astra.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/skew-300M5node-new-pr159-r2-astra.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/skew-50-new-pr159-d222-opus.log:      Tests  2 passed (2)
+logs/skew-50-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 514ms
+logs/skew-50-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 258ms
+logs/skew-50-new-pr159-r2-astra.log:      Tests  1 passed (1)
+logs/skew-50-new-pr159-r2-astra.log: ✓ src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 406ms
+logs/skew-50M1-new-pr159-d222-opus.log:      Tests  1 failed | 1 passed (2)
+logs/skew-50M1-new-pr159-d222-opus.log: × src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 500ms
+logs/skew-50M1-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 359ms
+logs/skew-50M1-new-pr159-d222-opus.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_daX1vyw_yJH6MPFAhUsynfMv","state":"expired"},{"id":"call_RhEuKGnNff9VJGtnn0kmW0Aa","state":"ringing"}],"call":"call_daX1vyw_yJH6MPFAhUsynfMv"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/skew-50M1-new-pr159-d222-opus.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/skew-50M1-new-pr159-r2-astra.log:      Tests  1 failed (1)
+logs/skew-50M1-new-pr159-r2-astra.log: × src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 449ms
+logs/skew-50M1-new-pr159-r2-astra.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/skew-50M1-new-pr159-r2-astra.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/skew-50M5node-new-pr159-d222-opus.log:      Tests  1 failed | 1 passed (2)
+logs/skew-50M5node-new-pr159-d222-opus.log: × src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 436ms
+logs/skew-50M5node-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 305ms
+logs/skew-50M5node-new-pr159-d222-opus.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_7D0nrhR3wnPLT8hTDkvd2vrU","state":"expired"},{"id":"call_ZOX7njG6OMRHcux5xjsCNOQY","state":"ringing"}],"call":"call_7D0nrhR3wnPLT8hTDkvd2vrU"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/skew-50M5node-new-pr159-d222-opus.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/skew-50M5node-new-pr159-r2-astra.log:      Tests  1 failed (1)
+logs/skew-50M5node-new-pr159-r2-astra.log: × src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 528ms
+logs/skew-50M5node-new-pr159-r2-astra.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/skew-50M5node-new-pr159-r2-astra.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/skew300-new-pr159-d222-opus.log:      Tests  2 passed (2)
+logs/skew300-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 401ms
+logs/skew300-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 210ms
+logs/skew300-new-pr159-r2-astra.log:      Tests  1 passed (1)
+logs/skew300-new-pr159-r2-astra.log: ✓ src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 426ms
+logs/skew300M1-new-pr159-d222-opus.log:      Tests  1 failed | 1 passed (2)
+logs/skew300M1-new-pr159-d222-opus.log: × src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 431ms
+logs/skew300M1-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 166ms
+logs/skew300M1-new-pr159-d222-opus.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_eM6tphNXYCagD-WmMFuvlDJS","state":"expired"},{"id":"call_F3iHpyQhHAd9sMadzh3READq","state":"ringing"}],"call":"call_eM6tphNXYCagD-WmMFuvlDJS"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/skew300M1-new-pr159-d222-opus.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/skew300M1-new-pr159-r2-astra.log:      Tests  1 failed (1)
+logs/skew300M1-new-pr159-r2-astra.log: × src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 328ms
+logs/skew300M1-new-pr159-r2-astra.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/skew300M1-new-pr159-r2-astra.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/skew300M5node-new-pr159-d222-opus.log:      Tests  1 failed | 1 passed (2)
+logs/skew300M5node-new-pr159-d222-opus.log: × src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 452ms
+logs/skew300M5node-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 236ms
+logs/skew300M5node-new-pr159-d222-opus.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_M6_sEaZG4fLW-EJccnZcKvTP","state":"expired"},{"id":"call_AjU-3g5n43iqamwpOHZNAI6J","state":"ringing"}],"call":"call_M6_sEaZG4fLW-EJccnZcKvTP"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/skew300M5node-new-pr159-d222-opus.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/skew300M5node-new-pr159-r2-astra.log:      Tests  1 failed (1)
+logs/skew300M5node-new-pr159-r2-astra.log: × src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 418ms
+logs/skew300M5node-new-pr159-r2-astra.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/skew300M5node-new-pr159-r2-astra.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/skew50-new-pr159-d222-opus.log:      Tests  2 passed (2)
+logs/skew50-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 661ms
+logs/skew50-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 568ms
+logs/skew50-new-pr159-r2-astra.log:      Tests  1 passed (1)
+logs/skew50-new-pr159-r2-astra.log: ✓ src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 546ms
+logs/skew50M1-new-pr159-d222-opus.log:      Tests  1 failed | 1 passed (2)
+logs/skew50M1-new-pr159-d222-opus.log: × src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 656ms
+logs/skew50M1-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 351ms
+logs/skew50M1-new-pr159-d222-opus.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_nXfDK6FV-mLnomGqlUKzr6KV","state":"expired"},{"id":"call_Nwk8vEtIVl5P2cqoYMLiM7XT","state":"ringing"}],"call":"call_nXfDK6FV-mLnomGqlUKzr6KV"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/skew50M1-new-pr159-d222-opus.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/skew50M1-new-pr159-r2-astra.log:      Tests  1 failed (1)
+logs/skew50M1-new-pr159-r2-astra.log: × src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 427ms
+logs/skew50M1-new-pr159-r2-astra.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/skew50M1-new-pr159-r2-astra.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/skew50M5node-new-pr159-d222-opus.log:      Tests  1 failed | 1 passed (2)
+logs/skew50M5node-new-pr159-d222-opus.log: × src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 after: the statement's own time stamps the expiry (prior ring live at that instant -> 409, no new row) 299ms
+logs/skew50M5node-new-pr159-d222-opus.log: ✓ src/pr159-d222-opus.test.ts > D-222 Opus 1783 decision-statement pauses > 1783 before: a setting changed before the statement is seen by it (receiving_off, no new row) 164ms
+logs/skew50M5node-new-pr159-d222-opus.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"status":201,"rows":[{"id":"call_cLAEkibsMjvn5ChsQbUdznDs","state":"expired"},{"id":"call_afISGX1xWdaFR4Nn2PpqCKcE","state":"ringing"}],"call":"call_cLAEkibsMjvn5ChsQbUdznDs"}: expected [ 201, 2 ] to deeply equal [ 409, 1 ]
+logs/skew50M5node-new-pr159-d222-opus.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+logs/skew50M5node-new-pr159-r2-astra.log:      Tests  1 failed (1)
+logs/skew50M5node-new-pr159-r2-astra.log: × src/pr159-r2-astra.test.ts > PR #159 Astra round-2 repro > 1783 receive disabled after the decideRing result, before prior ring expiry 441ms
+logs/skew50M5node-new-pr159-r2-astra.log:AssertionError: {"paused":true,"settingsStatus":200,"stillLive":true,"expiredAfter":true,"states":["expired","ringing"]}: expected [ 201, [ 'expired', 'ringing' ] ] to deeply equal [ 409, [ Any<String> ] ]
+logs/skew50M5node-new-pr159-r2-astra.log:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯

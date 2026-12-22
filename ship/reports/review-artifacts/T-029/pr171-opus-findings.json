@@ -1,1 +1,54 @@
-{"summary":"Review in progress at 03714f81102a217e706ac467dec01a95f9d4fe43. Not a verdict yet.","verdict":"INCONCLUSIVE","findings":[]}
+{
+  "summary": "PR #171 at 17903127433f1db70c1e50fd56d7d4c2febfae55, base b37e3d0. No open BLOCKER or MAJOR. The production change only removes a KEY SHARE that conflicts with an account FOR UPDATE or DELETE, and no production path reaches either (lockAccounts is reached only from the unused lockFriendship family in friends.ts). Lock order inbox row, pair keys, call row holds on every join-check path; budgets and fail-closed paths are unchanged. The rewritten F-T-019-1201 test goes red on the missing budget refresh, which main's version does not. F-T-029-2562 is fixed. Three MINOR test or comment findings are open. Not verified: full suite, GitHub CI for this head, real LiveKit.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-029-2561",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 366,
+      "title": "S0-10 no longer sees an account FOR UPDATE or FOR NO KEY UPDATE split over two string literals; main's S0-10 did",
+      "evidence": "Main's S0-10 also tested ACCOUNT_FU on the raw text, which spans a concatenation. The new rule uses only reaches(joinAttempt, accountLocked), which judges each literal alone. Mutant after the pair keys: \"SELECT 1 FROM accounts WHERE id = $1 \" + \"FOR UPDATE\" (and FOR NO KEY UPDATE). This PR's scan: no violation from any rule. Main's scan, on main's prelock: S0-10. Split literals are a known textual limit (D-207), but here the rule is looser than main. Test-only; production has no such statement.",
+      "test": "ship/reports/review-artifacts/T-029/pr171-opus-2561-scan-split-literal.test.ts: 2 of 4 rows fail at this head. In a scratch copy with the fix, all 4 pass and lock-sites.rooms-s4 and lock-sites.test stay green.",
+      "decision": "Fix: add ACCOUNT_FU.test(text) back to the S0-10 condition. One line; can go in S5d-2 with F-T-029-2521."
+    },
+    {
+      "id": "F-T-029-2562",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/backend.test.ts",
+      "line": 1084,
+      "title": "R3-P1 counted every ungranted advisory lock in the database, so another suite's pair-key wait released it early",
+      "evidence": "Reproduced: with the saved waiter running, the test file from 03714f8 fails (expected [] to deeply equal [{state: sending}]) and this head passes. The new query is the sender's key: same expression as SEND_LOCK in rooms/media.ts, with objsubid = 1. Checked on Postgres with 40 real locks, 19 of them with negative hashes: all 40 matched; a two-int lock has objsubid 2. R3-P1 still fails when sendFenced skips its re-read (opened 1 instead of 0) and when it takes no lock. No other database-wide lock count was found that these longer waits could disturb; the others read are scoped by pid, holder, role, schema or key.",
+      "test": "ship/reports/review-artifacts/T-029/pr171-opus-2562-advisory-waiter.test.ts",
+      "decision": "Fixed by 1790312. Severity is this reviewer's: it broke the required CI check at 03714f8."
+    },
+    {
+      "id": "F-T-029-2563",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.rooms-s4.test.ts",
+      "line": 132,
+      "title": "No rooms-s4 test needs the P-static check that rejects merely naming an account-lock helper",
+      "evidence": "Mutant: remove 'named ||' from the P-static rule; all 37 tests of lock-sites.rooms-s4 stay green. The aliased-import case is also caught through reaches(). The check matters for a helper passed as a value. Only this file was run against the mutant; the calls/** tests were not.",
+      "test": "The 'named' row of pr171-opus-2561-scan-split-literal.test.ts passes at this head and fails when 'named ||' is removed.",
+      "decision": "Add that row to lock-sites.rooms-s4.test.ts; can go in S5d-2."
+    },
+    {
+      "id": "F-T-029-2564",
+      "severity": "MINOR",
+      "class": "out-of-diff",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/calls-s3a-round1.test.ts",
+      "line": 3,
+      "title": "Header comment still says a call create and a join check hold the account row",
+      "evidence": "The comment says 'a call create, a report or a join check, which hold the account row and wait on the call'. Call create stopped holding it in S5c and the join check in this PR; only the report still takes the share. By reading.",
+      "test": "",
+      "decision": "Correct it in S5d-2, together with join-check.md line 264."
+    }
+  ]
+}

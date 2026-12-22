@@ -1,0 +1,78 @@
+{
+  "summary": "Round 1 of T-029 S5d-2 at eec662b7ec1c2b79c187ee756e15a8c94debeef8 (parent 1790312). No BLOCKER or MAJOR; six MINOR, all in tests, the scanner or comments. Production: the only explicit account FOR UPDATE at the parent is in lockAccounts, which had no caller, so the two removed key shares blocked nothing and waited on nothing. Remaining account-row takers are the settings SELECT FOR NO KEY UPDATE and its UPDATE, the profile UPDATE, INSERTs, and foreign-key KEY SHARE; none of these conflicts across accounts. No production DELETE, no trigger and no worker takes a stronger lock. Migrations take table locks at startup. A(x) is always taken shared, ascending by lock_seq, before P, in the one function lockPairKeys. The report route changes only by the removed statement. Findings 2465, 2521, 2522, 2541, 2542, 2543, 2561, 2563 and 2564 are closed as filed; the 2521 family still has nested forms (F-T-029-2603).",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-029-2601",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 26,
+      "title": "S0-9, S5c-1 and S5d-1 no longer see UPDATE accounts inside a CTE; the parent did",
+      "evidence": "ACCOUNT_WRITE now requires start of text, whitespace or ')' before UPDATE. In 'WITH u AS (UPDATE accounts SET ... RETURNING id)' the preceding character is '('. Added to POST /v1/calls or rooms/sweep.ts: parent reports S0-9,S5c-1 and S5d-1, head reports nothing from any rule. Production has no such statement. Fix: allow '(' in the character class, [\\s()]; with that change the 248 scan tests that were run stay green. 'accounts*' FOR UPDATE is also seen by the parent and not by the head.",
+      "test": "s5d2-opus-scan-gaps.test.ts (red at head); s5d2-opus-scan.mts prints head against parent",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2602",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/pair-lock-deadlock.test.ts",
+      "line": 49,
+      "title": "The three-account part of the replacement test never proves that the three requests overlap",
+      "evidence": "C->A is sent after the gate is released, with no pause and no assertion, so its schedule does not hold the old cycle. The comment on line 41 (C->A waits behind A(a)) is false: A keys are shared, so C->A waits on nobody. Mutant 'lockMembership takes A(x) exclusive in argument order': the three-account outcomes still pass; the test goes red only at the later two-account pg_locks assertion. Mutant 'account rows FOR UPDATE in argument order': the old test is red (500), this file and pair-lock.test.ts are green; only the static rules S0-1, S0-2 and S5d-2 catch it. The other replaced properties hold: descending lock_seq is red in the two-account part, and dropped or shared pair keys are red in pair-lock.test.ts. The proposed test runs C->A while A-B and B-C are parked; it is green at the head and red on the first mutant.",
+      "test": "s5d2-opus-three-account.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2603",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 472,
+      "title": "The backend-wide rule misses nested forms of locks it names, and its list of limits does not say so",
+      "evidence": "Not reported by any rule: '(DELETE FROM accounts' and '(INSERT INTO accounts ... DO UPDATE' in a CTE, a comma join inside a CTE (commas count only at depth 0), a comma after JOIN ... ON, FROM (accounts a JOIN ...), an SQL comment inside FOR UPDATE, and TRUNCATE accounts. The parent missed these too. UPDATE accounts outside calls/** and rooms/** is allowed by design, for any account. The first two are closed by the fix of F-T-029-2601; fix or list the rest.",
+      "test": "s5d2-opus-scan-gaps.test.ts (red at head)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2604",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 25,
+      "title": "The LOCK pattern rejects ordinary strings such as 'could not lock both accounts'",
+      "evidence": "The LOCK branch is no longer anchored to the start of a statement and is case-insensitive over every string literal. An Error message containing 'lock ... accounts' in chat.ts gives S5d-2, and in calls/routes.ts S5c-1 and S5d-2; the parent gives nothing. LOCK is never nested in SQL, so anchor it with ^ as before. No current production string is affected.",
+      "test": "s5d2-opus-scan-gaps.test.ts (red at head)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2605",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.pstatic-s5d2.test.ts",
+      "line": 106,
+      "title": "The test 'follows calls inside deliver() callbacks' passes when the rule does not follow them",
+      "evidence": "The hidden DELETE sits in db.ts, which the rule reports by itself, and the test only asks for a non-empty list. Mutant 'reaches() without the stripComments argument' (deliver callbacks not followed): 248 of 248 scan tests pass. Assert that chat.ts is among the reported files. Because every file is judged directly, no lock written in a scanned file is lost. Dropping the named, globalSql or moduleLock clause alone from S5d-2 also leaves all 248 green.",
+      "test": "s5d2-opus-rules.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2606",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/call-refs-reports.test.ts",
+      "line": 1,
+      "title": "Comments still claim the removed account share or account FOR UPDATE",
+      "evidence": "By reading. call-refs-reports.test.ts:1-4 says the report path takes the transitional account KEY SHARE and that a guard keeps it. calls-keyed-lockcall.test.ts:159-160 credits the KEY SHARE to lockMembership; it now comes from the foreign-key check of the blocks INSERT. consent-s5b-keyed.test.ts:3-4 and 7-8 name S5a's report as a transitional holder and point to the retired cycle. The S0-1 message in lock-sites.ts:275 still says 'outside lockAccounts'. Older, not caused by this slice: chat.ts:20-21 (legacy consent can hold the viewer's account row), join-check.test.ts:372 (a mint holding lockCall across a probe), docs/finish-on-ineligibility.md:202-221 and docs/revision-design.md:58,111,135. The changed join-check.md sentence is true of the code.",
+      "test": "none (comments)",
+      "decision": null
+    }
+  ]
+}

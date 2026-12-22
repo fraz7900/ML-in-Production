@@ -1,0 +1,124 @@
+{
+  "summary": "Fresh Opus round-2 review of draft PR #169 (projects/yaarian/docs/consent-client-rework.md, 312 lines) at 2ffeb332f3ca5140786e401aa83a0efe9925f718. All 15 round-1 findings are fixed as written. The rewritten rule still breaks its own core promise in three places: the reply to an older ON clears a newer stored OFF (2121), the display formula shows a settled OFF while the OFF is still being sent (2122), and any 404 deletes a stored OFF although the server can still hold ON (2123). Each needs a correction of one or two lines. Eleven MINOR findings. The server facts are right except two: an ON from an old writer is still refused after a writer change (2124), and 'duplicate' does not prove that an ON was applied (2125). FAIL: 3 MAJOR, no BLOCKER. Question 3 must not be sent before 2121 and 2123 are corrected. Traces come from reading the code and from an in-memory model of the document's rule against ordering.ts:84-130; no v3 client code exists to run.",
+  "verdict": "FAIL",
+  "findings": [
+    {"id": "F-T-028-2101", "severity": "MAJOR", "class": "new", "status": "fixed", "file": "projects/yaarian/docs/consent-client-rework.md", "line": 108, "title": "OFF tapped while an ON is in flight was not stored", "evidence": "Lines 73-75 and 108-111 store the OFF at the tap and re-check for a newer tap after every await. A different path to the same loss remains in the new reply table: see 2121.", "test": "read", "decision": null},
+    {"id": "F-T-028-2102", "severity": "MAJOR", "class": "new", "status": "fixed", "file": "projects/yaarian/docs/consent-client-rework.md", "line": 122, "title": "409 duplicate had no transition", "evidence": "The new row keeps the tapped value with checking until a covering confirmed GET and never falls back to an older C. Its explanation is wrong for a refused ON: see 2125.", "test": "read", "decision": null},
+    {"id": "F-T-028-2103", "severity": "MAJOR", "class": "new", "status": "fixed", "file": "projects/yaarian/docs/consent-client-rework.md", "line": 101, "title": "OFF shown before the first confirmed read", "evidence": "While C is null and there is no own pending write, checked is null, checking is true, and the warm-up text is not shown. A test is listed in M3a.", "test": "read", "decision": null},
+    {"id": "F-T-028-2104", "severity": "MAJOR", "class": "new", "status": "fixed", "file": "projects/yaarian/docs/consent-client-rework.md", "line": 137, "title": "Nothing replayed a stored OFF at app start", "evidence": "The index is read when SessionScope opens. M5 has the slice work and an acceptance test that does not open the chat.", "test": "read", "decision": null},
+    {"id": "F-T-028-2105", "severity": "MAJOR", "class": "new", "status": "fixed", "file": "projects/yaarian/docs/consent-client-rework.md", "line": 142, "title": "Sign-out dropped an unfinished OFF silently", "evidence": "The drain sends an OFF that was waiting to retry, aborts a hung ON ahead of it, erases afterwards and tells the user. Remaining gaps are MINOR: see 2128.", "test": "read", "decision": null},
+    {"id": "F-T-028-2106", "severity": "MINOR", "class": "new", "status": "fixed", "file": "projects/yaarian/docs/consent-client-rework.md", "line": 188, "title": "Own use of the two viewer slots not counted", "evidence": "The slot budget is stated and a per-account cap with OFF priority is required. The exact cap is open question 5.", "test": "admission.ts:25-61", "decision": null},
+    {"id": "F-T-028-2107", "severity": "MAJOR", "class": "new", "status": "fixed", "file": "projects/yaarian/docs/consent-client-rework.md", "line": 285, "title": "Question 3 reopened a decided point", "evidence": "It cites D-142, drops the two-device case and the 'never loses a revoke' claim, and says that it narrows R14 and D-130 (3).", "test": "D-130, D-137, D-142 read", "decision": null},
+    {"id": "F-T-028-2108", "severity": "MINOR", "class": "new", "status": "fixed", "file": "projects/yaarian/docs/consent-client-rework.md", "line": 295, "title": "Old question 2 not needed", "evidence": "Dropped and replaced by an orchestrator note.", "test": "read", "decision": null},
+    {"id": "F-T-028-2109", "severity": "MAJOR", "class": "new", "status": "fixed", "file": "projects/yaarian/docs/consent-client-rework.md", "line": 272, "title": "Question 1 bundled decisions", "evidence": "Split into two questions that match D-239. It says that (a) changes the accepted D-143 plan.", "test": "D-239, D-143 read", "decision": null},
+    {"id": "F-T-028-2110", "severity": "MAJOR", "class": "new", "status": "fixed", "file": "projects/yaarian/docs/consent-client-rework.md", "line": 232, "title": "M3b could not fit its size", "evidence": "The ported suites and the harness moved to M3c-M3g, and M4 is split in three. Remaining size and order problems are MINOR: see 2130.", "test": "git show 8a20bf1:<file> | wc -l", "decision": null},
+    {"id": "F-T-028-2111", "severity": "MINOR", "class": "new", "status": "fixed", "file": "projects/yaarian/docs/consent-client-rework.md", "line": 261, "title": "F-T-030-1901 missing from the gates", "evidence": "It is now M5 gate (b), and F-T-029-2461 is gate (c).", "test": "read", "decision": null},
+    {"id": "F-T-028-2112", "severity": "MINOR", "class": "new", "status": "fixed", "file": "projects/yaarian/docs/consent-client-rework.md", "line": 186, "title": "Option C rejected with overstated costs", "evidence": "The hint variant is considered, the overstated costs are corrected and the strongest argument is stated.", "test": "limits.ts:6; ordering.ts:84-130", "decision": null},
+    {"id": "F-T-028-2113", "severity": "MINOR", "class": "new", "status": "fixed", "file": "projects/yaarian/docs/consent-client-rework.md", "line": 24, "title": "Wrong line citations", "evidence": "More than 40 file:line citations were checked at this head across v3.ts, ordering.ts, era.ts, off.ts, receipts.ts, notice.ts, delivery.ts, app.ts, config.ts, admission.ts, deadline.ts, limits.ts, friends.ts, auth/routes.ts, the backend README, consent-ordered.ts, signaling.ts, common.ts and nine mobile files. No wrong one was found.", "test": "cat -n at 2ffeb332", "decision": null},
+    {"id": "F-T-028-2114", "severity": "MINOR", "class": "new", "status": "fixed", "file": "projects/yaarian/docs/consent-client-rework.md", "line": 82, "title": "Journal size and limits incomplete", "evidence": "The entry sizes (152 and 239 bytes) and index sizes (1,501, 1,601 and 3,601 bytes) were recomputed and are right. The 51st unsettled entry, the unreadable index and what the journal discloses are now covered.", "test": "arithmetic", "decision": null},
+    {"id": "F-T-028-2115", "severity": "MINOR", "class": "new", "status": "fixed", "file": "projects/yaarian/docs/consent-client-rework.md", "line": 126, "title": "Era in live events, D-195, leftover v1 code", "evidence": "All three are addressed (lines 126, 38 and 265). Narrower era gaps are in 2129.", "test": "read", "decision": null},
+    {
+      "id": "F-T-028-2121", "severity": "MAJOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 121,
+      "title": "The reply to an older ON clears the newer OFF from the disk",
+      "evidence": "There is one `pending` slot, and since 2101 it already holds the OFF while the ON is in flight. The rows for 200, 409 duplicate, unseen, warmup and 400 say 'Clear `pending`' with no condition. The ON's 200 therefore erases the stored OFF before the OFF has been sent. Trace: tap ON (seq 1); tap OFF, so the disk holds the OFF (seq 2); the ON's 200 arrives and the disk is cleared; the app is killed before the OFF reaches the server. FINAL SERVER VALUE: ON. SHOWN after restart: unknown, then ON; nothing is replayed. This breaks the rule in lines 73-75 and schedule row 170 ('No'), and it is not in the loss list (153-161). No listed test kills the app between the ON's reply and the OFF's. Correction: a reply clears `pending` only if the stored `op` equals the op of the request it answers, checked inside the same storage-queue task. Add that kill point to the M3b 2101 test.",
+      "test": "In-memory model of line 121 against ordering.ts:84-130: unconditional clear leaves server ON and disk empty; control 'clear only if op matches' ends OFF",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-2122", "severity": "MAJOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 105,
+      "title": "The display formula shows a settled OFF while the OFF is still on its way",
+      "evidence": "`checking` is true only for C null, a doubt mark, an unresolved confirm, `activePut.retrying` or settledWrite. A first attempt has retrying = false, and `queuedTap` is not in the formula. With C = {mine: true}, tap OFF: checked = false and checking = false for the whole first attempt (at least 2 s, up to the 10 s abort). The same holds for an OFF queued behind an ON. SERVER VALUE: ON. SHOWN: OFF with no 'checking'. This is the state lines 73-75 forbid, and it contradicts rows 170 and 175 and the storage-failure text ('keep checking: true', line 112), for which the formula has no term either. Correction: checking = !retired && (C === null || doubtAt !== null || unresolved > 0 || ownPending). ownPending already covers queuedTap, activePut, settledWrite and replyRecord. Add a test for the first attempt and for the queued OFF.",
+      "test": "Formula evaluated in the in-memory model: first attempt and queued OFF both give {checked: false, checking: false}; control with retrying = true gives checking: true",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-2123", "severity": "MAJOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 129,
+      "title": "Any 404 deletes a stored OFF, but the server can still hold ON",
+      "evidence": "The row reads 404 as 'friendship gone' and deletes the journal entry. The server sends the same 404 {error: not_found} in two cases where the consent row survives. (1) CONSENT_V3_ENABLED is false, for example after a rollback: the routes are not mounted (app.ts:157) and the not-found handler (app.ts:122-125) sends the identical body. (2) The friend's account is not active (friends.ts:110): suspension can be lifted, and only a block (safety/routes.ts:54), an OFF or an era change deletes consent rows. No code on main sets that status yet, so case 2 needs the later suspension work. FINAL SERVER VALUE: ON once the routes or the account are back. SHOWN: nothing or call unavailable, then ON. The OFF is gone and the case is not in the loss list. Correction: on 404 stop showing the switch, but keep a pending OFF and retry it on the next start or resync. Delete it only when the server's friend list no longer contains the friendship, or on block.applied.",
+      "test": "Code trace: app.ts:122-125,157; friends.ts:100-114; grep 'DELETE FROM consents' in services/backend/src",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-2124", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 303,
+      "title": "A late ON from the old writer IS refused after a writer change",
+      "evidence": "Lines 157, 173, 177 and 303 say an old-writer ON is no longer fenced once the OFF uses a new writer. ordering.ts:106-109 refuses an ON when another writer's last_off is above its base. The ON's base is at most the ownVersion at its tap, and an OFF sets last_off to ownVersion + 1 (116-124), so the late ON always gets `unseen`. If the ON commits first, the OFF is applied after it. Both orders end OFF, and the owner row lock (46-48) serialises them. The same-writer claim at line 144 is also right: a late ON gets `sequence`. Correction: remove this loss case. Open question 3 then has an answer: use a fresh writer in RAM, which also avoids reusing a sequence number after a restart.",
+      "test": "In-memory model, both commit orders, same and changed writer: final value OFF in all four, and OFF when consent was already ON",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-2125", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 122,
+      "title": "409 duplicate does not prove that an ON was applied",
+      "evidence": "The server records the op (ordering.ts:102-103) before it refuses an ON as unseen or warmup (105-111). If that refusal is lost, the retry gets `duplicate`. The row then shows ON although nothing was applied. FINAL SERVER VALUE: OFF. SHOWN: ON with checking until the covering read, and the warm-up notice never appears. It heals, and Call stays off. For an OFF the row is right, because an OFF is never refused after its op is recorded. Correction: say 'decided', not 'committed'; for an ON show the value as unknown until the covering read.",
+      "test": "In-memory model: replies warmup then duplicate, server OFF",
+      "decision": null
+    },
+    {
+      "id": "F-T-028-2126", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 112,
+      "title": "A storage write that is slow or never returns blocks the OFF without a limit",
+      "evidence": "Only a failed write has a rule. All storage work shares one serial queue (sessionStore.ts:117), so one hanging operation holds back the OFF for ever while the app is online. FINAL SERVER VALUE: ON. SHOWN: OFF. Section 6 has no row for storage. Correction: start the write first, wait for it at most a fixed time (about 1 s), then send anyway and treat it as a failed write until it completes.",
+      "test": "Read: lines 108-113 and 195-202", "decision": null
+    },
+    {
+      "id": "F-T-028-2127", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 137,
+      "title": "Three avoidable ways to lose a stored OFF at restart",
+      "evidence": "(1) The order of the two writes is not given. For a new or evicted friendship, a kill after the entry and before the index leaves an OFF that is neither replayed nor erased at sign-out: write the index first. (2) An installId mismatch drops a readable OFF. Under D-142 an OFF is always safe to send, so send it with a fresh writer. (3) An unreadable index stops every replay. The friend list gives the same IDs, so each entry can be looked up directly. That would also answer open question 4 without sharding. In all three the FINAL SERVER VALUE is ON; SHOWN: unknown, then ON.",
+      "test": "Read: lines 77-87, 137-139, 159", "decision": null
+    },
+    {
+      "id": "F-T-028-2128", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 142,
+      "title": "The sign-out drain sends once even when time is left, and its wiring is in no slice",
+      "evidence": "(1) A GET and a confirm sent just before sign-out keep both server slots until their 2 s release, even if the client aborts them (admission.ts:74-92). The OFF is then admitted with almost no budget and gets 503 at about 2 s; 'send once' gives up with 3 s left. FINAL SERVER VALUE: ON. SHOWN: the undelivered notice. Retry until the 5 s end. (2) With three or more unfinished OFFs, two slots and 2 s per request, not all can finish in 5 s; state this. (3) authController.ts:159-162 starts the erase in parallel with the drain. The required order needs a change there, but section 8 and the slices do not name that file.",
+      "test": "Read: admission.ts:25-61,74-92; authController.ts:158-168", "decision": null
+    },
+    {
+      "id": "F-T-028-2129", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 126,
+      "title": "The reply table still has undefined outcomes",
+      "evidence": "(1) 409 era with era equal to currentEra: a PUT built under the old era returns after a read already moved the client on. (2) Whether the carried OFF waits for the old-era PUT still in flight; it need not, the server refuses the old era first (ordering.ts:93). (3) Other 4xx codes, such as 403, 408 or 413 from a proxy: treat them as unknown outcomes and keep the OFF. (4) Whether the second `sequence` keeps the stored OFF; line 161 counts it as lost, but a new random writer starts at zero, so it cannot normally happen. The five reason codes themselves exist with the stated order and meaning, apart from 2125.",
+      "test": "Read: lines 117-134; ordering.ts:93-111; consent-ordered.ts:83-102", "decision": null
+    },
+    {
+      "id": "F-T-028-2130", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 239,
+      "title": "Three 'measured' line counts are wrong and the harness comes after the tests that need it",
+      "evidence": "At 8a20bf1 confirmQueue.ts has 178 lines (164 on #95 at 7ee7f88), not 193; receiptHarness.ts has 193, not 257; revisionResource.ts has 257 (190 on #95), not 178. So M2a is about 387, M3c about 193 and the #94 test total 1,518, not 1,582. M3c (harness) follows M3a and M3b, which list about 30 finding tests that need such a harness: move it before M3a. M3b still puts all writes, retries, eras, the drain, the cap and about 20 finding tests into 380 lines, while the old consentSyncV2.ts alone has 262. Split the drain and the cap into their own slice.",
+      "test": "git show 8a20bf1:<file> | wc -l; git show 7ee7f88:<file> | wc -l", "decision": null
+    },
+    {
+      "id": "F-T-028-2131", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 265,
+      "title": "M6 deletes v1 tests without a decision, and the new files are not guarded as unused",
+      "evidence": "Line 295 says option (a) changes no existing test, but M6 deletes the v1 consent tests and M5 edits parkedModules.test.ts. D-111 keeps every assertion that is not on its list. The unpark go covers M5; M6 needs its own human decision as a gate. Also, D-239 question 2 (a) allows work only on code no screen uses, but the PARKED list (parkedModules.test.ts:7) does not name the new files. M1 to M3 should add them.",
+      "test": "D-111; parkedModules.test.ts:7-17", "decision": null
+    },
+    {
+      "id": "F-T-028-2132", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 109,
+      "title": "An OFF waits up to 10 s behind a hung ON for no reason",
+      "evidence": "Outside sign-out the OFF waits until the ON returns. The server refuses the older ON whichever arrives first (2124), so the client can always do what the drain does: abort the ON and send the OFF at once. This shortens the time a friend can still ring, uses one rule instead of two, and removes most of the window in 2121.",
+      "test": "In-memory model, both commit orders end OFF", "decision": null
+    },
+    {
+      "id": "F-T-028-2133", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 300,
+      "title": "Open design questions 1 and 2 must be closed before M3a and M3b",
+      "evidence": "Row 176 gives two different results, so M3b cannot be tested as written. Question 2 names only the offline case; an ON tapped while the OFF is in flight has the same choice. The core rule already answers it: keep the OFF stored until it settles and hold the ON in RAM, so a kill replays the OFF. This also fits question 3 (a). For question 1, allow the OFF while C is null: the server accepts base 0, and without it an offline user cannot turn calls off. If the era is unknown, store the OFF with a null era and send it after the first read. No human decision is needed for either.",
+      "test": "Read: lines 103, 115, 176, 301-302; ordering.ts:96", "decision": null
+    },
+    {
+      "id": "F-T-028-2134", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/docs/consent-client-rework.md", "line": 88,
+      "title": "The journal's life outside sign-out is not described",
+      "evidence": "Nothing shown, stored, timed or logged was found that reveals the friend's setting, given T-029 and the mint fix. Sign-out, 401 and local expiry all go through SessionStore cleanup, so they can clear the journal once M2b adds its keys. Missing: iOS keychain items are commonly reported to survive deleting the app, so the list of friendships the user changed may stay on a phone after an uninstall (not verified on a device here). State it as a limit or clear it on first launch. The undelivered notice after sign-out should not name the friend, because anyone holding the phone can read it.",
+      "test": "Read: sessionStore.ts:175-190,223-256; authController.ts:184-193", "decision": null
+    }
+  ]
+}

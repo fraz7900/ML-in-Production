@@ -1,0 +1,78 @@
+{
+  "summary": "Round-1 review of the F-T-030-1941 fix at 2cae770c35a60ca0d2445c8133822c89ad484eae (parent c455704). PASS: no open BLOCKER or MAJOR. 1941 is closed for v1, v2 and v3 sockets and for the push: 14 of the 30 new tests fail on the parent's production code and all 30 pass on head. After a friend's flap the recipient gets exactly one rise and one push on every protocol, from the notice job or the second legacy ON; the parent sent two of each, which itself showed the flap. One narrow loss (1981): after the viewer's OWN v3 flap, the viewer's other v1/v2 sockets and the push get nothing, where the parent delivered. A plain v3 ON by the viewer has the same gap on both commits. The captured stamp pair is the one after this PUT's own write (same transaction, P exclusive, own owner row already updated). The notice.ts/routes.ts import cycle existed in one direction as a value import and is now mutual; neither module uses the other at load time, and each loads first without error. Typecheck and eslint are clean; 168 lock-site and scan tests pass (3 skipped). Not run: the full suite, CI, check.sh.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-030-1941",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+      "line": 207,
+      "title": "Legacy mutual rise: a v3 OFF before the facts and ON before the verdict sends mutual=false to a v3 socket",
+      "evidence": "The verdict (notice.ts readNotice) reads both toggles and both write stamps in one statement, after the v3 mint. Any OFF that the mint could have seen has moved a stamp, so the frame is dropped. Mutants that go red: no stamp check, side a only, side b only, toggles in a second statement, verdict before the mint, push without stamps. Pauses covered: queued, after the session row, between facts and verdict, and OFF/ON on either side of the facts, for friend and viewer and in both account orders.",
+      "test": "projects/yaarian/services/backend/src/consent-legacy-rise-stamps.test.ts; mutants: ship/reports/review-artifacts/T-030/f1941-opus-mutants.py, results in f1941-opus-results.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1961",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent-v3-dispatch-schedules.test.ts",
+      "line": 121,
+      "title": "The three confirm schedules hold the paused socket for about 2 s of its 3 s budget",
+      "evidence": "The offer is now read before the rise. With 1 s and with 2 s of extra delay inside the pause all three confirm tests still pass on head; with 1 s all three fail on the parent (timed out: fence event). The assertions and pause points are unchanged.",
+      "test": "ship/reports/review-artifacts/T-030/f1941-opus-1961-margin.py, then consent-v3-dispatch-schedules.test.ts -t confirm in each copy",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1981",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+      "line": 207,
+      "title": "After the viewer's own v3 OFF-ON, the viewer's v1/v2 sockets and push never get the dropped legacy rise",
+      "evidence": "Friend's legacy ON queues a rise; the viewer switches OFF and ON through v3 on another device before it is sent. Head: v1 and v2 sockets get no frame and no push is sent. Parent: one mutual=true frame and one push. Nothing replaces it: the v3 echo is v3-only (D-184), and the notice job skips the viewer because reply_seen equals the pair. The device that made the write and all v3 sockets are correct. MINOR because it needs a v1/v2 and a v3 device on one account inside the dispatch window, events are best-effort hints with a REST resync, and the viewer's plain v3 ON with the friend already ON gives the same silence on both commits. It cannot happen in staging or production while v3 is refused. Suggested: decide with the v3 gate (D-246) whether v1/v2 sockets of an account should get an event for its own v3 write; do not loosen the stamp check.",
+      "test": "ship/reports/review-artifacts/T-030/f1941-opus-lost-rise.test.ts -t viewer-v3 (v1 and v2 fail on head, pass on c455704); frames in f1941-opus-lost-head.txt and f1941-opus-lost-parent.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1982",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+      "line": 205,
+      "title": "If UPDATE ... RETURNING gives no row, the non-null assertion hides it: the rise is dropped and the push is sent without the stamp check",
+      "evidence": "With pair_notice or one consent_owners row deleted, the PUT still answers 200, no frame is sent (parent: one), and one push is allowed, because stamps is undefined and `stamps?.a ?? null` turns the check off in friendshipPushEligible. Not reachable today: triggers create both rows with every friendship, migrations 018 and 021 backfill them, and no code deletes them. Suggested: throw a fixed error when the row is missing, as loadOrderedConsent does with consent_owner_missing.",
+      "test": "ship/reports/review-artifacts/T-030/f1941-opus-lost-rise.test.ts -t missing (records the result with LOST_OUT)",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1983",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent-legacy-rise-stamps.test.ts",
+      "line": 262,
+      "title": "The new tests prove that the rise is dropped, but not that the recipient learns the new pair afterwards",
+      "evidence": "Every flap test pauses the notice job and checks frames before it resumes, so a change that loses the replacement rise would not be caught by this file. The reviewer's test shows that the replacement does arrive on head after every friend flap (one frame, one push, on v1, v2 and v3). Suggested: add the friend-v3, friend-legacy and friend-v3-off-legacy-on cases.",
+      "test": "ship/reports/review-artifacts/T-030/f1941-opus-lost-rise.test.ts -t friend",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1984",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+      "line": 187,
+      "title": "friendships.consent_write_stamp_a/b is now written on every legacy toggle but read by no production code",
+      "evidence": "The removed authorizer was the last reader (grep over src: only the write at routes.ts:187-188 and migration tests remain). Each toggle still updates the friendships row for it. The comments in consent-v3-legacy-rise-probe.test.ts (lines 1, 27, 97) also still point to routes.ts:205 and pairFacts as the authorizer. Suggested: remove the write in a later cleanup, after checking the lock order it takes part in, and correct the comments.",
+      "test": "grep -rn consent_write_stamp projects/yaarian/services/backend/src",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "summary": "Round-2 delta review of PR #168 at aaeed3cc33fa74442ac574705292deb9c7eb1bd1 (131bdd9..aaeed3c, base b37e3d0). The four round-1 IDs are fixed: all six required mutants are red on the old and the new tests, delays of 3.1 s and node clock shifts of 50 and 300 ms either way cause no flake. One new gap: the in-memory edit reaches only the one row object returned by the FOR UPDATE read. If production re-reads the row by id, copies it, or takes the expiry from the decision statement before the pause, bug 1783 passes the new tests while main's tests catch it. Production code at head is correct. A fix for both files was built and verified.",
+  "verdict": "FAIL",
+  "findings": [
+    {
+      "id": "F-T-029-2581",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/pr159-d222-opus.test.ts",
+      "line": 36,
+      "title": "The moved expiry reaches only one row object, so bug 1783 survives if the row is re-read or copied before the pause",
+      "evidence": "The interlude edits previous.ring_expires_at on the object returned by the FOR UPDATE read. Any other in-memory expiry taken before the pause still says one hour, a state production cannot have. Three variants, each a correct refactor plus M1: RbyIdbug (SELECT * by id before decideRing), Rcopybug ({ ...previous } before decideRing), Rfactsbug (ring_expires_at returned by the decideRing statement). Old d222 'after' and old r2-astra: red, 201 with [expired, ringing]. New: all green, with expiredAfter true, because that check reads only the database. The same refactors without M1 are green on old and new, so such a refactor silently disables the guard. A re-read after the pause (Rafterbug) is caught. Same defect in pr159-r2-astra.test.ts:51. The header claim that every later clock 'then sees it expired' is not true in these cases. Rated MAJOR on the same rule as F-T-029-2501 (docs/review-protocol.md section 4.2: existing tests may not be weakened; lessons check 14). Argument for MINOR: every survivor needs a row-source refactor and the bug together; no survivor was found that changes only the clock read.",
+      "test": "pr168-opus-r2-mutants.py, pr168-opus-r2-mkfix.py (also repairs the Rfacts variants), pr168-opus-r2-run.sh, pr168-opus-r2-results.log. Proposed fix: pr168-opus-r2-fix-d222.test.ts and pr168-opus-r2-fix-r2-astra.test.ts. They record every Date returned to the poster and move in place (setTime) those equal to the ring's original expiry, and fail if there are none. Green on head and the four correct refactors; red on the six required mutants, Osql and all four refactor-plus-bug variants. Remaining limit: an expiry converted to a string or number, or a cloned Date, before the pause would still be missed (not run).",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2501",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pr159-d222-opus.test.ts",
+      "line": 34,
+      "title": "The clock rewrite weakened the oracle",
+      "evidence": "No clock SQL is rewritten any more. M5sql, M5node and M1anchor are red in d222 'after' and in r2-astra, as on main. Own mutant Osql (expiry judged in SQL against the locked row) is red too. The remaining gap concerns where the row comes from, not the clock: see F-T-029-2581.",
+      "test": "pr168-opus-r2-results.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2241",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pr159-d222-opus.test.ts",
+      "line": 59,
+      "title": "3 s window",
+      "evidence": "A 3.1 s delay before the POST, inside the pause or after the move: 3/3 green each. The old tests fail 3/3 with the delay before the POST. M1 stays red with the delay inside the pause and after the move. The 5 ms expiry is not a race: stillLive is read before the move, the new expiry is later than the decision statement's time in the 'after' case, and the wait needs both clocks 20 ms past it. Node clock shifted by -300, -50, +50 and +300 ms: head green, M1 and M5node red. Five head runs green.",
+      "test": "pr168-opus-r2-results.log (dpre, dmid, dpost, dmidM1, dpostM1, skew*)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2261",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pr159-r2-astra.test.ts",
+      "line": 6,
+      "title": "r2-astra name and scope",
+      "evidence": "Title and header kept. M2 passes r2-astra and fails d222 'before', as the header says.",
+      "test": "pr168-opus-r2-results.log (M2)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2262",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pr159-d222-opus.test.ts",
+      "line": 50,
+      "title": "Anchor comment",
+      "evidence": "Anchor comment present in both files. M4 fails 3/3 with paused=false. The second, unguarded clock-text anchor is gone.",
+      "test": "pr168-opus-r2-results.log (M4)",
+      "decision": null
+    }
+  ]
+}

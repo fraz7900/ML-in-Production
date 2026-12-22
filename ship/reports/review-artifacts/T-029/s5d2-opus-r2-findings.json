@@ -1,0 +1,114 @@
+{
+  "summary": "Round 2 delta review of T-029 S5d-2 at 5c094164fe2c1b1b81efd76bfc2553d08ed3a6d6 against eec662b. The delta changes only the test-only scanner and five test files. 2601, 2602, 2604, 2605 and 2606 are fixed; 2603 is documented as decided (D-207). On the round-1 scan inputs the only differences between eec662b and the head are the intended ones: the CTE UPDATE is caught again and the legal message is accepted again. Three new MINOR findings, all in the scanner's limits list or in comments. No BLOCKER or MAJOR.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-029-2601",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 26,
+      "title": "S0-9, S5c-1 and S5d-1 see UPDATE accounts inside a CTE again",
+      "evidence": "POST /v1/calls: S0-9 and S5c-1; rooms/sweep.ts: S5d-1; the same rules as parent 1790312, and none at eec662b. The committed test goes red when the '(' is removed again (1 failed, 240 passed). Clean sources give no violation. The text 'failed (update accounts)' under calls/** is rejected again, as at the parent. The round-1 side note 'accounts*' FOR UPDATE is still missed: see F-T-029-2621.",
+      "test": "s5d2-opus-r2-scan.mts; s5d2-opus-r2-rules.py mutant 2",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2602",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pair-lock-deadlock.test.ts",
+      "line": 22,
+      "title": "The three-account test now proves its overlap, and its name says what it proves",
+      "evidence": "Each wait is read from pg_locks for the pids of its own role behind the gate, and C->A must complete while both are still parked. Mutants of lockMembership: A exclusive in argument order red, A exclusive ascending red, A shared in argument order red (500 in the two-account part), lock_seq DESC red, account FOR UPDATE before the keys red, no keys red. The implementer's claim is true for one gate with shared account keys. It is not a general rule: with a second session queued for A(a) exclusive (the OQ-6 suspension shape, no production code yet) all three requests do wait at once, and all commit after release. Still uncovered at run time compared with the old test on 1790312: account rows FOR UPDATE in argument order taken AFTER the keys (old test red, this one green). The static rules S0-1, S0-2 and S5d-2 do catch that mutant.",
+      "test": "s5d2-opus-r2-run.py; s5d2-opus-r2-three-way.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2603",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 472,
+      "title": "Documented only, as intended (D-207): the nested forms are now in the list of limits",
+      "evidence": "All forms named in round 1 are listed: TRUNCATE, '(DELETE FROM accounts', '(INSERT INTO accounts ... DO UPDATE', comma joins in a CTE, a comma after JOIN ... ON, FROM (accounts a JOIN ...), and a comment inside FOR UPDATE. The list matches the scan: the four 2603 cases of the round-1 repro are still red, and '( DELETE' with a space is caught.",
+      "test": "s5d2-opus-scan-gaps.test.ts (4 red by design, 3 green)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2604",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 25,
+      "title": "'could not lock both accounts' is accepted again",
+      "evidence": "No rule reports it in chat.ts or calls/routes.ts. The committed test goes red when LOCK is unanchored again. The anchor still catches a LOCK after a leading newline or spaces in a template literal, split over lines, lower case, after ';', with ONLY, with a schema, with quotes and in a table list, because literals are trimmed, collapsed and split at ';' before the test. A LOCK cannot follow a CTE in SQL. A LOCK after a leading SQL comment is now missed: see F-T-029-2621. A message that begins with 'lock ... accounts' is still rejected, as at eec662b; no production string does.",
+      "test": "s5d2-opus-r2-scan.mts; s5d2-opus-r2-rules.py mutant 3",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2605",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.pstatic-s5d2.test.ts",
+      "line": 119,
+      "title": "The deliver() test goes red when the rule stops following the callbacks",
+      "evidence": "Mutant 'reaches(segment, violatesGlobal)' without stripComments: exactly this test fails (1 failed, 240 passed). In round 1 all scan tests stayed green on it.",
+      "test": "s5d2-opus-r2-rules.py mutant 1",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2606",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/call-refs-reports.test.ts",
+      "line": 1,
+      "title": "The four named comments no longer claim the removed share or helper",
+      "evidence": "By reading and search. call-refs-reports, calls-keyed-lockcall, the first part of the consent-s5b-keyed header and the S0-1 message are now true of the code. One reworded sentence is false: F-T-029-2622. Left over, older or outside this delta: the test title consent-s5b-keyed.test.ts:91 ('a transitional holder'), the mutant labels 'lockMembership (account key share)' in lock-sites.rooms-s4.test.ts:33 and lock-sites.calls-s5c.test.ts:37, chat.ts:20-21 (legacy consent can hold the viewer's account row), docs/finish-on-ineligibility.md and docs/revision-design.md.",
+      "test": "none (comments)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2621",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 25,
+      "title": "LOCK TABLE accounts after a leading SQL comment is no longer seen, and the list of limits does not say so",
+      "evidence": "'/* x */ LOCK TABLE accounts' and '-- note' + newline + 'LOCK TABLE accounts' give S5d-2 (and S5c-1, S5d-1 or S0-11 by file) at eec662b and nothing at the head. The same holds for a LOCK inside a DO block and after a ${...} at the start of a template. The regression is against eec662b only: parent 1790312 misses them too. UPDATE after a comment is still seen. Production has no such statement; its one LOCK TABLE (consent/era.ts:72) starts the literal and takes its table name from a variable. Also missing from the list: 'FROM accounts* ... FOR UPDATE', which the parent caught (noted in round 1 under 2601). Fix: strip SQL comments in sqlStatements, or add these forms to the list of limits (D-207).",
+      "test": "s5d2-opus-r2-scan.mts (rows lock_block_comment, lock_line_comment, lock_do_block, lock_after_interp, star_fu)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2622",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent-s5b-keyed.test.ts",
+      "line": 7,
+      "title": "The reworded P-deadlock header names a holder the test does not have",
+      "evidence": "By reading. The header says the legacy GET and confirm queue behind 'a synthetic account FOR UPDATE holder'. The test at line 147 holds pairExclusive(a, b), which is the advisory pair key P exclusive (lines 42-43), and takes no account row lock. Fix: 'queue behind a held P exclusive, beside block, accept, request, chat and report on overlapping pairs'.",
+      "test": "none (comment)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2623",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/pair-lock-deadlock.test.ts",
+      "line": 44,
+      "title": "The comment names the wrong assertion for its mutant",
+      "evidence": "It says the exclusive argument-order mutant turns 'this assertion' (C->A completes) red. The run stops earlier, at line 52, because B-C then waits for ExclusiveLock instead of ShareLock. With the two mode assertions removed in a scratch copy, the C->A assertion does go red ('coupled'), so the reasoning is right and the coverage is real; only the wording is off.",
+      "test": "s5d2-opus-r2-run.py Xarg; scratch variant without the two waitedOnB assertions",
+      "decision": null
+    }
+  ]
+}

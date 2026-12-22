@@ -1,0 +1,66 @@
+{
+  "summary": "Round-2 delta review of PR #172 at c455704d0347a32128137a8b0e8d4ba704bd9975 (delta from 1ee7eff, base main b37e3d0). PASS. F-T-030-1921, 1922 and 1901 are fixed, and F-T-029-2461 stays fixed (consent-v3-session-wait.test.ts passes on head and goes red on a mutant that mints before the session wait). 106 schedules (notice job, legacy echo, legacy mutual rise and warm-up edge; pauses before and after the session row, after the facts and after the verdict; friend OFF, friend OFF-ON, viewer OFF, viewer OFF-ON, confirm) were run on head and the comparable ones on main. No notice rise ever carries mutual=false. A legacy rise does so only in the two-write flap F-T-030-1941, which main shows with identical frames. Legacy-echo and warm-edge frames always show the current projection: a friend's OFF committed between main's mint point and the session row now shows as mutual=false where main sent mutual=true, but this comes from the round-1 commit 1ee7eff (facts after the session wait), not from this delta, and main sends the same mutual=false frame when the OFF commits before its mint, so it is not a new kind of disclosure. Notice coherence: every real toggle by v3 (ordering.ts:118) and by the legacy PUT (consent/routes.ts:189) moves consent_owners.write_stamp in the same transaction. Block deletes consents without moving a stamp, but sets removed_at in the same transaction and nothing clears it, so the verdict refuses. The restore barrier sets stamps back to 0, but runs only at startup, and a v3 dispatcher holds the era row FOR SHARE and refuses a different era. Migration 018 copies stamps once. A call end does not write consents. These writer checks are by reading; only v3-equivalent writes were scheduled. Config: CONSENT_V3_ENABLED=true is refused in every deployment except development and test (config.ts:97, config.test.ts passes). It refuses v3 itself, not the combination with the legacy routes, which are always mounted, so whoever lifts that switch must first close F-T-030-1941. One new MINOR (F-T-030-1961, test timing).",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-030-1921",
+      "severity": "BLOCKER",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/delivery.ts",
+      "line": 427,
+      "title": "A rise revoked between the producer's verdict and the mint reached the v3 viewer as mutual=false",
+      "evidence": "The facts are now read after the session row and before the verdict. consent-v3-revoked-rise.test.ts passes 3/3 on head; swapping the two blocks back makes it fail 2 of 3 with {mine:true,mutual:false} and {mine:false,mutual:false}. In the reviewer's schedules every friend or viewer OFF before the verdict drops the notice rise, and OFF before the facts with ON between the facts and the verdict is dropped by the stamp check. Removing the stamp check turns 2 of the 3 OFF-then-ON tests in consent-v3-dispatch-schedules.test.ts red. After the verdict the frame says mutual=true, as on main. The verdict takes only pair keys the transaction already holds, so there is no lock wait between the facts and the verdict (by reading).",
+      "test": "projects/yaarian/services/backend/src/consent-v3-revoked-rise.test.ts; ship/reports/review-artifacts/T-030/pr172-opus-r2-schedules.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1922",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent-v3-delivery.test.ts",
+      "line": 160,
+      "title": "Test 1301 could no longer fail on the defect it was written for",
+      "evidence": "Split-toggle mutant (two separate toggle reads): old test green, new test red. Reviewer's own half-split mutant (only the friend's toggle re-read in a second statement): old green, new red. Head: both green. The final assertions are unchanged, expect(paused) was added and the fixed 300 ms sleep was removed. Nothing weakened.",
+      "test": "projects/yaarian/services/backend/src/consent-v3-delivery.test.ts -t 1301",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1901",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 127,
+      "title": "The event mint could seal an old value under a newer generation",
+      "evidence": "consent/v3.ts is unchanged since round 1 and the facts still come from one statement. consent-v3-mint-facts.test.ts passes 5/5 on head. A confirm committed between the facts and the verdict sends the older value with the older generation, which a later confirm refuses.",
+      "test": "projects/yaarian/services/backend/src/consent-v3-mint-facts.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1941",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+      "line": 212,
+      "title": "Legacy mutual rise: a v3 OFF before the facts and ON before the verdict sends mutual=false to a v3 socket",
+      "evidence": "Reproduced on main b37e3d0 and on head with identical frames: friend OFF-ON gives {mine:true,mutual:false,ownVersion:1}; viewer OFF-ON gives {mine:false,mutual:false,ownVersion:2}. Not made worse: on both, the ON must commit between the toggle read and the verdict. On main that gap includes the rest of the mint and the session-row lock wait; on head it has no lock wait. Not reachable in staging or production, which refuse v3. D-245 Q2 keeps it out of this PR as a gate before v3 is enabled. The planned fix must compare both sides' stamps, because the viewer's own flap also reproduces.",
+      "test": "ship/reports/review-artifacts/T-030/pr172-opus-r2-schedules.test.ts -t 1941 (reports frames, does not assert; set R2_OUT, and R2_MAIN=1 on main)",
+      "decision": null
+    },
+    {
+      "id": "F-T-030-1961",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent-v3-dispatch-schedules.test.ts",
+      "line": 133,
+      "title": "The three confirm schedules hold the paused socket for about 2 s of its 3 s budget",
+      "evidence": "With the dispatcher paused, the test awaits a v3 GET whose reply is held to t+2 s. The measured pause is 2027 and 2025 ms, against SOCKET_AUTHORIZE_BUDGET_MS = 3000. Adding 1 s inside the pause makes both confirm tests that were tried fail with 'timed out: fence event'. A loaded machine can therefore cause a false failure, never a false pass. Fix: read the offer before the rise is triggered; the reviewer's schedule file does this.",
+      "test": "ship/reports/review-artifacts/T-030/pr172-opus-r2-1961-confirm-timing.test.ts -t \"confirm (before|after)\"",
+      "decision": null
+    }
+  ]
+}

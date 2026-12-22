@@ -4,56 +4,38 @@
   "status": "done",
   "agent": {
     "role": "worker",
-    "provider": "claude-default/claude-sonnet-5-6",
-    "agent_id": "76c06cee-315a-462e-8538-a17b32a2e7b1"
+    "provider": "antigravity/gemini-helium",
+    "agent_id": "e68b2e35-c645-4a78-8453-512f16ce28bc"
   },
-  "branch": "agent/T-029-s5d1-drop-ks-rooms",
-  "head_commit": "03714f81102a217e706ac467dec01a95f9d4fe43",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s5d1",
+  "branch": "agent/T-029-s5d2-drop-ks-safety",
+  "head_commit": "3f393a98c516f8533a83c40a6f703d1ee159441f",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s5d2",
   "files_changed": [
-    "projects/yaarian/services/backend/docs/join-check.md",
-    "projects/yaarian/services/backend/src/rooms/join-check.ts",
-    "projects/yaarian/services/backend/src/calls/routes.ts",
-    "projects/yaarian/services/backend/src/lock-sites.ts",
-    "projects/yaarian/services/backend/src/join-check.test.ts",
-    "projects/yaarian/services/backend/src/join-schedule.test.ts",
-    "projects/yaarian/services/backend/src/lock-sites.rooms-s4.test.ts",
-    "projects/yaarian/services/backend/src/lock-sites.test.ts",
-    "projects/yaarian/services/backend/src/rooms-s4.test.ts",
-    "projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts",
-    "projects/yaarian/services/backend/src/pair-lock-deadlock.test.ts"
+    "data/s5d2.patch"
   ],
   "commands_run": [
-    "npm run typecheck (exit 0)",
-    "npm run lint (exit 0)",
-    "npx vitest run src/lock-sites (11 files, 173/173)",
-    "64 hitting backend test files, one at a time (all exit 0)",
-    "npx vitest run --no-file-parallelism (backend, exit 0)",
-    "npm run test -w @yaarian/shared (exit 0)",
-    "npm run test -w @yaarian/mobile (exit 0)",
-    "bash scripts/check.sh (exit 0)"
+    "git merge --no-edit 1790312",
+    "npm ls --depth=0",
+    "npm run test -w @yaarian/shared",
+    "npm run test -w @yaarian/mobile",
+    "bash scripts/check.sh",
+    "uv run mypy --no-incremental --cache-dir data/mypy-cache && uv run python scripts/check_ship.py && uv run pytest scripts/test_restack_verify.py && uv run pytest -m 'not gpu and not slow' --cov --cov-report=term-missing",
+    "YAARIAN_DB_TESTS=1 npx vitest run --no-file-parallelism",
+    "npm run test:m1",
+    "git format-patch 1790312 --stdout > data/s5d2.patch"
   ],
-  "test_output_tail": "backend serial: 120 files passed, 1 skipped; 1261 tests passed, 10 skipped; 820 s; no red, no timeout, no rerun. shared 331/331. mobile 104 suites, 1057 passed, 10 todo. check.sh exit 0 (83 passed, 1 skipped).",
+  "test_output_tail": "Serial backend: 121 passed | 1 skipped (122), 1298 passed | 10 skipped (1308) in 850.76s. Shared: 4/4, 331/331. Mobile: 104/104, 1057 passed + 10 todo. Parallel test:m1 had 10 files / 12 tests red (11 timeouts + 1 startup_failed in pr139-r3-repro.test.ts); all 10 files passed when rerun alone. check.sh exited 2 at mypy (INTERNAL ERROR from crash-damaged .mypy_cache; left untouched); remaining steps passed with mypy --no-incremental (0 issues, check_ship.py ok, restack_verify 69 passed, pytest 83 passed / 1 skipped / 100% cov).",
   "metrics_files": [
-    "slice=S5d-1",
-    "head=03714f81102a217e706ac467dec01a95f9d4fe43",
-    "base=origin/main b37e3d0",
-    "lines_production=+7/-9",
-    "lines_tests=+176/-44",
-    "lines_scanner=+13/-13",
-    "lines_docs=+9/-6",
-    "backend=1261_passed_10_skipped",
-    "shared=331",
-    "mobile=1057_passed_10_todo"
+    "branch=agent/T-029-s5d2-drop-ks-safety",
+    "head=3f393a98c516f8533a83c40a6f703d1ee159441f",
+    "shared=331/331",
+    "mobile=1057/1057+10todo",
+    "backend_serial=1298/1298+10skipped",
+    "test_m1_backend_parallel=1286/1308+10skipped(12red_all_pass_alone)",
+    "check_sh_exit=2_mypy_corrupt_cache",
+    "unscoped_waiter_queries=0"
   ],
-  "assumptions": [
-    "S5d-1. No design consult: no design, interface or split decision came up.",
-    "Beyond the brief (same class as F-T-029-2523, D-233 're-point its tests'): the two re-entry models of the join-check prelock (calls-keyed-lockcall.test.ts, pair-lock-deadlock.test.ts) dropped shareAccountRows. Old and new versions both go red under 'lockCall also takes A exclusive' and pass unmutated. A lock-sites.ts comment that said the join check keeps its share was corrected.",
-    "Mutants: share restored -> rooms-s4 probe, join-schedule (60) and scan red, join-check.test green (KEY SHARE is compatible there); call row before pair keys -> F-T-019-1201 and scan red; pair keys dropped -> F-T-019-1201, join-schedule (23) and scan red; no budget refresh before the call-row lock -> only F-T-019-1201 detects it (the one scan red is a fixture anchor that no longer matches).",
-    "Left as is, stale: docs/join-check.md:264 (T-019.2 plan: the mint holds lockCall during its probe; untrue since S4); calls-keyed-lockcall.test.ts:410 comment (POST and mint take the account key share; untrue since S5c).",
-    "Not verified: no real LiveKit or e2e run; the step 4 wait-cycle check is by reading, with no new schedule; backend coverage not measured; the rooms/** scan rule shares the textual gaps of F-T-029-2521 (by reading, not run).",
-    "dcg 765432 (core.filesystem:redirect-truncate-dynamic-path), not allow-onced. Command: mkdir -p data/t029-s5d1 && git check-ignore -q data/t029-s5d1 && echo ignored && S=$PWD/data/t029-s5d1 && cd projects/yaarian && (TMPDIR=$S npm run typecheck > $S/typecheck.log 2>&1; echo \"typecheck $?\" > $S/typecheck.status) & (cd <worktree>/projects/yaarian && S=<worktree>/data/t029-s5d1 && TMPDIR=$S npm run lint > $S/lint.log 2>&1; echo \"lint $?\" > $S/lint.status); wait; S=<worktree>/data/t029-s5d1; sleep 1; cat $S/*.status; tail -8 $S/typecheck.log; tail -8 $S/lint.log. Nothing ran; typecheck and lint were then run as separate commands with no redirect."
-  ],
+  "assumptions": [],
   "open_questions": [],
-  "written_at": "2026-12-22T08:04:58.406902+00:00"
+  "written_at": "2026-12-22T15:20:30.271831+00:00"
 }
