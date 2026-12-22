@@ -372,11 +372,10 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
     const { f, v, id } = await pair();
     const callId = await liveCall(f, v, id);
     const [minter, poster] = [s.role("minter"), s.role("poster")];
-    const probing = m.arm("probe");
-    const minting = s.start(() => mintToken(minter, callId, v));
-    await probing.entered;
+    // S4: the mint's probe runs before its locks, so the mint is parked while it holds them (D-155 item 2: schedule only).
+    const { minting, release } = await parkMintWithLocks(minter, callId, v);
     const replacing = await s.park(poster, () => s.send(poster, "POST", "/v1/calls", f, { friendshipId: id }), minter);
-    probing.release();
+    await release();
     expect((await minting.promise).statusCode).toBe(200);
     expect((await replacing.promise).statusCode).toBe(409);
     const stored = await suite.pool.query<{ state: string }>("SELECT state FROM calls WHERE id = $1", [callId]);
