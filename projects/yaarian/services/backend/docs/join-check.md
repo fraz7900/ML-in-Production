@@ -261,8 +261,8 @@ RPC is tagged in an in-memory recorder with its path (`join`, `room_started`, `c
 the room through the backend's own transport with name R and metadata equal to the call's last nonce: exactly a late
 duplicate CreateRoom forward (F-T-016-104).
 
-Positive controls: an eligible join stays; a join while the peer's token mint holds `lockCall` with the probe delayed
-to 1.9 s stays (F-T-019-107); a stale room on a live call is repaired and both parties rejoin (F-T-019-101); a
+Positive controls: an eligible join stays; a join while the peer's token mint holds `lockCall` (the probe runs before
+`lockCall` since S4, so the mint holds no lock during its probe) stays (F-T-019-107); a stale room on a live call is repaired and both parties rejoin (F-T-019-101); a
 delayed old-generation join event does not remove the current participant (F-T-019-108); a lost RemoveParticipant
 reply completes on the next list (F-T-019-4).
 

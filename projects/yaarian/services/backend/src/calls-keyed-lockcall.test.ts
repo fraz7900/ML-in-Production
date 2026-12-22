@@ -244,14 +244,18 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
       return "locked";
     }));
     await held;
-    const mint = await s.park(minter, () => mintToken(minter, callId, f), holder);
-    const waiting = await suite.pool.query(
-      "SELECT locktype, mode, classid::bigint > 0 AS pair_key FROM pg_locks WHERE NOT granted AND pid = ANY($1)",
-      [await s.blockedBackends(minter, holder)]);
-    expect(waiting.rows).toEqual([{ locktype: "advisory", mode: "ShareLock", pair_key: true }]);
-    proceed();
+    try {
+      const mint = await s.park(minter, () => mintToken(minter, callId, f), holder);
+      const waiting = await suite.pool.query(
+        "SELECT locktype, mode, classid::bigint > 0 AS pair_key FROM pg_locks WHERE NOT granted AND pid = ANY($1)",
+        [await s.blockedBackends(minter, holder)]);
+      expect(waiting.rows).toEqual([{ locktype: "advisory", mode: "ShareLock", pair_key: true }]);
+      proceed();
+      expect((await mint.promise).statusCode).toBe(200);
+    } finally {
+      proceed();
+    }
     expect(await legacy.promise).toBe("locked");
-    expect((await mint.promise).statusCode).toBe(200);
   });
 
   // T-029 S5c: POST /v1/calls parked at its calls INSERT (before the insert's foreign-key checks) holds its keys and no account row.
@@ -407,9 +411,9 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
     expect((await mintToken(s.role("later"), callId, v)).statusCode).toBe(403);
   });
 
-  // D-215 flag (T-029 S3b): POST takes A S, P S, C X, the account key share, warm-up (a read for a pair whose edge is persisted), then
-  // the previous call's row. V's mint holds that row inside its RPC after its own A S, P S, account key share and call FU, so the two
-  // orders agree at every level and POST just queues behind the mint: no 40P01, the mint completes, then POST replies.
+  // T-029 S5c: POST takes A S, P S, C X, warm-up (a read for a pair whose edge is persisted), then the previous call's row (no
+  // account row lock). V's mint holds that row after its own A S, P S and call FU (no account row lock), so the two orders agree
+  // at every level and POST just queues behind the mint: no 40P01, the mint completes, then POST replies.
   it("P-deadlock (D-215): F's replacing POST queues behind V's parked mint of the pair's accepted call, and neither deadlocks", async () => {
     const { f, v, id } = await pair();
     const callId = await liveCall(f, v, id);

@@ -166,7 +166,8 @@ describe("T-029 S0a static lock-site scan (P-static)", () => {
     // Act
     const violations = s0Violations(sources);
     // Assert: the scan is meaningful on every head; S0b sets YAARIAN_T029_S0_FENCE=1 and makes the list empty.
-    expect(sites.some((site) => site.file === "db.ts" && site.kind === "row-lock")).toBe(true);
+    expect(sites.some((site) => site.file === "db.ts" && site.kind === "row-lock")).toBe(false);
+    expect(sites.some((site) => site.file === "consent/routes.ts" && site.kind === "row-lock")).toBe(true);
     expect(sites.some((site) => site.file === "rooms/media.ts" && site.kind === "advisory-session")).toBe(true);
     const lines = violations.map(({ rule, file, line }) => `${rule}: ${file}:${line}`);
     process.stdout.write(`\n[T-029 S0 scan] ${sites.length} lock sites, ${lines.length} S0 violations (` +
