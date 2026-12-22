@@ -37,6 +37,15 @@ describe.skipIf(skipDbTests)("T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS
   const messagesFrom = async (id: string, user: User) => Number((await suite.pool.query<{ n: string }>(
     "SELECT count(*) AS n FROM messages WHERE friendship_id = $1 AND sender = $2", [id, user.accountId])).rows[0]!.n);
 
+  // Whether the write a case makes is visible, read through the pool (the chat is also checked by the observe predicate above).
+  async function written(name: string, { f, v }: { f: User; v: User; id: string }): Promise<boolean> {
+    const count = async (sql: string, args: unknown[]) => Number((await suite.pool.query<{ n: string }>(sql, args)).rows[0]!.n) > 0;
+    if (name.includes("report")) return count("SELECT count(*) AS n FROM reports WHERE reporter = $1 AND target = $2", [v.accountId, f.accountId]);
+    if (name.includes("block")) return count("SELECT count(*) AS n FROM blocks WHERE blocker = $1 AND target = $2", [v.accountId, f.accountId]);
+    if (name.includes("settings")) return !(await suite.pool.query<{ r: boolean }>("SELECT receive_calls AS r FROM accounts WHERE id = $1", [f.accountId])).rows[0]!.r;
+    return true; // the chat's write is the observe predicate itself
+  }
+
   // V rings, F (the callee) accepts and may mint: the accepting session is the one that may mint (D-112).
   async function pair() {
     const [f, v] = await s.users(2);
@@ -87,7 +96,10 @@ describe.skipIf(skipDbTests)("T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS
       const chat = name.includes("chat");
       const verdict = await s.observe(viewer, friend, send, chat ? async () => (await messagesFrom(id, v)) > before : undefined);
       expect(verdict.kind).toBe("completed");
+      // F-T-029-1824: "completed" is not "succeeded". The reply must be a 2xx and the write must be visible.
+      if (verdict.kind === "completed") expect((await verdict.response).statusCode).toBeLessThan(300);
       expect(minting.done).toBe(false);
+      expect(await written(name, { f, v, id })).toBe(true);
     });
   });
 
