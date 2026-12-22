@@ -4542,7 +4542,7 @@ six are the recommended options"). The operator's message, quoted:
   - The running T-028 Carbon task (fab38d29) was briefed for a long document with wide reading, so it is cut back to its opinion.
   - Unchanged: Opus and Astra reviews.
 
-## D-238 (PENDING; asked 2026-12-21 23:54 EST): #164 (T-029 S5b) Astra review stopped by OpenAI's content filter
+## D-238 (ANSWERED, see D-240; asked 2026-12-21 23:54 EST): #164 (T-029 S5b) Astra review stopped by OpenAI's content filter
 
 - Asked by: the orchestrator.
 - Facts:
@@ -4570,3 +4570,9 @@ six are the recommended options"). The operator's message, quoted:
   - **(b)** Wait until T-029 is finished, then start. Less risk of rework, but later.
 - Q2 lifts a pause that D-143 keeps "until the human says otherwise", so it needs the human's own answer, not the standing "take your RECOMMENDED options" instruction.
 - A third question (what happens to an unfinished change when the app is closed) follows when the design is corrected.
+
+## D-240 (2026-12-22 01:41 EST): human, relayed by the operator: answer to D-238 Q1 (#164 Astra review)
+
+- Channel: relayed by the operator. The operator's message, quoted: "Operator, relaying the human's answer (2026-12-22): D-238 Q1 = (a). Make ONE fresh Astra review run of #164 on codex-work at the current head, with an accurate, plainly worded brief (a correctness review of database locking in our own pull request). If it is flagged again, make no more runs and bring the question back to the human. This is not a waiver: #164 still needs an Astra PASS at the head to merge. Please record the answer in ship/decisions.md. The Daybreak application is the human's action. D-239 is not answered by this message."
+- Answer: (a).
+- What it changes: one fresh Astra run on codex-work at 26efbb2. A second flag ends the runs and the question returns to the human. No waiver. D-239 stays PENDING.
