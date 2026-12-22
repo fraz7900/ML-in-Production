@@ -7,8 +7,13 @@ import { lockPairKeys, shareAccountRows, transact } from "./db.js";
 import { PairLockScenario, type Role, type User } from "./pair-lock-harness.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
+// T-029 S5b (D-155 item 2, the re-point S2 owed): consent GET no longer takes account locks, so the two parked requests are swapped for
+// `POST /v1/reports`, the one request that still takes the account rows in ascending id order (FOR UPDATE until S5a, FOR KEY SHARE
+// after it: both queue behind the gate's FOR UPDATE on B). `id` names the friendship the old request used; the report names its other
+// party. The schedule and every assertion except the status code (200 became 204) are unchanged.
 const legacyAccountLocks = (s: PairLockScenario, id: string, user: User, role: Role) =>
-  s.send(role, "GET", `/v1/friendships/${id}/call-consent`, user);
+  s.send(role, "POST", "/v1/reports", user, { targetAccountId: parties.get(id)!.get(user.accountId)!, context: "profile", category: "other" });
+const parties = new Map<string, Map<string, string>>();
 
 for (const operation of ["block", "request"] as const) {
   it.skipIf(skipDbTests)(`P-deadlock: descending ${operation} vs two ascending account-lock requests (chats until S1)`, async () => {
@@ -18,6 +23,8 @@ for (const operation of ["block", "request"] as const) {
       const [a,b,c] = await s.users(3);
       const ab = await s.befriend(a!,b!);
       const bc = await s.befriend(b!,c!);
+      parties.set(ab, new Map([[a!.accountId, b!.accountId], [b!.accountId, a!.accountId]]));
+      parties.set(bc, new Map([[b!.accountId, c!.accountId], [c!.accountId, b!.accountId]]));
       if (operation === "block") {
         const ac = await s.callEnabled(a!,c!);
         const created = await s.send(s.role("setup"),"POST","/v1/calls",a,{friendshipId:ac});
@@ -47,7 +54,7 @@ for (const operation of ["block", "request"] as const) {
           (SELECT count(*)::int FROM friendships WHERE removed_at IS NULL) AS friends FROM calls`);
         expect.soft(result.rows).toEqual([{state:"ended",blocks:1,consents:0,friends:2}]);
       }
-      expect(replies.map(r => r.statusCode)).toEqual([200,200,operation === "block" ? 204 : 201]);
+      expect(replies.map(r => r.statusCode)).toEqual([204,204,operation === "block" ? 204 : 201]);
     } finally {
       await s.finish();
       await suite.close();
