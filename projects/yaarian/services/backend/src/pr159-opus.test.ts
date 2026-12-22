@@ -1,7 +1,8 @@
 // PR #159 (T-029 S3b) Opus round-1 review repros. Copy to projects/yaarian/services/backend/src/ and run alone:
 //   npx vitest run src/pr159-opus.test.ts
-// Both tests PASS at 23b048f. Each FAILS on a one-line mutant of calls/routes.ts that every test in the PR leaves green:
-//   1801: drop `await shareAccountRows(db, pair);` from POST /v1/calls (the D-215 option S3b chose)  -> 40P01 / 500.
+// Both tests passed at 23b048f. Each must FAIL on its mutant below:
+//   1801: restore lockAccounts (account FOR UPDATE) on the report route: the replacing POST then waits behind the parked report
+//         (re-named by S5c: POST takes no account row lock, so its old mutant, dropping POST's share, no longer exists).
 //   1802: make `probeMatches` always true (no recheck that the previous call is still the probed one) -> 201 and Y ended.
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
@@ -58,9 +59,9 @@ describe.skipIf(skipDbTests)("PR #159 Opus repros", { timeout: 40_000 }, () => {
     return callId;
   }
 
-  // F-T-029-1801: POST's level-6 account KEY SHARE is what orders it against a legacy report (account FOR UPDATE, then the
-  // reports.call_id foreign key on the previous call). Without it POST holds the previous call FU, its calls INSERT foreign key
-  // waits on the report's account FU, and the report's call_id foreign key waits on POST's call FU: 40P01.
+  // F-T-029-1801: before S5a a legacy report (account FOR UPDATE, then the reports.call_id foreign key on the previous call) could
+  // cycle with a replacing POST: POST held the previous call FU and its calls INSERT foreign key waited on the report's account FU,
+  // while the report's call_id foreign key waited on POST's call FU: 40P01. S5a removed that report; S5c removed POST's share.
   it("1801 a report of the previous call and F's replacing POST both complete (no 40P01)", async () => {
     const [f, v] = await s.users(2);
     const id = await s.callEnabled(f!, v!);
