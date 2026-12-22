@@ -1,5 +1,104 @@
 {
-  "summary": "IN PROGRESS: round-2 delta review of 26efbb2; no conclusion yet.",
-  "verdict": "INCONCLUSIVE",
-  "findings": []
+  "summary": "Opus round-2 delta review of PR #164 (T-029 S5b) at 26efbb2d20ff2d8be66958200095746350a776aa, last reviewed head 12ada18, base 53038b7. All eleven IDs in scope are fixed; 2402 stays in the backlog. One new MINOR (2481, test gap; the production code is correct). The backend changed lines are identical before and after the merge of main (same hash). On an unmodified scratch copy of the head: consent-s5b-fix1 and consent-s5b-dispatch 21/21; a 7-file run of dispatch, keyed, guards, receipts, pair-lock-deadlock and the two main lock-sites files 100/100; 30 neighbouring files (guards again) 347 passed, 3 skipped; backend tsc and eslint on the changed files clean. The two new test files give 11 red at 12ada18. Last-wait rule: read every consent/** path. GET, confirm, warm-up, sweep and the mutual authorizer read their facts after the last wait; friendship_warmed is STABLE, so pairFacts really is one snapshot. D-236: no production writer of the facts legacy PUT reads bypasses both locks. Confirm, v3 writes, messages, warm-up callers and the sweep take P shared, block takes P exclusive, the era barrier takes the era row FOR UPDATE; the notice job takes neither but writes only pair_notice, which PUT never reads as a fact. No code changes account status. Probe G saw every such request wait behind a parked PUT. New row lock in confirm: no cycle found by reading, zero deadlocks in the random mixes, and probes for block and era barrier pass. The 503 seen in repeated runs is not from this PR: it is the per-account request slot limit (DB_VIEWER_SLOTS=2) expiring after 2 s in admission.ts; with 20 slots three mixes gave no 5xx. Not verified: the full suite, CI, lock waits against a real LiveKit, multi-instance operation.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-029-2401", "severity": "MINOR", "class": "new", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts", "line": 208,
+      "title": "Dispatched mutual offer and GET reply are minted on the generation read in the last statement",
+      "evidence": "Both 2401 tests are red at 12ada18 (409) and green at head; round-1 probes A and B now confirm with 200. Mutant mutualStaleRow (offer minted on the row of the friendship check) is red. Accepted remainder (D-236): a confirm that commits after that read still makes the offer stale; a fresh GET recovers.",
+      "test": "src/consent-s5b-dispatch.test.ts; pr164-opus-r2-mutants.mjs (mutualStaleRow)", "decision": "D-236"
+    },
+    {
+      "id": "F-T-029-2402", "severity": "MINOR", "class": "regression", "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts", "line": 31,
+      "title": "BACKLOG, unchanged: the default consent event takes the pair keys for v1 sockets too",
+      "evidence": "Round-1 probe E for v1 is still red at head, as expected for a backlog item.",
+      "test": "pr164-opus-stale-receipt.test.ts (E v1)", "decision": "D-236"
+    },
+    {
+      "id": "F-T-029-2403", "severity": "MINOR", "class": "new", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts", "line": 353,
+      "title": "S5b-1 now sees deliver() callbacks and LOCK TABLE accounts",
+      "evidence": "Of the four round-1 gaps, two are closed. The other two (a statement split over two literals, a callee name declared twice) are still unseen, are named in the rule's comment, and are accepted limits.",
+      "test": "pr164-opus-scan-gaps.test.ts (5 green, 2 red for the accepted limits)", "decision": "D-207"
+    },
+    {
+      "id": "F-T-029-2404", "severity": "MINOR", "class": "new", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pair-lock-deadlock.test.ts", "line": 49,
+      "title": "The deadlock test detects a missing account share again",
+      "evidence": "Same as 2444: mutant memberNoShare is red with the new test and green with the 12ada18 version.",
+      "test": "pr164-opus-r2-mutants.mjs (memberNoShare)", "decision": null
+    },
+    {
+      "id": "F-T-029-2405", "severity": "MINOR", "class": "new", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent-s5b-dispatch.test.ts", "line": 96,
+      "title": "The authorizers' pair and the default friendship check are now tested",
+      "evidence": "Mutants queueNoPair, mutualNoPair and defaultAuthOpen, all green in round 1, each turn exactly one 2405 test red.",
+      "test": "pr164-opus-r2-mutants.mjs (queueNoPair, mutualNoPair, defaultAuthOpen)", "decision": null
+    },
+    {
+      "id": "F-T-029-2406", "severity": "MINOR", "class": "pre-existing", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/confirmation.ts", "line": 20,
+      "title": "Confirm checks expiry after its last wait",
+      "evidence": "The round-1 reproduction polls for the old UPDATE text and now times out before its assertion, so it was re-pointed. The re-pointed copy answers 200 at 12ada18 and 410 at head.",
+      "test": "pr164-opus-r2-expiry.test.ts", "decision": null
+    },
+    {
+      "id": "F-T-029-2407", "severity": "MINOR", "class": "new", "status": "fixed",
+      "file": "projects/yaarian/services/backend/README.md", "line": 41,
+      "title": "The README names the pair advisory keys instead of account row locks",
+      "evidence": "Read in the diff; it matches lockPairKeys in db.ts.",
+      "test": null, "decision": null
+    },
+    {
+      "id": "F-T-029-2441", "severity": "MAJOR", "class": "regression", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/confirmation.ts", "line": 19,
+      "title": "A receipt that expires while confirm waits for the friendship row is refused with 410",
+      "evidence": "Reviewer's mutants expiryBeforeLock, clockBeforeLock (clock read before the lock) and weakLock (FOR KEY SHARE) are each red. Replay guards: removing either one alone stays green, removing both is red with the old and the new replay test, as the changed comment says. Class as claimed in the brief; round 1 (2406) measured the direct-holder schedule as red on main too.",
+      "test": "src/consent-s5b-fix1.test.ts; pr164-opus-r2-expiry.test.ts; pr164-opus-r2-mutants.mjs", "decision": null
+    },
+    {
+      "id": "F-T-029-2442", "severity": "MAJOR", "class": "regression", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts", "line": 151,
+      "title": "GET v1 and v2 read warm-up, toggles and generation in one snapshot after the warm-up write",
+      "evidence": "500 at 12ada18, 200 at head. Mutant getSplitWarm is red with 500. Severity and class as in the brief's regression claim; not re-measured on main. See 2481 for the untested toggle half.",
+      "test": "src/consent-s5b-fix1.test.ts; pr164-opus-r2-mutants.mjs (getSplitWarm)", "decision": null
+    },
+    {
+      "id": "F-T-029-2443", "severity": "MAJOR", "class": "regression", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts", "line": 56,
+      "title": "Warm-up events and the returned offer carry the generation read after the wait",
+      "evidence": "Red at 12ada18, green at head. Mutants warmEventStale and getOfferStale are red. One warm event per account under races (probe W); mutants warmEventLost and warmEventTwice are red in notice-warmup. Severity and class as in the brief's regression claim; not re-measured on main. See 2481 for the untested side b.",
+      "test": "src/consent-s5b-fix1.test.ts; pr164-opus-r2-probes.test.ts (W); pr164-opus-r2-mutants.mjs", "decision": null
+    },
+    {
+      "id": "F-T-029-2444", "severity": "MINOR", "class": "new", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pair-lock-deadlock.test.ts", "line": 49,
+      "title": "The wait cycle is restored and each request is known to be parked",
+      "evidence": "Mutant memberNoShare gives a 500 and red in main's version (on main's sources) and in the new version (on the head), and stays green with the 12ada18 version. All three requests are parked behind a named holder before the gate opens.",
+      "test": "pr164-opus-r2-mutants.mjs (memberNoShare, at-1ba22e1+memberNoShare)", "decision": null
+    },
+    {
+      "id": "F-T-029-2445", "severity": "MINOR", "class": "new", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent-receipts.test.ts", "line": 294,
+      "title": "Test 601 closes the socket inside the authorization and checks that nothing is sent",
+      "evidence": "Mutant noReadyAfterAuth (readyState check after authorization removed) is red with the new test. It is green with the 12ada18 version and ALSO green with main's version on main's sources, so the brief's 'red on main' does not hold: the new test is stronger than main's, not merely restored.",
+      "test": "pr164-opus-r2-mutants.mjs (noReadyAfterAuth, at-1ba22e1+noReadyAfterAuth)", "decision": null
+    },
+    {
+      "id": "F-T-029-2446", "severity": "MINOR", "class": "new", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts", "line": 359,
+      "title": "S5b-1 rejects shareAccountRows and account share locks under consent/**",
+      "evidence": "Five mutants of the reviewer are all reported: the helper in confirmOffer, through an import alias and in the mutual authorizer, FOR SHARE OF a joined accounts alias, and an account FOR UPDATE in the v3 route. An account FOR NO KEY UPDATE in confirmOffer is reported by S0-1, as the comment says. The real sources have no violation.",
+      "test": "pr164-opus-r2-scan.test.ts", "decision": null
+    },
+    {
+      "id": "F-T-029-2481", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent-s5b-fix1.test.ts", "line": 125,
+      "title": "Two halves of the last-wait rule have no test: the GET's toggles, and side b's warm event",
+      "evidence": "The production code is correct. Two mutants leave all 15 tests of consent-s5b-fix1 green (no other file was run on them): getTogglesFirst (GET reads the toggles before the warm-up write) and warmEventStaleB (only side b's warm event is minted on the row read before the wait). Two ready tests catch them: V's v3 ON that commits while V's GET waits, and F's confirm that commits while the warm-up write waits. Both are green at head and red on their mutant; B is also red at 12ada18. Suggested: copy them into consent-s5b-fix1.test.ts, here or in S5d.",
+      "test": "pr164-opus-r2-gaps.test.ts", "decision": null
+    }
+  ]
 }

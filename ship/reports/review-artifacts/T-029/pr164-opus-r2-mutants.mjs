@@ -57,13 +57,13 @@ const [W, name, ...args] = process.argv.slice(2);
 const from = `${W}/projects/yaarian`, dir = `${W}/data/r2b/${name}/projects/yaarian`;
 if (!existsSync(dir)) {
   mkdirSync(`${dir}/services`, { recursive: true });
-  if (name.startsWith("at-")) { // the sources of a commit, unmodified: at-<sha>
-    const tar = execFileSync("git", ["-C", W, "archive", name.slice(3), "projects/yaarian/services/backend"], { maxBuffer: 1 << 28 });
+  if (name.startsWith("at-")) { // the sources of a commit, unmodified: at-<sha>, or with a mutant: at-<sha>+<mutant>
+    const tar = execFileSync("git", ["-C", W, "archive", name.slice(3).split("+")[0], "projects/yaarian/services/backend"], { maxBuffer: 1 << 28 });
     execFileSync("tar", ["-x", "-C", `${W}/data/r2b/${name}`], { input: tar });
   } else cpSync(`${from}/services/backend`, `${dir}/services/backend`, { recursive: true });
   for (const entry of ["package.json", "tsconfig.base.json", "DEPENDENCIES.md"]) if (existsSync(`${from}/${entry}`)) cpSync(`${from}/${entry}`, `${dir}/${entry}`);
   for (const entry of ["packages", "infra", "node_modules"]) symlinkSync(`${from}/${entry}`, `${dir}/${entry}`);
-  for (const [file, a, b] of M[name] ?? []) {
+  for (const [file, a, b] of M[name.split("+").at(-1)] ?? []) {
     const path = `${dir}/services/backend/src/${file}`;
     const text = readFileSync(path, "utf8");
     if (text.split(a).length !== 2) { console.log(`MUTANT ${name}: anchor count ${text.split(a).length - 1} in ${file}`); process.exit(2); }
