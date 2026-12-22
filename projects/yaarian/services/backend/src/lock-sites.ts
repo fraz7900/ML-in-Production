@@ -355,13 +355,22 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   const reportRoute = all.find((segment) => segment.file === "safety/routes.ts" && segment.name === "POST /V1/REPORTS");
   if (reportRoute && keyFn && byName.has("shareAccountRows")) {
     const text = inTransaction(reportRoute.text);
-    const keyCall = new RegExp(`\\b${keyFn.name}\\s*\\(([^)]*)\\)`).exec(text);
-    const shareRows = /\bshareAccountRows\s*\(/.exec(text);
-    const ordered = keyCall && /"shared"/.test(keyCall[1]!) && shareRows && shareRows.index > keyCall.index
+    const keyCalls = [...text.matchAll(new RegExp(`\\b${keyFn.name}\\s*\\(([^)]*)\\)`, "g"))];
+    const shareCalls = [...text.matchAll(/\bshareAccountRows\s*\(([^)]*)\)/g)];
+    const [keyCall, shareRows] = [keyCalls[0], shareCalls[0]];
+    // Both ids, as a two-element array, to each helper (F-T-029-2303): a helper given only the reporter leaves the target unfenced.
+    const BOTH = /^\s*\w+\s*,\s*\[\s*(\w+)\s*,\s*(\w+)\s*\]/;
+    const bothIds = (args: string) => { const m = BOTH.exec(args); return m !== null && m[1] !== m[2]; };
+    // Exactly one key call and one share (an extra exclusive key or a second helper is a violation, F-T-029-2322), and no other key
+    // taker, no raw advisory lock and no row lock on calls in any mode: the call row is never locked (call_refs).
+    const ordered = keyCall && shareRows && keyCalls.length === 1 && shareCalls.length === 1 && /"shared"/.test(keyCall[1]!)
+      && bothIds(keyCall[1]!) && bothIds(shareRows[1]!) && shareRows.index! > keyCall.index!
       && !/\b(?:readAccounts|one|snapshot)\s*\(|\bdb\s*\.\s*query\b/.test(text.slice(0, shareRows.index).replace(keyCall[0], ""));
-    if (!ordered || direct(reportRoute).some((name) => accountHelpers.has(name))
-      || segmentLocks(reportRoute).locks.some((lock) => lock.tables.includes("accounts"))) {
-      out.push(violation("S0-11 the report route takes the pair keys shared, then shareAccountRows, then its reads, and no account-lock helper or account row lock",
+    const otherKeys = direct(reportRoute).some((name) => keyTakers.has(name) && name !== keyFn.name) || /pg_advisory_xact_lock/.test(text);
+    const locks = segmentLocks(reportRoute).locks;
+    if (!ordered || otherKeys || direct(reportRoute).some((name) => accountHelpers.has(name))
+      || locks.some((lock) => lock.tables.includes("accounts") || lock.tables.includes("calls"))) {
+      out.push(violation("S0-11 the report route takes the pair keys shared for both ids, then shareAccountRows for both ids, then its reads, and no other key, account-lock helper, account row lock or calls row lock",
         reportRoute, reportRoute.name));
     }
   }

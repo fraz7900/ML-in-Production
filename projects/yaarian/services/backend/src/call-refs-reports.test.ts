@@ -19,7 +19,30 @@ const PARK_SQL = `
 
 type Reply = { statusCode: number; json: () => unknown };
 const shape = (reply: Reply) => ({ status: reply.statusCode, body: reply.json() });
-const tokenShape = (reply: Reply) => ({ status: reply.statusCode, keys: Object.keys(reply.json() as object).sort() });
+
+// F-T-029-2302 (design section 4, oracle 107): the mint is compared by what it SIGNS, not by its key names. The JWT header and every
+// claim must be equal between the idle twin and the request made while F's report is parked, except the time claims, which vary only
+// with the request time: `exp` must be this request's own (inside [sent - 1 s, received + the 60 s TTL clamp + 1 s]) and equal to the
+// reply's `expiresAt`; `nbf`, `iat` and `jti` are dropped. serverUrl is compared whole.
+const TIME_CLAIMS = ["exp", "nbf", "iat", "jti"];
+const TOKEN_TTL_CLAMP_MS = 60_000;
+const segmentOf = (token: string, index: number) => JSON.parse(Buffer.from(token.split(".")[index]!, "base64url").toString("utf8")) as Record<string, unknown>;
+function tokenView(reply: Reply, sentAt: number, receivedAt: number) {
+  const body = reply.json() as { token: string; serverUrl: string; expiresAt: string };
+  const header = segmentOf(body.token, 0);
+  const payload = segmentOf(body.token, 1);
+  const expiresMs = Number(payload.exp) * 1000;
+  expect(expiresMs).toBeGreaterThanOrEqual(sentAt - 1_000);
+  expect(expiresMs).toBeLessThanOrEqual(receivedAt + TOKEN_TTL_CLAMP_MS + 1_000);
+  expect(body.expiresAt).toBe(new Date(expiresMs).toISOString());
+  const claims = Object.fromEntries(Object.entries(payload).filter(([name]) => !TIME_CLAIMS.includes(name)));
+  return { status: reply.statusCode, keys: Object.keys(body).sort(), serverUrl: body.serverUrl, header, claims };
+}
+async function timedToken(send: () => Promise<Reply>) {
+  const sentAt = Date.now();
+  const reply = await send();
+  return tokenView(reply, sentAt, Date.now());
+}
 
 // A room stub that remembers the rooms it opened, so a mint succeeds.
 function roomStub(): Media {
@@ -68,9 +91,10 @@ describe.skipIf(skipDbTests)("T-029 S5a report path and call_refs (requires comp
   describe("H-104: F's call report is parked after its INSERT (its foreign keys are held)", () => {
     it("V's GET call and V's token both complete, and equal their idle twins", async () => {
       const { f, v, callId } = await scenario();
-      const twinToken = tokenShape(await s.send(s.role("twin"), "POST", `/v1/calls/${callId}/token`, v));
+      const twinToken = await timedToken(() => s.send(s.role("twin"), "POST", `/v1/calls/${callId}/token`, v));
       const twinGet = shape(await s.send(s.role("twin"), "GET", `/v1/calls/${callId}`, v));
       expect(twinToken.status).toBe(200);
+      expect(twinToken.claims.video).toMatchObject({ room: callId, roomJoin: true, canSubscribe: true });
       expect(twinGet.status).toBe(200);
       await parkAfterInsert();
       const friend = s.role("friend");
@@ -83,9 +107,10 @@ describe.skipIf(skipDbTests)("T-029 S5a report path and call_refs (requires comp
       if (read.kind === "completed") expect(shape(await read.response)).toEqual(twinGet);
 
       const minter = s.role("minter");
+      const sentAt = Date.now();
       const mint = await s.observe(minter, friend, () => s.send(minter, "POST", `/v1/calls/${callId}/token`, v));
       expect(mint.kind).toBe("completed");
-      if (mint.kind === "completed") expect(tokenShape(await mint.response)).toEqual(twinToken);
+      if (mint.kind === "completed") expect(tokenView(await mint.response, sentAt, Date.now())).toEqual(twinToken);
     });
   });
 
