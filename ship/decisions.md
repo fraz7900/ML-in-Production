@@ -4576,3 +4576,19 @@ six are the recommended options"). The operator's message, quoted:
 - Channel: relayed by the operator. The operator's message, quoted: "Operator, relaying the human's answer (2026-12-22): D-238 Q1 = (a). Make ONE fresh Astra review run of #164 on codex-work at the current head, with an accurate, plainly worded brief (a correctness review of database locking in our own pull request). If it is flagged again, make no more runs and bring the question back to the human. This is not a waiver: #164 still needs an Astra PASS at the head to merge. Please record the answer in ship/decisions.md. The Daybreak application is the human's action. D-239 is not answered by this message."
 - Answer: (a).
 - What it changes: one fresh Astra run on codex-work at 26efbb2. A second flag ends the runs and the question returns to the human. No waiver. D-239 stays PENDING.
+
+## D-241 (PENDING; asked 2026-12-22 02:06 EST): two-phone audio test before T-029 is finished
+
+- Asked by: the orchestrator. Facts checked by a fresh Opus reviewer (3070bafc): `ship/reports/review-artifacts/T-020/dev-call-flow-facts.md`.
+- Q1. May a test-only version of the app show the call-consent switch and Call button before the T-029 privacy fix is finished?
+  - Background: we want to test voice calls between two Android phones, with test accounts and a server on our own computer. D-143 keeps both controls off until T-029 is merged, because until then one friend's private change can affect what the other friend sees. The rule does not mention test versions. In this test one operator holds both accounts. Three parts of T-029 remain (S5c, S5d-1, S5d-2).
+  - **(a) RECOMMENDED:** No. Keep both controls off until T-029 is merged. Meanwhile test only the audio, with a script setting consent and starting the call through the normal server checks.
+  - **(b)** Yes, only in development builds with test accounts and a local server. The full test can happen sooner, but this is an exception to a privacy rule.
+  - **(c)** Do no two-phone testing until T-029 is merged.
+- Q2. May development builds send the short-lived call token over an unencrypted connection that stays on the phone and its USB cable?
+  - Background: the local call server supports only unencrypted `ws://`. PROJECT.md allows that on a device's own loopback address in development. The later D-113 says the token travels only over encrypted `wss://`, and the app enforces that everywhere, so no two-phone call can connect until this is settled. The token lasts at most 60 seconds and works for one call.
+  - **(a) RECOMMENDED:** Yes, only for loopback addresses in development builds. Staging and production keep refusing it, with tests proving so.
+  - **(b)** No. First set up an encrypted local call server with a hostname and certificate. Stricter, but more setup work.
+  - **(c)** No, and postpone the two-phone test.
+- Q2 (a) loosens a security rule the human set (D-113), so it needs the human's own answer, not the standing "take your RECOMMENDED options" instruction. Q1 (b) likewise.
+- Decided by the orchestrator, not asked: the on-screen ring is enough for runbook step 7, which only requires that B is notified within 5 s; the shipped capture, Accept and Call switches stay off (D-117), whatever the test build does.
