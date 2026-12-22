@@ -4258,3 +4258,10 @@ six are the recommended options"). The operator's message, quoted:
 - Fixture changes to list in the PR body:
   - the `join-schedule.test.ts` mock handler for `SELECT friendship_warmed(`;
   - the re-pointed mint-park tests.
+
+## D-219 (2026-12-21 20:09 EST): orchestrator (spec owner): #159 (S3b) size after the round-1 fix pass
+
+- #159 at 885c55f is 749 lines added and 39 removed against main 9aee9bb, about 480 of them tests.
+- The growth comes from the protocol-required reviewer repros (Astra's 1781-1784 and 1786, Opus's 1801-1803), plus the
+  POST decision-flow rework those findings required.
+- Decision: accepted as test-heavy, with no split, as in D-212 and D-217. The round-2 reviewers get the delta 23b048f..885c55f.

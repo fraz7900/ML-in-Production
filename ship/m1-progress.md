@@ -2257,3 +2257,4 @@ WSL (as your normal user):
   - Pre-existing MAJOR 1822: an already-OFF requester waits on the friend's revoke. Same fix, so fold it in.
   - MINORs 1823 (S0-10 misses a second probe under the lock) and 1824 (parked-probe tests accept failed HTTP responses).
   - The fix pass waits for the Opus round 1 (ec3627cb).
+- 20:09 Dec 21: #159 fix-pass verification (7f5a258e): no gaps. 1781, 1782, 1783, 1784 and 1786 red at 24d5968 and green at 885c55f; the 1801 and 1802 mutants are caught; 1803 guarded; 23 single files green; check.sh 0; S0 scan 0 violations. Size +749/-39, accepted as D-219. dcg 020018 (git checkout <ref> -- paths; not worked around; it used a scratch worktree of 24d5968 under data/). Process note: it ran 'git worktree prune', which writes the main repo's .git metadata, outside its own worktree; harmless (it only drops metadata for deleted worktrees), but that kind of write should be escalated. Round-2 delta for #159 starting.
