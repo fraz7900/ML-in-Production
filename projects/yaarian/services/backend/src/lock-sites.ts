@@ -347,6 +347,16 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       out.push(violation("S0-10 the mint's room probe (an RPC) is taken before lockCall, never under the call locks", tokenRoute, tokenRoute.name));
     }
   }
+  // S5b-1 (T-029 S5b, D-200): nothing under consent/** takes an account row FOR UPDATE, directly or through any callee (the account-
+  // lock helpers and their aliases, or a FOR UPDATE statement on accounts). The legacy consent routes take the pair keys and the
+  // rows of their own class instead; the own-row FOR NO KEY UPDATE of the settings PUT is not a FOR UPDATE and stays S0-1's business.
+  const accountFor = (segment: Segment) => direct(segment).some((name) => forbidden.has(name) && name !== "lockCall")
+    || segmentLocks(segment).locks.some((lock) => lock.mode === "UPDATE" && lock.tables.includes("accounts"));
+  for (const segment of all.filter((candidate) => candidate.file.startsWith("consent/"))) {
+    if (reaches(segment, accountFor)) {
+      out.push(violation("S5b-1 consent/** reaches an account row FOR UPDATE or an account-lock helper", segment, segment.name));
+    }
+  }
   // S0-5 (P-static): no session-level advisory lock except the one send fence (one lock, one unlock) in media.ts;
   // transaction-scoped keys go on the transaction's own client, never the pool.
   const sites = [...sources].flatMap(([file, source]) => scanSource(file, source));

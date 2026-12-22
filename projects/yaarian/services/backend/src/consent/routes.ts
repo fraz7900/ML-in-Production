@@ -6,11 +6,11 @@ import type { FastifyInstance } from "fastify";
 import type { PoolClient } from "pg";
 
 import { viewer } from "../auth/routes.js";
-import { dbNow, lockAccounts, lockCallKey, lockPairKeys, one } from "../db.js";
+import { dbNow, lockCallKey, lockPairKeys, one } from "../db.js";
 import {
-  change, EVENT_PROTOCOL, friendshipPushEligible, type AuthorizeDelivery, type Deliver, type Delivery,
+  change, EVENT_PROTOCOL, friendshipPushEligible, keyedAuthorize, type AuthorizeDelivery, type Deliver, type Delivery,
 } from "../delivery.js";
-import { activeFriendship, otherFriend, type FriendRow } from "../friends.js";
+import { keyedActiveFriendship, otherFriend, type FriendRow } from "../friends.js";
 import { HttpError, param, parse, requireSame } from "../http.js";
 import type { Services } from "../services.js";
 import { confirmOffer, viewerSide } from "./confirmation.js";
@@ -27,10 +27,10 @@ export function offerFor(friendship: FriendRow, account: string, state: CallCons
 }
 
 export function queueConsent(deliver: Deliver, delivery: Delivery, friendship: FriendRow, account: string,
-  state: CallConsentState, authorize: AuthorizeDelivery = async (db, protocol) => {
-    if (protocol !== EVENT_PROTOCOL) await activeFriendship(db, friendship.id, account);
+  state: CallConsentState, authorize: AuthorizeDelivery = keyedAuthorize([friendship.account_a, friendship.account_b], async (db, protocol) => {
+    if (protocol !== EVENT_PROTOCOL) await keyedActiveFriendship(db, friendship.id, account);
     return true;
-  }) {
+  })) {
   const offer = offerFor(friendship, account, state);
   deliver([account], recipient => delivery.event([recipient], { type: "consent.updated", state }, authorize, offer));
   return offer;
@@ -74,7 +74,8 @@ export async function warmEligibleFriendships(services: Services): Promise<void>
   `, warmupArgs(config.warmup));
   for (const row of rows) {
     await change(pool, async (db, deliver) => {
-      await lockAccounts(db, row.account_a, row.account_b);
+      // The pair keys only (design section 3, pair request): the edge UPDATE below is its own write, and the re-read decides it.
+      await lockPairKeys(db, [row.account_a, row.account_b], "shared");
       const fresh = (await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [row.id]))!;
       await warmUp(db, fresh, await dbNow(db), deliver, services);
     });
@@ -98,7 +99,7 @@ export function registerConsent(app: FastifyInstance, services: Services): void 
     return change(pool, async db => {
       await db.query("SET LOCAL lock_timeout = '3s'");
       await readServingEra(db, config.CONSENT_ERA); // D-180 fence: first, so the barrier and consent writers share one lock order
-      const friendship = await activeFriendship(db, id, me);
+      const friendship = await keyedActiveFriendship(db, id, me);
       return CallConsentConfirmed.parse(await confirmOffer(db, friendship, me, receipt));
     });
   });
@@ -142,7 +143,7 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
     const id = param(request, "id", FriendshipId);
     return change(pool, async (db, deliver) => {
       if (v2) await db.query("SET LOCAL lock_timeout = '3s'");
-      const friendship = await activeFriendship(db, id, me);
+      const friendship = await keyedActiveFriendship(db, id, me);
       const warmed = await warmUp(db, friendship, await dbNow(db), deliver, services);
       const enabled = await consents(db, id);
       const state = projectConsentState(id, enabled.has(me), enabled.has(otherFriend(friendship, me)), warmed);
@@ -196,8 +197,8 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
             AND ob.friendship_id = $1 AND ob.account_id = f.account_b
         `, [id]);
         const friendState = projectConsentState(id, true, true, warmed);
-        const authorize: AuthorizeDelivery = async (fresh, protocol) => {
-          const current = await activeFriendship(fresh, id, friend);
+        const authorize = keyedAuthorize([me, friend], async (fresh, protocol) => {
+          const current = await keyedActiveFriendship(fresh, id, friend);
           const enabledNow = await consents(fresh, id);
           if (protocol === EVENT_PROTOCOL) return enabledNow.has(me) && enabledNow.has(friend);
           const currentState = projectConsentState(id, enabledNow.has(friend), enabledNow.has(me), await warmedProjection(fresh, id, config.warmup, await dbNow(fresh)));
@@ -206,7 +207,7 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
           // D-116: still current, so mint on the generation read in this transaction. A generation change alone
           // (the recipient confirmed meanwhile) then confirms directly instead of stalling on a stale base.
           return { offer: offerFor(current, friend, friendState) };
-        };
+        });
         queueConsent(deliver, delivery, friendship, friend, friendState, authorize);
         deliver([friend], (account) => delivery.standard(account, { kind: "consent.mutual", friendshipId: id },
           () => friendshipPushEligible(pool, id, me, friend, true, config.warmup)));
