@@ -4378,3 +4378,26 @@ six are the recommended options"). The operator's message, quoted:
     - the 1842 assertions (ef2e08f).
   - The PR branch fast-forwards to ef2e08f.
   - Then one narrow check from Astra (codex-work) and one from Opus.
+
+## D-225 (2026-12-21 21:01 EST): orchestrator (spec owner): T-029 S5a report path keeps the transitional account KS; re-targeted tests
+
+- Asked by the S5a implementer (d16d30f0). This is not a human decision.
+- Q1.
+  - Facts: the S5 brief says the report path takes "no account row lock". But until S5b, legacy consent
+    (`consent/routes.ts:77` and `warmEligibleFriendships`) still takes account FOR UPDATE in id order. A report that
+    took no account lock at all could then deadlock with it. The implementer's guard test shows this.
+  - Decision: the report path takes A S, P S, then the transitional account FOR KEY SHARE in id order
+    (`shareAccountRows`), the same footing as D-215. S5d removes it together with the other `shareAccountRows` uses.
+    This stays inside design level 6.
+- Q2.
+  - Facts: three existing tests encoded the report's old coupling (account FU + call-row KS), which S5a removes by
+    design (H-104):
+    1. the `calls-keyed-lockcall` positive control now uses V's legacy consent GET (which still takes account FU)
+       instead of a report;
+    2. the `calls-s3a-round1` 1641 `report` case expects the report to complete while the mint is parked, instead
+       of queueing behind it;
+    3. `pr159-opus` 1801 expects the replacing POST to complete while the report is parked.
+  - Decision: accepted as intended behaviour changes, not weakening. Each must still be able to fail, and both
+    reviewers check each one explicitly (mutation: put back `lockAccounts` on the report path → the new expectations
+    go red).
+- Size: +409/-11, about 50 lines of production code. Fine.
