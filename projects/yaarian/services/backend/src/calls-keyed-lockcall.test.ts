@@ -9,7 +9,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { lockCall } from "./calls/routes.js";
-import { transact } from "./db.js";
+import { lockPairKeys, shareAccountRows, transact } from "./db.js";
 import { PairLockScenario, type Role, type Suite, type User } from "./pair-lock-harness.js";
 import type { Media } from "./rooms/media.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
@@ -110,6 +110,15 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
     };
   }
 
+  // T-029 S4: the mint's probe RPC now runs BEFORE its locks, so a parked probe holds nothing (rooms-s4.test.ts). A mint that holds
+  // its locks (A S, P S, the account key share, the call row) is parked at its call_participants INSERT instead: the same held-lock
+  // state the probe park produced on main. D-155 item 2: a schedule change only, every assertion below is unchanged.
+  async function parkMintWithLocks(friend: Role, callId: string, user: User) {
+    const gate = await s.hold(s.role("mintgate"), ["LOCK TABLE call_participants IN SHARE ROW EXCLUSIVE MODE"]);
+    const minting = await s.park(friend, () => mintToken(friend, callId, user), s.role("mintgate"));
+    return { minting, release: gate.release };
+  }
+
   describe("H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked", () => {
     async function scenario() {
       const [g, f, v] = await s.users(3);
@@ -126,9 +135,8 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
       const twin = shape(await twinRequest.send());
       await s.hold(holder, ownerRow(vf, f));
       await s.park(friend, v3Off(friend, vf, f), holder);
-      const probing = m.arm("probe");
-      s.start(() => mintToken(friend, callId, f));
-      await probing.entered;
+      // The mint runs on its own role so that `friendBlocked` still counts only F's parked revoke (a blocked mint would make it 2).
+      await parkMintWithLocks(s.role("minter"), callId, f);
       const request = v3Get(vf, v, viewer, twinRequest.released());
       const verdict = await s.observe(viewer, friend, request.send, request.committed);
       expect(verdict).toMatchObject({ kind: "completed", friendBlocked: 1 });
@@ -141,23 +149,19 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
     it("V's block of F completes while F's G-F mint is parked under lockCall (no account FOR UPDATE; red with main's lockCall)", async () => {
       const { f, v, callId } = await scenario();
       const [friend, viewer] = [s.role("friend"), s.role("viewer")];
-      const probing = m.arm("probe");
-      const minting = s.start(() => mintToken(friend, callId, f));
-      await probing.entered;
+      const { minting } = await parkMintWithLocks(friend, callId, f);
       const verdict = await s.observe(viewer, friend, () => s.send(viewer, "POST", "/v1/blocks", v, { accountId: f.accountId }));
       expect(verdict.kind).toBe("completed");
       if (verdict.kind === "completed") expect((await verdict.response).statusCode).toBe(204);
       expect(minting.done).toBe(false);
     });
 
-    // D-215 rows with F's G-F mint parked in its probe RPC under lockCall (A S, P S, account KEY SHARE, call FU; never account FU).
+    // D-215 rows with F's G-F mint parked under lockCall (at its call_participants INSERT since S4) (A S, P S, account KEY SHARE, call FU; never account FU).
     // Mutant "lockCall = main's lockAccounts" turns (i) above and (ii) red; "KS removed" turns the report control red.
     async function parkedMint() {
       const made = await scenario();
       const friend = s.role("friend");
-      const probing = m.arm("probe");
-      const minting = s.start(() => mintToken(friend, made.callId, made.f));
-      await probing.entered;
+      const { minting } = await parkMintWithLocks(friend, made.callId, made.f);
       return { ...made, friend, minting };
     }
 
@@ -221,10 +225,11 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
     expect((await mint.promise).statusCode).toBe(200);
   });
 
-  // Join-check re-entry (D-215): the join check holds the account rows FOR UPDATE and the call row when it calls lockCall, and a
-  // second mint is already queued on the account rows behind it. lockCall's key share and call FU are re-acquisitions of locks the
-  // check holds, granted at once, so the check decides without waiting for the queued mint, and the mint then gets 200.
-  it("join-check re-entry: lockCall under the account FU and call FU prelock is granted while a mint is queued on the accounts", async () => {
+  // Join-check re-entry (D-215, S4): the join check holds A S, P S, the account key share and the call row when it calls lockCall,
+  // and a mint is already queued behind it. lockCall's keys, key share and call FU are re-acquisitions of locks the check holds,
+  // granted at once, so the check decides without waiting for the queued mint, and the mint then gets 200. (Until S4 the prelock
+  // held the account rows FOR UPDATE; the schedule and the assertions are unchanged, D-155 item 2.)
+  it("join-check re-entry: lockCall under the keys, account KS and call FU prelock is granted while a mint is queued behind it", async () => {
     const { f, v, id } = await pair();
     const callId = await liveCall(v, f, id);
     const [joiner, minter] = [s.role("joiner"), s.role("minter")];
@@ -233,7 +238,8 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
     const prelocked = new Promise<void>((resolve) => { holding = resolve; });
     const gate = new Promise<void>((resolve) => { proceed = resolve; });
     const join = s.start(() => transact(joiner.pool, async (db) => {
-      await db.query('SELECT 1 FROM accounts WHERE id = ANY($1) ORDER BY id COLLATE "C" FOR UPDATE', [[f.accountId, v.accountId]]);
+      await lockPairKeys(db, [f.accountId, v.accountId], "shared");
+      await shareAccountRows(db, [f.accountId, v.accountId]);
       await db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [callId]);
       holding();
       await gate;
@@ -253,9 +259,7 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
       const [friend, viewer, idleViewer] = [s.role("friend"), s.role("viewer"), s.role("idle")];
       const twin = shape(await getCall(idleViewer, callId, v));
       expect(twin).toMatchObject({ status: 200, body: { state: "accepted" } });
-      const probing = m.arm("probe");
-      const minting = s.start(() => mintToken(friend, callId, f));
-      await probing.entered;
+      const { minting } = await parkMintWithLocks(friend, callId, f);
       const verdict = await s.observe(viewer, friend, () => getCall(viewer, callId, v));
       expect(verdict.kind).toBe("completed");
       if (verdict.kind === "completed") expect(shape(await verdict.response)).toEqual(twin);
@@ -286,9 +290,7 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
       const { f, v, id } = await pair();
       const callId = await liveCall(v, f, id);
       const [friend, viewer] = [s.role("friend"), s.role("viewer")];
-      const probing = m.arm("probe");
-      s.start(() => mintToken(friend, callId, f));
-      await probing.entered;
+      await parkMintWithLocks(friend, callId, f);
       const verdict = await s.observe(viewer, friend, () => action(viewer, callId, v, "end"), undefined, 1_500);
       expect(verdict).toEqual({ kind: "coupled", blockedBy: "friend" });
     });
@@ -347,11 +349,9 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
     const { f, v, id } = await pair();
     const callId = await liveCall(f, v, id);
     const [minter, friend] = [s.role("minter"), s.role("friend")];
-    const probing = m.arm("probe");
-    const minting = s.start(() => mintToken(minter, callId, v));
-    await probing.entered;
+    const { minting, release } = await parkMintWithLocks(minter, callId, v);
     const off = await s.park(friend, v3Off(friend, id, f), minter);
-    probing.release();
+    await release();
     const minted = await minting.promise;
     expect(minted.statusCode).toBe(200);
     expect(minted.json<{ token?: string }>().token).toEqual(expect.any(String));

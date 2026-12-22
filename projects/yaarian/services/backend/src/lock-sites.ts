@@ -316,6 +316,31 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       out.push(violation("S0-9 a call read or terminal path takes no key, account helper or foreign row lock", segment, segment.name));
     }
   }
+  // S0-10 (T-029 S4): the join check's prelock takes lockCall's locks in lockCall's order and modes (pair keys shared, the account key
+  // share, the call row FOR UPDATE) and never an account FOR UPDATE or an account-lock helper; the mint's room probe (an RPC) is taken
+  // textually before its lockCall, so no key or row lock is held across it. Absent from a source set without these functions.
+  const joinAttempt = all.find((segment) => segment.file === "rooms/join-check.ts" && segment.name === "attempt");
+  if (joinAttempt && keyFn) {
+    const text = inTransaction(joinAttempt.text);
+    const keyCall = new RegExp(`\\b${keyFn.name}\\s*\\(([^)]*)\\)`).exec(text);
+    const shareRows = /\bshareAccountRows\s*\(/.exec(text);
+    const rowLock = /FROM calls\b[^`;]*FOR UPDATE/.exec(text);
+    const ordered = keyCall && /"shared"/.test(keyCall[1]!) && shareRows && shareRows.index > keyCall.index
+      && rowLock && rowLock.index > shareRows.index;
+    if (!ordered || direct(joinAttempt).some((name) => accountHelpers.has(name)) || ACCOUNT_FU.test(text)) {
+      out.push(violation("S0-10 the join check prelock takes the pair keys shared, shareAccountRows, then the call row FOR UPDATE, and no account FOR UPDATE",
+        joinAttempt, joinAttempt.name));
+    }
+  }
+  const tokenRoute = all.find((segment) => segment.file === "rooms/routes.ts" && segment.name === "POST /V1/CALLS/:CALLID/TOKEN");
+  if (tokenRoute) {
+    const text = stripComments(tokenRoute.text);
+    const probe = text.search(/\bmedia\.probe\s*\(/);
+    const lock = text.search(/\blockCall\s*\(/);
+    if (probe === -1 || lock === -1 || probe > lock) {
+      out.push(violation("S0-10 the mint's room probe (an RPC) is taken before lockCall, never under the call locks", tokenRoute, tokenRoute.name));
+    }
+  }
   // S0-5 (P-static): no session-level advisory lock except the one send fence (one lock, one unlock) in media.ts;
   // transaction-scoped keys go on the transaction's own client, never the pool.
   const sites = [...sources].flatMap(([file, source]) => scanSource(file, source));
