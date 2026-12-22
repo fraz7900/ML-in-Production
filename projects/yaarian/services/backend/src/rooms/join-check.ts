@@ -5,7 +5,7 @@ import type { PoolClient } from "pg";
 
 import { callDeadline, expireCall, lockCall, relationship } from "../calls/routes.js";
 import { warmUp } from "../consent/routes.js";
-import { dbNow, lockAccounts, one, setStatementTimeout, transact, type Db } from "../db.js";
+import { dbNow, lockPairKeys, one, setStatementTimeout, shareAccountRows, transact, type Db } from "../db.js";
 import { change, type Deliver } from "../delivery.js";
 import type { Services } from "../services.js";
 import { JoinCheckError, joinClock, waitForPhase, type Phase } from "./join-phases.js";
@@ -199,15 +199,19 @@ async function attempt(services: Services, eventId: string, deadline: number, ph
     if (!locked) return { outcome: "done" };
     if (locked.work !== "check") return { outcome: "removal", target: targetOf(locked) };
     // lockCall takes these locks in this order with no budget of its own, and a wait per statement could add up to
-    // more than the budget (F-T-019-1201). Take them here, each wait limited to what is left; lockCall then finds
+    // more than the budget (F-T-019-1201). Take them here, in lockCall's order and modes (A S, P S, the account key share, the
+    // call row FOR UPDATE; never an account FOR UPDATE, T-029 S4), each wait limited to what is left; lockCall then finds
     // them already held.
     const parties = await one<{ caller: string; callee: string }>(db, "SELECT caller, callee FROM calls WHERE id = $1", [locked.room_name]);
     if (!parties) throw new JoinCheckError();
-    await limitWaits(db, deadline);
-    await lockAccounts(db, parties.caller, parties.callee);
-    await limitWaits(db, deadline);
+    const limit = () => limitWaits(db, deadline);
+    await limit();
+    await lockPairKeys(db, [parties.caller, parties.callee], "shared", limit);
+    await limit();
+    await shareAccountRows(db, [parties.caller, parties.callee]);
+    await limit();
     await db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [locked.room_name]);
-    await limitWaits(db, deadline);
+    await limit();
     const decide = locked.kind === "room_started" ? decideRoomStarted : decideUnderLock;
     const outcome = await decide(db, deliver, services, locked, snapshot, room);
     return outcome === "denied" ? { outcome, target: targetOf(locked) } : { outcome };
