@@ -453,6 +453,8 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect((await send("GET", "/v1/discovery?languages=en&next=true", a)).statusCode).toBe(400);
     const filtered = await send("GET", "/v1/discovery?interests=cricket&languages=en&languages=ur", a);
     expect(DiscoveryPage.parse(filtered.json()).items.every((row) => row.interests.includes("cricket"))).toBe(true);
+    const spanishOnly = await user();
+    expect((await profile(spanishOnly, ["cricket"], ["es"])).statusCode).toBe(200);
     const multiFiltered = await send("GET", "/v1/discovery?interests=cricket&interests=chess&languages=en&languages=ur&limit=20", a);
     expect(multiFiltered.statusCode).toBe(200);
     const multiItems = DiscoveryPage.parse(multiFiltered.json()).items;
@@ -462,6 +464,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       row.languages.some((l) => l === "en" || l === "ur"))).toBe(true);
     expect(multiItems.some((row) => row.interests.includes("cricket"))).toBe(true);
     expect(multiItems.some((row) => row.interests.includes("chess"))).toBe(true);
+    expect(multiItems.map((row) => row.accountId)).not.toContain(spanishOnly.accountId);
     const commaJoined = await send("GET", "/v1/discovery?interests=cricket%2Cchess&languages=en%2Cur&limit=20", a);
     expect(commaJoined.statusCode).toBe(400);
     expect(commaJoined.json()).toEqual({ error: "invalid_request" });
