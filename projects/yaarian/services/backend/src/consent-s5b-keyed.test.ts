@@ -6,8 +6,8 @@
 //  - the warm-up sweep takes the pair keys only;
 //  - P-deadlock: the legacy GET and confirm queue behind a transitional account holder with the descending membership requests of
 //    the old three-account cycle (pair-lock-deadlock.test.ts), and no request fails;
-//  - the replay guard of confirm: two confirms with one receipt, both past their reads before either writes, yield one 200 and one 409
-//    (the account lock that serialized them on main is gone, so the UPDATE itself checks the generation it read).
+//  - the replay guard of confirm: two confirms with one receipt in flight together yield one 200 and one 409 (the account lock that
+//    serialized them on main is gone; the friendship row lock and, behind it, the UPDATE's generation condition replace it).
 import { randomUUID } from "node:crypto";
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -169,10 +169,10 @@ describe.skipIf(skipDbTests)("T-029 S5b legacy consent routes (requires compose;
     }
   });
 
-  // The replay guard. Both confirms read the friendship (generation g) before either writes: the writes queue behind a table lock held
-  // by the test. On main the account lock made the second confirm read after the first one committed (409); keyed, the UPDATE itself
-  // must refuse the generation it did not read.
-  it("two confirms with one receipt, both past their reads before either writes: one 200 and one 409", async () => {
+  // The replay guard. The first confirm holds the friendship row and waits for a table lock held by the test before its write; the
+  // second waits for that row, reads the new generation under it and answers 409. The UPDATE's own generation condition is a second
+  // guard behind the row lock (F-T-029-2441 fix), so this goes red only when both are removed.
+  it("two confirms with one receipt in flight together: one 200 and one 409", async () => {
     const w = await world();
     const receipt = await offer(w);
     const [holder, first, second] = [s.role("holder"), s.role("first"), s.role("second")];

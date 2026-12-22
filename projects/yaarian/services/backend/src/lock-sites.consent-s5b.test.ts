@@ -22,7 +22,7 @@ function mutate(file: string, from: string, to: string): Map<string, string> {
   return new Map(sources).set(file, changed);
 }
 
-const GET_CHECK = "const friendship = await keyedActiveFriendship(db, id, me);\n      const warmed";
+const GET_CHECK = "const friendship = await keyedActiveFriendship(db, id, me);\n      await warmUp";
 const SWEEP_KEYS = 'await lockPairKeys(db, [row.account_a, row.account_b], "shared");';
 
 describe("S5b-1: consent/** takes no account row FOR UPDATE", () => {
@@ -36,7 +36,7 @@ describe("S5b-1: consent/** takes no account row FOR UPDATE", () => {
   });
 
   it("rejects the restored activeFriendship in the legacy GET", () => {
-    expect(consentRules(mutate("consent/routes.ts", GET_CHECK, "const friendship = await activeFriendship(db, id, me);\n      const warmed"))).not.toEqual([]);
+    expect(consentRules(mutate("consent/routes.ts", GET_CHECK, "const friendship = await activeFriendship(db, id, me);\n      await warmUp"))).not.toEqual([]);
   });
 
   it("rejects the restored lockAccounts in the warm-up sweep", () => {
@@ -54,12 +54,12 @@ describe("S5b-1: consent/** takes no account row FOR UPDATE", () => {
   });
 
   it("rejects a callee that takes the helper (confirmOffer in consent/confirmation.ts)", () => {
-    expect(consentRules(mutate("consent/confirmation.ts", "const side = viewerSide(friendship, viewer);",
-      "await lockAccounts(db, friendship.account_a, friendship.account_b);\n  const side = viewerSide(friendship, viewer);"))).not.toEqual([]);
+    expect(consentRules(mutate("consent/confirmation.ts", "const side = viewerSide(current, viewer);",
+      "await lockAccounts(db, friendship.account_a, friendship.account_b);\n  const side = viewerSide(current, viewer);"))).not.toEqual([]);
   });
 
   it("rejects a callee outside consent/** that reaches an account FOR UPDATE (friends.ts helper called from a route)", () => {
-    expect(consentRules(mutate("consent/routes.ts", GET_CHECK, "const friendship = (await lockFriendship(db, id, me)).friendship;\n      const warmed"))).not.toEqual([]);
+    expect(consentRules(mutate("consent/routes.ts", GET_CHECK, "const friendship = (await lockFriendship(db, id, me)).friendship;\n      await warmUp"))).not.toEqual([]);
   });
 
   it("accepts the own-row FOR NO KEY UPDATE of the settings PUT and the key-share FK checks", () => {

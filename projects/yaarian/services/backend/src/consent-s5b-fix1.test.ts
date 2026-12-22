@@ -183,33 +183,140 @@ describe.skipIf(skipDbTests)("T-029 S5b fix 1: facts read before a wait (require
     return { w, holding: await parkConfirm(w, w.v, "a", receipt) };
   }
 
-  it("2443 GET v2 waiting in the warm-up write behind V's confirm: the offer and the event carry the new generation", async () => {
-    const { w, holding } = await confirmingWorld();
-    const events = queuedOffers(w);
-    const viewer = s.role("viewer");
-    const pending = await s.park(viewer, () => s.send(viewer, "GET", path("v2", w.id), w.v), holding.role);
+  it.each(["returned offer", "queued event"] as const)(
+    "2443 GET v2 waiting in the warm-up write behind V's confirm: the %s carries the new generation and confirms", async (which) => {
+      const { w, holding } = await confirmingWorld();
+      const events = queuedOffers(w);
+      const viewer = s.role("viewer");
+      const pending = await s.park(viewer, () => s.send(viewer, "GET", path("v2", w.id), w.v), holding.role);
+      await holding.release();
+      expect((await holding.request.promise).statusCode).toBe(200);
+      const offer = CallConsentOffer.parse((await pending.promise).json());
+      await s.until("the queued consent event", async () => events.length > 0);
+      expect((await stored(w, "a")).generation).toBe("1");
+      const receipt = which === "returned offer" ? offer.receipt : events[0]!;
+      expect.soft(generationOf(w, receipt)).toBe("1");
+      expect((await confirm(s.role("after"), w, w.v, receipt)).statusCode).toBe(200);
+    });
+
+  // Every caller of `warmUp` queues the same event; the sweep and the other member's message list stand for them.
+  it.each(["the warm-up sweep", "F's message list"] as const)(
+    "2443 %s waiting in the warm-up write behind V's confirm: the event carries the new generation and confirms", async (caller) => {
+      const { w, holding } = await confirmingWorld();
+      const events = queuedOffers(w);
+      const warming = s.role("warming");
+      await warming.app.ready();
+      const services = { pool: warming.pool, config: suite.config, delivery: new Delivery(undefined) } as unknown as Services;
+      const pending = await s.park(warming, async () => caller === "the warm-up sweep" ? warmEligibleFriendships(services)
+        : void await s.send(warming, "GET", `/v1/friendships/${w.id}/messages`, w.f), holding.role);
+      await holding.release();
+      expect((await holding.request.promise).statusCode).toBe(200);
+      await pending.promise;
+      await s.until("the queued consent event", async () => events.length > 0);
+      expect((await stored(w, "a")).generation).toBe("1");
+      expect.soft(generationOf(w, events[0]!)).toBe("1");
+      expect((await confirm(s.role("after"), w, w.v, events[0]!)).statusCode).toBe(200);
+    });
+
+  // The GET waits in the warm-up write and does NOT win the edge: a message list wins it, and V's confirm is queued before the GET.
+  it("2443 GET v2 that loses the warm-up edge behind V's confirm: the offer carries the new generation and confirms", async () => {
+    const w = await world();
+    const mine = await receiptFor(w, w.v);
+    await warmByAge(w);
+    const holding = await parkAfterWrite(w, "warmed_up_at",
+      (role) => s.send(role, "GET", `/v1/friendships/${w.id}/messages`, w.f));
+    const [confirming, viewer] = [s.role("confirming"), s.role("viewer")];
+    const first = await s.park(confirming, () => confirm(confirming, w, w.v, mine), holding.role);
+    const second = await s.park(viewer, () => s.send(viewer, "GET", path("v2", w.id), w.v), confirming);
     await holding.release();
-    expect((await holding.request.promise).statusCode).toBe(200);
-    const offer = CallConsentOffer.parse((await pending.promise).json());
-    await s.until("the queued consent event", async () => events.length > 0);
-    expect((await stored(w, "a")).generation).toBe("1");
-    expect({ reply: generationOf(w, offer.receipt), event: generationOf(w, events[0]!) }).toEqual({ reply: "1", event: "1" });
+    expect((await first.promise).statusCode).toBe(200);
+    const offer = CallConsentOffer.parse((await second.promise).json());
+    expect.soft(generationOf(w, offer.receipt)).toBe("1");
     expect((await confirm(s.role("after"), w, w.v, offer.receipt)).statusCode).toBe(200);
   });
 
-  it("2443 the warm-up sweep waiting in the warm-up write behind V's confirm: the event carries the new generation", async () => {
-    const { w, holding } = await confirmingWorld();
-    const events = queuedOffers(w);
-    const sweeper = s.role("sweeper");
-    await sweeper.app.ready();
-    const services = { pool: sweeper.pool, config: suite.config, delivery: new Delivery(undefined) } as unknown as Services;
-    const sweep = await s.park(sweeper, () => warmEligibleFriendships(services), holding.role);
-    await holding.release();
-    expect((await holding.request.promise).statusCode).toBe(200);
-    await sweep.promise;
-    await s.until("the queued consent event", async () => events.length > 0);
-    expect((await stored(w, "a")).generation).toBe("1");
-    expect({ event: generationOf(w, events[0]!) }).toEqual({ event: "1" });
-    expect((await confirm(s.role("after"), w, w.v, events[0]!)).statusCode).toBe(200);
+  // The legacy PUT reads the friendship and the toggles before some of its waits. That is safe only because it holds P EXCLUSIVE:
+  // nothing that could change those facts (a confirm, a v3 write) gets past the pair keys until it commits.
+  it("legacy PUT waiting in the warm-up write holds off V's confirm and F's v3 write at the pair keys", async () => {
+    const w = await world();
+    const mine = await receiptFor(w, w.v);
+    await warmByAge(w);
+    const [gate, viewer, confirming, writer] = [s.role("gate"), s.role("viewer"), s.role("confirming"), s.role("writer")];
+    const held = await s.hold(gate, [["SELECT 1 FROM friendships WHERE id = $1 FOR NO KEY UPDATE", [w.id]]]);
+    const put = await s.park(viewer, () => s.send(viewer, "PUT", path("v2", w.id), w.v, { friendshipId: w.id, enabled: true }), gate);
+    const write = await s.park(writer, () => s.send(writer, "PUT", path("v3", w.id), w.f, { friendshipId: w.id, enabled: true,
+      writer: randomUUID(), op: randomUUID(), writeSeq: 1, base: 0, era: suite.config.CONSENT_ERA }), viewer);
+    const confirmation = await s.park(confirming, () => confirm(confirming, w, w.v, mine), viewer);
+    expect(await waitEvents(writer)).toEqual(["advisory"]);
+    expect(await waitEvents(confirming)).toEqual(["advisory"]);
+    await held.release();
+    const offer = CallConsentOffer.parse((await put.promise).json());
+    expect(offer).toMatchObject({ mine: true, mutual: false, warmedUp: true });
+    expect(generationOf(w, offer.receipt)).toBe("0");
+    expect((await confirmation.promise).statusCode).toBe(200);
+    await write.promise; // its own two-second budget decides its status; only its wait matters here
+  });
+  const waitEvents = async (role: Role) => (await suite.pool.query<{ event: string }>(
+    "SELECT wait_event AS event FROM pg_stat_activity WHERE application_name = $1 AND wait_event_type = 'Lock'", [role.appName]))
+    .rows.map((row) => row.event);
+
+  // Privacy: with V OFF, F's toggle is private. V's GET and confirm answer the same, and wait the same, whichever way it is being
+  // set by a request of F that is in flight (a legacy PUT, a v3 write, a confirm holding the friendship row).
+  const GENERATED = new Set(["friendshipId", "receipt", "era"]);
+  const shape = (reply: { statusCode: number; json: () => object }) => ({ status: reply.statusCode,
+    body: Object.fromEntries(Object.entries(reply.json()).filter(([key]) => !GENERATED.has(key))) });
+  type Park = (w: World, on: boolean) => Promise<Role>;
+  const fPut: Park = async (w, on) => {
+    const [gate, friend] = [s.role("gate"), s.role("friend")];
+    await s.hold(gate, ["LOCK TABLE consents IN ACCESS EXCLUSIVE MODE"]);
+    await s.park(friend, () => s.send(friend, "PUT", path("v1", w.id), w.f, { friendshipId: w.id, enabled: on }), gate);
+    return friend;
+  };
+  const fWrite: Park = async (w, on) => {
+    const [gate, friend] = [s.role("gate"), s.role("friend")];
+    await s.hold(gate, ["LOCK TABLE consent_ops IN SHARE ROW EXCLUSIVE MODE"]);
+    await s.park(friend, () => s.send(friend, "PUT", path("v3", w.id), w.f, { friendshipId: w.id, enabled: on,
+      writer: randomUUID(), op: randomUUID(), writeSeq: 1, base: 0, era: suite.config.CONSENT_ERA }), gate);
+    return friend;
+  };
+  const fConfirm: Park = async (w, on) => {
+    await s.send(s.role("setup"), "PUT", path("v1", w.id), w.f, { friendshipId: w.id, enabled: on });
+    return (await parkConfirm(w, w.f, "b", await receiptFor(w, w.f))).role;
+  };
+  it.each([
+    { name: "legacy PUT", park: fPut, confirmWaits: true, getWaits: true },
+    { name: "v3 write", park: fWrite, confirmWaits: false, getWaits: false },
+    { name: "confirm", park: fConfirm, confirmWaits: true, getWaits: false },
+  ])("privacy: V OFF waits and answers the same whether F's $name sets F ON or OFF", async ({ park, confirmWaits, getWaits }) => {
+    const seen = [];
+    for (const on of [false, true]) {
+      const [v, f] = await s.users(2);
+      const w = { id: await s.callEnabled(v!, f!, []), v: v!, f: f! };
+      const mine = await receiptFor(w, w.v);
+      const friend = await park(w, on);
+      const [reader, confirming] = [s.role("reader"), s.role("confirming")];
+      const get = await s.observe(reader, friend, () => s.send(reader, "GET", path("v2", w.id), w.v), undefined, 1_500);
+      const posted = await s.observe(confirming, friend, () => confirm(confirming, w, w.v, mine), undefined, 1_500);
+      expect([get.kind, posted.kind]).toEqual([getWaits ? "coupled" : "completed", confirmWaits ? "coupled" : "completed"]);
+      await s.finish(); // releases F, so V's waiting requests finish
+      seen.push([get.kind === "completed" ? shape(await get.response) : get.kind,
+        posted.kind === "completed" ? shape(await posted.response) : posted.kind]);
+      s = new PairLockScenario(suite, { CONSENT_V3_ENABLED: true });
+    }
+    expect(seen[1]).toEqual(seen[0]);
+  });
+
+  it("privacy: V OFF gets the same GET v1, GET v2 and confirm replies whether F is ON or OFF", async () => {
+    const seen = [];
+    for (const on of [false, true]) {
+      const [v, f] = await s.users(2);
+      const w = { id: await s.callEnabled(v!, f!, on ? [f!] : []), v: v!, f: f! };
+      const replies = [await s.send(s.role("viewer"), "GET", path("v1", w.id), w.v),
+        await s.send(s.role("viewer"), "GET", path("v2", w.id), w.v)];
+      replies.push(await confirm(s.role("viewer"), w, w.v, CallConsentOffer.parse(replies[1]!.json()).receipt));
+      seen.push(replies.map(shape));
+    }
+    expect(seen[0]!.map((reply) => reply.status)).toEqual([200, 200, 200]);
+    expect(seen[1]).toEqual(seen[0]);
   });
 });
