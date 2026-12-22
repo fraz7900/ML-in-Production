@@ -4324,7 +4324,7 @@ six are the recommended options"). The operator's message, quoted:
     commits move onto agent/T-029-s3b-call-create.
   - Then one narrow check from Astra (codex-work) and one from Opus, limited to 1783, 1881 and 1861/1882.
 
-## D-223 (PENDING, asked 2026-12-21 20:35 EST): #160 (T-029 S4) after round 2: F-T-029-1901
+## D-223 (ANSWERED, see D-224; asked 2026-12-21 20:35 EST): #160 (T-029 S4) after round 2: F-T-029-1901
 
 - Asked by the orchestrator (claude3), under review protocol 4.4 (round 2 is done; a MAJOR is open and the reviewers
   disagree).
@@ -4358,3 +4358,23 @@ six are the recommended options"). The operator's message, quoted:
     403, and the sweep ends the call later. Backlog it. #160 then needs a human merge, because Astra's FAIL is at the
     head.
   - **(c)** Narrow pass on 1901 only, plus the merge chore. 1842 goes to the backlog.
+
+## D-224 (2026-12-21 20:44 EST): answer to D-223 Q1 (#160)
+
+- Channel: relayed by the operator under the human's standing instruction "take your RECOMMENDED options". The human
+  can override. The operator's message, quoted: "Operator 20:44 EST: D-223 answered (a) RECOMMENDED under the
+  standing instruction (human can override). One narrow pass on F-T-029-1901 (a due call skips the probe; the locked
+  expiry decides, with main's deadline ordering), plus 1842 (Astra's saved SQL-sequence assertions or a scan rule
+  requiring limit) and the merge-main chore (overlap in calls-keyed-lockcall.test.ts after #159 6264bab). Commit the
+  repros first as failing tests (pr160-r2-astra-deadline.test.ts). Then ONE narrow check from Astra and ONE from Opus
+  at the new head, limited to those IDs and the chore. ... No waiver of the no-FAIL-at-head rule: #160 merges via the
+  standing rule only if both records at the final head are PASS."
+- Answer: (a).
+- What it changes:
+  - The narrow pass already on agent/T-029-s4-1901 (ef2e08f) becomes the #160 pass:
+    - 1901 fix;
+    - the merge of 6264bab;
+    - the 1c1fd7e test re-point;
+    - the 1842 assertions (ef2e08f).
+  - The PR branch fast-forwards to ef2e08f.
+  - Then one narrow check from Astra (codex-work) and one from Opus.
