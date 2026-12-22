@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "7385e5f2847e0cdc39230f9a8315553cb20f2bb5",
+  "base": "83ce52fbfa51fc97a1574b762335f1aa97217ad5",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-5",
+    "agent_id": "63306e72-3306-4b7b-a88f-10445aa06a53"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-22T02:11:27.006628+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Opus second review, round 1, PR #162 (T-029 S5a, CRITICAL, safety/**), head 7385e5f vs main 83ce52f; the diff matches data/pr-s5a.diff. Migration 022 is correct. The migrator runs every file in one transaction under the advisory migration lock, so LOCK TABLE is valid. SHARE blocks in-flight and new call inserts until COMMIT, so the backfill is complete (proven by a concurrency repro). The per-row AFTER INSERT trigger covers every call insert path. calls rows are never deleted or re-keyed. The re-pointed FK validates because every existing reports.call_id already satisfied the old FK to calls. The per-suite test schemas get their own table, function and trigger, resolved through search_path. The report route matches D-225: A S and P S through lockPairKeys, then shareAccountRows (KEY SHARE, id COLLATE C order), then plain reads, with no account FU. The account order matches lockAccounts, so there is no cycle with legacy FU holders. The 401/404 replies and the message and call party checks are unchanged. No new log lines, so no privacy impact. Mutations: FK back to calls turns H-104 (the mint is coupled), the FK-vs-call-FU row and the migration FK assertion red. lockAccounts restored on the report path turns pr159-opus 1801, the calls-s3a-round1 1641 report case and H-104 red. The calls-keyed-lockcall control no longer involves the report; it goes red when the KS is removed from lockCall, which is its stated mutant. Removing the report's KS turns the D-225 deadlock guard red. All S5a files, the re-targeted files, join-schedule, pr145-r2 scans, lock-sites* (240), backend, calls-keyed-create, rooms-s4, typecheck and lint are green. Two MINOR test or scan gaps; both are backlog-eligible and neither fails the gate.",
+    "findings": [
+      {
+        "id": "F-T-029-2321",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/022_call_refs.sql",
+        "line": 5,
+        "title": "The backfill's concurrent-insert guarantee (LOCK TABLE calls IN SHARE MODE) is load-bearing but no committed test can fail without it",
+        "evidence": "Mutant M3 deletes line 5. call-refs-migration.test.ts stays 2/2 green and so does every other committed test. The repro opens a transaction that inserts a call, starts migrate(), waits until the migration is blocked on calls, then commits. It passes at head and fails under M3 (call_refs = [] instead of ['call_inflight']). Without the lock, the backfill SELECT misses the uncommitted row, and the trigger did not exist when the row was inserted. The PR body states this guarantee, and the brief lists backfill correctness as an acceptance test.",
+        "test": "ship/reports/review-artifacts/T-029/pr162-opus-2321-backfill-concurrent.test.ts (passes at head, fails with LOCK TABLE removed; see pr162-opus-mutations.md)",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2322",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 356,
+        "title": "S0-11 accepts a report route that also takes P exclusive (an extra lockPairKeys exclusive, or lockMembership) or a call row FOR UPDATE",
+        "evidence": "S0-11 inspects only the first key-function call and only account-table locks. Three mutants of the real safety/routes.ts make s0Violations return [] for every rule: (1) an extra lockPairKeys(db, [me, target], \"exclusive\") after the share; (2) lockMembership(db, me, target) after the share; (3) SELECT ... FROM calls ... FOR UPDATE after the share. The rule's own test header says the route takes 'never ... an exclusive P', and its rationale is that no call row is locked. The dynamic H-104 row would catch each of these at runtime (the mint takes P S and the call FU), so this is a static-scan gap only.",
+        "test": "ship/reports/review-artifacts/T-029/pr162-opus-2322-s011-gaps.test.ts (3/3 red at head)",
+        "decision": null
+      }
+    ]
+  }
+}
