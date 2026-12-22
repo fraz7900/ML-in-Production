@@ -165,6 +165,8 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
       // Legacy routes (D-200 item 1, design section 3 key table): A shared on both, then P EXCLUSIVE, then the checks of
       // `keyedActiveFriendship` with no account FOR UPDATE, so no request holds an account row and V's requests never wait on
       // it for longer than its own milliseconds. An ON moves here with S2b (it writes `announced`, below).
+      // Exception to the last-wait rule: the era row FOR SHARE and P EXCLUSIVE, held from before the first read to COMMIT,
+      // exclude every writer of the facts read below. If P becomes shared here, re-read with `pairFacts` after the last wait.
       const friendship = await offFriendship(db, id, me);
       const friend = otherFriend(friendship, me);
       const enabled = await consents(db, id);
