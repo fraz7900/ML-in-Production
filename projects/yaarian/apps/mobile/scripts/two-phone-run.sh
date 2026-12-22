@@ -90,11 +90,30 @@ echo "== Prerequisites (presence checks, except Node major version) =="
 if [ -n "${JAVA_HOME:-}" ] && [ -x "${JAVA_HOME}/bin/java" ]; then ok "JAVA_HOME set (java present; native-build.md expects JDK 17)"; else bad "JAVA_HOME not set to a JDK 17"; fi
 if [ -n "${ANDROID_HOME:-}" ] && [ -d "${ANDROID_HOME}" ]; then ok "ANDROID_HOME set"; else bad "ANDROID_HOME not set to the Android SDK"; fi
 if node_version="$(node --version 2>/dev/null)" && [[ "$node_version" =~ ^v24\. ]]; then ok "node ${node_version}"; else bad "node 24 required (got '${node_version:-none}')"; fi
-if command -v docker >/dev/null 2>&1; then ok "docker found"; else bad "docker not found"; fi
+if command -v docker >/dev/null 2>&1; then
+  ok "docker found"
+  # Read-only: asks docker about the running LiveKit container, starts nothing. Any doubt is a failure.
+  lk_project=yaarian-two-phone
+  lk_override="infra/docker-compose.two-phone.yml"
+  if ! lk_id="$(docker ps -q --filter "label=com.docker.compose.project=${lk_project}" --filter "label=com.docker.compose.service=livekit" 2>/dev/null)"; then
+    bad "could not ask docker whether LiveKit runs with ${lk_override} (project ${lk_project})"
+  elif [ -z "$lk_id" ] || [[ "$lk_id" == *$'\n'* ]]; then
+    bad "no single running LiveKit in project ${lk_project}; start it with ${lk_override} (docs/two-phone-run.md section B)"
+  elif ! lk_env="$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$lk_id" 2>/dev/null)" ||
+    ! lk_cmd="$(docker inspect --format '{{json .Config.Cmd}}' "$lk_id" 2>/dev/null)"; then
+    bad "could not read the LiveKit container config to confirm ${lk_override} is applied"
+  elif [[ "$lk_env" == *'"force_tcp":true'* && "$lk_cmd" == *'"--node-ip","127.0.0.1"'* ]]; then
+    ok "LiveKit runs with ${lk_override} (force_tcp, node IP 127.0.0.1)"
+  else
+    bad "LiveKit was NOT started with ${lk_override} (no force_tcp or node IP 127.0.0.1); restart it as in docs/two-phone-run.md section B"
+  fi
+else
+  bad "docker not found"
+fi
 if command -v grep >/dev/null 2>&1; then ok "grep found"; else bad "grep not found"; fi
 if command -v curl >/dev/null 2>&1; then
   if curl -fsS -m 3 -o /dev/null "http://127.0.0.1:${BACKEND_PORT}/health"; then ok "backend answers on loopback :${BACKEND_PORT}/health"; else bad "backend does not answer on 127.0.0.1:${BACKEND_PORT}/health"; fi
-  if curl -fsS -m 3 -o /dev/null "http://127.0.0.1:${LK_PORT}"; then ok "LiveKit answers on loopback :${LK_PORT}"; else bad "LiveKit does not answer on 127.0.0.1:${LK_PORT} (start the 'media' compose profile)"; fi
+  if curl -fsS -m 3 -o /dev/null "http://127.0.0.1:${LK_PORT}"; then ok "LiveKit answers on loopback :${LK_PORT}"; else bad "LiveKit does not answer on 127.0.0.1:${LK_PORT} (start it with infra/docker-compose.two-phone.yml, docs/two-phone-run.md section B)"; fi
 else
   bad "curl not found"
 fi
@@ -139,7 +158,7 @@ done
 [ "$fail" -ne 0 ] && exit 1
 
 echo "== Reminders (not checked by this script) =="
-echo "  - LiveKit must run with --node-ip 127.0.0.1 (open item O-1 in docs/two-phone-run.md)."
+echo "  - Keep LiveKit running from infra/docker-compose.two-phone.yml (project yaarian-two-phone, open item O-1 in docs/two-phone-run.md) until the run ends."
 echo "  - Backend must run with LIVEKIT_URL=ws://127.0.0.1:${LK_PORT} and DEPLOY_ENV=development."
 echo "  - UDP 7882 is not reversed on purpose: audio must use the TCP fallback."
 echo "  - Do not paste adb serials into the results template."

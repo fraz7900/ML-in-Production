@@ -35,10 +35,24 @@ read -rs -p "Phone A id: " A; echo; read -rs -p "Phone B id: " B; echo
 
 ## B. Start the stack (T1, from `projects/yaarian/`)
 
+The override publishes the same host ports (7880, 7881) as the shared LiveKit, so the two cannot run together. The run
+therefore swaps only LiveKit: Postgres and Redis stay in the default Compose project (`yaarian`) and are never recreated,
+the shared `livekit` service is stopped (not removed), and LiveKit starts from both files in its own project
+`yaarian-two-phone`. A plain `up` of the base file can then never recreate or undo it (it fails on the busy ports instead),
+and this run never recreates the shared one. Anyone using the shared LiveKit loses it until step 14, so reserve the stack first.
+**Not verified:** this command sequence has not been run; review ran only the override on its own.
+
 ```bash
 npm ci --ignore-scripts
 npm run build:shared
-docker compose -f infra/docker-compose.yml -f infra/docker-compose.two-phone.yml --profile media up -d
+# 1. Postgres and Redis stay in the default project (a no-op when they already run; use the YAARIAN_* ports they were started with).
+docker compose -f infra/docker-compose.yml up -d postgres redis
+# 2. Is the shared LiveKit running? A container id means yes, no output means no. Write "shared LiveKit running: yes/no" in your notes; step 14 needs it.
+docker compose -f infra/docker-compose.yml --profile media ps --status running -q livekit
+# 3. Stop only the shared LiveKit (frees 7880 and 7881).
+docker compose -f infra/docker-compose.yml --profile media stop livekit
+# 4. Start LiveKit from both files in its own project.
+docker compose -p yaarian-two-phone -f infra/docker-compose.yml -f infra/docker-compose.two-phone.yml --profile media up -d --no-deps livekit
 DEPLOY_ENV=development LIVEKIT_URL=ws://127.0.0.1:7880 npm run dev -w @yaarian/backend
 ```
 
@@ -49,8 +63,22 @@ and `YAARIAN_LK_TCP` for the host RTC TCP port. LiveKit signalling stays on 7880
 API key and secret only if the backend README says they are not defaulted for development; never put real secrets in
 notes or results.
 
-Pass: `curl -fsS http://127.0.0.1:3000/health` succeeds and `docker compose -f infra/docker-compose.yml -f infra/docker-compose.two-phone.yml --profile media ps`
-shows postgres, redis and livekit healthy.
+Pass 1 (stack): `curl -fsS http://127.0.0.1:3000/health` succeeds; `docker compose -f infra/docker-compose.yml ps postgres redis`
+shows both healthy; and `docker compose -p yaarian-two-phone -f infra/docker-compose.yml -f infra/docker-compose.two-phone.yml --profile media ps livekit`
+shows livekit healthy (wait for it; the health check runs every 10 s).
+
+Pass 2 (override applied, yes/no; do this before section D). Healthy services are equally true without the override, so check the running container itself:
+
+```bash
+LK="$(docker ps -q --filter label=com.docker.compose.project=yaarian-two-phone --filter label=com.docker.compose.service=livekit)"
+docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$LK" | grep -c '"force_tcp":true'
+docker inspect --format '{{json .Config.Cmd}}' "$LK" | grep -c -F '"--node-ip","127.0.0.1"'
+docker port "$LK" | grep -c udp
+```
+
+YES only if `$LK` is exactly one container id and the three commands print `1`, `1` and `0` (`grep -c` prints `0` and exits 1 on no match; that is the expected last line).
+Anything else (an empty `$LK`, an error, `0` in the first two lines, a UDP line) means the override is not applied: record BLOCKED and stop;
+do not go on to section D. The helper in section D repeats this check and refuses to continue when it fails.
 
 ## C. Build and install the dev client on both phones (T3)
 
@@ -125,7 +153,7 @@ attempts or 60 s, so a room can remain with no warning.
 | 11 | Interruption: on B, receive an ordinary phone call or play a media app, then end it (or lock the screen for 30 s and unlock). First confirm A actually stopped hearing B. | Credit recovery only if the interruption was observed (A lost B's audio) and audio resumes within 10 s. If the call ends cleanly instead, record that and call again from A so a live two-way call exists for step 12. The app does not freeze. |
 | 12 | End: A ends the live call. Check each phone separately, then probe the room. | Immediately (at once, within 1 s) on each phone, judged per phone and apart from the other: its microphone stops (no mic indicator) and it leaves the room; the peer leaves within 3 s. Then room probe: `rooms: 0` within 65 s. A room still listed after 65 s is recorded PENDING, which withholds PASS. |
 | 13 | Block: A calls B again, B accepts, then A blocks B during the call. | Immediately (at once) A's phone stops its microphone and leaves; B's phone does the same within 5 s; the friendship and consent disappear on both; a new friend request from B to A is refused; A cannot call B. Then room probe: `rooms: 0` within 65 s, else PENDING. |
-| 14 | Cleanup: from `projects/yaarian/apps/mobile/` run `bash scripts/two-phone-run.sh --clear "$A" "$B"`; stop Metro (T2) and the backend (T1); from `projects/yaarian/` run `docker compose -f infra/docker-compose.yml -f infra/docker-compose.two-phone.yml --profile media down`. | The helper reports this run's mappings removed on both phones and leaves any other reverse rules in place; the stack stops. |
+| 14 | Cleanup: from `projects/yaarian/apps/mobile/` run `bash scripts/two-phone-run.sh --clear "$A" "$B"`; stop Metro (T2) and the backend (T1); from `projects/yaarian/` run `docker compose -p yaarian-two-phone -f infra/docker-compose.yml -f infra/docker-compose.two-phone.yml --profile media stop livekit`, then, only if you noted in section B that the shared LiveKit was running, `docker compose -f infra/docker-compose.yml --profile media start livekit` (it starts the stopped shared container and never recreates it; Postgres and Redis are left running, as before the run). Not verified: this sequence has not been run. | The helper reports this run's mappings removed on both phones and leaves any other reverse rules in place; the two-phone LiveKit is stopped and, if it was running before, the shared LiveKit answers on `http://127.0.0.1:7880` again. |
 
 Failure rule: if a step fails, note the step number, the symptom and the first error text (no hostnames, IPs or serials),
 then stop after two failed attempts at that step and continue with the next independent step only if it does not

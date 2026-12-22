@@ -39,7 +39,17 @@ adb() {
   esac
 }
 node() { if [[ $FAULT == node ]]; then return 42; fi; echo v24.0.0; }
-docker() { return 0; }
+docker() {
+  case "$*" in
+    "ps "*) if [[ $FAULT == dockerdown ]]; then return 1; fi; if [[ $FAULT != nolk ]]; then echo fakelk; fi ;;
+    *Config.Env*)
+      if [[ $FAULT == noovr ]]; then echo 'LIVEKIT_CONFIG={"room":{"auto_create":false}}'
+      else echo 'LIVEKIT_CONFIG={"rtc":{"force_tcp":true,"node_ip":"127.0.0.1"}}'; fi ;;
+    *Config.Cmd*)
+      if [[ $FAULT == noovr ]]; then echo '["--dev","--keys","devkey: secret"]'
+      else echo '["--dev","--node-ip","127.0.0.1","--keys","devkey: secret"]'; fi ;;
+  esac
+}
 curl() { [[ $FAULT != offline ]]; }
 source "$0"
 `;

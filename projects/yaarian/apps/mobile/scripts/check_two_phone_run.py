@@ -1,13 +1,19 @@
 """Checks for docs/two-phone-run.md and scripts/two-phone-run.sh (T-020 phase 2 fix pass 1).
 
 Run from anywhere with `python3 -B projects/yaarian/apps/mobile/scripts/check_two_phone_run.py`.
-No network, no phones: adb, node, docker and curl are shell-function doubles. Adapted from the round-1
-reviewer reproductions (F-T-020-101 to 110), plus a conflict case for F-T-020-104.
+No network, no phones. The `Helper` tests use shell-function doubles for adb, node, docker and curl. The
+`TwoPhoneCompose` tests need a real Docker CLI with Docker Compose 2.24 or newer (the override uses
+`!override`). They run `docker compose config` only (nothing starts) and are skipped with a message when
+docker is missing. Those calls run without any YAARIAN_* or COMPOSE_* variable of the caller, so the
+result does not depend on the shell.
+Adapted from the round-1 reviewer reproductions (F-T-020-101 to 110), plus a conflict case for F-T-020-104.
 """
 
 import json
+import os
 import re
 import shlex
+import shutil
 import subprocess
 import unittest
 from pathlib import Path
@@ -39,7 +45,17 @@ adb() {
   esac
 }
 node() { if [[ $FAULT == node ]]; then return 42; fi; echo v24.0.0; }
-docker() { return 0; }
+docker() {
+  case "$*" in
+    "ps "*) if [[ $FAULT == dockerdown ]]; then return 1; fi; if [[ $FAULT != nolk ]]; then echo fakelk; fi ;;
+    *Config.Env*)
+      if [[ $FAULT == noovr ]]; then echo 'LIVEKIT_CONFIG={"room":{"auto_create":false}}'
+      else echo 'LIVEKIT_CONFIG={"rtc":{"force_tcp":true,"node_ip":"127.0.0.1"}}'; fi ;;
+    *Config.Cmd*)
+      if [[ $FAULT == noovr ]]; then echo '["--dev","--keys","devkey: secret"]'
+      else echo '["--dev","--node-ip","127.0.0.1","--keys","devkey: secret"]'; fi ;;
+  esac
+}
 curl() { [[ $FAULT != offline ]]; }
 source "$0"
 """
@@ -58,6 +74,19 @@ def invoke(*args, fault="", **env):
     return result.returncode, [
         line for line in log.splitlines() if line.startswith("TRACE") and " reverse " in line
     ]
+
+
+def invoke_logged(*args, fault=""):
+    """Like invoke, but also returns the full log (needs the message, not only the reverse trace)."""
+    result = subprocess.run(
+        ["/bin/bash", "-c", STUBS, SCRIPT, *args, "fakeA", "fakeB"],
+        env=dict(PATH="/usr/bin:/bin", JAVA_HOME="/usr", ANDROID_HOME="/usr", FAULT=fault),
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    log = result.stdout + result.stderr
+    return result.returncode, [x for x in log.splitlines() if x.startswith("TRACE") and " reverse " in x], log
 
 
 def writes(trace):
@@ -104,6 +133,23 @@ class Helper(unittest.TestCase):
 
     def test_107(self):
         self.assertNotEqual(invoke("--check-only", fault="node")[0], 0)
+
+    def test_322_missing_override_is_refused(self):
+        # F-T-020-322: a running LiveKit without the override, no LiveKit, or docker failing stops the helper
+        # before
+        # any adb write, and the message names the override file.
+        for fault in ("noovr", "nolk", "dockerdown"):
+            for args in (("--check-only",), ()):
+                with self.subTest(fault=fault, args=args):
+                    status, trace, log = invoke_logged(*args, fault=fault)
+                    self.assertEqual(status, 1, log)
+                    self.assertIn("infra/docker-compose.two-phone.yml", log)
+                    self.assertEqual(trace, [])
+
+    def test_322_override_present_is_accepted(self):
+        status, trace, log = invoke_logged("--check-only")
+        self.assertEqual(status, 0, log)
+        self.assertIn("LiveKit runs with infra/docker-compose.two-phone.yml", log)
 
     def test_110(self):
         status, trace = invoke(YAARIAN_LK_PORT="7881", YAARIAN_LK_TCP="17881")
@@ -177,15 +223,107 @@ class Runbook(unittest.TestCase):
         self.assertNotRegex(doc, r"(?i)Nothing is installed or downloaded")
 
 
+BASE = "infra/docker-compose.yml"
+OVERRIDE = "infra/docker-compose.two-phone.yml"
+PROJECT = "yaarian-two-phone"
+
+
+def compose_commands(text):
+    """Every `docker compose ...` command in the text, as (argument list, position); comments dropped."""
+    return [
+        (shlex.split(m[0], comments=True), m.start()) for m in re.finditer(r"docker compose [^`\n]+", text)
+    ]
+
+
+class RunbookCommands(unittest.TestCase):
+    """F-T-020-321 and 324: the runbook and the override header use the override only in its own project."""
+
+    header = "\n".join(
+        line.lstrip("# ") for line in (root / OVERRIDE).read_text().splitlines() if line.startswith("#")
+    )
+    sources = {"runbook": doc, "override header": header}
+
+    @staticmethod
+    def _files(args):
+        return [args[i + 1] for i, arg in enumerate(args) if arg == "-f"]
+
+    def _first(self, source, commands, own_project, verb, *flags):
+        """Position of the first `<verb> ... livekit` command in the chosen project."""
+        hits = [
+            pos
+            for args, pos in commands
+            if ("-p" in args) == own_project
+            and verb in args
+            and args[-1] == "livekit"
+            and all(flag in args for flag in flags)
+        ]
+        self.assertTrue(hits, f"{source}: no {'two-phone' if own_project else 'shared'} `{verb} livekit`")
+        return hits[0]
+
+    def test_override_only_in_its_own_project(self):
+        for source, text in self.sources.items():
+            commands = compose_commands(text)
+            self.assertTrue(commands, source)
+            for args, _ in commands:
+                with self.subTest(source=source, command=" ".join(args)):
+                    if "-p" in args:
+                        self.assertEqual(args[args.index("-p") + 1], PROJECT)
+                        self.assertEqual(self._files(args), [BASE, OVERRIDE])
+                    else:
+                        self.assertEqual(self._files(args), [BASE])
+
+    def test_sequence_swaps_only_livekit_and_reverses_it(self):
+        for source, text in self.sources.items():
+            commands = compose_commands(text)
+            stop_shared = self._first(source, commands, False, "stop")
+            start_two = self._first(source, commands, True, "up", "-d", "--no-deps")
+            stop_two = self._first(source, commands, True, "stop")
+            start_shared = self._first(source, commands, False, "start")
+            self.assertLess(stop_shared, start_two, source)
+            self.assertLess(start_two, stop_two, source)
+            self.assertLess(stop_two, start_shared, source)
+
+    def test_runbook_checks_the_override_in_section_b(self):
+        section_b = doc[doc.index("## B.") : doc.index("## C.")]
+        self.assertIn('"force_tcp":true', section_b)
+        self.assertIn('"--node-ip","127.0.0.1"', section_b)
+        self.assertRegex(section_b, r"BLOCKED")
+        self.assertRegex(section_b, r"(?i)not verified")
+        self.assertRegex(rows[14], r"(?i)not verified")
+
+
+@unittest.skipUnless(
+    shutil.which("docker"),
+    "docker CLI not found on PATH: the compose render checks need Docker Compose 2.24 or newer",
+)
 class TwoPhoneCompose(unittest.TestCase):
     """Parse `docker compose ... --profile media config --format json` (no container starts)."""
 
     @staticmethod
-    def _compose_config(*files):
+    def _compose_config(*files, project=None, **env):
         file_args = [arg for f in files for arg in ("-f", str(root / f))]
-        cmd = ["docker", "compose", *file_args, "--profile", "media", "config", "--format", "json"]
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=15, check=True)
+        project_args = ["-p", project] if project else []
+        cmd = [
+            "docker",
+            "compose",
+            *project_args,
+            *file_args,
+            "--profile",
+            "media",
+            "config",
+            "--format",
+            "json",
+        ]
+        # Independent of the caller's shell: drop YAARIAN_* and COMPOSE_* variables, then add this call's own.
+        clean = {k: v for k, v in os.environ.items() if not k.startswith(("YAARIAN_", "COMPOSE_"))}
+        result = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=15, check=True, env={**clean, **env}
+        )
         return json.loads(result.stdout)
+
+    @staticmethod
+    def _ports(service):
+        return [(p["protocol"], p["target"], p["published"]) for p in service["ports"]]
 
     def _assert_loopback_ports(self, rendered):
         for name, svc in rendered["services"].items():
@@ -193,7 +331,7 @@ class TwoPhoneCompose(unittest.TestCase):
                 self.assertEqual(port.get("host_ip"), "127.0.0.1", f"{name}: {port}")
 
     def test_two_phone_override_config(self):
-        rendered = self._compose_config("infra/docker-compose.yml", "infra/docker-compose.two-phone.yml")
+        rendered = self._compose_config(BASE, OVERRIDE)
         self._assert_loopback_ports(rendered)
         livekit = rendered["services"]["livekit"]
         cfg = json.loads(livekit["environment"]["LIVEKIT_CONFIG"])
@@ -212,21 +350,54 @@ class TwoPhoneCompose(unittest.TestCase):
         self.assertEqual(livekit["deploy"]["resources"]["limits"]["cpus"], 2)
         self.assertEqual(livekit["deploy"]["resources"]["limits"]["memory"], "1073741824")
 
-        ports = [(p["protocol"], p["target"], p["published"]) for p in livekit["ports"]]
-        self.assertEqual(ports, [("tcp", 7880, "7880"), ("tcp", 7881, "7881")])
+        self.assertEqual(self._ports(livekit), [("tcp", 7880, "7880"), ("tcp", 7881, "7881")])
+
+    def test_override_changes_only_the_node_ip_flag_and_livekit(self):
+        # F-T-020-324: keys, image, health check, limits and profile stay those of the base file; F-T-020-321:
+        # do the other services.
+        base = self._compose_config(BASE)["services"]
+        both = self._compose_config(BASE, OVERRIDE)["services"]
+        cmd = list(both["livekit"]["command"])
+        at = cmd.index("--node-ip")
+        self.assertEqual(cmd[:at] + cmd[at + 2 :], base["livekit"]["command"])
+        for key in ("image", "healthcheck", "deploy", "profiles"):
+            self.assertEqual(both["livekit"][key], base["livekit"][key], key)
+        for name in ("postgres", "redis"):
+            self.assertEqual(both[name], base[name], name)
+
+    def test_published_ports_follow_the_environment(self):
+        # F-T-020-323 and O-5: the per-worktree ports from the README render and the TCP port follows them.
+        env = {"YAARIAN_LK_PORT": "17880", "YAARIAN_LK_TCP": "17881", "YAARIAN_LK_UDP": "17882"}
+        both = self._compose_config(BASE, OVERRIDE, **env)
+        self._assert_loopback_ports(both)
+        self.assertEqual(
+            self._ports(both["services"]["livekit"]), [("tcp", 7880, "17880"), ("tcp", 7881, "17881")]
+        )
+        base = self._compose_config(BASE, **env)
+        self.assertEqual(
+            self._ports(base["services"]["livekit"]),
+            [("tcp", 7880, "17880"), ("tcp", 7881, "17881"), ("udp", 7882, "17882")],
+        )
+
+    def test_project_names(self):
+        self.assertEqual(self._compose_config(BASE)["name"], "yaarian")
+        self.assertEqual(self._compose_config(BASE, OVERRIDE, project=PROJECT)["name"], PROJECT)
 
     def test_base_compose_unchanged(self):
-        rendered = self._compose_config("infra/docker-compose.yml")
+        rendered = self._compose_config(BASE)
         self._assert_loopback_ports(rendered)
         livekit = rendered["services"]["livekit"]
         cfg = json.loads(livekit["environment"]["LIVEKIT_CONFIG"])
 
+        # F-T-020-324: the image is pinned to what the base file has today (change both together, on purpose).
+        self.assertEqual(livekit["image"], "livekit/livekit-server:v1.14.1")
         self.assertIs(cfg["room"]["auto_create"], False)
         self.assertNotIn("rtc", cfg)
         self.assertNotIn("--node-ip", livekit["command"])
 
-        ports = [(p["protocol"], p["target"], p["published"]) for p in livekit["ports"]]
-        self.assertEqual(ports, [("tcp", 7880, "7880"), ("tcp", 7881, "7881"), ("udp", 7882, "7882")])
+        self.assertEqual(
+            self._ports(livekit), [("tcp", 7880, "7880"), ("tcp", 7881, "7881"), ("udp", 7882, "7882")]
+        )
 
 
 if __name__ == "__main__":

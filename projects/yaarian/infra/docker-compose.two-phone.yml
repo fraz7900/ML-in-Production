@@ -1,10 +1,15 @@
 # T-020 two-phone native audio run override (docs/two-phone-run.md, O-1 and O-3):
 # makes LiveKit advertise 127.0.0.1 and offer ICE/TCP on port 7881 only, so phones on
-# `adb reverse` do not wait for an unusable UDP candidate. Applied ONLY for this run,
-# never by CI or the shared default stack.
+# `adb reverse` do not wait for an unusable UDP candidate. Applied ONLY for this run, never by CI, and always in its own
+# Compose project `yaarian-two-phone` (`-p`), never in the default project `yaarian` (the shared stack).
+# It publishes the same host ports 7880 and 7881 as the shared livekit, so the run stops only the shared livekit first
+# and starts it again at the end; Postgres and Redis are never touched (docs/two-phone-run.md section B and step 14;
+# this sequence is not verified):
 #
-#   docker compose -f infra/docker-compose.yml -f infra/docker-compose.two-phone.yml --profile media up -d
-#   docker compose -f infra/docker-compose.yml -f infra/docker-compose.two-phone.yml --profile media down
+#   docker compose -f infra/docker-compose.yml --profile media stop livekit
+#   docker compose -p yaarian-two-phone -f infra/docker-compose.yml -f infra/docker-compose.two-phone.yml --profile media up -d --no-deps livekit
+#   docker compose -p yaarian-two-phone -f infra/docker-compose.yml -f infra/docker-compose.two-phone.yml --profile media stop livekit
+#   docker compose -f infra/docker-compose.yml --profile media start livekit
 #
 # Keeps bridge networking so every host port stays bound to 127.0.0.1 (UDP 7882 is omitted).
 # `rtc.force_tcp: true` is the LiveKit v1.14.1 setting (mediatransportutil rtcconfig.RTCConfig.ForceTCP)
