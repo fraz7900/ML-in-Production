@@ -4444,3 +4444,19 @@ six are the recommended options"). The operator's message, quoted:
   - The narrow pass already on agent/T-029-s5a-2302 (e7cbf0b; repro commit 8bbeeef) becomes the #162 pass.
   - The PR branch fast-forwards to e7cbf0b.
   - Then one narrow check from Astra (codex-work) and one from Opus (claude-default).
+
+## D-228 (2026-12-21 21:34 EST): orchestrator (spec owner): T-029 S5b scope notes
+
+- S5b (`consent/**`) at ba9e08e is 462 lines added and 32 removed, about 50 lines of source.
+- Size: accepted as test-heavy.
+- No transitional account KS was kept. The implementer showed that no `consent/**` path touches an account row, and
+  the only remaining account-FU taker (the report route on main until #162 merges) is serialized by P (S vs the
+  legacy PUT's X). Accepted. Once #162 merges, nothing in the code takes account FU.
+- Added beyond the brief: a confirm replay guard. The account lock used to stop two confirms of one receipt. Now
+  `confirmOffer`'s UPDATE checks the generation it read and returns 409 on no match, with no new lock. Accepted as
+  required by the lock removal. Reviewers check that the reply matches main's for a replay.
+- Re-pointed fixtures to check (D-155 item 2):
+  - `pair-lock-deadlock` (the parked requests become reports, 204);
+  - `consent-receipts` (gateDispatch, keyedActiveFriendship spy, and test 1402 holding the pair key).
+- Reviews wait until S5b has merged main after #162. Per the operator's 21:30 guidance, Astra runs only at an
+  expected-final head.

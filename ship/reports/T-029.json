@@ -3,43 +3,36 @@
   "task": "T-029",
   "status": "done",
   "agent": {
-    "role": "claude-sonnet-implementer",
-    "provider": "claude4/claude-sonnet-5-5",
-    "agent_id": "d16d30f0-e8e2-4e65-a5c1-31636349b3b9"
+    "role": "S5b implementer (claude, Sonnet 5.5), branch agent/T-029-s5b-legacy-consent, head ba9e08e, +462/-32 vs origin/main (8 files; source ~50 lines, rest tests)",
+    "provider": "claude5/claude-sonnet-5-5",
+    "agent_id": "0302e88d-ef83-4e08-a93c-ded740d8e6a6"
   },
-  "branch": "agent/T-029-s5a-call-refs",
-  "head_commit": "7385e5f2847e0cdc39230f9a8315553cb20f2bb5",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s5a",
+  "branch": "agent/T-029-s5b-legacy-consent",
+  "head_commit": "ba9e08e5d1e0ec7d5de2e85d85462fa34213dac3",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s5b",
   "files_changed": [
-    "projects/yaarian/services/backend/migrations/022_call_refs.sql",
-    "projects/yaarian/services/backend/src/safety/routes.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts",
+    "projects/yaarian/services/backend/src/consent/confirmation.ts",
     "projects/yaarian/services/backend/src/lock-sites.ts",
-    "projects/yaarian/services/backend/src/call-refs-migration.test.ts",
-    "projects/yaarian/services/backend/src/call-refs-reports.test.ts",
-    "projects/yaarian/services/backend/src/lock-sites.safety-s5a.test.ts",
-    "projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts",
-    "projects/yaarian/services/backend/src/calls-s3a-round1.test.ts",
-    "projects/yaarian/services/backend/src/pr159-opus.test.ts"
+    "projects/yaarian/services/backend/src/consent-s5b-keyed.test.ts",
+    "projects/yaarian/services/backend/src/consent-s5b-guards.test.ts",
+    "projects/yaarian/services/backend/src/lock-sites.consent-s5b.test.ts",
+    "projects/yaarian/services/backend/src/consent-receipts.test.ts",
+    "projects/yaarian/services/backend/src/pair-lock-deadlock.test.ts"
   ],
   "commands_run": [
-    "npx vitest run src/call-refs-migration.test.ts",
-    "npx vitest run src/call-refs-reports.test.ts",
-    "npx vitest run src/lock-sites (9 files)",
-    "npm run typecheck; eslint on changed files",
-    "bash scripts/check.sh"
+    "npx vitest run <single files>, npm run typecheck, npx eslint (changed files)"
   ],
-  "test_output_tail": "S5a single files green: call-refs-migration 2/2, call-refs-reports 9/9, lock-sites* 94/94, backend 86/86, join-schedule 133/133, calls-keyed-lockcall 18/18, calls-s3a-round1 5/5, pr159-opus 2/2, calls-keyed-create 6/6, rooms-s4 12/12, pr145 scans, test-db, accept-marker. Red on main: migration test (2), H-104 and report-FK-vs-call-FU (red without the migration), no-account-row-lock (red with the old lockAccounts route), S0-11 mutants 7/7 (red without rule). Full suite NOT run (per brief). dcg 660953 (heredoc write of lock-sites.safety-s5a.test.ts, blocked; wrote with Write tool instead, not allowed).",
-  "metrics_files": [
-    "branch=agent/T-029-s5a-call-refs",
-    "head=7385e5f",
-    "diff_vs_origin_main=+409/-11 in 9 files (production: 22 migration + 9 routes + 18 lock-sites.ts; rest tests)"
-  ],
+  "test_output_tail": "consent-s5b-keyed 19/19 (7 red on unchanged code: GET v1/v2 x2, confirm x2 parked/FU-held, sweep; rest are guards/controls green on both), lock-sites.consent-s5b 8/8 (7 red before), consent-s5b-guards H-122/H-123 legacy 2/2 green on main d9654cc and on the branch; consent-receipts 32/32, pair-lock-deadlock, lock-sites*, pr145*, join-schedule, backend, app, rooms-s4*, consent-notice/v3/era etc. green; two flaky timeouts under 17-file parallel load (pool-isolation P3, pr139-r3 1141) pass alone; full suite NOT run",
+  "metrics_files": [],
   "assumptions": [
-    "Report path keeps the transitional account KEY SHARE (shareAccountRows, ID order) after A S, P S: without it a legacy holder of the lower account FU going on to the higher row deadlocks with a report by the higher account (FK checks reporter then target). Guarded by a test. S5d must remove this KS from the report with the other shareAccountRows calls; brief says 'no account row lock' - KS is not FU.",
-    "Three existing tests re-targeted as schedule changes (D-155 item 2), assertions' intent kept: calls-keyed-lockcall positive control (report of G coupled -> legacy consent GET of V-G coupled, the only account-FU taker left besides warmEligibleFriendships), calls-s3a-round1 1641[report] (report now completes while mint parked instead of queueing), pr159-opus 1801 (POST completes while report parked). Please have the reviewer check these.",
-    "S0-11 is gated on shareAccountRows existing in the source set, so frozen 91eed5e fixtures (lock-sites.round2-astra) stay unchanged and green.",
-    "Migration takes LOCK TABLE calls IN SHARE MODE so concurrent inserts cannot be missed by the backfill; trigger is AFTER INSERT on calls so calls/** is untouched."
+    "No transitional account KS kept in the legacy consent routes: GET, v2 confirm, the delivery authorizations and the warm-up sweep take only A S + P S (keyed) and touch no account row; PUT was already keyed (A S, P X, C S, live calls FOR KEY SHARE). No account FU remains in consent/**; only safety/routes.ts:84 (S5a) is left.",
+    "confirmOffer's UPDATE now checks the generation it read (WHERE consent_generation_side = offered.generation, 409 conflict if 0 rows): the account FU that serialized two confirms of one receipt is gone, so without it both would succeed. No new lock.",
+    "Delivery authorizations (queueConsent default, legacy PUT mutual rise) are keyedAuthorize([a,b]) so the socket send takes the keys before the session row (design level order).",
+    "D-155 item 2 fixtures re-pointed (the re-point S2 owed): pair-lock-deadlock.test.ts parked requests GET call-consent -> POST /v1/reports (status 200->204; schedule otherwise identical); consent-receipts.test.ts gateViewer spies keyedActiveFriendship, six dispatch-type tests use a new gateDispatch (before the dispatcher's keyed transaction) and 1402 holds P(viewer,friend) exclusive instead of the friend account row; assertions unchanged. Both reviewers must check.",
+    "New scan rule S5b-1 in lock-sites.ts: consent/** reaches no account FOR UPDATE or account-lock helper. Helpers not deleted (S5d). When S5a merges, pair-lock-deadlock's report requests stay valid (KS queues behind the gate's FOR UPDATE).",
+    "dcg blocks: 060933 (redirect to log file in a compound command, re-run without redirect), 015043 (git checkout <ref> -- path for a main-vs-branch guard check, not bypassed; used a scratch worktree instead). Denied by approver: git worktree remove --force data/s5b/main: scratch worktree data/s5b/main (registered in .git/worktrees) left for the human; agent-scratch-clean --dry-run data/s5b data/npm-cache would delete data/s5b (653.1 MiB) and data/npm-cache (248.7 MiB)."
   ],
   "open_questions": [],
-  "written_at": "2026-12-22T02:01:19.041422+00:00"
+  "written_at": "2026-12-22T02:34:18.423246+00:00"
 }
