@@ -4460,3 +4460,13 @@ six are the recommended options"). The operator's message, quoted:
   - `consent-receipts` (gateDispatch, keyedActiveFriendship spy, and test 1402 holding the pair key).
 - Reviews wait until S5b has merged main after #162. Per the operator's 21:30 guidance, Astra runs only at an
   expected-final head.
+
+## D-229 (2026-12-21 22:38 EST): human, relayed by the operator: pause on new Antigravity agents
+
+- Asked by: the operator. The question and options as shown to the human were not relayed to the orchestrator.
+- Channel: relayed by the operator. The operator's message, quoted: "Operator 22:38 (the human said yes to this): start NO MORE Antigravity agents (Neon, Carbon or Helium) until the operator tells you the guard test has passed. The running Neon review of #164 (ae5237b) may finish; treat its result as advisory. Everything else is unchanged. The operator will run short Antigravity test agents in a throwaway worktree (agy-guard-test): leave them alone, do not approve their requests."
+- Answer: yes, as relayed.
+- What it changes:
+  - No new Neon, Carbon or Helium agent until the operator says the guard test has passed. The shadow re-reviews of #159-#162 wait too.
+  - Neon ae5237be may finish its #164 review; the result is advisory.
+  - The orchestrator does not touch the agy-guard-test agents or answer their permission requests.
