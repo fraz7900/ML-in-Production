@@ -4401,3 +4401,31 @@ six are the recommended options"). The operator's message, quoted:
     reviewers check each one explicitly (mutation: put back `lockAccounts` on the report path → the new expectations
     go red).
 - Size: +409/-11, about 50 lines of production code. Fine.
+
+## D-226 (PENDING, asked 2026-12-21 21:25 EST): #162 (T-029 S5a) after round 2: F-T-029-2302
+
+- Asked by the orchestrator (claude3), under review protocol 4.4. Round 2 is done; a MAJOR is open, and BOTH reviewers
+  agree it is open.
+- Facts:
+  1. #162 is T-029 S5a (CRITICAL, `safety/**`): the `call_refs` table and trigger, reports' FK re-pointed to it,
+     the report route on keys + the transitional KS (D-225), and scan rule S0-11. It is at head 9319a46.
+  2. Round 2: Astra FAIL (T-029.90), Opus FAIL (T-029.91). Both agree that 2301 (the migration deadlock), 2303, 2321 and
+     2322 are fixed.
+  3. F-T-029-2302 (MAJOR, class new): the H-104 test's token oracle now compares the decoded claims, but it drops
+     `exp`/`nbf`/`iat`.
+     - A parked request issuing a 5-15 s token against the idle twin's 60 s still passes.
+     - Both reviewers call it a TEST-ORACLE defect. Neither observed a difference in production grants.
+     - Remedy, a few lines in one test file: compare the parked `exp - sentAt` with the twin's within ±2 s, and check
+       `nbf` (and any `iat`) against the request time.
+  4. New MINORs, not gating:
+     - 2341: S0-11 accepts an alias for the reporter in place of the target.
+     - 2361: no S0 rule rejects `LOCK TABLE calls` in the report route.
+  5. The suite at 9319a46 is green apart from timeouts that pass alone, and check.sh passes.
+  6. Astra capacity: codex-work is the only usable Astra seat (about 75% weekly at 21:25 and rising). A narrow check
+     costs one short Astra run.
+- Q1. What happens to #162?
+  - **(a) RECOMMENDED:** one narrow pass on 2302 (the expiry and lifetime comparison in the H-104 oracle), plus 2341
+    and 2361 (small scan additions in the same rule). The repros are committed first. Then one narrow check from Astra
+    (codex-work) and one from Opus, limited to those IDs.
+  - **(b)** Accept 2302 as a known test-oracle limit (no production defect observed). Backlog it with 2341 and 2361.
+    #162 then needs a human merge, because there are FAIL records at the head.

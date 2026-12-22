@@ -2308,3 +2308,4 @@ WSL (as your normal user):
     - Above 90% weekly on codex-work: stop launching Astra and ask the human one numbered question.
   - copilot-overflow takes non-critical work only (docs, test fixtures, briefs). The orchestrator pushes for it. Never critical paths or lock code.
 - 21:24 Dec 21: #162 suite at 9319a46 (d16d30f0): 1046 passed / 29 timeout reds in 24 files, all 24 green alone; no assertion failures in S5a code; check.sh 0. Waiting for #162 Opus r2 (34759c6d), then D-226 (2302) to the human.
+- 21:25 Dec 21: #162 Opus r2 FAIL at 9319a46, recorded as T-029.91 (2302 only partly fixed: the oracle ignores exp; 2301, 2303, 2321 and 2322 fixed; new MINOR 2361; dcg 422030). D-226 (PENDING): recommended (a), a narrow pass on 2302 plus 2341 and 2361. The pass starts early on a separate branch (only (a) includes it; if (b), that branch is discarded).

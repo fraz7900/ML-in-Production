@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "FAIL",
+  "reviewed_head": "9319a466291eabb99d93a2eef40c713cec5e2efe",
+  "base": "83ce52fbfa51fc97a1574b762335f1aa97217ad5",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-5",
+    "agent_id": "34759c6d-3ca4-415f-b586-ec4cd936e92b"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-22T02:25:55.544843+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "Opus round-2 delta review of PR #162 (T-029 S5a, CRITICAL), head 9319a46 vs round 1 7385e5f; the delta matches data/pr162-r2-delta.diff. The four reviewer repros are committed verbatim, and no existing test was weakened or deleted in the delta. 2301, 2321, 2303 and 2322 are fixed and proven by mutation: deleting LOCK TABLE turns both 2301 and 2321 red; weakening it to SHARE turns 2301 red (40P01). The scan mutants are rejected, and a swapped id order is correctly still accepted. 2302 is only partly fixed: H-104 now catches signed-claim changes (canSubscribe, name), but a parked mint with a 5 s or 15 s TTL against the twin's 60 s passes. exp is bounded only by a 62 s window and never compared with the twin relative to ingress, as oracle 107 and the fix brief require. Delta analysis of ACCESS EXCLUSIVE at the start of 022: no new deadlock. It is taken after the migrator's advisory lock, which no app transaction holds. The maintenance migrate runs before the app serves. A POST that already holds ROW SHARE on calls is granted its INSERT ahead of the queued AE (2301 repro). The only path that touches reports and calls (the report route) reads calls before its INSERT, so 022's calls-then-reports order closes no cycle. A legacy report INSERT's FK KEY SHARE on calls comes after that read. The longer reader block during the backfill is bounded by the 60 s migrate statement timeout. The old file already took AE for the FK drop, so this adds no new class of blocking. The JWT window derives from the shared host clock and passed 4/4 runs; its 1 s upper slack would matter only with a DB clock ahead of the test host. join-schedule 133/133, pr145-r2 astra 10/10 and opus 3/3, call-refs-reports 9/9 (x4), call-refs-migration 2/2. One 2321 run failed once after 28.5 s and then passed 4/4; that is likely contention on the shared global migration advisory lock with a concurrent reviewer, not the PR. dcg blocked one of my scratch-file shell writes (code 422030, a mkdir+heredoc into data/r2-scripts); I did not bypass it and used the file-write tool instead.",
+    "findings": [
+      {
+        "id": "F-T-029-2301",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/022_call_refs.sql",
+        "line": 9,
+        "title": "Migration 022 can deadlock with an in-flight call POST",
+        "evidence": "At head pr162-astra-migration.test.ts passes 4/4. Mutant M-del (LOCK TABLE deleted) and M-share (back to SHARE) both fail with {inserted:'40P01', migrated:'ok'}. No new deadlock: the AE is requested under the migrator's advisory lock only, and the report route reads calls before inserting into reports.",
+        "test": "projects/yaarian/services/backend/src/pr162-astra-migration.test.ts; ship/reports/review-artifacts/T-029/pr162-r2-opus-mutations.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2302",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/call-refs-reports.test.ts",
+        "line": 36,
+        "title": "H-104 still accepts a parked mint whose signed expiry differs from the idle twin's",
+        "evidence": "Fixed for claim content: the T1 (Astra canSubscribe) and T3 (name) mutants now fail H-104. Not fixed for expiry. Mutants T2 (token.ttl = parked ? expiration - 45 : expiration) and T2b (parked ? nowSeconds + 5) in rooms/routes.ts make the parked mint sign a 15 s or 5 s token against the twin's 60 s, and call-refs-reports stays 9/9. A control that throws on the same parked branch fails H-104, which proves the branch runs. tokenView checks exp only inside [sentAt - 1 s, receivedAt + 61 s] and drops exp and nbf from the comparison. Oracle 107 (design section 4: 'the claims are compared except exp relative to ingress') and fix brief item 2 require exp to be compared with the twin relative to request time. Fix: assert |(parked.exp - parkedSentAt) - (twin.exp - twinSentAt)| <= 2 s and nbf inside the request window, then show that T2 and T2b go red.",
+        "test": "ship/reports/review-artifacts/T-029/pr162-r2-opus-mut.py (mutants T2 and T2b in pr162-r2-opus-mutations.md)",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2303",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 362,
+        "title": "S0-11 accepts a report that locks only the reporter",
+        "evidence": "pr162-astra-scan.test.ts is committed verbatim and passes 2/2. The extra mutant keys [me, me] is rejected. Share [target, me] is still accepted, which is correct because the helper orders the ids.",
+        "test": "projects/yaarian/services/backend/src/pr162-astra-scan.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2321",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/022_call_refs.sql",
+        "line": 9,
+        "title": "The backfill's concurrent-insert guarantee had no test that could fail",
+        "evidence": "The repro is committed verbatim and passes 4/4 at head. With the LOCK TABLE line deleted it fails ([] vs ['call_inflight']).",
+        "test": "projects/yaarian/services/backend/src/pr162-opus-2321-backfill-concurrent.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2322",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 370,
+        "title": "S0-11 accepted an extra exclusive P, lockMembership or a call-row FOR UPDATE",
+        "evidence": "pr162-opus-2322-s011-gaps.test.ts is committed verbatim and passes 3/3. These extra mutants are also rejected: calls FOR SHARE, calls FOR NO KEY UPDATE, a raw pg_advisory_xact_lock and a second shareAccountRows.",
+        "test": "projects/yaarian/services/backend/src/pr162-opus-2322-s011-gaps.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2361",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 370,
+        "title": "S0-11 (and every S0 rule) accepts a table-level LOCK TABLE calls in the report route",
+        "evidence": "Mutant: add `await db.query(\"LOCK TABLE calls IN ROW SHARE MODE\")` after shareAccountRows in safety/routes.ts. lock-sites.safety-s5a 'the real sources pass' stays green, so s0Violations returns []. The new check looks only at row locks found by segmentLocks, while its comment says the call row is never locked 'in any mode'. This is a static-scan gap only and is not realistic in practice; backlog.",
+        "test": "ship/reports/review-artifacts/T-029/pr162-r2-opus-mut.py (mutant S8 in pr162-r2-opus-mutations.md)",
+        "decision": null
+      }
+    ]
+  }
+}
