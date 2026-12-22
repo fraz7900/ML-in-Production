@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "FAIL",
+  "reviewed_head": "7c1e0b5986b1c78e93f26773e5d083087311c1f6",
+  "base": "9aee9bb039f71296e4666ee72cce85101bbd6eb0",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "d958357a-a7b0-470e-ad79-2ce614236640"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-snapshot.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts"
+  ],
+  "written_at": "2026-12-22T01:08:53.249912+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "PR #160 round 1 at 7c1e0b5986b1c78e93f26773e5d083087311c1f6 vs 9aee9bb. Supplied diff matched. One gating regression. 332 tests passed in 14 individual files including all six requested files, changed fixtures, join-check, join-removal, media, accept-marker, warmup-projection and notice-warmup. Backend typecheck passed. Snapshot retry protects database generation changes, deadline and session gates remain, and join prelocks match lockCall with refreshed wait limits. Creation persists the warm-up edge before insertion. No changed fixture assertion lost or new deadlock observed. Ran the saved consent tests on isolated copies of both revisions with S4's media fixture, and the scan mutant on head. Copy saved tests into services/backend/src to run. No full suite.",
+    "findings": [
+      {
+        "id": "F-T-029-1821",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/routes.ts",
+        "line": 43,
+        "title": "Room changes turn a committed consent refusal into a 503",
+        "evidence": "Design §3 requires a refusal already decided by the requester's own OFF to be independent of the call locks. With an accepted call and V already OFF, main returns 403 no_mutual_consent without probing. Head probes before checking consent. Rotate the generation during each probe as in rooms-s4 and both attempts exit at line 49 before eligibility, yielding 503 internal at line 140. No token escaped. Evaluate definitive refusals in a coherent plain read before the probe, preserving session and eligibility error precedence. Recheck potential grants under lock.",
+        "test": "ship/reports/review-artifacts/T-029/pr160-astra.test.ts -t 1821",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1822",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/routes.ts",
+        "line": 47,
+        "title": "An already-OFF requester waits on the friend's private revoke",
+        "evidence": "Design §3 explicitly requires V's mint to refuse without waiting on F when V is OFF. Park F's v3 OFF at the consent DELETE after its live-call KEY SHARE. On both revisions the harness observes V blocked by F because lockCall requests FOR UPDATE before the refusal. The idle twin returns 403. Refuse from the plain eligibility snapshot before taking the call lock.",
+        "test": "ship/reports/review-artifacts/T-029/pr160-astra.test.ts -t 1822",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1823",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 338,
+        "title": "S0-10 misses a second probe under the call lock",
+        "evidence": "The scan checks only the first occurrence. Keeping the pre-lock probe and inserting another directly after await lockCall yields zero S0-10 violations. Check all probe sites and reject any in the locked callback.",
+        "test": "ship/reports/review-artifacts/T-029/pr160-astra-scan.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1824",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms-s4.test.ts",
+        "line": 89,
+        "title": "Parked-probe tests count failed HTTP requests as success",
+        "evidence": "For report, block and settings the harness treats any completed response as completed (pair-lock-harness.ts:129). Returning a resolved {statusCode: 500} from one of those case callbacks still satisfies both assertions. Check the expected success status or compare with the idle twin per design §4, and verify the write where applicable.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
