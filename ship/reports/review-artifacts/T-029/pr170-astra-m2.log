@@ -1,0 +1,60 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s5c-review-astra/data/astra/projects/yaarian/services/backend
+
+ ❯ src/calls-keyed-lockcall.test.ts (20 tests | 1 failed | 19 skipped) 19032ms
+   ❯ T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) (20)
+     × a membership holder (P exclusive) that then locks the call row does not deadlock with a mint 3505ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips)
+HookTimeoutError: Hook timed out in 15000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ src/calls-keyed-lockcall.test.ts:66:3
+     64|   let m: ReturnType<typeof liveMedia>;
+     65|   beforeAll(async () => { suite = await isolatedDatabase(); }, 15_000);
+     66|   afterAll(async () => { await suite?.close(); }, 15_000);
+       |   ^
+     67|   beforeEach(() => {
+     68|     m = liveMedia();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > a membership holder (P exclusive) that then locks the call row does not deadlock with a mint
+Error: minter request resolved before it blocked
+ ❯ src/pair-lock-harness.ts:108:31
+    106|   async waitBlocked(role: Role, behind?: Role, handle?: { done: boolea…
+    107|     await this.until(`${role.name} blocked${behind ? ` behind ${behind…
+    108|       if (handle?.done) throw new Error(`${role.name} request resolved…
+       |                               ^
+    109|       return (await this.blockedBackends(role, behind)).length > 0;
+    110|     });
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:140:17
+ ❯ PairLockScenario.waitBlocked src/pair-lock-harness.ts:107:5
+ ❯ PairLockScenario.park src/pair-lock-harness.ts:116:5
+ ❯ src/calls-keyed-lockcall.test.ts:247:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > a membership holder (P exclusive) that then locks the call row does not deadlock with a mint
+HookTimeoutError: Hook timed out in 3000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ src/calls-keyed-lockcall.test.ts:71:3
+     69|     s = new PairLockScenario(suite, { CONSENT_V3_ENABLED: true }, m.me…
+     70|   });
+     71|   afterEach(async () => { m.releaseAll(); await s.finish(); });
+       |   ^
+     72|
+     73|   const v3Path = (id: string) => `/v3/friendships/${id}/call-consent`;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 skipped (20)
+   Start at  02:35:16
+   Duration  19.59s (tests 98%, import 2%, transform 1%)
+

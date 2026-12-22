@@ -1,0 +1,11 @@
+--- a/projects/yaarian/services/backend/src/calls/routes.ts
++++ b/projects/yaarian/services/backend/src/calls/routes.ts
+@@ -65,7 +65,7 @@
+   if (!initial || (viewerId && viewerId !== initial.caller && viewerId !== initial.callee)) {
+     throw new HttpError(404, "not_found");
+   }
+-  await lockPairKeys(db, [initial.caller, initial.callee], "shared");
++
+   const call = await one<CallRow>(db,
+     "SELECT * FROM calls WHERE id = $1 AND (NOT $2::boolean OR state IN ('ringing','accepted')) FOR UPDATE", [id, live]);
+   if (!call) return undefined;

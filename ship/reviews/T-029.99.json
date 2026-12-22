@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "f192f68f1e89ffabd2209f1272453d637814670a",
+  "base": "abd40dfa738715ef83e13695e2780bbd4b0ec197",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "ac0ef1af-844e-4b9e-b476-dfe8ca96d3c7"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts"
+  ],
+  "written_at": "2026-12-22T07:36:38.016086+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PR #170 T-029 S5c at f192f68f1e89ffabd2209f1272453d637814670a matches the supplied diff from abd40df. No live account FOR UPDATE caller, account delete or key-changing account update found. Existing profile and settings updates and join, membership and report shares are compatible with FK checks. Migration DDL remains a separate table-lock concern. Pair, creation and live-call exclusion, post-wait reads and mutual consent checks are unchanged. No production deadlock, stale grant or private-toggle dependency introduced. 291 tests passed across 14 files run individually. Restored shares, D-230 M1/M2/M3, the report FOR UPDATE mutant and the named 2462, 2463, 2464 and 2481 mutations all failed as expected. Three non-gating scan and fixture issues. No full suite, CI or arbitrary external writers verified.",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "id": "F-T-029-2541",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 24,
+        "title": "S0-9 and S5c-1 miss plain account deletes",
+        "evidence": "ACCOUNT_WRITE recognizes UPDATE and LOCK only. Adding literal DELETE FROM accounts WHERE id = $1 or DELETE FROM ONLY accounts WHERE id = $1 immediately after POST takes C produced no violations. The UPDATE control triggered both rules. DELETE takes a row lock that conflicts with an FK KEY SHARE. No current route deletes accounts. Include DELETE FROM with optional ONLY in ACCOUNT_WRITE and add both literals to the POST and lockCall scan cases.",
+        "test": "ship/reports/review-artifacts/T-029/pr170-astra-delete.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2542",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-s5b-guards.test.ts",
+        "line": 67,
+        "title": "H-123 dummy waiters share bigint key 1 across test schemas",
+        "evidence": "The pair barrier now ignores unrelated waiters as intended. The new dummy gate itself uses the same database-wide bigint in every suite. A second isolated schema could not acquire that key while the first held it. If its gate queues before the first observes exactly two waiters, the first can count three and time out before stop is returned, leaving its pool and transaction open. Use a per-suite key derived from a leased account lock_seq and ensure setup failures release the gate and pool.",
+        "test": "ship/reports/review-artifacts/T-029/pr170-astra-waiters.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2543",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts",
+        "line": 247,
+        "title": "The membership test strands its holder when the mint fails to park",
+        "evidence": "On D-230 M2 the minter resolves before blocking. Both isolated runs reported the intended failure, followed by afterEach and afterAll timeouts. The holder awaits gate, but s.park or the new pg_locks assertion can throw before proceed(). PairLockScenario.finish waits for that same holder. Release it in finally around parking and checking the waiter. Apply the saved patch to a scratch copy and run YAARIAN_DB_TESTS=1 ../../node_modules/.bin/vitest run src/calls-keyed-lockcall.test.ts -t 'membership holder' --hookTimeout=3000. The repeated run is saved as pr170-astra-m2.log.",
+        "test": "ship/reports/review-artifacts/T-029/pr170-astra-m2.patch",
+        "decision": null
+      }
+    ]
+  }
+}
