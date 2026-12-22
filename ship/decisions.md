@@ -4639,3 +4639,54 @@ six are the recommended options"). The operator's message, quoted:
 - This is not a human decision.
 - Correction: D-245 says that production config refuses v3 together with the legacy routes. In fact staging and production refuse v3 outright, and the legacy routes are always mounted (Opus review 99ed32ea). So nothing would stop the 1941 leak once that refusal is lifted.
 - Decision: F-T-030-1941 (MAJOR, pre-existing on main) is a hard gate before v3 is allowed in staging or production. The fix must compare the stamps of BOTH sides, because the viewer's own flap triggers it too. It starts now, stacked on #172 (c455704), as its own PR after #172 merges. F-T-030-1961 (three tests close to a 3 s socket limit) goes into that slice, so that #172's reviewed head stays.
+
+## D-247 (2026-12-22 18:32 EST): human: product direction, language practice plus friends plus clubs
+
+- Asked by: the operator's planning session, 2026-12-22. The exact question was not recorded.
+- Answer, verbatim: "Language practice + Friends; it makes an ecosystem for both. The main value it creates is that people practice speaking the language with others; and then there are specialized clubs where people can topic about specialized topics and create communities; this helps them connect and be friends; they can also run polls on important issues; post topics and comment on them."
+- Channel: recorded by the operator session in `research/product-vision.md` (the user's OneDrive project folder). That file is the source for D-247 to D-252; the times here are when they were logged, not when they were given.
+- Also decided there, without a verbatim quote: launch languages are English, Hindi, Urdu, Punjabi, Spanish, Arabic and Chinese; clubs have text and voice rooms.
+- What it changes: the roadmap. No product rule changes until the human merges a `PROJECT.md` PR.
+
+## D-248 (2026-12-22 18:32 EST): human: what a club is
+
+- Asked by and channel: as D-247.
+- Answer, verbatim: "The Club isn't a language exchange thing, it is an ideas exchange thing where people can discuss about topics that they like. Eligible people can create clubs; become owners, make other admins and default is the club member. They can kick someone out if they like whose violating club policy. Joining the club can be either through invitation or through request and they can be a public club or a private club."
+- What it changes: future club tasks.
+
+## D-249 (2026-12-22 18:32 EST): human: who can create a club, and private clubs
+
+- Asked by and channel: as D-247.
+- Answer, verbatim: "Anyone with a verified account can create clubs; private clubs are not searchable; you can only add via invite. A person can create a club if he has got n+ followers to start with where n can be dynamic as a % of total users of the application."
+- What it changes: future club tasks. The percentage and the minimum are NOT decided (placeholders: 1% of monthly active users, minimum 5).
+
+## D-250 (2026-12-22 18:32 EST): human: seven recommendations accepted
+
+- Asked by and channel: as D-247.
+- Answer, verbatim: "accept all the recommendations". The recommendations, as recorded in the source file:
+  1. A private call or chat starts only when one person picks a specific person and that person accepts. Never random, never automatic, always limited in number and easy to leave.
+  2. Three practice calls in good standing are required before open-to-talk.
+  3. Posts are text only at first: no images or links.
+  4. The follower threshold is capped at 25.
+  5. Removing someone from a club must name the rule broken.
+  6. No recording of calls or rooms at launch. Ask a lawyer before club members host voice rooms.
+  7. Polls may cover any lawful topic, but not named people.
+- What it changes: item 1 conflicts with today's `PROJECT.md` product rules. Those rules stand until the human merges a rule-change PR. No stranger-call code starts before that.
+
+## D-251 (2026-12-22 18:32 EST): human: open-to-talk works when the app is closed
+
+- Asked by and channel: as D-247.
+- Answer, verbatim: "yes, keep open-to-talk working when the app is closed".
+- What it changes: open-to-talk needs push first. The switch-off defaults (20 minutes, or one unanswered request) are suggestions, not decided.
+
+## D-252 (2026-12-22 18:32 EST): human: meaning of "verified"
+
+- Asked by and channel: as D-247. Recorded there without a verbatim quote.
+- Decision: "verified" means a confirmed email address for now; a phone check is added later.
+- What it changes: future sign-in tasks. The email is never client-visible (`PROJECT.md` privacy rule unchanged).
+
+## D-253 (2026-12-22 18:32 EST): human, relayed by the operator: orchestrator, planner and plan reviewers
+
+- Answer, verbatim: "we're making claude2 the orchestrator again so can you relay the above work to it"; "plan using Opus 5.6 high and carbon as reviewer at high with astra 6.3 as supplementary reviewer"; "we would have automatic approvals like before and check on updates every 9 minutes".
+- Channel: relayed by the operator in `data/handover-claude2-2026-12-22.md`.
+- What it changes: claude2 replaces claude-default (b5030080) as orchestrator. The execution plan needs a Carbon review and a supplementary Astra review.
