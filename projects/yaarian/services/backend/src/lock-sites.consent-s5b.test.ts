@@ -25,7 +25,7 @@ function mutate(file: string, from: string, to: string): Map<string, string> {
 const GET_CHECK = "const friendship = await keyedActiveFriendship(db, id, me);\n      await warmUp";
 const SWEEP_KEYS = 'await lockPairKeys(db, [row.account_a, row.account_b], "shared");';
 
-describe("S5b-1: consent/** takes no account row FOR UPDATE", () => {
+describe("S5b-1: consent/** takes no account row lock", () => {
   it("the real sources pass, and no consent file names a legacy account-lock helper", () => {
     const sources = production();
     expect(consentRules(sources)).toEqual([]);
@@ -60,6 +60,21 @@ describe("S5b-1: consent/** takes no account row FOR UPDATE", () => {
 
   it("rejects a callee outside consent/** that reaches an account FOR UPDATE (friends.ts helper called from a route)", () => {
     expect(consentRules(mutate("consent/routes.ts", GET_CHECK, "const friendship = (await lockFriendship(db, id, me)).friendship;\n      await warmUp"))).not.toEqual([]);
+  });
+
+  it.each([
+    ["shareAccountRows", "await shareAccountRows(db, [row.account_a, row.account_b]);"],
+    ["an account FOR SHARE", 'await db.query("SELECT 1 FROM accounts WHERE id = $1 FOR SHARE", [row.account_a]);'],
+    ["an account FOR KEY SHARE", 'await db.query("SELECT 1 FROM accounts WHERE id = $1 FOR KEY SHARE", [row.account_a]);'],
+    ["LOCK TABLE accounts", 'await db.query("LOCK TABLE accounts IN EXCLUSIVE MODE");'],
+  ])("rejects %s under consent/**", (_name, statement) => {
+    expect(consentRules(mutate("consent/routes.ts", SWEEP_KEYS, statement))).not.toEqual([]);
+  });
+
+  it("rejects the helper inside an inline authorizer of a deliver() callback", () => {
+    expect(consentRules(mutate("consent/routes.ts", 'delivery.event([recipient], { type: "consent.updated", state }, authorize, offer)',
+      'delivery.event([recipient], { type: "consent.updated", state }, async (db) => { await activeFriendship(db, friendship.id, account); return true; }, offer)')))
+      .not.toEqual([]);
   });
 
   it("accepts the own-row FOR NO KEY UPDATE of the settings PUT and the key-share FK checks", () => {
