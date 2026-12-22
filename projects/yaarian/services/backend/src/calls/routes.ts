@@ -325,11 +325,6 @@ async function readProbeTarget(db: Db, friendshipId: string, me: string): Promis
   return row && splitGeneration(row);
 }
 
-async function readGeneration(db: Db, callId: string): Promise<RoomGeneration> {
-  const row = await one<WithGeneration>(db, `SELECT c.*, ${GENERATION_COLUMNS} FROM calls c WHERE c.id = $1`, [callId]);
-  return splitGeneration(row!).generation;
-}
-
 // The `occupied` probe of call replacement (design section 3: the probe before the locks). It asks the media service only about an
 // accepted call that is still within its deadline, and keeps the generation read with that call. A failing RPC is remembered, not
 // thrown: the decision under the locks turns the error into the 503, after the refusals that must win.
@@ -344,8 +339,8 @@ async function probeAcceptedCall(services: Services, target: ProbeTarget | undef
   }
 }
 
-const probeMatches = (probe: AcceptedProbe, call: CallRow, generation: RoomGeneration) =>
-  probe.id === call.id && probe.acceptedAt === (call.accepted_at?.getTime() ?? null) && sameGeneration(probe.generation, generation);
+const probeMatches = (probe: AcceptedProbe, callId: string, acceptedAt: number | null, generation: RoomGeneration) =>
+  probe.id === callId && probe.acceptedAt === acceptedAt && sameGeneration(probe.generation, generation);
 
 // The member's friendship row (404 for a stranger or a missing id), read with no lock to find the pair.
 async function pairOf(db: Db, friendshipId: string, me: string): Promise<string[]> {
@@ -354,19 +349,51 @@ async function pairOf(db: Db, friendshipId: string, me: string): Promise<string[
   return [row.account_a, row.account_b];
 }
 
-// One coherent read of everything a grant depends on: the friendship and both statuses, the block, consent, receive settings and
-// quiet hours, the time and the warm-up projection (read-only). It refuses with main's reply for any own-state or pair reason. It
-// runs twice: with no lock before the RPC (F-T-029-1781: a caller that is refused waits on nobody), and again under the locks
-// after the last wait (F-T-029-1783), so the decision never uses settings read before a wait.
-async function decideRing(db: PoolClient, services: Services, friendshipId: string, me: string) {
-  const friendship = await checkedFriendship(db, friendshipId, me);
-  const callee = otherFriend(friendship, me);
-  const accounts = await readAccounts(db, me, callee);
-  const now = await dbNow(db);
-  const warmed = await warmedProjection(db, friendshipId, services.config.warmup, now);
-  const eligibility = await ringEligibility(db, friendship, accounts, me, callee, now, warmed);
+// What one decision statement returns: the facts of a grant (as the voip path reads them), the account statuses and the previous
+// call's accepted_at and room generation, all from the statement's own snapshot, plus the time the statement ran at.
+type RingFacts = Omit<Parameters<typeof callRingEligibility>[0], "calleeInQuietHours"> & {
+  now: Date; mineStatus: Account["status"]; theirsStatus: Account["status"]; removed: boolean; quietHours: Account["quiet_hours"];
+  prevId: string | null; prevAcceptedAt: Date | null;
+} & Partial<Omit<WithGeneration, keyof CallRow>>;
+
+// The one decision of a grant (design section 3, S3 item 4): the friendship, both statuses, the block, consent, receive settings,
+// quiet hours, the warm-up projection, the previous call's accepted_at and room generation, and the time, all in ONE statement, so
+// nothing decided here can come from before a wait or from a different instant. It refuses with main's reply for any own-state or
+// pair reason (401 own account, 404 pair, else the eligibility reason), and returns the statement's time for the expiry that follows.
+// It runs with no lock before the RPC (F-T-029-1781: a refused caller waits on nobody), and once under the locks after the last
+// wait (F-T-029-1783), where `previousId` is the locked previous call.
+async function decideRing(db: Db, services: Services, friendshipId: string, me: string, previousId?: string) {
+  const facts = await one<RingFacts>(db, `
+    WITH t AS MATERIALIZED (SELECT clock_timestamp() AS now)
+    SELECT t.now, mine.status AS "mineStatus", theirs.status AS "theirsStatus", f.removed_at IS NOT NULL AS removed,
+      friendship_warmed(f.id, $3, $4, t.now) AS "warmedUp", f.removed_at IS NULL AS "areFriends",
+      mine.declared_adult AS "callerDeclaredAdult", theirs.declared_adult AS "calleeDeclaredAdult",
+      (mine.status <> 'active' OR theirs.status <> 'active') AS "eitherSuspended",
+      theirs.receive_calls AS "calleeReceivesCalls", theirs.quiet_hours AS "quietHours",
+      EXISTS (SELECT 1 FROM consents WHERE friendship_id = f.id AND account_id = mine.id)
+        AND EXISTS (SELECT 1 FROM consents WHERE friendship_id = f.id AND account_id = theirs.id) AS "mutualConsent",
+      EXISTS (SELECT 1 FROM blocks WHERE (blocker = mine.id AND target = theirs.id)
+        OR (blocker = theirs.id AND target = mine.id)) AS "blockedEitherWay",
+      c.id AS "prevId", c.accepted_at AS "prevAcceptedAt", ${GENERATION_COLUMNS}
+    FROM t JOIN friendships f ON f.id = $1 AND $2 IN (f.account_a, f.account_b)
+      JOIN accounts mine ON mine.id = $2
+      JOIN accounts theirs ON theirs.id = CASE WHEN f.account_a = $2 THEN f.account_b ELSE f.account_a END
+      LEFT JOIN calls c ON c.id = $5
+  `, [friendshipId, me, ...warmupArgs(services.config.warmup), previousId ?? null]);
+  if (!facts) throw new HttpError(404, "not_found");
+  if (facts.mineStatus !== "active") throw new HttpError(401, "unauthorized");
+  if (facts.removed || facts.blockedEitherWay || facts.theirsStatus !== "active") throw new HttpError(404, "not_found");
+  const minute = facts.now.getUTCHours() * 60 + facts.now.getUTCMinutes();
+  const { areFriends, warmedUp, callerDeclaredAdult, calleeDeclaredAdult, eitherSuspended, calleeReceivesCalls, mutualConsent } = facts;
+  const eligibility = callRingEligibility({
+    areFriends, warmedUp, callerDeclaredAdult, calleeDeclaredAdult, eitherSuspended, calleeReceivesCalls, mutualConsent,
+    blockedEitherWay: facts.blockedEitherWay, calleeInQuietHours: isWithinQuietHours(facts.quietHours, minute),
+  });
   if (!eligibility.eligible) throw new HttpError(409, eligibility.reason, true);
-  return { friendship, callee };
+  const generation: RoomGeneration = {
+    nonce: facts.gen_nonce ?? null, sid: facts.gen_sid ?? null, provisioning: facts.gen_provisioning ?? null, cleanup: facts.gen_cleanup ?? false,
+  };
+  return { now: facts.now, acceptedAt: facts.prevAcceptedAt?.getTime() ?? null, generation };
 }
 
 export function registerCalls(app: FastifyInstance, services: Services): void {
@@ -400,14 +427,16 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
         SELECT * FROM calls WHERE state IN ('ringing','accepted')
           AND ((caller = $1 AND callee = $2) OR (caller = $2 AND callee = $1)) ORDER BY id FOR UPDATE
       `, [me, callee]);
-      // That was the last wait. A probed call must still be the same live call in the same room generation before any effect, expiry
-      // included (F-T-029-1782, 1784); then one decision re-reads settings, time and eligibility (F-T-029-1783).
-      if (probe && !(previous && probeMatches(probe, previous, await readGeneration(db, previous.id)))) {
+      // That was the last wait. One decision statement now (F-T-029-1783) reads everything the grant depends on, the previous call's
+      // room generation included, and its time stamps the expiry. Eligibility comes first (F-T-029-1881: a refusal that became true
+      // during a wait wins over the stale-probe conflict, as in main); then a probed call must still be the same live call in the same
+      // room generation before any effect, expiry included (F-T-029-1782, 1784).
+      const { now, acceptedAt, generation } = await decideRing(db, services, friendshipId, me, previous?.id);
+      if (probe && !(previous && probeMatches(probe, previous.id, acceptedAt, generation))) {
         throw new HttpError(409, "conflict", true);
       }
-      await decideRing(db, services, friendshipId, me);
       if (previous) {
-        const fresh = await expireCall(db, services, deliver, previous, await dbNow(db));
+        const fresh = await expireCall(db, services, deliver, previous, now);
         if (fresh.cleanupPending) throw new HttpError(503, "internal", true);
         if (fresh.state === "accepted") {
           if (!probe) throw new HttpError(409, "conflict", true);

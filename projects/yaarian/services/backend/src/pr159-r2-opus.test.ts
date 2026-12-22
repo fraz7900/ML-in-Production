@@ -4,7 +4,7 @@
 // became true during the wait (here the callee's receiving_off) is reported as a retryable conflict; main replies receiving_off.
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { PairLockScenario, type Suite, type User } from "./pair-lock-harness.js";
+import { PairLockScenario, type Suite } from "./pair-lock-harness.js";
 import type { Media } from "./rooms/media.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
