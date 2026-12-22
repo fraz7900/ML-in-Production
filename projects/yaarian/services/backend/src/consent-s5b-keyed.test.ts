@@ -1,11 +1,12 @@
 // T-029 S5b (consent/**): the legacy consent routes take the keyed classes of design section 3 and NO account row lock. Rows:
 //  - V's legacy GET (v1, v2), v2 confirm and legacy PUT complete while F's first mint with a third account is parked (the mint holds
 //    F's call row and no account row), and equal their idle twins (oracle 1 and 2); F's account row held FOR UPDATE by any
-//    transitional holder (S5a's report) never delays them either;
+//    synthetic holder never delays them either (no production route holds an account FOR UPDATE since S5d-2);
 //  - a held P exclusive still makes them wait (positive control: the pair key is the serialization point);
 //  - the warm-up sweep takes the pair keys only;
-//  - P-deadlock: the legacy GET and confirm queue behind a transitional account holder with the descending membership requests of
-//    the old three-account cycle (pair-lock-deadlock.test.ts), and no request fails;
+//  - P-deadlock: the legacy GET and confirm queue behind a synthetic account FOR UPDATE holder alongside descending membership
+//    requests (the retired three-account cycle is replaced by the advisory-key order tests in pair-lock-deadlock.test.ts), and no
+//    request fails;
 //  - the replay guard of confirm: two confirms with one receipt in flight together yield one 200 and one 409 (the account lock that
 //    serialized them on main is gone; the friendship row lock and, behind it, the UPDATE's generation condition replace it).
 import { randomUUID } from "node:crypto";

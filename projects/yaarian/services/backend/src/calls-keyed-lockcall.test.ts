@@ -157,7 +157,8 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
 
     // F-T-029-1661 (Opus repro pr158-opus-item1-no-account-fu): scope item 1 is "lockCall takes no account FOR UPDATE". The v3 GET above
     // reads no account row lock, so it cannot see it (it is green on main's lockCall too). V's block of F takes FOR KEY SHARE on
-    // F's account row (lockMembership), which conflicts with the account FOR UPDATE main's lockCall holds across F's parked mint.
+    // F's account row via the foreign-key check of the blocks INSERT (lockMembership dropped its explicit share in S5d-2), which
+    // conflicts with the account FOR UPDATE main's lockCall holds across F's parked mint.
     it("V's block of F completes while F's G-F mint is parked under lockCall (no account FOR UPDATE; red with main's lockCall)", async () => {
       const { f, v, callId } = await scenario();
       const [friend, viewer] = [s.role("friend"), s.role("viewer")];

@@ -16,6 +16,7 @@ const production = () => new Map(readdirSync(SRC, { recursive: true, encoding: "
 const pStatic = (sources: Map<string, string>) => s0Violations(sources).filter(({ rule }) => rule.startsWith("S5d-2"));
 const s09 = (sources: Map<string, string>) => s0Violations(sources).filter(({ rule }) => rule.startsWith("S0-9"));
 const s5c1 = (sources: Map<string, string>) => s0Violations(sources).filter(({ rule }) => rule.startsWith("S5c-1"));
+const s5d1 = (sources: Map<string, string>) => s0Violations(sources).filter(({ rule }) => rule.startsWith("S5d-1"));
 const s5b1 = (sources: Map<string, string>) => s0Violations(sources).filter(({ rule }) => rule.startsWith("S5b-1"));
 
 function mutate(file: string, from: string, to: string): Map<string, string> {
@@ -84,6 +85,15 @@ describe("S5d-2 (P-static): backend-wide no account row lock", () => {
     expect(s5c1(mutated)).not.toEqual([]);
   });
 
+  it("F-T-029-2601: rejects a CTE UPDATE accounts in calls/** and rooms/**", () => {
+    const cteUpdate = "WITH u AS (UPDATE accounts SET status = 'banned' WHERE id = $1 RETURNING id) SELECT id FROM u";
+    const callsMutated = mutate("calls/routes.ts", POST_KEY, `${POST_KEY}\n      await db.query(${JSON.stringify(cteUpdate)}, [me]);`);
+    expect(s09(callsMutated)).not.toEqual([]);
+    expect(s5c1(callsMutated)).not.toEqual([]);
+    const roomsMutated = append("rooms/sweep.ts", `export const bad = (db: never) => db.query(${JSON.stringify(cteUpdate)});`);
+    expect(s5d1(roomsMutated)).not.toEqual([]);
+  });
+
   it("S5b-1 catches unaliased first table followed by JOIN accounts (F-T-029-2465)", () => {
     const mutated = mutate("consent/routes.ts", 'await lockPairKeys(db, [row.account_a, row.account_b], "shared");',
       'await db.query("SELECT 1 FROM friendships JOIN accounts a ON a.id = friendships.account_a WHERE friendships.id = $1 FOR UPDATE OF a", [row.id]);');
@@ -106,7 +116,7 @@ describe("S5d-2 (P-static): backend-wide no account row lock", () => {
   it("follows calls inside deliver() callbacks", () => {
     const sources = append("db.ts", 'export async function hiddenDelete(db: never) { await db.query("DELETE FROM accounts WHERE id = $1", [1]); }');
     sources.set("chat.ts", `${sources.get("chat.ts")!}\nexport function wrap(deliver: any) { deliver([1], async () => { await hiddenDelete(null as never); }); }`);
-    expect(pStatic(sources)).not.toEqual([]);
+    expect(pStatic(sources).map(({ file }) => file)).toContain("chat.ts");
   });
 
   it("rejects shareAccountRows restored in safety/routes.ts or lockMembership", () => {
@@ -120,5 +130,11 @@ describe("S5d-2 (P-static): backend-wide no account row lock", () => {
 
   it("ignores DELETE/LOCK/accounts mentioned only in comments or plain SELECTs", () => {
     expect(pStatic(append("chat.ts", `// DELETE FROM accounts WHERE id = $1\nexport const ok = (db: never) => db.query("SELECT id, handle FROM accounts WHERE id = $1", [1]);`))).toEqual([]);
+  });
+
+  it("F-T-029-2604: accepts ordinary text such as 'could not lock both accounts'", () => {
+    const msg = 'export const refuse = () => { throw new Error("could not lock both accounts"); };';
+    expect(s0Violations(append("chat.ts", msg))).toEqual([]);
+    expect(s0Violations(append("calls/routes.ts", msg))).toEqual([]);
   });
 });

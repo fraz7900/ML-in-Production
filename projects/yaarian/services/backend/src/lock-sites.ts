@@ -22,9 +22,9 @@ const ACCOUNT_FU = /\bFROM accounts\b[^`;]*FOR (?:NO KEY )?UPDATE/;
 // Every helper that locks account rows, in any mode, and the statements that lock them without a FOR clause (S0-9, S5c-1, S5d-2).
 const DELETED_ACCOUNT_HELPERS = ["lockAccounts", "lockFriendship", "lockActiveFriendship", "activeFriendship", "shareAccountRows"];
 const ACCOUNT_LOCKERS = [...DELETED_ACCOUNT_HELPERS, "lockMembership"];
-const ACCOUNT_GLOBAL_WRITE = /(?:^|[\s)])DELETE\s+FROM\s+(?:ONLY\s+)?(?:\w+\.)?accounts\b|(?:^|[\s)])LOCK\s+(?:TABLE\s+)?(?:ONLY\s+)?[^;]*\baccounts\b|(?:^|[\s)])INSERT\s+INTO\s+(?:\w+\.)?accounts\b.*\bON\s+CONFLICT\b.*\bDO\s+UPDATE\b/i;
-const ACCOUNT_WRITE = new RegExp(`(?:^|[\\s)])UPDATE\\s+(?:ONLY\\s+)?(?:\\w+\\.)?accounts\\b|${ACCOUNT_GLOBAL_WRITE.source}`, "i");
-// The reviewed functions that may take an account row FOR NO KEY UPDATE outside lockAccounts (the own-row class, design section 3
+const ACCOUNT_GLOBAL_WRITE = /(?:^|[\s)])DELETE\s+FROM\s+(?:ONLY\s+)?(?:\w+\.)?accounts\b|^LOCK\s+(?:TABLE\s+)?(?:ONLY\s+)?[^;]*\baccounts\b|(?:^|[\s)])INSERT\s+INTO\s+(?:\w+\.)?accounts\b.*\bON\s+CONFLICT\b.*\bDO\s+UPDATE\b/i;
+const ACCOUNT_WRITE = new RegExp(`(?:^|[\\s()])UPDATE\\s+(?:ONLY\\s+)?(?:\\w+\\.)?accounts\\b|${ACCOUNT_GLOBAL_WRITE.source}`, "i");
+// The reviewed functions that may take an account row FOR NO KEY UPDATE (the own-row class, design section 3
 // "Own settings"): the own-settings handler. Anything else needs a new, reviewed entry here (D-203 item 3).
 const OWN_ROW_FUNCTIONS = ["PUT /V1/ME/CALL-SETTINGS"];
 const OWN_ROW_STATEMENT = /^SELECT \w+ FROM accounts WHERE id = \$1 FOR NO KEY UPDATE$/i;
@@ -272,7 +272,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       const before = code.slice(0, lock.start);
       const keyed = A_SHARED.test(before) || (keyFn !== undefined && new RegExp(`\\b${keyFn.name}\\(`).test(before));
       if (!keyed || !((legacyFixture && segment.name === "lockAccounts") || isOwnRow(segment, code, lock))) {
-        out.push(violation("S0-1 account FOR UPDATE outside lockAccounts, or not after the shared keys", segment, segment.name));
+        out.push(violation("S0-1 account FOR UPDATE outside the reviewed own-row class, or not after the shared keys", segment, segment.name));
         break;
       }
     }
@@ -469,7 +469,10 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   // S5d-2 (T-029, P-static): backend-wide rule. No production file takes an explicit account row lock (except S0-1's reviewed
   // own-row FOR NO KEY UPDATE sites), a table LOCK touching accounts, DELETE FROM accounts, INSERT INTO accounts ... ON CONFLICT
   // DO UPDATE, or any deleted account-lock helper (or alias), directly or through any callee including deliver() callbacks.
-  // Textual limits (D-207): statements split across literals, dynamic SQL, MERGE and duplicate callee names are not parsed.
+  // Textual limits (D-207): statements split across literals, dynamic SQL, MERGE, TRUNCATE accounts, duplicate callee names,
+  // `(DELETE FROM accounts` and `(INSERT INTO accounts ... ON CONFLICT ... DO UPDATE` in a CTE, comma joins inside a CTE
+  // (commas count only at depth 0), commas after `JOIN ... ON`, `FROM (accounts a JOIN ...)`, and SQL comments inside `FOR UPDATE`
+  // are not parsed.
   if (!legacyFixture) {
     const deletedHelpers = new Set([...DELETED_ACCOUNT_HELPERS, ...aliasesOf(DELETED_ACCOUNT_HELPERS)]);
     const violatesGlobal = (segment: Segment) => {

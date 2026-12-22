@@ -1,7 +1,8 @@
-// T-029 S5a (safety/**): the report path takes A S, P S and the transitional account KEY SHARE (never an account FOR UPDATE), and
-// reports.call_id references call_refs, so a report's foreign-key check no longer waits on the call row's FOR UPDATE.
+// T-029 S5a/S5d-2 (safety/**): the report path takes A S and P S (no explicit account row lock since S5d-2; the account KEY SHARE
+// comes only from the foreign-key check of the reports INSERT), and reports.call_id references call_refs, so a report's foreign-key
+// check no longer waits on the call row's FOR UPDATE.
 // Rows: H-104 (F's call report parked AFTER its INSERT; V's GET call and V's token complete and equal their idle twins), the
-// report FK against a held call row, the preserved party check, and the lock-order guard that keeps the account KEY SHARE (D-215).
+// report FK against a held call row, the preserved party check, and the ascending A(x) advisory-key order guard (OQ-6).
 import { newOpaqueId } from "@yaarian/shared";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 

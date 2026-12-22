@@ -7,7 +7,8 @@ import { isolatedDatabase, skipDbTests } from "./test-db.js";
 // T-029 S5d-2 (D-233, D-155 item 2): `lockAccounts` and `shareAccountRows` are gone, so the legacy raw-`FOR UPDATE` cycle
 // cannot occur in production. Each property the retired cycle guarded is now protected here and in the named suites:
 //  - Pair-key order across three accounts (A(x) = (0, lock_seq) ascending, then P(lo, hi)): the tests below (three-account
-//    `lockMembership` schedule and the deterministic A(low)->A(high) exclusive-holder schedule, red on ORDER BY lock_seq DESC).
+//    overlap where B-C and A-B wait on A(b) while C->A completes, and the deterministic A(low)->A(high) exclusive-holder schedule,
+//    red on ORDER BY lock_seq DESC).
 //  - Block against request (and accept/chat/call): `pair-lock.test.ts` ([S0-2][161.1..4] and the 7-way [S0-5][P-deadlock]).
 async function membershipHolder(role: Role, a: string, b: string): Promise<string> {
   return transact(role.pool, async (db) => {
@@ -18,7 +19,7 @@ async function membershipHolder(role: Role, a: string, b: string): Promise<strin
 const failureCode = (error: unknown) => (error as { code?: string }).code ?? "error";
 
 for (const operation of ["block", "request"] as const) {
-  it.skipIf(skipDbTests)(`P-deadlock: descending ${operation} vs two ascending membership locks across three accounts`, async () => {
+  it.skipIf(skipDbTests)(`P-deadlock: three accounts, C->A ${operation} completes while B-C and A-B wait on A(b)`, async () => {
     const suite = await isolatedDatabase();
     const s = new PairLockScenario(suite);
     try {
@@ -38,17 +39,27 @@ for (const operation of ["block", "request"] as const) {
         expect(accepted.statusCode).toBe(200);
       }
       const [gate, first, second, third] = [s.role("gate"), s.role("bc"), s.role("ab"), s.role("ca")];
-      // Hold A(b) exclusive so B-C and A-B queue on B; descending C->A waits behind A(a) (no account row lock, no cycle).
+      // Hold A(b) exclusive so B-C and A-B both queue on A(b). A three-way wait behind A(b) is impossible here: A keys are shared,
+      // so C->A does not wait behind A-B's shared A(a) and never touches A(b). Its strongest overlap is running C->A while B-C and
+      // A-B are both parked on A(b); at head C->A completes at once (mutant: lockMembership taking A(x) exclusive in argument order
+      // parks A-B holding A(a) exclusive, so C->A couples behind A-B and this assertion goes red).
       const held = await s.hold(gate, [["SELECT pg_advisory_xact_lock(0, $1)", [midSeq]]]);
       const one = await s.park(first, () => membershipHolder(first, b!.accountId, c!.accountId), gate);
       const two = await s.park(second, () => membershipHolder(second, a!.accountId, b!.accountId), gate);
-      const sendThird = () => operation === "block"
+      const waitedOnB = async (role: Role) => (await suite.pool.query(
+        "SELECT locktype, mode, classid::int8 AS classid, objid::int8 AS objid FROM pg_locks WHERE NOT granted AND pid = ANY($1)",
+        [await s.blockedBackends(role, gate)])).rows;
+      expect(await waitedOnB(first)).toEqual([{ locktype: "advisory", mode: "ShareLock", classid: "0", objid: String(midSeq) }]);
+      expect(await waitedOnB(second)).toEqual([{ locktype: "advisory", mode: "ShareLock", classid: "0", objid: String(midSeq) }]);
+      const thirdVerdict = await s.observe(third, second, () => operation === "block"
         ? s.send(third, "POST", "/v1/blocks", c, { accountId: a!.accountId })
-        : s.send(third, "POST", "/v1/friend-requests", c, { to: a!.accountId, introPromptId: "new_here" });
+        : s.send(third, "POST", "/v1/friend-requests", c, { to: a!.accountId, introPromptId: "new_here" }));
+      expect(thirdVerdict.kind).toBe("completed");
+      expect([one.done, two.done]).toEqual([false, false]);
+      const thirdStatus = thirdVerdict.kind === "completed" ? (await thirdVerdict.response).statusCode : undefined;
       await held.release();
-      const thirdRun = sendThird();
-      const outcomes = await Promise.all([one.promise, two.promise, thirdRun.then((reply) => reply.statusCode)]
-        .map((result) => (result as Promise<string | number>).catch(failureCode)));
+      const outcomes = await Promise.all([one.promise, two.promise, Promise.resolve(thirdStatus)]
+        .map((result) => (result as Promise<string | number | undefined>).catch(failureCode)));
       if (operation === "block") {
         const result = await suite.pool.query(`SELECT state,
           (SELECT count(*)::int FROM blocks) AS blocks,
