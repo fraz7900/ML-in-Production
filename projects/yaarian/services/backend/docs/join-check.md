@@ -74,8 +74,9 @@ Event E names room R (the exact `CallId`), room SID Rs, identity I, participant 
    lock, then `rooms([R])` (§4.1) returns the current room's SID and metadata, absence, or an error. An error is a
    check error (§1). Under the lock (step 3), if the retained generation differs from that snapshot, the probe is
    outdated: retry from step 2 within the lock budget; no RPC runs under the lock (F-T-019-108).
-3. **Lock** with `lockCall` (ordered account locks, then call row), `expireCall` with fresh DB time, final
-   `dbNow < callDeadline`. Expire and queue cleanup if the deadline passed. Lock wait budget (F-T-019-107):
+3. **Lock** in `lockCall`'s order: the pair keys shared (A S, P S), then the call row `FOR UPDATE`, and no account row
+   lock (T-029 S5d-1). The check takes these first, each wait bounded by what is left of the budget, and `lockCall`
+   then re-enters them. Then `expireCall` with fresh DB time, final `dbNow < callDeadline`. Expire and queue cleanup if the deadline passed. Lock wait budget (F-T-019-107):
    `JOIN_CHECK_LOCK_WAIT_MS`, default `2 × RPC_TIMEOUT_MS + 1000` (5 s). On the T-016 head the only live-call lock
    holders that make an RPC (token route and `prepareRoom`) hold the lock across one 2 s probe; `cleanRoom` holds it
    longer, but only for calls whose joins are denied anyway. A lock timeout retries the check within the budget;
