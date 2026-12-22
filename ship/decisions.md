@@ -4470,3 +4470,14 @@ six are the recommended options"). The operator's message, quoted:
   - No new Neon, Carbon or Helium agent until the operator says the guard test has passed. The shadow re-reviews of #159-#162 wait too.
   - Neon ae5237be may finish its #164 review; the result is advisory.
   - The orchestrator does not touch the agy-guard-test agents or answer their permission requests.
+
+## D-230 (2026-12-21 22:41 EST): orchestrator (spec owner), on a design-consultant answer: T-029 S5c legacy-order test
+
+- Asked by the S5c implementer (89fde368); consultant 6807513c (Opus, read-only, no tests run). This is not a human decision.
+- Facts: the legacy-order test in `calls-keyed-lockcall.test.ts` holds an account row FOR UPDATE and then locks the call row. After S5b no route does that. Without the account share, that schedule always ends in 40P01 through the foreign-key check of the `call_participants` INSERT, so it cannot stay green unchanged.
+- Decision (option A, D-155 item 2):
+  - The holder becomes the real membership lock (`lockMembership`, then the call row FOR UPDATE), as a block does. Both final assertions stay unchanged.
+  - A new `pg_locks` assertion proves that the mint waits on the pair key. The test is renamed to say what it now covers: pair keys before the call row.
+  - It is green before and after S5c, so the evidence is mutants, which must be run: M1 (call FU before the pair keys) and M2 (no pair keys) turn it red. M3 (`lockAccounts` back in POST) must turn the 1641 create case red, because that case now carries the original hazard.
+  - The FOR UPDATE probe control is inverted (F and G rows can be locked while the mint is parked), with a call-row 55P03 control, and POST gets the same probe.
+- For S5d: `join-check.test.ts` F-T-019-1201 and the `call-refs-reports.test.ts` legacy-holder test depend on the remaining shares and will need the same treatment.
