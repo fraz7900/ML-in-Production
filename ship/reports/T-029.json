@@ -3,42 +3,50 @@
   "task": "T-029",
   "status": "done",
   "agent": {
-    "role": "implementer",
-    "provider": "claude4/claude-sonnet-5-6",
-    "agent_id": "56b44fa4-2aa1-46b5-a30e-c899c04a0d88"
+    "role": "worker",
+    "provider": "claude-default/claude-sonnet-5-6",
+    "agent_id": "559bfb7f-835d-4325-b6b5-c36a5c2af2e6"
   },
-  "branch": "agent/T-029-s5b-fix1",
-  "head_commit": "26efbb2d20ff2d8be66958200095746350a776aa",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s5b",
+  "branch": "agent/T-029-s5c-drop-ks-calls",
+  "head_commit": "f192f68f1e89ffabd2209f1272453d637814670a",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s5c",
   "files_changed": [
-    "projects/yaarian/services/backend/README.md",
-    "projects/yaarian/services/backend/src/consent-receipts.test.ts",
-    "projects/yaarian/services/backend/src/consent-s5b-dispatch.test.ts",
-    "projects/yaarian/services/backend/src/consent-s5b-fix1.test.ts",
-    "projects/yaarian/services/backend/src/consent-s5b-keyed.test.ts",
-    "projects/yaarian/services/backend/src/consent/confirmation.ts",
-    "projects/yaarian/services/backend/src/consent/facts.ts",
-    "projects/yaarian/services/backend/src/consent/routes.ts",
-    "projects/yaarian/services/backend/src/lock-sites.consent-s5b.test.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
     "projects/yaarian/services/backend/src/lock-sites.ts",
-    "projects/yaarian/services/backend/src/pair-lock-deadlock.test.ts"
+    "projects/yaarian/services/backend/src/lock-sites.calls-s5c.test.ts",
+    "projects/yaarian/services/backend/src/lock-sites.calls-lockcall.test.ts",
+    "projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts",
+    "projects/yaarian/services/backend/src/pr159-opus.test.ts",
+    "projects/yaarian/services/backend/src/join-schedule.test.ts",
+    "projects/yaarian/services/backend/src/consent-s5b-keyed.test.ts",
+    "projects/yaarian/services/backend/src/consent-s5b-guards.test.ts",
+    "projects/yaarian/services/backend/src/consent-s5b-fix1.test.ts"
   ],
   "commands_run": [
-    "npm run typecheck",
-    "npm run lint",
-    "npx vitest run --no-file-parallelism (backend, shared)",
-    "npm test (mobile)",
-    "bash scripts/check.sh",
-    "gh pr checks 164"
+    "npm run typecheck (exit 0)",
+    "npm run lint (exit 0)",
+    "npx vitest run --no-file-parallelism (backend)",
+    "npm test -w @yaarian/shared",
+    "npm test -w @yaarian/mobile",
+    "bash scripts/check.sh (exit 0)"
   ],
-  "test_output_tail": "S5b fix pass 1, PR #164 head 26efbb2 (merge of main 53038b7). Backend full serial: 1186 passed, 2 failed, 15 skipped of 1203 (117 files passed, 2 failed, 1 skipped). Reds, all timeouts: consent-ordering-migration backfill test (5 s), room-generation migration-010 test (5 s) and its beforeAll hook (15 s, 5 tests skipped); rerun alone 1/1 and 6/6 passed. Shared 331/331. Mobile 1057 passed, 10 todo. scripts/check.sh exit 0. CI on 26efbb2: check 3.11, check 3.12, yaarian pass. Not verified: Opus expiry and stale-receipt probes against the fix; message-list, lost-edge and queued-event variants of 2443 on main; client handling of the superseded-offer 409. dcg 290180 (a redirect to a variable path, file written with the Write tool instead).",
-  "metrics_files": [],
+  "test_output_tail": "backend serial: 120 files passed, 1 skipped; 1232 tests passed, 10 skipped; 816 s; no red, no rerun. shared 331/331. mobile 104 suites, 1057 passed, 10 todo. check.sh exit 0. keyed+guards+fix1 repeated 5x: 39/39.",
+  "metrics_files": [
+    "head=f192f68f1e89ffabd2209f1272453d637814670a",
+    "lines_production=+7/-9",
+    "lines_tests=+294/-57",
+    "lines_scanner=+48/-20",
+    "backend=1232_passed_10_skipped",
+    "shared=331",
+    "mobile=1057_passed_10_todo"
+  ],
   "assumptions": [
-    "Legacy PUT keeps several reads before its last wait: era row FOR SHARE and P EXCLUSIVE are held from before the first read to COMMIT. Design consult (design-opus-claude5, agent 7c05beb9) agreed; accepted by the orchestrator in D-236.",
-    "Size accepted as test-heavy (D-236). Against main 53038b7: production +68 -30, tests +981 -35, test-only scanner lock-sites.ts +28 -7, README +1 -1.",
-    "2401 remaining case: a confirm that commits after the read, or between PUT's commit and its own event, leaves a stale offer; the receipt answers 409 and a fresh GET recovers.",
-    "Backlog, no code change: 2402; textual scan limits from 2403 (split string literal, redeclared callee name); possible v3 mint state/generation skew (read only, unverified)."
+    "S5c slice. No design consult: S0-9/S5c-1 keep following only in-transaction callees. Following deliver() callbacks (as S5b-1 does) flags the real POST: callback -> room cleanup -> repairStaleRoom re-evaluation -> join check attempt -> shareAccountRows, the join check's own transaction (S5d-1). Orchestrator decides; S5d-2's whole-backend P-static would supersede it.",
+    "Reviewers' #164 artifact tests were ported into the real test files, not run as files; red shown with equivalent mutants. 2465 left to the backlog.",
+    "dcg 686252 (core.git:checkout-ref-discard): git rev-parse 26efbb2^{tree} origin/main^{tree} && git checkout --ours -- <calls-keyed-lockcall.test.ts> <consent-s5b-keyed.test.ts> && git add ... && git commit -q --no-edit && git log ... . Not allow-onced; the two merge conflicts were then resolved by hand with the Edit tool (both sides committed).",
+    "dcg 271992: cat > ../../data/s5c/trace.mjs <<'EOF' ... EOF then node ../../data/s5c/trace.mjs (heredoc dcg could not segment). Not run; the call chain was traced with a temporary log line in lock-sites.ts, removed before commit.",
+    "dcg 506573 (core.filesystem:credential-file-write): W=$PWD && C=$W/data/s5c/base/projects/yaarian && mkdir -p ... && cp -R ... && for f in package.json tsconfig.base.json DEPENDENCIES.md; do cp projects/yaarian/$f $C/$f; done && ... (scratch copy to run reviewer tests). Not run; dropped."
   ],
   "open_questions": [],
-  "written_at": "2026-12-22T04:55:33.367756+00:00"
+  "written_at": "2026-12-22T07:16:20.141638+00:00"
 }
