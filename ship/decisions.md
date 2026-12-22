@@ -4541,3 +4541,18 @@ six are the recommended options"). The operator's message, quoted:
   - Carbon gets short, scoped questions with named files, after Helium or Sonnet has gathered the facts and written the draft. This narrows the Carbon use in D-234.
   - The running T-028 Carbon task (fab38d29) was briefed for a long document with wide reading, so it is cut back to its opinion.
   - Unchanged: Opus and Astra reviews.
+
+## D-238 (PENDING; asked 2026-12-21 23:54 EST): #164 (T-029 S5b) Astra review stopped by OpenAI's content filter
+
+- Asked by: the orchestrator.
+- Facts:
+  1. #164 (T-029 S5b, CRITICAL, `consent/**`) is at head 26efbb2 with green CI. It fixes three reproduced regressions. An Opus round-2 review is running at that head.
+  2. The Astra review (agent c460e0e6, seat codex-work) ended with: "This content was flagged for possible cybersecurity risk." It produced no verdict, so it counts as not run.
+  3. The task was an ordinary review of our own database locking code. This is the second flag: on 2026-12-21 the #160 review 2cbefe51 was flagged, and a fresh review of the same PR (d958357a, codex-work) then completed.
+  4. codex-work is the only Astra seat with weekly quota until 2026-12-26 (about 76% used before this run).
+  5. The merge rule needs an Astra PASS at the head. #164 blocks S5c, S5d-1 and S5d-2, which finish T-029.
+  6. OpenAI offers "Daybreak" access for authorised security work. Only the account holder can apply.
+- Q1. How does #164 get its Astra review?
+  - **(a) RECOMMENDED:** ONE fresh Astra run on codex-work with an accurate, plainly worded brief (a correctness review of database locking in our own pull request). If it is flagged again, no more runs: the question comes back to the human. In parallel, the human applies for Daybreak access for the codex-work account.
+  - **(b)** No retry. #164 and the rest of T-029 wait until Daybreak access is granted.
+  - **(c)** Waive Astra for #164: the human merges it by hand on an Opus PASS. This drops a required review on a critical path, so it needs the human's own explicit answer and is not covered by the standing "take your RECOMMENDED options" instruction.
