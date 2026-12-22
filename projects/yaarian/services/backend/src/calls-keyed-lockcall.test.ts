@@ -184,16 +184,21 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
       if (verdict.kind === "completed") expect([twin.statusCode, (await verdict.response).statusCode]).toEqual([201, 201]);
     });
 
-    // F-T-029-1703 and 1721, re-targeted by S5a (D-155 item 2, a schedule change): the report no longer takes an account FOR UPDATE
-    // (it takes the same KEY SHARE as the mint), so it cannot show that F's mint holds G's account row. The control is now the
-    // route that still takes the account FOR UPDATE until S5b: V's legacy consent GET of the V-G friendship (activeFriendship -> lockAccounts).
-    // G's row is held only by lockCall's share, so the control uses the V-G friendship.
-    it("positive control: V's legacy consent GET of the V-G friendship is coupled to F's parked mint (the account key share is held)", async () => {
-      const { g, v } = await parkedMint();
-      const vg = await s.callEnabled(v, g);
-      const viewer = s.role("viewer");
-      const verdict = await s.observe(viewer, s.role("friend"), () => s.send(viewer, "GET", `/v1/friendships/${vg}/call-consent`, v), undefined, 1_500);
-      expect(verdict).toEqual({ kind: "coupled", blockedBy: "friend" });
+    // F-T-029-1703 and 1721, re-targeted by S5a and again by S5b (D-155 item 2, a schedule change): no route takes an account FOR UPDATE
+    // any more (the report took the mint's KEY SHARE in S5a, the legacy consent routes took the pair keys in S5b), so the control is a
+    // probe: a FOR UPDATE on G's account row, with a short lock timeout, cannot be granted while F's mint is parked, which shows
+    // that the mint holds G's account row (its transitional key share) until S5c removes it.
+    it("positive control: a FOR UPDATE probe on G's account row waits for F's parked mint (the account key share is held)", async () => {
+      const { g } = await parkedMint();
+      const probe = await s.role("probe").pool.connect();
+      try {
+        await probe.query("BEGIN");
+        await probe.query("SET LOCAL lock_timeout = '1s'");
+        await expect(probe.query("SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [g.accountId])).rejects.toMatchObject({ code: "55P03" });
+      } finally {
+        await probe.query("ROLLBACK").catch(() => undefined);
+        probe.release();
+      }
     });
 
     it("positive control: a conflicting lock held by F's side makes V wait", async () => {
