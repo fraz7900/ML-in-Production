@@ -4266,7 +4266,7 @@ six are the recommended options"). The operator's message, quoted:
   POST decision-flow rework those findings required.
 - Decision: accepted as test-heavy, with no split, as in D-212 and D-217. The round-2 reviewers get the delta 23b048f..885c55f.
 
-## D-220 (PENDING, asked 2026-12-21 20:16 EST): #159 (T-029 S3b) after round 2: F-T-029-1783
+## D-220 (ANSWERED, see D-222; asked 2026-12-21 20:16 EST): #159 (T-029 S3b) after round 2: F-T-029-1783
 
 - Asked by the orchestrator (claude3), under review protocol 4.4 (round 2 is done; a MAJOR is open and the reviewers
   disagree).
@@ -4308,3 +4308,18 @@ six are the recommended options"). The operator's message, quoted:
 - Noted for the round-2 reviewers: the mint precheck (`rooms/mint-precheck.ts`) pins the call state to "accepted",
   so only relationship reasons can refuse before the probe. A call past its deadline skips the precheck and takes the
   locked path, which keeps main's expiry and cleanup 503 ordering.
+
+## D-222 (2026-12-21 20:27 EST): answer to D-220 Q1 (#159)
+
+- Channel: relayed by the operator under the human's standing instruction "take your RECOMMENDED options". The human
+  can override. The operator's message, quoted: "Operator 20:27 EST: D-220 answered (a) RECOMMENDED under the
+  standing instruction (human can override). One narrow pass on F-T-029-1783 only, plus the trivial 1861/1882 guard
+  and 1881 (same lines). Commit Astra's 1783 repro (pr159-r2-astra.test.ts -t 1783) first, as a failing test. Then
+  ONE narrow check from Astra (codex-work, not codex-personal/academic: weekly 98%/99%) and ONE from Opus, limited to
+  those IDs, at the new head. No waiver of the no-FAIL-at-head rule: #159 merges via the standing rule only if both
+  records at the final head are PASS."
+- Answer: (a).
+- What it changes:
+  - The narrow pass already running (c8dbf0a9, on the separate branch agent/T-029-s3b-1783) becomes the #159 pass. Its
+    commits move onto agent/T-029-s3b-call-create.
+  - Then one narrow check from Astra (codex-work) and one from Opus, limited to 1783, 1881 and 1861/1882.
