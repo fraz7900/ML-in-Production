@@ -2283,3 +2283,4 @@ WSL (as your normal user):
   - S5d rooms/** plus db.ts/friends.ts (drop the KS from the join check and lockMembership, delete the account-lock helpers, P-static: no account row locks).
   S5a starting on claude4.
 - 20:54 Dec 21: seat monitor. claude-default: Sonnet 96a7ee27 takes the test-only backlog item F-T-029-2221 (commit Opus's decideRing race test; make the old 1783 repro non-vacuous), branch agent/T-029-2221-race-test from 83ce52f. Running: S5a d16d30f0 (claude4) and 2221 96a7ee27 (claude-default).
+- 20:57 Dec 21: 2221 pushed at 4a201e0 (tests only); opened as PR #161. Reviews: Astra 5a833c1e (codex-work, medium), Opus 9539fb96 (claude5, medium). Leftover for the human (deletion, about 1 GB): t-029-2221/projects/yaarian/data/{mut-M1,mut-M2,cache}; agent-scratch-clean refused them (not under the worktree-root data/<name>).
