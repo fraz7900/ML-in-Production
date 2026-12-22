@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "FAIL",
+  "reviewed_head": "9319a466291eabb99d93a2eef40c713cec5e2efe",
+  "base": "83ce52fbfa51fc97a1574b762335f1aa97217ad5",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "edababa5-89b7-4312-8cc0-d00acaf6b9f0"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-22T02:22:04.795274+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "PR #162 round 2 at 9319a46. Delta from 7385e5f and full diff from origin/main d9654cc match the inputs. Merge base 83ce52f. All 194 tests passed in ten single-file runs including join-schedule (133) and pr145-r2-astra-scan (10). The four TypeScript repros match the originals. Migration files serialize on one maintenance client before serving or starting jobs (db.ts:113-124, app.ts:191-212). New readers can queue through backfill and FK validation until commit. Migration statements have a 60 s cap, foreground statements 12 s. Large-table duration was not measured. F-T-029-2302 remains gating under oracle 107.",
+    "findings": [
+      {
+        "id": "F-T-029-2301",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/022_call_refs.sql",
+        "line": 9,
+        "title": "Migration 022 can deadlock with an in-flight call POST",
+        "evidence": "On real PostgreSQL the previous-call FOR UPDATE, queued ACCESS EXCLUSIVE, then POST INSERT schedule committed both transactions and populated call_refs. An additional run with a second migrator waiting on the advisory lock and a foreground SELECT queued on calls completed in 1.84 s including setup. No new startup cycle observed.",
+        "test": "ship/reports/review-artifacts/T-029/pr162-astra-migration.test.ts and ship/reports/review-artifacts/T-029/pr162-r2-astra-startup.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2302",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "not-fixed",
+        "file": "projects/yaarian/services/backend/src/call-refs-reports.test.ts",
+        "line": 38,
+        "title": "H-104 still accepts unequal signed lifetimes between idle and parked requests",
+        "evidence": "The original signed canSubscribe true/false mutant now fails at line 113. The header, serverUrl and video grant including room are compared. Oracle 107 still requires equal lifetime relative to ingress. Lines 34-38 check only a broad window and matching expiresAt, then discard exp, nbf, iat and jti. Changing only the parked request's TTL gave signed exp minus nbf of 60 s idle and 10 s parked, yet H-104 passed. Check exp against the configured TTL and deadline from each request's time, allowing rounding. Validate nbf and any iat against issuance and preserve claim presence. This is an oracle defect, with no observed difference in production grants.",
+        "test": "ship/reports/review-artifacts/T-029/pr162-astra-token.py and ship/reports/review-artifacts/T-029/pr162-r2-astra-exp.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2303",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 367,
+        "title": "S0-11 accepts a report that locks only the reporter",
+        "evidence": "Both original single-element [me] mutations now trigger S0-11, independently in lockPairKeys and shareAccountRows. The unmodified route passes.",
+        "test": "ship/reports/review-artifacts/T-029/pr162-astra-scan.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2321",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/022_call_refs.sql",
+        "line": 9,
+        "title": "Concurrent backfill needs a regression test for removal of the calls lock",
+        "evidence": "The committed concurrent-insert test passed. Removing only the initial lock in a disposable copy failed at line 59 with [] instead of ['call_inflight'].",
+        "test": "ship/reports/review-artifacts/T-029/pr162-opus-2321-backfill-concurrent.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2322",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 369,
+        "title": "S0-11 accepts a report route that also takes P exclusive (an extra lockPairKeys exclusive, or lockMembership) or a call row FOR UPDATE",
+        "evidence": "The three original mutants each trigger S0-11. An extra exclusive pair key, lockMembership and a calls FOR UPDATE were all rejected.",
+        "test": "ship/reports/review-artifacts/T-029/pr162-opus-2322-s011-gaps.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2341",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 363,
+        "title": "S0-11 checks distinct spellings without checking the report pair",
+        "evidence": "With const reporter = me, changing either helper argument to [me, reporter] leaves the target out and returns zero violations in both cases. Match the route bindings me and target in each array, allowing either order. The current production route supplies both.",
+        "test": "ship/reports/review-artifacts/T-029/pr162-r2-astra-ids.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
