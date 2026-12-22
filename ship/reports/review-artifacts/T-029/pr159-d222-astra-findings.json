@@ -1,0 +1,54 @@
+{
+  "summary": "PR #159 D-222 narrow review of 885c55f..1a9a10eb7cea681ef7aa741b4e289a2f015257bb. Both saved repros failed at 885c55f and their committed versions passed at head. Single-file regressions passed in calls-keyed-create (6), calls-s3a-round1 (5), join-schedule (133) and pr145-r2-astra-scan (10). No new delta findings.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-029-1783",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+      "line": 434,
+      "title": "POST combines stale receive settings with later expiry",
+      "evidence": "At 885c55f the settings PUT returned 200 during the live ring and POST returned 201 with expired and ringing rows. Head returned 409 with only the original call. After FOR UPDATE (426–429), one statement (366–382) reads the previous ID and accepted_at, room generation, eligibility, settings and one materialized time. The state and ring_expires_at columns come from the locked row and cannot change before expiry. Line 439 passes the decision time to expireCall. The later ringStart only dates a new ring. A scratch run that paused delivery of the new decision result until after expiry also returned 409 and kept the original ringing row.",
+      "test": "npx vitest run src/pr159-r2-astra.test.ts -t 1783. Additional check in scratch used the saved repro with the SQL hook changed to WITH t AS MATERIALIZED, required paused=true and asserted the sole state was ringing.",
+      "decision": "D-222"
+    },
+    {
+      "id": "F-T-029-1881",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+      "line": 435,
+      "title": "Probe mismatch masks a new eligibility refusal",
+      "evidence": "The decision at 434 throws the eligibility refusal before probeMatches at 435. Ending the probed call and disabling receiving during occupied produced 409 conflict at 885c55f and 409 receiving_off at head.",
+      "test": "npx vitest run src/pr159-r2-opus.test.ts -t 1881",
+      "decision": "D-222"
+    },
+    {
+      "id": "F-T-029-1861",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pr159-astra.test.ts",
+      "line": 12,
+      "title": "Astra database setup ignores the test opt-out",
+      "evidence": "describe.skipIf(skipDbTests) encloses the isolatedDatabase hook and all four tests. With the opt-out set, Vitest skipped the suite and all four tests.",
+      "test": "YAARIAN_DB_TESTS=0 npx vitest run src/pr159-astra.test.ts",
+      "decision": "D-222"
+    },
+    {
+      "id": "F-T-029-1882",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/pr159-astra.test.ts",
+      "line": 12,
+      "title": "Astra repros run despite the database opt-out",
+      "evidence": "Same guard as 1861. The whitespace-insensitive diff preserves all assertions. Four skipped with YAARIAN_DB_TESTS=0 and four passed with YAARIAN_DB_TESTS=1.",
+      "test": "YAARIAN_DB_TESTS=0 npx vitest run src/pr159-astra.test.ts",
+      "decision": "D-222"
+    }
+  ]
+}
