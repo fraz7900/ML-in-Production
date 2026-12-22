@@ -404,7 +404,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     const keyCall = new RegExp(`\\b${keyFn.name}\\s*\\(([^)]*)\\)`).exec(text);
     const rowLock = /FROM calls\b[^`;]*FOR UPDATE/.exec(text);
     const ordered = keyCall && /"shared"/.test(keyCall[1]!) && rowLock && rowLock.index > keyCall.index;
-    if (!ordered || reaches(joinAttempt, accountLocked)) {
+    if (!ordered || ACCOUNT_FU.test(text) || reaches(joinAttempt, accountLocked)) {
       out.push(violation("S0-10 the join check prelock takes the pair keys shared, then the call row FOR UPDATE, and no account row lock or account-lock helper",
         joinAttempt, joinAttempt.name));
     }

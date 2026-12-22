@@ -1,6 +1,7 @@
 // T-029 S3a round-1 fixes (Astra review of PR #158, repros committed as tests first).
 // F-T-029-1641: the first mint (call FU, then the call_participants insert's implicit KEY SHARE on the account) must not deadlock
-// with a call create, a report or a join check, which hold the account row and wait on the call.
+// with a call create, a report or a join check. Historically those held an account row share and waited on the call; call create
+// dropped it in S5c, the join check in S5d-1 and the report in S5d-2.
 // F-T-029-1643: the ring's socket authorization takes A and P before the recipient's session row (design section 3).
 import { processInboxEvent } from "./rooms/join-check.js";
 import type { Services } from "./services.js";
