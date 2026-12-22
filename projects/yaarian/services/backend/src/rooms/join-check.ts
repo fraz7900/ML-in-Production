@@ -4,7 +4,7 @@ import { roomTokenEligibility } from "@yaarian/shared";
 import type { PoolClient } from "pg";
 
 import { callDeadline, expireCall, lockCall, relationship } from "../calls/routes.js";
-import { warmUp } from "../consent/routes.js";
+import { warmedProjection } from "../consent/warmup.js";
 import { dbNow, lockPairKeys, one, setStatementTimeout, shareAccountRows, transact, type Db } from "../db.js";
 import { change, type Deliver } from "../delivery.js";
 import type { Services } from "../services.js";
@@ -116,7 +116,7 @@ async function decideUnderLock(db: PoolClient, deliver: Deliver, services: Servi
   const party = await one<{ account_id: string }>(db,
     "SELECT account_id FROM call_participants WHERE call_id = $1 AND identity = $2", [call.id, row.identity]);
   const isParty = party !== undefined && [call.caller, call.callee].includes(party.account_id);
-  const warmed = await warmUp(db, friendship, now, deliver, services);
+  const warmed = await warmedProjection(db, friendship.id, services.config.warmup, now); // F-T-029-1423: the one projection, a read
   const eligible = roomTokenEligibility({
     ...await relationship(db, friendship, accounts, call.caller, call.callee, warmed),
     requesterIsParticipant: isParty, callState: live.state,

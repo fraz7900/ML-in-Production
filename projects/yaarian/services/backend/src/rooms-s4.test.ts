@@ -52,6 +52,8 @@ describe.skipIf(skipDbTests)("T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS
   }
   const tokenExp = async (callId: string) => (await suite.pool.query<{ exp: string | null }>(
     "SELECT latest_token_exp_at::text AS exp FROM calls WHERE id = $1", [callId])).rows[0]!.exp;
+  const warmedEdge = async (friendshipId: string) => (await suite.pool.query<{ warmed_up_at: Date | null }>(
+    "SELECT warmed_up_at FROM friendships WHERE id = $1", [friendshipId])).rows[0]!.warmed_up_at;
   // A concurrent writer (a repair or cleanup) that must NOT have to wait for the mint: it fails fast when the mint holds the call.
   async function rotateGeneration(callId: string, nonce: string, sid: string) {
     const client = await suite.pool.connect();
@@ -195,6 +197,38 @@ describe.skipIf(skipDbTests)("T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS
       const stored = await suite.pool.query<{ state: string }>("SELECT state FROM calls WHERE id = $1", [callId]);
       expect(stored.rows).toEqual([{ state: "accepted" }]);
       expect(await processInboxEvent(services(s.role("later")), await storeJoin(callId, f))).toBe("denied");
+    });
+
+    // F-T-029-1423 (D-217): the join check reads warm-up through the one projection. A pair warm only by the age rule (edge not
+    // persisted) is allowed, as on main; a cold pair is denied. The read persists nothing (red on main, whose warmUp wrote the edge).
+    it("a pair warm only by the age rule is allowed without persisting the edge; a cold pair is denied", async () => {
+      const { f, id, callId } = await pair();
+      await firstMint(callId, f);
+      await suite.pool.query("UPDATE friendships SET warmed_up_at = NULL WHERE id = $1", [id]);
+      expect(await processInboxEvent(services(s.role("joiner")), await storeJoin(callId, f))).toBe("allowed");
+      expect(await warmedEdge(id)).toBeNull();
+      await suite.pool.query("UPDATE friendships SET since = clock_timestamp() WHERE id = $1", [id]);
+      expect(await processInboxEvent(services(s.role("joiner")), await storeJoin(callId, f))).toBe("denied");
+    });
+  });
+
+  // F-T-029-1423 (D-217): the token path reads warm-up through the single projection (`friendship_warmed`), never the persisted edge
+  // alone and without writing it. `pair()` leaves each side with one message and a friendship 25 hours old: warm by the age rule.
+  describe("mint: warm-up is read through the one projection", () => {
+    it("a pair warm only by the age rule (edge not persisted) mints like main, and the mint does not persist the edge", async () => {
+      const { f, id, callId } = await pair();
+      await suite.pool.query("UPDATE friendships SET warmed_up_at = NULL WHERE id = $1", [id]);
+      expect((await mintToken(s.role("minter"), callId, f)).statusCode).toBe(200);
+      expect(await warmedEdge(id)).toBeNull();
+    });
+
+    it("a cold pair (younger than the age rule, edge not persisted) is refused not_warmed_up and gets no token", async () => {
+      const { f, id, callId } = await pair();
+      await suite.pool.query("UPDATE friendships SET warmed_up_at = NULL, since = clock_timestamp() WHERE id = $1", [id]);
+      const reply = await mintToken(s.role("minter"), callId, f);
+      expect(reply.statusCode).toBe(403);
+      expect(reply.json()).toMatchObject({ error: "not_warmed_up" });
+      expect(await tokenExp(callId)).toBeNull();
     });
   });
 });

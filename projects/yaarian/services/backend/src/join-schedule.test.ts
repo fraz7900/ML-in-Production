@@ -238,6 +238,8 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
     if (sql.startsWith("SELECT * FROM friendships")) return { rows: [{
       id: call.friendship_id, removed_at: null, warmed_up_at: DB_NOW, account_a: call.caller, account_b: call.callee,
     }] };
+    // F-T-029-1423 (D-217): the join check reads warm-up through the one projection; the mock friendship is warm, as before.
+    if (sql.startsWith("SELECT friendship_warmed(")) return { rows: [{ warmed: true }] };
     if (sql.startsWith("SELECT account_id FROM consents")) return { rows: accounts.map(({ id }) => ({ account_id: id })) };
     if (sql.startsWith("SELECT account_id FROM call_participants")) return { rows: [{ account_id: call.callee }] };
     if (sql.startsWith("SELECT identity FROM call_participants")) return { rows: [{ identity: IDENTITY }] };

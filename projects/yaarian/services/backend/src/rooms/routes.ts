@@ -9,7 +9,7 @@ import { bearerSession, isAcceptingSession } from "../calls/accept-session.js";
 import {
   callDeadline, expireCall, lockCall, relationship, sendRoomProvisioning, settleRoomProvisioning,
 } from "../calls/routes.js";
-import { warmUp } from "../consent/routes.js";
+import { warmedProjection } from "../consent/warmup.js";
 import { dbNow, one } from "../db.js";
 import { change } from "../delivery.js";
 import { HttpError, param } from "../http.js";
@@ -53,7 +53,7 @@ export function registerRooms(app: FastifyInstance, services: Services): void {
       if (fresh.state === "accepted" && me === call.callee &&
         !isAcceptingSession(fresh.accept_session_digest, id, session.tokenHash)) throw new HttpError(403, "not_accepted", true);
       if (fresh.cleanupPending) throw new HttpError(503, "internal", true);
-      const warmed = await warmUp(db, friendship, now, deliver, services);
+      const warmed = await warmedProjection(db, friendship.id, services.config.warmup, now); // F-T-029-1423: the one projection, a read
       const eligibility = roomTokenEligibility({
         ...await relationship(db, friendship, accounts, call.caller, call.callee, warmed),
         requesterIsParticipant: true,
