@@ -1,5 +1,6 @@
 // F-T-029-1783. Copy beside pair-lock-harness.ts and run vitest run src/pr159-r2-astra.test.ts.
-// Delay delivery of a real SQL result. No SQL or result is changed.
+// Delay delivery of the decideRing statement's result. No SQL or result is changed.
+// F-T-029-2221: pauses on the decideRing statement itself and fails if it never reaches the pause.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PairLockScenario, type Suite } from "./pair-lock-harness.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
@@ -28,7 +29,7 @@ describe.skipIf(skipDbTests)("PR #159 Astra round-2 repro", () => {
             const sql = String(args[0]?.text ?? args[0]);
             const result = Reflect.apply(target, self, args);
             if (/FROM calls WHERE state IN[^]*FOR UPDATE/i.test(sql)) locked = true;
-            if (!locked || paused || !sql.includes("SELECT * FROM accounts WHERE id = ANY")) return result;
+            if (!locked || paused || !sql.includes("WITH t AS MATERIALIZED")) return result;
             paused = true;
             return Promise.resolve(result).then(async rows => {
               settingsStatus = (await s.send(setup,"PUT","/v1/me/call-settings",b,
@@ -42,8 +43,8 @@ describe.skipIf(skipDbTests)("PR #159 Astra round-2 repro", () => {
       });
       await suite.pool.query("UPDATE calls SET ring_expires_at=clock_timestamp()+interval '3 seconds' WHERE id=$1",[call]);
       const reply = await s.send(poster,"POST","/v1/calls",a,{friendshipId});
-      // A single decision statement can remove this pause point and see the live ring.
-      if (paused) expect([settingsStatus,stillLive]).toEqual([200,true]);
+      expect(paused, "never reached the decideRing pause point").toBe(true);
+      expect([settingsStatus,stillLive]).toEqual([200,true]);
       const states = (await suite.pool.query("SELECT state FROM calls WHERE friendship_id=$1 ORDER BY created_at",[friendshipId])).rows.map(r => r.state);
       expect([reply.statusCode,states], JSON.stringify({paused,settingsStatus,stillLive,states})).toEqual([409,[expect.any(String)]]);
       expect((await suite.pool.query("SELECT id FROM calls WHERE friendship_id=$1",[friendshipId])).rows).toEqual([{id:call}]);
