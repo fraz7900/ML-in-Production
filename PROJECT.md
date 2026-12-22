@@ -18,6 +18,7 @@ The exact Paseo profile for each role, and the seat assignments, are in `PROJECT
    - Shadow trial: Neon re-reviews already-merged PRs and the results (catches, misses, false positives against the Opus and Astra findings) are logged in `ship/antigravity-shadow.md`. Promoting Neon to a counted reviewer is a human decision and a separate PROJECT.md change.
 
 ## Reviews (human decision 2026-12-18; full text in `docs/review-protocol.md`)
+- Lessons (human decision 2026-12-21): before you review, design or implement, every agent (any model) reads the checklist, Part D, of `docs/lessons.md`; designers also read Part E and implementers Part C. It is a dated digest of past reviews and decisions. `PROJECT.md`, `docs/review-protocol.md` and later `D-NNN` decisions win over it.
 - PRs are small: one slice, about 400 changed lines at most (lockfiles and generated files excluded), at most one critical area; larger work is a stack of PRs.
 - One severity rubric: BLOCKER needs a named `PROJECT.md` rule or `docs/threat-model.md` trust boundary AND a saved reproduction; MAJOR needs a broken acceptance criterion or documented behaviour AND a reproduction; everything else is MINOR.
 - Every finding has a stable ID `F-<task>-<n>` and a class (new, regression, pre-existing, out-of-diff). Only open BLOCKER/MAJOR findings of class new or regression fail the gate; pre-existing and out-of-diff findings go to the backlog.
