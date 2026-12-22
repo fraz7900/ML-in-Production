@@ -171,19 +171,23 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
 
     it("(iii) V's chat to F completes while F's mint is parked, with its idle twin's status", async () => {
       const { v, vf } = await parkedMint();
-      const send = (role: Role, text: string) => s.send(role, "POST", `/v1/friendships/${vf}/messages`, v, { text });
-      const twin = await send(s.role("idle"), "twin");
+      // F-T-029-1702: the body carries friendshipId (the contract requires it), and both replies are asserted as successes, so two
+      // validation errors can no longer pass as equal.
+      const twin = await s.chat(vf, v, s.role("idle"));
       const viewer = s.role("viewer");
-      const verdict = await s.observe(viewer, s.role("friend"), () => send(viewer, "hello"));
+      const verdict = await s.observe(viewer, s.role("friend"), () => s.chat(vf, v, viewer));
       expect(verdict.kind).toBe("completed");
-      if (verdict.kind === "completed") expect((await verdict.response).statusCode).toBe(twin.statusCode);
+      if (verdict.kind === "completed") expect([twin.statusCode, (await verdict.response).statusCode]).toEqual([201, 201]);
     });
 
-    it("positive control: V's report of F is coupled to F's parked mint (the account key share is held)", async () => {
-      const { f, v } = await parkedMint();
+    // F-T-029-1703 and 1721: F's own first participant insert already holds F's account row (the call_participants foreign key), so
+    // a report of F stays coupled even without lockCall's key share. G's row is held only by lockCall's share, so the control
+    // reports G.
+    it("positive control: V's report of G is coupled to F's parked mint (the account key share is held)", async () => {
+      const { g, v } = await parkedMint();
       const viewer = s.role("viewer");
       const verdict = await s.observe(viewer, s.role("friend"), () => s.send(viewer, "POST", "/v1/reports", v,
-        { targetAccountId: f.accountId, category: "other", context: "profile" }), undefined, 1_500);
+        { targetAccountId: g.accountId, category: "other", context: "profile" }), undefined, 1_500);
       expect(verdict).toEqual({ kind: "coupled", blockedBy: "friend" });
     });
 
