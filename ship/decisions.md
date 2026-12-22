@@ -4531,3 +4531,13 @@ six are the recommended options"). The operator's message, quoted:
   - Decision: PUT stays as it is, with a comment in `consent/routes.ts`. Both reviewers check the writer list; a production writer that bypasses both locks makes this a finding.
 - Q2, size: the fix is +636/-68 against 12ada18, of which tests are +558/-34. The PR passes 600 lines. Accepted as test-heavy: it is one critical area, and splitting the reproductions from the fixes they prove would make review harder.
 - Known remainder (F-T-029-2401): an offer can still be stale if a confirm commits after the read. The client recovers with a fresh GET. Backlog, with 2402 and the scan gaps under D-207.
+
+## D-237 (2026-12-21 23:38 EST): human, relayed by the operator: how Antigravity models are used (replaces the 23:25 pacing note)
+
+- Asked by: not relayed; the operator calls it "a rule from the user".
+- Channel: relayed by the operator. The operator's message, quoted: "Operator note, a rule from the user. It REPLACES my earlier pacing note about moving Antigravity work to its Claude models and keeping Gemini for Carbon. (1) Implementation, including new slices and fix passes, goes to Antigravity Helium (antigravity/gemini-helium). (2) Carbon (gemini-4-carbon) is only for complex design opinions and input: a short scoped question with the files named. No implementation, no open exploration, no long documents; have Helium or Sonnet gather facts and draft first. (3) Only if the Gemini window is empty (resets 03:00 EST), implement on antigravity/claude-sonnet-5-5 until it resets. Astra and Opus reviews are unchanged. Please record this in ship/decisions.md."
+- What it changes:
+  - New slices and fix passes go to Helium; `antigravity/claude-sonnet-5-5` only while the Gemini window is empty.
+  - Carbon gets short, scoped questions with named files, after Helium or Sonnet has gathered the facts and written the draft. This narrows the Carbon use in D-234.
+  - The running T-028 Carbon task (fab38d29) was briefed for a long document with wide reading, so it is cut back to its opinion.
+  - Unchanged: Opus and Astra reviews.
