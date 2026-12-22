@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "ef2e08ff56536a67dd42895f75991deb3ffa3214",
+  "base": "6264bab89ddfca64c455044770986e3de32304a3",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-5",
+    "agent_id": "face8cc2-c453-40cb-b2bc-f7e5bef5b886"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-snapshot.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts"
+  ],
+  "written_at": "2026-12-22T01:49:16.959944+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "D-224 narrow Opus check of PR #160 (T-029 S4, CRITICAL) at head ef2e08ff56536a67dd42895f75991deb3ffa3214 (round 2 at b5c97f4). F-T-029-1901 fixed: mintPrecheck returns {snapshot, due} and the route skips the probe when due (rooms/routes.ts:41-42); the locked path keeps main's order (expireCall, D-112 not_accepted, cleanupPending 503, eligibility) unchanged from origin/main routes.ts:31-36. Repro rooms-s4-deadline.test.ts is the Astra artifact pr160-r2-astra-deadline.test.ts byte-for-byte apart from its 2 header comment lines; 2/2 green at head; mutant due_false (route probes regardless of due) turns it red (rotate=false: probes 1 instead of 0; rotate=true: 503 internal instead of 403 not_accepted). F-T-029-1842 fixed: ef2e08f records the seq/limit/key prelock sequence and asserts [seq,limit,key,limit,key,limit,key] on allowed outcomes; mutants hook_dropped_in_join (lockPairKeys without limit) and hook_dropped_in_db (lockPairKeys never calls the hook) each turn join-schedule red (23 failed / 133); unmutated scratch control 133/133 green. Merge: origin/main = 6264bab is an ancestor of HEAD; git diff origin/main HEAD equals data/pr160-d224-full.diff byte-for-byte and lists exactly S4's 14 round-2 files plus rooms-s4-deadline.test.ts; 12 of those 14 files carry the identical +/- lines as 9aee9bb..b5c97f4, and the other 4 differ only by 1017337 (mint-precheck.ts, routes.ts), ef2e08f (join-schedule.test.ts) and 1c1fd7e plus the merged S3b content (calls-keyed-lockcall.test.ts); every file S3b (6264bab) changed and S4 does not touch is byte-identical to origin/main (calls/routes.ts included). 1c1fd7e (= data/pr160-d224-post-merge.diff, 79fd563..HEAD for that file) removes only the probe arm/entered/release schedule lines, swaps in parkMintWithLocks + release, and keeps all expect() calls (42 before and after, same as origin/main). Tests at head, one file per process (after npm ci --ignore-scripts and building @yaarian/shared): rooms-s4-deadline 2/2, rooms-s4 12/12, rooms-s4-recheck 15/15, rooms-s4-refusal 3/3, join-schedule 133/133, calls-keyed-lockcall 18/18, calls-keyed-create 6/6, calls-s3a-round1 5/5, lock-sites 25/25, lock-sites.c-key 8/8, lock-sites.calls-lockcall 13/13, lock-sites.calls-modes 5/5, lock-sites.notice 13/13, lock-sites.rooms-s4 9/9, lock-sites.round2-astra 10/10, lock-sites.s2a 3/3, pr145-r2-astra-scan 10/10, pr145-r2-opus-scan 3/3, pair-lock-deadlock 3/3. No new finding from this delta. Not re-checked here: that the repro was red on b5c97f4 (taken from round 2 and the commit message); the cleanup-pending 503 branch of a due call has no dedicated test in this delta, but its code order is unchanged from main.",
+    "findings": [
+      {
+        "id": "F-T-029-1901",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/routes.ts",
+        "line": 42,
+        "title": "A due call (past ring window or deadline) no longer takes a pre-lock probe; the locked expiry decides with main's reply and order",
+        "evidence": "1017337: mintPrecheck returns {snapshot, due} (mint-precheck.ts:22-31,45); the route probes only when needsProbe(snapshot) && !due (routes.ts:42). mintOnce keeps origin/main's order: expireCall, D-112 not_accepted, cleanupPending 503, eligibility (routes.ts:46-58 vs origin/main routes.ts:31-36). Head: rooms-s4-deadline 2/2 green, [403, not_accepted, ended, 0 probes] for rotate false and true. Mutant due_false (pr160-d224-opus-mutate.py) is red 2/2: rotate=false received probes=1; rotate=true received 503 internal.",
+        "test": "projects/yaarian/services/backend/src/rooms-s4-deadline.test.ts (= review-artifacts/T-029/pr160-r2-astra-deadline.test.ts apart from its header comment)",
+        "decision": "D-224"
+      },
+      {
+        "id": "F-T-029-1842",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+        "line": 526,
+        "title": "join-schedule now fails when the join check's lockPairKeys call drops the per-key limit hook",
+        "evidence": "ef2e08f records the prelock statements (seq, each SET LOCAL lock_timeout, each pg_advisory_xact_lock_shared) and asserts [seq,limit,key,limit,key,limit,key] for allowed outcomes. Scratch-copy mutants: hook_dropped_in_join (join-check.ts lockPairKeys(..., \"shared\") without limit) -> 23 failed / 110 passed of 133; hook_dropped_in_db (db.ts lockPairKeys never calls beforeEach) -> 23 failed / 110 passed of 133. Unmutated scratch control: 133/133. Head: 133/133.",
+        "test": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+        "decision": "D-224"
+      }
+    ]
+  }
+}
