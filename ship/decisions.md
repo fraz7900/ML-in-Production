@@ -4481,3 +4481,17 @@ six are the recommended options"). The operator's message, quoted:
   - It is green before and after S5c, so the evidence is mutants, which must be run: M1 (call FU before the pair keys) and M2 (no pair keys) turn it red. M3 (`lockAccounts` back in POST) must turn the 1641 create case red, because that case now carries the original hazard.
   - The FOR UPDATE probe control is inverted (F and G rows can be locked while the mint is parked), with a call-row 55P03 control, and POST gets the same probe.
 - For S5d: `join-check.test.ts` F-T-019-1201 and the `call-refs-reports.test.ts` legacy-holder test depend on the remaining shares and will need the same treatment.
+
+## D-231 (2026-12-21 22:51 EST): human, relayed by the operator: hold on Antigravity agents lifted (closes D-229)
+
+- Asked by: the operator, in the operator chat. The exact question and options were not relayed.
+- Channel: relayed by the operator, who reports that the human answered "yes to 1 and 2". The operator's message on item 1, quoted: "Operator 22:51, two human decisions for the log (the human answered 'yes to 1 and 2' in the operator chat): (1) the paseo-ml-ship plugin now pre-approves only read-only Paseo tools for Antigravity agents; guard test done, so the hold on new Neon/Carbon/Helium agents is LIFTED (D-229). Results: dcg blocks destructive git; writes in HOME ask; writes under /tmp do not ask; plan mode does NOT block writes, it only asks, so deny any write request from a design agent; NEVER approve an Antigravity agent's non-read-only Paseo request. Start Helium with one docs-only trial task first."
+- Answer: yes.
+- What it changes: new Neon, Carbon and Helium agents are allowed. Deny every write request from a design agent. Never approve a non-read-only Paseo request from an Antigravity agent. Writes under `/tmp` are not guarded, so briefs must forbid them. The first Helium task is docs-only.
+
+## D-232 (2026-12-21 22:51 EST): human, relayed by the operator: lessons checklist
+
+- Asked by: the operator, in the operator chat. The exact question and options were not relayed.
+- Channel: as D-231. The operator's message on item 2, quoted: "(2) PR #165 adds docs/lessons.md and a PROJECT.md rule to read its checklist; the human merges it. Until then point every new agent, any model, at /home/fraz79/projects/paseo-trial-repo/ship/lessons.md Part D."
+- Answer: yes.
+- What it changes: every new brief points at `ship/lessons.md` Part D until #165 merges, then at `docs/lessons.md`. #165 is merged by the human only.
