@@ -1,0 +1,30 @@
+{
+  "summary": "PR #160 D-224 at ef2e08ff56536a67dd42895f75991deb3ffa3214. All 290 tests passed across 17 individual files. All three supplied diffs match Git. Only S4 changes relative to 6264bab. The S3b patch ID matches across 79fd563 and calls/ is identical to main. Commit 1c1fd7e only parks mint at the locked participant insert, retaining every assertion including mint 200, replacement 409 and persisted accepted. No new findings.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-029-1901",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+      "line": 31,
+      "title": "Overdue calls skip the mint probe and expire under lock",
+      "evidence": "Both cases failed at b5c97f4. Stable incurred one probe. Rotation incurred two, returned 503 and left accepted. Both now return 403 not_accepted, persist ended and make zero probes. The due flag suppresses the probe at rooms/routes.ts:42 before locked expiry. Scratch checks on main and head matched for expired ringing (403 ring_expired), ordinary expiry and pending provisioning (503 internal, ended). Zero mint probes in all three. As on main, cleanup closes the room and pending provisioning triggers one cleanup probe after ended commits.",
+      "test": "projects/yaarian/services/backend/src/rooms-s4-deadline.test.ts",
+      "decision": "D-224"
+    },
+    {
+      "id": "F-T-029-1842",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+      "line": 526,
+      "title": "Join schedules detect a missing per-key wait budget",
+      "evidence": "The saved SQL assertion patch reverse-checks cleanly. Removing only the limit argument at rooms/join-check.ts:209 passed 133/133 at b5c97f4 and failed 23/133 at head. The mutant acquired three keys before resetting lock_timeout. Unmodified head passed 133/133.",
+      "test": "projects/yaarian/services/backend/src/join-schedule.test.ts",
+      "decision": "D-224"
+    }
+  ]
+}
