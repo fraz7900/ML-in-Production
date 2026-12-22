@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "PASS",
+  "reviewed_head": "26efbb2d20ff2d8be66958200095746350a776aa",
+  "base": "53038b7a178f5a471bbbb2d610f04ea819ccc1d8",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "69f9764a-1fa3-4cfc-bfa8-24522492a359"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/confirmation.ts",
+    "projects/yaarian/services/backend/src/consent/facts.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts"
+  ],
+  "written_at": "2026-12-22T06:47:35.148471+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PR #164 at 26efbb2d20ff2d8be66958200095746350a776aa against 53038b7. No new gating defect found. Sequential and parallel replay on each revision yielded 200 revision 1 and 409 conflict, generation 1. No production writer bypassing both D-236 fences or new deadlock cycle found. The tested privacy twins matched in reply shape and blocking behavior. D-200 permits residual legacy queuing. The three retargeted test files all rejected deliberate faults. Four test or scan gaps and one pre-existing stale v3 hint. Run saved tests under backend src in a scratch copy with YAARIAN_DB_TESTS=1.",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "id": "F-T-029-2461",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/delivery.ts",
+        "line": 410,
+        "title": "A v3 socket can receive an outdated own toggle after a session lock wait",
+        "evidence": "On both 53038b7 and 26efbb2 the dispatcher minted a legacy echo for a v3 socket before SELECT FOR SHARE on sessions. I blocked that statement, committed the viewer's v3 OFF in a second app, then released the session. The frame carried mine=true and ownVersion=0 after the database changed to false and version 1. This is an older best-effort hint and disclosed no private friend setting. Acquire era and pair keys first, then lock the session and mint from one fresh snapshot.",
+        "test": "ship/reports/review-artifacts/T-029/pr164-astra-session.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2462",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-s5b-guards.test.ts",
+        "line": 63,
+        "title": "H-123 can release its barrier before either PUT starts",
+        "evidence": "The exact waiting query returned 2 with only two unrelated bigint advisory waiters and no PUT. Unrelated waits can also push the count above 2. Match the held pair's classid, objid, objsubid and database, and roll back the holder in finally.",
+        "test": "ship/reports/review-artifacts/T-029/pr164-astra-waiters.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2463",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-s5b-guards.test.ts",
+        "line": 103,
+        "title": "H-122 counts an ON echo as a warm-up event",
+        "evidence": "Skipping account_a's warm-up delivery in a copy left both stock guards green. The later own ON echo also has warmedUp=true. The saved check passes on head and fails on that mutant with zero events for A. Require one warmedUp=true, mine=false frame per account before mutual in this fixture.",
+        "test": "ship/reports/review-artifacts/T-029/pr164-astra-warm.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2464",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-s5b-keyed.test.ts",
+        "line": 166,
+        "title": "The mixed deadlock test runs the sweep with no eligible friendship",
+        "evidence": "The instrumented sweep returned zero candidates. callEnabled already persisted the edge and the pending request has no qualifying messages. The sweep returns before taking pair keys. Seed an eligible unsaved edge on an overlapping pair and verify the sweep reaches the key wait.",
+        "test": "ship/reports/review-artifacts/T-029/pr164-astra-sweep.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2465",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 363,
+        "title": "S5b-1 misses an account row lock after an unaliased FROM table",
+        "evidence": "A single SQL literal with FROM friendships JOIN accounts a ON a.id = friendships.account_a and FOR UPDATE OF a passes S5b-1. TABLE_REFERENCE consumes JOIN as a possible alias then discards it, losing the second table. Exclude keywords before consuming the optional alias or tokenize the table list. This requires neither split literals nor duplicate function names.",
+        "test": "ship/reports/review-artifacts/T-029/pr164-astra-scan.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
