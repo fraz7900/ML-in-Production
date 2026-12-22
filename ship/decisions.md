@@ -4247,3 +4247,14 @@ six are the recommended options"). The operator's message, quoted:
 - Noted for the reviewers:
   - When the recheck fails, creation refuses with the existing `409 conflict`; a failed probe gives 503.
   - Two lock-site test fixtures have retargeted mutant strings, with the same assertions (D-155 item 2).
+
+## D-218 (2026-12-21 19:51 EST): orchestrator (spec owner): T-029 S4 size and its overlap with S3b
+
+- S4 (`rooms/**`) at 7c1e0b5 is 486 lines added and 46 removed, about 126 of them source (rooms/routes.ts,
+  join-check.ts, mint-snapshot.ts, plus 9 lines in db.ts and 25 in lock-sites.ts); the rest is tests.
+- Decision: accepted as test-heavy, as in D-214 and D-217. It has one critical area (`rooms/**`).
+- Overlap: S4 re-points the S3a mint-park tests in `calls-keyed-lockcall.test.ts` (D-155 item 2). #159 (S3b) also
+  edits that file. Whichever merges second does a plain merge-main chore; never `--theirs`.
+- Fixture changes to list in the PR body:
+  - the `join-schedule.test.ts` mock handler for `SELECT friendship_warmed(`;
+  - the re-pointed mint-park tests.

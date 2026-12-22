@@ -8,33 +8,17 @@
     "agent_id": "360072cd-7100-4b87-ab58-1b077cfcbe19"
   },
   "branch": "agent/T-029-s4-rooms",
-  "head_commit": "89620304b3fb57f6660e3c7bbec13f5cfaec0289",
+  "head_commit": "7c1e0b5986b1c78e93f26773e5d083087311c1f6",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s4",
-  "files_changed": [
-    "projects/yaarian/services/backend/src/rooms/routes.ts",
-    "projects/yaarian/services/backend/src/rooms/mint-snapshot.ts",
-    "projects/yaarian/services/backend/src/rooms/join-check.ts",
-    "projects/yaarian/services/backend/src/db.ts",
-    "projects/yaarian/services/backend/src/lock-sites.ts",
-    "projects/yaarian/services/backend/src/rooms-s4.test.ts",
-    "projects/yaarian/services/backend/src/lock-sites.rooms-s4.test.ts",
-    "projects/yaarian/services/backend/src/test-room-media.ts",
-    "projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts",
-    "projects/yaarian/services/backend/src/pair-lock-deadlock.test.ts"
-  ],
-  "commands_run": [
-    "npm run typecheck",
-    "npm run lint",
-    "bash scripts/check.sh",
-    "npx vitest run src/<file>.test.ts (single files)"
-  ],
-  "test_output_tail": "S4 full suite NOT run (waiting for 'go: suite'). Single files green: rooms-s4 9/9, lock-sites.rooms-s4 7/7, lock-sites 25, lock-sites.calls-lockcall 11, calls-keyed-lockcall 17, calls-s3a-round1 5 (1641), pair-lock-deadlock 3, join-check 42, join-removal 29, join-schedule 133, media 35, accept-marker 23, backend 85/86 (one 10s-timeout flake 'room cleanup threshold warning', passes alone), pr111 1, pr145-opus-1026 1, stale-room 22, room-generation 6, sweep 21, sweep-lock-order 1, consent-off-locks 2, cleanup-call-lock-mode 1, join-db-expiry 3. Red on main 9aee9bb (rooms-s4): report+block with F while mint probe parked; generation rotated while probe parked; generation moves again on retry (503); call ended while probe parked; settings PUT while join check parked after prelock. Guards green on main: chat and own settings with mint probe parked; H-102d (join allow holds call, OFF waits, no join allowed after OFF). Mutant: restored lockAccounts in join check turns the settings-PUT test red (run). dcg: code 730295 (windows-filesystem-semantic-unverified) blocked a python heredoc editing lock-sites.ts; redone with Edit/Write in own worktree, not allowed-once.",
+  "files_changed": [],
+  "commands_run": [],
+  "test_output_tail": "S4 + D-217. Full suite NOT run (waiting for go: suite). Single files green: rooms-s4 12/12, lock-sites.rooms-s4 7, join-schedule 133 (handler for SELECT friendship_warmed added), join-check 42, join-removal 29, accept-marker 23, calls-s3a-round1 5, calls-keyed-lockcall 17, backend 86/86 (the earlier room-cleanup timeout did not repeat), consent-receipts 32, chat-warmup 2, warmup-projection 6, stale-room 22; typecheck and lint clean. D-217 tests: age-rule-only pair mints 200 and join allowed without persisting the edge (RED with main's warmUp restored: both edge-persistence assertions); cold pair refused not_warmed_up on mint and denied on join (guard, green on main too). dcg 730295 earlier, redone with Edit/Write.",
   "metrics_files": [
-    "branch=agent/T-029-s4-rooms head=89620304b3fb57f6660e3c7bbec13f5cfaec0289 vs origin/main 9aee9bb: +446/-42 (10 files; production code about 120 lines, rest tests)"
+    "branch=agent/T-029-s4-rooms head=7c1e0b5 (pushed) vs origin/main 9aee9bb: see numstat; D-217 warm-up read added on top of 8962030"
   ],
   "assumptions": [
-    "Mint: probe runs before change(); under lockCall the snapshot (state, accept digest, provisioned_once, nonce, sid, provisioning nonce, cleanup) is re-read in one statement; mismatch = one retry from a fresh probe, second mismatch = 503 internal (main's reply for an uncertain room, no new code). Probe skipped when call not accepted, cleanup fence, never provisioned, or non-winning accept session (refused under the lock as before). Probe failure still yields 503 at the same place as before. Join check: lockPairKeys gained an optional beforeEach hook so each wait is limited to the remaining budget (db.ts, not critical). Existing tests re-pointed under D-155 item 2 (same assertions, park method changed because a parked probe now holds nothing): 5 sites + H-102c in calls-keyed-lockcall.test.ts parked via LOCK TABLE call_participants SHARE ROW EXCLUSIVE at the mint INSERT; join-check re-entry cases in calls-keyed-lockcall and pair-lock-deadlock now prelock with lockPairKeys shared + shareAccountRows + call FU instead of account FU; H-2044 v3 GET test runs its mint on its own role to keep friendBlocked=1. PR body must list them; both reviewers check. Size about 488 changed lines incl. tests (production about 120): over the 400 guideline, one critical area; no split proposed."
+    "D-217: token mint and join check call warmedProjection(db, friendship.id, config.warmup, now) (consent/warmup.ts, the same read S3b uses in calls/**) instead of warmUp. Behaviour identical for friendshipWarmedUp (removed=false, persisted or by rule=true); the difference is that readers no longer persist the warm edge or emit the warm event, the creating POST remains the writer (as in S3b). join-schedule mock: one handler added for SELECT friendship_warmed( returning warmed true (the mock friendship was already warm); PR body must list it under existing tests changed (D-216 style). Earlier assumptions (mint snapshot recheck/503, lockPairKeys beforeEach, D-155 item 2 re-points) unchanged."
   ],
   "open_questions": [],
-  "written_at": "2026-12-22T00:44:42.038438+00:00"
+  "written_at": "2026-12-22T00:51:13.456121+00:00"
 }
