@@ -2295,3 +2295,4 @@ WSL (as your normal user):
   - MINOR 2303: S0-11 misses a lock on only [me].
   - The fix pass waits for the Opus round 1 (63306e72).
 - 21:11 Dec 21: #162 Opus round 1 PASS at 7385e5f, recorded as T-029.89 (mutations checked; dcg 693419, a stray rm -rf blocked before it ran). MINORs 2321 (backfill SHARE lock untested) and 2322 (S0-11 misses an extra P X, lockMembership, call FU). Round-1 fix pass queued to d16d30f0 after its suite, brief data/T-029.s5a.fix1.md (2301 ACCESS EXCLUSIVE at the start of 022 plus the 2321 repro; 2302 decoded JWT claim comparison; 2303 and 2322 S0-11).
+- 21:15 Dec 21: seat monitor. claude5: Sonnet starts T-029 S5b (legacy consent off lockAccounts) in parallel with #162 (disjoint areas consent/** vs safety/**); branch agent/T-029-s5b-legacy-consent from main; it merges main after #162 lands.
