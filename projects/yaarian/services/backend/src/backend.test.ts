@@ -453,6 +453,18 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect((await send("GET", "/v1/discovery?languages=en&next=true", a)).statusCode).toBe(400);
     const filtered = await send("GET", "/v1/discovery?interests=cricket&languages=en&languages=ur", a);
     expect(DiscoveryPage.parse(filtered.json()).items.every((row) => row.interests.includes("cricket"))).toBe(true);
+    const multiFiltered = await send("GET", "/v1/discovery?interests=cricket&interests=chess&languages=en&languages=ur&limit=20", a);
+    expect(multiFiltered.statusCode).toBe(200);
+    const multiItems = DiscoveryPage.parse(multiFiltered.json()).items;
+    expect(multiItems.length).toBeGreaterThan(0);
+    expect(multiItems.every((row) =>
+      row.interests.some((i) => i === "cricket" || i === "chess") &&
+      row.languages.some((l) => l === "en" || l === "ur"))).toBe(true);
+    expect(multiItems.some((row) => row.interests.includes("cricket"))).toBe(true);
+    expect(multiItems.some((row) => row.interests.includes("chess"))).toBe(true);
+    const commaJoined = await send("GET", "/v1/discovery?interests=cricket%2Cchess&languages=en%2Cur&limit=20", a);
+    expect(commaJoined.statusCode).toBe(400);
+    expect(commaJoined.json()).toEqual({ error: "invalid_request" });
     const first = DiscoveryPage.parse((await send("GET", "/v1/discovery?languages=en&limit=7", a)).json());
     expect(first.items).toHaveLength(7);
     expect(first.nextCursor).toBeTruthy();
