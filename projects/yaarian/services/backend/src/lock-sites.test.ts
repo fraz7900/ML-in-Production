@@ -75,7 +75,9 @@ describe("T-029 S0a static lock-site scan (P-static)", () => {
   // D-166: the closures passed to deliver( and deliver.required( run after COMMIT, in their own transactions, so the S0-2
   // callee walk of a membership route stops there. Anything the route does inside its own transaction is still walked.
   // prepareCleanup runs NOW, inside the caller's transaction, and returns the post-commit action (Opus 471).
-  const cleanup = { "rooms/cleanup.ts": [
+  // T-029 S5d-1 (D-155 item 2): the file was `rooms/cleanup.ts`; rooms/** now rejects any account lock by itself (rule S5d-1), and
+  // these cases are about the S0-2 callee walk, so only the fixture's file name moved.
+  const cleanup = { "cleanup.ts": [
     "export async function cleanRoom(db) {\n  await lockAccounts(db, a, b);\n}",
     "export async function prepareCleanup(db) {\n  await lockAccounts(db, a, b);\n  return () => undefined;\n}",
   ].join("\n") };

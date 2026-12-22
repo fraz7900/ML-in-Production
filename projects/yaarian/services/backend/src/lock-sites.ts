@@ -326,17 +326,19 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       out.push(violation("S0-9 lockCall and POST /v1/calls take no account row lock and no account-lock helper", segment, segment.name));
     }
   }
-  // S5c-1 (T-029 S5c, P-static): no account row lock anywhere under calls/**: not in any statement of a file (module-level SQL
-  // included), not by naming an account-lock helper (an aliased import included), and not through any callee.
+  // S5c-1 and S5d-1 (T-029, P-static): no account row lock anywhere under calls/** or rooms/**: not in any statement of a file
+  // (module-level SQL included), not by naming an account-lock helper (an aliased import included), and not through any callee.
+  const P_STATIC = [["calls/", "S5c-1 calls/** takes no account row lock"], ["rooms/", "S5d-1 rooms/** takes no account row lock"]];
   for (const [file, source] of sources) {
-    if (!file.startsWith("calls/")) continue;
+    const rule = P_STATIC.find(([directory]) => file.startsWith(directory!))?.[1];
+    if (rule === undefined) continue;
     const code = stripComments(source);
     const named = [...code.matchAll(/\b\w+\b/g)].some((word) => lockers.has(word[0]));
     if (named || locksAccountRows(code) || all.some((segment) => segment.file === file && reaches(segment, accountLocked))) {
-      out.push({ rule: "S5c-1 calls/** takes no account row lock", file, line: 0, text: file });
+      out.push({ rule, file, line: 0, text: file });
     }
   }
-  // S5b and S0-10 below still name the account-lock helpers of OLD_HELPERS.
+  // S0-11 and S5b below still name the account-lock helpers of OLD_HELPERS.
   const accountHelpers = new Set(OLD_HELPERS.filter((name) => name !== "lockCall"));
   const terminalPath = ["lockTerminalCall", "terminalAction"];
   const judged = ["readCall", "GET /V1/CALLS/:CALLID", ...terminalPath].map((name) => byName.get(name))
@@ -349,19 +351,17 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       out.push(violation("S0-9 a call read or terminal path takes no key, account helper or foreign row lock", segment, segment.name));
     }
   }
-  // S0-10 (T-029 S4): the join check's prelock takes lockCall's locks in lockCall's order and modes (pair keys shared, the call row
-  // FOR UPDATE), with the transitional account key share between them until S5d and never an account FOR UPDATE or an account-lock helper; the mint's room probe (an RPC) is taken
+  // S0-10 (T-029 S4, S5d-1): the join check's prelock takes lockCall's locks in lockCall's order and modes (pair keys shared, then the
+  // call row FOR UPDATE), and no account row lock of any mode and no account-lock helper, directly or through any callee; the mint's room probe (an RPC) is taken
   // textually before its lockCall, so no key or row lock is held across it. Absent from a source set without these functions.
   const joinAttempt = all.find((segment) => segment.file === "rooms/join-check.ts" && segment.name === "attempt");
   if (joinAttempt && keyFn) {
     const text = inTransaction(joinAttempt.text);
     const keyCall = new RegExp(`\\b${keyFn.name}\\s*\\(([^)]*)\\)`).exec(text);
-    const shareRows = /\bshareAccountRows\s*\(/.exec(text);
     const rowLock = /FROM calls\b[^`;]*FOR UPDATE/.exec(text);
-    const ordered = keyCall && /"shared"/.test(keyCall[1]!) && shareRows && shareRows.index > keyCall.index
-      && rowLock && rowLock.index > shareRows.index;
-    if (!ordered || direct(joinAttempt).some((name) => accountHelpers.has(name)) || ACCOUNT_FU.test(text)) {
-      out.push(violation("S0-10 the join check prelock takes the pair keys shared, shareAccountRows, then the call row FOR UPDATE, and no account FOR UPDATE",
+    const ordered = keyCall && /"shared"/.test(keyCall[1]!) && rowLock && rowLock.index > keyCall.index;
+    if (!ordered || reaches(joinAttempt, accountLocked)) {
+      out.push(violation("S0-10 the join check prelock takes the pair keys shared, then the call row FOR UPDATE, and no account row lock or account-lock helper",
         joinAttempt, joinAttempt.name));
     }
   }
