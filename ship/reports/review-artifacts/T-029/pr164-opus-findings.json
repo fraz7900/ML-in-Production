@@ -1,0 +1,90 @@
+{
+  "summary": "Round-1 Opus second review of PR #164 (T-029 S5b) at 12ada1817b42f41776ad7c8176dc931685f3c05f, base 1ba22e1. No BLOCKER or MAJOR; seven MINOR. Named test files only, on scratch copies of head and base with the compose Postgres. PR files at head: consent-s5b-keyed and consent-s5b-guards 21/21; consent-receipts, pair-lock-deadlock, calls-keyed-lockcall, lock-sites.consent-s5b and lock-sites 86/86; 16 neighbouring consent and lock files 77 passed, 3 skipped; backend tsc and eslint on the changed consent, scan and fixture files clean. Confirm: a lost race and a sequential replay both answer 409 {\"error\":\"conflict\"}, the same as main, with one generation bump, and the replies are identical whether the friend's private toggle is on or off. Two GETs plus two sweeps on one warm-up edge give one warm event per account, as on main. Lock order: no new cycle found by reading (keys, then sessions, friendship, call rows; the FOR UPDATE takers on accounts are now only the unused legacy helpers). Not verified: the full suite, CI, and suspension concurrency (no production code changes account status; OQ-6).",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-029-2401",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+      "line": 201,
+      "title": "A confirm can now commit between the generation read and the send of a dispatched offer or a GET reply, so a receipt that is already stale is delivered after it",
+      "evidence": "Probes A and B park the mutual authorizer, or the v2 GET, right after keyedActiveFriendship returns, then send V's confirm. At head the confirm commits (200) while the other transaction is parked; the offer sent afterwards confirms with 409. D-116 wants the offer minted on the current generation. At base the confirm waits for the account lock, so the offer goes out first, but that offer also confirms with 409 once the waiting confirm commits. The client's end state is therefore the same on both, and a fresh GET then confirms with 200 (checked for A on both). Only the order changed, hence MINOR. Possible fix: re-read the viewer's generation in the statement that mints the offer, which narrows the window, or document the residual next to the D-116 comment.",
+      "test": "ship/reports/review-artifacts/T-029/pr164-opus-stale-receipt.test.ts (A and B red at head; at base the assertion does not apply because the confirm waits)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2402",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+      "line": 30,
+      "title": "The default consent event now takes the pair keys for v1 sockets too, so a long exclusive pair hold closes a v1 socket that main served",
+      "evidence": "On main the default authorizer took no lock for yaarian.v1. keyedAuthorize now takes A and P shared before the protocol is looked at. Probe E holds P(V, F) exclusively for 3.8 s: at head V's v1 socket gets no frame and is closed by the 3 s socket budget; at base the frame arrives and the socket stays open. v2 sockets close on both. A real holder needs more than 3 s under P exclusive, for example a block waiting for a call row that cleanRoom holds across RPCs (read from the design note, not reproduced end to end). The client reconnects and resyncs, hence MINOR. The v1 branch performs no check, so its keys buy nothing.",
+      "test": "ship/reports/review-artifacts/T-029/pr164-opus-stale-receipt.test.ts (E v1: red at head, green at base)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2403",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 353,
+      "title": "Rule S5b-1 misses four ways to lock account rows under consent/**, although its text says 'directly or through any callee'",
+      "evidence": "Seen by the rule: the default event authorizer, the mutual authorizer and an import alias. Not reported by any rule: (1) activeFriendship in an authorizer written inline inside a deliver() callback, because inTransaction drops function arguments of deliver; (2) LOCK TABLE accounts, the gap S0-11 closed as F-T-029-2361; (3) FOR UPDATE split over two concatenated literals; (4) a callee whose name is declared again in a later file, because byName keeps only the last one. No current source uses any of these. Suggested fix: judge consent segments on stripComments(text) instead of inTransaction, add the LOCK statement check, and look callees up in a list per name.",
+      "test": "ship/reports/review-artifacts/T-029/pr164-opus-scan-gaps.test.ts (4 red, 3 green at head)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2404",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/pair-lock-deadlock.test.ts",
+      "line": 49,
+      "title": "The re-pointed deadlock test no longer detects a missing account share in lockMembership, and no other file I ran does",
+      "evidence": "Mutant memberNoShare (shareAccountRows removed from lockMembership): the old fixture at base is red (a 500 for the block and for the request); the new fixture at head is green. pair-lock, pair-lock-orderings, lock-sites, lock-sites.safety-s5a, call-refs-reports and calls-s3a-round1 are green with it too. The new fixture does go red when the report takes its account rows FOR UPDATE again, through its park assertion. The lost case needs an account FOR UPDATE taker, and no route has one now, so this is the weakening the PR body admits and not a live deadlock. S5d removes that share anyway. Suggested: note in the S5d brief that nothing tests it until then.",
+      "test": "ship/reports/review-artifacts/T-029/pr164-opus-mutants.mjs (memberNoShare, reportFU)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2405",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/routes.ts",
+      "line": 200,
+      "title": "No test I ran notices if the two re-written event authorizers lose their pair, or if the default one loses its friendship check",
+      "evidence": "Mutants queueNoPair and mutualNoPair (plain callback instead of keyedAuthorize, so the session row is locked before the keys, against design section 3) stay green in backend, delivery, consent-v3-delivery, consent-notice, notice-warmup, chat-warmup and consent-s5b-keyed (141 tests). Removing the pair in keyedAuthorize itself also leaves consent-receipts green. Mutant defaultAuthOpen (no friendship check for v2 in the default authorizer) stays green in those files and consent-receipts; the same mutant is green at base, so that half is pre-existing. The production code is correct. Suggested tests: a queued own echo is dropped for a v2 socket after a block, and the two authorizers carry their pair.",
+      "test": "ship/reports/review-artifacts/T-029/pr164-opus-mutants.mjs (queueNoPair, mutualNoPair, noAuthPair, defaultAuthOpen, baseAuthOpen)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2406",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/confirmation.ts",
+      "line": 15,
+      "title": "Confirm checks expiry before its last wait, so a receipt that expires while the UPDATE waits for the friendship row is accepted",
+      "evidence": "With the friendship row held and the clock moved past the 60 s TTL during the wait, confirm answers 200 instead of 410 at head and at base. Each lock wait is capped at 3 s. S5b makes this row wait more common, because confirms and GETs of one pair no longer serialize on the account rows first. Suggested fix: compare expiresAt again after the UPDATE and roll back with 410.",
+      "test": "ship/reports/review-artifacts/T-029/pr164-opus-expiry.test.ts (red at head and at base)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-2407",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 41,
+      "title": "The README still says ordered account row locks serialize pair transitions",
+      "evidence": "Line 41: 'Postgres serializes pair state transitions and token issuance with ordered account row locks.' After S5a and S5b the pair advisory keys do this, and no route takes an account row FOR UPDATE. Fix here or in S5d.",
+      "test": null,
+      "decision": null
+    }
+  ]
+}
