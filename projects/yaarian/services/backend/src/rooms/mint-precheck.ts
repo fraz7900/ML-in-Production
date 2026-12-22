@@ -17,15 +17,18 @@ import { readMintSnapshot, type MintSnapshot } from "./mint-snapshot.js";
 // on nobody and costs no LiveKit call, and a room rotating during the probe cannot turn the refusal into a 503.
 // Reasons that depend on the call's moving state (not accepted, ring expired) are left to the decision under the locks, and so is a
 // call that is past its ring window or deadline: persisting its expiry is a write, with its own 503 when the cleanup is pending.
-// It returns the snapshot the probe will be compared against.
-export async function mintPrecheck(db: PoolClient, services: Services, callId: string, me: string, tokenHash: string): Promise<MintSnapshot> {
+// It returns the snapshot the probe will be compared against and `due`, true for such a call: the mint then takes no probe at all
+// (F-T-029-1901) and goes straight to the locked path, where expiry and its cleanup decide the reply exactly as main does.
+export interface MintPrecheck { snapshot: MintSnapshot; due: boolean }
+
+export async function mintPrecheck(db: PoolClient, services: Services, callId: string, me: string, tokenHash: string): Promise<MintPrecheck> {
   const snapshot = await readMintSnapshot(db, callId);
   if (!snapshot || (me !== snapshot.caller && me !== snapshot.callee)) throw new HttpError(404, "not_found");
   const call = (await one<CallRow>(db, "SELECT * FROM calls WHERE id = $1", [callId]))!;
   const now = await dbNow(db);
   const due = call.state === "ringing" ? now.getTime() >= call.ring_expires_at.getTime()
     : call.state === "accepted" && now.getTime() >= callDeadline(call, services.config);
-  if (due) return snapshot;
+  if (due) return { snapshot, due };
   if (call.state === "accepted" && me === call.callee && !isAcceptingSession(call.accept_session_digest, callId, tokenHash)) {
     throw new HttpError(403, "not_accepted", true);
   }
@@ -39,5 +42,5 @@ export async function mintPrecheck(db: PoolClient, services: Services, callId: s
     callState: "accepted",
   });
   if (!eligibility.eligible) throw new HttpError(403, eligibility.reason, true);
-  return snapshot;
+  return { snapshot, due };
 }

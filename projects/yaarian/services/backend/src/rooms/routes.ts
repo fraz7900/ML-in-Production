@@ -37,8 +37,9 @@ export function registerRooms(app: FastifyInstance, services: Services): void {
     // state or the room generation moved, the probe describes something older and is repeated once. Nothing waits on LiveKit while a
     // key or a row lock is held.
     const probeBeforeLocks = async () => {
-      const snapshot = await snapshotOf(pool, (db) => mintPrecheck(db, services, id, me, session.tokenHash));
-      const room = needsProbe(snapshot) ? await services.media.probe(id).catch(() => undefined) : undefined;
+      const { snapshot, due } = await snapshotOf(pool, (db) => mintPrecheck(db, services, id, me, session.tokenHash));
+      // A call past its ring window or deadline is never probed: the locked path expires it (F-T-029-1901).
+      const room = needsProbe(snapshot) && !due ? await services.media.probe(id).catch(() => undefined) : undefined;
       return { snapshot, room };
     };
     const mintOnce = ({ snapshot, room }: Awaited<ReturnType<typeof probeBeforeLocks>>, repair: boolean) => change(pool, async (db, deliver) => {
