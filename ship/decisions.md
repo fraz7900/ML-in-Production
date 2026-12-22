@@ -4522,3 +4522,12 @@ six are the recommended options"). The operator's message, quoted:
 - What it changes:
   - All 11 PRs are on main (checked: 53038b7 is the newest). The rules of D-143, D-162 and D-234 now stand in PROJECT.md.
   - The read-only Paseo tool limit for Antigravity agents was merged as written. It is not enforced technically, so every Antigravity brief keeps stating it and the orchestrator checks for agents it did not launch.
+
+## D-236 (2026-12-21 23:29 EST): orchestrator (spec owner), on a design-consultant answer: T-029 S5b fix pass, legacy PUT and size
+
+- Asked by the implementer (56b44fa4). This is not a human decision.
+- Q1, legacy consent PUT and the rule "every fact is read after the last wait, in one statement":
+  - Facts: PUT holds the era row FOR SHARE and the pair key P EXCLUSIVE from before its first read until COMMIT. The implementer and the consultant (Opus) checked the writers and found none that can change what it read.
+  - Decision: PUT stays as it is, with a comment in `consent/routes.ts`. Both reviewers check the writer list; a production writer that bypasses both locks makes this a finding.
+- Q2, size: the fix is +636/-68 against 12ada18, of which tests are +558/-34. The PR passes 600 lines. Accepted as test-heavy: it is one critical area, and splitting the reproductions from the fixes they prove would make review harder.
+- Known remainder (F-T-029-2401): an offer can still be stale if a confirm commits after the read. The client recovers with a fresh GET. Backlog, with 2402 and the scan gaps under D-207.
