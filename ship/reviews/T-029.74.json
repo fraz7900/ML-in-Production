@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "FAIL",
+  "reviewed_head": "23b048f9dc7f376aa60a54b018a6b036cebc2137",
+  "base": "9aee9bb039f71296e4666ee72cce85101bbd6eb0",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "4be759d7-2408-4435-9fe5-57c8ee780426"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts"
+  ],
+  "written_at": "2026-12-22T00:43:56.614596+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "PR #159 round 1 at 23b048f9dc7f376aa60a54b018a6b036cebc2137 against 9aee9bb. Four gating MAJORs and two pre-existing findings. Ran 15 individual files with 263 passing and three conditional skips, including join-schedule 133 and calls-s3a-round1 5 after isolated timeout rerun. Lock order and fixture assertions checked. Additional controls passed for age/count ring, VoIP, cold rejection, accept, failed probes, a different accepted successor and overlapping ends (two 200s, one end update). All six saved repros failed as asserted on head and typechecked. Base comparisons substituted the pinned calls route with Vitest. No full suite.",
+    "findings": [
+      {
+        "id": "F-T-029-1781",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 340,
+        "title": "An already-OFF caller waits on the friend's private revoke",
+        "evidence": "Design §3 requires own-state refusal without C or call locks. Hold the ringing call FU after V has committed OFF, then park F's v3 OFF on it. V's POST completes with no_mutual_consent using the 9aee9bb route. On head pg_blocking_pids shows V waiting on F. POST requests C X before checking consent, conflicting with F's C S. Run a coherent plain-read refusal check before the RPC and locks, then recheck potential grants under locks.",
+        "test": "ship/reports/review-artifacts/T-029/pr159-astra.test.ts -t 1781",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1782",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 355,
+        "title": "A missing probed call bypasses the replacement recheck",
+        "evidence": "S3b item 4 and D-217 specify 409 conflict on a changed probe. End the accepted call via HTTP while occupied is parked. The end returns 200. The locking SELECT now returns no row and the stale POST inserts a new ring with 201. Check that a nonempty probe still has a matching live row before applying any effects, including expiry.",
+        "test": "ship/reports/review-artifacts/T-029/pr159-astra.test.ts -t 1782",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1783",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 349,
+        "title": "POST grants from receive settings read before its last wait",
+        "evidence": "Design §3 coherent decisions and S3b item 4 require one decision after the final wait. Park POST on the previous ringing call FU. The callee's receiveCalls=false PUT commits with 200 while that ring is still live. Let it expire and release FU. POST returns 201 even though the pair was busy for the entire time receiving was enabled. Account KS permits this settings update. Read current settings, time, pair eligibility and previous call facts together after FU, before granting. The later delivery check cannot undo the inserted ring.",
+        "test": "ship/reports/review-artifacts/T-029/pr159-astra.test.ts -t 1783",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1784",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 321,
+        "title": "A stale empty-room probe ends a newly repaired call",
+        "evidence": "S3b item 4 requires matching state. The backend README permits replacing an empty accepted call. Park an empty result for an evicted room, mint a token through the repair path (200, changed SID), and mark the repaired room occupied in the media stub. Releasing the old result returns 201 and changes the original call to ended. ID and accepted_at survive repair. Compare the room nonce, SID and pending provisioning/cleanup generation as in rooms/join-check.ts before consuming the result. Refuse a mismatch.",
+        "test": "ship/reports/review-artifacts/T-029/pr159-astra.test.ts -t 1784",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1785",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 217,
+        "title": "Repeat accept holds the pair and call locks during a media probe",
+        "evidence": "Design §3 lists prepareRoom as probe-before-lock. After an ambiguous open, repeat the winning accept and park media.probe. A block waits on the repeat transaction before committing on both 9aee9bb and head. Move the pending-attempt probe outside the transaction and validate its generation after locking. This is separate from POST's occupied RPC.",
+        "test": "ship/reports/review-artifacts/T-029/pr159-astra-prepare.test.ts -t 1785",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-1786",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 303,
+        "title": "S0-9 accepts a friendship lock in place of the call lock",
+        "evidence": "The new check catches simple removal and split whitespace, but still searches the entire function for any FOR UPDATE. A mutant dropping calls FU and adding FU to the subsequent friendship read yields zero S0-9 violations. Match an UPDATE lock on calls specifically and verify its position after shareAccountRows.",
+        "test": "ship/reports/review-artifacts/T-029/pr159-astra-scan.test.ts -t 1786",
+        "decision": null
+      }
+    ]
+  }
+}

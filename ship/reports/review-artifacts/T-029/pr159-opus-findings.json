@@ -1,0 +1,42 @@
+{
+  "summary": "PR #159 (T-029 S3b) at 23b048f, Opus second review, round 1. Production code is correct on every point checked. (1) Creation lock order: A S, P S, C X (level 4), account KEY SHARE (level 6), plain friendship/account reads, warmUp (friendship NKU, level 7, a no-op once the edge exists), previous live call FU (level 9) in ID order. This agrees with consent OFF (A S, P S, C S, then live calls KS), lockCall, the mint and the report's account FU. (2) The occupied RPC runs in probeAcceptedCall before any transaction. cleanRoom stays deferred to deliver.required after COMMIT, so no RPC runs under a key or call FU. (3) Recheck: under the locks the previous row must be the probed id with the same accepted_at. Otherwise the POST refuses with the existing 409 conflict (commit=true), which is main's busy-pair reply (ON CONFLICT DO NOTHING); a probe error gives 503 (D-217). (4) Live predicate (1642): it is one FOR UPDATE statement, and an undefined result falls through to terminalAction. Terminal states are final, so the request cannot livelock or end the call twice, and the replies match the keyed path's ordering. (5) Warm-up: ring, VoIP SQL and accept read friendship_warmed (warmedProjection/warmedSql, param indices $2/$3 correct), and POST is the only edge writer. The token and join-check paths in rooms/** stay deferred per D-217. Tests re-run alone and all green: calls-keyed-create 6/6, calls-s3b-1642 1/1, calls-warmup-consumer 4/4, calls-keyed-lockcall 18/18, lock-sites.calls-lockcall 13/13, lock-sites.calls-modes 5/5, join-schedule 133/133, calls-s3a-round1 5/5. The first run under shared-Postgres load (about 20 other vitest processes) timed out three files at setup or the 20 s budget; each passed when re-run alone. Mutants, run in a git-ignored copy of the backend: the RPC moved under the lock, C X dropped, the live predicate removed, accept back on warmUp, the ring path back on the persisted edge, and the VoIP SQL back on warmed_up_at are all caught. Two mutants survive every PR test: dropping POST's shareAccountRows (the D-215 option S3b chose; this gives a 40P01 and a 500 against a report) and probeMatches always true (this ends a newer accepted call on a stale probe). Discriminating repros are in pr159-opus.test.ts. Fixture changes (CALL_ROW, GRANT, the readCall mutant anchor, chat via s.chat with 201/201, the report control re-pointed at G) keep or strengthen their assertions (D-155 item 2).",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-029-1801",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts",
+      "line": 371,
+      "title": "The D-215 P-deadlock case does not pin the option S3b chose: POST's level-6 account KEY SHARE can be deleted with every PR test green, and that deadlocks POST against a report (500)",
+      "evidence": "Mutant: delete `await shareAccountRows(db, pair);` from POST /v1/calls (calls/routes.ts:341). calls-keyed-create 6/6 and calls-keyed-lockcall 18/18 (including the new D-215 P-deadlock case) stay green, because a mint already holds the KS itself and warmUp is a no-op for a live call. Without the KS, a legacy report (lockAccounts account FU, then the reports.call_id FK KS on the previous call) and a replacing POST (previous call FU, then the calls INSERT FK KS on the accounts) form a cycle. With the mutant, the repro gives [204, 500] (40P01); at head it gives [204, 201]. Fix: commit the repro test as the D-215 P-deadlock case (or add it beside the mint case).",
+      "test": "ship/reports/review-artifacts/T-029/pr159-opus.test.ts -t 1801 (passes at 23b048f; fails with POST's shareAccountRows removed)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1802",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/calls-keyed-create.test.ts",
+      "line": 112,
+      "title": "The probe-identity recheck (probeMatches) is untested: the only recheck test has no probe at all, so `!probe` alone satisfies it",
+      "evidence": "Mutant: `probeMatches = () => true` (calls/routes.ts:321). Every PR test stays green. The existing test ('a previous call that turned accepted after the decision's probe') covers only probe === undefined. With the mutant, the probe answers occupied=false for call X; X ends; the pair's next call Y is accepted before POST locks; POST then ends Y on X's stale answer and replies 201. The H-110/H-102a design requires the decision to use the probe 'only if the previous call is still the probed one'. Fix: commit the repro.",
+      "test": "ship/reports/review-artifacts/T-029/pr159-opus.test.ts -t 1802 (passes at 23b048f; with the mutant: expected 201 to be 409)",
+      "decision": null
+    },
+    {
+      "id": "F-T-029-1803",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/calls-s3b-1642.test.ts",
+      "line": 45,
+      "title": "The 1642 test has no skipDbTests guard and creates its isolated database inside a 20 s test budget, so it timed out under shared-Postgres load",
+      "evidence": "The test is a bare top-level it() with no describe.skipIf(skipDbTests), so YAARIAN_DB_TESTS=0 does not skip it, unlike the other S3b files. It calls isolatedDatabase() inside the 20 000 ms test timeout, whereas the other files give that setup its own 15 s beforeAll. With about 20 concurrent vitest processes on the same Postgres, it failed at 20016 ms; re-run alone it passes in 3.2 s. Fix: wrap it in describe.skipIf(skipDbTests) and move the setup into beforeAll/afterAll as the sibling files do, with no assertion change.",
+      "test": "npx vitest run src/calls-s3b-1642.test.ts while other DB suites run (timeout), alone (pass)",
+      "decision": null
+    }
+  ]
+}
