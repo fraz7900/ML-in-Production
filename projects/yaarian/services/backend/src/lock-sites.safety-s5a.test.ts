@@ -62,4 +62,15 @@ describe("S0-11: report route", () => {
   it("rejects a route that reads the accounts before the keys", () => {
     expect(reportRules(mutate(`${KEYS}\n      ${SHARE}\n      ${READ}`, `${READ}\n      ${KEYS}\n      ${SHARE}`))).not.toEqual([]);
   });
+
+  // F-T-029-2361 (Opus round 2): a table-level LOCK on calls (any mode, with or without the TABLE keyword) is a call-table lock that no
+  // row-lock clause shows. The report never locks the call table: reports.call_id references call_refs.
+  it.each([
+    ["LOCK TABLE calls IN ROW SHARE MODE", 'await db.query("LOCK TABLE calls IN ROW SHARE MODE");'],
+    ["LOCK calls IN ACCESS SHARE MODE (no TABLE keyword)", 'await db.query("LOCK calls IN ACCESS SHARE MODE");'],
+    ["LOCK TABLE ONLY calls IN SHARE MODE", 'await db.query("LOCK TABLE ONLY calls IN SHARE MODE");'],
+    ["a multi-line LOCK TABLE", "await db.query(`\n        LOCK TABLE\n        calls IN ROW SHARE MODE`);"],
+  ])("rejects %s after the share", (_name, statement) => {
+    expect(reportRules(mutate(SHARE, `${SHARE}\n      ${statement}`))).not.toEqual([]);
+  });
 });
