@@ -1,9 +1,9 @@
 // T-029 S3b (F-T-029-1642, Astra PR #158 round 1): an overlapping end that plain-read `accepted` must not hold P (shared) while it
 // waits on the call row that end 1's cleanRoom still holds, because that stalls a V-F block (design section 3, H-111).
-import { it, expect } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Services } from "./services.js";
-import { PairLockScenario, idleMedia, type Role } from "./pair-lock-harness.js";
-import { isolatedDatabase } from "./test-db.js";
+import { PairLockScenario, idleMedia, type Role, type Suite } from "./pair-lock-harness.js";
+import { isolatedDatabase, skipDbTests } from "./test-db.js";
 import { lockPairKeys, transact } from "./db.js";
 
 function signal() {
@@ -11,13 +11,13 @@ function signal() {
   const promise = new Promise<void>((resolve) => { fire = resolve; });
   return { fire, promise };
 }
+let suite: Suite;
 async function run(test: (ctx: {
   config: Services["config"]; nonce: string; resume: ReturnType<typeof signal>; s: PairLockScenario; id: string; call: string; closed: ReturnType<typeof signal>;
   end: (role: Role) => ReturnType<PairLockScenario["send"]>;
   a: import("./pair-lock-harness.js").User; b: import("./pair-lock-harness.js").User;
   release: ReturnType<typeof signal>;
 }) => Promise<void>) {
-  const suite = await isolatedDatabase();
   const closed = signal(), resume = signal(), release = signal();
   let nonce = "";
   const s = new PairLockScenario(suite, {}, { ...idleMedia,
@@ -39,9 +39,12 @@ async function run(test: (ctx: {
   } finally {
     release.fire(); resume.fire();
     await s.finish();
-    await suite.close();
   }
 }
+// F-T-029-1803: guarded like the sibling files, and the isolated database is created in beforeAll with its own setup budget.
+describe.skipIf(skipDbTests)("F-T-029-1642 (requires compose; YAARIAN_DB_TESTS=0 skips)", () => {
+beforeAll(async () => { suite = await isolatedDatabase(); }, 15_000);
+afterAll(async () => { await suite?.close(); }, 15_000);
 it("1642 a concurrent end that read accepted must not pin P while waiting on committed cleanup", async () => {
   await run(async ({s,a,b,call,end,closed,release}) => {
     const holder=s.role("holder"), first=s.role("first"), second=s.role("second"), barrier=s.role("barrier"), block=s.role("block");
@@ -65,3 +68,4 @@ it("1642 a concurrent end that read accepted must not pin P while waiting on com
     if(result.kind==="completed") expect((await result.response).statusCode).toBe(204);
   });
 },20000);
+});

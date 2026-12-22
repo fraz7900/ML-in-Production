@@ -299,10 +299,14 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     const text = inTransaction(lockCall.text);
     const keyCall = new RegExp(`\\b${keyFn.name}\\s*\\(([^)]*)\\)`).exec(text);
     const shareRows = /\bshareAccountRows\s*\(/.exec(text);
-    // F-T-029-1701 and 1722: the call-row lock must exist (an absent one never passes) and is found whatever whitespace splits FOR UPDATE.
-    const rowLock = text.search(/\bFOR\s+UPDATE\b/);
+    // F-T-029-1701, 1722 and 1786: the call-row lock is an UPDATE lock on the calls table itself (a friendship or account FOR UPDATE
+    // cannot stand in for it, and an absent one never passes), judged on the normalized statements, so whatever whitespace or quoting
+    // splits FOR UPDATE still counts, and it must come after shareAccountRows.
+    const { code, locks } = segmentLocks(lockCall);
+    const shareInCode = /\bshareAccountRows\s*\(/.exec(code);
+    const callRow = locks.find((lock) => lock.mode === "UPDATE" && lock.tables.length === 1 && lock.tables[0] === "calls");
     if (!keyCall || !/"shared"/.test(keyCall[1]!) || !shareRows || shareRows.index < keyCall.index
-      || rowLock === -1 || rowLock < shareRows.index) {
+      || !callRow || !shareInCode || callRow.start < shareInCode.index) {
       out.push(violation("S0-9 lockCall takes the pair keys shared, then shareAccountRows, then the call row FOR UPDATE", lockCall, lockCall.name));
     }
   }
