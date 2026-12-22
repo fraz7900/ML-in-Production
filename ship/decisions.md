@@ -4299,3 +4299,12 @@ six are the recommended options"). The operator's message, quoted:
     for a non-eligible pair because the mint rechecks eligibility. Backlog it. #159 then needs a human merge, because
     Astra's FAIL is at the head.
   - **(c)** Narrow pass on 1783 only. Leave the MINORs to the backlog.
+
+## D-221 (2026-12-21 20:23 EST): orchestrator (spec owner): #160 (S4) size after the round-1 fix pass
+
+- #160 at b5c97f4 is 779 lines added and 47 removed against main 9aee9bb. The fix pass added 305/-13, mostly tests:
+  the reviewer repros and the recheck field tests.
+- Decision: accepted as test-heavy, with no split, as in D-218 and D-219.
+- Noted for the round-2 reviewers: the mint precheck (`rooms/mint-precheck.ts`) pins the call state to "accepted",
+  so only relationship reasons can refuse before the probe. A call past its deadline skips the precheck and takes the
+  locked path, which keeps main's expiry and cleanup 503 ordering.
