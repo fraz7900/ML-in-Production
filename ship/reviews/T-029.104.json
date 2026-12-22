@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "FAIL",
+  "reviewed_head": "17903127433f1db70c1e50fd56d7d4c2febfae55",
+  "base": "b37e3d010cef667379a2133e84aa6ff735311e98",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b8783be1-f2b5-4c71-826f-a8da8777c540"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/join-check.ts"
+  ],
+  "written_at": "2026-12-22T23:43:51.241264+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL on 17903127433f1db70c1e50fd56d7d4c2febfae55 against b37e3d010cef667379a2133e84aa6ff735311e98. Two new D-233 scan gaps gate the PR. No account row lock found in the actual join. No wait cycle found in the traced paths. The join locks its inbox row, both A keys shared in lock_seq order, P shared and the call FOR UPDATE. lockCall re-enters those locks. Block and friendship removal take P exclusive before updating membership and calls. Legacy consent writes take P exclusive. V3 OFF takes P and C shared, owner/writer locks and live-call KEY SHARE, conflicting with the join's FOR UPDATE. Join reads consent without locking the writer rows. Live end uses the same keys and call lock, terminal retries take the call alone. Cleanup takes the call FOR NO KEY UPDATE then the cleanup row and reprocesses new inbox work after commit. After key and call waits the join reads current call, account and friendship rows, checks the probed generation again, looks up the participant, warm-up, consents and block, and rechecks DB time before allowing. Later table waits can follow the account read. Suspension requires the writer to take A exclusive (db.ts:222). See 2643. All 274 selected head tests passed, one file per run. No test deleted or existing outcome assertion weakened. The budget test now uses the real membership holder per D-230/D-233. It passed against the base join and failed for missing keys, reversed order and missing budget refresh. The account probe failed against the base join and passed on the final head rerun. The base join also failed 60 of 133 schedule cases with the updated SQL fixture. A cache-free spot check confirmed a 503 before the expected gate. Removing sender revalidation failed F-T-016-201. Disabling callee traversal failed both targeted S0-2 tests. Using the base scanner failed 16 room scan tests. The two modeled re-entry cases still passed when lockCall lost its pair acquisition (block case) or call FOR UPDATE (mint case). They assert completion under contention and do not independently prove acquisition. S0-9 caught both changes. Not verified: a deployed suspension writer, arbitrary external SQL writers, exhaustive interleavings, full suite or CI. Tests used in-memory transforms only. No tracked edits or commits.",
+    "findings": [
+      {
+        "id": "F-T-029-2641",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 366,
+        "title": "An imported alias hides an external account-locking helper from both join rules",
+        "evidence": "D-233 requires S0-10 to reject any account row lock in the prelock. Calling holdAccount directly from attempt flags both S0-10 and S5d-1. Importing the same db.ts function as hold and calling hold instead yields zero violations for the identical FOR KEY SHARE. aliasesOf covers the fixed locker names, while reaches looks up the local spelling in byName. Resolve imported and local names to their defining functions before walking calls, including wrappers outside rooms.",
+        "test": "ship/reports/review-artifacts/T-029/pr171-astra-scan.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2642",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 340,
+        "title": "Valid PostgreSQL account locks pass the new rooms scan and S0-10",
+        "evidence": "D-233 requires rejection of any account row lock. In attempt, SELECT 1 FROM calls JOIN accounts a ON a.id = calls.caller WHERE a.id = $1 FOR KEY SHARE OF a produces no violation. TABLE_REFERENCE consumes JOIN as the optional alias of calls, so a never resolves to accounts. FROM ONLY accounts, a comma-separated FROM list and a lock clause in a concatenated literal also pass. Parse table references without consuming SQL keywords, handle ONLY and lists, and combine constant string fragments or reject unresolved locking statements. Preserve the plain account read and calls-only lock controls.",
+        "test": "ship/reports/review-artifacts/T-029/pr171-astra-scan.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-029-2643",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 112,
+        "title": "A direct suspension without the exclusive A key can commit before an in-flight allow",
+        "evidence": "On both head and the base join, I parked the decision at call_participants after readAccounts, committed a direct UPDATE of status to suspended, then released the wait. The join returned allowed. Suspensions already committed before the account read are denied. The former KEY SHARE also permitted a non-key status update. This probe bypasses the writer convention documented at db.ts:222. No application writer violating that convention was established. Require all suspension writers, including administrative SQL, to take A exclusive before updating status and cover that ordering with a concurrent test.",
+        "test": "ship/reports/review-artifacts/T-029/pr171-astra-probes.mjs",
+        "decision": null
+      }
+    ]
+  }
+}
