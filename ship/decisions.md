@@ -4514,3 +4514,11 @@ six are the recommended options"). The operator's message, quoted:
   - Helium may implement any task, critical paths included, with the same Opus and Astra reviews. Carbon takes the most critical design, Neon other design and analysis. New design and implementation go to Antigravity first while its quota lasts.
   - Unchanged: the Neon review is advisory, the merge rule needs Opus and Astra, and the PROJECT.md rules for all agents (approvals, dependencies, no deletions, no `/tmp` scratch, protected main) apply.
   - PR #163 is updated to match; the human merges it. New briefs point at `docs/lessons.md` (on main since #165) instead of `ship/lessons.md` (D-232).
+
+## D-235 (2026-12-21 23:23 EST): human, relayed by the operator: docs PRs merged into main
+
+- Asked by: the operator, in the operator chat. The exact question was not relayed.
+- Channel: relayed by the operator. The operator's message, quoted: "Operator 23:23: the human had me merge docs PRs #114 #124 #125 #126 #129 #131 #136 #140 #149 #163 #166 into main. PROJECT.md now carries the D-143 consent privacy gate (#114), the D-162 dcg edit exception (#124) and the Antigravity roles (#163, D-234). Note: the read-only Paseo tool limit for Antigravity in #163 is a written rule only, not enforced by the plugin. Update your ledger; merge main into open branches only where needed."
+- What it changes:
+  - All 11 PRs are on main (checked: 53038b7 is the newest). The rules of D-143, D-162 and D-234 now stand in PROJECT.md.
+  - The read-only Paseo tool limit for Antigravity agents was merged as written. It is not enforced technically, so every Antigravity brief keeps stating it and the orchestrator checks for agents it did not launch.
