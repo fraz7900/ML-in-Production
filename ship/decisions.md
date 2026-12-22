@@ -4265,3 +4265,37 @@ six are the recommended options"). The operator's message, quoted:
 - The growth comes from the protocol-required reviewer repros (Astra's 1781-1784 and 1786, Opus's 1801-1803), plus the
   POST decision-flow rework those findings required.
 - Decision: accepted as test-heavy, with no split, as in D-212 and D-217. The round-2 reviewers get the delta 23b048f..885c55f.
+
+## D-220 (PENDING, asked 2026-12-21 20:16 EST): #159 (T-029 S3b) after round 2: F-T-029-1783
+
+- Asked by the orchestrator (claude3), under review protocol 4.4 (round 2 is done; a MAJOR is open and the reviewers
+  disagree).
+- Facts:
+  1. #159 is T-029 S3b (CRITICAL, `calls/**`): call creation under C X, the probe before the locks, and the single
+     warm-up consumer. It is at head 885c55f.
+  2. Round 2: Astra FAIL (T-029.77), Opus PASS (T-029.78). Both agree that 1781, 1782, 1784, 1786, 1801, 1802 and
+     1803 are fixed.
+  3. F-T-029-1783 (MAJOR): POST may grant a call from receive settings read before its last wait.
+     - Astra: NOT fixed. If delivery of the account read is paused after the call-row lock, the callee's
+       receiveCalls=false PUT commits. POST then combines the stale settings with a later clock read and returns 201
+       where main returns 409.
+     - Astra's remedy: one statement after the last wait, reading generation, previous state, eligibility, settings
+       and time together, with that time used for expiry too. Repro: `pr159-r2-astra.test.ts -t 1783`.
+     - Opus: fixed. Its mutation (removing the post-lock re-read) turns the round-1 repro red. It did not test
+       Astra's narrower window.
+     - Under protocol section 5, a finding with a saved repro and a named rule (design section 3, coherent single
+       decision) stands even though the other reviewer passed.
+  4. New MINORs, not gating:
+     - 1861 = 1882: the committed `pr159-astra.test.ts` ignores the DB opt-out.
+     - 1881: under the locks, the probe mismatch is checked before eligibility, so the reply is `409 conflict`
+       where main gives `409 receiving_off`. Nothing is granted.
+  5. The protocol allows no third full fix pass. Earlier, narrow passes limited to named IDs worked (D-185, D-198,
+     D-213).
+- Q1. What happens to #159?
+  - **(a) RECOMMENDED:** one narrow pass on 1783 only (plus the trivial 1861/1882 guard and 1881, which sit in the
+    same lines). Astra's 1783 repro is committed first. Then one narrow check from Astra (codex-work) and from Opus,
+    limited to those IDs.
+  - **(b)** Accept 1783 as a known limit. It needs a settings change racing inside one POST, and no token is issued
+    for a non-eligible pair because the mint rechecks eligibility. Backlog it. #159 then needs a human merge, because
+    Astra's FAIL is at the head.
+  - **(c)** Narrow pass on 1783 only. Leave the MINORs to the backlog.

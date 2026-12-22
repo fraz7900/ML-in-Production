@@ -1,0 +1,138 @@
+{
+ "summary": "PR #159 (T-029 S3b) round-2 DELTA review, Opus second reviewer, head 885c55f30dddd2869bd00bd61b55c66ddc2e551e (round 1 at 23b048f, base main 9aee9bb). Every round-1 ID is fixed. Each round-1 repro passes at head, and a one-line mutant of the fix turns it red: M1 plain-read refusal removed -> 1781 red ('coupled'); M2 the !previous arm of the probe recheck removed -> 1782 red ([201] vs [409,conflict]); M3 sameGeneration forced true -> 1784 red ([201,'ended']); M4 probeMatches forced true -> 1802 red (201 vs 409); M5 the decideRing after the call FU removed -> 1783 red (201 vs 409); M6 POST shareAccountRows removed -> 1801 red ([204,500]). 1786: the repro fails against the 23b048f lock-sites.ts and passes at head, and 3 extra S0-9 mutants are all caught (call FU moved before shareAccountRows, FU moved onto the initial plain calls read, an accounts FOR UPDATE standing in). 1803: YAARIAN_DB_TESTS=0 skips it; alone it passes. Delta checks: the snapshot read is a REPEATABLE READ READ ONLY transaction that is rolled back before media.occupied, and no media call runs inside change() (main's media.occupied under the locks is gone). decideRing only does plain reads, so it adds no lock after the call FU. The room-generation fields (room_nonce, room_sid, room_provisioning, room_cleanup) are written only under the call row lock (rooms/media.ts reserveProvisioning, cleanRoom, repairStaleRoom), except markProvisioningAmbiguous, which changes state only, not nonce. So reading them after POST's FOR UPDATE is coherent. The anchor re-points in pr145-r2-astra-scan and pr145-r2-opus-scan keep the same assertions (check() still asserts the anchor hits). Single files at head: pr159-astra 4/4, pr159-opus 2/2, pr159-astra-scan 1/1, calls-s3b-1642 1/1, calls-s3a-round1 5/5 (consent OFF, report, token, end: no deadlock), join-schedule 133/133, pr145-r2-astra-scan 10/10, pr145-r2-opus-scan 3/3, calls-keyed-create 6/6, calls-keyed-lockcall 18/18. New, both MINOR: 1881 is a reply-precedence change against main in a narrow race (the probe-mismatch conflict is checked before the re-read refusal); 1882 is that the committed Astra repro file has no skipDbTests guard.",
+ "verdict": "PASS",
+ "findings": [
+  {
+   "id": "F-T-029-1781",
+   "severity": "MAJOR",
+   "class": "regression",
+   "status": "fixed",
+   "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+   "line": 384,
+   "title": "An already-OFF caller waits on the friend's private revoke",
+   "evidence": "At head the snapshot(pool) plain-read decideRing refuses before the RPC and before any C key or call lock. pr159-astra -t 1781 passes. Mutant M1 (drop decideRing from the snapshot block) -> expected 'coupled' to be 'completed'.",
+   "test": "projects/yaarian/services/backend/src/pr159-astra.test.ts -t 1781",
+   "decision": null
+  },
+  {
+   "id": "F-T-029-1782",
+   "severity": "MAJOR",
+   "class": "new",
+   "status": "fixed",
+   "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+   "line": 405,
+   "title": "A missing probed call bypasses the replacement recheck",
+   "evidence": "`if (probe && !(previous && probeMatches(...))) throw 409 conflict` runs before any effect, expiry included. Passes at head. Mutant M2 (`probe && previous && !probeMatches`) -> [201, undefined] vs [409, 'conflict'].",
+   "test": "projects/yaarian/services/backend/src/pr159-astra.test.ts -t 1782",
+   "decision": null
+  },
+  {
+   "id": "F-T-029-1783",
+   "severity": "MAJOR",
+   "class": "new",
+   "status": "fixed",
+   "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+   "line": 408,
+   "title": "POST grants from receive settings read before its last wait",
+   "evidence": "decideRing re-reads the friendship, accounts, receive settings, quiet hours, time, consent, block and warm-up projection after the previous-call FOR UPDATE. Passes at head. Mutant M5 (remove that decideRing) -> expected 201 to be 409.",
+   "test": "projects/yaarian/services/backend/src/pr159-astra.test.ts -t 1783",
+   "decision": null
+  },
+  {
+   "id": "F-T-029-1784",
+   "severity": "MAJOR",
+   "class": "new",
+   "status": "fixed",
+   "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+   "line": 316,
+   "title": "A stale empty-room probe ends a newly repaired call",
+   "evidence": "The probe carries the generation (nonce, sid, provisioning nonce, cleanup exists) from the same snapshot as the probe target. It is compared with readGeneration after the call FU. All generation writers hold the call row lock. Passes at head. Mutant M3 (sameGeneration => true) -> [201, 'ended'] vs [409, 'accepted'].",
+   "test": "projects/yaarian/services/backend/src/pr159-astra.test.ts -t 1784",
+   "decision": null
+  },
+  {
+   "id": "F-T-029-1785",
+   "severity": "MAJOR",
+   "class": "pre-existing",
+   "status": "open (backlog, out of scope per fix brief)",
+   "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+   "line": 217,
+   "title": "Repeat accept holds the pair and call locks during a media probe",
+   "evidence": "Not in this fix pass (brief: backlog). The delta does not touch prepareRoom. Not re-tested.",
+   "test": "ship/reports/review-artifacts/T-029/pr159-astra-prepare.test.ts -t 1785",
+   "decision": null
+  },
+  {
+   "id": "F-T-029-1786",
+   "severity": "MINOR",
+   "class": "pre-existing",
+   "status": "fixed",
+   "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+   "line": 303,
+   "title": "S0-9 accepts a friendship lock in place of the call lock",
+   "evidence": "S0-9 now needs a segmented UPDATE lock whose only table is calls, starting after shareAccountRows in the code. The repro passes at head and fails against the 23b048f lock-sites.ts ([] vs not []). Extra mutants all caught: call FU moved before shareAccountRows; FU moved to the initial plain calls read; an accounts FOR UPDATE replacing the call FU.",
+   "test": "projects/yaarian/services/backend/src/pr159-astra-scan.test.ts -t 1786; ship/reports/review-artifacts/T-029/pr159-r2-opus-1786-scan.test.ts",
+   "decision": null
+  },
+  {
+   "id": "F-T-029-1801",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "fixed",
+   "file": "projects/yaarian/services/backend/src/pr159-opus.test.ts",
+   "line": 64,
+   "title": "POST's account KEY SHARE (D-215 option) was not pinned by any test",
+   "evidence": "The repro is committed. It passes at head. Mutant M6 (drop POST's `await shareAccountRows(db, pair);`) -> [204, 500] vs [204, 201].",
+   "test": "projects/yaarian/services/backend/src/pr159-opus.test.ts -t 1801",
+   "decision": null
+  },
+  {
+   "id": "F-T-029-1802",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "fixed",
+   "file": "projects/yaarian/services/backend/src/pr159-opus.test.ts",
+   "line": 82,
+   "title": "probeMatches was untested",
+   "evidence": "The repro is committed. It passes at head. Mutant M4 (probeMatches => true) -> expected 201 to be 409.",
+   "test": "projects/yaarian/services/backend/src/pr159-opus.test.ts -t 1802",
+   "decision": null
+  },
+  {
+   "id": "F-T-029-1803",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "fixed",
+   "file": "projects/yaarian/services/backend/src/calls-s3b-1642.test.ts",
+   "line": 45,
+   "title": "1642 test unguarded with setup inside the test budget",
+   "evidence": "It is now inside describe.skipIf(skipDbTests), with isolatedDatabase in beforeAll (15 s) and close in afterAll. The assertions are unchanged. YAARIAN_DB_TESTS=0 -> 1 skipped. Alone -> 1 passed.",
+   "test": "YAARIAN_DB_TESTS=0 npx vitest run src/calls-s3b-1642.test.ts",
+   "decision": null
+  },
+  {
+   "id": "F-T-029-1881",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+   "line": 405,
+   "title": "Probe-mismatch 409 conflict is decided before the re-read refusal, so a refusal that became true during the wait is reported as conflict (main: the refusal reason)",
+   "evidence": "Scenario: V calls F and F accepts (X). F starts POST and its occupied probe is parked. V ends X (200). V sets receiveCalls=false (200). Release. Head replies [409, 'conflict']; main's order (eligibility before the previous-call handling) and the reorder reply [409, 'receiving_off']. Nothing is granted, and a retry returns the right reason, so this is MINOR (a reply-precedence change, no broken acceptance criterion). It is inconsistent with the probe comment's 'after the refusals that must win', which the 503 path does honour. Proposed fix: call decideRing immediately after the previous-call FOR UPDATE and before the probe compare. Verified on a scratch copy: 1881 passes, and pr159-astra 4/4 and pr159-opus 2/2 stay green.",
+   "test": "ship/reports/review-artifacts/T-029/pr159-r2-opus.test.ts -t 1881 (red at head: [409,'conflict'] vs [409,'receiving_off'])",
+   "decision": null
+  },
+  {
+   "id": "F-T-029-1882",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/pr159-astra.test.ts",
+   "line": 15,
+   "title": "Committed Astra repro file has no skipDbTests guard (same class as 1803)",
+   "evidence": "The tests are bare top-level it() with DB setup in beforeAll and no describe.skipIf(skipDbTests). `YAARIAN_DB_TESTS=0 npx vitest run src/pr159-astra.test.ts` ran 4 tests against Postgres instead of skipping. Fix: wrap the file in describe.skipIf(skipDbTests), with no assertion change.",
+   "test": "YAARIAN_DB_TESTS=0 npx vitest run src/pr159-astra.test.ts (expected skipped, got 4 passed)",
+   "decision": null
+  }
+ ]
+}
