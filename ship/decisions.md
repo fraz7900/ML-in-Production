@@ -4690,3 +4690,17 @@ six are the recommended options"). The operator's message, quoted:
 - Answer, verbatim: "we're making claude2 the orchestrator again so can you relay the above work to it"; "plan using Opus 5.6 high and carbon as reviewer at high with astra 6.3 as supplementary reviewer"; "we would have automatic approvals like before and check on updates every 9 minutes".
 - Channel: relayed by the operator in `data/handover-claude2-2026-12-22.md`.
 - What it changes: claude2 replaces claude-default (b5030080) as orchestrator. The execution plan needs a Carbon review and a supplementary Astra review.
+
+## D-254 (2026-12-22 18:32 EST): operator, under the user's standing approval: Astra reviews on codex-academic credits
+
+- This is the operator's answer, not the user's own words. Basis cited by the operator: the user's standing approval ("approve ... with recommendations"; today: "automatic approvals like before").
+- Asked by: orchestrator claude2, 2026-12-22. Question: "May I use codex-academic's 1,367 credits for Astra reviews before the Dec 26 reset?" Options: (a, recommended) yes, start with #171 to measure the cost, then the plan, #172 and S5d-2, and stop at 300 credits spent; (b) wait for Dec 26.
+- Answer: (a). "Start with #171 and measure its cost, then the plan, #172 and S5d-2. Stop at 300 credits spent and report the figure."
+- What it changes: codex-academic runs Astra reviews by exception, within that budget. Starting balance: 1,367.7 credits (18:26 reading). No review rule is waived.
+
+## D-255 (2026-12-22 18:32 EST): operator, under the user's standing approval: meaning of "D drive"
+
+- This is the operator's answer, not the user's own words. Basis: as D-254.
+- Asked by: orchestrator claude2, 2026-12-22. Options: (a, recommended) Google Drive; (b) the computer's D: drive.
+- Answer: (a). "This settles the wording only. It approves no deletion."
+- What it changes: the offload plan targets Google Drive. Every deletion still needs the human.
