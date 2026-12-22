@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "task": "T-034",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude-default/claude-sonnet-5-6",
+    "agent_id": "fa3d8990-3663-4003-b9b6-77c74d505488"
+  },
+  "branch": "agent/T-034-account-date-indexes",
+  "head_commit": "dd91824ade77d28a2eedfae5174a8fcc985aa792",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-034-account-date-indexes",
+  "files_changed": [
+    "projects/yaarian/services/backend/migrations/023_account_created_at.sql (+5)",
+    "projects/yaarian/services/backend/migrations/024_social_indexes.sql (+8)",
+    "projects/yaarian/services/backend/src/account-created-at-migration.test.ts (+83)",
+    "projects/yaarian/services/backend/src/account-created-at-privacy.test.ts (+62)"
+  ],
+  "commands_run": [
+    "npm ci --ignore-scripts: ok",
+    "red run, 2 new test files before the migrations: 3/3 failed",
+    "new + 7 existing migration test files, --no-file-parallelism: 57/57 passed",
+    "same 9 files in parallel: 56/57, consent-ordering-migration over the 5 s default (base 661dff31 with the same files: 4.6-5.7 s on that test)",
+    "npm run typecheck: exit 0",
+    "npm run lint: exit 0",
+    "PR #175 CI at dd91824a: check (3.11), check (3.12), yaarian pass",
+    "not run locally: full suite, scripts/check.sh"
+  ],
+  "test_output_tail": "serial: Test Files 9 passed (9), Tests 57 passed (57)",
+  "metrics_files": [],
+  "assumptions": [
+    "Slice S1 only; head dd91824ade77d28a2eedfae5174a8fcc985aa792; PR #175. S2 not started.",
+    "Design consult (design-opus-claude5, agent f39a868e): ship 023/024 as written, no lock preamble. State as a limit in the PR: a database below 022 upgraded while an old process serves can deadlock (40P01). Measured from 021: migration was the victim and rolled back; a request as victim is possible but not tested. Stop the old process before starting the new one. No lock cycle found from 022.",
+    "Index names are mine. Only friendships(account_b) is partial (removed_at IS NULL); queries checked are listed in PR #175. Exact-pair block checks were already served by the blocks primary key.",
+    "Scratch left in data/ (about 1.1 GB: baseline copy, npm cache, tmp, logs) because the task said no deletes."
+  ],
+  "open_questions": [
+    "Follow-up for the orchestrator: should db.ts migrate() run one transaction per file (after the open PRs that own db.ts merge, and before any rolling or multi-instance deployment)?",
+    "dcg blocks, nothing run and no allow-once requested: 685465 (for f in the two new migrations; do mv \"$f\" \"$f.off\"; inside a test script); 093265 (printf of a psql \\watch query piped to docker exec -i yaarian-postgres-1 sh -c 'psql ...' > data/samples.log); consultant's 412433 (cat heredoc to $B/src/consult-probe.test.ts under data/baseline, then vitest)."
+  ],
+  "written_at": "2026-12-22T23:59:20.117298+00:00"
+}

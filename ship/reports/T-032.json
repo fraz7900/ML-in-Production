@@ -8,7 +8,7 @@
     "agent_id": "7f79d957-c74e-4aea-ad3f-17f736cea857"
   },
   "branch": "agent/T-032-discovery-filters",
-  "head_commit": "7f67b7b7a7f15be61c032b829461f728acb5e8f6",
+  "head_commit": "ead56b26bc07df11c5ee95fc3b45941468b5b47f",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-032-discovery-filters",
   "files_changed": [
     "projects/yaarian/apps/mobile/src/api/client.ts",
@@ -16,16 +16,14 @@
     "projects/yaarian/services/backend/src/backend.test.ts"
   ],
   "commands_run": [
-    "npm ci --ignore-scripts",
-    "npm run build:shared && npm test -w @yaarian/mobile -- __tests__/apiClient.test.ts (red: 1 failed, 22 passed)",
+    "npm test -w @yaarian/backend -- src/backend.test.ts -t 'seeds 32 profiles and filters stable discovery pages' (red on mutated profiles.ts: 1 failed, 85 skipped)",
     "npm run typecheck (pass)",
     "npm run lint (pass)",
-    "npm test -w @yaarian/mobile -- __tests__/apiClient.test.ts (pass: 23/23)",
     "npm test -w @yaarian/backend -- src/backend.test.ts (pass: 86/86)"
   ],
-  "test_output_tail": "PR #174 (https://github.com/fraz7900/ML-in-Production/pull/174), head 7f67b7b7. apiClient 23/23 pass, backend.test.ts 86/86 pass, typecheck pass, lint pass. Full suite not run locally (CI runs it).",
+  "test_output_tail": "F-T-032-1 fixed, PR #174 head ead56b26bc07df11c5ee95fc3b45941468b5b47f. No production change. Full suite not run locally (CI runs it).",
   "metrics_files": [],
   "assumptions": [],
   "open_questions": [],
-  "written_at": "2026-12-22T23:42:45.513963+00:00"
+  "written_at": "2026-12-22T23:58:34.823956+00:00"
 }
