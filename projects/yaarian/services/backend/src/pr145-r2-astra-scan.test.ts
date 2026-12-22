@@ -12,7 +12,7 @@ function check(file:string, anchor:string, replacement:string, rule:string) {
   expect(find(changed)).not.toEqual([]);
 }
 const own='SELECT status FROM accounts WHERE id = $1 FOR NO KEY UPDATE", [me]';
-const grant="SELECT * FROM calls WHERE id = $1 FOR UPDATE";
+const grant="SELECT * FROM calls WHERE id = $1 AND (NOT $2::boolean OR state IN ('ringing','accepted')) FOR UPDATE";
 const keys='await lockPairKeys(db, [friendship.account_a, friendship.account_b], "exclusive");';
 it("rejects explicit non-owner binding",()=>check("consent/routes.ts",own,own.replace("[me]","[friend]"),"S0-1"));
 it("rejects both accounts via a loop after real pair keys",()=>check("consent/off.ts",keys,keys+`

@@ -175,19 +175,23 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
 
     it("(iii) V's chat to F completes while F's mint is parked, with its idle twin's status", async () => {
       const { v, vf } = await parkedMint();
-      const send = (role: Role, text: string) => s.send(role, "POST", `/v1/friendships/${vf}/messages`, v, { text });
-      const twin = await send(s.role("idle"), "twin");
+      // F-T-029-1702: the body carries friendshipId (the contract requires it), and both replies are asserted as successes, so two
+      // validation errors can no longer pass as equal.
+      const twin = await s.chat(vf, v, s.role("idle"));
       const viewer = s.role("viewer");
-      const verdict = await s.observe(viewer, s.role("friend"), () => send(viewer, "hello"));
+      const verdict = await s.observe(viewer, s.role("friend"), () => s.chat(vf, v, viewer));
       expect(verdict.kind).toBe("completed");
-      if (verdict.kind === "completed") expect((await verdict.response).statusCode).toBe(twin.statusCode);
+      if (verdict.kind === "completed") expect([twin.statusCode, (await verdict.response).statusCode]).toEqual([201, 201]);
     });
 
-    it("positive control: V's report of F is coupled to F's parked mint (the account key share is held)", async () => {
-      const { f, v } = await parkedMint();
+    // F-T-029-1703 and 1721: F's own first participant insert already holds F's account row (the call_participants foreign key), so
+    // a report of F stays coupled even without lockCall's key share. G's row is held only by lockCall's share, so the control
+    // reports G.
+    it("positive control: V's report of G is coupled to F's parked mint (the account key share is held)", async () => {
+      const { g, v } = await parkedMint();
       const viewer = s.role("viewer");
       const verdict = await s.observe(viewer, s.role("friend"), () => s.send(viewer, "POST", "/v1/reports", v,
-        { targetAccountId: f.accountId, category: "other", context: "profile" }), undefined, 1_500);
+        { targetAccountId: g.accountId, category: "other", context: "profile" }), undefined, 1_500);
       expect(verdict).toEqual({ kind: "coupled", blockedBy: "friend" });
     });
 
@@ -359,5 +363,23 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
     const stored = await suite.pool.query<{ state: string }>("SELECT state FROM calls WHERE id = $1", [callId]);
     expect(stored.rows).toEqual([{ state: "accepted" }]);
     expect((await mintToken(s.role("later"), callId, v)).statusCode).toBe(403);
+  });
+
+  // D-215 flag (T-029 S3b): POST takes A S, P S, C X, the account key share, warm-up (a read for a pair whose edge is persisted), then
+  // the previous call's row. V's mint holds that row inside its RPC after its own A S, P S, account key share and call FU, so the two
+  // orders agree at every level and POST just queues behind the mint: no 40P01, the mint completes, then POST replies.
+  it("P-deadlock (D-215): F's replacing POST queues behind V's parked mint of the pair's accepted call, and neither deadlocks", async () => {
+    const { f, v, id } = await pair();
+    const callId = await liveCall(f, v, id);
+    const [minter, poster] = [s.role("minter"), s.role("poster")];
+    const probing = m.arm("probe");
+    const minting = s.start(() => mintToken(minter, callId, v));
+    await probing.entered;
+    const replacing = await s.park(poster, () => s.send(poster, "POST", "/v1/calls", f, { friendshipId: id }), minter);
+    probing.release();
+    expect((await minting.promise).statusCode).toBe(200);
+    expect((await replacing.promise).statusCode).toBe(409);
+    const stored = await suite.pool.query<{ state: string }>("SELECT state FROM calls WHERE id = $1", [callId]);
+    expect(stored.rows).toEqual([{ state: "accepted" }]);
   });
 });

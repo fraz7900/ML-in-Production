@@ -24,7 +24,7 @@ function mutate(file: string, from: string, to: string): Map<string, string> {
   return new Map(sources).set(file, changed);
 }
 
-const GRANT = '"SELECT * FROM calls WHERE id = $1 FOR UPDATE"';
+const GRANT = `"SELECT * FROM calls WHERE id = $1 AND (NOT $2::boolean OR state IN ('ringing','accepted')) FOR UPDATE"`;
 const CLEANUP = '"SELECT id FROM calls WHERE id = $1 FOR NO KEY UPDATE"';
 const LIVE = "ORDER BY id FOR KEY SHARE";
 
