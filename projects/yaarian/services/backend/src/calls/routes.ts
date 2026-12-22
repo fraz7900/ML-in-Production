@@ -8,7 +8,7 @@ import type { Session } from "../auth/routes.js";
 import type { Config } from "../config.js";
 import { consents, warmUp } from "../consent/routes.js";
 import { warmedProjection, warmedSql, warmupArgs } from "../consent/warmup.js";
-import { blocked, dbNow, lockCallKey, lockPairKeys, one, readAccounts, shareAccountRows, transact, type Account, type Db } from "../db.js";
+import { blocked, dbNow, lockCallKey, lockPairKeys, one, readAccounts, shareAccountRows, snapshot, transact, type Account, type Db } from "../db.js";
 import { change, type Deliver, type Delivery, keyedAuthorize } from "../delivery.js";
 import { checkedFriendship, otherFriend, type FriendRow } from "../friends.js";
 import { HttpError, param, parse, requireSame } from "../http.js";
@@ -298,28 +298,76 @@ async function deliverRing(services: Services, callId: string) {
   });
 }
 
-interface AcceptedProbe { id: string; acceptedAt: number | null; occupied: boolean | "error" }
+// The room generation a probe describes (F-T-029-1784, as rooms/join-check.ts F-T-019-203): the retained nonce and SID, the pending
+// provisioning attempt and whether a cleanup is queued. A repair or a new attempt changes at least one of them.
+interface RoomGeneration { nonce: string | null; sid: string | null; provisioning: string | null; cleanup: boolean }
+interface AcceptedProbe { id: string; acceptedAt: number | null; generation: RoomGeneration; occupied: boolean | "error" }
+interface ProbeTarget { row: CallRow; generation: RoomGeneration }
 
-// The `occupied` probe of call replacement (design section 3: the probe before the locks). It reads the pair's live call with no
-// lock and asks the media service only about an accepted call that is still within its deadline. A failing RPC is remembered, not
-// thrown: an ineligible request must still get its 409 reason, and the decision under the locks turns the error into the 503.
-async function probeAcceptedCall(services: Services, friendshipId: string, me: string): Promise<AcceptedProbe | undefined> {
-  const { pool, config, media } = services;
-  const row = await one<CallRow>(pool, `
-    SELECT c.* FROM calls c JOIN friendships f ON f.id = $1 AND $2 IN (f.account_a, f.account_b)
+const GENERATION_COLUMNS = `c.room_nonce AS gen_nonce, c.room_sid AS gen_sid,
+  (SELECT nonce FROM room_provisioning WHERE call_id = c.id) AS gen_provisioning,
+  EXISTS (SELECT 1 FROM room_cleanup WHERE call_id = c.id) AS gen_cleanup`;
+type WithGeneration = CallRow & { gen_nonce: string | null; gen_sid: string | null; gen_provisioning: string | null; gen_cleanup: boolean };
+
+function splitGeneration({ gen_nonce: nonce, gen_sid: sid, gen_provisioning: provisioning, gen_cleanup: cleanup, ...row }: WithGeneration): ProbeTarget {
+  return { row: row as CallRow, generation: { nonce, sid, provisioning, cleanup } };
+}
+
+const sameGeneration = (a: RoomGeneration, b: RoomGeneration) =>
+  a.nonce === b.nonce && a.sid === b.sid && a.provisioning === b.provisioning && a.cleanup === b.cleanup;
+
+// Read, with no lock, the pair's accepted call and its room generation.
+async function readProbeTarget(db: Db, friendshipId: string, me: string): Promise<ProbeTarget | undefined> {
+  const row = await one<WithGeneration>(db, `
+    SELECT c.*, ${GENERATION_COLUMNS} FROM calls c JOIN friendships f ON f.id = $1 AND $2 IN (f.account_a, f.account_b)
     WHERE c.state = 'accepted' AND ((c.caller = f.account_a AND c.callee = f.account_b) OR (c.caller = f.account_b AND c.callee = f.account_a))
   `, [friendshipId, me]);
-  if (!row || (await dbNow(pool)).getTime() >= callDeadline(row, config)) return undefined;
-  const probe = { id: row.id, acceptedAt: row.accepted_at?.getTime() ?? null };
+  return row && splitGeneration(row);
+}
+
+async function readGeneration(db: Db, callId: string): Promise<RoomGeneration> {
+  const row = await one<WithGeneration>(db, `SELECT c.*, ${GENERATION_COLUMNS} FROM calls c WHERE c.id = $1`, [callId]);
+  return splitGeneration(row!).generation;
+}
+
+// The `occupied` probe of call replacement (design section 3: the probe before the locks). It asks the media service only about an
+// accepted call that is still within its deadline, and keeps the generation read with that call. A failing RPC is remembered, not
+// thrown: the decision under the locks turns the error into the 503, after the refusals that must win.
+async function probeAcceptedCall(services: Services, target: ProbeTarget | undefined): Promise<AcceptedProbe | undefined> {
+  const { pool, config, media } = services;
+  if (!target || (await dbNow(pool)).getTime() >= callDeadline(target.row, config)) return undefined;
+  const probe = { id: target.row.id, acceptedAt: target.row.accepted_at?.getTime() ?? null, generation: target.generation };
   try {
-    return { ...probe, occupied: await media.occupied(row.id) };
+    return { ...probe, occupied: await media.occupied(target.row.id) };
   } catch {
     return { ...probe, occupied: "error" };
   }
 }
 
-const probeMatches = (probe: AcceptedProbe, call: CallRow) =>
-  probe.id === call.id && probe.acceptedAt === (call.accepted_at?.getTime() ?? null);
+const probeMatches = (probe: AcceptedProbe, call: CallRow, generation: RoomGeneration) =>
+  probe.id === call.id && probe.acceptedAt === (call.accepted_at?.getTime() ?? null) && sameGeneration(probe.generation, generation);
+
+// The member's friendship row (404 for a stranger or a missing id), read with no lock to find the pair.
+async function pairOf(db: Db, friendshipId: string, me: string): Promise<string[]> {
+  const row = await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [friendshipId]);
+  if (!row || (row.account_a !== me && row.account_b !== me)) throw new HttpError(404, "not_found");
+  return [row.account_a, row.account_b];
+}
+
+// One coherent read of everything a grant depends on: the friendship and both statuses, the block, consent, receive settings and
+// quiet hours, the time and the warm-up projection (read-only). It refuses with main's reply for any own-state or pair reason. It
+// runs twice: with no lock before the RPC (F-T-029-1781: a caller that is refused waits on nobody), and again under the locks
+// after the last wait (F-T-029-1783), so the decision never uses settings read before a wait.
+async function decideRing(db: PoolClient, services: Services, friendshipId: string, me: string) {
+  const friendship = await checkedFriendship(db, friendshipId, me);
+  const callee = otherFriend(friendship, me);
+  const accounts = await readAccounts(db, me, callee);
+  const now = await dbNow(db);
+  const warmed = await warmedProjection(db, friendshipId, services.config.warmup, now);
+  const eligibility = await ringEligibility(db, friendship, accounts, me, callee, now, warmed);
+  if (!eligibility.eligible) throw new HttpError(409, eligibility.reason, true);
+  return { friendship, callee };
+}
 
 export function registerCalls(app: FastifyInstance, services: Services): void {
   const { pool, config, rate, delivery } = services;
@@ -328,35 +376,41 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
     const me = session.accountId;
     const { friendshipId } = parse(CallRequest, request.body);
     await rate.check("calls", me);
-    // The media RPC runs here, before any lock (H-110). The decision under the locks uses its result only if the previous call is
-    // still the probed one in the same state.
-    const probe = await probeAcceptedCall(services, friendshipId, me);
+    // Plain-read refusal (F-T-029-1781), then the media RPC, both before any lock (H-110). A caller refused for its own or the pair's
+    // state gets main's reply holding no C key or call lock. The decision under the locks uses the RPC result only if the previous
+    // call is still the probed one, in the same state and room generation.
+    const target = await snapshot(pool, async (db) => {
+      await pairOf(db, friendshipId, me);
+      await decideRing(db, services, friendshipId, me);
+      return readProbeTarget(db, friendshipId, me);
+    });
+    const probe = await probeAcceptedCall(services, target);
     const result = await change(pool, async (db, deliver) => {
-      const initial = await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [friendshipId]);
-      if (!initial || (initial.account_a !== me && initial.account_b !== me)) throw new HttpError(404, "not_found");
-      const pair = [initial.account_a, initial.account_b];
+      const pair = await pairOf(db, friendshipId, me);
       // Call creation class (design section 3): A S, P S, C X, the transitional account KEY SHARE, then FU on the previous live call.
       await lockPairKeys(db, pair, "shared");
       await lockCallKey(db, pair, "exclusive");
       await shareAccountRows(db, pair);
       const friendship = await checkedFriendship(db, friendshipId, me);
       const callee = otherFriend(friendship, me);
-      const accounts = await readAccounts(db, me, callee);
-      const now = await dbNow(db);
-      // The only warm-up edge writer in calls/** (F-T-029-1423): every call row's creating POST commits the edge in its own
-      // transaction, so accept, ring, mint and the join check only ever read it.
-      const warmed = await warmUp(db, friendship, now, deliver, services);
-      const eligibility = await ringEligibility(db, friendship, accounts, me, callee, now, warmed);
-      if (!eligibility.eligible) throw new HttpError(409, eligibility.reason, true);
+      // The only warm-up edge writer in calls/** (F-T-029-1423), at level 7: before the previous call row, never after it. Every
+      // later consumer reads the projection, so an edge that is still unpersisted here costs nothing.
+      await warmUp(db, friendship, await dbNow(db), deliver, services);
       const previous = await one<CallRow>(db, `
         SELECT * FROM calls WHERE state IN ('ringing','accepted')
           AND ((caller = $1 AND callee = $2) OR (caller = $2 AND callee = $1)) ORDER BY id FOR UPDATE
       `, [me, callee]);
+      // That was the last wait. A probed call must still be the same live call in the same room generation before any effect, expiry
+      // included (F-T-029-1782, 1784); then one decision re-reads settings, time and eligibility (F-T-029-1783).
+      if (probe && !(previous && probeMatches(probe, previous, await readGeneration(db, previous.id)))) {
+        throw new HttpError(409, "conflict", true);
+      }
+      await decideRing(db, services, friendshipId, me);
       if (previous) {
         const fresh = await expireCall(db, services, deliver, previous, await dbNow(db));
         if (fresh.cleanupPending) throw new HttpError(503, "internal", true);
         if (fresh.state === "accepted") {
-          if (!probe || !probeMatches(probe, fresh)) throw new HttpError(409, "conflict", true);
+          if (!probe) throw new HttpError(409, "conflict", true);
           if (probe.occupied === "error") throw new HttpError(503, "internal");
           if (!probe.occupied) {
             const ended = await finishCall(db, deliver, services, fresh, "ended");
