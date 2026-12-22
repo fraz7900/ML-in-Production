@@ -4592,3 +4592,10 @@ six are the recommended options"). The operator's message, quoted:
   - **(c)** No, and postpone the two-phone test.
 - Q2 (a) loosens a security rule the human set (D-113), so it needs the human's own answer, not the standing "take your RECOMMENDED options" instruction. Q1 (b) likewise.
 - Decided by the orchestrator, not asked: the on-screen ring is enough for runbook step 7, which only requires that B is notified within 5 s; the shipped capture, Accept and Call switches stay off (D-117), whatever the test build does.
+
+## D-242 (2026-12-22 03:15 EST): orchestrator (spec owner): T-029 S5d-2 size, probe point and retired cycle tests
+
+- Asked by the S5d-2 implementer (Helium 84bebd92). This is not a human decision.
+- Q1, size: +415/-209 (624 lines), of which production is +5/-48 and the scanner +99/-43. Accepted: one critical area, and most of it is deletions and scan tests.
+- Q2, probe point: the brief asked that `FOR UPDATE NOWAIT` on both account rows be granted while a report is parked AFTER its INSERT. That cannot hold: the foreign-key checks of the INSERT take KEY SHARE on those rows. Accepted instead: the probe parks BEFORE the INSERT, with a control probe; after the INSERT the test expects `FOR NO KEY UPDATE NOWAIT` to be granted.
+- Q3, retired tests: the two raw account `FOR UPDATE` cycle tests in `pair-lock-deadlock` go, because no code takes that lock any more. Their properties are now held by the ascending account-key tests in the same file (mutant: descending `lock_seq`) and by `pair-lock.test.ts` (mutant: no pair keys in `lockMembership`). Both reviewers check this replacement explicitly.
