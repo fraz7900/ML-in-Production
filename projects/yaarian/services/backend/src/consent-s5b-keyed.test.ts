@@ -151,9 +151,15 @@ describe.skipIf(skipDbTests)("T-029 S5b legacy consent routes (requires compose;
       const sent = await s.send(s.role("setup"), "POST", "/v1/friend-requests", c, { to: b!.accountId, introPromptId: "new_here" });
       const requestId = sent.json<{ id: string }>().id;
       const receipt = (await s.send(s.role("setup"), "GET", path("v2", ab), a)).json<{ receipt: string }>().receipt;
-      const services = { pool: s.role("p9").pool, config: suite.config, delivery: new Delivery(undefined) } as unknown as Services;
+      // The sweep needs an eligible friendship, the very pair the mix fights over (F-T-029-2464): an edge not saved yet (the setup
+      // GET saved it). It is parked at the pair key P first, so it is known to have reached it, and released into the mix.
+      await suite.pool.query("UPDATE friendships SET warmed_up_at = NULL WHERE id = $1", [ab]);
+      const [gate, sweeper] = [s.role("gate"), s.role("p9")];
+      const held = await s.hold(gate, pairExclusive(a!, b!));
+      const services = { pool: sweeper.pool, config: suite.config, delivery: new Delivery(undefined) } as unknown as Services;
+      const sweep = await s.park(sweeper, () => warmEligibleFriendships(services).then(() => ({ statusCode: 200 })), gate);
       const run = (name: string, request: (role: Role) => Promise<{ statusCode: number }>) => request(s.role(name));
-      const responses = await Promise.all([
+      const mixed = Promise.all([
         run("p1", (r) => s.send(r, "GET", path("v1", ab), a)),
         run("p2", (r) => s.send(r, "GET", path("v2", ab), b)),
         run("p3", (r) => s.send(r, "POST", `/v2/friendships/${ab}/call-consent/confirm`, a, { receipt })),
@@ -163,8 +169,10 @@ describe.skipIf(skipDbTests)("T-029 S5b legacy consent routes (requires compose;
         run("p7", (r) => s.send(r, "POST", "/v1/friend-requests", a, { to: c!.accountId, introPromptId: "new_here" })),
         run("p8", (r) => s.chat(ab, a!, r)),
         run("p10", (r) => s.send(r, "POST", "/v1/reports", c, { targetAccountId: b!.accountId, context: "profile", category: "other" })),
-        warmEligibleFriendships(services).then(() => ({ statusCode: 200 })),
+        sweep.promise,
       ]);
+      await held.release();
+      const responses = await mixed;
       expect(responses.map((response) => response.statusCode).filter((status) => status >= 500)).toEqual([]);
     }
   });
