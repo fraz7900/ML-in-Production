@@ -105,6 +105,7 @@ function precedes<E>(history: readonly E[], first: E, second: E) {
 // commit, even when the client gets an unknown outcome. Row locking is covered by family E.
 class Transaction {
   readonly statements: string[] = [];
+  readonly prelock: string[] = [];
   readonly commitSent = new Deferred();
   readonly gateSent = new Deferred();
   readonly gate = new Deferred();
@@ -278,6 +279,12 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
             const cancel = query_timeout && step?.clock?.schedule(query_timeout, () => expire(new Error("Query read timeout")));
             return pending.finally(() => { if (cancel) cancel(); });
           };
+          // F-T-029-1842: each of the first three advisory waits needs a fresh budget.
+          if (step && step.prelock.length < 7) {
+            if (sql.startsWith("SELECT lock_seq") && !step.prelock.length) step.prelock.push("seq");
+            if (step.prelock.length && sql.startsWith("SET LOCAL lock_timeout")) step.prelock.push("limit");
+            if (sql.startsWith("SELECT pg_advisory_xact_lock_shared")) step.prelock.push("key");
+          }
           if (/^(BEGIN|COMMIT|ROLLBACK)$/.test(sql)) step?.statements.push(sql);
           if (sql === "ROLLBACK") step?.ends.forEach((end) => end());
           if (sql === "BEGIN" || sql === "ROLLBACK") return { rows: [] };
@@ -516,6 +523,7 @@ describe("A decision and detached cleanup", () => {
         if (failedClosed) expect(failClosed).toHaveBeenCalledWith(expect.objectContaining({ id: ID, roomName: ROOM }));
         expect(rooms).toHaveBeenCalledTimes(Number(decision !== "ignored") + Number(failedClosed || successful && decision === "denied"));
         expect(outcomes).toEqual(successful ? [decision] : []);
+        if (decision === "allowed") expect(transaction.prelock).toEqual(["seq", "limit", "key", "limit", "key", "limit", "key"]);
         expect(transaction.statements).toEqual(gated ? ["BEGIN", passed ? "COMMIT" : "ROLLBACK"] : ["BEGIN"]);
         expect(transaction.commitTimeout).toBe(passed ? 7500 : undefined);
         expect(dispatched).toBe(confirmed ? registered.length : 0);
