@@ -140,6 +140,35 @@ describe.skipIf(skipDbTests)("T-029 S5b legacy consent routes (requires compose;
     expect(verdict).toEqual({ kind: "coupled", blockedBy: "holder" });
   });
 
+  // P-deadlock (design section 5): the legacy consent routes (GET, confirm, PUT ON and OFF, the sweep) beside block, accept, request
+  // create, chat and report on overlapping pairs, with the account-id order rotated, never deadlock (a 40P01 or a lock timeout
+  // surfaces as a 5xx). Every request runs on its own pool, so all of them are in flight together.
+  it("[P-deadlock] legacy consent GET, confirm, PUT and the sweep with block, accept, request, chat and report on overlapping pairs: no 5xx in any id order", async () => {
+    for (const rotation of [0, 1, 2]) {
+      const users = await s.users(3);
+      const [a, b, c] = [0, 1, 2].map((k) => users[(k + rotation) % 3]!);
+      const ab = await s.callEnabled(a!, b!);
+      const sent = await s.send(s.role("setup"), "POST", "/v1/friend-requests", c, { to: b!.accountId, introPromptId: "new_here" });
+      const requestId = sent.json<{ id: string }>().id;
+      const receipt = (await s.send(s.role("setup"), "GET", path("v2", ab), a)).json<{ receipt: string }>().receipt;
+      const services = { pool: s.role("p9").pool, config: suite.config, delivery: new Delivery(undefined) } as unknown as Services;
+      const run = (name: string, request: (role: Role) => Promise<{ statusCode: number }>) => request(s.role(name));
+      const responses = await Promise.all([
+        run("p1", (r) => s.send(r, "GET", path("v1", ab), a)),
+        run("p2", (r) => s.send(r, "GET", path("v2", ab), b)),
+        run("p3", (r) => s.send(r, "POST", `/v2/friendships/${ab}/call-consent/confirm`, a, { receipt })),
+        run("p4", (r) => s.send(r, "PUT", path("v1", ab), b, { friendshipId: ab, enabled: false })),
+        run("p5", (r) => s.send(r, "POST", "/v1/blocks", b, { accountId: a!.accountId })),
+        run("p6", (r) => s.send(r, "POST", `/v1/friend-requests/${requestId}/actions`, b, { requestId, action: "accept" })),
+        run("p7", (r) => s.send(r, "POST", "/v1/friend-requests", a, { to: c!.accountId, introPromptId: "new_here" })),
+        run("p8", (r) => s.chat(ab, a!, r)),
+        run("p10", (r) => s.send(r, "POST", "/v1/reports", c, { targetAccountId: b!.accountId, context: "profile", category: "other" })),
+        warmEligibleFriendships(services).then(() => ({ statusCode: 200 })),
+      ]);
+      expect(responses.map((response) => response.statusCode).filter((status) => status >= 500)).toEqual([]);
+    }
+  });
+
   // The replay guard. Both confirms read the friendship (generation g) before either writes: the writes queue behind a table lock held
   // by the test. On main the account lock made the second confirm read after the first one committed (409); keyed, the UPDATE itself
   // must refuse the generation it did not read.
