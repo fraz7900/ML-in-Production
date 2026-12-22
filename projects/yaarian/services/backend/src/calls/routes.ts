@@ -53,8 +53,8 @@ export interface LockedCall { call: CallRow; accounts: Map<string, Account>; fri
 // The call mutation class (design section 3): A shared for both accounts and P shared (lockPairKeys), then the call row FOR UPDATE.
 // No account row lock (T-029 S5c): the status is a plain read, and the pair keys and the call row carry all exclusion. The foreign-key
 // checks of later writes take an implicit KEY SHARE on the account rows, which conflicts only with an account FOR UPDATE; no
-// transaction takes one, so it is never a wait edge (F-T-029-1641). The join check keeps its own prelock (inbox row, keys, account
-// rows, call row) and re-enters the keys and the call row here, which PostgreSQL grants at once.
+// transaction takes one, so it is never a wait edge (F-T-029-1641). The join check keeps its own prelock (inbox row, keys, call
+// row) and re-enters the keys and the call row here, which PostgreSQL grants at once.
 // `live` (F-T-029-1642): the call-row statement then matches only a ringing or accepted row, so a row that already committed as
 // terminal is never waited for (it may be held by cleanRoom) while the pair keys are held. The result is then undefined, and the
 // caller releases its transaction and continues on the terminal path.

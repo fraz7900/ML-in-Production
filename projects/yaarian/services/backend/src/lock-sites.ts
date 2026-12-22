@@ -305,7 +305,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   const direct = (segment: Segment) => [...inTransaction(segment.text).matchAll(/\b(\w+)\s*\(/g)].map((m) => m[1]!);
   const lockers = new Set([...ACCOUNT_LOCKERS, ...aliasesOf(ACCOUNT_LOCKERS)]);
   // Callees are followed through what the transaction itself runs. A deliver() callback's callees are not: POST's callbacks reach the
-  // room cleanup and, through it, the join check's own later transaction, which keeps its share until S5d.
+  // room cleanup and, through it, the join check's own later transaction, which are not POST's locks (rule S5d-1 covers rooms/**).
   const accountLocked = (segment: Segment) => direct(segment).some((name) => lockers.has(name)) || locksAccountRows(stripComments(segment.text));
   const lockCall = byName.get("lockCall");
   if (lockCall && (!keyFn || !direct(lockCall).includes(keyFn.name))) {
