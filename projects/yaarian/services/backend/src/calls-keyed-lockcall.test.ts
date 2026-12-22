@@ -364,4 +364,22 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
     expect(stored.rows).toEqual([{ state: "accepted" }]);
     expect((await mintToken(s.role("later"), callId, v)).statusCode).toBe(403);
   });
+
+  // D-215 flag (T-029 S3b): POST takes A S, P S, C X, the account key share, warm-up (a read for a pair whose edge is persisted), then
+  // the previous call's row. V's mint holds that row inside its RPC after its own A S, P S, account key share and call FU, so the two
+  // orders agree at every level and POST just queues behind the mint: no 40P01, the mint completes, then POST replies.
+  it("P-deadlock (D-215): F's replacing POST queues behind V's parked mint of the pair's accepted call, and neither deadlocks", async () => {
+    const { f, v, id } = await pair();
+    const callId = await liveCall(f, v, id);
+    const [minter, poster] = [s.role("minter"), s.role("poster")];
+    const probing = m.arm("probe");
+    const minting = s.start(() => mintToken(minter, callId, v));
+    await probing.entered;
+    const replacing = await s.park(poster, () => s.send(poster, "POST", "/v1/calls", f, { friendshipId: id }), minter);
+    probing.release();
+    expect((await minting.promise).statusCode).toBe(200);
+    expect((await replacing.promise).statusCode).toBe(409);
+    const stored = await suite.pool.query<{ state: string }>("SELECT state FROM calls WHERE id = $1", [callId]);
+    expect(stored.rows).toEqual([{ state: "accepted" }]);
+  });
 });
