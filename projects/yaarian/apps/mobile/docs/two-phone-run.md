@@ -4,18 +4,18 @@ A checklist for the human or operator, about 30 to 60 minutes with two Android p
 observable yes/no pass criterion. Build facts come from `native-build.md`; rules come from `PROJECT.md`.
 Do not record device names, serial numbers, phone numbers, hostnames or IP addresses anywhere you save results.
 
-## Open items for the orchestrator (resolve BEFORE the run; this PR changes none of them)
+## Open items for the orchestrator (resolve BEFORE the run; O-1 and O-3 config added by `infra/docker-compose.two-phone.yml`, runtime not verified)
 
 | ID | Item | Why it blocks or risks the run |
 | --- | --- | --- |
-| O-1 | `infra/docker-compose.yml` LiveKit has no `--node-ip`; it advertises the Docker bridge address. Needed: add `--node-ip 127.0.0.1` to the `livekit` command (or `rtc.node_ip: 127.0.0.1` in `LIVEKIT_CONFIG`). | Without it, signalling connects but ICE to the advertised candidate fails: no audio (step 8 fails). |
+| O-1 | **Config resolved by `infra/docker-compose.two-phone.yml` (runtime not verified).** The base `infra/docker-compose.yml` stays unchanged for CI and other tests. The override sets `rtc.node_ip: "127.0.0.1"`, `rtc.use_external_ip: false` and `--node-ip 127.0.0.1` so LiveKit advertises `127.0.0.1` instead of the Docker bridge address. | Without the override, signalling connects but ICE to the advertised candidate fails: no audio (step 8 fails). Still to verify during the run. |
 | O-2 | The app has no consent toggle, call, ring or in-call audio UI yet (`NotYet.tsx` says calls arrive with T-018 and T-015). Steps 6 to 13 need a minimal dev-only flow. | Steps 6 to 13 cannot be run from the current screens; the run is BLOCKED there. |
-| O-3 | Expect ICE to try the advertised UDP candidate (`127.0.0.1:7882/udp`) first, which cannot work over `adb reverse`, then fall back to TCP 7881. If connection takes longer than the 15 s `peerConnectionTimeout`, a server setting that disables UDP (verify the name against LiveKit v1.14.1 docs) or a client `rtcConfig` change is needed. | Step 8 timing. The run measures it. |
+| O-3 | **Config resolved by `infra/docker-compose.two-phone.yml` (runtime not verified).** The override sets `rtc.force_tcp: true` and `rtc.tcp_port: 7881` (LiveKit v1.14.1 `mediatransportutil` `rtcconfig.RTCConfig.ForceTCP`, which skips UDP4/UDP6) and omits the UDP 7882 port mapping, so LiveKit offers ICE/TCP 7881 only. | Still to measure in step 8: whether both phones connect over ICE/TCP 7881, accept-to-first-audio time, and whether it exceeds the 15 s `peerConnectionTimeout`. |
 | O-4 | `android.package` is still Expo's placeholder (`com.anonymous.yaarian`); fine for local installs only. | Informational. |
 | O-5 | The compose LiveKit publishes host ports from `YAARIAN_LK_PORT` / `YAARIAN_LK_TCP`, but LiveKit always advertises container port 7881 for ICE-TCP. The helper maps phone `7881` to `YAARIAN_LK_TCP`, so a non-default host TCP port works. The backend `LIVEKIT_URL` is used both by the backend and by the phone, so signalling stays on 7880 (the helper refuses another `YAARIAN_LK_PORT`, and the room probe uses 7880). | Avoid per-worktree port offsets for LiveKit signalling during this run. |
 | O-6 | Step 8 needs the transport and remote port of the selected media candidate pair on each phone. The dev-only flow of O-2 should print only those two values (from the peer connection `getStats()` selected candidate pair), never addresses. | Without it step 8 is BLOCKED, never PASS. |
 
-If O-1, O-2 or O-6 are unresolved, record the run as BLOCKED at the named step; do not improvise config.
+If O-2 or O-6 are unresolved, or if the override for O-1/O-3 is not used, record the run as BLOCKED at the named step; do not improvise config.
 
 ## A. Prerequisites
 
@@ -38,18 +38,18 @@ read -rs -p "Phone A id: " A; echo; read -rs -p "Phone B id: " B; echo
 ```bash
 npm ci --ignore-scripts
 npm run build:shared
-docker compose -f infra/docker-compose.yml --profile media up -d      # needs O-1 applied
+docker compose -f infra/docker-compose.yml -f infra/docker-compose.two-phone.yml --profile media up -d
 DEPLOY_ENV=development LIVEKIT_URL=ws://127.0.0.1:7880 npm run dev -w @yaarian/backend
 ```
 
-Use the default ports (backend 3000, LiveKit 7880/7881/7882, Metro 8081). To override one, keep the phone side fixed
+Use the default ports (backend 3000, LiveKit 7880/7881, Metro 8081; the two-phone override omits UDP 7882). To override one, keep the phone side fixed
 (3000, 7881, 8081) and set the matching host value: `PORT` for the backend with `YAARIAN_BACKEND_PORT` for the helper
 (and `EXPO_PUBLIC_API_URL` stays `http://127.0.0.1:3000` on the phone), the Metro `--port` with `YAARIAN_METRO_PORT`,
 and `YAARIAN_LK_TCP` for the host RTC TCP port. LiveKit signalling stays on 7880 everywhere (O-5). Set LiveKit
 API key and secret only if the backend README says they are not defaulted for development; never put real secrets in
 notes or results.
 
-Pass: `curl -fsS http://127.0.0.1:3000/health` succeeds and `docker compose -f infra/docker-compose.yml --profile media ps`
+Pass: `curl -fsS http://127.0.0.1:3000/health` succeeds and `docker compose -f infra/docker-compose.yml -f infra/docker-compose.two-phone.yml --profile media ps`
 shows postgres, redis and livekit healthy.
 
 ## C. Build and install the dev client on both phones (T3)
@@ -125,7 +125,7 @@ attempts or 60 s, so a room can remain with no warning.
 | 11 | Interruption: on B, receive an ordinary phone call or play a media app, then end it (or lock the screen for 30 s and unlock). First confirm A actually stopped hearing B. | Credit recovery only if the interruption was observed (A lost B's audio) and audio resumes within 10 s. If the call ends cleanly instead, record that and call again from A so a live two-way call exists for step 12. The app does not freeze. |
 | 12 | End: A ends the live call. Check each phone separately, then probe the room. | Immediately (at once, within 1 s) on each phone, judged per phone and apart from the other: its microphone stops (no mic indicator) and it leaves the room; the peer leaves within 3 s. Then room probe: `rooms: 0` within 65 s. A room still listed after 65 s is recorded PENDING, which withholds PASS. |
 | 13 | Block: A calls B again, B accepts, then A blocks B during the call. | Immediately (at once) A's phone stops its microphone and leaves; B's phone does the same within 5 s; the friendship and consent disappear on both; a new friend request from B to A is refused; A cannot call B. Then room probe: `rooms: 0` within 65 s, else PENDING. |
-| 14 | Cleanup: from `projects/yaarian/apps/mobile/` run `bash scripts/two-phone-run.sh --clear "$A" "$B"`; stop Metro (T2) and the backend (T1); from `projects/yaarian/` run `docker compose -f infra/docker-compose.yml --profile media down`. | The helper reports this run's mappings removed on both phones and leaves any other reverse rules in place; the stack stops. |
+| 14 | Cleanup: from `projects/yaarian/apps/mobile/` run `bash scripts/two-phone-run.sh --clear "$A" "$B"`; stop Metro (T2) and the backend (T1); from `projects/yaarian/` run `docker compose -f infra/docker-compose.yml -f infra/docker-compose.two-phone.yml --profile media down`. | The helper reports this run's mappings removed on both phones and leaves any other reverse rules in place; the stack stops. |
 
 Failure rule: if a step fails, note the step number, the symptom and the first error text (no hostnames, IPs or serials),
 then stop after two failed attempts at that step and continue with the next independent step only if it does not
