@@ -70,7 +70,10 @@ describe.skipIf(skipDbTests)("PR #159 Opus repros", { timeout: 40_000 }, () => {
     const gate = await s.hold(holder, ["LOCK TABLE reports IN SHARE MODE"]);
     const report = await s.park(reporter, () => s.send(reporter, "POST", "/v1/reports", v,
       { targetAccountId: f!.accountId, category: "other", context: "call", callId: previous }), holder);
-    const replacing = await s.park(poster, () => s.send(poster, "POST", "/v1/calls", f, { friendshipId: id }), reporter);
+    // S5a (D-155 item 2, a schedule change): the report takes no account FOR UPDATE and its call_id foreign key is on call_refs, so
+    // it neither holds the account rows POST needs nor waits on the call row POST holds: POST completes while the report is parked.
+    const replacing = s.start(() => s.send(poster, "POST", "/v1/calls", f, { friendshipId: id }));
+    await s.until("the replacing POST completes while the report is parked", async () => replacing.done);
     await gate.release();
     const [reported, replaced] = [await report.promise, await replacing.promise];
     expect([reported.statusCode, replaced.statusCode]).toEqual([204, 201]);
