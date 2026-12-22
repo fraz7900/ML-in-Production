@@ -8,7 +8,7 @@
     "agent_id": "713764a6-bc2c-4be9-b344-6e418a5ba659"
   },
   "branch": "agent/T-029-s5d1-drop-ks-rooms",
-  "head_commit": "807c6046b018a443decbeff5258ee48ff44d3c05",
+  "head_commit": "021901d6582f630c8385d279bacb9025c173ac9c",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s5d1",
   "files_changed": [
     "projects/yaarian/services/backend/src/rooms/join-check.ts",
@@ -17,20 +17,21 @@
     "projects/yaarian/services/backend/src/lock-sites.test.ts",
     "projects/yaarian/services/backend/src/rooms-s4.test.ts",
     "projects/yaarian/services/backend/src/join-check.test.ts",
-    "projects/yaarian/services/backend/src/join-schedule.test.ts"
+    "projects/yaarian/services/backend/src/join-schedule.test.ts",
+    "projects/yaarian/services/backend/docs/join-check.md"
   ],
   "commands_run": [
     "npx vitest run <named files> (backend)",
     "npm run typecheck",
     "npm run lint"
   ],
-  "test_output_tail": "S5d-1 head 807c604 vs 702fd19 (+173/-49). Named files green; typecheck, lint clean. Mutants M1 share restored, M2 call row before pair keys, M3 pair keys dropped: all red. NOT run: full suite (awaiting 'go: suite'), scripts/check.sh, webhook-stack test.",
+  "test_output_tail": "S5d-1 head 021901d, accepted as WIP. join-check + join-check-doc 44/44, 6 of 6 runs; typecheck, lint clean. F-T-019-1201 mutants M2 call row before pair keys, M3 pair keys dropped, M4 no budget refresh before call row: all red. NOT run: full suite (after #164 and S5c are merged up), scripts/check.sh, webhook-stack test.",
   "metrics_files": [],
   "assumptions": [
-    "F-T-019-1201 re-point uses two holders (real lockMembership released at 450 ms, call row until 900 ms) so two successive waits still share one budget; final assertions unchanged.",
-    "lock-sites.test.ts synthetic fixture file rooms/cleanup.ts renamed to cleanup.ts (D-155 item 2); the new rooms/** P-static rule flagged it; no assertion changed.",
-    "Hand-built prelocks with shareAccountRows in calls-keyed-lockcall.test.ts:289 and pair-lock-deadlock.test.ts:85 left unchanged (green); S5d-2 must edit them when it deletes the helper. No design consult was needed."
+    "F-T-019-1201 holders now release on observed waits (budget 4000 ms, 2000 ms spent in the first wait) and a poll asserts the call-row wait ends with the budget; final assertions unchanged.",
+    "lock-sites.test.ts fixture file rooms/cleanup.ts renamed to cleanup.ts (D-155 item 2); no assertion changed.",
+    "calls/routes.ts:56 comment and the hand-built shareAccountRows prelocks in calls-keyed-lockcall.test.ts and pair-lock-deadlock.test.ts left for S5d-2 (orchestrator)."
   ],
   "open_questions": [],
-  "written_at": "2026-12-22T04:18:29.177814+00:00"
+  "written_at": "2026-12-22T04:28:04.277803+00:00"
 }
