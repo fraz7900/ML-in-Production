@@ -1,0 +1,54 @@
+{
+  "summary": "Round-1 review of PR #167 at 11729f7322c9b2538088076aa8dcd5dec66a8ee1. The rendered override keeps every base livekit setting except the intended ones (node IP, TCP-only, UDP port removed), all host ports stay on loopback, YAARIAN_LK_PORT/YAARIAN_LK_TCP still apply, and the base file is untouched. The runtime smoke test passed: healthy, node IP 127.0.0.1, RTC TCP 7881, no LiveKit UDP socket, no warnings. Four MINOR findings, none gating. No client joined, so offered ICE candidates and phone connectivity are not verified.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-020-321",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/docker-compose.two-phone.yml",
+      "line": 4,
+      "title": "Runbook command applies the override to the shared default project, although the header says it never does",
+      "evidence": "The header says 'never by CI or the shared default stack', but neither the header commands nor runbook section B pass -p, so the project is the base file's 'yaarian'. The running shared livekit has the base config hash (9f6192ab...), the override renders a different one (acc7a5c7...), so the documented `up -d` recreates the shared LiveKit as TCP-only for every other user of it. Conversely a base-only `up -d` during the run would silently revert the override. Step 14 `down` stops the shared Postgres and Redis too (that part is pre-existing). Fix: state in section B that the run takes over the shared stack and must have it exclusively, and correct the header; or use a dedicated -p in up, ps and down, with the shared stack stopped first because the default ports clash.",
+      "test": "pr167-opus-smoke.log (config hashes); docker compose config --hash livekit with and without the override",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-322",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/docs/two-phone-run.md",
+      "line": 52,
+      "title": "Neither the section B pass criterion nor the helper detects that the override was not applied",
+      "evidence": "The new BLOCKED rule depends on the override being used, but 'postgres, redis and livekit healthy' is equally true for the base stack, and the helper only checks that LiveKit answers on 7880. The helper's failure hint (two-phone-run.sh:97, start the 'media' compose profile) and its reminder (line 142) do not name the override file. An operator with the base stack up passes B and D and only fails at step 8. Fix: require in B that `ps` shows no 7882/udp for livekit, or that its log shows nodeIP 127.0.0.1 and no rtc.portUDP; name the override in both helper messages.",
+      "test": "Read of two-phone-run.md:52-53 and two-phone-run.sh:97,142; the base stack was healthy with 7882/udp published during this review",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-323",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/scripts/check_two_phone_run.py",
+      "line": 4,
+      "title": "New checks fail on correct files when YAARIAN_LK_* is exported, and need a real docker despite the docstring",
+      "evidence": "_compose_config inherits the environment. With the ports README.md recommends per worktree (17880/17881/17882), both new tests fail on unmodified files. The docstring still says docker is a shell-function double; without docker on PATH both tests raise FileNotFoundError. Fix: pass an env without YAARIAN_* to subprocess.run, add one case with YAARIAN_LK_PORT/YAARIAN_LK_TCP set that asserts the published ports follow (O-5), and correct the docstring to say Docker Compose with !override support is needed.",
+      "test": "pr167-opus-mutants.sh, last section of pr167-opus-mutants.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-020-324",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/scripts/check_two_phone_run.py",
+      "line": 211,
+      "title": "Checks miss some drift: override dropped from the runbook, hard-coded TCP port, changed dev keys or image",
+      "evidence": "Mutants that stay green: removing the override from every runbook command (full suite), replacing ${YAARIAN_LK_TCP:-7881} with 7881 in the override (breaks O-5), changing the --keys value in the override only (backend tokens would be rejected), and changing the base LiveKit image tag. The important mutants do go red: UDP republished, !override lost, node IP removed from flag or config, force_tcp removed, non-loopback or missing host IP, auto_create on, base node IP added, base UDP removed. No workflow or package script runs this checker, so it protects only when run by hand (pre-existing). Fix: assert the override file appears in the runbook's up, ps and down commands, and assert that livekit's image, healthcheck, deploy and --keys value equal the base render.",
+      "test": "pr167-opus-mutants.sh and pr167-opus-mutants.log",
+      "decision": null
+    }
+  ]
+}

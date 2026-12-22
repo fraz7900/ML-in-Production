@@ -1,0 +1,24 @@
+override_tag_lost: rc=1 test_two_phone_override_config 
+node_ip_cfg_gone: rc=1 test_two_phone_override_config 
+non_loopback: rc=1 test_two_phone_override_config 
+node_ip_flag_gone: rc=1 test_two_phone_override_config 
+no_host_ip: rc=1 test_two_phone_override_config 
+force_tcp_gone: rc=1 test_two_phone_override_config 
+control: rc=0 
+udp_republished: rc=1 test_two_phone_override_config 
+control_FULL_SUITE: rc=0 
+base_node_ip: rc=1 test_base_compose_unchanged 
+base_pg_public: rc=1 test_base_compose_unchanged test_two_phone_override_config 
+base_image_changed: rc=0 
+base_udp_gone: rc=1 test_base_compose_unchanged 
+lk_tcp_hardcoded: rc=0 
+auto_create_on: rc=1 test_two_phone_override_config 
+keys_changed: rc=0 
+doc_override_dropped_FULL_SUITE: rc=0 
+== unmodified files with the ports recommended by projects/yaarian/README.md ==
+FAIL: test_base_compose_unchanged (__main__.TwoPhoneCompose.test_base_compose_unchanged)
+First differing element 0:
+FAIL: test_two_phone_override_config (__main__.TwoPhoneCompose.test_two_phone_override_config)
+First differing element 0:
+Ran 2 tests in 0.094s
+FAILED (failures=2)

@@ -1,0 +1,21 @@
+PR #167 runtime smoke test, head 11729f7, livekit service only, own Compose project yaarian-review-167
+Host ports: signalling 17880, RTC TCP 17881. Started with `up -d --no-deps livekit`, later `stop livekit`.
+
+Health: "Up 15 seconds (healthy)"
+Published: loopback 17880->7880/tcp, loopback 17881->7881/tcp (no UDP mapping)
+Server log (abridged):
+  starting in development mode
+  using explicit node IP for NAT1To1Ips  {"ip": {"V4":"127.0.0.1"}, "advertiseInternalIP": false}
+  starting LiveKit server {"portHttp": 7880, "nodeIP": "127.0.0.1", "version": "1.14.1", "rtc.portTCP": 7881, "rtc.portICERange": [0, 0]}
+  (no rtc.portUDP field; 0 WARN/ERROR lines)
+Listeners in the container: TCP 7880, TCP 7881, Docker's embedded DNS (loopback .11, one TCP and one UDP socket). No LiveKit UDP socket.
+Host UDP: only the shared stack's own 7882, present because the shared stack was running.
+
+Config hash of the livekit service (docker compose config --hash livekit):
+  base file only          9f6192ab2723...
+  base + two-phone        acc7a5c772e3...
+  running shared livekit  9f6192ab2723...  (project "yaarian", which is also the runbook's project)
+
+Shared project before and after: running(3), same container ids, all healthy.
+Leftover: container yaarian-review-167-livekit-1 (Exited 0) and network yaarian-review-167_default.
+Not tested: no client joined, so the ICE candidates LiveKit offers were not observed.
