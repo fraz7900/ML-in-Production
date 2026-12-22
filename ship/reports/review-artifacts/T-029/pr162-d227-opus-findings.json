@@ -1,0 +1,78 @@
+{
+  "summary": "D-227 narrow check (Opus) of PR #162 at e7cbf0b221d5d1c527323b4105aa921b43e6a5ef. Tree tested: the review worktree was a stale checkout at 9319a46, so per the orchestrator's instruction a read-only `git archive e7cbf0b projects/yaarian` was extracted to <worktree>/data/d227/ (npm ci --ignore-scripts, @yaarian/shared built), on the compose Postgres. Head runs, single files: token-oracle 12/12, call-refs-reports 9/9, lock-sites.safety-s5a 12/12, pr162-r2-astra-ids 2/2, pr162-astra-migration 1/1, pr162-astra-scan 2/2, pr162-opus-2321-backfill-concurrent 1/1, pr162-opus-2322-s011-gaps 3/3, join-schedule 133/133, and lock-sites, round2-astra, rooms-s4, c-key, calls-lockcall, calls-modes, notice, s2a all green (25/10/9/8/13/5/13/3). All three scoped IDs are fixed. Three new MINOR gaps sit in the delta's own fixes; per the review protocol they do not fail the gate. Mutation driver: data/d227tools/mut.py (a copy of pr162-r2-opus-mut.py pointed at the archive); the P probe is from pr162-r2-opus-mutations.md. Note: IDs 2381-2383 were picked by this reviewer; the orchestrator should renumber them if they collide with the parallel Astra narrow check.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-029-2302",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/test-token-oracle.ts",
+      "line": 206,
+      "title": "H-104 oracle now compares the signed lifetime with the twin's, plus nbf/iat against the request time and claim presence",
+      "evidence": "Mutants of src/rooms/routes.ts `token.ttl = expiration;`, applied only while F's report is parked (P probe), with `vitest run src/call-refs-reports.test.ts -t H-104`. T2ctl (ttl -1): KILLED, so the parked branch runs. T2 15 s (expiration - 45): KILLED, 'signed lifetime 14682 ms against the twin's 59855 ms'. T2b 5 s (nowSeconds + 5): KILLED, '4982 vs 59113'. 57 s: KILLED 3/3 (diff 2137, 3141, 3136). 58 s: KILLED 6/6, but only by 100-152 ms (diffs 2100-2152). 59 s: SURVIVED 3/3 (by design: 1 s is inside the tolerance). Baseline (unmutated, tolerance forced to -1 to print the gap), 10 runs: |parked - twin| = 95-156 ms in 9 runs and 826 ms in 1 run, when a second boundary fell between the two requests. Flake risk is low: a false red needs the parked request's send-to-sign delay to exceed the twin's by more than about 1 s. That can happen only under heavy Postgres contention, the same condition behind the earlier serial-suite timeouts. Synthetic unit tests (token-oracle.test.ts) cover nbf +/-30 s, iat -30 s, missing/added nbf and iat, expiresAt != exp, a canSubscribe change and an extra claim; all 12 pass. The tolerance weakness is filed separately as F-T-029-2381 (MINOR).",
+      "test": "src/token-oracle.test.ts; src/call-refs-reports.test.ts -t H-104; mutants via data/d227tools/mut.py",
+      "decision": "D-227"
+    },
+    {
+      "id": "F-T-029-2341",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 94,
+      "title": "S0-11 binds the helper arguments to the route's `me` (viewer) and `target` (body.targetAccountId)",
+      "evidence": "Astra's pr162-r2-astra-ids 2/2 (alias `reporter = me` in either helper) are rejected. Own mutants judged by lock-sites.safety-s5a 'the real sources pass': keys [reporter, target] with reporter = me REJECTED; share [target, reporter] REJECTED; `const other = body.targetAccountId; const target = me;` REJECTED; [target, me] ACCEPTED (correct, the helper orders the ids itself). A block-scoped shadow `{ const target = me; lockPairKeys(db, [me, target], ...) }` is still ACCEPTED: filed as F-T-029-2382 (MINOR).",
+      "test": "src/pr162-r2-astra-ids.test.ts; src/lock-sites.safety-s5a.test.ts",
+      "decision": "D-227"
+    },
+    {
+      "id": "F-T-029-2361",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 109,
+      "title": "S0-11 rejects a table-level LOCK in the report route",
+      "evidence": "The new it.each cases (LOCK TABLE / LOCK without TABLE / ONLY / multi-line) pass. Own mutants: lower-case schema-qualified `lock table public.calls in row exclusive mode` REJECTED; `db.query({ text: \"LOCK TABLE calls ...\" })` REJECTED; LOCK held in a const and passed by name REJECTED; LOCK before the keys REJECTED; `LOCK TABLE reports ...` REJECTED. `db.query(\"/* x */ LOCK TABLE calls IN SHARE MODE\")` is ACCEPTED: filed as F-T-029-2383 (MINOR).",
+      "test": "src/lock-sites.safety-s5a.test.ts",
+      "decision": "D-227"
+    },
+    {
+      "id": "F-T-029-2381",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/test-token-oracle.ts",
+      "line": 164,
+      "title": "The 2 s lifetime tolerance always masks a 1 s difference and masks a 2 s (58 s token) difference whenever a second boundary falls between twin and parked mint",
+      "evidence": "Lifetime = exp*1000 - sentAt, and exp is whole seconds, so the parked-minus-twin gap of an unchanged mint is (whole-second difference) - (send-time difference): about -140 ms normally, about +860 ms when a second boundary falls between the two requests (seen in 1 of 10 baseline runs). A 58 s parked token then gives |diff| of about 1140 ms < 2000 and survives. Repro (synthetic, deterministic): twin sent at .900, parked 150 ms later, 58 s vs 60 s: expectSameToken does not throw. The 59 s mutant survives 3/3 live, and token-oracle.test.ts itself accepts a 59 s token. A tighter oracle compares whole seconds: exp - floor(signing second), where the signing second is bounded by [floor(sentAt/1000), floor(receivedAt/1000)], must equal the twin's. Not gate-failing (MINOR): only a contrived 1-2 s difference escapes, and 3 s and more is always caught.",
+      "test": "ship/reports/review-artifacts/T-029/pr162-d227-opus-repro.test.ts (F-T-029-2381 case, fails at e7cbf0b)",
+      "decision": "D-227"
+    },
+    {
+      "id": "F-T-029-2382",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 90,
+      "title": "S0-11 binding check matches names, so a block-scoped shadow `const target = me` passes",
+      "evidence": "requester and targetBinding are taken from the first `const X = await viewer(` and `const Y = <x>.targetAccountId` in the route; a later shadowing declaration with the same name is not seen. Mutant `{ const target = me; await lockPairKeys(db, [me, target], \"shared\"); }` compiles and is accepted by every S0 rule, yet locks only the reporter. Contrived (it needs a deliberate shadow), so MINOR.",
+      "test": "ship/reports/review-artifacts/T-029/pr162-d227-opus-repro.test.ts (F-T-029-2382 case, fails at e7cbf0b)",
+      "decision": "D-227"
+    },
+    {
+      "id": "F-T-029-2383",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 109,
+      "title": "S0-11 table-LOCK check misses a LOCK statement with a leading SQL comment",
+      "evidence": "`/^LOCK\\s/i` is tested against the statement text as extracted, and a leading `/* ... */` (or `--` line) comment is not stripped. Postgres runs `/* x */ LOCK TABLE calls IN SHARE MODE` as a table lock; the mutant after shareAccountRows is accepted by every S0 rule. Fix: strip SQL comments before the match. Contrived spelling, so MINOR.",
+      "test": "ship/reports/review-artifacts/T-029/pr162-d227-opus-repro.test.ts (F-T-029-2383 case, fails at e7cbf0b)",
+      "decision": "D-227"
+    }
+  ]
+}
