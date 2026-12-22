@@ -358,9 +358,18 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     const keyCalls = [...text.matchAll(new RegExp(`\\b${keyFn.name}\\s*\\(([^)]*)\\)`, "g"))];
     const shareCalls = [...text.matchAll(/\bshareAccountRows\s*\(([^)]*)\)/g)];
     const [keyCall, shareRows] = [keyCalls[0], shareCalls[0]];
-    // Both ids, as a two-element array, to each helper (F-T-029-2303): a helper given only the reporter leaves the target unfenced.
+    // Both route bindings, `me` (the viewer) and `target` (body.targetAccountId), as a two-element array in either order, to each
+    // helper (F-T-029-2303, 2341): a helper given only the reporter leaves the target unfenced, and an alias such as `reporter`
+    // that is not the route's own binding is not judged to be it.
+    const code = stripComments(reportRoute.text);
+    const requester = /\bconst (\w+) = await viewer\(/.exec(code)?.[1];
+    const targetBinding = /\bconst (\w+) = \w+\.targetAccountId\b/.exec(code)?.[1];
     const BOTH = /^\s*\w+\s*,\s*\[\s*(\w+)\s*,\s*(\w+)\s*\]/;
-    const bothIds = (args: string) => { const m = BOTH.exec(args); return m !== null && m[1] !== m[2]; };
+    const bothIds = (args: string) => {
+      const m = BOTH.exec(args);
+      return m !== null && requester !== undefined && targetBinding !== undefined && requester !== targetBinding
+        && new Set([m[1], m[2]]).size === 2 && [m[1], m[2]].every((name) => name === requester || name === targetBinding);
+    };
     // Exactly one key call and one share (an extra exclusive key or a second helper is a violation, F-T-029-2322), and no other key
     // taker, no raw advisory lock and no row lock on calls in any mode: the call row is never locked (call_refs).
     const ordered = keyCall && shareRows && keyCalls.length === 1 && shareCalls.length === 1 && /"shared"/.test(keyCall[1]!)
@@ -368,9 +377,12 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       && !/\b(?:readAccounts|one|snapshot)\s*\(|\bdb\s*\.\s*query\b/.test(text.slice(0, shareRows.index).replace(keyCall[0], ""));
     const otherKeys = direct(reportRoute).some((name) => keyTakers.has(name) && name !== keyFn.name) || /pg_advisory_xact_lock/.test(text);
     const locks = segmentLocks(reportRoute).locks;
-    if (!ordered || otherKeys || direct(reportRoute).some((name) => accountHelpers.has(name))
+    // F-T-029-2361: a table-level LOCK (any mode, with or without the TABLE keyword) is a lock on the whole table that no row-lock
+    // clause shows; the report takes none.
+    const tableLock = sqlStatements(code).some(({ text: statement }) => /^LOCK\s/i.test(statement));
+    if (!ordered || tableLock || otherKeys || direct(reportRoute).some((name) => accountHelpers.has(name))
       || locks.some((lock) => lock.tables.includes("accounts") || lock.tables.includes("calls"))) {
-      out.push(violation("S0-11 the report route takes the pair keys shared for both ids, then shareAccountRows for both ids, then its reads, and no other key, account-lock helper, account row lock or calls row lock",
+      out.push(violation("S0-11 the report route takes the pair keys shared for both ids, then shareAccountRows for both ids, then its reads, and no other key, account-lock helper, account row lock, calls row lock or table-level LOCK",
         reportRoute, reportRoute.name));
     }
   }
