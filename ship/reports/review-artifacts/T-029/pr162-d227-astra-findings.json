@@ -1,0 +1,42 @@
+{
+  "summary": "PR #162 D-227. The checkout was at 9319a46, so I tested a local git archive of e7cbf0b221d5d1c527323b4105aa921b43e6a5ef. The supplied delta matched git diff byte for byte. All 261 tests in 17 requested files passed individually. All three findings are fixed. No new delta findings.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-029-2302",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/test-token-oracle.ts",
+      "line": 64,
+      "title": "H-104 compares request-relative signed lifetimes and claim presence",
+      "evidence": "The saved TTL mutant failed H-104 at call-refs-reports.test.ts:90 with 9,245 ms parked versus 59,386 ms idle. The 12 oracle tests passed, including nbf/iat window and presence checks. Additional probes accepted 2,000 ms and rejected 2,001 ms in either direction, and rejected a missing jti. Differences within 2 s are intentionally tolerated under D-227.",
+      "test": "pr162-r2-astra-exp.py, call-refs-reports.test.ts, token-oracle.test.ts",
+      "decision": "D-227"
+    },
+    {
+      "id": "F-T-029-2341",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 376,
+      "title": "S0-11 checks the route bindings in both helper arrays",
+      "evidence": "Both saved [me, reporter] mutations triggered S0-11, one per helper. Reversing me and target in either array passed.",
+      "test": "pr162-r2-astra-ids.test.ts",
+      "decision": "D-227"
+    },
+    {
+      "id": "F-T-029-2361",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 382,
+      "title": "S0-11 rejects explicit table locks in the report route",
+      "evidence": "The real route passed. All four added cases triggered S0-11, including LOCK TABLE calls IN ROW SHARE MODE, omitted TABLE, ONLY and multiline SQL.",
+      "test": "lock-sites.safety-s5a.test.ts",
+      "decision": "D-227"
+    }
+  ]
+}
