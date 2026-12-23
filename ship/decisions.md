@@ -5220,3 +5220,12 @@ six are the recommended options"). The operator's message, quoted:
 - What it allows: `agent-scratch-clean` removes `projects/yaarian/node_modules` and the `node_modules` of the workspaces, in the agent's OWN worktree. It refuses while any process uses the folder, while a node program runs in the project, when a process cannot be inspected, and from inside a sandbox, so Codex agents are refused.
 - New last step in briefs, after the evidence is saved and only when the task is finished: a dry run, then the removal. When it answers "partial", run `npm ci` again. A refusal is reported and never worked around.
 - Not in the fixed review folders (D-321) while they serve reviews. Not in the 55 worktrees of D-309, which is still unanswered: no agent starts or cleans anything there.
+
+## D-324 (2026-12-23, 04:13 EST): orchestrator, applying D-269: how the 30 seconds will be measured
+
+- Basis: `ship/reports/review-artifacts/T-039/reachable-test-server.md` (90ef8e99, by Opus a3355d8e), read by me. A plan; nothing was run.
+- Order: first over the USB cable with an artificial delay on this computer (no server, no rule change). It can show early that 30 seconds is too short, never that it is long enough. Then a small rented server for one or two days, used only by two test phones, and destroyed afterwards.
+- Correction to D-305: LiveKit lists a person right after the join, before the sound connection stands. The worst cases by the code are 32 s (the person who accepts) and 37 s (the caller), without the extra 15 s.
+- The server runs under the strict staging rules. A guard in front lets only the two test phones reach our API. Agents never log in to it and never see a key.
+- New backlog item before real servers: our server does not notice when LiveKit itself still accepts its well-known default keys. A small change with both reviews.
+- The five questions to the human (up to 5 dollars, a domain name, the region, the mobile networks, a second adult) are asked when the USB step has been measured, not now.
