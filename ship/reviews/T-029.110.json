@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "task": "T-029",
+  "verdict": "FAIL",
+  "reviewed_head": "a015ef64f0c0461ce0699ce4437c2208fedd65bd",
+  "base": "7dc2b3daac250694ca8651b6d196891f756bff50",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "0815c4a4-c391-4ec0-ae0a-41d535ea87d8"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-23T00:57:58.787795+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at a015ef64f0c0461ce0699ce4437c2208fedd65bd against 7dc2b3da. One new S5d-2 scan miss. No production locking regression or cycle found in the requested paths. lockMembership acquires both A keys shared in ascending lock_seq order then the unordered pair P exclusive. Create reruns checkCreate including both block directions and uses INSERT ON CONFLICT for duplicate pending requests. Respond rereads accounts and locks the request FOR UPDATE, rechecks pending, expiry and blocks, and guards the status update by the clock. Block rechecks and inserts idempotently, cancels requests, removes friendship and consents, then locks live calls FOR UPDATE. Call create and end take P shared, and ringing expiry competes on the call row. Reports take A and P shared and validate immutable message or call parties, independent of live state, with the FK to call_refs. A suspension writer must take A exclusive per OQ-6. A direct status update is not fenced. Join locks inbox then A, P and call. Cleanup locks call NO KEY UPDATE then cleanup, takes no pair keys and processes a fresh synthetic event after commit. FK KEY SHARE remains compatible with own-row NO KEY UPDATE. All five deleted helper names were rejected through alias and wrapper probes. All 44 S5d-2 tests passed. With --no-fsModuleCache each selected DB control passed once and each executed mutant failed once (report KEY SHARE 55P03, descending key order block 500 instead of 204). Token route 503s at rooms/routes.ts lines 54, 63, 64, 70, 81, 84, 89, 97 and 139 cover cleanup, provisioning, probe failure, stale or missing room and retry exhaustion. No direct increased risk identified. Shorter membership transactions may change race timing. No stress rerun or attribution.",
+    "findings": [
+      {
+        "id": "F-T-029-2721",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 196,
+        "title": "An inner WHERE hides an outer FOR UPDATE OF accounts from S5d-2",
+        "evidence": "D-233 requires the backend-wide guard. The new merged-reader tests cover a top-level comma after a bracketed FROM item. PostgreSQL plans LockRows and executes SELECT a.id FROM (SELECT sender FROM friend_requests WHERE status = 'pending') r, accounts a WHERE a.id = r.sender FOR UPDATE OF a. Appending that literal to chat.ts in memory yields zero s0Violations. Removing just the inner WHERE makes S5d-2 fire. The comma is at depth zero, outside the nested comma-list limitation at lines 523-524. The inner WHERE clears the outer inFrom flag, ')' restores only depth, and listAliases cannot start at FROM (. Preserve the outer FROM and condition state across parentheses and retain this control pair.",
+        "test": "ship/reports/review-artifacts/T-029/F-T-029-2721.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
