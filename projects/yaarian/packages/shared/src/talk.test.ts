@@ -3,8 +3,9 @@ import type { z } from "zod";
 
 import {
   callEligibility, CallKind, CallRefusalReason, callRingEligibility, CallStage, MAX_PRACTICE_CALL_MINUTES,
-  MAX_TALK_REQUEST_TTL_SECONDS, newOpaqueId, PRACTICE_CALL_MINUTES, roomTokenEligibility, StandardPushPayload, TALK_PROMPTS,
-  TALK_REQUEST_TTL_SECONDS, TalkCallView, TalkRequest, TalkRequestAction, TalkRequestCreate, VoipPushPayload,
+  MAX_TALK_REQUEST_TTL_SECONDS, newOpaqueId, PRACTICE_CALL_MINUTES, PracticeAcceptFacts, PracticeJoinFacts, PracticeRequestFacts,
+  PracticeTokenFacts, roomTokenEligibility, StandardPushPayload, TALK_PROMPTS, TALK_REQUEST_TTL_SECONDS, TalkCallView, TalkRequest,
+  TalkRequestAction, TalkRequestCreate, TalkRequestStatus, VoipPushPayload,
 } from "./index.js";
 
 const alice = newOpaqueId("acct");
@@ -40,20 +41,31 @@ const runningReasons = {
   callAccepted: "not_accepted", pastDeadline: "past_deadline",
 };
 /** For each practice stage: facts that pass, and the reason expected when that one fact alone is wrong. */
-const practice: Record<string, { good: Record<string, boolean>; reasons: Record<string, string> }> = {
+const practice: Record<string, { schema: z.ZodObject; good: Record<string, boolean>; reasons: Record<string, string> }> = {
   request: {
+    schema: PracticeRequestFacts,
     good: { ...pair, languageShared: true, withinLimits: true, eitherInLiveCall: false },
     reasons: { ...pairReasons, languageShared: "language_not_shared", withinLimits: "over_limit", eitherInLiveCall: "busy" },
   },
   accept: {
-    good: { ...pair, actorIsRecipient: true, requestPending: true, requestExpired: false, eitherInLiveCall: false },
+    schema: PracticeAcceptFacts,
+    good: {
+      ...pair, actorIsRecipient: true, requestPending: true, requestExpired: false, requestBindingValid: true, languageShared: true,
+      eitherInLiveCall: false,
+    },
     reasons: {
       ...pairReasons, actorIsRecipient: "not_recipient", requestPending: "request_closed", requestExpired: "request_expired",
-      eitherInLiveCall: "busy",
+      requestBindingValid: "binding_invalid", languageShared: "language_not_shared", eitherInLiveCall: "busy",
     },
   },
-  token: { good: { ...running, sessionAllowed: true }, reasons: { ...runningReasons, sessionAllowed: "other_session" } },
-  join: { good: { ...running, identityBound: true }, reasons: { ...runningReasons, identityBound: "identity_invalid" } },
+  token: {
+    schema: PracticeTokenFacts, good: { ...running, sessionAllowed: true },
+    reasons: { ...runningReasons, sessionAllowed: "other_session" },
+  },
+  join: {
+    schema: PracticeJoinFacts, good: { ...running, identityBound: true, roomCurrent: true },
+    reasons: { ...runningReasons, identityBound: "identity_invalid", roomCurrent: "room_outdated" },
+  },
 };
 const stages = CallStage.options;
 
@@ -81,6 +93,26 @@ describe("talk contracts", () => {
     for (const kind of ["friend", "open", "club", ""]) {
       expect(TalkRequestCreate.safeParse({ ...create, kind }).success).toBe(false);
       expect(TalkCallView.safeParse({ ...view, kind }).success).toBe(false);
+    }
+  });
+
+  it("fixes the word lists and limits: changing one is a contract change", () => {
+    expect(TalkRequestStatus.options).toEqual(["pending", "accepted", "cancelled", "closed"]);
+    expect(TalkRequestAction.shape.action.options).toEqual(["accept", "decline", "cancel"]);
+    expect(TalkCallView.shape.state.options).toEqual(["accepted", "ended"]);
+    expect(CallKind.options).toEqual(["friend", "practice", "open"]);
+    expect(CallStage.options).toEqual(["request", "accept", "ring", "token", "join"]);
+    expect([TALK_REQUEST_TTL_SECONDS, MAX_TALK_REQUEST_TTL_SECONDS]).toEqual([60, 300]);
+    expect([PRACTICE_CALL_MINUTES, MAX_PRACTICE_CALL_MINUTES]).toEqual([30, 60]);
+    for (const idempotencyKey of [undefined, "", "again", alice]) {
+      expect(TalkRequestCreate.safeParse({ ...create, idempotencyKey }).success).toBe(false);
+    }
+  });
+
+  it("names the call exactly when the request is accepted", () => {
+    for (const status of TalkRequestStatus.options) {
+      expect([status, TalkRequest.safeParse({ ...request, status }).success]).toEqual([status, status !== "accepted"]);
+      expect([status, TalkRequest.safeParse({ ...request, status, callId }).success]).toEqual([status, status === "accepted"]);
     }
   });
 
@@ -114,9 +146,10 @@ describe("talk contracts", () => {
 });
 
 describe("callEligibility", () => {
-  it.each(Object.entries(practice))("practice %s: passes on good facts, and each wrong fact alone refuses", (stage, { good, reasons }) => {
+  it.each(Object.entries(practice))("practice %s: passes on good facts, and each wrong fact alone refuses", (stage, { schema, good, reasons }) => {
     expect(callEligibility({ kind: "practice", stage, facts: good })).toEqual({ eligible: true });
     expect(Object.keys(reasons).sort()).toEqual(Object.keys(good).sort());
+    expect(Object.keys(schema.shape).sort()).toEqual(Object.keys(good).sort());
     for (const [fact, reason] of Object.entries(reasons)) {
       const facts = { ...good, [fact]: !good[fact] };
       expect([fact, callEligibility({ kind: "practice", stage, facts })]).toEqual([fact, { eligible: false, reason }]);
@@ -132,6 +165,18 @@ describe("callEligibility", () => {
     }
     expect(() => callEligibility({ kind: "practice", stage, facts: { ...good, areFriends: true } })).toThrow();
     expect(() => callEligibility({ kind: "practice", stage, facts: undefined })).toThrow();
+  });
+
+  it("names who is asking before it names anything about the pair", () => {
+    const wrong = (stage: string, facts: string[]) => {
+      const { good } = practice[stage]!;
+      return callEligibility({ kind: "practice", stage, facts: { ...good, ...Object.fromEntries(facts.map((fact) => [fact, !good[fact]])) } });
+    };
+    const everyPairFact = Object.keys(pair);
+    expect(wrong("accept", ["actorIsRecipient", "requestPending", ...everyPairFact])).toEqual({ eligible: false, reason: "not_recipient" });
+    expect(wrong("token", ["requesterIsParticipant", "callAccepted", ...everyPairFact])).toEqual({ eligible: false, reason: "not_participant" });
+    expect(wrong("join", ["requesterIsParticipant", "identityBound", ...everyPairFact])).toEqual({ eligible: false, reason: "not_participant" });
+    expect(wrong("request", [...everyPairFact, "eitherInLiveCall"])).toEqual({ eligible: false, reason: "kind_disabled" });
   });
 
   it("practice never rings, whatever the facts", () => {
