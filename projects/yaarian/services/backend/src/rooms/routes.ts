@@ -12,7 +12,7 @@ import { dbNow, one, snapshot as snapshotOf } from "../db.js";
 import { change } from "../delivery.js";
 import { HttpError, param } from "../http.js";
 import type { Services } from "../services.js";
-import { roomDecision, roomRefusal } from "./eligibility.js";
+import { refuseEndedCall, roomDecision, roomRefusal } from "./eligibility.js";
 import { mintPrecheck } from "./mint-precheck.js";
 import { readMintSnapshot, needsProbe, sameMintSnapshot } from "./mint-snapshot.js";
 import { isStaleRoom, pendingProvisioning, queueRoomCleanup, reserveProvisioning, roomCleanupExists } from "./media.js";
@@ -55,9 +55,11 @@ export function registerRooms(app: FastifyInstance, services: Services): void {
         throw new HttpError(403, "not_accepted", true, call.kind === "friend" ? undefined : "other_session");
       }
       if (fresh.cleanupPending) throw new HttpError(503, "internal", true);
+      // The expiry above may have ended the call: refused as the plain read refuses it.
+      refuseEndedCall(fresh);
       const eligibility = await roomDecision(db, services, "token",
         { call: fresh, friendship, accounts, now, callState: fresh.state, requesterIsParticipant: true, sessionAllowed });
-      if (!eligibility.eligible) throw roomRefusal(fresh.kind, eligibility.reason);
+      if (!eligibility.eligible) throw roomRefusal(fresh.kind, eligibility.reason, accounts.get(me)!);
       // A cleanup row fences provisioning (design 3): no repair create can race its DeleteRoom by name.
       if (await roomCleanupExists(db, id)) throw new HttpError(503, "internal", true);
       if (!fresh.room_provisioned_once) throw new HttpError(503, "internal");
