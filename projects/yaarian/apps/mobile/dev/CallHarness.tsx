@@ -3,22 +3,22 @@
  * `EXPO_PUBLIC_CALL_HARNESS=1`. It shows no handle, id, address or token, and logs nothing.
  */
 import { useEffect, useMemo, useState, type ComponentProps } from "react";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AppRoot, type AppScreens } from "../App";
-import { createAndroidDevNative } from "../src/calls/nativeBridges";
 import { loadBackendOrigins, resolveAppEnvironment } from "../src/config";
 import type { RegisterScreen } from "../src/screens/RegisterScreen";
 import { deviceSessionStore } from "../src/session/appOwner";
 import type { SignedInAppProps } from "../src/SignedInApp";
 import { Button, Notice, Screen } from "../src/ui/kit";
+import { HarnessCall } from "./HarnessCall";
+import { createHarnessNative } from "./harnessNative";
 import { pairPhones, type PairingResult, type PairingStep, type PairingStop } from "./pairing";
 
 export const START_TEXT =
   "I am 18 or older and accept the terms. This phone becomes friends with the other test phone, sends it one message and allows calls with it.";
 export const NEW_RUN_TEXT = "On the computer, stop the command and start it again: it makes a new database.";
-export const READY_TEXT = "Ready. The two phones are friends and may call each other.";
 export const STEP_TEXT: Record<PairingStep, string> = {
   profile: "Setting up this phone…",
   search: "Looking for the other phone. Tap Start on it.",
@@ -41,16 +41,6 @@ export function randomHandle(random: () => number = Math.random): string {
   return `Tester${Array.from({ length: 10 }, () => String.fromCharCode(97 + Math.floor(random() * 26))).join("")}`;
 }
 
-/** Only the microphone is used in this slice; the call parts come with S4.2 and until then fail closed. */
-const requestMicrophone = () =>
-  createAndroidDevNative({
-    guard: { isInstalled: () => false, protect: () => undefined },
-    sdk: { setLogLevel: () => undefined },
-    createRoom: () => {
-      throw new Error("native_unavailable");
-    },
-  }).capture.requestPermission();
-
 export function HarnessStart({ busy, error, onSubmit }: ComponentProps<typeof RegisterScreen>) {
   return (
     <Screen title="Phone test">
@@ -61,7 +51,8 @@ export function HarnessStart({ busy, error, onSubmit }: ComponentProps<typeof Re
   );
 }
 
-export function HarnessPairing({ api: rootApi, session, scope, notice = null, noticeTone = "error" }: SignedInAppProps) {
+export function HarnessPairing({ api: rootApi, session, scope, wsOrigin, environment = null, onOnline, notice = null, noticeTone = "error" }: SignedInAppProps) {
+  const native = useMemo(createHarnessNative, []);
   // The session's own client, as in `SignedInApp`: its 401 closes the scope and brings Start back.
   const api = useMemo(() => scope?.api ?? rootApi.forSession(session.sessionToken), [scope, rootApi, session.sessionToken]);
   const [step, setStep] = useState<PairingStep>("profile");
@@ -71,19 +62,26 @@ export function HarnessPairing({ api: rootApi, session, scope, notice = null, no
   useEffect(() => {
     const controller = new AbortController();
     setResult(null);
-    void pairPhones({ api, me: session.accountId, requestMicrophone, onStep: setStep, signal: controller.signal }).then((done) => {
+    void pairPhones({ api, me: session.accountId, requestMicrophone: native.capture.requestPermission, onStep: setStep, signal: controller.signal }).then((done) => {
       if (!controller.signal.aborted) setResult(done);
     });
     return () => controller.abort();
   }, [api, session.accountId, attempt]);
 
-  const text = result === null ? STEP_TEXT[step] : result.ok ? READY_TEXT : STOP_TEXT[result.reason];
+  // Once ready, the words under the screen (Ready, Call) are the call part's.
+  const text = result === null ? STEP_TEXT[step] : result.ok ? null : STOP_TEXT[result.reason];
   return (
-    <Screen title="Phone test">
-      <Notice text={notice} tone={noticeTone} />
-      <Notice text={text} tone={result?.ok === false ? "error" : "info"} />
-      {result?.ok === false ? <Button label="Try again" onPress={() => setAttempt(attempt + 1)} /> : null}
-    </Screen>
+    <View style={{ flex: 1 }}>
+      <Screen title="Phone test">
+        <Notice text={notice} tone={noticeTone} />
+        <Notice text={text} tone={result?.ok === false ? "error" : "info"} />
+        {result?.ok === false ? <Button label="Try again" onPress={() => setAttempt(attempt + 1)} /> : null}
+      </Screen>
+      {/* From the start, not from Ready: the other phone may call before this one is done. */}
+      {scope === undefined ? null : (
+        <HarnessCall {...{ api, session, scope, wsOrigin, environment, native }} {...(onOnline === undefined ? {} : { onOnline })} friendship={result?.ok === true ? result.friendship : null} />
+      )}
+    </View>
   );
 }
 
