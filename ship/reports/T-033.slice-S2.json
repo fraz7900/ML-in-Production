@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "antigravity/gemini-helium",
+    "agent_id": "bbb64305-8c41-466c-aa3a-a25c7464eae9"
+  },
+  "branch": "agent/T-033-s2-session-routes",
+  "head_commit": "25ced85f81b740c33e757baae981ce70a8ba639d",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-s2-session-routes",
+  "files_changed": [
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/pr185-opus.test.ts",
+    "projects/yaarian/services/backend/src/auth/session-routes.test.ts",
+    "projects/yaarian/services/backend/src/read-limits.test.ts",
+    "projects/yaarian/services/backend/README.md"
+  ],
+  "commands_run": [
+    "npx vitest run services/backend/src/auth/session-routes.test.ts",
+    "npx vitest run services/backend/src/auth/pr185-opus.test.ts",
+    "npx vitest run services/backend/src/read-limits.test.ts",
+    "npx vitest run services/backend/src/auth/pr116-*.test.ts (serially)",
+    "npx vitest run services/backend/src/auth/session-deadline.test.ts",
+    "npx vitest run services/backend/src/consent-v3-session-wait.test.ts",
+    "npx vitest run services/backend/src/lock-sites*.test.ts (serially)",
+    "npm run typecheck",
+    "npm run lint"
+  ],
+  "test_output_tail": "Fix pass 1 complete. F-T-033-21 probe A RED at 2eae1907, GREEN at 25ced85f (pr185-opus 9/9). session-routes 9/9, read-limits 7/7 (RED on pre-auth SELECT 1 mutant), pr116-astra 6/6, pr116-opus 4/4, session-deadline 9/9, consent-v3-session-wait 3/3, all 14 lock-sites*.test.ts passed, typecheck and lint passed.",
+  "metrics_files": [
+    "slice=S2",
+    "fix_pass=1",
+    "head=25ced85f",
+    "pr=185",
+    "lock_s0_violations=0"
+  ],
+  "assumptions": [],
+  "open_questions": [],
+  "written_at": "2026-12-23T01:51:07.635195+00:00"
+}

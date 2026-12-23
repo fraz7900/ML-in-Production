@@ -24,7 +24,7 @@ TEST
   sed '/const parsed = schema.safeParse/i\  if ((raw as any)?.state==="ended") delete (raw as any).acceptedByThisSession;' src/serverData.ts > "$d/mutant.ts" ;;
 frame)
   sed 's/const frame = { v: 1, eventId: EVENT_ID, type: "chat.message", message: largest };/const frame = { v: 1, eventId: "evt_"+longId, type: "chat.message", message: largest }; console.log(fullyEscaped({...frame,eventId:EVENT_ID}).length,fullyEscaped(frame).length);/;s/still reads the largest/review196 still reads the largest/' "$src" > "$copy"
-  sed 's/64 \* 1024/8300/' src/serverData.ts > "$d/mutant.ts" ;;
+  sed 's/64 \* 1024/8192/' src/serverData.ts > "$d/mutant.ts" ;;
 unicode)
   sed '/it("still reads the largest/i\  it("review196 faithful escaping",()=>{expect(JSON.parse(fullyEscaped({text:"😀"}))).toStrictEqual({text:"😀"});});' "$src" > "$copy" ;;
 *) exit 2 ;;
