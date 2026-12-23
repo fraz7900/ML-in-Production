@@ -72,7 +72,8 @@ test.each([503, 401])("243 DELETE %i cannot hold sign-out waiting for its body b
   const atLimit = h.auth.getView();
   gate.resolve("{}");
   await done;
-  expect([atLimit.state.kind, atLimit.error]).toEqual(["signedOut", status === 401 ? null : SIGN_OUT_UNCONFIRMED_TEXT]);
+  // F-T-033-425 (S3c): a 401 counts only with our server's body, so one that never ends is not confirmed either.
+  expect([atLimit.state.kind, atLimit.error]).toEqual(["signedOut", SIGN_OUT_UNCONFIRMED_TEXT]);
 });
 
 test("244 two overlapping load calls on one controller do not issue concurrent renewals", async () => {
