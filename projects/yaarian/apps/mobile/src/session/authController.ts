@@ -1,6 +1,8 @@
-import type { RegisterRequest, RegisterResponse } from "@yaarian/shared";
+import type { RegisterRequest, RegisterResponse, RenewSessionResponse } from "@yaarian/shared";
 
+import { ApiError } from "../api/errors";
 import { messageFor } from "../hooks/useLoader";
+import { defaultSchedule } from "../sync/resource";
 import type { RegisterForm } from "../viewmodel/register";
 import { buildRegisterRequest } from "../viewmodel/register";
 import { InstallIdUnavailableError } from "./installId";
@@ -37,7 +39,60 @@ export interface SessionHooks {
   ending(session: StoredSession, reason: "signOut" | "rejected"): Promise<void>;
 }
 
+/** Server-side session calls pinned to the given token. */
+export interface SessionApi {
+  renewSession(token: string, signal?: AbortSignal): Promise<RenewSessionResponse>;
+  deleteSession(token: string, signal: AbortSignal): Promise<void>;
+}
+
+export interface AuthControllerOptions {
+  api?: SessionApi;
+  schedule?: (run: () => void, delayMs: number) => () => void;
+  /** Elapsed time clock (ms) for the hourly renewal cooldown; defaults to `performance.now()`. */
+  monotonicNow?: () => number;
+}
+
 const NO_HOOKS: SessionHooks = { opened: () => undefined, ending: () => Promise.resolve() };
+const TIMEOUT = Symbol("timeout");
+const DAY_MS = 24 * 60 * 60 * 1000;
+const RENEW_BELOW_MS = 20 * DAY_MS;
+const RENEW_ABOVE_MS = 31 * DAY_MS;
+const RENEW_COOLDOWN_MS = 60 * 60 * 1000;
+const RENEW_TIMEOUT_MS = 10_000;
+const SIGN_OUT_DELETE_TIMEOUT_MS = 5_000;
+
+/**
+ * Runs a server call with a hard deadline covering the whole operation, body included.
+ * At the deadline it aborts the signal and resolves to `TIMEOUT` immediately; any late
+ * settlement is ignored without unhandled rejections.
+ */
+async function withDeadline<T>(
+  schedule: (run: () => void, delayMs: number) => () => void,
+  timeoutMs: number,
+  run: (signal: AbortSignal) => Promise<T>,
+): Promise<T | typeof TIMEOUT> {
+  const abort = new AbortController();
+  let cancel: () => void = () => undefined;
+  const timeout = new Promise<typeof TIMEOUT>((resolve) => {
+    cancel = schedule(() => {
+      abort.abort();
+      resolve(TIMEOUT);
+    }, timeoutMs);
+  });
+  let task: Promise<T>;
+  try {
+    task = run(abort.signal);
+  } catch (error) {
+    cancel();
+    throw error;
+  }
+  task.catch(() => undefined); // prevent unhandled rejection if task rejects after the deadline wins
+  try {
+    return await Promise.race([task, timeout]);
+  } finally {
+    cancel();
+  }
+}
 
 export const STORAGE_SAVING_TEXT = "Saving your sign-in on this phone…";
 export const STORAGE_READ_TEXT = "Yaarian couldn't read your saved sign-in from this phone's secure storage.";
@@ -45,6 +100,8 @@ export const STORAGE_SAVE_TEXT = "You're signed in, but this phone couldn't save
 export const STORAGE_CLEAR_TEXT = "You're signed out here, but this phone couldn't delete the saved sign-in. It may come back next time.";
 export const INSTALL_ID_TEXT = "This device can't create a secure install id, so Yaarian can't register here.";
 export const SESSION_ENDED_TEXT = "Your sign-in is no longer valid. Please register again.";
+export const SIGN_OUT_UNCONFIRMED_TEXT =
+  "You are signed out on this phone. The server did not confirm it, so this sign-in may stay valid there until it expires.";
 
 type Listener = () => void;
 
@@ -62,13 +119,31 @@ export class AuthController {
   private ending: StoredSession | null = null;
   /** The latest persistence or cleanup this controller started (see `settled`). */
   private pending: Promise<unknown> = Promise.resolve();
+  /** Tracks the in-flight renewal attempt identity (single-flight per controller). */
+  private renewAttempt: object | null = null;
+  /** Monotonic elapsed timestamp (ms) of the last renewal attempt for the current session. */
+  private lastRenewAttemptMs: number | null = null;
+  /** Coalesces overlapping `load()` calls (F-T-033-244). */
+  private loading: Promise<void> | null = null;
+  /** Bumped whenever a load, register, sign-out or rejection supersedes an earlier restore. */
+  private sessionEpoch = 0;
+  /** Kept across failed-erase retries until `signedOut` is published (F-T-033-202). */
+  private signOutUnconfirmed = false;
+  private readonly sessionApi: SessionApi | undefined;
+  private readonly schedule: (run: () => void, delayMs: number) => () => void;
+  private readonly monotonicNow: () => number;
 
   constructor(
     private readonly store: SessionStore,
     private readonly registerApi: (request: RegisterRequest) => Promise<RegisterResponse>,
     private readonly now: () => Date = () => new Date(),
     private readonly hooks: SessionHooks = NO_HOOKS,
-  ) {}
+    options: AuthControllerOptions = {},
+  ) {
+    this.sessionApi = options.api;
+    this.schedule = options.schedule ?? defaultSchedule;
+    this.monotonicNow = options.monotonicNow ?? (() => performance.now());
+  }
 
   getView = (): AuthView => this.view;
 
@@ -90,19 +165,104 @@ export class AuthController {
     for (const listener of [...this.listeners]) listener();
   }
 
-  async load(): Promise<void> {
+  load(): Promise<void> {
+    if (this.loading !== null) return this.loading;
+    let resolveDone!: () => void;
+    const run = new Promise<void>((resolve) => {
+      resolveDone = resolve;
+    });
+    // Set before `performLoad` publishes `loading` so a synchronous retry joins this load (F-T-033-282).
+    this.loading = run;
+    void this.performLoad(run).finally(resolveDone);
+    return run;
+  }
+
+  private async performLoad(run: Promise<void>): Promise<void> {
+    const epoch = (this.sessionEpoch += 1);
     this.update({ state: { kind: "loading" } });
     try {
       const session = await this.store.load(this.now());
+      if (this.sessionEpoch !== epoch) return;
       if (session === null) {
+        if (this.loading === run) this.loading = null;
         this.update({ state: { kind: "signedOut" } });
         return;
       }
       this.hooks.opened(session);
+      if (this.sessionEpoch !== epoch) return;
       this.saveGeneration += 1;
+      this.renewAttempt = null;
+      this.lastRenewAttemptMs = null;
+      this.signOutUnconfirmed = false;
+      if (this.loading === run) this.loading = null;
       this.update({ state: { kind: "signedIn", session }, saveStatus: "saved" }); // restored from disk: it is saved
+      void this.maybeRenew(true); // always try once at app start regardless of stored expiry (F-T-033-204)
     } catch {
+      if (this.sessionEpoch !== epoch) return;
+      // Clear before publishing `storageError` so a synchronous retry starts one new load (F-T-033-282).
+      if (this.loading === run) this.loading = null;
       this.update({ state: { kind: "storageError" } });
+    } finally {
+      if (this.loading === run) this.loading = null;
+    }
+  }
+
+  /** Triggered when the app returns to the foreground. Never blocks or shows errors. */
+  onForeground(): void {
+    void this.maybeRenew(false);
+  }
+
+  private needsRenewal(expiresAt: string, nowMs: number): boolean {
+    const remaining = Date.parse(expiresAt) - nowMs;
+    return !(remaining >= RENEW_BELOW_MS && remaining <= RENEW_ABOVE_MS);
+  }
+
+  private async maybeRenew(force: boolean): Promise<void> {
+    if (this.sessionApi === undefined || this.view.state.kind !== "signedIn") return;
+    if (this.renewAttempt !== null) return;
+    const nowMs = this.now().getTime();
+    const elapsedMs = this.monotonicNow();
+    // Measure the hourly limit by elapsed time, not the phone's wall clock (F-T-033-245, D-294).
+    // This clock may stand still while the phone sleeps; then a renewal comes later, and the margin is 20 days.
+    if (this.lastRenewAttemptMs !== null && elapsedMs - this.lastRenewAttemptMs < RENEW_COOLDOWN_MS) {
+      return;
+    }
+    const { session } = this.view.state;
+    if (!force && !this.needsRenewal(session.expiresAt, nowMs)) return;
+
+    const attempt = {};
+    this.renewAttempt = attempt;
+    this.lastRenewAttemptMs = elapsedMs;
+    const generation = this.saveGeneration;
+    const token = session.sessionToken;
+    try {
+      const result = await withDeadline(this.schedule, RENEW_TIMEOUT_MS, (signal) => this.sessionApi!.renewSession(token, signal));
+      if (result === TIMEOUT) return;
+      if (this.saveGeneration !== generation || this.view.state.kind !== "signedIn" || this.view.state.session.sessionToken !== token) {
+        return;
+      }
+      const { expiresAt } = result;
+      this.update({ state: { kind: "signedIn", session: { ...this.view.state.session, expiresAt } } });
+      this.track(
+        this.store
+          .updateExpiry(token, expiresAt)
+          .then((wrote) => {
+            if (!wrote) return;
+            if (this.saveGeneration !== generation || this.view.state.kind !== "signedIn" || this.view.state.session.sessionToken !== token) {
+              return;
+            }
+            if (this.view.saveStatus === "failed") {
+              this.update({ saveStatus: "saved", notice: null });
+            }
+          })
+          .catch(() => undefined),
+      );
+    } catch (failure) {
+      if (failure instanceof ApiError && failure.status === 401) {
+        await this.sessionRejected(token);
+      }
+    } finally {
+      if (this.renewAttempt === attempt) this.renewAttempt = null;
     }
   }
 
@@ -116,8 +276,12 @@ export class AuthController {
       const session = { accountId, handle, sessionToken, expiresAt };
       // Signed in at once (the scope first, so the first signed-in render has it). Saving is queued behind any
       // cleanup of an earlier session, so it must not hold the UI; the user is told it is pending, and if it fails.
+      this.sessionEpoch += 1;
       this.hooks.opened(session);
       const generation = (this.saveGeneration += 1);
+      this.renewAttempt = null;
+      this.lastRenewAttemptMs = null;
+      this.signOutUnconfirmed = false;
       this.update({ state: { kind: "signedIn", session }, notice: STORAGE_SAVING_TEXT, saveStatus: "pending" });
       this.track(
         this.store.save(session).then(
@@ -145,6 +309,7 @@ export class AuthController {
    */
   async signOut(): Promise<void> {
     if (this.view.state.kind === "signingOut") return;
+    this.sessionEpoch += 1;
     this.ending = this.currentSession();
     await this.eraseStoredSession(this.ending);
   }
@@ -158,13 +323,38 @@ export class AuthController {
   /** `draining`: the session whose scope drains now (null: none, or already drained). Not ordered against the erase. */
   private async eraseStoredSession(draining: StoredSession | null): Promise<void> {
     this.update({ state: { kind: "signingOut", failed: false }, error: null, notice: null, saveStatus: "none" });
-    const drained = draining === null ? Promise.resolve() : this.hooks.ending(draining, "signOut");
-    const [erased] = await Promise.allSettled([this.track(this.store.clear(this.ending)), drained]); // a failed drain counts as settled
+    const serverSignOut = draining === null ? Promise.resolve(false) : this.drainAndDeleteOnServer(draining);
+    const [erased, unconfirmed] = await Promise.allSettled([this.track(this.store.clear(this.ending)), serverSignOut]);
+    if (draining !== null && unconfirmed.status === "fulfilled" && unconfirmed.value) {
+      this.signOutUnconfirmed = true;
+    }
     if (erased.status === "fulfilled") {
       this.ending = null; // nothing left to retry
-      this.update({ state: { kind: "signedOut" } });
+      const showUnconfirmed = this.signOutUnconfirmed;
+      this.signOutUnconfirmed = false;
+      this.update({ state: { kind: "signedOut" }, ...(showUnconfirmed ? { error: SIGN_OUT_UNCONFIRMED_TEXT } : {}) });
+    } else {
+      this.update({ state: { kind: "signingOut", failed: true }, error: STORAGE_CLEAR_TEXT });
     }
-    else this.update({ state: { kind: "signingOut", failed: true }, error: STORAGE_CLEAR_TEXT });
+  }
+
+  /**
+   * Drains the scope first (so any call hang-up settles before the token is revoked), then sends
+   * `DELETE /v1/session` with a 5-second timeout. Returns true for every outcome except 204 or 401
+   * (and false when no session API is configured).
+   */
+  private async drainAndDeleteOnServer(session: StoredSession): Promise<boolean> {
+    await this.hooks.ending(session, "signOut").catch(() => undefined);
+    if (this.sessionApi === undefined) return false;
+    try {
+      const result = await withDeadline(this.schedule, SIGN_OUT_DELETE_TIMEOUT_MS, (signal) =>
+        this.sessionApi!.deleteSession(session.sessionToken, signal),
+      );
+      return result === TIMEOUT;
+    } catch (failure) {
+      if (failure instanceof ApiError && failure.status === 401) return false;
+      return true;
+    }
   }
 
   private currentSession(): StoredSession | null {
@@ -183,6 +373,7 @@ export class AuthController {
    */
   async sessionRejected(rejectedToken: string): Promise<void> {
     if (this.view.state.kind !== "signedIn" || this.view.state.session.sessionToken !== rejectedToken) return;
+    this.sessionEpoch += 1;
     const ending = this.view.state.session;
     void this.hooks.ending(ending, "rejected").catch(() => undefined); // closes the scope synchronously: the token is dead, nothing drains
     this.update({ state: { kind: "signedOut" }, error: SESSION_ENDED_TEXT, notice: null, saveStatus: "none" });
