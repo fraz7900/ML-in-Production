@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "5c6cf724c900dc05ae4a8d437df6c89d48582bbf",
+  "base": "8b8ba26efd06e1db0f483529e69fce8561ac4a56",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "710a489d-7124-4af8-8da5-59eea4891695"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T11:26:25.486420+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 5c6cf724 (8b8ba26e..5c6cf724, fix since 1761dbf9). F-T-041-781 fixed. All tested token 403s displayed The call ended. through the API, provider, LiveKit media adapter and controller for caller and recipient, including joins from reads, unknown and malformed bodies and 503 followed by 403. Server code review found no additional difference through accept, call read or 404 for an ended call. Repeated departures and returns respected 2,000 ms and 20,000 ms. Event and read endings agreed. Local ends never named the absence. No pending timers, retained media listeners or later status changes in the teardown cases. Mobile Jest passed 120 suites, 1,598 tests, 10 todo. After correcting the scratch Jest module path, all 13 additional probes passed and the PR tests caught all four isolated mutations (403 selection, both boundaries and timer cancellation). Script in data/s4e-astra-check.py. No new findings in the requested scope. Server and real LiveKit event order, phones, screen readers, typecheck, lint and scripts/check.sh were not run.",
+    "findings": []
+  }
+}
