@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "FAIL",
+  "reviewed_head": "fbe8d67bd56dbade180ab06ac602f7c142982311",
+  "base": "95e563809bb08ae99ae369a0aa26ad07fc7a583a",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "7520d952-584a-4bb6-9427-ff6611c23493"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T05:43:18.760343+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at fbe8d67bd56dbade180ab06ac602f7c142982311. Five new MAJOR and four MINOR findings. An overlapping restore can recreate an erased session. The 46 selected Jest suites passed (738 passed, 10 todo), as did typecheck, lint and diff checking. Run bash data/run2/repro.sh from the repository root for the additional checks (8 failed, 4 passed). Six of nine in-memory mutations were detected by the touched tests. The other three survived all 46 suites but were detected by the added checks. No session values in logs or errors and no unhandled rejections were observed in these runs. Tested controller interleavings and simulated transport and storage, without native device or live server verification.",
+    "findings": [
+      {
+        "id": "F-T-033-241",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/api/client.ts",
+        "line": 179,
+        "title": "Renewal accepts a 202 as a confirmed extension",
+        "evidence": "[ordinary mistake] The S3 brief permits updating expiry on 200 only. renewSession uses request(), which checks response.ok at line 148 and parses any successful status with a matching body. Test 241 returned 202 with a valid expiresAt. Both memory and disk went from one day left to 30 and the next eligible foreground after an hour skipped renewal. Require 200 for this endpoint.",
+        "test": "data/run2/tests/review.test.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-242",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 172,
+        "title": "A delayed response body can hold renewal past 10 seconds and apply a late expiry",
+        "evidence": "[ordinary mistake] The timer aborts fetch but the attempt is released only when the awaited operation finishes. React Native imports whatwg-fetch, which removes the abort listener at XHR DONE (fetch.js:620-626) and can read a blob asynchronously via FileReader (193-199, 318-319). Test 242 holds text() on a completed 200. The signal aborted at 10 seconds, yet a foreground over an hour later sent no request and the delayed body changed both expiries. Bound the complete operation and ignore completions after the deadline.",
+        "test": "data/run2/tests/review.test.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-243",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 269,
+        "title": "Sign-out can stay pending beyond the five-second DELETE limit",
+        "evidence": "[ordinary mistake] ApiClient.request awaits readJson for non-2xx replies (client.ts:150) even though DELETE confirmation depends only on status. Once the transport is done, abort cannot cancel a separate body read. Tests 243 held text() for 503 and 401. At five seconds the key was gone but both views were still signingOut, with no warning for 503. They finished only after releasing the body. Handle status without waiting for this body and bound the entire DELETE wait.",
+        "test": "data/run2/tests/review.test.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-244",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 140,
+        "title": "An overlapping restore can renew and rewrite the session after sign-out",
+        "evidence": "[ordinary mistake] After a storage read error, start two load() retries. Let the first open A, hold the second read, sign out and delay DELETE. clear() nulls live at call time (sessionStore.ts:239), but the delayed read restores live at line 188 and load() publishes signedIn during sign-out. It clears the attempt guard and starts another renewal. The 200 queues updateExpiry after the erase, so the session key is deleted and then recreated. With DELETE returning 503 a fresh controller restored A. The base could publish an old load but had no post-load renewal write. The second 244 test checks this at controller level, the first also observed two simultaneous renewals. Coalesce pending loads and invalidate stale restores before publishing or renewing.",
+        "test": "data/run2/tests/review.test.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-245",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 160,
+        "title": "Small backward clock corrections bypass the hourly renewal limit",
+        "evidence": "[ordinary mistake] The cooldown applies only for nonnegative wall-clock deltas. Test 245 returned 503, moved the phone clock back one second before each of three foreground events and saw four attempts without an hour elapsing. A forward jump of an hour also passes the check immediately. The S3 clock test in pr200-proofs.test.ts:264 expects recovery from a 400-day rollback. It does not cover repeated small corrections. Use elapsed time for the hourly limit independently of the wall clock used to evaluate expiry.",
+        "test": "data/run2/tests/review.test.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-246",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 179,
+        "title": "A successful renewal write leaves a failed-save warning on screen",
+        "evidence": "[ordinary mistake] Test 246 fails the registration save, then lets a foreground renewal write the full record. A new controller restores the same session but the original still says the phone could not save it. The controller ignores the true result of updateExpiry. Clear that notice only for a confirmed write for the current generation.",
+        "test": "data/run2/tests/review.test.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-247",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/sessionRenewSignOut.test.ts",
+        "line": 188,
+        "title": "The cooldown masks removal of the in-flight guard and the exact renewal timeout is untested",
+        "evidence": "[ordinary mistake] The simultaneous foreground is also within the cooldown. The hanging test in pr200-findings.test.ts:43 advances over a day. Removing the in-flight check or raising the timeout to 60 seconds separately left all 738 selected tests green. The added 247 case moves the wall clock while the first request is still active and the abort-aware control checks 9,999 and 10,000 ms. Each caught its respective mutation.",
+        "test": "data/run2/tests/review.test.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-248",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/pr200-findings.test.ts",
+        "line": 26,
+        "title": "The sign-out warning tests accept truncated copy",
+        "evidence": "[ordinary mistake] Assertions compare the view to the same constant that production uses. Removing the second sentence of the D-289 notice left all 738 selected tests green. The added 248 case compares against the specified text and failed on that mutation.",
+        "test": "data/run2/tests/review.test.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-249",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 132,
+        "title": "The documented ten-second bound omits local storage",
+        "evidence": "[ordinary mistake] Even when both network deadlines work, authController.ts:246 awaits clear() as well. It can queue behind a slow save or expiry write with no deadline, as shown by W1 in pr200-proofs.test.ts. Limit the ten-second claim to the drain and DELETE budgets.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
