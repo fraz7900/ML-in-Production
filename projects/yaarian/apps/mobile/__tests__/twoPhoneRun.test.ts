@@ -27,7 +27,7 @@ adb() {
     get-state) if [[ $FAULT == gone && $2 == fakeB ]]; then return 1; fi; echo device ;;
     reverse)
       if [[ $FAULT == gone && $2 == fakeB ]]; then return 1; fi
-      if [[ $FAULT == reverse && $2 == fakeB && $4 == tcp:7881 ]]; then return 1; fi
+      if [[ $FAULT == reverse && $2 == fakeB && "$*" == *" tcp:7881 "* ]]; then return 1; fi
       if [[ $4 == --list ]]; then
         echo "Usb tcp:9191 tcp:9191"
         if [[ $LISTMODE == conflict ]]; then echo "Usb tcp:3000 tcp:3999"; fi
@@ -43,13 +43,15 @@ docker() {
   case "$*" in
     "ps "*)
       if [[ $FAULT == dockerdown ]]; then return 1; fi
-      if [[ $FAULT != nolk && "$*" == *"com.docker.compose.project=yaarian-two-phone "* ]]; then echo fakelk; fi ;;
+      if [[ $FAULT != nolk && "$*" == *"com.docker.compose.project=yaarian-two-phone "* &&
+        "$*" == *"com.docker.compose.service=livekit "* ]]; then echo fakelk; fi ;;
     *Config.Env*)
       if [[ $FAULT == noovr ]]; then echo 'LIVEKIT_CONFIG={"room":{"auto_create":false}}'
-      else echo 'LIVEKIT_CONFIG={"rtc":{"force_tcp":true,"node_ip":"127.0.0.1"}}'; fi ;;
+      else echo 'LIVEKIT_CONFIG={"rtc":{"tcp_port":7881,"force_tcp":true,"use_external_ip":false,"node_ip":"127.0.0.1"},"room":{"auto_create":false}}'; fi ;;
     *Config.Cmd*)
       if [[ $FAULT == noovr ]]; then echo '["--dev","--keys","devkey: secret"]'
       else echo '["--dev","--node-ip","127.0.0.1","--keys","devkey: secret"]'; fi ;;
+    "port "*) printf '%s\n' "7880/tcp -> 127.0.0.1:7880" "7881/tcp -> 127.0.0.1:${"$"}{YAARIAN_LK_TCP:-7881}" ;;
   esac
 }
 curl() { [[ $FAULT != offline ]]; }

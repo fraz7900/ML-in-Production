@@ -2,7 +2,10 @@
 
 Run with `python3 -B projects/yaarian/apps/mobile/scripts/check_two_phone_review.py`; jest runs it in CI.
 Copied from ship/reports/review-artifacts/T-020/pr167-astra-r1.py (paths, formatting and a temporary
-JAVA_HOME only). Real `docker compose config` only; all other docker, adb, node and curl calls are fake.
+JAVA_HOME). Real `docker compose config` only; all other docker, adb, node and curl calls are fake.
+Changed with the fix: the adb double finds the port in any argument (`--no-rebind` moved it); 382 and 392
+check that the header has no compose command at all; 383 runs the runbook's step 3 block, since replaying its
+text cannot show a refusal.
 """
 
 import json
@@ -64,8 +67,8 @@ adb(){
    printf '%s\n' "$LISTING"
  else
    printf 'WRITE %s\n' "$4" >&3
-   if [[ $FAULT == partial && $4 == tcp:7881 ]]; then return 1; fi
-   if [[ $FAULT == interrupt && $4 == tcp:7880 ]]; then kill -INT "$$"; fi
+   if [[ $FAULT == partial && "$*" == *" tcp:7881 "* ]]; then return 1; fi
+   if [[ $FAULT == interrupt && "$*" == *" tcp:7880 "* ]]; then kill -INT "$$"; fi
    if [[ $FAULT == race && $4 == --no-rebind ]]; then return 1; fi
  fi
 }
@@ -127,29 +130,46 @@ class Review(unittest.TestCase):
         )
 
     def test_382(self):
-        for text in (doc, header):
-            line = next(
-                line for line in text.splitlines() if "docker compose " in line and " stop livekit" in line
-            )
-            args = shlex.split(line[line.index("docker compose") :])
-            name = args[args.index("-p") + 1] if "-p" in args else None
-            shared = render(name=name, COMPOSE_PROJECT_NAME=project)
-            own = render(True, project, COMPOSE_PROJECT_NAME=project)
-            self.assertEqual(shared["name"], "yaarian")
-            self.assertNotEqual(shared["name"], own["name"])
+        line = next(
+            line for line in doc.splitlines() if "docker compose " in line and " stop livekit" in line
+        )
+        args = shlex.split(line[line.index("docker compose") :])
+        name = args[args.index("-p") + 1] if "-p" in args else None
+        shared = render(name=name, COMPOSE_PROJECT_NAME=project)
+        own = render(True, project, COMPOSE_PROJECT_NAME=project)
+        self.assertEqual(shared["name"], "yaarian")
+        self.assertNotEqual(shared["name"], own["name"])
+        self.assertNotIn("docker compose", header)
 
     def test_383(self):
-        # Existing two-phone service. End immediately after B3, before this run has executed up.
-        early = doc[doc.index("# 3. Stop") : doc.index("# 4.", doc.index("# 3. Stop"))]
+        block = next(b for b in re.findall(r"```bash\n(.*?)```", doc, re.S) if "# 3. Stop" in b)
+        fake = (
+            "docker(){\n"
+            ' if [[ "$*" == "ps -a -q --filter label=com.docker.compose.project=yaarian-two-phone" ]]; then\n'
+            '   printf %s "$EXISTING"; return "$PS_EXIT"\n'
+            " fi\n"
+            ' echo "CHANGE $*"\n'
+            "}\n"
+        )
+
+        def changes(existing, ps_exit="0"):
+            p = subprocess.run(
+                ["/bin/bash", "-c", fake + block],
+                env=dict(env, EXISTING=existing, PS_EXIT=ps_exit),
+                capture_output=True,
+                text=True,
+                timeout=8,
+            )
+            return [line for line in p.stdout.splitlines() if line.startswith("CHANGE")]
+
+        self.assertEqual(changes("otherid"), [], "an existing two-phone project must be left alone")
+        self.assertEqual(changes("", ps_exit="1"), [], "a failed state query must change nothing")
+        free = changes("")
+        self.assertEqual(len(free), 2, free)
+        self.assertTrue(free[0].endswith("stop livekit"), free)
+        self.assertTrue(free[1].endswith("up -d --no-deps livekit"), free)
         cleanup = next(line for line in doc.splitlines() if line.startswith("| 14 |"))
-        actions = re.findall(r"docker compose [^\x60\n]+", early + cleanup)
-        running = {project}
-        for command in actions:
-            args = shlex.split(command)
-            if "stop" in args:
-                running.discard(args[args.index("-p") + 1] if "-p" in args else "yaarian")
-            # No shared start, per B2 shared was absent.
-        self.assertIn(project, running, "Step 14 stopped a pre-existing run before B4")
+        self.assertIn("only if section B step 3 did not print REFUSED", cleanup)
 
     def test_384(self):
         lk = render(True, project, YAARIAN_LK_TCP="17881")["services"]["livekit"]
@@ -209,14 +229,9 @@ class Review(unittest.TestCase):
         self.assertEqual(p.returncode, 0, "Both ids inherited by children when A/B already exported")
 
     def test_392(self):
-        # Starting from a stopped shared service, replay header service actions as data.
-        shared_running = False
-        for line in header.splitlines():
-            if "docker compose " in line:
-                args = shlex.split(line[line.index("docker compose") :])
-                if "-p" not in args and "start" in args:
-                    shared_running = True
-        self.assertFalse(shared_running, "Header starts a previously stopped shared LiveKit")
+        # The header starts nothing: it has no compose command and points to the runbook.
+        self.assertNotIn("docker compose", header)
+        self.assertIn("docs/two-phone-run.md", header)
 
 
 if __name__ == "__main__":

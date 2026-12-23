@@ -39,7 +39,7 @@ adb() {
     get-state) if [[ $FAULT == gone && $2 == fakeB ]]; then return 1; fi; echo device ;;
     reverse)
       if [[ $FAULT == gone && $2 == fakeB ]]; then return 1; fi
-      if [[ $FAULT == reverse && $2 == fakeB && $4 == tcp:7881 ]]; then return 1; fi
+      if [[ $FAULT == reverse && $2 == fakeB && "$*" == *" tcp:7881 "* ]]; then return 1; fi
       if [[ $4 == --list ]]; then
         echo "Usb tcp:9191 tcp:9191"
         if [[ $LISTMODE == conflict ]]; then echo "Usb tcp:3000 tcp:3999"; fi
@@ -54,20 +54,34 @@ docker() {
   case "$*" in
     "ps "*)
       if [[ $FAULT == dockerdown ]]; then return 1; fi
-      if [[ $FAULT != nolk && "$*" == *"com.docker.compose.project=yaarian-two-phone "* ]]; then
+      if [[ $FAULT != nolk && "$*" == *"com.docker.compose.project=yaarian-two-phone "* &&
+        "$*" == *"com.docker.compose.service=livekit "* && "$*" == *"health=healthy"* ]]; then
         echo fakelk
         if [[ $FAULT == twoids ]]; then echo fakelk2; fi
       fi ;;
-    *Config.Env*)
+    "inspect "*Config.Env*" fakelk")
       if [[ $FAULT == noovr || $FAULT == nodeiponly ]]; then
         echo 'LIVEKIT_CONFIG={"room":{"auto_create":false}}'
-      else echo 'LIVEKIT_CONFIG={"rtc":{"force_tcp":true,"node_ip":"127.0.0.1"}}'; fi ;;
-    *Config.Cmd*)
+      else printf '%s%s\n' 'LIVEKIT_CONFIG={"rtc":{"tcp_port":7881,"force_tcp":true,' \
+        '"use_external_ip":false,"node_ip":"127.0.0.1"},"room":{"auto_create":false}}'; fi
+      [[ $FAULT != envfail ]] ;;
+    "inspect "*Config.Cmd*" fakelk")
       if [[ $FAULT == noovr || $FAULT == forceonly ]]; then echo '["--dev","--keys","devkey: secret"]'
-      else echo '["--dev","--node-ip","127.0.0.1","--keys","devkey: secret"]'; fi ;;
+      else echo '["--dev","--node-ip","127.0.0.1","--keys","devkey: secret"]'; fi
+      [[ $FAULT != cmdfail ]] ;;
+    "port fakelk")
+      echo "7880/tcp -> 127.0.0.1:7880"
+      if [[ $FAULT == allif ]]; then echo "7881/tcp -> 0.0.0.0:7881"
+      else echo "7881/tcp -> 127.0.0.1:${YAARIAN_LK_TCP:-7881}"; fi
+      if [[ $FAULT == udp ]]; then echo "7882/udp -> 127.0.0.1:7882"; fi
+      [[ $FAULT != portfail ]] ;;
+    *) return 1 ;;
   esac
 }
-curl() { [[ $FAULT != offline ]]; }
+curl() {
+  [[ $FAULT != offline &&
+    ! ($FAULT == nobackend && "$*" == */health) && ! ($FAULT == nosignal && "$*" == *:7880) ]]
+}
 source "$0"
 """
 
@@ -161,6 +175,16 @@ class Helper(unittest.TestCase):
         self.assertEqual(status, 0, log)
         self.assertIn("LiveKit runs with infra/docker-compose.two-phone.yml", log)
 
+    def test_393_each_probe_fails_on_its_own(self):
+        # F-T-020-384 and 393: each inspect, the port list and each HTTP probe fail the run by themselves,
+        # even when they print plausible output; so does an extra or non-loopback publication.
+        for fault in ("envfail", "cmdfail", "portfail", "udp", "allif", "nobackend", "nosignal"):
+            for args in (("--check-only",), ()):
+                with self.subTest(fault=fault, args=args):
+                    status, trace, log = invoke_logged(*args, fault=fault)
+                    self.assertEqual(status, 1, log)
+                    self.assertEqual(trace, [])
+
     def test_110(self):
         status, trace = invoke(YAARIAN_LK_PORT="7881", YAARIAN_LK_TCP="17881")
         self.assertNotEqual(status, 0)
@@ -246,12 +270,16 @@ def compose_commands(text):
 
 
 class RunbookCommands(unittest.TestCase):
-    """F-T-020-321 and 324: the runbook and the override header use the override only in its own project."""
+    """F-T-020-321, 324, 382 and 392: commands name their project; the override is used only in its own."""
 
     header = "\n".join(
         line.lstrip("# ") for line in (root / OVERRIDE).read_text().splitlines() if line.startswith("#")
     )
-    sources = {"runbook": doc, "override header": header}
+    sources = {"runbook": doc}
+
+    def test_header_points_to_the_runbook(self):
+        self.assertEqual(compose_commands(self.header), [])
+        self.assertIn("docs/two-phone-run.md", self.header)
 
     @staticmethod
     def _files(args):
@@ -262,7 +290,7 @@ class RunbookCommands(unittest.TestCase):
         hits = [
             pos
             for args, pos in commands
-            if ("-p" in args) == own_project
+            if (args[args.index("-p") + 1] == PROJECT) == own_project
             and verb in args
             and args[-1] == "livekit"
             and all(flag in args for flag in flags)
@@ -276,11 +304,10 @@ class RunbookCommands(unittest.TestCase):
             self.assertTrue(commands, source)
             for args, _ in commands:
                 with self.subTest(source=source, command=" ".join(args)):
-                    if "-p" in args:
-                        self.assertEqual(args[args.index("-p") + 1], PROJECT)
-                        self.assertEqual(self._files(args), [BASE, OVERRIDE])
-                    else:
-                        self.assertEqual(self._files(args), [BASE])
+                    self.assertIn("-p", args)
+                    name = args[args.index("-p") + 1]
+                    self.assertIn(name, ("yaarian", PROJECT))
+                    self.assertEqual(self._files(args), [BASE, OVERRIDE] if name == PROJECT else [BASE])
 
     def test_sequence_swaps_only_livekit_and_reverses_it(self):
         for source, text in self.sources.items():
@@ -388,6 +415,13 @@ class TwoPhoneCompose(unittest.TestCase):
             self._ports(base["services"]["livekit"]),
             [("tcp", 7880, "17880"), ("tcp", 7881, "17881"), ("udp", 7882, "17882")],
         )
+
+    def test_385_expected_config_matches_the_override(self):
+        # The helper and runbook compare the whole entry, so they must follow the override exactly.
+        value = self._compose_config(BASE, OVERRIDE)["services"]["livekit"]["environment"]["LIVEKIT_CONFIG"]
+        entry = f"'LIVEKIT_CONFIG={value}'"
+        self.assertIn(entry, Path(SCRIPT).read_text())
+        self.assertIn(entry, doc)
 
     def test_project_names(self):
         self.assertEqual(self._compose_config(BASE)["name"], "yaarian")

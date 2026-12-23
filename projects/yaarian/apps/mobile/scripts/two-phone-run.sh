@@ -5,7 +5,8 @@
 # Serials are only used as adb arguments; output refers to "phone A" / "phone B".
 # Setup refuses any phone port that already has a reverse rule (so every rule on those ports afterwards was
 # created by this script), and --clear removes only those four mappings (never --remove-all), so unrelated
-# reverse rules survive. A listing or parsing failure stops the script: no write, no "cleanup OK".
+# reverse rules survive. A listing or parsing failure stops the script: no write, no "cleanup OK". A rule left on
+# one of those phone ports with another host port stays in place and makes --clear fail.
 set -u
 
 BACKEND_PORT="${YAARIAN_BACKEND_PORT:-3000}"   # host backend port; the phone always uses 3000 (app default origin)
@@ -73,11 +74,15 @@ if [ "$mode" = clear ]; then
     removed=0
     phone_fail=0
     for k in 0 1 2 3; do
-      listing_has "$listing" "(^|[[:space:]])tcp:${phone_ports[$k]}[[:space:]]+tcp:${host_ports[$k]}[[:space:]]*\$"
+      # A listing line ends "<phone side> <host side>".
+      phone_side="(^|[[:space:]])tcp:${phone_ports[$k]}[[:space:]]+"
+      listing_has "$listing" "${phone_side}tcp:${host_ports[$k]}[[:space:]]*\$"
       case $? in
         0)
           if adb -s "$s" reverse --remove "tcp:${phone_ports[$k]}" >/dev/null 2>&1; then removed=$((removed + 1)); else bad "${labels[$i]}: could not remove tcp:${phone_ports[$k]}"; phone_fail=1; fi ;;
-        1) ;;
+        1)
+          listing_has "$listing" "${phone_side}[^[:space:]]+[[:space:]]*\$"
+          if [ $? -ne 1 ]; then bad "${labels[$i]}: incomplete: tcp:${phone_ports[$k]} has a rule with another host port, left in place (rerun --clear with the run's YAARIAN_* values)"; phone_fail=1; fi ;;
         *) bad "${labels[$i]}: could not parse the reverse list"; phone_fail=1; break ;;
       esac
     done
@@ -95,17 +100,24 @@ if command -v docker >/dev/null 2>&1; then
   # Read-only: asks docker about the running LiveKit container, starts nothing. Any doubt is a failure.
   lk_project=yaarian-two-phone
   lk_override="infra/docker-compose.two-phone.yml"
-  if ! lk_id="$(docker ps -q --filter "label=com.docker.compose.project=${lk_project}" --filter "label=com.docker.compose.service=livekit" 2>/dev/null)"; then
+  # The override's LIVEKIT_CONFIG entry, compared whole. Inspect output holds the dev key: never print it.
+  lk_want='LIVEKIT_CONFIG={"rtc":{"tcp_port":7881,"force_tcp":true,"use_external_ip":false,"node_ip":"127.0.0.1"},"room":{"auto_create":false}}'
+  lk_signal="7880/tcp -> 127.0.0.1:${LK_PORT}"
+  lk_media="7881/tcp -> 127.0.0.1:${LK_TCP}"
+  if ! lk_id="$(docker ps -q --filter "label=com.docker.compose.project=${lk_project}" --filter "label=com.docker.compose.service=livekit" --filter health=healthy 2>/dev/null)"; then
     bad "could not ask docker whether LiveKit runs with ${lk_override} (project ${lk_project})"
   elif [ -z "$lk_id" ] || [[ "$lk_id" == *$'\n'* ]]; then
-    bad "no single running LiveKit in project ${lk_project}; start it with ${lk_override} (docs/two-phone-run.md section B)"
+    bad "no single running, healthy LiveKit in project ${lk_project}; start it with ${lk_override} (docs/two-phone-run.md section B)"
   elif ! lk_env="$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$lk_id" 2>/dev/null)" ||
-    ! lk_cmd="$(docker inspect --format '{{json .Config.Cmd}}' "$lk_id" 2>/dev/null)"; then
-    bad "could not read the LiveKit container config to confirm ${lk_override} is applied"
-  elif [[ "$lk_env" == *'"force_tcp":true'* && "$lk_cmd" == *'"--node-ip","127.0.0.1"'* ]]; then
-    ok "LiveKit runs with ${lk_override} (force_tcp, node IP 127.0.0.1)"
+    ! lk_cmd="$(docker inspect --format '{{json .Config.Cmd}}' "$lk_id" 2>/dev/null)" ||
+    ! lk_ports="$(docker port "$lk_id" 2>/dev/null)"; then
+    bad "could not read the LiveKit container config and ports to confirm ${lk_override} is applied"
+  elif [[ $'\n'"$lk_env"$'\n' != *$'\n'"$lk_want"$'\n'* || "$lk_cmd" != *'"--node-ip","127.0.0.1"'* ]]; then
+    bad "LiveKit was NOT started with ${lk_override} (other LIVEKIT_CONFIG or node IP); restart it as in docs/two-phone-run.md section B"
+  elif [ "$lk_ports" != "$lk_signal"$'\n'"$lk_media" ] && [ "$lk_ports" != "$lk_media"$'\n'"$lk_signal" ]; then
+    bad "LiveKit from ${lk_override} does not publish exactly 127.0.0.1:${LK_PORT} and 127.0.0.1:${LK_TCP} (same YAARIAN_LK_TCP as when it was started?)"
   else
-    bad "LiveKit was NOT started with ${lk_override} (no force_tcp or node IP 127.0.0.1); restart it as in docs/two-phone-run.md section B"
+    ok "LiveKit runs with ${lk_override}: healthy, force_tcp, node IP and published ports 127.0.0.1"
   fi
 else
   bad "docker not found"
@@ -119,8 +131,7 @@ else
 fi
 
 for i in 0 1; do
-  state="$(adb -s "${serials[$i]}" get-state 2>/dev/null || true)"
-  if [ "$state" = "device" ]; then ok "${labels[$i]} attached and authorised"; else bad "${labels[$i]} not attached/authorised (state: ${state:-none})"; fi
+  if state="$(adb -s "${serials[$i]}" get-state 2>/dev/null)" && [ "$state" = "device" ]; then ok "${labels[$i]} attached and authorised"; else bad "${labels[$i]} not attached/authorised (state: ${state:-none})"; fi
 done
 
 if [ "$fail" -ne 0 ]; then
@@ -133,7 +144,7 @@ echo "== Checking existing adb reverse rules (any rule on a needed phone port is
 for i in 0 1; do
   if ! listing="$(adb -s "${serials[$i]}" reverse --list 2>/dev/null)"; then bad "${labels[$i]}: cannot list reverse rules"; continue; fi
   for k in 0 1 2 3; do
-    listing_has "$listing" "(^|[[:space:]])tcp:${phone_ports[$k]}([[:space:]]|\$)"
+    listing_has "$listing" "(^|[[:space:]])tcp:${phone_ports[$k]}[[:space:]]+[^[:space:]]+[[:space:]]*\$" # phone side only
     case $? in
       0) bad "${labels[$i]}: tcp:${phone_ports[$k]} already has a reverse rule; run --clear if it is from an earlier run, else remove it yourself" ;;
       1) ;;
@@ -151,7 +162,7 @@ for i in 0 1; do
   s="${serials[$i]}"
   r1=0
   for k in 0 1 2 3; do
-    adb -s "$s" reverse "tcp:${phone_ports[$k]}" "tcp:${host_ports[$k]}" >/dev/null 2>&1 || r1=1
+    adb -s "$s" reverse --no-rebind "tcp:${phone_ports[$k]}" "tcp:${host_ports[$k]}" >/dev/null 2>&1 || r1=1
   done
   if [ "$r1" -eq 0 ]; then ok "${labels[$i]}: reversed phone 3000->${BACKEND_PORT}, ${LK_PORT}, 7881->${LK_TCP}, 8081->${METRO_PORT}"; else bad "${labels[$i]}: an adb reverse failed (run --clear to remove what was added)"; fi
 done
