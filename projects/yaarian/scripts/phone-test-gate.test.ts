@@ -73,7 +73,13 @@ function rig(at: (what: string) => ExecResult | Promise<ExecResult> | void = () 
   const unwritable = () => {
     deps.notePath = join(path, "below-a-file");
   };
-  return { deps, lines, ops, ports, path, note, unwritable, interrupt: () => interrupt() };
+  // Exactly the next write fails; a failing LiveKit stop makes the note be written again at the end.
+  const failNextWrite = () => {
+    let once = true;
+    Object.defineProperty(deps, "notePath", { get: () => (once ? ((once = false), join(path, "below-a-file")) : path) });
+    deps.execLiveKit = async (cmd) => (cmd === "stop" ? bad() : ok());
+  };
+  return { deps, lines, ops, ports, path, note, unwritable, failNextWrite, interrupt: () => interrupt() };
 }
 
 /** The wait directly before each beginning, what would begin, and the force-stops that are then right. */
@@ -130,16 +136,22 @@ describe("what was not done is not noted and not undone", () => {
     await runPhoneCallTest(START, offline.deps);
     assert.deepEqual(offline.ops.filter((op) => /force-stop|am start/.test(op)), []);
 
-    const r = rig((what) => {
-      if (what.includes("FAKE_ONE shell pm list")) r.unwritable();
-    });
-    await runPhoneCallTest(START, r.deps);
-    r.deps.notePath = r.path;
-    assert.deepEqual(r.note().phones?.map((phone) => phone.appOpened), [false, false]);
-    assert.deepEqual(r.ops.filter((op) => /force-stop/.test(op)), []);
   });
 
-  it("1181: --stop reads before each removal, and keeps the port when it cannot read", async () => {
+  it("an intention whose write failed does not reach the note with a later write", async () => {
+    for (const wait of ["port 6379", "FAKE_ONE reverse --list", "FAKE_ONE shell pm list"]) {
+      const r = rig((what) => {
+        if (what.includes(wait)) r.failNextWrite();
+      });
+      assert.equal(await runPhoneCallTest(START, r.deps), 1);
+      // Later than the database, it was really created and stays noted until the run has ended cleanly.
+      if (wait === "port 6379") assert.equal(r.note().database, undefined, wait);
+      for (const phone of r.note().phones ?? []) assert.deepEqual([phone.appOpened, phone.reversePorts], [false, []], wait);
+      assert.deepEqual(r.ops.filter((op) => /force-stop/.test(op)), [], wait);
+    }
+  });
+
+  it("1181:--stop reads before each removal, and keeps the port when it cannot read", async () => {
     let lists = 0;
     const r = rig((what) => (what.includes("--list") && ++lists === 2 ? bad() : undefined));
     const salt = "0".repeat(32);
@@ -180,7 +192,7 @@ describe("1183: a clean-up step whose time is up does nothing more", () => {
       const written = readFileSync(r.path, "utf8");
       const sent = r.ops.length;
       // What the list would name, so that a removal could follow it.
-      resolve(ok("Usb tcp:3000 tcp:41000\nUsb tcp:8081 tcp:8081"));
+      resolve(ok(["3000 tcp:41000", "8081 tcp:8081", "17880 tcp:17880", "17881 tcp:17881"].map((pair) => `Usb tcp:${pair}`).join("\n")));
       await new Promise((done) => setImmediate(done));
       assert.equal(hung, true);
       assert.equal(r.ops.length, sent);
