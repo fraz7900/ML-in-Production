@@ -8,39 +8,30 @@
     "agent_id": "b5e4b41e-d86b-4c11-a249-1a507aa08bd3"
   },
   "branch": "agent/T-033-s3-app-session",
-  "head_commit": "fbe8d67bd56dbade180ab06ac602f7c142982311",
+  "head_commit": "689ddc11066852c319ceb8b2b6cfc64ef336e3f8",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-s3-app-session",
   "files_changed": [
-    "projects/yaarian/apps/mobile/App.tsx",
     "projects/yaarian/apps/mobile/src/api/client.ts",
-    "projects/yaarian/apps/mobile/src/api/endpoints.ts",
-    "projects/yaarian/apps/mobile/src/calls/callRuntime.ts",
-    "projects/yaarian/apps/mobile/src/session/authController.ts",
     "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
-    "projects/yaarian/apps/mobile/docs/call-lifecycle.md",
+    "projects/yaarian/apps/mobile/src/session/authController.ts",
     "projects/yaarian/apps/mobile/docs/client-sync.md",
-    "projects/yaarian/apps/mobile/test-support/pr200.ts",
-    "projects/yaarian/apps/mobile/__tests__/pr200-findings.test.ts",
-    "projects/yaarian/apps/mobile/__tests__/pr200-proofs.test.ts",
-    "projects/yaarian/apps/mobile/__tests__/pr200-approot.test.ts",
-    "projects/yaarian/apps/mobile/__tests__/sessionRenewSignOut.test.ts",
-    "projects/yaarian/apps/mobile/__tests__/sessionStore.test.ts",
-    "projects/yaarian/apps/mobile/__tests__/misc.test.ts",
-    "projects/yaarian/apps/mobile/__tests__/callRuntime.test.ts",
-    "projects/yaarian/apps/mobile/__tests__/unknownFields.test.ts"
+    "projects/yaarian/apps/mobile/__tests__/pr200-astra-r1.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/pr200-r2-opus.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/pr200-r2-approot-signals.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/pr200-r2-deaf-fetch.test.ts"
   ],
   "commands_run": [
-    "npx --workspace=@yaarian/mobile jest --runInBand __tests__/pr200-findings.test.ts __tests__/pr200-proofs.test.ts",
+    "npx --workspace=@yaarian/mobile jest --runInBand (15 suites)",
     "npm run lint",
     "npm run typecheck"
   ],
-  "test_output_tail": "pr200-findings 8/8 RED->GREEN; pr200-proofs 13/13 PASS; 10 other suites PASS; lint 0 errors; typecheck clean except uncommitted overwritten sessionLifecycle.test.ts (dcg 736217)",
+  "test_output_tail": "Astra r1 + Opus r2 RED (10 failed) -> GREEN; 15 suites 296/296 PASS; 9/9 mutations killed; lint 0 errors; typecheck clean except uncommitted overwritten sessionLifecycle.test.ts (dcg 736217)",
   "metrics_files": [
-    "slice=S3-fix1",
-    "head=fbe8d67b",
+    "slice=S3-fix2",
+    "head=689ddc11",
     "pr=200"
   ],
   "assumptions": [],
   "open_questions": [],
-  "written_at": "2026-12-23T05:31:04.511869+00:00"
+  "written_at": "2026-12-23T05:46:34.229446+00:00"
 }
