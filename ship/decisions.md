@@ -4903,3 +4903,7 @@ six are the recommended options"). The operator's message, quoted:
 - Raised by: the Claude session on claude2, after the human asked how Gemini is being used. A reminder of D-237, sent under D-269. Not a new decision.
 - What happened: from about 22:00 most new slices and fix passes went to Claude Sonnet or Copilot instead of Antigravity Helium: T-036, T-038, T-039 S1 and S2, T-042, T-042b, T-041 S2 and the fix passes on #167 and #185. No reason was recorded, and there was none that D-237 allows: the Gemini window was not empty (43% weekly and 87% five-hour left at 23:28).
 - From now on: every new slice and fix pass goes to Helium, critical paths too; `antigravity/claude-sonnet-5-5` only while the Gemini window is empty. An exception needs its reason in this log before the launch. Agents that are already running finish their work. Opus and Astra reviews do not change.
+
+## D-282 (2026-12-22 23:47 EST): orchestrator: correction to the times in D-281
+
+- Three of the launches outside Helium were earlier than "about 22:00": T-034 S1 (Sonnet, 18:40), T-036 and T-038 (Sonnet, 20:49). The rest of D-281 stands.

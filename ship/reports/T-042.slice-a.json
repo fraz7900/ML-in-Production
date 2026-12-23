@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "task": "T-042",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "claude5/claude-sonnet-5-6",
+    "agent_id": "8da65579-d673-4dbe-8e4b-889ec61ac08f"
+  },
+  "branch": "agent/T-042-unknown-fields",
+  "head_commit": "0af0d6a4d520695476949cbf79211f66a16cb508",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-unknown-fields",
+  "files_changed": [
+    "projects/yaarian/apps/mobile/src/serverData.ts",
+    "projects/yaarian/apps/mobile/src/api/client.ts",
+    "projects/yaarian/apps/mobile/src/api/endpoints.ts",
+    "projects/yaarian/apps/mobile/src/events/serverEvents.ts",
+    "projects/yaarian/apps/mobile/__tests__/unknownFields.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/apiClient.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/consentContract.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/profileSetup.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/handleBookSession.test.ts",
+    "projects/yaarian/apps/mobile/__tests__/callApi.test.ts"
+  ],
+  "commands_run": [
+    "npm ci --ignore-scripts",
+    "jest unknownFields apiClient consentContract profileSetup on old source: 76 failed, 144 passed",
+    "jest -w 2, 35 suites that exercise the changed code: 538 passed, 10 todo",
+    "npm test -w @yaarian/shared: 331 passed",
+    "npm run typecheck: clean",
+    "npm run lint: clean"
+  ],
+  "test_output_tail": "Test Suites: 35 passed, 35 total; Tests: 10 todo, 538 passed, 548 total",
+  "metrics_files": [],
+  "assumptions": [
+    "PR https://github.com/fraz7900/ML-in-Production/pull/195 head 0af0d6a4; merge spec PR 192 first.",
+    "Design consult (design-opus-claude5): walk the shared schema and keep declared keys, then the original strict safeParse; discriminated unions by discriminator; plain object unions are not guessed (refused as before, and a test fails if the app gains one).",
+    "Length cap before JSON.parse (2 Mi chars per reply, 64 Ki per frame), numbers from the consultant; the consultant preferred a separate task, added here because the task brief asked for a limit. Depth is bounded by the schema.",
+    "Five existing app assertions that expected an unknown key (including revision on a v2 offer) to be refused now expect it to be dropped, per D-260. Two test Response fakes gained text().",
+    "PR is about 700 changed lines (538 of them the new test), over the 400-line guide.",
+    "Not run: other mobile suites, backend tests, scripts/check.sh (WSL backup), device or simulator."
+  ],
+  "open_questions": [
+    "Acceptance test 1 is not met for createCall, getCall and act: apps/mobile/src/calls/callApi.ts parseCallView strict-parses Call inside a transform and T-039 owns that folder, so a new Call field still breaks installed apps. Should T-039 (or a follow-up) replace CallViewResponse with the shared CallView plus a transform, before the server adds any Call field (recommended), or do you accept the gap? Then move the three names from CALL_REPLIES_PARSED_IN_CALLS to CALL_REPLIES in unknownFields.test.ts."
+  ],
+  "written_at": "2026-12-23T04:04:02.275614+00:00"
+}
