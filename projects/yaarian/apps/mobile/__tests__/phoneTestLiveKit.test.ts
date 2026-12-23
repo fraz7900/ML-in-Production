@@ -57,6 +57,7 @@ const DOCKER_STUB = [
   'save() { printf "project=%s\\nservice=%s\\nrunning=%s\\nhealth=%s\\nconfig=%q\\nports=%q\\nstarted=%s\\n" "$project" "$service" "$running" "$health" "$config" "$ports" "$started" > "$FAKE_DIR/c/$1"; }',
   'case "$sub" in',
   "  ps)",
+  '    if [[ -n "${FAKE_FORCE_PS_ID:-}" ]]; then echo "$FAKE_FORCE_PS_ID"; exit 0; fi',
   '    wantp=""; wants=""',
   '    for a in "$@"; do',
   '      case "$a" in *compose.project=*) wantp="${a##*=}" ;; *compose.service=*) wants="${a##*=}" ;; esac',
@@ -64,7 +65,7 @@ const DOCKER_STUB = [
   '    for f in "$FAKE_DIR"/c/*; do',
   '      [[ -e "$f" ]] || continue',
   '      . "$f"',
-  '      [[ "$running" == true ]] || continue',
+  '      [[ "${FAKE_PS_INCLUDE_STOPPED:-}" == 1 || "$running" == true ]] || continue',
   '      [[ -z "$wantp" || "$project" == "$wantp" ]] || continue',
   '      [[ -z "$wants" || "$service" == "$wants" ]] || continue',
   '      basename "$f"',
@@ -359,19 +360,23 @@ describe("scripts/phone-test-livekit.sh (T-039 S0)", () => {
     expect(ok.output).not.toContain("LEAK_TEST_KEY");
     expect(ok.trace).toEqual([psProject, ...checkTraceFor(FAKE_ID)]);
 
-    for (const [label, opts] of [
-      ["stopped", { running: false }],
-      ["unhealthy", { health: "unhealthy" }],
-      ["wrong service", { service: "other" }],
-      ["partial config", { config: '{"rtc":{"tcp_port":17881,"force_tcp":true}}' }],
-      ["0.0.0.0 port", { ports: "7880/tcp -> 0.0.0.0:17880\n17881/tcp -> 127.0.0.1:17881" }],
-      ["extra udp port", { ports: `${EXPECTED_PORTS}\n7882/udp -> 127.0.0.1:17882` }],
+    for (const [label, opts, extraEnv] of [
+      ["stopped", { running: false }, { FAKE_PS_INCLUDE_STOPPED: "1" }],
+      ["unhealthy", { health: "unhealthy" }, {}],
+      ["wrong service", { service: "other" }, {}],
+      ["partial config", { config: '{"rtc":{"tcp_port":17881,"force_tcp":true}}' }, {}],
+      ["0.0.0.0 port", { ports: "7880/tcp -> 0.0.0.0:17880\n17881/tcp -> 127.0.0.1:17881" }, {}],
+      ["extra udp port", { ports: `${EXPECTED_PORTS}\n7882/udp -> 127.0.0.1:17882` }, {}],
     ] as const) {
       putContainer(FAKE_ID, opts);
-      const res = runScript(["check"]);
+      const res = runScript(["check"], extraEnv as Record<string, string>);
       expect({ label, status: res.status }).toEqual({ label, status: 1 });
       expect(res.output).not.toContain(DEV_KEY);
     }
+
+    const badPsId = runScript(["check"], { FAKE_FORCE_PS_ID: FAKE_ID.slice(0, 12) });
+    expect(badPsId.status).not.toBe(0);
+    expect(badPsId.output).toMatch(/format/i);
   });
 
   it("stop saves log with mode 0600 using --since StartedAt, always warns about network/device details, counts tokens only, and has exact docker trace", () => {
