@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-034",
+  "verdict": "PASS",
+  "reviewed_head": "5336d4715d22694c270c792b9624d677be1ef3dd",
+  "base": "661dff314bb815b2eda843082c960391b7faf140",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "9d9fa0a5-b98b-4aee-8d21-d656aca5cb40"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T00:07:07.055036+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 5336d4715d22694c270c792b9624d677be1ef3dd (base 661dff31). Both limits are per account, run after the session check and before any read of another account, and answer 429 and 503 as the spec asks. 14 of 17 mutants turn read-limits.test.ts red, including every guarantee named in the brief; the 3 survivors are covered by findings 22 to 24. No BLOCKER or MAJOR. Four MINOR: the app's Requests tab shows 'Someone' for rate-limited handles, and three test gaps. The CI job 'yaarian' was still running its test step when this was written.",
+    "findings": [
+      {
+        "id": "F-T-034-21",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/handleBook.ts",
+        "line": 25,
+        "title": "A 429 on a profile read shows the requester as 'Someone' until the Requests tab is reopened, and beyond 120 pending requests the same names can fail every time",
+        "evidence": "Only RequestsScreen uses HandleBook; the friends list carries friendHandle from the server, so friends and chats cost no profile reads. The screen makes one read per distinct counterpart of a PENDING request, and GET /v1/friend-requests returns up to LIST_LIMIT = 200 rows. HandleBook marks an id as requested before the lookup and stores 'Someone' on any error, so it never asks again in that mount. SignedInApp unmounts the tab on every switch, so each opening starts a new book and repeats all reads. Reproduced against a simulated 120-a-minute window: (a) 150 pending: 30 unresolved, still 30 after the window ends in the same mount; (b) 40 pending, opened 4 times in one minute: the 4th opening shows 40 of 40 as 'Someone'; (c) 150 pending, reopened in a fresh window: the same 30 fail again, because useHandles sorts the ids. Accept and Decline stay enabled, so the user may answer a request without seeing who sent it. Why MINOR: the server matches the spec's 120 exactly, handleBook.ts documents the generic-name fallback without retry, no PROJECT.md rule or acceptance test is broken, and the volume is unlikely for early testers. Smallest fix, in the app and as a follow-up: keep one HandleBook per signed-in session instead of one per mount, and on rate_limited, network or internal errors remove the id from `requested` without storing a name, so the next opening asks only for the missing ones. not_found keeps today's behaviour. Raising profileReads would change the spec and only moves the threshold.",
+        "test": "data/pr176-opus/repro/pr176OpusHandles.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-034-22",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/read-limits.test.ts",
+        "line": 133,
+        "title": "The 'before querying other accounts' test matches SQL text, so a different read placed before the check passes",
+        "evidence": "The assertion looks only for statements containing both 'FROM accounts' and 'declared_adult'. A mutant that reads `SELECT 1 FROM blocks WHERE blocker = $1 AND target = $2` for the target account before rate.check stays green. The probe shows that a refused read makes no pool.query call at all on either route (the session check uses its own client). Fix: replace the text match with expect(querySpy).not.toHaveBeenCalled(). Moving either existing check after its read does turn the test red.",
+        "test": "data/pr176-opus/repro/pr176-opus-probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-034-23",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/read-limits.test.ts",
+        "line": 74,
+        "title": "No assertion that discovery and profile reads are counted separately",
+        "evidence": "Removing the operation name from the Redis key in limits.ts, so that all operations of an account share one bucket, leaves all 5 tests green. In that state 30 profile reads would also block discovery. Fix: after account a is refused on profile reads, assert that its discovery request still answers 200.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-034-24",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/limits.ts",
+        "line": 12,
+        "title": "No assertion in this file that a limit ever ends",
+        "evidence": "Deleting the EXPIRE line from the Lua script leaves all 5 tests green; an account that reached a limit would then stay refused. The script is unchanged by this PR and correct today: the probe measured a TTL of about 59.8 s, and a refused request did not extend it. A search of services/backend/src/*.test.ts found no 'EXPIRE' or 'ttl(' check. Fix without sleeping: read PTTL of the limit key and expect a value above 0 and at most 60000.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
