@@ -39,7 +39,8 @@ function classify(error: unknown): Verdict {
   if (error.kind === "network") return { kind: "retry" };
   if (error.kind !== "http") return { kind: "terminal" };
   if (error.status >= 500) return { kind: "retry" };
-  if (error.status === 403 && error.code === "not_accepted") return { kind: "ended" }; // the server's answer for a call that is over
+  // Every 403, whatever its code: after a hang-up the route says `not_accepted`, after a block `not_friends` (F-T-041-781).
+  if (error.status === 403) return { kind: "ended" };
   if (error.status === 429) return { kind: "rate_limited", hintSeconds: error.retryAfterSeconds };
   return { kind: "terminal" };
 }
