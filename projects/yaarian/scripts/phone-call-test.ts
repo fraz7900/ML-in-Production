@@ -33,6 +33,7 @@ import {
   checkPhones,
   type PhoneInfo,
 } from "./phone-test-phones.js";
+import { showFile } from "./phone-show.js";
 import {
   METRO_LOG_PATH,
   type MetroHandle,
@@ -78,6 +79,8 @@ export async function runPhoneCallTest(
   options: PhoneCallTestOptions,
   deps: PhoneCallTestDeps = createDefaultDeps(),
 ): Promise<number> {
+  // Reading a record touches no phone and no run, so it needs no lock.
+  if (options.mode === "show") return showFile(options.file, deps.print);
   let release: (() => Promise<void>) | null;
   try {
     release = await acquireRunGuard(deps.notePath, deps.lockName);

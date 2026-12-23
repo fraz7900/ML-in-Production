@@ -7,6 +7,7 @@ import { withBackend } from "./e2e-backend.js";
 import type { PhoneCallTestDeps, PhoneCallTestOptions } from "./phone-call-test.js";
 import { recordCall } from "./phone-recorder.js";
 import { defaultRecordDeps } from "./phone-record-io.js";
+import { showRecord } from "./phone-show.js";
 import { dropIsolatedDatabase, readProcessStartTime } from "./phone-test-cleanup.js";
 import { ADB_INSTALL_TIMEOUT_MS, resolveAdb, type ExecResult }from "./phone-test-phones.js";
 import {
@@ -120,15 +121,22 @@ export function createDefaultDeps(defaults: {
     },
     // Records until Ctrl-C. Two people judge the record, so the program itself measures nothing (D-450).
     measureStep: async (ctx) => {
-      await recordCall(ctx, defaultRecordDeps(defaults.recordDir));
+      const { file, text } = await recordCall(ctx, defaultRecordDeps(defaults.recordDir));
+      try {
+        for (const line of showRecord(text)) ctx.say(line);
+      } catch {
+        ctx.say("The table could not be made from this record.");
+      }
+      ctx.say(`Give the orchestrator the file data/phone-runs/${file}`);
       return "not_measured";
     },
   };
 }
 
 export function parseCliArgs(argv: string[], defaultApkPath: string): PhoneCallTestOptions | { error: string } {
-  const usage = "Usage: phone-call-test.ts --proof a|b [--apk <path>] | --stop";
+  const usage = "Usage: phone-call-test.ts --proof a|b [--apk <path>] | --stop | --show <record file>";
   if (argv.includes("--stop")) return argv.length === 1 ? { mode: "stop" } : { error: usage };
+  if (argv[0] === "--show") return argv.length === 2 ? { mode: "show", file: argv[1]! } : { error: usage };
   let proof: "a" | "b" | undefined;
   let apkPath = defaultApkPath;
   for (let i = 0; i < argv.length; i++) {
