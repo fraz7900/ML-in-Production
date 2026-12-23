@@ -59,7 +59,7 @@ On `accounts`, in this order:
 - `closed_at timestamptz`; `status` also allows `closed`; check: `closed` if and only if `closed_at` is set, and then with a `line_id` and without `install_hash` and `install_id`.
 - `CREATE INDEX sessions_by_account ON sessions (account_id)`. Without it every closing and every discovery reads the whole table.
 
-**Locks:** `accounts` first, then `sessions` (new reads and writes wait until the commit). Both are small. `install_id` stays empty and is dropped by a later file.
+**Locks:** `accounts` first, then `sessions` (new writes wait until the commit; reads do not). Both are small. `install_id` stays empty and is dropped by a later file.
 **After a rollback** the old server needs no repair: through the trigger its own INSERT refuses a known or banned phone with its ordinary 409, and stores a new phone only as a hash. So the lookup is by hash alone.
 **README, before S3 is switched on:** dumps and backups from before this file still hold plain ids; the human deletes them.
 
