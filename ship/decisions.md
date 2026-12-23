@@ -4874,3 +4874,11 @@ six are the recommended options"). The operator's message, quoted:
 - Channel: relayed by that session, with its reading: this approves the proposed extra spend. The user named no other figure, so the limit is 200 credits beyond the 300 of D-254. It waives no review.
 - The orchestrator's accounting: the start was 1,367.7 credits on codex-academic, so the floor there is now 867.7. If another account turns out to spend credits or paid extra usage, its spend counts against the same 200.
 - What it changes: the Astra stop of D-268 ends. The reviews run in the recorded order: #179, #185, #188, #187, #193, #167, #190, #191, #194, #195.
+
+## D-278 (2026-12-22 23:13 EST): orchestrator: live check of the Codex accounts (asked in D-277)
+
+- Method: the live usage report, and one or two tiny Astra requests on each account (23:12 to 23:15). All three logins work.
+- codex-academic: 0% of the 5-hour window, 0% of the week (the week was reset, next reset Dec 30), 1,085.5 credits, unchanged by the request.
+- codex-personal: 0% of the 5-hour window, 0% of the week (reset, next reset Dec 30), 0 credits. Extra usage cannot be tested there while plan quota is left.
+- codex-work: 0% of the 5-hour window, 100% of the week (next reset Dec 26). Two requests were answered all the same, which suggests that extra usage works there. The account shows no balance, so its cost cannot be tracked.
+- Use: academic and personal run the reviews on plan quota, and the 200 credits of D-277 are not touched. codex-work stays idle until Dec 26.
