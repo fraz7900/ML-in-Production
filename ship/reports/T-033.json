@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "status": "done",
+  "agent": {
+    "role": "worker",
+    "provider": "antigravity/gemini-helium",
+    "agent_id": "bbb64305-8c41-466c-aa3a-a25c7464eae9"
+  },
+  "branch": "agent/T-033-s2-session-routes",
+  "head_commit": "98fdfee12c2c289efed5ea8f5f911ba089d57b66",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-s2-session-routes",
+  "files_changed": [
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/limits.ts",
+    "projects/yaarian/services/backend/src/auth/session-routes.test.ts",
+    "projects/yaarian/services/backend/src/read-limits.test.ts"
+  ],
+  "commands_run": [
+    "npx vitest run services/backend/src/auth/session-routes.test.ts",
+    "npx vitest run services/backend/src/read-limits.test.ts",
+    "npx vitest run services/backend/src/lock-sites.test.ts",
+    "npm run typecheck",
+    "npm run lint"
+  ],
+  "test_output_tail": "Merged updated origin/main (b9512639, includes PR #176) and origin/agent/T-033-s1-session-contract; added test 8 (accepting-session room token across renew/sign-out); session-routes 8/8, read-limits 7/7, lock-sites 25/25, typecheck and lint passed.",
+  "metrics_files": [
+    "slice=S2",
+    "head=98fdfee1",
+    "pr=185",
+    "lock_s0_violations=0"
+  ],
+  "assumptions": [],
+  "open_questions": [],
+  "written_at": "2026-12-23T01:40:15.775544+00:00"
+}
