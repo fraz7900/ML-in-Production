@@ -8,7 +8,7 @@ import { ERROR_CODES } from "./http.js";
 const methods = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]);
 const errorCodes = new Set<string>([...ERROR_CODES, ...CallRefusalReason.options, "room_cleanup_stuck", "delivery_dropped",
   "call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over",
-  "notice_dropped", "notice_job_failed", "notice_sweep_failed", "join_refused",
+  "notice_dropped", "notice_job_failed", "notice_sweep_failed", "join_refused", "call_must_end_failed",
   "livekit_removal_unpersisted", "livekit_event_stale", "livekit_event_malformed", "livekit_inbox_unavailable", "livekit_event_ignored", "livekit_check_failed"]);
 export type WebhookCount = "livekit_event_stale" | "livekit_event_malformed" | "livekit_inbox_unavailable"
   | "livekit_event_ignored" | "livekit_check_failed";
@@ -69,6 +69,7 @@ export function createLogging(write: (line: string) => void) {
     logger, routes,
     request(entry: Entry) { logger.info({ [key]: entry }); },
     warnDeliveryDropped() { logger.warn({ [key]: { error: "delivery_dropped" } }); },
+    warnMustEnd() { logger.warn({ [key]: { error: "call_must_end_failed" } }); },
     /** Fixed code only: never an account, handle or pair id. At most one line per code per NOTICE_WARN_INTERVAL_MS. */
     warnNotice(code: NoticeCode) {
       const now = Date.now();
