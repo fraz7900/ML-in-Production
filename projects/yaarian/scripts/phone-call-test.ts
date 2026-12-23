@@ -1,18 +1,21 @@
-import { execFile } from "node:child_process";
-import { createHash } from "node:crypto";
+import { spawn } from "node:child_process";
+import { createHash, randomBytes } from "node:crypto";
 import { createReadStream, existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { withBackend, type WithBackendOptions } from "./e2e-backend.js";
+import { formatBackendStepFailure, formatMetroStepFailure } from "./phone-call-test-messages.js";
 import {
   CleanupStack,
   dropIsolatedDatabase,
+  isSameProcess,
   readProcessStartTime,
   readRunNote,
   sanitizeText,
   writeRunNote,
   type Leftover,
+  type PhoneNoteRecord,
   type RunNote,
 } from "./phone-test-cleanup.js";
 import {
@@ -21,7 +24,10 @@ import {
   checkPhoneHealth,
   checkPhones,
   forceStopAppOnPhone,
+  hasReverseMapping,
+  phoneFingerprint,
   prepareAppOnPhone,
+  readReverseMappings,
   removeReverseMapping,
   resolveAdb,
   verifyReversePortsFree,
@@ -30,12 +36,14 @@ import {
   type PhoneInfo,
 } from "./phone-test-phones.js";
 import {
+  METRO_LOG_PATH,
   execLiveKitScript,
   isPortInUse,
   startMetroProcess,
-  stopFromNote,
   type MetroHandle,
+  type StartMetroOptions,
 } from "./phone-test-servers.js";
+import { STOP_CMD, UNREADABLE_NOTE_HINT, stopFromNote } from "./phone-test-stop.js";
 
 const yaarianDir = fileURLToPath(new URL("../", import.meta.url));
 export const EXPECTED_APK_SHA256 = "d16199b9a8896b4a63be4dc1408e320ca82b4176b2697f91ae618d80c38be5c7"; // pragma: allowlist secret
@@ -69,6 +77,7 @@ export interface PhoneCallTestDeps {
   env: NodeJS.ProcessEnv;
   nowMs: () => number;
   notePath: string;
+  metroLogPath?: string;
   expectedApkSha256: string;
   print: (line: string) => void;
   resolveAdb: () => string | null;
@@ -76,27 +85,52 @@ export interface PhoneCallTestDeps {
   execLiveKit: (cmd: "start" | "stop", signal?: AbortSignal) => Promise<ExecResult>;
   checkPort: (port: number) => Promise<boolean>;
   runWithBackend: (run: (base: URL) => Promise<void>, opts?: WithBackendOptions) => Promise<void>;
-  startMetro: () => Promise<MetroHandle>;
+  startMetro: (opts?: StartMetroOptions) => Promise<MetroHandle>;
   readFileSha256: (path: string) => Promise<string>;
   fileExists: (path: string) => boolean;
   readProcessStartTime: (pid: number) => string | null;
   processExists: (pid: number) => boolean;
-  killProcess: (pid: number) => boolean;
+  killProcess: (pid: number, signal?: NodeJS.Signals) => boolean;
   dropDatabase: (dbName: string) => Promise<void>;
   onSigint: (handler: () => void) => () => void;
   measureStep: (ctx: MeasureContext) => Promise<"not_measured" | "pass" | "fail">;
+  sleep?: (ms: number) => Promise<void>;
 }
 
-function defaultExecAdb(adb: string, args: string[]): Promise<ExecResult> {
+export function defaultExecAdb(
+  adb: string,
+  args: string[],
+  timeoutMs: number = ADB_CALL_TIMEOUT_MS,
+): Promise<ExecResult> {
   return new Promise((resolve) => {
-    execFile(adb, args, { timeout: ADB_CALL_TIMEOUT_MS }, (error, stdout, stderr) => {
-      resolve({
-        ok: error === null,
-        stdout: String(stdout ?? ""),
-        stderr: String(stderr ?? ""),
-        code: error ? (typeof error.code === "number" ? error.code : 1) : 0,
-      });
+    const child = spawn(adb, args, {
+      detached: true,
+      stdio: ["ignore", "pipe", "pipe"],
     });
+    let stdout = "";
+    let stderr = "";
+    child.stdout?.on("data", (chunk: Buffer) => { stdout += chunk.toString("utf8"); });
+    child.stderr?.on("data", (chunk: Buffer) => { stderr += chunk.toString("utf8"); });
+
+    let killTimer: NodeJS.Timeout | undefined;
+    const timer = setTimeout(() => {
+      if (child.pid !== undefined) {
+        try { process.kill(-child.pid, "SIGTERM"); } catch { /* already exited */ }
+        killTimer = setTimeout(() => {
+          try { process.kill(-child.pid!, "SIGKILL"); } catch { /* already exited */ }
+        }, 2_000);
+        killTimer.unref();
+      }
+    }, timeoutMs);
+    timer.unref();
+
+    const finish = (code: number | null) => {
+      clearTimeout(timer);
+      if (killTimer !== undefined) clearTimeout(killTimer);
+      resolve({ ok: code === 0, stdout, stderr, code: code ?? 1 });
+    };
+    child.once("error", () => finish(1));
+    child.once("close", (code) => finish(code));
   });
 }
 
@@ -124,6 +158,7 @@ export function createDefaultDeps(): PhoneCallTestDeps {
     env: process.env,
     nowMs: () => Date.now(),
     notePath: DEFAULT_NOTE_PATH,
+    metroLogPath: METRO_LOG_PATH,
     expectedApkSha256: EXPECTED_APK_SHA256,
     print: (line) => process.stdout.write(`${line}\n`),
     resolveAdb: () => resolveAdb(process.env, existsSync, findAdbOnPath),
@@ -131,7 +166,7 @@ export function createDefaultDeps(): PhoneCallTestDeps {
     execLiveKit: execLiveKitScript,
     checkPort: isPortInUse,
     runWithBackend: withBackend,
-    startMetro: () => startMetroProcess(8081),
+    startMetro: (opts) => startMetroProcess(8081, opts),
     readFileSha256: computeFileSha256,
     fileExists: existsSync,
     readProcessStartTime,
@@ -143,8 +178,8 @@ export function createDefaultDeps(): PhoneCallTestDeps {
         return (error as NodeJS.ErrnoException)?.code === "EPERM";
       }
     },
-    killProcess: (pid) => {
-      try { process.kill(pid, "SIGTERM"); return true; } catch { return false; }
+    killProcess: (pid, sig = "SIGTERM") => {
+      try { process.kill(pid, sig); return true; } catch { return false; }
     },
     dropDatabase: dropIsolatedDatabase,
     onSigint: (handler) => {
@@ -182,10 +217,22 @@ interface StepDef {
   run: () => Promise<string | null>;
 }
 
-async function runSteps(steps: StepDef[], say: (line: string) => void, signal: AbortSignal): Promise<boolean> {
+async function runSteps(
+  steps: StepDef[],
+  say: (line: string) => void,
+  signal: AbortSignal,
+  onError: (step: StepDef, error: unknown) => string,
+): Promise<boolean> {
   for (const step of steps) {
     if (signal.aborted) return false;
-    const err = await step.run();
+    let err: string | null;
+    try {
+      err = await step.run();
+    } catch (thrown) {
+      if (signal.aborted) return false;
+      err = onError(step, thrown);
+    }
+    if (signal.aborted) return false;
     if (err !== null) {
       say(`Step ${step.num}: ${step.name} ... failed: ${err}`);
       return false;
@@ -215,7 +262,7 @@ function backendLeftoversFromError(error: unknown, plannedDb?: string, backendPi
     found.push({ label: `Backend (pid ${backendPid})`, command: `kill ${backendPid}` });
   }
   if (plannedDb !== undefined && messages.some((m) => m.includes(`could not drop run-owned test database ${plannedDb}`))) {
-    found.push({ label: `Database ${plannedDb}`, command: "npx tsx scripts/phone-call-test.ts --stop" });
+    found.push({ label: `Database ${plannedDb}`, command: STOP_CMD });
   }
   return found;
 }
@@ -232,29 +279,50 @@ export async function runPhoneCallTest(
 
   const existing = readRunNote(deps.notePath);
   if (existing.status === "unreadable") {
-    deps.print("Refused: cannot read the existing run note. Check or remove data/phone-call-test.json manually after confirming no test process, database, or LiveKit container is still running.");
+    deps.print(`Refused: ${UNREADABLE_NOTE_HINT}`);
     return 1;
   }
   if (existing.status === "ok" && existing.note.stopped !== true) {
-    deps.print("Refused: a previous phone-test run has not finished stopping. Run --stop first.");
+    if (existing.note.runner && isSameProcess(existing.note.runner, deps.readProcessStartTime)) {
+      deps.print(`Refused: a phone-test run (pid ${existing.note.runner.pid}) is still running in another window. End it there with Ctrl-C.`);
+    } else {
+      deps.print(`Refused: a previous phone-test run has not finished stopping. Run: ${STOP_CMD}`);
+    }
     return 1;
   }
 
   const secrets: string[] = [];
   const say = (line: string) => deps.print(sanitizeText(line, secrets));
-  // Two stacks keep strict LIFO order: innerCleanup unwinds Metro/reverse/app before withBackend stops backend & drops DB, outerCleanup stops LiveKit after.
   const outerCleanup = new CleanupStack();
   const innerCleanup = new CleanupStack();
   const abortController = new AbortController();
-  const note: RunNote = { version: 1, startedAt: new Date(deps.nowMs()).toISOString() };
+  const runnerStart = deps.readProcessStartTime(process.pid);
+  const note: RunNote = {
+    version: 1,
+    startedAt: new Date(deps.nowMs()).toISOString(),
+    ...(runnerStart ? { runner: { pid: process.pid, startTime: runnerStart, port: 0 } } : {}),
+  };
   let plannedDb: string | undefined;
   let backendPid: number | undefined;
   let noteWritten = false;
+  let noteWriteFailed = false;
+  let innerCleaned = false;
   let interrupted = false;
-  const saveNote = () => {
-    noteWritten = true;
-    writeRunNote(deps.notePath, note);
+
+  const saveNote = (): boolean => {
+    try {
+      writeRunNote(deps.notePath, note);
+      noteWritten = true;
+      return true;
+    } catch {
+      if (!noteWriteFailed) {
+        noteWriteFailed = true;
+        say("Could not write the phone-test run note. Check permissions on data/ and try again.");
+      }
+      return false;
+    }
   };
+
   const recordProcess = (kind: "backend" | "metro", label: "Backend" | "Metro", pid: number, port: number) => {
     const startTime = deps.readProcessStartTime(pid);
     if (!startTime) {
@@ -278,6 +346,8 @@ export async function runPhoneCallTest(
 
   let exitCode = 1;
   const allLeftovers: Leftover[] = [];
+  const logPath = deps.metroLogPath ?? METRO_LOG_PATH;
+  const stepErrorText = (_step: StepDef, err: unknown) => formatMetroStepFailure(err, logPath);
   try {
     const adb = deps.resolveAdb();
     if (!adb) {
@@ -285,6 +355,7 @@ export async function runPhoneCallTest(
       return 1;
     }
     let phones: PhoneInfo[] = [];
+    const phoneRecords = new Map<string, PhoneNoteRecord>();
 
     const preBackendOk = await runSteps([
       {
@@ -310,18 +381,20 @@ export async function runPhoneCallTest(
             const warned = /WARNING:.*token/i.exec(`${res.stdout}\n${res.stderr}`);
             if (warned) say(warned[0]);
             say("Step 8: stop LiveKit ... done");
-          }, "bash scripts/phone-test-livekit.sh stop", LIVEKIT_CLEANUP_TIMEOUT_MS);
+          }, "Start Docker if it is stopped, then run: bash scripts/phone-test-livekit.sh stop", LIVEKIT_CLEANUP_TIMEOUT_MS);
+          note.livekitStarted = true;
+          if (!saveNote()) return "could not write the run note before starting LiveKit.";
           const lk = await deps.execLiveKit("start", abortController.signal);
           if (lk.code === 3) {
             alreadyActive = true;
-            return "another run is active. Wait for it to finish or run --stop.";
+            note.livekitStarted = false;
+            saveNote();
+            return "another LiveKit run is active (another window or manual start). Stop it there with Ctrl-C or run: bash scripts/phone-test-livekit.sh stop";
           }
-          note.livekitStarted = true;
-          saveNote();
           return lk.ok ? null : "check Docker and ports 17880/17881.";
         },
       },
-    ], say, abortController.signal);
+    ], say, abortController.signal, () => "unexpected error before starting the backend.");
     if (!preBackendOk) return 1;
 
     if (!(await deps.checkPort(5432))) {
@@ -348,9 +421,15 @@ export async function runPhoneCallTest(
                   if (!metro) return;
                   await metro.stop();
                   say("Step 8: stop Metro ... done");
-                }, "npx tsx scripts/phone-call-test.ts --stop", METRO_CLEANUP_TIMEOUT_MS);
-                metro = await deps.startMetro();
-                recordProcess("metro", "Metro", metro.pid, metro.port);
+                }, STOP_CMD, METRO_CLEANUP_TIMEOUT_MS);
+                metro = await deps.startMetro({
+                  onProcessStarted: (pid) => recordProcess("metro", "Metro", pid, 8081),
+                  secrets,
+                  logPath,
+                });
+                if (!note.metro && !note.untracked?.some((u) => u.label === "Metro")) {
+                  recordProcess("metro", "Metro", metro.pid, metro.port);
+                }
                 return null;
               },
             },
@@ -358,21 +437,40 @@ export async function runPhoneCallTest(
               num: 5,
               name: "map ports",
               run: async () => {
-                const addedPorts = new Set<number>();
+                if (!note.phoneSalt) note.phoneSalt = randomBytes(16).toString("hex");
                 for (const phone of phones) {
                   const busy = await verifyReversePortsFree(adb, phone, deps.execAdb);
                   if (busy) return busy;
+                  const fp = phoneFingerprint(note.phoneSalt, phone.serial);
+                  const record: PhoneNoteRecord = { fingerprint: fp, reversePorts: [], appOpened: false };
+                  phoneRecords.set(phone.serial, record);
+                  note.phones = [...phoneRecords.values()];
+                  saveNote();
                   for (const phonePort of PHONE_PORTS) {
                     const hostPort = phonePort === 3000 ? Number(backendBase.port) : phonePort;
                     let added = false;
+                    let uncertain = false;
                     innerCleanup.push(`Remove port ${phonePort} on phone ${phone.index}`, async () => {
-                      if (added) await removeReverseMapping(adb, phone, phonePort, deps.execAdb);
-                    }, `adb reverse --remove tcp:${phonePort}`, ADB_CLEANUP_TIMEOUT_MS);
-                    added = await addReverseMapping(adb, phone, phonePort, hostPort, deps.execAdb);
-                    if (!added) return `could not map port ${phonePort} on phone ${phone.index}.`;
-                    addedPorts.add(phonePort);
-                    note.reversePorts = [...addedPorts];
+                      if (added) {
+                        await removeReverseMapping(adb, phone, phonePort, deps.execAdb);
+                      } else if (uncertain) {
+                        const mappings = await readReverseMappings(adb, phone.serial, deps.execAdb);
+                        if (mappings === null) {
+                          throw new Error(`Could not confirm port ${phonePort} on phone ${phone.index}.`);
+                        }
+                        if (hasReverseMapping(mappings, phonePort, hostPort)) {
+                          await removeReverseMapping(adb, phone, phonePort, deps.execAdb);
+                        }
+                      }
+                    }, STOP_CMD, ADB_CLEANUP_TIMEOUT_MS);
+                    record.reversePorts.push({ phonePort, hostPort });
+                    note.phones = [...phoneRecords.values()];
                     saveNote();
+                    added = await addReverseMapping(adb, phone, phonePort, hostPort, deps.execAdb);
+                    if (!added) {
+                      uncertain = true;
+                      return `could not map port ${phonePort} on phone ${phone.index}.`;
+                    }
                   }
                   if (!(await checkPhoneHealth(adb, phone, deps.execAdb))) {
                     return `phone ${phone.index} could not reach /health.`;
@@ -390,16 +488,22 @@ export async function runPhoneCallTest(
                   say("Warning: APK SHA-256 differs from the recorded build.");
                 }
                 for (const phone of phones) {
+                  const record = phoneRecords.get(phone.serial);
+                  if (record) {
+                    record.appOpened = true;
+                    note.phones = [...phoneRecords.values()];
+                    saveNote();
+                  }
                   innerCleanup.push(`Force-stop app on phone ${phone.index}`, async () => {
                     await forceStopAppOnPhone(adb, phone, deps.execAdb);
-                  }, "adb shell am force-stop com.anonymous.yaarian", ADB_CLEANUP_TIMEOUT_MS);
+                  }, STOP_CMD, ADB_CLEANUP_TIMEOUT_MS);
                   const err = await prepareAppOnPhone(adb, phone, options.apkPath, deps.execAdb);
                   if (err) return err;
                 }
                 return null;
               },
             },
-          ], say, abortController.signal);
+          ], say, abortController.signal, stepErrorText);
           if (!ok) return;
 
           say("Step 7: watch and measure ... waiting for Ctrl-C (not measured yet)");
@@ -411,6 +515,7 @@ export async function runPhoneCallTest(
             exitCode = result === "pass" ? 0 : 1;
           }
         } finally {
+          innerCleaned = true;
           allLeftovers.push(...(await innerCleanup.runAll()));
         }
       },
@@ -421,26 +526,32 @@ export async function runPhoneCallTest(
       },
     );
     say("Step 8: stop backend and drop database ... done");
-    return exitCode;
   } catch (error) {
     const backendLeftovers = backendLeftoversFromError(error, plannedDb, backendPid);
     allLeftovers.push(...backendLeftovers);
     if (backendLeftovers.length === 0 && !interrupted) {
-      say("Stopped after an unexpected error.");
+      say(`Step 3: start backend ... failed: ${formatBackendStepFailure(error)}`);
     }
-    return 1;
+    exitCode = 1;
   } finally {
-    allLeftovers.push(...(await innerCleanup.runAll()));
+    if (!innerCleaned) {
+      allLeftovers.push(...(await innerCleanup.runAll()));
+    }
     allLeftovers.push(...(await outerCleanup.runAll()));
-    if (noteWritten) {
-      if (allLeftovers.length === 0) {
+    if (allLeftovers.length > 0) {
+      for (const item of allLeftovers) say(`Leftover: ${item.label}. Run: ${item.command}`);
+      exitCode = 1;
+    } else if (noteWritten && !noteWriteFailed) {
+      try {
         writeRunNote(deps.notePath, { version: 1, startedAt: note.startedAt, stopped: true });
-      } else {
-        for (const item of allLeftovers) say(`Leftover: ${item.label}. Run: ${item.command}`);
+      } catch {
+        say("Could not update the phone-test run note. Check permissions on data/ and run --stop.");
+        exitCode = 1;
       }
     }
     unsubscribeSigint();
   }
+  return exitCode;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -449,6 +560,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     process.stderr.write(`${parsed.error}\n`);
     process.exitCode = 1;
   } else {
-    void runPhoneCallTest(parsed).then((code) => { process.exitCode = code; });
+    void runPhoneCallTest(parsed)
+      .then((code) => { process.exitCode = code; })
+      .catch(() => {
+        process.stderr.write("Stopped after an unexpected error.\n");
+        process.exitCode = 1;
+      });
   }
 }

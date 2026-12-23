@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -7,13 +8,14 @@ import { fileURLToPath } from "node:url";
 import {
   DEFAULT_PHONE_CALL_TEST_BACKEND_OPTIONS,
   EXPECTED_APK_SHA256,
+  defaultExecAdb,
   runPhoneCallTest,
   type PhoneCallTestDeps,
   type PhoneCallTestOptions,
 } from "./phone-call-test.js";
-import { readRunNote, writeRunNote, type RunNote } from "./phone-test-cleanup.js";
-import { APP_LAUNCH_URL, APP_PACKAGE, resolveAdb, type ExecResult } from "./phone-test-phones.js";
-import { stopFromNote } from "./phone-test-servers.js";
+import { readProcessStartTime, readRunNote, writeRunNote, type RunNote } from "./phone-test-cleanup.js";
+import { APP_LAUNCH_URL, APP_PACKAGE, phoneFingerprint, resolveAdb, type ExecResult } from "./phone-test-phones.js";
+import { execLiveKitScript, startMetroProcess, stopFromNote, writeFilteredMetroLog } from "./phone-test-servers.js";
 
 const yaarianDir = fileURLToPath(new URL("../", import.meta.url));
 const scratchRoot = join(yaarianDir, "data", "s4-3-test-scratch");
@@ -182,9 +184,10 @@ function createHarness(
     fileExists: (path) => path === apkPath || (path === notePath && existsSync(notePath)),
     readProcessStartTime: (pid) => procStartTimes[pid] ?? null,
     processExists: (pid) => overrides.processExists?.[pid] ?? false,
-    killProcess: (pid) => { events.push(`kill:${pid}`); return true; },
+    killProcess: (pid) => { events.push(`kill:${pid}`); procStartTimes[pid] = null; return true; },
     dropDatabase: async (dbName) => { events.push(`dropdb:${dbName}`); },
     onSigint: (handler) => { ctrlCHandler = handler; return () => { ctrlCHandler = undefined; }; },
+    sleep: async () => {},
     measureStep: async () => {
       assert.equal(livekitUp && backendUp && metroUp, true);
       return "not_measured";
@@ -330,9 +333,11 @@ describe("phone-call-test (T-039 S4.3b)", () => {
   it("treats LiveKit start exit 3 as another run active without calling stop, and waits for start exit before stop on Ctrl-C", async () => {
     const busy = createHarness("lk-busy", { proof: "a", livekitStartCode: 3 });
     assert.notEqual(await runPhoneCallTest(busy.options, busy.deps), 0);
-    assert.ok(busy.output.some((l) => /another run is active/i.test(l)), busy.output.join(" | "));
+    assert.ok(busy.output.some((l) => /another livekit run is active/i.test(l)), busy.output.join(" | "));
     assert.deepEqual(busy.dockerCommands, ["phone-test-livekit.sh start"]);
-    assert.equal(existsSync(busy.notePath), false);
+    const busyNote = readRunNote(busy.notePath);
+    assert.equal(busyNote.status, "ok");
+    if (busyNote.status === "ok") assert.equal(busyNote.note.stopped, true);
 
     const other = createHarness("lk-other-fail", { proof: "a", livekitStartCode: 1 });
     assert.notEqual(await runPhoneCallTest(other.options, other.deps), 0);
@@ -508,5 +513,332 @@ describe("phone-call-test (T-039 S4.3b)", () => {
     }
     assert.ok(seenDelays.some((ms) => ms > 90_000), `expected LiveKit cleanup timeout > 90000, got ${seenDelays}`);
     assert.ok(seenDelays.some((ms) => ms > 60_000 && ms <= 90_000), `expected adb cleanup timeout > 60000, got ${seenDelays}`);
+  });
+
+  it("stops a real process ignoring SIGTERM via SIGKILL and checks startTime before signaling (F-T-039-881)", async () => {
+    const dir = join(scratchRoot, "sigterm-ignore");
+    mkdirSync(dir, { recursive: true });
+    const notePath = join(dir, "phone-call-test.json");
+    const child = spawn(
+      process.execPath,
+      ["-e", "process.on('SIGTERM', () => {}); console.log('READY'); setInterval(() => {}, 1000);"],
+      { stdio: ["ignore", "pipe", "pipe"] },
+    );
+    await new Promise<void>((resolve, reject) => {
+      child.stdout!.once("data", () => resolve());
+      child.once("error", reject);
+    });
+    const pid = child.pid!;
+    const startTime = readProcessStartTime(pid)!;
+    writeRunNote(notePath, {
+      version: 1,
+      startedAt: "2026-12-23T00:00:00.000Z",
+      metro: { pid, startTime, port: 8081 },
+    });
+    const h = createHarness("stop-sigterm-ignore");
+    let fakeNow = 0;
+    const code = await stopFromNote({
+      notePath,
+      print: h.deps.print,
+      execLiveKit: h.deps.execLiveKit,
+      readProcessStartTime,
+      processExists: h.deps.processExists,
+      killProcess: (p, sig = "SIGTERM") => { try { process.kill(p, sig); return true; } catch { return false; } },
+      dropDatabase: h.deps.dropDatabase,
+      sleep: async (ms) => { fakeNow += ms; await new Promise((r) => setTimeout(r, 5)); },
+      nowMs: () => fakeNow,
+    });
+    assert.equal(code, 0);
+    assert.equal(child.exitCode !== null || child.signalCode === "SIGKILL" || readProcessStartTime(pid) === null, true);
+    const saved = readRunNote(notePath);
+    assert.equal(saved.status, "ok");
+    if (saved.status === "ok") assert.equal(saved.note.stopped, true);
+  });
+
+  it("records livekitStarted before start, Metro pid before port ready, and runner pid (F-T-039-882, 891)", async () => {
+    const h = createHarness("note-before-start", { proof: "a" });
+    let lkNoteSeen: boolean | undefined;
+    let metroPidSeen: number | undefined;
+    const origLk = h.deps.execLiveKit;
+    h.deps.execLiveKit = async (cmd, signal) => {
+      if (cmd === "start") {
+        const snap = readRunNote(h.notePath);
+        if (snap.status === "ok") lkNoteSeen = snap.note.livekitStarted;
+      }
+      return origLk(cmd, signal);
+    };
+    h.deps.startMetro = async (opts) => {
+      opts?.onProcessStarted?.(4002);
+      const snap = readRunNote(h.notePath);
+      if (snap.status === "ok") metroPidSeen = snap.note.metro?.pid;
+      return { pid: 4002, port: 8081, stop: async () => {} };
+    };
+    await runPhoneCallTest(h.options, h.deps);
+    assert.equal(lkNoteSeen, true);
+    assert.equal(metroPidSeen, 4002);
+
+    const aliveRunner = createHarness("alive-runner", {
+      proof: "a",
+      noteContent: {
+        version: 1,
+        startedAt: "2026-12-23T00:00:00.000Z",
+        runner: { pid: 4001, startTime: "100", port: 0 },
+        livekitStarted: true,
+      },
+      procStartTimes: { 4001: "100" },
+    });
+    assert.notEqual(await stopFromNote(aliveRunner.deps), 0);
+    assert.ok(aliveRunner.output.some((l) => /ctrl-c/i.test(l)));
+    assert.deepEqual(aliveRunner.dockerCommands, []);
+    assert.notEqual(await runPhoneCallTest(aliveRunner.options, aliveRunner.deps), 0);
+    assert.ok(aliveRunner.output.filter((l) => /ctrl-c/i.test(l)).length >= 2);
+  });
+
+  it("cleans phones by fingerprint in --stop, handles disconnected phone, and avoids bare adb commands (F-T-039-883, 884)", async () => {
+    const salt = "0123456789abcdef0123456789abcdef"; // pragma: allowlist secret
+    const fp1 = phoneFingerprint(salt, SERIAL_1);
+    const fp2 = phoneFingerprint(salt, SERIAL_2);
+    const h = createHarness("stop-phones", {
+      noteContent: {
+        version: 1,
+        startedAt: "2026-12-23T00:00:00.000Z",
+        phoneSalt: salt,
+        phones: [
+          { fingerprint: fp1, reversePorts: [{ phonePort: 3000, hostPort: 43210 }, { phonePort: 8081, hostPort: 8081 }], appOpened: true },
+          { fingerprint: fp2, reversePorts: [{ phonePort: 3000, hostPort: 43210 }], appOpened: true },
+        ],
+      },
+    });
+    const origExecAdb = h.deps.execAdb;
+    h.deps.execAdb = async (adb, args) => {
+      if (args.join(" ") === "devices") {
+        return { ok: true, stdout: `List of devices attached\n${SERIAL_1}\tdevice\n`, stderr: "", code: 0 };
+      }
+      if (args.includes("reverse") && args.includes("--list")) {
+        return { ok: true, stdout: "UsbFfs tcp:3000 tcp:43210\nUsbFfs tcp:8081 tcp:9999\n", stderr: "", code: 0 };
+      }
+      return origExecAdb(adb, args);
+    };
+    assert.equal(await stopFromNote(h.deps), 0);
+    assert.ok(h.adbCommands.some((c) => c.join(" ") === `-s ${SERIAL_1} shell am force-stop ${APP_PACKAGE}`));
+    assert.ok(h.adbCommands.some((c) => c.join(" ") === `-s ${SERIAL_1} reverse --remove tcp:3000`));
+    assert.ok(!h.adbCommands.some((c) => c.includes("tcp:8081")), "must not remove mapping to different host port");
+    assert.ok(h.output.some((l) => /not connected/i.test(l)));
+    assert.ok(!h.output.join("\n").includes(SERIAL_1));
+    assert.ok(!h.output.join("\n").includes(fp1));
+  });
+
+  it("reports step failures plainly, handles uncertain reverse add, deduplicates leftovers, and forces exit 1 (F-T-039-885..893)", async () => {
+    // 885: backend and Metro thrown failures show step + fixed cause sentence + log path.
+    const logPath = join(scratchRoot, "metro.log");
+    const bm = createHarness("backend-msg", { proof: "a" });
+    bm.deps.runWithBackend = async () => { throw new Error("backend not available: /health never became ready"); };
+    assert.notEqual(await runPhoneCallTest(bm.options, bm.deps), 0);
+    assert.ok(bm.output.some((l) => /Step 3:.*did not become ready/i.test(l)));
+
+    const mm = createHarness("metro-msg", { proof: "a" });
+    mm.deps.metroLogPath = logPath;
+    mm.deps.startMetro = async () => { throw new Error("Metro exited before listening on 127.0.0.1:8081."); };
+    assert.notEqual(await runPhoneCallTest(mm.options, mm.deps), 0);
+    assert.ok(mm.output.some((l) => /Step 4:.*exited before listening/i.test(l) && l.includes(logPath)));
+
+    // 886: uncertain addReverseMapping re-reads --list and removes newly added port.
+    const u = createHarness("uncertain-add", { proof: "a" });
+    let listCalls = 0;
+    const origU = u.deps.execAdb;
+    u.deps.execAdb = async (adb, args) => {
+      if (args.includes("reverse") && args.includes("--list")) {
+        listCalls += 1;
+        return { ok: true, stdout: listCalls === 1 ? "" : "UsbFfs tcp:3000 tcp:43210\n", stderr: "", code: 0 };
+      }
+      if (args.includes("reverse") && args.includes("--no-rebind")) {
+        u.adbCommands.push([...args]);
+        return { ok: false, stdout: "", stderr: "interrupted", code: 130 };
+      }
+      return origU(adb, args);
+    };
+    assert.notEqual(await runPhoneCallTest(u.options, u.deps), 0);
+    assert.ok(u.adbCommands.some((c) => c.join(" ") === `-s ${SERIAL_1} reverse --remove tcp:3000`));
+
+    // 888, 889, 890, 884: pass measurement with cleanup leftover exits 1, printed once, no bare adb cmd, Docker hint.
+    const lo = createHarness("leftover-once-exit1", { proof: "a" });
+    lo.deps.measureStep = async () => "pass";
+    const origLo = lo.deps.execAdb;
+    lo.deps.execAdb = async (adb, args) => {
+      if (args.includes("reverse") && args.includes("--remove") && args.includes("tcp:3000")) {
+        return { ok: false, stdout: "", stderr: "fail", code: 1 };
+      }
+      return origLo(adb, args);
+    };
+    lo.deps.execLiveKit = async (cmd) => cmd === "start" ? { ok: true, stdout: "", stderr: "", code: 0 } : { ok: false, stdout: "", stderr: "", code: 1 };
+    assert.equal(await runPhoneCallTest(lo.options, lo.deps), 1);
+    const revLines = lo.output.filter((l) => l.includes("Leftover: Remove port 3000"));
+    assert.equal(revLines.length, 1);
+    assert.ok(revLines[0]!.includes("--stop"));
+    assert.ok(lo.output.some((l) => /Start Docker if it is stopped/i.test(l)));
+
+    // 892: Ctrl-C during step does not print "failed:".
+    const cc = createHarness("ctrlc-no-failed", { proof: "a", ctrlCAtStep: 2 });
+    assert.notEqual(await runPhoneCallTest(cc.options, cc.deps), 0);
+    assert.ok(!cc.output.some((l) => /Step 2:.*failed:/i.test(l)));
+
+    // 893: unwritable note path returns 1 with one plain sentence, no throw.
+    const nw = createHarness("note-unwritable", { proof: "a" });
+    nw.deps.notePath = join(scratchRoot, "note-as-dir");
+    mkdirSync(nw.deps.notePath, { recursive: true });
+    assert.equal(await runPhoneCallTest(nw.options, nw.deps), 1);
+    assert.ok(nw.output.some((l) => /cannot read|could not write/i.test(l)));
+  });
+
+  it("kills child group of execLiveKitScript on abort and keeps adb in its own process group (F-T-039-886, 887)", async () => {
+    const dir = join(scratchRoot, "lk-group");
+    mkdirSync(dir, { recursive: true });
+    const pidFile = join(dir, "child.pid");
+    const script = join(dir, "fake-lk.sh");
+    writeFileSync(script, `#!/bin/bash\nsleep 30 &\necho $! > "${pidFile}"\nwait\n`, { mode: 0o755 });
+    const ac = new AbortController();
+    const pending = execLiveKitScript("start", ac.signal, script, 10_000);
+    const deadline = Date.now() + 5_000;
+    while (!existsSync(pidFile) && Date.now() < deadline) {
+      await new Promise((r) => setTimeout(r, 25));
+    }
+    const childPid = Number.parseInt(readFileSync(pidFile, "utf8").trim(), 10);
+    assert.ok(Number.isSafeInteger(childPid) && childPid > 0);
+    ac.abort();
+    await pending;
+    assert.equal(readProcessStartTime(childPid), null, "child spawned by LiveKit script must be gone");
+
+    const adbRes = await defaultExecAdb(process.execPath, ["-e", "console.log('ok')"], 5_000);
+    assert.equal(adbRes.ok, true);
+    assert.equal(adbRes.stdout.trim(), "ok");
+  });
+
+  it("writes filtered Metro log with mode 0600 capped at 200 lines and replaced each run", () => {
+    const logPath = join(scratchRoot, "metro-filtered.log");
+    const raw = Array.from({ length: 250 }, (_, i) => `line ${i} ${SERIAL_1} ${FAKE_TOKEN}`).join("\n");
+    writeFilteredMetroLog(raw, [SERIAL_1], logPath);
+    assert.equal(statSync(logPath).mode & 0o777, 0o600);
+    const content = readFileSync(logPath, "utf8");
+    const lines = content.trimEnd().split("\n");
+    assert.ok(lines.length === 200);
+    assert.ok(!content.includes(SERIAL_1));
+    assert.ok(!content.includes(FAKE_TOKEN));
+    writeFilteredMetroLog("fresh line", [SERIAL_1], logPath);
+    assert.equal(readFileSync(logPath, "utf8"), "fresh line\n");
+  });
+
+  it("guards mutate.mjs checks: existing mapping, port 8081, clock drift, /health, and --stop DB skip", async () => {
+    const busyPort = createHarness("mut-busy-port", { proof: "a" });
+    busyPort.deps.checkPort = async (p) => p === 5432 || p === 6379 || p === 8081;
+    assert.notEqual(await runPhoneCallTest(busyPort.options, busyPort.deps), 0);
+    assert.ok(busyPort.output.some((l) => /8081.*already in use/i.test(l)));
+
+    const badHealth = createHarness("mut-health", { proof: "a" });
+    const origH = badHealth.deps.execAdb;
+    badHealth.deps.execAdb = async (adb, args) => args.join(" ").includes("/health")
+      ? { ok: false, stdout: "", stderr: "", code: 1 }
+      : origH(adb, args);
+    assert.notEqual(await runPhoneCallTest(badHealth.options, badHealth.deps), 0);
+    assert.ok(badHealth.output.some((l) => /\/health/i.test(l)));
+
+    const existingMap = createHarness("mut-existing-map", { proof: "a" });
+    const origM = existingMap.deps.execAdb;
+    existingMap.deps.execAdb = async (adb, args) => args.includes("reverse") && args.includes("--list")
+      ? { ok: true, stdout: "UsbFfs tcp:3000 tcp:9999\n", stderr: "", code: 0 }
+      : origM(adb, args);
+    assert.notEqual(await runPhoneCallTest(existingMap.options, existingMap.deps), 0);
+    assert.ok(existingMap.output.some((l) => /already mapped/i.test(l)));
+
+    const badClock = createHarness("mut-clock", { proof: "a" });
+    const origC = badClock.deps.execAdb;
+    badClock.deps.execAdb = async (adb, args) => args.join(" ").includes("date +%s")
+      ? { ok: true, stdout: "1700000500\n", stderr: "", code: 0 }
+      : origC(adb, args);
+    assert.notEqual(await runPhoneCallTest(badClock.options, badClock.deps), 0);
+    assert.ok(badClock.output.some((l) => /10 seconds/i.test(l)));
+
+    // --stop skips DB drop when backend refuses to die.
+    const liveBe = createHarness("mut-stop-be-live", {
+      noteContent: {
+        version: 1,
+        startedAt: "2026-12-23T00:00:00.000Z",
+        database: GOOD_DB,
+        backend: { pid: 4001, startTime: "100", port: 43210 },
+        livekitStarted: true,
+      },
+      procStartTimes: { 4001: "100" },
+    });
+    let fakeClock = 0;
+    liveBe.deps.killProcess = () => false;
+    liveBe.deps.execLiveKit = async () => ({ ok: false, stdout: "", stderr: "", code: 1 });
+    assert.notEqual(await stopFromNote({
+      ...liveBe.deps,
+      sleep: async (ms) => { fakeClock += ms; },
+      nowMs: () => fakeClock,
+    }), 0);
+    assert.ok(!liveBe.events.some((e) => e.startsWith("dropdb:")));
+    assert.ok(liveBe.output.some((l) => /LiveKit:.*docker/i.test(l)));
+
+    // Failed force-stop in step 8 is reported as a leftover.
+    const badForceStop = createHarness("mut-force-stop", { proof: "a" });
+    let forceCalls = 0;
+    const origFs = badForceStop.deps.execAdb;
+    badForceStop.deps.execAdb = async (adb, args) => {
+      if (args.join(" ").includes(`shell am force-stop ${APP_PACKAGE}`)) {
+        forceCalls += 1;
+        if (forceCalls >= 2) return { ok: false, stdout: "", stderr: "fail", code: 1 };
+      }
+      return origFs(adb, args);
+    };
+    assert.equal(await runPhoneCallTest(badForceStop.options, badForceStop.deps), 1);
+    assert.ok(badForceStop.output.some((l) => /Leftover: Force-stop app/i.test(l)));
+
+    // say() redacts token warnings returned by LiveKit stop.
+    const warnLk = createHarness("mut-say-filter", { proof: "a" });
+    warnLk.deps.execLiveKit = async (cmd) => cmd === "start"
+      ? { ok: true, stdout: "", stderr: "", code: 0 }
+      : { ok: true, stdout: `WARNING: leaked token ${FAKE_TOKEN} ${SERIAL_1}`, stderr: "", code: 0 };
+    await runPhoneCallTest(warnLk.options, warnLk.deps);
+    const warnOut = warnLk.output.join("\n");
+    assert.ok(warnOut.includes("WARNING:"));
+    assert.ok(!warnOut.includes(FAKE_TOKEN));
+    assert.ok(!warnOut.includes(SERIAL_1));
+
+    // startMetroProcess passes --localhost and EXPO_PUBLIC_CALL_HARNESS=1.
+    const mDir = join(scratchRoot, "fake-metro");
+    mkdirSync(mDir, { recursive: true });
+    const dumpPath = join(mDir, "args.json");
+    const fakeMetro = join(mDir, "metro.cjs");
+    writeFileSync(
+      fakeMetro,
+      `#!/usr/bin/env node\nrequire('node:fs').writeFileSync(${JSON.stringify(dumpPath)}, JSON.stringify({ argv: process.argv.slice(2), harness: process.env.EXPO_PUBLIC_CALL_HARNESS }));\nprocess.exit(1);\n`,
+      { mode: 0o755 },
+    );
+    await assert.rejects(() => startMetroProcess(18081, { metroBin: fakeMetro, logPath: join(mDir, "metro.log"), readyTimeoutMs: 2_000 }));
+    const seenMetro = JSON.parse(readFileSync(dumpPath, "utf8")) as { argv: string[]; harness?: string };
+    assert.ok(seenMetro.argv.includes("--localhost"));
+    assert.equal(seenMetro.harness, "1");
+  });
+
+  it("recovers via --stop after a crash at each step 2..6 so a new run can start", async () => {
+    for (const step of [2, 3, 4, 5, 6] as const) {
+      const h = createHarness(`crash-table-${step}`, { proof: "a" });
+      const note: RunNote = {
+        version: 1,
+        startedAt: "2026-12-23T00:00:00.000Z",
+        ...(step >= 2 ? { livekitStarted: true } : {}),
+        ...(step >= 3 ? { database: GOOD_DB, backend: { pid: 4001, startTime: "100", port: 43210 } } : {}),
+        ...(step >= 4 ? { metro: { pid: 4002, startTime: "200", port: 8081 } } : {}),
+        ...(step >= 5 ? { phoneSalt: "0123456789abcdef0123456789abcdef", phones: [{ fingerprint: phoneFingerprint("0123456789abcdef0123456789abcdef", SERIAL_1), reversePorts: [{ phonePort: 3000, hostPort: 43210 }], appOpened: step >= 6 }] } : {}), // pragma: allowlist secret
+      };
+      writeRunNote(h.notePath, note);
+      assert.equal(await stopFromNote(h.deps), 0, `stop after step ${step}`);
+      const after = readRunNote(h.notePath);
+      assert.equal(after.status, "ok");
+      if (after.status === "ok") assert.equal(after.note.stopped, true);
+      const rerun = await runPhoneCallTest(h.options, h.deps);
+      assert.notEqual(rerun, 0);
+      assert.ok(h.output.some((l) => /not measured/i.test(l)), `rerun after step ${step}`);
+    }
   });
 });

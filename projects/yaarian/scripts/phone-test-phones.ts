@@ -1,4 +1,7 @@
+import { createHash } from "node:crypto";
 import { join } from "node:path";
+
+import type { PhonePortRecord } from "./phone-test-cleanup.js";
 
 export const APP_PACKAGE = "com.anonymous.yaarian";
 export const APP_LAUNCH_URL =
@@ -41,7 +44,11 @@ export function resolveAdb(
   return null;
 }
 
-function parseAdbDevices(stdout: string): Array<{ serial: string; state: string }> {
+export function phoneFingerprint(salt: string, serial: string): string {
+  return createHash("sha256").update(`${salt}${serial}`).digest("hex").slice(0, 16);
+}
+
+export function parseAdbDevices(stdout: string): Array<{ serial: string; state: string }> {
   const rows: Array<{ serial: string; state: string }> = [];
   for (const rawLine of stdout.split(/\r?\n/)) {
     const line = rawLine.trim();
@@ -118,6 +125,42 @@ export async function checkPhones(
   return { phones };
 }
 
+export function parseReverseMappings(stdout: string): PhonePortRecord[] {
+  const mappings: PhonePortRecord[] = [];
+  for (const rawLine of stdout.split(/\r?\n/)) {
+    const match = /\btcp:(\d+)\s+tcp:(\d+)\b/.exec(rawLine);
+    if (match?.[1] && match?.[2]) {
+      mappings.push({
+        phonePort: Number.parseInt(match[1], 10),
+        hostPort: Number.parseInt(match[2], 10),
+      });
+    }
+  }
+  return mappings;
+}
+
+export async function readReverseMappings(
+  adb: string,
+  serial: string,
+  execAdb: ExecAdb,
+): Promise<PhonePortRecord[] | null> {
+  const res = await execAdb(adb, ["-s", serial, "reverse", "--list"]);
+  if (!res.ok) return null;
+  return parseReverseMappings(res.stdout);
+}
+
+export function hasReverseMapping(mappings: readonly PhonePortRecord[], phonePort: number, hostPort: number): boolean {
+  return mappings.some((m) => m.phonePort === phonePort && m.hostPort === hostPort);
+}
+
+export async function listConnectedPhoneSerials(adb: string, execAdb: ExecAdb): Promise<string[] | null> {
+  const listed = await execAdb(adb, ["devices"]);
+  if (!listed.ok) return null;
+  return parseAdbDevices(listed.stdout)
+    .filter((row) => row.state === "device")
+    .map((row) => row.serial);
+}
+
 export async function verifyReversePortsFree(
   adb: string,
   phone: PhoneInfo,
@@ -129,7 +172,7 @@ export async function verifyReversePortsFree(
   }
   for (const port of PHONE_PORTS) {
     if (res.stdout.includes(`tcp:${port}`)) {
-      return `Port ${port} is already mapped on phone ${phone.index}. Remove that mapping first.`;
+      return `Port ${port} is already mapped on phone ${phone.index}. Remove that mapping with: adb -s <serial> reverse --remove tcp:${port}`;
     }
   }
   return null;

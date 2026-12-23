@@ -20,15 +20,29 @@ export interface UntrackedProcessRecord {
   pid: number;
 }
 
+export interface PhonePortRecord {
+  phonePort: number;
+  hostPort: number;
+}
+
+export interface PhoneNoteRecord {
+  fingerprint: string;
+  reversePorts: PhonePortRecord[];
+  appOpened: boolean;
+}
+
 export interface RunNote {
   version: 1;
   startedAt: string;
   stopped?: boolean;
+  runner?: ProcessRecord;
   livekitStarted?: boolean;
   database?: string;
   backend?: ProcessRecord;
   metro?: ProcessRecord;
   untracked?: UntrackedProcessRecord[];
+  phoneSalt?: string;
+  phones?: PhoneNoteRecord[];
   reversePorts?: number[];
 }
 
@@ -127,6 +141,24 @@ function isValidProcessRecord(value: unknown): value is ProcessRecord {
   );
 }
 
+function isValidPort(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 1 && value <= 65_535;
+}
+
+function isValidPhoneNoteRecord(value: unknown): value is PhoneNoteRecord {
+  if (!isPlainObject(value)) return false;
+  if (typeof value.fingerprint !== "string" || !/^[0-9a-f]{16}$/.test(value.fingerprint)) return false;
+  if (typeof value.appOpened !== "boolean") return false;
+  if (!Array.isArray(value.reversePorts)) return false;
+  for (let i = 0; i < value.reversePorts.length; i++) {
+    const portEntry = value.reversePorts[i];
+    if (!isPlainObject(portEntry) || !isValidPort(portEntry.phonePort) || !isValidPort(portEntry.hostPort)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 function isValidUntrackedRecord(value: unknown): value is UntrackedProcessRecord {
   if (!isPlainObject(value)) return false;
   return (
@@ -143,6 +175,9 @@ function validateRunNote(raw: unknown): ReadRunNoteResult {
   }
   if (raw.stopped !== undefined && typeof raw.stopped !== "boolean") {
     return { status: "unreadable", reason: "stopped" };
+  }
+  if (raw.runner !== undefined && !isValidProcessRecord(raw.runner)) {
+    return { status: "unreadable", reason: "runner" };
   }
   if (raw.livekitStarted !== undefined && typeof raw.livekitStarted !== "boolean") {
     return { status: "unreadable", reason: "livekitStarted" };
@@ -163,6 +198,19 @@ function validateRunNote(raw: unknown): ReadRunNoteResult {
     for (let i = 0; i < raw.untracked.length; i++) {
       if (!isValidUntrackedRecord(raw.untracked[i])) {
         return { status: "unreadable", reason: "untracked" };
+      }
+    }
+  }
+  if (raw.phoneSalt !== undefined && (typeof raw.phoneSalt !== "string" || !/^[0-9a-f]{16,}$/.test(raw.phoneSalt))) {
+    return { status: "unreadable", reason: "phoneSalt" };
+  }
+  if (raw.phones !== undefined) {
+    if (!Array.isArray(raw.phones)) {
+      return { status: "unreadable", reason: "phones" };
+    }
+    for (let i = 0; i < raw.phones.length; i++) {
+      if (!isValidPhoneNoteRecord(raw.phones[i])) {
+        return { status: "unreadable", reason: "phones" };
       }
     }
   }
