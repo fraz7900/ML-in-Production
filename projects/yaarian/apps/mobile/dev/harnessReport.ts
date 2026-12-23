@@ -5,6 +5,7 @@
  */
 import type { CallController } from "../src/calls/CallController";
 import type { CallRuntime } from "../src/calls/callRuntime";
+import { quietly } from "./callMemory";
 import { createLineWriter, type LineFields } from "./harnessLine";
 
 type CallSnapshot = ReturnType<CallController["snapshot"]>;
@@ -43,8 +44,12 @@ export function endedWhy(reason: EndedReason | null, endedHere: boolean): Why {
   return reason === "hangup" || reason === "ended" || reason === "cancelled" || reason === null ? "remote" : "refused";
 }
 
-export function createReport(write = createLineWriter(), now: () => number = () => performance.now()) {
+export function createReport(writeLine = createLineWriter(), now: () => number = () => performance.now()) {
   let c: number | null = null;
+  /** What the present call's lines have said: it belongs to the call, not to one mounted screen (F-T-039-1241). */
+  const states = new WeakMap<CallController, { last: Phase | null; endedHere: boolean; connectedAt: number | null }>();
+  // F-T-039-1381: no error of the report leaves it, so a tap always reaches the controller.
+  const write = (fields: LineFields) => quietly(() => writeLine(fields));
   const phase = (p: Phase, why: Why = null) => write({ k: "phase", p, c, why });
   const tap = (b: Tap) => write({ k: "tap", c, b });
 
@@ -62,15 +67,14 @@ export function createReport(write = createLineWriter(), now: () => number = () 
         return finish();
       };
     }
-    let last: Phase | null = null;
-    let endedHere = false;
-    let connectedAt: number | null = null;
+    const seen = states.get(controller) ?? { last: null, endedHere: false, connectedAt: null };
+    states.set(controller, seen);
     let timer: ReturnType<typeof setInterval> | null = null;
 
     const reading = (call: number, since: number) => {
       const s = Math.floor((now() - since) / 1_000);
       // F-T-039-1264: no error of a reading leaves the report; what cannot be read is null.
-      void read()
+      void new Promise<Sample>((resolve) => resolve(read()))
         .catch(() => UNREAD)
         .then((sample) => write({ k: "reading", c: call, s, ...sample }));
     };
@@ -78,37 +82,40 @@ export function createReport(write = createLineWriter(), now: () => number = () 
       if (timer !== null) clearInterval(timer);
       timer = null;
     };
+    // Readings go on while the other person is gone for a moment: the bytes and the energy show it (D-435).
+    const startTimer = (call: number, since: number) => {
+      timer = setInterval(() => quietly(() => void (controller.snapshot().connected && reading(call, since))), READING_MS);
+    };
 
     const update = () => {
       const snapshot = controller.snapshot();
       const next = phaseOf(snapshot);
       if (next === null) {
-        last = null;
+        seen.last = null;
         return;
       }
       // F-T-039-1261: a call is one from leaving idle or ended to its end; the controller's `gen` counts inner steps.
-      if (next !== "ended" && (last === null || last === "ended")) {
+      if (next !== "ended" && (seen.last === null || seen.last === "ended")) {
         c = (c ?? 0) + 1;
-        endedHere = false;
-        connectedAt = null;
+        seen.endedHere = false;
+        seen.connectedAt = null;
         stopTimer();
       }
       // F-T-039-1262 (D-435): once connected, a short drop of either side writes no new phase.
-      if (next === last || (next === "connecting" && connectedAt !== null)) return;
-      last = next;
-      phase(next, next === "ended" ? endedWhy(snapshot.endedReason, endedHere) : null);
+      if (next === seen.last || (next === "connecting" && seen.connectedAt !== null)) return;
+      seen.last = next;
+      phase(next, next === "ended" ? endedWhy(snapshot.endedReason, seen.endedHere) : null);
       const call = c!;
-      if (next === "connected" && connectedAt === null) {
-        const since = now();
-        connectedAt = since;
-        // Readings go on while the other person is gone for a moment: the bytes and the energy show it (D-435).
-        timer = setInterval(() => controller.snapshot().connected && reading(call, since), READING_MS);
+      if (next === "connected" && seen.connectedAt === null) {
+        seen.connectedAt = now();
+        startTimer(call, seen.connectedAt);
       }
-      if (next === "ended" && connectedAt !== null) {
+      if (next === "ended" && seen.connectedAt !== null) {
         stopTimer();
-        reading(call, connectedAt); // once at the end
+        reading(call, seen.connectedAt); // once at the end
       }
     };
+    const watched = () => quietly(update);
 
     controller.accept = (at, callId) => {
       tap("accept");
@@ -116,18 +123,20 @@ export function createReport(write = createLineWriter(), now: () => number = () 
     };
     controller.hangUp = (at, callId) => {
       if (!closing) tap("end");
-      endedHere = true;
+      seen.endedHere = true;
       original.hangUp.call(controller, at, callId);
     };
     controller.blockPeer = async (peerId) => {
       tap("block");
-      endedHere = true;
+      seen.endedHere = true;
       const result = await original.blockPeer.call(controller, peerId);
       if (result === "ok") phase("blocked");
       return result;
     };
-    const unsubscribe = controller.subscribe(update);
-    update();
+    const unsubscribe = controller.subscribe(watched);
+    // A screen built anew during a connected call goes on with its readings.
+    if (seen.connectedAt !== null && seen.last !== "ended") startTimer(c!, seen.connectedAt);
+    watched();
     return () => {
       unsubscribe();
       stopTimer();
@@ -136,7 +145,13 @@ export function createReport(write = createLineWriter(), now: () => number = () 
     };
   };
 
-  return { phase, tap, watch };
+  /** A screen that is gone ends the call itself: that end is this phone's, although no one tapped. */
+  const endedByScreen = (controller: CallController) => {
+    const seen = states.get(controller);
+    if (seen !== undefined && seen.last !== "ended") seen.endedHere = true;
+  };
+
+  return { phase, tap, watch, endedByScreen };
 }
 
 export type Report = ReturnType<typeof createReport>;

@@ -1,7 +1,7 @@
 /** T-039 S4.2a: the call on the test screen. Ringing, Accept, End, Block and Report are the app's own `CallLayer`. */
 import type { Friendship } from "@yaarian/shared";
 import { type ReactNode, useEffect, useMemo, useSyncExternalStore } from "react";
-import { Text, View } from "react-native";
+import { AppState, Text, View } from "react-native";
 
 import { PATHS } from "../src/api/endpoints";
 import type { NativeCallDeps } from "../src/calls/nativeBridges";
@@ -17,7 +17,7 @@ import { Button, Notice, Row, Screen } from "../src/ui/kit";
 import { SafetyNotices } from "../src/ui/SafetyNotices";
 import { safetyOutboxFor } from "../src/viewmodel/safetyOutbox";
 import { type CallPanelView, createCallPanel } from "./callPanel";
-import { report } from "./harnessReport";
+import { type Report, report } from "./harnessReport";
 import { readSample, type Probed } from "./harnessStats";
 
 /** F-T-039-1085: one phone can be ready while the other is not (its microphone, for one). */
@@ -28,6 +28,9 @@ export const REFUSED_TEXT =
   "These two phones may not call each other any more. On the computer, stop the command and start it again: it makes a new database.";
 /** F-T-039-1123: a sound session that started too slowly refuses every later call until the app is closed. */
 export const LOST_TEXT = "If this happens twice, close the app and open it again.";
+export const BLOCKING_TEXT = "Blocking…";
+export const BLOCK_UNKNOWN_TEXT = "We don't know whether the block arrived. Tap Block again if it is offered, otherwise restart the command.";
+export const BLOCK_MISSED_TEXT = "The block did not arrive.";
 export const HEAR_LABEL = "I hear the other side";
 export const HEAR_AGAIN_TEXT = "Still hearing the other side? Tap once more.";
 /** Without friends the app's call screen says "Your friend": no handle is shown. */
@@ -39,29 +42,45 @@ export interface HarnessCallProps extends Pick<SignedInAppProps, "api" | "sessio
   friendship: Friendship | null;
   /** What the screen says above Call. */
   children?: ReactNode;
+  /** Tests give each of their two phones its own; the app has one. */
+  report?: Report;
 }
 
 export const clockText = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
 const REMOUNT_MS = 1_000;
-const leaving = new WeakMap<CallRuntime, ReturnType<typeof setTimeout>>();
+/** How to call off the end of the call of a screen that is gone. */
+const leaving = new WeakMap<CallRuntime, () => void>();
 
 /**
  * F-T-039-1143: without this screen there is no End button, so a screen that is gone for good ends the call and the
  * microphone with it. A screen that is back at once (a remount) calls this again and nothing ends.
+ * F-T-039-1366: in the background Android stops JavaScript timers. React Native says "background" when the activity
+ * pauses, before it takes the screen away, so then the call ends at once.
  */
-function endWhenGone(runtime: CallRuntime): () => void {
-  clearTimeout(leaving.get(runtime));
+function endWhenGone(runtime: CallRuntime, lines: Report): () => void {
+  leaving.get(runtime)?.();
   return () => {
     const end = () => {
+      leaving.get(runtime)?.();
+      lines.endedByScreen(runtime.controller);
       const { gen, callId } = runtime.controller.snapshot();
       runtime.controller.hangUp(gen, callId);
     };
-    leaving.set(runtime, setTimeout(end, REMOUNT_MS));
+    if (AppState.currentState === "background") return end();
+    const timer = setTimeout(end, REMOUNT_MS);
+    const watch = AppState.addEventListener("change", (state) => {
+      if (state === "background") end();
+    });
+    leaving.set(runtime, () => {
+      clearTimeout(timer);
+      watch.remove();
+      leaving.delete(runtime);
+    });
   };
 }
 
-export function HarnessCall({ api, session, scope, wsOrigin, environment = null, onOnline, native, friendship, children }: HarnessCallProps) {
+export function HarnessCall({ api, session, scope, wsOrigin, environment = null, onOnline, native, friendship, children, report: lines = report }: HarnessCallProps) {
   const options = { selfId: session.accountId, environment, native, acceptEnabled: true, captureEnabled: true };
   // Made first, under the session's one key: the app's `CallLayer` below then finds this runtime.
   const runtime = callRuntimeFor(scope, options);
@@ -82,14 +101,14 @@ export function HarnessCall({ api, session, scope, wsOrigin, environment = null,
 
   // Once for the session's runtime: lines for the call's phases, the readings and the taps on the call screen.
   useEffect(
-    () => (runtime === null ? undefined : report.watch(runtime.controller, () => readSample(native.probed?.() ?? { room: null, track: null }), runtime)),
+    () => (runtime === null ? undefined : lines.watch(runtime.controller, () => readSample(native.probed?.() ?? { room: null, track: null }), runtime)),
     [runtime],
   );
 
-  useEffect(() => (runtime === null ? undefined : endWhenGone(runtime)), [runtime]);
+  useEffect(() => (runtime === null ? undefined : endWhenGone(runtime, lines)), [runtime]);
 
   // F-T-039-1144: one panel, and so one poll, for both parts of the screen.
-  const panel = useMemo(() => (runtime === null ? null : createCallPanel({ api, runtime, friendship })), [api, runtime, friendship]);
+  const panel = useMemo(() => (runtime === null ? null : createCallPanel({ api, runtime, friendship, outbox: safetyOutboxFor(scope) })), [api, runtime, friendship]);
   useEffect(() => panel?.start(), [panel]);
 
   if (runtime === null || panel === null) return <Screen title="Phone test">{children}</Screen>;
@@ -98,30 +117,37 @@ export function HarnessCall({ api, session, scope, wsOrigin, environment = null,
       {/* F-T-039-1124: Call directly under the words, not at the bottom edge with Android's buttons. */}
       <Screen title="Phone test">
         {children}
-        <CallControls panel={panel} friendship={friendship} />
+        <CallControls panel={panel} friendship={friendship} report={lines} />
       </Screen>
-      <CallLayer scope={scope} api={api} friends={NO_FRIENDS} notices={<CallNotices panel={panel} runtime={runtime} scope={scope} />} {...options} />
+      <CallLayer scope={scope} api={api} friends={NO_FRIENDS} notices={<CallNotices panel={panel} runtime={runtime} scope={scope} report={lines} />} {...options} />
     </>
   );
 }
 
 type Panel = ReturnType<typeof createCallPanel>;
 
-const statusText = ({ refused, checking }: CallPanelView): string =>
-  refused ? REFUSED_TEXT : checking === "long" ? STILL_CHECKING_TEXT : checking === "yes" ? CHECKING_TEXT : READY_TEXT;
+/** The words follow the button: "Ready" only where Call is offered. */
+const statusText = ({ refused, block, checking, canCall }: CallPanelView): string | null => {
+  if (refused) return REFUSED_TEXT;
+  if (block === "sending") return BLOCKING_TEXT;
+  if (block === "unknown") return BLOCK_UNKNOWN_TEXT;
+  if (checking !== null) return checking === "long" ? STILL_CHECKING_TEXT : CHECKING_TEXT;
+  return canCall ? READY_TEXT : null;
+};
 
 /** Under the call screen: Ready, Call and Call again. */
-export function CallControls({ panel, friendship }: { panel: Panel; friendship: Friendship | null }) {
+export function CallControls({ panel, friendship, report: lines = report }: { panel: Panel; friendship: Friendship | null; report?: Report }) {
   const view = useSyncExternalStore(panel.subscribe, panel.getSnapshot);
   if (friendship === null) return null;
   return (
     <View style={{ gap: 12 }}>
-      <Notice text={statusText(view)} tone={view.refused ? "error" : "info"} />
+      <Notice text={statusText(view)} tone={view.refused || view.block === "unknown" ? "error" : "info"} />
+      <Notice text={view.canCall && view.block === "missed" ? BLOCK_MISSED_TEXT : null} tone="error" />
       {view.canCall ? (
         <Button
           label={view.calledBefore ? "Call again" : "Call"}
           onPress={() => {
-            report.tap("call");
+            lines.tap("call");
             panel.call();
           }}
         />
@@ -132,7 +158,7 @@ export function CallControls({ panel, friendship }: { panel: Panel; friendship: 
 }
 
 /** Inside the call screen, in its notices slot: one row while connected, and the box for a failed block. */
-export function CallNotices({ panel, runtime, scope }: { panel: Panel; runtime: CallRuntime; scope: SessionScope }) {
+export function CallNotices({ panel, runtime, scope, report: lines = report }: { panel: Panel; runtime: CallRuntime; scope: SessionScope; report?: Report }) {
   const view = useSyncExternalStore(panel.subscribe, panel.getSnapshot);
   const outbox = safetyOutboxFor(scope);
   return (
@@ -142,7 +168,7 @@ export function CallNotices({ panel, runtime, scope }: { panel: Panel; runtime: 
           <Text>{clockText(view.seconds)}</Text>
           {view.askAgain ? <Text>{HEAR_AGAIN_TEXT}</Text> : null}
           {view.heard && !view.askAgain ? <Text>Noted.</Text> : <Button label={HEAR_LABEL} kind="secondary" onPress={() => {
-            report.tap("hear");
+            lines.tap("hear");
             panel.heard();
           }} />}
         </Row>
