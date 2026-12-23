@@ -259,7 +259,8 @@ describe.skipIf(skipDbTests)("T-048 S4: a block that comes after the account was
       const w = await world(late);
       const id = await request(w.x, w.s);
       await changes[name]!({ ...w, id });
-      const toS = await got(w.s);
+      // Of requests only: a block of its own is answered to S as ever.
+      const toS = (await got(w.s)).filter((one) => one.type.includes("friend.request"));
       const toX = plain([await got(w.x), await listed(w.x)], w);
       return { w, id, toS, toX };
     };

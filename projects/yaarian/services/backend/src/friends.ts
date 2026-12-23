@@ -43,7 +43,12 @@ interface RequestRow {
   status: FriendRequest["status"];
   created_at: Date;
   expires_at: Date;
+  held: boolean;
 }
+
+// A held request (T-048 S4) is one its recipient never sees, whatever becomes of it: they are line-blocked towards its
+// sender, and must not learn of that block. No event, no push, no list entry, and an action on it reads as on none.
+const sees = (row: RequestRow, account: string) => row.sender === account || (row.recipient === account && !row.held);
 
 export function requestView(row: RequestRow): FriendRequest {
   return FriendRequest.parse({
@@ -56,7 +61,8 @@ export function requestView(row: RequestRow): FriendRequest {
 
 export function requestUpdated(deliver: Deliver, delivery: Delivery, row: RequestRow): void {
   const request = requestView(row);
-  deliver([request.from, request.to], (account) => delivery.event([account], { type: "friend.request.updated", request }));
+  deliver([request.from, request.to].filter((account) => sees(row, account)),
+    (account) => delivery.event([account], { type: "friend.request.updated", request }));
 }
 
 export function orderedPair(a: string, b: string): [string, string] {
@@ -156,7 +162,7 @@ async function checkCreate(db: Db, me: string, body: FriendRequestCreate): Promi
 // already left `pending` 409 (it never returns to pending). Returns the request for the locked path.
 async function checkRespond(db: Db, id: string, me: string): Promise<RequestRow> {
   const initial = await one<RequestRow>(db, "SELECT * FROM friend_requests WHERE id = $1", [id]);
-  if (!initial || (initial.sender !== me && initial.recipient !== me)) throw new HttpError(404, "not_found");
+  if (!initial || !sees(initial, me)) throw new HttpError(404, "not_found");
   const accounts = await readAccounts(db, initial.sender, initial.recipient);
   if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized");
   if (initial.status !== "pending") throw new HttpError(409, "conflict");
@@ -168,7 +174,7 @@ export function registerFriends(app: FastifyInstance, { pool, delivery, rate }: 
   app.get("/v1/friend-requests", async (http) => {
     const me = await viewer(pool, http);
     const { rows } = await pool.query<RequestRow & { as_of: Date }>(`
-      SELECT *, clock_timestamp() AS as_of FROM friend_requests WHERE sender = $1 OR recipient = $1
+      SELECT *, clock_timestamp() AS as_of FROM friend_requests WHERE sender = $1 OR (recipient = $1 AND NOT held)
       ORDER BY created_at DESC, id LIMIT $2
     `, [me, LIST_LIMIT]);
     return listResponse(FriendRequest, rows.map((row) =>
@@ -193,13 +199,15 @@ export function registerFriends(app: FastifyInstance, { pool, delivery, rate }: 
       for (const row of rows) requestUpdated(deliver, delivery, row);
       const expiresAt = new Date(now.getTime() + FRIEND_REQUEST_TTL_DAYS * DAY_MS);
       const row = await one<RequestRow>(db, `
-        INSERT INTO friend_requests (id, sender, recipient, intro_prompt_id, intro_language, intro_interest, created_at, expires_at)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING RETURNING *
+        INSERT INTO friend_requests
+          (id, sender, recipient, intro_prompt_id, intro_language, intro_interest, created_at, expires_at, held)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8, ${lineBlockedSql("$3", "$2")}) ON CONFLICT DO NOTHING RETURNING *
       `, [newOpaqueId("freq"), me, body.to, body.introPromptId, body.introLanguage, body.introInterest, now, expiresAt]);
       if (!row) throw new HttpError(409, "conflict", true);
       const request = requestView(row);
-      deliver([body.to], (account) => delivery.event([account], { type: "friend.request.received", request }));
-      deliver([body.to], (account) => delivery.standard(account, { kind: "friend.request.received" }));
+      const told = sees(row, body.to) ? [body.to] : [];
+      deliver(told, (account) => delivery.event([account], { type: "friend.request.received", request }));
+      deliver(told, (account) => delivery.standard(account, { kind: "friend.request.received" }));
       return request;
     });
     return reply.code(201).send(result);
@@ -217,6 +225,9 @@ export function registerFriends(app: FastifyInstance, { pool, delivery, rate }: 
       const accounts = await readAccounts(db, initial.sender, initial.recipient);
       if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized");
       const row = (await one<RequestRow>(db, "SELECT * FROM friend_requests WHERE id = $1 FOR UPDATE", [id]))!;
+      // The precheck answered 404 already, and `held` never changes: no request reaches this line with a held row of
+      // its own. It stays because what follows writes and tells: the rule must not rest on the precheck alone.
+      if (!sees(row, me)) throw new HttpError(404, "not_found");
       if (row.status !== "pending") throw new HttpError(409, "conflict");
       const now = await dbNow(db);
       if (row.expires_at <= now) {

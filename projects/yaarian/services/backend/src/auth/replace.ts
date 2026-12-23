@@ -129,7 +129,7 @@ async function replaceAccount({ db, deliver, delivery, secret }: Attempt, input:
 }
 
 // What protects people goes on with the phone (D-349, D-350): blocks against the old account and its own, and its
-// restrictions with their end. The blocks in one statement, because D-356 may still change its second half.
+// restrictions with their end. Both halves of the blocks, as the user decided in D-356 (D-367).
 async function carryOver(db: PoolClient, from: string, to: string): Promise<void> {
   await db.query(`
     INSERT INTO blocks (blocker, target)
@@ -144,10 +144,11 @@ async function carryOver(db: PoolClient, from: string, to: string): Promise<void
 
 // Used: something of it reached other people. One rule, for the question and for the limit. For a closed account a
 // declined request does not count: closing declines what it had received, and an account that only declined or blocked
-// reached nobody, which is what the limit is about. A report counts while it is kept.
+// reached nobody, which is what the limit is about. A held request never reached its recipient, also when their own
+// block has declined it since. A report counts while it is kept.
 const USED = `(a.profile_set
   OR EXISTS (SELECT 1 FROM friend_requests r WHERE r.sender = a.id)
-  OR EXISTS (SELECT 1 FROM friend_requests r WHERE r.recipient = a.id
+  OR EXISTS (SELECT 1 FROM friend_requests r WHERE r.recipient = a.id AND NOT r.held
     AND (r.status = 'accepted' OR (r.status = 'declined' AND a.status <> 'closed')))
   OR EXISTS (SELECT 1 FROM reports p WHERE p.reporter = a.id))`;
 
