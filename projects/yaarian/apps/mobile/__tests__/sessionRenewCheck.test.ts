@@ -65,9 +65,11 @@ test("a time-out is followed by a check as well", async () => {
 test("a 429 ends the checks", async () => {
   let sent = 0;
   const h = await started(() => (++sent === 1 ? unanswered() : new Response(null, { status: 429 })));
+  await leftOpen(h, 61);
+  expect(h.renewals()).toBe(2);
+  expect(pendingTimers(h)).toBe(0); // the 429 set no further check
   await leftOpen(h, 600);
   expect(h.renewals()).toBe(2);
-  expect(pendingTimers(h)).toBe(0);
 });
 
 test("25 days left: one attempt at the start, no repeats and no timer", async () => {

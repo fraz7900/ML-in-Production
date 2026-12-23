@@ -29,7 +29,8 @@ it("AppRoot renews at start, again on foreground after an hour, and signs out wi
   const sent: string[] = [];
   const fetchImpl = (async (url: string, init: RequestInit) => {
     sent.push(`${init.method} ${url}`);
-    return init.method === "DELETE" ? jsonResponse({ error: "unauthorized" }, 401) : new Response(null, { status: 503 });
+    // 429, so that the hour applies and the app sets no check of its own (D-335).
+    return init.method === "DELETE" ? jsonResponse({ error: "unauthorized" }, 401) : new Response(null, { status: 429 });
   }) as unknown as typeof fetch;
   const now = jest.spyOn(Date, "now");
   try {

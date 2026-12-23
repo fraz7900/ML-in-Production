@@ -61,6 +61,8 @@ const RENEW_ABOVE_MS = 31 * DAY_MS;
 const RENEW_COOLDOWN_MS = 60 * 60 * 1000;
 /** The same after no useful answer: no network, a time-out, a 5xx (F-T-033-362, D-335). */
 const RENEW_RETRY_MS = 60 * 1000;
+/** When the app checks again by itself: a second after the retry wait, so a timer that fires early is not held back. */
+const RENEW_CHECK_MS = RENEW_RETRY_MS + 1000;
 const RENEW_TIMEOUT_MS = 10_000;
 const SIGN_OUT_DELETE_TIMEOUT_MS = 5_000;
 
@@ -128,6 +130,8 @@ export class AuthController {
   private lastRenewAttempt: { elapsedMs: number; dateMs: number; waitMs: number } | null = null;
   /** A trigger arrived while an attempt was running: check once more when it ends (F-T-033-364). */
   private returnedDuringAttempt = false;
+  /** Cancels the check the controller set for itself after an unanswered attempt (harmless when none is pending). */
+  private cancelCheck: () => void = () => undefined;
   /** Coalesces overlapping `load()` calls (F-T-033-244). */
   private loading: Promise<void> | null = null;
   /** Bumped whenever a load, register, sign-out or rejection supersedes an earlier restore. */
@@ -206,8 +210,7 @@ export class AuthController {
       this.hooks.opened(session);
       if (this.sessionEpoch !== epoch) return;
       this.saveGeneration += 1;
-      this.renewAttempt = null;
-      this.lastRenewAttempt = null;
+      this.resetRenewal();
       this.signOutUnconfirmed = false;
       if (this.loading === run) this.loading = null;
       this.update({ state: { kind: "signedIn", session }, saveStatus: "saved" }); // restored from disk: it is saved
@@ -247,6 +250,24 @@ export class AuthController {
     return elapsedMs - last.elapsedMs < last.waitMs && nowMs - dateMs < last.waitMs;
   }
 
+  /** A new session starts with no attempt made, none running and no check pending. */
+  private resetRenewal(): void {
+    this.cancelCheck();
+    this.renewAttempt = null;
+    this.lastRenewAttempt = null;
+  }
+
+  /**
+   * After an attempt without a useful answer the controller looks again by itself (D-335): a phone that comes online
+   * within the minute, with the app open, may give no other trigger. One check at a time, only while the sign-in needs
+   * renewing; `maybeRenew` checks every condition when it fires, so a timer that is late does no harm.
+   */
+  private checkAgainLater(): void {
+    if (this.lastRenewAttempt?.waitMs !== RENEW_RETRY_MS || this.view.state.kind !== "signedIn") return;
+    if (!this.needsRenewal(this.view.state.session.expiresAt, this.now().getTime())) return;
+    this.cancelCheck = this.schedule(() => void this.maybeRenew(false), RENEW_CHECK_MS);
+  }
+
   /** The server answered this attempt: it blocks for the hour, unless a newer session has replaced it. */
   private holdForTheHour(attempt: object): void {
     if (this.renewAttempt !== attempt || this.lastRenewAttempt === null) return;
@@ -268,6 +289,7 @@ export class AuthController {
     const attempt = {};
     this.renewAttempt = attempt;
     this.returnedDuringAttempt = false;
+    this.cancelCheck(); // this attempt takes the place of the pending check
     this.lastRenewAttempt = { elapsedMs, dateMs: nowMs, waitMs: RENEW_RETRY_MS };
     const generation = this.saveGeneration;
     const token = session.sessionToken;
@@ -302,6 +324,8 @@ export class AuthController {
     } finally {
       if (this.renewAttempt === attempt) {
         this.renewAttempt = null;
+        this.checkAgainLater();
+        // Not made superfluous by the check above: a return during an attempt is used at once, not a minute later.
         if (this.returnedDuringAttempt) void this.maybeRenew(false);
       }
     }
@@ -320,8 +344,7 @@ export class AuthController {
       this.sessionEpoch += 1;
       this.hooks.opened(session);
       const generation = (this.saveGeneration += 1);
-      this.renewAttempt = null;
-      this.lastRenewAttempt = null;
+      this.resetRenewal();
       this.signOutUnconfirmed = false;
       this.update({ state: { kind: "signedIn", session }, notice: STORAGE_SAVING_TEXT, saveStatus: "pending" });
       this.track(
@@ -350,6 +373,7 @@ export class AuthController {
    */
   async signOut(): Promise<void> {
     if (this.view.state.kind === "signingOut") return;
+    this.cancelCheck();
     this.sessionEpoch += 1;
     this.ending = this.currentSession();
     await this.eraseStoredSession(this.ending);
@@ -414,6 +438,7 @@ export class AuthController {
    */
   async sessionRejected(rejectedToken: string): Promise<void> {
     if (this.view.state.kind !== "signedIn" || this.view.state.session.sessionToken !== rejectedToken) return;
+    this.cancelCheck();
     this.sessionEpoch += 1;
     const ending = this.view.state.session;
     void this.hooks.ending(ending, "rejected").catch(() => undefined); // closes the scope synchronously: the token is dead, nothing drains

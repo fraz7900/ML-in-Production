@@ -20,6 +20,9 @@ export interface AppRootProps {
   environment?: AppEnvironment | null;
 }
 
+/** A load that rejects has already put up the storage error screen (F-T-033-365); the error's text is not logged. */
+const loadSignIn = (auth: AuthController): void => void auth.load().catch(() => undefined);
+
 /** The signed-in or signed-out app for an already validated backend origin. */
 export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRootProps) {
   const { auth, api, scopes } = useMemo(() => {
@@ -43,9 +46,7 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
   }, [origins.http, store, fetchImpl]);
   const view = useSyncExternalStore(auth.subscribe, auth.getView);
 
-  useEffect(() => {
-    void auth.load();
-  }, [auth]);
+  useEffect(() => loadSignIn(auth), [auth]);
 
   useEffect(() => watchForeground(AppState, () => auth.onForeground()), [auth]);
 
@@ -61,7 +62,7 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
     return (
       <Screen title="Yaarian">
         <Notice text={STORAGE_READ_TEXT} tone="error" />
-        <Button label="Try again" onPress={() => void auth.load()} />
+        <Button label="Try again" onPress={() => loadSignIn(auth)} />
         <Button label="Sign in again" kind="secondary" onPress={() => void auth.signOut()} />
       </Screen>
     );
