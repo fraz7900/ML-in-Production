@@ -6,6 +6,7 @@ import { AppRoot } from "../App";
 import CallHarness from "../dev/CallHarness";
 import { HarnessCall } from "../dev/HarnessCall";
 import { Notice } from "../src/ui/kit";
+import { CallController } from "../src/calls/CallController";
 import { createUnavailableNative } from "../src/calls/nativeBridges";
 import { EventBus } from "../src/events/bus";
 import { connectEvents, type SocketStatus } from "../src/events/eventSocket";
@@ -42,6 +43,28 @@ test("F-T-039-1081: the test screen starts only against the backend on the same 
   process.env = before;
 });
 
+test("F-T-039-1143: a screen that is gone for good ends the call; one that is back at once does not", () => {
+  jest.useFakeTimers();
+  const hangUp = jest.spyOn(CallController.prototype, "hangUp");
+  const scope = new SessionScope({ api: {} as never, bus: new EventBus() });
+  const native = createUnavailableNative({ guard: { isInstalled: () => true, protect: () => undefined }, sdk: { setLogLevel: () => undefined }, createRoom: () => ({}) as never });
+  const session = { accountId: ME, sessionToken: "token", handle: "x", expiresAt: "" } as never;
+  const mount = () => {
+    const screen = mountShimmed(HarnessCall, { api: scope.api, session, scope, wsOrigin: "ws://127.0.0.1:3000", environment: "test", native, friendship: null });
+    screen.render();
+    return screen;
+  };
+  mount().unmount();
+  const again = mount();
+  jest.advanceTimersByTime(5_000);
+  expect(hangUp).not.toHaveBeenCalled();
+  again.unmount();
+  jest.advanceTimersByTime(5_000);
+  expect(hangUp).toHaveBeenCalledTimes(1);
+  jest.useRealTimers();
+  hangUp.mockRestore();
+});
+
 test("one runtime for the screen and CallLayer, with capture on; the socket and the foreground refresh it", () => {
   const foreground: ((state: string) => void)[] = [];
   jest.spyOn(AppState, "addEventListener").mockImplementation((_type, listener) => {
@@ -65,7 +88,7 @@ test("one runtime for the screen and CallLayer, with capture on; the socket and 
   expect(layer.props).toMatchObject({ friends: [], acceptEnabled: true, captureEnabled: true });
 
   const refresh = jest.spyOn(runtimes[0].controller, "refresh");
-  const socket = jest.mocked(connectEvents).mock.calls[0]![0];
+  const socket = jest.mocked(connectEvents).mock.lastCall![0];
   socket.onStatus("open" as SocketStatus);
   expect([refresh.mock.calls.length, onOnline.mock.calls.length]).toEqual([1, 1]);
   foreground.forEach((listener) => listener("active"));

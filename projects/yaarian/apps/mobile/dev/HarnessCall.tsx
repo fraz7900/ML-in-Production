@@ -35,6 +35,24 @@ export interface HarnessCallProps extends Pick<SignedInAppProps, "api" | "sessio
 
 export const clockText = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
+const REMOUNT_MS = 1_000;
+const leaving = new WeakMap<CallRuntime, ReturnType<typeof setTimeout>>();
+
+/**
+ * F-T-039-1143: without this screen there is no End button, so a screen that is gone for good ends the call and the
+ * microphone with it. A screen that is back at once (a remount) calls this again and nothing ends.
+ */
+function endWhenGone(runtime: CallRuntime): () => void {
+  clearTimeout(leaving.get(runtime));
+  return () => {
+    const end = () => {
+      const { gen, callId } = runtime.controller.snapshot();
+      runtime.controller.hangUp(gen, callId);
+    };
+    leaving.set(runtime, setTimeout(end, REMOUNT_MS));
+  };
+}
+
 export function HarnessCall({ api, session, scope, wsOrigin, environment = null, onOnline, native, friendship }: HarnessCallProps) {
   const options = { selfId: session.accountId, environment, native, acceptEnabled: true, captureEnabled: true };
   // Made first, under the session's one key: the app's `CallLayer` below then finds this runtime.
@@ -59,6 +77,8 @@ export function HarnessCall({ api, session, scope, wsOrigin, environment = null,
     () => (runtime === null ? undefined : report.watch(runtime.controller, () => readSample(native.probed?.() ?? { room: null, track: null }))),
     [runtime],
   );
+
+  useEffect(() => (runtime === null ? undefined : endWhenGone(runtime)), [runtime]);
 
   if (runtime === null) return null;
   return (

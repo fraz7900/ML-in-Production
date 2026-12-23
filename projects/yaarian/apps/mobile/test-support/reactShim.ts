@@ -7,7 +7,7 @@
 interface Mount {
   slots: unknown[];
   cursor: number;
-  effects: (() => void)[];
+  effects: (() => unknown)[];
   mounted: boolean;
 }
 
@@ -47,10 +47,17 @@ export function shimmedReact<R extends object>(actual: R): R {
   return { ...actual, ...shim } as unknown as R;
 }
 
-/** Mounts `component` with fixed props; `render()` re-runs it and returns the tree it produced. */
-export function mountShimmed<P, T>(component: (props: P) => T, props: P): { render: () => T } {
+/**
+ * Mounts `component` with fixed props; `render()` re-runs it and returns the tree it produced; `unmount()` runs the
+ * effects' cleanups in the order they were declared, as React does.
+ */
+export function mountShimmed<P, T>(component: (props: P) => T, props: P): { render: () => T; unmount: () => void } {
   const mount: Mount = { slots: [], cursor: 0, effects: [], mounted: false };
+  const cleanups: unknown[] = [];
   return {
+    unmount: () => {
+      for (const cleanup of cleanups.splice(0)) if (typeof cleanup === "function") cleanup();
+    },
     render: () => {
       mount.cursor = 0;
       state.active = mount;
@@ -62,7 +69,7 @@ export function mountShimmed<P, T>(component: (props: P) => T, props: P): { rend
       }
       if (!mount.mounted) {
         mount.mounted = true;
-        for (const effect of mount.effects) effect();
+        for (const effect of mount.effects) cleanups.push(effect());
       }
       return tree;
     },
