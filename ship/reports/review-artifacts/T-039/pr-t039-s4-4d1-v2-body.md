@@ -1,8 +1,6 @@
 ## T-039 S4.4d1 v2: a simpler verdict (D-443)
 
-Branch `agent/T-039-s4-4d1-v2` from `44544cf3`. (a) readers `4034700a`, (b) spans, facts, join, rules 0 to 3 `dcfab9fe`, (c) rules 4 to 7 `1378fb54`, two more rows `542dde32`.
-
-**Not ready to push:** the four files of the old verdict (`phone-verdict-call.ts`, `phone-verdict-world.ts`, `phone-verdict.test.ts`, `phone-verdict-fix.test.ts`) are still there, because removing them needs the user. They expect the old verdict, so the scripts type check fails in them and jest fails exactly on the two old test files. Everything else passes. When they go, their two names also leave the list in `phoneCallTest.test.ts`.
+Branch `agent/T-039-s4-4d1-v2` from `44544cf3`. (a) readers `4034700a`, (b) spans, facts, join, rules 0 to 3 `dcfab9fe`, (c) rules 4 to 7 `1378fb54`, two more rows `542dde32`, the old verdict's four files removed (D-446) and rows for its last cases `8db3a56e`.
 
 ### The design
 - A moment on the computer's clock is a span. A fact is PASS only if it holds for every moment inside, FAIL only if it is broken for every one.
@@ -40,7 +38,7 @@ The dump fixtures in `phone-reading.test.ts` now carry both mode lines, as Andro
 - Rule 2 counts readings at least 1 s apart, so that one late timer loses none.
 
 ### Checks
-102 tests in the table and the reader file, among them three properties: 300 healthy runs with timers 300 ms late, dumps of 0.4 to 1.5 s and 200 ms clock error are all PASS; wider spans, and values that are not known, never turn a rule into PASS or FAIL over the table. 30 breakages all turn the table red. `npm run typecheck`, `npm run lint`, eslint on the new files, `bash scripts/check.sh`: pass.
+All script tests of the phone command and the verdict (176), jest `__tests__/phone` (20), the table among them with three properties, among them three properties: 300 healthy runs with timers 300 ms late, dumps of 0.4 to 1.5 s and 200 ms clock error are all PASS; wider spans, and values that are not known, never turn a rule into PASS or FAIL over the table. 30 breakages all turn the table red. `npm run typecheck`, `npm run lint`, `eslint scripts/phone-*.ts`, `bash scripts/check.sh`: pass. The type check of the scripts passes apart from one untracked file in the worktree that is not part of the branch.
 
 ### Not covered
 - A wrong dump that only straddles the start or the end of the talking is not counted in rule 4.
