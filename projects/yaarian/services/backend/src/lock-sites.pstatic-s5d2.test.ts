@@ -71,8 +71,19 @@ describe("S5d-2 (P-static): backend-wide no account row lock", () => {
     expect(pStatic(append("chat.ts", `export const bad = (db: never) => db.query(${JSON.stringify(sql)});`))).not.toEqual([]);
   });
 
+  // The merge of the two table readers (tokenizer and FROM/JOIN comma lists): each row needs the union or a multi-valued name.
   it.each([
-    ["control: SELECT ... FOR UPDATE", "SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE"],
+    ["comma join after a bracketed FROM item", "SELECT 1 FROM unnest($1) u, accounts a FOR KEY SHARE"],
+    ["comma join inside a CTE", "WITH x AS (SELECT 1 FROM calls c, accounts a FOR UPDATE) SELECT 1 FROM x"],
+    ["starred table (F-T-029-2621)", "SELECT 1 FROM accounts* WHERE id = $1 FOR UPDATE"],
+    ["schema-qualified alias reused in a subquery",
+      "SELECT 1 FROM public.accounts a WHERE EXISTS (SELECT 1 FROM public.blocks a) FOR KEY SHARE OF a"],
+  ])("rejects %s (merged table readers)", (_name, sql) => {
+    expect(pStatic(append("chat.ts", `export const bad = (db: never) => db.query(${JSON.stringify(sql)});`))).not.toEqual([]);
+  });
+
+  it.each([
+    ["control: SELECT ... FOR UPDATE","SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE"],
     ["DELETE FROM accounts (2521, 2541)", "DELETE FROM accounts WHERE id = $1"],
     ["DELETE FROM ONLY accounts (2541)", "DELETE FROM ONLY accounts WHERE id = $1"],
     ["LOCK TABLE calls, accounts (2521)", "LOCK TABLE calls, accounts IN SHARE MODE"],
