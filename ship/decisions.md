@@ -5957,3 +5957,9 @@ six are the recommended options"). The operator's message, quoted:
 
 - Fresh Opus bafc6525 (claude-default): PASS at b4519a2f; 165, 201, 202 fixed; 5 MINOR (F-T-047-221 to 225). S4 does not change now; a fresh Astra reviews it (241 to 260).
 - 221, 222, 224, 225 and the connect limit (223: test-db.ts AND the third connection that each suite opens in migrate) become T-047 S5, one small slice. S4 and S5 are not part of group P1.
+
+## D-437 (2026-12-23, 14:48 EST): orchestrator (spec owner), applying D-269: the phone test command after its second Astra round
+
+- Fresh Astra 5e830e41 (codex-personal): FAIL at 65d3780e: all thirteen original cases pass; 905 and 911 are not fixed in their wider form (Ctrl-C, or a note that cannot be written, during a wait still lets the backend or Metro start), and four further MAJOR (F-T-039-1181 to 1184), each in a rare overlap: a mapping replaced during the clean-up, the app closed although this run never opened it, a clean-up that ran out of time and writes later into the next run's note.
+- As the rules allow after a second round: ONE narrow pass on exactly the open points, together with what the fresh Opus (0ff799b2, still running) finds; then a fresh Opus (F-T-039-1321 to 1340) and a fresh Astra (1341 to 1360). An open MAJOR after that goes to the user.
+- Still true: no test with real phones before that.
