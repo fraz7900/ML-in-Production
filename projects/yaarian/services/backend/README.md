@@ -36,19 +36,20 @@ It is good practice to stop the old server before you upgrade to 029 (the new se
 
 A phone that has lost its sign-in registers again with the same install id (`POST /v1/accounts`, `src/auth/replace.ts`). Closing an account its owner still wanted is the worst mistake here, so one that was used is closed only when the request names it.
 
-**This must not reach testers without T-048 S3b.** Until then the new account starts without the blocks of the old one and against it, so a blocked person can come back, and there is no limit on how often a phone replaces its account.
+The second worst mistake is a blocked person who comes back, so the new account starts with the blocks against the old one, with the old one's own blocks, and with its call restrictions and their end times. A block placed on a closed account later does not carry over yet (T-048 S4). All of this holds for one installed app, not for a person.
 
 | The phone's account | What the server does |
 |---|---|
 | None | Registers as before. |
 | Suspended or banned | 403 `suspended`, one answer for both; nothing is written. |
+| Three used accounts of this phone were made within 30 days | 429 `rate_limited`, before any question; nothing is written. |
 | Never used (also when the reply to a registration was lost) | Closes it and makes the new one, without a question; the same handle may be taken again. |
 | Used, and the request names no account or another one | 409 `conflict` with the header `Existing-Account`; nothing is written. |
 | Used, and the request carries that value in `Close-Account` | Closes it and makes the new one. |
 
-*Used* means a saved profile, a friend request sent, accepted or declined, or a report filed. Reports are deleted after `REPORT_RETENTION_DAYS`, so an account that only ever filed one counts as unused from then on. The value is an HMAC of the account id under `DISCOVERY_CURSOR_SECRET`; it is stored nowhere and never logged, and after a change of that secret the person is asked once more. A malformed one is 400. A handle that belongs to somebody else, including a closed account of another phone, is 409 without the header, and nothing is closed. One replacement runs at a time for the whole database, waits for whatever the old account is doing, and gives up with 503 after 5 seconds.
+*Used* means a saved profile, a friend request sent, accepted or declined, or a report filed. Reports are deleted after `REPORT_RETENTION_DAYS`, so an account that only ever filed one counts as unused from then on. For the limit a closed account does not count if all it did was to decline or block: closing itself declines what it had received, and such an account reached nobody. Accounts older than migration 023 have no creation time and do not count towards the limit. The value is an HMAC of the account id under `DISCOVERY_CURSOR_SECRET`; it is stored nowhere and never logged, and after a change of that secret the person is asked once more. A malformed one is 400. A handle that belongs to somebody else, including a closed account of another phone, is 409 without the header, and nothing is closed. One replacement runs at a time for the whole database and waits for whatever the old account is doing. At most two of one server hold a database connection at a time; the others wait without one. A registration gives up with 503 after 5 seconds, or at once when the account changes under it three times.
 
-A closed account keeps its rows and its handle. To its friends it is gone from the friend list, profile, discovery and chat, as after a block. **Until S3b, its pending friend requests stay pending:** one it had sent still reads `pending` for the recipient, whose accept or decline answers 404; one sent to it still reads `pending` for the sender, whose cancel answers 404. Both run out as any request does.
+A closed account keeps its rows and its handle. To its friends it is gone from the friend list, profile, discovery and chat, and its pending friend requests end as after a block by it: sent ones read `cancelled`, received ones `declined`, run-out ones `expired`, with the same events. **A ringing or running call is not ended until T-041 S5; a friend who accepts gets 409 `suspended`**, which a block would not give.
 
 ## HTTP and signaling
 

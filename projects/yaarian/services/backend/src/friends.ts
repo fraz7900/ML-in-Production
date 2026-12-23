@@ -114,6 +114,20 @@ export async function cancelRequests(db: PoolClient, deliver: Deliver, delivery:
   for (const row of rows) requestUpdated(deliver, delivery, row);
 }
 
+// Every pending request of an account that is being closed ends as after a block by it: its own are cancelled, those it
+// received declined. The caller holds the account key exclusive, so none is being made or answered; the sweep takes no key
+// and may hold rows, so they are locked first, in ID order.
+export async function endRequestsOf(db: PoolClient, deliver: Deliver, delivery: Delivery, id: string) {
+  const { rows } = await db.query<RequestRow>(`
+    WITH open AS (
+      SELECT id FROM friend_requests WHERE status = 'pending' AND (sender = $1 OR recipient = $1) ORDER BY id FOR UPDATE
+    ) UPDATE friend_requests r SET status = CASE WHEN r.expires_at <= clock_timestamp() THEN 'expired'
+      WHEN r.sender = $1 THEN 'cancelled' ELSE 'declined' END
+    FROM open WHERE r.id = open.id RETURNING r.*
+  `, [id]);
+  for (const row of rows) requestUpdated(deliver, delivery, row);
+}
+
 // Every refusal of request create that does not need the pair key. Run on the pool as the plain-read precheck, then
 // again under the pair key, where its reads are authoritative.
 async function checkCreate(db: Db, me: string, body: FriendRequestCreate): Promise<void> {
