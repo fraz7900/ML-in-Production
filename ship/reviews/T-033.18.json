@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "825d2610616ca1cbbeded8d11f51cb3c56a02d3e",
+  "base": "8b8ba26efd06e1db0f483529e69fce8561ac4a56",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "8d16eb7a-9d5e-41a7-a004-237b8cd246f0"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T07:43:24.248764+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PR #200 at 825d2610616ca1cbbeded8d11f51cb3c56a02d3e, round 5 (Opus, fresh reviewer), check of the merge of main (8b8ba26e) into 98a10557. The merge took nothing away and added nothing: every file equals its own side, two files merged without conflict, and the one conflict (a paragraph in call-lifecycle.md) keeps both texts and is true for the merged code. The sign-out of #200 and the call room of #194 work together in all 12 call states tested, for a sign-out and for a 401. Renewal and sign-out do not rely on the old strictness. F-T-033-301 to 306 are unchanged and open (MINOR; 306 pre-existing); one new MINOR (341, a missing test). No BLOCKER or MAJOR. Full app suite 1637 passed, 10 todo; typecheck and lint pass. Not verified: a phone, a real LiveKit server, changed copies of the source (blocked by dcg). Verdict PASS.",
+    "findings": [
+      {
+        "id": "F-T-033-341",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/callRuntime.test.ts",
+        "line": 175,
+        "title": "No branch test runs the sign-out against the real call room of #194",
+        "evidence": "[missing context] The code is right. The branch tests the sign-out with a fake room and #194 tests the real room without a sign-out; no file in __tests__ has both. The proposed file covers 12 ways a call can be starting or ending, each with a sign-out and with a 401, plus late answers after the next account signed in. All 43 tests pass at 825d2610, three of them are negative controls. Latent: the call switches and NATIVE_CAPTURE_ENABLED are false. Fix: copy the file to apps/mobile/__tests__/ with the next app change; its imports already fit.",
+        "test": "data/pr200-opus-r5-tests/pr200-r5-signout-call.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-301",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 240,
+        "title": "A 401 that arrives in time is lost if its body does not finish within 10 seconds",
+        "evidence": "[ordinary mistake] The client reads the error body before it throws, so a 401 status followed by a stalled body ends as a timeout and the dead session stays signed in. At 689ddc11 the callback ended it at once. Probe P1 passes there and fails here. MINOR: the server sends this tiny body together with the status, so a 10-second gap is an unlikely edge case, and the next ordinary request ends the session (P2). Fix: in client.ts throw the 401 of a renewal before reading the body, as statusOnly does.",
+        "test": "data/pr200-opus-r4-tests/pr200-r4-probe.test.ts (P1, P2)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-302",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 226,
+        "title": "The comment's 20-day margin is not always true, and no decision covers the delay by sleep",
+        "evidence": "[missing context] The clock stands still during sleep on both systems. After a successful renewal the margin holds: the next one is due 10 days later. After a failed attempt the margin is only what is left of the sign-in. Simulation P7, app process never restarted: with 30 days left the sign-in is lost at 2 awake minutes a day and kept at 3; after an offline start with 1 day left it is lost at 60 awake minutes a day and kept at 120. A clock that ran all day kept it in every case. MINOR: a phone in normal use is awake far longer, every app start tries again, and the brief's limit of one attempt an hour is met. Fix: correct the comment and log the choice as a decision.",
+        "test": "data/pr200-opus-r4-tests/pr200-r4-probe.test.ts (P7)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-303",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/App.tsx",
+        "line": 38,
+        "title": "The two production lines that fix 281 and 245 have no test",
+        "evidence": "[ordinary mistake] The code is right. The tests for 281 and 245 use harnesses that copy the App.tsx wiring and inject their own clock. The branch's session tests stay green when App.tsx line 38 reports the 401 to the app again, and when the default clock at authController.ts line 145 is Date.now. The PR body says the first change is caught; that is true only for the copy in test-support. Proposed tests A1 (real AppRoot) and B2 pass here and each fails on its change. Fix: copy both to apps/mobile/__tests__/.",
+        "test": "data/pr200-opus-r4-tests/pr200-r4-gaps.test.ts (A1, B2)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-304",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 182,
+        "title": "If a subscriber throws while loading is published, load() resolves and no later load() reads",
+        "evidence": "[ordinary mistake] The first update is outside the try, so the finally that clears this.loading never runs. The caller sees a resolved promise, the error becomes an unhandled rejection, and every later load() returns the finished promise while the screen stays on loading. At 689ddc11 load() rejected and the next one worked. Probe P5 passes there and fails here. MINOR: the only subscriber is React's useSyncExternalStore, and no throwing one was found in the app. An error inside the try, such as a failing store or hook, is handled as before. Fix: move the first update into the try.",
+        "test": "data/pr200-opus-r4-tests/pr200-r4-probe.test.ts (P5)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-305",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 206,
+        "title": "Four of the new this.loading rules can be removed without a branch test failing",
+        "evidence": "[ordinary mistake] The code is right. The session tests stay green without the clear before signedOut (line 187), without the one before signedIn (line 197), without the one in finally (line 206), and without the check that the load being cleared is the current one. All four need a synchronous subscriber or a second load() that the app does not make today. Proposed tests C3, C4, C5 and C8 pass here and each fails on its change.",
+        "test": "data/pr200-opus-r4-tests/pr200-r4-gaps.test.ts (C3, C4, C5, C8)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-306",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/App.tsx",
+        "line": 32,
+        "title": "No test holds the root client's 401 wiring in App.tsx",
+        "evidence": "[ordinary mistake] Backlog. Without onUnauthorized: rejected in App.tsx no further mobile test fails: 15 failures appear with and without the change, all in suites that need files missing from the scratch copy, and none of those suites imports App.tsx. The line is the same on main and is not in this delta.",
+        "test": "rule A3 in data/pr200-opus-r4-tests/rule.py",
+        "decision": null
+      }
+    ]
+  }
+}
