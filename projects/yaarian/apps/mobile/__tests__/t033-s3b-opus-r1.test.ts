@@ -40,8 +40,22 @@ test("R1 no network at the start, back in the app online 20 minutes later: the s
   expect(h.renewals()).toBeGreaterThan(1);
 });
 
-// R2 is in sessionRenewOnline.test.ts: what renews an app that stays open is its event socket opening, which this
-// harness does not have (D-335; no timer).
+test("R2 the app stays open and online after a failed start: something renews it before it runs out", async () => {
+  let online = false;
+  const h = app({
+    seed: seedWith(DAY),
+    reply: async () => (online ? jsonResponse({ expiresAt: iso(BASE + 30 * DAY) }, 200) : offline()),
+  });
+  await h.auth.load();
+  await flush();
+  online = true;
+  for (let hour = 1; hour < 24; hour += 1) {
+    h.clock.advance(HOUR);
+    h.clock.monotonicMs = hour * HOUR;
+    await flush();
+  }
+  expect(h.renewals()).toBeGreaterThan(1);
+});
 
 test("R3 the phone sleeps during an attempt: the first return, hours later, tries again", async () => {
   const h = app({ seed: seedWith(DAY), reply: hangs });
