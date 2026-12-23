@@ -4774,3 +4774,19 @@ six are the recommended options"). The operator's message, quoted:
 - Asked by: orchestrator claude2. Options: (a, recommended) spare credits on #183 first, then #176 and #175 if any are left, keeping 80 for S5d-2; (b) wait until Dec 26.
 - Answer: "After keeping what S5d-2 needs, use the spare Astra credits on #183 first, then #176 and #175 if any are left." The total cap stays at 300 credits.
 - What it changes: the Astra order is S5d-2 (reserved), #183, #176, #175. Balance now: 1,190.28 of the starting 1,367.7 (177 spent).
+
+## D-265 (2026-12-22 20:32 EST): orchestrator: T-029 is complete on main
+
+- This is not a human decision.
+- Facts: S5d-1 (#171, a93c4fe0) and S5d-2 (#184, e2b7bcb2) are merged. With them every slice of T-029 is on `main`. #172 (F-T-030-1901, F-T-029-2461) and #183 (F-T-030-1941) are merged too.
+- Effect on D-143: its written condition, T-029 merged, is met once `main`'s test run at e2b7bcb2 is green. D-241 Q1 then has no subject left. Both switches still stay off: showing them needs the separate yes that D-239 Q2 describes, the app work of T-028, F-T-030-1981 to 1984 before v3 is enabled (D-246), and the server's move to v3.
+
+## D-266 (PENDING; asked 2026-12-22 20:32 EST): old pull requests
+
+- Question: may I close these PRs? Their branches are kept, so nothing is lost.
+  - #94, #95, #106: phone app code and design for an older version of the call switch (see D-239 Q1).
+  - #168: a timing change for one test. No real CI failure is on record (see D-244).
+  - #84: an early mobile call screen, replaced in substance. Its notes on mute, speaker and "who is speaking" move to T-015 first.
+  - #3: an automatic review gate for CI, in conflict with `main` after three failed attempts.
+  - #128: a cleanup design that club voice rooms will need later. Its branch is the reference.
+  - (a) RECOMMENDED: yes, close all seven. (b) Close only some: name them. (c) Keep them open.
