@@ -117,6 +117,8 @@ export class SessionStore {
   private readonly queue = new SerialQueue();
   private installId: Promise<InstallId> | null = null;
   private live: StoredSession | null = null;
+  /** Bumped synchronously on every `save`/`clear` that changes `live`, so an earlier `load` never restores `live`. */
+  private liveEpoch = 0;
   /** A cleanup record may be on disk (one was started here and not finished): a save pins an owner-less one first. */
   private recordMayRemain = false;
 
@@ -174,10 +176,12 @@ export class SessionStore {
   /** The saved session, or null when absent or corrupt (a bad value is discarded; stored expiry is only a hint). */
   load(now?: Date): Promise<StoredSession | null> {
     void now;
+    const epoch = this.liveEpoch;
     return this.queue.run(async () => {
       await this.completePendingCleanup(); // a failure rejects: nothing is restored while a cleanup is unfinished
       await this.migrateToDeviceOnly();
       const raw = await this.storage.getItem(SESSION_KEY);
+      if (this.liveEpoch !== epoch) return null; // a save/clear started while this read was in flight
       if (raw === null) return null;
       const parsed = parseJson(raw);
       const session = StoredSession.safeParse(parsed);
@@ -206,6 +210,7 @@ export class SessionStore {
   save(session: StoredSession): Promise<void> {
     const valid = StoredSession.parse(session);
     this.live = valid;
+    this.liveEpoch += 1;
     return this.queue.run(async () => {
       // A save that has not started when its session ends (sign-out, rejection) is dropped: it must never put
       // a token on disk after the user signed out.
@@ -236,7 +241,10 @@ export class SessionStore {
   clear(session: StoredSession | null): Promise<void> {
     const live = this.live;
     const owns = session === null || live === null || live.sessionToken === session.sessionToken;
-    if (owns) this.live = null;
+    if (owns) {
+      this.live = null;
+      this.liveEpoch += 1;
+    }
     const survivor = this.live; // the session this cleanup must leave alone (null when it ends the live one)
     return this.queue.run(async () => {
       this.recordMayRemain = true; // until applyCleanup has deleted the record
