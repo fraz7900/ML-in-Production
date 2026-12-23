@@ -226,4 +226,104 @@ describe("androidCapture", () => {
     offSecond();
     expect(removeSpy).toHaveBeenCalledTimes(3);
   });
+
+  // F-T-039-444: a stop that throws while the raw track stays live must be retried, notifying listeners once.
+  test("F-T-039-444: stop retries if a prior stop threw while raw remained live, and notifies listeners once", async () => {
+    let attempts = 0;
+    const raw = makeFakeTrack("audio");
+    const origStop = raw.stop.bind(raw);
+    raw.stop = () => {
+      attempts += 1;
+      if (attempts === 1) throw new Error("stop_failed_once");
+      origStop();
+    };
+    const capture = createAndroidCapture({
+      requestMicrophonePermission: async () => "granted",
+      getUserMedia: async () => makeStream(raw),
+    });
+    const track = await capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+    expect(track).not.toBeNull();
+    if (track === null) return;
+
+    const listener = jest.fn();
+    track.onChange(listener);
+    track.stop();
+    expect(track.live).toBe(true);
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    track.stop();
+    expect(track.live).toBe(false);
+    expect(attempts).toBe(2);
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    track.stop(); // now ended: must return early
+    expect(attempts).toBe(2);
+  });
+
+  // F-T-039-446: C03, C04, C06, C08, C09, C10, C11, C12
+  test("F-T-039-446: requestPermission maps a thrown error to denied", async () => {
+    const capture = createAndroidCapture({
+      requestMicrophonePermission: async () => Promise.reject(new Error("perm_boom")),
+      getUserMedia: async () => makeStream(),
+    });
+    await expect(capture.requestPermission()).resolves.toBe("denied");
+  });
+
+  test("F-T-039-446: acquire refuses two audio tracks and stops both", async () => {
+    const first = makeFakeTrack("audio", "a1");
+    const second = makeFakeTrack("audio", "a2");
+    const capture = createAndroidCapture({
+      requestMicrophonePermission: async () => "granted",
+      getUserMedia: async () => makeStream(first, second),
+    });
+    expect(await capture.acquire({ leaseId: 1, signal: new AbortController().signal })).toBeNull();
+    expect(first.stopCount).toBe(1);
+    expect(second.stopCount).toBe(1);
+  });
+
+  test("F-T-039-446: acquire refuses a single video track and stops it", async () => {
+    const video = makeFakeTrack("video", "v1");
+    const capture = createAndroidCapture({
+      requestMicrophonePermission: async () => "granted",
+      getUserMedia: async () => makeStream(video),
+    });
+    expect(await capture.acquire({ leaseId: 1, signal: new AbortController().signal })).toBeNull();
+    expect(video.stopCount).toBe(1);
+  });
+
+  test("F-T-039-446: refusal stops remaining tracks even when an earlier track.stop throws", async () => {
+    const first = makeFakeTrack("audio", "a1");
+    const second = makeFakeTrack("video", "v1");
+    first.stop = () => {
+      throw new Error("stop_boom");
+    };
+    const capture = createAndroidCapture({
+      requestMicrophonePermission: async () => "granted",
+      getUserMedia: async () => makeStream(first, second),
+    });
+    expect(await capture.acquire({ leaseId: 1, signal: new AbortController().signal })).toBeNull();
+    expect(second.stopCount).toBe(1);
+  });
+
+  test("F-T-039-446: onChange notifies on ended, unmute, setEnabled, and stop", async () => {
+    const raw = makeFakeTrack("audio");
+    const capture = createAndroidCapture({
+      requestMicrophonePermission: async () => "granted",
+      getUserMedia: async () => makeStream(raw),
+    });
+    const track = await capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+    expect(track).not.toBeNull();
+    if (track === null) return;
+
+    const listener = jest.fn();
+    track.onChange(listener);
+    raw.emit("ended");
+    expect(listener).toHaveBeenCalledTimes(1);
+    raw.emit("unmute");
+    expect(listener).toHaveBeenCalledTimes(2);
+    track.setEnabled(false);
+    expect(listener).toHaveBeenCalledTimes(3);
+    track.stop();
+    expect(listener).toHaveBeenCalledTimes(4);
+  });
 });

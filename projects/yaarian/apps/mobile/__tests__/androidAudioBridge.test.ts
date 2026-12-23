@@ -346,4 +346,144 @@ describe("androidAudioBridge", () => {
     expect(await settleWithClock(clock, bridge.setRoute("speaker"))).toEqual({ applied: false, sessionActive: true, route: "default" });
     expect(clock.now() - startMs).toBeGreaterThanOrEqual(AUDIO_CONFIRM_TIMEOUT_MS);
   });
+
+  // F-T-039-446 (A14): pins the 2-second deadline constant from D-272.
+  test("AUDIO_CONFIRM_TIMEOUT_MS is 2 seconds", () => {
+    expect(AUDIO_CONFIRM_TIMEOUT_MS).toBe(2_000);
+  });
+
+  // F-T-039-446 (A10): confirmed stop clears sessionActive.
+  test("confirmed stop sets sessionActive back to false", async () => {
+    const clock = new FakeClock();
+    let active = false;
+    const s = makeSession({
+      startAudioSession: async () => {
+        active = true;
+      },
+      stopAudioSession: async () => {
+        active = false;
+      },
+      getAudioOutputs: async () => (active ? ["earpiece"] : []),
+    });
+    const bridge = createAndroidAudioBridge({ session: s.session, now: clock.now, schedule: clock.setTimer });
+
+    expect(await settleWithClock(clock, bridge.start({ earpieceFirst: true }))).toEqual({ applied: true, sessionActive: true, route: "default" });
+    expect(await settleWithClock(clock, bridge.stop())).toEqual({ applied: true, sessionActive: false, route: "default" });
+    expect(await bridge.setRoute("speaker")).toEqual({ applied: false, sessionActive: false, route: "default" });
+  });
+
+  // F-T-039-446 (A02, A08, A09) & F-T-039-442: configureAudio failure never calls startAudioSession, and stop confirms.
+  test("F-T-039-442: failed configureAudio never starts native audio, so stop confirms and the next call works", async () => {
+    const clock = new FakeClock();
+    let failConfigure = true;
+    const events: string[] = [];
+    let active = false;
+    const s = makeSession({
+      configureAudio: async () => {
+        events.push("configure");
+        if (failConfigure) throw new Error("configure_boom");
+      },
+      startAudioSession: async () => {
+        events.push("start");
+        active = true;
+      },
+      stopAudioSession: async () => {
+        events.push("stop");
+        active = false;
+      },
+      getAudioOutputs: async () => (active ? ["earpiece"] : []),
+    });
+    const queue = createAudioQueue(createAndroidAudioBridge({ session: s.session, now: clock.now, schedule: clock.setTimer }));
+
+    const a = queue.open({ sessionId: "S1", callId: "call_A", gen: 1 });
+    expect(await settleWithClock(clock, queue.start(a))).toEqual({ status: "failed" });
+    expect(events).toEqual(["configure"]); // startAudioSession was never called
+
+    failConfigure = false;
+    const b = queue.open({ sessionId: "S1", callId: "call_B", gen: 2 });
+    // Queue re-checks quiescence via stop(), which confirms because startAudioSession was never dispatched.
+    expect(await settleWithClock(clock, queue.start(b))).toMatchObject({ status: "done" });
+    expect(events).toEqual(["configure", "stop", "configure", "start"]);
+  });
+
+  test("F-T-039-442: configureAudio that times out and resolves later never counts as started", async () => {
+    const clock = new FakeClock();
+    let resolveLate!: () => void;
+    let first = true;
+    const events: string[] = [];
+    const s = makeSession({
+      configureAudio: () => {
+        events.push("configure");
+        if (first) {
+          first = false;
+          return new Promise<void>((resolve) => {
+            resolveLate = resolve;
+          });
+        }
+        return Promise.resolve();
+      },
+      startAudioSession: async () => {
+        events.push("start");
+      },
+      stopAudioSession: async () => {
+        events.push("stop");
+      },
+      getAudioOutputs: async () => [],
+    });
+    const bridge = createAndroidAudioBridge({ session: s.session, now: clock.now, schedule: clock.setTimer });
+
+    expect(await settleWithClock(clock, bridge.start({ earpieceFirst: true }))).toEqual({ applied: false, sessionActive: false, route: "default" });
+    resolveLate();
+    await Promise.resolve();
+    expect(await settleWithClock(clock, bridge.stop())).toEqual({ applied: true, sessionActive: false, route: "default" });
+    expect(events).toEqual(["configure", "stop"]);
+  });
+
+  // F-T-039-441: one final bounded read after deadline saves a start/stop paused in the background.
+  test("F-T-039-441: start performs one final read after the deadline passes (e.g. JS paused in background)", async () => {
+    const clock = new FakeClock();
+    let reads = 0;
+    const s = makeSession({
+      getAudioOutputs: async () => {
+        reads += 1;
+        if (reads === 1) {
+          clock.skip(AUDIO_CONFIRM_TIMEOUT_MS + 500); // simulate JS pause with no timers firing
+          return [];
+        }
+        return ["earpiece"];
+      },
+    });
+    const bridge = createAndroidAudioBridge({ session: s.session, now: clock.now, schedule: clock.setTimer });
+
+    expect(await settleWithClock(clock, bridge.start({ earpieceFirst: true }))).toEqual({ applied: true, sessionActive: true, route: "default" });
+    expect(reads).toBe(2);
+  });
+
+  test("F-T-039-441: stop performs one final read after the deadline passes", async () => {
+    const clock = new FakeClock();
+    let active = false;
+    let stopReads = 0;
+    const s = makeSession({
+      startAudioSession: async () => {
+        active = true;
+      },
+      stopAudioSession: async () => {
+        active = false;
+      },
+      getAudioOutputs: async () => {
+        if (active) return ["earpiece"];
+        stopReads += 1;
+        if (stopReads === 1) {
+          clock.skip(AUDIO_CONFIRM_TIMEOUT_MS + 500);
+          return ["earpiece"];
+        }
+        return [];
+      },
+    });
+    const bridge = createAndroidAudioBridge({ session: s.session, now: clock.now, schedule: clock.setTimer });
+
+    expect(await settleWithClock(clock, bridge.start({ earpieceFirst: true }))).toEqual({ applied: true, sessionActive: true, route: "default" });
+    expect(await settleWithClock(clock, bridge.stop())).toEqual({ applied: true, sessionActive: false, route: "default" });
+    expect(stopReads).toBe(2);
+  });
 });
