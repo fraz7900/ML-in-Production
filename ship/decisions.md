@@ -5244,3 +5244,12 @@ six are the recommended options"). The operator's message, quoted:
 - Because this changes a rule after a finding, the next fresh Astra and Opus reviewers are told to judge whether the new wording is safe, not only whether the code follows it.
 - This is the last fix pass for #201. If a BLOCKER or MAJOR is open afterwards, the question goes to the human.
 - Backlog: F-T-039-465 (retry on the same lease in audioQueue.ts, older), 467 (the WebRTC library writes a remote track id into the phone's log: must be off before real users).
+
+## D-327 (PENDING) (2026-12-23, 04:27 EST): question to the human: how to go on with the offload tool after its third design review
+
+- Asked by: orchestrator. Channel: Paseo chat, 2026-12-23. By D-319 a MAJOR that is open after the last round goes to the human.
+- State: revision 3 of the design (cf92253c). All 28 earlier findings are settled, and no way to lose local work was found. One MAJOR (F-T-046-51), in the later upload part: if somebody saves a password file into a quiet work folder in the minutes between the check and the packing, one reading of the text would upload it to the user's own Drive. The reviewer wrote the sentences that close it; the designer puts them in now.
+- New fact: of the 2.3 GiB that could move today, 1.8 GiB is a download cache of npm that is not worth moving. So today the tool would move about half a GiB; more follows as tasks end.
+- Question: (a) (recommended) take the reviewer's correction, let Astra check the corrected design, and build in the planned order: the list now, the uploading part only after Astra has passed the design. (b) Build only the list, and decide about the rest when it shows how much there is to move. (c) Stop T-046.
+- Answer: (open)
+- Until it is answered only the list is prepared (S1a, S1b): it cannot upload or delete, the reviewer cleared it, and it is needed under (a) and (b).
