@@ -16,7 +16,8 @@ export type WebhookCount = "livekit_event_stale" | "livekit_event_malformed" | "
 export type OccupancyCode = "call_occupancy_failed" | "call_occupancy_recovered"
   | "call_occupancy_slow" | "call_occupancy_slow_over";
 
-export type NoticeCode ="notice_dropped" | "notice_job_failed" | "notice_sweep_failed";
+// The last one is the loop of calls/must-end.ts, which would otherwise log every 3 s while the database is away.
+export type NoticeCode ="notice_dropped" | "notice_job_failed" | "notice_sweep_failed" | "call_must_end_failed";
 // A flood of drops or job failures logs once per interval per code (F-T-029-1591).
 export const NOTICE_WARN_INTERVAL_MS = 60_000;
 
@@ -69,7 +70,6 @@ export function createLogging(write: (line: string) => void) {
     logger, routes,
     request(entry: Entry) { logger.info({ [key]: entry }); },
     warnDeliveryDropped() { logger.warn({ [key]: { error: "delivery_dropped" } }); },
-    warnMustEnd() { logger.warn({ [key]: { error: "call_must_end_failed" } }); },
     /** Fixed code only: never an account, handle or pair id. At most one line per code per NOTICE_WARN_INTERVAL_MS. */
     warnNotice(code: NoticeCode) {
       const now = Date.now();

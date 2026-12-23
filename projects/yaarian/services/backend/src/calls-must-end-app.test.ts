@@ -30,25 +30,32 @@ describe.skipIf(skipDbTests)("T-041 S5c1 the loop in the app (requires compose)"
     return () => spy.mock.calls.filter(([sql]) => String(sql).includes("AS rank")).length;
   };
 
-  it("the app's own loop ends a call within its interval, and logs a failed pass without an id", async () => {
+  it("the app's own loop ends a call, and logs failing passes without an id, at most once a minute", { timeout: 90_000 }, async () => {
     await suite.pool.query("UPDATE call_kind_switches SET enabled = true WHERE kind = 'practice'");
     const app = build();
     await app.ready();
     const people = callPeople(app, suite.pool);
     const [bad, good] = [await people.practiceCall(), await people.practiceCall()];
+    // A sequence counts the failed writes: a rollback does not take its numbers back.
+    await suite.pool.query("CREATE SEQUENCE failed");
     await suite.pool.query(`CREATE FUNCTION fail_one() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
-      RAISE EXCEPTION 'failing'; END $$`);
+      PERFORM nextval('failed'); RAISE EXCEPTION 'failing'; END $$`);
+    const failed = async () => Number((await suite.pool.query("SELECT CASE WHEN is_called THEN last_value ELSE 0 END AS n FROM failed")).rows[0].n);
+    const warnings = () => lines.filter((line) => line.includes('"call_must_end_failed"')).length;
     await suite.pool.query(`CREATE TRIGGER fail_one BEFORE UPDATE ON calls FOR EACH ROW WHEN (OLD.id = '${bad.id}')
       EXECUTE FUNCTION fail_one()`);
     try {
       await suite.pool.query("UPDATE accounts SET status = 'suspended' WHERE id = ANY($1)", [[bad.caller.accountId, good.caller.accountId]]);
       await expect.poll(async () => (await suite.pool.query("SELECT state FROM calls WHERE id = $1", [good.id])).rows[0]?.state,
         { timeout: 15_000 }).toBe("ended");
-      await expect.poll(() => lines.filter((line) => line.includes('"call_must_end_failed"')).length, { timeout: 15_000 })
-        .toBeGreaterThan(0);
+      // With the third failure, two passes have failed to their end: one line for both.
+      await expect.poll(failed, { timeout: 30_000 }).toBeGreaterThanOrEqual(3);
+      expect(warnings()).toBe(1);
+      vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 61_000 });
+      await expect.poll(warnings, { timeout: 30_000 }).toBe(2);
       expect(lines.filter((line) => line.includes(bad.id) || line.includes(good.id))).toEqual([]);
     } finally {
-      await suite.pool.query("DROP TRIGGER fail_one ON calls; DROP FUNCTION fail_one");
+      await suite.pool.query("DROP TRIGGER fail_one ON calls; DROP FUNCTION fail_one; DROP SEQUENCE failed");
       await app.close();
     }
   });

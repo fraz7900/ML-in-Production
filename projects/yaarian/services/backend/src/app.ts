@@ -266,7 +266,7 @@ export function buildApp(options: Options = {}) {
         occupancyLoop = startOccupancy(maintenanceServices, maintenanceServices.occupancy);
       }
       // A late onReady hook can run after the close began (F-T-041-1082).
-      if (!closeRequested) mustEnd = startMustEnd(maintenanceServices, logging.warnMustEnd);
+      if (!closeRequested) mustEnd = startMustEnd(maintenanceServices, () => logging.warnNotice("call_must_end_failed"));
     });
   }
   app.addHook("onClose", async () => {
