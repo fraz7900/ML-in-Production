@@ -5588,3 +5588,11 @@ six are the recommended options"). The operator's message, quoted:
 - 281 (one or two or no log line for one loss; the README says one) and 282 (the second test does not guard the repair): with the next change of app.ts, the reviewer's shorter repair is saved in s7-opus-r1/ (modes-fix.txt) and in the finding.
 - 283, older than this change: if the listener for ended sign-ins is lost in the few milliseconds between the check of a new connection and its subscription, that connection stays open without a listener. No event reaches a signed-out person, because each event is checked again. Backlog, before the beta.
 - The reviewer broke D-331 (heredoc, variable in a redirect; dcg code 936253, not allowed, the edit was made with the edit tool) and said so.
+
+## D-379 (2026-12-23, 09:54 EST): the user's answers to D-373, D-370 and D-364
+
+- Channel: relayed by the Claude session on claude2, whose last message to the user had listed these three open questions, each with (a) recommended. The user's words, verbatim: 'Go with a'. The session's reading, verbatim: "I read it as (a) on all three, which also matches their standing 'go with the recommendations'; I am telling them that reading, and will correct you if they meant only one."
+- D-373 = (a): the last point of #201 (F-T-039-641, live reload in a developer's own build) is an accepted known limit. The text of the pull request says so; a fresh, short Astra review judges the same version (3e6ac79e, F-T-039-701 to 720). 642 and 643 (tests) go into the next audio slice.
+- D-370 = (a): the one condition and its test for the notice about a failed report (T-033 S3e), then a fresh Opus (681 to 700) and a fresh Astra (601 to 620). 662 and 663 are written down as known. The author's account is at its limit until 10:50, so Helium takes this over (brief T-033/s3e-fix4-brief.md).
+- D-364 = (a), which changes D-054: when staff suspend or ban somebody during a call, it ends for the other person like an ordinary hang-up, cancel or decline. In S5a the value STAFF_END is set to (a).
+- Not answered by this, in the session's words: "This answers nothing about D-309, D-315 question 1, D-352 or merging #202."

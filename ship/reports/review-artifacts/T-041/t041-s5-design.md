@@ -19,14 +19,14 @@ No migration, no new package, no new event. `end_kind` stays as in 026. **S5 rep
 | Hang-up, cancel, decline (today) | the person | `cancelled` / `declined` | `hangup` | `hangup` | in the request |
 | **Block**, either direction | the blocker | caller blocks: `cancelled`; callee: `declined` | **`hangup`** (today `ended`) | **`blocked`** (today `lost`) | in the block's transaction; loop if the row is held |
 | **Account closed** (T-048) | the closed account | the same rule | **`hangup`** | **`hangup`**: their own act, their phone has already left | in the closing transaction; loop if the row is held |
-| **Suspension, ban, `declared_adult` false, restriction** (026 has restrictions for `practice` and `open` only) | see below | **`ended`** | **`ended`** | **`staff`** | loop; at once when T-025 calls `endLiveCall` |
+| **Suspension, ban, `declared_adult` false, restriction** (026 has restrictions for `practice` and `open` only) | the person concerned | the same rule | **`hangup`** | **`staff`** | loop; at once when T-025 calls `endLiveCall` |
 | **Kind switched off** (`practice`) | nobody | cannot occur: friend calls have no such switch | `ended` | **`staff`** | loop |
 | `open`, unknown kind | nobody | cannot occur | `ended` | `lost`: ends through `expireCall`, whose deadline for it is 0 | maintenance pass, as today |
 | **Email no longer confirmed** | - | not read for friend calls | goes on | - | no trigger now. Token and join refuse already. Whoever writes the first "unconfirm" calls `endLiveCall` with cause `staff` |
 | Consent switched off | - | as today | goes on (D-147) | - | - |
 | Time up; alone for 30 s (today) | nobody | `expired` | `ended` | `time_up`, `lost` | as today |
 
-- **One value, `STAFF_END` in `calls/end.ts`, decides all staff causes (D-364, pending):** (b), built now, as in D-054: `ended`, also while it rings; (a): as if the person concerned had hung up, cancelled or declined.
+- **Staff causes (D-364 answered (a), D-379): as if the person concerned had hung up, cancelled or declined;** `end_kind` stays `staff`. This changes D-054.
 - Practice calls never ring (026, `calls_talk_stage_check`).
 - Friend rows keep `ended_at` and `end_kind` NULL. So staff cannot see that a block ended a friend call, nor when. Accepted until the staff tool exists (D-363).
 - Two causes at once: the first in the order block, account, restriction, switch counts. One row for each call; if both people fit, the caller counts.
@@ -74,7 +74,7 @@ Apart from this second table, the call gives no sign that a hang-up, a cancel or
 1. `expireCall`. If the call is no longer live, return it.
 2. Accepted: `finishCall(…, by ? "hangup" : "ended", cause)`.
 3. Ringing: `UPDATE … SET state = … WHERE state = 'ringing' AND ring_expires_at > clock_timestamp()`, the clean-up row, the event. The state is `declined` if `by` is the callee, `cancelled` if the caller, `ended` if nobody. No row: `expireCall` again, as `calls/routes.ts:596-606` does today.
-- For a staff cause `STAFF_END` empties `by` (variant b) or keeps it (variant a). Nothing else knows the difference.
+- For a staff cause the person concerned is `by`.
 - The action route uses the function for `end`, `decline` and `cancel`, so there is one writer of each ending, and equality is not kept by hand.
 - `closeRoom`: `now` = `queueRoomCleanup` as today; `later` = `recordRoomCleanup` (`2dbed28d`). It goes through `expireCall` and `finishCall`; with `later` no path of `endLiveCall` queues a clean-up behind the commit (D-318).
 - `finishCall` keeps its default cause `lost`: a block may never fail because a cause is missing.
@@ -178,4 +178,4 @@ No slice waits for D-364. S5a to S5c2 touch critical paths: Opus and Astra each.
 - The consent notice (`consent/notice.ts`) sends only while the pair is friends, unblocked and active, so it says nothing after a block. Read, not run; the twin test shows it.
 
 ## 11. Questions to the user
-D-364 (asked, pending): what the other person sees when staff suspend or ban somebody during a call. S5 is built with (b); (a) changes `STAFF_END`. For either answer: the suspended phone does not leave by itself, so LiveKit's message can read "removed" (row 16).
+None. D-364 is answered (a), D-379. the suspended phone does not leave by itself, so LiveKit's message can read "removed" (row 16).
