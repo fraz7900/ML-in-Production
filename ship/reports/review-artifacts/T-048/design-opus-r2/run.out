@@ -1,0 +1,82 @@
+== P1 copied blocks: harasser X, his second account Y on another phone, victim V who blocked X, strangers
+ seed | seed | seed | seed | seed | seed 
+------+------+------+------+------+------
+      |      |      |      |      | 
+(1 row)
+
+        x_before         |                  y_before                   
+-------------------------+---------------------------------------------
+ stranger_a stranger_b y | older_blocker stranger_a stranger_b v_old x
+(1 row)
+
+ replace_as 
+------------
+ 
+(1 row)
+
+ seed 
+------
+ 
+(1 row)
+
+               x_after                |                         y_after                          
+--------------------------------------+----------------------------------------------------------
+ stranger_a stranger_b stranger_new y | older_blocker stranger_a stranger_b stranger_new v_new x
+(1 row)
+
+-- in Ys list, not in Xs, after the closing (before it: older_blocker and v_old)
+  singled_out  
+---------------
+ older_blocker
+ v_new
+(2 rows)
+
+== P2 late block, then the closed account is deleted after 30 days (D-350)
+ seed | seed 
+------+------
+      | 
+(1 row)
+
+ replace_as 
+------------
+ 
+(1 row)
+
+ blocked_before_deletion 
+-------------------------
+ t
+(1 row)
+
+ERROR:  update or delete on table "accounts" violates foreign key constraint "blocks_target_fkey" on table "blocks"
+DETAIL:  Key (id)=(acct_h_oldxxxxxxxxxxxxxxxxxxx) is still referenced from table "blocks".
+ blocked_after_deletion 
+------------------------
+ f
+(1 row)
+
+== P3 S3a without S3b: the reply to a registration was lost, the person tries again with the same handle
+ id 
+----
+(0 rows)
+
+== P4 the pending request of a third person to a closed account: what POST .../actions cancel checks (friends.ts:210-213)
+ seed | seed 
+------+------
+      | 
+(1 row)
+
+ replace_as 
+------------
+ 
+(1 row)
+
+ status  | recipient_status | cancel_answers_404 
+---------+------------------+--------------------
+ pending | closed           | t
+(1 row)
+
+ my_schema_left 
+----------------
+              0
+(1 row)
+

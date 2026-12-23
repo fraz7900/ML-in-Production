@@ -5430,3 +5430,16 @@ six are the recommended options"). The operator's message, quoted:
 
 - Second fresh Opus at 6e48b50a: FAIL with one new MAJOR (F-T-033-621): a failure that was already shown on a chat or a profile is lost when Android builds the screen anew; the person then believes that somebody is blocked who is not. The first pass repaired this for calls only.
 - As in D-294, D-296, D-325, D-337: ONE narrow pass on exactly 621, 622, 624 (tried repairs exist) and 623 (a time limit, because a request without any answer is never told to the person), then a fresh Opus and a fresh Astra check. If a BLOCKER or MAJOR is open after that, the question goes to the human.
+
+## D-356 (PENDING) (2026-12-23, 07:35 EST): a third question to the user for T-048: somebody with two accounts can recognise a new account
+
+- Asked by: orchestrator, together with D-352, before the first outside tester. Basis: F-T-048-92 (second fresh Opus check of the design, 856e1ddb), tried on the database.
+- State: when a person makes a new account on the same phone, the blocks of the old one carry over in both directions (D-349, D-350). The new account is therefore missing from the list of a person X whom the old account had blocked. If X has a second account on another phone, X can compare both lists before and after and so find out which new account belongs to the person who blocked X. X still cannot reach it from the first account. Nobody with only one account can do this.
+- Question: (a) (recommended) accept it: it takes a second account and patience, and the other ways are worse. (b) Carry blocks over so that X still sees the new account in the list like any stranger, but can never reach it; then nothing is missing, but X may recognise the person by the profile. (c) No list of people at all (discovery) for accounts that have blocked somebody; too much for most people.
+- Answer: (open). S3a can be built meanwhile; the answer changes one statement.
+
+## D-357 (2026-12-23, 07:35 EST): orchestrator (owner of T-048): the second check of the design; revision 3 with its sentences; then S3a
+
+- The second fresh Opus check: FAIL on the text, 3 MAJOR and 7 MINOR, each settled by one or two sentences; the structure stays. F-T-048-1 is settled.
+- Decided: when a closed account is deleted after 30 days, its empty row and the blocks on it stay as long as a living account of the same line exists (91); the texts say that deleting the app loses the account on Android (93); taking the same handle again moves into S3a (94); requests that a closed account had received are answered like after a block, so that a closing cannot be told from a block (95).
+- No third full check of the design: revision 3 only takes these sentences over, each slice gets its own two reviews, and S3a's reviewers are told to look at 91 to 95.
