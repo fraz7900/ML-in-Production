@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Record the facts `classify` needs, in <state>/facts/<run>/. It only reads. Start: python3 -I collect"""
+
+import json
+import re
+import subprocess
+import sys
+from datetime import UTC, datetime, timedelta
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import offload_common as common  # noqa: E402
+
+PR_LIMIT = 2000
+PR_FIELDS = "number,state,headRefName,headRefOid"
+MAX_CLOCK_SKEW = timedelta(minutes=5)
+COMMAND_TIMEOUT_SECONDS = 600
+CLOCK_URL = "https://www.googleapis.com/"
+HEAD_LINE = re.compile(rb"[0-9a-f]{40}\trefs/heads/[^\n]+")
+
+
+def call(argv: list[str]) -> subprocess.CompletedProcess:
+    try:
+        return subprocess.run(
+            argv, capture_output=True, stdin=subprocess.DEVNULL, timeout=COMMAND_TIMEOUT_SECONDS, check=False
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        raise common.Stop(f"{argv[0]}: {error}") from error
+
+
+def failed(argv: list[str], done: subprocess.CompletedProcess) -> common.Stop:
+    shown = done.stderr[:500].decode("utf-8", "replace")
+    return common.Stop(f"{argv[0]} ended with {done.returncode}: {shown}")
+
+
+def output(argv: list[str]) -> bytes:
+    done = call(argv)
+    if done.returncode:
+        raise failed(argv, done)
+    return done.stdout
+
+
+def record(commands: list, name: str, count: int) -> None:
+    commands.append({"name": name, "exit": 0, "count": count})
+
+
+def git_heads(repo: str) -> tuple[bytes, list[bytes]]:
+    raw = output(["git", "-C", repo, "ls-remote", "--heads", "origin"])
+    *lines, rest = raw.split(b"\n")
+    if rest or not all(HEAD_LINE.fullmatch(line) for line in lines):
+        raise common.Stop("git ls-remote: the answer is not a list of heads")
+    return raw, [line.split(b"\t", 1)[1] for line in lines]
+
+
+def pull_requests(origin: str) -> tuple[bytes, int]:
+    repository = origin.removeprefix("https://github.com/").removesuffix(".git")
+    argv = ["gh", "pr", "list", "--repo", repository, "--state", "all", "--limit", str(PR_LIMIT)]
+    raw = output([*argv, "--json", PR_FIELDS])
+    try:
+        pulls = json.loads(raw)
+        good = isinstance(pulls, list) and all(
+            isinstance(pull["number"], int)
+            and pull["state"] in ("OPEN", "CLOSED", "MERGED")
+            and isinstance(pull["headRefName"], str)
+            and re.fullmatch(r"[0-9a-f]{40}", pull["headRefOid"])
+            for pull in pulls
+        )
+    except (ValueError, KeyError, TypeError) as error:
+        raise common.Stop("gh pr list: the answer cannot be read") from error
+    if not good:
+        raise common.Stop("gh pr list: an entry is not a pull request")
+    return raw, len(pulls)
+
+
+def google_date() -> datetime | None:
+    raw = output(["curl", "--silent", "--show-error", "--head", "--max-time", "20", CLOCK_URL])
+    found = None
+    for line in raw.split(b"\n"):
+        name, _, value = line.partition(b":")
+        if name.strip().lower() == b"date":
+            try:
+                found = parsedate_to_datetime(value.decode("ascii").strip())
+            except ValueError:
+                return None
+    return found if found and found.tzinfo else None
+
+
+def utc(moment: datetime) -> str:
+    return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def collect(paths: dict, paths_sha256: str, state: Path) -> tuple[str, list[str]]:
+    run = datetime.now(UTC).strftime("%Y%m%dt%H%M%Sz")
+    folder = state / "facts" / run
+    folder.parent.mkdir(parents=True, exist_ok=True)
+    folder.mkdir()  # a run is never written twice
+    header = {"format": 1, "run": run, "tool_sha256": common.tool_sha256(), "paths_sha256": paths_sha256}
+    why: list[str] = []
+    commands: list[dict] = []
+
+    def save(name: str, value) -> None:
+        common.write_new(folder / name, value if isinstance(value, bytes) else common.dumps(value))
+
+    raw_heads, names = git_heads(paths["repo"])
+    record(commands, "git ls-remote", len(names))
+    save("heads.txt", raw_heads)
+    if b"refs/heads/main" not in names:
+        why.append("no_main")
+
+    raw_pulls, count = pull_requests(paths["origin"])
+    record(commands, "gh pr list", count)
+    save("prs.json", raw_pulls)
+    if count >= PR_LIMIT:
+        why.append("pr_limit")
+    if not count:
+        why.append("no_pull_requests")
+
+    google, local = google_date(), datetime.now(UTC)
+    record(commands, "curl", int(google is not None))
+    save("clock.json", {**header, "google_date": google and utc(google), "local_date": utc(local)})
+    if google is None:
+        why.append("no_google_date")
+    elif abs(local - google) > MAX_CLOCK_SKEW:
+        why.append("clock_skew")
+
+    # Written last: a run without it counts as missing.
+    ended = utc(datetime.now(UTC))
+    meta = {**header, "complete": not why, "why_partial": why, "ended": ended, "commands": commands}
+    save("meta.json", meta)
+    return run, why
+
+
+def main(argv: list[str] | None = None) -> int:
+    arguments = common.parser("collect").parse_args(argv)
+    try:
+        paths, paths_sha256 = common.load_paths(arguments.paths)
+    except (OSError, ValueError) as error:
+        print(f"collect: the path file is unusable: {error}", file=sys.stderr)
+        return common.WRONG_ARGUMENTS
+    try:
+        run, why = collect(paths, paths_sha256, Path(arguments.state))
+    except (common.Stop, OSError) as error:
+        print(f"collect: stopped: {error}", file=sys.stderr)
+        return common.STOPPED
+    print(run)
+    if why:
+        print(f"collect: the facts are partial: {', '.join(why)}", file=sys.stderr)
+        return common.PARTIAL
+    return common.DONE
+
+
+if __name__ == "__main__":
+    sys.exit(main())
