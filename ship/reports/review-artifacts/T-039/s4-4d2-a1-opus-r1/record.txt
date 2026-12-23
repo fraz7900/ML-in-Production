@@ -1,0 +1,9 @@
+A. app silent and log reader dead give the same record: true | log: {"read":"read","invalidLines":0}
+B. no line ever came: {"read":"read","invalidLines":0}
+C. cut line, then whole: lines 1 invalid 1
+D. label: seconds since the start, on one clock of the computer | seen in {"from":100,"to":102.01} created 111
+E. foreign text in the record: false | kept lines 0 invalid 6
+F. a readable .part was left behind; mode of the record after the next write: 644 {"end":2}
+   folder that was already there: 755 file: 600
+   write refused: EACCES | old file still whole: {} | .part left: false
+G. 20 minutes, two phones: 606828 characters, 3 ms

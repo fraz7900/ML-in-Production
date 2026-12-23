@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "FAIL",
+  "reviewed_head": "3872d54232c24bfc6e652816a8aea89c33392ab4",
+  "base": "16573c15e1f2f99d4d02c7c68fb68d8466bbf341",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "99e27fc1-c230-4037-8c6e-0f97a670d596"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T22:07:10.263628+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL for a1 at 3872d542: 2 MAJOR, 6 MINOR. (1) A line's span can be about 40 ms wide and 3 s wrong when the phone's clock was set and no `date` answer lies on the other side of the change; the record then says jumped:false, and the lines that are right are the ones shown as wide. (2) A log reader that brought nothing, or stopped bringing anything, is written down as \"read\"; a dead reader and a silent app give the same file, byte for byte. Both are small repairs, but (1) needs the arrival time and (2) the reader's running times from a2. Good, checked by running: spans hold the truth with a steady clock 3 s off, drift of 40 and 200 ppm, a jump of 3 s in either direction with answers on both sides, one line 4 s late, and a computer that sleeps 60 s with answers on both sides; no foreign text, name, number, token, address, serial, user id or home path reached the record in my attempts; 30 kills during writes left no unreadable file, always saying 'not finished'; a refused write and a file size limit (used in place of a full disk) left the old file whole and no .part; the file is 0600. A .part can stay after kill -9 (4 of 30), in the same folder. The last touch of the hint, 636be6dd..f9a589c3, is right: a closing reading without energy is no longer taken as the reading that judges a tap, so the tap is judged by the growth before it, and a dump that is unread in two ways is counted once; its row and the table are green. The merge was not reviewed beyond this. Own checks: phone-record, phone-rows and phone-reading tests 131 of 131, type check of the scripts and lint of the five files clean.",
+    "findings": [
+      {
+        "id": "F-T-039-1581",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-record-time.ts",
+        "line": 55,
+        "title": "A line's span can be 40 ms wide and 3 s wrong, with jumped:false",
+        "evidence": "[ordinary mistake] Broken criterion: s4-4d2-brief.md point 2, each line gets a span 'with its real error ... If the error is larger, the record says so', with 'the phone's clock 3 s off and jumping' among its tests. The late end is `stamp - offset.from`, with the offset taken only from the `date` answers next to the line. If the phone's clock stood lower at that moment than in those answers, the true time lies after the span. Lateness is measured against the smallest `stamp - t`, so exactly these lines count as the fastest: late = 0, narrow span. Measured with 3 s: set back after the last answer: line 84 wrong by 2979 ms, span 42 ms; set forward between the app's launch and the first answer: 6 lines wrong by about 2980 ms, spans about 42 ms; no answers for the rest of the run after the clock was set back: 24 lines wrong; back and forth again between two answers: 2 lines wrong. In all four jumped is false. The PR text names only the last case and says it 'shows only in widestLine'. That misleads: there the RIGHT lines become 3 s wide and the WRONG ones stay narrow, so a reader distrusts the wrong lines. What it can do: an `ended` that came 6 s after the other phone's End tap can seem to have come 3 s after it (rule 5), and a dump 7 s after `ended` can count as 10 s after it (rule 7). The event is rare, but the end of the recording, where Block is judged, has up to 10 s without a later answer. A careful reader could notice it only by comparing the steps of `t` with the steps of `at`. Proposal (not tried): keep the computer's time at which each line arrived. An event is never later than its arrival, so where a line's `stamp - t` is lower than that of others in the same start, let its late end reach up to the arrival, at most by that difference. A healthy run stays narrow. Also take one last clock answer at the end.",
+        "test": "data/s4-4d2-a1-opus-r1/times.ts, times.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1582",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-record.ts",
+        "line": 132,
+        "title": "log.read says \"read\" when not one line came, and a dead log reader looks like a silent app",
+        "evidence": "[ordinary mistake] Broken criterion: s4-4d2-brief.md, 'what was not seen must be visible as not seen', called the most important property, and the header of this file: 'What was not seen is written down as not seen'. log.read is worked out from two things only: the user id is known and there is one clock answer. It says nothing about the log itself. Reproduced: (A) the log reader brings nothing from second 120 while dumps go on, against an app that writes nothing from second 120: the two records are the same byte for byte, both \"read\". (B) No line ever came, for example because this phone's logcat refuses an option and ends at once each time: {\"read\":\"read\",\"invalidLines\":0}. The PR text leaves out the ends of the log stream because 'a lost line is a gap in n, a cable a gap in the dumps'. That does not hold for lines missing at the END of the log, which leave no gap in n, when the dumps go on. Two readers then cannot tell 'the app stopped' (a fault of the product) from 'we did not look' (not known). It should not lead to a wrong PASS, because `ended` is then missing, but it can lead to a wrong FAIL or a search in the wrong place, and no real phone has run these options yet. Track has no field for it, so a2 cannot write it either. Proposal: keep in Track the stretches in which a log reader ran (from, to, how many log lines of any kind it brought, as a number only), write them, and say 'no line came' when there was none.",
+        "test": "data/s4-4d2-a1-opus-r1/record.ts (A, B), record.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1583",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-record.ts",
+        "line": 102,
+        "title": "The first look at the database is written as a change that happened in that moment",
+        "evidence": "[ordinary mistake] Without an earlier read, `from` is the start of this read. If the database becomes readable only at 100 s, the record says that the call became `ended` and the block came to stand between 100.00 and 100.01, although it could have been at any time before. For the end of a call and for the block no other server time is in the record; for created and accepted it can be seen. Nothing says that the server was not seen before 100 s. In a2 the run's database is fresh and is read from the start, so this needs a database that cannot be read at first. Proposal: let the first entry begin at the start of the record, or call it 'as found'.",
+        "test": "data/s4-4d2-a1-opus-r1/crash.ts (J), crash.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1584",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-record.ts",
+        "line": 146,
+        "title": "`created` and `accepted` are not on the clock that the file names",
+        "evidence": "[ordinary mistake] The file says of all times: 'seconds since the start, on one clock of the computer'. created and accepted are taken from the wall clock and only have the start's wall time subtracted. If the computer's wall clock is set during the run (time service, or after a sleep), they no longer fit. Reproduced with 10 s: a call first seen between 100 and 102.01 has created 111. No line of the record names this, and the wall clock is read only once. Proposal: name the two fields so (createdWall), say it in `times`, and write the wall clock beside the steady clock once more at the end.",
+        "test": "data/s4-4d2-a1-opus-r1/record.ts (D), record.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1585",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-record.ts",
+        "line": 124,
+        "title": "`jumped` is also true for mere drift, and one jump widens every line of the run",
+        "evidence": "[ordinary mistake] clockJumped is true as soon as no one offset fits all answers; its comment says 'set, or drifted', the record says only `jumped`. With a drift of 200 ppm over 6 minutes it is true, although every span is right and at most 195 ms wide; 40 ppm stayed false over 7 minutes. The other way round, one real jump of 3 s makes all lines of the run 3 to 6 s wide, also those minutes away between answers that agree, so the run cannot be judged by its times. That is honest, but the reader sees neither when it happened nor how large it was, except by comparing the samples by eye. Proposal: write the largest difference between answers and between which two answers it lay, in place of the word.",
+        "test": "data/s4-4d2-a1-opus-r1/times.ts, times.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1586",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-record-time.ts",
+        "line": 37,
+        "title": "A delay that every line has is not in the span, although the comment says that no delay is assumed",
+        "evidence": "[ordinary mistake] The fastest line of an app start is taken as stamped without delay. If every line is stamped at least 40 ms late, 76 of 84 spans miss the truth by a few ms (8 ms in the first four); at 300 ms all miss it by about 280 ms. The app writes the line directly after reading its clock (dev/harnessLine.ts at 381f8a83), so a few ms are likely and the error of the clock answers covers them; the goal of 0.75 s is not in danger. The same holds for an app start of which only one line, a late one, was seen. Proposal: correct the comment, and name the assumption in the sheet for the two readers.",
+        "test": "data/s4-4d2-a1-opus-r1/times.ts, times.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1587",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-record.ts",
+        "line": 40,
+        "title": "Rule 6 asks whether the server refuses a new call; the record holds only that a block stands",
+        "evidence": "[missing context] Design section 4, rule 6: 'afterwards the server refuses a new call'; the hint has a field for it (newCallRefused). The record has blockStands and the list of calls. A reader sees that a block is in the database and that no new call came, but not whether anybody tried one. blockStands is an inference, and the record does not say so. Either the orchestrator rules that a standing block is enough, and the sheet for the readers says it, or the record says 'a new call was not tried'.",
+        "test": "",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-1588",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-record.ts",
+        "line": 137,
+        "title": "Without the log's own stamp nobody can check or repair a span afterwards",
+        "evidence": "[missing context] The stamp of each line is left out on purpose, because 'the span holds both'. The span is the result of the one calculation in this slice that has never met a real phone. If it is wrong, as in 1581, the measured run cannot be worked out again from its file and must be repeated with two phones and a person. The stamp in seconds since the start, by the phone's clock, names nobody (`phoneAhead` already holds the same kind of number) and costs about 15 characters a line. With it, `t` and the clock samples, each span can be recomputed.",
+        "test": "",
+        "decision": null
+      }
+    ]
+  }
+}

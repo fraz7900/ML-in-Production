@@ -1,0 +1,49 @@
+steady, 3 s ahead
+   jumped=false lines=84 wrong=0 widest right one=71 narrowest=31
+drift 40 ppm (healthy phone)
+   jumped=false lines=84 wrong=0 widest right one=90 narrowest=33
+drift 200 ppm
+   jumped=true lines=84 wrong=0 widest right one=195 narrowest=109
+set back 3 s in the call, samples on both sides
+   jumped=true lines=84 wrong=0 widest right one=6081 narrowest=3077
+set forward 3 s in the call, samples on both sides
+   jumped=true lines=84 wrong=0 widest right one=6072 narrowest=3067
+summer time back 1 h (epoch does not change)
+   jumped=false lines=84 wrong=0 widest right one=69 narrowest=26
+back 3 s and forth again between two answers
+   jumped=false lines=84 wrong=2 widest right one=3071 narrowest=3025
+   WRONG line 41 truth 201000 off by 2970 ms, span only 43 ms wide
+   WRONG line 42 truth 206000 off by 2969 ms, span only 42 ms wide
+forth 3 s and back again between two answers
+   jumped=false lines=84 wrong=0 widest right one=3048 narrowest=29
+set back 3 s after the last answer (last 9 s)
+   jumped=false lines=84 wrong=1 widest right one=3068 narrowest=3029
+   WRONG line 84 truth 416000 off by 2979 ms, span only 42 ms wide
+set forward 3 s before the first answer (app launch to step 7)
+   jumped=false lines=84 wrong=6 widest right one=3065 narrowest=3029
+   WRONG line 1 truth 1000 off by 2981 ms, span only 43 ms wide
+   WRONG line 2 truth 6000 off by 2984 ms, span only 40 ms wide
+   WRONG line 3 truth 11000 off by 2982 ms, span only 42 ms wide
+   WRONG line 4 truth 16000 off by 2983 ms, span only 41 ms wide
+set back 3 s while no answers came for the rest of the run
+   jumped=false lines=84 wrong=24 widest right one=3060 narrowest=3026
+   WRONG line 61 truth 301000 off by 2993 ms, span only 53 ms wide
+   WRONG line 62 truth 306000 off by 2989 ms, span only 57 ms wide
+   WRONG line 63 truth 311000 off by 2993 ms, span only 53 ms wide
+   WRONG line 64 truth 316000 off by 2992 ms, span only 54 ms wide
+every line stamped at least 40 ms late
+   jumped=false lines=84 wrong=76 widest right one=70 narrowest=50
+   WRONG line 1 truth 1000 off by 8 ms, span only 47 ms wide
+   WRONG line 2 truth 6000 off by 8 ms, span only 46 ms wide
+   WRONG line 3 truth 11000 off by 8 ms, span only 46 ms wide
+   WRONG line 4 truth 16000 off by 8 ms, span only 44 ms wide
+every line stamped at least 300 ms late
+   jumped=false lines=84 wrong=84 widest right one=-Infinity narrowest=Infinity
+   WRONG line 1 truth 1000 off by 280 ms, span only 37 ms wide
+   WRONG line 2 truth 6000 off by 280 ms, span only 37 ms wide
+   WRONG line 3 truth 11000 off by 280 ms, span only 34 ms wide
+   WRONG line 4 truth 16000 off by 280 ms, span only 37 ms wide
+one line 4 s late
+   jumped=false lines=84 wrong=0 widest right one=4048 narrowest=28
+computer sleeps 60 s
+   jumped=true lines=84 wrong=0 widest right one=120084 narrowest=60080
