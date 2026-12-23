@@ -178,7 +178,7 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
   });
 
   it("failing and working in turn logs no more than one failure a minute", async () => {
-    await world();
+    lk.present.set((await world()).id, ["a", "b"]);
     for (let second = 0; second < 60; second += 6) {
       lk.state.down = true;
       await expect(at(second)).rejects.toThrow();
