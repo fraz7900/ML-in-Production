@@ -5213,3 +5213,10 @@ six are the recommended options"). The operator's message, quoted:
 - My answer: the reviewer may write its own new scratch files with the file tool and run each step as a short plain command, so that dcg judges every step. If one of those is blocked, that step ends there. No allow code was used.
 - This is not covered by the words of D-162, which speaks of tracked files. Reviewers did the same several times tonight and reported it (for example 458000, 031348, 394012). It is my reading that this is no way around the guard, because every step passes through it. The human can decide otherwise; then I stop it.
 - It does not hold for git commands, deletions, installs, or anything outside the agent's own worktree: those still stop for the human.
+
+## D-323 (2026-12-23, 04:04 EST): agents can now remove their own installed packages (carries out D-316, question 1)
+
+- Channel: relayed by a Claude session on claude2: the user said "Yes" to changing the clean-up tool as proposed in `T-046/scratch-clean-node-modules.md`. The session installed it at 04:04 (its words: 55 tests, a fresh security review passed, three small gaps closed afterwards and only tested).
+- What it allows: `agent-scratch-clean` removes `projects/yaarian/node_modules` and the `node_modules` of the workspaces, in the agent's OWN worktree. It refuses while any process uses the folder, while a node program runs in the project, when a process cannot be inspected, and from inside a sandbox, so Codex agents are refused.
+- New last step in briefs, after the evidence is saved and only when the task is finished: a dry run, then the removal. When it answers "partial", run `npm ci` again. A refusal is reported and never worked around.
+- Not in the fixed review folders (D-321) while they serve reviews. Not in the 55 worktrees of D-309, which is still unanswered: no agent starts or cleans anything there.
