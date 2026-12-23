@@ -29,6 +29,7 @@ export async function terminalAction(db: PoolClient, id: string, me: string, act
   if (!call) return undefined;
   if ((await readAccounts(db, me)).get(me)?.status !== "active") throw new HttpError(401, "unauthorized", true);
   if (call.state === "expired") throw new HttpError(409, "ring_expired", true);
+  if (call.kind !== "friend" && action !== "end") throw new HttpError(409, "conflict");
   if (action !== "end" && (action === "cancel" ? call.caller : call.callee) !== me) throw new HttpError(404, "not_found");
   if (action === "end" && call.state === "ended") return { ...call, cleanupPending: Boolean(await pendingProvisioning(db, id)) };
   throw new HttpError(409, "conflict");
