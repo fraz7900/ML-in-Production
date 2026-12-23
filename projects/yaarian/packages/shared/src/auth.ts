@@ -77,7 +77,9 @@ export type RegisterResponse = z.infer<typeof RegisterResponse>;
  * its sign-in ends. So after every 201 the app keeps the sign-in of that reply and forgets any earlier one. A registration
  * that arrives late names an older account, or none: it can end only an account that was never used, never one in use.
  *
- * A phone whose account is suspended or banned gets 403 `suspended`, whatever it sends.
+ * A registration that is well formed and within the ordinary request limits is then judged in this order: a suspended or
+ * banned account on this phone, 403 `suspended`; too many used accounts made on this phone lately, 429 `rate_limited`, before
+ * the question, so that nobody is asked to give an account up and then refused; then the question or the new account.
  */
 export const EXISTING_ACCOUNT_HEADER = "Existing-Account";
 export const CLOSE_ACCOUNT_HEADER = "Close-Account";
