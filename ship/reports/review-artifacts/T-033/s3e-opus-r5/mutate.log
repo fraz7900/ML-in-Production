@@ -1,0 +1,47 @@
+GREEN none (control): Tests:       102 passed, 102 total
+red   661 the message is not compared: Tests:       2 failed, 100 passed, 102 total
+        661 a report about another message or another call is another report › two messages of the same person: first fails, second works; going back shows the first and Try again sends it
+        661 a report about another message or another call is another report › two messages of the same person: both fail; Try again sends both
+red   661 the call is not compared: Tests:       2 failed, 100 passed, 102 total
+        661 a report about another message or another call is another report › two calls of the same person (on the store): first fails, second starts and works; leaving keeps the first
+        661 a report about another message or another call is another report › two calls of the same person (on the store): both fail; Try again sends both
+red   661 neither (the code of 4ab81c1e): Tests:       4 failed, 98 passed, 102 total
+        661 a report about another message or another call is another report › two messages of the same person: first fails, second works; going back shows the first and Try again sends it
+        661 a report about another message or another call is another report › two messages of the same person: both fail; Try again sends both
+        661 a report about another message or another call is another report › two calls of the same person (on the store): first fails, second starts and works; leaving keeps the first
+        661 a report about another message or another call is another report › two calls of the same person (on the store): both fail; Try again sends both
+red   661 one of the two is enough: Tests:       4 failed, 98 passed, 102 total
+        661 a report about another message or another call is another report › two messages of the same person: first fails, second works; going back shows the first and Try again sends it
+        661 a report about another message or another call is another report › two messages of the same person: both fail; Try again sends both
+        661 a report about another message or another call is another report › two calls of the same person (on the store): first fails, second starts and works; leaving keeps the first
+        661 a report about another message or another call is another report › two calls of the same person (on the store): both fail; Try again sends both
+GREEN 661 a missing message equals any: Tests:       102 passed, 102 total
+red   642 nothing but an equal request is replaced: Tests:       2 failed, 100 passed, 102 total
+        642 a new report from the same screen about the same person › takes the place of the older failed one there
+        661 a report about another message or another call is another report › control: the same message with another reason still takes the place of the older one (642)
+red   642 another screen's report too: Tests:       1 failed, 101 passed, 102 total
+        642 a new report from the same screen about the same person › and only that: a Block there, another screen's report and another person's stay
+red   642 another person's report too: Tests:       1 failed, 101 passed, 102 total
+        642 a new report from the same screen about the same person › and only that: a Block there, another screen's report and another person's stay
+red   641 a screen that goes away hands nothing over: Tests:       10 failed, 92 passed, 102 total
+        621 a failure that a screen says is not yet read › chat, block: the screen goes away without the person: the box says it
+        621 a failure that a screen says is not yet read › profile, block: the screen goes away without the person: the box says it
+        621 a failure that a screen says is not yet read › chat, report: the same
+        621 a failure that a screen says is not yet read › profile, report: the same
+red   the box keeps one report for a person: Tests:       3 failed, 99 passed, 102 total
+        541 the result belongs to the session, not to the screen › a block and two different reports about one person are one notice, and each is sent once
+        661 a report about another message or another call is another report › two messages of the same person: both fail; Try again sends both
+        661 a report about another message or another call is another report › two calls of the same person (on the store): both fail; Try again sends both
+red   Try again sends only the newest: Tests:       4 failed, 98 passed, 102 total
+        541 the result belongs to the session, not to the screen › a block and two different reports about one person are one notice, and each is sent once
+        661 a report about another message or another call is another report › two messages of the same person: both fail; Try again sends both
+        661 a report about another message or another call is another report › two calls of the same person (on the store): both fail; Try again sends both
+        checked and fine › Try again sends exactly the same block and report, once each, also when pressed twice
+red   the panel leaves the message out: Tests:       2 failed, 100 passed, 102 total
+        661 a report about another message or another call is another report › two messages of the same person: first fails, second works; going back shows the first and Try again sends it
+        661 a report about another message or another call is another report › two messages of the same person: both fail; Try again sends both
+GREEN the panel leaves the call out: Tests:       102 passed, 102 total
+red   643 a late success is not unseen: Tests:       1 failed, 101 passed, 102 total
+        a late success is handed on as unseen
+red   644 closing a call reads every screen: Tests:       1 failed, 101 passed, 102 total
+        621 the person reads it by doing something with it › Close on the ended call reads what the call's screen said, and keeps what the chat beneath it said

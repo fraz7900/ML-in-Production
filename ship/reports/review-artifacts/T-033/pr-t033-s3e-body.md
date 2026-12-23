@@ -49,6 +49,8 @@ blocked. The same with a report.
 
 - "Close" on an ended call also counts as reading a report's failure that stands at the bottom of a call screen which
   does not scroll, so the person may not have seen it. Calls are switched off today.
+- If the same person calls a second time, "Close" on the second call also forgets a failed report about the first call
+  (F-T-033-681).
 
 ## Not in this slice, and needed before they are switched on
 
@@ -68,7 +70,7 @@ screen is left. **iOS** has no live region, so the box needs its own announcemen
 - If `block.applied` arrives after a chat has said "We don't know…", the message goes away and nothing replaces it.
 - A chat or profile beneath an incoming call still counts as there: its message is seen after the call.
 - A "Try again" that fails gives no new message; the box stays and the button is enabled again.
-- After going back and opening the chat again, the box still doubts a report that was since sent with another reason (662).
+- After going back and opening the chat again, the box still doubts a report that was since sent with another reason (662); the same if both were sent one right after the other (682).
 - The box can come back once after "Close" if the chat says the same failure (663).
 
 ## Tests
@@ -77,7 +79,7 @@ screen is left. **iOS** has no live region, so the box needs its own announcemen
   `70003b7f`), for round 2 the reviewer's 623 test with my own for 621, 622 and 624 (9 red at `6e48b50a`), and for the
   last correction 641 (three cases), 642 and 643 (at `a37a6c4d`; the 644 test was green there, it was only missing). In the red commit `e9824977` the 642 test presses a chip that does
   not exist, so it fails there for the wrong reason; `4ab81c1e` corrects the label, and the corrected test was run red
-  against the old code.
+  against the old code. The tests for two messages and two calls (661) are red at `3f2ce5f6` and green at `ef354c3e`.
 - **Three tests turned round by D-360** (`t033-s3e-safety-notice.test.ts`): "Back on the chat", "Back on a profile" and
   "another tab: the profile is left". Old rule: leaving by Back or another tab counted as reading, so no box followed.
   New rule: going back is not reading, so the box says it.
@@ -87,7 +89,7 @@ screen is left. **iOS** has no live region, so the box needs its own announcemen
   tests with real React, run from a scratch folder at `4ab81c1e`. Rounds 1 and 2: 19 of 19 pass (only the quoted words
   changed). Round 3: 13 of 14; the one that fails ("the plain case") expects no word after Back, the rule D-360 replaced.
 - Each of 641 to 645 broken on purpose (for 641 each of the three places, for 645 box and screen): each turned a test red.
-- Typecheck, lint, mobile tests (147 suites, 1994 passed, 10 todo) and `bash scripts/check.sh` pass.
+- Typecheck, lint, mobile tests (147 suites, 1999 passed, 10 todo) and `bash scripts/check.sh` pass.
 
 ## Try on a phone (nothing here was)
 
@@ -101,7 +103,7 @@ screen is left. **iOS** has no live region, so the box needs its own announcemen
 
 ## Size
 
-Last correction: about 185 changed lines (120 tests, 54 app, mostly removed, 9 docs). The whole slice: about 1890, far
+Last correction: 92 lines added and 5 removed, 88 of them tests. The whole slice: 1923 added and 55 removed, far
 over the 400 of `PROJECT.md`.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
