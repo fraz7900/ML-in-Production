@@ -40,7 +40,6 @@ import {
   removeReverseMapping,
   verifyReversePortsFree,
   type ExecAdb,
-  type ExecResult,
   type PhoneInfo,
 } from "./phone-test-phones.js";
 import {

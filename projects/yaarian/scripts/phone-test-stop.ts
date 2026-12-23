@@ -18,7 +18,6 @@ import {
   phoneFingerprint,
   readReverseMappings,
   type ExecAdb,
-  type ExecResult,
 } from "./phone-test-phones.js";
 
 export const STOP_SIGTERM_WAIT_MS = 10_000;
