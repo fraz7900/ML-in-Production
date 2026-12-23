@@ -238,9 +238,11 @@ describe.skipIf(skipDbTests)("T-041 S4b: token and join check by the kind of the
       await sql("ALTER TABLE calls DROP CONSTRAINT IF EXISTS calls_talk_request_binding_fkey, DROP CONSTRAINT IF EXISTS calls_kind_check");
       await sql("UPDATE calls SET kind = 'future' WHERE id = $1", [call.callId]);
     }
-    expect((await ask(call, call.caller)).body.token).toBeUndefined();
-    expect(await join(call, call.callee)).toBe("denied");
+    // Such a call has no deadline yet, so this first request ends it. After that it is refused as any ended call is,
+    // before its kind is read.
     expect(await ask(call, call.caller)).toEqual(refused(reason));
+    expect(await join(call, call.callee)).toBe("denied");
+    expect(await ask(call, call.caller)).toEqual(refused("not_accepted"));
   });
 
   it("S4b-4: open, an unknown kind and a friend call without its friendship are refused without reading a fact", async () => {

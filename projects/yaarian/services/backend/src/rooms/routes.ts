@@ -55,8 +55,9 @@ export function registerRooms(app: FastifyInstance, services: Services): void {
         throw new HttpError(403, "not_accepted", true, call.kind === "friend" ? undefined : "other_session");
       }
       if (fresh.cleanupPending) throw new HttpError(503, "internal", true);
-      // The expiry above may have ended the call: refused as the plain read refuses it.
-      refuseEndedCall(fresh);
+      // The expiry above may have ended a friend call: refused as the plain read refuses it, so a ring that ran out names no
+      // block or suspension that came after it. The other kinds' decision below answers with one word anyway.
+      if (fresh.kind === "friend") refuseEndedCall(fresh);
       const eligibility = await roomDecision(db, services, "token",
         { call: fresh, friendship, accounts, now, callState: fresh.state, requesterIsParticipant: true, sessionAllowed });
       if (!eligibility.eligible) throw roomRefusal(fresh.kind, eligibility.reason, accounts.get(me)!);
