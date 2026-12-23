@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "6c88caa0c97d44db03daeed785376bcf124f5cd3",
+  "base": "ee4a99002a6db01c7d591b1a9b01732fb9b5a8e9",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "fe91424d-b985-45be-91b9-86e4bbcd7184"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T09:06:02.129275+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 6c88caa0c97d44db03daeed785376bcf124f5cd3 (base ee4a99002a6db01c7d591b1a9b01732fb9b5a8e9, PR #205). No BLOCKER or MAJOR; four new MINOR findings, 541 to 544, all about the tests. The value reaches server memory through readAccounts (SELECT *), but no code passes a whole account row on: replies and events are parsed strictly, the room token takes only the handle, errors and log lines are fixed codes, and a kept report holds no account row. A probe with the column set on every account also walked what the author's journey leaves out (v2 and v3 consent routes, v2 and v3 sockets, six push kinds, refusals, the stored report row) and found neither the time nor the name, also in milliseconds or base64. Migration 028 on 200,000 accounts took 1.7 ms and rewrote nothing. Of 18 broken copies, the tests fail on 12 and stay green on 6, which are findings 541 to 543. Older assertions are kept word for word.",
+    "findings": [
+      {
+        "id": "F-T-041-541",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/account-created-at-privacy.test.ts",
+        "line": 72,
+        "title": "The privacy journey skips routes that the brief's words cover",
+        "evidence": "[ordinary mistake] The brief asks for every route that shows an account, a friend, a request, a chat or a call. The journey skips the v2 consent routes (always on), the v3 ones, sockets on yaarian.v2 and v3, and every refusal, and does not assert that the friend.request.accepted, consent.mutual and call.missed pushes occur. A copy whose v2 consent reply carries the whole account row leaves the journey green. MINOR and not MAJOR: the behaviour holds (the probe walks these paths and finds nothing), and an extra key in the v2 or v3 consent reply already fails the strict parsing in consent-receipts.test.ts and consent-v3-routes.test.ts (38 failures). Fix: take the paths of the saved probe into the journey.",
+        "test": "data/s4a-opus-r1/s4a-uncovered-paths.probe.test.ts (green at this head, red on leak_v2_route); data/s4a-opus-r1/mutants.py, copy leak_v2_route",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-542",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/account-created-at-privacy.test.ts",
+        "line": 140,
+        "title": "The journey sees the time only as an ISO date or under its name",
+        "evidence": "[ordinary mistake] Only the text 1998-03-04 and the name email_confirmed are searched, and base64 is decoded only for the room token payload. Copies that add the time to the friendships reply as milliseconds without a name, or the whole row as base64, leave the test green. Small risk: code that reads the column by name fails the source scan. Fix: search for the epoch digits too, and decode base64 runs, as leaks() in the saved probe does.",
+        "test": "data/s4a-opus-r1/mutants.py, copies leak_ms_unnamed and leak_base64 (both green); the probe's 'the search itself finds the value in every form'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-543",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/email-confirmed-at.test.ts",
+        "line": 17,
+        "title": "The writer scan does not state its limit, and its comment is wrong",
+        "evidence": "[ordinary mistake] The comment says a statement cannot write the column without the bare name. A name built from parts, UPDATE accounts SET ${[\"email\",\"confirmed\",\"at\"].join(\"_\")} = now(), does so and passes the scan, the upgrade test and the journey. The scan also does not read .mjs, .cjs or .mts files under src/, and nothing outside src/ (scripts/, later migrations). Only src/ was asked for, so the scope is right. Fix: state these limits in the comment and add the three file endings.",
+        "test": "data/s4a-opus-r1/mutants.py, copies writer_built_name, writer_mjs and writer_scripts (all green)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-544",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/account-created-at-privacy.test.ts",
+        "line": 105,
+        "title": "The old test title now says less than the test does, and line 3 says more",
+        "evidence": "[ordinary mistake] 'is in no own-profile, other-profile or discovery response' now also covers requests, chat, consent, a call, a token, a report, a block, events, pushes and logs, so a failure there is reported under a profile title. Line 3 says 'any later reply', which the journey does not reach (541). Fix: move the journey into its own test with its own title, and name in line 3 what is covered.",
+        "test": "by reading; every failing leak copy in data/s4a-opus-r1/mutants-result.json is reported under this title",
+        "decision": null
+      }
+    ]
+  }
+}
