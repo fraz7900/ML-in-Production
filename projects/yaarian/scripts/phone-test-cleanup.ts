@@ -1,6 +1,10 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
+import { Client } from "pg";
+
+import type { AdminDbClient } from "./e2e-backend.js";
+
 export const DB_NAME_RE = /^yaarian_e2e_[0-9a-f]{24}$/;
 
 export interface ProcessRecord {
@@ -100,6 +104,23 @@ export function isSameProcess(
 ): boolean {
   const current = readStartTime(record.pid);
   return current !== null && current === record.startTime;
+}
+
+export async function dropIsolatedDatabase(
+  database: string,
+  createAdminClient: (connectionString: string) => AdminDbClient = (connectionString) =>
+    new Client({ connectionString, connectionTimeoutMillis: 2_500 }),
+): Promise<void> {
+  if (!DB_NAME_RE.test(database)) {
+    throw new Error("Refusing to drop database with unexpected name.");
+  }
+  const admin = createAdminClient("postgresql://yaarian:yaarian_dev_only@127.0.0.1:5432/postgres"); // pragma: allowlist secret
+  try {
+    await admin.connect();
+    await admin.query(`DROP DATABASE "${database}"`);
+  } finally {
+    await admin.end();
+  }
 }
 
 const JWT_RE = /eyJ[A-Za-z0-9_.-]{10,}/g;

@@ -4,17 +4,17 @@ import { createServer } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
-import { Client } from "pg";
-
-import type { AdminDbClient } from "./e2e-backend.js";
 import {
   DB_NAME_RE,
+  dropIsolatedDatabase,
   isSameProcess,
   readRunNote,
   sanitizeText,
   writeRunNote,
 } from "./phone-test-cleanup.js";
 import type { ExecResult } from "./phone-test-phones.js";
+
+export { dropIsolatedDatabase };
 
 const yaarianDir = fileURLToPath(new URL("../", import.meta.url));
 const livekitScript = fileURLToPath(new URL("./phone-test-livekit.sh", import.meta.url));
@@ -103,23 +103,6 @@ export async function startMetroProcess(port = 8081): Promise<MetroHandle> {
   }
   await stop();
   throw new Error("Metro did not become ready on 127.0.0.1:8081.");
-}
-
-export async function dropIsolatedDatabase(
-  database: string,
-  createAdminClient: (connectionString: string) => AdminDbClient = (connectionString) =>
-    new Client({ connectionString, connectionTimeoutMillis: 2_500 }),
-): Promise<void> {
-  if (!DB_NAME_RE.test(database)) {
-    throw new Error("Refusing to drop database with unexpected name.");
-  }
-  const admin = createAdminClient(`postgresql://yaarian:yaarian_dev_only@${host}:5432/postgres`); // pragma: allowlist secret
-  try {
-    await admin.connect();
-    await admin.query(`DROP DATABASE "${database}"`);
-  } finally {
-    await admin.end();
-  }
 }
 
 export async function stopFromNote(deps: StopDeps): Promise<number> {
