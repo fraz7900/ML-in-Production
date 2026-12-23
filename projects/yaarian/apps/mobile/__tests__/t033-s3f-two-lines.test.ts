@@ -163,6 +163,20 @@ describe("602 Try again sends what the box holds and drops no other failure", ()
   });
 });
 
+test("683 a report about the person and one about a message of theirs are two reports", async () => {
+  const w = world();
+  const target = { accountId: SAM, context: "chat" } as const;
+  const general = panel(w, { target });
+  general.sendReport();
+  await w.fail(0);
+  const message = panel(w, { target: { ...target, messageId: "msg_AAAAAAAAAAAAAAAAAAAAAA" as MessageId } });
+  message.sendReport();
+  await w.succeed(1);
+  general.leave();
+  message.leave();
+  expect(held(w)).toEqual([{ kind: "report", report: w.sent[0]!.input }]);
+});
+
 describe("561 the block and the report each have a line of their own", () => {
   test.each(["chat", "profile", "call"] as const)("on the %s screen a received report leaves the failed block said, block first", async (context) => {
     const w = world();
