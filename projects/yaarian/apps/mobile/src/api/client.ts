@@ -78,6 +78,33 @@ const NO_CONTENT = 204;
 const HTTP_UNAUTHORIZED = 401;
 /** How long a 401 may keep its request open while the body is read. */
 const UNAUTHORIZED_BODY_LIMIT_MS = 10_000;
+/** How long a block or a report is waited for; then it fails as if the connection were lost (F-T-033-623). */
+export const SAFETY_ANSWER_LIMIT_MS = 30_000;
+
+export type SafetyRequest = { kind: "block"; accountId: AccountId } | { kind: "report"; report: Report };
+type LateListener = (request: SafetyRequest) => void;
+
+/** Waits for a block or a report only so long. The request itself runs on, so that a late success is still heard. */
+function answeredInTime(sending: Promise<void>, onLate: () => void): Promise<void> {
+  return new Promise((resolve, reject) => {
+    let givenUp = false;
+    const timer = setTimeout(() => {
+      givenUp = true;
+      reject(new ApiError("network", 0));
+    }, SAFETY_ANSWER_LIMIT_MS);
+    sending.then(
+      () => {
+        clearTimeout(timer);
+        if (givenUp) onLate();
+        resolve();
+      },
+      (error: unknown) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
 
 /** Headers the client itself pins; a caller's header of the same name, in any letter case, is dropped. */
 const PINNED_HEADERS: ReadonlySet<string> = new Set(["accept", "content-type", "authorization"]);
@@ -151,6 +178,8 @@ async function rejectedRequest(response: Response, token: string, handlers: Unau
  */
 export class ApiClient {
   private readonly options: ApiClientOptions;
+  /** Told when a block or a report that was given up on has been accepted after all. */
+  readonly lateSuccess = new Set<LateListener>();
 
   constructor(options: ApiClientOptions) {
     this.options = options;
@@ -380,10 +409,15 @@ export class ApiClient {
   }
 
   async block(input: unknown): Promise<void> {
-    return await this.request({ method: "POST", path: PATHS.blocks, body: Block.parse(input), response: null });
+    const body = Block.parse(input);
+    const sending = this.request<void>({ method: "POST", path: PATHS.blocks, body, response: null });
+    const request = { kind: "block", accountId: body.accountId } as const;
+    return await answeredInTime(sending, () => this.lateSuccess.forEach((listener) => listener(request)));
   }
 
   async report(input: unknown): Promise<void> {
-    return await this.request({ method: "POST", path: PATHS.reports, body: Report.parse(input), response: null });
+    const report = Report.parse(input);
+    const sending = this.request<void>({ method: "POST", path: PATHS.reports, body: report, response: null });
+    return await answeredInTime(sending, () => this.lateSuccess.forEach((listener) => listener({ kind: "report", report })));
   }
 }

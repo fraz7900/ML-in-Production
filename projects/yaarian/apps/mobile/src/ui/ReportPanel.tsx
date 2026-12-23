@@ -1,11 +1,12 @@
 import type { AccountId, CallId, MessageId, ReportCategory, ReportContext } from "@yaarian/shared";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 
 import { ApiError } from "../api/errors";
 import { errorText } from "../viewmodel/errorText";
 import type { ApiClient } from "../api/client";
 import { BLOCK_FAILED_TEXT, runBlock } from "../viewmodel/block";
+import { keyOf, personOf, type BlockPeer, type SafetyOutbox, type SafetyRequest } from "../viewmodel/safetyOutbox";
 import { Button, Chip, Notice, Row } from "./kit";
 
 const CATEGORIES: readonly { value: ReportCategory; label: string }[] = [
@@ -27,6 +28,20 @@ export interface SafetyTarget {
   callId?: CallId;
 }
 
+/** Says whether these controls are still on screen for `accountId`, so that they can say what became of a request. */
+function useShownFor(accountId: AccountId): (asked: AccountId) => boolean {
+  const mounted = useRef(true);
+  const shown = useRef(accountId);
+  shown.current = accountId;
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  return (asked) => mounted.current && shown.current === asked;
+}
+
 /** Report and block, offered on a profile, a chat and a call. */
 export function SafetyPanel({
   api,
@@ -35,6 +50,9 @@ export function SafetyPanel({
   onBlockStart,
   onBlockFailed,
   blockPeer,
+  name = null,
+  outbox = null,
+  blockFailureSeen,
 }: {
   api: ApiClient;
   target: SafetyTarget;
@@ -44,47 +62,102 @@ export function SafetyPanel({
   /** The block request failed after `onBlockStart` already ended the call (this panel may be gone): say so. */
   onBlockFailed?: () => void;
   /** The call controller's Block (call stops first, then the one request). When given, Block goes through it only. */
-  blockPeer?: (accountId: AccountId) => Promise<"ok" | "failed">;
+  blockPeer?: BlockPeer;
+  /** The person's handle, for the notice of a request that fails after this screen is gone. */
+  name?: string | null;
+  /** The session's box for such requests (F-T-033-541). */
+  outbox?: SafetyOutbox | null;
+  /** Given where the caller itself decides whether a failed Block is seen (a call, whose screen changes as it stops). */
+  blockFailureSeen?: () => boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<ReportCategory | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const run = async (action: () => Promise<void>, done: string, after?: () => void) => {
+  const shownFor = useShownFor(target.accountId);
+  const onBlockedRef = useRef(onBlocked);
+  onBlockedRef.current = onBlocked;
+  /** The request whose failure the notice below is about. */
+  const failed = useRef<string | null>(null);
+  const say = (text: string, failure: SafetyRequest | null = null) => {
+    failed.current = failure === null ? null : keyOf(failure);
+    setNotice(text);
+  };
+  useEffect(
+    () =>
+      outbox?.onSent((request, unseen) => {
+        if (failed.current === keyOf(request)) {
+          failed.current = null;
+          setNotice(null); // it has worked since: the old failure is not true any more
+        }
+        // A success nobody else acts on does here what a successful Block does here.
+        if (unseen && request.kind === "block" && shownFor(request.accountId)) onBlockedRef.current();
+      }),
+    [outbox], // `shownFor` and the refs read what is shown at the time
+  );
+
+  const screen = target.context;
+  // This screen goes away, whoever took it away: what it was saying goes to the box (D-360).
+  useEffect(() => () => outbox?.gone(screen), [outbox, screen]);
+
+  /** A request failed: this panel says it while it can, else the session's box does. A call holds its own Block. */
+  const unread = (request: SafetyRequest, since: number) => {
+    if (request.kind === "block" && blockFailureSeen?.() === true) return;
+    if (shownFor(personOf(request))) outbox?.show(request, name, since, screen);
+    else outbox?.keep(request, name, since);
+  };
+
+  /**
+   * A success is acted on here only while the person it is about is shown (F-T-033-586). Otherwise whoever shows them
+   * now is told; a call (`blockFailureSeen`) has nothing to leave.
+   */
+  const succeeded = (request: SafetyRequest, done: string, after?: () => void) => {
+    const seen = shownFor(personOf(request));
+    outbox?.sent(request, !seen && blockFailureSeen === undefined);
+    say(done);
+    if (seen) after?.();
+  };
+
+  /** The server's own `block.applied` came first: the Block worked, whatever its answer says (F-T-033-622). */
+  const applied = (request: SafetyRequest, since: number) => outbox?.deliveredAfter(keyOf(request), since) === true;
+
+  const run = async (request: SafetyRequest, action: () => Promise<void>, done: string, after?: () => void) => {
+    const since = outbox?.started(request) ?? 0;
     try {
       await action();
-      setNotice(done);
-      after?.();
     } catch (error) {
-      setNotice(error instanceof ApiError ? errorText(error.code) : errorText("internal"));
+      if (!applied(request, since)) {
+        say(error instanceof ApiError ? errorText(error.code) : errorText("internal"), request);
+        unread(request, since);
+        return;
+      }
     }
+    succeeded(request, done, after);
   };
 
-  const blockThroughController = async (block: NonNullable<typeof blockPeer>) => {
-    if ((await block(target.accountId)) === "failed") {
+  const blockThroughController = async (block: BlockPeer) => {
+    const request = { kind: "block", accountId: target.accountId } as const;
+    const since = outbox?.started(request) ?? 0;
+    if ((await block(request.accountId)) === "failed" && !applied(request, since)) {
       onBlockFailed?.();
-      setNotice(BLOCK_FAILED_TEXT);
+      say(BLOCK_FAILED_TEXT, request);
+      unread(request, since);
       return;
     }
-    setNotice("Blocked.");
-    onBlocked();
+    succeeded(request, "Blocked.", onBlocked);
   };
 
-  const submitReport = () =>
-    category === null
-      ? Promise.resolve()
-      : run(
-          () =>
-            api.report({
-              targetAccountId: target.accountId,
-              context: target.context,
-              category,
-              ...(target.messageId === undefined ? {} : { messageId: target.messageId }),
-              ...(target.callId === undefined ? {} : { callId: target.callId }),
-            }),
-          "Thanks, we received your report.",
-          () => setOpen(false),
-        );
+  const submitReport = () => {
+    if (category === null) return Promise.resolve();
+    const report = {
+      targetAccountId: target.accountId,
+      context: target.context,
+      category,
+      ...(target.messageId === undefined ? {} : { messageId: target.messageId }),
+      ...(target.callId === undefined ? {} : { callId: target.callId }),
+    };
+    return run({ kind: "report", report }, () => api.report(report), "Thanks, we received your report.", () => setOpen(false));
+  };
 
   return (
     <View style={{ gap: 8 }}>
@@ -97,11 +170,13 @@ export function SafetyPanel({
             blockPeer !== undefined
               ? void blockThroughController(blockPeer)
               : void run(
+              { kind: "block", accountId: target.accountId },
               () => runBlock({ ...(onBlockStart === undefined ? {} : { onBlockStart }), block: () => api.block({ accountId: target.accountId }).catch((failure: unknown) => {
                   onBlockFailed?.();
                   throw failure;
-                }), onBlocked }),
+                }), onBlocked: () => undefined }),
               onBlockStart === undefined ? "Blocked." : "Blocked. The call was ended.",
+              onBlocked,
             )
           }
         />
