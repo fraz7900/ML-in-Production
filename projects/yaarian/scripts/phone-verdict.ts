@@ -6,7 +6,7 @@
  * and how far apart, not what was so at every moment.
  */
 import {
-  atMost, callOf, eachPhone, fail, firstTap, join, pass, sinceUntil, unknown, worst,
+  atMost, callOf, closedByTap, eachPhone, fail, firstTap, join, mayLie, moment, pass, sinceUntil, surelyLies, unknown, worst,
   type Call, type Dump, type Evidence, type Fact, type PhoneEvidence, type RuleResult, type Span, type Verdict,
 } from "./phone-fact.js";
 import { callRules } from "./phone-rules-call.js";
@@ -18,7 +18,8 @@ const MAX_DUMP_GAP_MS = 5_000;
 const BEFORE_TAP_MS = 5_000;
 const RELEASE_MS = 5_000;
 const MIC_WAIT_MS = 10_000;
-const RELEASE_HOLE_MS = 2_500;
+/** Two looks at the phone: two dumps of 1.5 s and a pause of 1 s between them. */
+const RELEASE_HOLE_MS = 4_000;
 const PHONE_WIDE = "(mode and speaker are the whole phone's, not only this app's)";
 
 type Which = "main" | "block";
@@ -27,10 +28,10 @@ const CABLE = "leave the cable in and do not touch the sound settings";
 const off = ({ audio }: Dump) => audio.recording === "no" && audio.mode === "normal";
 const on = ({ audio }: Dump) => audio.recording === "yes" || audio.mode === "communication";
 const unread = ({ audio }: Dump) => audio.recording === "unknown" || audio.mode === "unknown";
-/** The longest stretch from `from` to `to` in which no dump ended. */
+/** The longest time from `from` to `to` without a look: a dump looked at SOME moment between its start and its end. */
 const hole = (dumps: readonly Dump[], from: number, to: number) => {
-  const times = [from, ...dumps.map((d) => Math.min(d.to, to)), to];
-  return Math.max(...times.slice(1).map((at, i) => at - times[i]!));
+  const looks = [moment(from), ...dumps, moment(to)];
+  return Math.max(...looks.slice(1).map((look, i) => Math.min(look.to, to) - Math.max(looks[i]!.from, from)));
 };
 const seconds = (ms: number) => (ms / 1000).toFixed(1);
 
@@ -38,14 +39,21 @@ const seconds = (ms: number) => (ms / 1000).toFixed(1);
 function duringCall(phone: PhoneEvidence, tap: Span | undefined): Fact {
   const { connected, ended } = callOf(phone.stream, phone.calls.main);
   if (!connected || !ended) return unknown("the time of the call is not known", CABLE);
-  const from = connected.at.to + SETTLE_MS;
-  const to = Math.min(tap?.from ?? Infinity, ended.at.from);
-  const during = phone.dumps.filter((d) => d.from >= from && d.to <= to);
-  const bad = during.filter(({ audio }) => audio.recording === "no" || audio.speakerOff === "no" || audio.mode === "normal" || audio.mode === "other");
+  const from = { from: connected.at.from + SETTLE_MS, to: connected.at.to + SETTLE_MS };
+  const to = { from: Math.min(tap?.from ?? Infinity, ended.at.from), to: Math.min(tap?.to ?? Infinity, ended.at.to) };
+  const next = nextCall(phone, phone.calls.main);
+  const seen = phone.dumps.filter((d) => d.to <= next);
+  const during = seen.filter((d) => surelyLies(d, from, to));
+  const wrong = ({ audio }: Dump) => audio.recording === "no" || audio.speakerOff === "no" || audio.mode === "normal" || audio.mode === "other";
+  const bad = during.filter(wrong);
   if (bad.length > 0) return fail(`${bad.length} of ${during.length} dumps show no recording, another mode or the speaker on ${PHONE_WIDE}`);
-  const unclear = during.filter(({ audio }) => [audio.recording, audio.speakerOff, audio.mode].includes("unknown")).length;
+  // A dump that only may lie inside blocks PASS, except the release at the very end, after which it stays off.
+  const release = (d: Dump) => d.to > to.from && d.audio.speakerOff !== "no" && seen.some((l) => l.from > d.from) && seen.every((l) => l.from <= d.from || off(l));
+  const edge = seen.filter((d) => mayLie(d, from, to) && !surelyLies(d, from, to));
+  if (edge.some((d) => (wrong(d) || unread(d)) && !release(d))) return unknown("a dump at the start or the end of the talking does not fit", CABLE);
+  const unclear = during.filter(unread).length + during.filter(({ audio }) => audio.speakerOff === "unknown").length;
   if (unclear > 0) return unknown(`${unclear} of ${during.length} dumps were not understood`, "note the phone's Android version and report it");
-  const apart = hole(during, from, to);
+  const apart = hole(during, from.to, to.to);
   if (during.length === 0 || apart > MAX_DUMP_GAP_MS) return unknown(`no dump for ${Math.round(apart / 1000)} s of the call`, CABLE);
   return pass(`in ${during.length} dumps, at most ${seconds(apart)} s apart: recording, communication mode, speaker off ${PHONE_WIDE}`);
 }
@@ -57,19 +65,22 @@ const nextCall = ({ stream }: PhoneEvidence, c: number) =>
 const RANK: Partial<Record<string, number>> = { calling: 1, ringing: 1, connecting: 2, connected: 3, ended: 4, blocked: 5 };
 const unbroken = ({ phases }: Call) => {
   const ranks = phases.flatMap(({ line }) => RANK[line.p] ?? []);
-  return ranks.every((rank, i) => i === 0 || rank > ranks[i - 1]!) && phases.every(({ line }) => line.why !== "lost");
+  return ranks.every((rank, i) => i === 0 || rank > ranks[i - 1]!);
 };
 
 /** The phone that tapped says "local", the other one "remote"; and there is exactly one that tapped. */
 function whoEnded(evidence: Evidence, which: Which, b: "end" | "block"): Fact {
+  const tap = firstTap(evidence, which, b);
   const calls = evidence.phones.map((phone) => callOf(phone.stream, phone.calls[which]));
   const again = `tap ${b === "end" ? "End" : "Block"} once, on one phone, while both show the call`;
-  if (calls.some((call) => !unbroken(call))) return unknown("the lines of the call do not show one unbroken call", again);
+  const closed = calls.map((call) => closedByTap(call, tap, b));
+  if (calls.some((call, i) => !unbroken(call) || (closed[i] !== null && closed[i] !== "PASS"))) return unknown("the lines of the call do not show one unbroken call", again);
   const tappers = calls.filter((call) => call.liveTap(b)).length;
   const words = calls.map((call) => call.ended?.line.why);
-  const fit = calls.every((call, i) => words[i] === (call.liveTap(b) ? "local" : "remote"));
+  const fit = calls.every((call, i) => closed[i] === "PASS" || words[i] === (call.liveTap(b) ? "local" : "remote"));
   if (calls.length !== 2 || tappers !== 1 || !fit) return unknown(`${tappers} phones tapped, and the call ended as ${words.join(" and ")}`, again);
-  return pass("ended by the one phone that tapped");
+  const lost = closed.indexOf("PASS");
+  return pass(`ended by the one phone that tapped${lost < 0 ? "" : `; phone ${lost + 1} wrote "lost" just after the tap`}`);
 }
 
 /** Rules 5 and 6 on one phone: on before the tap, ended and off within 5 s after it, and off still. */
@@ -93,17 +104,18 @@ function released(phone: PhoneEvidence, which: Which, tap: Span, button: string)
     : unknown(`it is not clear that call ${c} ended within 5 s of the tap`, again);
 
   const horizon = tap.from + MIC_WAIT_MS;
-  const after = seen.filter((d) => d.from >= tap.to && d.from < horizon);
+  const until = tap.to + MIC_WAIT_MS;
+  const after = seen.filter((d) => d.from >= tap.to && d.from < until);
   const first = after.find(off);
   // Still on after the limit, or on again after it was off.
-  const late = after.find((d) => on(d) && (d.from >= tap.to + RELEASE_MS || (first !== undefined && d.from >= first.to)));
+  const late = after.find((d) => on(d) && d.from < horizon && (d.from >= tap.to + RELEASE_MS || (first !== undefined && d.from >= first.to)));
   if (late) return [wasOn, ended, fail(`microphone or call mode on ${seconds(late.from - tap.from)} s after the ${button} tap`)];
   const inLimit = first !== undefined && first.to <= tap.from + RELEASE_MS;
   const rest = first ? after.filter((d) => d.from >= first.from) : [];
-  const clear = seen.filter((d) => d.to >= tap.to && d.from < horizon && !unread(d));
-  const apart = hole(clear, tap.to, horizon);
+  const clear = seen.filter((d) => d.to >= tap.to && d.from < until && !unread(d));
+  const apart = hole(clear, tap.to, until);
   const microphone = !inLimit ? unknown(`no clear sign within 5 s of the ${button} tap that the microphone was released`, again)
-    : next < horizon ? unknown("the next call began before 10 s were over", "wait 15 s before you call again")
+    : next < until ? unknown("the next call began before 10 s were over", "wait 15 s before you call again")
     : !rest.every(off) || apart > RELEASE_HOLE_MS ? unknown("not every dump up to 10 s after the tap shows it off", again)
     : pass(`released ${seconds(first.to - tap.from)} s after the ${button} tap, off in ${rest.length} dumps at most ${seconds(apart)} s apart`);
   return [wasOn, ended, microphone];
@@ -124,8 +136,9 @@ function staysOff(phone: PhoneEvidence, which: Which): Fact {
   if (!ended) return unknown(`the end of call ${c} is not known`, again);
   const next = nextCall(phone, c);
   const until = ended.at.from + MIC_WAIT_MS + MAX_DUMP_GAP_MS;
-  const possibly = phone.dumps.filter((d) => d.to > ended.at.from + MIC_WAIT_MS && d.from < until && d.to <= next);
-  const late = possibly.filter((d) => d.from >= ended.at.to + MIC_WAIT_MS);
+  const after = { from: ended.at.from + MIC_WAIT_MS, to: ended.at.to + MIC_WAIT_MS };
+  const possibly = phone.dumps.filter((d) => mayLie(d, after, moment(until)) && d.to <= next);
+  const late = possibly.filter((d) => surelyLies(d, after, moment(Infinity)));
   if (late.some((d) => d.audio.recording === "yes")) return fail(`microphone on 10 s after call ${c}`);
   if (late.length === 0 || possibly.some((d) => d.audio.recording !== "no")) return unknown(`no clear dump 10 s after call ${c}`, again);
   return pass(`microphone off in ${late.length} dumps 10 s after call ${c}`);
@@ -137,7 +150,8 @@ function server(answer: boolean | null | undefined, yes: string, no: string): Fa
   return unknown(`the server was not heard on whether ${yes}`, "keep the server running until the verdict is shown");
 }
 
-export function phoneVerdict(evidence: Evidence): { verdict: Verdict; rules: RuleResult[] } {
+/** The result is a HINT (D-450): the readers judge the run. */
+export function phoneVerdict(evidence: Evidence): { verdict: Verdict; note: string; rules: RuleResult[] } {
   const tap = firstTap(evidence, "main", "end");
   const said = evidence.server;
   const rules = [
@@ -149,5 +163,9 @@ export function phoneVerdict(evidence: Evidence): { verdict: Verdict; rules: Rul
       server(said.newCallRefused, "the server refused a new call", "after Block the server still allowed a new call")]),
     join(7, eachPhone(evidence, (phone) => [staysOff(phone, "main"), staysOff(phone, "block")])),
   ];
-  return { verdict: worst(rules.map((r) => r.verdict)), rules };
+  return {
+    verdict: worst(rules.map((r) => r.verdict)),
+    note: "Two reviewers decide with the recorded numbers.",
+    rules: rules.map((r) => ({ ...r, sentence: `Hint: ${r.sentence}` })),
+  };
 }

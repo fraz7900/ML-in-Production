@@ -53,6 +53,11 @@ export function eachPhone(evidence: Evidence, facts: (phone: PhoneEvidence) => F
   });
 }
 
+/** What MAY lie inside a stretch counts against PASS; only what certainly lies inside it counts for a FAIL. */
+export const mayLie = (item: Span, from: Span, to: Span) => item.to >= from.from && item.from <= to.to;
+export const surelyLies = (item: Span, from: Span, to: Span) => item.from >= from.to && item.to <= to.from;
+export const moment = (t: number): Span => ({ from: t, to: t });
+
 export const sinceUntil = (a: Span, b: Span): Span => ({ from: b.from - a.to, to: b.to - a.from });
 export const atLeast = (span: Span, ms: number): Verdict => (span.from >= ms ? "PASS" : span.to < ms ? "FAIL" : "UNKNOWN");
 export const atMost = (span: Span, ms: number): Verdict => (span.to <= ms ? "PASS" : span.from > ms ? "FAIL" : "UNKNOWN");
@@ -88,15 +93,31 @@ export function firstTap(evidence: Evidence, which: "main" | "block", b: "end" |
 }
 
 /**
- * The end of the talking on this phone's clock, as a span: its own tap is exact; the other phone's tap comes
- * over the computer's clock; without a tap it is the end of the call. Undefined: the call has no start or end.
+ * The end of the talking on this phone's clock, as a span: the first tap ends it. Its own tap is exact; the other
+ * phone's comes over the computer's clock; without a tap it is the end of the call. Undefined: the call has no start or end.
  */
 export function talkEnd(call: Call, tap: Span | undefined, own: Of<"tap"> | undefined): Span | undefined {
   const { connected, ended } = call;
   if (!connected || !ended) return undefined;
   const cap = (t: number) => Math.min(t, ended.line.t);
-  if (own) return { from: cap(own.line.t), to: cap(own.line.t) };
-  if (!tap) return { from: ended.line.t, to: ended.line.t };
+  const mine = own ? own.line.t : Infinity;
+  if (!tap || (own && tap.from === own.at.from && tap.to === own.at.to)) return moment(cap(mine));
   const after = sinceUntil(connected.at, tap);
-  return { from: cap(connected.line.t + after.from), to: cap(connected.line.t + after.to) };
+  return { from: cap(Math.min(mine, connected.line.t + after.from)), to: cap(Math.min(mine, connected.line.t + after.to)) };
+}
+
+const AFTER_TAP_MS = 5_000;
+
+/**
+ * The server closes the room when it ends a call, so the phone that did not tap may write "lost". Null: no such
+ * line. PASS: certainly within 5 s after the tap, an ordinary end. UNKNOWN: perhaps. FAIL: a lost connection.
+ */
+export function closedByTap(call: Call, tap: Span | undefined, b: "end" | "block"): Verdict | null {
+  const lost = call.phases.filter(({ line }) => line.why === "lost");
+  if (lost.length === 0) return null;
+  const { ended } = call;
+  if (!tap || call.liveTap(b) || lost.length > 1 || !ended || lost[0] !== ended) return "FAIL";
+  const since = sinceUntil(tap, ended.at);
+  if (since.from >= 0 && since.to <= AFTER_TAP_MS) return "PASS";
+  return since.to < 0 || since.from > AFTER_TAP_MS ? "FAIL" : "UNKNOWN";
 }
