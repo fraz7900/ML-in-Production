@@ -5714,3 +5714,10 @@ six are the recommended options"). The operator's message, quoted:
 - Fresh Opus 00dadddc (claude4): PASS at 15400159: 801, 802 and 803 are fixed; 4 MINOR (F-T-039-861 to 864). #203 does not change any more; Astra reviews this version (821 to 840) after 14:11.
 - #204 now takes in #203 and closes 728, 804, 861 (process number in the message) and 862 (one test). Brief: T-039/s4-3b-fix1-brief.md, by a new Helium in the folder of #204. Then its first reviews.
 - 841 and 842 (the fake of the sound check, S4.3c) do NOT go into #204, which does not contain S4.3c (this corrects D-394); they go into S4.4. 863 is accepted: no caller makes such a list. 864 (a database that stays when the connection breaks during CREATE, older) goes to the backlog.
+
+## D-400 (2026-12-23, 10:57 EST): orchestrator (spec owner): T-048 S6, the speed of the people list
+
+- Measured by the author at 20,000 people (median of 15): the first page took 6 to 9 ms before T-048 S4 and takes 12 to 23 ms now when PostgreSQL's JIT is off (40 to 68 ms with JIT on). My limit of twice the old time was a rule of thumb; 6 to 14 ms more is accepted.
+- The app opens its connections with jit off (one line in createAppPool). All app queries are short; JIT costs them more than it gives. The form with IN is not used: every look at one profile would read all sign-ins.
+- BACKLOG: an index on accounts by id in the order of the list, so that the list can stop after one page; measure it before more than about 20,000 accounts.
+- S6 also closes F-T-048-201, 202, 51, 52, 221 and 222. 203 is done in S3a. Next: full run, push, fresh Opus and fresh Astra.

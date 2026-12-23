@@ -6,7 +6,7 @@ Branch `agent/T-048-s4b-s3b-findings`, one commit on top of S4 (`bba7ef9c`).
 |---|---|
 | 161 | New test: with both slots on the key, a third replacement gives up after its own time, while the two still wait. |
 | 162 | The sweep test also counts the events: the expired request is not ended or announced a second time. |
-| 163 | Every lock wait in `replace.test.ts` names who holds the lock, so another suite holding `(0, 0)` cannot satisfy it. Six tests named in the review, and two more of the same form. |
+| 163 | The eight waits of a parked replacement in `replace.test.ts` name who holds the lock, so another suite holding `(0, 0)` cannot satisfy them: six tests named in the review, and two more of the same form. Other waits in the file (renewal, sign-out, the slot checks) do not name a holder (F-T-048-222). |
 | 164 | A closing tells only the other person. `requestUpdated`, the one place that picks the recipients (held requests too), takes the closed account. |
 | 166 | The scan refuses every exclusive two-int key outside `lockPairKeys`, `lockCallKey`, `lockNoticeKey` and `lockAccountForStatus`, however it is written. The literal `(0, 0)` stays where the rules placed it, in `auth/replace.ts`; a key written `(0, x)` stays with the older rules. |
 
