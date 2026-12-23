@@ -36,7 +36,7 @@ function stopAll(tracks: readonly MediaStreamTrackLike[]): void {
 }
 
 function wrapTrack(raw: MediaStreamTrackLike): PublishableCaptureTrack {
-  let stopped = false;
+  let stopNotified = false;
   let attached = false;
   let listeners: (() => void)[] = [];
   const notify = (): void => {
@@ -59,18 +59,21 @@ function wrapTrack(raw: MediaStreamTrackLike): PublishableCaptureTrack {
       return raw.enabled;
     },
     get nativeMuted(): boolean {
+      // F-T-039-449: on Android, native code never sends mute, unmute or ended for the microphone; phone tests read dumpsys.
       return raw.muted;
     },
     get mediaStreamTrack(): MediaStreamTrack {
       return raw as unknown as MediaStreamTrack;
     },
     stop: () => {
-      if (stopped) return;
-      stopped = true;
+      if (raw.readyState !== "live") return;
       try {
         stopSafely(raw);
       } finally {
-        notify();
+        if (!stopNotified) {
+          stopNotified = true;
+          notify();
+        }
       }
     },
     setEnabled: (enabled: boolean) => {

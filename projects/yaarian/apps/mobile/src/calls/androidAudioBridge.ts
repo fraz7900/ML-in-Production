@@ -15,6 +15,9 @@ export const AUDIO_CONFIRM_TIMEOUT_MS = 2_000;
 /** Polling interval while waiting for native audio output state. */
 export const AUDIO_POLL_INTERVAL_MS = 25;
 
+/** Short bound for the one final read performed after the main deadline passes (F-T-039-441). */
+export const AUDIO_FINAL_READ_TIMEOUT_MS = 250;
+
 /** The slice of `@livekit/react-native`'s `AudioSession` used by this bridge. */
 export interface AndroidAudioSession {
   configureAudio(config: AudioConfiguration): Promise<unknown>;
@@ -94,9 +97,14 @@ const COMMUNICATION_AUDIO_TYPE = {
  * deadline expires. Because the output list is also empty right after `start()` before the first device callback, an
  * empty list after `stop()` proves "stopped" ONLY when this bridge saw a non-empty list after its last `start()`.
  *
- * Known limit (fail closed): if `start()` times out after native actually started the session, `sawOutputsSinceStart`
- * remains `false`, so the next `stop()` cannot confirm an empty list as stopped and returns `applied: false`. The
- * queue keeps ownership uncertain and refuses later calls until the app is restarted.
+ * Known limit (fail closed): if `start()` times out after `startAudioSession` was dispatched and native actually
+ * started the session, `sawOutputsSinceStart` remains `false`, so the next `stop()` cannot confirm an empty list as
+ * stopped and returns `applied: false`. The queue keeps ownership uncertain and refuses later calls until the app is
+ * restarted.
+ *
+ * Known limit (F-T-039-448): each native module instance owns its own `AudioSwitchManager`
+ * (`LivekitReactNativeModule.kt:33`), and `invalidate()` does not stop it (`LivekitReactNativeModule.kt:232-234`).
+ * A JS reload during a call therefore needs a force-stop of the app; the new bridge cannot see the old audio session.
  *
  * `selectAudioOutput` resolves before the main-thread work runs (`LivekitReactNativeModule.kt:137-140`,
  * `AudioSwitchManager.java:185`), and no JS getter exposes the selected route, so `setRoute` always answers
@@ -106,15 +114,23 @@ export function createAndroidAudioBridge(deps: AndroidAudioBridgeDeps): AudioBri
   const { session, now = defaultNow, schedule = defaultSchedule, timeoutMs = AUDIO_CONFIRM_TIMEOUT_MS, pollIntervalMs = AUDIO_POLL_INTERVAL_MS } = deps;
   let confirmedActive = false;
   let sawOutputsSinceStart = false;
+  let startDispatched = false;
+
+  const finalRead = async (predicate: (outputs: readonly string[]) => boolean): Promise<boolean> => {
+    const read = await bounded(() => session.getAudioOutputs(), AUDIO_FINAL_READ_TIMEOUT_MS, schedule);
+    return read.ok && predicate(read.value);
+  };
 
   const waitFor = async (deadline: number, predicate: (outputs: readonly string[]) => boolean): Promise<boolean> => {
     while (true) {
-      const read = await bounded(() => session.getAudioOutputs(), deadline - now(), schedule);
+      const remaining = deadline - now();
+      if (remaining <= 0) return finalRead(predicate); // F-T-039-441: one final read after JS pause / deadline
+      const read = await bounded(() => session.getAudioOutputs(), remaining, schedule);
       if (!read.ok) return false; // timed out or threw; never log device names or library error text
       if (predicate(read.value)) return true;
-      const remaining = deadline - now();
-      if (remaining <= 0) return false;
-      await waitTimer(Math.min(pollIntervalMs, remaining), schedule);
+      const waitLeft = deadline - now();
+      if (waitLeft <= 0) return finalRead(predicate);
+      await waitTimer(Math.min(pollIntervalMs, waitLeft), schedule);
     }
   };
 
@@ -136,6 +152,7 @@ export function createAndroidAudioBridge(deps: AndroidAudioBridgeDeps): AudioBri
         schedule,
       );
       if (!configured.ok) return ack(false, confirmedActive);
+      startDispatched = true; // F-T-039-442: set only once configureAudio succeeded and startAudioSession is dispatched
       const started = await bounded(() => session.startAudioSession(), deadline - now(), schedule);
       if (!started.ok) return ack(false, confirmedActive);
       const filled = await waitFor(deadline, (outputs) => outputs.length > 0);
@@ -145,17 +162,27 @@ export function createAndroidAudioBridge(deps: AndroidAudioBridgeDeps): AudioBri
       return ack(true, true);
     },
     stop: async () => {
+      const hadStart = startDispatched;
       const hadFilled = sawOutputsSinceStart;
       const deadline = now() + timeoutMs;
       const stopped = await bounded(() => session.stopAudioSession(), deadline - now(), schedule);
-      if (!stopped.ok || !hadFilled) return ack(false, confirmedActive);
+      if (!stopped.ok) return ack(false, confirmedActive);
+      if (!hadStart) {
+        // F-T-039-442: startAudioSession was never dispatched since the last confirmed stop.
+        sawOutputsSinceStart = false;
+        confirmedActive = false;
+        return ack(true, false);
+      }
+      if (!hadFilled) return ack(false, confirmedActive);
       const emptied = await waitFor(deadline, (outputs) => outputs.length === 0);
       if (!emptied) return ack(false, confirmedActive);
       sawOutputsSinceStart = false;
       confirmedActive = false;
+      startDispatched = false;
       return ack(true, false);
     },
     setRoute: async (route: AudioRoute) => {
+      // F-T-039-443 (S5): which output follows when speaker is turned off with a headset connected is decided in S5.
       await bounded(() => session.selectAudioOutput(route === "speaker" ? "speaker" : "earpiece"), timeoutMs, schedule);
       return ack(false, confirmedActive);
     },
