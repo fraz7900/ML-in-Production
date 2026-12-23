@@ -558,6 +558,56 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
     });
   });
 
+  // F-T-041-1081: whoever was allowed in before the first look has arrived; coming back later is a return.
+  describe("a visit before the first look", () => {
+    // LiveKit lets them in, the join check allows it, and they are gone again.
+    const visit = async (w: World, identities: string[]) => {
+      for (const identity of identities) { enters(w, identity); await allowed(w, identity); }
+      lk.present.set(w.id, []);
+    };
+
+    it.each([
+      ["one visitor, back once", ["caller"], [28]],
+      ["one visitor, back twice", ["caller"], [10, 28]],
+      ["two visitors, both back", ["caller", "callee"], [28]],
+    ] as const)("%s: ended at 30", async (_, roles, returns: readonly number[]) => {
+      const w = await world();
+      const people = roles.map((role) => w.identity[role]);
+      await visit(w, people);
+      for (const second of [0, 9, 18, 27]) {
+        await at(second);
+        if (!returns.includes(second + 1)) continue;
+        now = (second + 1) * 1000;
+        await visit(w, people);
+      }
+      await at(30);
+      expect(await stateOf(w.id)).toBe("ended");
+    });
+
+    it("by the person who stays: their next join starts nothing, ended at 30", async () => {
+      const w = await world();
+      enters(w, w.identity.caller);
+      await allowed(w, w.identity.caller);
+      await passes(0, 9, 18, 27);
+      now = 28_000;
+      await allowed(w, w.identity.caller);
+      await at(30);
+      expect(await stateOf(w.id)).toBe("ended");
+    });
+
+    it("a first arrival after the first look still begins the 30 s anew", async () => {
+      const w = await world();
+      await visit(w, [w.identity.caller]);
+      await passes(0, 9, 18);
+      now = 21_000;
+      await visit(w, [w.identity.callee]);
+      await passes(27, 30, 39, 48, 54);
+      expect(await stateOf(w.id)).toBe("accepted");
+      await at(57);
+      expect(await stateOf(w.id)).toBe("ended");
+    });
+  });
+
   // F-T-041-881: a count that no answer has carried for 10 s is none, and the longest wait is asked last.
   const hangsAfterwards = (spared: string) => {
     lk.state.onAsk = async (id) => {
@@ -938,6 +988,31 @@ describe("occupancy timer", () => {
     ids.unshift("c");
     await passes(33); // 33 s after its first short answer, if that were still remembered
     expect(ends).toBe(0);
+  });
+
+  // F-T-041-1081: what arrived before the first look is kept only as long as the call is live.
+  it.each([
+    ["before a read that does not have the call: forgotten", false, 0],
+    ["while that read is under way, so the call may be newer than it: kept", true, 1],
+  ])("an arrival %s", async (_, duringRead, expected) => {
+    const ids: string[] = [];
+    let ends = 0;
+    const occupancy = createOccupancy();
+    const services = standIn(ids, async () => []);
+    services.pool.connect = (async () => { ends += 1; throw new Error("no database"); }) as never;
+    const query = services.pool.query as unknown as () => Promise<unknown>;
+    const passes = async (...seconds: number[]) => {
+      for (const second of seconds) await occupancy.pass(services, () => second * 1000);
+    };
+    if (duringRead) services.pool.query = (async () => { occupancy.arrived("c", "a"); return query(); }) as never;
+    else occupancy.arrived("c", "a");
+    await passes(0);
+    services.pool.query = query as never;
+    ids.push("c");
+    await passes(3, 12, 21, 30);
+    occupancy.arrived("c", "a"); // a return if it was kept, else a first arrival that starts the wait again
+    await passes(33).catch(() => undefined);
+    expect(ends).toBe(expected);
   });
 
   // F-T-041-844
