@@ -9,10 +9,12 @@ export interface CallOverlayProps {
   onAction: (key: CallActionKey) => void;
   /** The Report and Block panel (null when the call is over because of a block). */
   safety: ReactNode;
+  /** The box for failed blocks and reports, after the call's buttons so that it cannot cover them. */
+  notices?: ReactNode;
 }
 
 /** The full-screen call surface. Display only: every press is an intent the controller checks against the shown gen. */
-export function CallOverlay({ model, onAction, safety }: CallOverlayProps) {
+export function CallOverlay({ model, onAction, safety, notices = null }: CallOverlayProps) {
   return (
     <View accessibilityViewIsModal style={styles.overlay}>
       <Text accessibilityRole="header" style={styles.title}>
@@ -25,6 +27,7 @@ export function CallOverlay({ model, onAction, safety }: CallOverlayProps) {
           <Button key={action.key} label={action.label} kind={action.kind} onPress={() => onAction(action.key)} />
         ))}
       </Row>
+      {notices}
       {safety}
     </View>
   );
