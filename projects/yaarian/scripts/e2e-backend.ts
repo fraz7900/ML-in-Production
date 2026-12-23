@@ -48,11 +48,37 @@ async function stop(child: ChildProcess): Promise<void> {
   }
 }
 
-export async function withBackend(run: (base: URL) => Promise<void>): Promise<void> {
+export interface AdminDbClient {
+  connect(): Promise<unknown>;
+  query(sql: string): Promise<unknown>;
+  end(): Promise<void>;
+}
+
+export interface WithBackendOptions {
+  liveKitUrl?: string;
+  warmupMinMessagesEach?: string;
+  warmupMinAgeHours?: string;
+  callRingTimeoutSeconds?: string;
+  liveKitTokenTtlSeconds?: string;
+  onDatabasePlanned?: (database: string) => void | Promise<void>;
+  onProcessStarted?: (pid: number) => void | Promise<void>;
+  spawnImpl?: typeof spawn;
+  createAdminClient?: (connectionString: string) => AdminDbClient;
+}
+
+export async function withBackend(
+  run: (base: URL) => Promise<void>,
+  options: WithBackendOptions = {},
+): Promise<void> {
   const external = process.env.YAARIAN_E2E_BASE_URL;
+  const spawnFn = options.spawnImpl ?? spawn;
+  const createAdmin = options.createAdminClient ?? ((connectionString: string) => new Client({
+    connectionString,
+    connectionTimeoutMillis: 2_500,
+  }));
   let base: URL;
   let child: ChildProcess | undefined;
-  let admin: Client | undefined;
+  let admin: AdminDbClient | undefined;
   let database: string | undefined;
   let spawnFailed = false;
   try {
@@ -66,10 +92,8 @@ export async function withBackend(run: (base: URL) => Promise<void>): Promise<vo
       base = new URL(`http://${host}:${port}`);
       const namespace = `yaarian_e2e_${randomBytes(12).toString("hex")}`;
       const storage = isolatedStorage(namespace);
-      admin = new Client({
-        connectionString: new URL("/postgres", storage.DATABASE_URL).href,
-        connectionTimeoutMillis: 2_500,
-      });
+      await options.onDatabasePlanned?.(namespace);
+      admin = createAdmin(new URL("/postgres", storage.DATABASE_URL).href);
       try {
         await admin.connect();
         await admin.query(`CREATE DATABASE "${namespace}"`);
@@ -78,22 +102,29 @@ export async function withBackend(run: (base: URL) => Promise<void>): Promise<vo
         throw new Error("backend not available: could not create isolated test database");
       }
       const launcher = fileURLToPath(new URL("./e2e-server.ts", import.meta.url));
-      child = spawn(process.execPath, ["--import", "tsx", launcher], {
+      const env: NodeJS.ProcessEnv = {
+        ...storage,
+        TMPDIR: process.env.TMPDIR,
+        NODE_ENV: "test",
+        DEPLOY_ENV: "test",
+        PORT: String(port),
+        LIVEKIT_URL: options.liveKitUrl ?? "ws://localhost:7880",
+        WARMUP_MIN_MESSAGES_EACH: options.warmupMinMessagesEach ?? "2",
+        WARMUP_MIN_AGE_HOURS: options.warmupMinAgeHours ?? "24",
+        CALL_RING_TIMEOUT_SECONDS: options.callRingTimeoutSeconds ?? "2",
+      };
+      if (options.liveKitTokenTtlSeconds !== undefined) {
+        env.LIVEKIT_TOKEN_TTL_SECONDS = options.liveKitTokenTtlSeconds;
+      }
+      child = spawnFn(process.execPath, ["--import", "tsx", launcher], {
         cwd: fileURLToPath(new URL("../", import.meta.url)),
-        env: {
-          ...storage,
-          TMPDIR: process.env.TMPDIR,
-          NODE_ENV: "test",
-          DEPLOY_ENV: "test",
-          PORT: String(port),
-          LIVEKIT_URL: "ws://localhost:7880",
-          WARMUP_MIN_MESSAGES_EACH: "2",
-          WARMUP_MIN_AGE_HOURS: "24",
-          CALL_RING_TIMEOUT_SECONDS: "2",
-        },
+        env,
         stdio: "ignore",
       });
       child.on("error", () => { spawnFailed = true; });
+      if (child.pid !== undefined) {
+        await options.onProcessStarted?.(child.pid);
+      }
     }
 
     const client = new HttpClient(base);
