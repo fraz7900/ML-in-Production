@@ -13,11 +13,323 @@ export interface MediaPeer {
   name: string;
 }
 
-const liveKitOrigin = "ws://localhost:7880";
+type RoomRtcStats = Awaited<ReturnType<Room["getRtcStats"]>>;
+type RtcStatsList = RoomRtcStats["publisherStats"];
+
+interface PairSnapshot {
+  id: string;
+  bytesSent: bigint;
+  bytesReceived: bigint;
+}
+
+interface CheckedSide {
+  side: "publisher" | "subscriber";
+  transport: "tcp";
+  remoteAddress: string;
+  remotePort: number;
+  pairs: Map<string, PairSnapshot>;
+  selectedPairIds: Set<string>;
+  audioBytesSent: bigint;
+  audioBytesReceived: bigint;
+  audioPacketsSent: bigint;
+  audioPacketsReceived: bigint;
+}
+
+const liveKitOrigin = process.env.E2E_LIVEKIT_ORIGIN ?? "ws://localhost:7880";
+const expectedTcpPort = parseExpectedTcpPort(process.env.E2E_EXPECT_TCP_PORT);
 const sampleRate = 48_000;
 const frameSamples = sampleRate / 50;
 const tones = [400, 700] as const;
 const audioFailure = "generated audio did not reach both LiveKit peers";
+
+// Tolerance between ICE candidate-pair and RTP stream byte counters sampled slightly apart.
+// In 3 real LiveKit runs (data/pr202-stats-probe.log), pair growth exceeded audio growth by
+// +1116..+1184 B sent and +840..+1155 B received; 256 B (~1 Opus packet) absorbs minor read skew.
+const pairAudioCounterSkewBytes = 256n;
+
+export function assertTonesHeard(results: readonly PromiseSettledResult<void>[]): void {
+  assert(results.every((result) => result.status === "fulfilled"), audioFailure);
+}
+
+function parseExpectedTcpPort(raw: string | undefined): number | undefined {
+  if (raw === undefined || raw === "") return undefined;
+  assert(/^\d+$/.test(raw), "E2E_EXPECT_TCP_PORT must be a numeric port");
+  const port = Number(raw);
+  assert(port >= 1 && port <= 65_535, "E2E_EXPECT_TCP_PORT must be between 1 and 65535");
+  return port;
+}
+
+function isLoopbackAddress(address: string | undefined): address is string {
+  if (address === undefined) return false;
+  if (address === "::1" || address === "[::1]") return true;
+  return /^127(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}$/.test(address);
+}
+
+function hasCandidatePairs(stats: RtcStatsList): boolean {
+  return stats.some((entry) => entry.stats.case === "candidatePair" || entry.stats.case === "transport");
+}
+
+function checkActiveSide(
+  stats: RtcStatsList,
+  expectedPort: number,
+  peerLabel: string,
+  side: "publisher" | "subscriber",
+): CheckedSide {
+  const label = `${peerLabel} ${side}`;
+  const localCandidates = new Map<string, { protocol: string | undefined; port: number | undefined }>();
+  const remoteCandidates = new Map<string, {
+    protocol: string | undefined;
+    port: number | undefined;
+    address: string | undefined;
+  }>();
+  const allPairs = new Map<string, {
+    id: string;
+    nominated: boolean;
+    localId: string | undefined;
+    remoteId: string | undefined;
+    bytesSent: bigint;
+    bytesReceived: bigint;
+  }>();
+  const seenTransportIds = new Set<string>();
+  const transports: Array<{ id: string | undefined; selectedPairId: string | undefined }> = [];
+  const audioEntries: Array<{
+    kind: "inboundRtp" | "outboundRtp";
+    transportId: string | undefined;
+    bytes: bigint;
+    packets: bigint;
+  }> = [];
+
+  for (const entry of stats) {
+    if (entry.stats.case === "localCandidate" && entry.stats.value.rtc?.id) {
+      const id = entry.stats.value.rtc.id;
+      assert(!localCandidates.has(id), `${label}: duplicate localCandidate id ${id}`);
+      localCandidates.set(id, {
+        protocol: entry.stats.value.candidate?.protocol,
+        port: entry.stats.value.candidate?.port,
+      });
+    } else if (entry.stats.case === "remoteCandidate" && entry.stats.value.rtc?.id) {
+      const id = entry.stats.value.rtc.id;
+      assert(!remoteCandidates.has(id), `${label}: duplicate remoteCandidate id ${id}`);
+      remoteCandidates.set(id, {
+        protocol: entry.stats.value.candidate?.protocol,
+        port: entry.stats.value.candidate?.port,
+        address: entry.stats.value.candidate?.address,
+      });
+    } else if (entry.stats.case === "transport") {
+      const id = entry.stats.value.rtc?.id;
+      if (id) {
+        assert(!seenTransportIds.has(id), `${label}: duplicate transport id ${id}`);
+        seenTransportIds.add(id);
+      }
+      transports.push({
+        id,
+        selectedPairId: entry.stats.value.transport?.selectedCandidatePairId,
+      });
+    } else if (entry.stats.case === "candidatePair") {
+      const id = entry.stats.value.rtc?.id;
+      assert(id, `${label}: candidatePair is missing rtc.id`);
+      assert(!allPairs.has(id), `${label}: duplicate candidatePair id ${id}`);
+      const cp = entry.stats.value.candidatePair;
+      allPairs.set(id, {
+        id,
+        nominated: Boolean(cp?.nominated),
+        localId: cp?.localCandidateId,
+        remoteId: cp?.remoteCandidateId,
+        bytesSent: cp?.bytesSent ?? 0n,
+        bytesReceived: cp?.bytesReceived ?? 0n,
+      });
+    } else if (entry.stats.case === "inboundRtp" && entry.stats.value.stream?.kind === "audio") {
+      audioEntries.push({
+        kind: "inboundRtp",
+        transportId: entry.stats.value.stream.transportId,
+        bytes: entry.stats.value.inbound?.bytesReceived ?? 0n,
+        packets: entry.stats.value.received?.packetsReceived ?? 0n,
+      });
+    } else if (entry.stats.case === "outboundRtp" && entry.stats.value.stream?.kind === "audio") {
+      audioEntries.push({
+        kind: "outboundRtp",
+        transportId: entry.stats.value.stream.transportId,
+        bytes: entry.stats.value.sent?.bytesSent ?? 0n,
+        packets: entry.stats.value.sent?.packetsSent ?? 0n,
+      });
+    }
+  }
+
+  // F-T-039-224a: at least one transport, and every transport's selectedCandidatePairId must resolve here.
+  assert(transports.length > 0, `${label}: no transport stats entry found`);
+  const selectedPairIds = new Set<string>();
+  const verifiedTransportIds = new Set<string>();
+  for (const transport of transports) {
+    assert(
+      transport.selectedPairId !== undefined && transport.selectedPairId !== "",
+      `${label}: transport is missing selectedCandidatePairId`,
+    );
+    assert(
+      allPairs.has(transport.selectedPairId),
+      `${label}: selectedCandidatePairId ${transport.selectedPairId} does not resolve in candidatePair stats`,
+    );
+    selectedPairIds.add(transport.selectedPairId);
+    if (transport.id) verifiedTransportIds.add(transport.id);
+  }
+
+  // Every pair that is nominated, selected, or has carried bytes must be TCP, loopback, and on the expected port.
+  const activePairs = [...allPairs.values()].filter((pair) =>
+    pair.nominated || selectedPairIds.has(pair.id) || pair.bytesSent > 0n || pair.bytesReceived > 0n);
+  assert(activePairs.length > 0, `${label}: no nominated, selected, or traffic-carrying ICE candidate pair found in RTC stats`);
+
+  let remoteAddress: string | undefined;
+  const pairs = new Map<string, PairSnapshot>();
+  for (const pair of activePairs) {
+    const remote = pair.remoteId ? remoteCandidates.get(pair.remoteId) : undefined;
+    const local = pair.localId ? localCandidates.get(pair.localId) : undefined;
+    assert(remote, `${label}: checked candidate pair is missing remote candidate stats`);
+    assert(local, `${label}: checked candidate pair is missing local candidate stats`);
+    const remoteProtocol = remote.protocol?.toLowerCase();
+    const localProtocol = local.protocol?.toLowerCase();
+    assert.equal(remoteProtocol, "tcp", `${label}: expected remote transport tcp, got ${String(remoteProtocol)}`);
+    assert.equal(remote.port, expectedPort, `${label}: expected remote port ${expectedPort}, got ${String(remote.port)}`);
+    assert(isLoopbackAddress(remote.address), `${label}: expected loopback remote address`);
+    assert.equal(localProtocol, "tcp", `${label}: expected local transport tcp, got ${String(localProtocol)}`);
+    remoteAddress = remote.address;
+    pairs.set(pair.id, { id: pair.id, bytesSent: pair.bytesSent, bytesReceived: pair.bytesReceived });
+  }
+
+  // F-T-039-224b: audio counts only when its stream.transportId belongs to a verified transport.
+  let audioBytesSent = 0n;
+  let audioBytesReceived = 0n;
+  let audioPacketsSent = 0n;
+  let audioPacketsReceived = 0n;
+  for (const entry of audioEntries) {
+    if (!entry.transportId || !verifiedTransportIds.has(entry.transportId)) continue;
+    if (entry.kind === "inboundRtp") {
+      audioBytesReceived += entry.bytes;
+      audioPacketsReceived += entry.packets;
+    } else {
+      audioBytesSent += entry.bytes;
+      audioPacketsSent += entry.packets;
+    }
+  }
+
+  assert(remoteAddress !== undefined, `${label}: missing validated remote address`);
+  return {
+    side,
+    transport: "tcp",
+    remoteAddress,
+    remotePort: expectedPort,
+    pairs,
+    selectedPairIds,
+    audioBytesSent,
+    audioBytesReceived,
+    audioPacketsSent,
+    audioPacketsReceived,
+  };
+}
+
+export function inspectTcpTransport(
+  stats: Pick<RoomRtcStats, "publisherStats" | "subscriberStats">,
+  expectedPort: number,
+  peerLabel: string,
+): { sides: CheckedSide[]; emptySides: Array<"publisher" | "subscriber"> } {
+  const sides: CheckedSide[] = [];
+  const emptySides: Array<"publisher" | "subscriber"> = [];
+  for (const [side, list] of [
+    ["publisher", stats.publisherStats],
+    ["subscriber", stats.subscriberStats],
+  ] as const) {
+    if (hasCandidatePairs(list)) {
+      sides.push(checkActiveSide(list, expectedPort, peerLabel, side));
+    } else {
+      emptySides.push(side);
+    }
+  }
+  assert(sides.length > 0, `${peerLabel}: no active ICE transport in publisher or subscriber stats`);
+  return { sides, emptySides };
+}
+
+export function assertTcpTransportStable(
+  before: Pick<RoomRtcStats, "publisherStats" | "subscriberStats">,
+  after: Pick<RoomRtcStats, "publisherStats" | "subscriberStats">,
+  expectedPort: number,
+  peerLabel: string,
+): string {
+  const initial = inspectTcpTransport(before, expectedPort, peerLabel);
+  const final = inspectTcpTransport(after, expectedPort, peerLabel);
+  const initialBySide = new Map(initial.sides.map((s) => [s.side, s]));
+  const finalBySide = new Map(final.sides.map((s) => [s.side, s]));
+
+  assert.equal(final.sides.length, initial.sides.length, `${peerLabel}: active ICE transport side count changed during audio`);
+  let totalPairDeltaSent = 0n;
+  let totalPairDeltaReceived = 0n;
+  let totalAudioDeltaSent = 0n;
+  let totalAudioDeltaReceived = 0n;
+  let anyPairGone = false;
+  let audioPacketDeltaSent = 0n;
+  let audioPacketDeltaReceived = 0n;
+  const parts: string[] = [];
+
+  for (const side of ["publisher", "subscriber"] as const) {
+    const start = initialBySide.get(side);
+    const end = finalBySide.get(side);
+    if (!start && !end) {
+      parts.push(`${side}=empty`);
+      continue;
+    }
+    assert(start && end, `${peerLabel} ${side}: transport appeared or disappeared during audio`);
+    let sidePairDeltaSent = 0n;
+    let sidePairDeltaReceived = 0n;
+    let sideSelectedGrew = false;
+    let sidePairGone = false;
+    for (const startId of start.pairs.keys()) {
+      if (!end.pairs.has(startId)) sidePairGone = true;
+    }
+    for (const [id, endPair] of end.pairs) {
+      const startPair = start.pairs.get(id);
+      const dSent = endPair.bytesSent - (startPair?.bytesSent ?? 0n);
+      const dRecv = endPair.bytesReceived - (startPair?.bytesReceived ?? 0n);
+      sidePairDeltaSent += dSent;
+      sidePairDeltaReceived += dRecv;
+      if (end.selectedPairIds.has(id) && dSent > 0n && dRecv > 0n) {
+        sideSelectedGrew = true;
+      }
+    }
+    const sideAudioDeltaSent = end.audioBytesSent - start.audioBytesSent;
+    const sideAudioDeltaReceived = end.audioBytesReceived - start.audioBytesReceived;
+
+    if (sidePairGone) {
+      // F-T-039-229: when a pair from the first look is gone on this side, rule 224b cannot reconcile
+      // total pair bytes against audio bytes for this side because the retired pair's final counters
+      // are unavailable. Requiring selected-pair growth in both directions confirms traffic on the
+      // current TCP pair, though it no longer proves that all reported audio bytes traversed it.
+      assert(sideSelectedGrew, `${peerLabel} ${side}: retired pair seen and selected TCP pair did not grow in both directions`);
+      anyPairGone = true;
+    } else {
+      assert(
+        sidePairDeltaSent > 0n && sidePairDeltaReceived > 0n,
+        `${peerLabel} ${side}: expected checked TCP pair bytes to grow in both directions during audio`,
+      );
+      assert(
+        sidePairDeltaSent + pairAudioCounterSkewBytes >= sideAudioDeltaSent &&
+          sidePairDeltaReceived + pairAudioCounterSkewBytes >= sideAudioDeltaReceived,
+        `${peerLabel} ${side}: checked TCP pair byte growth (${sidePairDeltaSent}/${sidePairDeltaReceived}) fell below audio byte growth (${sideAudioDeltaSent}/${sideAudioDeltaReceived})`,
+      );
+    }
+
+    totalPairDeltaSent += sidePairDeltaSent;
+    totalPairDeltaReceived += sidePairDeltaReceived;
+    totalAudioDeltaSent += sideAudioDeltaSent;
+    totalAudioDeltaReceived += sideAudioDeltaReceived;
+    audioPacketDeltaSent += end.audioPacketsSent - start.audioPacketsSent;
+    audioPacketDeltaReceived += end.audioPacketsReceived - start.audioPacketsReceived;
+    parts.push(`${side}=${end.transport}:${end.remoteAddress}:${end.remotePort}`);
+  }
+
+  assert(
+    audioPacketDeltaSent > 0n && audioPacketDeltaReceived > 0n,
+    `${peerLabel}: expected audio packet counts to grow in both directions during audio`,
+  );
+
+  return `TCP_CHECK ${peerLabel} ${parts.join(" ")} pairDelta=${totalPairDeltaSent}/${totalPairDeltaReceived} audioDelta=${totalAudioDeltaSent}/${totalAudioDeltaReceived} retiredPair=${anyPairGone}`;
+}
 
 async function subscribedAudio(room: Room, peer: MediaPeer): Promise<Track> {
   const deadline = performance.now() + 5_000;
@@ -89,6 +401,9 @@ async function verifyLiveKitMedia(callId: CallId, peers: readonly [MediaPeer, Me
       await room.localParticipant.publishTrack(tracks[index]!, options);
     }
     const subscriptions = await Promise.all([subscribedAudio(rooms[0], peers[1]), subscribedAudio(rooms[1], peers[0])]);
+    const statsBefore = expectedTcpPort !== undefined
+      ? await Promise.all([rooms[0].getRtcStats(), rooms[1].getRtcStats()])
+      : undefined;
     const sendAudio = async (source: AudioSource, frequency: number) => {
       const data = Int16Array.from({ length: frameSamples },
         (_, sample) => Math.round(8_000 * Math.sin(2 * Math.PI * frequency * sample / sampleRate)));
@@ -102,7 +417,13 @@ async function verifyLiveKitMedia(callId: CallId, peers: readonly [MediaPeer, Me
       receiveAudio(subscriptions[0], tones[1]), receiveAudio(subscriptions[1], tones[0]),
       sendAudio(sources[0]!, tones[0]), sendAudio(sources[1]!, tones[1]),
     ]);
-    assert(results.every((result) => result.status === "fulfilled"), audioFailure);
+    assertTonesHeard(results);
+    if (expectedTcpPort !== undefined && statsBefore !== undefined) {
+      const statsAfter = await Promise.all([rooms[0].getRtcStats(), rooms[1].getRtcStats()]);
+      for (const index of [0, 1] as const) {
+        console.log(assertTcpTransportStable(statsBefore[index], statsAfter[index], expectedTcpPort, `peer=${index}`));
+      }
+    }
   } finally {
     try {
       const disconnected = await Promise.allSettled(rooms.map((room) => room.disconnect()));
@@ -117,6 +438,9 @@ async function verifyLiveKitMedia(callId: CallId, peers: readonly [MediaPeer, Me
 process.once("message", ({ callId, peers }: { callId: CallId; peers: readonly [MediaPeer, MediaPeer] }) => {
   process.disconnect?.();
   void verifyLiveKitMedia(callId, peers).catch((error: unknown) => {
+    if (expectedTcpPort !== undefined) {
+      console.error(error instanceof Error ? error.message : String(error));
+    }
     process.exitCode = error instanceof assert.AssertionError && error.message === audioFailure ? 2 : 1;
   });
 });
