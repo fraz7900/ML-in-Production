@@ -6,7 +6,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { acceptDigest, withMarker } from "./calls/accept-session.js";
 import {
-  callDeadline, expireCall, finishCall, reconcileAcceptedCalls, settleRoomProvisioning, type CallRow, type FriendCallRow,
+  callDeadline, deliverRing, expireCall, finishCall, reconcileAcceptedCalls, settleRoomProvisioning,
+  type CallRow, type FriendCallRow,
 } from "./calls/routes.js";
 import { PairLockScenario, type User } from "./pair-lock-harness.js";
 import { reserveProvisioning, type Media } from "./rooms/media.js";
@@ -193,12 +194,15 @@ describe.skipIf(skipDbTests)("T-041 S3b: practice and friend calls", () => {
     const [ab, bc] = [await s.callEnabled(a, b), await s.callEnabled(b, c)];
     const setup = s.role("setup");
 
-    // Planned end via reconcileAcceptedCalls maintenance pass.
+    // Planned end via reconcileAcceptedCalls maintenance pass (roomReadyAt set so only the CASE deadline picks it up).
     const overdue = await seedPracticeCall(suite.pool, a.accountId, b.accountId, {
       createdAt: new Date(Date.now() - 120_000),
       acceptedAt: new Date(Date.now() - 90_000),
       plannedEndAt: new Date(Date.now() - 1_000),
+      roomReadyAt: new Date(Date.now() - 60_000),
     });
+    // GET projects the overdue practice call as ended before the sweep runs (readCall CASE).
+    expect((await get(a, overdue.callId)).json().state).toBe("ended");
     const services = { pool: suite.pool, config: suite.config, delivery: noopDelivery, media, warnRoomCleanup: () => undefined } as never;
     await reconcileAcceptedCalls(services);
     const overRow = await dbRow(overdue.callId);
@@ -295,5 +299,19 @@ describe.skipIf(skipDbTests)("T-041 S3b: practice and friend calls", () => {
     await reconcileAcceptedCalls(services);
     expect((await dbRow(overdue1.callId)).state).toBe("ended");
     expect((await dbRow(overdue2.callId)).state).toBe("ended");
+  });
+
+  it("deliverRing sends no ring event, missed push, or VoIP push for a practice call", async () => {
+    const [a, b] = await s.users(2) as [User, User];
+    const seeded = await seedPracticeCall(suite.pool, a.accountId, b.accountId);
+    const sent: string[] = [];
+    const spyDelivery = {
+      event: () => { sent.push("event"); },
+      standard: () => { sent.push("standard"); },
+      voip: () => { sent.push("voip"); },
+    };
+    const services = { pool: suite.pool, config: suite.config, delivery: spyDelivery, media, warnRoomCleanup: () => undefined } as never;
+    await deliverRing(services, seeded.callId);
+    expect(sent).toEqual([]);
   });
 });

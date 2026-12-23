@@ -306,7 +306,7 @@ export async function reconcileAcceptedCalls(services: Services): Promise<void> 
   for (const { id } of rows) await prepareRoom(services, id);
 }
 
-async function deliverRing(services: Services, callId: string) {
+export async function deliverRing(services: Services, callId: string) {
   const { pool, delivery } = services;
   const eligibleRing = async (db: PoolClient) => {
     const locked = await lockCall(db, callId, undefined, true);
