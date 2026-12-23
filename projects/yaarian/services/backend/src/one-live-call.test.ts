@@ -307,9 +307,24 @@ describe.skipIf(skipDbTests)("S3a tests 3-5: routes, races, endings, and privacy
   const settings = (user: User, receiveCalls: boolean) =>
     s.send(s.role("setup"), "PUT", "/v1/me/call-settings", user, { receiveCalls, quietHours: null });
 
-  it.each(["COMMIT", "ROLLBACK"] as const)("test 3: ring waits behind an uncommitted live call; %s gives the right reply", async (end) => {
+  it.each([
+    ["friend", "caller", "COMMIT"], ["friend", "callee", "COMMIT"],
+    ["friend", "caller", "ROLLBACK"], ["friend", "callee", "ROLLBACK"],
+    ["caller", "caller", "COMMIT"], ["caller", "callee", "COMMIT"],
+    ["caller", "caller", "ROLLBACK"], ["caller", "callee", "ROLLBACK"],
+  ] as const)("test 3: %s busy as %s of held call; %s gives the right reply", async (who, heldRole, end) => {
     const [a, b, c] = await s.users(3);
-    const [ab, bc] = [await s.callEnabled(a!, b!), await s.callEnabled(b!, c!)];
+    const ab = await s.callEnabled(a!, b!);
+    const heldFshp = await s.callEnabled(who === "friend" ? b! : a!, c!);
+    const shared = who === "friend" ? b! : a!;
+    const [heldCaller, heldCallee] = heldRole === "caller" ? [shared, c!] : [c!, shared];
+    let offReply: Awaited<ReturnType<typeof post>> | undefined;
+    if (who === "friend" && end === "COMMIT") {
+      expect((await settings(b!, false)).statusCode).toBe(200);
+      offReply = await post(s.role("setup"), a!, ab);
+      expect(offReply.statusCode).toBe(409);
+      expect((await settings(b!, true)).statusCode).toBe(200);
+    }
     const holder = s.role("holder");
     const caller = s.role("caller");
     const client = await holder.pool.connect();
@@ -317,16 +332,18 @@ describe.skipIf(skipDbTests)("S3a tests 3-5: routes, races, endings, and privacy
       await client.query("BEGIN");
       await client.query(
         "INSERT INTO calls (id, friendship_id, caller, callee, state, created_at, ring_expires_at) VALUES ($1,$2,$3,$4,'ringing',clock_timestamp(),clock_timestamp()+interval '1 minute')",
-        [makeId("call"), bc, b!.accountId, c!.accountId],
+        [makeId("call"), heldFshp, heldCaller.accountId, heldCallee.accountId],
       );
       const parked = await s.park(caller, () => post(caller, a!, ab), holder);
       await client.query(end);
       const res = await parked.promise;
-      if (end === "COMMIT") {
-        expect(res.statusCode).toBe(409);
-        expect(res.json()).toEqual({ error: "receiving_off" });
-      } else {
+      if (end === "ROLLBACK") {
         expect(res.statusCode).toBe(201);
+      } else if (who === "friend") {
+        expect(comparableReply(res)).toEqual(comparableReply(offReply!));
+      } else {
+        expect(res.statusCode).toBe(409);
+        expect(res.json()).toEqual({ error: "conflict" });
       }
     } finally {
       await client.query("ROLLBACK").catch(() => undefined);
