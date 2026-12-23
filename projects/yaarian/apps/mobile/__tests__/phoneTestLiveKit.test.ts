@@ -17,9 +17,10 @@ import { join } from "node:path";
  * Tests for T-039 S0:
  * - Runs a COPY of scripts/phone-test-livekit.sh and infra/docker-compose.phone-test.yml
  *   inside a temp folder (never touches the repo's real data/ folder; F-T-039-145).
- * - Uses a stateful docker double on PATH that honours ps filters, targets, and compose flags,
- *   and asserts the COMPLETE docker trace for start, check, and stop (F-T-039-143).
- * - Covers F-T-039-141, 142, 143, 144, 145, 146, 147.
+ * - Uses a stateful docker double on PATH that honours ps filters, targets, compose flags,
+ *   and injected verb failures, and asserts the COMPLETE docker trace for start, check, and stop.
+ * - Covers F-T-039-141..147 and F-T-039-161..167 (no ID file; exit 3 on repeat start;
+ *   stop by labels only; image check in check/start; clear messages on stop/up failure).
  * - Checks infra/docker-compose.phone-test.yml via `docker compose config` (image, ports,
  *   LIVEKIT_CONFIG, and command).
  * - Runs taken-over scripts/e2e-media-tcp.test.ts via tsx --test.
@@ -34,6 +35,7 @@ const FAKE_ID = "a".repeat(64);
 const OTHER_ID = "b".repeat(64);
 const DEV_KEY = "devkey";
 const DEV_SECRET = "secret"; // pragma: allowlist secret
+const EXPECTED_IMAGE = "livekit/livekit-server:v1.14.1";
 const EXPECTED_CONFIG =
   '{"rtc":{"tcp_port":17881,"force_tcp":true,"use_external_ip":false,"node_ip":"127.0.0.1"},"room":{"auto_create":false}}';
 const EXPECTED_COMMAND = ["--dev", "--bind", "0.0.0.0", "--node-ip", "127.0.0.1", "--keys", `${DEV_KEY}: ${DEV_SECRET}`];
@@ -43,6 +45,7 @@ const PROJECT = "yaarian-phone-test";
 
 const FMT_PROJECT = '{{index .Config.Labels "com.docker.compose.project"}}';
 const FMT_SERVICE = '{{index .Config.Labels "com.docker.compose.service"}}';
+const FMT_IMAGE = "{{.Config.Image}}";
 const FMT_STATE = "{{.State.Running}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}";
 const FMT_ENV = "{{range .Config.Env}}{{println .}}{{end}}";
 const FMT_STARTED = "{{.State.StartedAt}}";
@@ -53,8 +56,9 @@ const DOCKER_STUB = [
   "set -euo pipefail",
   'echo "docker $*" >> "$FAKE_DIR/trace"',
   'sub="${1:-}"; shift || true',
+  'if [[ "${FAKE_FAIL:-}" == "$sub" ]]; then echo "docker does not answer" >&2; exit 1; fi',
   'load() { [[ -f "$FAKE_DIR/c/$1" ]] || { echo "Error: No such object: $1" >&2; exit 1; }; . "$FAKE_DIR/c/$1"; }',
-  'save() { printf "project=%s\\nservice=%s\\nrunning=%s\\nhealth=%s\\nconfig=%q\\nports=%q\\nstarted=%s\\n" "$project" "$service" "$running" "$health" "$config" "$ports" "$started" > "$FAKE_DIR/c/$1"; }',
+  'save() { printf "project=%s\\nservice=%s\\nimage=%s\\nrunning=%s\\nhealth=%s\\nconfig=%q\\nports=%q\\nstarted=%s\\n" "$project" "$service" "$image" "$running" "$health" "$config" "$ports" "$started" > "$FAKE_DIR/c/$1"; }',
   'case "$sub" in',
   "  ps)",
   '    if [[ -n "${FAKE_FORCE_PS_ID:-}" ]]; then echo "$FAKE_FORCE_PS_ID"; exit 0; fi',
@@ -72,27 +76,24 @@ const DOCKER_STUB = [
   "    done",
   "    ;;",
   "  compose)",
-  '    if [[ "${FAKE_UP_FAIL:-}" == 1 ]]; then',
-  '      echo "compose up failed" >&2; exit 1',
-  "    fi",
+  '    if [[ "${FAKE_UP_FAIL:-}" == 1 ]]; then echo "compose up failed" >&2; exit 1; fi',
   '    project="${FAKE_NEW_PROJECT:-yaarian-phone-test}"',
   '    service="${FAKE_NEW_SERVICE:-livekit}"',
+  '    image="${FAKE_NEW_IMAGE:-$FAKE_EXPECTED_IMAGE}"',
   "    running=true",
   '    health="${FAKE_HEALTH:-healthy}"',
   '    config="${FAKE_CONFIG_OVERRIDE:-$FAKE_EXPECTED_CONFIG}"',
   '    ports="${FAKE_PORTS_OVERRIDE:-$FAKE_EXPECTED_PORTS}"',
   '    started="$FAKE_STARTED_AT"',
   '    save "$FAKE_CID"',
-  '    if [[ "${FAKE_CTRL_C:-}" == 1 ]]; then kill -INT 0; /bin/sleep 1; fi',
-  '    if [[ "$health" != healthy ]]; then',
-  '      echo "container unhealthy or timed out" >&2; exit 1',
-  "    fi",
+  '    if [[ "$health" != healthy ]]; then echo "container unhealthy or timed out" >&2; exit 1; fi',
   "    ;;",
   "  inspect)",
   '    fmt="${2:-}"; target="${3:-}"; load "$target"',
   '    case "$fmt" in',
   '      *compose.project*) echo "$project" ;;',
   '      *compose.service*) echo "$service" ;;',
+  '      *Config.Image*) echo "$image" ;;',
   '      *State.Health*) echo "$running $health" ;;',
   '      *State.Running*) echo "$running" ;;',
   '      *State.StartedAt*) echo "$started" ;;',
@@ -109,7 +110,6 @@ const DOCKER_STUB = [
   '    printf "%s\\n" "$ports"',
   "    ;;",
   "  logs)",
-  '    if [[ "${FAKE_LOGS_FAIL:-}" == 1 ]]; then echo "logs failed" >&2; exit 1; fi',
   '    target="${!#}"',
   '    load "$target"',
   '    printf "%s\\n" "${FAKE_LOGS:-livekit server started}"',
@@ -128,6 +128,7 @@ const NODE_PORT_STUB = [
   "set -euo pipefail",
   'if [[ "${1:-}" == "-e" ]]; then',
   '  port="${3:-}"',
+  '  if [[ "${FAKE_PORT_PROBE_ERROR:-}" == 1 ]]; then exit 2; fi',
   '  if [[ -n "${FAKE_TAKEN_PORT:-}" && "$port" == "$FAKE_TAKEN_PORT" ]]; then exit 0; fi',
   "  exit 1",
   "fi",
@@ -140,7 +141,6 @@ interface Sandbox {
   script: string;
   compose: string;
   dataDir: string;
-  idFile: string;
   fakeDir: string;
   traceFile: string;
   binDir: string;
@@ -178,7 +178,7 @@ beforeEach(() => {
   const traceFile = join(fakeDir, "trace");
   writeFileSync(traceFile, "");
 
-  box = { root, yaarian, script, compose, dataDir, idFile: join(dataDir, "phone-test-livekit.id"), fakeDir, traceFile, binDir };
+  box = { root, yaarian, script, compose, dataDir, fakeDir, traceFile, binDir };
 });
 
 afterEach(() => {
@@ -187,11 +187,21 @@ afterEach(() => {
 
 function putContainer(
   id: string,
-  opts: Partial<{ project: string; service: string; running: boolean; health: string; config: string; ports: string; started: string }> = {},
+  opts: Partial<{
+    project: string;
+    service: string;
+    image: string;
+    running: boolean;
+    health: string;
+    config: string;
+    ports: string;
+    started: string;
+  }> = {},
 ) {
   const lines = [
     `project=${opts.project ?? PROJECT}`,
     `service=${opts.service ?? "livekit"}`,
+    `image=${opts.image ?? EXPECTED_IMAGE}`,
     `running=${opts.running ?? true}`,
     `health=${opts.health ?? "healthy"}`,
     `config='${(opts.config ?? EXPECTED_CONFIG).replaceAll("'", "'\\''")}'`,
@@ -202,8 +212,7 @@ function putContainer(
 }
 
 function readContainerRunning(id: string): boolean {
-  const text = readFileSync(join(box.fakeDir, "c", id), "utf8");
-  return text.includes("running=true");
+  return readFileSync(join(box.fakeDir, "c", id), "utf8").includes("running=true");
 }
 
 function runScript(args: string[], extraEnv: Record<string, string> = {}) {
@@ -217,6 +226,7 @@ function runScript(args: string[], extraEnv: Record<string, string> = {}) {
       PATH: `${box.binDir}:/usr/bin:/bin`,
       FAKE_DIR: box.fakeDir,
       FAKE_CID: FAKE_ID,
+      FAKE_EXPECTED_IMAGE: EXPECTED_IMAGE,
       FAKE_EXPECTED_CONFIG: EXPECTED_CONFIG,
       FAKE_EXPECTED_PORTS: EXPECTED_PORTS,
       FAKE_STARTED_AT: EXPECTED_STARTED_AT,
@@ -232,10 +242,17 @@ function runScript(args: string[], extraEnv: Record<string, string> = {}) {
   return { status: result.status, output, stdout: result.stdout, stderr: result.stderr, trace };
 }
 
-function checkTraceFor(id: string): string[] {
+function labelsTraceFor(id: string): string[] {
   return [
     `docker inspect --format ${FMT_PROJECT} ${id}`,
     `docker inspect --format ${FMT_SERVICE} ${id}`,
+  ];
+}
+
+function checkTraceFor(id: string): string[] {
+  return [
+    ...labelsTraceFor(id),
+    `docker inspect --format ${FMT_IMAGE} ${id}`,
     `docker inspect --format ${FMT_STATE} ${id}`,
     `docker inspect --format ${FMT_ENV} ${id}`,
     `docker port ${id}`,
@@ -255,10 +272,10 @@ describe("scripts/phone-test-livekit.sh (T-039 S0)", () => {
     expect(res.trace).toEqual([]);
   });
 
-  it("start launches with exact docker trace, writes full ID, and runs check", () => {
+  it("start launches with exact docker trace, checks container, and creates no ID file", () => {
     const res = runScript(["start"]);
     expect(res.status).toBe(0);
-    expect(readFileSync(box.idFile, "utf8").trim()).toBe(FAKE_ID);
+    expect(existsSync(join(box.dataDir, "phone-test-livekit.id"))).toBe(false);
     expect(res.output).not.toContain(DEV_KEY);
     expect(res.output).not.toContain(DEV_SECRET);
     expect(res.output).not.toContain("LEAK_TEST_KEY");
@@ -270,35 +287,27 @@ describe("scripts/phone-test-livekit.sh (T-039 S0)", () => {
     ]);
   });
 
-  it("start on already-running healthy valid container exits 0 without compose up (repeat is harmless)", () => {
+  it("F-T-039-162: start refuses with exit 3 when test container is already running", () => {
     putContainer(FAKE_ID);
     const res = runScript(["start"]);
-    expect(res.status).toBe(0);
-    expect(res.output).toMatch(/already running/i);
-    expect(readFileSync(box.idFile, "utf8").trim()).toBe(FAKE_ID);
-    expect(res.trace).toEqual([psProject, ...checkTraceFor(FAKE_ID)]);
+    expect(res.status).toBe(3);
+    expect(res.output).toContain(`Already running (${FAKE_ID.slice(0, 12)}). Use check, or stop it first.`);
+    expect(res.trace).toEqual([psProject]);
   });
 
-  it("start refuses unhealthy or wrong-config running container, names short ID, and mentions a person decides", () => {
-    putContainer(FAKE_ID, { health: "unhealthy" });
-    const badHealth = runScript(["start"]);
-    expect(badHealth.status).not.toBe(0);
-    expect(badHealth.output).toContain(FAKE_ID.slice(0, 12));
+  it("F-T-039-165: start fails with a clear message when compose up or port probe fails", () => {
+    const probe = runScript(["start"], { FAKE_PORT_PROBE_ERROR: "1" });
+    expect(probe.status).not.toBe(0);
+    expect(probe.trace).toEqual([psProject]);
 
-    putContainer(FAKE_ID, { config: '{"rtc":{"tcp_port":7881,"force_tcp":true}}' });
-    const badCfg = runScript(["start"]);
-    expect(badCfg.status).not.toBe(0);
-    expect(badCfg.output).toContain(FAKE_ID.slice(0, 12));
-    expect(badCfg.output).toMatch(/person|old configuration/i);
-  });
-
-  it("start fails on unhealthy/failed compose up", () => {
-    const failed = runScript(["start"], { FAKE_UP_FAIL: "1" });
-    expect(failed.status).not.toBe(0);
-    expect(existsSync(box.idFile)).toBe(false);
+    const up = runScript(["start"], { FAKE_UP_FAIL: "1" });
+    expect(up.status).not.toBe(0);
+    expect(up.output).toMatch(/compose up did not finish.*stop/i);
+    expect(up.trace).toHaveLength(2);
 
     const unhealthy = runScript(["start"], { FAKE_HEALTH: "unhealthy" });
     expect(unhealthy.status).not.toBe(0);
+    expect(unhealthy.output).toMatch(/compose up did not finish.*stop/i);
   });
 
   it("start refuses when port 17880 or 17881 is taken and names the port", () => {
@@ -311,48 +320,10 @@ describe("scripts/phone-test-livekit.sh (T-039 S0)", () => {
     }
   });
 
-  it("F-T-039-141/142: stop and check ask docker first, never falsely claim Nothing runs, and adopt a valid running container", () => {
-    // Missing ID file (second worktree / Ctrl-C)
+  it("check verifies labels, image, state, exact LIVEKIT_CONFIG, and exact loopback ports with exact docker trace", () => {
+    expect(runScript(["check"]).status).not.toBe(0);
+
     putContainer(FAKE_ID);
-    const chkMissing = runScript(["check"]);
-    expect(chkMissing.status).toBe(0);
-    expect(readFileSync(box.idFile, "utf8").trim()).toBe(FAKE_ID);
-
-    rmSync(box.idFile, { force: true });
-    const stopMissing = runScript(["stop"]);
-    expect(stopMissing.status).toBe(0);
-    expect(stopMissing.output).not.toMatch(/nothing runs/i);
-    expect(readContainerRunning(FAKE_ID)).toBe(false);
-
-    // Malformed ID file while container runs
-    putContainer(FAKE_ID);
-    writeFileSync(box.idFile, `${FAKE_ID.slice(0, 12)}\n`);
-    const stopBadId = runScript(["stop"]);
-    expect(stopBadId.status).toBe(0);
-    expect(stopBadId.output).not.toMatch(/nothing runs/i);
-    expect(readContainerRunning(FAKE_ID)).toBe(false);
-
-    // Invalid running container (wrong service label) with missing ID file: refuse non-zero and name short ID
-    rmSync(box.idFile, { force: true });
-    putContainer(FAKE_ID, { service: "other" });
-    const badSvc = runScript(["stop"]);
-    expect(badSvc.status).not.toBe(0);
-    expect(badSvc.output).toContain(FAKE_ID.slice(0, 12));
-    expect(readContainerRunning(FAKE_ID)).toBe(true);
-
-    // More than one running container with project label: refuse non-zero
-    putContainer(FAKE_ID);
-    putContainer(OTHER_ID);
-    const twoRunning = runScript(["stop"]);
-    expect(twoRunning.status).not.toBe(0);
-    expect(readContainerRunning(FAKE_ID)).toBe(true);
-    expect(readContainerRunning(OTHER_ID)).toBe(true);
-  });
-
-  it("check verifies label, service, health, exact LIVEKIT_CONFIG, and exact loopback ports with exact docker trace", () => {
-    putContainer(FAKE_ID);
-    writeFileSync(box.idFile, `${FAKE_ID}\n`);
-
     const ok = runScript(["check"]);
     expect(ok.status).toBe(0);
     expect(ok.output).not.toContain(DEV_KEY);
@@ -364,6 +335,7 @@ describe("scripts/phone-test-livekit.sh (T-039 S0)", () => {
       ["stopped", { running: false }, { FAKE_PS_INCLUDE_STOPPED: "1" }],
       ["unhealthy", { health: "unhealthy" }, {}],
       ["wrong service", { service: "other" }, {}],
+      ["old image", { image: "livekit/livekit-server:v1.13.0" }, {}],
       ["partial config", { config: '{"rtc":{"tcp_port":17881,"force_tcp":true}}' }, {}],
       ["0.0.0.0 port", { ports: "7880/tcp -> 0.0.0.0:17880\n17881/tcp -> 127.0.0.1:17881" }, {}],
       ["extra udp port", { ports: `${EXPECTED_PORTS}\n7882/udp -> 127.0.0.1:17882` }, {}],
@@ -379,18 +351,21 @@ describe("scripts/phone-test-livekit.sh (T-039 S0)", () => {
     expect(badPsId.output).toMatch(/format/i);
   });
 
-  it("stop saves log with mode 0600 using --since StartedAt, always warns about network/device details, counts tokens only, and has exact docker trace", () => {
-    putContainer(FAKE_ID);
-    writeFileSync(box.idFile, `${FAKE_ID}\n`);
-
+  it("F-T-039-163: stop matches labels only (stops unhealthy or old-config container), logs 0600 with --since, exact trace", () => {
+    putContainer(FAKE_ID, {
+      image: "livekit/livekit-server:v1.13.0",
+      health: "unhealthy",
+      config: '{"rtc":{"tcp_port":17899,"force_tcp":true}}',
+    });
     const res = runScript(["stop"], { FAKE_LOGS: 'started\n{"apiKey": "devkey"}\nready\n' });
     expect(res.status).toBe(0);
     expect(res.output).toMatch(/do not share this file: it holds network addresses and device details/i);
     expect(res.output).toMatch(/0 line\(s\) matching a token/i);
     expect(res.output).not.toContain(DEV_KEY);
+    expect(readContainerRunning(FAKE_ID)).toBe(false);
     expect(res.trace).toEqual([
       psProject,
-      ...checkTraceFor(FAKE_ID),
+      ...labelsTraceFor(FAKE_ID),
       `docker inspect --format ${FMT_STARTED} ${FAKE_ID}`,
       `docker logs --since ${EXPECTED_STARTED_AT} ${FAKE_ID}`,
       `docker stop ${FAKE_ID}`,
@@ -399,14 +374,45 @@ describe("scripts/phone-test-livekit.sh (T-039 S0)", () => {
     expect(match?.[1]).toBeTruthy();
     expect(statSync(match![1]!).mode & 0o777).toBe(0o600);
 
-    // Second stop asks docker first and reports Nothing runs, exit 0
     const second = runScript(["stop"]);
     expect(second.status).toBe(0);
     expect(second.output).toMatch(/nothing runs/i);
     expect(second.trace).toEqual([psProject]);
   });
 
-  it("stop warns with token count on access_token and bare eyJ..., never prints token, and refuses if logs fail", () => {
+  it("F-T-039-161: stop never claims success when docker ps, inspect, logs, or stop fails", () => {
+    for (const verb of ["ps", "inspect", "logs", "stop"]) {
+      putContainer(FAKE_ID);
+      const res = runScript(["stop"], { FAKE_FAIL: verb });
+      expect({ verb, status: res.status }).not.toEqual({ verb, status: 0 });
+      expect(res.output).not.toMatch(/nothing runs|stopped container/i);
+      if (verb === "stop") expect(res.output).toMatch(/may still run.*stop again/i);
+      expect(readContainerRunning(FAKE_ID)).toBe(true);
+    }
+  });
+
+  it("F-T-039-161: stop refuses project yaarian, wrong service, and two running containers", () => {
+    putContainer(OTHER_ID, { project: "yaarian" });
+    const foreign = runScript(["stop"], { FAKE_FORCE_PS_ID: OTHER_ID });
+    expect(foreign.status).not.toBe(0);
+    expect(foreign.output).toMatch(/project label/i);
+    expect(readContainerRunning(OTHER_ID)).toBe(true);
+
+    putContainer(FAKE_ID, { service: "other" });
+    const badSvc = runScript(["stop"]);
+    expect(badSvc.status).not.toBe(0);
+    expect(badSvc.output).toContain(FAKE_ID.slice(0, 12));
+    expect(readContainerRunning(FAKE_ID)).toBe(true);
+
+    putContainer(FAKE_ID);
+    putContainer(OTHER_ID);
+    const twoRunning = runScript(["stop"]);
+    expect(twoRunning.status).not.toBe(0);
+    expect(readContainerRunning(FAKE_ID)).toBe(true);
+    expect(readContainerRunning(OTHER_ID)).toBe(true);
+  });
+
+  it("stop warns with token count on access_token and bare eyJ... and never prints token", () => {
     putContainer(FAKE_ID);
     const fakeBareJwt = "eyJhbGciOiJIUzI1NiJ9.inventedpayload";
     const bareJwt = runScript(["stop"], { FAKE_LOGS: `started\n${fakeBareJwt}\nready\n` });
@@ -420,12 +426,6 @@ describe("scripts/phone-test-livekit.sh (T-039 S0)", () => {
     expect(accessTok.status).toBe(0);
     expect(accessTok.output).toMatch(/WARNING.*1 line\(s\) matching a token/i);
     expect(accessTok.output).not.toContain("access_token=invented1234");
-
-    putContainer(FAKE_ID);
-    const failLogs = runScript(["stop"], { FAKE_LOGS_FAIL: "1" });
-    expect(failLogs.status).not.toBe(0);
-    expect(readContainerRunning(FAKE_ID)).toBe(true);
-    expect(failLogs.trace.some((line) => line.startsWith("docker stop"))).toBe(false);
   });
 });
 
