@@ -4,7 +4,7 @@ Each reader works alone, from the run's record file. `npx tsx scripts/phone-call
 
 **For each rule and each phone write PASS, FAIL or NOT KNOWN.** NOT KNOWN: the thing was not seen, a line or a dump is missing or not understood, or a time span could fall on either side of a limit. NOT KNOWN is not passed. **The run passes only if both readers pass every rule; where they disagree, it is not passed.**
 
-First look at the time: if a phone's clock "jumped", or its "widest line time" is over 1.5 s, a rule that hangs on a time near a limit is NOT KNOWN. The long call is the first one that was connected, the call with Block the last.
+First look at the "clock" row: if a phone's clock jumped, its widest line time is over 1.5 s, or lines have no known time, a rule that hangs on such a time near a limit is NOT KNOWN. Then at the "reading" row: no lines of the app while the log was read means the app wrote nothing; while the log was not read, or where the row says "not recorded", nobody looked, and what is missing is NOT KNOWN. The long call is the first one that was connected, the call with Block the last.
 
 | Rule | PASS means | Table row |
 |---|---|---|
@@ -14,7 +14,7 @@ First look at the time: if a phone's clock "jumped", or its "widest line time" i
 | 3 sound | Bytes grow both ways in every 15 s; an "I hear" tap in the first and in the last minute, with sound energy; energy still grows in the last minute; the app never says its microphone is off. | 3, energy, microphone |
 | 4 during the call | Every dump from 3 s after "connected" to the End tap: recording, communication mode, speaker off, with no 5 s without a look. | 4 |
 | 5 End | Recording just before the tap; both phones end within 5 s of it; microphone and call mode are off within 5 s and stay off for 10 s; one phone tapped and says "local", the other "remote"; the server ended the call. | 5, Server |
-| 6 Block | The same for the second call with Block; afterwards a block stands between the two accounts. | 6, Server |
+| 6 Block | The same for the second call with Block: it ended after the Block tap, and a block stands between the two accounts. | 6, Server |
 | 7 after | The microphone is still off 10 s after each call. | 7 |
 
 **Two things the hint cannot see. Look at them yourself.**
@@ -25,6 +25,8 @@ First look at the time: if a phone's clock "jumped", or its "widest line time" i
 - Android 10 and 11 do not say which sound mode or speaker they use: the earpiece cannot be judged on such a phone (NOT KNOWN in rules 4 to 6).
 - The dumps are samples. They say what was so when the phone was looked at, not between.
 - Mode and speaker are the whole phone's, not only this app's.
-- "The server refused a new call" in the hint rests on the block: no new call is tried. The server refuses calls while a block stands.
+- No new call is tried after Block: the server refuses a new call while a block stands, so a standing block is enough (also where the hint says "refused").
+- A line's time assumes that the fastest line of each start of the app was stamped without delay (in practice a few ms).
+- What the database showed "already at the first look" may have been so long before it.
 - Which phone's dumps are whose cannot be checked from the file.
 - "port mappings lost" or "dumps failed" mean a cable was out: say what of the call it covers.
