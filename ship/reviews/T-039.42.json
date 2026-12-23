@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "PASS",
+  "reviewed_head": "7c92fdad618cbfffa905181a2914b9c8925a2dbd",
+  "base": "75fe23e870caeb9d94edaef5200aeded428e638f",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "142f739c-8931-41cd-a274-afa9ec45a10e"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T17:37:44.597241+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 7c92fdad (75fe23e8..7c92fdad): no open BLOCKER or MAJOR. 921 to 926 are fixed. 7 new MINOR (961 to 967). I recommend closing 961, 962 and 963 before a person uses the command with real phones; each is a few lines. How it was checked: the real tool with stand-ins for docker, adb, Metro and the backend, the real LiveKit script (a copy) and real signals. The table of 24 endings (SIGKILL, closed terminal, Ctrl-C at 8 points) leaves nothing on the computer or the stand-in phones. My own endings of the LiveKit start: tool killed, script killed, both killed, a start longer than the wait, --stop itself killed while it waits, Ctrl-C in the start, Ctrl-C before the script could say 'already running' with a foreign LiveKit: all end clean, and the foreign LiveKit stays. Five runs started at once: exactly one goes on, the note stays whole. The script called by hand: 20 calls and the files in data/ compared with 75fe23e8, same output, exit code and docker calls; the only difference is the announced one (start removes the owner file). Privacy: the owner file is random and 0600, both files are git-ignored, no serial on the screen in any ending. The GitHub check would run the new test file (npm run test:m1, then the mobile jest entry); that entry, the scripts' type check and lint on the changed files pass here. Not verified: anything with a real phone, adb, Docker, Metro, LiveKit or Postgres; that the real docker program and its compose plugin keep the inherited lock open (by my knowledge of Go they do; only seen with a stand-in); what the Docker daemon still finishes after its client was killed; a phone that adb lists without its serial ('no permissions'); the full suite, the full typecheck and scripts/check.sh.",
+    "findings": [
+      {
+        "id": "F-T-039-961",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 191,
+        "title": "--stop still stops a LiveKit that somebody else started, if ours went away and theirs was started from another folder or with docker compose directly",
+        "evidence": "[ordinary mistake] The owner file says 'this run was the last to start LiveKit in THIS folder', not 'the running container is ours'. It lies in the folder's data/, while the container and the lock are shared by the whole computer. f1: run in folder A crashes in step 7; its container goes away (restart of Docker or the computer, or stopped by hand); somebody starts LiveKit in folder B; --stop in A says 'Stop LiveKit ... done' and B's LiveKit is gone. f3: the same with docker compose directly in folder A (the gap that the author names). f2, by hand with the script in the same folder, is right. 75fe23e8 did the same (f1 old), so nothing got worse, but the brief says that a foreign LiveKit is never stopped. MINOR because it needs a crash, a vanished container and a second start before --stop; there are many work folders on this computer, so the folder B way is the likelier one. Direction: write the container id beside the owner after compose has ended and stop only that id when it is known; or at least keep the owner file next to the lock file, which closes f1 but not f3.",
+        "test": "data/s4-4a-opus-r1/endings.mts (f1, f1 old, f2, f3)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-962",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-guard.ts",
+        "line": 37,
+        "title": "Ctrl-C during the clean-up breaks off the stop of LiveKit, while the screen says 'please wait for clean-up to finish'",
+        "evidence": "[ordinary mistake] stopOwnLiveKit ends the stop script on Ctrl-C during the whole stop, not only while it waits for a running start. g1: second Ctrl-C while LiveKit is being stopped: 'Already stopping; please wait for clean-up to finish.', then 'Leftover: Stop LiveKit', exit code 1, LiveKit up, the next run refused until --stop. g2: one single Ctrl-C after a failed step 3 does the same. With 75fe23e8 both end with 'stop LiveKit ... done'. The same kind of fault as 887 (adb), which was closed in #204. MINOR like 887, because the leftover is named and --stop ends it. A real Docker daemon may finish the stop anyway; not verified. Pressing Ctrl-C twice is common, and the stop of LiveKit is the last and one of the slower steps. Direction: let Ctrl-C end the script only after the notice 'LiveKit is still starting' and before the lock is taken.",
+        "test": "data/s4-4a-opus-r1/endings.mts (g1 new and old, g2 new and old)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-963",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-stop.ts",
+        "line": 226,
+        "title": "If the script refuses to stop LiveKit, the reason is never shown and the screen leads in a circle",
+        "evidence": "[ordinary mistake] Every refusal becomes 'start Docker if it is stopped, then run: ... --stop', and --stop says the same sentence again, for ever. h1: Docker runs, but the log cannot be saved (for example a full disk): two times --stop, the same line, LiveKit stays up. At 75fe23e8 the line named phone-test-livekit.sh stop, and that prints the cause ('Could not save logs ... container was not stopped'). The same for two containers or an unexpected label, by reading. e4: a start that outlasts the wait of 100 s also gets the Docker sentence, although Docker is not the problem; there the second --stop leads out. MINOR because these causes are rare. Direction: show the script's own ERROR line (its texts are fixed sentences, a path and a short container id) or name the script again as the second way; for the wait: 'LiveKit is still starting; run --stop again in a minute'.",
+        "test": "data/s4-4a-opus-r1/endings.mts (h1 new and old, e4)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-964",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 155,
+        "title": "Two more states in which the named way out does not lead out",
+        "evidence": "[ordinary mistake] (a) i3: the first run is suspended (Ctrl-Z) in step 1. It holds the guard but has no note yet, so the second run says only 'Wait for it, or end it there with Ctrl-C', without a process number, and --stop says 'No previous phone-test run to stop.' Whoever does not remember the suspended window has no hint. Every other error of the socket gets the same sentence (by reading, guard.ts:15). From step 2 on the number and the kill line are shown, and that line works (i4: the suspended run cleans up completely). (b) By reading, phone-test-stop.ts:107: if adb itself cannot list the phones, the sentence offers 'or unplug that phone ... and then run it', but --stop then fails at the same place, with or without a phone. Direction: (a) name a search such as `pgrep -af phone-call-test` in the sentence; (b) say that adb must answer first (`adb devices`).",
+        "test": "data/s4-4a-opus-r1/endings.mts (i3, i4); table.mts PHONES (adb cannot be asked)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-965",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-gaps.test.ts",
+        "line": 50,
+        "title": "The two central protections of 921 and 922 can be removed without a red test",
+        "evidence": "[ordinary mistake] 18 of 21 breakages turn a test red. Green: (1) docker compose does not inherit the lock (`9>&-` on the compose line): this is exactly 921, but the test builds its orphan with its own bash line and not with the script; (2) the owner is written before the script looks for a running LiveKit, so a refused start claims the foreign one: this is 922 b; (3) the guard counts for the process and not for the folder, so two runs get through: the test takes the guard inside its own process. The code is right in all three places today. They fit into the tests-only slice (927, 894). For (1) and (2) a start of the real script with a slow stand-in docker is enough, as in endings.mts e1, e3 and e8.",
+        "test": "data/s4-4a-opus-r1/mutate.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-966",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-gaps.test.ts",
+        "line": 97,
+        "title": "One new test fails whenever port 17880 or 17881 is in use on the computer",
+        "evidence": "[ordinary mistake] 'notes the owner just before compose' starts the real script with the real port check. With a small listener of mine on 127.0.0.1:17880 the unchanged test fails with ENOENT for the owner file. So the suite is red on this computer while a phone test runs, and can be when two work folders test at the same moment. On GitHub the ports are free. The older phoneTestLiveKit.test.ts avoids this with a stand-in for the port check.",
+        "test": "data/s4-4a-opus-r1/port-taken.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-967",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "data/pr-t039-s4-4a-body.md",
+        "line": 4,
+        "title": "The text does not name the two known gaps and promises more than is there",
+        "evidence": "[missing context] The two gaps that the author reported are not in the text. (1) 'never \"done\" while it runs': e5 shows the instant before the script takes its lock (made 4 s long): --stop says 'nothing of this run was running', exit code 0, and LiveKit comes up afterwards. In reality this lasts some milliseconds, --stop itself needs longer to start, and the next run names the command that ends it: harmless, but it should be said. (2) 'Only the LiveKit that this run began is stopped': see 961. The list of what is not tested leaves out the three points of 965. The other sentences agree with the code, also '444 of 450 lines' and 'now covered'.",
+        "test": "data/s4-4a-opus-r1/endings.mts (e5, f1, f3)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-921",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 187,
+        "title": "--stop says 'Stop LiveKit ... done' while an orphaned LiveKit start is still running, and LiveKit comes up afterwards",
+        "evidence": "[ordinary mistake] Tool killed, tool and script killed, terminal closed: --stop waits, says so, then stops LiveKit; nothing comes up afterwards. Script killed alone: the tool itself cleans up. A start longer than the wait: leftover, note kept, exit code 1; the next --stop ends it. --stop killed while waiting: the next one is clean. Left: the instant before the lock, see 967.",
+        "test": "data/s4-4a-opus-r1/endings.mts (e1 to e7); table.mts (step2)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-922",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 243,
+        "title": "A LiveKit that somebody else started is stopped when step 2 ends before the script could answer 'already running'",
+        "evidence": "[ordinary mistake] (a) Ctrl-C before the answer: the foreign LiveKit stays (e8). (b) By reading and with the owner test: a start that ends with code 3 never writes the owner file, so --stop leaves the foreign one alone. (c) Note not writable: neither start nor stop is called (test, red when broken). A different way, older than this change, is 961.",
+        "test": "data/s4-4a-opus-r1/endings.mts (e8, f2); phone-test-gaps.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-923",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 123,
+        "title": "Of two runs started at the same moment, the refused one overwrites the note of the other with 'stopped'",
+        "evidence": "[ordinary mistake] Five real processes at once: four are refused before they touch anything, one goes on, its note is whole and it ends clean. The guard is taken before the note is read, and it ends with its process, so none is left over.",
+        "test": "data/s4-4a-opus-r1/endings.mts (i1)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-924",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-call-test-messages.ts",
+        "line": 88,
+        "title": "Some failures still name the wrong cause, no cause, or no next step (rest of 885)",
+        "evidence": "[ordinary mistake] Step 5 and 6 no longer blame Metro, step 3 is named also when the database is left, and port 8081, Postgres and Redis each name a command. The tests for this turn red when it is broken (2 breakages).",
+        "test": "phone-test-gaps.test.ts; data/s4-4a-opus-r1/mutate.mjs; endings.mts (g2)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-925",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-stop.ts",
+        "line": 29,
+        "title": "In four situations the screen does not show the way out, or says something that is not so",
+        "evidence": "[ordinary mistake] (a) unplugging is named; (b) unauthorized and offline are leftovers, the note stays open; (c) the printed kill line ends a suspended run in step 7 completely; (d) the hint names Metro and the databases. A cleaned phone gets a line. Two further states are in 964.",
+        "test": "data/s4-4a-opus-r1/table.mts PHONES; endings.mts (i4)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-926",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-call-test.ts",
+        "line": 422,
+        "title": "One failed write of the note keeps the note open after a clean end",
+        "evidence": "[ordinary mistake] The last write is always tried, twice, and only its own result is reported. The test turns red when the second try is taken away.",
+        "test": "phone-test-gaps.test.ts; data/s4-4a-opus-r1/mutate.mjs",
+        "decision": null
+      }
+    ]
+  }
+}

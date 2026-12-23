@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-047",
+  "verdict": "PASS",
+  "reviewed_head": "3dd5dbea7d273e117f1dedb421a5c9d79e1daea4",
+  "base": "097613cff02d5ef90b82608543bde898380b8b0f",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "70e10583-4d43-48d9-b8a5-a88a3ceb6b95"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T17:38:09.328963+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 3dd5dbea (e976f289..3dd5dbea). F-T-047-161 is closed: both faults of the finding turn round-2 1141 red, and correct code stays green with the first look up to 4 s late. 162, 163, 166 and 167 are closed in the tests, 164 and 165 in the text. Two MINOR findings: the uncertain-listing test now goes red on correct code when its look comes later than its 650 ms budget (new), and round-3 1141 can still pass with its old fault in place when the look is late, although the second wait could be required there too (pre-existing). The new helper cannot, by reading, see a stranger's wait. One loaded round of the five files was green (78 tests); backend typecheck and lint of the six files are clean. Not verified: full suite, check.sh, CI, the author's three loaded rounds and file times, and the faults for r2 1161, the reset statements and 1421 'outside the budget' (unchanged or covered in round 1).",
+    "findings": [
+      {
+        "id": "F-T-047-201",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/join-removal.test.ts",
+        "line": 498,
+        "title": "The uncertain-listing test is red on correct code when the look comes after its 650 ms budget",
+        "evidence": "[ordinary mistake] The test now insists on having seen the wait, but the wait lasts at most 650 ms (JOIN_CHECK_LOCK_WAIT_MS). With the first look 700 ms after the request and correct code, the version at e976f289 is green and the one at 3dd5dbea is red: 'no lock wait seen on the call row'. A look normally comes every 20 ms, so this needs a stall of more than 600 ms in that short window; the loaded round was green and the message is clear, hence MINOR. It is still a pure time dependence in a slice that is meant to remove them, and the text names only the 300 ms delay and does not list this limit under 'Still at risk in the changed tests'. Suggested fix: a larger budget with the second hold moved along (for example 3 s, second lock 3.1 s after the look), or name the limit in the text. Insisting on the wait is right in itself.",
+        "test": "data/t047-s3-opus-r2/lane-b.sh (prev.py writes d-late-e976f289.test.ts and d-late-3dd5dbea.test.ts); also JOIN_LATE=700 go.sh head 'uncertain listing' src/join-removal.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-202",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/pr139-r3-repro.test.ts",
+        "line": 55,
+        "title": "Round-3 1141 can still pass with its old fault, and more than the first wait can be required there",
+        "evidence": "[missing context] With the old fault in place (no statement timeout) and the first look 1.8 s late, the test is green in 5.7 s after seeing one wait: the hold of 3.4 s still counts from the look, so the first wait alone uses up the 5 s. Old and new behave alike (round 1), so it is not a regression; without the delay the fault is red. The claim that only the first wait can be required is true for the 3.4 s hold as written, but not in general. In a copy that uses the round-2 pattern (holds of 2.6 and 3.5 s from the start of the wait, first two waits required), correct code is green without a delay and with the look 1.8 s late, and the old fault is red in both cases. Only the third wait cannot be required. The text does not name this limit.",
+        "test": "data/t047-s3-opus-r2/lane-a.sh (build.py writes the copy with both waits required as d-two.test.ts)",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-161",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/pr139-r2-repro.test.ts",
+        "line": 43,
+        "title": "Round-2 1141 passes without having seen the lock waits it is about",
+        "evidence": "[ordinary mistake] Fixed. Every lock wait gives up at once: red, 'no lock wait seen on the consent_era row'. Budget per wait: red with startup_failed without a delay, with the first look 1.8 s late, and with the answer to the look handled 1.8 s late. In that case no wait is missing, so the message rightly names the wrong code instead. Margin by calculation: the holds are lower bounds, so the fault needs at least 2.6 + 3.5 + 5 = 11.1 s against Fastify's 10 s, 1.1 s plus the time of the migrations. Correct code is green with the first look 1.8 s and 4 s late, the answer 1.8 s late, the second look 2 s late, and a start 12 s late.",
+        "test": "data/t047-s3-opus-r2/batch1.sh, lane 1; go.sh latestart successive src/pr139-r2-repro.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-162",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/pr139-lock-wait.ts",
+        "line": 7,
+        "title": "When the wait never comes, the failure names a broken database client, not the missing wait",
+        "evidence": "[missing context] Fixed. With the barrier removed, round-2 1141 and round-3 1401 are red after 25 s with 'no lock wait seen on ...'; no unhandled errors, no afterAll timeout, and the run ends after 26 s instead of about 46 s. A start 12 s late needs about 19 s and stays green in round-2 and round-3 1141.",
+        "test": "data/t047-s3-opus-r2/lane-b.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-163",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/pr139-r3-repro.test.ts",
+        "line": 120,
+        "title": "The 2 s limit lets the plain read use almost four budgets",
+        "evidence": "[ordinary mistake] Fixed. A read with 1.9 budgets is red (3804 ms against 3500); correct code is green with about 1.5 s of room.",
+        "test": "data/t047-s3-opus-r2/go.sh doubled 1421 src/pr139-r3-repro.test.ts; go.sh head 1421 src/pr139-r3-repro.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-164",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "data/pr-t047-s3-body.md",
+        "line": 51,
+        "title": "Slow migrations in the child still turn the 1141 and 1401 tests red on correct code",
+        "evidence": "[missing context] Fixed in the text, as D-415 asks: the limit is now named with its size and its reason. The tests still have it.",
+        "test": "Read data/pr-t047-s3-body.md:50-53.",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-165",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "data/pr-t047-s3-body.md",
+        "line": 60,
+        "title": "The list of tests that stay at risk misses some of the tightest ones",
+        "evidence": "[ordinary mistake] Fixed. All places named in round 1 are listed, consent-era and budget at 'medium to high'. The line references that I looked up match the code. The limits of the changed tests themselves are in 201 and 202.",
+        "test": "Read data/pr-t047-s3-body.md:55-72 against the files.",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-166",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/join-removal.test.ts",
+        "line": 488,
+        "title": "The new poll has no end of its own when the request neither waits nor answers",
+        "evidence": "[ordinary mistake] Fixed. With a request that never answers, the test is red after 10.1 s with 'no lock wait seen on the call row', the locks and clients are let go, and the run ends after 11.4 s instead of 21 s.",
+        "test": "data/t047-s3-opus-r2/go.sh head 'uncertain listing' src/d-hang.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-167",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/join-removal.test.ts",
+        "line": 494,
+        "title": "The uncertain-listing test sees its old fault only if the wait is noticed within about 200 ms",
+        "evidence": "[missing context] Fixed. With the old fault and the look 300 ms late the test is red for the right reason (state done, work check); correct code with the same delay is green. By calculation the fault is now seen up to a look about 500 ms late.",
+        "test": "JOIN_LATE=300 data/t047-s3-opus-r2/go.sh joinperwait 'uncertain listing' src/join-removal.test.ts; the same with head",
+        "decision": null
+      }
+    ]
+  }
+}

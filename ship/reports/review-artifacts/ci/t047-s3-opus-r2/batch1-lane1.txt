@@ -1,0 +1,57 @@
+== head [successive] src/pr139-r2-repro.test.ts look= reply= join=
+WAITED 30
+WAITED 40
+ ✓ src/pr139-r2-repro.test.ts > 1141: successive lock waits, each under 5 s, still end in the fixed code consent_era_blocked and store nothing 6736ms
+   Duration  8.08s (tests 94%, transform 3%, import 2%)
+== nowait [successive] src/pr139-r2-repro.test.ts look= reply= join=
+ × src/pr139-r2-repro.test.ts > 1141: successive lock waits, each under 5 s, still end in the fixed code consent_era_blocked and store nothing 675ms
+   → no lock wait seen on the consent_era row: expected undefined to be defined
+AssertionError: no lock wait seen on the consent_era row: expected undefined to be defined
+   Duration  1.75s (tests 74%, transform 14%, import 12%)
+== perwait [successive] src/pr139-r2-repro.test.ts look= reply= join=
+WAITED 32
+WAITED 1
+ × src/pr139-r2-repro.test.ts > 1141: successive lock waits, each under 5 s, still end in the fixed code consent_era_blocked and store nothing 10659ms
+   → expected { code: 1, output: 'startup_failed\n' } to deeply equal { code: 1, …(1) }
+AssertionError: expected { code: 1, output: 'startup_failed\n' } to deeply equal { code: 1, …(1) }
+-   "output": "consent_era_blocked
++   "output": "startup_failed
+   Duration  12.12s (tests 96%, transform 2%, import 2%)
+== perwait [successive] src/pr139-r2-repro.test.ts look=1800 reply= join=
+WAITED 1827
+WAITED 1
+ × src/pr139-r2-repro.test.ts > 1141: successive lock waits, each under 5 s, still end in the fixed code consent_era_blocked and store nothing 10487ms
+   → expected { code: 1, output: 'startup_failed\n' } to deeply equal { code: 1, …(1) }
+AssertionError: expected { code: 1, output: 'startup_failed\n' } to deeply equal { code: 1, …(1) }
+-   "output": "consent_era_blocked
++   "output": "startup_failed
+   Duration  11.86s (tests 98%, import 2%, transform 1%)
+== perwait [successive] src/pr139-r2-repro.test.ts look= reply=1800 join=
+WAITED 24
+WAITED 3
+ × src/pr139-r2-repro.test.ts > 1141: successive lock waits, each under 5 s, still end in the fixed code consent_era_blocked and store nothing 10649ms
+   → expected { code: 1, output: 'startup_failed\n' } to deeply equal { code: 1, …(1) }
+AssertionError: expected { code: 1, output: 'startup_failed\n' } to deeply equal { code: 1, …(1) }
+-   "output": "consent_era_blocked
++   "output": "startup_failed
+   Duration  11.95s (tests 96%, import 3%, transform 1%)
+== head [successive] src/pr139-r2-repro.test.ts look=1800 reply= join=
+WAITED 1843
+WAITED 1
+ ✓ src/pr139-r2-repro.test.ts > 1141: successive lock waits, each under 5 s, still end in the fixed code consent_era_blocked and store nothing 6686ms
+   Duration  7.96s (tests 94%, import 4%, transform 1%)
+== head [successive] src/pr139-r2-repro.test.ts look= reply=1800 join=
+WAITED 20
+WAITED 1
+ ✓ src/pr139-r2-repro.test.ts > 1141: successive lock waits, each under 5 s, still end in the fixed code consent_era_blocked and store nothing 8373ms
+   Duration  9.11s (tests 97%, import 2%, transform 1%)
+== head [successive] src/pr139-r2-repro.test.ts look=0,2000 reply= join=
+WAITED 21
+WAITED 2005
+ ✓ src/pr139-r2-repro.test.ts > 1141: successive lock waits, each under 5 s, still end in the fixed code consent_era_blocked and store nothing 6569ms
+   Duration  7.37s (tests 97%, import 2%, transform 1%)
+== head [successive] src/pr139-r2-repro.test.ts look=4000 reply= join=
+WAITED 4038
+WAITED 1
+ ✓ src/pr139-r2-repro.test.ts > 1141: successive lock waits, each under 5 s, still end in the fixed code consent_era_blocked and store nothing 8031ms
+   Duration  8.94s (tests 97%, import 2%, transform 1%)

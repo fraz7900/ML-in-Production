@@ -1,0 +1,42 @@
+== head [uncertain listing] src/join-removal.test.ts look= reply= join=
+ ✓ src/join-removal.test.ts > timeout with an uncertain listing retains removal work despite a late decision 839ms
+   Duration  2.15s (tests 78%, transform 12%, import 9%)
+== joinperwait [uncertain listing] src/join-removal.test.ts look= reply= join=
+ × src/join-removal.test.ts > timeout with an uncertain listing retains removal work despite a late decision 841ms
+   → expected { state: 'done', work: 'check' } to deeply equal { state: 'pending', work: 'remove' }
+AssertionError: expected { state: 'done', work: 'check' } to deeply equal { state: 'pending', work: 'remove' }
+-   "state": "pending",
+-   "work": "remove",
++   "state": "done",
++   "work": "check",
+   Duration  1.83s (tests 75%, transform 14%, import 10%)
+== joinperwait [uncertain listing] src/join-removal.test.ts look= reply= join=300
+ × src/join-removal.test.ts > timeout with an uncertain listing retains removal work despite a late decision 1140ms
+   → expected { state: 'done', work: 'check' } to deeply equal { state: 'pending', work: 'remove' }
+AssertionError: expected { state: 'done', work: 'check' } to deeply equal { state: 'pending', work: 'remove' }
+-   "state": "pending",
+-   "work": "remove",
++   "state": "done",
++   "work": "check",
+   Duration  1.92s (tests 86%, import 10%, transform 4%)
+== head [uncertain listing] src/join-removal.test.ts look= reply= join=300
+ ✓ src/join-removal.test.ts > timeout with an uncertain listing retains removal work despite a late decision 1123ms
+   Duration  2.07s (tests 85%, import 10%, transform 4%)
+== head [uncertain listing] src/join-removal.test.ts look= reply= join=700
+ × src/join-removal.test.ts > timeout with an uncertain listing retains removal work despite a late decision 840ms
+   → no lock wait seen on the call row: expected false to be true // Object.is equality
+AssertionError: no lock wait seen on the call row: expected false to be true // Object.is equality
+   Duration  1.68s (tests 85%, import 11%, transform 4%)
+== head [uncertain listing] src/d-hang.test.ts look= reply= join=
+ × src/d-hang.test.ts > timeout with an uncertain listing retains removal work despite a late decision 10103ms
+   → no lock wait seen on the call row: expected false to be true // Object.is equality
+AssertionError: no lock wait seen on the call row: expected false to be true // Object.is equality
+   Duration  11.40s (tests 97%, import 2%, transform 1%)
+== doubled [1421] src/pr139-r3-repro.test.ts look= reply= join=
+ × src/pr139-r3-repro.test.ts > 1421: the plain read at the equal era waits inside the budget, not for the lock holder 5519ms
+   → expected 3804 to be less than 3500
+AssertionError: expected 3804 to be less than 3500
+   Duration  7.06s (tests 94%, transform 4%, import 3%)
+== head [1421] src/pr139-r3-repro.test.ts look= reply= join=
+ ✓ src/pr139-r3-repro.test.ts > 1421: the plain read at the equal era waits inside the budget, not for the lock holder 5517ms
+   Duration  6.63s (tests 94%, import 4%, transform 2%)
