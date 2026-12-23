@@ -195,9 +195,10 @@ export async function withBackend(
   }
   const cleanupErrors: unknown[] = [];
   const leftoverNotes: string[] = [];
+  const childLabel = child?.pid !== undefined ? `child process ${child.pid}` : "child process";
   if (hasStopError) {
     cleanupErrors.push(stopError);
-    leftoverNotes.push("child process could not be stopped");
+    leftoverNotes.push(`${childLabel} could not be stopped`);
   }
   if (hasDropError) {
     cleanupErrors.push(dropError);
@@ -216,9 +217,12 @@ export async function withBackend(
   if (hasStopError && hasDropError) {
     throw new AggregateError(
       [stopError, dropError],
-      `backend cleanup failed (database ${database} may remain)`,
+      `backend cleanup failed: ${leftoverNotes.join("; ")}`,
     );
   }
-  if (hasStopError) throw stopError;
+  if (hasStopError) {
+    const reason = stopError instanceof Error ? stopError.message : String(stopError);
+    throw new Error(`${childLabel} could not be stopped: ${reason}`, { cause: stopError });
+  }
   if (hasDropError) throw dropError;
 }
