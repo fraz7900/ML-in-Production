@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "196383123a795a0ada3ed83b57f351b63f27148e",
+  "base": "14fac9025f0be45ceeecde998ec55fcde190d4b9",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "6673fd4e-e0a1-46f5-a3a2-37ce9975ade5"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/pr185-opus.test.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/session-routes.test.ts"
+  ],
+  "written_at": "2026-12-23T04:20:55.493939+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 196383123a795a0ada3ed83b57f351b63f27148e (delta 25ced85f..19638312, one merge commit of main 14fac902). No new findings and no status changes. (1) git merge-tree --write-tree of the two parents gives 9f511c2f8f9f1591aa82ba93e9be962ccef868e2, the same tree as the merge commit. (2) git diff 14fac902 19638312 has six files: auth/routes.ts, limits.ts, the backend README, session-routes.test.ts, pr185-opus.test.ts and read-limits.test.ts. It is byte-identical (sha256 76afe0c8...) to the services part of the slice diff reviewed at 25ced85f. packages/shared no longer appears because main now has the same contract. (3) Main brought no change to services/backend: its whole tree is the same at the old and new head (5393b45b), so requestSession, transact, delivery.ts, revocations.ts, the limits and the lock scan are unchanged. packages/shared also has the same tree at both heads (9f332e76), so RenewSessionResponse is the contract already used at 25ced85f. The other incoming changes were read: PROJECT.md and docs/threat-model.md (D-247, D-250, D-260 to D-262), the app's handle book (T-045), and the specs T-036, T-038, T-039, T-041 and T-042. None changes what the slice relies on; the server's replies stay strict under D-260, and the slice still parses its reply with RenewSessionResponse. (4) The four named test files pass, run one at a time: 9, 9, 7 and 25 tests. F-T-033-25, -41, -61 and -62 stay open and unchanged, so they are not carried over.",
+    "findings": []
+  }
+}
