@@ -60,6 +60,34 @@ describe("F-T-029-2662 and 2681: an alias in another file does not satisfy a rul
   });
 });
 
+// The exact 2681 shapes of the Astra reproduction: a helper that calls a parameter's own method, and a block route that does.
+describe("F-T-029-2681: a member call is not the function another file exports under its name", () => {
+  const checkOrder = () => prepend(production(), "db.ts", `export async function checkOrder(job: { lock(): Promise<void> }, args: Parameters<typeof lockCallKey>) {
+  await job.lock();
+  await lockCallKey(...args);
+}`);
+  // The whole block route, up to the next route or the end of the file.
+  const emptyBlock = () => {
+    const sources = production();
+    const original = sources.get("safety/routes.ts")!;
+    const changed = original.replace(/ {2}app\.post\("\/v1\/blocks"[\s\S]*?(?=\n {2}app\.|\n\}\n)/,
+      () => '  app.post("/v1/blocks", async () => { await job.lock(); });');
+    expect(changed).not.toBe(original);
+    return prepend(new Map(sources).set("safety/routes.ts", changed), "exclusive.ts",
+      'export async function takeExclusive(db: PoolClient, ids: [string,string]) { await lockPairKeys(db, ids, "exclusive"); }');
+  };
+
+  it("S0-6, with and without the export elsewhere", () => {
+    expect(rulesOf(checkOrder())).toContain("S0-6");
+    expect(rulesOf(prepend(checkOrder(), "barrel.ts", 'export { lockPairKeys as lock } from "./db.js";'))).toContain("S0-6");
+  });
+
+  it("S0-2, with and without the export elsewhere", () => {
+    expect(rulesOf(emptyBlock())).toContain("S0-2");
+    expect(rulesOf(prepend(emptyBlock(), "barrel.ts", 'export { takeExclusive as lock } from "./exclusive.js";'))).toContain("S0-2");
+  });
+});
+
 describe("F-T-029-2661 and 2682: one name may stand for several tables", () => {
   const KEYS = 'await lockPairKeys(db, [parties.caller, parties.callee], "shared", limit);';
   const statement = (sql: string) =>

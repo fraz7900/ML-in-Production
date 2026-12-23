@@ -167,16 +167,16 @@ function sqlStatements(code: string): Array<{ text: string; start: number; end: 
 // The row locks of one normalized statement: each FOR <mode> [OF x, y] clause with the tables it locks. Without OF a clause locks
 // every table of the statement's FROM and JOIN lists (aliases resolve to their table); with OF only the named ones.
 function rowLocks(statement: string, start: number, end: number): SqlLock[] {
-  const aliases = new Map<string, string>();
+  // A name may stand for several tables (an alias reused in a subquery, F-T-029-2661 and 2682): all of them are kept.
+  const aliases = new Map<string, string[]>();
   for (const item of [...statement.matchAll(TABLE_LIST)].flatMap((found) => found[1]!.split(","))) {
     const [, name, alias] = TABLE_NAMES.exec(item.trim())!;
     const table = name!.toLowerCase();
-    aliases.set(table, table);
-    if (alias) aliases.set(alias.toLowerCase(), table);
+    for (const key of alias ? [table, alias.toLowerCase()] : [table]) aliases.set(key, [...(aliases.get(key) ?? []), table]);
   }
   return [...statement.matchAll(LOCK_CLAUSE)].map((found) => {
     const named = found[2]?.split(",").map((name) => name.trim().toLowerCase());
-    const tables = named ? named.map((name) => aliases.get(name) ?? name) : [...new Set(aliases.values())];
+    const tables = [...new Set(named ? named.flatMap((name) => aliases.get(name) ?? [name]) : [...aliases.values()].flat())];
     return { mode: found[1]!.toUpperCase() as SqlLock["mode"], tables, statement, start, end };
   });
 }
@@ -211,15 +211,24 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     for (const known of found) for (const target of targets.get(known) ?? []) found.add(target);
     return [...found];
   };
-  const calledNames = (text: string) => [...text.matchAll(/\b(\w+)\s*\(/g)].flatMap((m) => meanings(m[1]!));
+  // F-T-029-2662 and 2681: which names a rule reads. A rule that FORBIDS a lock follows aliases (calledNames): S0-2's account
+  // locks, S0-7's notice job, S0-9's account locks and read or terminal paths, S0-10's account locks, S0-11's other keys and
+  // helpers, S5b-1, S5c-1 and S5d-1. A rule that REQUIRES a key reads only the written names (writtenNames, or a match on the
+  // text), so an alias in another file cannot satisfy it: S0-1's shared keys, S0-2's exclusive pair key, S0-6's pair keys,
+  // S0-9's lockCall, S0-10's prelock and probe, S0-11's key then share. S0-5 and S0-8 use no call names (they forbid, from the
+  // text). This scan has no S0-3 or S0-4.
+  const writtenNames = (text: string) => [...text.matchAll(/\b(\w+)\s*\(/g)].map((m) => m[1]!);
+  const calledNames = (text: string) => writtenNames(text).flatMap(meanings);
   // `code` is what of a segment counts: by default what its transaction runs, without the deliver() callbacks dispatched later.
-  const callees = (segment: Segment, code = inTransaction) => calledNames(code(segment.text)).filter((n) => n !== segment.name);
-  const reaches = (segment: Segment, direct: (s: Segment) => boolean, code = inTransaction, seen = new Set<string>()): boolean => {
+  const callees = (segment: Segment, code = inTransaction, names = calledNames) =>
+    names(code(segment.text)).filter((n) => n !== segment.name);
+  const reaches = (segment: Segment, direct: (s: Segment) => boolean, code = inTransaction, names = calledNames,
+    seen = new Set<string>()): boolean => {
     if (seen.has(segment.name)) return false;
     seen.add(segment.name);
-    return direct(segment) || callees(segment, code).some((name) => {
+    return direct(segment) || callees(segment, code, names).some((name) => {
       const callee = byName.get(name);
-      return callee !== undefined && reaches(callee, direct, code, seen);
+      return callee !== undefined && reaches(callee, direct, code, names, seen);
     });
   };
   const violation = (rule: string, segment: Segment | undefined, text: string): RuleViolation =>
@@ -258,7 +267,8 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       out.push(violation("S0-2 membership route reaches an account FOR UPDATE or the old helper", segment, segment.name));
     }
     // The mode is judged at the call site: the key function's own exclusive branch does not count for its callers.
-    if (!reaches(segment, (s) => s !== keyFn && (/pg_advisory_xact_lock\s*\(/.test(s.text) || /\(\s*[^)]*"exclusive"\s*\)/.test(s.text)))) {
+    if (!reaches(segment, (s) => s !== keyFn && (/pg_advisory_xact_lock\s*\(/.test(s.text) || /\(\s*[^)]*"exclusive"\s*\)/.test(s.text)),
+      inTransaction, writtenNames)) {
       out.push(violation("S0-2 membership route takes no exclusive pair key", segment, segment.name));
     }
   }
@@ -280,7 +290,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     const call = text.search(CALL_KEY_CALL);
     if (call < 0) continue;
     const before = { ...segment, text: text.slice(0, call) };
-    if (!keyFn || !reaches(before, (s) => s.name === keyFn.name)) {
+    if (!keyFn || !reaches(before, (s) => s.name === keyFn.name, inTransaction, writtenNames)) {
       out.push(violation("S0-6 lockCallKey taken before the pair keys A and P", segment, segment.name));
     }
   }
@@ -326,7 +336,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   // room cleanup and, through it, the join check's own later transaction, which are not POST's locks (rule S5d-1 covers rooms/**).
   const accountLocked = (segment: Segment) => direct(segment).some((name) => lockers.has(name)) || locksAccountRows(stripComments(segment.text));
   const lockCall = byName.get("lockCall");
-  if (lockCall && (!keyFn || !direct(lockCall).includes(keyFn.name))) {
+  if (lockCall && (!keyFn || !writtenNames(inTransaction(lockCall.text)).includes(keyFn.name))) {
     out.push(violation("S0-9 lockCall takes the pair keys through the key function", lockCall, lockCall.name));
   } else if (lockCall && keyFn) {
     // F-T-029-1662: in text order the keys shared (an exclusive P would couple every pair path to a mint's RPC), then the call row
