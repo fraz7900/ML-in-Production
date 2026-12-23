@@ -4824,3 +4824,10 @@ six are the recommended options"). The operator's message, quoted:
 - D-243 was not in the table the user saw. It is answered under the standing instruction of D-269.
 - Answer: (a), the recommended option: one narrow pass on F-T-028-2121, 2122 and 2123 plus the MINOR text corrections, then one narrow Opus check of those IDs only.
 - What it changes: work on the design document only. App code may start after it passes (D-239 Q2 (a)). Practice calls and audio on real phones stay ahead of it in priority.
+
+## D-271 (2026-12-22 22:30 EST): orchestrator, applying D-269: #169 after the narrow check of D-270
+
+- Facts: the Opus check at a517eaff found 2121, 2122 and all 11 MINOR findings fixed. F-T-028-2123 (MAJOR) is half fixed: a stored "turn calls off" is still deleted when the friend is missing from the friend list, but that list leaves out inactive friends and stops at 200. The rule that fails was suggested by the round-2 review. Seven new MINOR findings (2141 to 2147). The document has no code behind it, and no user can reach the switch.
+- Options under review protocol 4.4: (a) RECOMMENDED: put in the reviewer's exact text for 2123 and the seven MINORs, then the same reviewer checks only those lines; (b) accept 2123 as an acceptance test of the first code slice; (c) park the document until practice calls work.
+- Answer: (a), under the standing instruction of D-269. It adds a check and waives none.
+- Limit: this is the last pass. If a MAJOR is still open after it, the document is parked (c) and the user is told.
