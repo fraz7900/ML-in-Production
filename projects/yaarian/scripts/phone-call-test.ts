@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { WithBackendOptions } from "./e2e-backend.js";
+import type { MeasureContext, PhoneCallTestDeps, PhoneCallTestOptions } from "./phone-call-test-types.js";
 import {
   createDefaultDeps as buildDefaultDeps,
   defaultExecAdb,
@@ -26,7 +26,8 @@ import {
   type PhoneNoteRecord,
   type RunNote,
 } from "./phone-test-cleanup.js";
-import { acquireRunGuard, liveKitStoppedLine, stopOwnLiveKit, type LiveKitStopDeps } from "./phone-test-guard.js";
+import { liveKitProblem, liveKitTokenWarning } from "./phone-test-filter.js";
+import { acquireRunGuard, liveKitStoppedLine, notOursLine, stopOwnLiveKit } from "./phone-test-guard.js";
 import {
   PHONE_PORTS,
   addReverseMapping,
@@ -39,17 +40,16 @@ import {
   readReverseMappings,
   removeReverseMapping,
   verifyReversePortsFree,
-  type ExecAdb,
   type PhoneInfo,
 } from "./phone-test-phones.js";
 import {
   METRO_LOG_PATH,
   type MetroHandle,
-  type StartMetroOptions,
 } from "./phone-test-servers.js";
 import { PHONE_WAY_OUT, STOP_CMD, UNREADABLE_NOTE_HINT, endItThere, stopFromNote } from "./phone-test-stop.js";
 
 export { defaultExecAdb };
+export type { MeasureContext, PhoneCallTestDeps, PhoneCallTestOptions };
 
 const yaarianDir = fileURLToPath(new URL("../", import.meta.url));
 export const EXPECTED_APK_SHA256 = "d16199b9a8896b4a63be4dc1408e320ca82b4176b2697f91ae618d80c38be5c7"; // pragma: allowlist secret
@@ -67,41 +67,6 @@ export const DEFAULT_PHONE_CALL_TEST_BACKEND_OPTIONS = {
   callRingTimeoutSeconds: "60",
   liveKitTokenTtlSeconds: "30",
 } as const;
-
-export type PhoneCallTestOptions =
-  | { mode: "stop" }
-  | { mode: "run"; proof: "a" | "b"; apkPath: string };
-
-export interface MeasureContext {
-  proof: "a" | "b";
-  phones: PhoneInfo[];
-  backendBase: URL;
-  signal: AbortSignal;
-}
-
-export interface PhoneCallTestDeps {
-  env: NodeJS.ProcessEnv;
-  nowMs: () => number;
-  notePath: string;
-  metroLogPath?: string;
-  expectedApkSha256: string;
-  print: (line: string) => void;
-  resolveAdb: () => string | null;
-  execAdb: ExecAdb;
-  execLiveKit: LiveKitStopDeps["execLiveKit"];
-  checkPort: (port: number) => Promise<boolean>;
-  runWithBackend: (run: (base: URL) => Promise<void>, opts?: WithBackendOptions) => Promise<void>;
-  startMetro: (opts?: StartMetroOptions) => Promise<MetroHandle>;
-  readFileSha256: (path: string) => Promise<string>;
-  fileExists: (path: string) => boolean;
-  readProcessStartTime: (pid: number) => string | null;
-  processExists: (pid: number) => boolean;
-  killProcess: (pid: number, signal?: NodeJS.Signals) => boolean;
-  dropDatabase: (dbName: string) => Promise<void>;
-  onSigint: (handler: () => void) => () => void;
-  measureStep: (ctx: MeasureContext) => Promise<"not_measured" | "pass" | "fail">;
-  sleep?: (ms: number) => Promise<void>;
-}
 
 export function createDefaultDeps(): PhoneCallTestDeps {
   return buildDefaultDeps({
@@ -152,7 +117,7 @@ async function runGuarded(
     return 1;
   }
   if (!guarded) {
-    deps.print("Refused: another phone-test run is starting or running from this folder. Wait for it, or end it there with Ctrl-C.");
+    deps.print("Refused: another phone-test run is starting or running from this folder. Wait for it, or end it there with Ctrl-C. If you cannot find that window: pgrep -af 'require.*phone-call-test' (one line for each run), then kill -INT and kill -CONT on that number.");
     return 1;
   }
 
@@ -252,11 +217,18 @@ async function runGuarded(
           outerCleanup.push("Stop LiveKit", async () => {
             if (alreadyActive) return;
             const res = await stopOwnLiveKit({ ...deps, print: say }, owner);
-            if (!res.ok) throw new Error("LiveKit stop failed");
-            const warned = /WARNING:.*token/i.exec(`${res.stdout}\n${res.stderr}`);
-            if (warned) say(warned[0]);
+            if (!res.ok) {
+              const problem = liveKitProblem(res);
+              const why = problem ? `${problem.line}. ${problem.wayOut}` : "the cause is not known. Start Docker if it is stopped";
+              say(`Step 8: stop LiveKit ... failed: ${why}.`);
+              throw new Error("LiveKit stop failed");
+            }
+            const notOurs = notOursLine(res);
+            if (notOurs) say(notOurs);
+            const warned = liveKitTokenWarning(res);
+            if (warned) say(warned);
             say(`Step 8: ${liveKitStoppedLine(res)}`);
-          }, `Start Docker if it is stopped, then run: ${STOP_CMD}`, LIVEKIT_CLEANUP_TIMEOUT_MS);
+          }, `${STOP_CMD} (first do what the line about LiveKit above says)`, LIVEKIT_CLEANUP_TIMEOUT_MS);
           const lk = await deps.execLiveKit("start", abortController.signal, owner);
           if (lk.code === 3) {
             alreadyActive = true;
@@ -264,7 +236,9 @@ async function runGuarded(
             saveNote();
             return "another LiveKit run is active (another window or manual start). Stop it there with Ctrl-C or run: bash scripts/phone-test-livekit.sh stop";
           }
-          return lk.ok ? null : "check Docker and ports 17880/17881.";
+          if (lk.ok) return null;
+          const problem = liveKitProblem(lk);
+          return problem ? `${problem.line}. ${problem.wayOut}.` : "check Docker and ports 17880/17881.";
         },
       },
     ], say, abortController.signal, () => "unexpected error before starting the backend.");

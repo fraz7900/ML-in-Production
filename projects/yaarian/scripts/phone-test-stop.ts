@@ -10,7 +10,8 @@ import {
   type ProcessRecord,
   type RunNote,
 } from "./phone-test-cleanup.js";
-import { liveKitStoppedLine, stopOwnLiveKit, type LiveKitStopDeps } from "./phone-test-guard.js";
+import { liveKitProblem, liveKitTokenWarning } from "./phone-test-filter.js";
+import { BY_HAND_STOP, liveKitStoppedLine, notOursLine, stopOwnLiveKit, type LiveKitStopDeps } from "./phone-test-guard.js";
 import {
   APP_PACKAGE,
   hasReverseMapping,
@@ -105,7 +106,7 @@ async function cleanPhonesFromNote(
   }
   const listed = await deps.execAdb(adb, ["devices"]);
   if (!listed.ok) {
-    leftovers.push(`Phones: could not list connected phones. Replug them and run: ${PHONE_WAY_OUT}`);
+    leftovers.push(`Phones: could not list connected phones. First make 'adb devices' answer (adb kill-server, replug), then run: ${STOP_CMD}`);
     return;
   }
   const byFingerprint = new Map<string, string>();
@@ -216,14 +217,19 @@ export async function stopFromNote(deps: StopDeps): Promise<number> {
     }
   }
 
-  if (note.livekitStarted) {
+  if (note.livekitStarted && !note.livekitOwner) {
+    deps.print(`This unfinished run is from an older version: it cannot be known whose LiveKit runs, so none was stopped. If it is yours, stop it by hand: ${BY_HAND_STOP}`);
+  } else if (note.livekitStarted) {
     const res = await stopOwnLiveKit(deps, note.livekitOwner);
     if (res.ok) {
-      const warned = /WARNING:.*token/i.exec(`${res.stdout}\n${res.stderr}`);
-      if (warned) deps.print(sanitizeText(warned[0]));
+      const warned = liveKitTokenWarning(res);
+      if (warned) deps.print(warned);
+      const notOurs = notOursLine(res);
+      if (notOurs) deps.print(notOurs);
       deps.print(`S${liveKitStoppedLine(res).slice(1)}`);
     } else {
-      leftovers.push(`LiveKit: start Docker if it is stopped, then run: ${STOP_CMD}`);
+      const problem = liveKitProblem(res) ?? { line: "it was not stopped", wayOut: "Start Docker if it is stopped" };
+      leftovers.push(`LiveKit: ${problem.line}. ${problem.wayOut}, then run: ${STOP_CMD}`);
     }
   }
 

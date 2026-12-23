@@ -6,6 +6,8 @@ import { Client } from "pg";
 
 import type { AdminDbClient } from "./e2e-backend.js";
 
+export { sanitizeText } from "./phone-test-filter.js";
+
 export const DB_NAME_RE = /^yaarian_e2e_[0-9a-f]{24}$/;
 export const DEFAULT_CLEANUP_TIMEOUT_MS = 15_000;
 
@@ -323,24 +325,4 @@ export async function dropIsolatedDatabase(
   } finally {
     await admin.end();
   }
-}
-
-const JWT_RE = /eyJ[A-Za-z0-9_.-]{10,}/g;
-const ACCESS_TOKEN_RE = /access_token=[^\s&"']+/gi;
-const IPV4_RE = /(?<!\d)(?:\d{1,3}\.){3}\d{1,3}(?!\d)/g;
-
-export function sanitizeText(text: string, secrets: readonly string[] = []): string {
-  let out = text;
-  for (const secret of secrets) {
-    if (secret.length > 0) {
-      out = out.replaceAll(secret, "[redacted]");
-    }
-  }
-  out = out.replace(JWT_RE, "[redacted-token]");
-  out = out.replace(ACCESS_TOKEN_RE, "access_token=[redacted]");
-  out = out.replace(/\bdevkey\b/gi, "[redacted-key]");
-  out = out.replace(/\bsecret\b/gi, "[redacted-key]");
-  out = out.replace(/@[a-zA-Z0-9_.-]{3,}/g, "[redacted-handle]");
-  out = out.replace(IPV4_RE, (match) => (match === "127.0.0.1" ? match : "[redacted-ip]"));
-  return out;
 }

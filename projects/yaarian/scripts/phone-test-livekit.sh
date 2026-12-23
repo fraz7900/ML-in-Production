@@ -15,7 +15,8 @@ COMPOSE_FILE="${YAARIAN_DIR}/infra/docker-compose.phone-test.yml"
 DATA_DIR="${YAARIAN_DIR}/data"
 LOCK_FILE="${PHONE_TEST_LOCK_FILE:-/tmp/yaarian-phone-test-livekit.lock}"
 
-OWNER_FILE="${PHONE_TEST_OWNER_FILE:-${DATA_DIR}/phone-test-livekit.owner}"
+# Beside the lock, one for the whole computer: who started which container last.
+OWNER_FILE="${PHONE_TEST_OWNER_FILE:-${LOCK_FILE}.owner}"
 LOCK_WAIT_SECONDS="${PHONE_TEST_LOCK_WAIT_SECONDS:-100}"
 
 PROJECT_NAME="yaarian-phone-test"
@@ -155,16 +156,27 @@ cmd_start() {
     fi
   done
 
-  # Note who begins this LiveKit, just before it begins. A start by hand clears the note.
+  # The container is made first and noted with the owner, then started: whoever dies, a running one is noted.
+  # A start by hand clears the note.
+  rm -f "${OWNER_FILE}" 2>/dev/null || [[ -z "${1:-}" ]] || fail "Could not write ${OWNER_FILE}; nothing was changed."
   if [[ -n "${1:-}" ]]; then
-    (umask 077 && mkdir -p "${DATA_DIR}" && rm -f "${OWNER_FILE}" && printf '%s' "$1" > "${OWNER_FILE}") \
-      || fail "Could not write ${OWNER_FILE}; nothing was changed."
-  else
-    rm -f "${OWNER_FILE}" 2>/dev/null || true
+    docker compose -p "${PROJECT_NAME}" -f "${COMPOSE_FILE}" create --no-recreate --remove-orphans=false "${SERVICE_NAME}" \
+      || fail "docker compose create did not finish; nothing was started."
+    raw="$(docker ps -a --no-trunc -q --filter "label=com.docker.compose.project=${PROJECT_NAME}" --filter "label=com.docker.compose.service=${SERVICE_NAME}")" \
+      || fail "Could not list running containers for ${PROJECT_NAME}; nothing was started."
+    [[ "${raw}" != *$'\n'* ]] \
+      || fail "More than one ${PROJECT_NAME} container exists: ${raw//$'\n'/ }; nothing was started."
+    cid="$(parse_single_id "${raw}" 0)"
+    (umask 077 && printf '%s %s\n' "$1" "${cid}" > "${OWNER_FILE}") \
+      || fail "Could not write ${OWNER_FILE}; nothing was started."
   fi
 
-  docker compose -p "${PROJECT_NAME}" -f "${COMPOSE_FILE}" up -d --no-deps --no-recreate --remove-orphans=false --wait --wait-timeout 60 "${SERVICE_NAME}" \
-    || fail "docker compose up did not finish; a ${PROJECT_NAME} container may be starting or running. Wait for it to end, then run stop."
+  if ! docker compose -p "${PROJECT_NAME}" -f "${COMPOSE_FILE}" up -d --no-deps --no-recreate --remove-orphans=false --wait --wait-timeout 60 "${SERVICE_NAME}"; then
+    raw=""
+    if [[ -n "${1:-}" ]]; then raw="$(docker ps --no-trunc -q --filter "label=com.docker.compose.project=${PROJECT_NAME}")" || raw=""; fi
+    [[ -z "${raw}" ]] || echo "ERROR: Container ${raw:0:12} did not become healthy." >&2
+    fail "docker compose up did not finish; a ${PROJECT_NAME} container may be starting or running. Wait for it to end, then run stop."
+  fi
 
   raw="$(docker ps --no-trunc -q --filter "label=com.docker.compose.project=${PROJECT_NAME}" --filter "label=com.docker.compose.service=${SERVICE_NAME}")" \
     || fail "Started ${PROJECT_NAME} but could not read its container ID."
@@ -182,19 +194,23 @@ cmd_check() {
 }
 
 cmd_stop() {
-  local cid started_at log_file count rc
+  local cid started_at log_file count rc owner owned
   if [[ -n "${1:-}" ]]; then
     exec 9>>"${LOCK_FILE}" || fail "Could not open lock file ${LOCK_FILE}; nothing was changed."
     if ! flock -n 9; then
       echo "LiveKit is still starting; waiting for it to finish ..." >&2
       flock -w "${LOCK_WAIT_SECONDS}" 9 || fail "LiveKit was still starting after ${LOCK_WAIT_SECONDS} s; nothing was changed."
-    fi
-    if [[ "$(cat "${OWNER_FILE}" 2>/dev/null)" != "$1" ]]; then
-      echo "Nothing of this run is running; nothing was changed."
-      return 0
+      echo "LiveKit start has finished." >&2
     fi
   fi
   cid="$(find_running)"
+  if [[ -n "${1:-}" && -n "${cid}" ]]; then
+    read -r owner owned 2>/dev/null < "${OWNER_FILE}" || true
+    if [[ "${owner:-}" != "$1" || "${owned:-}" != "${cid}" ]]; then
+      echo "Nothing of this run is running; the LiveKit that runs now is not recognised as its own and was not changed. By hand: bash scripts/phone-test-livekit.sh stop"
+      return 0
+    fi
+  fi
   if [[ -z "${cid}" ]]; then
     echo "Nothing runs."
     return 0
