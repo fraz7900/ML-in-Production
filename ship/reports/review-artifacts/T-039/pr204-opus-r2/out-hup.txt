@@ -1,0 +1,107 @@
+
+### SIGHUP step1 adb devices
+   run ended: SIGHUP
+
+   --stop:
+     | No previous phone-test run to stop.
+     | exit code 0
+   right after --stop: metro never started; backend never started; database none; LiveKit down; phones []; note none
+   5 s later:          metro never started; backend never started; database none; LiveKit down; phones []; note none
+
+### SIGHUP step2 compose, container up after 4 s, --stop at once
+   run ended: SIGHUP
+     | Step 1: check phones ... done
+   --stop:
+     | Stop LiveKit ... done
+     | exit code 0
+   right after --stop: metro never started; backend never started; database none; LiveKit down; phones []; note stopped=true
+   5 s later:          metro never started; backend never started; database none; LiveKit UP; phones []; note stopped=true
+
+### SIGHUP step3 backend never ready
+   run ended: SIGHUP
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... done
+   --stop:
+     | Stop backend ... skipped (process already gone or id reused)
+     | Drop database ... done
+     | Stop LiveKit ... done
+     | exit code 0
+   right after --stop: metro never started; backend gone; database none; LiveKit down; phones []; note stopped=true
+   5 s later:          metro never started; backend gone; database none; LiveKit down; phones []; note stopped=true
+
+### SIGHUP step4 Metro never listens
+   run ended: SIGHUP
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... done
+     | Step 3: start backend ... done
+   --stop:
+     | Stop Metro ... skipped (process already gone or id reused)
+     | Stop backend ... skipped (process already gone or id reused)
+     | Drop database ... done
+     | Stop LiveKit ... done
+     | exit code 0
+   right after --stop: metro gone; backend gone; database none; LiveKit down; phones []; note stopped=true
+   5 s later:          metro gone; backend gone; database none; LiveKit down; phones []; note stopped=true
+
+### SIGHUP step4 Metro ignores SIGTERM
+   run ended: SIGHUP
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... done
+     | Step 3: start backend ... done
+   --stop:
+     | Stop Metro ... skipped (process already gone or id reused)
+     | Stop backend ... skipped (process already gone or id reused)
+     | Drop database ... done
+     | Stop LiveKit ... done
+     | exit code 0
+   right after --stop: metro gone; backend gone; database none; LiveKit down; phones []; note stopped=true
+   5 s later:          metro gone; backend gone; database none; LiveKit down; phones []; note stopped=true
+
+### SIGHUP step5 while adding 8081
+   run ended: SIGHUP
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... done
+     | Step 3: start backend ... done
+     | Step 4: start Metro ... done
+   --stop:
+     | Stop Metro ... skipped (process already gone or id reused)
+     | Stop backend ... skipped (process already gone or id reused)
+     | Drop database ... done
+     | Stop LiveKit ... done
+     | exit code 0
+   right after --stop: metro gone; backend gone; database none; LiveKit down; phones []; note stopped=true
+   5 s later:          metro gone; backend gone; database none; LiveKit down; phones []; note stopped=true
+
+### SIGHUP step6 while opening the app
+   run ended: SIGHUP
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... done
+     | Step 3: start backend ... done
+     | Step 4: start Metro ... done
+     | Step 5: map ports ... done
+   --stop:
+     | Stop Metro ... skipped (process already gone or id reused)
+     | Stop backend ... skipped (process already gone or id reused)
+     | Drop database ... done
+     | Stop LiveKit ... done
+     | exit code 0
+   right after --stop: metro gone; backend gone; database none; LiveKit down; phones []; note stopped=true
+   5 s later:          metro gone; backend gone; database none; LiveKit down; phones []; note stopped=true
+
+### SIGHUP step7
+   run ended: SIGHUP
+     | Step 1: check phones ... done
+     | Step 2: start LiveKit ... done
+     | Step 3: start backend ... done
+     | Step 4: start Metro ... done
+     | Step 5: map ports ... done
+     | Step 6: prepare app ... done
+     | Step 7: watch and measure ... waiting for Ctrl-C (not measured yet)
+   --stop:
+     | Stop Metro ... skipped (process already gone or id reused)
+     | Stop backend ... skipped (process already gone or id reused)
+     | Drop database ... done
+     | Stop LiveKit ... done
+     | exit code 0
+   right after --stop: metro gone; backend gone; database none; LiveKit down; phones []; note stopped=true
+   5 s later:          metro gone; backend gone; database none; LiveKit down; phones []; note stopped=true

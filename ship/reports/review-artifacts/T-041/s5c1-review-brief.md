@@ -1,0 +1,24 @@
+# T-041 S5c1 (a loop ends every call that may not go on): first review
+
+**Read-back first (D-283).** Answer five short lines (goal; the larger feature; what must not be touched; what depends on this; what you do not know), then STOP until the orchestrator replies (unless your prompt says to go on).
+
+- The head named in your prompt is checked out in your folder (branch `agent/T-041-s5c1-must-end`); packages installed, shared code built. **Your object is `dfe0e94d..<head>`** (about 620 changed lines, about 110 of them code and README, the rest tests; first commit: small points of the S5a reviews). `dfe0e94d` is S5a, which has passed both reviews. CRITICAL area (`calls/**`). No pull request yet (GitHub checks are stopped for a billing reason; not a finding). The size is accepted.
+- In the main checkout `/home/fraz79/projects/paseo-trial-repo` (read only; tracked files with `git show origin/main:<path>`), folder `ship/reports/review-artifacts/T-041/`: the design `t041-s5-design.md` (revision 3): section 2, "`calls/must-end.ts`" in section 4, section 5, tests 6, 7, 8, 10, 13 in section 8; the brief `s5c1-brief.md`; the text `pr-t041-s5c1-body.md`; the points it closes: F-T-041-1101, 1103, 1104 (`data/reviews/t041-s5a-opus-r1.json`), 1121 to 1124 (`t041-s5a-astra-r1.json`). D-363 to D-368, D-379, D-397, D-398 in `ship/decisions.md`; `docs/threat-model.md`, `docs/review-protocol.md`.
+- **Settled, not findings:** the closing of an account ends the call in S5c3; `SKIP LOCKED` in the block and the 4-second rule come with S5c2; `scripts/e2e-consent-call.ts` line 225 is red on this base and is corrected in another slice (D-405); the stop of the older 30-second loop (F-T-041-1081, 1082) is with the user (D-385); no event for the suspended person; `sweep`, `ring_sweep` and `maintenance` lines that come out as `internal` (backlog).
+
+## Judge
+1. **Does every call that must end really end, for each cause and each person, and does no other call end?** Write your own table from section 2 before you read the tests: friend and practice calls, ringing and accepted, caller and callee, two causes at once, a restriction that is over, withdrawn consent, missing email, a kind without a switch row.
+2. **As what does it end?** State, event, `end_kind`, person concerned; for the other person it must look like an ordinary end (D-379). A ring or a call whose time is over ends as today.
+3. **The second look after the last wait:** the cause disappears, changes, or the call ends in between.
+4. **Beside others:** hang-up, accept, block, both sweeps, the clean-up, the 30-second loop, a join. One end, one event for each person, no deadlock. Can the loop make a healthy join, hang-up or accept wait or fail? Count its connections on the maintenance pool; are the numbers of test 13 in the text believable?
+5. **It never stands still and never runs away:** a held row, a silent LiveKit, 25 calls that fail, no database, a pass longer than 3 seconds, many calls at once when a switch is turned off. The log line at most once a minute, without ids.
+6. **Start and stop:** nothing new is begun after the close has started, in both orders (also with a hanging connection and a silent Redis); the close waits for what is on its way.
+7. The cost of the query with some thousand live calls (one measurement).
+8. Tests: samples of breakages; do the race tests really try both orders? Is the README right for an operator, and is the text true?
+
+## Rules
+- Severity and classes as in `docs/review-protocol.md`; BLOCKER and MAJOR need a named rule or a broken criterion AND a saved reproduction. First in every evidence text: `[missing context]` or `[ordinary mistake]`. IDs from the range in your prompt. For "status" use only: open, fixed, not-fixed, regressed.
+- Change no file in place; changed copies only in `data/<name>` at the root of your folder, test cache off or inside it. Single test files, at most 2 workers, about a minute per run; your own schema on the shared local Postgres, about 10 connections at most. Repeat a time-out once by itself.
+- Commands as in D-331: new scratch files with your write tool, full paths written out, short plain commands; no heredoc, no variable in a redirect, no program name in a variable, no `rm` or `mv`. If a plain command is blocked, that step ends and goes under "not verified"; report the code. Nobody uses `dcg allow-once`.
+- No commit, push, fetch, install, `sudo`, or write outside this folder. Leave the data of others alone, and your own scratch until the orchestrator has copied it. No private data to any outside service. No `.ai-handoff.md`, mem0 or memory files.
+- Result as JSON: `{"summary","findings":[{"id","severity","class","status","file","line","title","evidence","test","decision": null}]}`. Finish with a short message: verdict, findings, what you ran, what you did not verify.

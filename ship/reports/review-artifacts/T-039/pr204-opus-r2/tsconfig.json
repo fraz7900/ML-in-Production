@@ -1,0 +1,5 @@
+{
+  "extends": "../../projects/yaarian/tsconfig.base.json",
+  "compilerOptions": { "noEmit": true, "composite": false, "incremental": false, "skipLibCheck": true, "types": ["node"], "typeRoots": ["../../projects/yaarian/node_modules/@types"] },
+  "files": ["../../projects/yaarian/scripts/phone-call-test.ts", "../../projects/yaarian/scripts/phone-call-test.test.ts", "../../projects/yaarian/scripts/phone-test-cleanup.test.ts"]
+}

@@ -1,0 +1,17 @@
+GREEN fail=0 baseline
+GREEN fail=0 r1 mapping removed although the add was refused
+red   fail=1 r1 failed force-stop is not an error   [guards mutate.mjs checks: existing mapping, port 8081, clock / phone-call-test (T-039 S4.3b) (2725.190426ms)]
+red   fail=1 r1 --stop drops the database while the backend runs   [guards mutate.mjs checks: existing mapping, port 8081, clock / phone-call-test (T-039 S4.3b) (2700.008749ms)]
+GREEN fail=0 r1 say() no longer filters
+red   fail=1 r1 phone clock not checked   [guards mutate.mjs checks: existing mapping, port 8081, clock / phone-call-test (T-039 S4.3b) (2687.971567ms)]
+red   fail=1 r1 Metro without --localhost   [guards mutate.mjs checks: existing mapping, port 8081, clock / phone-call-test (T-039 S4.3b) (2851.539667ms)]
+red   fail=TIMEOUT r1 Ctrl-C reaches only bash   []
+GREEN fail=0 n adb time limit does not end the call
+GREEN fail=0 n --stop: start time not compared before SIGKILL
+red   fail=1 n --stop: live run is not noticed   [records livekitStarted before start, Metro pid before port r / phone-call-test (T-039 S4.3b) (2854.139125ms)]
+GREEN fail=0 n --stop: failed removal not named
+GREEN fail=0 n --stop: adb silent not named
+GREEN fail=0 n note failure does not stop step 2
+GREEN fail=0 n app not noted
+GREEN fail=0 n Metro log not written on failure
+GREEN fail=0 n fingerprint without the salt

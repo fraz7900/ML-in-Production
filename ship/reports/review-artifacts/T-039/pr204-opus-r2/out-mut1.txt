@@ -1,0 +1,17 @@
+red   fail=1 r1 existing mapping is not noticed   [guards mutate.mjs checks: existing mapping, port 8081, clock / phone-call-test (T-039 S4.3b) (2750.286864ms)]
+red   fail=1 r1 failed removal is not an error   [reports step failures plainly, handles uncertain reverse add / phone-call-test (T-039 S4.3b) (2899.24714ms)]
+red   fail=1 r1 failed LiveKit stop is not an error   [reports step failures plainly, handles uncertain reverse add / phone-call-test (T-039 S4.3b) (2903.950688ms)]
+red   fail=1 r1 --stop does not name LiveKit   [guards mutate.mjs checks: existing mapping, port 8081, clock / phone-call-test (T-039 S4.3b) (2689.443244ms)]
+red   fail=1 r1 port 8081 not checked   [guards mutate.mjs checks: existing mapping, port 8081, clock / phone-call-test (T-039 S4.3b) (2691.761947ms)]
+red   fail=1 r1 /health answer ignored   [guards mutate.mjs checks: existing mapping, port 8081, clock / phone-call-test (T-039 S4.3b) (2690.175649ms)]
+red   fail=1 r1 Metro without the harness variable   [guards mutate.mjs checks: existing mapping, port 8081, clock / phone-call-test (T-039 S4.3b) (2846.788083ms)]
+GREEN fail=0 n adb not in its own group
+red   fail=1 n --stop: start time not compared before SIGTERM   [--stop handles no note, crash recovery with reused PID, and  / phone-call-test (T-039 S4.3b) (2970.759611ms)]
+red   fail=TIMEOUT n --stop: no SIGKILL   [stops a real process ignoring SIGTERM via SIGKILL and checks / phone-call-test (T-039 S4.3b) (3134.45874ms)]
+GREEN fail=0 n --stop: failed force-stop not named
+GREEN fail=0 n --stop: unreadable list not named
+GREEN fail=0 n exit 3 keeps LiveKit in the note
+GREEN fail=0 n port noted only after the add
+GREEN fail=0 n Metro pid not noted early
+GREEN fail=0 n serial in the note instead of the fingerprint
+red   fail=1 n step 3 cause not named   [reports step failures plainly, handles uncertain reverse add / phone-call-test (T-039 S4.3b) (2852.257007ms)]

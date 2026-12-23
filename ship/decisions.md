@@ -5753,3 +5753,9 @@ six are the recommended options"). The operator's message, quoted:
 - Fix pass 1 by 9c7c2019 (claude5): 1141, 1142, 1143 (a token request already waiting when the call ends must not wait for the clean-up). 1144 (while ringing, a refusal comes faster if any cause stands; it does not show which) goes to the backlog. Then a fresh Opus (1201 to 1220) and a fresh Astra (1161 to 1180).
 - 1142 belongs to S5a: since S5a a block ends a call as "hangup", and line 225 of the script still waits for "ended". S5a passed both reviews without anybody running that script. The correction moves into S5a when the stack goes onto main, where S5a gets its short fresh reviews anyway.
 - RULE for every server slice from now on: search projects/yaarian/scripts for the words and events that change, and run "npm run test:e2e" once before the push. At the restack it runs for each slice.
+
+## D-406 (2026-12-23, 11:32 EST): orchestrator (spec owner): #204 after its second review
+
+- Fresh Opus d1b9c7a5 (claude4): PASS at 75fe23e8: 881 to 893 and 895 are fixed, 894 partly; 8 MINOR (F-T-039-921 to 928). In 22 of 24 deliberate endings of the real tool nothing was left; the other two are 921.
+- The code of #204 does not change now; Astra reviews this version (901 to 920) after 14:11. 928: four sentences of the text are corrected now (no code).
+- 921 to 927 and the rest of 894 are the first commit of S4.4, which builds on these files. 921 and 923 must be closed before a person uses the command with real phones. Until then: after closing the window during the start of LiveKit, wait a few seconds before --stop.
