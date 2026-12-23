@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "task": "T-036",
+  "verdict": "PASS",
+  "reviewed_head": "fa629337192d4ca1c60051e36800e00242487169",
+  "base": "01562026aa5352dada000ee6cd5f7cfa277cb3eb",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "519ce37a-2131-4b34-9166-5aeda2e6acb0"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-23T02:10:11.542832+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Round 2 Opus delta review of PR #188 (T-036) at fa629337192d4ca1c60051e36800e00242487169, delta 2c72e645..fa629337 (report-evidence.test.ts and README.md only). PASS: F-T-036-1, F-T-036-2 and F-T-036-4 are fixed, and there is no new finding. F-T-036-3, F-T-036-5 and F-T-036-6 stay open in the backlog as MINOR. All 15 tests in report-evidence.test.ts pass, and every round-1 surviving mutant now fails a named test. The two new tests passed 5 of 5 runs pinned to one CPU core shared with three busy loops, each in under 0.5 s. Each README sentence about PostgreSQL logging matched the local 16.16 server, using session-only settings.",
+    "findings": [
+      {
+        "id": "F-T-036-1",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/report-evidence.test.ts",
+        "line": 108,
+        "title": "No test fixes the evidence to the read that checked the message",
+        "evidence": "New test 'keeps what the check saw when the message changes before the INSERT'. Both round-1 mutants (a second read through the pool before the INSERT, and an UPDATE from messages after it) now fail it, and so does a new mutant that takes only sent_at from a second read. The test asserts that the checking read was reached and that the message really was edited.",
+        "test": "data/t036/mutate3.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-036-2",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/report-evidence.test.ts",
+        "line": 137,
+        "title": "No test that was run catches a row lock added to the message read",
+        "evidence": "New test 'takes no row lock on the reported message'. Adding FOR SHARE OF m fails it, and so does the weakest mode, FOR KEY SHARE OF m. It looks only at sessions blocked by its own connection, so other suites cannot affect it.",
+        "test": "data/t036/mutate3.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-036-3",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/025_report_evidence.sql",
+        "line": 7,
+        "title": "A report written by an old server after the migration has a message but no evidence, and nothing shows it",
+        "evidence": "Not in this delta; kept in the backlog by the orchestrator. See data/pr188-opus-r1.json.",
+        "test": "data/t036/zz-pr188-opus-probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-036-4",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 147,
+        "title": "The server-log warning names one way the text can be printed, and no setting that prevents it",
+        "evidence": "Checked on PostgreSQL 16.16 with session-only SET and a marker for each case. The defaults are log_parameter_max_length=-1 and log_parameter_max_length_on_error=0. log_statement=all, log_min_duration_statement=0, log_min_duration_sample=0 and log_transaction_sample_rate=1 each printed the bound value; with log_parameter_max_length=0 none of them did. A failing statement printed no value at the on_error default of 0 and printed it at -1. A row that failed a CHECK was still printed with log_parameter_max_length=0, as the README says.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-036-5",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/025_report_evidence.sql",
+        "line": 10,
+        "title": "The evidence cannot outlive its message yet",
+        "evidence": "Not in this delta; kept in the backlog by the orchestrator. See data/pr188-opus-r1.json.",
+        "test": "data/t036/zz-pr188-opus-probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-036-6",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/routes.ts",
+        "line": 102,
+        "title": "A NUL character in the reporter's note answers 500 and the report is lost",
+        "evidence": "Not in this delta; kept in the backlog by the orchestrator. See data/pr188-opus-r1.json.",
+        "test": "data/t036/zz-pr188-opus-probe.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
