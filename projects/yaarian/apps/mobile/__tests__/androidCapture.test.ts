@@ -227,8 +227,8 @@ describe("androidCapture", () => {
     expect(removeSpy).toHaveBeenCalledTimes(3);
   });
 
-  // F-T-039-444: a stop that throws while the raw track stays live must be retried, notifying listeners once.
-  test("F-T-039-444: stop retries if a prior stop threw while raw remained live, and notifies listeners once", async () => {
+  // F-T-039-444 & F-T-039-482: retry stop if raw stayed live; notify once when the track stops being live.
+  test("F-T-039-444: stop retries if a prior stop threw while raw remained live, and notifies listeners once when no longer live", async () => {
     let attempts = 0;
     const raw = makeFakeTrack("audio");
     const origStop = raw.stop.bind(raw);
@@ -249,7 +249,7 @@ describe("androidCapture", () => {
     track.onChange(listener);
     track.stop();
     expect(track.live).toBe(true);
-    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener).toHaveBeenCalledTimes(0);
 
     track.stop();
     expect(track.live).toBe(false);
@@ -258,6 +258,25 @@ describe("androidCapture", () => {
 
     track.stop(); // now ended: must return early
     expect(attempts).toBe(2);
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  test("F-T-039-482: if raw was ended by someone else (no event), stop notifies listeners once", async () => {
+    const raw = makeFakeTrack("audio");
+    const capture = createAndroidCapture({
+      requestMicrophonePermission: async () => "granted",
+      getUserMedia: async () => makeStream(raw),
+    });
+    const track = await capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+    expect(track).not.toBeNull();
+    if (track === null) return;
+
+    const heard: boolean[] = [];
+    track.onChange(() => void heard.push(track.live));
+    raw.stop();
+    track.stop();
+    track.stop();
+    expect(heard).toEqual([false]);
   });
 
   // F-T-039-446: C03, C04, C06, C08, C09, C10, C11, C12

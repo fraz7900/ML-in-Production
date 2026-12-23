@@ -554,4 +554,115 @@ describe("androidAudioBridge", () => {
     });
     expect(clock.now() - startMs).toBe(AUDIO_CONFIRM_TIMEOUT_MS + AUDIO_FINAL_READ_TIMEOUT_MS);
   });
+
+  // F-T-039-481: configureAudio uses up the whole 2 s budget before startAudioSession is called.
+  test("F-T-039-481: configureAudio using up the whole budget leaves startAudioSession uncalled, so stop confirms and next call works", async () => {
+    const clock = new FakeClock();
+    let starts = 0;
+    let firstConfigure = true;
+    const s = makeSession({
+      configureAudio: async () => {
+        if (firstConfigure) {
+          firstConfigure = false;
+          clock.skip(AUDIO_CONFIRM_TIMEOUT_MS + 1);
+        }
+      },
+      startAudioSession: async () => {
+        starts += 1;
+      },
+      getAudioOutputs: async () => (starts > 0 ? ["earpiece"] : []),
+    });
+    const queue = createAudioQueue(createAndroidAudioBridge({ session: s.session, now: clock.now, schedule: clock.setTimer }));
+
+    const a = queue.open({ sessionId: "S1", callId: "call_A", gen: 1 });
+    expect(await settleWithClock(clock, queue.start(a))).toEqual({ status: "failed" });
+    expect(starts).toBe(0);
+
+    const b = queue.open({ sessionId: "S1", callId: "call_B", gen: 2 });
+    expect(await settleWithClock(clock, queue.start(b))).toMatchObject({ status: "done" });
+    expect(starts).toBe(1);
+  });
+
+  // F-T-039-483 (B05): clearing startDispatched on every start would give a false stopped after an unconfirmed start.
+  test("F-T-039-483: an unconfirmed start followed by a failed configureAudio keeps stop unconfirmed", async () => {
+    const clock = new FakeClock();
+    let failConfigure = false;
+    const s = makeSession({
+      configureAudio: async () => {
+        if (failConfigure) throw new Error("configure");
+      },
+      getAudioOutputs: async () => [],
+    });
+    const bridge = createAndroidAudioBridge({ session: s.session, now: clock.now, schedule: clock.setTimer });
+
+    expect((await settleWithClock(clock, bridge.start({ earpieceFirst: true }))).applied).toBe(false);
+    failConfigure = true;
+    expect((await settleWithClock(clock, bridge.start({ earpieceFirst: true }))).applied).toBe(false);
+    expect((await settleWithClock(clock, bridge.stop())).applied).toBe(false);
+  });
+
+  // F-T-039-483 (B03): a confirmed stop clears startDispatched, so a later failed configureAudio + stop confirms.
+  test("F-T-039-483: after a confirmed stop, a failed configureAudio and stop confirm and the next start works", async () => {
+    const clock = new FakeClock();
+    let active = false;
+    let failConfigure = false;
+    const s = makeSession({
+      configureAudio: async () => {
+        if (failConfigure) throw new Error("configure");
+      },
+      startAudioSession: async () => {
+        active = true;
+      },
+      stopAudioSession: async () => {
+        active = false;
+      },
+      getAudioOutputs: async () => (active ? ["earpiece"] : []),
+    });
+    const bridge = createAndroidAudioBridge({ session: s.session, now: clock.now, schedule: clock.setTimer });
+
+    expect((await settleWithClock(clock, bridge.start({ earpieceFirst: true }))).applied).toBe(true);
+    expect((await settleWithClock(clock, bridge.stop())).applied).toBe(true);
+    failConfigure = true;
+    expect((await settleWithClock(clock, bridge.start({ earpieceFirst: true }))).applied).toBe(false);
+    expect((await settleWithClock(clock, bridge.stop())).applied).toBe(true);
+    failConfigure = false;
+    expect((await settleWithClock(clock, bridge.start({ earpieceFirst: true }))).applied).toBe(true);
+  });
+
+  // F-T-039-483 (B06): pin the 250 ms final-read limit from D-307 (1).
+  test("F-T-039-483: AUDIO_FINAL_READ_TIMEOUT_MS is 250 ms", () => {
+    expect(AUDIO_FINAL_READ_TIMEOUT_MS).toBe(250);
+  });
+
+  // F-T-039-483 (B07): app paused while waiting for the next poll timer.
+  test("F-T-039-483: a pause while waiting for the next poll timer still gets one final read", async () => {
+    const clock = new FakeClock();
+    let filled = false;
+    const s = makeSession({
+      getAudioOutputs: async () => (filled ? ["earpiece"] : []),
+    });
+    const bridge = createAndroidAudioBridge({ session: s.session, now: clock.now, schedule: clock.setTimer });
+
+    const starting = bridge.start({ earpieceFirst: true });
+    for (let i = 0; i < 40; i += 1) await Promise.resolve();
+    expect(clock.pendingTimers()).toBe(1);
+    filled = true;
+    clock.skip(AUDIO_CONFIRM_TIMEOUT_MS + 500);
+    expect((await settleWithClock(clock, starting)).applied).toBe(true);
+  });
+
+  // F-T-039-483 (A08): stopAudioSession throwing when nothing was started must NOT confirm stopped.
+  test("F-T-039-483: stopAudioSession throwing when nothing was started returns applied: false", async () => {
+    const never = async (): Promise<never> => Promise.reject(new Error("bridge"));
+    const bridge = createAndroidAudioBridge({
+      session: {
+        configureAudio: never,
+        startAudioSession: never,
+        stopAudioSession: never,
+        getAudioOutputs: async () => [],
+        selectAudioOutput: never,
+      },
+    });
+    expect((await bridge.stop()).applied).toBe(false);
+  });
 });
