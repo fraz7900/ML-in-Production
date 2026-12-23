@@ -5206,3 +5206,10 @@ six are the recommended options"). The operator's message, quoted:
 
 - In `/home/fraz79/.paseo-trial/worktrees/30r7o4m6/`: t-033-200-review-opus, t-033-200-review-astra, t-039-194-review-opus, t-039-194-review-astra, t-039-201-review-opus, t-039-202-review-opus, t-039-202-review-astra, t-041-197-review-opus, t-041-197-review-astra, t-041-205-review-opus. All have the installed packages.
 - They serve any pull request and also small slices, one agent at a time. The offload tool (T-046) never packs them; its path list takes these names. More are added here when needed.
+
+## D-322 (2026-12-23, 03:57 EST): orchestrator: how a reviewer goes on when dcg could not read one long command; disclosed
+
+- Case: the reviewer of T-041 S4a was stopped by dcg (code 291825) at one 16,000-character command that would write its own new test files into its scratch folder and run them. The reason given was that dcg cannot analyse such a command, not that a step is dangerous. The reviewer stopped and asked.
+- My answer: the reviewer may write its own new scratch files with the file tool and run each step as a short plain command, so that dcg judges every step. If one of those is blocked, that step ends there. No allow code was used.
+- This is not covered by the words of D-162, which speaks of tracked files. Reviewers did the same several times tonight and reported it (for example 458000, 031348, 394012). It is my reading that this is no way around the guard, because every step passes through it. The human can decide otherwise; then I stop it.
+- It does not hold for git commands, deletions, installs, or anything outside the agent's own worktree: those still stop for the human.
