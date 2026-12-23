@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "task": "T-047",
+  "verdict": "PASS",
+  "reviewed_head": "6923a63bf29edfad163de72c52e30d5b4070763c",
+  "base": "8b8ba26efd06e1db0f483529e69fce8561ac4a56",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "d3637ff5-06a5-4c00-98b0-d6c3489a9788"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T10:12:46.518116+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 6923a63b (last short check, fresh Opus second reviewer). No open BLOCKER or MAJOR. F-T-047-41/21, 22 and 42/24 are fixed. A late push of an earlier call no longer spoils the comparison, whether it arrives while the new call is being set up, during the wait, or after the accept; the base failed in two of these three orders and a46b520c in all three. Four kinds of push stay visible: one to the caller, a doubled one to the callee, one that names an unknown call, and one without a callId (the last by reading; the contract does not allow it). 1,600 ms is the right number: the wait does not use up the ring. New: F-T-047-61 (MINOR, pre-existing) and F-T-047-62 (MINOR, text). The slice as a whole (3 files, 18 lines added, 4 removed) is fit to merge: it merges into the local origin/main 8b8ba26e without conflict, and type check and eslint on the changed files pass. The unmodified accept-marker.test.ts and app.test.ts passed 35 of 35, three times, on one core with 2 workers. Unchanged from the earlier rounds and not examined again: F-T-047-2 (D-329), 4 and 5. Not verified: GitHub runners (checks are stopped), the full suite and four workers at this head, scripts/check.sh, the author's figures for fix pass 2 in the text, and whether origin/main has moved (no fetch).",
+    "findings": [
+      {
+        "id": "F-T-047-41",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/accept-marker.test.ts",
+        "line": 483,
+        "title": "A late ring push of an earlier call broke the first A4 comparison",
+        "evidence": "[ordinary mistake] Fixed at 6923a63b. I held the push of an earlier, already accepted call after its database read and let it go at three moments. During ringing(): base green, a46b520c red, head green. After ringing(): base red, a46b520c red, head green. After the accept: base red, a46b520c red, head green. The list of earlier calls is complete: every call of an earlier test is committed before its POST replies, each test awaits that reply, and the database belongs to this file alone. The filter does not hide faults of the current call: with a server that sends one push too many when the second session accepts (to the caller, a doubled one to the callee, or one naming an unknown call), base and head are both red. By reading: VoipPushPayload is strict and has only the kind call.ringing with a required callId, and a push without one would stay in the snapshot. One limit, by reading only: an extra push for the FIRST run's call that arrives as late as the second run is now left out. That cannot be told apart from a legal late push, so it is accepted.",
+        "test": "data/t047-s1-opus-r3/build.mjs, then in data/t047-s1-opus-r3/yaarian/services/backend: npx vitest run --maxWorkers=2 -t 'A4 privacy' src/r3-earlier-duringRinging src/r3-earlier-afterRinging src/r3-earlier-afterAccept ; faults: R3_MUTANT=caller|callee|unknown with src/r3-plain-base.test.ts src/r3-plain-head.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-21",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/accept-marker.test.ts",
+        "line": 483,
+        "title": "Same defect as F-T-047-41",
+        "evidence": "[missing context] Fixed together with F-T-047-41; see there.",
+        "test": "see F-T-047-41",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-22",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/accept-marker.test.ts",
+        "line": 464,
+        "title": "The wait for the push was shorter than the time the server allows",
+        "evidence": "[ordinary mistake] Fixed, and 1,600 ms is the right number. Measured on one core with 2 workers, as age of the 2,000 ms ring: the POST reply came at 5 to 16 ms; with a push held 1,480 ms, close to the server's 1,500 ms limit, the test saw it at 1,523 to 1,524 ms and the accept was decided at 1,542 to 1,570 ms, so about 430 ms were left. From the last sight of the push to the accept took 9 to 46 ms. Even a push seen at the very end of the wait leaves roughly 300 ms (calculated: 1,600 + 16 + 46). Without a delay the accept is decided at 67 to 87 ms. A lower limit than about 1,550 ms would refuse pushes the server still sends. A higher one gains almost nothing, because the server drops a push after 1,500 ms: held 1,600 ms, the test stops at this wait with 'expected false to be true', not later with an expired ring. Nothing else before the accept waits for long; what follows the accept no longer depends on the ring. If a very slow machine ever used up the remaining time, the test would fail, never pass wrongly.",
+        "test": "data/t047-s1-opus-r3: taskset -c 0 npx vitest run --maxWorkers=2 --silent=false --reporter=verbose -t 'A4 privacy' src/r3-plain-head.test.ts src/r3-slow-1200-head.test.ts src/r3-slow-1400-head.test.ts src/r3-slow-1480-head.test.ts (green, prints R3AGE); src/r3-slow-1600-head.test.ts (red at the wait, as intended)",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-42",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "ship/reports/review-artifacts/ci/pr-ci-s1-body.md",
+        "line": 6,
+        "title": "The text overstated the fix and described the assertion change wrongly",
+        "evidence": "[ordinary mistake] Fixed. The text now compares with main: one wait added, the emptying of the voip list moved, earlier calls left out, all assertions of main kept. The diff agrees. The three orders it calls closed are closed (F-T-047-41, and the early push by the order of the lines).",
+        "test": "git diff 8b8ba26e 6923a63b -- projects/yaarian/services/backend/src/accept-marker.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-24",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "ship/reports/review-artifacts/ci/pr-ci-s1-body.md",
+        "line": 6,
+        "title": "Small corrections to the pull request text",
+        "evidence": "[ordinary mistake] All four points are in the text. What is left is in F-T-047-62.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-047-23",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/vitest.config.ts",
+        "line": 7,
+        "title": "A misspelt maxWorkers would not be noticed by the type check",
+        "evidence": "[missing context] No change was asked for in S1. The note for S3 (prove the number of workers from a run) is in the text.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-047-61",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/accept-marker.test.ts",
+        "line": 483,
+        "title": "A late warning line of an earlier call can still spoil the comparison through the logs",
+        "evidence": "[missing context] The comparison also covers every log line. If the push of an earlier call hangs, the server gives up after 1,500 ms and writes {\"error\":\"delivery_dropped\"}. When that line falls between the emptying of the log list and the snapshot of one run, the two runs differ and line 502 fails. Reproduced with a forced delay: red at the base and red at head, so it is not new and does not gate. It needs a push that hangs for the full 1.5 s and ends in that short window; I did not see it without the forced delay. `standard` is safe in the comparison: it is filtered by the caller's account, and that account is new in every run. In the second A4 test a late entry in either list does no harm, because it only searches for this run's secrets and a few words that these entries do not contain (by reading). No change needed in this slice. A filter is not as simple here, because log lines carry no call id; if it ever fails on GitHub, this is the place to look.",
+        "test": "data/t047-s1-opus-r3: npx vitest run --maxWorkers=2 -t 'A4 privacy' src/r3-warning-base.test.ts src/r3-warning-head.test.ts (both red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-047-62",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "ship/reports/review-artifacts/ci/pr-ci-s1-body.md",
+        "line": 15,
+        "title": "Two small gaps in the pull request text",
+        "evidence": "[missing context] (1) The list of rounds ends with fix pass 2. Before the merge it needs this last check (three review rounds, two fix passes; docs/review-protocol.md section 6). (2) The notes speak of a 503 in `run4`, but the table has no row for run4, so the one failure of that full run is missing from the overview. The full runs in the table are at 4bacd77b and a46b520c, as the text says; none is at the final head, which changes only this one test file.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
