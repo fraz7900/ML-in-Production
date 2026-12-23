@@ -28,29 +28,42 @@ function closeServer(server: net.Server): Promise<void> {
   return new Promise((resolve) => server.close(() => resolve()));
 }
 
+// Runs the entry point to its end. The hang limit starts when the child says on fd 3 that Node and `tsx` are up, so a
+// slow start on a busy computer is not counted. The outer limit only ends a child that never gets that far.
+const SAY_UP = 'data:text/javascript,import{writeSync}from"node:fs";writeSync(3,"up")';
+function runEntry(env: NodeJS.ProcessEnv): Promise<{ status: number | null; stdout: string; stderr: string }> {
+  const child = spawn(process.execPath, ["--import", "tsx", "--import", SAY_UP, "src/index.ts"],
+    { cwd: backendDir, env, stdio: ["ignore", "pipe", "pipe", "pipe"], timeout: 30_000 });
+  const output = { stdout: "", stderr: "" };
+  child.stdout!.on("data", (chunk) => { output.stdout += String(chunk); });
+  child.stderr!.on("data", (chunk) => { output.stderr += String(chunk); });
+  let hang: NodeJS.Timeout | undefined;
+  child.stdio[3]!.once("data", () => { hang = setTimeout(() => child.kill(), 10_000); });
+  return new Promise((resolve) => child.on("close", (status) => {
+    clearTimeout(hang);
+    resolve({ status, ...output });
+  }));
+}
+
 describe("buildApp", () => {
-  it("fails startup with a fixed code when DEPLOY_ENV is missing outside tests", () => {
+  it("fails startup with a fixed code when DEPLOY_ENV is missing outside tests", async () => {
     const env = { ...process.env, NODE_ENV: "development", PORT: "invalid",
       LIVEKIT_URL: "ws://localhost:7880" };
     Reflect.deleteProperty(env, "DEPLOY_ENV");
-    const result = spawnSync(process.execPath, entryArgs, {
-      cwd: backendDir, env, encoding: "utf8", timeout: 2_500,
-    });
+    const result = await runEntry(env);
     expect(result.stderr).toBe("deploy_env_required\n");
     expect(result.stdout).toBe("");
     expect(result.status).toBe(1);
-  });
+  }, 40_000);
 
-  it("F-T-016-6: fails startup with a fixed code when NODE_ENV=test but DEPLOY_ENV is missing", () => {
+  it("F-T-016-6: fails startup with a fixed code when NODE_ENV=test but DEPLOY_ENV is missing", async () => {
     const env = { ...process.env, NODE_ENV: "test", PORT: "invalid", LIVEKIT_URL: "ws://localhost:7880" };
     Reflect.deleteProperty(env, "DEPLOY_ENV");
-    const result = spawnSync(process.execPath, entryArgs, {
-      cwd: backendDir, env, encoding: "utf8", timeout: 2_500,
-    });
+    const result = await runEntry(env);
     expect(result.stderr).toBe("deploy_env_required\n");
     expect(result.stdout).toBe("");
     expect(result.status).toBe(1);
-  });
+  }, 40_000);
 
   it("serves /healthz", async () => {
     const app = buildApp();

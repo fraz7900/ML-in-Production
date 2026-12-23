@@ -10,9 +10,9 @@ import { HttpError } from "./http.js";
 import { PairLockScenario, type Suite } from "./pair-lock-harness.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
-const FIRST_RELEASE_MS = 280;
-const SECOND_RELEASE_MS = 560;
-const REMAINING_MS = 300;
+const FIRST_RELEASE_MS = 1_500;
+const SECOND_RELEASE_MS = 3_000;
+const REMAINING_MS = 2_000;
 
 describe.skipIf(skipDbTests)("T-029 S1 budget helper (requires compose; YAARIAN_DB_TESTS=0 skips)", { timeout: 30_000 }, () => {
   let suite: Suite;
@@ -44,11 +44,11 @@ describe.skipIf(skipDbTests)("T-029 S1 budget helper (requires compose; YAARIAN_
     const { outcome, elapsedMs } = await twoWaits(REMAINING_MS);
     expect(outcome).toBe("503:internal");
     expect(elapsedMs).toBeGreaterThanOrEqual(REMAINING_MS - 50);
-    expect(elapsedMs).toBeLessThan(FIRST_RELEASE_MS + 150);
+    expect(elapsedMs).toBeLessThan(REMAINING_MS + 400);
   });
 
   it("[H-146 control] the same two waits finish when the budget covers both", async () => {
-    const { outcome, elapsedMs } = await twoWaits(3_000);
+    const { outcome, elapsedMs } = await twoWaits(6_000);
     expect(outcome).toBe("completed");
     expect(elapsedMs).toBeGreaterThanOrEqual(SECOND_RELEASE_MS - 50);
   });

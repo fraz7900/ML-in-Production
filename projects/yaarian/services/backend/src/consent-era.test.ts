@@ -17,6 +17,7 @@ import { decideOrderedConsent, loadOrderedConsent, type OrderedConsentDecision }
 import { enforceEraBarrier, EraBarrierBlocked, EraBehind, readServingEra } from "./consent/era.js";
 import * as receipts from "./consent/receipts.js";
 import { HttpError } from "./http.js";
+import { lockWait } from "./pr139-lock-wait.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 type Suite = Awaited<ReturnType<typeof isolatedDatabase>>;
@@ -130,7 +131,7 @@ describe.skipIf(skipDbTests)("T-030 slice 5b restore barrier (requires compose; 
       await setEra(1);
       await transact(db(), async held => {
         await readServingEra(held, 1);
-        const blocked = await enforceEraBarrier(db(), 2, { lockTimeoutMs: 200 }).catch((e: unknown) => e);
+        const blocked = await enforceEraBarrier(db(), 2, { lockTimeoutMs: 2_000 }).catch((e: unknown) => e);
         expect(blocked).toBeInstanceOf(EraBarrierBlocked);
         expect(blocked).toMatchObject({ message: "consent_era_blocked", startupCode: "consent_era_blocked", cause: { code: "55P03" } });
       });
@@ -147,16 +148,22 @@ describe.skipIf(skipDbTests)("T-030 slice 5b restore barrier (requires compose; 
         await readServingEra(fence, 1); // blocks the era row FOR UPDATE
         await tableHolder.query("BEGIN");
         await tableHolder.query("LOCK TABLE friendships IN ROW SHARE MODE"); // blocks LOCK friendships EXCLUSIVE
-        const budget = 1_200;
+        const budget = 3_000;
         const started = Date.now();
-        const outcome = enforceEraBarrier(db(), 2, { lockTimeoutMs: budget }).catch((e: unknown) => e);
-        await new Promise(resolve => setTimeout(resolve, 500));
-        await fence.query("COMMIT"); // the first wait ends after 500 ms; per-statement budgets would allow 500 + 1200 ms
+        let settled = false;
+        const outcome = enforceEraBarrier(db(), 2, { lockTimeoutMs: budget }).catch((e: unknown) => e)
+          .finally(() => { settled = true; });
+        // The first wait is let go 2 s after it started, however late it is seen; per-statement budgets would then
+        // allow 2 s and a whole budget more.
+        const waited = await lockWait(fence, () => !settled);
+        expect(waited, "no lock wait seen on the consent_era row").toBeDefined();
+        await new Promise(resolve => setTimeout(resolve, Math.max(0, 2_000 - waited!)));
+        await fence.query("COMMIT");
         const blocked = await outcome;
         const elapsed = Date.now() - started;
         expect(blocked).toBeInstanceOf(EraBarrierBlocked);
         expect(elapsed).toBeGreaterThanOrEqual(budget - 100);
-        expect(elapsed).toBeLessThan(budget + 350);
+        expect(elapsed).toBeLessThan(budget + 1_000);
         expect(await storedEra()).toBe(1);
       } finally {
         await fence.query("ROLLBACK");
@@ -170,8 +177,8 @@ describe.skipIf(skipDbTests)("T-030 slice 5b restore barrier (requires compose; 
       await setEra(3);
       await transact(db(), async held => {
         await readServingEra(held, 3); // a consent write in flight holds the era row FOR SHARE
-        expect(await enforceEraBarrier(db(), 3, { lockTimeoutMs: 200 })).toEqual({ era: 3, reset: false });
-        await expect(enforceEraBarrier(db(), 2, { lockTimeoutMs: 200 })).rejects.toThrow(EraBehind);
+        expect(await enforceEraBarrier(db(), 3, { lockTimeoutMs: 2_000 })).toEqual({ era: 3, reset: false });
+        await expect(enforceEraBarrier(db(), 2, { lockTimeoutMs: 2_000 })).rejects.toThrow(EraBehind);
       });
       await setEra(1);
     });

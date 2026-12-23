@@ -10,7 +10,7 @@ import type { PoolClient } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { enforceEraBarrier, readServingEra } from "./consent/era.js";
-import { CHILD_TIMEOUT_MS, lockWait } from "./pr139-lock-wait.js";
+import { CHILD_TIMEOUT_MS, lockWait, running } from "./pr139-lock-wait.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 type Suite = Awaited<ReturnType<typeof isolatedDatabase>>;
@@ -41,7 +41,7 @@ describe.skipIf(skipDbTests)("PR #139 round-2 reproductions (requires compose; Y
       // Both waits must be seen. Each hold counts from the start of the wait, so a late look does not lengthen it. The
       // first leaves 2.4 s of the 5 s budget to see the second; the two plus a third budget would pass Fastify's 10 s.
       for (const [index, [lock, holdMs]] of ([["the consent_era row", 2_600], ["friendships", 3_500]] as const).entries()) {
-        const waited = await lockWait(held[index]!, child);
+        const waited = await lockWait(held[index]!, () => running(child));
         expect(waited, `no lock wait seen on ${lock}`).toBeDefined();
         await delay(Math.max(0, holdMs - waited!));
         await held[index]!.query("COMMIT");

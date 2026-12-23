@@ -50,12 +50,14 @@ describe.skipIf(skipDbTests)("PR #139 round-3 reproductions (requires compose; Y
       const { child, done, output } = startExecutable(suite);
       // Timed from the first lock wait seen: Fastify's deadline does not cover the start of the process and `tsx`.
       let waitingSince: number | undefined;
-      for (const [index, connection] of held.entries()) {
-        const waited = await lockWait(connection, child);
-        if (index === 0) expect(waited, "no lock wait seen on the consent_era row").toBeDefined();
-        if (waited === undefined || !running(child)) break;
-        waitingSince ??= Date.now() - waited;
-        if (index < 2) { await delay(3_400); await connection.query("COMMIT"); }
+      // As in round 2: the first two waits must be seen and each hold counts from the start of its wait. With the 5 s
+      // budget the third wait cannot be required.
+      for (const [index, holdMs] of [2_600, 3_500].entries()) {
+        const waited = await lockWait(held[index]!, () => running(child));
+        expect(waited, `no lock wait seen on holder ${index + 1} of the consent_era row`).toBeDefined();
+        waitingSince ??= Date.now() - waited!;
+        await delay(Math.max(0, holdMs - waited!));
+        await held[index]!.query("COMMIT");
       }
       const code = await done;
       const elapsed = Date.now() - waitingSince!;
@@ -73,7 +75,7 @@ describe.skipIf(skipDbTests)("PR #139 round-3 reproductions (requires compose; Y
       await holder.query("BEGIN");
       await holder.query("LOCK TABLE consent_era IN ACCESS EXCLUSIVE MODE");
       const { child, done, output } = startExecutable(suite);
-      const waited = await lockWait(holder, child);
+      const waited = await lockWait(holder, () => running(child));
       expect(waited, "no lock wait seen on consent_era").toBeDefined();
       const waitingSince = Date.now() - waited!;
       const code = await done;

@@ -465,7 +465,7 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
     roomList = [{ name: w.id, sid: w.sid, metadata: w.nonce }];
     listFails = true;
     const event = joinedEvent(w, "PA_late");
-    const config = { ...db.config, JOIN_CHECK_LOCK_WAIT_MS: 650 };
+    const config = { ...db.config, JOIN_CHECK_LOCK_WAIT_MS: 3_000 };
     const listener = buildWebhookApp({ pool: db.pool, config, ...joinChecker(services({ config })) });
     await listener.listen({ host: "127.0.0.1", port: 0 });
     const a = await db.pool.connect();
@@ -483,7 +483,8 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
     const response = postSigned((listener.server.address() as AddressInfo).port, event).finally(() => { answered = true; });
     response.catch(() => undefined);
     // The schedule starts when the decision is seen waiting for `a`, so a late request cannot find both locks gone. The
-    // short hold of `a` lets a look that comes late still fall inside the 650 ms budget. Both locks are always let go.
+    // look may come about 2 s late: `a` is then still let go inside the 3 s budget, and `b` after it. Each wait alone
+    // is shorter than the budget. Both locks are always let go.
     const released = (async () => {
       const giveUp = Date.now() + 10_000;
       let seen = false;
@@ -491,7 +492,7 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
         seen = !!(await a.query("SELECT 1 FROM pg_locks WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid))")).rowCount;
         if (!seen) await new Promise(resolve => setTimeout(resolve, 20));
       }
-      await Promise.all([release(a, seen ? 150 : 0), release(b, seen ? 700 : 0)]);
+      await Promise.all([release(a, seen ? 600 : 0), release(b, seen ? 3_300 : 0)]);
       return seen;
     })();
     try {
