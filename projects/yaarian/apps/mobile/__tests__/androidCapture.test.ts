@@ -478,14 +478,10 @@ describe("androidCapture", () => {
     const order: string[] = [];
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { NativeModules } = require("react-native") as typeof import("react-native");
-    const mod = (NativeModules.LKRNWebRTCModule = {
-      addListener: jest.fn(),
-      removeListeners: jest.fn(),
-      mediaStreamRelease: jest.fn(() => void order.push("streamRelease")),
-      mediaStreamTrackRelease: jest.fn(() => void order.push("trackRelease")),
-      mediaStreamRemoveTrack: jest.fn(() => void order.push("removeTrack")),
-      mediaStreamTrackSetEnabled: jest.fn(),
-    });
+    const mod = NativeModules.LKRNWebRTCModule;
+    mod.mediaStreamRelease.mockReset().mockImplementation(() => void order.push("streamRelease"));
+    mod.mediaStreamTrackRelease.mockReset().mockImplementation(() => void order.push("trackRelease"));
+    mod.mediaStreamRemoveTrack.mockReset().mockImplementation(() => void order.push("removeTrack"));
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const Stream = require("@livekit/react-native-webrtc/lib/commonjs/MediaStream").default;
     const stream = new Stream({

@@ -43,15 +43,20 @@ function readPlatformOs(): string {
 }
 
 /**
- * Single gate for the development-only JS Android bridges (D-272, F-T-039-462). Reads `__DEV__`, `Platform.OS`, and the
- * build environment itself; takes no parameter that could override any of them. `process.env.EXPO_PUBLIC_APP_ENV` is
- * written out literally because Expo replaces that exact expression when building the bundle (a copy through a
- * variable would be empty in a real build). A missing or unknown environment refuses.
+ * Read once when this module loads (written literally so Expo inlines it in production bundles). In development bundles
+ * Expo reads environment variables at run time, so capturing it once keeps a bundle built without the variable closed
+ * even if the variable is set later (F-T-039-541, F-T-039-521).
+ */
+const BUILD_APP_ENV = process.env.EXPO_PUBLIC_APP_ENV;
+
+/**
+ * Single gate for the development-only JS Android bridges (D-272, F-T-039-462). Reads `__DEV__`, `Platform.OS`, and
+ * `BUILD_APP_ENV` itself; takes no parameter that could override any of them. A missing or unknown environment refuses.
  */
 function androidDevBridgesAllowed(): boolean {
   if (__DEV__ !== true) return false;
-  if (!process.env.EXPO_PUBLIC_APP_ENV) return false;
-  const environment = resolveAppEnvironment(process.env.EXPO_PUBLIC_APP_ENV, __DEV__);
+  if (!BUILD_APP_ENV) return false;
+  const environment = resolveAppEnvironment(BUILD_APP_ENV, __DEV__);
   if (environment === null || !allowsLoopback(environment)) return false;
   return readPlatformOs() === "android";
 }

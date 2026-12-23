@@ -148,8 +148,8 @@ export function createAndroidCapture(deps: AndroidCaptureDeps): CaptureBridge {
       }
       const raw = tracks[0];
       if (signal.aborted || tracks.length !== 1 || raw === undefined || raw.kind !== "audio" || raw.readyState !== "live") {
+        releaseStream(stream); // F-T-039-542: detach before stopping tracks so Android never logs a missing track id
         stopAll(tracks);
-        releaseStream(stream);
         return null;
       }
       releaseStream(stream);
