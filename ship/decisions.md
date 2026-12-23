@@ -5892,3 +5892,9 @@ six are the recommended options"). The operator's message, quoted:
 
 - The run of D-423 by Opus e7621af5: all steps 0 to 11 as expected (T-039/s4-4e-real-docker.md). A start broken off with Ctrl-C and a killed start leave nothing running 15 s later; the ordinary containers are untouched. 1042 could not be seen (only one container exists) and stays open.
 - The format of the reading line that the app's test screen writes and the computer reads is locked: T-039/t039-s4-line-format.md, version 1. So S4.2 (app) and S4.4d (computer) can be built side by side. S4.4d is cut in two: d1 the reader, the reader of dumpsys and the verdict (no phone needed; brief T-039/s4-4d1-brief.md, 6ce79c9b, claude3); d2 the connection to the phones, after S4.2.
+
+## D-427 (2026-12-23, 14:05 EST): orchestrator (spec owner): T-039 S4.1 is built; S4.2 is cut in two
+
+- S4.1 at 1a6da150 (601 lines, accepted; more than half tests): pairing of two phones, also run with two clients against the real backend. Fresh Opus (F-T-039-1061 to 1080), fresh Astra (1081 to 1100).
+- S4.2a: the call; after it two people can hear each other. S4.2b: statistics and the reading line (needed for measuring, S4.4d2).
+- callRuntimeFor gets an option captureEnabled whose default stays the constant false (captureConfig.ts); only the test screen passes it, nothing in src/ does, and a test holds that. No switch for users changes.
