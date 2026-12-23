@@ -2,6 +2,9 @@
  * A slow link for the phone tests (D-324): TCP forwarding from 127.0.0.1 to 127.0.0.1 with a delay,
  * a rate limit and holds. One instance is one phone's radio link, over all its ports. The bytes carry
  * sign-in keys and room tokens, so nothing of them is written anywhere.
+ *
+ * Above 1 MiB on its way in one direction of a connection the sender is paused, and such a body takes
+ * longer than one delay (5 MB at 150 ms: about 760 ms). A call's messages are far smaller.
  */
 import { once } from "node:events";
 import { connect, createServer, type AddressInfo, type Server, type Socket } from "node:net";
@@ -45,9 +48,19 @@ export function fromRoundTrip(ms: number): Pick<DelaySettings, "delayMsPerDirect
   return { delayMsPerDirection: ms / 2 };
 }
 
-/** One direction of the link: until when the rate limit is taken. */
+/** The time on the rate limit that one piece has booked. */
+interface Turn {
+  readonly bytes: number;
+  readonly ms: number;
+  /** The delay of its piece, which it has to sit out again after a hold. */
+  readonly delayMs: number;
+  endsAt: number;
+}
+
+/** One direction of the link: until when the rate limit is taken, and by whom, in booking order. */
 interface Link {
   freeAt: number;
+  readonly booked: Set<Turn>;
 }
 
 interface Shared {
@@ -79,6 +92,15 @@ function checked(settings: DelaySettings): DelaySettings {
   return settings;
 }
 
+/** A dead link carried nothing: what was booked and has not arrived is booked again, from the hold's end. */
+function rebook(link: Link, holdUntil: number): void {
+  link.freeAt = holdUntil;
+  for (const turn of link.booked) {
+    link.freeAt = Math.max(link.freeAt, holdUntil + turn.delayMs) + turn.ms;
+    turn.endsAt = link.freeAt; // later than before, so the piece's timer wakes early and waits again
+  }
+}
+
 /**
  * Carries source to sink, late and in order. A hold is a dead link: whatever had not arrived when it
  * began, or is sent during it, sets out when it ends and takes its full delay from then.
@@ -87,10 +109,15 @@ function checked(settings: DelaySettings): DelaySettings {
 function carry(source: Socket, sink: Socket, link: Link, shared: Shared, notBefore: () => number): () => void {
   const queue: Array<{ sentAt: number; delayMs: number; data: Buffer | null }> = []; // null: the source has ended
   let queuedBytes = 0;
-  let turn: { bytes: number; endsAt: number } | undefined; // the time booked on the rate limit for the next piece
+  let turn: Turn | undefined; // for the next piece
   let timer: NodeJS.Timeout | undefined;
   let draining = false;
   let stopped = false;
+
+  const release = (): void => {
+    if (turn) link.booked.delete(turn);
+    turn = undefined;
+  };
 
   const wait = (ms: number): void => {
     timer = setTimeout(() => {
@@ -104,10 +131,7 @@ function carry(source: Socket, sink: Socket, link: Link, shared: Shared, notBefo
     for (let head = queue[0]; head; head = queue[0]) {
       const now = performance.now();
       const due = Math.max(head.sentAt, shared.holdUntil, notBefore()) + head.delayMs;
-      if (due > now) {
-        turn = undefined; // a hold has begun: book again afterwards
-        return wait(due - now);
-      }
+      if (due > now) return wait(due - now);
       if (!head.data) {
         queue.shift();
         sink.end();
@@ -119,14 +143,16 @@ function carry(source: Socket, sink: Socket, link: Link, shared: Shared, notBefo
         // Turns are booked in the order of asking, one small piece at a time, so connections alternate.
         if (!turn) {
           const bytes = Math.min(size, Math.max(1, Math.floor(rate / PIECES_PER_SECOND)));
-          link.freeAt = Math.max(link.freeAt, now) + (bytes / rate) * 1000;
-          turn = { bytes, endsAt: link.freeAt };
+          const ms = (bytes / rate) * 1000;
+          link.freeAt = Math.max(link.freeAt, now) + ms;
+          turn = { bytes, ms, delayMs: head.delayMs, endsAt: link.freeAt };
+          link.booked.add(turn);
         }
         // A piece arrives when its last byte would: never sooner than its size allows.
         if (turn.endsAt > now) return wait(turn.endsAt - now);
         size = turn.bytes;
       }
-      turn = undefined;
+      release();
       const part = head.data.subarray(0, size);
       if (part.length === head.data.length) queue.shift();
       else head.data = head.data.subarray(part.length);
@@ -155,6 +181,7 @@ function carry(source: Socket, sink: Socket, link: Link, shared: Shared, notBefo
   return () => {
     stopped = true;
     clearTimeout(timer);
+    release();
     queue.length = 0;
   };
 }
@@ -200,11 +227,13 @@ export async function startDelay(options: DelayOptions): Promise<Delay> {
   const { ports, listenHost = LOOPBACK, targetHost = LOOPBACK } = options;
   check(listenHost === LOOPBACK && targetHost === LOOPBACK, `both addresses must be ${LOOPBACK}`);
   check(Array.isArray(ports) && ports.length > 0, "ports must be a list of port pairs");
-  for (const { listenPort, targetPort } of ports) {
+  // Read once: the listeners open one after the other, and the caller's objects may change meanwhile.
+  const pairs = ports.map(({ listenPort, targetPort }) => ({ listenPort, targetPort }));
+  for (const { listenPort, targetPort } of pairs) {
     // Node would read an object here as a whole address, and a bad target would throw inside a handler.
     check(wholeNumber(listenPort, 0), "listenPort must be 0 to 65535");
     check(wholeNumber(targetPort, 1), "targetPort must be 1 to 65535");
-    check(!ports.some((other) => listenPort === other.targetPort), "listenPort and targetPort must differ");
+    check(!pairs.some((other) => listenPort === other.targetPort), "listenPort and targetPort must differ");
   }
   const maxBufferedBytes = options.maxBufferedBytes ?? DEFAULT_MAX_BUFFERED_BYTES;
   check(Number.isFinite(maxBufferedBytes) && maxBufferedBytes >= 1, "maxBufferedBytes must be at least 1");
@@ -216,7 +245,7 @@ export async function startDelay(options: DelayOptions): Promise<Delay> {
     }),
     holdUntil: 0,
     maxBufferedBytes,
-    links: [{ freeAt: 0 }, { freeAt: 0 }],
+    links: [{ freeAt: 0, booked: new Set() }, { freeAt: 0, booked: new Set() }],
   };
 
   const connections = new Set<Connection>();
@@ -228,7 +257,7 @@ export async function startDelay(options: DelayOptions): Promise<Delay> {
     await closing;
   };
   try {
-    for (const { listenPort, targetPort } of ports) {
+    for (const { listenPort, targetPort } of pairs) {
       const server = createServer({ allowHalfOpen: true }, (near) => {
         connections.add(join(near, targetPort, shared, (connection) => connections.delete(connection)));
       });
@@ -251,6 +280,7 @@ export async function startDelay(options: DelayOptions): Promise<Delay> {
       const now = performance.now();
       check(now >= shared.holdUntil, "a hold is already running");
       shared.holdUntil = now + seconds * 1000;
+      for (const link of shared.links) rebook(link, shared.holdUntil);
       // A handshake that was not over starts again when the link is back.
       for (const connection of connections) {
         if (connection.establishedAt > now) connection.establishedAt = shared.holdUntil + connection.handshakeMs;
