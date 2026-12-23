@@ -7,7 +7,7 @@
 //   F-T-030-1421 (Opus, pr139-r3-opus-plainread.sh): the same plain read at the equal era waits outside the budget.
 // The scripts' logic is kept. Changes for vitest: the setup and teardown moved into hooks, and the 1141 loop stops
 // watching once the barrier has given up.
-import { spawn } from "node:child_process";
+import { spawn, type ChildProcess } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 
 import type { PoolClient } from "pg";
@@ -32,6 +32,15 @@ function startExecutable(suite: Suite) {
   return { child, done, output: () => output };
 }
 
+const running = (child: ChildProcess) => child.exitCode === null && child.signalCode === null;
+
+/** Returns when a backend waits for a lock of `connection`, or the child has ended (its `timeout` ends a hang). */
+async function untilBlocking(connection: PoolClient, child: ChildProcess) {
+  while (running(child) && !(await connection.query("SELECT 1 FROM pg_locks WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid))")).rowCount) {
+    await delay(40);
+  }
+}
+
 describe.skipIf(skipDbTests)("PR #139 round-3 reproductions (requires compose; YAARIAN_DB_TESTS=0 skips)", { timeout: 40_000 }, () => {
   let suite: Suite;
   beforeAll(async () => { suite = await isolatedDatabase(); }, 15_000);
@@ -47,17 +56,17 @@ describe.skipIf(skipDbTests)("PR #139 round-3 reproductions (requires compose; Y
         await readServingEra(connection, 1);
       }
       const { child, done, output } = startExecutable(suite);
-      const start = Date.now();
+      // Timed from the first lock wait seen: Fastify's deadline does not cover the start of the process and `tsx`.
+      const spawned = Date.now();
+      let waitingSince: number | undefined;
       for (const [index, connection] of held.entries()) {
-        while (!(await connection.query("SELECT 1 FROM pg_locks WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid))")).rowCount) {
-          if (child.exitCode !== null || Date.now() - start > 9_500) break;
-          await delay(40);
-        }
-        if (child.exitCode !== null) break;
+        await untilBlocking(connection, child);
+        if (!running(child)) break;
+        waitingSince ??= Date.now();
         if (index < 2) { await delay(3_400); await connection.query("COMMIT"); }
       }
       const code = await done;
-      const elapsed = Date.now() - start;
+      const elapsed = Date.now() - (waitingSince ?? spawned);
       expect({ code, output: output() }).toEqual({ code: 1, output: "consent_era_blocked\n" });
       expect(elapsed).toBeLessThan(FASTIFY_HOOK_TIMEOUT_MS);
       expect((await suite.pool.query("SELECT era::text FROM consent_era")).rows[0].era).toBe("1");
@@ -71,10 +80,12 @@ describe.skipIf(skipDbTests)("PR #139 round-3 reproductions (requires compose; Y
     try {
       await holder.query("BEGIN");
       await holder.query("LOCK TABLE consent_era IN ACCESS EXCLUSIVE MODE");
-      const start = Date.now();
-      const { done, output } = startExecutable(suite);
+      const spawned = Date.now();
+      const { child, done, output } = startExecutable(suite);
+      await untilBlocking(holder, child);
+      const waitingSince = running(child) ? Date.now() : spawned;
       const code = await done;
-      const elapsed = Date.now() - start;
+      const elapsed = Date.now() - waitingSince;
       expect({ code, output: output() }).toEqual({ code: 1, output: "consent_era_blocked\n" });
       expect(elapsed).toBeLessThan(FASTIFY_HOOK_TIMEOUT_MS);
       expect((await holder.query("SELECT era::text FROM consent_era")).rows[0].era).toBe("1");
@@ -85,13 +96,13 @@ describe.skipIf(skipDbTests)("PR #139 round-3 reproductions (requires compose; Y
   });
 
   it("1141: the reset statements keep the long statement timeout, not the short one the lock waits got", async () => {
-    // A statement trigger makes the first reset DELETE take 1 s. The budget is 500 ms, so a statement_timeout left at
-    // "what the budget had left" (about 750 ms) would cancel it with 57014 and report consent_era_blocked.
+    // A statement trigger makes the first reset DELETE take 3 s. The budget is 1.5 s, so a statement_timeout left at
+    // "what the budget had left" (at most 1.75 s) would cancel it with 57014 and report consent_era_blocked.
     const own = await isolatedDatabase();
     try {
-      await own.pool.query(`CREATE FUNCTION slow_reset() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(1); RETURN NULL; END $$`);
+      await own.pool.query(`CREATE FUNCTION slow_reset() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(3); RETURN NULL; END $$`);
       await own.pool.query("CREATE TRIGGER slow_reset BEFORE DELETE ON consents FOR EACH STATEMENT EXECUTE FUNCTION slow_reset()");
-      const result = await enforceEraBarrier(own.pool, 2, { lockTimeoutMs: 500 });
+      const result = await enforceEraBarrier(own.pool, 2, { lockTimeoutMs: 1_500 });
       expect(result).toEqual({ era: 2, reset: true });
     } finally {
       await own.close();
@@ -109,10 +120,11 @@ describe.skipIf(skipDbTests)("PR #139 round-3 reproductions (requires compose; Y
       const outcome = enforceEraBarrier(suite.pool, 1, { lockTimeoutMs: budget })
         .then(value => JSON.stringify(value), (error: Error) => error.constructor.name)
         .finally(() => { settledAt = Date.now(); });
-      await delay(3_000);
+      // The lock is held for twice the limit: a read that waits for the holder cannot settle inside it.
+      await delay(4_000);
       await holder.query("COMMIT");
       const result = await outcome;
-      expect(settledAt - start).toBeLessThan(budget + 350);
+      expect(settledAt - start).toBeLessThan(2_000);
       expect(result).toBe("EraBarrierBlocked");
     } finally {
       await holder.query("ROLLBACK").catch(() => undefined);

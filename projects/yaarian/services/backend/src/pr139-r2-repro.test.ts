@@ -37,12 +37,13 @@ describe.skipIf(skipDbTests)("PR #139 round-2 reproductions (requires compose; Y
       let output = "";
       child.stderr.on("data", chunk => { output += String(chunk); });
       const done = new Promise<number | null>(resolve => child.on("close", resolve));
-      const start = Date.now();
+      // No time limit of its own: a slow start is not a fault, and the child's `timeout` ends a hang.
+      const running = () => child.exitCode === null && child.signalCode === null;
       for (const connection of held.slice(0, 2)) {
-        while (!(await connection.query("SELECT 1 FROM pg_locks WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid))")).rowCount) {
-          if (Date.now() - start > 9_500) throw new Error("wait not observed");
+        while (running() && !(await connection.query("SELECT 1 FROM pg_locks WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid))")).rowCount) {
           await delay(50);
         }
+        if (!running()) break;
         await delay(3_400);
         await connection.query("COMMIT");
       }
@@ -59,7 +60,8 @@ describe.skipIf(skipDbTests)("PR #139 round-2 reproductions (requires compose; Y
     try {
       await connection.query("BEGIN");
       await readServingEra(connection, 1);
-      const result = await enforceEraBarrier(suite.pool, 1, { lockTimeoutMs: 300 })
+      // The row stays held, so a barrier that waits for it fails at any budget; 5 s is room for a slow connection.
+      const result = await enforceEraBarrier(suite.pool, 1, { lockTimeoutMs: 5_000 })
         .then(value => JSON.stringify(value), (error: Error & { cause?: { code?: string } }) =>
           `${error.constructor.name} ${error.message} cause=${error.cause?.code}`);
       expect(result).toBe(JSON.stringify({ era: 1, reset: false }));

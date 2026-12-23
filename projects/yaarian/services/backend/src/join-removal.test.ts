@@ -479,9 +479,17 @@ describe.skipIf(skipDbTests)("join removal (requires compose; YAARIAN_DB_TESTS=0
       await client.query("ROLLBACK");
       client.release();
     };
-    const released = Promise.all([release(a, 450), release(b, 900)]);
+    let answered = false;
+    const response = postSigned((listener.server.address() as AddressInfo).port, event).finally(() => { answered = true; });
+    // The schedule starts when the decision is seen waiting for `a`, so a late request cannot find both locks gone.
+    const released = (async () => {
+      while (!answered && !(await a.query("SELECT 1 FROM pg_locks WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid))")).rowCount) {
+        await new Promise(resolve => setTimeout(resolve, 20));
+      }
+      await Promise.all([release(a, 450), release(b, 900)]);
+    })();
     try {
-      expect((await postSigned((listener.server.address() as AddressInfo).port, event)).status).toBe(503);
+      expect((await response).status).toBe(503);
       await released;
       const { state, work } = await row(event.id);
       expect({ state, work }).toEqual({ state: "pending", work: "remove" });

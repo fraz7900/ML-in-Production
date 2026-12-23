@@ -238,7 +238,7 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
     expect(probes).toBe(2);
   });
 
-  it("fails as a check error, deciding nothing, when the generation keeps changing past the budget", async () => {
+  it("fails as a check error, deciding nothing, after repeated looks at a changing generation and most of the budget", async () => {
     const w = await world();
     let n = 0;
     probe = async () => {
@@ -250,7 +250,7 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
     const started = performance.now();
     // Room for at least two probes on a slow machine.
     await expect(processInboxEvent(services({ ...db.config, JOIN_CHECK_LOCK_WAIT_MS: 1_500 }), id)).rejects.toBeInstanceOf(JoinCheckError);
-    // The budget ended the retries, not an earlier error.
+    // A lower bound on the time and the number of looks only: neither shows why the retries ended.
     expect(performance.now() - started).toBeGreaterThanOrEqual(1_400);
     expect(n).toBeGreaterThan(1);
     expect(await row(id)).toMatchObject({ state: "pending", work: "check" });

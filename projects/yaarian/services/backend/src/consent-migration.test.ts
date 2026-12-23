@@ -95,5 +95,5 @@ describe.skipIf(skipDbTests)("consent receipts migration", () => {
       await pool.end();
       try { await owner.query(`DROP SCHEMA ${schema} CASCADE`); } finally { await owner.end(); await db.close(); }
     }
-  }, 15_000);
+  }, 40_000); // Runs every migration into a new schema; nothing here measures time.
 });
