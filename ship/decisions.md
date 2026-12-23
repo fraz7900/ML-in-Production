@@ -5201,3 +5201,8 @@ six are the recommended options"). The operator's message, quoted:
 ## D-320 (2026-12-23, 03:46 EST): orchestrator: T-041 S4a (migration 028) is written by claude3
 
 - Exception to "new code goes to Helium" (D-237, D-281), reason as in D-306 and D-311: Gemini has 25% of its week left until Dec 28. claude3 is idle until the design of T-046 has passed. About 100 lines, mostly tests. Reviews stay: fresh Opus and fresh Astra.
+
+## D-321 (2026-12-23, 03:47 EST): orchestrator: the fixed review folders of D-312
+
+- In `/home/fraz79/.paseo-trial/worktrees/30r7o4m6/`: t-033-200-review-opus, t-033-200-review-astra, t-039-194-review-opus, t-039-194-review-astra, t-039-201-review-opus, t-039-202-review-opus, t-039-202-review-astra, t-041-197-review-opus, t-041-197-review-astra, t-041-205-review-opus. All have the installed packages.
+- They serve any pull request and also small slices, one agent at a time. The offload tool (T-046) never packs them; its path list takes these names. More are added here when needed.
