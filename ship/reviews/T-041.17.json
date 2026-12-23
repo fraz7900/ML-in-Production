@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "2dbed28dba0b6dba0d7fe08c4551c163eef77fac",
+  "base": "8b8ba26efd06e1db0f483529e69fce8561ac4a56",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "a6cc2d47-3b60-4eca-a3ba-2fc7bf11156d"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts"
+  ],
+  "written_at": "2026-12-23T08:52:33.048829+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 2dbed28dba0b6dba0d7fe08c4551c163eef77fac (base 8b8ba26efd06e1db0f483529e69fce8561ac4a56). No BLOCKER or MAJOR. F-T-041-401 is fixed: with 10 clean-ups due and every LiveKit call failing after 2 s, 24 rings ended at most 961 ms late (base: 19.3 s). Every other caller of queueRoomCleanup keeps its order, result and errors: the split is a pure extraction, and broken copies of either half fail existing tests. A ring that ran out was never accepted, so this backend made no room and no token for it; the record stays until absence is confirmed (D-001) and a join is still refused (D-004). No deadlock found by reading the locks; a storm of 54 rings against accept, cancel, decline, block, consent off, token and clean-up gave call.expired and call.missed exactly once, no failed sweep and no 500, on the head and on the merges with #205 and #206. Both merges have no conflict and 140 selected tests pass on them; #205 and #206 conflict with each other in lock-sites.ts, not because of this change. All 11 broken copies of the sweep fail the new test file. Three MINOR findings: 521 to 523.",
+    "findings": [
+      {
+        "id": "F-T-041-521",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 157,
+        "title": "Clean-up rows of expired rings now leave at most 10 per pass, so many rings at once take several passes",
+        "evidence": "[missing context] The sweep still ends up to 25 rings a second, but their rows now wait for retryRoomCleanup, which takes 10 due rows per pass, and a pass starts at most once a second. Measured with a healthy LiveKit and 60 rings that end together: the last ring ended after 2.5 s on both trees; the last clean-up row was gone after 6.6 s on the head and 2.5 s on the base. By reading, not measured: with steadily more than 10 rows a second the rows would pile up, and because the oldest go first, a retry for a really ended call would wait behind rows of rings that never had a room. The first close of an ended call still runs in its own request. MINOR: the load is far above Milestone 1 and an expired ring has no room. The PR text 'normally follows within one pass (about a second)' holds only up to 10 rows. Proposed fix: say so in the PR text now; if load grows, let the pass take calls that had a room first.",
+        "test": "data/s3c-opus-r1/s3c-review.test.ts '60 rings end at once with a healthy LiveKit'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-522",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 234,
+        "title": "A failed ring sweep and a failed maintenance pass write the same log line",
+        "evidence": "[missing context] logger.error(\"ring_sweep\") reaches the log as {\"error\":\"internal\"}, because logging.ts replaces every line without an allowed code. The maintenance pass, the database and the cache handlers give the same line. An operator cannot see that rings stop ending, which is what D-318 relies on when it accepts a failed sweep that 'is logged'. In this review the scratch copies needed extra output to tell the two apart. The brief asked for a log 'like the pass', and the author names this as a follow-up. Proposed fix: a fixed code ring_sweep_failed in logging.ts, rate limited like notice_sweep_failed.",
+        "test": "data/s3c-opus-r1/s3c-review.test.ts 'a ring beside the rejoins of 3 ended call(s)' (its log lines)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-523",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 225,
+        "title": "Clean-ups started by join checks can hold all three maintenance connections for about 4 seconds, so a ring ends late",
+        "evidence": "[missing context] A denied join starts cleanRoom without waiting for it (detachCleanup), and cleanRoom holds a maintenance connection across its LiveKit calls. Measured with a stub: webhooks still arrive but the room close hangs for 4 s, and both people of each ended call rejoin once. With 1 ended call the ring ended 0.7 s late with no failed sweep; with 3 it ended 3.8 s late and with 6 also 3.8 s, with two error lines each (one from the pass, one from the ring sweep). The base is no better: 3.8 s and 15.8 s. It ended by itself and did not grow with more calls, so it is not the lasting shortage D-318 excludes; a steady stream of such joins was not measured. It needs a half-working LiveKit, not normal work. For the backlog: limit how many of these clean-ups run at once, for example to one.",
+        "test": "data/s3c-opus-r1/s3c-review.test.ts 'a ring beside the rejoins of 1, 3 and 6 ended call(s)'",
+        "decision": null
+      }
+    ]
+  }
+}
