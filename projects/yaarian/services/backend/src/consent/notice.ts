@@ -171,9 +171,10 @@ const mutualAndLive = (row: NoticeRow) => row.removed_at === null && row.warmed_
   row.status_b === "active" && !row.is_blocked && row.on_a && row.on_b;
 const sameStamps = (row: NoticeRow, stamps: { a: string; b: string }) => row.stamp_a === stamps.a && row.stamp_b === stamps.b;
 
-// What the legacy rise authorizes at dispatch (routes.ts), by the stamp pair instead of the friendship's write stamp: still friends,
-// both ON, the pair the job announced. A v2 socket gets a mint on the generation read now (D-116); a v3 socket is minted at dispatch.
-function noticeAuthorize(row: NoticeRow, side: "a" | "b", stamps: { a: string; b: string }): AuthorizeDelivery {
+// What the legacy rise and the notice job authorize at dispatch, by the stamp pair instead of the friendship's write stamp:
+// still friends, both ON, the pair announced. A v2 socket gets a mint on the generation read now (D-116); a v3 socket is minted at dispatch.
+export function noticeAuthorize(row: Pick<FriendRow, "id" | "account_a" | "account_b">, side: "a" | "b",
+  stamps: { a: string; b: string }): AuthorizeDelivery {
   const recipient = side === "a" ? row.account_a : row.account_b;
   return keyedAuthorize([row.account_a, row.account_b], async (fresh: PoolClient, protocol) => {
     const current = await readNotice(fresh, row.id);

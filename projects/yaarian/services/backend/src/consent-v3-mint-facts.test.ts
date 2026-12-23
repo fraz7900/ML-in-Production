@@ -194,6 +194,45 @@ describe.skipIf(skipDbTests)("F-T-030-1901 v3 mint facts come from one snapshot 
     }
   });
 
+  // F-T-030-2001 (from #172 Astra review): warm-up comes from the mint snapshot, and the receipt TTL counts from after it.
+  it("warm-up and receipt TTL follow the mint snapshot", async () => {
+    const f = await friends();
+    await suite.pool.query("UPDATE friendships SET warmed_up_at = NULL WHERE id = $1", [f.id]);
+    let now = Date.now();
+    const nowSpy = vi.spyOn(Date, "now").mockImplementation(() => now);
+    const run = mint(f, f.a, readsToggles);
+    try {
+      await withinWatchdog(run.reached, "the mint did not reach its pause after the toggle statement");
+      await suite.pool.query("UPDATE friendships SET warmed_up_at = clock_timestamp() WHERE id = $1", [f.id]);
+      now += 5_000;
+      const earliest = Date.now();
+      run.release();
+      const offer = OrderedConsentOffer.parse(await withinWatchdog(run.offer, "the mint did not finish"));
+      expect(offer.warmedUp).toBe(false);
+      expect(openReceipt(offer.receipt, f.a.accountId, f.id, 1)!.expiresAt).toBeGreaterThanOrEqual(earliest + 60_000);
+      expect(OrderedConsentOffer.parse(await withinWatchdog(mint(f, f.a).offer, "the second mint did not finish")).warmedUp).toBe(true);
+    } finally {
+      nowSpy.mockRestore();
+      await run.settle();
+    }
+  });
+
+  it("F-T-030-2022: a warm-up read before the toggles never goes out with newer toggles", async () => {
+    const f = await friends();
+    await suite.pool.query("UPDATE friendships SET warmed_up_at = NULL WHERE id = $1", [f.id]);
+    const run = mint(f, f.a, sql => sql.includes("friendship_warmed"));
+    try {
+      await withinWatchdog(run.reached, "the mint did not reach its pause after the warm-up statement");
+      await suite.pool.query("UPDATE friendships SET warmed_up_at = clock_timestamp() WHERE id = $1", [f.id]);
+      await legacyOn(f, f.a);
+      run.release();
+      const { mine, warmedUp } = OrderedConsentOffer.parse(await withinWatchdog(run.offer, "the mint did not finish"));
+      expect({ mine, warmedUp }).toEqual({ mine: false, warmedUp: false });
+    } finally {
+      await run.settle();
+    }
+  });
+
   // Gate class 8 (docs/lessons.md Part D): two runs that differ only in the friend's private toggle, the viewer being OFF in both.
   it("the viewer's offer and waiting do not depend on the friend's toggle while the viewer is OFF", async () => {
     async function run(friendOn: boolean) {

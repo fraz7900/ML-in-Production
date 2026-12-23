@@ -82,7 +82,7 @@ describe.skipIf(skipDbTests)("legacy rise path (consent/routes.ts:205) vs friend
     const hook = vi.spyOn(database, "one").mockImplementation(async (db, sql, args) => {
       const row = await original(db, sql, args);
       if (sql.includes("FROM sessions WHERE token_hash = $1 FOR SHARE")) armed = true;
-      else if (armed && !paused && pauseAt === "after-pair-facts" && sql.includes("AS theirs") && args?.[0] === id) {
+      else if (armed && !paused && pauseAt === "after-pair-facts" && sql.includes("n.announced_a::text") && args?.[0] === id) {
         paused = true;
         await resume;
       } else if (armed && !paused && pauseAt === "after-mint-facts" && sql.includes("SELECT own_version::text") && !sql.includes("FOR UPDATE") && args?.[0] === id) {
