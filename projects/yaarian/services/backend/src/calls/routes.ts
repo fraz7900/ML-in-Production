@@ -14,7 +14,7 @@ import { checkedFriendship, otherFriend, type FriendRow } from "../friends.js";
 import { HttpError, param, parse, requireSame } from "../http.js";
 import {
   confirmRoomCleanup, markProvisioningAmbiguous, noteUncertainProvisioning, pendingProvisioning, queueRoomCleanup,
-  reserveProvisioning, RoomCreateNotSent, sendFenced, type Provisioning,
+  recordRoomCleanup, reserveProvisioning, RoomCreateNotSent, sendFenced, type Provisioning,
 } from "../rooms/media.js";
 import type { Services } from "../services.js";
 import { acceptDigest, bearerSession, isAcceptingSession, wantsCallView, withMarker } from "./accept-session.js";
@@ -154,7 +154,7 @@ export async function expireRingingCalls(services: Services): Promise<void> {
       ) RETURNING *
     `);
     for (const call of rows) {
-      await queueRoomCleanup(db, deliver, services, call.id);
+      await recordRoomCleanup(db, call.id); // no close here: the sweep must not wait for LiveKit (F-T-041-401)
       expired(services.delivery, deliver, call);
     }
   });
