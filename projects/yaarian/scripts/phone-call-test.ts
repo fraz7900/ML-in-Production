@@ -9,6 +9,7 @@ import {
   CleanupStack,
   dropIsolatedDatabase,
   readProcessStartTime,
+  readRunNote,
   sanitizeText,
   writeRunNote,
   type Leftover,
@@ -40,6 +41,11 @@ const yaarianDir = fileURLToPath(new URL("../", import.meta.url));
 export const EXPECTED_APK_SHA256 = "d16199b9a8896b4a63be4dc1408e320ca82b4176b2697f91ae618d80c38be5c7"; // pragma: allowlist secret
 export const DEFAULT_NOTE_PATH = join(yaarianDir, "data", "phone-call-test.json");
 export const DEFAULT_APK_PATH = join(yaarianDir, "data", "yaarian-debug.apk");
+export const LIVEKIT_STOP_SCRIPT_TIMEOUT_MS = 90_000;
+export const ADB_CALL_TIMEOUT_MS = 60_000;
+export const LIVEKIT_CLEANUP_TIMEOUT_MS = LIVEKIT_STOP_SCRIPT_TIMEOUT_MS + 15_000;
+export const ADB_CLEANUP_TIMEOUT_MS = ADB_CALL_TIMEOUT_MS + 15_000;
+export const METRO_CLEANUP_TIMEOUT_MS = 15_000;
 
 export const DEFAULT_PHONE_CALL_TEST_BACKEND_OPTIONS = {
   liveKitUrl: "ws://127.0.0.1:17880",
@@ -82,7 +88,7 @@ export interface PhoneCallTestDeps {
 
 function defaultExecAdb(adb: string, args: string[]): Promise<ExecResult> {
   return new Promise((resolve) => {
-    execFile(adb, args, { timeout: 60_000 }, (error, stdout, stderr) => {
+    execFile(adb, args, { timeout: ADB_CALL_TIMEOUT_MS }, (error, stdout, stderr) => {
       resolve({
         ok: error === null,
         stdout: String(stdout ?? ""),
@@ -180,6 +186,31 @@ async function runSteps(steps: StepDef[], say: (line: string) => void, signal: A
   return !signal.aborted;
 }
 
+function collectErrorMessages(error: unknown): string[] {
+  const messages: string[] = [];
+  if (error instanceof Error) {
+    messages.push(error.message);
+    if (error instanceof AggregateError) {
+      for (const inner of error.errors) {
+        if (inner instanceof Error) messages.push(inner.message);
+      }
+    }
+  }
+  return messages;
+}
+
+function backendLeftoversFromError(error: unknown, plannedDb?: string, backendPid?: number): Leftover[] {
+  const messages = collectErrorMessages(error);
+  const found: Leftover[] = [];
+  if (backendPid !== undefined && messages.some((m) => m.includes(`child process ${backendPid} could not be stopped`))) {
+    found.push({ label: `Backend (pid ${backendPid})`, command: `kill ${backendPid}` });
+  }
+  if (plannedDb !== undefined && messages.some((m) => m.includes(`could not drop run-owned test database ${plannedDb}`))) {
+    found.push({ label: `Database ${plannedDb}`, command: "npx tsx scripts/phone-call-test.ts --stop" });
+  }
+  return found;
+}
+
 export async function runPhoneCallTest(
   options: PhoneCallTestOptions,
   deps: PhoneCallTestDeps = createDefaultDeps(),
@@ -190,18 +221,40 @@ export async function runPhoneCallTest(
     return 1;
   }
 
+  const existing = readRunNote(deps.notePath);
+  if (existing.status === "unreadable") {
+    deps.print("Refused: cannot read the existing run note. Check or remove data/phone-call-test.json manually after confirming no test process, database, or LiveKit container is still running.");
+    return 1;
+  }
+  if (existing.status === "ok" && existing.note.stopped !== true) {
+    deps.print("Refused: a previous phone-test run has not finished stopping. Run --stop first.");
+    return 1;
+  }
+
   const secrets: string[] = [];
   const say = (line: string) => deps.print(sanitizeText(line, secrets));
   // Two stacks keep strict LIFO order: innerCleanup unwinds Metro/reverse/app before withBackend stops backend & drops DB, outerCleanup stops LiveKit after.
   const outerCleanup = new CleanupStack();
   const innerCleanup = new CleanupStack();
   const abortController = new AbortController();
-  const note: RunNote = { version: 1, startedAt: new Date(deps.nowMs()).toISOString() };
+  const note: RunNote & { untracked?: string[] } = { version: 1, startedAt: new Date(deps.nowMs()).toISOString() };
+  let plannedDb: string | undefined;
+  let backendPid: number | undefined;
   let noteWritten = false;
   let interrupted = false;
   const saveNote = () => {
     noteWritten = true;
     writeRunNote(deps.notePath, note);
+  };
+  const recordProcess = (kind: "backend" | "metro", label: string, pid: number, port: number) => {
+    const startTime = deps.readProcessStartTime(pid);
+    if (!startTime) {
+      say(`Warning: could not read start time for ${label} (pid ${pid}); it is not in the run note and must be ended by hand if this run breaks off.`);
+      note.untracked = [...(note.untracked ?? []), `${label} (pid ${pid})`];
+    } else {
+      note[kind] = { pid, startTime, port };
+    }
+    saveNote();
   };
 
   const unsubscribeSigint = deps.onSigint(() => {
@@ -248,7 +301,7 @@ export async function runPhoneCallTest(
             const warned = /WARNING:.*token/i.exec(`${res.stdout}\n${res.stderr}`);
             if (warned) say(warned[0]);
             say("Step 8: stop LiveKit ... done");
-          }, "bash scripts/phone-test-livekit.sh stop");
+          }, "bash scripts/phone-test-livekit.sh stop", LIVEKIT_CLEANUP_TIMEOUT_MS);
           const lk = await deps.execLiveKit("start", abortController.signal);
           if (lk.code === 3) {
             alreadyActive = true;
@@ -286,10 +339,9 @@ export async function runPhoneCallTest(
                   if (!metro) return;
                   await metro.stop();
                   say("Step 8: stop Metro ... done");
-                }, "npx tsx scripts/phone-call-test.ts --stop");
+                }, "npx tsx scripts/phone-call-test.ts --stop", METRO_CLEANUP_TIMEOUT_MS);
                 metro = await deps.startMetro();
-                note.metro = { pid: metro.pid, startTime: deps.readProcessStartTime(metro.pid) ?? "", port: metro.port };
-                saveNote();
+                recordProcess("metro", "Metro", metro.pid, metro.port);
                 return null;
               },
             },
@@ -306,7 +358,7 @@ export async function runPhoneCallTest(
                     let added = false;
                     innerCleanup.push(`Remove port ${phonePort} on phone ${phone.index}`, async () => {
                       if (added) await removeReverseMapping(adb, phone, phonePort, deps.execAdb);
-                    }, `adb reverse --remove tcp:${phonePort}`);
+                    }, `adb reverse --remove tcp:${phonePort}`, ADB_CLEANUP_TIMEOUT_MS);
                     added = await addReverseMapping(adb, phone, phonePort, hostPort, deps.execAdb);
                     if (!added) return `could not map port ${phonePort} on phone ${phone.index}.`;
                     addedPorts.add(phonePort);
@@ -331,7 +383,7 @@ export async function runPhoneCallTest(
                 for (const phone of phones) {
                   innerCleanup.push(`Force-stop app on phone ${phone.index}`, async () => {
                     await forceStopAppOnPhone(adb, phone, deps.execAdb);
-                  }, "adb shell am force-stop com.anonymous.yaarian");
+                  }, "adb shell am force-stop com.anonymous.yaarian", ADB_CLEANUP_TIMEOUT_MS);
                   const err = await prepareAppOnPhone(adb, phone, options.apkPath, deps.execAdb);
                   if (err) return err;
                 }
@@ -355,14 +407,18 @@ export async function runPhoneCallTest(
       },
       {
         ...DEFAULT_PHONE_CALL_TEST_BACKEND_OPTIONS,
-        onDatabasePlanned: (database) => { note.database = database; saveNote(); },
-        onProcessStarted: (pid) => { note.backend = { pid, startTime: deps.readProcessStartTime(pid) ?? "", port: 0 }; saveNote(); },
+        onDatabasePlanned: (database) => { plannedDb = database; note.database = database; saveNote(); },
+        onProcessStarted: (pid) => { backendPid = pid; recordProcess("backend", "Backend", pid, 0); },
       },
     );
     say("Step 8: stop backend and drop database ... done");
     return exitCode;
-  } catch {
-    if (!interrupted) say("Stopped after an unexpected error.");
+  } catch (error) {
+    const backendLeftovers = backendLeftoversFromError(error, plannedDb, backendPid);
+    allLeftovers.push(...backendLeftovers);
+    if (backendLeftovers.length === 0 && !interrupted) {
+      say("Stopped after an unexpected error.");
+    }
     return 1;
   } finally {
     allLeftovers.push(...(await innerCleanup.runAll()));

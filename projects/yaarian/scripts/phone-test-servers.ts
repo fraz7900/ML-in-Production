@@ -130,14 +130,32 @@ export async function startMetroProcess(port = 8081): Promise<MetroHandle> {
 }
 
 export async function stopFromNote(deps: StopDeps): Promise<number> {
-  const note = readRunNote(deps.notePath);
-  if (note === null || note.stopped === true) {
+  const result = readRunNote(deps.notePath);
+  if (result.status === "missing") {
+    deps.print("No previous phone-test run to stop.");
+    return 0;
+  }
+  if (result.status === "unreadable") {
+    deps.print("Cannot read the phone-test run note. Check or remove data/phone-call-test.json manually after confirming no test process, database, or LiveKit container is still running.");
+    return 1;
+  }
+  const note = result.note;
+  if (note.stopped === true) {
     deps.print("No previous phone-test run to stop.");
     return 0;
   }
 
   const leftovers: string[] = [];
   let backendStillRunning = false;
+
+  const untracked = (note as { untracked?: unknown }).untracked;
+  if (Array.isArray(untracked)) {
+    for (const entry of untracked) {
+      if (typeof entry === "string" && entry.length > 0) {
+        leftovers.push(`${entry}: start time was unavailable, so stop it manually if still running.`);
+      }
+    }
+  }
 
   if (note.metro) {
     if (isSameProcess(note.metro, deps.readProcessStartTime)) {

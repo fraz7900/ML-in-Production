@@ -309,12 +309,18 @@ describe("phone-call-test (T-039 S4.3b)", () => {
     assert.equal(await stopFromNote(crashed.deps), 0);
     assert.ok(crashed.events.includes("kill:4002") && !crashed.events.includes("kill:4001"));
     assert.ok(crashed.events.includes(`dropdb:${GOOD_DB}`) && crashed.events.includes("livekit:stop"));
-    assert.equal(readRunNote(crashed.notePath)?.stopped, true);
+    assert.equal(readRunNote(crashed.notePath).status, "ok");
+    const crashedSaved = readRunNote(crashed.notePath);
+    if (crashedSaved.status === "ok") assert.equal(crashedSaved.note.stopped, true);
 
     const badDb = createHarness("stop-baddb", {
-      noteContent: { version: 1, startedAt: "2026-12-23T00:00:00.000Z", database: "yaarian_prod", backend: { pid: 4001, startTime: "100", port: 43210 } },
       procStartTimes: { 4001: null },
     });
+    writeFileSync(
+      badDb.notePath,
+      JSON.stringify({ version: 1, startedAt: "2026-12-23T00:00:00.000Z", database: "yaarian_prod", backend: { pid: 4001, startTime: "100", port: 43210 } }),
+      { mode: 0o600 },
+    );
     assert.notEqual(await stopFromNote(badDb.deps), 0);
     assert.ok(!badDb.events.some((e) => e.startsWith("dropdb:")));
   });
@@ -341,5 +347,128 @@ describe("phone-call-test (T-039 S4.3b)", () => {
     assert.equal(resolveAdb({ ANDROID_HOME: "/opt/sdk" }, (p) => p === "/opt/sdk/platform-tools/adb", () => null), "/opt/sdk/platform-tools/adb");
     assert.equal(resolveAdb({ HOME: "/home/u" }, (p) => p === "/home/u/Android/Sdk/platform-tools/adb", () => null), "/home/u/Android/Sdk/platform-tools/adb");
     assert.equal(resolveAdb({ HOME: "/home/u" }, () => false, () => null), null);
+  });
+
+  it("handles unreadable notes in --stop and new runs without overwriting or claiming nothing to stop", async () => {
+    const h = createHarness("unreadable-note", { proof: "a" });
+    const badText = `{broken ${SERIAL_1} ${FAKE_TOKEN} ${DEV_KEY} ${FAKE_HANDLE}`;
+    writeFileSync(h.notePath, badText, { mode: 0o600 });
+
+    const stopCode = await stopFromNote(h.deps);
+    assert.notEqual(stopCode, 0);
+    assert.ok(h.output.some((l) => /cannot read.*run note/i.test(l)));
+    assert.ok(!h.output.some((l) => /no previous phone-test run/i.test(l)));
+    assert.equal(readFileSync(h.notePath, "utf8"), badText);
+    for (const secret of [SERIAL_1, FAKE_TOKEN, DEV_KEY, FAKE_HANDLE]) {
+      assert.ok(!h.output.join("\n").includes(secret), `leaked ${secret}`);
+    }
+
+    h.output.length = 0;
+    const runCode = await runPhoneCallTest(h.options, h.deps);
+    assert.notEqual(runCode, 0);
+    assert.ok(h.output.some((l) => /cannot read.*run note/i.test(l)));
+    assert.equal(readFileSync(h.notePath, "utf8"), badText);
+    assert.deepEqual(h.adbCommands, []);
+    assert.deepEqual(h.dockerCommands, []);
+  });
+
+  it("refuses a new run when an active note exists, hints --stop, and allows a stopped note (F-T-039-728 part 2)", async () => {
+    const activeNote: RunNote = {
+      version: 1,
+      startedAt: "2026-12-23T00:00:00.000Z",
+      livekitStarted: true,
+      database: GOOD_DB,
+    };
+    const active = createHarness("active-note", { proof: "a", noteContent: activeNote });
+    const before = readFileSync(active.notePath, "utf8");
+    const code = await runPhoneCallTest(active.options, active.deps);
+    assert.notEqual(code, 0);
+    assert.ok(active.output.some((l) => /--stop/.test(l)));
+    assert.equal(readFileSync(active.notePath, "utf8"), before);
+    assert.deepEqual(active.adbCommands, []);
+    assert.deepEqual(active.dockerCommands, []);
+
+    const stopped = createHarness("stopped-note", {
+      proof: "a",
+      noteContent: { version: 1, startedAt: "2026-12-23T00:00:00.000Z", stopped: true },
+    });
+    const stoppedCode = await runPhoneCallTest(stopped.options, stopped.deps);
+    assert.notEqual(stoppedCode, 0);
+    assert.ok(stopped.output.some((l) => /not measured/i.test(l)));
+  });
+
+  it("reports withBackend cleanup leftovers without raw error text and keeps them in the note (F-T-039-728 part 1)", async () => {
+    const h = createHarness("backend-cleanup-fail", { proof: "a", leakyDoubles: true });
+    h.deps.runWithBackend = async (_run, opts) => {
+      await opts?.onDatabasePlanned?.(GOOD_DB);
+      await opts?.onProcessStarted?.(4001);
+      throw new AggregateError(
+        [new Error(`raw ${SERIAL_1} ${FAKE_TOKEN} ${DEV_KEY} ${FAKE_HANDLE}`)],
+        `raw ${SERIAL_1} ${FAKE_TOKEN}; cleanup failed: child process 4001 could not be stopped; could not drop run-owned test database ${GOOD_DB}`,
+      );
+    };
+    const code = await runPhoneCallTest(h.options, h.deps);
+    assert.notEqual(code, 0);
+    const out = h.output.join("\n");
+    assert.ok(out.includes(GOOD_DB), `missing database name in output: ${out}`);
+    assert.ok(out.includes("4001"), `missing backend pid in output: ${out}`);
+    assert.match(out, /Leftover:.*--stop/i);
+    assert.match(out, /Leftover:.*kill 4001/i);
+    for (const secret of [SERIAL_1, FAKE_TOKEN, DEV_KEY, FAKE_HANDLE]) {
+      assert.ok(!out.includes(secret), `leaked ${secret}`);
+    }
+    const saved = readRunNote(h.notePath);
+    assert.equal(saved.status, "ok");
+    if (saved.status === "ok") {
+      assert.notEqual(saved.note.stopped, true);
+      assert.equal(saved.note.database, GOOD_DB);
+      assert.equal(saved.note.backend?.pid, 4001);
+    }
+  });
+
+  it("omits a process with unreadable startTime from the note, warns with its pid, and --stop does not claim stopped", async () => {
+    const h = createHarness("missing-start-time", {
+      proof: "a",
+      procStartTimes: { 4001: null, 4002: "200" },
+    });
+    const code = await runPhoneCallTest(h.options, h.deps);
+    assert.notEqual(code, 0);
+    const out = h.output.join("\n");
+    assert.ok(out.includes("4001") && /start time/i.test(out) && /not in the run note/i.test(out), out);
+
+    // Simulate a crash leaving that note behind.
+    const crashNote = createHarness("stop-untracked", {
+      noteContent: {
+        version: 1,
+        startedAt: "2026-12-23T00:00:00.000Z",
+        database: GOOD_DB,
+        metro: { pid: 4002, startTime: "200", port: 8081 },
+        ...({ untracked: ["Backend (pid 4001)"] } as object),
+      },
+      procStartTimes: { 4002: "200" },
+    });
+    const stopCode = await stopFromNote(crashNote.deps);
+    assert.notEqual(stopCode, 0);
+    assert.ok(crashNote.output.some((l) => l.includes("4001")));
+    const after = readRunNote(crashNote.notePath);
+    assert.equal(after.status, "ok");
+    if (after.status === "ok") assert.notEqual(after.note.stopped, true);
+  });
+
+  it("gives LiveKit and adb clean-up steps timeouts above the limits of what they call (F-T-039-804)", async () => {
+    const h = createHarness("cleanup-timeouts", { proof: "a" });
+    const origSetTimeout = globalThis.setTimeout;
+    const seenDelays: number[] = [];
+    globalThis.setTimeout = ((fn: (...args: unknown[]) => void, ms?: number, ...rest: unknown[]) => {
+      if (typeof ms === "number") seenDelays.push(ms);
+      return origSetTimeout(fn, ms, ...rest);
+    }) as typeof setTimeout;
+    try {
+      await runPhoneCallTest(h.options, h.deps);
+    } finally {
+      globalThis.setTimeout = origSetTimeout;
+    }
+    assert.ok(seenDelays.some((ms) => ms > 90_000), `expected LiveKit cleanup timeout > 90000, got ${seenDelays}`);
+    assert.ok(seenDelays.some((ms) => ms > 60_000 && ms <= 90_000), `expected adb cleanup timeout > 60000, got ${seenDelays}`);
   });
 });
