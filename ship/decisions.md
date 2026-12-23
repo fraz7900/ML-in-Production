@@ -5342,3 +5342,10 @@ six are the recommended options"). The operator's message, quoted:
 - D-341-4. People who give no email? (a) (recommended) email stays optional, and the app says plainly that the account cannot be recovered without it; (b) optional, with a recovery code to write down; (c) email is required.
 - Answer: (open). Asked after the four questions that hold up work today (D-309, D-315, D-327/328, D-334).
 - Not a question, goes into a task when this is answered: a warning before "Sign out on this phone" and before "Sign in again".
+
+## D-342 (2026-12-23, 05:43 EST): orchestrator (spec owner): one owner of the sign-in for the whole running app, as T-033 S3c; and a correction to D-338
+
+- T-033 S3b at 9ff34574 passed both final reviews. It does not change any more.
+- Correction to D-338: Android's "back" is probably not a cause, because Expo's template only sends the app to the background. The screen can be built again in other ways; how often is not known. The fault was real and is repaired.
+- Both reviewers found, independently, that S3b's repair drops the answer to a registration when the screen is gone at that moment. The phone could then never register again (one account for each installed app, see D-341). Both rate it MINOR because it needs a rebuild within the seconds of one registration. I have it repaired all the same, together with two older weaknesses of the same cause (two renewals at once; a lost message after a sign-out).
+- S3c keeps one owner of the sign-in for the whole running app instead of one for each screen. S3b and S3c are given to testers only together.

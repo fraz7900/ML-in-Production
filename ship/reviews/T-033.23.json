@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "PASS",
+  "reviewed_head": "9ff34574267986b02d409b2c9181dd36da8d6369",
+  "base": "825d2610616ca1cbbeded8d11f51cb3c56a02d3e",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "e8adca38-3d5f-4dca-8bfa-152dd16b9f6a"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T10:43:20.266243+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "T-033 S3b at 9ff34574267986b02d409b2c9181dd36da8d6369, object 825d2610..9ff34574 (fresh second Opus, r3). Verdict PASS: no BLOCKER or MAJOR. Three open MINOR findings of this change (421, 422, 423) and two pre-existing MINOR ones (424, 425). I recommend repairing 421 before the merge although it does not gate: about four lines, and what it costs a person cannot be undone. 1) REBUILT SCREEN: after the stop the old copy changes nothing on the phone, and the new copy works after a renewal, a restore, a sign-out or an ordinary request that was under way, and also when the new copy is built before the old one is taken down (R4 to R6; R5 and R6 fail at 825d2610, so this is a real improvement). The exception is a registration under way (421). What else survives an unmount: requests already sent by the old copy (their answers have no effect on the new one; a renewal is not cancelled, 424), a sign-out with its drain and DELETE (wanted), storage work already queued (wanted, in order, one store) and the timer of a renewal's 10 second limit (harmless). The event socket, the foreground listener, the view subscription, the waiting check and the scope with calls, handles and consent end; for consent that loses a pending change (422). 2) ORDINARY USE: no everyday loss found. After a visit in which one renewal succeeds a person can stay away for about 29 to 30 days. A visit without a success, shorter than the 15 second wait, does not renew, which no rule in the app can avoid. 3) ATTEMPTS: with a trigger every second for ten minutes of outage at most 4 in any 60 seconds and never two at once in one copy; across a rebuild two can overlap (424). Once an hour with a wrong date is acceptable (server limit: 10 a minute for one account). For D-341-1: if the server gives a sign-in longer than 31 days, every phone in use renews once an hour (measured: 9 in 8 hours), because of the 31 day upper limit; harmless, but the app then needs a small change to get back to once a day. 4) THE 401 RULE: right in both directions. The client reports 'unauthorized' for a renewal only when the body is exactly {\"error\":\"unauthorized\"}; 16 other bodies (empty, HTML, cut off, unreadable, other letter case, a further field, nested, too long and so on) give another code and the sign-in stays. The client says 'unauthorized' without our server's body in two places, and neither can reach the renewal: a signed-in request without a token (client.ts:142; the renewal is pinned to one) and status-only requests, that is the sign-out DELETE (client.ts:161, see 425). Somebody else who sends exactly our body cannot be told apart. Our own 401 ends the sign-in at the first renewal, also at the own check 16 seconds after a proxy's 401. Every 401 of our auth code has this body. 5) TESTS: compared with the reviewers' originals (r4 probe and gaps, r5, S3b r1 and r2); the changed assertions follow from D-339 or 365 and still hold what matters, r5 is byte for byte the original. 25 rules taken out one at a time: 24 make the branch's tests fail. The one that survives ('our code counts with any status') has no effect with our server. 6) TEXT: true except for the two points in 423. Run here: typecheck, lint, all mobile tests (139 suites, 1792 passed, 10 todo), scripts/check.sh: pass. Not verified: any phone or emulator, a real React renderer (the tests use the repo's hook shim), a live backend, the Android project after prebuild (I read the Expo template in node_modules), iOS. My first run of the removals counted nothing because of a wrong pattern of mine; the numbers above are from the corrected run.",
+    "findings": [
+      {
+        "id": "F-T-033-421",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 365,
+        "title": "A registration answered after the screen is gone is dropped, and that phone can then never register again",
+        "evidence": "[missing context] Reproduced with the server's rule (auth/routes.ts:47-56, one account for each install id, ever): 'Continue' is pressed, the screen is taken down and built again, the 201 arrives. The new copy shows registration, every further try is refused with 409 for any handle, and it is the same after a restart of the app. At 825d2610 the same test passes: the late answer was saved, and the next start of the app was signed in. So the consequence is not only 'an unused account and a taken handle' as the pull request says, but a person locked out until D-341-2 is built (on Android reinstalling helps; on an iPhone probably not, see account-loss.md). HOW LIKELY: very unlikely. It needs a rebuild within the seconds of one registration, and Android 'back' does not rebuild this app's screen (423). More ordinary causes of the same lock-out exist already: the app is killed, or the network drops, after the server has committed. MINOR for that reason and because no written criterion covers it. ACCEPTABLE: not as it is, because dropping the answer protects nothing. The install id allows only one account, so there is no other new account that the late one could overwrite. Smallest repair: when the copy was stopped, still save the session through the shared store and do nothing else (no scope, no view). Tried on a copy: R1 passes, and of the branch's tests only 'a registration that answers after the unmount saves nothing' changes, which asserts the present behaviour. The person is then signed in at the next start of the app.",
+        "test": "data/t033-s3b-opus-r3/tests/t033-s3b-opus-r3-remount.test.ts (R1 fails on purpose, passes at 825d2610; R2 is the control); repair: data/t033-s3b-opus-r3/tests/repairs.cjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-422",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/App.tsx",
+        "line": 62,
+        "title": "The unmount closes the scope without a drain, so a pending change such as 'calls off' for a friend is lost silently",
+        "evidence": "[ordinary mistake] Reproduced: call consent is switched on, and off again while the first write is under way; the screen is taken down; the first write is answered. The switch-off is never sent, so the server keeps 'on'. At 825d2610 it is sent. docs/client-sync.md, sections 1 and 6, says that a pending entry still completes after an unmount and that the scope closes when the session ends; neither is true for this new case and the document was not changed. By reading, not run: a live call is destroyed on the phone without an 'end' to the server for the same reason. MINOR because nobody can reach it today: the consent switch is not mounted (D-143) and starting and accepting calls are switched off. It must be settled before either is switched on. Smallest repair: drain the scope at the unmount instead of closing it (at most 5 seconds, then it closes). Tried on a copy: R3 passes, and of the branch's tests only the one that expects 'closed' at once changes. In either case one sentence in client-sync.md.",
+        "test": "data/t033-s3b-opus-r3/tests/t033-s3b-opus-r3-remount.test.ts (R3 fails on purpose, passes at 825d2610)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-423",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/App.tsx",
+        "line": 24,
+        "title": "The text names Android 'back' as the cause of the rebuild, and the limit about registration is incomplete",
+        "evidence": "[missing context] (a) App.tsx:24, authController.ts:183, D-338 and the pull request say that Android 'back' and opening again builds the screen anew. The Android project is generated from Expo's template, whose MainActivity.invokeDefaultOnBackPressed calls moveTaskToBack(false) up to Android 11 'instead of finishing activities' and relies on the same system behaviour from Android 12 on. So 'back' leaves the screen in place. What can rebuild it, by the template's manifest, is a change that configChanges does not list (language, font size, display size) or the system removing the activity. The repair of D-338 is still right and needed; only the reason and the expected frequency are not. Read in node_modules/expo/template.tgz, not tried on a phone. (b) The limit 'that account stays unused and its handle may be taken' leaves out that the phone cannot register again (421).",
+        "test": "node_modules/expo/template.tgz: package/android/app/src/main/java/com/helloworld/MainActivity.kt:43-60 and AndroidManifest.xml:23",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-424",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 187,
+        "title": "stop() does not cancel a renewal under way, so two can run at once after a rebuild",
+        "evidence": "[ordinary mistake] Reproduced: the old copy's renewal hangs, the new copy sends its own at once; two are open for up to 10 seconds. The same at 825d2610. Harmless: a renewal does not change the token, the old answer is ignored, and the server allows 10 a minute. Only the statement 'one attempt at a time' holds for each copy, not for the app. If wanted, stop() can abort the request's signal; otherwise one word in the text.",
+        "test": "data/t033-s3b-opus-r3/tests/t033-s3b-opus-r3-remount.test.ts (R7 fails on purpose, also at 825d2610)",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-425",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 446,
+        "title": "At sign-out a 401 that is not from our server counts as confirmed, so the notice 'the server did not confirm it' is missing",
+        "evidence": "[missing context] Found while answering the question about 401 bodies. The DELETE is decided from the status alone (client.ts:156-161), so a proxy's 401 with an HTML page is reported as 'unauthorized' and the sign-out as confirmed, although our server may never have seen it and the sign-in stays valid there until it expires. Reproduced. This is documented behaviour (client-sync.md section 6: any outcome other than 204 or 401 keeps the notice) and not part of this change. For the backlog slice of D-339 about 401 answers to all other requests.",
+        "test": "data/t033-s3b-opus-r3/tests/t033-s3b-opus-r3-replies.test.ts ('sign-out: a proxy's 401 to the DELETE ...', passes and shows today's behaviour)",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -62,3 +62,11 @@ stacked on #200 (825d2610); merge after it
 About 2100 changed lines, about 180 of them in app code and docs; the rest is tests.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+
+## Corrections before the merge (orchestrator)
+- Head 9ff34574: fresh Opus PASS and fresh Astra PASS.
+- The cause named here and in the code comments, Android "back", is too narrow: Expo's template sends the app to the background on "back" and keeps the screen. The screen can still be built again in the same running app (for example when Android takes the activity down); how often was not measured (F-T-033-423).
+- The full consequence of a registration that is answered while no screen is there: the answer is dropped, the server has the account, and because it allows one account for each installed app, this phone cannot register again (F-T-033-421, 443). The next slice, S3c, closes it by keeping one owner of the sign-in for the whole running app. S3b and S3c go to testers only together.
+- At most four attempts a minute and never two at once hold within one screen, not across rebuilt ones (F-T-033-424, 441); also S3c.
+- A visit that is online for less than about 15 to 25 seconds after an offline start can still pass without a renewal (F-T-033-446).
