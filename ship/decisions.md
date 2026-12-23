@@ -4767,3 +4767,10 @@ six are the recommended options"). The operator's message, quoted:
 - Answer: "yes, use what is left for #174, keeping 80 back for S5d-2. The 300 cap stands."
 - What it changes: an Astra review of #174 now. Balance before it: 1,199.94 of the starting 1,367.7 (168 spent).
 - Also from the operator: the standing merge rule now skips any PR that touches `package.json`, `package-lock.json`, `pyproject.toml`, `uv.lock` or `DEPENDENCIES.md`.
+
+## D-264 (2026-12-22 19:35 EST): operator, under the user's standing approval: order for the spare Astra credits
+
+- This is the operator's answer, not the user's own words. It replaces the order in D-263; #174 is already reviewed and merged.
+- Asked by: orchestrator claude2. Options: (a, recommended) spare credits on #183 first, then #176 and #175 if any are left, keeping 80 for S5d-2; (b) wait until Dec 26.
+- Answer: "After keeping what S5d-2 needs, use the spare Astra credits on #183 first, then #176 and #175 if any are left." The total cap stays at 300 credits.
+- What it changes: the Astra order is S5d-2 (reserved), #183, #176, #175. Balance now: 1,190.28 of the starting 1,367.7 (177 spent).

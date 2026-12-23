@@ -5,31 +5,29 @@
   "agent": {
     "role": "implementer",
     "provider": "claude3/claude-sonnet-5-6",
-    "agent_id": "3abe5f1f-d25d-464e-b3ed-b7fe93fcb910"
+    "agent_id": "1997f3f8-dc48-47ad-8d4f-e108497f2ae8"
   },
-  "branch": "agent/T-029-s5d1-drop-ks-rooms",
-  "head_commit": "a816ce578bb648e0223a0ac5adfe4741fc23d5dc",
-  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s5d1",
+  "branch": "agent/T-029-s5d2-drop-ks-safety",
+  "head_commit": "a015ef64f0c0461ce0699ce4437c2208fedd65bd",
+  "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-029-s5d2",
   "files_changed": [
     "projects/yaarian/services/backend/src/lock-sites.ts",
-    "projects/yaarian/services/backend/src/lock-sites.alias-sides.test.ts"
+    "projects/yaarian/services/backend/src/lock-sites.pstatic-s5d2.test.ts",
+    "projects/yaarian/services/backend/src/consent-s5b-keyed.test.ts",
+    "projects/yaarian/services/backend/src/pair-lock-deadlock.test.ts"
   ],
   "commands_run": [
-    "npx vitest run <each src/lock-sites*.test.ts, one file at a time>",
+    "npx vitest run <file>, one file per run: 32 listed files",
     "npm run typecheck",
-    "npm run lint"
+    "npm run lint",
+    "npm run test:m1 (then the 6 timed-out files alone)",
+    "npm run test -w @yaarian/mobile"
   ],
-  "test_output_tail": "Head a816ce57 (D-256 a, D-259). Red at c514c1b7: 10 failed, 4 passed. After fix: 13 lock-sites files passed (alias-sides 16/16, aliases 27/27), typecheck and lint exit 0.",
-  "metrics_files": [
-    "production_lines_added=22",
-    "production_lines_removed=12",
-    "test_lines_added=118"
-  ],
+  "test_output_tail": "S5d-2, head a015ef64, PR #184. 32 listed files all pass one at a time (at 4dd8b532). test:m1 at 4dd8b532: shared 331 pass; backend 1374 pass, 10 skipped, 6 timeouts at load 10, those 6 files pass alone; mobile alone 1057 pass 10 todo. After merging #174 (a015ef64): typecheck, lint, backend.test.ts 86 pass, mobile apiClient 23 pass. scripts/check.sh not run; CI not yet verified.",
+  "metrics_files": [],
   "assumptions": [
-    "Require side reads written names (S0-1 shared keys, S0-2 exclusive key, S0-6 pair keys, S0-9 lockCall, S0-10 prelock and probe, S0-11 key then share); forbid side follows aliases; S0-5 and S0-8 use no call names; no S0-3 or S0-4 exists.",
-    "No red test for the S0-9 lockCall require change: the text match beside it already fails closed. Design consultant not asked; the orchestrator brief fixed both rules.",
-    "dcg blocked (code 666922) the documented run of data/pr171-astra-r2-scan.mjs (git show piped into node); not retried or rerouted, so its identical-lock-targets check on real source is not verified. Its 2681 and 2682 shapes are ported into the new test file."
+    "Step S5d-2. Design consult (design-opus-claude5, 6ca19c6f): rowLocks takes the union of the S5d-2 tokenizer and the #171 list reader, both multi-valued, qualifiers dropped only from the list reader input; F-T-029-2621: plain accounts* read and tested, other forms documented under D-207. This resolution is unreviewed since 5c094164 and needs Opus and Astra review at a015ef64. New MINOR, not fixed (both parents have it): S0-11 does not see a second aliased call to the pair-key function. dcg 076781 (core.filesystem:credential-file-write) blocked a read-only node heredoc of the consultant; not retried, no allow-once."
   ],
   "open_questions": [],
-  "written_at": "2026-12-23T00:12:21.518636+00:00"
+  "written_at": "2026-12-23T00:35:02.476077+00:00"
 }
