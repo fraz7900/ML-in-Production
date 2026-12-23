@@ -141,7 +141,10 @@ export function SafetyPanel({
     try {
       await action();
     } catch (error) {
-      if (!applied(request, since)) {
+      const accepted = applied(request, since);
+      // A refused report that an equal, later one got through since is no news, and no success either (F-T-033-601).
+      if (accepted && request.kind === "report") return;
+      if (!accepted) {
         say(request, error instanceof ApiError ? errorText(error.code) : errorText("internal"), true);
         unread(request, since);
         return;

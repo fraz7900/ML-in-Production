@@ -93,6 +93,56 @@ function panel(w: ReturnType<typeof world>, overrides: Partial<PanelProps> = {})
   return { onBlocked, render, lines, sendReport, block: () => press(render(), "Block"), leave: () => own.forEach((cleanup) => cleanup()) };
 }
 
+const held = (w: ReturnType<typeof world>) => w.outbox.getSnapshot().flatMap((person) => person.requests);
+
+describe("601 a late refusal of an older, equal report is not a success", () => {
+  test.each(["old first", "new first"])("two sends, %s: the newer failure is kept", async (order) => {
+    const w = world();
+    const first = panel(w);
+    first.sendReport();
+    first.sendReport();
+    await w.succeed(1);
+    first.leave();
+    const second = panel(w);
+    second.sendReport();
+    second.leave();
+    for (const index of order === "old first" ? [0, 2] : [2, 0]) await w.fail(index);
+    expect(held(w)).toHaveLength(1);
+  });
+
+  test("the panel says nothing for the ignored one: a newer failure it shows stays", async () => {
+    const w = world();
+    const screen = panel(w);
+    screen.sendReport();
+    screen.sendReport();
+    await w.succeed(1);
+    screen.sendReport();
+    await w.fail(2);
+    announce.mockClear();
+    await w.fail(0);
+    expect(screen.lines()).toEqual([null, OFFLINE]);
+    expect(announce).not.toHaveBeenCalled();
+  });
+
+  test.each(["old first", "new first"])("an older Try again, %s: the newer failure is kept", async (order) => {
+    const w = world();
+    const first = panel(w);
+    first.sendReport();
+    first.leave();
+    await w.fail(0);
+    void w.outbox.retry(SAM);
+    const second = panel(w);
+    second.sendReport();
+    await w.succeed(2);
+    second.leave();
+    const third = panel(w);
+    third.sendReport();
+    third.leave();
+    for (const index of order === "old first" ? [1, 3] : [3, 1]) await w.fail(index);
+    expect(held(w)).toHaveLength(1);
+  });
+});
+
 describe("561 the block and the report each have a line of their own", () => {
   test.each(["chat", "profile", "call"] as const)("on the %s screen a received report leaves the failed block said, block first", async (context) => {
     const w = world();

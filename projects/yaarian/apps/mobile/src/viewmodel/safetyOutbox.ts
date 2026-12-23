@@ -225,8 +225,10 @@ export class SafetyOutbox implements ScopeOwned {
     } catch {
       accepted = false;
     }
-    // `block.applied` can arrive although the answer says otherwise.
-    if (accepted || this.deliveredAfter(keyOf(request), since)) return this.sent(request, true);
+    if (accepted) return this.sent(request, true);
+    // `block.applied` can arrive although the answer says otherwise. For a report this means that an equal one got
+    // through meanwhile: announcing that success again would forget a failure newer than it (F-T-033-601).
+    if (this.deliveredAfter(keyOf(request), since)) return request.kind === "block" ? this.sent(request, true) : undefined;
     // "Close" while this was under way meant "tell me if it fails again" (F-T-033-584).
     if (!this.find(personOf(request))?.requests.some((item) => keyOf(item) === keyOf(request))) this.keep(request, name, since);
   }
