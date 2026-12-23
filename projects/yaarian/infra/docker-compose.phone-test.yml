@@ -1,0 +1,31 @@
+# T-039 S0 standalone LiveKit for phone testing and TCP-only audio proof (D-287).
+# Complete on its own: run with `-p yaarian-phone-test -f infra/docker-compose.phone-test.yml`,
+# without infra/docker-compose.yml. Never touches the shared `yaarian` project.
+#
+# Container rtc.tcp_port MUST stay 17881 because LiveKit advertises its container port in ICE
+# candidates (mapping host 17881 -> container 7881 would send clients to the shared LiveKit).
+# Start/check/stop through projects/yaarian/scripts/phone-test-livekit.sh.
+#
+# DEVELOPMENT ONLY: well-known LiveKit dev key; never use outside local dev.
+
+name: yaarian-phone-test
+
+services:
+  livekit:
+    image: livekit/livekit-server:v1.14.1
+    environment:
+      LIVEKIT_CONFIG: '{"rtc":{"tcp_port":17881,"force_tcp":true,"use_external_ip":false,"node_ip":"127.0.0.1"},"room":{"auto_create":false}}'
+    command: ["--dev", "--bind", "0.0.0.0", "--node-ip", "127.0.0.1", "--keys", "devkey: secret"] # pragma: allowlist secret
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 1G
+    ports:
+      - "127.0.0.1:17880:7880"
+      - "127.0.0.1:17881:17881"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:7880 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
