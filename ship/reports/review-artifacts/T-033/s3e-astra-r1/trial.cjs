@@ -1,0 +1,2 @@
+const base=require("./mutations.cjs")
+module.exports={...base,roots:[__dirname,"/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/apps/mobile"],testMatch:[...base.testMatch,"<rootDir>/*.test.ts"],moduleNameMapper:{"^.*/viewmodel/safetyOutbox$":__dirname+"/trialOutbox.ts","^.*/ui/ReportPanel$":__dirname+"/trialPanel.tsx", "^\\./ReportPanel$":__dirname+"/trialPanel.tsx",...base.moduleNameMapper}}

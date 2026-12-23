@@ -5635,3 +5635,11 @@ six are the recommended options"). The operator's message, quoted:
 - Asked by: the orchestrator. The last pass of D-376 is used. Fresh Opus c3cb6102: FAIL at f855b866, F-T-039-661 MAJOR (new, came in with the last pass), 662 and 663 MINOR.
 - Facts: with fixed settings every measurement is right, and the planned measurement keeps its settings fixed. The error appears only if somebody lowers the speed limit during an interruption or just before it: then some data travel too fast, so the connection looks better than it is.
 - Question: (a) recommended: one more small correction (a few lines, already tried by the reviewer) with two tests, then a fresh Opus and a fresh Astra review. (b) Forbid it instead: the program refuses to change the settings during an interruption; also a few lines and two reviews. (c) Accept it and write into the instructions that settings are only changed between two measurements; then a short fresh review of the same version.
+
+## D-387 (2026-12-23, 10:16 EST) PENDING: the last point on the notice about a failed block or report (T-033 S3e)
+
+- Asked by: the orchestrator. At ef354c3e the fresh Opus passed the slice; the fresh Astra a11b61d7 failed it with one MAJOR, F-T-033-601, and one MINOR, 602. The user had allowed one last condition (D-379), so this goes to the user.
+- Facts: the condition of D-379 works. What is left: somebody sends exactly the same report three times (same person, same message, same reason). The second one arrives. The first and the third are refused much later, in that order. Then the app does not say that the third one failed. **Staff have the same report already, from the second time.** 602: "Try again" for an older reason can drop a newer, also failed reason for the same message; staff then have the message with the older reason.
+- Question:
+  - (a) Recommended: accept both as known limits now, because staff have the reported message in both cases; a short fresh Astra review of the same version. The reviewer's repair (tried, 232 checks green) goes into the small app slice of D-382, which gets its own two reviews.
+  - (b) One more small correction in this slice first, then a fresh Opus and a fresh Astra review.

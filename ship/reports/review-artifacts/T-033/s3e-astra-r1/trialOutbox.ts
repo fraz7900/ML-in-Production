@@ -1,0 +1,263 @@
+/**
+ * Blocks and reports that failed where nobody could see it (F-T-033-541, D-351). They belong to the signed-in session,
+ * not to a screen: the session scope owns this, so sign-out and an ended sign-in empty it. In memory only, never on the
+ * phone's storage and never in a log. Nothing is sent again by itself.
+ *
+ * A failure here does not mean that the server did nothing: the answer may be lost after the request was stored, so the
+ * words claim neither (F-T-033-581). The server's own `block.applied` counts as a success, and so does a late answer.
+ *
+ * The one rule for a failure that a screen says (F-T-033-621, 641): it counts as read only once the person does
+ * something with it (tries again, sends a new report about the same message or call there, or closes the ended call). Going back
+ * is not reading (D-360): a screen that goes away, whoever took it away, hands it to the box.
+ */
+import type { AccountId, ReportContext } from "@yaarian/shared";
+
+import type { ApiClient, SafetyRequest } from "../api/client";
+import type { CallController } from "../calls/CallController";
+import type { EventBus } from "../events/bus";
+import type { ScopeOwned, SessionScope } from "../sync/sessionScope";
+
+export type { SafetyRequest };
+
+export interface UnsentPerson {
+  accountId: AccountId;
+  /** Null where the app does not know the person's handle; an id is never shown. */
+  name: string | null;
+  requests: readonly SafetyRequest[];
+  /** "Try again" is under way. */
+  sending: boolean;
+}
+
+/** A failure that a screen is saying and that the person has not yet done anything with. */
+export interface Said {
+  request: SafetyRequest;
+  name: string | null;
+  since: number;
+  screen: ReportContext;
+  /** Set for a Block made on a call: the session holds it, and the ended call of this generation says it. */
+  gen?: number;
+}
+
+/** The call controller's Block, which stops a call with that person before it sends. */
+export type BlockPeer = (accountId: AccountId) => Promise<"ok" | "failed">;
+
+/** `unseen`: no screen is acting on this success itself, so whoever shows the person now should. */
+export type SentListener = (request: SafetyRequest, unseen: boolean) => void;
+
+export const personOf = (request: SafetyRequest): AccountId =>
+  request.kind === "block" ? request.accountId : request.report.targetAccountId;
+
+/** The same request: a block of the same person, or a report with every field equal. */
+export const keyOf = (request: SafetyRequest): string =>
+  request.kind === "block" ? `block ${request.accountId}` : `report ${JSON.stringify(request.report, Object.keys(request.report).sort())}`;
+
+/** One line for each kind of request that is still unsent. */
+export function unsentText({ name, requests }: UnsentPerson): string {
+  const lines = [
+    requests.some((request) => request.kind === "block") ? `We don't know if ${name ?? "this person"} is blocked. Try again.` : null,
+    requests.some((request) => request.kind === "report") ? `Your report about ${name ?? "this person"} may not have been sent. Try again.` : null,
+  ];
+  return lines.filter((line) => line !== null).join("\n");
+}
+
+export class SafetyOutbox implements ScopeOwned {
+  /** The newest failure is last. */
+  private people: readonly UnsentPerson[] = [];
+  private said: readonly Said[] = [];
+  private stopWatchingCall: () => void = () => undefined;
+  /** Orders attempts and successes: a success speaks only for attempts that started before it (F-T-033-583). */
+  private clock = 0;
+  /** When the server last accepted each request. A report with words of the person's own is not remembered. */
+  private readonly delivered = new Map<string, number>();
+  private readonly listeners = new Set<() => void>();
+  private readonly sentListeners = new Set<SentListener>();
+  private readonly stopEvents: () => void;
+  private readonly stopLate: () => void;
+  private closed = false;
+
+  constructor(
+    private readonly api: Pick<ApiClient, "block" | "report"> & Partial<Pick<ApiClient, "lateSuccess">>,
+    events: Pick<EventBus, "subscribe">,
+  ) {
+    this.stopEvents = events.subscribe((event) => {
+      if (event.type === "block.applied") this.sent({ kind: "block", accountId: event.accountId });
+    });
+    const late = (request: SafetyRequest) => this.sent(request, true); // no screen acts on it itself (643)
+    api.lateSuccess?.add(late);
+    this.stopLate = () => void api.lateSuccess?.delete(late);
+  }
+
+  getSnapshot = (): readonly UnsentPerson[] => this.people;
+
+  /** The failed Block that an ended call is saying, if any. */
+  getSaidOnCall = (): Said | null => this.said.find((item) => item.gen !== undefined) ?? null;
+
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => void this.listeners.delete(listener);
+  };
+
+  /** Told of every success, so that a screen can drop its old failure. */
+  onSent = (listener: SentListener): (() => void) => {
+    this.sentListeners.add(listener);
+    return () => void this.sentListeners.delete(listener);
+  };
+
+  /**
+   * Call when a request starts; give the number back if it fails. Trying again reads the older failure, and so does a
+   * new report from the same screen about the same message or call (642, 661).
+   */
+  started(request: SafetyRequest, fromPanel = true): number {
+    const key = keyOf(request);
+    const replaces = (item: Said) =>
+      keyOf(item.request) === key ||
+      (fromPanel && request.kind === "report" && item.request.kind === "report" && personOf(item.request) === personOf(request) && item.screen === request.report.context && item.request.report.messageId === request.report.messageId && item.request.report.callId === request.report.callId);
+    // A call's own message stays until the result: its Report and Block are shown only while it stands.
+    this.said = this.said.filter((item) => item.gen !== undefined || !replaces(item));
+    return ++this.clock;
+  }
+
+  /** A request that started at `since` failed and its screen could not say so. */
+  keep(request: SafetyRequest, name: string | null, since = 0): void {
+    const key = keyOf(request);
+    if (this.closed || this.deliveredAfter(key, since)) return;
+    const accountId = personOf(request);
+    const old = this.find(accountId);
+    const requests = [...(old?.requests ?? []).filter((item) => keyOf(item) !== key), request];
+    const person = { accountId, name: name ?? old?.name ?? null, requests, sending: old?.sending ?? false };
+    this.publish([...this.people.filter((item) => item.accountId !== accountId), person]);
+  }
+
+  /** A screen says this failure now. */
+  show(request: SafetyRequest, name: string | null, since: number, screen: ReportContext): void {
+    const key = keyOf(request);
+    if (this.closed || this.deliveredAfter(key, since)) return;
+    this.said = [...this.said.filter((item) => keyOf(item.request) !== key), { request, name, since, screen }];
+  }
+
+  /** The person closed `screen`: they have had what it said. */
+  read(screen: ReportContext): void {
+    this.said = this.said.filter((item) => item.screen !== screen);
+    this.publish(this.people);
+  }
+
+  /** `screen` went away without that: the box says what it was saying. An ended call is the session's and stays. */
+  gone(screen: ReportContext): void {
+    this.toBox((item) => item.screen === screen && item.gen === undefined);
+  }
+
+  /**
+   * A Block made on a call failed. While the ended call of generation `gen` is there, its screen says so, also after the
+   * screen is built again (F-T-033-582). If another call replaces it before the person closed it, the box takes over.
+   */
+  failedOnCall(
+    request: SafetyRequest & { kind: "block" },
+    name: string | null,
+    since: number,
+    gen: number,
+    calls: Pick<CallController, "snapshot" | "subscribe">,
+  ): void {
+    if (this.closed || this.deliveredAfter(keyOf(request), since)) return;
+    if (calls.snapshot().gen !== gen) return this.keep(request, name, since);
+    const others = this.said.filter((item) => item.gen === undefined);
+    this.said = [...others, { request, name, since, screen: "call", gen }];
+    this.stopWatchingCall();
+    this.stopWatchingCall = calls.subscribe((snapshot) => {
+      if (snapshot.gen === gen) return;
+      this.stopWatchingCall();
+      this.toBox((item) => item.gen === gen);
+    });
+    this.publish(this.people);
+  }
+
+  /** The server has accepted this request, whoever sent it. */
+  sent(request: SafetyRequest, unseen = false): void {
+    if (this.closed) return;
+    const key = keyOf(request);
+    if (request.kind === "block" || request.report.text === undefined) this.delivered.set(key, ++this.clock);
+    this.said = this.said.filter((item) => keyOf(item.request) !== key);
+    this.publish(
+      this.people
+        .map((person) => ({ ...person, requests: person.requests.filter((item) => keyOf(item) !== key) }))
+        .filter((person) => person.requests.length > 0),
+    );
+    for (const listener of [...this.sentListeners]) listener(request, unseen);
+  }
+
+  /** "Try again": each held request about this person once. What fails again stays, or comes back. */
+  async retry(accountId: AccountId, blockPeer?: BlockPeer): Promise<void> {
+    const person = this.find(accountId);
+    if (person === undefined || person.sending) return;
+    this.setSending(accountId, true);
+    await Promise.all(person.requests.map((request) => this.sendAgain(request, person.name, blockPeer)));
+    this.setSending(accountId, false);
+  }
+
+  /** "Close": the person has seen it. */
+  dismiss(accountId: AccountId): void {
+    this.publish(this.people.filter((person) => person.accountId !== accountId));
+  }
+
+  finish(): Promise<void> {
+    this.close();
+    return Promise.resolve();
+  }
+
+  close(): void {
+    this.closed = true;
+    this.stopEvents();
+    this.stopLate();
+    this.stopWatchingCall();
+    this.said = [];
+    this.delivered.clear();
+    this.sentListeners.clear();
+    this.publish([]);
+    this.listeners.clear();
+  }
+
+  private async sendAgain(request: SafetyRequest, name: string | null, blockPeer: BlockPeer | undefined): Promise<void> {
+    const since = this.started(request, false);
+    let accepted = true;
+    try {
+      if (request.kind === "report") await this.api.report(request.report);
+      else if (blockPeer === undefined) await this.api.block({ accountId: request.accountId });
+      else accepted = (await blockPeer(request.accountId)) === "ok";
+    } catch {
+      accepted = false;
+    }
+    // `block.applied` can arrive although the answer says otherwise.
+    if (accepted) return this.sent(request, true);
+    if (this.deliveredAfter(keyOf(request), since)) return;
+    // "Close" while this was under way meant "tell me if it fails again" (F-T-033-584).
+    if (!this.find(personOf(request))?.requests.some((item) => keyOf(item) === keyOf(request))) this.keep(request, name, since);
+  }
+
+  deliveredAfter(key: string, since: number): boolean {
+    return (this.delivered.get(key) ?? 0) > since;
+  }
+
+  private toBox(which: (item: Said) => boolean): void {
+    const moved = this.said.filter(which);
+    this.said = this.said.filter((item) => !which(item));
+    for (const item of moved) this.keep(item.request, item.name, item.since);
+    this.publish(this.people);
+  }
+
+  private find(accountId: AccountId): UnsentPerson | undefined {
+    return this.people.find((person) => person.accountId === accountId);
+  }
+
+  private setSending(accountId: AccountId, sending: boolean): void {
+    this.publish(this.people.map((person) => (person.accountId === accountId ? { ...person, sending } : person)));
+  }
+
+  private publish(people: readonly UnsentPerson[]): void {
+    this.people = people;
+    for (const listener of [...this.listeners]) listener();
+  }
+}
+
+/** The session's one box; null once the scope drains or is closed. */
+export function safetyOutboxFor(scope: SessionScope): SafetyOutbox | null {
+  return scope.owned("safety", ({ api, bus }) => new SafetyOutbox(api, bus));
+}

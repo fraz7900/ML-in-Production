@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-033",
+  "verdict": "FAIL",
+  "reviewed_head": "ef354c3efdfffba0d0b9e9a78fa2f3d97daa1fab",
+  "base": "9449668df1a5491c1ef23a73f8fab0a1b4c11ec0",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "a11b61d7-f7f1-4002-a002-79238aa2f3a9"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T15:16:39.227621+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at ef354c3efdfffba0d0b9e9a78fa2f3d97daa1fab, reviewed 9449668d..ef354c3e. One new MAJOR (601) and one new MINOR (602). 661 is fixed. Both original cases now pass, 642 still replaces a reason on the same visit, and removing the messageId or callId comparison separately breaks two tests each. No missed block or false block failure found in the tested orders. The cautious wording fits uncertain outcomes. The PR's promises about later equal reports and handing failures to the box have exceptions below. The current PR body already mentions limitations for consecutive calls and overlapping reasons. D-360 and D-379 respected. I did not open the Opus R5 verdict. Ran with one worker. All 102 S3e tests passed. Earlier real-renderer tests passed 47/50 with only the obsolete Back assertion and accepted 662/663 red. All 120 additional matrix cases passed across two messages, generic and message reports, profile then chat, block plus report, and two calls on the store, varying answer order, outcome and exit time. Store coverage is adequate for distinct call payloads while calls are disabled. Ten additional reproductions failed on this head. Scratch-only reports.cjs passed all 232 focused tests including those ten. Full mobile run exited 1 with 145/147 suites passing, 1982 passed, 15 failed and 10 todo. Unverified suites were releaseBundle (spawnSync node EPERM) and generatedConfig (empty or incomplete Expo JSON). No phone, backend, repo-wide checks, lint or typecheck run. Scratch under data/astra-s3e. No tracked edits.",
+    "findings": [
+      {
+        "id": "F-T-033-601",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 135,
+        "title": "A delayed refusal can silently clear a newer failed report after the only success",
+        "evidence": "[ordinary mistake] Breaks D-351 and the documented 583 behaviour that a later equal report which fails is reported again. In chat press Send report twice for Harassment. The second succeeds (204). After Thanks, go Back, reopen the chat, submit Harassment again, then go Back. Refuse the oldest request (429), then the newest (429). No warning or Try again ever appears for the new submission. Reverse those refusals and the warning appears then disappears without user action. The same happens on a profile and with an older box retry in flight. The catch at ReportPanel.tsx:129-135 detects a previous acceptance and falls through to succeeded(), which calls sent() again. SafetyOutbox.sendAgain at safetyOutbox.ts:229 does the same for retries. sent() advances the delivery clock and clears equal failures at lines 177-182. The first refusal thus manufactures an acceptance after the latest attempt began. Ignore a superseded report failure without publishing another success. Preserve the separate block.applied behaviour. Verified with the real renderer and ApiClient using controlled HTTP responses and with eight variants using deferred requests.",
+        "test": "data/astra-s3e/astra-client.test.ts and astra-orders.test.ts. From projects/yaarian run /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/.bin/jest --runInBand -c /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/astra-s3e/jest.cjs astra-client astra-orders -t 601. Scratch control with the report-only change and 602 adjustment: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/.bin/jest --runInBand -c /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/astra-s3e/reports.cjs --testPathIgnorePatterns=opus-r.-real",
+        "decision": null
+      },
+      {
+        "id": "F-T-033-602",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 219,
+        "title": "Retrying an older reason from the box drops the newer failed reason on the reopened screen",
+        "evidence": "[ordinary mistake] Report message 1 for Harassment, let it fail and go Back. Reopen the chat and report message 1 for Someone under 18. Let that fail too. Press Try again on the existing box. Only Harassment is sent. Let it succeed. The chat still shows the second network error, but Back produces no box and no way to retry the unsent minor_safety reason there. sendAgain calls started(), whose lines 112-116 treat the old box retry as a fresh choice of reason from the panel and discard the newer screen failure. This differs from 662 where the newer report succeeded. Rated MINOR because the same message reached staff and the user acted on a retry for that message, though the reason was different. Limit cross-reason replacement to new submissions from the panel and keep exact-key matching for box retries.",
+        "test": "data/astra-s3e/astra-orders.test.ts. From projects/yaarian run /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/.bin/jest --runInBand -c /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/astra-s3e/jest.cjs astra-orders -t 602. Scratch control in reports.cjs passes.",
+        "decision": null
+      }
+    ]
+  }
+}
