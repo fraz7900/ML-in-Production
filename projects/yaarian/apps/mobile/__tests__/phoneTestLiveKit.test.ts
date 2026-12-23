@@ -128,13 +128,13 @@ const DOCKER_STUB = [
 const NODE_PORT_STUB = [
   "#!/usr/bin/env bash",
   "set -euo pipefail",
-  'if [[ "${1:-}" == "-e" ]]; then',
+  'if [[ "${1:-}" == "-e" && "${2:-}" == *createServer* ]]; then',
   '  port="${3:-}"',
   '  if [[ -n "${FAKE_PORT_PROBE_EXIT:-}" ]]; then exit "$FAKE_PORT_PROBE_EXIT"; fi',
   '  if [[ -n "${FAKE_TAKEN_PORT:-}" && "$port" == "$FAKE_TAKEN_PORT" ]]; then exit 11; fi',
   "  exit 10",
   "fi",
-  'exec /usr/bin/env node "$@"',
+  `exec "${process.execPath}" "$@"`,
 ].join("\n");
 
 interface Sandbox {

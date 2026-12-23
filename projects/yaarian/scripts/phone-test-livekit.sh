@@ -3,6 +3,7 @@ set -euo pipefail
 
 # T-039 S0 helper for the standalone phone-test LiveKit container (D-287).
 # Commands: start | check | stop
+# Exit 3 from start means another run is running or starting; every other refusal/error exits 1.
 # Docker is the source of truth; no container-ID file is kept.
 # Callers that interrupt start must signal the whole process group and wait for it to exit before calling stop.
 # Never removes a container and never names, starts, or stops the shared `yaarian` project.
@@ -11,74 +12,92 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 YAARIAN_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 COMPOSE_FILE="${YAARIAN_DIR}/infra/docker-compose.phone-test.yml"
 DATA_DIR="${YAARIAN_DIR}/data"
+LOCK_FILE="${PHONE_TEST_LOCK_FILE:-/tmp/yaarian-phone-test-livekit.lock}"
 
 PROJECT_NAME="yaarian-phone-test"
 SERVICE_NAME="livekit"
 EXPECTED_CONFIG='{"rtc":{"tcp_port":17881,"force_tcp":true,"use_external_ip":false,"node_ip":"127.0.0.1"},"room":{"auto_create":false}}'
 EXPECTED_PORTS=$'17881/tcp -> 127.0.0.1:17881\n7880/tcp -> 127.0.0.1:17880'
+STATE_FMT='{{if .State.Health}}{{printf "%t %s" .State.Running .State.Health.Status | json}}{{else}}{{printf "%t none" .State.Running | json}}{{end}}'
 
 fail() {
   echo "ERROR: $1" >&2
   exit 1
 }
 
-inspect_field() {
+json_quote() {
+  node -e 'console.log(JSON.stringify(process.argv[1]))' "$1"
+}
+
+inspect_json() {
   docker inspect --format "$1" "$2" 2>/dev/null \
     || fail "Could not inspect container ${2:0:12}."
 }
 
-# Prints the single running container ID for this project, or empty if none runs.
-find_running() {
-  local ids count
-  ids="$(docker ps --no-trunc -q --filter "label=com.docker.compose.project=${PROJECT_NAME}")" \
-    || fail "Could not list running containers for ${PROJECT_NAME}; nothing was changed."
-  count="$(printf '%s\n' "${ids}" | grep -c . || true)"
-  if [[ "${count}" -eq 0 ]]; then
+# Parses raw `docker ps --no-trunc -q` text without grep (F-T-039-221).
+parse_single_id() {
+  local raw="$1" allow_empty="$2"
+  if [[ -z "${raw}" ]]; then
+    [[ "${allow_empty}" -eq 1 ]] && return 0
+    fail "Expected 1 running ${PROJECT_NAME} container, found 0."
+  fi
+  if [[ "${raw}" =~ ^[0-9a-f]{64}$ ]]; then
+    printf '%s' "${raw}"
     return 0
   fi
-  if [[ "${count}" -ne 1 ]]; then
-    fail "Expected at most 1 running ${PROJECT_NAME} container, found ${count}; refusing to act."
-  fi
-  if [[ ! "${ids}" =~ ^[0-9a-f]{64}$ ]]; then
-    fail "Unexpected container ID format returned for ${PROJECT_NAME}."
-  fi
-  printf '%s' "${ids}"
+  fail "Expected at most 1 running ${PROJECT_NAME} container with a 64-hex ID; refusing to act."
+}
+
+find_running() {
+  local raw
+  raw="$(docker ps --no-trunc -q --filter "label=com.docker.compose.project=${PROJECT_NAME}")" \
+    || fail "Could not list running containers for ${PROJECT_NAME}; nothing was changed."
+  parse_single_id "${raw}" 1
 }
 
 check_labels() {
-  local cid="$1" project service
-  project="$(inspect_field '{{index .Config.Labels "com.docker.compose.project"}}' "${cid}")"
-  [[ "${project}" == "${PROJECT_NAME}" ]] \
-    || fail "Container ${cid:0:12} has project label '${project}', expected '${PROJECT_NAME}'; refusing to act."
-  service="$(inspect_field '{{index .Config.Labels "com.docker.compose.service"}}' "${cid}")"
-  [[ "${service}" == "${SERVICE_NAME}" ]] \
-    || fail "Container ${cid:0:12} has service label '${service}', expected '${SERVICE_NAME}'; refusing to act."
+  local cid="$1" project project_json expected_project service service_json expected_service
+  expected_project="$(json_quote "${PROJECT_NAME}")"
+  expected_service="$(json_quote "${SERVICE_NAME}")"
+  project_json="$(inspect_json '{{json (index .Config.Labels "com.docker.compose.project")}}' "${cid}")"
+  [[ "${project_json}" == "${expected_project}" ]] \
+    || fail "Container ${cid:0:12} has unexpected project label; refusing to act."
+  service_json="$(inspect_json '{{json (index .Config.Labels "com.docker.compose.service")}}' "${cid}")"
+  [[ "${service_json}" == "${expected_service}" ]] \
+    || fail "Container ${cid:0:12} has unexpected service label; refusing to act."
+}
+
+# Compares the JSON env array without ever printing any environment value (F-T-039-222).
+check_env_config() {
+  local cid="$1" env_json
+  env_json="$(inspect_json '{{json .Config.Env}}' "${cid}")"
+  node -e '
+    const env = JSON.parse(process.argv[1]);
+    const expected = process.argv[2];
+    if (!Array.isArray(env)) process.exit(2);
+    const matches = env.filter((e) => typeof e === "string" && e.startsWith("LIVEKIT_CONFIG="));
+    if (matches.length !== 1 || matches[0] !== `LIVEKIT_CONFIG=${expected}`) process.exit(1);
+  ' "${env_json}" "${EXPECTED_CONFIG}" \
+    || fail "Container ${cid:0:12} has an old or unexpected LIVEKIT_CONFIG; a person decides about the old container."
 }
 
 # Validates labels, image, health, exact LIVEKIT_CONFIG, and exact loopback ports without printing secrets.
 check_container() {
-  local cid="$1" expected_image image state env_dump line matches=0 matched_val="" ports_out
+  local cid="$1" expected_image expected_image_json image_json state_json ports_out
   check_labels "${cid}"
 
   expected_image="$(awk '/^    image:/ { print $2; exit }' "${COMPOSE_FILE}")"
   [[ -n "${expected_image}" ]] || fail "Could not read image from ${COMPOSE_FILE}."
-  image="$(inspect_field '{{.Config.Image}}' "${cid}")"
-  [[ "${image}" == "${expected_image}" ]] \
-    || fail "Container ${cid:0:12} runs image '${image}', expected '${expected_image}'; a person decides about the old container."
+  expected_image_json="$(json_quote "${expected_image}")"
+  image_json="$(inspect_json '{{json .Config.Image}}' "${cid}")"
+  [[ "${image_json}" == "${expected_image_json}" ]] \
+    || fail "Container ${cid:0:12} runs an unexpected image (expected '${expected_image}'); a person decides about the old container."
 
-  state="$(inspect_field '{{.State.Running}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "${cid}")"
-  [[ "${state}" == "true healthy" ]] \
-    || fail "Container ${cid:0:12} is not running and healthy (state: ${state}); a person decides about this container."
+  state_json="$(inspect_json "${STATE_FMT}" "${cid}")"
+  [[ "${state_json}" == '"true healthy"' ]] \
+    || fail "Container ${cid:0:12} is not running and healthy; a person decides about this container."
 
-  env_dump="$(inspect_field '{{range .Config.Env}}{{println .}}{{end}}' "${cid}")"
-  while IFS= read -r line; do
-    if [[ "${line}" == LIVEKIT_CONFIG=* ]]; then
-      matches=$((matches + 1))
-      matched_val="${line#LIVEKIT_CONFIG=}"
-    fi
-  done <<< "${env_dump}"
-  [[ "${matches}" -eq 1 && "${matched_val}" == "${EXPECTED_CONFIG}" ]] \
-    || fail "Container ${cid:0:12} has an old or unexpected LIVEKIT_CONFIG; a person decides about the old container."
+  check_env_config "${cid}"
 
   ports_out="$(docker port "${cid}" 2>/dev/null | LC_ALL=C sort)" \
     || fail "Could not read published ports of container ${cid:0:12}."
@@ -86,18 +105,23 @@ check_container() {
     || fail "Container ${cid:0:12} published ports do not match exactly 127.0.0.1:17880 and 127.0.0.1:17881."
 }
 
+# Distinct exit codes: 10 = free, 11 = taken; anything else is an error (F-T-039-226).
 port_in_use() {
   node -e '
     const net = require("node:net");
     const srv = net.createServer();
-    srv.once("error", (e) => process.exit(e && e.code === "EADDRINUSE" ? 0 : 2));
-    srv.once("listening", () => srv.close(() => process.exit(1)));
+    srv.once("error", (e) => process.exit(e && e.code === "EADDRINUSE" ? 11 : 2));
+    srv.once("listening", () => srv.close(() => process.exit(10)));
     srv.listen(Number(process.argv[1]), "127.0.0.1");
   ' "$1"
 }
 
 cmd_start() {
-  local cid port rc ids count
+  local cid port rc raw
+  # Child processes inherit fd 9, so if start is killed while compose up runs, the lock stays until compose ends.
+  exec 9>>"${LOCK_FILE}" || fail "Could not open lock file ${LOCK_FILE}; nothing was changed."
+  flock -n 9 || { echo "Another start is under way; nothing was changed." >&2; exit 3; }
+
   cid="$(find_running)"
   if [[ -n "${cid}" ]]; then
     echo "Already running (${cid:0:12}). Use check, or stop it first." >&2
@@ -106,23 +130,24 @@ cmd_start() {
 
   for port in 17880 17881; do
     if port_in_use "${port}"; then
-      fail "Host port 127.0.0.1:${port} is already taken; nothing was changed."
+      fail "Could not check whether host port 127.0.0.1:${port} is free; nothing was changed."
     else
       rc=$?
-      [[ "${rc}" -eq 1 ]] || fail "Could not check whether host port 127.0.0.1:${port} is free; nothing was changed."
+      if [[ "${rc}" -eq 11 ]]; then
+        fail "Host port 127.0.0.1:${port} is already taken; nothing was changed."
+      fi
+      [[ "${rc}" -eq 10 ]] || fail "Could not check whether host port 127.0.0.1:${port} is free; nothing was changed."
     fi
   done
 
   docker compose -p "${PROJECT_NAME}" -f "${COMPOSE_FILE}" up -d --no-deps --no-recreate --remove-orphans=false --wait --wait-timeout 60 "${SERVICE_NAME}" \
     || fail "docker compose up did not finish; a ${PROJECT_NAME} container may be starting or running. Wait for it to end, then run stop."
 
-  ids="$(docker ps --no-trunc -q --filter "label=com.docker.compose.project=${PROJECT_NAME}" --filter "label=com.docker.compose.service=${SERVICE_NAME}")" \
+  raw="$(docker ps --no-trunc -q --filter "label=com.docker.compose.project=${PROJECT_NAME}" --filter "label=com.docker.compose.service=${SERVICE_NAME}")" \
     || fail "Started ${PROJECT_NAME} but could not read its container ID."
-  count="$(printf '%s\n' "${ids}" | grep -c . || true)"
-  [[ "${count}" -eq 1 && "${ids}" =~ ^[0-9a-f]{64}$ ]] \
-    || fail "Expected 1 running ${PROJECT_NAME} ${SERVICE_NAME} container with a valid ID, found ${count}."
-  check_container "${ids}"
-  echo "OK: ${PROJECT_NAME} container ${ids:0:12} is running, healthy, and matches image, TCP-only config, and loopback ports."
+  cid="$(parse_single_id "${raw}" 0)"
+  check_container "${cid}"
+  echo "OK: ${PROJECT_NAME} container ${cid:0:12} is running, healthy, and matches image, TCP-only config, and loopback ports."
 }
 
 cmd_check() {
@@ -142,10 +167,15 @@ cmd_stop() {
   fi
   check_labels "${cid}"
 
-  started_at="$(inspect_field '{{.State.StartedAt}}' "${cid}")"
+  started_at="$(inspect_json '{{json .State.StartedAt}}' "${cid}")"
+  started_at="$(node -e 'console.log(JSON.parse(process.argv[1]))' "${started_at}")" \
+    || fail "Could not parse start time of container ${cid:0:12}; container was not stopped."
   umask 077
-  mkdir -p "${DATA_DIR}"
+  mkdir -p "${DATA_DIR}" \
+    || fail "Could not create log directory ${DATA_DIR}; container ${cid:0:12} was not stopped."
   log_file="${DATA_DIR}/phone-test-livekit-$(date -u +%Y%m%dT%H%M%SZ)-${cid:0:12}.log"
+  # Warn before redirection creates the file so partial/failed saves still carry the warning (F-T-039-227).
+  echo "Do not share this file: it holds network addresses and device details: ${log_file}" >&2
   docker logs --since "${started_at}" "${cid}" > "${log_file}" 2>&1 \
     || fail "Could not save logs for container ${cid:0:12} before stopping; container was not stopped."
 
