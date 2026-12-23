@@ -80,7 +80,9 @@ const ROWS: Row[] = [
   { what: "another port", change: (_, one) => set(40, 40, () => ({ up: { proto: "tcp", port: 443 } }))(one), expect: { 2: "FAIL" } },
   { what: "a hole in the readings", change: (_, one) => drop(one, (l) => l.k === "reading" && l.t > 100_000 && l.t < 120_000), expect: { 3: "UNKNOWN" } },
   { what: "the readings stop early", change: (_, one) => drop(one, (l) => l.k === "reading" && l.c === 1 && l.t > 290_000), expect: { 3: "UNKNOWN" } },
+  { what: "one null and a late timer: the half second of slack", change: (_, one) => { set(100, 100, () => ({ bytesUp: null }))(one); readings(one)[20]!.t += 300; }, expect: {} },
   // Rules 4 to 7.
+  { what: "no dump in the 10 s before Block", change: dumps(0, 420_000, 430_000, null), expect: { 6: "UNKNOWN" } },
   { what: "the speaker on", change: dumps(0, 100_000, 101_000, { speakerOff: "no" }), expect: { 4: "FAIL" } },
   { what: "no recording during the call", change: dumps(0, 100_000, 101_000, { recording: "no" }), expect: { 4: "FAIL" } },
   { what: "another mode during the call", change: dumps(0, 100_000, 101_000, { mode: "other" }), expect: { 4: "FAIL" } },
