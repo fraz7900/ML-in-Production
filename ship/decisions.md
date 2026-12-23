@@ -5171,3 +5171,12 @@ six are the recommended options"). The operator's message, quoted:
 - Question 2, (b): all of T-046 is built now: list, pack and verify, restore, delete, triggers, instructions. The guarantees of the task stay: nothing is deleted before the human has typed the approval for the exact list, each slice has its fresh Opus and fresh Astra review before anything runs for real, and the human merges and installs.
 - Two clarifications of the task by its owner (F-T-046-7): in guarantee 1 and H1, the list after S1 is only shown; the yes that counts is the one typed at the deletion for exactly that list. S4b is installed only after the human has seen the first list.
 - Order: a fresh Opus check of the revised design now, Astra as soon as its quota allows, then S1a, S1b, S2a, S2b, S3, S5, S4a, S4b, S6. claude3 writes the code (D-306) while Gemini is short.
+
+## D-317 (2026-12-23, 03:32 EST): orchestrator, applying D-269: shorter GitHub checks (T-047)
+
+- Basis: `ship/reports/review-artifacts/ci/ci-time.md` (d270a0a8, measured by Opus cbc10298, read by me).
+- Cause: since the repository is private, GitHub runs our checks on 2 processor cores instead of 4. The backend tests then run one file at a time instead of three: 256 s before the change, 883 s in a run minutes after it.
+- Slice 1 now (normal review, normal merge): four backend test files at once and longer hang limits. Full run from about 21 to about 9 minutes, an estimate. Slice 2 (skip steps that a pull request does not need; main always runs everything) and slice 4 (a cache) touch .github and are merged by the human. Slice 3 (six files at once) comes after a week without trouble.
+- Not done: shorter waits in tests, skipped or repeated tests, moving tests to the night, shared state between test files.
+- Cost for D-315: a week like the last one would take about 17,200 minutes (103 dollars) today and about 7,000 (42 dollars) after slices 1 to 3; half as many runs halve that. The limit of 50 dollars a month in the runner plan would therefore stop the checks early in a busy month.
+- Built by Helium (its 5-hour quota is new), in a reused folder.
