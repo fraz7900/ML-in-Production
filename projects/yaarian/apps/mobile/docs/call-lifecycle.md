@@ -214,17 +214,31 @@ request by the remaining budget. A 429 may retry only with a valid `Retry-After`
 the greater of that delay and the scheduled backoff. An absent or invalid hint, or one beyond budget,
 ends the attempt with a fixed rate-limit notice. Expose the header only through the token adapter's typed
 error. Other 4xx are terminal, including missing call, invalid request, conflict, ended/expired or no longer
-eligible responses (including `not_accepted`). A 401 destroys the scope. Schema, URL, lifetime and signaling
+eligible responses. Every 403, whatever its code, means the call is over for this phone and reads "The call ended.":
+the route answers `not_accepted` after a hang-up and `not_friends` after a block, and the two must not read
+differently (F-T-041-781). A 401 destroys the scope. Schema, URL, lifetime and signaling
 policy failures are terminal. Exhaustion tears down once. No retry can start at or beyond the budget, after
 a terminal event or for a retired generation. At most one accepted token advances the room to connect.
 
 Implementation note (slice 2c.2): the controller hands the media adapter a lazy `token()` provider with each join
 request. The 10 s budget starts when the call enters `joining`, not at the first ask; repeated asks share one
 acquisition, a failure stays failed, and a cached token that expired or whose slot was aborted is refused. A
-`JoinFailure` carries only the fixed reason `connection_error` or `rate_limited`, which becomes the ended reason.
+`JoinFailure` carries only the fixed reason `connection_error`, `rate_limited` or `ended` (a 403 from the token
+route), which becomes the ended reason.
 `MediaJoin` exposes `state()` and `subscribe()`; the controller attaches one listener on the transfer to `active`,
 rechecks the room synchronously (a disconnect in the handoff retires the call), ignores notifications of any older
 slot, and detaches on teardown. `connected` in the snapshot is the pure predicate over that state.
+
+Implementation note (T-041 S4e, D-302): the other person not being in the call. The room adapter reads the SDK's
+`remoteParticipants` (filled on connecting without an event) and listens for `participantConnected` and
+`participantDisconnected`; `MediaState.peerPresent` carries it. While the call is `active`, `peerAbsence` in the
+snapshot is `notYet` ("Waiting for X…", also before our audio is published), `left` after they have been gone for
+`PEER_GONE_SHOWN_MS` (2 s: "X is not connected. Waiting…") or null. An end learned from the server (`call.ended` or a
+read) after at least `PEER_ABSENT_END_MS` (20 s) of one unbroken absence is `peerAbsent`: "X is not connected. The
+call ended." Under 20 s it reads like any end, so a block and a hang-up look the same. Our own hang-up, block or
+sign-out never names the other person. No text names a number. Our own room reconnecting still ends the call, so
+nothing is carried over a reconnect. The server's 30 s start at another moment, so the third text can be missed and the
+plain one is shown. The status line is a polite live region on Android only; iOS announces nothing yet.
 
 Validate the strict `roomTokenResponseSchema` with `resolveAppEnvironment` and `allowsLoopback`. Require
 `0 < expiresAt - now <= 60 seconds` at receipt and require unexpired credentials again after audio setup

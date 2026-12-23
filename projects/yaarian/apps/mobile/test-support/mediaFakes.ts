@@ -97,7 +97,9 @@ export class FakeRoom implements MediaRoom {
   disconnects = 0;
   unpublished: RoomPublication[] = [];
   publications: FakePublication[] = [];
+  hasPeer = false;
   private listeners: (() => void)[] = [];
+  private peerListeners: (() => void)[] = [];
   constructor(private readonly log: Log) {}
 
   connect = (url: string, token: string, options: { maxRetries: number; websocketTimeout: number }): Promise<unknown> => {
@@ -126,6 +128,13 @@ export class FakeRoom implements MediaRoom {
     this.listeners = [...this.listeners, listener];
     return () => {
       this.listeners = this.listeners.filter((item) => item !== listener);
+    };
+  };
+
+  onPeerChange = (listener: () => void): (() => void) => {
+    this.peerListeners = [...this.peerListeners, listener];
+    return () => {
+      this.peerListeners = this.peerListeners.filter((item) => item !== listener);
     };
   };
 

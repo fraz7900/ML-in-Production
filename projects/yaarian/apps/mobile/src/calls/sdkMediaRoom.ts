@@ -15,6 +15,7 @@ export interface EngineEventSource {
  */
 export interface SdkRoomLike extends Pick<PublicationRoom, "on" | "off"> {
   readonly state: string;
+  readonly remoteParticipants: { readonly size: number };
   readonly engine?: EngineEventSource | undefined;
   connect(url: string, token: string, options?: { maxRetries: number; websocketTimeout: number; autoSubscribe: boolean }): Promise<unknown>;
   disconnect(): Promise<unknown> | void;
@@ -41,6 +42,7 @@ const SDK_CONNECTED = "connected";
 const SDK_DISCONNECTED_EVENT = "disconnected";
 const SDK_STATE_EVENT = "connectionStateChanged";
 const UNPUBLISHED_EVENT = "localTrackUnpublished";
+const PEER_EVENTS = ["participantConnected", "participantDisconnected"] as const;
 const RECONNECTING_STATES: readonly string[] = ["reconnecting", "signalReconnecting"];
 /** `Track.Source.Microphone`, as a string literal so this module never loads the SDK. */
 const MICROPHONE = "microphone";
@@ -253,6 +255,15 @@ export function createSdkMediaRoom(room: SdkRoomLike, options: SdkMediaRoomOptio
         reported = true;
         listener();
       });
+    },
+    get hasPeer(): boolean {
+      return room.remoteParticipants.size > 0; // the SDK fills this on connecting without an event
+    },
+    onPeerChange: (listener) => {
+      for (const event of PEER_EVENTS) room.on(event, listener);
+      return () => {
+        for (const event of PEER_EVENTS) room.off(event, listener);
+      };
     },
     publishAudio,
     unpublish: async (publication) => {

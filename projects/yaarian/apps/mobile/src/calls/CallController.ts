@@ -11,6 +11,10 @@ import { createTokenProvider, JoinFailure } from "./tokenProvider";
 
 /** Provisional deadline for the create POST to return an id (design: "Deadlines and event precedence"). */
 export const OUTGOING_START_DEADLINE_MS = 10_000;
+/** The other person must be gone this long before the screen says so: a hang-up's `call.ended` arrives within it. */
+export const PEER_GONE_SHOWN_MS = 2_000;
+/** A wait this long names the absence in the end text. Shorter, a block or a hang-up reads like any end (D-302). */
+export const PEER_ABSENT_END_MS = 20_000;
 
 type Schedule = (run: () => void, delayMs: number) => () => void;
 
@@ -59,6 +63,10 @@ interface Slot extends CallIdentity {
   /** F-T-015-702: acceptance seen (create reply, early or live hint, read) but not yet joined: decides the hang-up action. */
   acceptedObserved: boolean;
   media: MediaJoin | null;
+  /** Whether the other person has been in our room, since when they are not, and whether that is long enough to show. */
+  peerSeen: boolean;
+  absentSinceMs: number | null;
+  goneShown: boolean;
   abort: AbortController;
   cancelTimer: () => void;
   endedReason: EndedReason | null;
@@ -87,6 +95,8 @@ export class CallController {
   private destroyed = false;
   /** Removes the listener on the active call's media handle; reset on every teardown. */
   private detachMedia: () => void = noop;
+  /** The pending "they are gone" timer; cleared when they return and on every teardown. */
+  private cancelPeerTimer: () => void = noop;
   private listeners: readonly ((snapshot: CallSnapshot) => void)[] = [];
   /** Call ids remembered until their ring window is over (id -> epoch ms), so a replayed ring cannot re-enter. */
   private readonly retired = new Map<string, number>();
@@ -98,7 +108,7 @@ export class CallController {
   snapshot(): CallSnapshot {
     const slot = this.slot;
     if (slot === null) {
-      return { phase: "idle", gen: this.gen, callId: null, role: null, peerId: null, friendshipId: null, endedReason: null, overlay: false, ringExpiresAtMs: null, connected: false };
+      return { phase: "idle", gen: this.gen, callId: null, role: null, peerId: null, friendshipId: null, endedReason: null, overlay: false, ringExpiresAtMs: null, connected: false, peerAbsence: null };
     }
     return {
       phase: slot.phase,
@@ -111,7 +121,14 @@ export class CallController {
       overlay: !(slot.phase === "ended" && slot.endedReason === "expired"),
       ringExpiresAtMs: slot.phase === "outgoingStarting" ? null : slot.deadlineMs,
       connected: slot.phase === "active" && this.mediaConnected(slot.media),
+      peerAbsence: this.peerAbsence(slot),
     };
+  }
+
+  private peerAbsence(slot: Slot): CallSnapshot["peerAbsence"] {
+    if (slot.phase !== "active" || slot.absentSinceMs === null) return null;
+    if (!slot.peerSeen) return "notYet";
+    return slot.goneShown ? "left" : null;
   }
 
   subscribe(listener: (snapshot: CallSnapshot) => void): () => void {
@@ -208,7 +225,7 @@ export class CallController {
     if (slot.phase === "outgoingStarting") return this.bufferEarly(slot, event.type, event.callId);
     if (event.callId !== slot.callId) return;
     const reason = TERMINAL_EVENTS[event.type];
-    if (reason !== undefined) return this.retire(reason);
+    if (reason !== undefined) return this.retire(this.remoteEndReason(slot, reason));
     if (event.type !== "call.accepted") return;
     if (slot.phase === "outgoingRinging") this.onCallerAccepted(slot);
     else if (slot.phase === "incomingRinging") this.retire("answeredElsewhere");
@@ -320,7 +337,7 @@ export class CallController {
     const { call } = view;
     if (!matchesIdentity(call, slot)) return this.retire("mismatch");
     const reason = terminalReason(call.state);
-    if (reason !== null) return this.retire(reason);
+    if (reason !== null) return this.retire(this.remoteEndReason(slot, reason));
     if (slot.verifyPending && !(call.state === "ringing" && slot.acceptedObserved)) this.slot = { ...slot, verifyPending: false }; // F-T-015-702: a stale ringing read never settles known acceptance
     if (call.state !== "accepted") return;
     if (slot.phase === "outgoingRinging") this.beginJoin();
@@ -379,10 +396,12 @@ export class CallController {
       return;
     }
     this.slot = { ...slot, media: join };
+    this.readPeer(); // before the move: the first `active` snapshot already says who is there
     const active = this.move({ phase: "active" });
     if (active === null) return;
     this.detachMedia = join.subscribe(() => this.onMediaChange(active));
     if (!this.safeState(join)?.roomConnected) this.failLocally(active, "connection_error"); // a disconnect during the handoff
+    else if (this.isCurrent(active) && this.readPeer()) this.emit(); // they came or went during the handoff
     if (!this.isCurrent(active)) return;
     try {
       join.beginCapture(active.epoch);
@@ -395,7 +414,44 @@ export class CallController {
   private onMediaChange(active: Slot): void {
     if (!this.isCurrent(active)) return;
     if (!this.safeState(active.media)?.roomConnected) this.failLocally(active, "connection_error");
-    else this.emit();
+    else {
+      this.readPeer();
+      this.emit();
+    }
+  }
+
+  /**
+   * Notes whether the other person is in the slot's room, and says whether that changed. The caller emits. Both times are
+   * on the controller's clock; a repeated notification restarts neither.
+   */
+  private readPeer(): boolean {
+    const slot = this.slot;
+    const state = slot === null ? null : this.safeState(slot.media);
+    if (slot === null || state === null) return false;
+    if (state.peerPresent) {
+      if (slot.peerSeen && slot.absentSinceMs === null) return false;
+      this.cancelPeerTimer();
+      this.slot = { ...slot, peerSeen: true, absentSinceMs: null, goneShown: false };
+    } else {
+      if (slot.absentSinceMs !== null) return false;
+      this.slot = { ...slot, absentSinceMs: this.deps.now() };
+      if (slot.peerSeen) this.cancelPeerTimer = this.deps.setTimer(() => this.showGone(), PEER_GONE_SHOWN_MS);
+    }
+    return true;
+  }
+
+  /** The timer is cancelled by their return and by every teardown, so it only ever finds them still gone. */
+  private showGone(): void {
+    const slot = this.slot;
+    if (!isLive(slot) || slot.absentSinceMs === null) return;
+    this.slot = { ...slot, goneShown: true };
+    this.emit();
+  }
+
+  /** An end this app did not ask for. Our own hang-up, block and sign-out never come through here. */
+  private remoteEndReason(slot: Slot, reason: EndedReason): EndedReason {
+    const waited = slot.phase === "active" && slot.absentSinceMs !== null && this.deps.now() - slot.absentSinceMs >= PEER_ABSENT_END_MS;
+    return reason === "ended" && waited ? "peerAbsent" : reason;
   }
 
   /** F-T-015-303: a local failure of an accepted call ends it for the peer too, once. */
@@ -436,6 +492,8 @@ export class CallController {
     slot.cancelTimer();
     this.detachMedia();
     this.detachMedia = noop;
+    this.cancelPeerTimer();
+    this.cancelPeerTimer = noop;
     this.releaseMedia(slot.media); // before the abort signal: an abort listener may call back (even Block) and must find the media already released
     slot.abort.abort();
     slot.reads?.close();
@@ -465,8 +523,8 @@ export class CallController {
     return this.slot === stored ? stored : null;
   }
 
-  private newSlot(fields: Omit<Slot, "intent" | "reads" | "early" | "verifyPending" | "acceptedObserved" | "media" | "abort" | "cancelTimer" | "endedReason" | "epoch"> & Partial<Pick<Slot, "early">>): Slot {
-    return { reads: null, early: null, verifyPending: false, acceptedObserved: false, ...fields, intent: null, media: null, abort: new AbortController(), cancelTimer: noop, endedReason: null, epoch: this.gen };
+  private newSlot(fields: Omit<Slot, "intent" | "reads" | "early" | "verifyPending" | "acceptedObserved" | "media" | "peerSeen" | "absentSinceMs" | "goneShown" | "abort" | "cancelTimer" | "endedReason" | "epoch"> & Partial<Pick<Slot, "early">>): Slot {
+    return { reads: null, early: null, verifyPending: false, acceptedObserved: false, ...fields, intent: null, media: null, peerSeen: false, absentSinceMs: null, goneShown: false, abort: new AbortController(), cancelTimer: noop, endedReason: null, epoch: this.gen };
   }
 
   private clearEnded(): void {
