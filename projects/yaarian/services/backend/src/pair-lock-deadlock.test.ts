@@ -3,7 +3,7 @@
 // chat's own concurrency with block and request is covered by the 7-way P-deadlock in pair-lock.test.ts.
 import { expect, it } from "vitest";
 import { lockCall } from "./calls/routes.js";
-import { lockPairKeys, shareAccountRows, transact } from "./db.js";
+import { lockPairKeys, transact } from "./db.js";
 import { PairLockScenario, type Role } from "./pair-lock-harness.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
@@ -74,9 +74,10 @@ for (const operation of ["block", "request"] as const) {
   }, 20000);
 }
 
-// T-029 S3a, S4: the join check holds the inbox row, the pair keys (lockPairKeys shared), the account key share and the call row when
-// it calls lockCall, so lockCall takes the same keys again. (Until S4 it held the account rows FOR UPDATE: D-155 item 2, same schedule.) A re-acquired key is granted at once even with an exclusive waiter queued
-// (PostgreSQL counts a held lock locally), so a block waiting for P exclusive cannot invert the order.
+// T-029 S3a, S4, S5d-1: the join check holds the inbox row, the pair keys (lockPairKeys shared) and the call row when it calls
+// lockCall, so lockCall takes the same keys again. (Until S4 it held the account rows FOR UPDATE and until S5d-1 their key share:
+// D-155 item 2, same schedule.) A re-acquired key is granted at once even with an exclusive waiter queued (PostgreSQL counts a held
+// lock locally), so a block waiting for P exclusive cannot invert the order.
 it.skipIf(skipDbTests)("P-deadlock: lockCall re-enters the pair keys the join check holds while a block waits for P exclusive", async () => {
   const suite = await isolatedDatabase();
   const s = new PairLockScenario(suite);
@@ -92,7 +93,6 @@ it.skipIf(skipDbTests)("P-deadlock: lockCall re-enters the pair keys the join ch
     const gate = new Promise<void>((resolve) => { proceed = resolve; });
     const join = s.start(() => transact(joiner.pool, async (db) => {
       await lockPairKeys(db, [a!.accountId, b!.accountId], "shared");
-      await shareAccountRows(db, [a!.accountId, b!.accountId]);
       await db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [callId]);
       holding();
       await gate;

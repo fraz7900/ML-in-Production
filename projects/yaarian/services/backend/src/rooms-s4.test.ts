@@ -1,5 +1,5 @@
-// T-029 S4 (rooms/**): the mint probes before its locks and decides in one step with a recheck; the join check's prelock takes the
-// pair keys shared, the account key share and the call row (the same order and modes as lockCall) instead of the account FOR UPDATE.
+// T-029 S4, S5d-1 (rooms/**): the mint probes before its locks and decides in one step with a recheck; the join check's prelock takes
+// the pair keys shared and then the call row (the same order and modes as lockCall), and no account row lock of any mode.
 // Design: docs/lock-coupling-design.md on PR #115 (3fdab41), section 3 (class "Call mutation"), section 4 (H-102d), section 5 item 5.
 // Red/green on main 9aee9bb is stated per test; "red" means the test fails there for the reason in its title.
 import { randomUUID } from "node:crypto";
@@ -83,7 +83,7 @@ describe.skipIf(skipDbTests)("T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS
       ["F's own call-settings PUT", ({ f, viewer }) => () => s.send(viewer, "PUT", "/v1/me/call-settings", f,
         { receiveCalls: false, quietHours: null })],
     ];
-    // Red on main for the report and the block (the mint holds A S, P S, the account key share and the call across its RPC);
+    // Red on main for the report and the block (main's mint held its account and call locks across its RPC);
     // the chat and the settings PUT are guards.
     it.each(cases)("%s completes while F's mint is parked in its probe", async (name, request) => {
       const { f, v, id, callId } = await pair();
@@ -160,7 +160,7 @@ describe.skipIf(skipDbTests)("T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS
     });
   });
 
-  describe("join check: the prelock is A S, P S, the account key share, the call FOR UPDATE (no account FOR UPDATE)", () => {
+  describe("join check: the prelock is A S, P S, the call FOR UPDATE (no account row lock)", () => {
     const services = (role: Role): Services => ({
       pool: role.pool, config: { ...suite.config, JOIN_CHECK_LOCK_WAIT_MS: JOIN_BUDGET_MS }, delivery: new Delivery(undefined),
       rate: {} as RateLimiter, media: stub.media, warnRoomCleanup: () => undefined,
@@ -189,6 +189,33 @@ describe.skipIf(skipDbTests)("T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS
       const verdict = await s.observe(viewer, joiner, () => s.send(viewer, "PUT", "/v1/me/call-settings", f, { receiveCalls: false, quietHours: null }));
       expect(verdict.kind).toBe("completed");
       if (verdict.kind === "completed") expect((await verdict.response).statusCode).toBe(200);
+      await gate.release();
+      expect(await joining.promise).toBe("allowed");
+    });
+
+    // T-029 S5d-1: parked under its locks, the check holds no account row (red with the prelock's account key share, on 702fd19) and
+    // does hold the call row (the positive control: the same probe fails with 55P03, so the check really is parked under its locks).
+    async function probeRows(sql: string, args: unknown[]) {
+      const probe = await s.role("probe").pool.connect();
+      try {
+        await probe.query("BEGIN");
+        return (await probe.query(sql, args)).rowCount;
+      } finally {
+        await probe.query("ROLLBACK").catch(() => undefined);
+        probe.release();
+      }
+    }
+    it("a FOR UPDATE probe on both account rows is granted while the join check is parked, and fails on the call row", async () => {
+      const { f, v, callId } = await pair();
+      await firstMint(callId, f);
+      const eventId = await storeJoin(callId, f);
+      const [joiner, tableHolder] = [s.role("joiner"), s.role("tableholder")];
+      const gate = await parkAfterPrelock(tableHolder);
+      const joining = await s.park(joiner, () => processInboxEvent(services(joiner), eventId), tableHolder);
+      expect(await s.blockedBackends(joiner, tableHolder)).toHaveLength(1);
+      await expect(probeRows("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE NOWAIT", [callId])).rejects.toMatchObject({ code: "55P03" });
+      expect(await probeRows("SELECT 1 FROM accounts WHERE id = ANY($1) FOR UPDATE NOWAIT", [[f.accountId, v.accountId]])).toBe(2);
+      expect(joining.done).toBe(false);
       await gate.release();
       expect(await joining.promise).toBe("allowed");
     });
