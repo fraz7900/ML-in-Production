@@ -62,7 +62,8 @@ const blocked = async (pool: Pool, client: PoolClient) => {
   { interval: 10, timeout: 4000 }).toBe(true);
 };
 const comparableReply = (r: { statusCode: number; body: string; headers: Record<string, unknown> }) => {
-  const { date: _date, ...headers } = r.headers;
+  const headers = { ...r.headers };
+  delete headers.date;
   return { statusCode: r.statusCode, body: r.body, headers };
 };
 
@@ -88,9 +89,11 @@ describe.skipIf(skipDbTests)("S3a test 1: exclusion constraint and F-T-041-382 s
     const [a, b, c, d, e] = [await seedAccount(pool), await seedAccount(pool), await seedAccount(pool), await seedAccount(pool), await seedAccount(pool)];
     await addFriend(a, b, "accepted");
     for (const [x, y] of [[a, c], [c, a], [b, c], [c, b], [b, a], [a, b]] as const) {
-      await expect(addFriend(x, y, "ringing")).rejects.toMatchObject({ code: "23P01", constraint: CONSTRAINT });
-      await expect(addFriend(x, y, "accepted")).rejects.toMatchObject({ code: "23P01", constraint: CONSTRAINT });
-      await expect(seedPractice(pool, x, y, { state: "accepted" })).rejects.toMatchObject({ code: "23P01", constraint: CONSTRAINT });
+      const samePair = (x === a && y === b) || (x === b && y === a);
+      const expected = samePair ? { code: "23505", constraint: "active_call_pair" } : { code: "23P01", constraint: CONSTRAINT };
+      await expect(addFriend(x, y, "ringing")).rejects.toMatchObject(expected);
+      await expect(addFriend(x, y, "accepted")).rejects.toMatchObject(expected);
+      await expect(seedPractice(pool, x, y, { state: "accepted" })).rejects.toMatchObject(expected);
     }
     await addFriend(a, c, "ended");
     await addFriend(c, d, "ringing");
@@ -346,13 +349,13 @@ describe.skipIf(skipDbTests)("S3a tests 3-5: routes, races, endings, and privacy
     expect(responses.map((r) => r.statusCode).sort()).toEqual([201, 409, 409]);
   });
 
-  it("test 4: every call ending frees both people for a third", async () => {
+  it("test 4a: cancel, decline, hang-up, and ring expiry free both people for a third", async () => {
     const [a, b, c] = await s.users(3);
     const [ab, bc] = [await s.callEnabled(a!, b!), await s.callEnabled(b!, c!)];
     const setup = s.role("setup");
     const assertFree = async () => {
       const r = await post(setup, b!, bc);
-      expect(r.statusCode).toBe(201);
+      expect({ status: r.statusCode, body: r.json() }).toEqual({ status: 201, body: expect.any(Object) });
       expect((await act(setup, b!, (r.json() as { id: string }).id, "cancel")).statusCode).toBe(200);
     };
 
@@ -371,21 +374,48 @@ describe.skipIf(skipDbTests)("S3a tests 3-5: routes, races, endings, and privacy
     await assertFree();
     // ring expiry by sweep
     call = (await post(setup, a!, ab)).json() as { id: string };
-    await suite.pool.query("UPDATE calls SET ring_expires_at = clock_timestamp() - interval '1 second' WHERE id = $1", [call.id]);
-    await expireRingingCalls({ pool: suite.pool, config: suite.config, delivery: { event: () => undefined, standard: () => undefined, voip: () => undefined }, media } as never);
+    expect(call.id).toBeTruthy();
+    await suite.pool.query("UPDATE calls SET created_at = clock_timestamp() - interval '2 minutes', ring_expires_at = clock_timestamp() - interval '1 second' WHERE id = $1", [call.id]);
+    await expect.poll(async () => {
+      await expireRingingCalls({ pool: suite.pool, config: suite.config, delivery: { event: () => undefined, standard: () => undefined, voip: () => undefined }, media } as never);
+      return (await suite.pool.query<{ state: string }>("SELECT state FROM calls WHERE id = $1", [call.id])).rows[0]?.state;
+    }, { interval: 15, timeout: 4000 }).toBe("expired");
     await assertFree();
-    // replacement (empty room)
+    // ring expiry by action
     call = (await post(setup, a!, ab)).json() as { id: string };
+    await suite.pool.query("UPDATE calls SET created_at = clock_timestamp() - interval '2 minutes', ring_expires_at = clock_timestamp() - interval '1 second' WHERE id = $1", [call.id]);
+    expect((await act(setup, b!, call.id, "accept")).statusCode).toBe(409);
+    await assertFree();
+  });
+
+  it("test 4b: replacement, deadline, and block free both people for a third", async () => {
+    const [a, b, c] = await s.users(3);
+    const [ab, bc] = [await s.callEnabled(a!, b!), await s.callEnabled(b!, c!)];
+    const setup = s.role("setup");
+    const assertFree = async () => {
+      const r = await post(setup, b!, bc);
+      expect({ status: r.statusCode, body: r.json() }).toEqual({ status: 201, body: expect.any(Object) });
+      expect((await act(setup, b!, (r.json() as { id: string }).id, "cancel")).statusCode).toBe(200);
+    };
+    // replacement (empty room)
+    let call = (await post(setup, a!, ab)).json() as { id: string };
     expect((await act(setup, b!, call.id, "accept")).statusCode).toBe(200);
     occupied = false;
     const replaced = await post(setup, a!, ab);
     expect(replaced.statusCode).toBe(201);
     expect((await act(setup, a!, (replaced.json() as { id: string }).id, "cancel")).statusCode).toBe(200);
     await assertFree();
+    // deadline (expireCall via GET/action)
+    call = (await post(setup, a!, ab)).json() as { id: string };
+    expect((await act(setup, b!, call.id, "accept")).statusCode).toBe(200);
+    await suite.pool.query("UPDATE calls SET accepted_at = clock_timestamp() - interval '3 days', accept_session_digest = NULL WHERE id = $1", [call.id]);
+    const expiredEnd = await act(setup, a!, call.id, "end");
+    expect({ status: expiredEnd.statusCode, body: expiredEnd.json() }).toEqual({ status: 200, body: expect.any(Object) });
+    await assertFree();
     // block
     call = (await post(setup, a!, ab)).json() as { id: string };
     expect((await act(setup, b!, call.id, "accept")).statusCode).toBe(200);
-    expect((await s.send(setup, "POST", "/v1/blocks", a!, { targetAccountId: b!.accountId })).statusCode).toBe(204);
+    expect((await s.send(setup, "POST", "/v1/blocks", a!, { accountId: b!.accountId })).statusCode).toBe(204);
     expect((await post(setup, b!, bc)).statusCode).toBe(201);
   });
 

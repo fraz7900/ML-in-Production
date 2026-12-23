@@ -400,7 +400,7 @@ describe.skipIf(skipDbTests)("026 constraints", () => {
       { table_name: "calls", index_name: "active_call_pair", cols: ["LEAST(caller, callee)", "GREATEST(caller, callee)"], predicate: "(state = ANY (ARRAY['ringing'::text, 'accepted'::text]))" },
       { table_name: "calls", index_name: "calls_expiry", cols: ["ring_expires_at"], predicate: "(state = 'ringing'::text)" },
       { table_name: "calls", index_name: "calls_id_kind_key", cols: ["id", "kind"], predicate: null },
-      { table_name: "calls", index_name: "calls_one_live_per_person", cols: ["int8multirange(int8range(hashtextextended(caller, (0)::bigint), hashtextextended(caller, (0)::bigint), '[]'::text), int8range(hashtextextended(callee, (0)::bigint), hashtextextended(callee, (0)::bigint), '[]'::text))"], predicate: "(state = ANY (ARRAY['ringing'::text, 'accepted'::text]))" },
+      { table_name: "calls", index_name: "calls_one_live_per_person", cols: ["int8multirange(VARIADIC ARRAY[int8range(hashtextextended(caller, 0::bigint), hashtextextended(caller, 0::bigint), '[]'::text), int8range(hashtextextended(callee, 0::bigint), hashtextextended(callee, 0::bigint), '[]'::text)])"], predicate: "(state = ANY (ARRAY['ringing'::text, 'accepted'::text]))" },
       { table_name: "calls", index_name: "calls_pkey", cols: ["id"], predicate: null },
       { table_name: "calls", index_name: "calls_talk_request_id_key", cols: ["talk_request_id"], predicate: null },
       { table_name: "talk_requests", index_name: "pending_talk_request_pair", cols: ["LEAST(requester, recipient)", "GREATEST(requester, recipient)"], predicate: "(status = 'pending'::text)" },
