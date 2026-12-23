@@ -66,3 +66,21 @@ export const RegisterResponse = z.strictObject({
   ageAssurance: AgeAssurance,
 });
 export type RegisterResponse = z.infer<typeof RegisterResponse>;
+
+/**
+ * `POST /v1/session/renew` (no request body): moves the expiry of the session that made the request.
+ * The token does not change and is not repeated here: a lost reply must never lock a person out while there is
+ * no account recovery, and an accepted call is bound to the session that accepted it. `DELETE /v1/session` ends
+ * that session and answers 204.
+ *
+ * Accepted for now: a copied token can be renewed for as long as it is used, and its holder can also end the
+ * session. Token rotation or a maximum age is decided together with account recovery.
+ */
+export const RenewSessionResponse = z.strictObject({
+  /**
+   * The new time at which the current session token stops being accepted (UTC). The server chooses it: a client
+   * must not assume a fixed length, nor that the time moved.
+   */
+  expiresAt: UtcTimestamp,
+});
+export type RenewSessionResponse = z.infer<typeof RenewSessionResponse>;
