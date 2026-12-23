@@ -205,7 +205,7 @@ describe("T-033 S3: renewal schedule and guards", () => {
     h.controller.onForeground();
     await flush();
     expect(calls).toBe(1);
-    gate.reject(new TypeError("offline"));
+    gate.resolve(jsonResponse({ error: "rate_limited" }, 429)); // the hour applies after an answer (D-335)
     await flush();
     h.clock.advance(HOUR_MS - 1);
     h.controller.onForeground();

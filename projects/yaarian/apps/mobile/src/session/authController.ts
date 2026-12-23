@@ -57,7 +57,10 @@ const TIMEOUT = Symbol("timeout");
 const DAY_MS = 24 * 60 * 60 * 1000;
 const RENEW_BELOW_MS = 20 * DAY_MS;
 const RENEW_ABOVE_MS = 31 * DAY_MS;
+/** How long an attempt blocks the next one after the server answered: a success, or a 4xx such as 429. */
 const RENEW_COOLDOWN_MS = 60 * 60 * 1000;
+/** The same after no useful answer: no network, a time-out, a 5xx (F-T-033-362, D-335). */
+const RENEW_RETRY_MS = 60 * 1000;
 const RENEW_TIMEOUT_MS = 10_000;
 const SIGN_OUT_DELETE_TIMEOUT_MS = 5_000;
 
@@ -121,8 +124,10 @@ export class AuthController {
   private pending: Promise<unknown> = Promise.resolve();
   /** Tracks the in-flight renewal attempt identity (single-flight per controller). */
   private renewAttempt: object | null = null;
-  /** When the last renewal attempt for the current session was made, on the elapsed clock and on the phone's date. */
-  private lastRenewAttempt: { elapsedMs: number; dateMs: number } | null = null;
+  /** The last renewal attempt for the current session: when it was made, on both clocks, and how long it blocks. */
+  private lastRenewAttempt: { elapsedMs: number; dateMs: number; waitMs: number } | null = null;
+  /** A trigger arrived while an attempt was running: check once more when it ends (F-T-033-364). */
+  private returnedDuringAttempt = false;
   /** Coalesces overlapping `load()` calls (F-T-033-244). */
   private loading: Promise<void> | null = null;
   /** Bumped whenever a load, register, sign-out or rejection supersedes an earlier restore. */
@@ -184,8 +189,10 @@ export class AuthController {
     try {
       this.update({ state: { kind: "loading" } });
     } catch (error) {
-      // A throwing subscriber fails this load only: the next one reads again (F-T-033-304).
+      // A throwing subscriber fails this load only: the next one reads again (F-T-033-304), and the screen offers
+      // "Try again" instead of a spinner without end (F-T-033-365).
       if (this.loading === run) this.loading = null;
+      if (this.sessionEpoch === epoch) this.update({ state: { kind: "storageError" } });
       throw error;
     }
     try {
@@ -215,7 +222,7 @@ export class AuthController {
     }
   }
 
-  /** Triggered when the app returns to the foreground. Never blocks or shows errors. */
+  /** Triggered when the app returns to the foreground and when the event socket opens. Never blocks or shows errors. */
   onForeground(): void {
     void this.maybeRenew(false);
   }
@@ -225,29 +232,49 @@ export class AuthController {
     return !(remaining >= RENEW_BELOW_MS && remaining <= RENEW_ABOVE_MS);
   }
 
+  /**
+   * The wait after the last attempt is over when EITHER clock says so (F-T-033-302, D-330). The elapsed clock can
+   * stand still while the phone sleeps, so the date counts too: without it a mostly sleeping phone can miss its last
+   * renewal. A date set back cannot block for good: the elapsed clock still counts (F-T-033-245), and the date clock
+   * loses a day at the most, because a last attempt dated further ahead than that is moved to now (F-T-033-361).
+   * A date set forward allows one attempt more.
+   */
+  private isHeldBack(nowMs: number, elapsedMs: number): boolean {
+    const last = this.lastRenewAttempt;
+    if (last === null) return false;
+    const dateMs = last.dateMs - nowMs > DAY_MS ? nowMs : last.dateMs;
+    this.lastRenewAttempt = { ...last, dateMs };
+    return elapsedMs - last.elapsedMs < last.waitMs && nowMs - dateMs < last.waitMs;
+  }
+
+  /** The server answered this attempt: it blocks for the hour, unless a newer session has replaced it. */
+  private holdForTheHour(attempt: object): void {
+    if (this.renewAttempt !== attempt || this.lastRenewAttempt === null) return;
+    this.lastRenewAttempt = { ...this.lastRenewAttempt, waitMs: RENEW_COOLDOWN_MS };
+  }
+
   private async maybeRenew(force: boolean): Promise<void> {
     if (this.sessionApi === undefined || this.view.state.kind !== "signedIn") return;
-    if (this.renewAttempt !== null) return;
-    const nowMs = this.now().getTime();
-    const elapsedMs = this.monotonicNow();
-    // An hour on EITHER clock allows a new attempt (F-T-033-302, D-330). The elapsed clock can stand still while the
-    // phone sleeps, so the date counts too: without it a mostly sleeping phone can miss its last renewal. A date set
-    // back cannot block (the elapsed clock still counts, F-T-033-245); one set forward allows one attempt more.
-    const last = this.lastRenewAttempt;
-    if (last !== null && elapsedMs - last.elapsedMs < RENEW_COOLDOWN_MS && nowMs - last.dateMs < RENEW_COOLDOWN_MS) {
+    if (this.renewAttempt !== null) {
+      this.returnedDuringAttempt = true;
       return;
     }
+    const nowMs = this.now().getTime();
+    const elapsedMs = this.monotonicNow();
+    if (this.isHeldBack(nowMs, elapsedMs)) return;
     const { session } = this.view.state;
     if (!force && !this.needsRenewal(session.expiresAt, nowMs)) return;
 
     const attempt = {};
     this.renewAttempt = attempt;
-    this.lastRenewAttempt = { elapsedMs, dateMs: nowMs };
+    this.returnedDuringAttempt = false;
+    this.lastRenewAttempt = { elapsedMs, dateMs: nowMs, waitMs: RENEW_RETRY_MS };
     const generation = this.saveGeneration;
     const token = session.sessionToken;
     try {
       const result = await withDeadline(this.schedule, RENEW_TIMEOUT_MS, (signal) => this.sessionApi!.renewSession(token, signal));
       if (result === TIMEOUT) return;
+      this.holdForTheHour(attempt);
       if (this.saveGeneration !== generation || this.view.state.kind !== "signedIn" || this.view.state.session.sessionToken !== token) {
         return;
       }
@@ -268,11 +295,15 @@ export class AuthController {
           .catch(() => undefined),
       );
     } catch (failure) {
+      if (failure instanceof ApiError && failure.status >= 400 && failure.status < 500) this.holdForTheHour(attempt);
       if (failure instanceof ApiError && failure.status === 401) {
         await this.sessionRejected(token);
       }
     } finally {
-      if (this.renewAttempt === attempt) this.renewAttempt = null;
+      if (this.renewAttempt === attempt) {
+        this.renewAttempt = null;
+        if (this.returnedDuringAttempt) void this.maybeRenew(false);
+      }
     }
   }
 

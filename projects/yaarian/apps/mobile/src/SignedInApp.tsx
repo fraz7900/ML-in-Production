@@ -45,6 +45,8 @@ export interface SignedInAppProps {
   scope?: SessionScope;
   /** The build environment for call credentials (null or absent: they fail closed). */
   environment?: AppEnvironment | null;
+  /** Called each time the event socket opens: the moment the phone is really online. */
+  onOnline?: () => void;
 }
 
 function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Loaded<unknown>, "error" | "reload">; onSignOut: () => void }) {
@@ -58,7 +60,7 @@ function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Lo
 }
 
 /** Simple state-based navigation (the pinned dependencies have no navigation library). */
-export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice = null, noticeTone = "error", scope, environment = null }: SignedInAppProps) {
+export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice = null, noticeTone = "error", scope, environment = null, onOnline }: SignedInAppProps) {
   // Everything this session starts is pinned to ITS token: work still running after a sign-out and a new
   // registration can only ever reach the old (now invalid) account, never the new one.
   const api = useMemo(() => scope?.api ?? rootApi.forSession(session.sessionToken), [scope, rootApi, session.sessionToken]);
@@ -75,6 +77,8 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   const runtime = scope === undefined ? null : callRuntimeFor(scope, callOptions);
   const runtimeRef = useRef(runtime);
   runtimeRef.current = runtime;
+  const onOnlineRef = useRef(onOnline);
+  onOnlineRef.current = onOnline;
   const blockPeer = runtime === null ? undefined : (accountId: AccountId) => runtime.controller.blockPeer(accountId);
   const callLayer =
     scope === undefined ? null : <CallLayer scope={scope} api={api} friends={friends.data?.items ?? []} {...callOptions} />;
@@ -93,6 +97,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
         onStatus: (status) => {
           setSocketStatus(status);
           refreshOnSocketStatus(runtimeRef.current, status); // a cancel or end lost in a socket gap is re-read over REST
+          if (status === "open") onOnlineRef.current?.();
         },
       }),
     [bus, session.sessionToken, wsOrigin, reloadFriends],

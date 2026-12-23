@@ -93,6 +93,7 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
       notice={view.notice}
       noticeTone={view.saveStatus === "pending" ? "info" : "error"}
       onSignOut={() => void auth.signOut()}
+      onOnline={() => auth.onForeground()}
       environment={environment}
       {...(scope === null ? {} : { scope })}
     />
