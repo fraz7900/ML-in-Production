@@ -27,7 +27,7 @@ import {
   type RunNote,
 } from "./phone-test-cleanup.js";
 import { liveKitProblem, liveKitTokenWarning } from "./phone-test-filter.js";
-import { acquireRunGuard, liveKitStoppedLine, notOursLine, stopOwnLiveKit } from "./phone-test-guard.js";
+import { acquireRunGuard, liveKitStoppedLine, notOursLine, stopOwnLiveKit, trackAdb, waitForAdb } from "./phone-test-guard.js";
 import {
   checkPhones,
   type PhoneInfo,
@@ -51,6 +51,8 @@ export const ADB_CALL_TIMEOUT_MS = 60_000;
 export const LIVEKIT_CLEANUP_TIMEOUT_MS = LIVEKIT_STOP_SCRIPT_TIMEOUT_MS + 15_000;
 export const ADB_CLEANUP_TIMEOUT_MS = ADB_CALL_TIMEOUT_MS + 15_000;
 export const METRO_CLEANUP_TIMEOUT_MS = 15_000;
+/** Longer than the limit of any adb call of a clean-up, so that each one ends before this wait does. */
+export const ADB_WAIT_MS = ADB_CALL_TIMEOUT_MS + 5_000;
 
 export const DEFAULT_PHONE_CALL_TEST_BACKEND_OPTIONS = {
   liveKitUrl: "ws://127.0.0.1:17880",
@@ -75,7 +77,7 @@ export async function runPhoneCallTest(
   options: PhoneCallTestOptions,
   deps: PhoneCallTestDeps = createDefaultDeps(),
 ): Promise<number> {
-  const release = await acquireRunGuard(deps.notePath);
+  const release = await acquireRunGuard(deps.notePath, deps.lockName);
   if (options.mode === "stop") {
     if (!release) return refuseStop(deps);
     try {
@@ -115,7 +117,7 @@ async function runGuarded(
     return 1;
   }
   if (!guarded) {
-    deps.print("Refused: another phone-test run is starting or running from this folder. Wait for it, or end it there with Ctrl-C. If you cannot find that window: pgrep -af 'require.*phone-call-test' (one line for each run), then kill -INT and kill -CONT on that number.");
+    deps.print("Refused: another phone-test run or --stop is starting or running on this computer, perhaps from another folder. Wait for it,or end it there with Ctrl-C. If you cannot find that window: pgrep -af 'require.*phone-call-test' (one line for each run), then kill -INT and kill -CONT on that number.");
     return 1;
   }
 
@@ -171,8 +173,18 @@ async function runGuarded(
     if (held !== undefined) throw new Error("not begun");
   };
 
+  const adbCalls = trackAdb(deps.execAdb);
+  let waitingForAdb = false;
+  let phones: PhoneInfo[] = [];
+  const phoneName = (args: readonly string[]) => {
+    const phone = phones.find((known) => known.serial === args[1]);
+    return phone ? `phone ${phone.index}` : "a phone";
+  };
+
   const unsubscribeSigint = deps.onSigint(() => {
-    if (!interrupted) {
+    if (waitingForAdb) {
+      say("Still waiting for a command to a phone; it has a limit and ends by itself.");
+    } else if (!interrupted) {
       interrupted = true;
       say("Stopping on Ctrl-C ...");
       abortController.abort();
@@ -191,7 +203,6 @@ async function runGuarded(
       say("Step 1: check phones ... failed: adb not found. Add platform-tools to PATH or set ANDROID_HOME.");
       return 1;
     }
-    let phones: PhoneInfo[] = [];
     const phoneRecords = new Map<string, PhoneNoteRecord>();
 
     const preBackendOk = await runSteps([
@@ -199,7 +210,7 @@ async function runGuarded(
         num: 1,
         name: "check phones",
         run: async () => {
-          const check = await checkPhones(adb, options.proof === "a" ? 1 : 2, untilCtrlC(deps.execAdb, abortController.signal), deps.nowMs);
+          const check = await checkPhones(adb, options.proof === "a" ? 1 : 2, untilCtrlC(adbCalls.exec, abortController.signal), deps.nowMs);
           if ("error" in check) return check.error;
           phones = check.phones;
           for (const phone of phones) secrets.push(phone.serial);
@@ -223,6 +234,9 @@ async function runGuarded(
           outerCleanup.push("Stop LiveKit", async () => {
             if (alreadyActive) return;
             const res = await stopOwnLiveKit({ ...deps, print: say }, owner);
+            // Also when the stop failed: the log may be saved already.
+            const warned = liveKitTokenWarning(res);
+            if (warned) say(warned);
             if (!res.ok) {
               const problem = liveKitProblem(res);
               const why = problem ? `${problem.line}. ${problem.wayOut}` : "the cause is not known. Start Docker if it is stopped";
@@ -231,8 +245,6 @@ async function runGuarded(
             }
             const notOurs = notOursLine(res);
             if (notOurs) say(notOurs);
-            const warned = liveKitTokenWarning(res);
-            if (warned) say(warned);
             say(`Step 8: ${liveKitStoppedLine(res)}`);
           }, `${STOP_CMD} (first do what the line about LiveKit above says)`, LIVEKIT_CLEANUP_TIMEOUT_MS);
           const lk = await deps.execLiveKit("start", abortController.signal, owner);
@@ -259,6 +271,16 @@ async function runGuarded(
       return 1;
     }
 
+    // What was never sent is not noted and leaves nothing behind.
+    const holdDatabase = () => {
+      try {
+        holdBackend();
+      } catch (error) {
+        delete note.database;
+        plannedDb = undefined;
+        throw error;
+      }
+    };
     await deps.runWithBackend(
       async (backendBase) => {
         try {
@@ -290,7 +312,7 @@ async function runGuarded(
               },
             },
             ...phoneSteps({
-              adb, phones, phoneRecords, note, saveNote, backendBase, options, deps, say, innerCleanup,
+              adb, execAdb: adbCalls.exec, phones, phoneRecords, note, saveNote, backendBase, options, deps, say, innerCleanup,
               cleanupTimeoutMs: ADB_CLEANUP_TIMEOUT_MS, signal: abortController.signal,
             }),
           ], say, abortController.signal, stepErrorText);
@@ -313,14 +335,10 @@ async function runGuarded(
         ...DEFAULT_PHONE_CALL_TEST_BACKEND_OPTIONS,
         onDatabasePlanned: (database) => {
           note.database = database;
-          try {
-            holdBackend();
-          } catch (error) {
-            delete note.database;
-            throw error;
-          }
+          holdDatabase();
           plannedDb = database;
         },
+        onDatabaseCreating: holdDatabase,
         onProcessPlanned: holdBackend,
         onProcessStarted: (pid) => { backendPid = pid; recordProcess("backend", "Backend", pid, 0); },
       },
@@ -338,6 +356,8 @@ async function runGuarded(
       allLeftovers.push(...(await innerCleanup.runAll()));
     }
     allLeftovers.push(...(await outerCleanup.runAll()));
+    waitingForAdb = true;
+    await waitForAdb(adbCalls, deps.adbWaitMs ?? ADB_WAIT_MS, phoneName, say);
     if (allLeftovers.length > 0) {
       for (const item of allLeftovers) say(`Leftover: ${item.label}. Run: ${item.command}`);
       if (noteWritten) {

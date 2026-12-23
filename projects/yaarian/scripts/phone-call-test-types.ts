@@ -18,6 +18,10 @@ export interface PhoneCallTestDeps {
   env: NodeJS.ProcessEnv;
   nowMs: () => number;
   notePath: string;
+  /** Names the lock that only one run or --stop holds. Without it, the note's folder names it (tests). */
+  lockName?: string;
+  /** How long a run waits at its end for adb commands that are still out. */
+  adbWaitMs?: number;
   metroLogPath?: string;
   expectedApkSha256: string;
   print: (line: string) => void;

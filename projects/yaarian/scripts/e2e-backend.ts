@@ -62,6 +62,8 @@ export interface WithBackendOptions {
   callRingTimeoutSeconds?: string;
   liveKitTokenTtlSeconds?: string;
   onDatabasePlanned?: (database: string) => void | Promise<void>;
+  /** Called with the connection standing, directly before CREATE DATABASE; a throw sends none. */
+  onDatabaseCreating?: () => void;
   onProcessStarted?: (pid: number) => void | Promise<void>;
   /** Called directly before the server process is started; a throw starts none. */
   onProcessPlanned?: () => void;
@@ -107,12 +109,15 @@ export async function withBackend(
       adminUrl = new URL("/postgres", storage.DATABASE_URL).href;
       admin = createAdmin(adminUrl);
       admin.on?.("error", () => { adminLost = true; });
+      const failed = "backend not available: could not create isolated test database";
+      await admin.connect().catch(() => { throw new Error(failed); });
+      options.onDatabaseCreating?.();
       try {
-        await admin.connect();
         await admin.query(`CREATE DATABASE "${namespace}"`);
         database = namespace;
       } catch {
-        throw new Error("backend not available: could not create isolated test database");
+        // The answer can be lost after the database was made.
+        throw new Error(`${failed}; it may exist: ${namespace}`);
       }
       const launcher = fileURLToPath(new URL("./e2e-server.ts", import.meta.url));
       const env: NodeJS.ProcessEnv = {

@@ -25,7 +25,7 @@ function rig(at: (what: string) => ExecResult | Promise<ExecResult> | void = () 
   const lines: string[] = [];
   const ops: string[] = [];
   const ports = new Map<string, string>();
-  let interrupt = () => {};
+  const handlers = new Set<() => void>();
   const deps: PhoneCallTestDeps = {
     notePath: path,
     env: {},
@@ -52,10 +52,12 @@ function rig(at: (what: string) => ExecResult | Promise<ExecResult> | void = () 
       if (words.includes("--remove")) ports.delete(`${args[1]} ${args.at(-1)}`);
       return ok("34");
     }),
-    execLiveKit: async () => ok(),
+    execLiveKit: async (cmd) => (cmd === "start" && (ops.push("livekit"), at("livekit")), ok()),
     checkPort: async (port) => (at(`port ${port}`), port !== 8081),
     runWithBackend: async (run, options) => {
       await options!.onDatabasePlanned!("yaarian_e2e_" + "b".repeat(24));
+      at("connect");
+      options!.onDatabaseCreating?.();
       ops.push("database");
       at("migrations");
       (options as { onProcessPlanned: () => void }).onProcessPlanned();
@@ -67,11 +69,14 @@ function rig(at: (what: string) => ExecResult | Promise<ExecResult> | void = () 
     readFileSha256: async () => "hash",
     expectedApkSha256: "hash",
     measureStep: async () => (at("measure"), "not_measured"),
-    onSigint: (handler) => ((interrupt = handler), () => {}),
+    onSigint: (handler) => (handlers.add(handler), () => void handlers.delete(handler)),
   };
   const note = () => (readRunNote(path) as { note: RunNote }).note;
+  // Below a file, so that it cannot be written also before the first note.
   const unwritable = () => {
-    deps.notePath = join(path, "below-a-file");
+    const file = `${path}.in-the-way`;
+    writeFileSync(file, "");
+    deps.notePath = join(file, "note.json");
   };
   // Exactly the next write fails; a failing LiveKit stop makes the note be written again at the end.
   const failNextWrite = () => {
@@ -79,12 +84,13 @@ function rig(at: (what: string) => ExecResult | Promise<ExecResult> | void = () 
     Object.defineProperty(deps, "notePath", { get: () => (once ? ((once = false), join(path, "below-a-file")) : path) });
     deps.execLiveKit = async (cmd) => (cmd === "stop" ? bad() : ok());
   };
-  return { deps, lines, ops, ports, path, note, unwritable, failNextWrite, interrupt: () => interrupt() };
+  return { deps, lines, ops, ports, path, note, unwritable, failNextWrite, interrupt: () => [...handlers].forEach((handler) => handler()) };
 }
 
 /** The wait directly before each beginning, what would begin, and the force-stops that are then right. */
 const BEGINNINGS = [
   ["database", "port 6379", /^database$/, 0],
+  ["database, the connection standing,", "connect", /^database$/, 0],
   ["backend", "migrations", /^backend$/, 0],
   ["Metro", "port 8081", /^metro$/, 0],
   ["mapping", "FAKE_ONE reverse --list", /--no-rebind/, 0],
@@ -127,6 +133,261 @@ describe("a run that is stopping, or cannot write its note, begins nothing", () 
       },
     }), /held/);
     assert.equal(started, false);
+  });
+});
+
+/** An admin connection to Postgres that does what `on` says, and notes each query. */
+function admin(on: (at: "connect" | "query") => void) {
+  const queries: string[] = [];
+  const client = {
+    connect: async () => on("connect"),
+    query: async (sql: string) => {
+      queries.push(sql);
+      if (sql.startsWith("CREATE")) on("query");
+    },
+    end: async () => {},
+  };
+  return { queries, client };
+}
+
+/** The real `withBackend` in the rig, so that its own order of waits is what is tested. */
+function realBackend(r: ReturnType<typeof rig>, client: ReturnType<typeof admin>["client"]) {
+  r.deps.runWithBackend = (run, options) => withBackend(run, {
+    ...options,
+    createAdminClient: () => client,
+    spawnImpl: (() => assert.fail("no server may be started")) as never,
+  });
+}
+
+describe("every wait, and the database (F-T-039-905, 911, 1321, 1345)", () => {
+  const BEGUN = /^(livekit|database|backend|metro)$|--no-rebind| install |am start/;
+
+  it("Ctrl-C or an unwritable note at any wait of a run begins nothing more", async () => {
+    let waits = 0;
+    const notInstalled = (what: string) => (what.includes("pm list") ? ok() : undefined);
+    await runPhoneCallTest(START, rig((what) => (waits++, notInstalled(what))).deps);
+    assert.ok(waits > 30, String(waits));
+    for (let n = 0; n < waits; n++) {
+      for (const why of ["Ctrl-C", "no note"] as const) {
+        let count = 0;
+        let sent = Number.MAX_SAFE_INTEGER;
+        let where = "";
+        const r = rig((what) => {
+          if (count++ === n) {
+            [sent, where] = [r.ops.length, what];
+            if (why === "Ctrl-C") r.interrupt();
+            else r.unwritable();
+          }
+          return notInstalled(what);
+        });
+        await runPhoneCallTest(START, r.deps);
+        assert.deepEqual(r.ops.slice(sent).filter((op) => BEGUN.test(op)), [], `${why} at wait ${n}: ${where}`);
+      }
+    }
+  });
+
+  for (const why of ["Ctrl-C", "no note"] as const) {
+    it(`1321: ${why} while the database connection opens sends no CREATE`, async () => {
+      const r = rig();
+      const db = admin((at) => {
+        if (at === "connect") (why === "Ctrl-C" ? r.interrupt : r.unwritable)();
+      });
+      realBackend(r, db.client);
+      assert.equal(await runPhoneCallTest(START, r.deps), 1);
+      assert.deepEqual(db.queries, []);
+    });
+  }
+
+  it("1345: a lost answer to CREATE keeps the name, says it may be there, and --stop drops it", async () => {
+    const r = rig();
+    const db = admin((at) => {
+      if (at === "query") throw new Error("Connection terminated unexpectedly");
+    });
+    realBackend(r, db.client);
+    assert.equal(await runPhoneCallTest(START, r.deps), 1);
+    const name = /"(yaarian_e2e_[0-9a-f]{24})"/.exec(db.queries[0]!)![1]!;
+    assert.equal(r.note().database, name);
+    assert.ok(r.lines.some((line) => line.startsWith(`Leftover: Database ${name} (perhaps there`)), r.lines.join("\n"));
+    const dropped: string[] = [];
+    r.deps.dropDatabase = async (database) => void dropped.push(database);
+    assert.equal(await runPhoneCallTest({ mode: "stop" }, r.deps), 0);
+    assert.deepEqual(dropped, [name]);
+  });
+
+  it("1345: a connection that never stood leaves no database behind", async () => {
+    const r = rig();
+    realBackend(r, admin((at) => {
+      if (at === "connect") throw new Error("refused");
+    }).client);
+    assert.equal(await runPhoneCallTest(START, r.deps), 1);
+    assert.equal(r.note().stopped, true);
+    assert.ok(r.lines.some((line) => line.includes("could not reach shared Postgres")));
+  });
+});
+
+describe("a port that another program took (F-T-039-1341)", () => {
+  it("is not removed after adb refused to take it", async () => {
+    const r = rig((what) => {
+      if (!what.startsWith("-s FAKE_ONE reverse --no-rebind tcp:8081")) return undefined;
+      r.ports.set("FAKE_ONE tcp:8081", "tcp:8081");
+      return { ...bad(), stderr: "adb: error: cannot rebind existing socket\n" };
+    });
+    assert.equal(await runPhoneCallTest(START, r.deps), 1);
+    assert.deepEqual([...r.ports.keys()], ["FAKE_ONE tcp:8081"]);
+    assert.ok(r.lines.some((line) => line.includes("something else mapped it just now")), r.lines.join("\n"));
+  });
+});
+
+/** A note with one phone that has the app open and two ports, as after a run that was killed. */
+function leftBehind(r: ReturnType<typeof rig>) {
+  const salt = "0".repeat(32);
+  const reversePorts = [3000, 8081].map((phonePort) => ({ phonePort, hostPort: phonePort }));
+  const phones = [{ fingerprint: phoneFingerprint(salt, "FAKE_ONE"), appOpened: true, reversePorts }];
+  writeRunNote(r.path, { version: 1, startedAt: "2026-12-23T15:04:00", phoneSalt: salt, phones });
+  r.ports.set("FAKE_ONE tcp:3000", "tcp:3000").set("FAKE_ONE tcp:8081", "tcp:8081");
+}
+
+/** The folder of the note refuses every write from now on; reading still works. */
+const lock = (r: ReturnType<typeof rig>) => chmodSync(join(r.path, ".."), 0o500);
+const unlock = (r: ReturnType<typeof rig>) => chmodSync(join(r.path, ".."), 0o700);
+const acts = (ops: string[]) => ops.filter((op) => /force-stop|--remove/.test(op));
+
+describe("--stop acts only when it can write down what it did (F-T-039-1344)", () => {
+  it("says from when the run was before it touches a phone", async () => {
+    const r = rig((what) => {
+      if (what.includes("force-stop")) assert.ok(r.lines.some((line) => line.includes("run that began 2026-12-23 15:04")), r.lines.join("\n"));
+    });
+    leftBehind(r);
+    assert.equal(await runPhoneCallTest({ mode: "stop" }, r.deps), 0);
+    assert.equal(acts(r.ops).length, 3);
+  });
+
+  it("is not ended by Ctrl-C while a command to a phone is out, and says so", async () => {
+    const r = rig((what) => {
+      if (what.includes("force-stop")) r.interrupt();
+    });
+    leftBehind(r);
+    assert.equal(await runPhoneCallTest({ mode: "stop" }, r.deps), 0);
+    assert.ok(r.lines.some((line) => line.includes("--stop is cleaning up the phones and ends by itself")), r.lines.join("\n"));
+  });
+
+  for (const [at, sent, said] of [
+    ["before anything", 0, /so --stop changed nothing/],
+    ["devices", 0, /Already done on the phones: nothing\. Check/],
+    ["force-stop", 1, /Already done on the phones: closed the app on phone 1\. The note does not show the last/],
+    ["--remove tcp:3000", 2, /closed the app on phone 1, removed port 3000 on phone 1\. The note does not show the last/],
+  ] as const) {
+    it(`stops at the first write that fails: ${at}`, async () => {
+      const r = rig((what) => {
+        if (what.includes(at)) lock(r);
+      });
+      leftBehind(r);
+      if (at === "before anything") lock(r);
+      try {
+        assert.equal(await runPhoneCallTest({ mode: "stop" }, r.deps), 1);
+      } finally {
+        unlock(r);
+      }
+      assert.equal(acts(r.ops).length, sent, r.ops.join("\n"));
+      assert.ok(r.lines.some((line) => said.test(line)), r.lines.join("\n"));
+      assert.notEqual(r.note().stopped, true);
+    });
+  }
+});
+
+describe("one phone belongs to one run (F-T-039-1322, 1342, 1343)", () => {
+  const computer = () => `test-${process.pid}-${Math.random().toString(36).slice(2)}`;
+
+  it("an old note of another folder does not close a run that is going", async () => {
+    const lockName = computer();
+    let end: () => void = () => {};
+    let reached: () => void = () => {};
+    const measuring = new Promise<void>((done) => (reached = done));
+    const live = rig();
+    live.deps.lockName = lockName;
+    live.deps.measureStep = () => new Promise((done) => ((end = () => done("not_measured")), reached()));
+    const running = runPhoneCallTest(START, live.deps);
+    await measuring;
+    const old = rig();
+    old.deps.lockName = lockName;
+    leftBehind(old);
+    assert.equal(await runPhoneCallTest({ mode: "stop" }, old.deps), 1);
+    assert.deepEqual(old.ops, []);
+    assert.match(old.lines.join("\n"), /perhaps from another folder/);
+    const second = rig();
+    second.deps.lockName = lockName;
+    assert.equal(await runPhoneCallTest(START, second.deps), 1);
+    assert.deepEqual(second.ops, []);
+    end();
+    await running;
+  });
+
+  /** A run whose removal of the last port is sent and not answered until `answer` is called. */
+  function hungRemoval(lockName: string) {
+    const timer = globalThis.setTimeout;
+    let expire = () => {};
+    let answer: () => void = () => {};
+    let sent: () => void = () => {};
+    const hung = new Promise<void>((done) => (sent = done));
+    globalThis.setTimeout = ((fn: () => void, ms?: number) => {
+      if (ms === ADB_CLEANUP_TIMEOUT_MS) expire = fn;
+      return timer(fn, ms);
+    }) as typeof setTimeout;
+    let first = true;
+    const r = rig((what) => {
+      if (!first || !what.startsWith("-s FAKE_ONE reverse --remove")) return undefined;
+      first = false;
+      globalThis.setTimeout = timer;
+      expire();
+      sent();
+      return new Promise<ExecResult>((done) => (answer = () => done(ok())));
+    });
+    r.deps.lockName = lockName;
+    return { r, hung, answer: () => answer() };
+  }
+
+  it("1342: keeps the computer until a command that was sent has come back, also over Ctrl-C", async () => {
+    const lockName = computer();
+    const { r, hung, answer } = hungRemoval(lockName);
+    let ended = false;
+    const running = runPhoneCallTest(START, r.deps).then((code) => ((ended = true), code));
+    await hung;
+    await new Promise((done) => setTimeout(done, 50));
+    r.interrupt();
+    r.interrupt();
+    await new Promise((done) => setTimeout(done, 50));
+    const next = rig();
+    next.deps.lockName = lockName;
+    assert.equal(await runPhoneCallTest(START, next.deps), 1);
+    assert.deepEqual(next.ops, []);
+    assert.equal(ended, false);
+    assert.match(r.lines.join("\n"), /Waiting for a command to phone 1, at most 65 s/);
+    assert.equal(r.lines.filter((line) => line.startsWith("Still waiting for a command to a phone")).length, 2);
+    answer();
+    assert.equal(await running, 1);
+    assert.doesNotMatch(r.lines.join("\n"), /perhaps still coming/);
+  });
+
+  it("1342: a command that never comes back is named when the wait ends", async () => {
+    const { r } = hungRemoval(computer());
+    r.deps.adbWaitMs = 20;
+    assert.equal(await runPhoneCallTest(START, r.deps), 1);
+    assert.match(r.lines.join("\n"), /to phone 1 has not come back and is perhaps still coming: adb reverse --remove tcp:17881\./);
+  });
+});
+
+describe("the warning about a token (F-T-039-1346)", () => {
+  it("is shown also when stopping Docker fails, by the run and by --stop", async () => {
+    const stderr = "WARNING: saved log contains 2 line(s) matching a token — do not share this file: x\nERROR: docker stop did not finish; container 0123456789ab may still run.";
+    const r = rig();
+    r.deps.execLiveKit = async (cmd) => (cmd === "stop" ? { ...bad(), stderr } : ok());
+    const warned = () => r.lines.splice(0).filter((line) => line.includes("holds 2 line(s) with a token")).length;
+    assert.equal(await runPhoneCallTest(START, r.deps), 1);
+    assert.equal(warned(), 1);
+    // Metro has ended with the run.
+    r.deps.readProcessStartTime = () => null;
+    assert.equal(await runPhoneCallTest({ mode: "stop" }, r.deps), 1);
+    assert.equal(warned(), 1);
   });
 });
 
@@ -184,6 +445,8 @@ describe("1183: a clean-up step whose time is up does nothing more", () => {
         expire();
         return promise;
       });
+      // The answer comes only after the run has given up waiting for it.
+      r.deps.adbWaitMs = 10;
       try {
         assert.equal(await runPhoneCallTest(START, r.deps), 1);
       } finally {

@@ -205,7 +205,7 @@ export async function addReverseMapping(
   phonePort: number,
   hostPort: number,
   execAdb: ExecAdb,
-): Promise<boolean> {
+): Promise<"added" | "refused" | "unknown"> {
   const res = await execAdb(adb, [
     "-s",
     phone.serial,
@@ -214,7 +214,9 @@ export async function addReverseMapping(
     `tcp:${phonePort}`,
     `tcp:${hostPort}`,
   ]);
-  return res.ok;
+  if (res.ok) return "added";
+  // adbd's answer to --no-rebind for a port that is taken. Any other failure may have mapped it.
+  return res.stderr.includes("cannot rebind existing socket") ? "refused" : "unknown";
 }
 
 export async function removeReverseMapping(

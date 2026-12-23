@@ -81,6 +81,8 @@ export function createDefaultDeps(defaults: {
     env: process.env,
     nowMs: () => Date.now(),
     notePath: defaults.notePath,
+    // One for all folders of this computer: two runs would use the same phones.
+    lockName: "computer",
     metroLogPath: METRO_LOG_PATH,
     expectedApkSha256: defaults.expectedApkSha256,
     print: (line) => process.stdout.write(`${line}\n`),

@@ -56,6 +56,9 @@ export function backendLeftoversFromError(error: unknown, plannedDb?: string, ba
   if (plannedDb !== undefined && messages.some((m) => m.includes(`could not drop run-owned test database ${plannedDb}`))) {
     found.push({ label: `Database ${plannedDb}`, command: STOP_CMD });
   }
+  if (plannedDb !== undefined && messages.some((m) => m.includes(`it may exist: ${plannedDb}`))) {
+    found.push({ label: `Database ${plannedDb} (perhaps there: Postgres did not confirm that it was made)`, command: STOP_CMD });
+  }
   return found;
 }
 
@@ -63,6 +66,9 @@ export function formatBackendStepFailure(error: unknown): string {
   const message = error instanceof Error ? error.message : "";
   if (message.includes("could not allocate a local HTTP port")) {
     return "could not allocate a local port for the backend. Close unused servers and try again.";
+  }
+  if (message.includes("it may exist: ")) {
+    return "Postgres did not confirm that the test database was made. Check that the local stack runs, then run --stop.";
   }
   if (message.includes("could not create isolated test database")) {
     return "could not reach shared Postgres on 127.0.0.1:5432. Start the local stack and try again.";
