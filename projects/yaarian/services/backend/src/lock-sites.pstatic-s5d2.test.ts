@@ -232,8 +232,62 @@ describe("T-048 S3a: the replacement key and the exclusive account key", () => {
     ["casts", "calls/routes.ts", taking("0::int, $1::int")],
     ["an exclusive account key beside the replacement key", "auth/replace.ts", taking("0, $1")],
     ["the replacement key elsewhere", "db.ts", taking("0, 0")],
+    ["a key passed as two values", "chat.ts", taking("$1, $2")],
+    ["two values with casts", "db.ts", taking("$1::int, $2::int")],
+    ["a value and a column (F-T-048-166)", "chat.ts", taking("$1, a.lock_seq")],
+    ["two columns", "chat.ts", taking("a.lock_seq, b.lock_seq")],
+    ["a CAST of a value", "chat.ts", taking("CAST($1 AS int), $2")],
+    ["a negated value outside its helper", "chat.ts", taking("-$1::int, $2::int")],
+    ["upper case", "chat.ts", taking("0, 0", "PG_ADVISORY_XACT_LOCK")],
   ])("rejects %s", (_, file, code) => {
     expect(found(append(file, code))).toEqual([file]);
+  });
+
+  it.each(["$1, $2", "$1::int, lock_seq"])("rejects the key (%s) in the status helper (F-T-048-203)", (key) => {
+    expect(found(mutate("db.ts", "xact_lock(0, lock_seq)", `xact_lock(${key})`))).toEqual(["db.ts"]);
+  });
+
+  // F-T-048-141 with the spellings of the earlier reviews (124, 166, 203): each one appended as a new function.
+  const appended = (file: string, call: string, key: string) =>
+    append(file, `export async function other(db: never) { await db.query(\`SELECT ${call}(${key})\`, [1]); }`);
+  const EXCLUSIVE = "pg_advisory_xact_lock";
+  const SHARED = "pg_advisory_xact_lock_shared";
+
+  it.each([
+    [EXCLUSIVE, "0, 0"], ["PG_ADVISORY_XACT_LOCK", "0, 0"], ["Pg_Advisory_Xact_Lock", "0, $1"],
+    ["PG_ADVISORY_XACT_LOCK", "0, $1"], [EXCLUSIVE, "0 ::int, $1"], [EXCLUSIVE, "0:: int, $1"],
+    [EXCLUSIVE, "0 :: int4, 0 ::int"], [EXCLUSIVE, "0, $1"], [EXCLUSIVE, "0, lock_seq"],
+    [SHARED, "0, 0"], [SHARED, "0 ::int, 0:: int"], ["PG_ADVISORY_XACT_LOCK_SHARED", "0, 0"],
+    ["pg_try_advisory_xact_lock", "0, 0"], ["pg_try_advisory_xact_lock_shared", "0, 0"],
+    ["PG_TRY_ADVISORY_XACT_LOCK", "0, $1"], ["pg_catalog.pg_advisory_xact_lock", "0, 0"],
+    [EXCLUSIVE, "$1, $2"], ["pg_try_advisory_xact_lock", "$1, $2"], [EXCLUSIVE, "${ZERO}, 0"],
+    [EXCLUSIVE, "${a}, ${b}"], [EXCLUSIVE, "${f(a, b)}, 0"], [EXCLUSIVE, "a.lock_seq, b.lock_seq"],
+    [EXCLUSIVE, "0, a.lock_seq"], [EXCLUSIVE, "$1, a.lock_seq"], [EXCLUSIVE, "CAST($1 AS int), $2"],
+    [EXCLUSIVE, "least($1, $2), 5"], [EXCLUSIVE, "(0), 0"], [EXCLUSIVE, "/* c */ 0, 0"], [EXCLUSIVE, "'0', '0'"],
+    [EXCLUSIVE, "- 0, 0"], [EXCLUSIVE, "(SELECT lock_seq FROM accounts WHERE id = $1), 0"],
+  ])("refuses %s(%s) in another file", (call, key) => {
+    expect(found(appended("chat.ts", call, key))).toContain("chat.ts");
+  });
+
+  it("refuses a key of two values that is written outside every function", () => {
+    expect(found(append("chat.ts", 'const TAKE = "SELECT pg_advisory_xact_lock($1, $2)";'))).toEqual(["chat.ts"]);
+  });
+
+  // A session lock shares its keys with the transaction locks, so S0-5 has to read it in any letter case too.
+  it.each(["PG_ADVISORY_LOCK", "PG_ADVISORY_LOCK_SHARED", "PG_TRY_ADVISORY_LOCK", "Pg_Advisory_Unlock_All"])(
+    "refuses the session form %s", (call) => {
+      expect(s0Violations(appended("chat.ts", call, "0, 0")).map(({ rule }) => rule.slice(0, 4))).toContain("S0-5");
+    });
+
+  it.each([
+    ["chat.ts", SHARED, "0, $1"], ["chat.ts", SHARED, "0 ::int, lock_seq"], ["chat.ts", SHARED, "$1, $2"],
+    ["chat.ts", "PG_ADVISORY_XACT_LOCK_SHARED", "0, $1"], ["auth/replace.ts", SHARED, "0, 0"],
+    ["chat.ts", EXCLUSIVE, "786195022"], ["chat.ts", EXCLUSIVE, "hashtext($1)"],
+    ["chat.ts", EXCLUSIVE, "hashtextextended($1, 0)"], ["chat.ts", EXCLUSIVE, "($1)::bigint"],
+    ["chat.ts", EXCLUSIVE, "(least($1, $2))::bigint"],
+  ])("allows in %s %s(%s)", (file, call, key) => {
+    // These rules only: S0-1 takes the first function with a shared account key for the key function, wherever it stands.
+    expect(found(appended(file, call, key))).toEqual([]);
   });
 
   it("rejects the replacement key in the status helper, and allows the shared account key anywhere", () => {

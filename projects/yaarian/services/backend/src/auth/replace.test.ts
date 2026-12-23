@@ -152,6 +152,32 @@ describe.skipIf(skipDbTests)("T-048 S3a: a phone may close its old account and m
     expect(await signedIn(second)).toBe(200);
   });
 
+  // F-T-048-142: the sign-in was still good when it was checked, and the account is closed before the profile is read.
+  it("refuses a read of the own profile as an ended sign-in when the handle is taken over under it", async () => {
+    const phone = randomUUID();
+    const first = await created(phone);
+    await use(first);
+    const confirmed = await asked(phone);
+    const query = db.pool.query.bind(db.pool) as (...args: unknown[]) => Promise<unknown>;
+    let isReplaced = false;
+    const spy = vi.spyOn(db.pool, "query").mockImplementation((async (...args: unknown[]) => {
+      if (!isReplaced && String(args[0]).includes("AND profile_set")) {
+        isReplaced = true;
+        await created(phone, first.handle, confirmed);
+      }
+      return query(...args);
+    }) as never);
+    try {
+      const during = await call(first, "GET", "/v1/me/profile");
+      expect(isReplaced).toBe(true);
+      const after = await call(first, "GET", "/v1/me/profile");
+      expect([during.statusCode, during.json()]).toEqual([401, { error: "unauthorized" }]);
+      expect([during.statusCode, during.json()]).toEqual([after.statusCode, after.json()]);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it("replaces a never-used account without a question, with the same handle, also after five lost replies", async () => {
     const phone = randomUUID();
     const name = handle();
