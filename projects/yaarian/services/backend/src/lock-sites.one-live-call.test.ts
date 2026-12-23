@@ -79,4 +79,10 @@ describe("S0-12: calls INSERT and state UPDATE sites", () => {
       `${text}\nasync function helper(db: { query: (sql: string) => unknown }) { await db.query("UPDATE calls SET room_ready_at = NULL WHERE id = $1 AND state = 'accepted'"); }\n`);
     expect(s012(changed)).toEqual([]);
   });
+
+  it("ignores missing known S3b UPDATEs when the source set does not contain calls/routes.ts", () => {
+    const subset = production();
+    subset.delete("calls/routes.ts");
+    expect(s012(subset)).toEqual([]);
+  });
 });

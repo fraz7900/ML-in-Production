@@ -622,7 +622,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       }
     }
     for (const entry of KNOWN_S3B) {
-      if (!seenS3b.has(`${entry.file}:${entry.name}`)) {
+      if (sources.has(entry.file) && !seenS3b.has(`${entry.file}:${entry.name}`)) {
         out.push({ rule: `S0-12b known ${entry.why} UPDATE missing (${entry.name})`, file: entry.file, line: 0, text: entry.name });
       }
     }
