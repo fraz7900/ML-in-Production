@@ -1,10 +1,9 @@
 /**
  * @jest-environment node
  *
- * Reproductions for the Opus round-1 review of PR #194 (head 7a2ff544). Copy to `apps/mobile/__tests__/` and run with jest.
- * On that head: 61, 62 and 64 are RED. The two tests of 63 are GREEN
- * on the head; each turns RED for one mutant the PR's own tests do not notice (SDK disconnect before the stop; `connected`
- * hidden by `closed`).
+ * Regression tests for the Opus round-1 review of PR #194.
+ * F-T-039-62 to F-T-039-64 are regression tests. F-T-039-61 pins a known limit (`liveKitMedia.ts` returns early on a
+ * mute requested while publish is pending) and must be reversed when `liveKitMedia.ts` is fixed in T-039 S5.
  */
 import { createAudioQueue } from "../src/calls/audioQueue";
 import { createLiveKitMedia } from "../src/calls/liveKitMedia";

@@ -16,8 +16,8 @@ export interface SdkRoomLike extends Pick<PublicationRoom, "on" | "off"> {
 export interface SdkMediaRoom extends MediaRoom {
   /**
    * The transport and remote port of the connection this phone publishes on, or null when unknown. It says nothing about
-   * the receiving connection. A transport reading is not proof that audio flows: bytes sent and received are checked
-   * separately.
+   * the receiving connection. A transport reading is not proof that audio flows: bytes sent and received must be
+   * checked separately; the app does not do this yet.
    */
   readPublishTransport(): Promise<SelectedTransport | null>;
 }
