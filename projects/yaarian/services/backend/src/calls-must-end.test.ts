@@ -4,7 +4,7 @@ import type { Pool, PoolClient } from "pg";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "./app.js";
-import { mustEndPasses } from "./calls/must-end.js";
+import { mustEndPasses, startMustEnd } from "./calls/must-end.js";
 import { RateLimiter } from "./limits.js";
 import { idleMedia } from "./pair-lock-harness.js";
 import type { Services } from "./services.js";
@@ -238,5 +238,37 @@ describe.skipIf(skipDbTests)("T-041 S5c1 the loop ends what may not go on (requi
     await passes(suite.pool, stop.signal)();
     expect((await row(second)).state).toBe("accepted");
     await pass();
+  });
+
+  // F-T-041-1223.
+  it("a pass that hangs is never joined by a second one, and the close waits for it", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    try {
+      let asked = 0;
+      let answer: (list: { rows: [] }) => void = () => undefined;
+      const hanging = { query: () => { asked++; return new Promise((resolve) => { answer = resolve; }); } } as unknown as Pool;
+      const loop = startMustEnd(services(hanging), () => undefined);
+      vi.advanceTimersByTime(30_000);
+      let closed = false;
+      const closing = loop.close().then(() => { closed = true; });
+      await new Promise((resolve) => setImmediate(resolve));
+      expect([asked, closed]).toEqual([1, false]);
+      answer({ rows: [] });
+      await closing;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("a kind whose switch row is missing counts as off; a friend call does not care", async () => {
+    const [practice, friend] = [await people.practiceCall(), await people.friendCall("accepted")];
+    await suite.pool.query("DELETE FROM call_kind_switches WHERE kind = 'practice'");
+    try {
+      await pass();
+      expect(await row(practice)).toEqual({ state: "ended", end_kind: "staff" });
+      expect((await row(friend)).state).toBe("accepted");
+    } finally {
+      await suite.pool.query("INSERT INTO call_kind_switches (kind, enabled) VALUES ('practice', true)");
+    }
   });
 });
