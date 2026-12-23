@@ -172,6 +172,9 @@ function sqlStatements(code: string): Array<{ text: string; start: number; end: 
   return out;
 }
 
+// F-T-029-2721: what S5d-2 refuses on a literal that names accounts, without reading any table. LOCK BOTH is never SQL.
+const LOCK_WORDS = /(?:\b|\d)FOR\b.*\b(?:UPDATE|SHARE)\b|\bLOCK\b(?!\s+BOTH\b)/i;
+
 // A name may stand for several tables (an alias reused in a subquery, F-T-029-2661 and 2682): all of them are kept.
 type Aliases = Map<string, string[]>;
 function addAlias(aliases: Aliases, name: string, table: string): void {
@@ -519,8 +522,12 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   // S5d-2 (T-029, P-static): backend-wide rule. No production file takes an explicit account row lock (except S0-1's reviewed
   // own-row FOR NO KEY UPDATE sites), a table LOCK touching accounts, DELETE FROM accounts, INSERT INTO accounts ... ON CONFLICT
   // DO UPDATE, or any deleted account-lock helper (or alias), directly or through any callee including deliver() callbacks.
-  // Textual limits (D-207): statements split across literals, dynamic SQL, MERGE, TRUNCATE accounts, duplicate callee names,
-  // `(DELETE FROM accounts` and `(INSERT INTO accounts ... ON CONFLICT ... DO UPDATE` in a CTE, a comma join that follows a
+  // For a row-lock clause or LOCK on accounts, S5d-2 reads no tables: one literal with both is refused. Unseen (D-207): SQL split
+  // over several literals (a template with a nested template counts as several) or built at run time, a name spelled with
+  // character escapes, a lock through a view or SQL function that does not name accounts, and a literal after a regex literal
+  // that contains a quote in the same function. DELETE, upsert, MERGE and TRUNCATE keep the limits below.
+  // Textual limits of the other rules and of DELETE and upsert (D-207): statements split across literals, dynamic SQL, MERGE,
+  // TRUNCATE accounts, duplicate callee names, `(DELETE FROM accounts` and `(INSERT INTO accounts ... ON CONFLICT ... DO UPDATE` in a CTE, a comma join that follows a
   // bracketed FROM item inside a CTE or subquery (commas after one count only at depth 0), commas after `JOIN ... ON`,
   // `FROM (accounts a JOIN ...)`, and SQL comments inside `FOR UPDATE` are not parsed.
   // Also not parsed (F-T-029-2621), here and in the other rules that look for a table LOCK (S0-9, S0-11, S5b-1, S5c-1, S5d-1): a LOCK
@@ -528,11 +535,17 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   // template), and what follows a starred table (the alias in `FROM accounts* a ... FOR UPDATE OF a`, or later list items).
   if (!legacyFixture) {
     const deletedHelpers = new Set([...DELETED_ACCOUNT_HELPERS, ...aliasesOf(DELETED_ACCOUNT_HELPERS)]);
+    // The whole literal is judged, so no ';' can part the lock from the name; only the own-row statement itself is exempt.
+    const locksAccounts = (code: string, segment?: Segment) => sqlStatements(code).some(({ text, start, end }) => {
+      const raw = code.slice(start + 1, end - 1).replace(/\\[nrtfv]|[\\"\s]/g, " ");
+      return LOCK_WORDS.test(raw) && /\baccounts\b/i.test(raw)
+        && !(segment && rowLocks(text, start, end).some((lock) => isOwnRow(segment, code, lock)));
+    });
     const violatesGlobal = (segment: Segment) => {
-      const { code, locks } = segmentLocks(segment);
+      const code = stripComments(segment.text);
       return callees(segment, stripComments).some((name) => deletedHelpers.has(name))
         || sqlStatements(code).some(({ text }) => ACCOUNT_GLOBAL_WRITE.test(text))
-        || locks.some((lock) => lock.tables.includes("accounts") && !isOwnRow(segment, code, lock));
+        || locksAccounts(code, segment);
     };
     for (const [file, source] of sources) {
       const code = stripComments(source);
@@ -540,9 +553,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       const globalSql = sqlStatements(code).some(({ text }) => ACCOUNT_GLOBAL_WRITE.test(text));
       const fileSegments = all.filter((segment) => segment.file === file);
       const prefix = fileSegments.length === 0 ? code : stripComments(source.split("\n").slice(0, fileSegments[0]!.line - 1).join("\n"));
-      const moduleLock = sqlStatements(prefix).some(({ text, start, end }) =>
-        rowLocks(text, start, end).some((lock) => lock.tables.includes("accounts")));
-      if (named || globalSql || moduleLock || fileSegments.some((segment) => reaches(segment, violatesGlobal, stripComments))) {
+      if (named || globalSql || locksAccounts(prefix) ||fileSegments.some((segment) => reaches(segment, violatesGlobal, stripComments))) {
         out.push({ rule: "S5d-2 backend code takes no explicit account row lock (except S0-1 own-row NKU), DELETE, LOCK, upsert or deleted helper", file, line: 0, text: file });
       }
     }
