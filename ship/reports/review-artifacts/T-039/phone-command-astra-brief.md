@@ -1,3 +1,13 @@
+# The phone test command as a whole: SECOND round, after fix pass 1 (read this first)
+
+- **The head is now `65d3780e`** (branch `agent/T-039-s4-4f-b-recovery`), your object `15400159..65d3780e`, above all the pass `b0c9cdb2..65d3780e`: S4.4f-a (`948e9058`: 901, 906, 908, 909, 913; `dfd71cfb` below it only moves code) and S4.4f-b (902 to 905, 907, 910 to 912). Texts: `pr-t039-s4-4f-a-body.md`, `pr-t039-s4-4f-b-body.md`. The findings of round 1: F-T-039-901 to 913 in `data/reviews/phone-command-astra-r1.json`, its checks in `phone-command-astra-r1/checks.mjs`; the brief of the pass: `s4-4f-brief.md`; D-428.
+- **Judge first:** is each of the thirteen closed, tried by yourself? Then: what did the pass break? Then the rest of the brief below, as a sample.
+- **The lesson of round 1:** the doubles were kinder than the real tools. For each double that you meet: what does the real tool do (adb, Android's shell and package manager, Docker, Metro), and would the test still be green?
+- Known and coming next, not findings: F-T-039-1041 to 1045; `/bin/sh` is not Android's shell and `toybox nc` has not run on a real phone.
+- After this round an open MAJOR goes to the user as a question; judge neither harder nor softer because of it.
+
+---
+
 # The phone test command as a whole (T-039: #204, S4.4a, S4.4b, S4.4e, S4.4c): one quality review before a person uses it
 
 **Read-back first (D-283).** Answer five short lines (goal; the larger feature; what must not be touched; what depends on this; what you do not know), then STOP until the orchestrator replies.
