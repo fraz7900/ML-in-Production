@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-032",
+  "verdict": "PASS",
+  "reviewed_head": "ead56b26bc07df11c5ee95fc3b45941468b5b47f",
+  "base": "661dff314bb815b2eda843082c960391b7faf140",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "d7b8a047-19ec-497a-9aeb-532f3555a00b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T00:01:44.630715+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS, round 2 delta review at head ead56b26 (delta 7f67b7b7..ead56b26: backend.test.ts, 3 lines added, none removed or changed). F-T-032-1 is fixed: the discovery test now fails when the server ignores the languages filter and passes at head. No new findings.",
+    "findings": [
+      {
+        "id": "F-T-032-1",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/backend.test.ts",
+        "line": 464,
+        "title": "The multi-filter backend test passes when the server ignores the languages filter",
+        "evidence": "The fix adds an account with interests ['cricket'] and languages ['es'] before the multi-filter request and asserts that it is not in multiItems. At head: 'npx vitest run src/backend.test.ts' gives 86 passed. Mutant (profiles.ts, 'cardinality($4::text[]) = 0' changed to '>= 0', which disables the languages filter): 'seeds 32 profiles and filters stable discovery pages by catalog, blockers and self' fails at line 464 in 3 runs of 3 (2 with only that test, 1 with the whole file, where the other 85 pass). In round 1 the same mutant passed 3 runs of 3.",
+        "test": "data/pr174-opus/paging.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
