@@ -12,6 +12,14 @@ export interface CaptureTrack {
   onChange(listener: () => void): () => void;
 }
 
+/**
+ * What the real room needs to publish a capture track: the raw audio track the bridge owns. Only the room wrapper reads
+ * it. A capture bridge declares this as its return type; the room refuses, and stops, a track without it.
+ */
+export interface PublishableCaptureTrack extends CaptureTrack {
+  readonly mediaStreamTrack: MediaStreamTrack;
+}
+
 /** The room's view of the one publication this call owns. */
 export interface RoomPublication {
   readonly kind: "audio" | "video";
