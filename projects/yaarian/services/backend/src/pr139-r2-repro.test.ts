@@ -11,6 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { enforceEraBarrier, readServingEra } from "./consent/era.js";
 import { CHILD_TIMEOUT_MS, lockWait, running } from "./pr139-lock-wait.js";
+import { expectEraLimitsWithin, recordingPool } from "./recording-pool.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 type Suite = Awaited<ReturnType<typeof isolatedDatabase>>;
@@ -60,10 +61,12 @@ describe.skipIf(skipDbTests)("PR #139 round-2 reproductions (requires compose; Y
       await connection.query("BEGIN");
       await readServingEra(connection, 1);
       // The row stays held, so a barrier that waits for it fails at any budget; 5 s is room for a slow connection.
-      const result = await enforceEraBarrier(suite.pool, 1, { lockTimeoutMs: 5_000 })
+      const recorded = recordingPool(suite.pool);
+      const result = await enforceEraBarrier(recorded.pool, 1, { lockTimeoutMs: 5_000 })
         .then(value => JSON.stringify(value), (error: Error & { cause?: { code?: string } }) =>
           `${error.constructor.name} ${error.message} cause=${error.cause?.code}`);
       expect(result).toBe(JSON.stringify({ era: 1, reset: false }));
+      expectEraLimitsWithin(recorded.checkouts, 5_000);
     } finally {
       await connection.query("ROLLBACK");
       connection.release();
