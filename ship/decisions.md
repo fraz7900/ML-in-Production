@@ -5267,3 +5267,10 @@ six are the recommended options"). The operator's message, quoted:
 - Helium searched for the cause of one 503 in consent-notice.test.ts under heavy load: 15 more runs, none failed. The reason that is left: the server gives up after 2 s in total (1 s for a lock), and the computer was busy with several agents.
 - The test stays strict (200 expected, no retry). If it fails on GitHub, that is looked at, not hidden.
 - Backlog, critical area: a fixed log code for each 503 reason (admission, session lookup, budget), without ids, so that the next one can be explained. And: a person whose friend changes the same setting at the same moment can get this 503; the app should then try once more.
+
+## D-330 (2026-12-23, 04:34 EST): orchestrator (spec owner): when the app may try to renew a sign-in again (changes D-294, F-T-033-302)
+
+- D-294 counted the hour between two attempts by elapsed time only. That clock stands still while a phone sleeps, so a phone that is hardly used can miss the last renewal, and there is no account recovery.
+- Now: an attempt is allowed when EITHER the elapsed clock OR the phone's date says that an hour has passed. A date set back cannot block it (the reason for D-294); a date set forward costs at most one extra attempt each time.
+- Built as T-033 S3b, on top of #200, so that #200 itself does not change and keeps its two reviews. Calls and practice calls are not affected.
+- Exception to D-237 (Helium first): Gemini has 20% of its week left until Dec 28, 22:00. The slice goes to a Sonnet on claude-default, which has room.
