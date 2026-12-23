@@ -23,6 +23,7 @@ import { createLogging } from "./logging.js";
 import { registerProfiles } from "./profiles.js";
 import { joinChecker } from "./rooms/join-check.js";
 import { liveKitMedia, retryRoomCleanup } from "./rooms/media.js";
+import { createOccupancy, startOccupancy } from "./rooms/occupancy.js";
 import { registerRooms } from "./rooms/routes.js";
 import { startSweep } from "./rooms/sweep.js";
 import { buildWebhookApp } from "./rooms/webhook.js";
@@ -144,6 +145,9 @@ export function buildApp(options: Options = {}) {
     media: options.media ?? liveKitMedia(config),
     warnRoomCleanup: logging.warnRoomCleanup,
     warnUnpersistedRemoval: logging.warnUnpersistedRemoval,
+    warnOccupancySlow: logging.warnOccupancySlow,
+    // Shared by the loop and the join check's arrival hook (T-041 S4d).
+    ...(config.CALL_OCCUPANCY_ENABLED ? { occupancy: createOccupancy() } : {}),
   };
   const admit = registerAdmission(app, pools, config.DB_VIEWER_SLOTS);
   app.get("/health", async () => ({ ok: true }));
@@ -207,6 +211,7 @@ export function buildApp(options: Options = {}) {
   let maintenance: Promise<void> | undefined;
   let sweep: ReturnType<typeof startSweep> | undefined;
   let noticeTimer: NodeJS.Timeout | undefined;
+  let occupancyLoop: ReturnType<typeof startOccupancy> | undefined;
   if (options.maintenance) {
     app.addHook("onReady", async () => {
       await redis.ping();
@@ -228,6 +233,9 @@ export function buildApp(options: Options = {}) {
       if (config.LIVEKIT_SWEEP_ENABLED) {
         sweep = startSweep(maintenanceServices, { retain: removals.retain }, () => logging.logger.error("sweep"));
       }
+      if (maintenanceServices.occupancy) {
+        occupancyLoop = startOccupancy(maintenanceServices, maintenanceServices.occupancy, () => logging.logger.error("occupancy"));
+      }
     });
   }
   app.addHook("onClose", async () => {
@@ -238,6 +246,7 @@ export function buildApp(options: Options = {}) {
     await notice.close();
     await maintenance;
     await sweep?.close();
+    await occupancyLoop?.close();
     await webhook?.close();
     await removals.close();
     redis.disconnect();
