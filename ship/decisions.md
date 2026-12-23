@@ -5798,3 +5798,8 @@ six are the recommended options"). The operator's message, quoted:
 - Fresh Opus 7d1aa51a (claude2; the first checker had reached its limit): PASS for revision 2, 1261 to 1272 closed as ruled; 6 MINOR (F-T-041-1273 to 1278), all taken over into revision 3. On 1264 the author's difference from my ruling is right.
 - 1277: the app counts the time from the arrival of the request, never by the phone's own clock; the contract's comment says so in S6-0.
 - Next: a fresh Astra checks revision 3 (F-T-041-1281 to 1300), then S6-0 (contract, by the orchestrator) and S6a1. S6a1 also waits for T-048 S4 and S6 and for S5a.
+
+## D-414 (2026-12-23, 12:12 EST): orchestrator (spec owner): T-039 S4.4 is cut into small slices
+
+- S4.4a (claude3, 6ce79c9b): 921 to 926, about 440 lines, accepted. S4.4b: the text filter (726, 746). S4.4c: tests only for the breakages of 927 and 894; phone-call-test.ts is split there. S4.4d: watching and measuring (step 7), with 841 and 842.
+- A person uses the command with real phones after S4.4a and S4.4b; the measured result comes with S4.4d. This changes D-406, which put all points into one first commit.
