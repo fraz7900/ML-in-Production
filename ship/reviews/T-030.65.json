@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "task": "T-030",
+  "verdict": "PASS",
+  "reviewed_head": "198cac3c4ed65a284ad82182b1793a280d28865d",
+  "base": "a93c4fe04a9f15d77f4142912321231e8905aff7",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "e3a84a28-7308-4750-8057-fa10f17e1fc5"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/notice.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts"
+  ],
+  "written_at": "2026-12-23T00:54:35.215159+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "Narrow review of PR #183 (F-T-030-1941) at 198cac3c4ed65a284ad82182b1793a280d28865d, base a93c4fe0. PASS: no BLOCKER or MAJOR, two MINOR test findings, no production defect found. (1) Combination with main: consent/, delivery.ts, db.ts and friends.ts are identical to 2cae770c. The only new production change is #171, which drops the account key share from the join check; the fix never relied on it. The legacy PUT reads the stamp pair under P exclusive after its own write, and the verdict reads both toggles and both stamps in one statement after the pair keys, the session row and the v3 mint. (2) Switch-off stays silent: with a friend's single OFF, legacy or v3, before dispatch, v1, v2 and v3 sockets get no rise and no push is allowed. (3) With the production change undone, 14 of 30 tests in consent-legacy-rise-stamps.test.ts and 3 of 4 in the probe fail (the 3 probe tests only because their pause is never reached); consent-receipts and consent-s5b-dispatch stay green. Three of the four edited files keep their case. Case 601 in consent-receipts still catches the missing guard, but its new gate holds the notice job instead of the dispatcher (2021). (4) The F-T-030-2001 test fails for a warm-up read after the snapshot and for both early TTL variants, but not for a warm-up read before the snapshot (2022). Mocking Date.now is safe there: it is restored in finally, the tests run in sequence, and the watchdogs and request deadlines do not use it. F-T-030-1981 to 1984 are not worse. Typecheck passes, and eslint passes on consent/ and the consent tests. Not run: full suite, CI, check.sh.",
+    "findings": [
+      {
+        "id": "F-T-030-2021",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-receipts.test.ts",
+        "line": 292,
+        "title": "The moved gate of case 601 parks the notice job, not the dispatcher, so the case passes only by winning a race",
+        "evidence": "gateNoticeRead takes the first readNotice for the friendship. The notice job queued by the same PUT runs that statement too and got there first in 20 of 20 runs, so the dispatcher is never held and the comment at line 292 is wrong. With 50 ms between gate.entered and stream.close(), the case goes red 10 of 10 on correct production code (send called once). The base's gate with the same delay is green 10 of 10. The case still catches removal of the readyState check before the send (red 10 of 10), so coverage is not lost, but it can fail on a loaded CI machine. Suggested fix: let the gate take only a readNotice whose transaction has already locked a session row, or pause app.notice as the other files do. The first option is green 10 of 10 on head with the delay and red 10 of 10 without the guard.",
+        "test": "data/pr183-opus-artifacts/make_gate601_cases.py (writes the asis, slow and fixed variants from consent-receipts.test.ts)",
+        "decision": null
+      },
+      {
+        "id": "F-T-030-2022",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent-v3-mint-facts.test.ts",
+        "line": 203,
+        "title": "The F-T-030-2001 test misses a warm-up fact read separately before the snapshot",
+        "evidence": "The mint is parked after the toggle statement, so only a later warm-up read is caught. Reading warm-up in its own statement just before mintFacts leaves all 6 tests of this file and all 3 of consent-v3-session-wait.test.ts green. With that change, a warm edge and an ON committed between the two reads give mine=true with warmedUp=false, which the shared schema rejects, so the mint throws. Head is correct: it uses one statement. Suggested: add the proposed case, which parks after the first statement that reads warm-up; it passes on head and fails for a separate read before or after the snapshot.",
+        "test": "data/pr183-opus-artifacts/make_warm_order_test.py (adds the proposed case); mutants warmbefore and warmafter in data/pr183-opus-artifacts/mutants.py",
+        "decision": null
+      }
+    ]
+  }
+}
