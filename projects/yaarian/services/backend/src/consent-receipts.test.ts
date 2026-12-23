@@ -289,12 +289,17 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
   });
 
   // The mutual-rise authorizer (noticeAuthorize) reads the friendship and stamps in one readNotice statement.
-  function gateNoticeRead(id: string) {
+  // Only take a readNotice whose transaction has already locked a session row (the dispatcher, not the notice job).
+  function gateDispatcherRead(id: string) {
     const entered = latch(), release = latch(), finished = latch();
     const original = database.one;
     let consumed = false;
+    const dispatchers = new WeakSet<object>();
     vi.spyOn(database, "one").mockImplementation(async (db, sql, args) => {
-      if (consumed || !sql.includes("n.announced_a::text") || args?.[0] !== id) return original(db, sql, args);
+      if (sql.includes("FROM sessions WHERE token_hash = $1 FOR SHARE")) dispatchers.add(db as object);
+      if (consumed || !dispatchers.has(db as object) || !sql.includes("n.announced_a::text") || args?.[0] !== id) {
+        return original(db, sql, args);
+      }
       consumed = true;
       entered.resolve();
       await release.promise;
@@ -310,7 +315,7 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
     const sends = vi.spyOn([...app.websocketServer.clients].at(-1)!, "send");
     // The gate is inside the dispatch authorization (noticeAuthorize's readNotice), so the socket closes while the
     // authorization is under way and only the readyState check after it stands before the send (F-T-029-2445).
-    const gate = gateNoticeRead(id);
+    const gate = gateDispatcherRead(id);
     const fence = queueFence();
     try {
       await put(friend, id, true);

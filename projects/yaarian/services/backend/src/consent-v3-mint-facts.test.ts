@@ -217,6 +217,22 @@ describe.skipIf(skipDbTests)("F-T-030-1901 v3 mint facts come from one snapshot 
     }
   });
 
+  it("F-T-030-2022: a warm-up read before the toggles never goes out with newer toggles", async () => {
+    const f = await friends();
+    await suite.pool.query("UPDATE friendships SET warmed_up_at = NULL WHERE id = $1", [f.id]);
+    const run = mint(f, f.a, sql => sql.includes("friendship_warmed"));
+    try {
+      await withinWatchdog(run.reached, "the mint did not reach its pause after the warm-up statement");
+      await suite.pool.query("UPDATE friendships SET warmed_up_at = clock_timestamp() WHERE id = $1", [f.id]);
+      await legacyOn(f, f.a);
+      run.release();
+      const { mine, warmedUp } = OrderedConsentOffer.parse(await withinWatchdog(run.offer, "the mint did not finish"));
+      expect({ mine, warmedUp }).toEqual({ mine: false, warmedUp: false });
+    } finally {
+      await run.settle();
+    }
+  });
+
   // Gate class 8 (docs/lessons.md Part D): two runs that differ only in the friend's private toggle, the viewer being OFF in both.
   it("the viewer's offer and waiting do not depend on the friend's toggle while the viewer is OFF", async () => {
     async function run(friendOn: boolean) {
