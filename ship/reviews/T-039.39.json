@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "PASS",
+  "reviewed_head": "15400159b5a829c2eae829e45526ebe4245641a6",
+  "base": "50b8f35e8462f998ac733cad31f066dc5cfb1f6a",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "00dadddc-c93b-4127-9f01-87333afabfe7"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T15:55:37.755591+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS (Opus, round 3) for #203 at 15400159: 801, 802 and 803 are fixed; no open BLOCKER or MAJOR; four new MINOR (861 to 864, 864 is pre-existing). 801: all 8 combinations of run, stop and drop failing, each with a living and a lost admin connection: the run's error comes first, the database is named in the message whenever its drop failed, and with a good clean-up the caller gets the very same error object. With the real backend and Postgres behind my own proxy, an outage during the run that lasts into the clean-up gives 'request answered 503; cleanup failed: could not drop run-owned test database yaarian_e2e_...'; an outage that is over before the clean-up leaves nothing behind. 802: 36 wrong notes refused, the old note unchanged each time. 803: each of the seven protections taken out turns the test red. Main and head behave the same with the real backend when nothing goes wrong, and when only the run fails (child's environment, arguments, result, same error object, nothing left). Only e2e-smoke.ts and e2e-consent-call.ts use withBackend; e2e-media.ts and e2e-media-tcp.ts do not. An uncaught combined error is printed by node with its message, all inner errors and exit code 1. The text of the pull request is true, with the limit in 861: a child that could not be stopped is mentioned, not identified.",
+    "findings": [
+      {
+        "id": "F-T-039-801",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/e2e-backend.ts",
+        "line": 208,
+        "title": "When the run fails too, a database that could not be dropped is no longer reported",
+        "evidence": "[ordinary mistake] Now an AggregateError with [run, stop, drop] (only those that occurred); its message begins with the run's message and names the database. Shown with doubles for all combinations and, with the real backend and Postgres, for an admin connection that is refused, silent, or cut while DROP runs. With a good clean-up the same error object comes out. Limits: 861 (the child), 862 (the test).",
+        "test": "data/pr203-opus-r3/combos.ts, data/pr203-opus-r3/outage-real.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-802",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-cleanup.ts",
+        "line": 176,
+        "title": "writeRunNote accepts a note that readRunNote then refuses as a whole",
+        "evidence": "[missing context] The writer uses the reader's check before it touches the disk. 36 wrong notes were refused, the old note stayed byte for byte the same file, and no temporary file stayed. One theoretical rest is 863.",
+        "test": "data/pr203-opus-r3/note.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-803",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-cleanup.test.ts",
+        "line": 173,
+        "title": "Some protections of the pass can be taken out and the tests stay green",
+        "evidence": "[ordinary mistake] Each of the seven taken out in a copy is red now: straight write instead of rename, stop error alone, backend never ready, empty startTime, temporary file after a failed rename, error listener on the second admin connection, admin.end() in dropIsolatedDatabase. The unchanged copy is green.",
+        "test": "data/pr203-opus-r3/mutants.mjs, 803-1 to 803-7",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-861",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/e2e-backend.ts",
+        "line": 200,
+        "title": "A child that could not be stopped is reported without its process number",
+        "evidence": "[ordinary mistake] The message says only 'child process could not be stopped', the inner error only 'kill EPERM'; when the stop alone fails (line 222), 'kill EPERM' is all the caller gets, without a word about a child. The process number is in no combination. A person could look for 'node --import tsx <folder>/scripts/e2e-server.ts' in the process list, but the message says neither that nor which one it is if several runs from the same folder are alive. pr203-fix2-brief.md, point 1, asks to name every leftover. Why MINOR and not MAJOR: the leftover is mentioned, only not identified; I could produce the failure only with a double, because node refuses a kill only for a process of another user or an unsupported signal, and this child is the script's own; main gives no number either; and #204 stores the number in its note through onProcessStarted. Smallest change: put child.pid into the note text at line 200 and into the texts at lines 219 and 222.",
+        "test": "data/pr203-opus-r3/combos.ts (pidAnywhere is false in every line), data/pr203-opus-r3/caller.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-862",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-cleanup.test.ts",
+        "line": 389,
+        "title": "The test of 801 does not cover the case that 801 was found with: run and drop fail, stop is good",
+        "evidence": "[ordinary mistake] Case 4 lets all three fail. With 'if (cleanupErrors.length < 2) throw runError' in a copy, a failed run with one clean-up failure loses the name of the database again, exactly the old fault, and all tests stay green. pr203-fix2-brief.md asked to take over run-and-drop-fail.ts, which is this case. Also green: the sentence about the child removed from the message, and the database name removed from the message when stop and drop fail after a good run (line 219; the inner error still names it). The code is right in all three. Smallest change: case 4 once more with the good child, checking errors.length 2 and the name; one check for the child in the message.",
+        "test": "data/pr203-opus-r3/mutants.mjs: 801-one-cleanup-failure-ignored, 801-stop-not-in-message, stop+drop-message-without-name (all green)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-863",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-cleanup.ts",
+        "line": 176,
+        "title": "A port list with a hole passes the writer's check and cannot be read again",
+        "evidence": "[ordinary mistake] every() skips holes, JSON.stringify writes null for them, and the reader then refuses the whole note (reason 'reversePorts'). No caller makes such a list: #204 (93c1fc02, by reading) copies its list with a spread. So this is theory only, listed because the rule is 'no note is ever written that cannot be read again'. Smallest change: check JSON.parse of the text that will be written instead of the object.",
+        "test": "data/pr203-opus-r3/note.test.ts, 'RED if open: a list with a hole ...' (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-864",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/scripts/e2e-backend.ts",
+        "line": 111,
+        "title": "A database whose CREATE succeeded while the connection broke stays and is not named",
+        "evidence": "[missing context] 'database' is set only after the answer to CREATE. When the connection breaks between the two, Postgres has made the database, but the caller reads only 'backend not available: could not create isolated test database'. Shown with the real Postgres and my own proxy, which cut the connection at that moment (I dropped the database afterwards). By reading, main has the same order and the same text. #204 is covered, because onDatabasePlanned gives it the name before CREATE; only today's end-to-end tests are not. Smallest change: put the planned name into that error.",
+        "test": "data/pr203-opus-r3/outage-real.ts, 'connection lost while CREATE runs'",
+        "decision": null
+      }
+    ]
+  }
+}

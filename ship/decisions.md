@@ -5708,3 +5708,9 @@ six are the recommended options"). The operator's message, quoted:
 
 - Fresh Astra 1d29c97f (codex-personal): PASS at dfe0e94d, 4 MINOR (F-T-041-1121 to 1124); the Opus review had passed before. S5a waits for its place in the stack and for the GitHub checks.
 - 1121 to 1124 (two missing tests, the contradictory table in finish-on-ineligibility.md, one test name) go into S5c1 together with 1101, 1103, 1104. S5c1 has started (8aed57db).
+
+## D-399 (2026-12-23, 10:56 EST): orchestrator (spec owner): #203 after its last Opus review
+
+- Fresh Opus 00dadddc (claude4): PASS at 15400159: 801, 802 and 803 are fixed; 4 MINOR (F-T-039-861 to 864). #203 does not change any more; Astra reviews this version (821 to 840) after 14:11.
+- #204 now takes in #203 and closes 728, 804, 861 (process number in the message) and 862 (one test). Brief: T-039/s4-3b-fix1-brief.md, by a new Helium in the folder of #204. Then its first reviews.
+- 841 and 842 (the fake of the sound check, S4.3c) do NOT go into #204, which does not contain S4.3c (this corrects D-394); they go into S4.4. 863 is accepted: no caller makes such a list. 864 (a database that stays when the connection breaks during CREATE, older) goes to the backlog.
