@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { WithBackendOptions } from "./e2e-backend.js";
+import type { MeasureContext, PhoneCallTestDeps, PhoneCallTestOptions } from "./phone-call-test-types.js";
 import {
   createDefaultDeps as buildDefaultDeps,
   defaultExecAdb,
@@ -26,7 +26,7 @@ import {
   type PhoneNoteRecord,
   type RunNote,
 } from "./phone-test-cleanup.js";
-import { acquireRunGuard, liveKitStoppedLine, stopOwnLiveKit, type LiveKitStopDeps } from "./phone-test-guard.js";
+import { acquireRunGuard, liveKitStoppedLine, stopOwnLiveKit } from "./phone-test-guard.js";
 import {
   PHONE_PORTS,
   addReverseMapping,
@@ -39,17 +39,16 @@ import {
   readReverseMappings,
   removeReverseMapping,
   verifyReversePortsFree,
-  type ExecAdb,
   type PhoneInfo,
 } from "./phone-test-phones.js";
 import {
   METRO_LOG_PATH,
   type MetroHandle,
-  type StartMetroOptions,
 } from "./phone-test-servers.js";
 import { PHONE_WAY_OUT, STOP_CMD, UNREADABLE_NOTE_HINT, endItThere, stopFromNote } from "./phone-test-stop.js";
 
 export { defaultExecAdb };
+export type { MeasureContext, PhoneCallTestDeps, PhoneCallTestOptions };
 
 const yaarianDir = fileURLToPath(new URL("../", import.meta.url));
 export const EXPECTED_APK_SHA256 = "d16199b9a8896b4a63be4dc1408e320ca82b4176b2697f91ae618d80c38be5c7"; // pragma: allowlist secret
@@ -67,41 +66,6 @@ export const DEFAULT_PHONE_CALL_TEST_BACKEND_OPTIONS = {
   callRingTimeoutSeconds: "60",
   liveKitTokenTtlSeconds: "30",
 } as const;
-
-export type PhoneCallTestOptions =
-  | { mode: "stop" }
-  | { mode: "run"; proof: "a" | "b"; apkPath: string };
-
-export interface MeasureContext {
-  proof: "a" | "b";
-  phones: PhoneInfo[];
-  backendBase: URL;
-  signal: AbortSignal;
-}
-
-export interface PhoneCallTestDeps {
-  env: NodeJS.ProcessEnv;
-  nowMs: () => number;
-  notePath: string;
-  metroLogPath?: string;
-  expectedApkSha256: string;
-  print: (line: string) => void;
-  resolveAdb: () => string | null;
-  execAdb: ExecAdb;
-  execLiveKit: LiveKitStopDeps["execLiveKit"];
-  checkPort: (port: number) => Promise<boolean>;
-  runWithBackend: (run: (base: URL) => Promise<void>, opts?: WithBackendOptions) => Promise<void>;
-  startMetro: (opts?: StartMetroOptions) => Promise<MetroHandle>;
-  readFileSha256: (path: string) => Promise<string>;
-  fileExists: (path: string) => boolean;
-  readProcessStartTime: (pid: number) => string | null;
-  processExists: (pid: number) => boolean;
-  killProcess: (pid: number, signal?: NodeJS.Signals) => boolean;
-  dropDatabase: (dbName: string) => Promise<void>;
-  onSigint: (handler: () => void) => () => void;
-  measureStep: (ctx: MeasureContext) => Promise<"not_measured" | "pass" | "fail">;
-  sleep?: (ms: number) => Promise<void>;
-}
 
 export function createDefaultDeps(): PhoneCallTestDeps {
   return buildDefaultDeps({
