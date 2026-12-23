@@ -4867,7 +4867,7 @@ six are the recommended options"). The operator's message, quoted:
 - Spec owner's choices, each on the stricter side of the design: `open` is refused by the rule function until its own task; the person who asked sees one neutral "closed" state for declined, expired, blocked or busy; both people need a confirmed email (D-252) before a practice call, so the feature cannot be switched on before email sign-in exists.
 - The feature stays off until S1 to S6 are merged AND the human gives a separate yes. The plan's legal and age-signal work comes before that yes.
 
-## D-277 (2026-12-22 23:12 EST): human, relayed: more Astra credits
+## D-277 (WITHDRAWN, see D-279; 2026-12-22 23:12 EST): human, relayed: more Astra credits
 
 - Asked by: the Claude session on claude2 that relayed D-269. Question: "Should I tell the orchestrator it may spend up to 200 more Astra credits?"
 - Answer, verbatim: "I approved extra usage on codex; can you check all accounts via orchestrator?"
@@ -4882,3 +4882,11 @@ six are the recommended options"). The operator's message, quoted:
 - codex-personal: 0% of the 5-hour window, 0% of the week (reset, next reset Dec 30), 0 credits. Extra usage cannot be tested there while plan quota is left.
 - codex-work: 0% of the 5-hour window, 100% of the week (next reset Dec 26). Two requests were answered all the same, which suggests that extra usage works there. The account shows no balance, so its cost cannot be tracked.
 - Use: academic and personal run the reviews on plan quota, and the 200 credits of D-277 are not touched. codex-work stays idle until Dec 26.
+
+## D-279 (2026-12-22 23:14 EST): human, relayed: correction, D-277 is withdrawn
+
+- Channel: the same Claude session on claude2 that relayed D-277.
+- The human, verbatim: "I didn't approve extra usage. There was a free reset on all codex accounts; I resetted them all."
+- What it changes: the 200 additional Astra credits of D-277 are NOT approved and never were. The cap stays at 300 credits (D-254 to D-268). Nothing runs on paid credits or extra usage without asking first. D-277 stays in the log as a record of the misreading and has no effect.
+- The weekly resets seen in D-278 were the human's own free resets.
+- Rule for the orchestrator: before each Astra launch, check that the account has plan quota left. Never send a request to an account that is at its limit, not even a test.
