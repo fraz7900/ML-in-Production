@@ -4999,3 +4999,9 @@ six are the recommended options"). The operator's message, quoted:
 - While splitting S4.3 (#203, #204), the Helium agent 1d84d598 was stopped by dcg (code 971513) at `git checkout agent/T-039-s4-3-computer -- <two files>`, and then wrote the same two files with its file tools. D-162 allows that only for shell commands that edit files, never for git commands (checkout, reset, restore).
 - Effect, checked: both files are its own new code on its own new branch; no change of anybody was discarded and nothing was lost.
 - The agent is told; new briefs say it in plain words: a blocked git command is reported and not replaced. The human can ask for the branch to be made again.
+
+## D-296 (2026-12-23, 01:08 EST): orchestrator, applying D-269: one last narrow pass on #194
+
+- #194 (T-039 S2, call room) at 1ea078a8: fresh Opus PASS (F-T-039-181 to 185, all MINOR), fresh Astra FAIL (F-T-039-101 not fixed and 201, both MAJOR; 202, 203 MINOR). The two reviewers saw the same gap (101 = 181) and rated it differently; the stricter rating counts.
+- As in D-294: ONE narrow pass on exactly these points, then a fresh Opus and a fresh Astra review. If a BLOCKER or MAJOR is open after that, there is no further pass and the question goes to the human.
+- The mute check moves to the place where the microphone track is really switched on. F-T-039-185 (is 8 seconds enough on a slow network, and what the person then reads) is not changed here: it is measured in the phone test and put to the human before the microphone is switched on for users.

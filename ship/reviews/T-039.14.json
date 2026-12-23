@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "PASS",
+  "reviewed_head": "1ea078a804419749caeedd1a826cc3e5b66c2e99",
+  "base": "95e563809bb08ae99ae369a0aa26ad07fc7a583a",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "7267debc-0a91-4165-9a78-1ad05a51c2f7"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T06:06:50.646949+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 1ea078a804419749caeedd1a826cc3e5b66c2e99 (delta 7e33cb3d..1ea078a8). F-T-039-101 to 106, 109 and 110 are fixed; 107 and 108 stay open for the phone test. Five new MINOR findings, no BLOCKER or MAJOR. The three saved reproduction files match the originals (one trailing blank line differs) and fail 10 of 15 on the old source. Touched suites and direct importers: 13 suites, 169 tests passed; typecheck and lint clean. 25 own probes: 23 pass, 2 fail (F-T-039-181). 28 mutants: 12 killed, 16 survived; several survivors are only duplicates of another guard, the rest are F-T-039-182 and 183. The extra settle() is correct: the wrapper does not wait for the SDK's disconnect, so closed() is still false one turn earlier, and the stop-before-disconnect order is still asserted. liveKitMedia.ts publishes once per call session and never retries, and S3 acquires a new raw track each time, so the WeakSet does not block a normal call. Not measured: a phone, a live LiveKit server, or registration time on a slow network.",
+    "findings": [
+      {
+        "id": "F-T-039-101",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkPublication.ts",
+        "line": 56,
+        "title": "Server unmute enables the native microphone track before the listener can intervene",
+        "evidence": "[ordinary mistake] Fixed. LocalParticipant.ts:260-269 calls LocalTrackPublication.ts:71-72, which calls unmute on the track object, so the replaced method is reached. The reproduction passes and fails again when the gate or its user-mute check is removed. A server unmute at each of 40 microtasks around the resolving publish, and repeated ones after a user mute, produced no native enable. The remaining same-turn case is F-T-039-181.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr194AstraR1.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-102",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkMediaRoom.ts",
+        "line": 226,
+        "title": "An unpublished sender can supply a successful TCP reading",
+        "evidence": "[ordinary mistake] Fixed. After the await the reading is dropped unless the room is open, the track is still current and it is still in the publication list. Both reproductions pass and fail when the recheck is removed. Each of the three conditions alone can be removed without a red test because they overlap.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr194AstraR1.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-103",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/liveKitStats.ts",
+        "line": 58,
+        "title": "Unknown local candidate types are accepted as direct paths",
+        "evidence": "[ordinary mistake] Fixed. Only host, srflx and prflx are accepted. Going back to the relay-only check fails four tests, and dropping prflx fails one.",
+        "test": "projects/yaarian/apps/mobile/__tests__/astraOwnership.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-104",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkMediaRoom.ts",
+        "line": 122,
+        "title": "The wrapper permits the same raw track to be published twice or in two rooms",
+        "evidence": "[ordinary mistake] Fixed. A module-level WeakSet is filled before the first await and both reproductions pass. A probe confirms the owner's track stays live after the refusal; the repository has no test for that (F-T-039-183). An entry left by a failed publish does no harm: that track was stopped, and the next call has a new object.",
+        "test": "projects/yaarian/apps/mobile/__tests__/astraOwnership.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-105",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkMediaRoom.ts",
+        "line": 144,
+        "title": "Server unpublish during negotiation leaves the microphone live",
+        "evidence": "[ordinary mistake] Fixed. The engine event stops the track in the same turn and then disconnects. Probes at 40 microtasks around the resolving publish always ended with a stopped track. An event for another track id also ends the call, as the brief asks, and one room carries one publication. The SDK replaces its engine only when connecting or together with a disconnect (CoreRoom.ts:900, 1018, 1060-1092, 1863, 2784), so no replaced engine is missed during a publish.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr194AstraR1.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-106",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkMediaRoom.ts",
+        "line": 155,
+        "title": "Registration timeout removes a live sender before the app stops capture",
+        "evidence": "[ordinary mistake] Fixed. Our timer starts before the SDK's 10 s timer (RTCEngine.ts, waitForTrackPublished) and stops first, then disconnects. With the default timer, an answer at 7.9 s is kept for good and one at 8.1 s ends in a full shutdown, with and without a video codec. It also closes when stop or disconnect throws. The tests fail without the timer and with 11 s.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr194AstraR1.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-107",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/test-support/sdkRoomHarness.ts",
+        "line": 114,
+        "title": "The fake MediaStream hides an Android debug log containing a local track ID",
+        "evidence": "[missing context] Left open on purpose for S4 on a phone, with a note in docs/call-lifecycle.md. Not re-checked here.",
+        "test": "ship/reports/review-artifacts/T-039/pr194-astra-r1/astraStreams.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-108",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkMediaRoom.ts",
+        "line": 146,
+        "title": "The SDK-created Android stream outlives track teardown",
+        "evidence": "[missing context] Left open on purpose for S4 on a phone, with a note in docs/call-lifecycle.md. Not re-checked here.",
+        "test": "ship/reports/review-artifacts/T-039/pr194-astra-r1/astraStreams.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-109",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkMediaRoom.ts",
+        "line": 12,
+        "title": "The installed Room does not structurally satisfy SdkRoomLike",
+        "evidence": "[ordinary mistake] Fixed as briefed: the comment no longer claims that the installed Room fits, and source is the exact string type. The reason it gives is incomplete, see F-T-039-184.",
+        "test": "data/fresh5/types/struct.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-110",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/astraCoverage.test.ts",
+        "line": 1,
+        "title": "Publication notifications and stats freshness can regress undetected",
+        "evidence": "[ordinary mistake] Fixed. The five coverage tests are committed unchanged and pass. Moving the stats recheck away fails one of them.",
+        "test": "projects/yaarian/apps/mobile/__tests__/astraCoverage.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-181",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkPublication.ts",
+        "line": 57,
+        "title": "A server unmute already let through still enables the track if the user mutes or the room closes in the same turn",
+        "evidence": "[ordinary mistake] The gate checks once and then calls the SDK's unmute, which waits for muteLock (LocalAudioTrack.ts:76-77) before it enables the track. If the server had muted the track, then unmutes it, and the user mutes in the same JavaScript turn, the native log shows enable(true) after the user's mute. The track ends muted a few microtasks later. The same happens when the room closes in that turn and stop throws; the connection still closes. MINOR because a tap and a server message arrive in separate turns, and the separate-turn probe shows no enable. Proposal: name this limit in the comment at lines 52-54, or check again after the lock if the wrapper ever gets a hook there.",
+        "test": "data/fresh5/break.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-182",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkMediaRoom.ts",
+        "line": 173,
+        "title": "No test notices if the 8-second timer is not cancelled after a successful publish",
+        "evidence": "[ordinary mistake] Removing cancelTimer(), the settled check, or both leaves all 72 tests in the seven touched suites green. With both removed, every call would be cut off 8 s after it starts publishing. The code at the head is correct. Proposal: add the saved 7.9 s and 8.1 s test and the probe that fires the old timer after a success.",
+        "test": "data/fresh5/timing.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-183",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/sdkMediaRoomPublish.test.ts",
+        "line": 387,
+        "title": "Four of the new stop and refusal rules can be removed without a failing test",
+        "evidence": "[ordinary mistake] All 72 tests stay green when (a) a server unpublish during the publish only sets a flag and does not stop the track or disconnect at once, (b) a refused duplicate stops the rightful owner's track, which the brief forbids, (c) the handler for an answer after the timeout is removed, or (d) the unmute gate ignores a closed room. The saved probes fail for a, b and c; d has no failing probe, because a stopped track cannot capture. The code at the head follows all four rules.",
+        "test": "data/fresh5/break.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-184",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkMediaRoom.ts",
+        "line": 12,
+        "title": "The comment names only one of two reasons why the installed Room does not fit the type",
+        "evidence": "[ordinary mistake] The comment blames the Track.Source enum. With source widened to the enum, tsc still reports TS2322: unpublishTrack takes SdkLocalTrack here, while the SDK wants its own LocalTrack. Someone who fixes only source would still need the cast. Proposal: name both reasons.",
+        "test": "data/fresh5/types/struct.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-185",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkMediaRoom.ts",
+        "line": 48,
+        "title": "On a slow network the 8-second limit ends a call that both people accepted, and the needed time is not measured",
+        "evidence": "[missing context] The limit covers registration and negotiation together. Before, registration alone had 10 s and negotiation had its own limit (PCTransportManager.ts:337-340). On expiry the person goes from 'Connecting audio…' to 'The call lost its connection.' with a Close button, the server is told to end the call, and nothing is retried (CallController.ts failLocally, callUi.ts:38 and 76). Acceptable for the development proof: it fails closed, and the person can call again. For real users the text is misleading, because audio never started. Proposal: S4 records the publish time on a phone over a slow network, and a separate text or one retry is decided before the microphone is switched on.",
+        "test": "data/fresh5/break.probe.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
