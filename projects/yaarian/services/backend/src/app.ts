@@ -70,6 +70,9 @@ export function createAppPool(connectionString: string, max?: number, applicatio
     idle_in_transaction_session_timeout: 30_000,
     keepAlive: true,
     keepAliveInitialDelayMillis: 5_000,
+    // T-048 S6, D-400: every query here is short, and PostgreSQL compiled the discovery list for longer than it ran,
+    // because it prices the sign-in condition far too high. pg takes a URL's own `options` instead of this one.
+    options: "-c jit=off",
   });
 }
 
