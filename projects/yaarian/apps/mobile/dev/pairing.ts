@@ -52,14 +52,33 @@ function within<T>(work: Promise<T>, ms: number): Promise<T> {
 }
 
 export async function pairPhones(options: PairingOptions): Promise<PairingResult> {
-  const { api, me, signal, pollMs = POLL_MS, stepLimitMs = STEP_LIMIT_MS } = options;
+  const { me, signal, pollMs = POLL_MS, stepLimitMs = STEP_LIMIT_MS } = options;
   let step: PairingStep = "profile";
+  let end = 0; // of the present step
+  let over = false;
+
+  /** F-T-039-1084: before and after every call, so that nothing new is sent after a stop, a time limit or leaving. */
+  const check = () => {
+    if (signal?.aborted === true) throw new Stopped("cancelled");
+    if (over || Date.now() >= end) throw new Stopped("timeout");
+  };
+  const api = new Proxy(options.api, {
+    get: (target, name) => {
+      const call = Reflect.get(target, name) as (...args: unknown[]) => Promise<unknown>;
+      return async (...args: unknown[]) => {
+        check();
+        const answer = await call.apply(target, args);
+        check();
+        return answer;
+      };
+    },
+  });
 
   /** Runs `read` until it has an answer. A failed round is tried again: the next one reads the state afresh. */
   const until = async <T>(next: PairingStep, read: () => Promise<T | undefined>): Promise<T> => {
     step = next;
     options.onStep?.(next);
-    const end = Date.now() + stepLimitMs;
+    end = Date.now() + stepLimitMs;
     for (;;) {
       if (signal?.aborted === true) throw new Stopped("cancelled");
       try {
@@ -86,12 +105,11 @@ export async function pairPhones(options: PairingOptions): Promise<PairingResult
     });
 
     const peer = await until("search", async () => {
-      const friend = theOnly((await api.listFriends()).items);
-      if (friend !== undefined) return friend.friend;
-      // A request already under way names the other phone too.
+      // F-T-039-1082: one other account over friends, requests under way and the search together, also on a new start.
+      const friends = (await api.listFriends()).items.map((item) => item.friend);
       const asked = (await pending()).map((item) => (item.from === me ? item.to : item.from));
       const found = (await api.discover(filter)).items.map((card) => card.accountId);
-      return theOnly([...new Set([...asked, ...found])]);
+      return theOnly([...new Set([...friends, ...asked, ...found])]);
     });
 
     const friendship = await until("friends", async () => {
@@ -122,10 +140,16 @@ export async function pairPhones(options: PairingOptions): Promise<PairingResult
 
     step = "microphone";
     options.onStep?.(step);
-    if ((await options.requestMicrophone()) !== "granted") throw new Stopped("microphone_denied");
+    // F-T-039-1083: the question has a limit; an answer after it is ignored.
+    end = Date.now() + stepLimitMs;
+    const answer = await within(options.requestMicrophone(), stepLimitMs);
+    check();
+    if (answer !== "granted") throw new Stopped("microphone_denied");
     return { ok: true, friendship };
   } catch (error) {
     if (error instanceof Stopped) return { ok: false, step, reason: error.reason };
     throw error;
+  } finally {
+    over = true;
   }
 }

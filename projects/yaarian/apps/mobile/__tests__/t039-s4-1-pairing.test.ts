@@ -60,7 +60,7 @@ function server() {
       },
     };
   };
-  return { api, profiles, writes };
+  return { api, profiles, writes, consent };
 }
 
 const granted = async () => "granted" as const;
@@ -148,6 +148,41 @@ test("nobody else, and an answer that never comes, both end at the step's limit"
   expect(await run(s.api(A), A, { stepLimitMs: 30 })).toEqual({ ok: false, step: "search", reason: "timeout" });
   const hanging = { ...s.api(A), getCatalog: () => new Promise<never>(() => undefined) };
   expect(await run(hanging, A, { stepLimitMs: 30 })).toEqual({ ok: false, step: "profile", reason: "timeout" });
+});
+
+test("F-T-039-1082: opened again with one friend and a third matching account, it is not one other any more", async () => {
+  const s = server();
+  await Promise.all([run(s.api(A), A), run(s.api(B), B)]);
+  s.profiles.add(C);
+  expect(await run(s.api(A), A)).toMatchObject({ ok: false, reason: "ambiguous" });
+});
+
+test("F-T-039-1083: a microphone question that never returns has the step's limit", async () => {
+  const s = server();
+  await Promise.all([run(s.api(A), A), run(s.api(B), B)]);
+  const result = await run(s.api(A), A, { stepLimitMs: 30, requestMicrophone: () => new Promise(() => undefined) });
+  expect(result).toMatchObject({ ok: false, step: "microphone", reason: "timeout" });
+});
+
+test.each(["timeout", "cancelled"] as const)("F-T-039-1084: after %s, a late answer leads to no write", async (reason) => {
+  const s = server();
+  await Promise.all([run(s.api(A), A), run(s.api(B), B)]);
+  const api = s.api(A);
+  s.consent.delete(A);
+  const warmed = await api.getCallConsent("f" as FriendshipId);
+  const leaving = new AbortController();
+  let release!: () => void;
+  jest.spyOn(api, "getCallConsent").mockResolvedValueOnce(warmed).mockImplementationOnce(() => {
+    if (reason === "cancelled") leaving.abort();
+    return new Promise((resolve) => (release = () => resolve(warmed)));
+  });
+  const write = jest.spyOn(api, "setCallConsent");
+  const running = run(api, A, { stepLimitMs: 30, signal: leaving.signal });
+  if (reason === "cancelled") await later(5).then(() => release());
+  expect(await running).toMatchObject({ ok: false, step: "consent", reason });
+  if (reason === "timeout") release();
+  await later(5);
+  expect(write).not.toHaveBeenCalled();
 });
 
 test("closed in the middle and opened again: it goes on from what the server holds", async () => {
