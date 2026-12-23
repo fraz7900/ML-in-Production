@@ -74,12 +74,15 @@ Event E names room R (the exact `CallId`), room SID Rs, identity I, participant 
    lock, then `rooms([R])` (§4.1) returns the current room's SID and metadata, absence, or an error. An error is a
    check error (§1). Under the lock (step 3), if the retained generation differs from that snapshot, the probe is
    outdated: retry from step 2 within the lock budget; no RPC runs under the lock (F-T-019-108).
-3. **Lock** with `lockCall` (ordered account locks, then call row), `expireCall` with fresh DB time, final
-   `dbNow < callDeadline`. Expire and queue cleanup if the deadline passed. Lock wait budget (F-T-019-107):
-   `JOIN_CHECK_LOCK_WAIT_MS`, default `2 × RPC_TIMEOUT_MS + 1000` (5 s). On the T-016 head the only live-call lock
-   holders that make an RPC (token route and `prepareRoom`) hold the lock across one 2 s probe; `cleanRoom` holds it
-   longer, but only for calls whose joins are denied anyway. A lock timeout retries the check within the budget;
-   only an exhausted budget is a check error.
+3. **Lock** in `lockCall`'s order: the pair keys shared (A S, P S), then the call row `FOR UPDATE`, and no account row
+   lock (T-029 S5d-1). The check takes these first, each wait bounded by what is left of the budget, and `lockCall`
+   then re-enters them. Then `expireCall` with fresh DB time, final `dbNow < callDeadline`. Expire and queue cleanup
+   if the deadline passed. Lock wait budget (F-T-019-107): `JOIN_CHECK_LOCK_WAIT_MS`, default
+   `2 × RPC_TIMEOUT_MS + 1000` (5 s). Outside cleanup, the one call-lock holder that makes an RPC is `prepareRoom`,
+   which holds the lock across one 2 s probe while a provisioning record is pending; the token route probes before it
+   takes its locks (T-029 S4). `cleanRoom` holds the call row across its RPCs for longer, but only for calls with a
+   cleanup row, whose joins are denied anyway. A lock timeout retries the check within the budget; only an exhausted
+   budget is a check error.
 4. **Allow** only if all hold: (a) `call_participants` maps (R, I) to the caller or callee (opaque cp identity from
    `rooms/routes.ts`; never handle, SID or metadata); (b) the call has a **current generation** (§3): accepted, room
    ready, no `room_provisioning` row, no `room_cleanup` row, and the probed room's SID and metadata equal the call's
@@ -258,8 +261,8 @@ RPC is tagged in an in-memory recorder with its path (`join`, `room_started`, `c
 the room through the backend's own transport with name R and metadata equal to the call's last nonce: exactly a late
 duplicate CreateRoom forward (F-T-016-104).
 
-Positive controls: an eligible join stays; a join while the peer's token mint holds `lockCall` with the probe delayed
-to 1.9 s stays (F-T-019-107); a stale room on a live call is repaired and both parties rejoin (F-T-019-101); a
+Positive controls: an eligible join stays; a join while the peer's token mint holds `lockCall` (the probe runs before
+`lockCall` since S4, so the mint holds no lock during its probe) stays (F-T-019-107); a stale room on a live call is repaired and both parties rejoin (F-T-019-101); a
 delayed old-generation join event does not remove the current participant (F-T-019-108); a lost RemoveParticipant
 reply completes on the next list (F-T-019-4).
 

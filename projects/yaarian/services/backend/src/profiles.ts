@@ -21,7 +21,7 @@ const ProfileUpdate = z.strictObject({
 });
 const Catalog = z.strictObject({ interests: z.array(InterestSlug), languages: z.array(LanguageCode) });
 
-export function registerProfiles(app: FastifyInstance, { pool, config }: Services): void {
+export function registerProfiles(app: FastifyInstance, { pool, config, rate }: Services): void {
   const catalog = Catalog.parse({ interests: INTERESTS, languages: LANGUAGES });
   app.get("/v1/catalog", async () => catalog);
 
@@ -46,6 +46,7 @@ export function registerProfiles(app: FastifyInstance, { pool, config }: Service
 
   app.get("/v1/profiles/:accountId", async (request) => {
     const id = await viewer(pool, request);
+    await rate.check("profileReads", id);
     const other = param(request, "accountId", AccountId);
     const row = await one(pool, `
       SELECT ${PROFILE} FROM accounts WHERE id = $2 AND status = 'active' AND declared_adult AND profile_set AND ${NO_BLOCK}
@@ -56,6 +57,7 @@ export function registerProfiles(app: FastifyInstance, { pool, config }: Service
 
   app.get("/v1/discovery", async (request) => {
     const id = await viewer(pool, request);
+    await rate.check("discovery", id);
     const raw = { ...request.query as Record<string, unknown> };
     for (const key of ["interests", "languages"]) {
       if (typeof raw[key] === "string") raw[key] = [raw[key]];

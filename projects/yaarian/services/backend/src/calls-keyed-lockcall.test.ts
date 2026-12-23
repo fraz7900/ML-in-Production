@@ -9,7 +9,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { lockCall } from "./calls/routes.js";
-import { lockMembership, lockPairKeys, shareAccountRows, transact } from "./db.js";
+import { lockMembership, lockPairKeys, transact } from "./db.js";
 import { PairLockScenario, tableLock, type Role, type Suite, type User } from "./pair-lock-harness.js";
 import type { Media } from "./rooms/media.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
@@ -157,7 +157,8 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
 
     // F-T-029-1661 (Opus repro pr158-opus-item1-no-account-fu): scope item 1 is "lockCall takes no account FOR UPDATE". The v3 GET above
     // reads no account row lock, so it cannot see it (it is green on main's lockCall too). V's block of F takes FOR KEY SHARE on
-    // F's account row (lockMembership), which conflicts with the account FOR UPDATE main's lockCall holds across F's parked mint.
+    // F's account row via the foreign-key check of the blocks INSERT (lockMembership dropped its explicit share in S5d-2), which
+    // conflicts with the account FOR UPDATE main's lockCall holds across F's parked mint.
     it("V's block of F completes while F's G-F mint is parked under lockCall (no account FOR UPDATE; red with main's lockCall)", async () => {
       const { f, v, callId } = await scenario();
       const [friend, viewer] = [s.role("friend"), s.role("viewer")];
@@ -244,14 +245,18 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
       return "locked";
     }));
     await held;
-    const mint = await s.park(minter, () => mintToken(minter, callId, f), holder);
-    const waiting = await suite.pool.query(
-      "SELECT locktype, mode, classid::bigint > 0 AS pair_key FROM pg_locks WHERE NOT granted AND pid = ANY($1)",
-      [await s.blockedBackends(minter, holder)]);
-    expect(waiting.rows).toEqual([{ locktype: "advisory", mode: "ShareLock", pair_key: true }]);
-    proceed();
+    try {
+      const mint = await s.park(minter, () => mintToken(minter, callId, f), holder);
+      const waiting = await suite.pool.query(
+        "SELECT locktype, mode, classid::bigint > 0 AS pair_key FROM pg_locks WHERE NOT granted AND pid = ANY($1)",
+        [await s.blockedBackends(minter, holder)]);
+      expect(waiting.rows).toEqual([{ locktype: "advisory", mode: "ShareLock", pair_key: true }]);
+      proceed();
+      expect((await mint.promise).statusCode).toBe(200);
+    } finally {
+      proceed();
+    }
     expect(await legacy.promise).toBe("locked");
-    expect((await mint.promise).statusCode).toBe(200);
   });
 
   // T-029 S5c: POST /v1/calls parked at its calls INSERT (before the insert's foreign-key checks) holds its keys and no account row.
@@ -272,11 +277,11 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
     expect((await posting.promise).statusCode).toBe(201);
   });
 
-  // Join-check re-entry (D-215, S4): the join check holds A S, P S, the account key share (its own until S5d) and the call row when
-  // it calls lockCall, and a mint is already queued behind it. lockCall's keys and call FU are re-acquisitions of locks the check
-  // holds, granted at once, so the check decides without waiting for the queued mint, and the mint then gets 200. (Until S4 the prelock
-  // held the account rows FOR UPDATE; the schedule and the assertions are unchanged, D-155 item 2.)
-  it("join-check re-entry: lockCall under the keys, account KS and call FU prelock is granted while a mint is queued behind it", async () => {
+  // Join-check re-entry (D-215, S4, S5d-1): the join check holds A S, P S and the call row when it calls lockCall, and a mint is already
+  // queued behind it. lockCall's keys and call FU are re-acquisitions of locks the check holds, granted at once, so the check decides
+  // without waiting for the queued mint, and the mint then gets 200. (Until S4 the prelock held the account rows FOR UPDATE and until
+  // S5d-1 their key share; the model follows the real prelock and the assertions are unchanged, D-155 item 2.)
+  it("join-check re-entry: lockCall under the pair keys and call FU prelock is granted while a mint is queued behind it", async () => {
     const { f, v, id } = await pair();
     const callId = await liveCall(v, f, id);
     const [joiner, minter] = [s.role("joiner"), s.role("minter")];
@@ -286,7 +291,6 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
     const gate = new Promise<void>((resolve) => { proceed = resolve; });
     const join = s.start(() => transact(joiner.pool, async (db) => {
       await lockPairKeys(db, [f.accountId, v.accountId], "shared");
-      await shareAccountRows(db, [f.accountId, v.accountId]);
       await db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [callId]);
       holding();
       await gate;
@@ -408,9 +412,9 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
     expect((await mintToken(s.role("later"), callId, v)).statusCode).toBe(403);
   });
 
-  // D-215 flag (T-029 S3b): POST takes A S, P S, C X, the account key share, warm-up (a read for a pair whose edge is persisted), then
-  // the previous call's row. V's mint holds that row inside its RPC after its own A S, P S, account key share and call FU, so the two
-  // orders agree at every level and POST just queues behind the mint: no 40P01, the mint completes, then POST replies.
+  // T-029 S5c: POST takes A S, P S, C X, warm-up (a read for a pair whose edge is persisted), then the previous call's row (no
+  // account row lock). V's mint holds that row after its own A S, P S and call FU (no account row lock), so the two orders agree
+  // at every level and POST just queues behind the mint: no 40P01, the mint completes, then POST replies.
   it("P-deadlock (D-215): F's replacing POST queues behind V's parked mint of the pair's accepted call, and neither deadlocks", async () => {
     const { f, v, id } = await pair();
     const callId = await liveCall(f, v, id);

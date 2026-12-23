@@ -4,11 +4,11 @@ import type { AddressInfo } from "node:net";
 
 import type { FastifyInstance } from "fastify";
 import { AccessToken } from "livekit-server-sdk";
-import { Pool } from "pg";
+import { Pool, type PoolClient } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { readConfig } from "./config.js";
-import { migrate } from "./db.js";
+import { lockMembership, migrate, transact } from "./db.js";
 import { Delivery } from "./delivery.js";
 import { createWorld, insertJoin, waitForPausedDenial, type JoinOverrides, type World } from "./join-fixtures.js";
 import type { RateLimiter } from "./limits.js";
@@ -292,22 +292,57 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
     expect(saved.rows).toEqual([{ state: "pending", work: "check" }]);
   });
 
-  it("F-T-019-1201 successive account and call waits share one budget", async () => {
+  // T-029 S5d-1 (D-155 item 2, as D-230): the first holder was an account FOR UPDATE, which only the prelock's account key share met;
+  // no route takes one and the share is gone. It is now the real membership lock (lockMembership: the pair key P exclusive, as a block
+  // takes it), followed by the call row. The pg_locks rows show which lock the check waits on at each step: the pair key first, so it
+  // holds no call row while it waits (mutants "pair keys dropped" and "call row locked before the pair keys" turn the first one red).
+  // Holders are released on observed events, so no step has to be caught in a narrow window; the timeouts are watchdogs only. The
+  // one sleep spends part of the budget in the first wait: the second wait then has only the rest, and ends with the check while the
+  // call row is still held (mutant "no budget refresh before the call row lock" leaves it waiting and turns the last poll red).
+  it("F-T-019-1201 successive pair-key and call waits share one budget", async () => {
+    const budget = 4_000;
+    const spentOnFirstWait = 2_000;
+    const watchdog = { timeout: 3_000, interval: 10 };
     const w = await world();
     const id = await event(w);
-    const account = await db.pool.connect();
-    await account.query("BEGIN");
-    await account.query("SELECT 1 FROM accounts WHERE id=$1 FOR UPDATE", [w.caller]);
-    const { released } = await holdCall(w, 900);
-    const unlock = sleep(450).then(async () => { await account.query("ROLLBACK"); account.release(); });
+    const membership = await heldOpen((client) => lockMembership(client, w.caller, w.callee));
+    const call = await heldOpen((client) => client.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [w.id]));
     try {
-      await expect(processInboxEvent(services({ ...db.config, JOIN_CHECK_LOCK_WAIT_MS: 650 }), id))
+      const rejected = expect(processInboxEvent(services({ ...db.config, JOIN_CHECK_LOCK_WAIT_MS: budget }), id))
         .rejects.toBeInstanceOf(JoinCheckError);
+      rejected.catch(() => undefined); // awaited below; a failed step before that must not leave it unhandled
+      await expect.poll(() => waitsBehind(membership.pid), watchdog)
+        .toEqual([{ locktype: "advisory", mode: "ShareLock", pair_key: true }]);
+      await sleep(spentOnFirstWait);
+      await membership.release();
+      await expect.poll(() => waitsBehind(call.pid), watchdog)
+        .toEqual([{ locktype: "transactionid", mode: "ShareLock", pair_key: null }]);
+      await rejected;
+      await expect.poll(() => waitsBehind(call.pid), { timeout: spentOnFirstWait / 2, interval: 10 }).toEqual([]);
       expect(await row(id)).toMatchObject({ state: "pending", work: "check" });
     } finally {
-      await Promise.all([unlock, released]);
+      await Promise.all([membership.release(), call.release()]);
     }
-  });
+  }, 15_000);
+
+  // The ungranted locks of the backends that wait behind `holder`.
+  const waitsBehind = async (holder: number) => (await db.pool.query(
+    `SELECT l.locktype, l.mode, l.classid::bigint > 0 AS pair_key FROM pg_locks l
+     WHERE NOT l.granted AND $1::int = ANY(pg_blocking_pids(l.pid))`, [holder])).rows;
+
+  // A transaction that takes `lock` and stays open until `release`, which may be called more than once.
+  async function heldOpen(lock: (client: PoolClient) => Promise<unknown>) {
+    let release!: () => void;
+    let holding!: (pid: number) => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const held = new Promise<number>((resolve) => { holding = resolve; });
+    const committed = transact(db.pool, async (client) => {
+      await lock(client);
+      holding((await client.query<{ pid: number }>("SELECT pg_backend_pid() AS pid")).rows[0]!.pid);
+      await gate;
+    });
+    return { pid: await held, release: async () => { release(); await committed; } };
+  }
 
   it("F-T-019-1202 a blocked initial inbox read is bounded", async () => {
     const w = await world();

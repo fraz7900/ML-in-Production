@@ -453,6 +453,21 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect((await send("GET", "/v1/discovery?languages=en&next=true", a)).statusCode).toBe(400);
     const filtered = await send("GET", "/v1/discovery?interests=cricket&languages=en&languages=ur", a);
     expect(DiscoveryPage.parse(filtered.json()).items.every((row) => row.interests.includes("cricket"))).toBe(true);
+    const spanishOnly = await user();
+    expect((await profile(spanishOnly, ["cricket"], ["es"])).statusCode).toBe(200);
+    const multiFiltered = await send("GET", "/v1/discovery?interests=cricket&interests=chess&languages=en&languages=ur&limit=20", a);
+    expect(multiFiltered.statusCode).toBe(200);
+    const multiItems = DiscoveryPage.parse(multiFiltered.json()).items;
+    expect(multiItems.length).toBeGreaterThan(0);
+    expect(multiItems.every((row) =>
+      row.interests.some((i) => i === "cricket" || i === "chess") &&
+      row.languages.some((l) => l === "en" || l === "ur"))).toBe(true);
+    expect(multiItems.some((row) => row.interests.includes("cricket"))).toBe(true);
+    expect(multiItems.some((row) => row.interests.includes("chess"))).toBe(true);
+    expect(multiItems.map((row) => row.accountId)).not.toContain(spanishOnly.accountId);
+    const commaJoined = await send("GET", "/v1/discovery?interests=cricket%2Cchess&languages=en%2Cur&limit=20", a);
+    expect(commaJoined.statusCode).toBe(400);
+    expect(commaJoined.json()).toEqual({ error: "invalid_request" });
     const first = DiscoveryPage.parse((await send("GET", "/v1/discovery?languages=en&limit=7", a)).json());
     expect(first.items).toHaveLength(7);
     expect(first.nextCursor).toBeTruthy();
@@ -1082,7 +1097,8 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
   const SEND_LOCK_TAKE = "SELECT pg_advisory_lock(hashtextextended('room_send:' || $1::text, 0))";
   const SEND_LOCK_DROP = "SELECT pg_advisory_unlock(hashtextextended('room_send:' || $1::text, 0))";
   const SEND_LOCK_WAITERS = `SELECT pid FROM pg_locks WHERE locktype = 'advisory' AND NOT granted
-    AND database = (SELECT oid FROM pg_database WHERE datname = current_database())`;
+    AND database = (SELECT oid FROM pg_database WHERE datname = current_database())
+    AND objsubid = 1 AND (classid::bigint << 32 | objid::bigint) = hashtextextended('room_send:' || $1::text, 0)`;
 
   it("F-T-016-201 (R3-P1): a sender delayed before the fence finds the record released and sends nothing", async () => {
     const { a, b, call } = await acceptedCallWithToken(60);
@@ -1093,7 +1109,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       // Hold the sender's lock so the reserved sender waits before its re-read (a late-starting sender).
       await holder.query(SEND_LOCK_TAKE, [call.id]);
       request = Promise.resolve(token(a, call.id));
-      await expect.poll(async () => (await db.pool.query(SEND_LOCK_WAITERS)).rowCount, { timeout: 4000 }).toBe(1);
+      await expect.poll(async () => (await db.pool.query(SEND_LOCK_WAITERS, [call.id])).rowCount, { timeout: 4000 }).toBe(1);
       expect(await provisioningStates(call.id)).toEqual([{ state: "sending" }]);
       expect((await block(a, b)).statusCode).toBe(503);
       const nonce = (await db.pool.query("SELECT nonce FROM room_provisioning WHERE call_id = $1", [call.id])).rows[0].nonce;

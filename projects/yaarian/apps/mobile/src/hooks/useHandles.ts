@@ -1,18 +1,24 @@
 import type { AccountId } from "@yaarian/shared";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
-import type { ApiClient } from "../api/client";
-import { HandleBook, UNKNOWN_HANDLE } from "../viewmodel/handleBook";
+import type { SessionScope } from "../sync/sessionScope";
+import { handleBookFor, UNKNOWN_HANDLE } from "../viewmodel/handleBook";
 
 export { UNKNOWN_HANDLE };
 
-/** Handles for account ids (see `HandleBook`): a generic name until the lookup answers. */
-export function useHandles(api: ApiClient, ids: readonly AccountId[]): (id: AccountId) => string {
-  const [, setVersion] = useState(0);
-  const book = useMemo(() => new HandleBook((id) => api.getProfile(id), () => setVersion((version) => version + 1)), [api]);
+const NO_SUBSCRIPTION = (): (() => void) => () => undefined;
+const NO_VERSION = (): number => 0;
+
+/**
+ * Handles for account ids from the session's book (see `HandleBook`): a generic name until the lookup answers. Without an
+ * open session scope nothing is looked up, so no second book exists that a sign-out could miss.
+ */
+export function useHandles(scope: SessionScope | undefined, ids: readonly AccountId[]): (id: AccountId) => string {
+  const book = scope === undefined ? null : handleBookFor(scope);
+  useSyncExternalStore(book?.subscribe ?? NO_SUBSCRIPTION, book?.getVersion ?? NO_VERSION);
   const key = [...new Set(ids)].sort().join(",");
   useEffect(() => {
-    book.request(key === "" ? [] : (key.split(",") as AccountId[]));
+    book?.request(key === "" ? [] : (key.split(",") as AccountId[]));
   }, [book, key]);
-  return (id) => book.get(id);
+  return (id) => book?.get(id) ?? UNKNOWN_HANDLE;
 }
