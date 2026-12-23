@@ -14,10 +14,11 @@ function recordOf(world: World, over: { asked?: number | null; blocks?: number }
   const tracks = world.phones.map((phone, i) => {
     const track = newTrack({ index: (i + 1) as 1 | 2, serial: "SERIAL", androidVersion: "14", apiLevel: "34", abi: "arm64-v8a" });
     track.uid = 10_234;
-    track.samples.push({ at: 0, phone: 0, offset: { from: 0, to: 0 } });
+    // Two answers of one clock, one before every line and one after.
+    track.samples.push({ at: 0, phone: 0, offset: { from: 0, to: 0 } }, { at: CLOCK * 2, phone: CLOCK * 2, offset: { from: 0, to: 0 } });
     for (const [n, line] of [...phone.lines].sort((a, b) => a.t - b.t).entries()) {
       const why = line.why ?? null;
-      track.lines.push({ stamp: CLOCK + line.t, line: { v: 1, n: n + 1, ...line, ...(line.k === "phase" ? { why } : {}) } as never });
+      track.lines.push({ stamp: CLOCK + line.t, arrived: CLOCK + line.t, line: { v: 1, n: n + 1, ...line, ...(line.k === "phase" ? { why } : {}) } as never });
     }
     for (const { from, to, audio } of phone.dumps) takeDump(track, { from, to }, audio);
     return track;
@@ -26,7 +27,7 @@ function recordOf(world: World, over: { asked?: number | null; blocks?: number }
   const call = (at: number) => ({ state: "ended", created_at: new Date(CLOCK + at), accepted_at: new Date(CLOCK + at + 1_000) });
   const asked = over.asked === undefined ? 445_000 : over.asked;
   if (asked !== null) takeServerRead(server, { from: CLOCK + asked, to: CLOCK + asked + 10 }, [call(9_000), call(399_000)], over.blocks ?? 1);
-  return recordText({ startWall: 0, start: 0, commit: "abc1234", proof: "b", tracks, server }, "ended by hand");
+  return recordText({ startWall: 0, start: 0, commit: "abc1234", proof: "b", tracks, server, now: CLOCK * 2, nowWall: CLOCK * 2 }, "ended by hand");
 }
 
 const shown = (text: string) => showRecord(text).join("\n");
@@ -62,7 +63,7 @@ describe("the table of a record", () => {
     // Phone 1's own lines still say when it tapped End.
     assert.match(row(out, 2, "5 "), /End tapped at 1315\.0 on phone 1; this phone ended, how long after it is not known/);
     assert.match(row(out, 2, "7 "), /call 1: the time of its end is not known/);
-    assert.match(out, /The program gives no hint: the time of [1-9]\d* lines on the computer's clock is not known/);
+    assert.match(out, /The program gives no hint: the time of [1-9]\d* lines of a call on the computer's clock is not known/);
     assert.doesNotMatch(out, /rule \d: PASS|overall:|\d{9,}/);
     for (const entry of record.phones[0].lines) entry.at = null;
     const neither = shown(JSON.stringify(record));
@@ -70,18 +71,16 @@ describe("the table of a record", () => {
     assert.doesNotMatch(neither, /\d{9,}/);
   });
 
-  it("shows when the log was read and the two words of the clock, and says so where a file cannot tell", () => {
+  it("shows when the log was read and why each stretch ended, and the two words of the clock", () => {
     const record = JSON.parse(recordOf(good()));
-    const old = shown(JSON.stringify(record));
-    assert.match(row(old, 1, "reading"), /not recorded: this file cannot tell a silent app from a log that was not read/);
-    assert.match(row(old, 1, "clock"), /jumped or drifted: no/);
-    record.phones[0].log.readers = [{ from: 0.4, to: 100, lines: 2000 }, { from: 120, to: 450, lines: 0 }];
-    record.phones[1].log.readers = [];
+    record.phones[0].log.readers = [{ from: 0.4, to: 100, lines: 2000, end: "cable" }, { from: 120, to: 450, lines: 0, end: "ended by us" }];
+    record.phones[1].log.notRead = "the app's user id on the phone is not known";
     Object.assign(record.phones[0].clock, { jumped: false, drifted: true });
     const out = shown(JSON.stringify(record));
-    assert.match(row(out, 1, "reading"), /from 0\.4 to 100\.0 \(2000 log lines\), from 120\.0 to 450\.0 \(0 log lines\); lines of the app between \d+\.\d and \d+\.\d/);
-    assert.match(row(out, 2, "reading"), /the log was not read at any time/);
+    assert.match(row(out, 1, "reading"), /from 0\.4 to 100\.0 \(2000 log lines, then: cable\), from 120\.0 to 450\.0 \(0 log lines, then: ended by us\); lines of the app between \d+\.\d and \d+\.\d/);
+    assert.match(row(out, 2, "reading"), /the log was not read at any time \(the app's user id on the phone is not known\)/);
     assert.match(row(out, 1, "clock"), /jumped: no, drifted: YES/);
+    assert.doesNotMatch(row(out, 2, "0 "), /log read/);
   });
 
   it("shows what the hint cannot see: a connection dead before the tap, a microphone off just before it", () => {

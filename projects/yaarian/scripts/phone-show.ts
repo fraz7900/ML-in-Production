@@ -17,7 +17,7 @@ const dumpEntry = z.union([
   span.extend({ recording: answer, mode: z.enum(["communication", "normal", "other", "unknown"]), speakerOff: answer }),
   span.extend({ failed: z.string().max(40), times: z.number() }),
 ]);
-const serverCall = z.object({ call: z.number(), state: z.string().max(20), created: z.number().nullable(), accepted: z.number().nullable() });
+const serverCall = z.object({ call: z.number(), state: z.string().max(20), createdWall: z.number().nullable(), acceptedWall: z.number().nullable() });
 const recordFile = z.object({
   record: z.literal(1),
   start: z.string().max(40),
@@ -26,11 +26,10 @@ const recordFile = z.object({
   end: z.string().max(40),
   phones: z.array(z.object({
     phone: z.number(), android: z.string().max(8), api: z.string().max(8), soundModeAndSpeaker: z.string().max(40),
-    // `drifted`, `untrustedFrom` and `readers` are not in every file; the table says so where they are missing.
-    clock: z.object({ jumped: z.boolean(), drifted: z.boolean().optional(), untrustedFrom: z.number().nullable().optional() }),
+    clock: z.object({ jumped: z.boolean(), drifted: z.boolean(), untrustedFrom: z.number().nullable() }),
     log: z.object({
-      read: z.string().max(80), invalidLines: z.number(),
-      readers: z.array(span.extend({ lines: z.number() })).optional(),
+      invalidLines: z.number(), notRead: z.string().max(80).optional(),
+      readers: z.array(span.extend({ lines: z.number(), end: z.string().max(20) })),
     }),
     widestLine: z.number().nullable(),
     lines: z.array(z.object({ at: span.nullable(), line: z.unknown() })),
@@ -39,7 +38,7 @@ const recordFile = z.object({
   })),
   server: z.object({
     asked: z.string().max(10), reason: z.string().max(80).optional(), lastRead: span.optional(),
-    changes: z.array(z.object({ at: span, calls: z.array(serverCall), blockStands: z.boolean() })),
+    changes: z.array(z.object({ at: span, asFound: z.boolean().optional(), calls: z.array(serverCall), blockStands: z.boolean() })),
   }),
 });
 type RecordFile = z.infer<typeof recordFile>;
@@ -67,7 +66,7 @@ export function evidenceOf(record: RecordFile): Evidence {
   const { changes, lastRead } = record.server;
   const last = changes.at(-1);
   const readAfter = (time: number) => last !== undefined && lastRead !== undefined && lastRead.from * 1000 > time;
-  const accepted = last?.calls.filter((call) => call.accepted !== null) ?? [];
+  const accepted = last?.calls.filter((call) => call.acceptedWall !== null) ?? [];
   const ended = (which: "main" | "block") => {
     const call = which === "main" ? accepted[0] : accepted.length > 1 ? accepted.at(-1) : undefined;
     const times = phones.flatMap((phone) => callOf(phone.stream, phone.calls[which]).ended?.at.to ?? []);
@@ -184,18 +183,16 @@ function afterCalls(phone: PhoneEvidence): string {
 /** "The app wrote nothing" and "nobody looked" are two things. */
 function reading({ log, lines }: Phone): string {
   const { readers } = log;
-  if (!readers) return "not recorded: this file cannot tell a silent app from a log that was not read";
-  if (readers.length === 0) return "the log was not read at any time";
+  if (readers.length === 0) return `the log was not read at any time${log.notRead ? ` (${log.notRead})` : ""}`;
   const times = lines.flatMap(({ at }) => (at ? [at] : []));
-  return `log read ${readers.map((r) => `from ${r.from.toFixed(1)} to ${r.to.toFixed(1)} (${r.lines} log lines)`).join(", ")}; `
+  return `log read ${readers.map((r) => `from ${r.from.toFixed(1)} to ${r.to.toFixed(1)} (${r.lines} log lines, then: ${r.end})`).join(", ")}; `
     + (times.length ? `lines of the app between ${times[0]!.from.toFixed(1)} and ${times.at(-1)!.to.toFixed(1)}` : "no line of the app with a known time");
 }
 
 function clock({ clock: { jumped, drifted, untrustedFrom }, lines, widestLine }: Phone): string {
   const yes = (value: boolean) => (value ? "YES" : "no");
-  const words = drifted === undefined ? `jumped or drifted: ${yes(jumped)}` : `jumped: ${yes(jumped)}, drifted: ${yes(drifted)}`;
-  return `of the phone ${words}; widest line time ${widestLine === null ? "not known" : `${widestLine} s`}; lines without a known time ${count(lines, (line) => !line.at)}`
-    + `${untrustedFrom == null ? "" : `; the clock could not be trusted from ${untrustedFrom.toFixed(1)}`}`;
+  return `of the phone jumped: ${yes(jumped)}, drifted: ${yes(drifted)}; widest line time ${widestLine === null ? "not known" : `${widestLine} s`}; `
+    + `lines without a known time ${count(lines, (line) => !line.at)}${untrustedFrom === null ? "" : `; the clock could not be trusted from ${untrustedFrom.toFixed(1)}`}`;
 }
 
 function phoneTable(record: RecordFile, evidence: Evidence, i: number): string[] {
@@ -218,7 +215,7 @@ function phoneTable(record: RecordFile, evidence: Evidence, i: number): string[]
   return [
     `Phone ${seen.phone} (Android ${seen.android}, API ${seen.api}; sound mode and speaker: ${seen.soundModeAndSpeaker})`,
     ...[
-      `0 record     log ${seen.log.read}; lines ${stream.lines.length}, invalid ${stream.invalid}, lines lost ${stream.gaps.reduce((sum, gap) => sum + gap.missing, 0)}`
+      `0 record     lines ${stream.lines.length}, invalid ${stream.invalid}, lines lost ${stream.gaps.reduce((sum, gap) => sum + gap.missing, 0)}`
       + `${stream.restarted ? "; THE APP WAS STARTED ANEW, only the lines before are here" : ""}${stream.disordered ? "; LINES OUT OF ORDER, only those before are here" : ""}`,
       `  reading    ${reading(seen)}`,
       `  clock      ${clock(seen)}`,
@@ -239,13 +236,13 @@ function serverTable({ asked, reason, changes }: RecordFile["server"]): string {
   const last = changes.at(-1);
   // What the first look found may have been so for any time before it.
   const since = (test: (change: (typeof changes)[number]) => boolean) => {
-    const found = changes.findIndex(test);
-    const at = changes[found]?.at;
-    if (!at) return "never seen";
-    return found === 0 ? `already at the first look (${at.from.toFixed(1)})` : `first seen between ${at.from.toFixed(1)} and ${at.to.toFixed(1)}`;
+    const found = changes.find(test);
+    if (!found) return "never seen";
+    const { at, asFound } = found;
+    return asFound ? `already at the first look (${at.from.toFixed(1)})` : `first seen between ${at.from.toFixed(1)} and ${at.to.toFixed(1)}`;
   };
   const calls = (last?.calls ?? []).map((call) => `call ${call.call} ${call.state}, `
-    + `accepted ${call.accepted === null ? "never" : `at ${call.accepted.toFixed(1)} by the computer's wall clock`}, `
+    + `accepted ${call.acceptedWall === null ? "never" : `at ${call.acceptedWall.toFixed(1)} by the computer's wall clock`}, `
     + `${call.state} ${since((change) => change.calls.some((c) => c.call === call.call && c.state === call.state))}`);
   return `Server: ${calls.join("; ") || "no call"}; ${last?.blockStands ? `a block stands, ${since((change) => change.blockStands)}` : "no block stands"}`;
 }
@@ -270,13 +267,14 @@ export function showRecord(text: string): string[] {
     ...record.phones.flatMap((_, i) => phoneTable(record, evidence, i)),
     serverTable(record.server),
   ];
-  return [...table, "", ...hintLines(record, evidence)];
+  return [...table, "", ...hintLines(evidence)];
 }
 
-function hintLines(record: RecordFile, evidence: Evidence): string[] {
-  const unplaced = count(record.phones.flatMap((phone) => phone.lines), (line) => !line.at);
+function hintLines(evidence: Evidence): string[] {
+  // A line outside a call (before the first one) may be without a time; no rule's time hangs on it.
+  const unplaced = count(evidence.phones.flatMap((phone) => phone.stream.lines), ({ at, line }) => line.c !== null && !placed(at));
   // The hint counts in times on the computer's clock; with a time that may be any, its numbers would be nonsense.
-  if (unplaced) return [`The program gives no hint: the time of ${unplaced} lines on the computer's clock is not known. Judge by the table.`];
+  if (unplaced) return [`The program gives no hint: the time of ${unplaced} lines of a call on the computer's clock is not known. Judge by the table.`];
   const hint = phoneVerdict(evidence);
   return [
     `What follows is only a hint of the program (D-450). ${hint.note}`,
