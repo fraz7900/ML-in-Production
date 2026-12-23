@@ -110,18 +110,31 @@ export async function transact<T>(pool: Pool, operation: (client: PoolClient) =>
   }
 }
 
-export async function migrate(pool: Pool): Promise<void> {
-  const directory = new URL("../migrations/", import.meta.url);
-  const files = (await readdir(directory)).filter((name) => /^\d{3}_[a-z_]+\.sql$/.test(name)).sort();
-  await transact(pool, async (db) => {
-    await db.query("SELECT pg_advisory_xact_lock(786195022)");
-    await db.query("CREATE TABLE IF NOT EXISTS schema_migrations (filename text PRIMARY KEY)");
-    for (const file of files) {
-      if (await one(db, "SELECT 1 FROM schema_migrations WHERE filename = $1", [file])) continue;
+// Every name is checked before the database is touched: a skipped file would be a migration that is silently missing.
+// Sorting puts two files with one number next to each other. Gaps are allowed (011 does not exist).
+async function migrationFiles(directory: URL): Promise<string[]> {
+  const files = (await readdir(directory)).sort();
+  files.forEach((file, index) => {
+    if (!/^\d{3}_[a-z_]+\.sql$/.test(file)) throw new Error(`invalid migration file name: ${file}`);
+    const previous = files[index - 1];
+    if (previous?.slice(0, 3) === file.slice(0, 3)) throw new Error(`duplicate migration number: ${previous} and ${file}`);
+  });
+  return files;
+}
+
+// One transaction per file, so an upgrade never holds the locks of several files together. A failure keeps the files
+// before it, and the next run continues from the failed one. The lock and the check inside each transaction let servers
+// that start together apply every file once.
+export async function migrate(pool: Pool, directory = new URL("../migrations/", import.meta.url)): Promise<void> {
+  for (const file of await migrationFiles(directory)) {
+    await transact(pool, async (db) => {
+      await db.query("SELECT pg_advisory_xact_lock(786195022)");
+      await db.query("CREATE TABLE IF NOT EXISTS schema_migrations (filename text PRIMARY KEY)");
+      if (await one(db, "SELECT 1 FROM schema_migrations WHERE filename = $1", [file])) return;
       await db.query(await readFile(new URL(file, directory), "utf8"));
       await db.query("INSERT INTO schema_migrations VALUES ($1)", [file]);
-    }
-  }, { statementTimeoutMs: 60_000 });
+    }, { statementTimeoutMs: 60_000 });
+  }
 }
 
 export interface Account {
