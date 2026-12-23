@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-042",
+  "verdict": "PASS",
+  "reviewed_head": "0af0d6a4d520695476949cbf79211f66a16cb508",
+  "base": "0f49267e4fb0b0f284ea8b8a3b15eef9c4dd1a81",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "54d8a016-c2e3-4c58-bc87-326967fdafeb"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T04:10:23.153687+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 0af0d6a4d520695476949cbf79211f66a16cb508: no BLOCKER or MAJOR, five MINOR. The known part is checked as strictly as before: 156,000 random values over 26 schema and fixture pairs gave the same result as an independent oracle (own __proto__ keys removed first, then zod names the unknown keys, they are deleted, zod parses again), 55,060 of them accepted only because keys were dropped, including __proto__, constructor and hasOwnProperty keys. Error bodies, 204, empty bodies and unknown event types behave as the spec asks. Largest valid reply under the shared limits is 1,258,011 characters (1,488,011 if every string character were escaped) against 2,097,152; largest message frame 6,368 against 65,536. Reading text() then JSON.parse is what Expo's own json() does. Refusing `revision` on a v2 offer was not an app safety rule that is now lost: the value is dropped, never read, and an offer without a receipt is still refused. A consequence of D-260, not a finding: a reply of the wrong shape that contains all the needed keys is now accepted, for example a legacy consent state with a revision passes as a confirm reply; paths and frame versions keep these apart. 21 mutants were tried: 19 were killed and 2 survived (findings 2 and 5). CI job yaarian was still running at the end of this review.",
+    "findings": [
+      {
+        "id": "F-T-042-1",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/events/serverEvents.ts",
+        "line": 17,
+        "title": "A new field on Call is now accepted in the ring event but still refused in every call reply",
+        "evidence": "Probe: call.ringing with an extra call field is delivered as an event, while getCall with the same call gives invalid_response. Before this PR both were refused, so the phone did not ring. If the server adds a Call field before the calls/callApi.ts follow-up, an installed app rings but refuses the replies to accept, decline and every later read. Accept and Start are off in the shipped build (calls/rollout.ts), so there is no harm today. Proposed: record that no field may be added to Call before the follow-up is merged.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-042-2",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/unknownFields.test.ts",
+        "line": 215,
+        "title": "An endpoint added as an arrow-function property with a literal path escapes the coverage check",
+        "evidence": "The check lists ApiClient.prototype only. Mutant: `readonly getClubs = async () => this.request({ path: \"/v1/clubs\", response: ProfileCard })` leaves unknownFields.test.ts green. The same endpoint as a normal method is caught, as is a new path in PATHS. Dropping still works for it, because request() does it; only the fixture and construct checks are skipped. Proposed: also list the instance's own function properties.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-042-3",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/consentContract.test.ts",
+        "line": 108,
+        "title": "The test group and the consent design still say a revision-bearing offer fails closed",
+        "evidence": "The describe title is unchanged, but its tests now expect the revision to be dropped and the offer accepted. docs/revision-design-addendum-watermark.md (Additional mobile tests, about line 348) requires the old behaviour by name. D-260 and PROJECT.md win, so the code is right and the text is stale. Proposed: rename the group and add a D-260 note to the design document.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-042-4",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/api/client.ts",
+        "line": 98,
+        "title": "The reply limit bounds parsing, not download or memory, and the walk visits every item of an over-long list",
+        "evidence": "response.text() loads the whole body before the length is checked, so 'a huge reply cannot freeze the app' promises more than the code does. Within the limit, a 2,070,014-character list of 690,001 empty objects took 321 ms against 51 ms for the strict parse alone (Node on this computer, not a phone), because knownPart maps all items before the 200-item limit is checked. The largest valid message list took 2.8 ms against 1.4 ms. This needs a faulty or hostile server. When a reply is over the limit the user sees 'Something went wrong. Please try again.', and trying again cannot help. Proposed: reword the test title; optionally refuse on Content-Length first.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-042-5",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/serverData.ts",
+        "line": 62,
+        "title": "The pipe branch of knownPart has no test",
+        "evidence": "Replacing `return knownPart((def as z.core.$ZodPipeDef).in, value)` with `return value` leaves all six touched test files green. No schema the app reads today has an object inside a pipe, so nothing is broken. The PR text relies on this branch for the calls/ follow-up (CallView plus a transform). Proposed: one unit test with a strict object, a transform and an extra key.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
