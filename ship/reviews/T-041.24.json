@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "0e6d20180587dbcde1ea88838e00560d4b1cf1cd",
+  "base": "d5ca893a268cd4274939932864525f73c363cc52",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "a67a636e-012d-4287-9206-6a9612ff8863"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts"
+  ],
+  "written_at": "2026-12-23T09:44:36.246440+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 0e6d20180587dbcde1ea88838e00560d4b1cf1cd against d5ca893a. Two new open MINORs in S0-12. No gating finding. 381, 382 and 403–406 verified for the reported cases. 402 resolved by documentation. The PR describes the tested behaviour, subject to earlier eligibility refusals. The current scanner file has 13 tests after the subset fix. The busy and switched-off response comparisons passed including contested inserts, excluding Date. A committed busy row did not cause a wait. A racing insert can wait for commit or rollback, so equal latency is unverified. No independent timing study. The exclusion constraint held without route checks. Without it two overlapping creates committed in an isolated schema. Opposite rings returned 201 and conflict. Concurrent acceptance, end and sweep checks passed. No lock cycle or 500 observed. S0-8 to S0-10 and S5d-2 agree with the call, cleanup and join ordering. No production account DELETE path found. Migration 027 resolved duplicates, reset cleanup and skipped on loader rerun. Raw replay failed on the existing constraint. Two initial 5,000-row tests exceeded a 30 s test timeout, so cleanup of those temporary schemas is unconfirmed. An isolated run held ACCESS EXCLUSIVE for 14.35 s on 5,000 live rows with the 60 s SQL cap. Stop/start deployment matters. Ran one-live-call (21), talk-schema (17), lock-sites.one-live-call (13), custom checks and mutations, one worker. Seven added scanner cases failed on the earlier scanner. Four route and migration cases failed with the corresponding fixes removed together. No full suite, LiveKit end-to-end, separate join or deletion stress test, lint or typecheck. GitHub checks stopped for billing (D-308).",
+    "findings": [
+      {
+        "id": "F-T-041-381",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk-schema.test.ts",
+        "line": 337,
+        "title": "Catalog now checks types and the full calls index list",
+        "evidence": "[ordinary mistake] All earlier column and nullability expectations remain. The query includes every calls index and retains both 026 entries.",
+        "test": "talk-schema.test.ts, 17 passed",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-382",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/027_one_live_call.sql",
+        "line": 33,
+        "title": "Non-friend identifier checks are in place",
+        "evidence": "[missing context] The three checks match the specified contract shapes, permit nullable room fields and exempt friends. Removing the call ID upper bound accepted the 65-character suffix and failed the test.",
+        "test": "one-live-call.test.ts, test 1 and upper-bound mutation",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-402",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 462,
+        "title": "Second-read race documented as recommended",
+        "evidence": "[missing context] The comment and PR describe the transient receiving_off response if the caller becomes free before the read. The documented resolution leaves the D-292 response logic unchanged.",
+        "test": "Static comparison with 3208f1f2 and PR body. The exact intervening end was not replayed.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-403",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/one-live-call.test.ts",
+        "line": 494,
+        "title": "Busy check now has a wait-sensitive test",
+        "evidence": "[ordinary mistake] The test completed on this head. Removing the theirsBusy refusal changed the observation to coupled.",
+        "test": "one-live-call.test.ts, F-T-041-403",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-404",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/one-live-call.test.ts",
+        "line": 290,
+        "title": "Upgrade and ID boundary tests now detect all three omissions",
+        "evidence": "[ordinary mistake] In a combined mutant the old writer caused exclusion creation to fail without LOCK TABLE, the existing cleanup kept RM_old and was not due with DO NOTHING, and the overlong ID was accepted without the upper bound. All three assertions pass on this head.",
+        "test": "one-live-call.test.ts, tests 1 and 2 plus F-T-041-404",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-405",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 597,
+        "title": "Alias, RETURNING and block comment examples covered",
+        "evidence": "[ordinary mistake] Both alias cases, RETURNING state, and the two block comment cases fail against the 3208f1f2 scanner and pass here. The line comment issue below is distinct.",
+        "test": "lock-sites.one-live-call.test.ts, five F-T-041-405 rows",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-406",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 609,
+        "title": "Room update with state only in WHERE now passes",
+        "evidence": "[ordinary mistake] The harmless room_ready_at assignment failed against the earlier scanner and passes here.",
+        "test": "lock-sites.one-live-call.test.ts, F-T-041-406",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-621",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 601,
+        "title": "SQL line comments swallow the remaining lines in S0-12",
+        "evidence": "[ordinary mistake] sqlStatements collapses newlines at line 168 before stripSqlComments runs. A leading -- end on block comment hid a state UPDATE in safety/. A comment after SET in calls/ also hid a valid WHERE state condition and produced a false alarm. Preserve line boundaries until SQL comments are removed. No affected production statement found.",
+        "test": "data/pr205-astra-scan.test.ts (copy beside lock-sites.ts in an isolated backend copy and run that file with Vitest) rows 1 and 2",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-622",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 609,
+        "title": "A WHERE in a preceding CTE hides the state assignment",
+        "evidence": "[ordinary mistake] The split takes the first WHERE in the entire literal. With a filtered target CTE followed by UPDATE calls SET state in rooms/, the scanner reported zero violations. Restrict the SET check to the UPDATE clause and its own boundaries. This affects the static check only.",
+        "test": "data/pr205-astra-scan.test.ts (copy beside lock-sites.ts in an isolated backend copy and run that file with Vitest) row 3",
+        "decision": null
+      }
+    ]
+  }
+}
