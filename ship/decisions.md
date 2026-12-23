@@ -5970,3 +5970,8 @@ six are the recommended options"). The operator's message, quoted:
 - As the rules allow after a second round: ONE narrow pass on exactly the open points (S4.2e, 09dc037a), together with what the fresh Opus (1df38d88, still running) finds. Then a fresh Opus (F-T-039-1361 to 1380) and a fresh Astra (1381 to 1400). An open MAJOR after that goes to the user.
 
 - Addition to D-437 (14:54 EST): the fresh Opus 0ff799b2 (claude5) gives PASS at 65d3780e: 901 to 913 fixed, 5 MINOR (F-T-039-1161 to 1165). 1163 to 1165 are the points of Astra in another form. 1161 (Android 14 reports success although the app did not open) and 1162 (a slow install is called "refused") join the last narrow pass S4.4h.
+
+## D-439 (2026-12-23, 15:04 EST): orchestrator (spec owner), applying D-269: the phone screens after the fresh Opus round, and one point of the line format
+
+- Fresh Opus 1df38d88 (claude-default): FAIL at 34b097c3: all 19 points of round 1 fixed, 3 MAJOR and 5 MINOR (F-T-039-1241 to 1248). 1241, 1242, 1243 and 1245 are the points 1261, 1266, 1262 and 1264 of Astra in another form; they are already repaired in the local commit e238f5a4 (S4.2e). 1244, 1246, 1247 and 1248 join the same pass. This is still the one narrow pass of D-438, not a further one.
+- 1244, line format (same version 1, written into t039-s4-line-format.md): c of a tap is the number of the latest call, or null before the first call. The app stays as it is; the computer's reader (phone-line.ts) must accept null there. That change goes into the next slice of the reader (S4.4d2) or its fix pass, whichever comes first.

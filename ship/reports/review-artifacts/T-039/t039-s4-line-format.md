@@ -19,6 +19,8 @@ Every line has: `v: 1`; `n`: whole number from 1, one more with each line since 
 
 **Clarification (D-435, same version):** `connected` is written when this phone is connected AND the other person is in the room; `s` and the readings count from there. If the other person drops out for a moment, no new phase is written; the bytes and the energy show it.
 
+**Clarification (D-439, same version):** `c` of a `tap` is the number of the latest call, or `null` before the first call (`start`, and the first `call`). The tap on `call` therefore carries the number of the call BEFORE; the new number begins with `calling`. The reader accepts `null` there. `c` counts the calls a person sees, one from `calling` or `ringing` to `ended`.
+
 **Meaning for the reader:**
 - `null` is "not known": neither good nor bad. A sum that falls makes that window unknown.
 - A gap in `n` means lost lines. More than 3 missing in one call: the verdict is UNKNOWN, not PASS.
