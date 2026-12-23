@@ -5162,3 +5162,12 @@ six are the recommended options"). The operator's message, quoted:
 - Question 2: close two gaps that exist without any runner? (a) (recommended) Yes: open WSL from a normal window instead of an administrator window, because programs started by agents now run as Windows administrator (measured by the designer); and give the agents a GitHub token for this repository only, without "Administration" and "Workflows", because the present login can make the repository public or delete it (its administrator right was checked by me today). (b) No.
 - The Opus and Astra reviews of the runner plan wait until the human chooses (b) or (c); they are needed before any step of it.
 - Answer: (open)
+
+## D-316 (2026-12-23, 03:29 EST): answer to D-313: agents may remove their own installed packages; T-046 is built completely
+
+- Channel: relayed by a Claude session on claude2. The user's words, verbatim: "A and b". The session's reading, in the order of the two questions: question 1 = (a), question 2 = (b). "This approves building and the Q1 rule only; it approves no other deletion, and D-309 and D-315 are still unanswered."
+- Question 1, (a): an agent may remove the installed packages (`node_modules`) of its OWN worktree when its task is finished, through `agent-scratch-clean`, once for the rule.
+  - It does not work yet: the tool refuses that path (dry run today, exit 1). The change is described in `ship/reports/review-artifacts/T-046/scratch-clean-node-modules.md`. The tool belongs to the operator (`~/projects/paseo-ml-ship/ops`), and agents of this project may not edit it, so the operator or the user must make the change. Until then nobody removes packages, and no other way of deleting is used.
+- Question 2, (b): all of T-046 is built now: list, pack and verify, restore, delete, triggers, instructions. The guarantees of the task stay: nothing is deleted before the human has typed the approval for the exact list, each slice has its fresh Opus and fresh Astra review before anything runs for real, and the human merges and installs.
+- Two clarifications of the task by its owner (F-T-046-7): in guarantee 1 and H1, the list after S1 is only shown; the yes that counts is the one typed at the deletion for exactly that list. S4b is installed only after the human has seen the first list.
+- Order: a fresh Opus check of the revised design now, Astra as soon as its quota allows, then S1a, S1b, S2a, S2b, S3, S5, S4a, S4b, S6. claude3 writes the code (D-306) while Gemini is short.
