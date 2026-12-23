@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "PASS",
+  "reviewed_head": "7e33cb3d165e98399f1592f65394671985e0bf49",
+  "base": "95e563809bb08ae99ae369a0aa26ad07fc7a583a",
+  "reviewer": {
+    "profile": "design-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "f99c7483-dc42-464d-a7e1-0a0bed5b7ba1"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T05:06:29.698781+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 7e33cb3d165e98399f1592f65394671985e0bf49 (PR #194, T-039 S2, round 2, delta review). No BLOCKER or MAJOR. The merge 55a910a7 has the same tree as a plain automatic merge of 7a2ff544 and 95e56380 (46ce7ffd). F-T-039-62, 63, 64, 65 and 66 are fixed; 61 stays open as a documented limit, which I agree with. The new statistics rule accepts host, srflx and prflx local candidates and refuses relay, missing and non-string types; it refuses nothing that it must accept, as far as can be told without a phone. NATIVE_CAPTURE_ENABLED, CALL_ACCEPT_ENABLED and CALL_START_ENABLED are false. With #191 merged, the environment goes from callRuntimeFor to connectRoom, which passes only the checked origin to the room. One new MINOR: F-T-039-121. 21 related jest suites pass (373 passed, 10 todo); typecheck and lint exit 0. NOT DONE: changed-copy (mutant) runs. dcg blocked the one command that would have made and run them (code 083214), and I did not work around it, so the statement that the two tests of 63 catch their mutants rests on reading the code, not on a run by me.",
+    "findings": [
+      {
+        "id": "F-T-039-61",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/liveKitMedia.ts",
+        "line": 200,
+        "title": "A mute asked for while the publish is pending reports done with the microphone still open",
+        "evidence": "[missing context] Not fixed, by the orchestrator's choice, and I agree: capture is off, no mute button exists, and the mute is applied once the publish resolves. The limit is now written in docs/call-lifecycle.md (follow-ups, 'fix before S5') and in sdkPublication.ts above setMuted, and both texts match the code. The edited reproduction is honest: its title says 'expected limit' and 'returns early before closing the microphone', it asserts that the raw track is still enabled after setMuted resolves and disabled after the publish, and the fix in liveKitMedia.ts will turn it red, so the limit cannot be forgotten silently. It pins a defect, so the S5 fix must turn the last assertion back to false. No human decision covers this; docs/review-protocol.md section 6 asks for a D-NNN when a finding is recorded as deferred, so record it as open or log a decision.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr194OpusR1Repro.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-62",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/liveKitStats.ts",
+        "line": 57,
+        "title": "A missing local candidate is treated as 'not a relay', so an incomplete report gives a definite transport",
+        "evidence": "[ordinary mistake] Fixed. A missing localCandidateId, a missing entry, and a missing or non-string candidateType all give null. The saved reproduction and the new four-case test pass, and the publish test's report now has a local candidate. I called the shipped function directly: host, srflx and prflx are accepted and relay is refused, both when the transport names the pair and when the pair is only flagged selected. A string outside the four standard values is still accepted: see F-T-039-121.",
+        "test": "projects/yaarian/apps/mobile/__tests__/liveKitStats.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-63",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/pr194OpusR1Repro.test.ts",
+        "line": 63,
+        "title": "Two written guarantees of the wrapper can be removed without a red test: stop before disconnect, and connected never hidden by closed",
+        "evidence": "[ordinary mistake] Fixed. Both saved tests are committed with unchanged assertions and pass. By reading: the first compares the first 'track:stop' with the first 'room:disconnect' in one ordered log, so a disconnect before the stop fails it; the second expects connected to be true after a disconnect that the SDK rejected, so adding !closed fails it. I did not run the two mutants, because dcg blocked the command.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr194OpusR1Repro.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-64",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkMediaRoom.ts",
+        "line": 37,
+        "title": "A capture track whose raw track is null throws a TypeError and is not stopped by the wrapper",
+        "evidence": "[ordinary mistake] Fixed. rawAudio treats null like undefined, so publishAudio stops the track and rejects with capture_unavailable. The saved reproduction passes and its assertion is unchanged; only a trailing comment was removed.",
+        "test": "projects/yaarian/apps/mobile/__tests__/pr194OpusR1Repro.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-65",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/sdkMediaRoom.ts",
+        "line": 19,
+        "title": "Nothing says that a transport reading is not proof that audio flows",
+        "evidence": "[missing context] Fixed in the code: both comments now say that a transport reading is not proof that audio flows. Their other half, 'checked separately', is the known F-T-039-82. The S4 brief does not exist yet, so the same sentence is still owed there.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-039-66",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/sdkMediaRoomPublish.test.ts",
+        "line": 45,
+        "title": "Typecheck breaks here once #191 is also merged; jest stays green",
+        "evidence": "[missing context] Fixed. #191 is merged into the branch, environment: \"test\" is passed here, and npm run typecheck exits 0 on this head.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-039-121",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/calls/liveKitStats.ts",
+        "line": 57,
+        "title": "A local candidate type that is a string but not a known type still counts as 'not a relay'",
+        "evidence": "[ordinary mistake] The new rule checks only that candidateType is a string other than 'relay'. Called directly on this head, the reader returns { transport: 'tcp', remotePort: 7881 } for candidateType \"\", \"unknown\" and \"RELAY\". The comment on line 56 says that an unknown local candidate may be a relay, and the function's comment promises null whenever the report does not say. The new test covers a missing type and a number, not an unlisted string. MINOR and unlikely: the WebRTC standard has only host, srflx, prflx and relay, and I know of no report that sends anything else. Fix: accept only host, srflx and prflx, and add one unlisted string to the test's cases.",
+        "test": "Inline: import readSelectedTransport from liveKitStats.ts and pass a report with a transport naming a succeeded pair, a tcp remote candidate on port 7881 and a local candidate with candidateType \"unknown\"; expected null, got { transport: 'tcp', remotePort: 7881 }.",
+        "decision": null
+      }
+    ]
+  }
+}
