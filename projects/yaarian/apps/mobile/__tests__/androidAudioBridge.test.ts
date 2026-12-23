@@ -665,4 +665,106 @@ describe("androidAudioBridge", () => {
     });
     expect((await bridge.stop()).applied).toBe(false);
   });
+
+  // F-T-039-461 (D-326): both halves of the 250 ms final-read rule.
+  test.each(["start", "stop"] as const)(
+    "F-T-039-461 (D-326): %s accepts an answer already present on wake, refuses one after the timer fired",
+    async (op) => {
+      // Half 1: paused during final read, answer delivered on wake BEFORE the overdue timer fires -> counts.
+      const wakeClock = new FakeClock();
+      let wakeAnswer!: (outputs: readonly string[]) => void;
+      const wakeSession = makeSession({
+        getAudioOutputs: jest
+          .fn()
+          .mockImplementationOnce(() => new Promise<readonly string[]>(() => undefined))
+          .mockImplementationOnce(
+            () =>
+              new Promise<readonly string[]>((resolve) => {
+                wakeAnswer = resolve;
+              }),
+          ),
+      });
+      const wakeQueue = createAudioQueue(createAndroidAudioBridge({ session: wakeSession.session, now: wakeClock.now, schedule: wakeClock.setTimer }));
+      const a = wakeQueue.open({ sessionId: "a", callId: "a", gen: 1 });
+      if (op === "stop") {
+        const normal = makeSession({ getAudioOutputs: async () => ["earpiece"] });
+        const q = createAudioQueue(createAndroidAudioBridge({ session: normal.session, now: wakeClock.now, schedule: wakeClock.setTimer }));
+        const l = q.open({ sessionId: "a", callId: "a", gen: 1 });
+        expect((await settleWithClock(wakeClock, q.start(l))).status).toBe("done");
+        normal.session.getAudioOutputs = jest
+          .fn()
+          .mockImplementationOnce(() => new Promise<readonly string[]>(() => undefined))
+          .mockImplementationOnce(
+            () =>
+              new Promise<readonly string[]>((resolve) => {
+                wakeAnswer = resolve;
+              }),
+          );
+        const pendingStop = q.stop(l);
+        for (let i = 0; i < 30; i += 1) await Promise.resolve();
+        wakeClock.advance(AUDIO_CONFIRM_TIMEOUT_MS);
+        for (let i = 0; i < 30; i += 1) await Promise.resolve();
+        wakeClock.skip(1_000);
+        wakeAnswer([]);
+        for (let i = 0; i < 30; i += 1) await Promise.resolve();
+        expect((await pendingStop).status).toBe("done");
+      } else {
+        const pendingStart = wakeQueue.start(a);
+        for (let i = 0; i < 30; i += 1) await Promise.resolve();
+        wakeClock.advance(AUDIO_CONFIRM_TIMEOUT_MS);
+        for (let i = 0; i < 30; i += 1) await Promise.resolve();
+        wakeClock.skip(1_000);
+        wakeAnswer(["earpiece"]);
+        for (let i = 0; i < 30; i += 1) await Promise.resolve();
+        expect((await pendingStart).status).toBe("done");
+      }
+
+      // Half 2: running app, timer fires after 250 ms, late answer arrives afterwards -> ignored.
+      const lateClock = new FakeClock();
+      let lateAnswer!: (outputs: readonly string[]) => void;
+      const lateSession = makeSession({ getAudioOutputs: async () => ["earpiece"] });
+      const lateQueue = createAudioQueue(createAndroidAudioBridge({ session: lateSession.session, now: lateClock.now, schedule: lateClock.setTimer }));
+      const lateLease = lateQueue.open({ sessionId: "b", callId: "b", gen: 1 });
+      if (op === "stop") expect((await settleWithClock(lateClock, lateQueue.start(lateLease))).status).toBe("done");
+      lateSession.session.getAudioOutputs = jest
+        .fn()
+        .mockImplementationOnce(() => new Promise<readonly string[]>(() => undefined))
+        .mockImplementationOnce(
+          () =>
+            new Promise<readonly string[]>((resolve) => {
+              lateAnswer = resolve;
+            }),
+        );
+      const pendingLate = lateQueue[op](lateLease);
+      for (let i = 0; i < 30; i += 1) await Promise.resolve();
+      lateClock.advance(AUDIO_CONFIRM_TIMEOUT_MS);
+      for (let i = 0; i < 30; i += 1) await Promise.resolve();
+      lateClock.advance(AUDIO_FINAL_READ_TIMEOUT_MS);
+      for (let i = 0; i < 30; i += 1) await Promise.resolve();
+      lateAnswer(op === "start" ? ["earpiece"] : []);
+      for (let i = 0; i < 30; i += 1) await Promise.resolve();
+      expect((await pendingLate).status).toBe("failed");
+    },
+  );
+
+  // F-T-039-502: protect the start mark when startAudioSession rejects, hangs, or throws at once.
+  test.each([
+    ["rejects", () => Promise.reject(new Error("x"))],
+    ["never answers", () => new Promise<void>(() => undefined)],
+    [
+      "throws at once",
+      () => {
+        throw new Error("x");
+      },
+    ],
+  ])("F-T-039-502: startAudioSession %s, so stop must not say stopped", async (_name, startAudioSession) => {
+    const clock = new FakeClock();
+    const s = makeSession({
+      startAudioSession: startAudioSession as () => Promise<void>,
+      getAudioOutputs: async () => [],
+    });
+    const bridge = createAndroidAudioBridge({ session: s.session, now: clock.now, schedule: clock.setTimer });
+    expect((await settleWithClock(clock, bridge.start({ earpieceFirst: true }))).applied).toBe(false);
+    expect((await settleWithClock(clock, bridge.stop())).applied).toBe(false);
+  });
 });

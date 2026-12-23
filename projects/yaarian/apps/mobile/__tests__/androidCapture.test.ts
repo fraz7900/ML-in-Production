@@ -345,4 +345,94 @@ describe("androidCapture", () => {
     track.stop();
     expect(listener).toHaveBeenCalledTimes(4);
   });
+
+  // F-T-039-463: acquire must return null for a track that is already ended, and stop it.
+  test("F-T-039-463: acquire refuses an already-ended audio track and stops it", async () => {
+    const raw = makeFakeTrack("audio", "ended-1");
+    raw.stop();
+    const stopSpy = jest.spyOn(raw, "stop");
+    const capture = createAndroidCapture({
+      requestMicrophonePermission: async () => "granted",
+      getUserMedia: async () => makeStream(raw),
+    });
+    expect(await capture.acquire({ leaseId: 1, signal: new AbortController().signal })).toBeNull();
+    expect(stopSpy).toHaveBeenCalledTimes(1);
+  });
+
+  // F-T-039-464: release the stream with release(false) so native localStreams does not leak, while the track stays live.
+  test.each([false, true])("F-T-039-464: acquire detaches stream with release(false), abort=%s", async (abort) => {
+    const raw = makeFakeTrack("audio");
+    const release = jest.fn();
+    const stream: MediaStreamLike = { getTracks: () => [raw], release };
+    const capture = createAndroidCapture({
+      requestMicrophonePermission: async () => "granted",
+      getUserMedia: async () => stream,
+    });
+    const controller = new AbortController();
+    const pending = capture.acquire({ leaseId: 1, signal: controller.signal });
+    if (abort) controller.abort();
+    const track = await pending;
+
+    expect(release).toHaveBeenCalledTimes(1);
+    expect(release).toHaveBeenCalledWith(false);
+    if (abort) {
+      expect(track).toBeNull();
+      expect(raw.readyState).toBe("ended");
+    } else {
+      expect(track?.live).toBe(true);
+      track?.stop();
+      expect(raw.readyState).toBe("ended");
+    }
+  });
+
+  // F-T-039-466: a throwing listener must not keep other listeners from hearing it or log the error.
+  test("F-T-039-466: a throwing listener does not suppress later listeners or log error text", async () => {
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
+    const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+    const errSpy = jest.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      const raw = makeFakeTrack("audio");
+      const capture = createAndroidCapture({
+        requestMicrophonePermission: async () => "granted",
+        getUserMedia: async () => makeStream(raw),
+      });
+      const track = await capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+      expect(track).not.toBeNull();
+      if (track === null) return;
+
+      const second = jest.fn();
+      track.onChange(() => {
+        throw new Error("OBSERVER_SECRET");
+      });
+      track.onChange(second);
+      expect(() => track.stop()).not.toThrow();
+      expect(second).toHaveBeenCalledTimes(1);
+      expect(logSpy).not.toHaveBeenCalled();
+      expect(warnSpy).not.toHaveBeenCalled();
+      expect(errSpy).not.toHaveBeenCalled();
+    } finally {
+      logSpy.mockRestore();
+      warnSpy.mockRestore();
+      errSpy.mockRestore();
+    }
+  });
+
+  // F-T-039-501: after a native 'ended' event, stop tells listeners no second time.
+  test("F-T-039-501: an ended event followed by stop notifies listeners once", async () => {
+    const raw = makeFakeTrack("audio");
+    const capture = createAndroidCapture({
+      requestMicrophonePermission: async () => "granted",
+      getUserMedia: async () => makeStream(raw),
+    });
+    const track = await capture.acquire({ leaseId: 1, signal: new AbortController().signal });
+    expect(track).not.toBeNull();
+    if (track === null) return;
+
+    const heard: boolean[] = [];
+    track.onChange(() => void heard.push(track.live));
+    raw.stop();
+    raw.emit("ended");
+    track.stop();
+    expect(heard).toEqual([false]);
+  });
 });
