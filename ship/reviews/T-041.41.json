@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "de34b581d62db5308d03ee4da3740466c33ab225",
+  "base": "b006ea5a64a99c5159137f7d9808f552b122ba3d",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "9752d8cc-d9c5-46e1-af6c-23f9d2c40b97"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/attendance.ts",
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/webhook.ts"
+  ],
+  "written_at": "2026-12-23T12:05:27.329412+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL by the gate: one open MAJOR, four MINOR. T-041 S4c at de34b581 (b006ea5a..de34b581), round 1, Opus second reviewer. The savepoint protects an allowed person from a row that the table refuses and from a deadlock, but not from a wait: the INSERT may wait for a lock as long as the whole join budget, so when it gives up the decision is past its deadline, the join fails closed and the allowed person is removed (F-T-041-901). No code of today takes such a lock; two short lock limits repaired 901 and 904 in a scratch copy, with all 10 author's attendance tests green. Points 2 to 6 of the brief hold otherwise: the leave closes one row once, a leave against the closing pass gives one winner, a failed COMMIT leaves no row, call_attendance has no deferrable constraint, the leave uses a partial index and takes no lock on calls, and no existing test was changed or weakened (rooms-kind.test.ts only gained cases). 18 of 22 planted faults turned a test red (F-T-041-909 for the other four). Counts are from my own runs on the local compose Postgres; nothing was tried against a real LiveKit.",
+    "findings": [
+      {
+        "id": "F-T-041-901",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/attendance.ts",
+        "line": 20,
+        "title": "When the attendance INSERT has to wait for a lock, the allowed person is removed: the savepoint has no time limit of its own",
+        "evidence": "[ordinary mistake] Broken documented behaviour: design t041-s4-rooms.md section 3 ('The INSERT must not throw an allowed person out'), the comment on openAttendance ('A row that cannot be written must not undo an allowed join') and the PR text ('A row that cannot be written leaves the join allowed'). The INSERT inherits lock_timeout = all that was left of JOIN_CHECK_LOCK_WAIT_MS at the last limitWaits (join-check.ts:235). When that runs out, ROLLBACK TO SAVEPOINT works and openAttendance returns false, but the join deadline is then over too: phase.gate() in beforeCommit (join-check.ts:245) throws, the decision rolls back, the webhook answers 503 and failClosed removes the person. Reproduced twice, about 5.0 s each: another session holds (a) SELECT ... FOR UPDATE on the person's accounts row, the mode DELETE FROM accounts takes, or (b) LOCK TABLE call_attendance IN SHARE MODE, the mode CREATE INDEX takes. Both: status 503, one removal, lines livekit_check_failed and attendance_unwritten. All other statements of the decision pass both locks: the control, a friend's join under both locks at once, is 204 with no removal. During the wait the join also holds the call row FOR UPDATE, so a hang-up or block of that call waits with it. Honest limit: I found no production code at this commit that takes either lock (design section 5 says the same), so today it needs a migration, an operator or the planned account deletion; practice calls are off. I rate it MAJOR because the rule is the main promise of the slice and is written without that exception. Smallest repair tried: SET LOCAL lock_timeout = 250 as the first statement inside the savepoint. Both cases then gave 204 in under 0.5 s, nobody removed, one attendance_unwritten. The value should also not exceed what is left of the budget, and statement_timeout has the same shape (left + 2 s).",
+        "test": "data/s4c-opus-r1/head/src/zz-r1.test.ts, cases '901: ...' (two, red) and '901 control' (green). Source of the cases: data/s4c-opus-r1/extra-cases.ts.txt; copies made by data/s4c-opus-r1/setup.py. From data/s4c-opus-r1/head: npx vitest run --maxWorkers=1 --root . src/zz-r1.test.ts -t 901. Repaired copy: data/s4c-opus-r1/fix.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-904",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/attendance.ts",
+        "line": 37,
+        "title": "Leaves now use the join check's three connections; leaves that wait can cost a friend's join its check, and that friend is removed",
+        "evidence": "[ordinary mistake] Before this slice a participant_left touched no database. Now each one, friend calls included, takes a connection of the maintenance pool (default 3), which the join check, inbox writes and maintenance pass also use, and may hold it up to 2 s per statement. Reproduced with a pool of 3 and call_attendance locked IN SHARE MODE: six leaves held all connections until about 4.0 s, all answered 204; a friend's join sent 0.1 s after them could not store its inbox row, got 503 (livekit_inbox_unavailable) and the friend was removed. So 'holds up nothing behind it' and 'calls between friends: nothing changes' are not true while the table is locked. MINOR because it needs a lock on the whole table for more than about 2.5 s, which no code takes. The same short lock limit in closeAttendance repaired it (join 204 after 0.56 s, leaves 0.27 to 0.53 s).",
+        "test": "data/s4c-opus-r1/head/src/zz-r1.test.ts, case '904: ...' (red); green in data/s4c-opus-r1/fix.",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-905",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 226,
+        "title": "The closing pass is last in one chain: while any earlier step keeps failing, it never runs",
+        "evidence": "[missing context] The seven earlier steps and this one share one try. With an earlier step failing every second (the reports table renamed, so deleteExpiredReports throws), the row stayed open for the 4.5 s I watched, with the generic error line 'internal' each second. It repairs itself: when the step worked again the row closed as unknown with left_at equal to the call's end, so no wrong time is stored and nothing counts that should not. The older steps already have this weakness; this slice adds one more step behind it. Consequence for S6: a row with left_at NULL can be old, so it must be read as 'does not count', not as 'still talking'. Either give the step its own catch or write that sentence down for S6. The other way round is fine: nothing runs after this step, so its own failure stops nothing else.",
+        "test": "data/s4c-opus-r1/head/src/zz-r1.test.ts, case '905: ...' (red on the first expectation only; the later ones pass).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-909",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 172,
+        "title": "Two properties of the refusal memory have no test: the person in its key, and the limit where it is used",
+        "evidence": "[ordinary mistake] Planted faults that left rooms-kind.test.ts green: (1) the key holds only the room SID, so when both people of one room are refused the second gets no join_refused line, which is what F-T-041-741 asked for; (2) firstTime called with Infinity instead of MAX_LOGGED_REFUSALS, so the memory grows without end: the test checks the helper with its own limit and the constant's value, never that the two are connected. The code is right today: my case 908 (same person refused twice, then a new connection) logged exactly two lines. One case with two refused people in one room covers (1). Two more survivors need no test in my view: the key without the room SID (LiveKit's participant SIDs do not repeat) and closeAttendance without GREATEST (ended_at is before joined_at only if the database clock steps back, and the table's check then refuses the row).",
+        "test": "data/s4c-opus-r1/mutants.py, faults 'memory keyed by the room only' and 'memory without a limit where it is used' (run: python3 -I mutants.py m1).",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-910",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/rooms/webhook.ts",
+        "line": 130,
+        "title": "attendance_unwritten: also logged for friend calls, sometimes for a join that was not allowed, and explained in no operator text",
+        "evidence": "[ordinary mistake] (1) The PR text names one UPDATE as the only difference for friend calls. A friend's leave with the database down or the table locked also logs attendance_unwritten, although no row was ever expected (seen in case 904, and in the author's own S4c-5 test, whose event does not say what kind of call it is). (2) join-check.ts:140 logs the line before the COMMIT, unlike join_refused, so it also appears when the decision then rolls back and the person is removed (seen in 901). (3) Neither the backend README nor docs/join-check.md names the new code or says that a leave is now processed. The text about what the table holds about a person is complete against migration 026 (all seven columns), and 'nothing deletes these rows' is true.",
+        "test": "data/s4c-opus-r1/head/src/zz-r1.test.ts, NOTE lines of cases 901 and 904; grep for attendance_unwritten in README.md and docs/ finds nothing.",
+        "decision": null
+      }
+    ]
+  }
+}
