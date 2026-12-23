@@ -29,24 +29,15 @@ import {
 import { liveKitProblem, liveKitTokenWarning } from "./phone-test-filter.js";
 import { acquireRunGuard, liveKitStoppedLine, notOursLine, stopOwnLiveKit } from "./phone-test-guard.js";
 import {
-  PHONE_PORTS,
-  addReverseMapping,
-  checkPhoneHealth,
   checkPhones,
-  forceStopAppOnPhone,
-  hasReverseMapping,
-  phoneFingerprint,
-  prepareAppOnPhone,
-  readReverseMappings,
-  removeReverseMapping,
-  verifyReversePortsFree,
   type PhoneInfo,
 } from "./phone-test-phones.js";
 import {
   METRO_LOG_PATH,
   type MetroHandle,
 } from "./phone-test-servers.js";
-import { PHONE_WAY_OUT, STOP_CMD, UNREADABLE_NOTE_HINT, endItThere, stopFromNote } from "./phone-test-stop.js";
+import { phoneSteps } from "./phone-test-steps.js";
+import { STOP_CMD, UNREADABLE_NOTE_HINT, endItThere, stopFromNote } from "./phone-test-stop.js";
 
 export { defaultExecAdb };
 export type { MeasureContext, PhoneCallTestDeps, PhoneCallTestOptions };
@@ -281,76 +272,10 @@ async function runGuarded(
                 return null;
               },
             },
-            {
-              num: 5,
-              name: "map ports",
-              run: async () => {
-                if (!note.phoneSalt) note.phoneSalt = randomBytes(16).toString("hex");
-                for (const phone of phones) {
-                  const busy = await verifyReversePortsFree(adb, phone, deps.execAdb);
-                  if (busy) return busy;
-                  const fp = phoneFingerprint(note.phoneSalt, phone.serial);
-                  const record: PhoneNoteRecord = { fingerprint: fp, reversePorts: [], appOpened: false };
-                  phoneRecords.set(phone.serial, record);
-                  note.phones = [...phoneRecords.values()];
-                  saveNote();
-                  for (const phonePort of PHONE_PORTS) {
-                    const hostPort = phonePort === 3000 ? Number(backendBase.port) : phonePort;
-                    let added = false;
-                    let uncertain = false;
-                    innerCleanup.push(`Remove port ${phonePort} on phone ${phone.index}`, async () => {
-                      if (added) {
-                        await removeReverseMapping(adb, phone, phonePort, deps.execAdb);
-                      } else if (uncertain) {
-                        const mappings = await readReverseMappings(adb, phone.serial, deps.execAdb);
-                        if (mappings === null) {
-                          throw new Error(`Could not confirm port ${phonePort} on phone ${phone.index}.`);
-                        }
-                        if (hasReverseMapping(mappings, phonePort, hostPort)) {
-                          await removeReverseMapping(adb, phone, phonePort, deps.execAdb);
-                        }
-                      }
-                    }, PHONE_WAY_OUT, ADB_CLEANUP_TIMEOUT_MS);
-                    record.reversePorts.push({ phonePort, hostPort });
-                    note.phones = [...phoneRecords.values()];
-                    saveNote();
-                    added = await addReverseMapping(adb, phone, phonePort, hostPort, deps.execAdb);
-                    if (!added) {
-                      uncertain = true;
-                      return `could not map port ${phonePort} on phone ${phone.index}.`;
-                    }
-                  }
-                  if (!(await checkPhoneHealth(adb, phone, deps.execAdb))) {
-                    return `phone ${phone.index} could not reach /health.`;
-                  }
-                }
-                return null;
-              },
-            },
-            {
-              num: 6,
-              name: "prepare app",
-              run: async () => {
-                if (!deps.fileExists(options.apkPath)) return "APK file not found.";
-                if ((await deps.readFileSha256(options.apkPath)) !== deps.expectedApkSha256) {
-                  say("Warning: APK SHA-256 differs from the recorded build.");
-                }
-                for (const phone of phones) {
-                  const record = phoneRecords.get(phone.serial);
-                  if (record) {
-                    record.appOpened = true;
-                    note.phones = [...phoneRecords.values()];
-                    saveNote();
-                  }
-                  innerCleanup.push(`Force-stop app on phone ${phone.index}`, async () => {
-                    await forceStopAppOnPhone(adb, phone, deps.execAdb);
-                  }, PHONE_WAY_OUT, ADB_CLEANUP_TIMEOUT_MS);
-                  const err = await prepareAppOnPhone(adb, phone, options.apkPath, deps.execAdb);
-                  if (err) return err;
-                }
-                return null;
-              },
-            },
+            ...phoneSteps({
+              adb, phones, phoneRecords, note, saveNote, backendBase, options, deps, say, innerCleanup,
+              cleanupTimeoutMs: ADB_CLEANUP_TIMEOUT_MS,
+            }),
           ], say, abortController.signal, stepErrorText);
           if (!ok) return;
 
