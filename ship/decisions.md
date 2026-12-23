@@ -5792,3 +5792,9 @@ six are the recommended options"). The operator's message, quoted:
 
 - Fresh Opus 2fc0b2ca (claude4): PASS at c0be3fae: 1141, 1142, 1143 are fixed, 1144 stays in the backlog. S5b does not change now; a fresh Astra reviews this version (1161 to 1180) first in the queue at 14:13.
 - F-T-041-1201 (older, MINOR): a person whose sign-in ends while their token request waits for the room probe still gets a token (at most 60 s to live). The sign-in is read again under the locks in S5c3, which touches the end of an account anyway; before calls are switched on.
+
+## D-413 (2026-12-23, 12:03 EST): orchestrator (spec owner): T-041 S6 design, revision 2 checked
+
+- Fresh Opus 7d1aa51a (claude2; the first checker had reached its limit): PASS for revision 2, 1261 to 1272 closed as ruled; 6 MINOR (F-T-041-1273 to 1278), all taken over into revision 3. On 1264 the author's difference from my ruling is right.
+- 1277: the app counts the time from the arrival of the request, never by the phone's own clock; the contract's comment says so in S6-0.
+- Next: a fresh Astra checks revision 3 (F-T-041-1281 to 1300), then S6-0 (contract, by the orchestrator) and S6a1. S6a1 also waits for T-048 S4 and S6 and for S5a.
