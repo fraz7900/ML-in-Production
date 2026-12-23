@@ -6024,3 +6024,9 @@ six are the recommended options"). The operator's message, quoted:
 - What it changes: D-445 is answered with a. The user may start the first try by ear with the joined local head bc3d5623 (6dc1b45e and 81efe59c) and T-039/phone-session-guide.md. It is no approval to merge, no waiver for any later review, and no switch goes on because of it. Before the MEASURED test the open points are repaired (command: F-T-039-905, 911, 1321 to 1324, 1341 to 1348; screens: 1141, 1144, 1241/1261 after a rebuilt screen, 1361 to 1366, 1381 to 1388) and reviewed afresh by Opus and Astra.
 - Question 4: exactly these four files, in this one branch.
 - Still open with the user: question 1 (D-315 Q1, GitHub checks) and question 2 (D-309, old packages, list expires Dec 24 02:48).
+
+## D-447 (2026-12-23, 15:53 EST): orchestrator (spec owner): T-041 S5c3 after its Opus rounds
+
+- S5c3a (8c4819a1): fresh Opus 3adf4af6 PASS, 4 MINOR (F-T-041-1421 to 1424). S5c3b (5a9c83ef): fresh Opus 19e73545 PASS, 3 MINOR (1441 to 1443); its part of the condition of D-431 is met, the Astra round is still needed before CALL_OCCUPANCY_ENABLED may go on. S4d: the last Opus round (c8367ee7) is confirmed as final, PASS for the loop (19377682) and the wiring (caa0299e).
+- 1443 (a race test failed once): both orders are right when forced; the likeliest cause is the test, which accepts no 503 although the key (0, 0) is shared by every suite of the test database. Repaired in the follow-up.
+- Follow-up slice S5c3d (author 8aed57db): 1421 to 1424, 1441, 1442, 1064. Reviews: Opus F-T-041-1541 to 1560, Astra 1561 to 1580. S5c3c: Opus 1501 to 1520, Astra 1521 to 1540.

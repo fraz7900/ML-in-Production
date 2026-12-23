@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "8c4819a1dfbd908b610b7e3107941ac1f147c510",
+  "base": "e441e3cd50e6aef3c7203ef304b7f44259e1dc38",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "3adf4af6-6875-45df-b68b-17b90e6c5acc"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/replace.test.ts",
+    "projects/yaarian/services/backend/src/auth/replace.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts"
+  ],
+  "written_at": "2026-12-23T20:53:04.230893+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Fresh Opus review of T-041 S5c3a (e441e3cd..8c4819a1), head 8c4819a1. No BLOCKER, no MAJOR, 4 MINOR (F-T-041-1421 to 1424). Orders forced with locks, not sleeps: the closing first with the other's hang-up, accept, decline, block or token waiting behind it; the other's hang-up first; the ring sweep that has written and not committed; both people closing at once; the must-end loop in the middle of a closing; the clean-up first and the closing first; the registration's time running out after the call was ended. Always one end, one event for each person, no deadlock, and after a rollback the call is live and nobody was told. The sign-in is read after the last wait on every way that gives a token (also with a pending create and after a repair that makes the room again). The database time is read after the row lock. ABOUT THE TEST THAT FAILED ONCE ('the closing beside the clean-up pass'): I found no order that the closing fails to handle. There are two, and each passes when forced: the clean-up has the row (the closing skips it, one pass of the loop ends the call), or the closing has it (the clean-up waits, then closes the room of the ended call). I could not reproduce the failure (1 run of the whole file, 1 of the nine closing cases, 5 of this case alone, output kept), so its cause is not proven. The likeliest cause is the test: it accepts only 201, but a closing answers 503 after 5 s, and the key (0, 0) it waits for is shared by every suite in the test database. My own runs held that key for more than 5 s at 15:40 and for some seconds in several breakage runs up to about 15:45, so I may have caused the failure myself; compare the time. See 1422. Known and not a finding: when a room repair holds the row AND the other person's hang-up already waits behind it, the closing waits for its account key, answers 503 at its own limit (measured 5002 ms), changes nothing, and works the next time. NOT RUN: full suite, e2e, typecheck, lint, check.sh, a real LiveKit, the app. Loading each module alone as an entry point (circular import auth/replace, calls/end, calls/routes, auth/routes) was stopped by dcg (code 200470, a redirect I wrote badly) and not repeated; the test files that load these modules pass.",
+    "findings": [
+      {
+        "id": "F-T-041-1421",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 177,
+        "title": "The missed-call check asks the requests' pool, not the pool made for push checks: when requests use up that pool, the missed call is lost",
+        "evidence": "[missing context] The checks of chat.message and consent.mutual go through friendshipPushEligible, which asks pools.delivery (delivery.ts:247, 256, 346); config.ts sizes that pool for them ('Standard push eligibility has up to four in-flight jobs'). The new check asks sendPool, which buildApp sets to the foreground pool. Measured with four pools as in production, a foreground pool of 2 with both connections taken, and the app's own ring sweep: the call expires, NO call.missed goes out, and delivery_dropped is logged (2 lines). With the check removed in memory (as on the base) the push goes out in the same situation. A push has 1.5 s in all, a checkout may wait 2.5 s. MINOR because pushes are best effort by the documented delivery model and no push provider is configured. Repair: ask the delivery pool as friendshipPushEligible does; Services.sendPool is then not needed.",
+        "test": "data/t041-s5c3a-opus-r1/own-send.test.ts, 'four pools, as in production' (prints the pushes; run with and without MUTANT=missedAlways)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1422",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls-end-races.test.ts",
+        "line": 196,
+        "title": "The closing races accept only 201, but the closing can answer 503 for reasons outside the test; and the clean-up case rarely makes the two meet",
+        "evidence": "[missing context] (1) A closing waits for the key (0, 0), which belongs to the database and not to a schema, and answers 503 after 5 s. replace.test.ts says so itself ('Every suite of the test database shares this key, so it is held for a moment only'). Shown: a closing in one schema waits for a holder in another schema. calls-closing, calls-end-twin and calls-end-races now all depend on this key, so another run on the same database, or a slow machine, can turn them red without a fault in the code. This is the likeliest cause of the single failure reported by the reviewer of B; it is NOT proven, because the error text was not kept. Runs of mine held the key for more than 5 s at 15:40 and in some breakage runs until about 15:45. (2) Counted per round in one run of the nine closing cases: in 'the clean-up pass' the clean-up had the row in 5 of 20 rounds; in the first 4 rounds one pass could not even reach this round's call, because 43, 34, 25 and 16 older clean-ups were due before it and a pass takes ten (these are left over from the cases before it, so they are missing when the case runs alone). My count cannot tell whether a closing ever met a row held by the ring sweep. The orders themselves are right: I forced both, and the sweep's, with locks. Repair: delete the due clean-ups before the case; hold the row with a barrier in the stand-in's close; and show the reply's status and duration when it is not 201, or repeat after a 503.",
+        "test": "data/t041-s5c3a-opus-r1/own-cleanup.test.ts (both orders, and the shared key held for a moment only); races-rounds.txt (counts, MUTANT=countSkips); cleanup-repeats.txt (5 repeats)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1423",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/replace.ts",
+        "line": 131,
+        "title": "Three statements of the text have no test: the call ends last, a suspended account still gets its missed call, and which pool is asked",
+        "evidence": "[ordinary mistake] Breakages applied in memory. Not noticed: endCallOf before endRequestsOf (calls-closing, rooms-token-signin, calls-end-races, calls-end-twin and replace tests stay green), although the brief makes 'the LAST thing that can wait' a rule for S6; status = 'active' instead of status <> 'closed' in the missed-call check (same five files green), although the text says a suspended account gets what it got before; services.pool instead of sendPool, and sendPool left out of buildApp (calls-closing and rooms-token-signin green). The behaviour is right today: my test shows the suspended callee gets the push. Noticed: 11 other breakages (no end, no SKIP LOCKED, no lock, close at once, by nobody, other cause, caller only, check always true, sign-in check removed, without the expiry, refusal that commits).",
+        "test": "data/t041-s5c3a-opus-r1/mutants.mjs (callFirst, missedActiveOnly, missedRequestPool, sendPoolGone); own-send.test.ts, 'a suspended callee still gets the missed call'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-1424",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 56,
+        "title": "The README still says that a closing does not end a call",
+        "evidence": "[ordinary mistake] 'A ringing or running call is not ended until T-041 S5; a friend who accepts gets 409 suspended' is untrue on this branch: the closing ends the call, and an accept that waited behind it got 409 in my run (the word suspended is no longer sent for the other person since S5b). Two comments are out of date as well: calls/must-end.ts:15-16 ('closed comes with T-048: only the word is compared') and the head of calls-end-races.test.ts ('The closing of an account joins with S5c3'). The brief of S5c3 (point 6) lists the README and allows a second branch for it; it must then really be in that branch.",
+        "test": "Read; the behaviour is shown by data/t041-s5c3a-opus-r1/own-orders.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
