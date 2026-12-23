@@ -5697,3 +5697,9 @@ six are the recommended options"). The operator's message, quoted:
 - F-T-047-141 (pre-existing: the "uncertain listing" test answers 204 instead of 503 when the request starts more than 250 ms late) joins the list of tight places for the next T-047 slice; the text of the pull request names it when it is opened.
 - F-T-047-142 (the elapsed time alone does not prove why the retries stopped): the comment and the table say only what is measured, with the same next slice.
 - Not verified by Astra: repetitions under load. The author's 20 loaded runs were looked at by the Opus reviewer.
+
+## D-397 (2026-12-23, 10:53 EST): orchestrator (spec owner): T-041 S5c1 is the loop alone
+
+- The closing of an account ends the live call in its own small slice S5c3, together with T-048 S3a (D-365 had put these lines into S5c1). Reason: the loop with its tests is already about 400 lines, and S3a is on another branch. S5c3 stays a condition before calls are switched on (F-T-048-243). Order: S5c1, S5c2, S5c3.
+- S5c1 takes 1101, 1103 and 1104 of the S5a review. Brief: T-041/s5c1-brief.md. It starts when the Astra review of S5a has passed.
+- Builder: Sonnet 8aed57db (claude5), who wrote S4d and S5a. Exception to Helium first (D-237): critical locking code that this author knows, and only about 12% of the Gemini week is left.
