@@ -166,7 +166,7 @@ describe.each(cases)("$name", (item) => {
     if (item.entered) expect(c.h.log).toContain("room:disconnect");
     expect(w.auth.getView()).toMatchObject({ state: { kind: "signedOut" }, error: SESSION_ENDED_TEXT });
     late();
-    end.resolve(new Response(null, { status: 401 }));
+    end.resolve(jsonResponse({ error: "unauthorized" }, 401)); // our server's 401: any other says nothing (384)
     await settle();
     w.clock.advance(60_000);
     await settle();
@@ -225,7 +225,8 @@ describe("the sign-out cannot hang or be skipped", () => {
     const end = w.hold("end");
     const done = w.auth.signOut();
     await settle();
-    end.resolve(jsonResponse({ error: status === 409 ? "conflict" : "internal" }, status));
+    // S3d (384): the 401 row carries our server's body, without which it would be an ordinary failed request.
+    end.resolve(jsonResponse({ error: status === 401 ? "unauthorized" : status === 409 ? "conflict" : "internal" }, status));
     await done;
     expect(w.log.filter((line) => line === "A:DELETE")).toHaveLength(1);
     expect(w.auth.getView()).toMatchObject({ state: { kind: "signedOut" }, error: null });

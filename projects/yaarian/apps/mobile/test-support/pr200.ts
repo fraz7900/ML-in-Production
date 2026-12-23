@@ -48,11 +48,18 @@ export function app(options: { seed?: StoredSession; storage?: MemoryStorage; cl
   }) as unknown as typeof fetch;
   let controller: AuthController | null = null;
   const rejected = (token: string) => void controller?.sessionRejected(token);
-  const client = new ApiClient({ baseUrl: "https://api.example.test", getToken: () => controller?.token() ?? null, onUnauthorized: rejected, fetchImpl });
+  const client = new ApiClient({
+    baseUrl: "https://api.example.test",
+    getToken: () => controller?.token() ?? null,
+    onUnauthorized: rejected,
+    onForeignUnauthorized: (token) => controller?.checkSignIn(token),
+    fetchImpl,
+  });
   const owner = new ScopeOwner(client, rejected, clock.schedule);
+  const ownCalls = { onUnauthorized: () => undefined, onForeignUnauthorized: () => undefined };
   const api: SessionApi = {
-    renewSession: (token, signal) => client.forSession(token, { onUnauthorized: () => undefined }).renewSession(signal),
-    deleteSession: (token, signal) => client.forSession(token, { onUnauthorized: () => undefined }).deleteSession(signal),
+    renewSession: (token, signal) => client.forSession(token, ownCalls).renewSession(signal),
+    deleteSession: (token, signal) => client.forSession(token, ownCalls).deleteSession(signal),
   };
   const auth = new AuthController(store, async () => ({ ...sessionOf("B"), ageAssurance: "declared" }) as never, clock.now, owner, {
     api,

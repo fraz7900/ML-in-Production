@@ -67,7 +67,7 @@ const RENEW_CHECK_MS = RENEW_RETRY_MS + 1000;
 const RENEW_TIMEOUT_MS = 10_000;
 const SIGN_OUT_DELETE_TIMEOUT_MS = 5_000;
 
-/** A 401 with our server's own body: a proxy's page, or any other body, is not the server's word. */
+/** A 401 with our server's own body. The client reports any other 401 as an unreachable server (F-T-033-384). */
 const isServerUnauthorized = (failure: unknown): boolean =>
   failure instanceof ApiError && failure.status === 401 && failure.code === "unauthorized";
 
@@ -248,6 +248,15 @@ export class AuthController {
     void this.maybeRenew(false);
   }
 
+  /**
+   * A 401 that was not our server's answered a request carrying `token` (F-T-033-384). The renewal asks our server
+   * itself whether the sign-in still holds, due or not, under its usual limits: one at a time, 15 seconds after no
+   * answer, an hour after a success. An earlier account's token asks nothing.
+   */
+  checkSignIn(token: string): void {
+    if (this.token() === token) void this.maybeRenew(true);
+  }
+
   private needsRenewal(expiresAt: string, nowMs: number): boolean {
     const remaining = Date.parse(expiresAt) - nowMs;
     return !(remaining >= RENEW_BELOW_MS && remaining <= RENEW_ABOVE_MS);
@@ -335,9 +344,9 @@ export class AuthController {
           .catch(() => undefined),
       );
     } catch (failure) {
-      // Only our own server's word ends the session here (D-339): a 401 from a proxy or a captive portal, or one whose
-      // body never ends, is no useful answer. A dead session that lives on a little does no harm; a live one that is
-      // erased is lost. Every other request still ends the session on any 401.
+      // Only our own server's word ends the session, here as for every request (D-339, D-348): a 401 from a proxy or a
+      // captive portal, or one whose body never ends, is no useful answer. A dead session that lives on a little does
+      // no harm; a live one that is erased is lost.
       if (isServerUnauthorized(failure)) {
         await this.sessionRejected(token);
       }

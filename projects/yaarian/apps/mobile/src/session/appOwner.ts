@@ -34,15 +34,19 @@ function createOwner(store: SessionStore, { origins, fetchImpl }: AppConnection)
   const api = new ApiClient({
     baseUrl: origins.http,
     getToken: () => controller?.token() ?? null,
-    // A 401 to any signed-in call ends the session at once and returns to registration.
+    // Our server's 401 to any signed-in call ends the session at once and returns to registration.
     onUnauthorized: rejected,
+    // Any other 401 signs nobody out: our server is asked itself, through the renewal.
+    onForeignUnauthorized: (token) => controller?.checkSignIn(token),
     ...(fetchImpl === undefined ? {} : { fetchImpl }),
   });
   // The session scope lives here, next to the controller, not in a screen (client-sync.md section 1).
   const scopes = new ScopeOwner(api, rejected);
+  // The controller reads the answers to its own two calls itself.
+  const ownCalls = { onUnauthorized: () => undefined, onForeignUnauthorized: () => undefined };
   const sessionApi: SessionApi = {
-    renewSession: (token, signal) => api.forSession(token, { onUnauthorized: () => undefined }).renewSession(signal),
-    deleteSession: (token, signal) => api.forSession(token, { onUnauthorized: () => undefined }).deleteSession(signal),
+    renewSession: (token, signal) => api.forSession(token, ownCalls).renewSession(signal),
+    deleteSession: (token, signal) => api.forSession(token, ownCalls).deleteSession(signal),
   };
   const auth = new AuthController(store, (request) => api.register(request), undefined, scopes, { api: sessionApi });
   controller = auth;
