@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "b006ea5a64a99c5159137f7d9808f552b122ba3d",
+  "base": "72b3d240fe30c360e459cf2498001daa03b2ec33",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "0cecd7d6-944d-4335-bacc-0af61583e138"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/eligibility.ts",
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+    "projects/yaarian/services/backend/src/rooms/routes.ts"
+  ],
+  "written_at": "2026-12-23T11:30:16.904152+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS — S4b b006ea5a. All eight round-one IDs fixed. No new findings in the requested delta. 43 room tests, 10 focused checks and 4 email scan tests passed. The precheck only refuses. The read-only repeatable snapshot is keyed by call ID, practice calls start accepted, and minting still requires a matching locked snapshot and fresh decision. Ending during the probe and starting another call for the same pair left the old request refused. Acceptance visibility was checked by inspection, without a concurrent accept run. No full friend baseline replay, full mutation sweep, repo gate or CI run.",
+    "findings": [
+      {
+        "id": "F-T-041-701",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+        "line": 33,
+        "title": "Ended practice calls share one refusal path",
+        "evidence": "[ordinary mistake] All 36 ended observations matched on status 403, not_accepted body, non-date headers and nonempty SQL lists, with no call-row wait or media probe. Six scenarios and six directly seeded end kinds each covered the caller and both callee sessions. For running calls the five reasons matched across the caller and accepting callee. The other session consistently stopped at its own session check across all five, also without a wait or probe.",
+        "test": "data/s4b-astra-r2.py, rooms and extended S4b-6",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-702",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+        "line": 33,
+        "title": "Ended calls use the fixed not_accepted log code",
+        "evidence": "[missing context] Every ended observation logged not_accepted. The early return precedes the accepting-session check, so the cleared digest does not change the reason.",
+        "test": "data/s4b-astra-r2.py, extended S4b-6 and S4b-7",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-703",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+        "line": 230,
+        "title": "Practice join refusals log once after commit",
+        "evidence": "[missing context] db.ts invokes afterCommit after COMMIT. The logger allows contract reasons only. Webhook checks saw exactly error and reason for blocked, room_outdated and past_deadline and no new friend entry. A repeated event, retry after ineffective removal and sweep while removal was pending did not repeat the log.",
+        "test": "data/s4b-astra-r2.py, rooms and extended S4b-8",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-704",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms-kind.test.ts",
+        "line": 405,
+        "title": "Regression tests cover the five requested guard cases",
+        "evidence": "[ordinary mistake] The tests now check a missing decision row, a missing switch row, a persisted time_up ending, refusal without waiting or probing, and a changed accepting session during the probe. All passed.",
+        "test": "data/s4b-astra-r2.py, rooms S4b-2, S4b-4, S4b-5 and S4b-6",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-705",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/email-confirmed-at.test.ts",
+        "line": 28,
+        "title": "The source scan exempts one combined expression",
+        "evidence": "[ordinary mistake] String replacement removes only the first exact combined expression in rooms/eligibility.ts. The scan flags both a duplicate and an extra one-sided read.",
+        "test": "data/s4b-astra-r2.py, scan4b, passes the one combined read",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-721",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms/routes.ts",
+        "line": 52,
+        "title": "The locked expiry path preserves the correct callee refusal reason",
+        "evidence": "[ordinary mistake] The session check applies only to accepted calls. A late request by the accepting callee that ends the call logged not_accepted, as did both callee sessions after hang-up.",
+        "test": "data/s4b-astra-r2.py, rooms S4b-7",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-722",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/email-confirmed-at.test.ts",
+        "line": 19,
+        "title": "Repeated email flag reads are covered by scan tests",
+        "evidence": "[ordinary mistake] The exception is a single fixed string. Both the duplicated combined expression and additional individual read fixtures were detected.",
+        "test": "data/s4b-astra-r2.py, scan4b, one combined read",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-723",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/rooms-kind.test.ts",
+        "line": 451,
+        "title": "The removal test verifies the room and participant",
+        "evidence": "[ordinary mistake] The fixture lists the participant until removal. The test observed one removal for the expected room and identity and checked the completed inbox row.",
+        "test": "data/s4b-astra-r2.py, rooms S4b-2, removes exactly that identity",
+        "decision": null
+      }
+    ]
+  }
+}

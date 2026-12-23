@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "b2f60d12865c3336bc7d8b7ec9ca1c7e1ab44479",
+  "base": "b006ea5a64a99c5159137f7d9808f552b122ba3d",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "0cecd7d6-944d-4335-bacc-0af61583e138"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T11:30:16.968323+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS — S4b2 b2f60d12. Both round-one IDs fixed. No new findings. All 3 privacy and 5 email scan tests passed. Four independent synthetic email timestamps inserted into test response bodies each failed at the restored assertion. These were test fixtures after response collection. No production route was modified. No full suite or CI run.",
+    "findings": [
+      {
+        "id": "F-T-041-711",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/account-created-at-privacy.test.ts",
+        "line": 190,
+        "title": "All four profile and discovery bodies are checked directly",
+        "evidence": "[ordinary mistake] The first test now applies leaks to each response in its own loop. A synthetic timestamp under a neutral key separately triggered the assertion for own GET, other GET, discovery GET and own PUT.",
+        "test": "data/s4b-astra-r2.py, account-created-at-privacy and marker-own, marker-theirs, marker-discovery, marker-updated",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-724",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/account-created-at-privacy.test.ts",
+        "line": 190,
+        "title": "The split privacy tests retain email checks for all four replies",
+        "evidence": "[ordinary mistake] Each planted email date changed the clean test from passing to failing at expect(leaks(response.body)). The assertion runs independently of the later journey test and its array lifecycle.",
+        "test": "data/s4b-astra-r2.py, four marker runs against the own-profile test",
+        "decision": null
+      }
+    ]
+  }
+}
