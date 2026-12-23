@@ -4705,7 +4705,7 @@ six are the recommended options"). The operator's message, quoted:
 - Answer: (a). "This settles the wording only. It approves no deletion."
 - What it changes: the offload plan targets Google Drive. Every deletion still needs the human.
 
-## D-256 (PENDING; asked 2026-12-22 19:08 EST): #171 (T-029 S5d-1) after round 2, severity disagreement
+## D-256 (ANSWERED, see D-259; asked 2026-12-22 19:08 EST): #171 (T-029 S5d-1) after round 2, severity disagreement
 
 - Background: the join check in #171 is correct and both reviewers found no fault in production code. The open point is the static scan that guards it. The round-1 fix lets the scan follow renamed functions. As a side effect, an unrelated renaming in any other file can make the scan believe a required lock is taken when it is not (rules S0-2 and S0-6). No file does this today. Opus rates it MINOR (F-T-029-2662), Astra MAJOR (F-T-029-2681). Both saved a failing test. A second, smaller side effect (F-T-029-2661, 2682) is MINOR for both.
 - Question: how do we close #171?
@@ -4722,10 +4722,24 @@ six are the recommended options"). The operator's message, quoted:
   - (b) No, the human merges every code PR.
 - Waiting on it: #172 is ready now (head c455704d0347a32128137a8b0e8d4ba704bd9975).
 
-## D-258 (PENDING; asked 2026-12-22 19:08 EST): unknown fields in server replies
+## D-258 (ANSWERED, see D-260; asked 2026-12-22 19:08 EST): unknown fields in server replies
 
 - Background: `PROJECT.md` says all contract objects are strict, so an app that is already installed stops working when the server adds a field.
 - Question: may the app ignore unknown fields in replies?
   - (a) RECOMMENDED: yes, on the app side only. The server still never sends private fields and its own tests stay strict.
   - (b) No, stay strict everywhere.
 - Waiting on it: T-042.
+
+## D-259 (2026-12-22 19:09 EST): operator, under the user's standing approval: answer to D-256 (#171)
+
+- This is the operator's answer, not the user's own words.
+- Answer: (a). "The narrow scan-only pass, saved tests first, then one Opus and one Astra check of that change only."
+- What it changes: one extra pass on #171 for F-T-029-2681/2662 and 2661/2682, in `lock-sites.ts` only. No further pass on this PR.
+
+## D-260 (2026-12-22 19:09 EST): operator, under the user's standing approval: answer to D-258 (unknown fields)
+
+- This is the operator's answer, not the user's own words.
+- Answer: (a), "app side only. The server keeps strict replies and its tests stay strict. The PROJECT.md change goes in its own PR and waits for the user's merge."
+- What it changes: a `PROJECT.md` PR, then T-042. No T-042 code before the user merges that PR.
+- D-257 (who merges code) was NOT answered: the operator is asking the user. No code PR is merged until then.
+- The operator also confirmed that `PROJECT.md` "Temporary storage" already lets an agent remove its own git-ignored scratch with `agent-scratch-clean` from its own worktree. Every other delete still goes to the user.

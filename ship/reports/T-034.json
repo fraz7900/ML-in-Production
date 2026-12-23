@@ -8,26 +8,21 @@
     "agent_id": "08dbb63e-a2be-494d-a27d-86ac4c37c0d8"
   },
   "branch": "agent/T-034-read-limits",
-  "head_commit": "5336d4715d22694c270c792b9624d677be1ef3dd",
+  "head_commit": "86f18b4824897aa31b57cae4c43a53a49a35931d",
   "worktree": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-034-read-limits",
   "files_changed": [
-    "projects/yaarian/services/backend/src/limits.ts",
-    "projects/yaarian/services/backend/src/profiles.ts",
     "projects/yaarian/services/backend/src/read-limits.test.ts"
   ],
   "commands_run": [
-    "npm ci --ignore-scripts",
-    "npm run build:shared",
     "npx -w @yaarian/backend vitest run src/read-limits.test.ts",
-    "npx -w @yaarian/backend vitest run src/backend.test.ts",
     "npm run typecheck",
     "npm run lint"
   ],
-  "test_output_tail": "Slice S2 only (PR #176, head 5336d471). read-limits.test.ts: 4 failed / 1 passed on old code, 5/5 passed on new code. backend.test.ts: 86/86 passed. typecheck and lint: passed. Full suite not verified locally (CI runs it).",
+  "test_output_tail": "Slice S2 test-gap fixes (PR #176, head 86f18b48): F-T-034-22, F-T-034-23, F-T-034-24 closed in read-limits.test.ts. Each mutation caught red and restored; read-limits.test.ts 7/7 passed; typecheck and lint passed. Full suite and backend.test.ts not re-run in this pass.",
   "metrics_files": [],
   "assumptions": [
-    "Slice S2 only (read limits, acceptance tests 4 and 5); S1 migrations handled on a separate branch."
+    "Slice S2 test-only update (PR #176); limits.ts and profiles.ts unchanged."
   ],
   "open_questions": [],
-  "written_at": "2026-12-23T00:01:58.468205+00:00"
+  "written_at": "2026-12-23T00:08:38.369267+00:00"
 }
