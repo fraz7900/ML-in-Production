@@ -5253,3 +5253,17 @@ six are the recommended options"). The operator's message, quoted:
 - Question: (a) (recommended) take the reviewer's correction, let Astra check the corrected design, and build in the planned order: the list now, the uploading part only after Astra has passed the design. (b) Build only the list, and decide about the rest when it shows how much there is to move. (c) Stop T-046.
 - Answer: (open)
 - Until it is answered only the list is prepared (S1a, S1b): it cannot upload or delete, the reviewer cleared it, and it is needed under (a) and (b).
+
+## D-328 (2026-12-23, 04:31 EST): correction to D-327 (still PENDING): the offload tool would move even less today, and the recommendation changes
+
+- Asked by: orchestrator. D-327 said about half a GiB of 2.3; the designer measured it exactly in revision 4 (7bb03ffd): 83 finished worktrees, together 0.49 GiB, of it 0.28 GiB files that GitHub already has. The first deletion could come 9 days after installation at the earliest. The user chose the whole tool (D-316) before this number was known.
+- What does take the space: installed packages in finished worktrees (44.3 GiB in the 55 of D-309), which are deleted and not moved, and agents remove their own since D-323.
+- Question, same three options as D-327; the recommendation is now (b): build the list first, look at it, and decide then whether the uploading and deleting parts are worth building. (a) stays possible: build all of it, after Astra has passed the design. (c) Stop T-046.
+- Answer: (open). S1a (the list, first half) starts now, because (a) and (b) both need it; it only reads.
+- Design: F-T-046-51 is settled in revision 4 with the reviewer's text. One half of a reviewer's sentence was left out for a measured reason (a process that runs in a folder above an item does not count as using it). Astra checks revision 4.
+
+## D-329 (2026-12-23, 04:31 EST): orchestrator: T-047 S1 goes to review as it is
+
+- Helium searched for the cause of one 503 in consent-notice.test.ts under heavy load: 15 more runs, none failed. The reason that is left: the server gives up after 2 s in total (1 s for a lock), and the computer was busy with several agents.
+- The test stays strict (200 expected, no retry). If it fails on GitHub, that is looked at, not hidden.
+- Backlog, critical area: a fixed log code for each 503 reason (admission, session lookup, budget), without ids, so that the next one can be explained. And: a person whose friend changes the same setting at the same moment can get this 503; the app should then try once more.

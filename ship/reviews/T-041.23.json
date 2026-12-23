@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "d5ca893a268cd4274939932864525f73c363cc52",
+  "base": "8b8ba26efd06e1db0f483529e69fce8561ac4a56",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "e6b0b27b-34df-45fc-9eb3-951b4ae21758"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T09:29:54.902479+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at d5ca893a268cd4274939932864525f73c363cc52. F-T-041-421, 422 and 423 are fixed. The five new rules equal AccountId and CallId of the contract and accept what the server and the seed make. In the new tables no text column can hold a sentence; on a practice call only id, room_sid and room_nonce still can (known 382, fixed in #205). The changed fixtures still catch a missing foreign key. One new MINOR finding on the PR text (581). 381 and 382 stay open here as MINOR. Shape rules allow words without spaces, as the contract does; the PR text says so.",
+    "findings": [
+      {
+        "id": "F-T-041-421",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 12,
+        "title": "Unshaped account references admitted prose",
+        "evidence": "[ordinary mistake] With the parent account present, 16 wrong spellings are refused by the named rule on requester, recipient, restriction account_id and attendance account_id, on INSERT; on UPDATE by the same rule or by talk_requests_guard. A practice call's caller and callee are refused by calls_talk_request_binding_fkey, also when a friend call with such a caller is turned into a practice call. Renaming a referenced account is refused by a foreign key.",
+        "test": "data/pr197-opus-r4/probe.test.ts (4 of 4); talk-schema.test.ts 17 of 17; each copy without one rule fails 'refuses unshaped account and call references...'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-422",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 76,
+        "title": "Attendance accepted a message as a call reference",
+        "evidence": "[ordinary mistake] With the call_refs row present, all 16 wrong spellings are refused by call_attendance_call_id_shape on INSERT and UPDATE. The rule equals CallId for every code point at five places, for lengths 0 to 79 and for 5000 ids from newOpaqueId.",
+        "test": "data/pr197-opus-r4/probe.test.ts; the copy without the rule fails the shipped test",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-423",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk-schema.test.ts",
+        "line": 304,
+        "title": "Random upper-case key fixture could have no letters",
+        "evidence": "[ordinary mistake] The fixture is now a fixed version 4 value with letters. A copy whose key rule accepts upper case fails 'refuses each wrong request by name'.",
+        "test": "data/pr197-opus-r4/make.mjs, copy nofk-attendanceAccount-upperKey",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-381",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk-schema.test.ts",
+        "line": 337,
+        "title": "The catalog test does not compare column types",
+        "evidence": "[ordinary mistake] Unchanged at this head. The shipped types are right: the new tables hold only text, timestamptz and boolean columns. Read, not run: #205 (ee4a9900) adds data_type to this test.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-382",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/026_talk_requests.sql",
+        "line": 96,
+        "title": "A practice call's own id, room_sid and room_nonce have no shape rule",
+        "evidence": "[missing context] My probe of every text column finds exactly these three open. Read, not run: migration 027 in #205 adds the rules. The PR text still says that 'no free text in any table' is enforced by the database; until #205 that holds for the new tables, not for these three older columns of calls.",
+        "test": "data/pr197-opus-r4/probe.test.ts, 'finds every text column...'",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-581",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/common.ts",
+        "line": 44,
+        "title": "Two line references in the PR text are wrong",
+        "evidence": "[ordinary mistake] The PR text gives common.ts:42 for CallId and :98-107 for newOpaqueId. At this head CallId is at line 44 and newOpaqueId starts at line 104. No code is affected; the orchestrator corrects the text.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
