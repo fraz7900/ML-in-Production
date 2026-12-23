@@ -155,20 +155,20 @@ const NO_BODY: Record<string, (client: ApiClient) => Promise<unknown>> = {
 
 const callApi = (client: ApiClient) => createCallApi(client, { environment: "production", now: () => NOW });
 
-const CALL_REPLIES: Partial<Record<keyof CallApi, ReplyCase>> = {
+const accepted = makeCall({ state: "accepted" });
+const MARKED = ["acceptedByThisSession"];
+
+const CALL_REPLIES: Record<keyof CallApi, ReplyCase> = {
+  createCall: { run: (c) => callApi(c).createCall(FRIENDSHIP), reply: makeCall() },
+  getCall: { run: (c) => callApi(c).getCall(CALL_ID), reply: { ...accepted, acceptedByThisSession: true }, optional: MARKED },
+  act: { run: (c) => callApi(c).act(CALL_ID, "accept"), reply: { ...accepted, acceptedByThisSession: false }, optional: MARKED },
   fetchRoomToken: {
     run: (c) => callApi(c).fetchRoomToken(CALL_ID),
     reply: { token: "aaa.bbb.ccc", serverUrl: "wss://lk.example.invalid", expiresAt: "2026-12-16T12:00:30.000Z" },
   },
 };
 
-/**
- * NOT covered: their reply is strict-parsed inside `src/calls/callApi.ts` (a transform the client cannot see into),
- * so these three still refuse unknown keys. That folder belongs to T-039; see the T-042 report.
- */
-const CALL_REPLIES_PARSED_IN_CALLS: readonly (keyof CallApi)[] = ["createCall", "getCall", "act"];
-
-const ALL_REPLIES: [string, ReplyCase][] = Object.entries({ ...REPLIES, ...(CALL_REPLIES as Record<string, ReplyCase>) });
+const ALL_REPLIES: [string, ReplyCase][] = Object.entries({ ...REPLIES, ...CALL_REPLIES });
 
 const EVENT_ID = `evt_${"H".repeat(22)}`;
 const ringing = makeCall();
@@ -217,13 +217,15 @@ afterEach(() => {
 describe("the tables cover everything the app reads from the server", () => {
   it("has a case for every ApiClient endpoint method", () => {
     const transport = ["constructor", "forSession", "request", "send"];
-    const methods = Object.getOwnPropertyNames(ApiClient.prototype).filter((name) => !transport.includes(name));
+    const client = clientFor({}) as unknown as Node;
+    const own = Object.getOwnPropertyNames(client).filter((name) => typeof client[name] === "function");
+    const methods = [...Object.getOwnPropertyNames(ApiClient.prototype), ...own].filter((name) => !transport.includes(name));
     expect(methods.sort()).toEqual([...Object.keys(REPLIES), ...Object.keys(NO_BODY)].sort());
   });
 
-  it("has a case or a named exception for every call adapter method", () => {
+  it("has a case for every call adapter method", () => {
     const methods = Object.keys(callApi(clientFor({})));
-    expect(methods.sort()).toEqual([...Object.keys(CALL_REPLIES), ...CALL_REPLIES_PARSED_IN_CALLS].sort());
+    expect(methods.sort()).toEqual(Object.keys(CALL_REPLIES).sort());
   });
 
   it("requests every REST path (the events path is the socket)", async () => {
@@ -329,6 +331,41 @@ describe("rules that span fields still hold after dropping", () => {
   });
 });
 
+describe("values that the reply tables do not hold are still checked", () => {
+  const plain = Object.fromEntries(Object.entries(request).filter(([key]) => key !== "introLanguage"));
+  const byInterest = { ...plain, introPromptId: "shared_interest", introInterest: "cricket" };
+  const forbidden = { ...byInterest, introPromptId: "hi_connect" };
+  const requestFrame = (v: number, sent: unknown) => ({ v, eventId: EVENT_ID, type: "friend.request.updated", request: sent });
+
+  it("keeps an interest prompt and refuses an interest on a prompt without one", async () => {
+    const listed = clientFor(everywhere({ items: [byInterest] })).listFriendRequests();
+    await expect(listed).resolves.toStrictEqual({ items: [byInterest] });
+    await expect(clientFor(everywhere({ items: [forbidden] })).listFriendRequests()).rejects.toMatchObject({ code: "invalid_response" });
+    for (const { v, parse } of VERSIONS) {
+      const frame = requestFrame(v, byInterest);
+      expect(parse(JSON.stringify(everywhere(frame)))).toStrictEqual({ kind: "event", event: frame });
+      expect(parse(JSON.stringify(everywhere(requestFrame(v, forbidden))))).toStrictEqual({ kind: "ignored" });
+    }
+  });
+
+  it("keeps a next cursor and refuses an invalid one", async () => {
+    const body = { items: [profile], nextCursor: "abc" };
+    await expect(clientFor(everywhere(body)).discover({ languages: ["ur"] })).resolves.toStrictEqual(body);
+    const invalid = clientFor(everywhere({ ...body, nextCursor: " " })).discover({ languages: ["ur"] });
+    await expect(invalid).rejects.toMatchObject({ code: "invalid_response" });
+  });
+
+  it("refuses a settings revision of zero in replies and events", async () => {
+    const zero = { ...settings, revision: 0 };
+    await expect(clientFor(everywhere(zero)).getCallSettings()).rejects.toMatchObject({ code: "invalid_response" });
+    await expect(clientFor(everywhere(zero)).setCallSettings(settingsInput)).rejects.toMatchObject({ code: "invalid_response" });
+    for (const { v, parse } of VERSIONS) {
+      const frame = { v, eventId: EVENT_ID, type: "call_settings.updated", settings: zero };
+      expect(parse(JSON.stringify(everywhere(frame)))).toStrictEqual({ kind: "ignored" });
+    }
+  });
+});
+
 describe("an unknown event type", () => {
   it("leaves the socket open, and the next known event is handled", () => {
     const events: unknown[] = [];
@@ -354,6 +391,39 @@ describe("an unknown event type", () => {
 
 describe("a dropped key named like private data", () => {
   const consoleSpies = () => (["log", "info", "warn", "error", "debug"] as const).map((method) => jest.spyOn(console, method).mockImplementation(() => undefined));
+  const expectSilent = (spies: ReturnType<typeof consoleSpies>) => {
+    for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+  };
+
+  it.each(ALL_REPLIES)("%s reply writes nothing to the console, accepted or refused", async (_name, { run, reply, optional }) => {
+    const spies = consoleSpies();
+    await run(clientFor(everywhere(reply)));
+    for (const [, body] of breakages(reply, optional)) await run(clientFor(everywhere(body))).catch(() => undefined);
+    expectSilent(spies);
+  });
+
+  it.each(eventRows)("$name event writes nothing to the console, delivered or refused", ({ frame, parse, optional }) => {
+    const spies = consoleSpies();
+    parse(JSON.stringify(everywhere(frame)));
+    for (const [, body] of breakages(frame, optional)) parse(JSON.stringify(everywhere(body)));
+    expectSilent(spies);
+  });
+
+  it("the room token is in no error and no log when its reply is refused", async () => {
+    const spies = consoleSpies();
+    const reply = CALL_REPLIES.fetchRoomToken.reply as Node;
+    const refused: [string, unknown][] = [
+      ["invalid_response", { ...reply, serverUrl: "ws://lk.example.invalid" }],
+      ["lifetime", { ...reply, expiresAt: "2026-12-16T12:05:00.000Z" }],
+    ];
+    for (const [kind, body] of refused) {
+      const error = await callApi(clientFor(everywhere(body))).fetchRoomToken(CALL_ID).catch((e: unknown) => e);
+      expect(error).toMatchObject({ kind });
+      const { message: text, stack, ...fields } = error as Error;
+      expect(`${text}${stack}${JSON.stringify(fields)}`).not.toMatch(/aaa\.bbb\.ccc|leak@|zzzFuture/);
+    }
+    expectSilent(spies);
+  });
 
   it("reaches no store, no view state, no subscriber and no log", async () => {
     const spies = consoleSpies();
@@ -461,10 +531,10 @@ describe("every schema the app reads can be handled", () => {
     expect(serverData.parseServerData(union, { a: "1", b: "2", x: 1 })).toStrictEqual({ ok: false });
   });
 
-  it.each(CALL_REPLIES_PARSED_IN_CALLS)("%s still refuses an extra key (when calls/ changes this, move it to CALL_REPLIES)", async (method) => {
-    const api = callApi(clientFor({ ...makeCall(), zzzFuture: 1 }));
-    const run = { createCall: () => api.createCall(FRIENDSHIP), getCall: () => api.getCall(CALL_ID), act: () => api.act(CALL_ID, "end") };
-    await expect(run[method as keyof typeof run]()).rejects.toMatchObject({ code: "invalid_response" });
+  it("walks into the input of a transform: unknown keys are dropped there, the known part stays strict", () => {
+    const schema = z.strictObject({ a: z.string() }).transform(({ a }) => ({ upper: a.toUpperCase() }));
+    expect(serverData.parseServerData(schema, { a: "x", extra: 1 })).toStrictEqual({ ok: true, data: { upper: "X" } });
+    expect(serverData.parseServerData(schema, { a: 7, extra: 1 })).toStrictEqual({ ok: false });
   });
 });
 
@@ -500,7 +570,7 @@ describe("server data is read in one place", () => {
   });
 });
 
-describe("a huge reply cannot freeze the app", () => {
+describe("a reply over the length limit is not parsed", () => {
   const rawClient = (text: string) =>
     new ApiClient({
       baseUrl: "https://api.example.invalid",
@@ -527,12 +597,20 @@ describe("a huge reply cannot freeze the app", () => {
     expect(parseServerFrame(padded(accepted, serverData.MAX_FRAME_CHARS + 1))).toStrictEqual({ kind: "ignored" });
   });
 
-  it("still reads the largest valid message list and message frame", async () => {
-    const largest = { ...message, text: "\u0001".repeat(1000) };
+  /** The longest wire form of `body`: every character of every string and key written as a `\u` escape. */
+  const fullyEscaped = (body: unknown): string =>
+    JSON.stringify(body).replace(/"(?:[^"\\]|\\.)*"/g, (quoted) => {
+      const escaped = Array.from(JSON.parse(quoted) as string, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`);
+      return `"${escaped.join("")}"`;
+    });
+
+  it("still reads the largest valid message list and message frame, fully escaped", async () => {
+    const longId = "a".repeat(64);
+    const largest = { ...message, id: `msg_${longId}`, friendshipId: `fshp_${longId}`, from: `acct_${longId}`, text: "\u0001".repeat(1000) };
     const items = Array.from({ length: 200 }, () => largest);
-    await expect(clientFor({ items }).listMessages(FRIENDSHIP as never)).resolves.toStrictEqual({ items });
+    await expect(rawClient(fullyEscaped({ items })).listMessages(FRIENDSHIP as never)).resolves.toStrictEqual({ items });
     const frame = { v: 1, eventId: EVENT_ID, type: "chat.message", message: largest };
-    expect(parseServerFrame(JSON.stringify(frame))).toStrictEqual({ kind: "event", event: frame });
+    expect(parseServerFrame(fullyEscaped(frame))).toStrictEqual({ kind: "event", event: frame });
   });
 
   it("never walks into an unknown value, however deep", async () => {
