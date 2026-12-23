@@ -84,7 +84,7 @@ export function createCallPanel({ api, runtime, friendship, now = Date.now, poll
     unknownSince = unknown ? (unknownSince ?? now()) : null;
     // F-T-039-1122: "connected" alone is this phone's own microphone; the other person counts from being in the room.
     const present = call.connected && call.peerAbsence === null;
-    if (present && connected?.callId !== call.callId) connected = { callId: call.callId, at: now(), heardAt: null };
+    if (present && (connected === null || connected.callId !== call.callId)) connected ={ callId: call.callId, at: now(), heardAt: null };
     const shown = present ? connected : null;
     const seconds = shown === null ? null : since(shown.at);
     const heardAt = shown?.heardAt ?? null;

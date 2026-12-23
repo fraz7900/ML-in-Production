@@ -6,7 +6,7 @@ import * as React from "react";
 import { AppState } from "react-native";
 
 import { AppRoot } from "../App";
-import { HarnessPairing, STEP_TEXT, STOP_TEXT } from "../dev/CallHarness";
+import { HarnessPairing, HarnessStart, STEP_TEXT, STOP_TEXT } from "../dev/CallHarness";
 import { CallControls, CallNotices, HarnessCall, HEAR_LABEL, REFUSED_TEXT } from "../dev/HarnessCall";
 import { report } from "../dev/harnessReport";
 import { pairPhones, type PairingResult } from "../dev/pairing";
@@ -16,6 +16,7 @@ import { SessionStore } from "../src/session/sessionStore";
 import { SessionScope } from "../src/sync/sessionScope";
 import { Button } from "../src/ui/kit";
 import { SafetyNotices } from "../src/ui/SafetyNotices";
+import { errorText } from "../src/viewmodel/errorText";
 import { INSTALL_ID, jsonResponse, ME } from "../test-support/fixtures";
 import { flush } from "../test-support/mediaFakes";
 import { mountShimmed } from "../test-support/reactShim";
@@ -99,7 +100,15 @@ test("Call calls and 'I hear the other side' is noted, each with its line before
   expect(texts(mountShimmed(CallControls, { panel: fakePanel({ refused: true }) as never, friendship: {} as never }).render())).toContain(REFUSED_TEXT);
 });
 
-test("the Android parts are the real ones, and the sound libraries are loaded before the first call", () => {
+test("F-T-039-1246: a Start that fails is written as stopped, with its reason", () => {
+  jest.mocked(report.phase).mockClear();
+  const screen = mountShimmed(HarnessStart, { busy: false, error: errorText("network"), onSubmit: jest.fn() } as never).render();
+  const failure = findAll(screen, (element) => (element.type as { name?: string }).name === "ReportedFailure")[0]!;
+  mountShimmed(failure.type as (props: object) => null, failure.props).render();
+  expect(jest.mocked(report.phase).mock.calls).toEqual([["stopped", "no_connection"]]);
+});
+
+test("the Android parts are the real ones,and the sound libraries are loaded before the first call", () => {
   const { createHarnessNative } = jest.requireActual<typeof import("../dev/harnessNative")>("../dev/harnessNative");
   expect(createHarnessNative()).toMatchObject({ audio: "android" });
   expect(jest.mocked(createAndroidDevNative)).toHaveBeenCalledTimes(1);

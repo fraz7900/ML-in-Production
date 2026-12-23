@@ -75,7 +75,31 @@ test("F-T-039-1122 (D-435): alone in the room is not yet 'connected'", () => {
   expect([phaseOf(snapshot("notYet")), phaseOf(snapshot(null))]).toEqual(["connecting", "connected"]);
 });
 
-test("readings: all pairs summed, a smaller sum reported as read, and null for what cannot be read", async () => {
+test("F-T-039-1246: a selected path, a second connection and an energy land in exactly their own fields", async () => {
+  // Each connection also holds numbers that must not be taken from it.
+  const link = (protocol: string, port: number, bytesSent: number, bytesReceived: number, totalAudioEnergy: number) => ({
+    getStats: async () =>
+      new Map<string, object>([
+        ["t", { type: "transport", selectedCandidatePairId: "p" }],
+        ["p", { type: "candidate-pair", state: "succeeded", localCandidateId: "l", remoteCandidateId: "r", bytesSent, bytesReceived }],
+        ["l", { type: "local-candidate", candidateType: "host" }],
+        ["r", { type: "remote-candidate", protocol, port }],
+        ["a", { type: "inbound-rtp", kind: "audio", totalAudioEnergy }],
+      ]),
+  });
+  const pcManager = { publisher: link("udp", 7882, 100, 1, 9), subscriber: link("tcp", 7881, 2, 300, 0.25) };
+  const track = { live: true, enabled: true, nativeMuted: false } as never;
+  expect(await readSample({ room: { engine: { pcManager } } as never, track })).toEqual({
+    up: { proto: "udp", port: 7882 },
+    down: { proto: "tcp", port: 7881 },
+    bytesUp: 100,
+    bytesDown: 300,
+    energy: 0.25,
+    mic: true,
+  });
+});
+
+test("readings: all pairs summed,a smaller sum reported as read, and null for what cannot be read", async () => {
   const stats = (sent: number[]) => ({ getStats: async () => new Map(sent.map((bytesSent, index) => [index, { type: "candidate-pair", bytesSent }])) });
   const room = (publisher: object) => ({ engine: { pcManager: { publisher } } }) as never;
   const track = { live: true, enabled: false, nativeMuted: false } as never;

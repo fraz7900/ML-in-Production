@@ -5,6 +5,7 @@ import { AppState } from "react-native";
 import { AppRoot } from "../App";
 import CallHarness from "../dev/CallHarness";
 import { CallControls, HarnessCall, LOST_TEXT } from "../dev/HarnessCall";
+import { report } from "../dev/harnessReport";
 import { CallOverlay } from "../src/ui/CallOverlay";
 import { Notice, Screen } from "../src/ui/kit";
 import { CallController } from "../src/calls/CallController";
@@ -113,9 +114,13 @@ test("one runtime for the screen and CallLayer, with capture on; the socket and 
   const session = { accountId: ME, sessionToken: "token", handle: "x", expiresAt: "" } as never;
   const owned = jest.spyOn(scope, "owned");
 
-  const tree = mountShimmed(HarnessCall, { api: scope.api, session, scope, wsOrigin: "ws://127.0.0.1:3000", environment: "test", native, onOnline, friendship: null }).render();
+  const watch = jest.spyOn(report, "watch");
+
+  const screen = mountShimmed(HarnessCall, { api: scope.api, session, scope, wsOrigin: "ws://127.0.0.1:3000", environment: "test", native, onOnline, friendship: null });
+  const tree = screen.render();
   const layer = find(tree, CallLayer)!;
-  mountShimmed(CallLayer, layer.props as never).render();
+  const overlay = mountShimmed(CallLayer, layer.props as never);
+  overlay.render();
 
   const runtimes = owned.mock.results.filter((_result, index) => owned.mock.calls[index]![0] === "calls").map((result) => result.value);
   expect(runtimes).toHaveLength(2);
@@ -137,4 +142,9 @@ test("one runtime for the screen and CallLayer, with capture on; the socket and 
   bus.subscribe(seen);
   socket.onEvent({ type: "block.applied" } as never);
   expect(seen).toHaveBeenCalled();
+  // F-T-039-1246: the calls of this runtime are what is reported.
+  expect(watch.mock.calls).toEqual([[runtimes[0].controller, expect.any(Function), runtimes[0]]]);
+  // F-T-039-1247: the screen's clocks stop, so this file also ends when it runs alone.
+  overlay.unmount();
+  screen.unmount();
 });

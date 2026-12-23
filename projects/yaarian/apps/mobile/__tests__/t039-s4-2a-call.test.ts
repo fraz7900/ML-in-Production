@@ -203,7 +203,22 @@ test("F-T-039-1141: a yes that was asked for before the block does not override 
   expect(a.view()).toMatchObject({ refused: true, canCall: false });
 });
 
-test("F-T-039-1142, 1144: while it is not known it says checking, then that it lasts; never two reads at once", async () => {
+test("F-T-039-1246: that older yes is not applied even while no newer answer comes", async () => {
+  const { a } = await world();
+  const yes = await a.api.getCallConsent();
+  let complete!: () => void;
+  jest
+    .spyOn(a.api, "getCallConsent")
+    .mockImplementation(() => new Promise(() => undefined))
+    .mockImplementationOnce(() => new Promise((resolve) => (complete = () => resolve(yes))));
+  await wait(3);
+  await a.controller.blockPeer(B);
+  complete();
+  await settle();
+  expect(a.view()).toMatchObject({ refused: true, canCall: false });
+});
+
+test("F-T-039-1142, 1144: while it is not knownit says checking, then that it lasts; never two reads at once", async () => {
   const { a } = await world();
   a.stop();
   const read = jest.spyOn(a.api, "getCallConsent").mockImplementation(() => new Promise(() => undefined));
