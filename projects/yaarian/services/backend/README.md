@@ -58,6 +58,12 @@ End, block, and expiry enqueue cleanup in the same transaction as the call state
 
 Each CreateRoom carries the opaque nonce of a committed provisioning attempt. A successful response or a room probe matching that nonce proves the request arrived. The backend sends each attempt once. Configure intermediaries to forward each CreateRoom at most once. A duplicate forward after cleanup can recreate the room and admit an already-issued JWT; this duplicate-forward window is an accepted limitation.
 
+### A call with one person in it ends
+
+With `CALL_OCCUPANCY_ENABLED=true` (default `false`), the backend asks LiveKit every 3 seconds who is in the room of each accepted call. It ends a call that had fewer than two people for 30 seconds, without a break, for friend and practice calls (D-302). Only time between two answers of LiveKit that was all seen counts, with a tolerance of 250 ms, so a lone person waits at least 29.75 seconds and usually 30 to 33. A slow first answer adds a look. An error or a missing answer never counts as empty, and a call past its deadline is left to the deadline's own rule.
+
+Staging and production refuse to start with the flag on until a logged test with a real LiveKit has passed (D-302). The loop keeps its counts in memory, so it assumes a single backend instance (M1); a restart starts every wait again. It logs `call_occupancy_failed` and `call_occupancy_slow` (a pass of more than 10 seconds, which ends nothing and starts every wait again) at most once a minute each while the state lasts, and `call_occupancy_recovered` or `call_occupancy_slow_over` once when a logged state is over.
+
 ### What token expiry does not guarantee
 
 Measured on LiveKit v1.14.1, a room JWT was admitted up to about 59 seconds past its signed expiry and refused at 60.5 seconds, so first admission can follow the signed expiry by about 60 seconds (about 120 seconds after minting at the 60-second default). Expiry also does not end media for a client that is already connected on self-hosted LiveKit. The earlier "bounded by the token TTL" and "a few seconds of verifier tolerance" statements were wrong. The media-termination guarantee is pending human decision D-004 and is implemented separately in T-019. Nothing in this backend settles a record because a token expired.

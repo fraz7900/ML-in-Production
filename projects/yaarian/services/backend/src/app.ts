@@ -145,7 +145,7 @@ export function buildApp(options: Options = {}) {
     media: options.media ?? liveKitMedia(config),
     warnRoomCleanup: logging.warnRoomCleanup,
     warnUnpersistedRemoval: logging.warnUnpersistedRemoval,
-    warnOccupancySlow: logging.warnOccupancySlow,
+    warnOccupancy: logging.warnOccupancy,
     // Shared by the loop and the join check's arrival hook (T-041 S4d).
     ...(config.CALL_OCCUPANCY_ENABLED ? { occupancy: createOccupancy() } : {}),
   };
@@ -234,7 +234,7 @@ export function buildApp(options: Options = {}) {
         sweep = startSweep(maintenanceServices, { retain: removals.retain }, () => logging.logger.error("sweep"));
       }
       if (maintenanceServices.occupancy) {
-        occupancyLoop = startOccupancy(maintenanceServices, maintenanceServices.occupancy, () => logging.logger.error("occupancy"));
+        occupancyLoop = startOccupancy(maintenanceServices, maintenanceServices.occupancy);
       }
     });
   }

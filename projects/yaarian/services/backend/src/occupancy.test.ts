@@ -58,7 +58,7 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
   let db: Awaited<ReturnType<typeof isolatedDatabase>>;
   let lk: ReturnType<typeof fakeLiveKit>;
   let occupancy: Occupancy;
-  let slow: number;
+  let codes: string[];
   let now: number;
 
   beforeAll(async () => { db = await isolatedDatabase(); }, 15_000);
@@ -67,13 +67,13 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
     await db.pool.query("TRUNCATE calls, livekit_inbox CASCADE");
     lk = fakeLiveKit();
     occupancy = createOccupancy();
-    slow = 0;
+    codes = [];
     now = 0;
   });
 
   const services = (pool = db.pool): Services => ({
     pool, config: db.config, delivery: new Delivery(undefined), rate: {} as RateLimiter, media: lk.media,
-    warnRoomCleanup: () => undefined, warnOccupancySlow: () => { slow += 1; }, occupancy,
+    warnRoomCleanup: () => undefined, warnOccupancy: (code) => { codes.push(code); }, occupancy,
   });
   const clock = () => now;
   const at = (seconds: number) => { now = seconds * 1000; return occupancy.pass(services(), clock); };
@@ -107,6 +107,104 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
     expect(await rowsOf("room_cleanup", call.id)).toBe(1);
     expect((await db.pool.query(`SELECT 1 FROM calls WHERE state IN ('ringing','accepted')
       AND (caller = ANY($1) OR callee = ANY($1))`, [[call.caller, call.callee]])).rowCount).toBe(0);
+  });
+
+  // What counts was all seen: from the arrival of the first short answer to the asking of the last question.
+  const answering = (milliseconds: number) => { lk.state.onAsk = async () => { now += milliseconds; }; };
+
+  it("answers of 20 ms: ended with the 11th look, not the 10th", async () => {
+    const w = await world();
+    answering(20);
+    await passes(0, 3, 6, 9, 12, 15, 18, 21, 24, 27);
+    expect(await stateOf(w.id)).toBe("accepted");
+    await at(30);
+    expect(await stateOf(w.id)).toBe("ended");
+  });
+
+  it("the limit has 250 ms of tolerance and no more", async () => {
+    const w = await world();
+    await passes(0, 9, 18, 27, 29.749);
+    expect(await stateOf(w.id)).toBe("accepted");
+    await at(29.75);
+    expect(await stateOf(w.id)).toBe("ended");
+  });
+
+  it("an answer that takes 2 s does not count its own delay: the next look ends the call", async () => {
+    const w = await world();
+    answering(20);
+    await passes(0, 3, 6, 9, 12, 15, 18, 21, 24);
+    answering(2_000);
+    await at(28); // answered at 30 s, but asked at 28 s
+    expect(await stateOf(w.id)).toBe("accepted");
+    answering(20);
+    await at(31);
+    expect(await stateOf(w.id)).toBe("ended");
+  });
+
+  it("a slow first answer is counted from its arrival", async () => {
+    const w = await world();
+    answering(2_000);
+    await at(0); // arrives at 2 s
+    answering(0);
+    await passes(3, 12, 21, 30, 31.749);
+    expect(await stateOf(w.id)).toBe("accepted");
+    await at(31.75);
+    expect(await stateOf(w.id)).toBe("ended");
+  });
+
+  it.each(["friend", "practice"] as const)("%s call past its deadline is left to the deadline's own rule", async (kind) => {
+    const call = kind === "friend" ? await world() : await practice();
+    await passes(0, 9, 18, 27);
+    await db.pool.query(kind === "friend"
+      ? `UPDATE calls SET created_at = clock_timestamp() - interval '4 hours',
+          accepted_at = clock_timestamp() - interval '4 hours', ring_expires_at = clock_timestamp() - interval '3 hours'
+          WHERE id = $1`
+      : "UPDATE calls SET planned_end_at = clock_timestamp() - interval '1 second' WHERE id = $1", [call.id]);
+    await at(30);
+    expect(await stateOf(call.id)).toBe("accepted");
+    await reconcileAcceptedCalls(services());
+    const { rows } = await db.pool.query("SELECT state, end_kind FROM calls WHERE id = $1", [call.id]);
+    expect(rows[0]).toEqual({ state: "ended", end_kind: kind === "friend" ? null : "time_up" });
+  });
+
+  it("a failed pass is logged at most once a minute while it lasts, and once when it is over", async () => {
+    await world();
+    lk.state.down = true;
+    for (let second = 0; second <= 150; second += 3) await expect(at(second)).rejects.toThrow();
+    expect(codes).toEqual(Array(3).fill("call_occupancy_failed"));
+    lk.state.down = false;
+    await passes(153, 156);
+    expect(codes).toEqual([...Array(3).fill("call_occupancy_failed"), "call_occupancy_recovered"]);
+  });
+
+  it("failing and working in turn logs no more than one failure a minute", async () => {
+    lk.present.set((await world()).id, ["a", "b"]);
+    for (let second = 0; second < 60; second += 6) {
+      lk.state.down = true;
+      await expect(at(second)).rejects.toThrow();
+      lk.state.down = false;
+      await at(second + 3);
+    }
+    expect(codes).toEqual(["call_occupancy_failed", "call_occupancy_recovered"]);
+  });
+
+  it("slow passes are logged at most once a minute while they last, and once when they are over", async () => {
+    const w = await world();
+    lk.present.set(w.id, ["a", "b"]);
+    answering(10_001);
+    await passes(0, 20, 40, 60, 80); // they end 10 s later
+    expect(codes).toEqual(Array(2).fill("call_occupancy_slow"));
+    answering(0);
+    await passes(100, 103);
+    expect(codes).toEqual([...Array(2).fill("call_occupancy_slow"), "call_occupancy_slow_over"]);
+  });
+
+  it("the log keeps the four fixed codes", () => {
+    const lines: string[] = [];
+    const logging = createLogging((line) => lines.push(line));
+    const all = ["call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over"] as const;
+    all.forEach((code) => logging.warnOccupancy(code));
+    expect(lines.map((line) => (JSON.parse(line) as { error: string }).error)).toEqual([...all]);
   });
 
   it("two people for an hour are never ended; one identity listed twice is one person", async () => {
@@ -281,16 +379,13 @@ describe.skipIf(skipDbTests)("occupancy loop (requires compose; YAARIAN_DB_TESTS
     lk.state.onAsk = async () => { now += 10_001; };
     await at(30);
     expect(await stateOf(w.id)).toBe("accepted");
-    expect(slow).toBe(1);
+    expect(codes).toEqual(["call_occupancy_slow"]);
     lk.state.onAsk = async () => undefined;
     await passes(41, 50, 59, 68, 70);
     expect(await stateOf(w.id)).toBe("accepted");
     await at(71);
     expect(await stateOf(w.id)).toBe("ended");
-    expect(slow).toBe(1);
-    const lines: string[] = [];
-    createLogging((line) => lines.push(line)).warnOccupancySlow();
-    expect(lines.join("")).toContain("call_occupancy_slow");
+    expect(codes).toEqual(["call_occupancy_slow", "call_occupancy_slow_over"]);
   });
 
   it("a slow pass breaks the count also of a call that answered late in it", async () => {
@@ -496,7 +591,7 @@ describe("occupancy timer", () => {
         arrived: () => undefined,
         pass: () => new Promise<void>((resolve) => { started += 1; releases.push(resolve); }),
       };
-      const loop = startOccupancy({} as Services, occupancy, () => undefined);
+      const loop = startOccupancy({} as Services, occupancy);
       await vi.advanceTimersByTimeAsync(9_000);
       expect(started).toBe(1);
       releases.shift()!();
