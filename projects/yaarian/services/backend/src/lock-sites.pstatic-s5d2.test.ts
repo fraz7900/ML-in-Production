@@ -232,6 +232,9 @@ describe("T-048 S3a: the replacement key and the exclusive account key", () => {
     ["casts", "calls/routes.ts", taking("0::int, $1::int")],
     ["an exclusive account key beside the replacement key", "auth/replace.ts", taking("0, $1")],
     ["the replacement key elsewhere", "db.ts", taking("0, 0")],
+    ["a key passed as two values", "chat.ts", taking("$1, $2")],
+    ["two values with casts", "db.ts", taking("$1::int, $2::int")],
+    ["upper case", "chat.ts", taking("0, 0", "PG_ADVISORY_XACT_LOCK")],
   ])("rejects %s", (_, file, code) => {
     expect(found(append(file, code))).toEqual([file]);
   });

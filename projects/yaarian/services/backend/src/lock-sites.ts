@@ -59,7 +59,10 @@ const NEGATED_FIRST = /pg_advisory_xact_lock(?:_shared)?\s*\(\s*-\s*\$\d/;
 const NEGATED_FIRST_ALL = new RegExp(NEGATED_FIRST.source, "g");
 // T-048 S3a: every exclusive transaction key whose first int is written as 0; the capture is the second int. With 0 it is
 // the replacement key, otherwise an account key A(x), which is exclusive only for a change of the account's status.
-const EXCLUSIVE_ZERO = /pg_(?:try_)?advisory_xact_lock\s*\(\s*0(?:::\w+)?\s*,\s*([^),:]+)/g;
+const EXCLUSIVE_ZERO = /pg_(?:try_)?advisory_xact_lock\s*\(\s*0(?:::\w+)?\s*,\s*([^),:]+)/gi;
+// The same with both ints passed as values, the way lockPairKeys writes its key, which may be 0 as well (F-T-048-124).
+// Not seen: an int built into the SQL text.
+const EXCLUSIVE_VALUES = /pg_(?:try_)?advisory_xact_lock\s*\(\s*\$\d+(?:::\w+)?\s*,\s*\$\d+/i;
 // A transaction key inside a `pool.query(...)` statement, which may span lines (a statement ends at its `;`).
 const POOL_KEY = /\bpool\s*\.\s*query\b[^;]*?pg_(?:try_)?advisory_xact_lock/g;
 const BOUNDARY = /^(?:export )?(?:async )?function (\w+)|^(?:export )?const (\w+) = (?:async )?\(|^\s+app\.(get|post|put)\("([^"]+)"/;
@@ -572,6 +575,11 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     }
     if (taken.includes("0") && file !== "auth/replace.ts") {
       out.push({ rule: "T-048 replacement key (0, 0) outside auth/replace.ts", file, line: 0, text: file });
+    }
+  }
+  for (const segment of all.filter((s) => EXCLUSIVE_VALUES.test(stripComments(s.text)))) {
+    if (segment.file !== "db.ts" || segment.name !== "lockPairKeys") {
+      out.push(violation("T-048 exclusive key passed as two values outside lockPairKeys", segment, segment.name));
     }
   }
   // S0-5 (P-static): no session-level advisory lock except the one send fence (one lock, one unlock) in media.ts;

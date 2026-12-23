@@ -7,17 +7,21 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypt
 import { RegisterResponse, newOpaqueId } from "@yaarian/shared";
 import type { Pool, PoolClient } from "pg";
 
+import { Admission } from "../admission.js";
 import { DAY_MS } from "../config.js";
 import { dbNow, lockAccountForStatus, one } from "../db.js";
 import { change, type Deliver, type Delivery } from "../delivery.js";
 import { endRequestsOf } from "../friends.js";
 import { HttpError } from "../http.js";
+import { deadlineAfter, remainingMs } from "./deadline.js";
 
 export const SESSION_TTL_SECONDS = (365 * DAY_MS) / 1000;
 export const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 // For all attempts of one registration together, waiting for keys included: a replacement holds up others this long at most.
 export const REGISTRATION_BUDGET_MS = 5_000;
 const MAX_RESTARTS = 2;
+// At most this many replacements of one server hold a database connection at a time (F-T-048-122).
+const REPLACEMENT_SLOTS = 2;
 // A phone that has this many used accounts made within this many days makes no further one (D-350).
 const USED_ACCOUNTS_LIMIT = 3;
 const LIMIT_WINDOW_DAYS = 30;
@@ -35,24 +39,38 @@ interface Living { id: string; status: string; profile_set: boolean }
 
 // What was read before the keys no longer holds: roll back, which frees them, and begin again.
 class Restart extends Error {}
+// The phone has an account: replacements wait for each other, and must not take all connections while they do.
+class NeedsSlot extends Error {}
 
-// The registrations of one server. Events go out after the commit only, when the keys are free again.
+// The registrations of one server. Events go out after the commit only, when the keys are free again. `signal` is that of
+// the client: one that has gone no longer waits for a slot.
 export function registrar(pool: Pool, delivery: Delivery, secret: string) {
-  return async (input: Registration, budgetMs = REGISTRATION_BUDGET_MS): Promise<Outcome> => {
-    const deadline = Date.now() + budgetMs;
-    for (let restarts = 0; restarts <= MAX_RESTARTS; restarts++) {
-      try {
-        return await change(pool, (db, deliver) => attempt({ db, deliver, delivery, secret }, input), deadline - Date.now());
-      } catch (error) {
-        if (!(error instanceof Restart)) throw error;
+  const slots = new Admission(REPLACEMENT_SLOTS);
+  return async (input: Registration, signal: AbortSignal, budgetMs = REGISTRATION_BUDGET_MS): Promise<Outcome> => {
+    const deadline = deadlineAfter(budgetMs);
+    let release: (() => void) | undefined;
+    try {
+      for (let restarts = 0; restarts <= MAX_RESTARTS;) {
+        const slotted = release !== undefined;
+        try {
+          return await change(pool, (db, deliver) => attempt({ db, deliver, delivery, secret, slotted }, input),
+            Math.floor(remainingMs(deadline)));
+        } catch (error) {
+          // A phone with an account: wait for a slot without a connection, then read everything again.
+          if (error instanceof NeedsSlot) release = await slots.acquire("replacement", signal, deadline);
+          else if (error instanceof Restart) restarts++;
+          else throw error;
+        }
       }
+      throw new HttpError(503, "internal");
+    } finally {
+      release?.();
     }
-    throw new HttpError(503, "internal");
   };
 }
 
-// One transaction of a registration: its connection, and what it sends after the commit.
-interface Attempt { db: PoolClient; deliver: Deliver; delivery: Delivery; secret: string }
+// One transaction of a registration: its connection, what it sends after the commit, and whether it may replace.
+interface Attempt { db: PoolClient; deliver: Deliver; delivery: Delivery; secret: string; slotted: boolean }
 
 // Only a living account keeps the hash of its phone, so there is at most one.
 const findByPhone = (db: PoolClient, installHash: string) =>
@@ -69,6 +87,7 @@ async function attempt(tx: Attempt, input: Registration): Promise<Outcome> {
     found = await findByPhone(db, input.installHash);
     if (!found) throw new HttpError(409, "conflict");
   }
+  if (!tx.slotted) throw new NeedsSlot();
   // One replacement at a time.
   await db.query("SELECT pg_advisory_xact_lock(0, 0)");
   await lockAccountForStatus(db, found.id);

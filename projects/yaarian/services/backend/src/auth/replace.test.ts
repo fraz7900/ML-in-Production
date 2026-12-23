@@ -8,7 +8,7 @@ import { Redis } from "ioredis";
 import { Pool } from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { buildApp } from "../app.js";
+import { buildApp, createAppPool } from "../app.js";
 import { Delivery, EVENT_PROTOCOL } from "../delivery.js";
 import { expireRequests } from "../friends.js";
 import { PairLockScenario, tableLock, type Role } from "../pair-lock-harness.js";
@@ -159,7 +159,8 @@ describe.skipIf(skipDbTests)("T-048 S3a: a phone may close its old account and m
     const made = [await created(phone, name)];
     for (let lost = 0; lost < 5; lost++) {
       await forgetLimits();
-      made.push(await created(phone, name));
+      // The own handle is found in any letter case (F-T-048-126).
+      made.push(await created(phone, lost === 2 ? name.toUpperCase() : name));
     }
     const rows = await Promise.all(made.map((account) => row(account.accountId)));
     expect(rows.map((account) => account.status)).toEqual([...Array(5).fill("closed"), "active"]);
@@ -299,18 +300,19 @@ describe.skipIf(skipDbTests)("T-048 S3a: a phone may close its old account and m
     const input = { installHash: sha256(phone), handle: handle(), clientVersion: "1.0.0",
       termsVersion: "2026-12-16", closeAccount: undefined };
     const register = directly();
+    const { signal } = new AbortController();
     const before = await written();
     // Every suite of the test database shares this key, so it is held for a moment only.
     const other = await holding(db.pool, REPLACEMENT_KEY);
     try {
-      await expect(register(input, 300)).rejects.toMatchObject({ code: "internal" });
+      await expect(register(input, signal, 300)).rejects.toMatchObject({ code: "internal" });
       expect(await written()).toEqual(before);
       // A phone that has no account does not wait for it.
       await created();
     } finally {
       await other.commit();
     }
-    expect((await register(input)).kind).toBe("created");
+    expect((await register(input, signal)).kind).toBe("created");
     expect(await signedIn(account)).toBe(401);
   });
 
@@ -585,4 +587,109 @@ describe.skipIf(skipDbTests)("T-048 S3a: a phone may close its old account and m
       [[overdue, open], open]);
     expect(rows).toEqual([{ status: "expired" }, { status: "declined" }]);
   }));
+
+  // Findings of the S3a review.
+  it("keeps a phone refused that is banned by plain SQL after its account was judged (F-T-048-121)", () =>
+    scenario(async (s) => {
+      const phone = randomUUID();
+      const account = await created(phone);
+      const event = await s.hold(s.role("event"),
+        [["SELECT 1 FROM sessions WHERE account_id = $1 FOR SHARE", [account.accountId]]]);
+      const replacement = await start(s, s.role("new"), phone);
+      await db.pool.query("UPDATE accounts SET status = 'banned' WHERE id = $1", [account.accountId]);
+      await event.release();
+      expect([(await replacement.promise).statusCode, (await row(account.accountId)).status]).toEqual([403, "banned"]);
+    }));
+
+  const waitingOnLocks = async (appName: string) => (await db.pool.query<{ n: number }>(
+    "SELECT count(*)::int AS n FROM pg_stat_activity WHERE application_name = $1 AND wait_event_type = 'Lock'",
+    [appName])).rows[0]!.n;
+
+  it("lets two replacements take a connection, so that others are answered while more wait (F-T-048-122)", async () => {
+    const appName = `slots_${db.redisPrefix}`.slice(0, 63);
+    const pool = createAppPool(db.config.DATABASE_URL, 4, appName);
+    const small = buildApp({ ...db, pool });
+    try {
+      const phones = Array.from({ length: 6 }, () => randomUUID());
+      const accounts = [];
+      for (const phone of phones) accounts.push(await created(phone));
+      const reader = await created();
+      // Something holds the first account's key for a while: its replacement waits, and all others wait behind it.
+      const slow = await holding(db.pool, SHARE_KEY, [accounts[0]!.accountId]);
+      const replace = (phone: string) => register(phone, handle(), undefined, small).then((reply) => reply.statusCode);
+      const first = replace(phones[0]!);
+      await vi.waitFor(async () => expect(await waitingOnLocks(appName)).toBe(1));
+      const others = phones.slice(1).map(replace);
+      await vi.waitFor(async () => expect(await waitingOnLocks(appName)).toBe(2));
+      const uninvolved = await small.inject({ method: "GET", url: "/v1/me/call-settings",
+        headers: { authorization: `Bearer ${reader.sessionToken}` } });
+      const fresh = await register(randomUUID(), handle(), undefined, small);
+      expect([uninvolved.statusCode, fresh.statusCode, await waitingOnLocks(appName)]).toEqual([200, 201, 2]);
+      await slow.commit();
+      expect(await Promise.all([first, ...others])).toEqual(Array(6).fill(201));
+    } finally {
+      await small.close();
+      await pool.end();
+    }
+  });
+
+  it("gives a slot back after a refusal and after a client hangs up", () => scenario(async (s) => {
+    const role = s.role("new");
+    const address = await role.app.listen({ host: "127.0.0.1", port: 0 });
+    const hangUp = new AbortController();
+    const post = (phone: string, name = handle()) => fetch(`${address}/v1/accounts`, { method: "POST",
+      headers: { "content-type": "application/json" }, body: JSON.stringify(body(phone, name)), signal: hangUp.signal })
+      .then((reply) => reply.status, () => "hung up");
+    const taken = handle();
+    await created(randomUUID(), taken);
+    const phones = Array.from({ length: 5 }, () => randomUUID());
+    const accounts = [];
+    for (const phone of phones) accounts.push(await created(phone));
+    // Three refusals from inside a replacement: more than there are slots.
+    for (let turn = 0; turn < 3; turn++) expect(await post(phones[0]!, taken)).toBe(409);
+
+    const bothSlotsTaken = () => s.until("two replacements on a lock",
+      async () => (await s.blockedBackends(role)).length === 2);
+    const busy = await holding(db.pool, REPLACEMENT_KEY);
+    const holders = [post(phones[0]!), post(phones[1]!)];
+    await bothSlotsTaken();
+    // This one waits for a slot. All three clients go away.
+    const queued = post(phones[2]!);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    hangUp.abort();
+    expect(await Promise.all([...holders, queued])).toEqual(Array(3).fill("hung up"));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await busy.commit();
+    // Both slots are free again: two more wait on the database at the same time.
+    const again = await holding(db.pool, REPLACEMENT_KEY);
+    const next = [3, 4].map((index) => register(phones[index]!, handle(), undefined, role.app).then((r) => r.statusCode));
+    await bothSlotsTaken();
+    await again.commit();
+    expect(await Promise.all(next)).toEqual([201, 201]);
+    // The one that hung up while it waited for a slot did not run.
+    expect((await row(accounts[2]!.accountId)).status).toBe("active");
+  }));
+
+  it("counts its time for all attempts together (F-T-048-126)", async () => {
+    const phone = randomUUID();
+    const account = await created(phone);
+    const input = { installHash: sha256(phone), handle: handle(), clientVersion: "1.0.0",
+      termsVersion: "2026-12-16", closeAccount: undefined };
+    const busy = await holding(db.pool, REPLACEMENT_KEY);
+    const started = Date.now();
+    const outcome = directly()(input, new AbortController().signal, 1_000).then(() => "done", (error: unknown) => error);
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    // The account is replaced under it, and the key of the new one is held: the second attempt waits until time is up.
+    await busy.client.query(`UPDATE accounts SET status = 'closed', closed_at = now(), install_hash = NULL,
+      line_id = gen_random_uuid() WHERE id = $1`, [account.accountId]);
+    const { rows: [made] } = await busy.client.query<{ lock_seq: number }>(`INSERT INTO accounts
+      (id, install_hash, handle, terms_version, declared_adult, line_id)
+      SELECT $1, $2, $3, '2026-12-16', true, line_id FROM accounts WHERE id = $4 RETURNING lock_seq`,
+    [`acct_${randomUUID()}`, sha256(phone), handle(), account.accountId]);
+    const action = await holding(db.pool, "SELECT pg_advisory_xact_lock_shared(0, $1)", [made!.lock_seq]);
+    await busy.commit();
+    expect(await outcome).toMatchObject({ code: "internal" });
+    expect(Date.now() - started).toBeLessThan(1_450);
+    await action.commit();
+  });
 });

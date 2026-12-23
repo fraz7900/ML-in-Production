@@ -5,7 +5,7 @@ import {
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Pool } from "pg";
 
-import { admitAuthenticated } from "../admission.js";
+import { admitAuthenticated, requestSignal } from "../admission.js";
 import { containsObviousNameOrPlace } from "../catalog.js";
 import { one, transact, type Db } from "../db.js";
 import { HttpError, parse } from "../http.js";
@@ -47,7 +47,7 @@ export function registerAuth(app: FastifyInstance, { pool, config, rate, deliver
     await rate.check("register", installId);
     // Only the hash goes to the database, so no statement, error or log of it can show the id.
     const outcome = await register({ installHash: digest(installId), handle: body.handle,
-      clientVersion: body.clientVersion, termsVersion: body.acceptedTermsVersion, closeAccount });
+      clientVersion: body.clientVersion, termsVersion: body.acceptedTermsVersion, closeAccount }, requestSignal());
     reply.header("cache-control", "no-store");
     if (outcome.kind === "confirm") {
       // The one reply that carries the value. Nothing was written.
