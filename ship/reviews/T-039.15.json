@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-039",
+  "verdict": "FAIL",
+  "reviewed_head": "0ba0cdbbc0364ddb64e10836846f8dc9ff42a3da",
+  "base": "9b97b632e278a76cd47c8646a3b200d0332c1495",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "c8b1ae58-98b0-427f-9fe4-e7b3e9a72409"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-23T06:09:13.654765+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 0ba0cdbbc0364ddb64e10836846f8dc9ff42a3da. Four MAJOR and five MINOR findings. Focused Jest 12/12, typecheck, scripts tsc, lint and bash -n passed. Defaults preserved. Docker double and synthetic RTC stats only. Reproduce from repo root with python3 data/pr202-probes.py after npm ci --ignore-scripts and build:shared in projects/yaarian.",
+    "findings": [
+      {
+        "id": "F-T-039-221",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 35,
+        "title": "A failed grep can make stop report Nothing runs",
+        "evidence": "[ordinary mistake] The grep error probe returns one valid running ID from ps, then grep exits 2 without output. The fallback masks the error and Bash treats the empty count as zero. stop exits 0 with Nothing runs and the fixture still running. start uses the same lookup before its exit-3 guard. Check the raw ID string for emptiness and validate a single full ID directly.",
+        "test": "data/pr202-probes.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-222",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 73,
+        "title": "check accepts an extra line inside LIVEKIT_CONFIG",
+        "evidence": "[ordinary mistake] The multiline probe sets one environment entry to the exact expected JSON followed by a newline and extra text. println flattens entry boundaries and the loop ignores the continuation. check exits 0 despite the brief requiring the entire value. Read the JSON array of environment entries and compare the sole matching entry intact.",
+        "test": "data/pr202-probes.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-223",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 53,
+        "title": "stop accepts a different service label ending in a newline",
+        "evidence": "[ordinary mistake] The service probe gives a container the right project and a service value consisting of livekit followed by LF. Bash command substitution strips the LF together with the output terminator. stop exits 0 and the double records running=false, violating D-294’s two-label ownership rule. Compare inside the inspect template or preserve values with JSON encoding.",
+        "test": "data/pr202-probes.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-224",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/e2e-media.ts",
+        "line": 113,
+        "title": "TCP verification accepts stats that omit the selected ICE pair",
+        "evidence": "[ordinary mistake] The unresolved selected pair test supplies a transport selecting missing and only a non-nominated TCP pair t with growing bytes. The verifier returns TCP_CHECK although it never resolved the selected connection. The second stats probe advances each visible TCP counter by only one byte while transport totals and audio counts grow substantially. Lines 200–216 accept that too. The SDK exposes selectedCandidatePairId and stream.transportId in @livekit/rtc-ffi-bindings/proto/stats_pb.d.ts:1946,999. Require selected IDs to resolve and tie audio growth to verified transports. These are synthetic counterexamples to the S0 proof, not observed UDP traffic.",
+        "test": "data/pr202-probes.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-225",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 101,
+        "title": "Overlapping starts can both claim the same server",
+        "evidence": "[ordinary mistake] The race probe models a second caller passing ps and both port probes before the first completes. Its up --no-recreate then succeeds without creating anything and the filtered lookup returns the first caller’s healthy server. The second start returns 0, so its cleanup can interrupt the first run. Serialize starts through verification or document exclusive use. Sequential repeat start correctly returns 3.",
+        "test": "data/pr202-probes.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-226",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 112,
+        "title": "A Node startup failure counts as a free port",
+        "evidence": "[ordinary mistake] The Node startup error probe uses a missing preload. Node exits 1 before listen, the same status as a successful free-port check. Both probes fail but start invokes Compose and returns 0. Reserve exit 0 for a successful bind and treat other errors separately. A missing executable itself returns 127 and is refused.",
+        "test": "data/pr202-probes.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-227",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/phone-test-livekit.sh",
+        "line": 149,
+        "title": "Partial log files can be left without the sharing warning",
+        "evidence": "[ordinary mistake] The partial logs probe writes one line then exits 1. Redirection already created the file, but the error exits before the unconditional warning at line 159. A scan failure also skips it. Warn as soon as the file may exist, including the failure path.",
+        "test": "data/pr202-probes.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-228",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/phoneTestLiveKit.test.ts",
+        "line": 478,
+        "title": "CI misses removed checks in the helper and media probe",
+        "evidence": "[ordinary mistake] Run MUTATE=1 python3 data/pr202-probes.py. The control passed. Prefix-only config matching and ignoring inspect or port exit codes survived Jest. Removing the tone assertion, local protocol assertion or byte growth assertion survived the nested media suite. The fixtures derive RTP counts from the same bytes, and the suite never exercises the tone verdict. Add independent counters, failures with plausible stdout, a config suffix and a failed receiver. The workflow at .github/workflows/yaarian.yml:39 runs these via test:m1.",
+        "test": "data/pr202-probes.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-039-229",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/e2e-media.ts",
+        "line": 210,
+        "title": "A retired TCP pair can make a good switch fail",
+        "evidence": "[ordinary mistake] The replaced TCP pair probe uses a different TCP pair at the same address and port after the switch. Its counters start below the retired pair’s counters while cumulative transport bytes and both audio packet totals increase. The verifier throws because it compares sums over different sets of visible pairs. This is a synthetic SDK snapshot, with no measured frequency on LiveKit.",
+        "test": "data/pr202-probes.py",
+        "decision": null
+      }
+    ]
+  }
+}
