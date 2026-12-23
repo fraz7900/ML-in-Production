@@ -63,6 +63,7 @@ export function registerAuth(app: FastifyInstance, pool: Pool, rate: RateLimiter
   });
 
   app.post("/v1/session/renew", async (request, reply) => {
+    if (request.body !== undefined) throw new HttpError(400, "invalid_request");
     const session = await requestSession(pool, request);
     await rate.check("sessionRenew", session.accountId);
     const updated = await transact(pool, async (db) => {
@@ -85,6 +86,7 @@ export function registerAuth(app: FastifyInstance, pool: Pool, rate: RateLimiter
   });
 
   app.delete("/v1/session", async (request, reply) => {
+    if (request.body !== undefined) throw new HttpError(400, "invalid_request");
     const session = await requestSession(pool, request);
     await pool.query("DELETE FROM sessions WHERE token_hash = $1", [session.tokenHash]);
     return reply.header("cache-control", "no-store").code(204).send();

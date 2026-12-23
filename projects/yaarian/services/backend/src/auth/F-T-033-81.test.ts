@@ -69,4 +69,57 @@ describe.skipIf(skipDbTests)("F-T-033-81 bodyless requests (requires compose; YA
     const r = await send("DELETE", "/v1/session", u.sessionToken, {extra: true});
     expect(r.statusCode).toBe(400);
   });
+
+  async function sessionRows(accountId: string) {
+    return (await db.pool.query<{ token_hash: string; expires_at: string }>(
+      "SELECT token_hash, expires_at::text FROM sessions WHERE account_id = $1",
+      [accountId],
+    )).rows;
+  }
+
+  const ROUTES = [["POST", "/v1/session/renew"], ["DELETE", "/v1/session"]] as const;
+  const BODIES = [
+    { name: "an object with a key", type: "application/json", body: '{"extra":true}', error: "invalid_request" },
+    { name: "JSON null", type: "application/json", body: "null", error: "invalid_request" },
+    { name: "an empty object", type: "application/json", body: "{}", error: "invalid_request" },
+    { name: "an empty array", type: "application/json", body: "[]", error: "invalid_request" },
+    { name: "a text body", type: "text/plain", body: "hello", error: "invalid_request" },
+    // Fastify's JSON parser refuses this one itself, before the handler runs.
+    { name: "no body with a JSON content type", type: "application/json", body: undefined, error: "bad_request" },
+  ];
+
+  describe.each(ROUTES)("%s %s", (method, url) => {
+    it.each(BODIES)("refuses $name and leaves the session row unchanged and usable", async ({ type, body, error }) => {
+      const u = await registerUser("refused");
+      const before = await sessionRows(u.accountId);
+      expect(before).toHaveLength(1);
+
+      const headers = { authorization: `Bearer ${u.sessionToken}`, "content-type": type };
+      const injected = await app.inject({ method, url, headers, ...(body === undefined ? {} : { payload: body }) });
+      expect(injected.statusCode).toBe(400);
+      expect(injected.json()).toEqual({ error });
+      const sent = await fetch(`http://127.0.0.1:${port}${url}`, { method, headers, ...(body === undefined ? {} : { body }) });
+      expect(sent.status).toBe(400);
+      expect(await sent.json()).toEqual({ error });
+
+      expect(await sessionRows(u.accountId)).toEqual(before);
+      expect((await send("GET", "/v1/me/profile", u.sessionToken)).statusCode).toBe(200);
+    });
+
+    it("refuses a body before looking up the session", async () => {
+      const r = await send(method, url, "not-a-session-token", { extra: true });
+      expect(r.statusCode).toBe(400);
+    });
+  });
+
+  it("does not spend the renewal budget on refused renewals", async () => {
+    const u = await registerUser("budget");
+    for (let i = 0; i < 11; i += 1) {
+      expect((await send("POST", "/v1/session/renew", u.sessionToken, { extra: true })).statusCode).toBe(400);
+    }
+    for (let i = 0; i < 10; i += 1) {
+      expect((await send("POST", "/v1/session/renew", u.sessionToken)).statusCode).toBe(200);
+    }
+    expect((await send("POST", "/v1/session/renew", u.sessionToken)).statusCode).toBe(429);
+  });
 });

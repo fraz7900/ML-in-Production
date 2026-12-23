@@ -135,6 +135,26 @@ describe.skipIf(skipDbTests)("T-033 S2 session renewal and sign-out (requires co
     expect(profile.statusCode).toBe(200);
   });
 
+  it("1b. keeps the renewed session usable over REST after its original expiry has passed", async () => {
+    const user = await registerUser("renew_past");
+    const originalExpiry = (await db.pool.query<{ expiry: string }>(
+      "UPDATE sessions SET expires_at = clock_timestamp() + interval '1 second' WHERE token_hash = $1 RETURNING expires_at::text AS expiry",
+      [sha256(user.sessionToken)],
+    )).rows[0]!.expiry;
+
+    expect((await send("POST", "/v1/session/renew", user.sessionToken)).statusCode).toBe(200);
+
+    await vi.waitFor(async () => {
+      const { passed } = (await db.pool.query<{ passed: boolean }>(
+        "SELECT clock_timestamp() > $1::timestamptz AS passed",
+        [originalExpiry],
+      )).rows[0]!;
+      expect(passed).toBe(true);
+    }, { timeout: 3_000, interval: 50 });
+
+    expect((await send("GET", "/v1/me/profile", user.sessionToken)).statusCode).toBe(200);
+  });
+
   it("2. signs out only the current session and leaves a second session of the same account usable", async () => {
     const user = await registerUser("signout");
     const secondToken = await insertSession(user.accountId, "10 days");
@@ -339,15 +359,35 @@ describe.skipIf(skipDbTests)("T-033 S2 session renewal and sign-out (requires co
     const token = user.sessionToken;
     const tokenHash = sha256(token);
 
-    const replies = [
-      await send("POST", "/v1/session/renew", token),
-      await send("DELETE", "/v1/session", token),
-      await send("POST", "/v1/session/renew", token),
-    ];
+    const other = await registerUser("noleak_peer");
+    const ws = await openSocket(token);
+    const replies = [await send("POST", "/v1/session/renew", token)];
+    try {
+      expect((await send("POST", "/v1/friend-requests", other.sessionToken, {
+        to: user.accountId,
+        introPromptId: "new_here",
+      })).statusCode).toBe(201);
+      await vi.waitFor(() => {
+        expect(ws.messages.length).toBeGreaterThan(0);
+      }, { timeout: 5_000 });
+      replies.push(await send("DELETE", "/v1/session", token));
+      await ws.closed;
+    } finally {
+      ws.socket.close();
+    }
+    replies.push(await send("POST", "/v1/session/renew", token));
     expect(replies.map((res) => res.statusCode)).toEqual([200, 204, 401]);
     for (const res of replies) {
       expect(res.body).not.toContain(token);
       expect(res.body).not.toContain(tokenHash);
+      const headers = JSON.stringify(res.headers);
+      expect(headers).not.toContain(token);
+      expect(headers).not.toContain(tokenHash);
+    }
+    // The selected subprotocol is the one handshake reply header a client can read.
+    for (const received of [ws.socket.protocol, ...ws.messages]) {
+      expect(received).not.toContain(token);
+      expect(received).not.toContain(tokenHash);
     }
     expect(logs.length).toBeGreaterThan(0);
     for (const line of logs) {
