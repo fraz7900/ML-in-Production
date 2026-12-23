@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
 
+import type { RtcStats } from "@livekit/rtc-ffi-bindings";
 import {
   AudioFrame, AudioSource, AudioStream, LocalAudioTrack, Room, TrackKind, TrackPublishOptions, TrackSource,
   dispose, type Track,
@@ -13,11 +14,77 @@ export interface MediaPeer {
   name: string;
 }
 
-const liveKitOrigin = "ws://localhost:7880";
+const liveKitOrigin = process.env.E2E_LIVEKIT_ORIGIN ?? "ws://localhost:7880";
+const expectedTcpPort = parseExpectedTcpPort(process.env.E2E_EXPECT_TCP_PORT);
 const sampleRate = 48_000;
 const frameSamples = sampleRate / 50;
 const tones = [400, 700] as const;
 const audioFailure = "generated audio did not reach both LiveKit peers";
+
+function parseExpectedTcpPort(raw: string | undefined): number | undefined {
+  if (raw === undefined || raw === "") return undefined;
+  assert(/^\d+$/.test(raw), "E2E_EXPECT_TCP_PORT must be a numeric port");
+  const port = Number(raw);
+  assert(port >= 1 && port <= 65_535, "E2E_EXPECT_TCP_PORT must be between 1 and 65535");
+  return port;
+}
+
+function hasCandidatePairs(stats: readonly RtcStats[]): boolean {
+  return stats.some((entry) => entry.stats.case === "candidatePair" || entry.stats.case === "transport");
+}
+
+function assertNominatedTcpPort(
+  stats: readonly RtcStats[],
+  expectedPort: number,
+  label: string,
+): { transport: string; remotePort: number } {
+  const localCandidates = new Map<string, { protocol: string | undefined; port: number | undefined }>();
+  const remoteCandidates = new Map<string, { protocol: string | undefined; port: number | undefined }>();
+  const allPairs: Array<{ id: string | undefined; nominated: boolean; localId: string | undefined; remoteId: string | undefined }> = [];
+  const selectedIds = new Set<string>();
+
+  for (const entry of stats) {
+    if (entry.stats.case === "localCandidate" && entry.stats.value.rtc?.id) {
+      localCandidates.set(entry.stats.value.rtc.id, {
+        protocol: entry.stats.value.candidate?.protocol,
+        port: entry.stats.value.candidate?.port,
+      });
+    } else if (entry.stats.case === "remoteCandidate" && entry.stats.value.rtc?.id) {
+      remoteCandidates.set(entry.stats.value.rtc.id, {
+        protocol: entry.stats.value.candidate?.protocol,
+        port: entry.stats.value.candidate?.port,
+      });
+    } else if (entry.stats.case === "transport" && entry.stats.value.transport?.selectedCandidatePairId) {
+      selectedIds.add(entry.stats.value.transport.selectedCandidatePairId);
+    } else if (entry.stats.case === "candidatePair") {
+      allPairs.push({
+        id: entry.stats.value.rtc?.id,
+        nominated: Boolean(entry.stats.value.candidatePair?.nominated),
+        localId: entry.stats.value.candidatePair?.localCandidateId,
+        remoteId: entry.stats.value.candidatePair?.remoteCandidateId,
+      });
+    }
+  }
+  const nominatedPairs = allPairs.filter((pair) => pair.nominated || (pair.id !== undefined && selectedIds.has(pair.id)));
+
+  assert(nominatedPairs.length > 0, `${label}: no nominated ICE candidate pair found in RTC stats`);
+  let matched: { transport: string; remotePort: number } | undefined;
+  for (const pair of nominatedPairs) {
+    const remote = pair.remoteId ? remoteCandidates.get(pair.remoteId) : undefined;
+    const local = pair.localId ? localCandidates.get(pair.localId) : undefined;
+    assert(remote, `${label}: nominated candidate pair is missing remote candidate stats`);
+    const remoteProtocol = remote.protocol?.toLowerCase();
+    const localProtocol = local?.protocol?.toLowerCase();
+    assert.equal(remoteProtocol, "tcp", `${label}: expected remote transport tcp, got ${String(remoteProtocol)}`);
+    assert.equal(remote.port, expectedPort, `${label}: expected remote port ${expectedPort}, got ${String(remote.port)}`);
+    if (local !== undefined) {
+      assert.equal(localProtocol, "tcp", `${label}: expected local transport tcp, got ${String(localProtocol)}`);
+    }
+    matched = { transport: remoteProtocol, remotePort: remote.port };
+  }
+  assert(matched, `${label}: no validated nominated candidate pair`);
+  return matched;
+}
 
 async function subscribedAudio(room: Room, peer: MediaPeer): Promise<Track> {
   const deadline = performance.now() + 5_000;
@@ -103,6 +170,24 @@ async function verifyLiveKitMedia(callId: CallId, peers: readonly [MediaPeer, Me
       sendAudio(sources[0]!, tones[0]), sendAudio(sources[1]!, tones[1]),
     ]);
     assert(results.every((result) => result.status === "fulfilled"), audioFailure);
+    if (expectedTcpPort !== undefined) {
+      for (const index of [0, 1] as const) {
+        const stats = await rooms[index].getRtcStats();
+        const activePub = hasCandidatePairs(stats.publisherStats);
+        const activeSub = hasCandidatePairs(stats.subscriberStats);
+        assert(activePub || activeSub, `peer ${index}: no active ICE transport in publisher or subscriber stats`);
+        const parts: string[] = [];
+        if (activePub) {
+          const pub = assertNominatedTcpPort(stats.publisherStats, expectedTcpPort, `peer ${index} publisher`);
+          parts.push(`publisher=${pub.transport}:${pub.remotePort}`);
+        }
+        if (activeSub) {
+          const sub = assertNominatedTcpPort(stats.subscriberStats, expectedTcpPort, `peer ${index} subscriber`);
+          parts.push(`subscriber=${sub.transport}:${sub.remotePort}`);
+        }
+        console.log(`TCP_CHECK peer=${index} ${parts.join(" ")}`);
+      }
+    }
   } finally {
     try {
       const disconnected = await Promise.allSettled(rooms.map((room) => room.disconnect()));
@@ -117,6 +202,9 @@ async function verifyLiveKitMedia(callId: CallId, peers: readonly [MediaPeer, Me
 process.once("message", ({ callId, peers }: { callId: CallId; peers: readonly [MediaPeer, MediaPeer] }) => {
   process.disconnect?.();
   void verifyLiveKitMedia(callId, peers).catch((error: unknown) => {
+    if (expectedTcpPort !== undefined) {
+      console.error(error instanceof Error ? error.message : String(error));
+    }
     process.exitCode = error instanceof assert.AssertionError && error.message === audioFailure ? 2 : 1;
   });
 });

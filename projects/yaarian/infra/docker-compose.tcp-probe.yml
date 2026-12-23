@@ -1,0 +1,21 @@
+# T-039 S0 TCP-only LiveKit probe override (t039-plan-check.md section 6).
+# Runs a second LiveKit instance beside the shared stack on host ports 17880 (signaling) and
+# 17881 (ICE/TCP). The container's own rtc.tcp_port MUST also be 17881 because LiveKit advertises
+# its container port in ICE candidates (mapping host 17881 -> container 7881 would silently send
+# clients to the shared LiveKit on 127.0.0.1:7881).
+#
+# Start from projects/yaarian/:
+#   docker compose -p yaarian-tcp-probe -f infra/docker-compose.yml -f infra/docker-compose.two-phone.yml -f infra/docker-compose.tcp-probe.yml --profile media up -d --wait --no-deps livekit
+#
+# Stop (do not remove without human approval):
+#   docker compose -p yaarian-tcp-probe -f infra/docker-compose.yml -f infra/docker-compose.two-phone.yml -f infra/docker-compose.tcp-probe.yml --profile media stop livekit
+#
+# DEVELOPMENT/PROBE ONLY: inherits the well-known LiveKit dev key from the base compose files.
+
+services:
+  livekit:
+    environment:
+      LIVEKIT_CONFIG: '{"rtc":{"tcp_port":17881,"force_tcp":true,"use_external_ip":false,"node_ip":"127.0.0.1"},"room":{"auto_create":false}}'
+    ports: !override
+      - "127.0.0.1:17880:7880"
+      - "127.0.0.1:17881:17881"
