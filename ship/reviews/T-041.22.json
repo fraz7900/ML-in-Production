@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "2dbed28dba0b6dba0d7fe08c4551c163eef77fac",
+  "base": "8b8ba26efd06e1db0f483529e69fce8561ac4a56",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "018d184f-1513-4706-a258-2a7b182f1f02"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts"
+  ],
+  "written_at": "2026-12-23T09:29:08.312089+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 2dbed28dba0b6dba0d7fe08c4551c163eef77fac. F-T-041-401 is resolved for the D-318 outage scenario. With ten pending cleanups, LiveKit close held and just one maintenance slot available, both sockets saw one expiry and only the callee got a missed push within two seconds. Counts stayed correct through further ticks and racing actions. The sweep locks available ringing rows before cleanup writes, takes no pair keys and never waits on media. Other callers retain the same upsert, required close registration, pending check and error propagation. Normal ringing calls cannot provision or mint. Join checks still reject unexpected occupants and uncertain records survive until reconciliation. Shutdown clears and awaits the guarded sweep. Backend typecheck, changed-file lint, diff check and 73 focused tests passed. Delivery remains best effort. Known 521–523 are not repeated.",
+    "findings": [
+      {
+        "id": "F-T-041-561",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 153,
+        "title": "A burst of 51 due rings needs at least three timer ticks even with a free connection",
+        "evidence": "[missing context] Both 8b8ba26e and this head select at most 25 due calls per sweep. The timer starts only one sweep per second and does not drain another batch on a full result. If 51 independent calls expire just after a tick, at least one waits nearly three seconds. The saved test exercises that burst and checks eventual expiry. This is a pre-existing capacity limit separate from cleanup throughput. Document the normal-load assumption alongside the pool condition.",
+        "test": "data/s3c-astra.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-562",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/ring-sweep.test.ts",
+        "line": 196,
+        "title": "The pool recovery test frees all three connections before checking expiry",
+        "evidence": "[ordinary mistake] The test promises recovery with one slot free. free() at line 191 releases every client, so a sweep that needed two connections could pass. Release one client here and leave the other two for teardown. The independent outage test passed with one available slot.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
