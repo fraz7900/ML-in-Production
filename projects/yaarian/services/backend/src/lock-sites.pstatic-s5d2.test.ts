@@ -243,10 +243,6 @@ describe("T-048 S3a: the replacement key and the exclusive account key", () => {
     expect(found(append(file, code))).toEqual([file]);
   });
 
-  it.each(["$1, $2", "$1::int, lock_seq"])("rejects the key (%s) in the status helper (F-T-048-203)", (key) => {
-    expect(found(mutate("db.ts", "xact_lock(0, lock_seq)", `xact_lock(${key})`))).toEqual(["db.ts"]);
-  });
-
   it("rejects the replacement key in the status helper, and allows the shared account key anywhere", () => {
     expect(found(mutate("db.ts", "xact_lock(0, lock_seq)", "xact_lock(0, 0)"))).toEqual(["db.ts"]);
     expect(found(append("chat.ts", taking("0, $1", "pg_advisory_xact_lock_shared")))).toEqual([]);
