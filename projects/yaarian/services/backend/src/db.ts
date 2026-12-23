@@ -17,6 +17,17 @@ export const DEFAULT_STATEMENT_TIMEOUT_MS = 12_000;
 export const CLIENT_EXPIRY_MARGIN_MS = 500;
 export const POOL_CHECKOUT_TIMEOUT_MS = 2_500;
 const QUERY_EXPIRY_MESSAGE = "Query read timeout";
+const CONNECTION_LOST_SQLSTATES = new Set(["57P01", "57P02", "57P03"]);
+
+/**
+ * True for PostgreSQL fatal connection states (57P01-03, class 08).
+ * Socket errors without a SQLSTATE already set `_queryable = false` in pg (client.js:420), so pg-pool._release
+ * (index.js:392) discards them on its own without forcing a discard here.
+ */
+export function isConnectionLost(error: unknown): boolean {
+  if (typeof error !== "object" || error === null || !("code" in error) || typeof error.code !== "string") return false;
+  return CONNECTION_LOST_SQLSTATES.has(error.code) || error.code.startsWith("08");
+}
 
 export async function one<T extends QueryResultRow>(db: Db, sql: string, args: unknown[] = []): Promise<T | undefined> {
   return (await db.query<T>(sql, args)).rows[0];
@@ -60,6 +71,8 @@ export async function transact<T>(pool: Pool, operation: (client: PoolClient) =>
   const client = await pool.connect();
   const isPgClient: boolean = client instanceof Client;
   let expiry: Error | undefined;
+  let discard: Error | true | undefined;
+  const markDiscard = (error: unknown) => { discard ??= error instanceof Error ? error : true; };
   async function query(request: string | QueryConfig, values?: unknown[]) {
     if (expiry) throw expiry;
     const cap = statementCaps.get(db) ?? DEFAULT_STATEMENT_TIMEOUT_MS;
@@ -74,6 +87,8 @@ export async function transact<T>(pool: Pool, operation: (client: PoolClient) =>
       if (isQueryExpiry(error)) {
         expiry = error;
         client.release(error);
+      } else if (isConnectionLost(error)) {
+        markDiscard(error);
       }
       throw error;
     }
@@ -106,7 +121,10 @@ export async function transact<T>(pool: Pool, operation: (client: PoolClient) =>
     await commit(result);
     return result;
   } finally {
-    if (!expiry) client.release();
+    if (!expiry) {
+      if (discard) client.release(discard);
+      else client.release();
+    }
   }
 }
 
@@ -200,13 +218,20 @@ export async function lockMembership(db: PoolClient, a: string, b: string): Prom
 // reads from different instants (F-T-029-403). The connection is destroyed if the snapshot cannot be closed.
 export async function snapshot<T>(pool: Pool, read: (db: PoolClient) => Promise<T>): Promise<T> {
   const client = await pool.connect();
-  let healthy = true;
+  let discard: Error | true | undefined;
   try {
     await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
     return await read(client);
+  } catch (error) {
+    if (isConnectionLost(error)) {
+      discard ??= error instanceof Error ? error : true;
+    }
+    throw error;
   } finally {
-    await client.query("ROLLBACK").catch(() => { healthy = false; });
-    client.release(healthy ? undefined : true);
+    await client.query("ROLLBACK").catch((error: unknown) => {
+      discard ??= error instanceof Error ? error : true;
+    });
+    client.release(discard);
   }
 }
 
