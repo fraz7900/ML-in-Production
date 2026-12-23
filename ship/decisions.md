@@ -5349,3 +5349,9 @@ six are the recommended options"). The operator's message, quoted:
 - Correction to D-338: Android's "back" is probably not a cause, because Expo's template only sends the app to the background. The screen can be built again in other ways; how often is not known. The fault was real and is repaired.
 - Both reviewers found, independently, that S3b's repair drops the answer to a registration when the screen is gone at that moment. The phone could then never register again (one account for each installed app, see D-341). Both rate it MINOR because it needs a rebuild within the seconds of one registration. I have it repaired all the same, together with two older weaknesses of the same cause (two renewals at once; a lost message after a sign-out).
 - S3c keeps one owner of the sign-in for the whole running app instead of one for each screen. S3b and S3c are given to testers only together.
+
+## D-343 (2026-12-23, 05:48 EST): orchestrator: two more slices start on idle seats
+
+- T-041 S4d (the server ends a call after 30 seconds with one person in it, D-302): it needs only #206. A Sonnet on claude5. Its flag stays off, and staging and production refuse it until the logged test with a real LiveKit.
+- T-039 S4.6 (a small program that slows down the USB connection for the measurement of D-324): a Sonnet on claude3, on top of #204.
+- Exceptions to D-237 (Helium first): Gemini has about 20% of its week left until Dec 28.
