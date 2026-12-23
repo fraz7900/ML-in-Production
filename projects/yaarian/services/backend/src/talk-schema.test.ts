@@ -256,8 +256,8 @@ describe.skipIf(skipDbTests)("026 constraints", () => {
     const [x, y] = await pair();
     const first = await add("talk_requests", request(x, y));
     await refused(insert(pool, "talk_requests", request(...await pair(), { id: first.id })), "talk_requests_pkey");
-    await refused(insert(pool, "talk_requests", request("acct_none", y)), "talk_requests_requester_fkey");
-    await refused(insert(pool, "talk_requests", request(x, "acct_none")), "talk_requests_recipient_fkey");
+    await refused(insert(pool, "talk_requests", request(id("acct"), y)), "talk_requests_requester_fkey");
+    await refused(insert(pool, "talk_requests", request(x, id("acct"))), "talk_requests_recipient_fkey");
   });
 
   it("stores every end cause", async () => {
@@ -301,7 +301,7 @@ describe.skipIf(skipDbTests)("026 constraints", () => {
     await wrong("talk_requests_language_shape", { language: "call me" });
     await wrong("talk_requests_prompt_known", { prompt_id: "chai_lover" });
     await wrong("talk_requests_key_shape", { idempotency_key: "call me on 5550100" });
-    await wrong("talk_requests_key_shape", { idempotency_key: randomUUID().toUpperCase() });
+    await wrong("talk_requests_key_shape", { idempotency_key: "AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA" });
     await wrong("talk_requests_id_shape", { id: "call me at the cafe" });
     await wrong("talk_requests_id_shape", { id: `treq_${"a".repeat(21)}` });
     await wrong("talk_requests_id_shape", { id: `treq_${"a".repeat(65)}` });
@@ -418,14 +418,14 @@ describe.skipIf(skipDbTests)("026 constraints", () => {
     await insert(pool, "call_kind_restrictions", { account_id: x, kind: "practice" });
     await refused(insert(pool, "call_kind_restrictions", { account_id: x, kind: "practice" }), "call_kind_restrictions_pkey");
     await refused(insert(pool, "call_kind_restrictions", { account_id: y, kind: "friend" }), "call_kind_restrictions_kind_check");
-    await refused(insert(pool, "call_kind_restrictions", { account_id: "acct_none", kind: "open" }), "call_kind_restrictions_account_id_fkey");
+    await refused(insert(pool, "call_kind_restrictions", { account_id: id("acct"), kind: "open" }), "call_kind_restrictions_account_id_fkey");
     const call = await add("calls", friendCall(await friendship(pool, x, y), x, y));
     const seen: Row = { call_id: call.id, account_id: x, room_sid: "RM_1", participant_sid: "PA_1", joined_at: at(1) };
     const wrong = (constraint: string, over: Row) => refused(insert(pool, "call_attendance", { ...seen, ...over }), constraint);
     await insert(pool, "call_attendance", seen);
     await wrong("call_attendance_pkey", {});
-    await wrong("call_attendance_call_id_fkey", { call_id: "call_none" });
-    await wrong("call_attendance_account_id_fkey", { account_id: "acct_none", participant_sid: "PA_2" });
+    await wrong("call_attendance_call_id_fkey", { call_id: id("call") });
+    await wrong("call_attendance_account_id_fkey", { account_id: id("acct"), participant_sid: "PA_2" });
     await wrong("call_attendance_left_pair_check", { participant_sid: "PA_2", left_at: at(2) });
     await wrong("call_attendance_left_pair_check", { participant_sid: "PA_2", left_source: "event" });
     await wrong("call_attendance_left_source_check", { participant_sid: "PA_2", left_at: at(2), left_source: "guess" });
@@ -433,5 +433,54 @@ describe.skipIf(skipDbTests)("026 constraints", () => {
     await wrong("call_attendance_room_sid_shape", { participant_sid: "PA_2", room_sid: "my street" });
     await wrong("call_attendance_participant_sid_shape", { participant_sid: "PA_has space" });
     await insert(pool, "call_attendance", { ...seen, participant_sid: "PA_2", left_at: at(1), left_source: "reconciled" });
+  });
+
+  it("refuses unshaped account and call references even when the parent row exists (F-T-041-421, F-T-041-422)", async () => {
+    const [goodA, goodB] = await pair();
+    const badAccts = [
+      "call me at the cafe",
+      `acct_${"a".repeat(22)}\n`,
+      `acct_${"a".repeat(22)} extra`,
+    ];
+    for (const bad of badAccts) {
+      await insert(pool, "accounts", { id: bad, handle: id("test").slice(0, 20), terms_version: "2026-12-16", declared_adult: true });
+    }
+    const badCalls = [
+      "send me a message",
+      `call_${"a".repeat(22)}\n`,
+      `call_${"a".repeat(22)} extra`,
+    ];
+    for (const bad of badCalls) {
+      await insert(pool, "call_refs", { id: bad });
+    }
+
+    for (const bad of badAccts) {
+      await refused(insert(pool, "talk_requests", request(bad, goodB)), "talk_requests_requester_shape");
+      await refused(insert(pool, "talk_requests", request(goodA, bad)), "talk_requests_recipient_shape");
+      await refused(insert(pool, "call_kind_restrictions", { account_id: bad, kind: "practice" }),
+        "call_kind_restrictions_account_id_shape");
+    }
+
+    const req = await accepted();
+    // A practice call's caller and callee inherit AccountId shape from calls_talk_request_binding_fkey.
+    await refused(insert(pool, "calls", practiceCall(req, { caller: badAccts[0] })), "calls_talk_request_binding_fkey");
+    await refused(insert(pool, "calls", practiceCall(req, { callee: badAccts[0] })), "calls_talk_request_binding_fkey");
+    const call = await add("calls", practiceCall(req));
+
+    for (const bad of badAccts) {
+      await refused(insert(pool, "call_attendance", {
+        call_id: call.id, account_id: bad, room_sid: "RM_1", participant_sid: "PA_2", joined_at: T0,
+      }), "call_attendance_account_id_shape");
+    }
+    for (const bad of badCalls) {
+      await refused(insert(pool, "call_attendance", {
+        call_id: bad, account_id: req.requester, room_sid: "RM_1", participant_sid: "PA_2", joined_at: T0,
+      }), "call_attendance_call_id_shape");
+    }
+    // Good shaped ids are accepted in every referenced column.
+    await insert(pool, "call_kind_restrictions", { account_id: goodA, kind: "open" });
+    await insert(pool, "call_attendance", {
+      call_id: call.id, account_id: req.requester, room_sid: "RM_1", participant_sid: "PA_2", joined_at: T0,
+    });
   });
 });

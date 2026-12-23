@@ -9,8 +9,10 @@ LOCK TABLE calls IN ACCESS EXCLUSIVE MODE;
 CREATE TABLE talk_requests (
   id text PRIMARY KEY CONSTRAINT talk_requests_id_shape CHECK (id ~ '^treq_[A-Za-z0-9_-]{22,64}$'),
   kind text NOT NULL CONSTRAINT talk_requests_kind_check CHECK (kind IN ('practice','open')),
-  requester text NOT NULL REFERENCES accounts(id),
-  recipient text NOT NULL REFERENCES accounts(id),
+  requester text NOT NULL REFERENCES accounts(id)
+    CONSTRAINT talk_requests_requester_shape CHECK (requester ~ '^acct_[A-Za-z0-9_-]{22,64}$'),
+  recipient text NOT NULL REFERENCES accounts(id)
+    CONSTRAINT talk_requests_recipient_shape CHECK (recipient ~ '^acct_[A-Za-z0-9_-]{22,64}$'),
   language text NOT NULL CONSTRAINT talk_requests_language_shape CHECK (language ~ '^[a-z]{2,3}$'),
   -- The fixed prompts of the contract (TALK_PROMPTS). A new prompt needs a migration.
   prompt_id text NOT NULL CONSTRAINT talk_requests_prompt_known
@@ -62,7 +64,8 @@ CREATE TABLE call_kind_switches (
 INSERT INTO call_kind_switches (kind) VALUES ('practice'), ('open');
 
 CREATE TABLE call_kind_restrictions (
-  account_id text NOT NULL REFERENCES accounts(id),
+  account_id text NOT NULL REFERENCES accounts(id)
+    CONSTRAINT call_kind_restrictions_account_id_shape CHECK (account_id ~ '^acct_[A-Za-z0-9_-]{22,64}$'),
   kind text NOT NULL CONSTRAINT call_kind_restrictions_kind_check CHECK (kind IN ('practice','open')),
   restricted_until timestamptz, -- NULL: until staff clear it
   PRIMARY KEY (account_id, kind)
@@ -70,8 +73,10 @@ CREATE TABLE call_kind_restrictions (
 
 -- References call_refs, not calls, so that writing attendance never locks a call row (022_call_refs.sql).
 CREATE TABLE call_attendance (
-  call_id text NOT NULL REFERENCES call_refs(id),
-  account_id text NOT NULL REFERENCES accounts(id),
+  call_id text NOT NULL REFERENCES call_refs(id)
+    CONSTRAINT call_attendance_call_id_shape CHECK (call_id ~ '^call_[A-Za-z0-9_-]{22,64}$'),
+  account_id text NOT NULL REFERENCES accounts(id)
+    CONSTRAINT call_attendance_account_id_shape CHECK (account_id ~ '^acct_[A-Za-z0-9_-]{22,64}$'),
   room_sid text NOT NULL CONSTRAINT call_attendance_room_sid_shape CHECK (room_sid ~ '^RM_[A-Za-z0-9_-]{1,253}$'),
   participant_sid text NOT NULL
     CONSTRAINT call_attendance_participant_sid_shape CHECK (participant_sid ~ '^PA_[A-Za-z0-9_-]{1,253}$'),
