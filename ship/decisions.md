@@ -5945,3 +5945,10 @@ six are the recommended options"). The operator's message, quoted:
 - Fresh Opus 3c757c91 (claude-default): FAIL for S4.1 (1061 MAJOR, 1062 to 1064 MINOR) and for S4.2a (1121 MAJOR, 1122 to 1125 MINOR); it would let a person try after 1121, 1061 and 1123. The findings join the running pass S4.2c (09dc037a).
 - 1121: after a call that nobody answered no phone offers Call again. 1061: from the second run on, the start screen tells the person to restart the command although Start is right.
 - Clarification of the locked line format (no change of the format): the phase "connected", the seconds and the readings begin when the other person is in the room too, not when only this phone's own microphone is published (1122).
+
+## D-431 ANSWERED (2026-12-23, recorded 14:33 EST): the last rare case of the 30-second rule is accepted for now
+
+- Channel: relayed by the operator's Claude session (claude2). Message: "At about 14:30 EST on Dec 23 I asked the user whether to send you answer (a) for D-431, and the user replied 'Yes'."
+- Answer: (a). F-T-041-1081 (with 1301 of the Opus review, the same case) is a known limit for now: an empty call can end after about 60 instead of about 33 seconds, if somebody visited for a moment just while the room was being made and came back later.
+- CONDITION: the repair goes into S5c3 with its reviews, and it must be in before the switch of this loop (CALL_OCCUPANCY_ENABLED) may go on anywhere outside tests. 1321 goes with it.
+- So S4d goes into group P1 with the loop at 19377682 and the wiring at caa0299e, as soon as the Opus reviewer has confirmed its two results (15:52). The FAIL of Astra for the loop stands in the record and is settled by this decision; the text of the group names the limit.
