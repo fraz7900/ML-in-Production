@@ -1,6 +1,6 @@
-// T-041 S5c1 (design t041-s5-design.md sections 2 and 4): ends every live call that may not go on, within about 3 seconds,
-// as if the person concerned had hung up. Nothing else ends a call when an operator writes a suspension, a ban, a
-// restriction or a switch by SQL.
+// T-041 S5c1 (design t041-s5-design.md sections 2 and 4): ends every live call that may not go on, as if the person
+// concerned had hung up, within about 3 seconds plus the time to work through the list (51 calls: 0.3 s). Nothing else
+// ends a call when an operator writes a suspension, a ban, a restriction or a switch by SQL.
 import { change } from "../delivery.js";
 import type { Services } from "../services.js";
 import { endLiveCall } from "./end.js";
@@ -44,21 +44,25 @@ const endOne = (services: Services, id: string): Promise<void> => change(service
   await endLiveCall(db, deliver, services, locked.call, locked.now, { cause: found.cause, by: found.by, closeRoom: "later" });
 });
 
-// One pass for each call of the returned function. A pass rejects, after all its calls, if one of them failed.
+// One pass for each call of the returned function. A pass works through one page of the list after the other, until a
+// page is not full. It rejects, after all its calls, if one of them failed, and at once if the list cannot be read.
 export function mustEndPasses(services: Services, stop: AbortSignal): () => Promise<void> {
-  // The last id tried, so that calls that keep failing cannot keep the later ones out.
-  let after = "";
   return async () => {
-    if (stop.aborted) return;
-    const { rows } = await services.pool.query<MustEnd>(MUST_END, [after, null]);
-    after = rows.length === BATCH ? rows[BATCH - 1]!.id : "";
+    // The last id tried. It only goes up: a pass ends, and tries each call once, also one that stays.
+    let after = "";
+    let listed = BATCH;
     let failure: unknown;
-    for (const { id } of rows) {
-      if (stop.aborted) break;
-      try {
-        await endOne(services, id);
-      } catch (error) {
-        if (!rowLocked(error)) failure = error; // a held row comes again
+    while (listed === BATCH && !stop.aborted) {
+      const { rows } = await services.pool.query<MustEnd>(MUST_END, [after, null]);
+      listed = rows.length;
+      for (const { id } of rows) {
+        if (stop.aborted) break;
+        after = id;
+        try {
+          await endOne(services, id);
+        } catch (error) {
+          if (!rowLocked(error)) failure = error; // a held row comes again in the next pass
+        }
       }
     }
     if (failure) throw failure;

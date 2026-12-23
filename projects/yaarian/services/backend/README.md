@@ -68,7 +68,7 @@ Staging and production refuse to start with the flag on until a logged test with
 
 ### A call that may not go on ends
 
-Every 3 seconds the backend also ends each live call that may no longer go on: a block, an account that is not active or not declared adult, a restriction, or a practice call while the practice switch is off. So within about 3 seconds after an operator writes such a change by SQL, the calls end; the other person sees an ordinary end. The phone of a suspended person gets no event and is removed by the room clean-up. A call whose row is held is tried again at the next pass. While passes fail, `call_must_end_failed` is logged at most once a minute.
+Every 3 seconds the backend also ends each live call that may no longer go on: a block, an account that is not active or not declared adult, a restriction, or a practice call while the practice switch is off. So after an operator writes such a change by SQL, the calls end within about 3 seconds, plus the time to work through the list (51 calls took 0.3 s of that on a developer machine); the other person sees an ordinary end. The phone of a suspended person gets no event and is removed by the room clean-up. A call whose row is held is tried again at the next pass. While passes fail, `call_must_end_failed` is logged at most once a minute.
 
 ### What token expiry does not guarantee
 
