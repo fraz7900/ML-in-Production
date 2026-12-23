@@ -5456,3 +5456,14 @@ six are the recommended options"). The operator's message, quoted:
 - The rules of the list had one review (Opus, FAIL, 2 MAJOR); all findings are repaired, a second review has not run. The repaired rules gave the same 83 folders.
 - Question: (a) build the rest (upload, check, delete after your approval): about ten more slices with reviews. (b) (recommended) stop here: the space is in installed packages, not in work; keep the design and the code of the list in their branches, without further reviews and without merging, so that they can be taken up again. (c) Only finish and merge the list tool, so that it can be run now and then.
 - Answer: (open). Until then no agent works on T-046, and no review of it starts.
+
+## D-360 (PENDING) (2026-12-23, 07:41 EST): question to the user: one more small correction on the notice for a failed block or report (T-033 S3e)?
+
+- Asked by: orchestrator. By D-355 a MAJOR after the last pass goes to the human.
+- State at a37a6c4d: third fresh Opus FAIL with one MAJOR (F-T-033-641). The app takes "Back" as a sign that the person has read the message. But in a long chat the message can stand below the edge of the screen, and a later message can replace it. Then somebody goes back, has read nothing, and believes that a person is blocked who is not. Everything found before is repaired.
+- Question: (a) (recommended) one more small correction, already tried by the reviewer: "Back" no longer counts as read; the box stays until the person taps "Close" or "Try again". Whoever had read the message sees it once more. With it two small points and clearer words ("We don't know if Sam is blocked. Try again."), because "may not" can also mean "is not allowed to". Then a fresh Opus and a fresh Astra review. (b) Accept it and write it down as a known limit. (c) Take the whole notice out again; then nobody is told when a block fails after they left the screen, as today.
+- Answer: (open).
+
+## D-361 (2026-12-23, 07:41 EST): orchestrator (owner of the contract): T-048 S0
+
+- Two header names and the form of one value in packages/shared/src/auth.ts (7ccd786e, branch agent/T-048-s0-contract): Existing-Account, Close-Account, ExistingAccountValue. No request, reply or error code changes. It is reviewed by a fresh Opus and a fresh Astra like every contract change, together with S3a, which uses it.
