@@ -13,10 +13,28 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import offload_common as common  # noqa: E402
 
 
-def sandbox(writable: str) -> list[str]:
-    """The design's bwrap line, plus a /dev of its own: without it git cannot open /dev/null."""
-    read_only = ["bwrap", "--ro-bind", "/", "/", "--dev", "/dev", "--tmpfs", "/run", "--unshare-net"]
-    return [*read_only, "--bind", writable, writable]
+def sandbox(writable: str, *needed: str) -> list[str]:
+    """The design's bwrap line, plus a /dev of its own: without it git cannot open /dev/null.
+
+    No network, no sight of other processes, no terminal to write into. /tmp is empty, so that no socket
+    there can be reached, unless something that is `needed` lies below it.
+    """
+    alone = ["--unshare-net", "--unshare-pid", "--new-session"]
+    command = ["bwrap", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/run", *alone]
+    temporary = os.path.realpath("/tmp")
+    if not any(common.below(os.path.realpath(path), temporary) for path in (writable, *needed)):
+        command += ["--tmpfs", "/tmp"]
+    return [*command, "--bind", writable, writable]
+
+
+def needed_paths(paths_file: str, state: str) -> list[str]:
+    """What rules.py has to read. With an unusable path file it only has to say so."""
+    needed = [state, paths_file, str(common.TOOL), sys.executable]
+    try:
+        paths, _ = common.load_paths(paths_file)
+    except (OSError, ValueError):
+        return needed
+    return [*needed, paths["root"], paths["repo"]]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -27,7 +45,7 @@ def main(argv: list[str] | None = None) -> int:
         folder.mkdir(parents=True, exist_ok=True)
         rules = [sys.executable, "-I", str(common.TOOL / "rules.py"), "--run", arguments.run]
         rules += ["--paths", os.path.abspath(arguments.paths), "--state", state]
-        command = [*sandbox(str(folder)), *rules]
+        command = [*sandbox(str(folder), *needed_paths(os.path.abspath(arguments.paths), state)), *rules]
         code = subprocess.run(command, stdin=subprocess.DEVNULL, check=False).returncode
     except OSError as error:
         print(f"classify: stopped: {error}", file=sys.stderr)
